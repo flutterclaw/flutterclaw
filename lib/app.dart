@@ -1,6 +1,7 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutterclaw/generated/app_localizations.dart';
 import 'package:flutterclaw/l10n/l10n_extension.dart';
@@ -28,8 +29,6 @@ class FlutterClawApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final analytics = FirebaseAnalytics.instance;
-
     return ProviderScope(
       child: MaterialApp(
         navigatorKey: FlutterClawApp.navigatorKey,
@@ -67,9 +66,6 @@ class FlutterClawApp extends StatelessWidget {
           Locale('cs'), // Czech
         ],
         home: const _AppRoot(),
-        navigatorObservers: [
-          FirebaseAnalyticsObserver(analytics: analytics),
-        ],
       ),
     );
   }

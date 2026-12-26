@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Three animated dots indicating the assistant is typing/thinking.
 class TypingIndicator extends StatefulWidget {

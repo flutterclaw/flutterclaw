@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic color tokens for status indicators.
 /// Use these instead of hardcoded Colors.green / Colors.red / etc.

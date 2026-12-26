@@ -3,7 +3,7 @@
 /// Only shown on Android. Allows the user to enable or skip.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutterclaw/l10n/l10n_extension.dart';
 import 'package:flutterclaw/services/overlay_service.dart';
 import 'package:flutterclaw/services/ui_automation_service.dart';

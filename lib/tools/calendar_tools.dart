@@ -5,11 +5,10 @@ library;
 
 import 'dart:convert';
 
-import 'package:device_calendar/device_calendar.dart';
-import 'package:timezone/timezone.dart' as tz;
+import 'package:device_calendar_plus/device_calendar_plus.dart';
 import 'registry.dart';
 
-final _calPlugin = DeviceCalendarPlugin();
+final _calPlugin = DeviceCalendar.instance;
 
 /// List calendar events within a date range.
 class CalendarListEventsTool extends Tool {
@@ -58,44 +57,34 @@ class CalendarListEventsTool extends Tool {
 
     try {
       final permResult = await _calPlugin.requestPermissions();
-      if (permResult.data != true) {
+      if (permResult != CalendarPermissionStatus.granted) {
         return ToolResult.error(
           'Calendar permission denied. Please grant access in Settings.',
         );
       }
 
-      final tzStart = tz.TZDateTime.from(startDate, tz.local);
-      final tzEnd = tz.TZDateTime.from(
+      final calendars = {
+        for (final c in await _calPlugin.listCalendars()) c.id: c.name,
+      };
+      final raw = await _calPlugin.listEvents(
+        startDate,
         endDate.add(const Duration(days: 1)),
-        tz.local,
+        calendarIds: calendarId == null ? null : [calendarId],
       );
-      final params = RetrieveEventsParams(startDate: tzStart, endDate: tzEnd);
-
-      // Collect events from all requested calendars.
-      final List<Map<String, dynamic>> events = [];
-      final calendarsResult = await _calPlugin.retrieveCalendars();
-      final calendars = calendarsResult.data ?? [];
-
-      for (final cal in calendars) {
-        final id = cal.id;
-        if (id == null) continue;
-        if (calendarId != null && id != calendarId) continue;
-
-        final eventsResult = await _calPlugin.retrieveEvents(id, params);
-        for (final e in eventsResult.data ?? <Event>[]) {
-          events.add({
+      final events = <Map<String, dynamic>>[
+        for (final e in raw)
+          {
             'id': e.eventId,
-            'calendar_id': id,
-            'calendar_name': cal.name,
+            'calendar_id': e.calendarId,
+            'calendar_name': calendars[e.calendarId],
             'title': e.title,
-            'start': e.start?.toIso8601String(),
-            'end': e.end?.toIso8601String(),
-            'all_day': e.allDay,
+            'start': e.startDate.toIso8601String(),
+            'end': e.endDate.toIso8601String(),
+            'all_day': e.isAllDay,
             'location': e.location,
             'description': e.description,
-          });
-        }
-      }
+          },
+      ];
 
       events.sort((a, b) =>
           (a['start'] as String? ?? '').compareTo(b['start'] as String? ?? ''));
@@ -171,48 +160,31 @@ class CalendarCreateEventTool extends Tool {
 
     try {
       final permResult = await _calPlugin.requestPermissions();
-      if (permResult.data != true) {
+      if (permResult != CalendarPermissionStatus.granted) {
         return ToolResult.error(
           'Calendar permission denied. Please grant access in Settings.',
         );
       }
 
-      // Resolve calendar ID — use provided or find the first writable one.
-      String? calId = (args['calendar_id'] as String?)?.trim();
-      if (calId == null || calId.isEmpty) {
-        final calendarsResult = await _calPlugin.retrieveCalendars();
-        final writable = (calendarsResult.data ?? [])
-            .where((c) => c.isReadOnly == false)
-            .toList();
-        if (writable.isEmpty) {
-          return ToolResult.error('No writable calendar found on this device.');
-        }
-        calId = writable.first.id;
-      }
+      var calId = (args['calendar_id'] as String?)?.trim();
+      if (calId != null && calId.isEmpty) calId = null; // null = default
+      final reminderMin = (args['reminder_minutes'] as num?)?.toInt();
 
-      final event = Event(
-        calId,
+      final eventId = await _calPlugin.createEvent(
+        calendarId: calId,
         title: title,
-        start: tz.TZDateTime.from(startDate, tz.local),
-        end: tz.TZDateTime.from(endDate, tz.local),
+        startDate: startDate,
+        endDate: endDate,
         location: (args['location'] as String?)?.trim(),
         description: (args['description'] as String?)?.trim(),
+        reminders: reminderMin == null
+            ? null
+            : [Duration(minutes: reminderMin)],
       );
-
-      final reminderMin = (args['reminder_minutes'] as num?)?.toInt();
-      if (reminderMin != null) {
-        event.reminders = [Reminder(minutes: reminderMin)];
-      }
-
-      final result = await _calPlugin.createOrUpdateEvent(event);
-      if (result?.isSuccess == true) {
-        return ToolResult.success(
-          'Event created. id=${result!.data}, title="$title", '
-          'start=$startStr, end=$endStr',
-        );
-      }
-      final errors = result!.errors.map((e) => e.errorMessage).join('; ');
-      return ToolResult.error('Failed to create event: $errors');
+      return ToolResult.success(
+        'Event created. id=$eventId, title="$title", '
+        'start=$startStr, end=$endStr',
+      );
     } catch (e) {
       return ToolResult.error('Calendar error: $e');
     }

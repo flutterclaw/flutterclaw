@@ -67,3 +67,6 @@ scripts/.play-closed-beta-export-state.json
 google-services.json
 GoogleService-Info.plist
 **/key.properties
+
+# Kotlin compiler session data
+**/.kotlin/

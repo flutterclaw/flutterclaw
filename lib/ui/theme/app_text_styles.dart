@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centralised text style helpers.
 /// Always call with a context so styles inherit the current theme.

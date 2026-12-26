@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutterclaw/ui/theme/tokens.dart';
 
 /// A styled section header used in settings and other list screens.

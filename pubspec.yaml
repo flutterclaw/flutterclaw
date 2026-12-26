@@ -1,123 +1,105 @@
 name: flutterclaw
-description: "Standalone AI assistant for iOS and Android. Port of OpenClaw running entirely on your phone, with multi-provider LLM support, agents, Telegram/Discord channels, and device integration."
-# The following line prevents the package from being accidentally published to
-# pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-
-# The following defines the version and build number for your application.
-# A version number is three numbers separated by dots, like 1.2.43
-# followed by an optional build number separated by a +.
-# Both the version and the builder number may be overridden in flutter
-# build by specifying --build-name and --build-number, respectively.
-# In Android, build-name is used as versionName while build-number used as versionCode.
-# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
-# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
-# Read more about iOS versioning at
-# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-# In Windows, build-name is used as the major, minor, and patch parts
-# of the product and file versions while build-number is used as the build suffix.
+description: "Standalone AI assistant for iOS and Android. Runs an agent and a Hermes/OpenClaw compatible gateway on your phone."
+publish_to: 'none'
 version: 1.0.19+20
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
-# Dependencies specify other packages that your package needs in order to work.
-# To automatically upgrade your package dependencies to the latest versions
-# consider running `flutter pub upgrade --major-versions`. Alternatively,
-# dependencies can be manually updated by changing the version numbers below to
-# the latest version available on pub.dev. To see which dependencies have newer
-# versions available, run `flutter pub outdated`.
+workspace:
+  - packages/fc_core
+  - packages/fc_llm
+  - packages/fc_hermes
+  - packages/fc_openclaw
+  - packages/fc_runtime
+  - packages/fc_gateway
+  - packages/fc_channels
+  - packages/fc_client
+
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  firebase_core: ^4.5.0
-  firebase_analytics: ^12.1.3
-  intl: any
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-  dio: ^5.9.2
-  http: ^1.2.2
-  web_socket_channel: ^3.0.3
-  shelf: ^1.4.2
-  shelf_web_socket: ^3.0.0
-  path: ^1.9.1
-  path_provider: ^2.1.5
-  html: ^0.15.6
-  flutter_local_notifications: ^21.0.0
-  flutter_secure_storage: ^10.0.0
-  uuid: ^4.5.3
-  crypto: ^3.0.7
-  collection: ^1.19.1
-  json_annotation: ^4.11.0
-  freezed_annotation: ^3.1.0
-  riverpod: ^3.2.1
-  flutter_riverpod: ^3.3.1
-  logging: ^1.3.0
-  flutter_foreground_task: ^9.2.1
-  live_activities: ^2.4.7
-  smooth_page_indicator: ^1.2.0+3
-  url_launcher: ^6.3.1
-  package_info_plus: ^9.0.0
-  flutter_markdown: ^0.7.7
-  markdown: ^7.0.0
-  image_picker: ^1.1.2
-  file_picker: ^8.1.6
-  audio_session: ^0.1.22
-  just_audio: ^0.9.42
-  audio_service: ^0.18.18
-  record: ^6.2.0
-  speech_to_text: ^7.3.0
-  flutter_tts: ^4.2.0
-  share_plus: ^10.0.0
-  geolocator: ^14.0.2
-  device_calendar: ^4.3.3
-  flutter_contacts: ^2.0.0
-  health: ^13.3.1
-  timezone: ^0.11.0
-  shared_preferences: ^2.3.0
-  flutter_inappwebview: ^6.1.5
-  protobuf: ^2.1.0
-  fixnum: ^1.1.0
-  cryptography: ^2.9.0
-  pointycastle: ^3.9.1
-  qr_flutter: ^4.1.0
-  flutter_curve25519: ^0.1.2
-  xterm: ^4.0.0
-  flutter_svg: ^2.2.3
-  pdfx: ^2.9.2
-  connectivity_plus: ^7.0.0
-  battery_plus: ^7.0.0
-  mailer: ^6.2.0
-  mobile_scanner: ^7.2.0
-  csv: ^6.0.0
+  # Design libraries (decoupled from the SDK since Flutter 3.47; SDK copies deprecated in 3.50)
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
+  cupertino_icons: ^2.0.0
+  dynamic_color: ^2.1.0
+  flutter_svg: ^2.6.0
   flutter_animate: ^4.5.2
+  smooth_page_indicator: ^3.0.0
+  flutter_curve25519: ^0.1.2
+  qr_flutter: ^4.1.0
+
+  # Chat rendering
+  gpt_markdown: ^1.4.2
+
+  # State
+  flutter_riverpod: ^3.5.0
+
+  # Networking
+  dio: ^5.11.1
+  http: ^1.7.0
+  web_socket_channel: ^3.0.3
+  shelf: ^1.4.3
+  shelf_web_socket: ^3.0.0
+  mailer: ^7.4.0
+
+  # Data / utility
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  html: ^0.15.8
+  uuid: ^4.7.0
+  logging: ^1.3.0
+  intl: ^0.20.3
+  timezone: ^0.11.2
+  csv: ^9.0.0
+  protobuf: ^6.1.0
+  fixnum: ^1.1.1
+
+  # Crypto
+  crypto: ^3.0.8
+  cryptography: ^2.9.0
+  pointycastle: ^4.0.0
+
+  # Storage / platform
+  flutter_secure_storage: ^11.2.0
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  file_picker: ^13.6.3
+  image_picker: ^1.2.4
+  connectivity_plus: ^7.3.1
+  battery_plus: ^7.1.2
+  flutter_local_notifications: ^23.2.0
+  flutter_foreground_task: ^11.0.3
+
+  # Device capabilities
+  geolocator: ^14.2.0
+  device_calendar_plus: ^0.12.0
+  flutter_contacts: ^2.6.4
+  health: ^14.0.0
+  mobile_scanner: ^7.5.1
+  pdfx: ^2.11.1
+  flutter_inappwebview: 6.2.0-beta.3
+  xterm: ^4.0.0
+
+  # Audio / voice
+  audio_session: ^0.2.4
+  just_audio: ^0.10.6
+  audio_service: ^0.18.19
+  record: ^7.2.0
+  speech_to_text: ^7.5.0
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  firebase_core_platform_interface: ^6.0.2
-
-  # The "flutter_lints" package below contains a set of recommended lints to
-  # encourage good coding practices. The lint set provided by the package is
-  # activated in the `analysis_options.yaml` file located at the root of your
-  # package. See that file for information about deactivating specific lint
-  # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.14.3
 
-dependency_overrides:
-  # Force timezone to 0.11.x — device_calendar declares ^0.9 but is compatible
-  # with 0.11, and flutter_local_notifications 21 requires ^0.11.
-  timezone: ^0.11.0
-
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
 flutter:
   generate: true
 
@@ -136,32 +118,7 @@ flutter:
     - assets/audio/silence.mp3
     - assets/shortcuts/
 
-  # An image asset can refer to one or more resolution-specific "variants", see
-  # https://flutter.dev/to/resolution-aware-images
-
-  # For details regarding adding assets from package dependencies, see
-  # https://flutter.dev/to/asset-from-package
-
-  # To add custom fonts to your application, add a fonts section here,
-  # in this "flutter" section. Each entry in this list should have a
-  # "family" key with the font family name, and a "fonts" key with a
-  # list giving the asset and other descriptors for the font. For
-  # example:
-  # fonts:
-  #   - family: Schyler
-  #     fonts:
-  #       - asset: fonts/Schyler-Regular.ttf
-  #       - asset: fonts/Schyler-Italic.ttf
-  #         style: italic
-  #   - family: Trajan Pro
-  #     fonts:
-  #       - asset: fonts/TrajanPro.ttf
-  #       - asset: fonts/TrajanPro_Bold.ttf
-  #         weight: 700
-  #
-  # For details regarding fonts from package dependencies,
-  # see https://flutter.dev/to/font-from-package
-
+# Not a dev dependency any more: run via `dart pub global run flutter_launcher_icons`.
 flutter_launcher_icons:
   android: true
   ios: true

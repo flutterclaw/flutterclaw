@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutterclaw/core/app_providers.dart';
@@ -345,116 +345,16 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
       }
     }
 
-    // Use markdown for all messages. ValueKey forces full rebuild during
-    // streaming to avoid flutter_markdown assertion error in MarkdownBuilder.build.
-    // Sanitize mid-stream text to close any unclosed inline/block elements
-    // before the parser sees them (prevents _inlines.isEmpty assertion).
-    return MarkdownBody(
-      key: ValueKey(text.length),
-      data: widget.message.isStreaming ? _sanitizeStreamingMarkdown(text) : text,
-      selectable: false,
-      builders: {
-        'pre': CopyableCodeBlockBuilder(context),
+    return GptMarkdown(
+      text,
+      style: TextStyle(color: colors.onSurface, fontSize: 15, height: 1.4),
+      isStreaming: widget.message.isStreaming,
+      codeBuilder: (context, name, code, closed) =>
+          CopyableCodeBlock(code: code),
+      onLinkTap: (url, title) {
+        final uri = Uri.tryParse(url);
+        if (uri != null) launchUrl(uri);
       },
-      sizedImageBuilder: (config) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.network(
-              config.uri.toString(),
-              width: config.width,
-              height: config.height,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.broken_image, size: 18, color: colors.onSurfaceVariant),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        config.alt ?? 'Image failed to load',
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-      onTapLink: (text, href, title) {
-        if (href != null) {
-          launchUrl(Uri.parse(href));
-        }
-      },
-      styleSheet: MarkdownStyleSheet(
-        p: TextStyle(color: colors.onSurface, fontSize: 15, height: 1.4),
-        h1: TextStyle(
-          color: colors.onSurface,
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-          height: 1.3,
-        ),
-        h2: TextStyle(
-          color: colors.onSurface,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          height: 1.3,
-        ),
-        h3: TextStyle(
-          color: colors.onSurface,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          height: 1.3,
-        ),
-        strong: TextStyle(
-          color: colors.onSurface,
-          fontWeight: FontWeight.bold,
-        ),
-        em: TextStyle(
-          color: colors.onSurface,
-          fontStyle: FontStyle.italic,
-        ),
-        code: TextStyle(
-          fontFamily: 'monospace',
-          fontSize: 14,
-          color: colors.primary,
-          backgroundColor: colors.surfaceContainerHighest,
-        ),
-        codeblockDecoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        codeblockPadding: const EdgeInsets.all(12),
-        blockquote: TextStyle(
-          color: colors.onSurfaceVariant,
-          fontStyle: FontStyle.italic,
-        ),
-        blockquoteDecoration: BoxDecoration(
-          color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-          borderRadius: const BorderRadius.only(
-            topRight: Radius.circular(4),
-            bottomRight: Radius.circular(4),
-          ),
-          border: Border(
-            left: BorderSide(color: colors.primary, width: 3),
-          ),
-        ),
-        blockquotePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        a: TextStyle(color: colors.primary, decoration: TextDecoration.underline),
-        listBullet: TextStyle(color: colors.onSurface),
-      ),
     );
   }
 
@@ -636,31 +536,15 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    MarkdownBody(
-                      data: widget.message.text,
-                      selectable: true,
-                      styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-                        p: theme.textTheme.bodyMedium?.copyWith(
+                    SelectionArea(
+                      child: GptMarkdown(
+                        widget.message.text,
+                        style: theme.textTheme.bodyMedium?.copyWith(
                           color: colors.onTertiaryContainer,
                         ),
-                        code: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 13,
-                          color: colors.onTertiaryContainer,
-                          backgroundColor: colors.tertiary.withValues(alpha: 0.1),
-                        ),
-                        codeblockDecoration: BoxDecoration(
-                          color: colors.tertiary.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                        codeBuilder: (context, name, code, closed) =>
+                            CopyableCodeBlock(code: code),
                       ),
-                      builders: {'pre': CopyableCodeBlockBuilder(context)},
-                      onTapLink: (_, href, _) async {
-                        if (href != null) {
-                          final uri = Uri.tryParse(href);
-                          if (uri != null) await launchUrl(uri);
-                        }
-                      },
                     ),
                   ],
                 ),
@@ -1181,36 +1065,6 @@ class _MessageBubbleState extends ConsumerState<MessageBubble> {
         ),
       ),
     );
-  }
-
-  /// Closes any unclosed markdown fences/inline-code spans so that
-  /// flutter_markdown never sees structurally incomplete content mid-stream.
-  static String _sanitizeStreamingMarkdown(String text) {
-    if (text.isEmpty) return text;
-
-    // Fenced code blocks (``` at line start)
-    final fences = RegExp(r'^```', multiLine: true).allMatches(text).length;
-    if (fences.isOdd) {
-      // Unclosed code block: close it. Content inside is not inline-parsed.
-      return '$text\n```';
-    }
-
-    // Inline code (single backticks, skipping ``` sequences)
-    int backticks = 0;
-    for (int i = 0; i < text.length; i++) {
-      if (text[i] == '`') {
-        if (i + 2 < text.length && text[i + 1] == '`' && text[i + 2] == '`') {
-          i += 2;
-          continue;
-        }
-        backticks++;
-      }
-    }
-    if (backticks.isOdd) {
-      return '$text`';
-    }
-
-    return text;
   }
 
   static String _formatFileSize(int bytes) {

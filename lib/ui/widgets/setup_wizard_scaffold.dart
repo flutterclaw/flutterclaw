@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Reusable step-by-step setup wizard for channel configuration flows.
 class SetupWizardScaffold extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A selectable card for choosing a security method (Pairing, Allowlist, Open, Disabled).
 class SecurityMethodCard extends StatelessWidget {

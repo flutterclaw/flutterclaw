@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A horizontal date separator shown between messages from different days.
 class ChatDateSeparator extends StatelessWidget {

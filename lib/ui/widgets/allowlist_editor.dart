@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutterclaw/l10n/l10n_extension.dart';
 
 /// Inline editor for a channel allowlist (`allow_from`).

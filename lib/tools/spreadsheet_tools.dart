@@ -81,13 +81,13 @@ class SpreadsheetReadTool extends Tool {
     try {
       final content = await file.readAsString();
       final delimiter = _detectDelimiter(content);
-      final converter = CsvToListConverter(
+      final converter = Csv(
         fieldDelimiter: delimiter,
-        shouldParseNumbers: true,
-        allowInvalid: true,
+        autoDetect: false,
+        dynamicTyping: true,
       );
 
-      final allRows = converter.convert(content);
+      final allRows = converter.decode(content);
       if (allRows.isEmpty) {
         return ToolResult.success(jsonEncode({
           'ok': true,
@@ -230,12 +230,12 @@ class SpreadsheetWriteTool extends Tool {
     final file = await _resolveFile(pathStr);
 
     try {
-      final converter = const ListToCsvConverter();
+      final converter = Csv();
 
       if (isAppend) {
         // Append mode: just add the data rows
         final dataRows = rows.map((r) => (r as List<dynamic>)).toList();
-        final csvContent = converter.convert(dataRows);
+        final csvContent = converter.encode(dataRows);
         await file.parent.create(recursive: true);
         await file.writeAsString(
           '\n$csvContent',
@@ -257,7 +257,7 @@ class SpreadsheetWriteTool extends Tool {
         }
         allRows.addAll(rows.map((r) => (r as List<dynamic>)));
 
-        final csvContent = converter.convert(allRows);
+        final csvContent = converter.encode(allRows);
         await file.parent.create(recursive: true);
         await file.writeAsString(csvContent);
 

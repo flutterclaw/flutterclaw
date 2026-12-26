@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +10,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutterclaw/core/app_providers.dart';
 import 'package:flutterclaw/l10n/l10n_extension.dart';
 import 'package:flutterclaw/ui/screens/settings/providers_models_screen.dart';
-import 'package:flutterclaw/services/analytics_service.dart';
 import 'package:flutterclaw/ui/theme/tokens.dart';
 import 'package:flutterclaw/ui/widgets/session_switcher_chip.dart';
 import 'package:flutterclaw/ui/widgets/chat/message_bubble.dart';
@@ -357,10 +356,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     _isNearBottom = true;
     _focusNode.requestFocus();
 
-    await ref
-        .read(analyticsServiceProvider)
-        .logAction(name: 'send_message', parameters: {'length': text.length});
-
     await ref.read(chatProvider.notifier).sendMessage(text);
   }
 
@@ -380,17 +375,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   Future<void> _pickAndSendDocument() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'txt', 'md'],
-        withData: true,
       );
-      if (result == null || result.files.isEmpty) return;
+      if (result == null) return;
 
-      final file = result.files.first;
-      if (file.bytes == null) return;
+      final file = result;
+      final bytes = await file.readAsBytes();
 
-      final base64Data = base64Encode(file.bytes!);
+      final base64Data = base64Encode(bytes);
       final ext = (file.extension ?? 'pdf').toLowerCase();
       final mimeType = ext == 'pdf' ? 'application/pdf' : 'text/plain';
       final fileName = file.name;

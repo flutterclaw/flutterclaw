@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		0120BFB9A546878EC9DE3DF6 /* WasmSandboxHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE41EDB103EE84885D57352 /* WasmSandboxHandler.swift */; };
-		01C43DB862B4B81C81EC9323 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = D81097422A6E45E6D483EE56 /* GoogleService-Info.plist */; };
 		104AF79385346D00CE34E428 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AACB4962C0D84AADE2592A37 /* Foundation.framework */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		313A429EEEB10B846432136D /* GatewayActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559A99B0DA6C8138E639CAED /* GatewayActivityAttributes.swift */; };
@@ -100,7 +99,6 @@
 		BCE41EDB103EE84885D57352 /* WasmSandboxHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WasmSandboxHandler.swift; sourceTree = "<group>"; };
 		C772045D53917373F393E25B /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D4CA88FA7525C099800CFBA5 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
-		D81097422A6E45E6D483EE56 /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		E67633045DCD0C4A7592145E /* FlutterClawWidgetsBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FlutterClawWidgetsBundle.swift; sourceTree = "<group>"; };
 		E8F901A21CF9000F007C117F /* FlutterClawWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = FlutterClawWidgets.entitlements; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
@@ -190,7 +188,6 @@
 				2B946C50BD6AABFD49BAD9F0 /* Pods */,
 				BFA3A4F6E2461C5B6B09DCF7 /* Frameworks */,
 				8815EBA73A36F20615329A54 /* FlutterClawWidgets */,
-				D81097422A6E45E6D483EE56 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -366,7 +363,6 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
-				01C43DB862B4B81C81EC9323 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

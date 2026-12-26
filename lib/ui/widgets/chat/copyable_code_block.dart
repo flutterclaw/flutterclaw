@@ -1,23 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutterclaw/l10n/l10n_extension.dart';
-import 'package:markdown/markdown.dart' as md;
 
-/// A [MarkdownElementBuilder] for `pre` (fenced code block) elements that
-/// renders the code in a monospace block with a copy-to-clipboard button in
-/// the top-right corner.
-class CopyableCodeBlockBuilder extends MarkdownElementBuilder {
-  final BuildContext context;
-  CopyableCodeBlockBuilder(this.context);
+/// Fenced code block with a copy button; used as GptMarkdown.codeBuilder.
+class CopyableCodeBlock extends StatelessWidget {
+  const CopyableCodeBlock({super.key, required this.code});
+  final String code;
 
   @override
-  bool isBlockElement() => true;
-
-  @override
-  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final code = element.textContent;
     return Stack(
       alignment: Alignment.topRight,
       children: [

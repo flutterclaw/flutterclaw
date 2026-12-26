@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'slash_commands.dart';
 
 /// Autocomplete picker shown above the input bar when user types '/'.

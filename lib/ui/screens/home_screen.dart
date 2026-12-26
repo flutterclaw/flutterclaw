@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutterclaw/core/app_providers.dart';
 import 'package:flutterclaw/l10n/l10n_extension.dart';
 import 'package:flutterclaw/services/background_service.dart';
 import 'package:flutterclaw/services/ios_gateway_service.dart';
-import 'package:flutterclaw/services/analytics_service.dart';
 import 'package:flutterclaw/ui/screens/chat_screen.dart';
 import 'package:flutterclaw/ui/screens/channels_screen.dart';
 import 'package:flutterclaw/ui/screens/unified_agents_screen.dart';
@@ -127,8 +126,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final analytics = ref.read(analyticsServiceProvider);
-
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
@@ -138,15 +135,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         selectedIndex: _currentIndex,
         onDestinationSelected: (i) {
           setState(() => _currentIndex = i);
-          analytics.logTap(
-            name: switch (i) {
-              0 => 'bottom_nav_chat',
-              1 => 'bottom_nav_channels',
-              2 => 'bottom_nav_agents',
-              3 => 'bottom_nav_settings',
-              _ => 'bottom_nav_unknown',
-            },
-          );
         },
         destinations: [
           NavigationDestination(

@@ -122,11 +122,11 @@ class PickFileToWorkspaceTool extends WorkspaceTool {
     }
     await Directory(destDir).create(recursive: true);
 
-    final pick = await FilePicker.platform.pickFiles();
-    if (pick == null || pick.files.isEmpty) {
+    final pick = await FilePicker.pickFile();
+    if (pick == null) {
       return ToolResult.success('No file selected (cancelled).');
     }
-    final f = pick.files.first;
+    final f = pick;
     final srcPath = f.path;
     if (srcPath == null || srcPath.isEmpty) {
       return ToolResult.error('Could not access file path after pick.');

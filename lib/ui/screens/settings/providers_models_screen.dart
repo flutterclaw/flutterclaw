@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutterclaw/ui/theme/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +7,6 @@ import 'package:flutterclaw/core/app_providers.dart';
 import 'package:flutterclaw/data/models/config.dart';
 import 'package:flutterclaw/data/models/model_catalog.dart';
 import 'package:flutterclaw/l10n/l10n_extension.dart';
-import 'package:flutterclaw/services/analytics_service.dart';
 import 'package:flutterclaw/services/model_discovery_service.dart';
 import 'package:flutterclaw/services/provider_key_validator.dart';
 import 'package:flutterclaw/ui/widgets/key_rotation_section.dart';
@@ -68,7 +67,6 @@ class _ProvidersModelsScreenState extends ConsumerState<ProvidersModelsScreen> {
   Widget build(BuildContext context) {
     final configManager = ref.watch(configManagerProvider);
     final config = configManager.config;
-    final analytics = ref.read(analyticsServiceProvider);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -424,7 +422,6 @@ class _ProvidersModelsScreenState extends ConsumerState<ProvidersModelsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: OutlinedButton.icon(
               onPressed: () {
-                analytics.logTap(name: 'settings_add_model');
                 _showAddModelFlow(context);
               },
               icon: const Icon(Icons.add),
