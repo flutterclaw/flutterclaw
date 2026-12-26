@@ -35,7 +35,6 @@ import UserNotifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     setupUiAutomationChannel(engineBridge)
-    setupSandboxChannel(engineBridge)
   }
 
   // MARK: - UI Automation (iOS: screenshot only; gestures not supported)
@@ -98,28 +97,6 @@ import UserNotifications
         "note": "iOS screenshot shows FlutterClaw app surface only. Cross-app screenshots require Android.",
       ])
     }
-  }
-
-  // MARK: - Sandbox Shell (iOS: TinyEMU RISC-V + Alpine 3.21 via WAMR)
-
-  private var sandboxHandler: WasmSandboxHandler?
-  // Keep streamChannel alive — if it were a local var it would be deallocated
-  // after setupSandboxChannel returns, deregistering the EventChannel handler.
-  private var sandboxStreamChannel: FlutterEventChannel?
-
-  private func setupSandboxChannel(_ engineBridge: FlutterImplicitEngineBridge) {
-    guard let messenger = engineBridge.pluginRegistry
-      .registrar(forPlugin: "Sandbox")?.messenger() else {
-      print("[AppDelegate] setupSandboxChannel: messenger unavailable, sandbox disabled")
-      return
-    }
-    sandboxHandler = WasmSandboxHandler(messenger: messenger)
-    sandboxStreamChannel = FlutterEventChannel(
-      name: "ai.flutterclaw/sandbox_stream",
-      binaryMessenger: messenger
-    )
-    sandboxStreamChannel!.setStreamHandler(sandboxHandler)
-    print("[AppDelegate] sandbox EventChannel registered")
   }
 
   private func configureAudioSession() {
