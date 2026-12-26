@@ -1,0 +1,21 @@
+/// Primitives shared by every FlutterClaw package.
+///
+/// Nothing here knows about agents, providers or protocols, and nothing here
+/// imports Flutter, so the same code runs on the UI isolate, on the runtime
+/// isolate, in tests and in the headless gateway.
+library;
+
+export 'src/async/coalescer.dart';
+export 'src/async/mutex.dart';
+export 'src/async/ring_buffer.dart';
+export 'src/cancel.dart';
+export 'src/clock.dart';
+export 'src/http/http_call.dart';
+export 'src/http/sse.dart';
+export 'src/ids.dart';
+export 'src/json.dart';
+export 'src/redact.dart';
+export 'src/retry/backoff.dart';
+export 'src/wire/isolate_link.dart';
+export 'src/wire/json_rpc.dart';
+export 'src/wire/message_socket.dart';

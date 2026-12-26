@@ -1,0 +1,259 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:meta/meta.dart';
+
+import 'principal.dart';
+
+/// What a tool call can do to the user. Decides whether it needs approval.
+enum ToolRisk {
+  /// Reads the workspace, the web or harmless device state.
+  read,
+
+  /// Reads something personal: location, contacts, health, photos, screen.
+  readPrivate,
+
+  /// Changes data on this phone and can be undone.
+  write,
+
+  /// Runs commands inside the Linux sandbox.
+  sandbox,
+
+  /// Leaves the phone: messages, e-mail, calls, requests that change remote
+  /// state.
+  outbound,
+
+  /// Deletes data, or operates other apps and settings.
+  control,
+
+  /// Spends money.
+  spend,
+}
+
+/// Groups of tools that are offered, hidden and allowed together. The names are
+/// stable identifiers; the UI has localized titles for them.
+@immutable
+final class Toolset {
+  const Toolset(this.id, this.description);
+
+  final String id;
+
+  /// One line for the model and for remote clients.
+  final String description;
+}
+
+/// Immutable facts about a tool.
+@immutable
+final class ToolDescriptor {
+  const ToolDescriptor({
+    required this.name,
+    required this.description,
+    required this.parameters,
+    required this.toolset,
+    this.risk = ToolRisk.read,
+    this.isEager = false,
+    this.isParallelSafe = false,
+    this.hasUntrustedOutput = false,
+    this.needsForeground = false,
+    this.timeout = const Duration(minutes: 2),
+    this.surfaces,
+    this.pathArguments = const [],
+  });
+
+  factory ToolDescriptor.fromJson(JsonMap json) => ToolDescriptor(
+    name: json.requireStr('name'),
+    description: json.str('description') ?? '',
+    parameters:
+        json.object('parameters') ?? const {'type': 'object', 'properties': {}},
+    toolset: json.str('toolset') ?? 'device',
+    risk: ToolRisk.values.asNameMap()[json.str('risk')] ?? ToolRisk.control,
+    isEager: json.flag('eager'),
+    isParallelSafe: json.flag('parallel'),
+    hasUntrustedOutput: json.flag('untrusted'),
+    needsForeground: json.flag('foreground'),
+    timeout: Duration(milliseconds: json.integer('timeout_ms') ?? 120000),
+    surfaces: json['surfaces'] == null
+        ? null
+        : {
+            for (final name in json.strings('surfaces'))
+              ?Surface.values.asNameMap()[name],
+          },
+    pathArguments: json.strings('paths'),
+  );
+
+  /// `snake_case`, at most 64 characters.
+  final String name;
+  final String description;
+
+  /// JSON Schema of the arguments; always an object schema.
+  final JsonMap parameters;
+
+  /// Id of its [Toolset].
+  final String toolset;
+
+  /// The highest risk of any call. A tool with an `action` argument can lower
+  /// it per call in [Tool.riskOf].
+  final ToolRisk risk;
+
+  /// Whether the model sees the schema from the start. Everything else is found
+  /// through `tool_search`, which keeps the prompt small.
+  final bool isEager;
+
+  /// Whether calls may run at the same time as others.
+  final bool isParallelSafe;
+
+  /// Whether the output comes from strangers and must be wrapped as data.
+  final bool hasUntrustedOutput;
+
+  /// Whether the app must be on screen.
+  final bool needsForeground;
+  final Duration timeout;
+
+  /// Surfaces that may use the tool. Null leaves it to the policy.
+  final Set<Surface>? surfaces;
+
+  /// Names of the arguments that hold workspace paths. Parallel calls are
+  /// allowed when their paths do not overlap.
+  final List<String> pathArguments;
+
+  ToolSpec get spec =>
+      ToolSpec(name: name, description: description, parameters: parameters);
+
+  JsonMap toJson() => withoutNulls({
+    'name': name,
+    'description': description,
+    'parameters': parameters,
+    'toolset': toolset,
+    'risk': risk.name,
+    'eager': isEager,
+    'parallel': isParallelSafe,
+    'untrusted': hasUntrustedOutput,
+    'foreground': needsForeground,
+    'timeout_ms': timeout.inMilliseconds,
+    'surfaces': surfaces == null ? null : [for (final s in surfaces!) s.name],
+    'paths': pathArguments,
+  });
+}
+
+/// The situation a tool runs in.
+@immutable
+final class ToolContext {
+  const ToolContext({
+    required this.agentId,
+    required this.principal,
+    required this.workspace,
+    required this.cancel,
+    this.sessionId,
+    this.callId,
+    this.turnId,
+    this.onProgress,
+  });
+
+  final String agentId;
+
+  /// Null when a client calls the tool directly, outside a conversation.
+  final String? sessionId;
+  final String? callId;
+  final String? turnId;
+  final Principal principal;
+
+  /// Absolute path file tools are confined to.
+  final String workspace;
+  final CancelToken cancel;
+  final void Function(ToolProgress progress)? onProgress;
+}
+
+@immutable
+final class ToolProgress {
+  const ToolProgress({this.message, this.output, this.fraction});
+
+  /// Replaces the previous message.
+  final String? message;
+
+  /// Appended to the live output, such as terminal text.
+  final String? output;
+
+  /// Between 0 and 1.
+  final double? fraction;
+}
+
+/// What a tool returns.
+@immutable
+final class ToolResult {
+  const ToolResult({
+    required this.text,
+    this.isError = false,
+    this.media = const [],
+    this.summary,
+    this.data = const {},
+    this.wasExecuted = true,
+  });
+
+  /// A successful result with structured content, encoded as compact JSON.
+  factory ToolResult.json(JsonMap value, {String? summary}) =>
+      ToolResult(text: canonicalJson(value), summary: summary, data: value);
+
+  const ToolResult.error(this.text, {this.wasExecuted = true, this.summary})
+    : isError = true,
+      media = const [],
+      data = const {};
+
+  /// What the model reads.
+  final String text;
+  final bool isError;
+  final List<MediaPart> media;
+
+  /// One short line for the UI, such as "Read 12 lines".
+  final String? summary;
+
+  /// Structured details for the UI, such as a diff. Not sent to the model.
+  final JsonMap data;
+
+  /// False when the call was refused before it could have any effect.
+  final bool wasExecuted;
+}
+
+/// What the user is asked to allow. Built from the arguments by the tool, so
+/// the model cannot word its own request.
+@immutable
+final class ToolActionSummary {
+  const ToolActionSummary({
+    required this.action,
+    required this.explanation,
+    this.scope,
+    this.scopeLabel,
+  });
+
+  final String action;
+  final String explanation;
+
+  /// Identifies what a "session" or "always" answer covers. Null offers only
+  /// one-time approval.
+  final String? scope;
+  final String? scopeLabel;
+}
+
+/// Something the agent can do.
+abstract base class Tool {
+  const Tool();
+
+  ToolDescriptor get descriptor;
+
+  String get name => descriptor.name;
+
+  /// Whether the tool can work right now: account configured, permission
+  /// obtainable, sandbox ready. Unavailable tools are not offered.
+  bool isAvailable(Principal principal) => true;
+
+  /// The risk of this particular call.
+  ToolRisk riskOf(JsonMap arguments) => descriptor.risk;
+
+  /// Describes this call to the user.
+  ToolActionSummary describe(JsonMap arguments);
+
+  /// Runs the tool. [arguments] were checked against the schema's required keys
+  /// and top-level types. Expected failures are returned as an error result;
+  /// exceptions are turned into one, with a generic text.
+  Future<ToolResult> run(JsonMap arguments, ToolContext context);
+}

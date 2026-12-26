@@ -1,0 +1,2 @@
+/// See pubspec.yaml.
+library;

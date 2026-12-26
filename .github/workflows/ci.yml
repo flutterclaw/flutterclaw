@@ -1,0 +1,81 @@
+name: ci
+
+on:
+  push:
+    branches: [master, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: Dart packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - run: dart run tool/check_packages.dart
+
+  app:
+    name: App analysis and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib test
+      - run: flutter test --no-pub
+
+  android:
+    name: Android build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: ./.github/actions/setup-flutter
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - run: flutter build apk --debug --no-pub --target-platform android-arm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flutterclaw-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+
+  ios:
+    name: iOS build
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          xcodebuild -version
+          sw_vers
+          ls -d /Applications/Xcode*.app
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter build ios --simulator --debug --no-codesign --no-pub
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-generated-files
+          path: |
+            ios/Podfile.lock
+            ios/Runner.xcodeproj/project.pbxproj
+          if-no-files-found: ignore
+          retention-days: 7

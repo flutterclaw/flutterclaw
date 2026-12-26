@@ -1,0 +1,75 @@
+import 'package:meta/meta.dart';
+
+/// Why a model call failed. The reason decides what happens next; see
+/// `docs/architecture/runtime.md`.
+enum LlmFailure {
+  auth,
+  authPermanent,
+  billing,
+  rateLimit,
+  upstreamRateLimit,
+  upstreamBlocked,
+  regionBlocked,
+  overloaded,
+  serverError,
+  timeout,
+  network,
+  tls,
+  contextOverflow,
+  payloadTooLarge,
+  imageTooLarge,
+  imageCorrupt,
+  modelNotFound,
+  modelEntitlement,
+  dataPolicy,
+  contentPolicy,
+  formatError,
+  replayInvalid,
+  reasoningMandatory,
+  incompleteResponse,
+  notConfigured,
+  cancelled,
+  unknown,
+}
+
+/// A model call that failed for good, after retries and fallbacks.
+@immutable
+final class LlmException implements Exception {
+  const LlmException(
+    this.failure,
+    this.message, {
+    this.provider,
+    this.model,
+    this.status,
+    this.code,
+    this.retryAfter,
+    this.partialText = '',
+  });
+
+  final LlmFailure failure;
+
+  /// Safe to show: secrets are redacted and provider HTML is stripped. In
+  /// English; the UI prefers its own localized text for a known [failure].
+  final String message;
+  final String? provider;
+  final String? model;
+
+  /// HTTP status, when there was a response.
+  final int? status;
+
+  /// The provider's own error code.
+  final String? code;
+
+  /// When the provider said it can be tried again.
+  final Duration? retryAfter;
+
+  /// Text already streamed to the user before the failure. The runtime keeps
+  /// it instead of silently starting over.
+  final String partialText;
+
+  bool get isCancelled => failure == LlmFailure.cancelled;
+
+  @override
+  String toString() =>
+      'LlmException(${failure.name}${status == null ? '' : ' $status'}): $message';
+}

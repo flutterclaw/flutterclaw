@@ -1,0 +1,236 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:meta/meta.dart';
+
+import 'tool.dart';
+
+/// What the runtime needs from the platform it runs on.
+///
+/// The runtime lives in its own isolate and has no access to Flutter plugins.
+/// In the app these calls cross to the main isolate; in the headless gateway
+/// and in tests they are plain Dart.
+abstract interface class HostServices {
+  SecretStore get secrets;
+
+  /// Tools implemented with platform APIs: calendar, contacts, camera…
+  HostToolProvider get tools;
+
+  /// The Linux sandbox. Null where there is none, as on iOS.
+  ShellExecutor? get shell;
+  WorkLeases get leases;
+  WakeScheduler get wakes;
+  HostNotifier get notifier;
+
+  /// Latest known state of the phone. Reading it costs nothing.
+  DeviceStatus get status;
+
+  /// Emits when [status] changes.
+  Stream<DeviceStatus> get statusChanges;
+}
+
+/// Keychain or Keystore.
+abstract interface class SecretStore {
+  Future<String?> read(String name);
+
+  Future<void> write(String name, String value);
+
+  Future<void> delete(String name);
+}
+
+/// Runs the tools the platform side registered.
+abstract interface class HostToolProvider {
+  /// Tools that exist on this phone and OS version, whether or not their
+  /// permission has been granted.
+  List<HostTool> get tools;
+
+  /// Emits when [tools] or their availability change.
+  Stream<void> get changes;
+
+  Future<ToolResult> run(HostToolCall call);
+}
+
+@immutable
+final class HostTool {
+  const HostTool({
+    required this.descriptor,
+    this.isAvailable = true,
+    this.unavailableReason,
+  });
+
+  final ToolDescriptor descriptor;
+  final bool isAvailable;
+  final String? unavailableReason;
+}
+
+@immutable
+final class HostToolCall {
+  const HostToolCall({
+    required this.name,
+    required this.arguments,
+    required this.context,
+  });
+
+  final String name;
+  final JsonMap arguments;
+  final ToolContext context;
+}
+
+@immutable
+final class ShellCommand {
+  const ShellCommand({
+    required this.command,
+    this.workingDirectory,
+    this.environment = const {},
+    this.stdin,
+    this.timeout = const Duration(minutes: 3),
+    this.isLoginShell = false,
+    this.maxOutputBytes = 1 << 20,
+  });
+
+  /// Script for `bash -c`.
+  final String command;
+
+  /// Path inside the sandbox.
+  final String? workingDirectory;
+  final Map<String, String> environment;
+  final List<int>? stdin;
+  final Duration timeout;
+  final bool isLoginShell;
+
+  /// The end of the output is kept.
+  final int maxOutputBytes;
+}
+
+@immutable
+final class ShellResult {
+  const ShellResult({
+    required this.output,
+    required this.exitCode,
+    this.wasTruncated = false,
+  });
+
+  /// stdout and stderr interleaved, byte for byte.
+  final List<int> output;
+
+  /// 124 after a timeout and 130 after a cancellation, as in Hermes.
+  final int exitCode;
+  final bool wasTruncated;
+}
+
+abstract interface class ShellExecutor {
+  /// Whether commands can run now, without installing anything.
+  bool get isReady;
+
+  Future<ShellResult> run(
+    ShellCommand command, {
+    required CancelToken cancel,
+    void Function(List<int> chunk)? onOutput,
+  });
+}
+
+/// Reasons to keep the processor awake.
+enum WorkKind { turn, toolProcess, transfer }
+
+/// Permission to keep working while the screen is off.
+///
+/// Leases are the only path to a wake lock or an iOS background task. The
+/// platform side ends them after a time limit, so a crash cannot leak one.
+abstract interface class WorkLeases {
+  Future<WorkLease> acquire(WorkKind kind);
+}
+
+abstract interface class WorkLease {
+  /// Completes when the OS withdraws the permission early; the work must then
+  /// save its state and stop.
+  Future<void> get expired;
+
+  Future<void> release();
+}
+
+/// One alarm for everything the runtime wants to do later.
+abstract interface class WakeScheduler {
+  /// Asks to be woken at [at], replacing the previous request. Null cancels it.
+  /// The OS may wake us later, and on iOS much later, than asked.
+  Future<void> schedule(DateTime? at, {required bool exact});
+
+  /// Emits when the process was woken, for whatever reason.
+  Stream<void> get wakes;
+}
+
+enum NoticeKind { approval, question, reply, failure, routine }
+
+@immutable
+final class HostNotice {
+  const HostNotice({
+    required this.kind,
+    required this.id,
+    required this.agentId,
+    required this.title,
+    required this.body,
+    this.sessionId,
+    this.promptId,
+  });
+
+  final NoticeKind kind;
+
+  /// A later notice with the same id replaces this one.
+  final String id;
+  final String agentId;
+  final String? sessionId;
+  final String? promptId;
+  final String title;
+  final String body;
+}
+
+abstract interface class HostNotifier {
+  void show(HostNotice notice);
+
+  void dismiss(String id);
+}
+
+enum ThermalLevel { nominal, fair, serious, critical }
+
+/// Measured state of the phone. Unknown values are null, never guessed.
+@immutable
+final class DeviceStatus {
+  const DeviceStatus({
+    this.deviceName = '',
+    this.model = '',
+    this.platform = '',
+    this.osVersion = '',
+    this.appVersion = '',
+    this.timeZone,
+    this.locale,
+    this.batteryPercent,
+    this.isCharging,
+    this.isLowPowerMode = false,
+    this.thermal = ThermalLevel.nominal,
+    this.isOnline = true,
+    this.isMetered = false,
+    this.isForeground = true,
+  });
+
+  final String deviceName;
+  final String model;
+
+  /// `ios` or `android`; `linux` and the like for the headless gateway.
+  final String platform;
+  final String osVersion;
+  final String appVersion;
+
+  /// IANA name.
+  final String? timeZone;
+
+  /// BCP 47 tag of the language the user reads.
+  final String? locale;
+  final int? batteryPercent;
+  final bool? isCharging;
+  final bool isLowPowerMode;
+  final ThermalLevel thermal;
+  final bool isOnline;
+  final bool isMetered;
+
+  /// Whether the app is on screen.
+  final bool isForeground;
+}

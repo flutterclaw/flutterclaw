@@ -1,0 +1,200 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:test/test.dart';
+
+JsonRpcPeer _peer(
+  MessageSocket socket, {
+  RpcRequestHandler? onRequest,
+  RpcNotificationHandler? onNotification,
+  String idPrefix = 'r',
+}) => JsonRpcPeer(
+  socket,
+  idPrefix: idPrefix,
+  onRequest:
+      onRequest ??
+      (method, params) => throw RpcError(
+        RpcError.methodNotFoundCode,
+        'Method not found: $method',
+      ),
+  onNotification: onNotification ?? (_, _) {},
+);
+
+void main() {
+  group('JsonRpcPeer', () {
+    test('requests work in both directions, out of order', () async {
+      final pair = MessageSocketPair();
+      final server = _peer(
+        pair.server,
+        idPrefix: 'srq-',
+        onRequest: (method, params) async {
+          await Future<void>.delayed(
+            Duration(milliseconds: params.integer('ms')!),
+          );
+          return {'echo': method};
+        },
+      );
+      final client = _peer(
+        pair.client,
+        onRequest: (method, _) => {'from': 'client'},
+      );
+      final slow = client.call('slow', {'ms': 20});
+      final fast = client.call('fast', {'ms': 0});
+      expect(await fast, {'echo': 'fast'});
+      expect(await slow, {'echo': 'slow'});
+      expect(await server.call('ask'), {'from': 'client'});
+      await client.close();
+    });
+
+    test('ids are echoed with their JSON type', () async {
+      final pair = MessageSocketPair();
+      _peer(pair.server, onRequest: (_, _) => true);
+      final replies = <Object?>[];
+      pair.client.messages.map(jsonDecode).listen(replies.add);
+      pair.client
+        ..send('{"jsonrpc":"2.0","id":1,"method":"m"}')
+        ..send('{"jsonrpc":"2.0","id":"1","method":"m","params":{}}')
+        ..send('{"jsonrpc":"2.0","id":2,"method":"m","params":[1]}')
+        ..send('not json');
+      await pumpEventQueue();
+      final errors = {
+        for (final reply in replies.map((r) => asJsonMap(r)!))
+          reply['id']: reply.object('error')?.integer('code'),
+      };
+      expect(errors, {1: null, '1': null, 2: -32602, null: -32700});
+    });
+
+    test(
+      'errors carry the reason; a handler crash does not leak details',
+      () async {
+        final pair = MessageSocketPair();
+        _peer(
+          pair.server,
+          onRequest: (method, _) => method == 'refuse'
+              ? throw const RpcError(
+                  4001,
+                  'not_found',
+                  data: {'reason': 'not_found'},
+                )
+              : throw StateError('secret path /data/user/0'),
+        );
+        final client = _peer(pair.client);
+        await expectLater(
+          client.call('refuse'),
+          throwsA(
+            isA<RpcError>().having((e) => e.reason, 'reason', 'not_found'),
+          ),
+        );
+        await expectLater(
+          client.call('crash'),
+          throwsA(
+            isA<RpcError>()
+                .having((e) => e.code, 'code', -32603)
+                .having((e) => e.message, 'message', isNot(contains('/data'))),
+          ),
+        );
+      },
+    );
+
+    test('timeouts and closed connections fail the pending requests', () async {
+      final pair = MessageSocketPair();
+      _peer(pair.server, onRequest: (_, _) => Completer<Object?>().future);
+      final client = _peer(pair.client);
+      await expectLater(
+        client.call('never', {}, const Duration(milliseconds: 10)),
+        throwsA(isA<TimeoutException>()),
+      );
+      final pending = client.call('never');
+      await pair.server.close(4401, 'unauthorized');
+      await expectLater(
+        pending,
+        throwsA(
+          isA<RpcConnectionClosed>().having((e) => e.close.code, 'code', 4401),
+        ),
+      );
+      await expectLater(client.call('x'), throwsA(isA<RpcConnectionClosed>()));
+      expect(client.pendingCount, 0);
+    });
+  });
+
+  group('IoMessageSocket', () {
+    late HttpServer server;
+    final accepted = StreamController<MessageSocket>();
+    setUpAll(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        // The client side closes it.
+        // ignore: close_sinks
+        final ws = await WebSocketTransformer.upgrade(
+          request,
+          protocolSelector: (offered) => offered.contains('hermes-gateway-v1')
+              ? 'hermes-gateway-v1'
+              : null,
+        );
+        accepted.add(IoMessageSocket(ws));
+      });
+    });
+    tearDownAll(() async {
+      await server.close(force: true);
+      // Not awaited: nobody is listening any more, so it would never finish.
+      unawaited(accepted.close());
+    });
+
+    test(
+      'negotiates a subprotocol, reads binary JSON and reports the close',
+      () async {
+        final incoming = StreamIterator(accepted.stream);
+        final client = await IoMessageSocket.connect(
+          Uri.parse('ws://127.0.0.1:${server.port}/api/ws'),
+          protocols: ['hermes-gateway-v1', 'hermes-gateway-ticket.abc'],
+        );
+        await incoming.moveNext();
+        final peer = incoming.current;
+        expect(client.protocol, 'hermes-gateway-v1');
+        client.send('héllo');
+        expect(await peer.messages.first, 'héllo');
+        await peer.close(4401, 'x' * 300);
+        final close = await client.done;
+        expect(close.code, 4401);
+        expect(close.reason.length, lessThanOrEqualTo(123));
+        expect(client.isOpen, isFalse);
+        client.send('ignored');
+        await client.close();
+      },
+    );
+  });
+
+  test('IsolateLink carries several sockets between isolates', () async {
+    final link = IsolateLink.listen();
+    final early = link.open('early')..send('sent before the link was ready');
+    final isolate = await Isolate.spawn(_echoIsolate, link.sendPort);
+    await link.ready;
+    final gateway = link.open('gateway');
+    gateway
+      ..send('one')
+      ..send('two');
+    expect(await early.messages.first, 'early:sent before the link was ready');
+    expect(await gateway.messages.take(2).toList(), [
+      'gateway:one',
+      'gateway:two',
+    ]);
+    final fromPeer = await link.incoming.first;
+    expect(fromPeer.name, 'host');
+    expect(await fromPeer.messages.first, 'hello from the isolate');
+    await gateway.close(1000, 'done');
+    expect((await gateway.done).code, 1000);
+    await link.close();
+    isolate.kill();
+  });
+}
+
+void _echoIsolate(SendPort port) {
+  final link = IsolateLink.attach(port);
+  link.open('host').send('hello from the isolate');
+  link.incoming.listen((socket) {
+    socket.messages.listen((text) => socket.send('${socket.name}:$text'));
+  });
+}

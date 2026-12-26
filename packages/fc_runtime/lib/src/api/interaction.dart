@@ -1,0 +1,118 @@
+import 'package:meta/meta.dart';
+
+import 'tool.dart';
+
+enum ApprovalChoice {
+  once,
+  session,
+  always,
+  deny;
+
+  static ApprovalChoice? tryParse(String text) {
+    for (final choice in values) {
+      if (choice.name == text) return choice;
+    }
+    return null;
+  }
+}
+
+/// Something the agent waits for. Every client attached to the session sees it
+/// and the first answer wins.
+@immutable
+sealed class OpenPrompt {
+  const OpenPrompt({
+    required this.id,
+    required this.sessionId,
+    required this.agentId,
+    required this.generation,
+    required this.createdAt,
+    this.deadline,
+  });
+
+  final String id;
+  final String sessionId;
+  final String agentId;
+  final int generation;
+  final DateTime createdAt;
+
+  /// When the runtime stops waiting: an approval is then denied, a question
+  /// left unanswered.
+  final DateTime? deadline;
+}
+
+/// The agent wants to do something the user must allow.
+final class ApprovalPrompt extends OpenPrompt {
+  const ApprovalPrompt({
+    required super.id,
+    required super.sessionId,
+    required super.agentId,
+    required super.generation,
+    required super.createdAt,
+    required this.toolName,
+    required this.action,
+    required this.explanation,
+    required this.risk,
+    required this.choices,
+    super.deadline,
+    this.toolCallId,
+    this.scopeLabel,
+  });
+
+  final String toolName;
+  final String? toolCallId;
+
+  /// Exactly what will happen: the command, the recipient and text, the URL.
+  /// Built by the tool from its arguments, never by the model.
+  final String action;
+
+  /// One sentence on why it needs approval.
+  final String explanation;
+  final ToolRisk risk;
+
+  /// Always holds [ApprovalChoice.once] and [ApprovalChoice.deny].
+  final List<ApprovalChoice> choices;
+
+  /// What "session" and "always" would cover, such as "git commands in this
+  /// workspace".
+  final String? scopeLabel;
+}
+
+@immutable
+final class ClarifyQuestion {
+  const ClarifyQuestion({
+    required this.id,
+    required this.text,
+    this.choices = const [],
+    this.allowsSeveral = false,
+  });
+
+  final String id;
+  final String text;
+  final List<String> choices;
+  final bool allowsSeveral;
+}
+
+/// The agent asks the user something.
+final class ClarifyPrompt extends OpenPrompt {
+  const ClarifyPrompt({
+    required super.id,
+    required super.sessionId,
+    required super.agentId,
+    required super.generation,
+    required super.createdAt,
+    required this.questions,
+    super.deadline,
+  });
+
+  final List<ClarifyQuestion> questions;
+}
+
+enum PromptSettledBy { answer, timeout, stop, policy }
+
+/// Result of answering an [OpenPrompt].
+enum AnswerStatus {
+  resolved,
+
+  /// Somebody else, or the deadline, was faster. Not an error.
+  alreadyResolved,
+}

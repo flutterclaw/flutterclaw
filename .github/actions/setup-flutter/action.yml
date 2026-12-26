@@ -1,0 +1,33 @@
+name: Set up Flutter
+description: Installs the Flutter version named in .flutter-version and resolves the workspace.
+
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "flutter=$(cat .flutter-version)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ~/flutter-sdk
+          ~/.pub-cache
+        key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.flutter }}-${{ hashFiles('pubspec.lock') }}
+        restore-keys: |
+          flutter-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.flutter }}-
+
+    - shell: bash
+      env:
+        FLUTTER_VERSION: ${{ steps.version.outputs.flutter }}
+      run: |
+        if [ ! -x ~/flutter-sdk/bin/flutter ]; then
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git ~/flutter-sdk
+        fi
+        echo "$HOME/flutter-sdk/bin" >> "$GITHUB_PATH"
+        ~/flutter-sdk/bin/flutter config --no-analytics --no-cli-animations
+        ~/flutter-sdk/bin/flutter --version
+
+    - shell: bash
+      run: flutter pub get --enforce-lockfile

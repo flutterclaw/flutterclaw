@@ -1,0 +1,471 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:meta/meta.dart';
+
+import 'interaction.dart';
+import 'prompt.dart';
+import 'session.dart';
+import 'tool.dart';
+
+/// Something that happened in the runtime.
+///
+/// Events are delivered synchronously and in order on one broadcast stream.
+/// [cursor] increases by one per event for as long as the process lives. The
+/// gateway numbers events per session for its own clients.
+///
+/// The order within a turn is: [SessionStateChanged] (queued), the same again
+/// (started), [TurnStarted], then text, reasoning, tools and prompts as they
+/// come, exactly one [TurnCompleted], and [SessionStateChanged] (idle).
+@immutable
+sealed class RuntimeEvent {
+  const RuntimeEvent({
+    required this.cursor,
+    required this.at,
+    required this.agentId,
+    this.sessionId,
+  });
+
+  final int cursor;
+  final DateTime at;
+  final String agentId;
+
+  /// Null for events about the runtime as a whole.
+  final String? sessionId;
+}
+
+/// An event of a running turn.
+@immutable
+sealed class TurnEvent extends RuntimeEvent {
+  const TurnEvent({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.turnId,
+    required this.admissionId,
+    required this.generation,
+  });
+
+  @override
+  String get sessionId => super.sessionId!;
+
+  final String turnId;
+  final String admissionId;
+  final int generation;
+}
+
+/// The queue or the running state of a session changed.
+final class SessionStateChanged extends RuntimeEvent {
+  const SessionStateChanged({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.session,
+    required this.pending,
+    required this.queueHeld,
+  });
+
+  final SessionRecord session;
+  final List<Admission> pending;
+  final bool queueHeld;
+}
+
+final class SessionCreated extends RuntimeEvent {
+  const SessionCreated({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.session,
+  });
+
+  final SessionRecord session;
+}
+
+/// A mutation was applied.
+final class SessionMutated extends RuntimeEvent {
+  const SessionMutated({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.receipt,
+    this.session,
+  });
+
+  final MutationReceipt receipt;
+
+  /// The session after the change; null if it was deleted.
+  final SessionRecord? session;
+}
+
+/// The runtime gave a session a title.
+final class SessionTitled extends RuntimeEvent {
+  const SessionTitled({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.title,
+  });
+
+  final String title;
+}
+
+final class TurnStarted extends TurnEvent {
+  const TurnStarted({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.submissionId,
+    required this.text,
+    required this.attachments,
+    required this.isHidden,
+    this.userMessageId,
+  });
+
+  final String submissionId;
+  final String text;
+  final List<Attachment> attachments;
+  final bool isHidden;
+  final int? userMessageId;
+}
+
+/// Replaces the status line of the turn. An empty text clears it.
+final class TurnStatusChanged extends TurnEvent {
+  const TurnStatusChanged({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.kind,
+    required this.text,
+  });
+
+  /// `thinking`, `retrying`, `fallback`, `compacting`, `waiting_network`…
+  final String kind;
+
+  /// In English, for clients without a translation of [kind].
+  final String text;
+}
+
+/// Text to append.
+///
+/// The visible reply is a list of segments separated by tool calls. [offset] is
+/// the position in the segment in UTF-16 code units, which is what Dart and
+/// JavaScript use, so a client can drop a chunk it already has.
+final class TextStreamed extends TurnEvent {
+  const TextStreamed({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.text,
+    required this.segment,
+    required this.offset,
+  });
+
+  final String text;
+  final int segment;
+  final int offset;
+}
+
+/// A segment is final because a tool call follows it.
+final class SegmentSealed extends TurnEvent {
+  const SegmentSealed({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.segment,
+    required this.text,
+  });
+
+  final int segment;
+  final String text;
+}
+
+/// Reasoning to append.
+final class ReasoningStreamed extends TurnEvent {
+  const ReasoningStreamed({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.text,
+  });
+
+  final String text;
+}
+
+/// The model is writing a call to [toolName].
+final class ToolCallDrafted extends TurnEvent {
+  const ToolCallDrafted({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.toolName,
+  });
+
+  final String toolName;
+}
+
+final class ToolStarted extends TurnEvent {
+  const ToolStarted({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.callId,
+    required this.toolName,
+    required this.arguments,
+    required this.summary,
+  });
+
+  final String callId;
+  final String toolName;
+  final JsonMap arguments;
+
+  /// One line about the call, at most 80 characters.
+  final String summary;
+}
+
+final class ToolProgressed extends TurnEvent {
+  const ToolProgressed({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.callId,
+    required this.toolName,
+    required this.progress,
+  });
+
+  final String callId;
+  final String toolName;
+  final ToolProgress progress;
+}
+
+final class ToolCompleted extends TurnEvent {
+  const ToolCompleted({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.callId,
+    required this.toolName,
+    required this.arguments,
+    required this.result,
+    required this.duration,
+    this.messageId,
+  });
+
+  final String callId;
+  final String toolName;
+  final JsonMap arguments;
+  final ToolResult result;
+  final Duration duration;
+  final int? messageId;
+}
+
+final class TodosChanged extends TurnEvent {
+  const TodosChanged({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.todos,
+    required this.revision,
+  });
+
+  final List<TodoItem> todos;
+  final int revision;
+}
+
+/// Token use after a model call.
+final class UsageChanged extends TurnEvent {
+  const UsageChanged({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.model,
+    required this.turnUsage,
+    required this.contextTokens,
+    required this.contextWindow,
+  });
+
+  final ModelRef model;
+  final LlmUsage turnUsage;
+  final int contextTokens;
+  final int contextWindow;
+}
+
+/// The agent waits for the user.
+final class PromptOpened extends RuntimeEvent {
+  const PromptOpened({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.prompt,
+  });
+
+  final OpenPrompt prompt;
+}
+
+/// The wait is over, whoever ended it. Every client must close its dialog.
+final class PromptSettled extends RuntimeEvent {
+  const PromptSettled({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.prompt,
+    required this.by,
+    this.choice,
+    this.answeredBy,
+  });
+
+  final OpenPrompt prompt;
+  final PromptSettledBy by;
+  final ApprovalChoice? choice;
+
+  /// Label of the client that answered.
+  final String? answeredBy;
+}
+
+enum TurnStatus { complete, interrupted, error }
+
+/// The end of a turn. Sent exactly once, whatever happened.
+final class TurnCompleted extends TurnEvent {
+  const TurnCompleted({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.submissionId,
+    required this.status,
+    required this.text,
+    required this.usage,
+    required this.messageIds,
+    required this.duration,
+    this.model,
+    this.reasoning = '',
+    this.media = const [],
+    this.userMessageId,
+    this.replyMessageId,
+    this.failure,
+    this.isSilent = false,
+  });
+
+  final String submissionId;
+  final TurnStatus status;
+
+  /// The final segment of the reply, or what had been streamed of it.
+  final String text;
+  final String reasoning;
+  final List<MediaPart> media;
+  final ModelRef? model;
+  final LlmUsage usage;
+
+  /// Row ids the turn stored, in order.
+  final List<int> messageIds;
+  final int? userMessageId;
+  final int? replyMessageId;
+  final Duration duration;
+
+  /// Set when [status] is `error`.
+  final LlmException? failure;
+
+  /// The agent chose not to answer, or the turn was machinery. Do not notify.
+  final bool isSilent;
+}
+
+/// A subagent started, reported something or finished.
+final class SubagentChanged extends RuntimeEvent {
+  const SubagentChanged({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required String super.sessionId,
+    required this.subagentId,
+    required this.goal,
+    required this.status,
+    this.childSessionId,
+    this.text,
+  });
+
+  final String subagentId;
+  final String goal;
+
+  /// `queued`, `running`, `completed`, `failed`, `interrupted`.
+  final String status;
+  final String? childSessionId;
+  final String? text;
+}
+
+/// Parts of the runtime a client may be listing.
+enum Catalog {
+  sessions,
+  agents,
+  models,
+  tools,
+  skills,
+  cron,
+  channels,
+  memory,
+  config,
+}
+
+/// A list changed; clients that show it should read it again.
+final class CatalogChanged extends RuntimeEvent {
+  const CatalogChanged({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required this.catalog,
+    super.sessionId,
+  });
+
+  final Catalog catalog;
+}
