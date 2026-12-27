@@ -20,8 +20,6 @@ jobs:
     name: "iOS: tour"
     runs-on: macos-26
     timeout-minutes: 60
-    concurrency:
-      group: ${{ github.workflow }}-ios-tour-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
@@ -41,8 +39,6 @@ jobs:
     name: "iOS: app"
     runs-on: macos-26
     timeout-minutes: 60
-    concurrency:
-      group: ${{ github.workflow }}-ios-app-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
@@ -59,8 +55,6 @@ jobs:
     name: "Android: tour"
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    concurrency:
-      group: ${{ github.workflow }}-android-tour-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -91,8 +85,6 @@ jobs:
     name: "Android: app"
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    concurrency:
-      group: ${{ github.workflow }}-android-app-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
