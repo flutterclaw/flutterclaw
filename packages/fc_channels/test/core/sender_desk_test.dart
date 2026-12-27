@@ -4,6 +4,7 @@ import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/src/core/sender_desk.dart';
 import 'package:fc_channels/testing.dart';
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
@@ -29,6 +30,36 @@ void main() {
 
   String? knock(String from, {String? group, String text = 'Hello'}) =>
       desk.knock(source.message(text, from: from, group: group));
+
+  group('the owner', () {
+    Iterable<HostNotice> notices() => phone.host.notifier.visible.values;
+
+    test('is told once about somebody new, without what they wrote', () async {
+      knock('eve', text: 'Buy now');
+      clock.advance(const Duration(days: 2));
+      knock('eve', text: 'Buy now');
+      final notice = notices().single;
+      expect(notice.kind, NoticeKind.sender);
+      expect(notice.body, 'Somebody new wrote to the agent on telegram.');
+      expect('${notice.title} ${notice.body}', isNot(contains('Buy')));
+      expect(phone.host.notifier.history, hasLength(1));
+      await desk.decide(desk.requests.single.id, allow: false);
+      expect(notices(), isEmpty);
+      knock('eve');
+      expect(notices(), isEmpty);
+    });
+
+    test('is not told any more when the request is over', () {
+      knock('eve');
+      knock('ana', group: 'g');
+      expect(notices(), hasLength(2));
+      clock.advance(SenderDesk.keepRequest);
+      knock('ben');
+      expect(notices(), hasLength(1));
+      desk.clear();
+      expect(notices(), isEmpty);
+    });
+  });
 
   test('answers a stranger once a day, with the same code', () {
     final first = knock('eve');

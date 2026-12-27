@@ -118,11 +118,24 @@ final class HermesSubmitResult {
 
 /// Whether a correction reached the running turn.
 final class HermesCorrection {
-  const HermesCorrection({required this.delivered, this.status, this.reason});
+  const HermesCorrection({
+    required this.delivered,
+    this.mayHaveArrived = false,
+    this.status,
+    this.reason,
+    this.submissionId,
+  });
 
   /// False if the turn had already ended or cannot take corrections: send the
-  /// text as a prompt instead.
+  /// text as a prompt instead, unless it [mayHaveArrived].
   final bool delivered;
+
+  /// It was refused, but the server does not say that no agent ever saw it.
+  /// Sending the text again could say it twice.
+  final bool mayHaveArrived;
   final String? status;
   final String? reason;
+
+  /// The submission id with which the server stores the text.
+  final String? submissionId;
 }

@@ -145,7 +145,8 @@ final class SkillsListTool extends Tool {
 }
 
 /// `skill_manage`: the agent writes down how to do a kind of task.
-final class SkillManageTool extends Tool implements OwnerOnly {
+final class SkillManageTool extends Tool
+    implements OwnerOnly, WritesStandingText {
   SkillManageTool(this._kernel, this._states);
 
   final Kernel _kernel;
@@ -204,26 +205,32 @@ final class SkillManageTool extends Tool implements OwnerOnly {
   );
 
   @override
+  bool writesStandingText(JsonMap arguments, ToolContext context) => true;
+
+  @override
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
     action: arguments.objects('operations').map(_shown).join('\n'),
     explanation: 'Changes the skills of the agent.',
     scope: 'skills',
     scopeLabel: 'changing its skills',
+    facts: ActionFacts(
+      operation: commonAction(arguments.objects('operations')),
+      path: {
+        for (final operation in arguments.objects('operations'))
+          _pathOf(operation),
+      }.join(', '),
+    ),
   );
 
+  static String _pathOf(JsonMap operation) =>
+      [operation.str('name') ?? '', ?operation.text('file_path')].join('/');
+
   static String _shown(JsonMap operation) => [
-    oneLine(
-      [
-        operation.str('action') ?? '',
-        [operation.str('name') ?? '', ?operation.text('file_path')].join('/'),
-      ].join(' '),
-      300,
-    ),
+    oneLine([operation.str('action') ?? '', _pathOf(operation)].join(' '), 300),
     for (final key in const [
       'old_string', 'new_string', 'content', 'file_content', //
     ])
-      if (operation.text(key) case final text?)
-        '$key:\n${middleCut(text, 2000)}',
+      if (operation.text(key) case final text?) '$key: ${movedIn(text)}',
   ].join('\n');
 
   @override

@@ -175,7 +175,13 @@ extension PhoneAccess on Phone {
     switch (state) {
       case PermissionState.granted || PermissionState.limited:
         return;
-      case PermissionState.notAsked || PermissionState.denied:
+      case PermissionState.notAsked:
+        throw PhoneUnavailable(
+          Obstacle.dismissed,
+          'The phone asked the user whether the app may use ${ability.words}, '
+          'and got no answer. Ask them before you try again.',
+        );
+      case PermissionState.denied:
         throw PhoneUnavailable(
           Obstacle.notAllowed,
           'The user does not allow the app to use ${ability.words}. They can '

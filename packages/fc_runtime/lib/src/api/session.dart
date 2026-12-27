@@ -65,7 +65,7 @@ final class SessionRecord {
   /// Origin of the conversation; see [SessionSource].
   final String source;
 
-  /// Routing key in OpenClaw form, such as `agent:main:telegram:direct:42`.
+  /// Routing key in OpenClaw form, such as `agent:default:telegram:direct:42`.
   /// Null for chats that only have an id.
   final String? key;
   final String? title;

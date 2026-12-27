@@ -28,6 +28,7 @@ final class SessionStream {
     _text = DeltaJoiner(
       (delta) =>
           _send('assistant.delta', {'message_id': _messageId, 'delta': delta}),
+      window: _runtime.energy.state.limits.textInterval,
     );
   }
 

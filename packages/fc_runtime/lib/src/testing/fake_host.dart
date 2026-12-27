@@ -103,6 +103,36 @@ final class FakeHostTools implements HostToolProvider {
     calls.add(call);
     return handler(call);
   }
+
+  /// Calls that had to be described so far.
+  final List<HostToolCall> described = [];
+
+  /// Describes a call. The default shows the arguments, and an "always" covers
+  /// the action.
+  Future<ToolActionSummary> Function(HostToolCall call) describer =
+      (call) async {
+        final action = call.arguments.str('action');
+        final what = action == null ? call.name : '${call.name}: $action';
+        return ToolActionSummary(
+          action: '$what ${jsonEncode(call.arguments)}',
+          explanation: 'Uses the phone.',
+          scope: what,
+          scopeLabel: what,
+          facts: ActionFacts(operation: action),
+        );
+      };
+
+  @override
+  Future<ToolActionSummary> describe(HostToolCall call) {
+    described.add(call);
+    return describer(call);
+  }
+
+  /// Turns whose end was reported, in order.
+  final List<String> endedTurns = [];
+
+  @override
+  Future<void> turnEnded(String turnId) async => endedTurns.add(turnId);
 }
 
 /// A shell whose answers are written in the test.

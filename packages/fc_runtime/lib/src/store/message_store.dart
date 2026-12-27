@@ -116,6 +116,11 @@ final class MessageStore {
   final StateDb _db;
   final StoreCodec _codec;
 
+  /// What [history] read last. It is not kept from the garbage collector: a
+  /// long conversation takes megabytes.
+  ({String sessionId, int revision, WeakReference<List<HistoryRow>> rows})?
+  _lastHistory;
+
   /// Stores a message and brings the counters of its session up to date.
   /// Returns the row id.
   int append(String sessionId, MessageDraft draft) => _db.transaction(() {
@@ -261,14 +266,29 @@ INSERT INTO messages (
   }
 
   /// The messages the model still sees, oldest first.
-  List<HistoryRow> history(String sessionId, {int afterId = 0}) => [
-    for (final row in _db.select(
-      'SELECT * FROM messages WHERE session_id = ? AND active = 1 '
-      'AND id > ? ORDER BY $_order',
-      [sessionId, afterId],
-    ))
-      _historyRow(row),
-  ];
+  ///
+  /// Before every request it is asked for twice, to measure and to send. The
+  /// second time costs nothing, unless something was stored in between.
+  List<HistoryRow> history(String sessionId) {
+    if (_lastHistory case final last?
+        when last.sessionId == sessionId && last.revision == _db.revision) {
+      if (last.rows.target case final rows?) return rows;
+    }
+    final rows = List<HistoryRow>.unmodifiable([
+      for (final row in _db.select(
+        'SELECT * FROM messages WHERE session_id = ? AND active = 1 '
+        'ORDER BY $_order',
+        [sessionId],
+      ))
+        _historyRow(row),
+    ]);
+    _lastHistory = (
+      sessionId: sessionId,
+      revision: _db.revision,
+      rows: WeakReference(rows),
+    );
+    return rows;
+  }
 
   /// Every row a turn stored, oldest first.
   List<HistoryRow> ofTurn(String sessionId, String turnId) => [

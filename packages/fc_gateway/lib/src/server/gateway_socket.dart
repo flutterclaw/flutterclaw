@@ -39,6 +39,8 @@ final class GatewaySocket implements MessageSocket {
     );
   }
 
+  static const KeepAlive _keepAlive = KeepAlive();
+
   /// Completes the handshake of [request], which must be a valid upgrade; see
   /// [isUpgrade].
   static Future<GatewaySocket> accept(
@@ -62,6 +64,9 @@ final class GatewaySocket implements MessageSocket {
     response.headers.contentLength = 0;
     // ignore: close_sinks, the WebSocket owns it from here on.
     final wire = _MeteredSocket(await response.detachSocket(), quotaBytes);
+    // Finds out about clients that vanished without a word. The system knows
+    // that of a program on this phone.
+    final isWatched = peer.isLoopback || _keepAlive.applyTo(wire.inner);
     return GatewaySocket._(
       WebSocket.fromUpgradedSocket(
         wire,
@@ -70,7 +75,7 @@ final class GatewaySocket implements MessageSocket {
         // Compression costs CPU and 300 KB per connection.
         compression: CompressionOptions.compressionOff,
         maxPayloadLength: maxMessageBytes,
-      ),
+      )..pingInterval = isWatched ? null : _keepAlive.idle,
       wire,
       peer: peer,
       maxBufferedBytes: maxBufferedBytes,
@@ -135,10 +140,6 @@ final class GatewaySocket implements MessageSocket {
 
   /// The client signed in: it may now send as much as it likes.
   void liftQuota() => _wire.quota = null;
-
-  /// Sends protocol-level pings and drops the connection when they are not
-  /// answered. Off by default: every ping wakes the radio.
-  set pingInterval(Duration? interval) => _socket.pingInterval = interval;
 
   @override
   Stream<String> get messages => _incoming.stream;

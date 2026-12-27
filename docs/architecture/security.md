@@ -35,6 +35,9 @@ came through, and two permissions, *may approve* and *may administer*.
 - A subagent has the limits of the turn that started it and cannot start others.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files.
+- The tools of the phone work only for the owner, on any surface that is theirs, and
+  for routines. Other senders and peers get two of them at most, the state of the
+  phone and reading a PDF file, and groups get none.
 - Rules in `approvals.tools` can be stricter than this table or, for the owner's
   surfaces, looser. `deny` always wins.
 - Some commands never run, whatever the mode: recursive deletion of the root or
@@ -43,7 +46,8 @@ came through, and two permissions, *may approve* and *may administer*.
 ## Channels
 
 A channel starts closed. An unknown sender gets one short answer with a code, and
-the owner sees a request with the name and the first words. Nothing they write
+the owner sees a request with the name and the first words, as a notification of its
+own kind that no answer to an agent is mixed up with. Nothing they write
 reaches the model until the owner accepts them. Group messages are read only
 where the owner turned the group on, and by default only when the bot is
 addressed. The check is in one place, used by every channel, and an unknown
@@ -131,7 +135,16 @@ Web pages, e-mails, notifications, files from strangers and results of MCP
 servers can contain instructions. They are wrapped in a block that says so, and
 attempts to imitate our own markers inside them are neutralised. After untrusted
 text entered a turn, actions of the kind `outbound`, `control` and `spend` ask
-again even if a rule allowed them for the session.
+again even if a rule allowed them for the session. So does everything that would
+stay in later prompts: memory, skills, routines and the instructions in the
+workspace. A routine that read such text cannot change them, because nobody is there
+to ask. Messages of a group and what a client says the user has open count as text of
+others too.
+
+A request for permission is a target as well. Names from a calendar, a contact or a
+notification stand in quotes that they cannot close, further lines are moved in, and
+invisible characters are written out, so that no title can pass for a line of the
+app.
 
 Requests made by tools go through one client that resolves the address first and
 refuses loopback, private and link-local ranges and metadata endpoints, also after

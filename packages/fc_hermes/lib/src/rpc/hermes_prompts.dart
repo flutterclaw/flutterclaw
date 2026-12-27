@@ -26,7 +26,9 @@ final class HermesPrompts {
   /// transcript before repeating there.
   ///
   /// While a turn runs the prompt waits in line, unless [interruptAdmissionId]
-  /// names the running one, which is then stopped to make room.
+  /// names the running one, which is then stopped to make room. Nobody but the
+  /// agent sees one that [isHidden], and only the agent reads [forAgent], which
+  /// takes the place of the text for this turn.
   Future<HermesSubmitResult> submit(
     String sessionId,
     String text, {
@@ -36,6 +38,8 @@ final class HermesPrompts {
     String? interruptAdmissionId,
     String? goalResume,
     JsonMap? replyTo,
+    bool isHidden = false,
+    String? forAgent,
     CancelToken? cancel,
   }) async {
     final canonical = _connection.isCanonical;
@@ -50,6 +54,8 @@ final class HermesPrompts {
         if (canonical) ...{
           'submission_id': submissionId,
           'interrupt_admission_id': ?interruptAdmissionId,
+          if (isHidden) 'display_kind': 'hidden',
+          'api_text': ?forAgent,
           ..._attached(attachments),
           if (_connection.features.batchesClarify) 'clarify_batch': true,
         },
@@ -91,13 +97,13 @@ final class HermesPrompts {
   );
 
   /// Takes back a prompt that waits in line. Returns false if it has started
-  /// in the meantime.
+  /// in the meantime; most servers stop it then.
   Future<bool> cancelQueued(String sessionId, String admissionId) async {
     try {
-      await _canonical('prompt.cancel', sessionId, {
+      final receipt = await _canonical('prompt.cancel', sessionId, {
         'admission_id': admissionId,
       });
-      return true;
+      return receipt.integer('execution_generation') == null;
     } on RpcError catch (error) {
       if (error.reason == 'admission_started') return false;
       rethrow;
@@ -178,9 +184,15 @@ final class HermesPrompts {
         },
       );
       final status = answer.str('status');
+      final delivered = answer.boolean('delivered');
       return HermesCorrection(
-        delivered: status != 'rejected' && answer.boolean('delivered') != false,
+        delivered: status != 'rejected' && delivered != false,
+        mayHaveArrived:
+            _connection.isCanonical &&
+            status == 'rejected' &&
+            delivered == null,
         status: status,
+        submissionId: answer.text('submission_id'),
       );
     } on RpcError catch (error) {
       if (const {

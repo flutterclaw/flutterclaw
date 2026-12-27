@@ -56,6 +56,7 @@ final class ApprovalPrompt extends OpenPrompt {
     super.deadline,
     this.toolCallId,
     this.scopeLabel,
+    this.facts = const ActionFacts(),
   });
 
   final String toolName;
@@ -75,6 +76,9 @@ final class ApprovalPrompt extends OpenPrompt {
   /// What "session" and "always" would cover, such as "git commands in this
   /// workspace".
   final String? scopeLabel;
+
+  /// Parts of [action] by themselves, for clients that lay them out.
+  final ActionFacts facts;
 }
 
 @immutable

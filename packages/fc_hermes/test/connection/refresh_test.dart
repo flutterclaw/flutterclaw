@@ -40,6 +40,27 @@ void main() {
     });
   });
 
+  test('events that a snapshot does not know come after it', () async {
+    await Rig.run((rig) async {
+      final session = rig.server.addSession('a');
+      await rig.open('a');
+      rig.server.handlers['session.resume'] = (_) {
+        for (var i = 0; i < 3; i++) {
+          rig.server.publish(session, 'notice', {'message': '$i'});
+        }
+        return {
+          'session_id': 'a',
+          'messages_omitted': true,
+          'replay_epoch': session.epoch,
+          'last_sequence': 1,
+        };
+      };
+      await rig.open('a');
+      await rig.time.settle();
+      expect(rig.story('a'), ['snapshot 0', 1, 'snapshot 0', 2, 3]);
+    });
+  });
+
   test('a rewritten transcript that cannot be read now comes with the next '
       'connection', () async {
     await Rig.run((rig) async {

@@ -10,6 +10,7 @@ import 'session_feed.dart';
 final class SessionFeeds {
   SessionFeeds({
     this._veil = _unchanged,
+    this._window = SessionFeed.usualWindow,
     this.maxFeeds = 64,
     this.maxBytes = 8 << 20,
   });
@@ -18,6 +19,9 @@ final class SessionFeeds {
 
   /// Applied to everything that is sent.
   final String Function(String json) _veil;
+
+  /// How long text is collected before it is sent.
+  final Duration Function() _window;
 
   final int maxFeeds;
   final int maxBytes;
@@ -53,7 +57,12 @@ final class SessionFeeds {
   SessionFeed open(String sessionId) {
     final feed =
         _feeds.remove(sessionId) ??
-        SessionFeed(sessionId: sessionId, epoch: newUuidHex(), veil: _veil);
+        SessionFeed(
+          sessionId: sessionId,
+          epoch: newUuidHex(),
+          veil: _veil,
+          window: _window,
+        );
     _feeds[sessionId] = feed;
     if (_feeds.length > maxFeeds) {
       final idle = _feeds.values

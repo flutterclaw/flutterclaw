@@ -202,6 +202,56 @@ void main() {
     });
   });
 
+  group('a phone that has to save', () {
+    const saving = DeviceStatus(isLowPowerMode: true);
+    Future<void> look() => fixture.mcp.prepare('default', CancelToken.never);
+
+    test('does not refresh a list that is only old', () async {
+      final server = await FakeMcpServer.start('2026-07-28');
+      await add(server);
+      (fixture.kernel.host as FakeHost).status = saving;
+      fixture.clock.advance(const Duration(hours: 2));
+      await look();
+      expect(server.of('tools/list'), hasLength(1));
+      (fixture.kernel.host as FakeHost).status = const DeviceStatus();
+      await look();
+      expect(server.of('tools/list'), hasLength(2));
+    });
+
+    test('asks nobody without a network, and at once with it', () async {
+      final down = await FakeMcpServer.start('2026-07-28');
+      down.intercept = (request, _) async {
+        request.response.statusCode = 503;
+        await request.response.close();
+        return true;
+      };
+      fixture.mcp.start();
+      await add(down);
+      await fixture.kernel.config.patch({
+        'mcp_servers': {
+          'far': {'url': 'https://mcp.invalid/'},
+        },
+      });
+      (fixture.kernel.host as FakeHost).status = const DeviceStatus(
+        isOnline: false,
+      );
+      final attempts = down.seen.length;
+      await look();
+      expect(
+        fixture.mcp.servers.firstWhere((server) => server.name == 'far').state,
+        McpConnectionState.off,
+      );
+      expect(down.seen, hasLength(attempts));
+      await fixture.kernel.config.patch({
+        'mcp_servers': {'far': null},
+      });
+      down.intercept = null;
+      (fixture.kernel.host as FakeHost).status = const DeviceStatus();
+      await look();
+      expect(toolNames(), ['mcp_fake_echo']);
+    });
+  });
+
   group('failures', () {
     test('an error of the server keeps the connection', () async {
       final server = await FakeMcpServer.start('2025-11-25');

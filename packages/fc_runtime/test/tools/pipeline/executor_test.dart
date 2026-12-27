@@ -96,6 +96,35 @@ void main() {
       expect(order, ['ask', 'start', 'run']);
     });
 
+    test('of a batch reports the start again when that failed', () async {
+      final fake = tool('quick', (_, _) async => const ToolResult(text: 'x'));
+      var starts = 0;
+      final result = await fixture.call(
+        'tool_call',
+        {
+          'calls': [
+            for (var i = 0; i < 3; i++)
+              {
+                'name': 'quick',
+                'arguments': {'n': i},
+              },
+          ],
+        },
+        CallOptions(
+          sessionId: here.sessionId,
+          onStart: () {
+            if (++starts == 1) throw StateError('The database is busy');
+          },
+        ),
+      );
+      expect(starts, 2);
+      expect(result.text, contains('[1/3] quick (failed)'));
+      expect(fake.calls, [
+        {'n': 1},
+        {'n': 2},
+      ]);
+    });
+
     test('that throws becomes a result without secrets', () async {
       tool(
         'broken',

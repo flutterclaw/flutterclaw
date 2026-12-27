@@ -17,26 +17,29 @@ import 'personal/calendar_tool.dart';
 import 'personal/contacts_tool.dart';
 import 'personal/reminders_tool.dart';
 import 'phone_tool.dart';
+import 'web/web_addresses.dart';
 
 /// The tools about the phone and what is on it. Every one decides by the phone
 /// it is offered to whether it exists there.
-List<PhoneTool> deviceTools() => const [
-  CalendarTool(),
-  RemindersTool(),
-  ContactsTool(),
-  HealthTool(),
-  LocationTool(),
-  ActivityTool(),
-  CameraTool(),
-  FilesFromUserTool(),
-  PhoneStatusTool(),
-  ClipboardTool(),
-  ShareTool(),
-  OpenTool(),
-  ComposeTool(),
-  AlarmTool(),
-  NotificationsTool(),
-  MediaTool(),
-  SignalTool(),
-  RunShortcutTool(),
+///
+/// [addresses] decides what may be played from the web.
+List<PhoneTool> deviceTools({WebAddresses? addresses}) => [
+  const CalendarTool(),
+  const RemindersTool(),
+  const ContactsTool(),
+  const HealthTool(),
+  const LocationTool(),
+  const ActivityTool(),
+  const CameraTool(),
+  const FilesFromUserTool(),
+  const PhoneStatusTool(),
+  const ClipboardTool(),
+  const ShareTool(),
+  const OpenTool(),
+  const ComposeTool(),
+  const AlarmTool(),
+  const NotificationsTool(),
+  MediaTool(addresses: addresses),
+  const SignalTool(),
+  const RunShortcutTool(),
 ];

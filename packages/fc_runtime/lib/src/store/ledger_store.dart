@@ -341,10 +341,12 @@ ON CONFLICT (id) DO UPDATE SET name = excluded.name, prompt = excluded.prompt,
       cronJobFromRow(row),
   ];
 
-  /// When the next job is due.
-  DateTime? get nextRunAt => _db
+  /// When the next job is due, or the next one after [after].
+  DateTime? nextRunAt({DateTime? after}) => _db
       .selectOne(
-        "SELECT MIN(next_run_at) AS at FROM cron_jobs WHERE state = 'active'",
+        "SELECT MIN(next_run_at) AS at FROM cron_jobs WHERE state = 'active' "
+        'AND (?1 IS NULL OR next_run_at > ?1)',
+        [after?.epochSeconds],
       )
       ?.timeOrNull('at');
 
@@ -396,6 +398,14 @@ VALUES (?, ?, ?, ?, ?, 'running', ?)''',
     );
     return row == null ? null : cronRunFromRow(row);
   }
+
+  /// Whether a person started the run that uses this session, and not the time.
+  bool isStartedByHand(String sessionId) =>
+      _db.selectOne(
+        'SELECT 1 FROM cron_runs WHERE session_id = ? AND is_manual = 1',
+        [sessionId],
+      ) !=
+      null;
 
   void setRunSession(String id, String sessionId) => _db.run(
     'UPDATE cron_runs SET session_id = ? WHERE id = ?',

@@ -46,7 +46,8 @@ final class FakeContacts implements AddressBook {
       of: PhoneAbility.contacts,
     );
     final wanted = text.toLowerCase();
-    final digits = _digits(text);
+    // The 0 of long distance calls is not in a number with a country code.
+    final digits = _digits(text).replaceFirst(RegExp('^0+'), '');
     bool has(String? value) => value?.toLowerCase().contains(wanted) ?? false;
     final found = [
       for (final contact in all)

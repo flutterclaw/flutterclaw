@@ -8,6 +8,7 @@ import '../policy/session_state.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
+import '../tool_traits.dart';
 import 'content_type.dart';
 import 'edit/diff.dart';
 import 'edit/text_file.dart';
@@ -15,7 +16,8 @@ import 'syntax_check.dart';
 import 'workspace_files.dart';
 
 /// `write_file`: replaces a whole file.
-final class WriteFileTool extends Tool {
+final class WriteFileTool extends Tool
+    implements LooksUpCalls, WritesStandingText {
   WriteFileTool(this._states);
 
   static const int _maxBytes = 10 * 1024 * 1024;
@@ -55,7 +57,57 @@ final class WriteFileTool extends Tool {
     explanation: 'Writes a file in the workspace.',
     scope: 'files',
     scopeLabel: 'writing files in the workspace',
+    facts: ActionFacts(
+      path: arguments.str('path'),
+      content: arguments.text('content'),
+    ),
   );
+
+  @override
+  bool get looksUpScope => false;
+
+  @override
+  Future<ToolActionSummary> lookUp(
+    JsonMap arguments,
+    ToolContext context,
+  ) async {
+    final own = describe(arguments);
+    final content = arguments.str('content') ?? '';
+    final files = WorkspaceFiles(context);
+    final String path;
+    final String diff;
+    try {
+      final resolved = files.resolveForWriting(arguments.str('path') ?? '');
+      path = files.relative(resolved);
+      diff = files.exists(resolved)
+          ? unifiedDiff(
+              files.readText(resolved).text,
+              content.replaceAll('\r\n', '\n'),
+              path: path,
+            )
+          : '';
+    } on ToolFailure {
+      // Running the tool explains what is wrong with it.
+      return own;
+    }
+    return ToolActionSummary(
+      action: own.action,
+      explanation: diff.isEmpty
+          ? own.explanation
+          : 'Replaces a file in the workspace.',
+      scope: own.scope,
+      scopeLabel: own.scopeLabel,
+      facts: ActionFacts(
+        path: path,
+        content: own.facts.content,
+        diff: diff.isEmpty ? null : diff,
+      ),
+    );
+  }
+
+  @override
+  bool writesStandingText(JsonMap arguments, ToolContext context) =>
+      WorkspaceFiles(context).areInstructions([arguments.str('path') ?? '']);
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {

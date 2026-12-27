@@ -18,6 +18,15 @@ final class HermesSchemas {
         as JsonMap,
   );
 
+  /// What the rows of an approval say beyond the document. Newer versions of it
+  /// have `effect` and `file_diff`. The clients of Hermes read what they know of
+  /// a row and ignore the rest.
+  static final RegExp _added = RegExp(
+    r'^extra (event approval\.request|.*prompts\[\])\.'
+    r'(tool_name|tool_action|tool_content|path|host|runs_on|can_be_undone'
+    r'|covers|effect|file_diff)$',
+  );
+
   final JsonMap _json;
   final Set<String> _measured;
 
@@ -57,7 +66,7 @@ final class HermesSchemas {
 
   List<String> _judge(JsonMap schema, Object? value, String at) => [
     for (final problem in _check(schema, value, at, schema))
-      if (!_measured.contains(problem)) problem,
+      if (!_measured.contains(problem) && !_added.hasMatch(problem)) problem,
   ];
 
   List<String> _check(JsonMap schema, Object? value, String at, JsonMap root) {

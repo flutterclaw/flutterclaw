@@ -5,6 +5,7 @@ import '../../phone/ability.dart';
 import '../../phone/everyday.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 
@@ -27,6 +28,11 @@ final class NotificationsTool extends PhoneTool {
         'dismiss': ToolRisk.control,
         'reply': ToolRisk.outbound,
       },
+      actions: const {
+        'list': HostAction(isParallelSafe: true),
+        'open': HostAction(needsScreen: true),
+      },
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'notifications',
         toolset: 'phone',
@@ -79,7 +85,6 @@ final class NotificationsTool extends PhoneTool {
     final key = args.require('key', max: 1000);
     // As long as the card can show it, with nothing left out.
     final text = action == 'reply' ? args.require('text', max: 2000) : '';
-    if (action == 'open') request.needScreen('Opening a notification');
     await request.need(PhoneAbility.notifications);
     if (action != 'open') {
       final title = args.text('title', max: 500);
@@ -121,4 +126,72 @@ final class NotificationsTool extends PhoneTool {
         'text': present(cut(notice.text, 500)),
         if (notice.canReply) 'can_reply': true,
       });
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final action = args.choice('action', _actions);
+    if (action == 'list') {
+      return card(
+        'See your notifications',
+        operation: action,
+        explanation: 'It sees what other apps show, such as new messages.',
+        lines: [detail('Only of the app', args.text('app', max: 200))],
+        always: (scope: 'read', label: 'looking at your notifications'),
+      );
+    }
+    final key = args.require('key', max: 1000);
+    final posted = await request.find(
+      PhoneAbility.notifications,
+      request.phone.notifications.list,
+    );
+    final notice = posted?.where((notice) => notice.key == key).firstOrNull;
+    final title = notice == null
+        ? args.text('title', max: 500)
+        : present(notice.title);
+    final app = notice == null ? null : quoted(notice.app, max: 100);
+    if (action == 'reply') {
+      final who = title == null ? null : quoted(title);
+      return card(
+        'Answer a notification',
+        operation: action,
+        explanation: notice == null
+            ? unknownToPhone
+            : 'The answer is sent at once, in the app that shows it.',
+        recipients: [
+          if (app == null) ?who else who == null ? app : '$who in $app',
+        ],
+        body: ('Text', args.require('text', max: 2000)),
+        canBeUndone: false,
+        // Anybody can call themselves what they like, so no answer is allowed
+        // for good.
+      );
+    }
+    // Two apps can have the same name, but not the same package.
+    final package = notice?.packageName;
+    final isOpened = action == 'open';
+    return card(
+      isOpened ? 'Open a notification' : 'Remove a notification',
+      operation: action,
+      explanation: notice == null
+          ? unknownToPhone
+          : isOpened
+          ? 'The app that shows it opens.'
+          : 'It is taken away, and you will not see it any more.',
+      lines: [
+        if (title != null) quoted(title),
+        if (app != null) 'App $app' else 'It was not found',
+        detail('It says', notice?.text, max: 500),
+      ],
+      canBeUndone: isOpened ? null : false,
+      always: package == null
+          ? null
+          : (
+              scope: '$action $package',
+              label: isOpened
+                  ? 'opening notifications of $app'
+                  : 'removing notifications of $app',
+            ),
+    );
+  }
 }

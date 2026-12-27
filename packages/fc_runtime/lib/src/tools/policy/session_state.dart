@@ -1,7 +1,7 @@
 import 'dart:collection';
 
-import '../../api/session.dart';
 import '../../kernel/kernel.dart';
+import '../../store/message_store.dart' show HistoryRow;
 import '../files/file_ledger.dart';
 import '../pipeline/loop_guard.dart';
 import '../pipeline/untrusted.dart';
@@ -35,14 +35,12 @@ final class ToolSessionState {
 ///
 /// Whether text of strangers was seen must not be forgotten, neither then nor
 /// when the process ends in the middle of a turn, because it is what makes the
-/// agent ask. The transcript tells it, where such text is always wrapped.
+/// agent ask. The transcript tells it, where such text is always wrapped: the
+/// results of tools, and what the model reads of a message besides its text.
 final class ToolSessionStates {
   ToolSessionStates(this._kernel);
 
   static const int _limit = 200;
-
-  /// Messages of a session that are searched for wrapped text.
-  static const int _searched = 2000;
 
   final Kernel _kernel;
   final LinkedHashMap<String, ToolSessionState> _states = LinkedHashMap();
@@ -66,27 +64,29 @@ final class ToolSessionStates {
     state._checkedTurn = turnId;
     final isFound = _kernel.store.messages
         .ofTurn(sessionId, turnId)
-        .any((row) => _isWrapped(row.message));
+        .any(_isWrapped);
     if (isFound) state.markUntrusted(turnId);
     return isFound;
   }
 
-  /// Whether text of a stranger was ever returned in [sessionId].
+  /// Whether text of a stranger is in what the model sees of [sessionId].
   bool sawUntrustedText(String sessionId) {
     final state = of(sessionId);
     if (state._untrustedTurn != null) return true;
     if (state._isHistoryChecked) return false;
     state._isHistoryChecked = true;
-    final isFound = _kernel.store.messages
-        .page(sessionId, const MessageQuery(limit: _searched))
-        .messages
-        .any(_isWrapped);
+    final isFound = _kernel.store.messages.history(sessionId).any(_isWrapped);
     if (isFound) state.markUntrusted(null);
     return isFound;
   }
 
-  static bool _isWrapped(MessageRecord message) =>
-      message.role == 'tool' && message.text.contains(untrustedOpening);
+  /// A message of a person carries it in what was added for the model, such as
+  /// the message they answer.
+  static bool _isWrapped(HistoryRow row) => switch (row.message.role) {
+    'tool' => row.message.text.contains(untrustedOpening),
+    'user' => row.apiText?.contains(untrustedOpening) ?? false,
+    _ => false,
+  };
 
   void forget(String sessionId) => _states.remove(sessionId);
 }

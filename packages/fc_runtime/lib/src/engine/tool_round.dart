@@ -19,8 +19,6 @@ final Logger _log = Logger('fc.engine.tools');
 final class ToolRound {
   ToolRound(this._turn);
 
-  static const int _maxParallel = 3;
-
   /// Tools whose media are made for the user rather than for the model.
   static const Set<String> _makers = {'image_generate', 'text_to_speech'};
 
@@ -122,7 +120,8 @@ final class ToolRound {
 
   bool _canStart(_Plan next, Iterable<_Plan> running) {
     if (running.isEmpty) return true;
-    if (running.length >= _maxParallel) return false;
+    final limits = _turn.kernel.energy.state.limits;
+    if (running.length >= limits.parallelTools) return false;
     final match = next.match;
     if (match == null) return true;
     return _turn.kernel.toolBox.canJoin(match, [

@@ -41,6 +41,18 @@ final class WorkspaceFiles {
     return resolved;
   }
 
+  /// Whether one of [paths] is the file with the instructions the agent reads
+  /// in every conversation. Null, for paths nobody knows, counts as one.
+  bool areInstructions(List<String>? paths) =>
+      paths?.any((path) {
+        try {
+          return relative(resolve(path)).toLowerCase() == 'agents.md';
+        } on ToolFailure {
+          return false;
+        }
+      }) ??
+      true;
+
   /// The path shown to the model and the user.
   String relative(String resolved) => _paths.relative(resolved);
 

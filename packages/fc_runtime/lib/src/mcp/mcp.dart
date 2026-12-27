@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../api/catalog.dart';
 import '../api/event.dart';
+import '../api/host.dart';
 import '../api/runtime.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
@@ -53,16 +55,33 @@ final class LocalMcp implements McpService, McpToolSource {
   final Map<String, _Link> _links = {};
   final CancelToken _life = CancelToken();
   StreamSubscription<RuntimeEvent>? _events;
+  StreamSubscription<DeviceStatus>? _status;
+  bool _wasOnline = true;
 
-  /// Follows changes of the configuration. Everything else works without it.
+  /// Follows changes of the configuration and of the network. Everything else
+  /// works without it.
   void start() {
+    _wasOnline = _kernel.host.status.isOnline;
+    _status ??= _kernel.host.statusChanges.listen(_onStatus);
     _events ??= _kernel.events.stream.listen((event) {
       if (event case CatalogChanged(catalog: Catalog.config)) _dropUnused();
     });
   }
 
+  /// What failed without a network says nothing about the servers.
+  void _onStatus(DeviceStatus status) {
+    if (status.isOnline && !_wasOnline) {
+      for (final link in _links.values) {
+        link.failures = 0;
+      }
+    }
+    _wasOnline = status.isOnline;
+  }
+
   /// Ends all connections and stops requests that are under way.
   Future<void> stop() async {
+    await _status?.cancel();
+    _status = null;
     await _events?.cancel();
     _events = null;
     await Future.wait([
@@ -230,7 +249,7 @@ final class LocalMcp implements McpService, McpToolSource {
       for (final server in _settings.servers)
         if (server.isEnabled &&
             (server.agentIds?.contains(agentId) ?? true) &&
-            (_catalog.of(server.name, server.url)?.isStale(now) ?? true) &&
+            _isWorthAsking(server, now) &&
             !(_links[server.name]?.isResting(now) ?? false))
           _refreshQuietly(server.name),
     ];
@@ -243,6 +262,22 @@ final class LocalMcp implements McpService, McpToolSource {
       timer.cancel();
     }
   }
+
+  /// A list that is merely old waits until the phone has energy to spare; one
+  /// that turned out to be wrong does not. Without a network nothing is asked,
+  /// except of a server on this phone.
+  bool _isWorthAsking(McpServer server, DateTime now) {
+    if (!_kernel.host.status.isOnline && !_isOnThisPhone(server.url)) {
+      return false;
+    }
+    final known = _catalog.of(server.name, server.url);
+    if (known == null || known.isExpired) return true;
+    return known.isStale(now) && _kernel.energy.state.limits.runsMaintenance;
+  }
+
+  static bool _isOnThisPhone(Uri url) =>
+      url.host == 'localhost' ||
+      (InternetAddress.tryParse(url.host)?.isLoopback ?? false);
 
   Future<JsonMap> _call(
     String name,

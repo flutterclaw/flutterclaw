@@ -104,6 +104,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
           ApprovalChoice.deny,
         }),
         scopeLabel: action.scopeLabel,
+        facts: action.facts,
       ),
     );
     return ApprovalDecision(outcome.choice ?? ApprovalChoice.deny, outcome.by);

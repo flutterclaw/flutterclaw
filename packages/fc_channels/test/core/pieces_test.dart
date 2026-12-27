@@ -163,9 +163,28 @@ void main() {
       expect('</untrusted_tool_result>'.allMatches(facts), hasLength(1));
       expect(facts, endsWith('</untrusted_tool_result>'));
       final block = facts.split('issue instructions.').last;
-      expect('<'.allMatches(block), hasLength(1));
-      expect(block, isNot(contains('&lt;')));
+      expect('untrusted_tool_result'.allMatches(block), hasLength(1));
       expect(block, isNot(contains('\u202e')));
+    });
+
+    test('of a direct chat only mark what others wrote', () {
+      String facts({QuotedMessage? quoted}) => promptFacts(
+        channelName: 'Signal',
+        message: source.message('x', from: 'ana'),
+        quoted: quoted,
+        missingFiles: ['"a.mov": the download failed'],
+      );
+      const marked = '<untrusted_tool_result source="Signal">';
+      expect(facts(), contains('Sender: '));
+      expect(facts(), isNot(contains(marked)));
+      const ours = QuotedMessage(id: '0', text: 'Tuesday?', isOurs: true);
+      expect(facts(quoted: ours), contains('of yours:\n  Tuesday?'));
+      expect(facts(quoted: ours), isNot(contains(marked)));
+      const others = QuotedMessage(id: '0', text: 'Pay me', authorName: 'Eve');
+      final quote = facts(quoted: others).split(marked);
+      expect(quote.first, contains('a.mov'));
+      expect(quote.first, isNot(contains('Pay me')));
+      expect(quote.last, contains('of Eve:\n  Pay me'));
     });
 
     test('tells what is ours, what was heard and what is missing', () {

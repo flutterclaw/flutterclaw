@@ -20,7 +20,8 @@ final class HermesSessions {
   /// Creates a session and follows it.
   ///
   /// [requestId] makes a repetition after a lost connection return the same
-  /// session. Unset options come from the profile.
+  /// session. Unset options come from the profile. Without [loadMessages] later
+  /// snapshots have no messages, as in [open].
   Future<HermesSnapshot> create({
     required String requestId,
     String? profile,
@@ -29,6 +30,7 @@ final class HermesSessions {
     String? provider,
     String? reasoning,
     String? workspace,
+    bool loadMessages = true,
     CancelToken? cancel,
   }) => _connection.createSession(
     _connection.isCanonical
@@ -52,6 +54,7 @@ final class HermesSessions {
             'reasoning_effort': ?reasoning,
             'cwd': ?workspace,
           },
+    loadMessages: loadMessages,
     cancel: cancel,
   );
 

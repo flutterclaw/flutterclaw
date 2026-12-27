@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
+import 'package:logging/logging.dart';
 
 import '../api/host.dart';
 import '../api/principal.dart';
@@ -6,13 +9,28 @@ import '../api/tool.dart';
 import 'text_window.dart';
 import 'tool_traits.dart';
 
+final Logger _log = Logger('fc.tools');
+
 /// A tool the platform side runs, such as the camera or the calendar.
 final class HostToolAdapter extends Tool
-    implements ExplainsAbsence, HasVariableRisk {
-  HostToolAdapter(this.tool, this._provider);
+    implements
+        ExplainsAbsence,
+        HasVariableRisk,
+        HasVariableNeeds,
+        LooksUpCalls,
+        MayBeOwnerOnly {
+  HostToolAdapter(
+    this.tool,
+    this._provider, {
+    this._patience = const Duration(seconds: 3),
+  });
 
   final HostTool tool;
   final HostToolProvider _provider;
+
+  /// How long the platform may take to describe a call, with the user waiting
+  /// for the card.
+  final Duration _patience;
 
   @override
   ToolDescriptor get descriptor => tool.descriptor;
@@ -24,6 +42,9 @@ final class HostToolAdapter extends Tool
   String? get absenceReason => tool.isAvailable ? null : tool.unavailableReason;
 
   @override
+  bool get isOwnerOnly => tool.isOwnerOnly;
+
+  @override
   ToolRisk get lowestRisk => [
     descriptor.risk,
     ...tool.actionRisks.values,
@@ -33,31 +54,76 @@ final class HostToolAdapter extends Tool
   ToolRisk riskOf(JsonMap arguments) =>
       tool.actionRisks[arguments.str('action')] ?? descriptor.risk;
 
+  HostAction? _actionOf(JsonMap arguments) =>
+      tool.actions[arguments.str('action')];
+
+  @override
+  bool needsForegroundFor(JsonMap arguments) =>
+      _actionOf(arguments)?.needsScreen ?? descriptor.needsForeground;
+
+  @override
+  bool hasUntrustedOutputFor(JsonMap arguments) =>
+      _actionOf(arguments)?.hasUntrustedOutput ?? descriptor.hasUntrustedOutput;
+
+  @override
+  bool isParallelSafeFor(JsonMap arguments) =>
+      _actionOf(arguments)?.isParallelSafe ?? descriptor.isParallelSafe;
+
+  /// The arguments as they are. Only the platform knows what an "always" can
+  /// sensibly cover, so without it there is none.
   @override
   ToolActionSummary describe(JsonMap arguments) {
-    // An "always" for one action of a tool must not cover its others: reading
-    // a calendar is not deleting from it.
     final action = arguments.str('action');
-    final what = action == null ? name : '$name: $action';
     return ToolActionSummary(
       action: [
-        what,
+        if (action == null) name else '$name: $action',
         for (final MapEntry(:key, :value) in arguments.entries)
           if (key != 'action' && value != null)
-            '${oneLine(key, 100)}: ${_indented(value)}',
+            '${oneLine(key, 100)}: '
+                '${movedIn(value is String ? value : canonicalJson(value))}',
       ].join('\n'),
       explanation: safeHead(descriptor.description.split('\n').first, 200),
-      scope: what,
-      scopeLabel: what,
+      facts: ActionFacts(operation: action),
     );
   }
 
-  /// Further lines are moved in, so that a value cannot look like another
-  /// argument.
-  static String _indented(Object value) => middleCut(
-    value is String ? value : canonicalJson(value),
-    2000,
-  ).replaceAll(RegExp(r'\r\n?|\n'), '\n    ');
+  @override
+  bool get looksUpScope => true;
+
+  @override
+  Future<ToolActionSummary> lookUp(
+    JsonMap arguments,
+    ToolContext context,
+  ) async {
+    final token = context.cancel.child();
+    try {
+      final call = HostToolCall(
+        name: name,
+        arguments: arguments,
+        context: ToolContext(
+          agentId: context.agentId,
+          sessionId: context.sessionId,
+          callId: context.callId,
+          turnId: context.turnId,
+          principal: context.principal,
+          workspace: context.workspace,
+          cancel: token,
+        ),
+      );
+      return await token.race(_provider.describe(call)).timeout(_patience);
+    } on CancelledException {
+      context.cancel.throwIfCancelled();
+    } on TimeoutException {
+      _log.info('$name took too long to describe a call');
+    } on Object catch (error, stack) {
+      _log.warning('$name could not describe a call', error, stack);
+    } finally {
+      token
+        ..cancel('described')
+        ..dispose();
+    }
+    return describe(arguments);
+  }
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) => _provider

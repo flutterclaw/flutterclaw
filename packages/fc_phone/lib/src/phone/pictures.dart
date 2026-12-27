@@ -62,7 +62,7 @@ abstract interface class Camera {
 
   /// Lets the user point the camera at a QR code or a barcode. Null when they
   /// closed it.
-  Future<ScannedCode?> scan();
+  Future<ScannedCode?> scan({CancelToken? cancel});
 }
 
 @immutable

@@ -86,6 +86,7 @@ final class ManagedChannel implements SupervisorListener {
     kind: kind,
     memo: _memo,
     status: () => _env.runtime.host.status,
+    longestRetry: () => _env.runtime.energy.state.limits.longestRetry,
     listener: this,
     clock: _env.clock,
     random: _env.random,

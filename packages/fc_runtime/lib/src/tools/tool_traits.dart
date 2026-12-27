@@ -19,6 +19,33 @@ abstract interface class HasVariableRisk {
   ToolRisk get lowestRisk;
 }
 
+/// A tool whose descriptor describes its worst call.
+abstract interface class HasVariableNeeds {
+  bool needsForegroundFor(JsonMap arguments);
+
+  bool hasUntrustedOutputFor(JsonMap arguments);
+
+  bool isParallelSafeFor(JsonMap arguments);
+}
+
+/// A tool that looks things up before it can say what a call does, such as the
+/// title of an event or the present text of a file.
+abstract interface class LooksUpCalls {
+  /// Whether the scope of an answer is only known after [lookUp]. Then what
+  /// `Tool.describe` says has none.
+  bool get looksUpScope;
+
+  /// Like `Tool.describe`, with what was found. Changes nothing, and throws
+  /// nothing but a `CancelledException`.
+  Future<ToolActionSummary> lookUp(JsonMap arguments, ToolContext context);
+}
+
+/// A tool that can write text the agent reads again in later conversations and
+/// follows there: its memory, its skills, its instructions, a routine.
+abstract interface class WritesStandingText {
+  bool writesStandingText(JsonMap arguments, ToolContext context);
+}
+
 /// A tool that sometimes returns text from strangers.
 abstract interface class HasVariableTrust {
   bool returnsUntrustedText(JsonMap arguments, ToolResult result);
@@ -53,7 +80,49 @@ abstract interface class UsesOwnerAccount {}
 /// agent do not get it, whatever the table of risks says.
 abstract interface class OwnerOnly {}
 
+/// A tool that is not known to be [OwnerOnly] before it is there.
+abstract interface class MayBeOwnerOnly {
+  bool get isOwnerOnly;
+}
+
 /// A tool that can say why it is not available.
 abstract interface class ExplainsAbsence {
   String? get absenceReason;
 }
+
+extension ToolFacts on Tool {
+  bool get isForOwnerOnly => switch (this) {
+    OwnerOnly() => true,
+    final MayBeOwnerOnly tool => tool.isOwnerOnly,
+    _ => false,
+  };
+
+  bool needsForegroundFor(JsonMap arguments) => switch (this) {
+    final HasVariableNeeds tool => tool.needsForegroundFor(arguments),
+    _ => descriptor.needsForeground,
+  };
+
+  bool hasUntrustedOutputFor(JsonMap arguments) => switch (this) {
+    final HasVariableNeeds tool => tool.hasUntrustedOutputFor(arguments),
+    _ => descriptor.hasUntrustedOutput,
+  };
+
+  bool isParallelSafeFor(JsonMap arguments) => switch (this) {
+    final HasVariableNeeds tool => tool.isParallelSafeFor(arguments),
+    _ => descriptor.isParallelSafe,
+  };
+}
+
+/// The texts of a path argument, which holds one path or a list of them.
+List<String> pathsIn(Object? argument) => switch (argument) {
+  final String path => [path],
+  final List<Object?> paths => [...paths.whereType<String>()],
+  _ => const [],
+};
+
+/// The value of `action` that all [operations] of a call have, or null.
+String? commonAction(List<JsonMap> operations) =>
+    switch ({for (final item in operations) item.str('action')}) {
+      final actions when actions.length == 1 => actions.single,
+      _ => null,
+    };

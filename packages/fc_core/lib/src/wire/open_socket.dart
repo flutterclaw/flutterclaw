@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart' show sha1;
 
 import '../ids.dart';
+import 'keep_alive.dart';
 
 /// What a server answered instead of opening a WebSocket.
 final class SocketRefused extends WebSocketException {
@@ -25,6 +26,9 @@ final class SocketRefused extends WebSocketException {
 /// redirects, and thus shows a key to another server or sends it unencrypted,
 /// and hides why it was refused.
 ///
+/// [keepAlive] ends the connection when the other side has vanished. Leave it
+/// out when the protocol has a heartbeat of its own.
+///
 /// Throws [SocketRefused] for any answer but a WebSocket, [TimeoutException], and
 /// what `dart:io` throws without an answer.
 Future<WebSocket> openWebSocket(
@@ -33,12 +37,13 @@ Future<WebSocket> openWebSocket(
   Iterable<String> protocols = const [],
   Map<String, String> headers = const {},
   Duration timeout = const Duration(seconds: 15),
+  KeepAlive? keepAlive,
 }) async {
   final own = client == null ? HttpClient() : null;
   final attempt = _Attempt();
   try {
     return await attempt
-        .open(client ?? own!, url, protocols, headers)
+        .open(client ?? own!, url, protocols, headers, keepAlive)
         .timeout(timeout);
   } on Object {
     attempt.giveUp();
@@ -65,6 +70,7 @@ final class _Attempt {
     Uri url,
     Iterable<String> protocols,
     Map<String, String> headers,
+    KeepAlive? keepAlive,
   ) async {
     final key = base64Encode(randomBytes(16));
     final request = await client.openUrl(
@@ -116,6 +122,7 @@ final class _Attempt {
         'The handshake was not answered correctly',
       );
     }
+    final isWatched = keepAlive == null || keepAlive.applyTo(socket);
     return WebSocket.fromUpgradedSocket(
       socket,
       protocol: response.headers.value('Sec-WebSocket-Protocol'),
@@ -123,7 +130,7 @@ final class _Attempt {
       // Both reference servers drop extensions; compression also costs CPU and
       // memory per connection, which a phone does not have to spare.
       compression: CompressionOptions.compressionOff,
-    );
+    )..pingInterval = isWatched ? null : keepAlive.idle;
   }
 
   static String _acceptFor(String key) => base64Encode(

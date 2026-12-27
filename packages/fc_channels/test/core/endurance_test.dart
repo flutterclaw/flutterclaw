@@ -49,6 +49,7 @@ void main() {
       kind: channel,
       memo: ChannelMemo(MemoryStorage(), 'telegram'),
       status: () => status,
+      longestRetry: () => retryLimit(status),
       listener: listener,
       clock: time,
       random: Random(1),

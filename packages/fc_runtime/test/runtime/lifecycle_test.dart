@@ -9,8 +9,6 @@ import 'package:http/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
-import 'support/timer_log.dart';
-
 Matcher refusedWith(RefusalReason reason) => throwsA(
   isA<RuntimeRefusal>().having((refusal) => refusal.reason, 'reason', reason),
 );
@@ -226,44 +224,53 @@ void main() {
   });
 
   test('an idle runtime has no timer and lets nothing run', () async {
-    final log = TimerLog();
-    await log.run(() async {
-      final phone = await TestRuntime.open(tearDown: addTearDown);
+    final time = FakeTime();
+    await time.run(() async {
+      final phone = await TestRuntime.open(
+        tearDown: addTearDown,
+        clock: time.clock,
+      );
       phone.runtime.attachChannels(FakeChannels());
       phone.model
         ..calls('todo_list')
         ..says('Done.');
       await phone.ask('Do it');
-      // The housekeeping, whose delay the log skips, belongs to the start.
-      await phone.until(() => log.active <= 1);
-      await pumpEventQueue();
-      expect(log.active, 0);
-      expect(log.periodic, isEmpty);
+      // The housekeeping belongs to the start.
+      expect(time.running, [startsWith('runtime/housekeeping.dart')]);
+      await time.elapse(const Duration(seconds: 20));
+      time.forget();
+
+      await time.elapse(const Duration(hours: 1));
+      expect(time.wakes, isEmpty);
+      expect(time.running, isEmpty);
       expect(phone.host.leases.held, isEmpty);
       expect(phone.host.wakes.at, isNull);
 
       // A routine sets an alarm of the phone, and one timer for the case that
       // the process is awake then.
-      final at = DateTime.now().add(const Duration(days: 2));
+      final at = time.clock.now().add(const Duration(days: 2));
       await phone.runtime.cron.create(
         CronDraft(agentId: 'default', prompt: 'Rain?', schedule: RunOnce(at)),
         by: Principal.owner,
       );
       await pumpEventQueue();
       expect(phone.host.wakes.at, isNotNull);
-      expect(log.active, 1);
+      expect(time.running, [startsWith('services/cron/cron_alarm.dart')]);
 
       await phone.restart();
-      await pumpEventQueue();
-      expect(log.active, 1);
-      expect(log.periodic, isEmpty);
+      await time.elapse(const Duration(hours: 1));
+      expect(time.wakes, isEmpty);
+      expect(time.running, [startsWith('services/cron/cron_alarm.dart')]);
     });
   });
 
   test('nothing stays behind after close', () async {
-    final log = TimerLog();
-    await log.run(() async {
-      final phone = await TestRuntime.open(tearDown: addTearDown);
+    final time = FakeTime();
+    await time.run(() async {
+      final phone = await TestRuntime.open(
+        tearDown: addTearDown,
+        clock: time.clock,
+      );
       final gate = phone.model.waits(first: 'Wait');
       await phone.submit('Hello');
       await gate.reached;
@@ -273,6 +280,6 @@ void main() {
       expect(phone.host.leases.held, isEmpty);
       expect(phone.host.hasListeners, isFalse);
     });
-    expect(log.active, 0);
+    expect(time.running, isEmpty);
   }, testOn: 'linux');
 }

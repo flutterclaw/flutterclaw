@@ -49,10 +49,13 @@ final class Compactor {
     if (!_isEnabled || turn.models.isEmpty) return;
     if (turn.compactions >= _maxPerTurn) return;
     final window = _kernel.models.info(turn.models.first).contextWindow;
+    // Asked for first, because it may be stored now. After that, the history is
+    // still the one that was read when the request is made.
+    final frozen = turn.frozen;
     final used = contextTokensOf(
       _kernel.store.messages.history(turn.sessionId),
-      system: turn.frozen.system,
-      tools: turn.frozen.tools,
+      system: frozen.system,
+      tools: frozen.tools,
       isCountStale: turn.isCountStale,
     );
     if (used < _triggerOf(window)) return;

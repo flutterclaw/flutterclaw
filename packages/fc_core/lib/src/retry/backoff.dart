@@ -14,7 +14,10 @@ final class ReconnectBackoff {
   }) : _random = random ?? Random();
 
   final Duration base;
-  final Duration cap;
+
+  /// The longest delay. It may change between two attempts, for example when
+  /// somebody opens the app.
+  Duration cap;
 
   /// How long a connection must live before [connectionClosed] forgets the
   /// earlier failures.

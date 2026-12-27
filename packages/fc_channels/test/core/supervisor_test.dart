@@ -31,6 +31,7 @@ void main() {
       kind: channel,
       memo: ChannelMemo(MemoryStorage(), 'telegram'),
       status: () => status,
+      longestRetry: () => retryLimit(status),
       listener: listener,
       clock: const SystemClock(),
       random: HastyRandom(),
@@ -257,33 +258,27 @@ void main() {
     expect(supervisor.canSend, isFalse);
   });
 
-  test('the longest wait depends on who is looking and on the battery', () {
-    Duration limit({required bool foreground, required bool saver}) =>
-        ReconnectPolicy.limitFor(
-          DeviceStatus(isForeground: foreground, isLowPowerMode: saver),
-        );
-    expect(limit(foreground: true, saver: false), const Duration(seconds: 15));
-    expect(limit(foreground: false, saver: false), const Duration(minutes: 5));
-    expect(
-      limit(foreground: false, saver: true),
-      greaterThan(const Duration(minutes: 5)),
-    );
-    expect(
-      limit(foreground: true, saver: true),
-      greaterThan(const Duration(seconds: 15)),
-    );
+  test('another limit counts at once, and changes nothing else', () {
+    final policy = ReconnectPolicy(random: _Highest());
+    const night = Duration(minutes: 5);
+    const day = Duration(seconds: 15);
+    for (var i = 0; i < 20; i++) {
+      expect(policy.next(night), lessThanOrEqualTo(night));
+    }
+    expect(policy.next(day), lessThanOrEqualTo(day));
+    expect(policy.next(night), greaterThan(const Duration(minutes: 4)));
   });
 
   test('only a connection that lasted starts the series over', () {
     final policy = ReconnectPolicy(random: _Highest());
-    const status = DeviceStatus();
-    final first = policy.next(status);
-    final second = policy.next(status);
+    const limit = Duration(minutes: 5);
+    final first = policy.next(limit);
+    final second = policy.next(limit);
     expect(second, greaterThan(first));
     policy.connectionClosed(const Duration(seconds: 59));
-    expect(policy.next(status), greaterThan(second));
+    expect(policy.next(limit), greaterThan(second));
     policy.connectionClosed(const Duration(seconds: 60));
-    expect(policy.next(status), first);
+    expect(policy.next(limit), first);
   });
 }
 
@@ -295,6 +290,7 @@ Supervisor _slowSupervisor(
   kind: channel,
   memo: ChannelMemo(MemoryStorage(), 'telegram'),
   status: status,
+  longestRetry: () => retryLimit(status()),
   listener: listener,
   clock: const SystemClock(),
   random: _Highest(),

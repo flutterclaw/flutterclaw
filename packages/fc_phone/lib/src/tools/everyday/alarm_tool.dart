@@ -4,6 +4,7 @@ import '../../phone/ability.dart';
 import '../../phone/clock_app.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 
@@ -40,6 +41,12 @@ final class AlarmTool extends PhoneTool {
         'timer': ToolRisk.write,
         if (canList) ...{'list': ToolRisk.read, 'cancel': ToolRisk.control},
       },
+      actions: {
+        'set': const HostAction(hasUntrustedOutput: false),
+        'timer': const HostAction(hasUntrustedOutput: false),
+        if (canList) 'list': const HostAction(isParallelSafe: true),
+      },
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'alarm',
         toolset: 'phone',
@@ -80,14 +87,11 @@ final class AlarmTool extends PhoneTool {
       case 'set':
         return _set(request);
       case 'timer':
-        final seconds = args.integer('duration_seconds', min: 1, max: 86400);
-        if (seconds == null) {
-          throw const PhoneToolError('"duration_seconds" is missing.');
-        }
+        final duration = _duration(args);
         final label = args.text('label', max: 100);
         await request.need(PhoneAbility.alarms);
         final timer = await request.wait(
-          clock.startTimer(Duration(seconds: seconds), label: label),
+          clock.startTimer(duration, label: label),
         );
         return _done(request, timer);
       case 'list':
@@ -114,7 +118,18 @@ final class AlarmTool extends PhoneTool {
     }
   }
 
-  Future<ToolResult> _set(ToolRequest request) async {
+  static Duration _duration(Arguments args) {
+    final seconds = args.integer('duration_seconds', min: 1, max: 86400);
+    if (seconds == null) {
+      throw const PhoneToolError('"duration_seconds" is missing.');
+    }
+    return Duration(seconds: seconds);
+  }
+
+  /// When an alarm rings: once at a moment, or at a time of the day.
+  static ({DateTime? at, ClockTime? time, Set<int> weekdays}) _when(
+    ToolRequest request,
+  ) {
     final args = request.arguments;
     final at = args.moment('at');
     final time = args.text('time', max: 8);
@@ -153,12 +168,17 @@ final class AlarmTool extends PhoneTool {
         throw const PhoneToolError('"at" must be within the next year.');
       }
     }
-    final label = args.text('label', max: 100);
+    return (at: at?.instant, time: clockTime, weekdays: weekdays);
+  }
+
+  Future<ToolResult> _set(ToolRequest request) async {
+    final (:at, :time, :weekdays) = _when(request);
+    final label = request.arguments.text('label', max: 100);
     await request.need(PhoneAbility.alarms);
     final alarm = await request.wait(
       request.phone.clock.set(
-        at: at?.instant,
-        time: clockTime,
+        at: at,
+        time: time,
         weekdays: weekdays,
         label: label,
       ),
@@ -179,15 +199,87 @@ final class AlarmTool extends PhoneTool {
     'id': alarm.id,
     'kind': alarm.isTimer ? 'timer' : 'alarm',
     'label': ?alarm.label,
-    if (alarm.time case final time?)
-      'time':
-          '${time.hour.toString().padLeft(2, '0')}:'
-          '${time.minute.toString().padLeft(2, '0')}',
-    if (alarm.weekdays.isNotEmpty)
-      'weekdays': [
-        for (var day = 1; day <= 7; day++)
-          if (alarm.weekdays.contains(day)) _days[day - 1],
-      ],
+    if (alarm.time case final time?) 'time': _text(time),
+    if (alarm.weekdays.isNotEmpty) 'weekdays': _named(alarm.weekdays),
     if (alarm.nextRing case final next?) 'rings_at': zone.text(next),
   };
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final zone = request.zone;
+    final action = args.choice('action', _actions(request.phone));
+    final label = args.text('label', max: 100);
+    const setting = (scope: 'set', label: 'setting alarms and timers');
+    switch (action) {
+      case 'set':
+        final (:at, :time, :weekdays) = _when(request);
+        return card(
+          'Set an alarm',
+          operation: action,
+          explanation: 'It rings even when the phone is silent.',
+          lines: [
+            if (label != null) quoted(label),
+            if (at != null) shownTime(at, zone),
+            if (time != null) _repeats(time, weekdays),
+          ],
+          canBeUndone: true,
+          always: setting,
+        );
+      case 'timer':
+        return card(
+          'Start a timer',
+          operation: action,
+          explanation: 'It rings even when the phone is silent.',
+          lines: [
+            if (label != null) quoted(label),
+            shownLength(_duration(args)),
+          ],
+          canBeUndone: true,
+          always: setting,
+        );
+      case 'list':
+        return card(
+          'See the alarms of this app',
+          operation: action,
+          explanation: 'It sees the alarms and timers agents have set.',
+          always: (scope: 'read', label: 'looking at alarms'),
+        );
+      default:
+        final id = args.require('id', max: 500);
+        final alarms = await request.find(
+          PhoneAbility.alarms,
+          request.phone.clock.alarms,
+        );
+        final alarm = alarms?.where((alarm) => alarm.id == id).firstOrNull;
+        final name = alarm == null ? label : alarm.label;
+        return card(
+          alarm?.isTimer ?? false ? 'Cancel a timer' : 'Cancel an alarm',
+          operation: action,
+          explanation: alarm == null
+              ? unknownToPhone
+              : 'It will not ring any more.',
+          lines: [
+            if (name != null) quoted(name),
+            if (alarm?.time case final time?) _repeats(time, alarm!.weekdays),
+            if (alarm?.nextRing case final next?)
+              'Would ring next: ${shownTime(next, zone)}',
+          ],
+          canBeUndone: false,
+        );
+    }
+  }
+
+  static String _repeats(ClockTime time, Set<int> weekdays) => weekdays.isEmpty
+      ? '${_text(time)}, once'
+      : '${_text(time)} on ${_named(weekdays).join(', ')}';
+
+  static String _text(ClockTime time) =>
+      '${time.hour.toString().padLeft(2, '0')}:'
+      '${time.minute.toString().padLeft(2, '0')}';
+
+  static List<String> _named(Set<int> weekdays) => [
+    for (var day = 1; day <= 7; day++)
+      if (weekdays.contains(day)) _days[day - 1],
+  ];
 }

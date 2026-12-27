@@ -10,47 +10,14 @@ import '../../kernel/kernel.dart';
 import '../pipeline/shown_text.dart';
 import '../tool_traits.dart';
 import 'argument_names.dart';
+import 'call_decision.dart';
 import 'command_guard.dart';
 import 'glob.dart';
 import 'session_state.dart';
+import 'shown_action.dart';
 import 'surface_policy.dart';
 import 'surface_resolver.dart';
 import 'tool_rules.dart';
-
-/// What the policy says about one call.
-sealed class PolicyDecision {
-  const PolicyDecision();
-}
-
-final class CallAllowed extends PolicyDecision {
-  const CallAllowed(this.risk);
-
-  final ToolRisk risk;
-}
-
-final class CallRefused extends PolicyDecision {
-  const CallRefused(this.reason);
-
-  /// A full sentence for the model.
-  final String reason;
-}
-
-/// Somebody has to agree first.
-final class CallNeedsApproval extends PolicyDecision {
-  const CallNeedsApproval({
-    required this.risk,
-    required this.action,
-    required this.choices,
-    required this.mayBeReviewed,
-  });
-
-  final ToolRisk risk;
-  final ToolActionSummary action;
-  final List<ApprovalChoice> choices;
-
-  /// Whether a second model may decide instead of the user.
-  final bool mayBeReviewed;
-}
 
 /// Decides whether a call may run. The order is that of
 /// `docs/architecture/security.md`: a refusal can come from any step, a
@@ -109,12 +76,14 @@ final class ToolPolicy {
     }
   }
 
-  /// Decides about a call.
+  /// Decides about a call. After a [CallNeedsLookUp] it is asked again, with
+  /// what was found in [described].
   PolicyDecision decide(
     Tool tool,
     JsonMap arguments,
     ToolContext context, {
     required AgentProfile agent,
+    ToolActionSummary? described,
   }) {
     final by = context.principal;
     final origin = originOf(_kernel, by, context.sessionId);
@@ -173,7 +142,9 @@ final class ToolPolicy {
     if (table == PolicyAnswer.deny) {
       return CallRefused(_notFromHere(tool.name, origin.surface));
     }
-    final action = _describe(tool, arguments, findings, isUntrusted: false);
+    final own = tool.describe(arguments);
+    final action = shownAction(described ?? own, findings);
+    final canLookUp = described == null && tool is LooksUpCalls;
     final isRememberable = risk != ToolRisk.spend && action.scope != null;
     final hasStoredAnswer =
         isRememberable &&
@@ -195,16 +166,33 @@ final class ToolPolicy {
         !hasStoredAnswer &&
         !isUserRule &&
         !_isNamedForRoutine(tool, origin)) {
+      if (canLookUp &&
+          (tool as LooksUpCalls).looksUpScope &&
+          risk != ToolRisk.spend &&
+          rule != RuleEffect.ask &&
+          _hasStoredRule(agent.id, tool.name)) {
+        return const CallNeedsLookUp();
+      }
       return CallRefused(
         'Nobody is here to allow ${tool.name}. The user can allow it for this '
         'routine in its settings.',
       );
     }
 
-    final needsFreshAnswer =
-        isUntrusted &&
-        (isSensitiveAfterUntrusted(risk) ||
-            findings.any((finding) => finding.onlyAfterUntrusted));
+    final freshReason = !isUntrusted
+        ? null
+        : tool is WritesStandingText &&
+                  (tool as WritesStandingText).writesStandingText(
+                    arguments,
+                    context,
+                  ) ||
+              findings.any((finding) => finding.staysForever)
+        ? FreshReason.strangerWouldStay
+        : isSensitiveAfterUntrusted(risk) ||
+              findings.any((finding) => finding.onlyAfterUntrusted)
+        ? FreshReason.strangerInTurn
+        : null;
+    final needsFreshAnswer = freshReason != null;
     final asks =
         table == PolicyAnswer.ask ||
         rule == RuleEffect.ask ||
@@ -220,11 +208,14 @@ final class ToolPolicy {
       return CallAllowed(risk);
     }
 
+    if (canLookUp) return const CallNeedsLookUp();
+
     return CallNeedsApproval(
       risk: risk,
       action: needsFreshAnswer
-          ? _describe(tool, arguments, findings, isUntrusted: true)
+          ? shownAction(described ?? own, findings, reason: freshReason)
           : action,
+      plainAction: withVisibleControls(own.action),
       choices: [
         ApprovalChoice.once,
         if (isRememberable && !needsFreshAnswer && rule != RuleEffect.ask) ...[
@@ -285,7 +276,7 @@ final class ToolPolicy {
         !(surfaces.contains(by.surface) && surfaces.contains(origin.surface))) {
       return _notFromHere(tool.name, origin.surface);
     }
-    if (tool is OwnerOnly &&
+    if (tool.isForOwnerOnly &&
         !origin.isOwner &&
         origin.surface != Surface.scheduled) {
       return _notFromHere(tool.name, origin.surface);
@@ -330,11 +321,13 @@ final class ToolPolicy {
     return patterns.any((pattern) => texts.any(pattern.matches));
   }
 
-  /// Whether text of a stranger can be behind this call: from this turn, from
-  /// a subagent, whose report may repeat what it read, or from the turn that
-  /// wrote the task of this subagent.
+  /// Whether text of a stranger can be behind this call: from a group, from
+  /// this turn, from a subagent, whose report may repeat what it read, or from
+  /// the turn that wrote the task of this subagent.
   bool _isUntrusted(ToolContext context, Origin origin) {
     final sessionId = context.sessionId;
+    // Anybody can write in a group.
+    if (origin.surface == Surface.group) return true;
     if (_states.isUntrusted(sessionId, context.turnId)) return true;
     if (sessionId == null) return false;
     final parentId = origin.sessionId;
@@ -368,32 +361,4 @@ final class ToolPolicy {
             origin.sessionId,
           )?.contains(tool.descriptor.toolset) ??
           false);
-
-  static ToolActionSummary _describe(
-    Tool tool,
-    JsonMap arguments,
-    List<CommandFinding> findings, {
-    required bool isUntrusted,
-  }) {
-    final own = tool.describe(arguments);
-    final labels = [for (final finding in findings) finding.label]
-        .join(', and ');
-    final explanation = findings.isEmpty
-        ? own.explanation
-        : 'This command $labels.';
-    final scopeLabel = own.scopeLabel;
-    return ToolActionSummary(
-      action: withVisibleControls(own.action),
-      explanation: isUntrusted
-          ? '$explanation Text from a stranger entered this turn, so this is '
-                'asked again.'
-          : explanation,
-      scope: findings.isEmpty
-          ? own.scope
-          : ([for (final finding in findings) finding.id]..sort()).join('+'),
-      scopeLabel: findings.isEmpty
-          ? (scopeLabel == null ? null : withVisibleControls(scopeLabel))
-          : 'any command that $labels',
-    );
-  }
 }

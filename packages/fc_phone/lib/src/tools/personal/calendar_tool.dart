@@ -7,6 +7,7 @@ import '../../phone/phone.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
+import 'calendar_card.dart';
 import 'event_times.dart';
 import 'event_view.dart';
 
@@ -14,7 +15,13 @@ import 'event_view.dart';
 final class CalendarTool extends PhoneTool {
   const CalendarTool();
 
-  static const int _maxDays = 366;
+  static const List<String> _actions = [
+    'calendars',
+    'events',
+    'create',
+    'update',
+    'delete',
+  ];
 
   @override
   HostTool? offer(Phone phone) {
@@ -30,6 +37,11 @@ final class CalendarTool extends PhoneTool {
         'update': ToolRisk.write,
         'delete': ToolRisk.control,
       },
+      actions: const {
+        'calendars': HostAction(isParallelSafe: true),
+        'events': HostAction(isParallelSafe: true),
+      },
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'calendar',
         toolset: 'personal',
@@ -44,13 +56,7 @@ final class CalendarTool extends PhoneTool {
             '${phone.abilities.contains(PhoneAbility.reminders) ? '' : routinesRemind}',
         parameters: schema(
           {
-            'action': action(const [
-              'calendars',
-              'events',
-              'create',
-              'update',
-              'delete',
-            ]),
+            'action': action(_actions),
             'start': string('Date or time'),
             'end': string('Date (inclusive) or time'),
             'days': integer('events: length from start'),
@@ -60,7 +66,7 @@ final class CalendarTool extends PhoneTool {
             'id': string(),
             'title': string('delete: the title it has'),
             'all_day': boolean(),
-            'calendar_id': string('Where to create or move it'),
+            'calendar_id': string('Where to create it'),
             'location': string('update: empty removes'),
             'notes': string('update: empty removes'),
             'link': string(),
@@ -75,13 +81,7 @@ final class CalendarTool extends PhoneTool {
   @override
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
-    final action = args.choice('action', const [
-      'calendars',
-      'events',
-      'create',
-      'update',
-      'delete',
-    ]);
+    final action = args.choice('action', _actions);
     await request.need(PhoneAbility.calendar);
     return switch (action) {
       'calendars' => _calendars(request),
@@ -111,21 +111,7 @@ final class CalendarTool extends PhoneTool {
   Future<ToolResult> _events(ToolRequest request) async {
     final args = request.arguments;
     final zone = request.zone;
-    final start = args.moment('start');
-    final from = start?.instant ?? zone.dateTime(request.clock.now());
-    final end = args.moment('end');
-    final days = args.integer('days', min: 1, max: _maxDays) ?? 7;
-    final to = end != null
-        ? (end.isDate ? zone.startOfDay(end.instant, 1) : end.instant)
-        : (start?.isDate ?? false)
-        ? zone.startOfDay(from, days)
-        : zone.dateTime(from.add(Duration(days: days)));
-    if (!to.isAfter(from)) {
-      throw const PhoneToolError('The end must be after the start.');
-    }
-    if (to.difference(from) > const Duration(days: _maxDays + 1)) {
-      throw const PhoneToolError('At most one year can be listed at once.');
-    }
+    final (:from, :to) = listedPeriod(request);
     final ids = args.texts('calendar_ids');
     final query = args.text('query', max: 200)?.toLowerCase();
     final limit = args.integer('limit', min: 1, max: 100) ?? 30;
@@ -169,7 +155,7 @@ final class CalendarTool extends PhoneTool {
           location: args.text('location', max: 2000),
           notes: args.text('notes', max: 8000),
           link: args.text('link', max: 2000),
-          alert: _alert(args),
+          alert: alertOf(args),
         ),
       ),
     );
@@ -191,7 +177,7 @@ final class CalendarTool extends PhoneTool {
       location: args.text('location', max: 2000, mayBeEmpty: true),
       notes: args.text('notes', max: 8000, mayBeEmpty: true),
       link: args.text('link', max: 2000, mayBeEmpty: true),
-      alert: _alert(args),
+      alert: alertOf(args),
     );
     if (times == null &&
         changes.title == null &&
@@ -245,8 +231,7 @@ final class CalendarTool extends PhoneTool {
     return event;
   }
 
-  static Duration? _alert(Arguments args) {
-    final minutes = args.integer('alert_minutes', min: 0, max: 40320);
-    return minutes == null ? null : Duration(minutes: minutes);
-  }
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) =>
+      calendarCard(request, request.arguments.choice('action', _actions));
 }

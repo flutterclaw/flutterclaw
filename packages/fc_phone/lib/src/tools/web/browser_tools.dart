@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/phone.dart';
 import '../../phone/phone_error.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 import 'browser_page.dart';
@@ -13,6 +14,7 @@ import 'page_judge.dart';
 import 'web_addresses.dart';
 
 part 'browser_deed_tools.dart';
+part 'browser_view_tools.dart';
 
 /// The browser of the agents. All of its tools work on the same pages, so they
 /// are made together.
@@ -49,10 +51,31 @@ sealed class BrowserTool extends PhoneTool {
   @override
   HostTool? offer(Phone phone) => phone.webViews == null
       ? null
-      : HostTool(descriptor: _descriptor, actionRisks: _risks);
+      : HostTool(
+          descriptor: _descriptor,
+          actionRisks: _risks,
+          // The pages know the accounts the owner signed in to.
+          isOwnerOnly: true,
+        );
 
   @override
   Future<void> close() => _pages.close();
+
+  String? _host(ToolRequest request) => _pages.hostOf(_conversation(request));
+
+  /// A card about looking at pages, which changes nothing.
+  ToolActionSummary _looking(
+    ToolRequest request,
+    String deed, {
+    List<String?> lines = const [],
+    String? site,
+  }) => card(
+    deed,
+    explanation: 'It uses a browser of its own on this phone.',
+    site: site ?? _host(request),
+    lines: lines,
+    always: (scope: 'look', label: 'looking at web pages'),
+  );
 
   static ToolDescriptor _describe(
     String name,
@@ -137,6 +160,17 @@ final class BrowserNavigateTool extends BrowserTool {
   );
 
   @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final url = _addressOf(request.arguments.require('url', max: 8000));
+    return _looking(
+      request,
+      'Open a web page',
+      site: url.authority,
+      lines: ['Address: ${oneLineOf('$url', 2000)}'],
+    );
+  }
+
+  @override
   Future<ToolResult> run(ToolRequest request) async {
     final url = _addressOf(request.arguments.require('url', max: 8000));
     final views = request.phone.webViews;
@@ -174,62 +208,6 @@ final class BrowserNavigateTool extends BrowserTool {
   }
 }
 
-final class BrowserSnapshotTool extends BrowserTool {
-  const BrowserSnapshotTool._(super._pages) : super._();
-
-  static const List<String> _views = ['outline', 'text', 'picture'];
-
-  @override
-  ToolDescriptor get _descriptor => BrowserTool._describe(
-    'browser_snapshot',
-    'The open page again: its outline with references, its main text for '
-        'reading, or a picture of the visible part.',
-    schema({
-      'view': choice(_views, 'Default outline'),
-      'ref': string('Only this part, with lists in full'),
-      'offset': integer('Line to go on from'),
-    }),
-  );
-
-  @override
-  Future<ToolResult> run(ToolRequest request) async {
-    final args = request.arguments;
-    final view = args.choice('view', _views, 'outline');
-    final offset = args.integer('offset', min: 0, max: 1000000) ?? 0;
-    final ref = args.text('ref', max: 40);
-    final page = _page(request);
-    if (view == 'picture') return _picture(request, page);
-    return _on(request, page, () {
-      final part = ref == null ? null : _refOf(ref);
-      return view == 'text'
-          ? page.article(ref: part, offset: offset)
-          : page.outline(ref: part, offset: offset);
-    });
-  }
-
-  Future<ToolResult> _picture(ToolRequest request, BrowserPage page) async {
-    final file = await request.wait(
-      page.alone(page.picture),
-      discard: WorkspaceFolder.discard,
-    );
-    var isKept = false;
-    try {
-      final part = await request.media.attach(
-        file.path,
-        mimeType: file.mimeType,
-        name: 'page.${file.mimeType == 'image/png' ? 'png' : 'jpg'}',
-      );
-      isKept = part.blob.path == file.path;
-      return ToolResult(
-        text: 'The visible part of ${page.host}.',
-        media: [part],
-      );
-    } finally {
-      if (!isKept) WorkspaceFolder.discard(file);
-    }
-  }
-}
-
 final class BrowserClickTool extends BrowserTool {
   const BrowserClickTool._(super._pages) : super._();
 
@@ -241,6 +219,10 @@ final class BrowserClickTool extends BrowserTool {
         'something; that is for browser_act. Returns what changed.',
     schema({'ref': string(_refHelp)}, required: ['ref']),
   );
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async =>
+      _looking(request, 'Follow a link or open a part of the page');
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
@@ -297,6 +279,13 @@ final class BrowserTypeTool extends BrowserTool {
   );
 
   @override
+  Future<ToolActionSummary> describe(ToolRequest request) async => _looking(
+    request,
+    'Search on a web page',
+    lines: [quoted(request.arguments.text('text', max: 500) ?? '', max: 500)],
+  );
+
+  @override
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
     final ref = _refOf(args.require('ref', max: 40));
@@ -331,67 +320,6 @@ final class BrowserTypeTool extends BrowserTool {
         await page.enter(ref, request.cancel);
       } else {
         await page.settled();
-      }
-      return page.changes();
-    });
-  }
-}
-
-final class BrowserScrollTool extends BrowserTool {
-  const BrowserScrollTool._(super._pages) : super._();
-
-  static const List<String> _directions = ['down', 'up', 'top', 'bottom'];
-
-  @override
-  ToolDescriptor get _descriptor => BrowserTool._describe(
-    'browser_scroll',
-    'Scrolls by one screen and returns what is visible then. Only needed for '
-        'pages that load more while scrolling: browser_snapshot covers the '
-        'whole page.',
-    schema(
-      {
-        'direction': choice(_directions),
-        'ref': string('Scroll the list or box this is in'),
-      },
-      required: ['direction'],
-    ),
-  );
-
-  @override
-  Future<ToolResult> run(ToolRequest request) async {
-    final args = request.arguments;
-    final direction = args.choice('direction', _directions);
-    final ref = args.text('ref', max: 40);
-    final page = _page(request);
-    return _on(request, page, () async {
-      final (:moved, :percent) = await page.scroll(
-        direction,
-        ref == null ? null : _refOf(ref),
-      );
-      final where = moved == 0
-          ? 'It does not scroll further.'
-          : 'Now at $percent %.';
-      return '$where Visible:\n${await page.visible()}';
-    });
-  }
-}
-
-final class BrowserBackTool extends BrowserTool {
-  const BrowserBackTool._(super._pages) : super._();
-
-  @override
-  ToolDescriptor get _descriptor => BrowserTool._describe(
-    'browser_back',
-    'Goes back to the page before.',
-    schema(const {}),
-  );
-
-  @override
-  Future<ToolResult> run(ToolRequest request) async {
-    final page = _page(request);
-    return _on(request, page, () async {
-      if (!await page.back()) {
-        throw const PhoneToolError('There is no page before this one.');
       }
       return page.changes();
     });

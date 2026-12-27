@@ -1,9 +1,11 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show movedIn;
 import 'package:path/path.dart' as p;
 
+import '../../phone/encoded_file.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/tool_error.dart';
 import '../support/workspace.dart';
@@ -35,9 +37,26 @@ final class BrowserStep {
 
   /// Whether Enter is pressed afterwards.
   final bool presses;
+
+  /// For the user: `Write “Vera” into “Name”`.
+  String get inWords {
+    final where = quoted(name, max: 400);
+    final then = presses ? ', and press Enter' : '';
+    if (file case final path?) {
+      return 'Give the file ${quoted(path, max: 1024)} to $where$then';
+    }
+    if (text case final text?) {
+      if (text.isEmpty) return 'Empty $where$then';
+      // A longer text stands below, so that no quote in it can end it early.
+      return text.length <= 200 && !text.contains('\n')
+          ? 'Write ${quoted(text)} into $where$then'
+          : 'Write into $where$then:\n    ${movedIn(text, maxLength: 6000)}';
+    }
+    return presses ? 'Press Enter in $where' : 'Tap $where';
+  }
 }
 
-/// The card that asks the user leaves out the middle of what is longer. Only the
+/// Clients of other programs leave out the middle of a longer card. Only the
 /// text of a single step may lose something there, never a step.
 const int _shownOnCard = 2000;
 
@@ -79,6 +98,17 @@ List<BrowserStep> readSteps(
       else
         throw const PhoneToolError('Each step is an object with "ref".'),
   ];
+}
+
+/// The name of a site, however it was written: `https://www.shop.com/cart` is
+/// `shop.com`.
+String plainHost(String host) {
+  final name = host
+      .trim()
+      .toLowerCase()
+      .replaceFirst(RegExp('^https?://'), '')
+      .replaceFirst(RegExp(r'/.*$'), '');
+  return name.startsWith('www.') ? name.substring(4) : name;
 }
 
 /// Where a link leads when it is one, rather than a button in its clothes.
@@ -145,8 +175,8 @@ final class BrowserSteps {
   Future<void> _check(BrowserStep step) async {
     final facts = await _page.look(step.ref);
     final name = oneLineOf(facts.name, 200);
-    if (_plainHost(facts.host) != _plainHost(_site) ||
-        _plainHost(_page.host) != _plainHost(_site)) {
+    if (plainHost(facts.host) != plainHost(_site) ||
+        plainHost(_page.host) != plainHost(_site)) {
       throw PhoneToolError(
         'The page is from ${oneLineOf(_page.host, 100)}, not from '
         '${oneLineOf(_site, 100)}. Nothing was done.',
@@ -205,15 +235,14 @@ final class BrowserSteps {
       // Found again, because a program in the sandbox may have put a link to
       // something else there since.
       final path = _workspace.existingFile(given);
-      final file = File(path);
-      if (file.lengthSync() > _maxFile) {
+      if (File(path).lengthSync() > _maxFile) {
         throw const PhoneToolError('Only files up to 8 MB can be given.');
       }
       await _page.giveFile(
         step.ref,
         name: p.basename(path),
         type: _typeOf(path),
-        data: base64Encode(file.readAsBytesSync()),
+        data: await encodedFile(path),
       );
       await _page.settled();
       return '$name has the file ${p.basename(path)}';
@@ -225,15 +254,6 @@ final class BrowserSteps {
           : '$name is "${oneLineOf(value, 60)}"';
     }
     return null;
-  }
-
-  static String _plainHost(String host) {
-    final name = host
-        .trim()
-        .toLowerCase()
-        .replaceFirst(RegExp('^https?://'), '')
-        .replaceFirst(RegExp(r'/.*$'), '');
-    return name.startsWith('www.') ? name.substring(4) : name;
   }
 
   /// Capitals, spaces and the kind of quotes do not matter, and a name that was

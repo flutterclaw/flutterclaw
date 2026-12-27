@@ -20,14 +20,52 @@ sleeps between packets.
 ## One policy
 
 `EnergyPolicy` turns the state of the phone into a level, and everything that costs
-energy asks it.
+energy asks for the limits that come with it: `runtime.energy.state.limits`. It is a
+function without a timer. The state is computed when somebody asks, and
+`runtime.energy.changes` tells of a new one when the phone reports something.
 
-| Level | When | Effect |
-|---|---|---|
-| Performance | Charging, app open | Full animation, three tools at a time |
-| Balanced | Default | The same without prefetching |
-| Saver | Battery saver, or below 20 % | Two sessions, no haptics on streaming, no blur, longer reconnect waits, no maintenance |
-| Paused | Below 5 %, or overheating | Running turns finish or stop, nothing new starts by itself |
+| Level | When | Tools at a time | Sessions at a time | Housekeeping | Loads ahead |
+|---|---|---|---|---|---|
+| Performance | Charging | 3 | 3 | yes | on Wi-Fi |
+| Balanced | Default | 3 | 3 | yes | no |
+| Saver | Battery saver, below 20 %, or hot | 2 | 2 | no | no |
+| Paused | Below 5 %, or overheating | 1 | 2 | no | no |
+
+When several lines fit, the most careful one counts, except that a charger makes up
+for a low battery. The screen follows the level too: no haptics while an answer is
+written and no blur from the saver down.
+
+A level that was entered because of the battery is left later than it began: the
+saver at 25 %, the pause at 8 %. A battery that goes back and forth around a limit
+changes nothing. The charger ends both at once. Heat and the battery saver need no
+such margin, because the system has smoothed them already.
+
+| | Balanced | Performance | Saver and paused |
+|---|---|---|---|
+| Longest wait before a channel connects again, app open | 15 s | 15 s | 1 min |
+| The same in the background | 5 min | 1 min | 15 min |
+| Text of an answer goes to clients every | 60 ms | 60 ms | 100 ms |
+| Lists of MCP servers that are only old | refreshed | refreshed | kept |
+
+The availability mode above (`energy.mode`) decides whether the phone can be
+reached, and nothing else. It does not change the level. Who wants the app to do
+less turns on the battery saver of the phone, which the app follows.
+
+### Paused
+
+What a person asks for runs, whoever the person is and however it was asked: a
+prompt, an answer in the conversation of a routine, "Run now", and the subagents of
+such a turn. A phone that stays silent looks broken. The turn begins with a status
+that says why the phone is slow (`empty_battery` or `overheated`).
+
+What nobody asked for just now waits. A routine that is due stays due. It is not
+lost, it does not count as failed, and it runs once when the phone has recovered,
+however many times it was due. `runtime.cron.waitingFor(job)` says what it waits
+for, and clients are told when that begins. Nothing keeps the process busy
+meanwhile: the charger or the battery starts it, and the alarm of the system looks
+once an hour, for a process that has ended.
+
+Channels stay connected. A message to the phone is a person who asks.
 
 ## Rules
 
@@ -38,14 +76,37 @@ energy asks it.
    one.
 3. **One reconnect policy** for every socket: random delays that grow to 15 seconds
    in the foreground and to minutes in the background, and none while there is no
-   network. A connectivity change tries again at once.
+   network. A connectivity change tries again at once. A connection that died without
+   a word is noticed by the system (TCP keepalive), not by pings with a timer.
 4. **Offline costs nothing.** Attempts are not spent and nothing is polled until the
    system reports a network.
-5. **Streaming is batched.** The gateway sends text every 50 to 100 ms, the UI lays out
+5. **Streaming is batched.** The gateway sends text every 60 to 100 ms, the UI lays out
    only the last block, at most once per frame.
 6. **Nothing moves by itself.** Endless animations stop when they are not visible, when
    the system asks to reduce motion, and on battery saver.
 7. **Downloads that can wait** wait for Wi-Fi.
 
-The same rules are checked in CI: a test fails when the idle runtime schedules a
-timer, and when an idle screen requests frames.
+## What is left when nothing happens
+
+Tests let an hour pass in a time of their own (`FakeTime`), with real sockets, and
+count every timer that fires.
+
+| Idle for an hour | Wakes the phone | Why |
+|---|---|---|
+| The runtime, also with a routine for later | 0 | One timer waits for the routine |
+| The gateway without clients | 0 | |
+| The gateway with a Hermes client that is quiet | 0 | But the desktop client asks for a sign of life every 15 s, which is 240 packets an hour that only the client can prevent |
+| The gateway with OpenClaw clients | 60 | The protocol wants a `tick`. One timer serves all clients, at the longest interval that is safe for them |
+| Slack | 0 | Slack sends its own pings |
+| Discord | 87 | The heartbeat, every 41 s as Discord demands |
+| Telegram | 72 | A request is held for 50 s, the longest Telegram allows |
+| Signal over a socket | 0 | |
+| Signal with a server in the mode `normal` | 120 | It has to be asked, and holds a request for 30 s |
+
+The counts are timers and requests of ours. Packets that others send, such as pings
+of Slack or probes of the system, wake the radio too; only a measurement on a phone
+shows them, see [performance.md](performance.md).
+
+The tests are `lifecycle_test.dart` in `fc_runtime` and `idle_test.dart` in
+`fc_gateway` and `fc_channels`. Another test fails when an idle screen requests
+frames.

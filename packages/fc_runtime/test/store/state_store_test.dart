@@ -389,6 +389,37 @@ void main() {
       expect(after.hasMore, isTrue);
     });
 
+    test('what the model sees is read again only after a change', () {
+      newSession('a');
+      newSession('b');
+      final first = say('a', 'user', 'm0');
+      say('b', 'user', 'other');
+      List<String> seen(String id) => [
+        for (final row in store.messages.history(id)) row.message.text,
+      ];
+
+      final rows = store.messages.history('a');
+      expect(store.messages.history('a'), same(rows));
+      expect(seen('b'), ['other']);
+      expect(seen('a'), ['m0']);
+      say('a', 'assistant', 'm1', at: 1);
+      expect(seen('a'), ['m0', 'm1']);
+      expect(rows, hasLength(1));
+
+      // What was read inside of a transaction is not true after it failed.
+      expect(
+        () => store.transaction(() {
+          say('a', 'user', 'm2', at: 2);
+          expect(seen('a'), ['m0', 'm1', 'm2']);
+          throw StateError('full');
+        }),
+        throwsStateError,
+      );
+      expect(seen('a'), ['m0', 'm1']);
+      store.messages.rewind('a', first);
+      expect(seen('a'), isEmpty);
+    });
+
     test('a summary takes the place of what it replaces', () {
       newSession('a');
       final ids = [for (var i = 0; i < 6; i++) say('a', 'user', 'm$i', at: i)];
@@ -688,7 +719,8 @@ void main() {
         ),
       );
       expect(store.cron.due(_at(59)), isEmpty);
-      expect(store.cron.nextRunAt, _at(60));
+      expect(store.cron.nextRunAt(), _at(60));
+      expect(store.cron.nextRunAt(after: _at(60)), isNot(_at(60)));
       final job = store.cron.due(_at(60)).single;
       expect((job.schedule as RunOnCron).timeZone, 'UTC');
       expect(job.toolsets, ['web']);

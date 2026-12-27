@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -6,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_openclaw/fc_openclaw.dart'
     show LibraryPhoto, LibraryPhotos, PhotosQuery;
 
+import '../../phone/encoded_file.dart';
 import '../../phone/phone_error.dart';
 import '../../phone/pictures.dart';
 
@@ -66,7 +66,7 @@ Future<List<LibraryPhoto>> _read(List<PhoneFile> files, List<int> sizes) async {
     total += sizes[index];
     if (total > LibraryPhotos.maxTotalChars) break;
     photos.add((
-      base64: base64Encode(await File(file.path).readAsBytes()),
+      base64: await encodedFile(file.path),
       width: file.width ?? 0,
       height: file.height ?? 0,
       createdAt: file.takenAt,

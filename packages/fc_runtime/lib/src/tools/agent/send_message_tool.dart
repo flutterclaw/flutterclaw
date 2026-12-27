@@ -84,20 +84,23 @@ final class SendMessageTool extends Tool
       // Running the tool explains what is wrong with it.
     }
     final files = arguments.strings('files');
-    final name = chat == null
-        ? target
-        : chat.name == chat.target.chatId
-        ? chat.address
-        : '${chat.name} (${chat.address})';
+    final name = chat?.label ?? oneLine(target, 200);
+    // The files come first, because the message can have any lines.
+    final content = [
+      if (files.isNotEmpty) 'Files: ${oneLine(files.join(', '), 1000)}',
+      middleCut(arguments.str('message') ?? '', 6000),
+    ].join('\n');
     return ToolActionSummary(
-      action: [
-        'To: $name',
-        middleCut(arguments.str('message') ?? '', 6000),
-        if (files.isNotEmpty) 'Files: ${files.join(', ')}',
-      ].join('\n'),
+      action: 'To: $name\n$content',
       explanation: 'Sends a message to somebody.',
       scope: chat?.address,
       scopeLabel: chat == null ? null : 'messages to $name',
+      facts: ActionFacts(
+        operation: arguments.str('action') ?? 'send',
+        content: content,
+        recipients: [if (name.isNotEmpty) name],
+        canBeUndone: false,
+      ),
     );
   }
 

@@ -75,7 +75,6 @@ final class OpenClawConnection implements LiveConnection {
 
   _Phase _phase = _Phase.challenged;
   Timer? _deadline;
-  Timer? _pairingTick;
   String? _pairingRequestId;
   final List<String> _early = [];
   int _roleErrors = 0;
@@ -97,6 +96,8 @@ final class OpenClawConnection implements LiveConnection {
   bool get isNode => connect.isNode;
 
   bool get isReady => _phase == _Phase.ready;
+
+  bool get isWaitingForOwner => _phase == _Phase.pairing;
 
   /// Null for a client that showed no device identity.
   String? get deviceId => connect.device?.id;
@@ -134,7 +135,10 @@ final class OpenClawConnection implements LiveConnection {
   /// Sends an event to this client alone. Those carry no sequence number, so
   /// that clients do not take them for a gap in the broadcasts.
   void sendEvent(String event, Object? payload) =>
-      _socket.sendBytes(OutgoingEvent(event, payload).frame(null));
+      sendUnnumbered(OutgoingEvent(event, payload));
+
+  void sendUnnumbered(OutgoingEvent event) =>
+      _socket.sendBytes(event.frame(null));
 
   /// Sends a broadcast with the next sequence number of this client.
   void sendEncoded(OutgoingEvent event) {
@@ -313,10 +317,7 @@ final class OpenClawConnection implements LiveConnection {
     _early.clear();
     _deadline?.cancel();
     _pairingRequestId = refusal.error.details?.str('requestId');
-    _pairingTick = Timer.periodic(
-      OpenClawHub.tickInterval,
-      (_) => sendEvent('tick', {'ts': hub.nowMs}),
-    );
+    hub.waitsForOwner(this);
     // It may have been decided while the answer was on its way.
     if (hub.pairing.find(_pairingRequestId ?? '') == null) {
       unawaited(close(1008, 'pairing expired'));
@@ -432,7 +433,6 @@ final class OpenClawConnection implements LiveConnection {
     if (_phase == _Phase.closed) return;
     _phase = _Phase.closed;
     _deadline?.cancel();
-    _pairingTick?.cancel();
     _early.clear();
     hub.closed(this);
   }

@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../../phone/web_view.dart';
+import '../support/output.dart';
 import '../support/tool_error.dart';
 import 'browser_page.dart';
 import 'web_addresses.dart';
@@ -36,6 +37,13 @@ final class BrowserPages {
   StreamSubscription<void>? _warnings;
 
   int get length => _open.length;
+
+  /// The host of the page of [conversation], for somebody who only asks. Null
+  /// when it has none.
+  String? hostOf(String conversation) => switch (_open[conversation]?.page) {
+    final page? when !page.isGone => present(page.host),
+    _ => null,
+  };
 
   /// The page of [conversation]. Throws when it has none.
   BrowserPage of(String conversation) {

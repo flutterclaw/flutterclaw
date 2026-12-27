@@ -88,3 +88,33 @@ EventTimes _checked(EventTimes times) {
   }
   return times;
 }
+
+const int _mostDays = 366;
+
+/// The time whose events are listed: from `start` to `end`, or some days.
+({DateTime from, DateTime to}) listedPeriod(ToolRequest request) {
+  final args = request.arguments;
+  final zone = request.zone;
+  final start = args.moment('start');
+  final from = start?.instant ?? zone.dateTime(request.clock.now());
+  final end = args.moment('end');
+  final days = args.integer('days', min: 1, max: _mostDays) ?? 7;
+  final to = end != null
+      ? (end.isDate ? zone.startOfDay(end.instant, 1) : end.instant)
+      : (start?.isDate ?? false)
+      ? zone.startOfDay(from, days)
+      : zone.dateTime(from.add(Duration(days: days)));
+  if (!to.isAfter(from)) {
+    throw const PhoneToolError('The end must be after the start.');
+  }
+  if (to.difference(from) > const Duration(days: _mostDays + 1)) {
+    throw const PhoneToolError('At most one year can be listed at once.');
+  }
+  return (from: from, to: to);
+}
+
+/// How long before an event the phone reminds the user.
+Duration? alertOf(Arguments args) {
+  final minutes = args.integer('alert_minutes', min: 0, max: 40320);
+  return minutes == null ? null : Duration(minutes: minutes);
+}

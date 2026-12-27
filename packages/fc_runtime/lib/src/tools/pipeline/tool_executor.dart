@@ -9,6 +9,7 @@ import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../discovery/batch_tool.dart';
 import '../net/safe_http.dart';
+import '../policy/call_decision.dart';
 import '../policy/session_state.dart';
 import '../policy/tool_policy.dart';
 import '../tool_failure.dart';
@@ -69,14 +70,15 @@ final class ToolExecutor {
         '${reason == null ? '' : ' $reason'}',
       );
     }
-    if (descriptor.needsForeground && !_kernel.host.status.isForeground) {
+    if (tool.needsForegroundFor(arguments) &&
+        !_kernel.host.status.isForeground) {
       return _refused(
         '${tool.name} only works while the app is open on the screen of the '
         'phone. Ask the user to open it.',
       );
     }
 
-    final decision = _policy.decide(tool, arguments, context, agent: agent);
+    var decision = _policy.decide(tool, arguments, context, agent: agent);
     if (decision case CallRefused(:final reason)) {
       return _refused('$reason Do not try it again.');
     }
@@ -89,9 +91,25 @@ final class ToolExecutor {
     );
     if (repetition != null) return _refused(repetition);
 
+    if (decision is CallNeedsLookUp) {
+      final described = await (tool as LooksUpCalls).lookUp(arguments, context);
+      context.cancel.throwIfCancelled();
+      decision = _policy.decide(
+        tool,
+        arguments,
+        context,
+        // The user may have changed something in the meantime.
+        agent: _kernel.agents.find(context.agentId) ?? agent,
+        described: described,
+      );
+      if (decision case CallRefused(:final reason)) {
+        return _refused('$reason Do not try it again.');
+      }
+    }
+
     final risk = switch (decision) {
       CallAllowed(:final risk) || CallNeedsApproval(:final risk) => risk,
-      CallRefused() => descriptor.risk,
+      CallRefused() || CallNeedsLookUp() => descriptor.risk,
     };
     if (decision is CallNeedsApproval) {
       final refusal = await _approver.settle(decision, tool, context, _policy);
@@ -105,7 +123,7 @@ final class ToolExecutor {
 
     final isUntrusted =
         result.wasExecuted &&
-        (descriptor.hasUntrustedOutput ||
+        (tool.hasUntrustedOutputFor(arguments) ||
             (tool is HasVariableTrust &&
                 (tool as HasVariableTrust).returnsUntrustedText(
                   arguments,
@@ -205,8 +223,9 @@ final class ToolExecutor {
     var isStarted = false;
     void start() {
       if (isStarted) return;
-      isStarted = true;
       onStart?.call();
+      // Only now: when it fails, the next call has to report the start.
+      isStarted = true;
     }
 
     final results = <ToolResult>[];

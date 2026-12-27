@@ -4,12 +4,18 @@ import '../../phone/ability.dart';
 import '../../phone/everyday.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
+import '../web/web_addresses.dart';
 
 /// Sound: playing, speaking, the keys of whatever plays, and the volume.
 final class MediaTool extends PhoneTool {
-  const MediaTool();
+  MediaTool({WebAddresses? addresses})
+    : _addresses = addresses ?? WebAddresses();
+
+  /// Only to ask one for sound can switch something in the home of the user.
+  final WebAddresses _addresses;
 
   static const Map<String, MediaKey> _keys = {
     'pause': MediaKey.pause,
@@ -39,6 +45,7 @@ final class MediaTool extends PhoneTool {
         for (final name in _actions)
           name: name == 'play_url' ? ToolRisk.outbound : ToolRisk.write,
       },
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'media',
         toolset: 'phone',
@@ -105,21 +112,94 @@ final class MediaTool extends PhoneTool {
           final path = args.require('path', max: 1024);
           source = Uri.file(request.workspace.existingFile(path));
         } else {
-          final url = args.require('url', max: 2000);
-          final address = Uri.tryParse(url);
-          if (address == null ||
-              !const {'http', 'https'}.contains(address.scheme) ||
-              address.host.isEmpty ||
-              address.userInfo.isNotEmpty) {
-            throw const PhoneToolError(
-              '"url" must be an http or https address.',
-            );
-          }
-          source = address;
+          source = _source(args);
+          final refusal = await request.wait(_addresses.refusalOf(source));
+          if (refusal != null) throw PhoneToolError(refusal);
         }
         await request.need(PhoneAbility.media);
         await request.wait(player.play(source, title: title, artist: artist));
         return const ToolResult(text: 'Playing.');
     }
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final action = args.choice('action', _actions);
+    const playing = (scope: 'control', label: 'controlling playback');
+    if (_keys.containsKey(action)) {
+      return card(
+        switch (action) {
+          'pause' => 'Pause what is playing',
+          'resume' => 'Go on playing',
+          'next' => 'Play the next title',
+          'previous' => 'Play the title before',
+          _ => 'Stop what is playing',
+        },
+        operation: action,
+        explanation: 'This is for whatever app is playing.',
+        canBeUndone: true,
+        always: playing,
+      );
+    }
+    final names = [
+      detail('Title', args.text('title', max: 200)),
+      detail('Artist', args.text('artist', max: 200)),
+    ];
+    switch (action) {
+      case 'volume':
+        final level = args.integer('level', min: 0, max: 100);
+        return card(
+          level == null ? 'See the volume' : 'Change the volume',
+          operation: action,
+          explanation: 'This is the volume for music and videos.',
+          lines: [if (level != null) '$level %'],
+          canBeUndone: true,
+          always: playing,
+        );
+      case 'speak':
+        return card(
+          'Say something aloud',
+          operation: action,
+          explanation: 'The phone speaks this text.',
+          body: ('Text', args.require('text', max: 4000)),
+          canBeUndone: false,
+          always: (scope: 'speak', label: 'speaking aloud'),
+        );
+      case 'play':
+        return card(
+          'Play a file',
+          operation: action,
+          explanation: 'It plays a file of its workspace.',
+          files: [args.require('path', max: 1024)],
+          lines: names,
+          canBeUndone: true,
+          always: playing,
+        );
+      default:
+        final address = _source(args);
+        return card(
+          'Play something from the web',
+          operation: action,
+          explanation: 'The phone loads this address and plays it.',
+          site: address.authority,
+          lines: ['Address: $address', ...names],
+          always: (
+            scope: 'play ${address.origin}',
+            label: 'playing from ${address.authority}',
+          ),
+        );
+    }
+  }
+
+  static Uri _source(Arguments args) {
+    final address = Uri.tryParse(args.require('url', max: 2000));
+    if (address == null ||
+        !const {'http', 'https'}.contains(address.scheme) ||
+        address.host.isEmpty ||
+        address.userInfo.isNotEmpty) {
+      throw const PhoneToolError('"url" must be an http or https address.');
+    }
+    return address;
   }
 }

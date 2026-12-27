@@ -64,6 +64,40 @@ void main() {
     ]);
   });
 
+  test('a phone that saves energy runs fewer tools at a time', () async {
+    for (final (percent, limit) in [(80, 3), (15, 2), (3, 1)]) {
+      var running = 0;
+      var most = 0;
+      final engine = TestEngine(
+        tools: [
+          FakeTool(
+            'read',
+            isParallelSafe: true,
+            handler: (_, _) async {
+              running++;
+              if (running > most) most = running;
+              await Future<void>.delayed(const Duration(milliseconds: 2));
+              running--;
+              return const ToolResult(text: 'done');
+            },
+          ),
+        ],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.callTools([
+              for (var i = 0; i < 5; i++)
+                ToolCallPart(id: 'c$i', name: 'read', argumentsJson: '{}'),
+            ]),
+          ],
+        ),
+      );
+      engine.host.update(batteryPercent: percent);
+      final session = await engine.newSession();
+      await engine.ask(session.id, 'Read');
+      expect(most, limit, reason: '$percent %');
+    }
+  });
+
   test('a call that changes something waits for the ones before it', () async {
     final log = <String>[];
     FakeTool tool(String name, {required bool isParallelSafe}) => FakeTool(

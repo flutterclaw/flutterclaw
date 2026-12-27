@@ -35,10 +35,6 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   /// A client that has more requests open is broken.
   static const int maxOpenRequests = 512;
 
-  /// Finds out about clients that vanished without a word. Hermes clients
-  /// themselves ask every few seconds; this is for the others.
-  static const Duration _pingInterval = Duration(minutes: 1);
-
   final HermesHub _hub;
   final MessageSocket _socket;
   final Peer _peer;
@@ -103,9 +99,6 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   bool isAttached(String sessionId) => sessions.isOpen(sessionId);
 
   void start(WireFrame ready) {
-    if (_socket case final GatewaySocket socket when !_peer.isLoopback) {
-      socket.pingInterval = _pingInterval;
-    }
     deliver(ready);
     _socket.messages.listen(_onMessage, onDone: _ended);
   }

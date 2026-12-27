@@ -195,6 +195,13 @@ final class _NoTools implements HostToolProvider {
   @override
   Future<ToolResult> run(HostToolCall call) =>
       throw StateError('There is no tool ${call.name} here');
+
+  @override
+  Future<ToolActionSummary> describe(HostToolCall call) =>
+      throw StateError('There is no tool ${call.name} here');
+
+  @override
+  Future<void> turnEnded(String turnId) async {}
 }
 
 final class _FreeLeases implements WorkLeases {

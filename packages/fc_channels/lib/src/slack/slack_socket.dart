@@ -39,7 +39,10 @@ final class SlackSocket {
   static const _greetingTimeout = Duration(seconds: 20);
 
   /// Detects a dead connection, which a phone gets on every change of network.
-  static const _pingInterval = Duration(seconds: 30);
+  static const _keepAlive = KeepAlive(
+    idle: Duration(seconds: 30),
+    interval: Duration(seconds: 10),
+  );
 
   /// More replacements than this in a minute are a fault, not a refresh.
   static const _maxRefreshes = 5;
@@ -154,7 +157,7 @@ final class SlackSocket {
     final connecting = IoMessageSocket.connect(
       url,
       client: _context.setup.http.raw,
-      pingInterval: _pingInterval,
+      keepAlive: _keepAlive,
     );
     try {
       return await _scope.race(connecting);

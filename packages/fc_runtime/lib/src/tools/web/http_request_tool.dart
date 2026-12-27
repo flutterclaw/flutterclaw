@@ -109,6 +109,7 @@ final class HttpRequestTool extends Tool
       explanation: 'Sends a request to ${host.isEmpty ? 'a server' : host}.',
       scope: isLasting ? '$method $host' : null,
       scopeLabel: !isLasting ? null : '$method requests to $host',
+      facts: ActionFacts(operation: method, site: host.isEmpty ? null : host),
     );
   }
 

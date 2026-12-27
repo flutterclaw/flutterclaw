@@ -31,7 +31,7 @@ void main() {
         sessionId: 's',
         epoch: 'e',
         veil: (json) => json,
-        window: Duration.zero,
+        window: () => Duration.zero,
       );
       final all = _Listener();
       feed.watch(all);
@@ -184,7 +184,7 @@ void main() {
       sessionId: 's',
       epoch: 'e',
       veil: (json) => json,
-      window: const Duration(hours: 1),
+      window: () => const Duration(hours: 1),
     );
     feed
       ..publishText(_block(0), 'one ')

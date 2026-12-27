@@ -180,28 +180,50 @@ final class _Tools implements HostToolProvider {
   }
 
   @override
-  Future<ToolResult> run(HostToolCall call) {
-    final context = call.context;
-    return outcomeOf(
-      _host.watch(
-        _execute((
-          name: call.name,
-          arguments: call.arguments,
-          agentId: context.agentId,
-          principal: context.principal,
-          workspace: context.workspace,
-          sessionId: context.sessionId,
-          callId: context.callId,
-          turnId: context.turnId,
-        )),
-      ),
-      cancel: context.cancel,
-      onProgress: (event) => context.onProgress?.call(event as ToolProgress),
-    );
+  Future<ToolResult> run(HostToolCall call) => outcomeOf(
+    _host.watch(_onPhone(call, _run)),
+    cancel: call.context.cancel,
+    onProgress: (event) => call.context.onProgress?.call(event as ToolProgress),
+  );
+
+  static Future<Object> _run(HostToolProvider tools, HostToolCall call) =>
+      tools.run(call);
+
+  @override
+  Future<ToolActionSummary> describe(HostToolCall call) => outcomeOf(
+    _host.watch(_onPhone(call, _describe)),
+    cancel: call.context.cancel,
+  );
+
+  static Future<Object> _describe(HostToolProvider tools, HostToolCall call) =>
+      tools.describe(call);
+
+  @override
+  Future<void> turnEnded(String turnId) =>
+      _host.run((h) => h.tools.turnEnded(turnId));
+
+  /// Hands [call] to [use] on the other side. Its context cannot travel, because
+  /// it holds functions of its isolate, so another one is made there.
+  static Stream<Object> Function(HostServices host) _onPhone(
+    HostToolCall call,
+    Future<Object> Function(HostToolProvider tools, HostToolCall call) use,
+  ) {
+    final HostToolCall(:name, :arguments, :context) = call;
+    return _rebuilt((
+      name: name,
+      arguments: arguments,
+      agentId: context.agentId,
+      principal: context.principal,
+      workspace: context.workspace,
+      sessionId: context.sessionId,
+      callId: context.callId,
+      turnId: context.turnId,
+    ), use);
   }
 
-  /// A context cannot travel, because it holds functions of its isolate.
-  static Stream<Object> Function(HostServices host) _execute(
+  /// Apart from [_onPhone], so that the function that travels cannot hold the
+  /// context.
+  static Stream<Object> Function(HostServices host) _rebuilt(
     ({
       String name,
       JsonMap arguments,
@@ -213,10 +235,12 @@ final class _Tools implements HostToolProvider {
       String? turnId,
     })
     call,
+    Future<Object> Function(HostToolProvider tools, HostToolCall call) use,
   ) =>
       (host) => cancellable((cancel, emit) async {
         emit(
-          await host.tools.run(
+          await use(
+            host.tools,
             HostToolCall(
               name: call.name,
               arguments: call.arguments,

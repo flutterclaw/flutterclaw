@@ -49,6 +49,7 @@ final class LiveRun {
     required this._outlet,
     required this._clock,
     required this._scrub,
+    required this._textInterval,
     this._model,
     String text = '',
     String reasoning = '',
@@ -57,10 +58,7 @@ final class LiveRun {
        _thought = StringBuffer(reasoning);
 
   /// Between two events with text. The first one goes out at once.
-  static const Duration textWindow = Duration(milliseconds: 75);
-
-  /// Reasoning is repeated in full in every event, so it comes less often.
-  static const Duration reasoningWindow = Duration(milliseconds: 250);
+  final Duration _textInterval;
 
   /// Characters of the result of a tool. Clients read the rest of a long one
   /// from the transcript.
@@ -95,12 +93,13 @@ final class LiveRun {
   final Set<String> informed = {};
 
   late final Coalescer<String> _text = Coalescer(
-    window: textWindow,
+    window: _textInterval,
     merge: (pending, next) => pending + next,
     onFlush: _sendText,
   );
   late final Coalescer<String> _reasoning = Coalescer(
-    window: reasoningWindow,
+    // Repeated in full in every event, so it comes less often.
+    window: _textInterval * 4,
     merge: (pending, next) => pending + next,
     onFlush: _sendReasoning,
   );

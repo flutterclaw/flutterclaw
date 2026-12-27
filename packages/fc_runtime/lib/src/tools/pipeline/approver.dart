@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import '../../api/interaction.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../policy/call_decision.dart';
 import '../policy/tool_policy.dart';
 import 'small_model.dart';
 import 'untrusted.dart';
@@ -26,7 +27,7 @@ final class Approver {
     ToolPolicy policy,
   ) async {
     if (request.mayBeReviewed &&
-        request.action.action.length <= _maxReviewed &&
+        request.plainAction.length <= _maxReviewed &&
         await _isHarmless(request, tool, context)) {
       return null;
     }
@@ -82,7 +83,7 @@ final class Approver {
               system: _instructions,
               message: LlmMessage.user(
                 '<action tool="${tool.name}" kind="${request.risk.name}">\n'
-                '${neutralizeMarkers(_escape(request.action.action))}\n'
+                '${neutralizeMarkers(_escape(request.plainAction))}\n'
                 '</action>\n'
                 '<why_it_is_asked>'
                 '${_escape(request.action.explanation)}'

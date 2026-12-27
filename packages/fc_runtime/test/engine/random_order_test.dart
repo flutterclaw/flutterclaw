@@ -447,11 +447,11 @@ final class _World {
     // can be stored.
     final action = _isFull && _chance(30)
         ? _pick(const [7, 17])
-        : _random.nextInt(24);
+        : _random.nextInt(26);
     switch (action) {
       case < 7:
         final id = _count++;
-        _by[id] = _chance(50) ? _ana : Principal.owner;
+        _by[id] = _pick([_ana, _ana, Principal.owner, Principal.system]);
         attempt(
           'submit #$id',
           _submit(
@@ -509,6 +509,9 @@ final class _World {
       case 19:
         engine.host.update(isForeground: !engine.host.status.isForeground);
         _log('foreground: ${engine.host.status.isForeground}');
+      case 22:
+        engine.host.update(batteryPercent: _pick(const [80, 15, 4]));
+        _log('battery: ${engine.host.status.batteryPercent}');
       case 20 when _admitted.isNotEmpty:
         final first = _pick([..._admitted.entries]);
         final isGone = prompts.find(first.value.admission) == null;
@@ -585,7 +588,7 @@ final class _World {
     if (_isFull) _fill(isFull: false);
     final engine = _engine;
     engine.host.leases.isRefusing = false;
-    engine.host.update(isForeground: true);
+    engine.host.update(isForeground: true, batteryPercent: 80);
     for (final session in engine.store.sessions.withOpenAdmissions()) {
       await engine.prompts.interrupt(session.id, holdQueue: false);
     }

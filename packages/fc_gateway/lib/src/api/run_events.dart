@@ -20,7 +20,10 @@ final class RunFeed {
     required this._clock,
     required this._canApprove,
   }) : _scrub = PathScrubber(runtime) {
-    _text = DeltaJoiner((delta) => _add('message.delta', {'delta': delta}));
+    _text = DeltaJoiner(
+      (delta) => _add('message.delta', {'delta': delta}),
+      window: runtime.energy.state.limits.textInterval,
+    );
   }
 
   static const int _previewChars = 500;

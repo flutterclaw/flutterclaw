@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../../api/cron.dart';
+import '../../api/energy.dart';
 import '../../api/event.dart';
 import '../../api/host.dart';
 import '../../api/principal.dart';
@@ -37,6 +38,10 @@ final class LocalCron implements CronService {
   /// How long to leave jobs alone after the store refused a write.
   static const Duration _afterAFault = Duration(minutes: 1);
 
+  /// How often to look whether a phone that was too empty has recovered. Only
+  /// for a process that ended meanwhile: one that runs hears of the charger.
+  static const Duration _lookAgain = Duration(hours: 1);
+
   final Kernel _kernel;
   final CronLauncher _launcher;
   late final CronAlarm _alarm = CronAlarm(_kernel, _tick);
@@ -45,6 +50,10 @@ final class LocalCron implements CronService {
   final Map<String, CronRunWatch?> _running = {};
   final List<StreamSubscription<void>> _subscriptions = [];
   bool _isStarted = false;
+
+  /// Jobs that are due and wait until the phone has recovered.
+  Set<String> _waiting = const {};
+  DateTime? _nextLook;
 
   String? get _zone => _kernel.host.status.timeZone;
   ScheduleTimes get _times => ScheduleTimes(phoneZone: _zone);
@@ -185,6 +194,20 @@ final class LocalCron implements CronService {
   }
 
   @override
+  EnergyReason? waitingFor(CronJob job) {
+    final due = job.nextRunAt;
+    if (due == null ||
+        job.state != CronJobState.active ||
+        due.isAfter(_kernel.now) ||
+        !_isEnabled ||
+        _running.containsKey(job.id)) {
+      return null;
+    }
+    final EnergyState(:limits, :reason) = _kernel.energy.state;
+    return limits.runsUnattended ? null : reason;
+  }
+
+  @override
   List<CronRun> runs(String jobId, {int limit = 20}) =>
       _kernel.store.cron.runs(jobId, limit: limit);
 
@@ -195,13 +218,19 @@ final class LocalCron implements CronService {
   DateTime? _next(CronJob job, {required DateTime after}) =>
       _times.next(job.schedule, after: after, anchor: job.createdAt);
 
-  /// Starts everything that is due and arms the timer for the rest.
+  /// Starts everything that is due and arms the timer for the rest. While the
+  /// phone cannot spare anything, what is due stays due.
   void _tick() {
     if (!_isStarted || _isEnding) return;
     try {
       correctForClock(_kernel).forEach(_changed);
-      if (_isEnabled) {
-        for (final job in _kernel.store.cron.due(_kernel.now)) {
+      final due = _isEnabled
+          ? _kernel.store.cron.due(_kernel.now)
+          : <CronJob>[];
+      final mayStart = _kernel.energy.state.limits.runsUnattended;
+      _noteWaiting(mayStart ? const [] : due);
+      if (mayStart) {
+        for (final job in due) {
           try {
             _startDue(job);
           } on FormatException catch (error) {
@@ -214,6 +243,16 @@ final class LocalCron implements CronService {
       // A full disk, most likely. What is due stays due.
       _log.severe('Jobs could not be started', error.runtimeType, stack);
       _alarm.set(_kernel.now.add(_afterAFault));
+    }
+  }
+
+  /// Tells those who look at the list when a job begins to wait. When it stops
+  /// waiting it starts, which they hear about anyway.
+  void _noteWaiting(List<CronJob> jobs) {
+    final before = _waiting;
+    _waiting = {for (final job in jobs) job.id};
+    for (final job in jobs) {
+      if (!before.contains(job.id)) _changed(job);
     }
   }
 
@@ -251,7 +290,8 @@ final class LocalCron implements CronService {
           now: now,
           error: isBusy
               ? 'The run before was still going.'
-              : 'The phone was off. The next run follows in a moment.',
+              : 'The phone could not run it in time. The next run follows in a '
+                    'moment.',
         );
         return null;
       }
@@ -408,9 +448,22 @@ final class LocalCron implements CronService {
   }
 
   void _arm() {
-    if (_isStarted) {
-      _alarm.set(_isEnabled ? _kernel.store.cron.nextRunAt : null);
+    if (!_isStarted) return;
+    final cron = _kernel.store.cron;
+    if (!_isEnabled) return _alarm.set(null);
+    if (_kernel.energy.state.limits.runsUnattended) {
+      _nextLook = null;
+      return _alarm.set(cron.nextRunAt());
     }
+    // A timer for a job that waits would fire at once, again and again.
+    final now = _kernel.now;
+    final next = cron.nextRunAt(after: now);
+    if (cron.due(now).isEmpty) return _alarm.set(next);
+    final known = _nextLook;
+    final look = known != null && known.isAfter(now)
+        ? known
+        : _nextLook = now.add(_lookAgain);
+    _alarm.set(next, wakeBy: look);
   }
 
   void _changed(CronJob job) =>

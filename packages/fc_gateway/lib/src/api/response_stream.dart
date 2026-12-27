@@ -19,7 +19,10 @@ final class ResponseStream {
     required this.model,
     required ClawRuntime runtime,
   }) : _scrub = PathScrubber(runtime) {
-    _text = DeltaJoiner(_delta);
+    _text = DeltaJoiner(
+      _delta,
+      window: runtime.energy.state.limits.textInterval,
+    );
   }
 
   final SseBody _body;

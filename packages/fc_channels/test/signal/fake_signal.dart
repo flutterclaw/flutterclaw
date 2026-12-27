@@ -68,6 +68,11 @@ final class FakeSignal {
       return;
     }
     queue.add(received);
+    endWait();
+  }
+
+  /// Answers the requests that wait, as if their time was over.
+  void endWait() {
     _arrived.complete();
     _arrived = Completer();
   }

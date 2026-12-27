@@ -32,7 +32,12 @@ final class CommandRisky extends CommandVerdict {
 }
 
 final class CommandFinding {
-  const CommandFinding(this.id, this.label, {this.onlyAfterUntrusted = false});
+  const CommandFinding(
+    this.id,
+    this.label, {
+    this.onlyAfterUntrusted = false,
+    this.staysForever = false,
+  });
 
   /// Stable name; part of the scope of an "always" answer.
   final String id;
@@ -43,6 +48,9 @@ final class CommandFinding {
   /// Ordinary by itself, but a way to send data out after a stranger's text
   /// entered the turn.
   final bool onlyAfterUntrusted;
+
+  /// Changes what the agent reads and follows in every later conversation.
+  final bool staysForever;
 }
 
 /// Judges a command for the Linux sandbox. The floor protects the sandbox and

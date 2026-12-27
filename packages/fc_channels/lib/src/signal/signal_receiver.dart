@@ -61,7 +61,7 @@ final class SignalReceiver {
       headers: _api.headers,
       client: _http.raw,
       // Notices a connection that died without a word.
-      pingInterval: const Duration(minutes: 1),
+      keepAlive: const KeepAlive(),
     );
     try {
       socket = await cancel.race(connecting);

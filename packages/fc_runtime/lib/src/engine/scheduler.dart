@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
+import '../api/energy.dart';
 import '../api/event.dart';
-import '../api/host.dart';
 import '../api/prompt.dart';
 import '../api/refusal.dart';
 import '../api/runtime.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
-import '../kernel/phone_state.dart';
 import '../kernel/refuse.dart';
 import 'compactor.dart';
 import 'feed.dart';
@@ -23,6 +22,7 @@ import 'turn.dart';
 import 'turn_end.dart';
 import 'turn_runner.dart';
 import 'turn_trace.dart';
+import 'unattended.dart';
 import 'user_message.dart';
 
 final Logger _log = Logger('fc.engine.scheduler');
@@ -74,7 +74,7 @@ final class Scheduler {
   final Map<String, AdmissionOutcome> _unsettled = {};
   final Set<Future<void>> _errands = {};
   final CancelToken _closing = CancelToken();
-  StreamSubscription<DeviceStatus>? _status;
+  StreamSubscription<EnergyState>? _energy;
 
   /// The running turn of a session, if it has not ended.
   Turn? turnOf(String sessionId) => switch (_slots[sessionId]?.turn) {
@@ -86,7 +86,7 @@ final class Scheduler {
 
   void start() {
     _kernel.phase = RuntimePhase.ready;
-    _status = _kernel.host.statusChanges.listen((_) => poke());
+    _energy = _kernel.energy.changes.listen((_) => poke());
     poke();
   }
 
@@ -94,7 +94,7 @@ final class Scheduler {
   /// starts nothing new.
   Future<void> stop(Duration grace) async {
     _kernel.phase = RuntimePhase.draining;
-    unawaited(_status?.cancel());
+    unawaited(_energy?.cancel());
     if (_slots.isNotEmpty && grace > Duration.zero) {
       final isOver = Completer<void>();
       final limit = Timer(grace, isOver.complete);
@@ -116,7 +116,7 @@ final class Scheduler {
   }
 
   /// Sessions that may run at the same time.
-  int get _limit => _kernel.host.status.savesEnergy ? 2 : 3;
+  int get _limit => _kernel.energy.state.limits.sessions;
 
   /// One slot always stays free of subagents, so that the user is not kept
   /// waiting by work they handed out.
@@ -129,17 +129,15 @@ final class Scheduler {
     if (_kernel.phase != RuntimePhase.ready) return;
     _settleLeftovers();
     if (_slots.length >= _limit) return;
+    final limits = _kernel.energy.state.limits;
     for (final id in _kernel.store.admissions.runnableSessions()) {
       if (_slots.length >= _limit) return;
       if (_slots.containsKey(id) || _held.contains(id) || _stuck.contains(id)) {
         continue;
       }
-      final source = _kernel.store.sessions.require(id).source;
-      final isSubagent = source == SessionSource.subagent;
-      if (_kernel.host.status.isExhausted &&
-          (isSubagent || source == SessionSource.cron)) {
-        continue;
-      }
+      if (!limits.runsUnattended && isUnattended(_kernel, id)) continue;
+      final isSubagent =
+          _kernel.store.sessions.require(id).source == SessionSource.subagent;
       if (isSubagent &&
           _slots.values.where((slot) => slot.isSubagent).length >=
               _subagentLimit) {
@@ -278,6 +276,11 @@ final class Scheduler {
     announce(turn.sessionId);
     turn.feed.started(userMessageId: turn.userMessageId);
     resumption?.announce();
+    final energy = _kernel.energy.state;
+    if (energy.level == EnergyLevel.paused) {
+      // It runs, because somebody asked for it, but it may be cut short.
+      turn.feed.status(energy.reason.token, energy.reason.text);
+    }
     // A client that saw nothing of the earlier process gets what it had shown.
     turn.feed
       ..text(turn.shown)

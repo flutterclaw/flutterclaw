@@ -29,6 +29,13 @@ String oneLine(String text, int maxLength) {
   return flat.length <= maxLength ? flat : '${safeHead(flat, maxLength - 1)}…';
 }
 
+/// [text] below a label: further lines are moved in, so that none of them can
+/// look like a line of the app.
+String movedIn(String text, {int maxLength = 2000}) => middleCut(
+  text,
+  maxLength,
+).replaceAll(RegExp('\r\n?|[\n\u0085\u2028\u2029]'), '\n    ');
+
 bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit < 0xdc00;
 
 bool _isLowSurrogate(int unit) => unit >= 0xdc00 && unit < 0xe000;

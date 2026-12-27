@@ -3,14 +3,12 @@ import 'package:fc_core/fc_core.dart';
 /// Joins the pieces of text of a turn: the first of a burst leaves at once, the
 /// rest every [window], so that the radio is not woken for each token.
 final class DeltaJoiner {
-  DeltaJoiner(
-    void Function(String text) emit, {
-    Duration window = const Duration(milliseconds: 60),
-  }) : _joined = Coalescer<String>(
-         window: window,
-         onFlush: emit,
-         merge: (pending, next) => '$pending$next',
-       );
+  DeltaJoiner(void Function(String text) emit, {required Duration window})
+    : _joined = Coalescer<String>(
+        window: window,
+        onFlush: emit,
+        merge: (pending, next) => '$pending$next',
+      );
 
   final Coalescer<String> _joined;
   int _segment = -1;

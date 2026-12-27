@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/cron/cron_outcome.dart';
+import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -98,7 +99,7 @@ void main() {
       f.cron.start();
       final job = await create(hourly);
       DateTime? stored;
-      f.prompts.onSubmit = (_) => stored = f.kernel.store.cron.nextRunAt;
+      f.prompts.onSubmit = (_) => stored = f.kernel.store.cron.nextRunAt();
       await pass(const Duration(hours: 1));
       expect(stored, DateTime.utc(2027, 1, 4, 11));
       expect(reload(job).nextRunAt, stored);
@@ -541,6 +542,105 @@ void main() {
     await finish();
     expect(reload(job).state, CronJobState.completed);
     expect(reload(job).runCount, 2);
+  });
+
+  group('a phone that is almost empty', () {
+    void battery(int percent, {bool isCharging = false}) =>
+        f.host.status = DeviceStatus(
+          timeZone: 'UTC',
+          batteryPercent: percent,
+          isCharging: isCharging,
+        );
+
+    test('lets a job wait, and runs it once when it recovers', () async {
+      f.cron.start();
+      final job = await create(hourly);
+      battery(4);
+      final announced = <Catalog>[];
+      f.kernel.events.stream.listen((event) {
+        if (event is CatalogChanged) announced.add(event.catalog);
+      });
+      await pass(const Duration(hours: 1));
+      await pass(const Duration(hours: 3, minutes: 5));
+
+      expect(f.prompts.submitted, isEmpty);
+      expect(f.cron.runs(job.id), isEmpty);
+      // It is still due, and whoever looks can see why it did not run.
+      expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 4, 10));
+      expect(f.cron.waitingFor(reload(job)), EnergyReason.emptyBattery);
+      expect(announced, [Catalog.cron]);
+
+      battery(5, isCharging: true);
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(1));
+      expect(f.prompts.submitted.single.context, contains('is late'));
+      expect(last(job).scheduledFor, DateTime.utc(2027, 1, 4, 10));
+      expect(f.cron.waitingFor(reload(job)), isNull);
+      expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 4, 14));
+      await finish();
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(1));
+    });
+
+    test('is woken once an hour to look, not kept busy', () async {
+      final time = FakeTime(f.clock.now());
+      await time.run(() async {
+        f.cron.start();
+        final job = await create(hourly);
+        await create(RunOnce(DateTime.utc(2027, 1, 4, 11, 30)));
+        battery(4);
+        f.clock.advance(const Duration(hours: 1));
+        await time.elapse(const Duration(hours: 1));
+        expect(time.wakes, hasLength(1));
+        expect(f.cron.waitingFor(reload(job)), isNotNull);
+        // The process hears of the next job by a timer, and one that has ended
+        // is woken by the phone to look at the battery.
+        expect(time.running, [startsWith('services/cron/cron_alarm.dart')]);
+        expect(f.host.wakes.at, DateTime.utc(2027, 1, 4, 11));
+        final before = f.host.wakes.changes;
+        for (var i = 0; i < 20; i++) {
+          battery(4);
+        }
+        expect(f.host.wakes.changes, before);
+
+        f.clock.advance(const Duration(minutes: 61));
+        f.host.wakes.wake();
+        await f.settle();
+        expect(f.host.wakes.at, DateTime.utc(2027, 1, 4, 11, 30));
+        f.clock.advance(const Duration(minutes: 30));
+        f.host.wakes.wake();
+        await f.settle();
+        // All of them wait, so nothing but the next look is left.
+        expect(time.running, isEmpty);
+        expect(f.host.wakes.at, isNotNull);
+        expect(f.host.wakes.at!.isAfter(f.clock.now()), isTrue);
+      });
+    });
+
+    test('still runs what somebody starts by hand', () async {
+      f.cron.start();
+      final job = await create(hourly);
+      battery(3);
+      await f.cron.trigger(job.id, requestId: 'now', by: Principal.owner);
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(1));
+    });
+
+    test('says nothing about jobs that are turned off or not due', () async {
+      f.cron.start();
+      final job = await create(hourly);
+      battery(3);
+      expect(f.cron.waitingFor(job), isNull);
+      await pass(const Duration(hours: 1));
+      expect(f.cron.waitingFor(reload(job)), isNotNull);
+      final paused = reload(job).copyWith(state: CronJobState.paused);
+      expect(f.cron.waitingFor(paused), isNull);
+      await f.config.patch({
+        'cron': {'enabled': false},
+      });
+      expect(f.cron.waitingFor(reload(job)), isNull);
+      expect(f.host.wakes.at, isNull);
+    });
   });
 
   group('the end of the process', () {

@@ -49,6 +49,25 @@ abstract interface class HostToolProvider {
   Stream<void> get changes;
 
   Future<ToolResult> run(HostToolCall call);
+
+  /// Says what [call] would do, with what the phone knows about it: the title of
+  /// the event that is deleted, the name behind a number.
+  ///
+  /// Asked only when the user is about to decide about the call, or when an
+  /// earlier answer of theirs may cover it. Changes nothing and asks for no
+  /// permission. The runtime waits a few seconds, cancels the call's token and
+  /// shows the arguments instead; it does the same after an exception.
+  ///
+  /// Text that was looked up belongs to strangers. It stands on one line or is
+  /// moved in, so that it cannot look like a line of the app. The scope is made
+  /// of what the call names, such as the number and not the name found for it,
+  /// and is null where a lasting permission would be careless.
+  Future<ToolActionSummary> describe(HostToolCall call);
+
+  /// Called once for every turn that ran one of these tools, however the turn
+  /// ended. What was lent for one turn, such as the control of the screen, ends
+  /// here.
+  Future<void> turnEnded(String turnId);
 }
 
 @immutable
@@ -58,6 +77,8 @@ final class HostTool {
     this.isAvailable = true,
     this.unavailableReason,
     this.actionRisks = const {},
+    this.actions = const {},
+    this.isOwnerOnly = false,
   });
 
   /// Its risk is that of the worst call.
@@ -67,8 +88,31 @@ final class HostTool {
   /// that argument: reading a calendar is not changing it. A value that is
   /// missing here has the risk of the [descriptor].
   final Map<String, ToolRisk> actionRisks;
+
+  /// What else depends on the argument `action`, in the same way.
+  final Map<String, HostAction> actions;
+
+  /// Whether the tool is about the owner alone. People the owner lets write to
+  /// the agent do not get it, whatever its risk is.
+  final bool isOwnerOnly;
   final bool isAvailable;
   final String? unavailableReason;
+}
+
+/// How one action of a [HostTool] differs from its descriptor, which describes
+/// the worst one. Null means that it does not.
+@immutable
+final class HostAction {
+  const HostAction({
+    this.needsScreen,
+    this.hasUntrustedOutput,
+    this.isParallelSafe,
+  });
+
+  /// Whether the app must be on screen.
+  final bool? needsScreen;
+  final bool? hasUntrustedOutput;
+  final bool? isParallelSafe;
 }
 
 @immutable
@@ -137,6 +181,9 @@ abstract interface class ShellExecutor {
   /// Where a command finds [ShellCommand.workspace].
   static const String workspacePath = '/workspace';
 
+  /// What the sandbox is called in [ActionFacts.runsOn].
+  static const String placeName = 'sandbox';
+
   /// Whether commands can run now, without installing anything.
   bool get isReady;
 
@@ -185,6 +232,10 @@ enum NoticeKind {
 
   /// A computer asks to sign in to this phone, and the owner must confirm.
   signIn,
+
+  /// Somebody new wants to write to an agent, and the owner decides whether they
+  /// may.
+  sender,
 }
 
 @immutable

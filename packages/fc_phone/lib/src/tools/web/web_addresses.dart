@@ -1,9 +1,8 @@
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
-// The rules must be those of the web tools of the runtime, not a copy of them.
-// ignore: implementation_imports
-import 'package:fc_runtime/src/tools/net/address_guard.dart';
+import 'package:fc_runtime/fc_runtime.dart'
+    show isMetadataAddress, isPublicAddress, localTargetMessage, refusalOfUrl;
 
 /// Finds the addresses of a host. Injected in tests.
 typedef HostLookup = Future<List<InternetAddress>> Function(String host);

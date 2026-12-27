@@ -51,10 +51,10 @@ routine, besides the alarm it sets with the platform.
 
 The housekeeping runs at most once a day: 20 seconds after a start when it is
 due, or else when something woke the runtime anyway, such as the end of a turn,
-an alarm or a charger. It waits while prompts are open or the battery is low. It
-removes old bookkeeping, stored tool results, files, agents and skills that were
-deleted 30 days ago, and attachments nothing refers to; then it refreshes the
-model catalog.
+an alarm or a charger. It waits while prompts are open or the phone has to save
+energy. It removes old bookkeeping, stored tool results, files, agents and skills
+that were deleted 30 days ago, and attachments nothing refers to; then it refreshes
+the model catalog.
 
 ## What changed
 
@@ -95,8 +95,9 @@ submit ─▶ queued ─▶ started ─▶ terminal: completed · failed · inte
 principal returns the stored admission, which makes retries safe for clients and
 lets a messaging channel acknowledge a message only once it cannot be lost.
 
-Prompts of one session run in order. Up to three sessions run at the same time,
-two on battery saver.
+Prompts of one session run in order. Up to three sessions run at the same time, two
+when the phone has to save energy. When its battery is almost empty or it is too hot,
+routines wait and people do not; see [energy.md](energy.md).
 
 One state machine runs every turn, for every surface:
 
@@ -108,8 +109,9 @@ One state machine runs every turn, for every surface:
    it is never taken back.
 4. Store the answer **before** running the tools it asks for. If that fails,
    nothing runs.
-5. Run the tools, up to three at a time when they cannot disturb each other, and
-   store each result as it arrives. Results keep the order of the calls.
+5. Run the tools, up to three at a time when they cannot disturb each other (fewer
+   when the phone has to save energy), and store each result as it arrives. Results
+   keep the order of the calls.
 6. Go to 2 until the model stops asking for tools.
 
 | Situation | Behavior |
@@ -179,7 +181,10 @@ A tool declares what it can do to the user, not just what it does:
 | `spend` | Money | always asks |
 
 A tool of the platform can state the risk of each value of its argument
-`action`: listing a calendar is `readPrivate`, deleting from it `control`.
+`action`: listing a calendar is `readPrivate`, deleting from it `control`. In the
+same way an action can say that it needs the screen, that it brings text of others,
+or that it can run next to other calls. The platform is told when a turn that used
+its tools has ended, so that it can close what it opened.
 
 Commands of the `terminal` tool start in the workspace of the agent, which they
 see at `/workspace`; nothing else of the app is visible to them.
@@ -217,8 +222,36 @@ the exact command, the full URL. The model cannot word the request. Every client
 attached to the session sees it and the first answer wins. A request that nobody
 answers in five minutes is denied; when nobody can answer, it is denied at once.
 
+A tool of the phone looks up what the arguments name: the request to delete an
+event shows the title and time the calendar has for that id, not those the agent
+wrote. It has three seconds for that and never asks for a permission. When it
+fails or takes longer, the request shows the bare arguments and can only be allowed
+once.
+
+`action` is the complete text, for clients that show nothing else. Its parts are in
+`facts` as well: operation, recipients, file and change, site, place, whether it can
+be undone, and the content without the rest. Texts have a limit and say how much is
+missing. Characters that hide something are written out.
+
+| Fact | Hermes | OpenClaw |
+|---|---|---|
+| the whole action | `command` | `command` |
+| why it is asked | `description` | `warningText` |
+| tool, operation | `tool_name`, `tool_action`* | `toolName` |
+| content alone | `tool_content`* | |
+| recipients | `effect`, for messages | |
+| file, change | `path`, `file_diff` | |
+| site | `host` | |
+| place | `runs_on` | `host` |
+| can be undone | `can_be_undone`*, `effect.reversible` | |
+| what "always" covers | `covers`*, `why` | `warningText` |
+
+Fields with * are our own; clients of Hermes ignore them.
+
 "Always" stores a rule for one kind of action, such as "messages to Ana on
-Telegram". Rules are listed in the settings and can be taken back.
+Telegram". The tool says how far it reaches, and one recipient, site or app never
+covers another. Some actions have no "always" at all, such as deleting an event or
+answering a notification. Rules are listed in the settings and can be taken back.
 
 ## Memory and skills
 
@@ -235,8 +268,8 @@ lists their names and one line each; the text is read when a task calls for it.
 A job runs in a session of its own and its last answer is what gets delivered; an
 answer of `[SILENT]` delivers nothing. The next run is stored *before* the
 current one starts, so a crash can lose a run but never repeats one. Runs missed
-while the phone was off become a single one. After five failures in a row the job
-is paused and the user is told.
+while the phone was off or almost empty become a single one. After five failures in
+a row the job is paused and the user is told.
 
 Neither system lets an app run at an exact minute whenever it likes. The app says
 so where it matters: "About 9:00" on Android, "When you open the app, from 9:00"

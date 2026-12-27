@@ -6,8 +6,6 @@ import 'package:fc_runtime/src/local_runtime.dart' show kernelOf;
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import 'support/timer_log.dart';
-
 const DeviceStatus _charging = DeviceStatus(
   platform: 'linux',
   timeZone: 'UTC',
@@ -22,15 +20,18 @@ const DeviceStatus _nearlyEmpty = DeviceStatus(
 );
 
 void main() {
+  late FakeTime time;
   late ManualClock clock;
   late TestRuntime phone;
 
   setUp(() async {
-    clock = ManualClock(DateTime.utc(2027, 1, 4, 12));
-    // Its first run comes 20 seconds after the start, here at once.
-    phone = await TimerLog().run(
+    time = FakeTime(DateTime.utc(2027, 1, 4, 12));
+    clock = time.clock;
+    phone = await time.run(
       () => TestRuntime.open(tearDown: addTearDown, clock: clock),
     );
+    // Its first run comes a moment after the start.
+    await time.elapse(const Duration(seconds: 20));
   });
 
   DateTime? lastRun() => DateTime.tryParse(

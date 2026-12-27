@@ -175,7 +175,8 @@ final class _Chat {
           .pending
           .isNotEmpty;
 
-  /// What the user has on the screen of the client, for the model only.
+  /// What the user has on the screen of the client, for the model only. A page
+  /// or a mail that is open there was written by somebody else.
   static String? _appContext(Params params) {
     final items = params.objects('appContext', max: 20);
     if (items == null || items.isEmpty) return null;
@@ -187,7 +188,8 @@ final class _Chat {
           ?item.str('description', max: 10000),
         ].join('\n'),
     ];
-    return 'The user has this open:\n\n${lines.join('\n\n')}';
+    return 'The user has this open:\n'
+        '${wrapUntrusted(lines.join('\n\n'), source: 'app_context')}';
   }
 
   Future<JsonMap> abort(MethodCall call) async {

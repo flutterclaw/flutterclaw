@@ -31,6 +31,8 @@ const Map<String, Set<String>> _added = {
     'revision',
   },
   'tool.complete': {'summary'},
+  // Its other fields are in approval_rows_test.dart.
+  'approval.request': {'tool_name', 'covers'},
 };
 
 void main() {

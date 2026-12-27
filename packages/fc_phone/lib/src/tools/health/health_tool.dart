@@ -5,6 +5,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/ability.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 import 'health_entries.dart';
@@ -42,6 +43,7 @@ final class HealthTool extends PhoneTool {
         'summary': ToolRisk.readPrivate,
         'log': ToolRisk.write,
       },
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'health',
         toolset: 'personal',
@@ -88,10 +90,9 @@ final class HealthTool extends PhoneTool {
     return action == 'log' ? _log(request) : _summary(request);
   }
 
-  Future<ToolResult> _summary(ToolRequest request) async {
+  static ({DateTime start, DateTime end}) _period(ToolRequest request) {
     final args = request.arguments;
     final zone = request.zone;
-    final records = request.phone.health;
     final now = zone.dateTime(request.clock.now());
     final startArg = args.moment('start');
     final endArg = args.moment('end');
@@ -99,6 +100,14 @@ final class HealthTool extends PhoneTool {
     final end = endArg == null
         ? now
         : (endArg.isDate ? zone.startOfDay(endArg.instant, 1) : endArg.instant);
+    return (start: start, end: end);
+  }
+
+  Future<ToolResult> _summary(ToolRequest request) async {
+    final args = request.arguments;
+    final zone = request.zone;
+    final records = request.phone.health;
+    final (:start, :end) = _period(request);
     final interval = HealthSummary.intervalFor(
       start,
       end,
@@ -191,4 +200,50 @@ final class HealthTool extends PhoneTool {
             (throw PhoneToolError('There is no health category "$name".')),
     };
   }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final zone = request.zone;
+    final action = args.choice('action', const ['summary', 'log']);
+    if (action == 'log') {
+      final entries = healthEntries(args, request.phone.health.loggable);
+      final at = args.moment('date')?.instant ?? request.clock.now();
+      return card(
+        'Add to your health data',
+        operation: action,
+        explanation: 'It adds this to the health data of the phone.',
+        lines: [
+          for (final HealthEntry(:metric, :value) in entries)
+            '${_inWords(metric)}: ${_plain(value)} ${metric.unit}',
+          detail('Food', args.text('food', max: 200)),
+          'When: ${shownTime(at, zone)}',
+        ],
+        canBeUndone: true,
+        always: (scope: 'log', label: 'adding to your health data'),
+      );
+    }
+    final (:start, :end) = _period(request);
+    final metrics = (_metrics(args) ?? _usual).intersection(
+      request.phone.health.readable,
+    );
+    return card(
+      'See your health data',
+      operation: action,
+      explanation: 'It sees totals and averages of what you share.',
+      lines: [
+        if (metrics.isNotEmpty) metrics.map(_inWords).join(', '),
+        '${shownTime(start, zone)} to ${shownTime(end, zone)}',
+      ],
+      always: (scope: 'read', label: 'looking at your health data'),
+    );
+  }
+
+  static String _inWords(HealthMetric metric) {
+    final words = metric.wireName.replaceAll('_', ' ');
+    return words[0].toUpperCase() + words.substring(1);
+  }
+
+  static String _plain(double value) =>
+      value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
 }

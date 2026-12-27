@@ -19,6 +19,9 @@ final class FakeRuntime implements ClawRuntime {
   final FakeHost host = FakeHost();
 
   @override
+  late final EnergyService energy = LocalEnergy(host);
+
+  @override
   late final FakeConfig config = FakeConfig(
     onChange: () => _events.add(
       CatalogChanged(

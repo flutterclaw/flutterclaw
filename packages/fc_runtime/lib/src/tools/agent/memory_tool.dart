@@ -6,11 +6,12 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/memory/memory_editor.dart';
 import '../schema.dart';
+import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 
 /// `memory`: keeps the notes that are part of every conversation.
-final class MemoryTool extends Tool implements OwnerOnly {
+final class MemoryTool extends Tool implements OwnerOnly, WritesStandingText {
   MemoryTool(this._kernel);
 
   final Kernel _kernel;
@@ -76,13 +77,16 @@ final class MemoryTool extends Tool implements OwnerOnly {
   bool isAvailable(Principal principal) => _isOn('memory') || _isOn('user');
 
   @override
+  bool writesStandingText(JsonMap arguments, ToolContext context) => true;
+
+  @override
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
     action: [
       for (final item in arguments.objects('operations'))
         [
-          '${item.str('action')}:',
-          if (item.text('old_text') case final old?) '"$old"',
-          ?item.text('content'),
+          '${oneLine(item.str('action') ?? '', 20)}:',
+          if (item.text('old_text') case final old?) '"${movedIn(old)}"',
+          if (item.text('content') case final content?) movedIn(content),
         ].join(' '),
     ].join('\n'),
     explanation: arguments.str('target') == 'user'
@@ -90,6 +94,9 @@ final class MemoryTool extends Tool implements OwnerOnly {
         : 'Changes the notes of the agent.',
     scope: 'memory',
     scopeLabel: 'changing its memory',
+    facts: ActionFacts(
+      operation: commonAction(arguments.objects('operations')),
+    ),
   );
 
   @override

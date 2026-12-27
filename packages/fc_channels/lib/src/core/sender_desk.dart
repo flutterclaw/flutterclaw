@@ -67,7 +67,7 @@ final class SenderDesk {
         ? {event.chat.id}
         : {event.sender.id, ...event.sender.aliases};
     final now = _clock.now();
-    _waiting.removeWhere(_isExpired);
+    _removeWhere(_isExpired);
     _deniedUntil.removeWhere((_, until) => until <= now.millisecondsSinceEpoch);
     if (ids.any(_deniedUntil.containsKey)) return null;
     var stranger = _waiting
@@ -92,6 +92,7 @@ final class SenderDesk {
         threadId: event.chat.threadId,
       );
       _waiting.add(stranger);
+      _tellOwner(stranger);
     } else if (isGroup || !_mayReply(stranger, now)) {
       return null;
     }
@@ -103,6 +104,29 @@ final class SenderDesk {
               'you. Your code is ${stranger.code}. Once you are accepted, I '
               'will tell you here.';
   }
+
+  /// Says that somebody waits. What they wrote is left for the app, where it is
+  /// clear that a stranger wrote it.
+  void _tellOwner(_Stranger stranger) => _runtime.host.notifier.show(
+    HostNotice(
+      kind: NoticeKind.sender,
+      id: _noticeOf(stranger),
+      agentId: '',
+      title: stranger.name ?? stranger.senderId,
+      body: stranger.isGroup
+          ? 'The agent was mentioned in a new group on $channel.'
+          : 'Somebody new wrote to the agent on $channel.',
+    ),
+  );
+
+  static String _noticeOf(_Stranger stranger) => 'sender:${stranger.id}';
+
+  void _removeWhere(bool Function(_Stranger stranger) test) =>
+      _waiting.removeWhere((stranger) {
+        final isOver = test(stranger);
+        if (isOver) _runtime.host.notifier.dismiss(_noticeOf(stranger));
+        return isOver;
+      });
 
   static bool _mayReply(_Stranger stranger, DateTime now) =>
       switch (stranger.repliedAt) {
@@ -143,7 +167,7 @@ final class SenderDesk {
         _deniedUntil.remove(_deniedUntil.keys.first);
       }
     }
-    _waiting.remove(stranger);
+    _removeWhere((waiting) => waiting == stranger);
     _save();
     if (!allow) return;
     await _runtime.deliveries.enqueue(
@@ -182,7 +206,7 @@ final class SenderDesk {
   /// Forgets requests the owner answered by changing the settings.
   void settle(ChannelRules rules) {
     final before = _waiting.length;
-    _waiting.removeWhere(
+    _removeWhere(
       (stranger) => stranger.isGroup
           ? rules.groups.containsKey(stranger.senderId)
           : rules.mayWrite(SenderRef(id: stranger.senderId)),
@@ -193,7 +217,7 @@ final class SenderDesk {
   /// For another account: nobody who waits has written to that one.
   void clear() {
     if (_waiting.isEmpty && _deniedUntil.isEmpty) return;
-    _waiting.clear();
+    _removeWhere((_) => true);
     _deniedUntil.clear();
     _save();
   }

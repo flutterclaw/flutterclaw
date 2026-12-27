@@ -92,8 +92,11 @@ void main() {
     test('a second picture of one name does not replace the first', () async {
       final h = Harness();
 
-      await h.ok('camera', {'action': 'photos'});
+      final first = await h.ok('camera', {'action': 'photos'});
+      h.phone.setPermission(PhoneAbility.photos, PermissionState.limited);
       final again = await h.ok('camera', {'action': 'photos'});
+      expect(first['note'], isNull);
+      expect(again['note'], contains('only some photos'));
 
       expect(objects(again['files']).single['path'], 'photos/beach-2.jpg');
     });
@@ -263,6 +266,15 @@ void main() {
 
       expect(h.phone.apps.opened, ['com.example.music']);
       expect(message, contains('Music, Music Maker'));
+    });
+
+    test('offers no apps where only the screen tool can open them', () async {
+      final h = Harness();
+      h.phone.apps.opensAlone = false;
+
+      await h.refused('open', {'action': 'app', 'target': 'music'});
+
+      expect(h.phone.apps.opened, isEmpty);
     });
 
     test('shows a place in the map of each system', () async {
@@ -448,7 +460,14 @@ void main() {
         'action': 'play',
         'path': '${outside.path}/secret.txt',
       });
-      for (final url in ['file:///etc/passwd', 'content://x', 'http:x']) {
+      for (final url in [
+        'file:///etc/passwd',
+        'content://x',
+        'http:x',
+        'http://127.0.0.1:18789/a.mp3',
+        'http://192.168.1.1/restart',
+        'https://router.home.example/restart',
+      ]) {
         await h.refused('media', {'action': 'play_url', 'url': url});
       }
 
@@ -501,6 +520,21 @@ void main() {
       expect(data['from'], '2027-01-04T00:00:00+01:00');
       await h.refused('activity', {'start': '2027-02-01'});
       await h.refused('activity', {'start': '2026-11-01'});
+    });
+
+    test('a phone that only counts steps still tells them', () async {
+      final h = Harness();
+      h.phone.motion.counted.add((at: h.at(1, 4, 8), count: 1200));
+      h.phone.fail(
+        'motion.activities',
+        const PhoneUnavailable(Obstacle.unsupported, 'No history.'),
+      );
+
+      final data = await h.ok('activity', {});
+
+      expect(data['steps'], 1200);
+      expect(data, isNot(contains('minutes')));
+      expect(data['activities_note'], contains('does not record'));
     });
 
     test('status reads like a person would say it', () async {

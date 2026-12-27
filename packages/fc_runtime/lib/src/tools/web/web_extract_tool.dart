@@ -52,7 +52,16 @@ final class WebExtractTool extends Tool implements NamesTargets {
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
     action: arguments.strings('urls').join('\n'),
     explanation: 'Reads web pages.',
+    facts: ActionFacts(site: _siteOf(arguments.strings('urls'))),
   );
+
+  /// Null when there are several.
+  static String? _siteOf(List<String> urls) =>
+      switch ({for (final url in urls) ?Uri.tryParse(url.trim())?.host}) {
+        final hosts when hosts.length == 1 && hosts.single.isNotEmpty =>
+          hosts.single,
+        _ => null,
+      };
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {

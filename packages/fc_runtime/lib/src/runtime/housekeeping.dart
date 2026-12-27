@@ -5,7 +5,6 @@ import 'package:logging/logging.dart';
 
 import '../api/event.dart';
 import '../kernel/kernel.dart';
-import '../kernel/phone_state.dart';
 
 final Logger _log = Logger('fc.housekeeping');
 
@@ -83,7 +82,7 @@ final class Housekeeping {
     _timer = null;
     // The next event that finds the phone in a better state tries again.
     if (_running != null ||
-        _kernel.host.status.savesEnergy ||
+        !_kernel.energy.state.limits.runsMaintenance ||
         _kernel.store.sessions.withOpenAdmissions().isNotEmpty) {
       return;
     }

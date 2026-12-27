@@ -164,6 +164,9 @@ final class FakeApps implements Apps {
   final List<String> opened = [];
 
   @override
+  bool opensAlone = true;
+
+  @override
   Future<List<PhoneApp>> list() async {
     await _control.enter('apps.list', of: PhoneAbility.apps);
     return List.of(installed);

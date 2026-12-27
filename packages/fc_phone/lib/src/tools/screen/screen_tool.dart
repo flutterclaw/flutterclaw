@@ -13,6 +13,7 @@ import '../phone_tool.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 import 'protected_apps.dart';
+import 'screen_card.dart';
 import 'screen_session.dart';
 
 final Logger _log = Logger('fc.phone.screen');
@@ -61,6 +62,7 @@ final class ScreenTool extends PhoneTool {
       isAvailable: refusal == null,
       unavailableReason: refusal,
       actionRisks: _actions,
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'screen',
         toolset: 'screen',
@@ -109,6 +111,14 @@ final class ScreenTool extends PhoneTool {
     }
   }
 
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final action = request.arguments.choice('action', _actions.keys);
+    return action == 'open_app'
+        ? openingCard(request)
+        : screenCard(request, action, _control?.seen);
+  }
+
   Future<ToolResult> _run(ToolRequest request, String action) async {
     request.cancel.throwIfCancelled();
     final turn = _turnOf(request);
@@ -130,8 +140,9 @@ final class ScreenTool extends PhoneTool {
     }
   }
 
-  /// Ends the control when the turn that has it is over. Whoever builds the
-  /// tools calls this; without it the control ends after a while without use.
+  /// Ends the control when the turn that has it is over. Should nobody tell, it
+  /// ends after a while without use.
+  @override
   Future<void> endTurn(String turnId) async {
     if (_control?.turnId == turnId) await _end();
   }
@@ -223,11 +234,7 @@ final class ScreenTool extends PhoneTool {
   Future<PhoneApp> _find(ToolRequest request, String name) async {
     final apps = await _list(request);
     final wanted = name.toLowerCase();
-    final exact = [
-      for (final app in apps)
-        if (app.id.toLowerCase() == wanted || app.name.toLowerCase() == wanted)
-          app,
-    ];
+    final exact = appsNamed(apps, name);
     if (exact.length == 1) return exact.single;
     final near = exact.isNotEmpty
         ? exact

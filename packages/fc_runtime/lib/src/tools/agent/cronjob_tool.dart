@@ -13,7 +13,8 @@ import '../tool_traits.dart';
 import 'message_targets.dart';
 
 /// `cronjob_manage`: reminders and routines.
-final class CronjobTool extends Tool implements OwnerOnly, NamesTargets {
+final class CronjobTool extends Tool
+    implements OwnerOnly, NamesTargets, WritesStandingText {
   CronjobTool(this._kernel);
 
   /// Toolsets that let a routine do no more than any routine may. Naming
@@ -137,6 +138,22 @@ final class CronjobTool extends Tool implements OwnerOnly, NamesTargets {
         origin.chatId != target.chatId;
   }
 
+  /// Who gets what the routine says, unless it is the user.
+  String? _recipientOf(JsonMap arguments) {
+    if (!_isElsewhere(arguments)) return null;
+    final deliver =
+        arguments.text('deliver') ??
+        switch (_jobOf(arguments)?.deliver) {
+          final target? => addressOf(target),
+          null => '',
+        };
+    try {
+      return resolveTarget(_kernel, deliver).label;
+    } on ToolFailure {
+      return deliver;
+    }
+  }
+
   @override
   ArgumentNames namesIn(JsonMap arguments) {
     final deliver = arguments.text('deliver')?.trim();
@@ -148,6 +165,10 @@ final class CronjobTool extends Tool implements OwnerOnly, NamesTargets {
         'deliver': [namesOfTarget(_kernel, addressOf(target))],
     };
   }
+
+  @override
+  bool writesStandingText(JsonMap arguments, ToolContext context) =>
+      const {'create', 'update', 'run'}.contains(_actionOf(arguments));
 
   @override
   ToolActionSummary describe(JsonMap arguments) {
@@ -174,7 +195,7 @@ final class CronjobTool extends Tool implements OwnerOnly, NamesTargets {
             when skills.isNotEmpty)
           'Skills: ${oneLine(skills.join(', '), 500)}',
         if (arguments.text('prompt') case final prompt?)
-          middleCut(prompt, 3000),
+          'Task: ${movedIn(prompt, maxLength: 3000)}',
       ].join('\n'),
       explanation: switch (action) {
         'remove' => 'Deletes a routine.',
@@ -186,6 +207,15 @@ final class CronjobTool extends Tool implements OwnerOnly, NamesTargets {
       // Permissions and recipients are decided one by one.
       scope: riskOf(arguments) == ToolRisk.write ? 'routines' : null,
       scopeLabel: 'setting up routines',
+      facts: ActionFacts(
+        operation: action,
+        recipients: [?_recipientOf(arguments)],
+        canBeUndone: switch (action) {
+          'remove' || 'run' => false,
+          'create' => true,
+          _ => null,
+        },
+      ),
     );
   }
 

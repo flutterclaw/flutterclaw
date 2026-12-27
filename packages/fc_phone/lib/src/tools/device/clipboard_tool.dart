@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/ability.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 
@@ -21,6 +22,11 @@ final class ClipboardTool extends PhoneTool {
         'read': ToolRisk.readPrivate,
         'write': ToolRisk.write,
       },
+      actions: const {
+        'read': HostAction(needsScreen: true),
+        'write': HostAction(hasUntrustedOutput: false),
+      },
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'clipboard',
         toolset: 'phone',
@@ -45,22 +51,47 @@ final class ClipboardTool extends PhoneTool {
     final args = request.arguments;
     final action = args.choice('action', const ['read', 'write']);
     if (action == 'write') {
-      final text = args.values['text'];
-      if (text is! String || text.isEmpty || text.length > _maxWrite) {
-        throw const PhoneToolError(
-          '"text" must be a text of 1 to 100000 characters.',
-        );
-      }
+      final text = _written(request);
       await request.need(PhoneAbility.clipboard);
       await request.wait(request.phone.clipboard.write(text));
       return const ToolResult(text: 'Copied to the clipboard.');
     }
-    request.needScreen('Reading the clipboard');
     await request.need(PhoneAbility.clipboard);
     final text = await request.wait(request.phone.clipboard.read());
     return answer({
       'text': cut(text, _maxRead),
       'note': text == null ? 'The clipboard holds no text.' : null,
     }, summary: 'Clipboard');
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final action = request.arguments.choice('action', const ['read', 'write']);
+    // What is copied can be a password, so looking is never allowed for good.
+    if (action == 'read') {
+      return card(
+        'See what you copied',
+        operation: action,
+        explanation: 'It sees the text you copied last, whatever it is.',
+      );
+    }
+    return card(
+      'Copy a text',
+      operation: action,
+      explanation: 'This takes the place of what you copied last.',
+      body: ('Text', _written(request)),
+      canBeUndone: false,
+      always: (scope: 'write', label: 'copying texts'),
+    );
+  }
+
+  static String _written(ToolRequest request) {
+    final text = request.arguments.values['text'];
+    if (text is String && text.isNotEmpty && text.length <= _maxWrite) {
+      return text;
+    }
+    throw const PhoneToolError(
+      '"text" must be a text of 1 to 100000 characters.',
+    );
   }
 }

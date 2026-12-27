@@ -84,6 +84,7 @@ final class DelegateTaskTool extends Tool {
     explanation: 'Gives work to subagents.',
     scope: 'subagents',
     scopeLabel: 'giving work to subagents',
+    facts: ActionFacts(operation: _actionOf(arguments)),
   );
 
   @override

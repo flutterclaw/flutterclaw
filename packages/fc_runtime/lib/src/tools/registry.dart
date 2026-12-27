@@ -16,6 +16,7 @@ import '../kernel/ports.dart';
 import '../mcp/mcp.dart' show McpToolSource;
 import 'builtin_tools.dart';
 import 'call_resolver.dart';
+import 'discovery/batch_tool.dart';
 import 'host_tool.dart';
 import 'net/safe_http.dart';
 import 'pipeline/arguments.dart';
@@ -62,17 +63,34 @@ final class LocalTools implements ToolService, ToolBox {
   final Map<String, Tool> _registered = {};
   final Map<String, HostToolAdapter> _hostTools = {};
   StreamSubscription<void>? _hostChanges;
+  StreamSubscription<RuntimeEvent>? _turnEnds;
+
+  /// Turns under way that ran a tool of the phone.
+  final Set<String> _hostTurns = {};
 
   /// Calls outside a conversation that are under way.
   final Set<Future<void>> _invocations = {};
   final CancelToken _life = CancelToken();
 
-  /// Tells clients when the tools of the phone change. Everything else works
-  /// without it.
+  /// Tells clients when the tools of the phone change, and the phone when a turn
+  /// that used them is over. Everything else works without it.
   void start() {
     _hostChanges ??= _kernel.host.tools.changes.listen(
       (_) => _kernel.toolsChanged(),
     );
+    _turnEnds ??= _kernel.events.stream.listen((event) {
+      if (event is TurnCompleted && _hostTurns.remove(event.turnId)) {
+        unawaited(_tellTurnEnded(event.turnId));
+      }
+    });
+  }
+
+  Future<void> _tellTurnEnded(String turnId) async {
+    try {
+      await _kernel.host.tools.turnEnded(turnId);
+    } on Object catch (error, stack) {
+      _log.warning('The phone did not note the end of a turn', error, stack);
+    }
   }
 
   /// Stops calls outside a conversation and network requests that are under
@@ -81,8 +99,13 @@ final class LocalTools implements ToolService, ToolBox {
     _life.cancel('The app is closing.');
     await _hostChanges?.cancel();
     _hostChanges = null;
+    await _turnEnds?.cancel();
+    _turnEnds = null;
     _http.close();
     await Future.wait([..._invocations]);
+    final turns = [..._hostTurns];
+    _hostTurns.clear();
+    await Future.wait(turns.map(_tellTurnEnded));
   }
 
   /// Deletes stored tool results nobody needs any more. Called by the
@@ -251,7 +274,17 @@ final class LocalTools implements ToolService, ToolBox {
     ToolMatch match,
     ToolContext context, {
     void Function()? onStart,
-  }) => _executor.execute(match, context, onStart: onStart);
+  }) {
+    if (context.turnId case final turnId? when _usesPhone(match.tool)) {
+      _hostTurns.add(turnId);
+    }
+    return _executor.execute(match, context, onStart: onStart);
+  }
+
+  static bool _usesPhone(Tool tool) => switch (tool) {
+    BatchTool(:final matches) => matches.any((match) => _usesPhone(match.tool)),
+    _ => tool is HostToolAdapter,
+  };
 
   @override
   void forgetSession(String sessionId) {

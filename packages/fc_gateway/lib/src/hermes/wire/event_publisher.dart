@@ -15,7 +15,10 @@ final class EventPublisher {
   final ClawRuntime _runtime;
   final Clock _clock;
   late final PathVeil veil = PathVeil(_runtime);
-  late final SessionFeeds feeds = SessionFeeds(veil: veil.call);
+  late final SessionFeeds feeds = SessionFeeds(
+    veil: veil.call,
+    window: () => _runtime.energy.state.limits.textInterval,
+  );
   late final QuestionDesk questions = QuestionDesk(
     _runtime,
     _clock,

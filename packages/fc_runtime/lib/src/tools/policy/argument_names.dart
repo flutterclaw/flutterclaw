@@ -21,7 +21,8 @@ ArgumentNames argumentNames(Tool tool, JsonMap arguments, ToolContext context) {
 
   return {
     for (final name in tool.descriptor.pathArguments)
-      if (arguments[name] case final String path) name: [namesOfPath(path)],
+      if (pathsIn(arguments[name]) case final paths when paths.isNotEmpty)
+        name: [for (final path in paths) namesOfPath(path)],
     if (tool is NamesPaths)
       'path': [
         for (final path

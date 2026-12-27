@@ -3,7 +3,9 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/ability.dart';
 import '../../phone/body.dart';
 import '../../phone/phone.dart';
+import '../../phone/phone_error.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 
@@ -20,6 +22,7 @@ final class ActivityTool extends PhoneTool {
     return HostTool(
       isAvailable: refusal == null,
       unavailableReason: refusal,
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'activity',
         toolset: 'personal',
@@ -36,8 +39,7 @@ final class ActivityTool extends PhoneTool {
     );
   }
 
-  @override
-  Future<ToolResult> run(ToolRequest request) async {
+  static ({DateTime start, DateTime end}) _range(ToolRequest request) {
     final args = request.arguments;
     final zone = request.zone;
     final now = zone.dateTime(request.clock.now());
@@ -54,14 +56,27 @@ final class ActivityTool extends PhoneTool {
     if (end.difference(start) > const Duration(days: _maxDays)) {
       throw const PhoneToolError('At most 14 days can be read at once.');
     }
+    return (start: start, end: end);
+  }
+
+  @override
+  Future<ToolResult> run(ToolRequest request) async {
+    final zone = request.zone;
+    final (:start, :end) = _range(request);
     await request.need(PhoneAbility.motion);
     final period = Period(start, end);
     final motion = request.phone.motion;
     final steps = await request.wait(motion.steps(period));
-    final spans = await request.wait(motion.activities(period));
+    List<MotionSpan>? spans;
+    try {
+      spans = await request.wait(motion.activities(period));
+    } on PhoneUnavailable catch (error) {
+      // Android counts steps and keeps no history of anything else.
+      if (error.obstacle != Obstacle.unsupported) rethrow;
+    }
     final minutes = <String, int>{};
     for (final kind in MotionKind.values) {
-      final total = spans
+      final total = (spans ?? const <MotionSpan>[])
           .where((span) => span.kind == kind)
           .fold(
             Duration.zero,
@@ -74,15 +89,33 @@ final class ActivityTool extends PhoneTool {
       'to': zone.text(end),
       'steps': steps,
       'steps_note': steps == null ? 'The phone did not count steps.' : null,
-      'minutes': minutes,
-      'activities': [
-        for (final span in spans)
-          {
-            'from': zone.text(span.period.start),
-            'to': zone.text(span.period.end),
-            'kind': span.kind.name,
-          },
-      ],
+      'activities_note': spans == null
+          ? 'This phone counts steps and does not record how the user moved.'
+          : null,
+      'minutes': spans == null ? null : minutes,
+      'activities': spans == null
+          ? null
+          : [
+              for (final span in spans)
+                {
+                  'from': zone.text(span.period.start),
+                  'to': zone.text(span.period.end),
+                  'kind': span.kind.name,
+                },
+            ],
     }, summary: steps == null ? 'Activity' : '$steps steps');
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final (:start, :end) = _range(request);
+    return card(
+      'See your steps and how you moved',
+      explanation: 'It sees when you were still, walked, ran, cycled or drove.',
+      lines: [
+        '${shownTime(start, request.zone)} to ${shownTime(end, request.zone)}',
+      ],
+      always: (scope: 'read', label: 'looking at your activity'),
+    );
   }
 }

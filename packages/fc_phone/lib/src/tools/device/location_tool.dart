@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/ability.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 
@@ -17,6 +18,7 @@ final class LocationTool extends PhoneTool {
     return HostTool(
       isAvailable: refusal == null,
       unavailableReason: refusal,
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'location',
         toolset: 'personal',
@@ -60,5 +62,17 @@ final class LocationTool extends PhoneTool {
       'heading_degrees': place.headingDegrees?.round(),
       'measured_at': request.zone.text(place.measuredAt),
     }, summary: 'Location');
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final isPrecise = request.arguments.flag('precise') ?? true;
+    return card(
+      'See where you are',
+      explanation: isPrecise
+          ? 'It sees where the phone is now, as precisely as you allow the app.'
+          : 'It sees about where the phone is now.',
+      always: (scope: 'read', label: 'seeing where you are'),
+    );
   }
 }

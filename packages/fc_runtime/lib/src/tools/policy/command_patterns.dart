@@ -31,6 +31,7 @@ Iterable<CommandFinding> riskyFindings(
     for (final redirect in program.call.redirects) {
       if (redirect.isWrite && _isSensitiveFile(redirect.target)) yield _config;
     }
+    if (_changesInstructions(program)) yield _instructions;
   }
   if (_downloadThenRun(programs)) yield _remoteCode;
   if (programs.any((program) => program.name == unknownText) &&
@@ -63,6 +64,12 @@ const CommandFinding _upload = CommandFinding(
   'upload',
   'sends data to a server',
   onlyAfterUntrusted: true,
+);
+const CommandFinding _instructions = CommandFinding(
+  'instructions',
+  'can change the instructions the agent always follows',
+  onlyAfterUntrusted: true,
+  staysForever: true,
 );
 const CommandFinding _uninstall = CommandFinding(
   'uninstall',
@@ -351,6 +358,26 @@ Iterable<String> _chain(ShellCall call) sync* {
     }
   }
 }
+
+/// Whether [program] may write to `AGENTS.md`. Every program that is given its
+/// name counts, except those that can only read.
+bool _changesInstructions(ShellProgram program) {
+  final ShellProgram(:name, :arguments, :call) = program;
+  return call.redirects.any(
+        (redirect) =>
+            redirect.isWrite && _instructionFile.hasMatch(redirect.target),
+      ) ||
+      !_readers.contains(name) &&
+          [...arguments, ?call.input].any(_instructionFile.hasMatch);
+}
+
+final RegExp _instructionFile = RegExp(r'\bagents\.md\b', caseSensitive: false);
+
+const Set<String> _readers = {
+  'cat', 'cd', 'cut', 'diff', 'echo', 'egrep', 'fgrep', 'file', 'grep', //
+  'head', 'less', 'ls', 'md5sum', 'more', 'printf', 'rg', 'sha256sum', 'stat',
+  'tail', 'test', 'wc', '[',
+};
 
 bool _isSensitiveFile(String path) => _sensitiveFile.hasMatch(path);
 

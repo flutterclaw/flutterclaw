@@ -1,7 +1,9 @@
+import '../../text_window.dart';
+
 /// A unified diff of two texts, with three lines of context.
 ///
-/// Returns an empty string when they are the same, and at most [maxLines]
-/// lines.
+/// Returns an empty string when they are the same. After [maxLines] lines it is
+/// cut, and one more line says how many are missing.
 String unifiedDiff(
   String before,
   String after, {
@@ -41,12 +43,36 @@ String unifiedDiff(
     for (final step in hunk) {
       out.add('${step.kind}${step.kind == '+' ? b[step.b] : a[step.a]}');
     }
-    if (out.length > maxLines) {
-      return '${out.take(maxLines).join('\n')}\n… the diff is longer';
-    }
     index = to;
   }
-  return out.join('\n');
+  return shortDiff(out.join('\n'), maxLines: maxLines);
+}
+
+/// [diff] with at most [maxLines] lines and [maxLength] characters, and with a
+/// last line that says how much is missing.
+String shortDiff(String diff, {int maxLines = 400, int maxLength = 100000}) {
+  final lines = diff.split('\n');
+  final kept = <String>[];
+  var length = 0;
+  for (final line in lines.take(maxLines)) {
+    final room = maxLength - length;
+    if (line.length > room) {
+      // One endless line would otherwise hide all of the change.
+      if (kept.length < 4 && room > 100) {
+        final start = safeHead(line, room);
+        kept.add('$start… (${line.length - start.length} more characters)');
+      }
+      break;
+    }
+    kept.add(line);
+    length += line.length + 1;
+  }
+  final missing = lines.length - kept.length;
+  if (missing == 0) return kept.join('\n');
+  return [
+    ...kept,
+    '… $missing more ${missing == 1 ? 'line is' : 'lines are'} not shown',
+  ].join('\n');
 }
 
 typedef _Step = ({String kind, int a, int b});

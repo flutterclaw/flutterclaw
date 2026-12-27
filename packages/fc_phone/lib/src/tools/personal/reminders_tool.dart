@@ -5,6 +5,7 @@ import '../../phone/ability.dart';
 import '../../phone/personal.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 import 'reminder_view.dart';
@@ -12,6 +13,14 @@ import 'reminder_view.dart';
 /// Apple's reminders. Phones without them do not get the tool.
 final class RemindersTool extends PhoneTool {
   const RemindersTool();
+
+  static const List<String> _actions = [
+    'list',
+    'create',
+    'update',
+    'complete',
+    'delete',
+  ];
 
   @override
   HostTool? offer(Phone phone) {
@@ -27,6 +36,8 @@ final class RemindersTool extends PhoneTool {
         'complete': ToolRisk.write,
         'delete': ToolRisk.control,
       },
+      actions: const {'list': HostAction(isParallelSafe: true)},
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'reminders',
         toolset: 'personal',
@@ -39,13 +50,7 @@ final class RemindersTool extends PhoneTool {
             'the phone rings then.',
         parameters: schema(
           {
-            'action': action(const [
-              'list',
-              'create',
-              'update',
-              'complete',
-              'delete',
-            ]),
+            'action': action(_actions),
             'id': string(),
             'title': string('delete: the title it has'),
             'notes': string('update: empty removes'),
@@ -78,13 +83,7 @@ final class RemindersTool extends PhoneTool {
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
-    final action = request.arguments.choice('action', const [
-      'list',
-      'create',
-      'update',
-      'complete',
-      'delete',
-    ]);
+    final action = request.arguments.choice('action', _actions);
     await request.need(PhoneAbility.reminders);
     return switch (action) {
       'list' => _list(request),
@@ -269,4 +268,103 @@ final class RemindersTool extends PhoneTool {
     final names = Urgency.values.asNameMap();
     return names[args.choice('priority', names.keys)];
   }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final action = args.choice('action', _actions);
+    if (action == 'list') {
+      return card(
+        'See your reminders',
+        operation: action,
+        explanation: 'It sees your reminders and the names of your lists.',
+        lines: [detail('Only with the text', args.text('query', max: 200))],
+        always: (scope: 'read', label: 'looking at your reminders'),
+      );
+    }
+    final zone = request.zone;
+    final due = args.moment('due');
+    final wishes = [
+      if (due != null) 'Due: ${_due(due.instant, zone, hasTime: !due.isDate)}',
+      detail('List', args.text('list', max: 200) ?? args.text('list_id')),
+      if (_urgency(args) case final urgency?) 'Priority: ${urgency.name}',
+    ];
+    if (action == 'create') {
+      return card(
+        'Add a reminder',
+        operation: action,
+        explanation: 'It adds this to your reminders.',
+        lines: [
+          quoted(args.require('title'), max: 1000),
+          ...wishes,
+          detail('Notes', args.text('notes', max: 4000), max: 4000),
+        ],
+        canBeUndone: true,
+        always: (scope: 'create', label: 'adding reminders'),
+      );
+    }
+    final id = args.require('id', max: 500);
+    final reminder = await request.find(
+      PhoneAbility.reminders,
+      () => request.phone.reminders.read(id),
+    );
+    // What the agent calls it is only shown where the phone does not know.
+    final named = action == 'delete' ? args.require('title') : null;
+    final shown = [
+      if (reminder != null)
+        quoted(reminder.title, max: 1000)
+      else if (named != null)
+        quoted(named, max: 1000)
+      else
+        'A reminder that was not found',
+      if (reminder?.due case final due?)
+        'Due now: ${_due(due, zone, hasTime: reminder!.hasTime)}',
+      if (reminder?.listTitle case final title?) 'List now: ${quoted(title)}',
+    ];
+    String saying(String sentence) =>
+        reminder == null ? unknownToPhone : sentence;
+    return switch (action) {
+      'complete' => card(
+        'Tick off a reminder',
+        operation: action,
+        explanation: saying('It marks this reminder as done.'),
+        lines: shown,
+        canBeUndone: true,
+        always: (scope: 'complete', label: 'ticking off reminders'),
+      ),
+      'delete' => card(
+        'Delete a reminder',
+        operation: action,
+        explanation: saying('It deletes this reminder.'),
+        lines: shown,
+        canBeUndone: false,
+      ),
+      _ => card(
+        'Change a reminder',
+        operation: action,
+        explanation: saying('It changes this reminder.'),
+        lines: [
+          ...shown,
+          if (args.text('title') case final title?)
+            'New title: ${quoted(title, max: 1000)}',
+          ...wishes,
+          if (args.flag('clear_due') ?? false) 'The due date is removed',
+          switch (args.flag('completed')) {
+            null => null,
+            true => 'It is marked as done',
+            false => 'It is open again',
+          },
+          ...changed(
+            'Notes',
+            args.text('notes', max: 4000, mayBeEmpty: true),
+            reminder?.notes,
+          ),
+        ],
+        always: (scope: 'update', label: 'changing reminders'),
+      ),
+    };
+  }
+
+  static String _due(DateTime due, LocalZone zone, {required bool hasTime}) =>
+      hasTime ? shownTime(due, zone) : shownDay(due, zone);
 }

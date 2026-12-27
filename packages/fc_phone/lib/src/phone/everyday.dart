@@ -130,6 +130,10 @@ abstract interface class Apps {
   /// Apps the user can open, by name. Android only.
   Future<List<PhoneApp>> list();
 
+  /// Whether [open] works at any time. Otherwise it does only while an agent
+  /// operates the screen.
+  bool get opensAlone;
+
   /// [id] is the one of [PhoneApp].
   Future<void> open(String id);
 }

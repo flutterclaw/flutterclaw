@@ -18,7 +18,7 @@ final class SessionFeed {
     required this.sessionId,
     required this.epoch,
     required this._veil,
-    this._window = const Duration(milliseconds: 60),
+    this._window = usualWindow,
     ReplayRing? ring,
   }) : _ring = ring ?? ReplayRing();
 
@@ -32,8 +32,11 @@ final class SessionFeed {
   /// that its position means nothing any more.
   final String epoch;
 
-  /// How long text is collected before it is sent.
-  final Duration _window;
+  static Duration usualWindow() => const Duration(milliseconds: 60);
+
+  /// How long text is collected before it is sent. A feed outlives many turns,
+  /// so it asks each time.
+  final Duration Function() _window;
   final String Function(String json) _veil;
   final ReplayRing _ring;
   final Set<FeedListener> _listeners = {};
@@ -89,7 +92,7 @@ final class SessionFeed {
     if (_block case final open? when !open.continues(block)) flush();
     if (_timer == null) {
       _sendText(block, text, offset);
-      if (_listeners.isNotEmpty) _timer = Timer(_window, _tick);
+      if (_listeners.isNotEmpty) _timer = Timer(_window(), _tick);
       _block = block;
       return;
     }
@@ -105,7 +108,7 @@ final class SessionFeed {
       return;
     }
     _sendWaiting();
-    _timer = Timer(_window, _tick);
+    _timer = Timer(_window(), _tick);
   }
 
   /// Sends the text that waits. Everything that must come after it calls this

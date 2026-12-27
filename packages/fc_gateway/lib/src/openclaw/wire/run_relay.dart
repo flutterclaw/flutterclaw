@@ -146,6 +146,7 @@ final class RunRelay implements RunOutlet {
       outlet: this,
       clock: _hub.context.clock,
       scrub: scrub,
+      textInterval: _hub.context.runtime.energy.state.limits.textInterval,
       model: rows.modelOf(session)?.ref,
       text: text,
       reasoning: reasoning,

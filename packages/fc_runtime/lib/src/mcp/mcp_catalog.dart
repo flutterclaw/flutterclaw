@@ -24,6 +24,9 @@ final class StoredTools {
   /// How long the list counts as fresh.
   final Duration ttl;
 
+  /// Whether the server itself showed that the list is wrong by now.
+  bool get isExpired => ttl.isNegative;
+
   bool isStale(DateTime now) =>
       now.difference(listedAt) > ttl || now.isBefore(listedAt);
 }

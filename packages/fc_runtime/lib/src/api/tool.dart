@@ -223,15 +223,68 @@ final class ToolActionSummary {
     required this.explanation,
     this.scope,
     this.scopeLabel,
+    this.facts = const ActionFacts(),
   });
 
+  /// Everything there is to know, for a reader who sees nothing else.
   final String action;
+
+  /// One sentence on what kind of thing this is.
   final String explanation;
 
   /// Identifies what a "session" or "always" answer covers. Null offers only
   /// one-time approval.
   final String? scope;
+
+  /// The same in words, such as "messages to Ana".
   final String? scopeLabel;
+
+  /// Parts of [action] by themselves, for clients that lay them out.
+  final ActionFacts facts;
+}
+
+/// What is known about an action, apart from its text. Everything is optional:
+/// a tool leaves out what it cannot tell.
+@immutable
+final class ActionFacts {
+  const ActionFacts({
+    this.operation,
+    this.content,
+    this.recipients = const [],
+    this.path,
+    this.diff,
+    this.site,
+    this.runsOn,
+    this.canBeUndone,
+  });
+
+  /// Which of the things a tool can do, such as `delete`: the value of its
+  /// argument `action`.
+  final String? operation;
+
+  /// The action without what the other facts say: the text of the message, the
+  /// details of the event. Null when the whole action is needed.
+  final String? content;
+
+  /// Who gets it, as the user knows them: names and numbers.
+  final List<String> recipients;
+
+  /// The file or files that change, in the workspace.
+  final String? path;
+
+  /// The change of a file as a unified diff. A long one is cut, with a last line
+  /// that says how much is missing.
+  final String? diff;
+
+  /// Host a request goes to.
+  final String? site;
+
+  /// Where it happens when that is not the phone itself: the sandbox, an MCP
+  /// server.
+  final String? runsOn;
+
+  /// Null when unknown.
+  final bool? canBeUndone;
 }
 
 /// Something the agent can do.
@@ -249,7 +302,7 @@ abstract base class Tool {
   /// The risk of this particular call.
   ToolRisk riskOf(JsonMap arguments) => descriptor.risk;
 
-  /// Describes this call to the user.
+  /// Describes this call to the user, from the [arguments] alone.
   ToolActionSummary describe(JsonMap arguments);
 
   /// Runs the tool. [arguments] were checked against the schema's required keys

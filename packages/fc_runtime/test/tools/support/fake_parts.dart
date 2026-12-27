@@ -229,3 +229,22 @@ final class SilentChannels implements ChannelHub {
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+extension AgentVariants on AgentProfile {
+  AgentProfile _with({ApprovalMode? mode, Set<String>? disabled}) =>
+      AgentProfile(
+        id: id,
+        name: name,
+        home: home,
+        workspace: workspace,
+        createdAt: createdAt,
+        isDefault: isDefault,
+        approvalMode: mode ?? approvalMode,
+        disabledToolsets: disabled ?? disabledToolsets,
+      );
+
+  AgentProfile withMode(ApprovalMode mode) => _with(mode: mode);
+
+  AgentProfile withoutToolsets(Set<String> toolsets) =>
+      _with(disabled: toolsets);
+}

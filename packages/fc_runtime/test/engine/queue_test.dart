@@ -82,19 +82,81 @@ void main() {
     expect(gate.started, ['1', '2', '3', '4']);
   });
 
-  test('routines wait while the phone is too hot, the user does not', () async {
-    final gate = _Gate();
-    final engine = TestEngine(llm: FakeLlm(fallback: gate.reply));
-    engine.host.update(thermal: ThermalLevel.critical);
-    final routine = await engine.newSession(source: SessionSource.cron);
-    final chat = await engine.newSession();
-    await engine.submit(routine.id, 'routine');
-    await engine.submit(chat.id, 'chat');
-    await engine.settled();
-    expect(gate.started, ['chat']);
-    engine.host.update(thermal: ThermalLevel.nominal);
-    await engine.settled();
-    expect(gate.started, ['chat', 'routine']);
+  group('A phone that is too hot', () {
+    late _Gate gate;
+    late TestEngine engine;
+
+    setUp(() {
+      gate = _Gate();
+      engine = TestEngine(llm: FakeLlm(fallback: gate.reply));
+      engine.host.update(thermal: ThermalLevel.critical);
+    });
+
+    /// The conversation of a run, as the routines create it.
+    Future<String> run({required bool isManual}) async {
+      final session = await engine.newSession(
+        source: SessionSource.cron,
+        by: Principal.system,
+      );
+      final cron = engine.store.cron;
+      final name = isManual ? 'by hand' : 'by itself';
+      cron
+        ..save(
+          CronJob(
+            id: name,
+            agentId: 'default',
+            name: name,
+            prompt: name,
+            schedule: const RunEvery(Duration(hours: 1)),
+            createdAt: engine.clock.now(),
+          ),
+        )
+        ..beginRun(
+          id: name,
+          jobId: name,
+          requestId: name,
+          scheduledFor: engine.clock.now(),
+          now: engine.clock.now(),
+          isManual: isManual,
+        )
+        ..setRunSession(name, session.id);
+      await engine.submit(session.id, name, by: Principal.system);
+      await engine.settled();
+      return session.id;
+    }
+
+    test('lets routines wait, but nobody who asked for something', () async {
+      final routine = await run(isManual: false);
+      final chat = await engine.newSession();
+      await engine.submit(chat.id, 'chat');
+      await run(isManual: true);
+      expect(gate.started, ['chat', 'by hand']);
+      gate
+        ..open('chat')
+        ..open('by hand');
+      await engine.settled();
+      // Now somebody reads what the routine says and answers.
+      final other = await engine.newSession(source: SessionSource.cron);
+      await engine.submit(other.id, 'a person');
+      await engine.settled();
+      expect(gate.started, ['chat', 'by hand', 'a person']);
+
+      engine.host.update(thermal: ThermalLevel.nominal);
+      await engine.settled();
+      expect(gate.started.last, 'by itself');
+      expect(engine.prompts.isRunning(routine), isTrue);
+    });
+
+    test('says so to those it works for', () async {
+      final chat = await engine.newSession();
+      final admission = await engine.submit(chat.id, 'chat');
+      await engine.settled();
+      final said = engine.events.whereType<TurnStatusChanged>().single;
+      expect(said.kind, 'overheated');
+      expect(said.text, 'The phone is too hot');
+      gate.open('chat');
+      expect((await engine.turnEnd(admission.id)).text, 're: chat');
+    });
   });
 
   group('A repeated submission', () {

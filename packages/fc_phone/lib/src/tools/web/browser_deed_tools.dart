@@ -45,16 +45,43 @@ final class BrowserActTool extends BrowserTool {
     timeout: const Duration(minutes: 3),
   );
 
+  /// The site and the names are the ones the call has to be right about: nothing
+  /// is done when the page says otherwise.
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final action = args.choice('action', const ['act', 'commit']);
+    final site = plainHost(args.require('site', max: 300));
+    final steps = _stepsOf(args);
+    final isCommit = action == 'commit';
+    return card(
+      isCommit ? 'Order, pay or sign up on a web page' : 'Use a web page',
+      operation: action,
+      explanation: isCommit
+          ? 'This can cost money or bind you. It does exactly these steps.'
+          : 'It does exactly these steps, and they can send something.',
+      site: site,
+      lines: [
+        for (final (index, step) in steps.indexed)
+          '${index + 1}. ${step.inWords}',
+      ],
+      canBeUndone: false,
+      always: isCommit || site.isEmpty
+          ? null
+          : (scope: 'act $site', label: 'using pages of $site'),
+    );
+  }
+
+  static List<BrowserStep> _stepsOf(Arguments args) =>
+      readSteps(args.list('steps', max: 30) ?? const [], refOf: _refOf);
+
   @override
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
     final mayCommit =
         args.choice('action', const ['act', 'commit']) == 'commit';
     final site = args.require('site', max: 300);
-    final steps = readSteps(
-      args.list('steps', max: 30) ?? const [],
-      refOf: _refOf,
-    );
+    final steps = _stepsOf(args);
     final page = _page(request);
     return _on(request, page, () async {
       final done = await BrowserSteps(
@@ -85,6 +112,15 @@ final class BrowserAskUserTool extends BrowserTool {
     risk: ToolRisk.write,
     needsForeground: true,
     timeout: const Duration(minutes: 15),
+  );
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async => card(
+    'Show you a web page',
+    explanation: 'The page opens on your screen. You do what only you may do.',
+    site: _host(request),
+    lines: [detail('What for', request.arguments.require('reason', max: 300))],
+    always: (scope: 'show', label: 'showing you web pages'),
   );
 
   @override

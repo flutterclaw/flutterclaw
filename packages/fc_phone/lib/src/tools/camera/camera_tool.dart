@@ -5,6 +5,7 @@ import '../../phone/ability.dart';
 import '../../phone/phone.dart';
 import '../../phone/pictures.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/incoming.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
@@ -46,11 +47,14 @@ final class CameraTool extends PhoneTool {
         'photos': ToolRisk.readPrivate,
         'pick': ToolRisk.write,
       },
+      actions: const {'photos': HostAction(needsScreen: false)},
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'camera',
         toolset: 'camera',
         risk: ToolRisk.write,
         hasUntrustedOutput: true,
+        needsForeground: true,
         timeout: const Duration(minutes: 10),
         description:
             'Pictures; you see them and they are saved in the workspace. '
@@ -75,7 +79,6 @@ final class CameraTool extends PhoneTool {
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions(request.phone));
-    if (action != 'photos') request.needScreen('camera $action');
     final limit = args.integer('limit', min: 1, max: 5) ?? 1;
     switch (action) {
       case 'take':
@@ -106,7 +109,9 @@ final class CameraTool extends PhoneTool {
         return _pictures(request, [taken], stem: 'photo', none: '');
       case 'scan':
         await request.need(PhoneAbility.camera);
-        final code = await request.wait(request.phone.camera.scan());
+        final code = await request.wait(
+          request.phone.camera.scan(cancel: request.cancel),
+        );
         if (code == null) {
           return const ToolResult(
             text: 'The user closed the scanner without scanning a code.',
@@ -127,6 +132,10 @@ final class CameraTool extends PhoneTool {
           latest,
           stem: 'photo',
           none: 'There are no photos, or the app may see none of them.',
+          note: request.seesOnlyPart(PhoneAbility.photos)
+              ? 'The user shares only some photos with the app. There can be '
+                    'newer ones.'
+              : null,
         );
       default:
         final picked = await request.wait(
@@ -154,13 +163,62 @@ final class CameraTool extends PhoneTool {
     List<PhoneFile> files, {
     required String stem,
     required String none,
+    String? note,
   }) async {
     if (files.isEmpty) return ToolResult(text: none);
     final taken = await takeIn(request, files, folder: _folder, stem: stem);
     return ToolResult(
-      text: canonicalJson({'files': taken.files}),
+      text: canonicalJson({'files': taken.files, 'note': ?note}),
       media: taken.media,
       summary: taken.files.length == 1 ? 'Picture' : 'Pictures',
     );
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final action = args.choice('action', _actions(request.phone));
+    final limit = args.integer('limit', min: 1, max: 5) ?? 1;
+    final pictures = limit == 1 ? '1 picture' : 'Up to $limit pictures';
+    final isVideo = args.flag('video') ?? false;
+    final side = args.choice('side', const ['back', 'front'], 'back');
+    return switch (action) {
+      'take' => card(
+        isVideo ? 'Let you take a video' : 'Let you take a photo',
+        operation: action,
+        explanation: 'The camera opens. You take it, or close the camera.',
+        always: (scope: 'take', label: 'asking you to take a photo'),
+      ),
+      // What is in front of the lens is different every time.
+      'snap' => card(
+        'Take a photo by itself',
+        operation: action,
+        explanation:
+            'The phone takes the photo without you, and the agent '
+            'sees it.',
+        lines: ['With the $side camera'],
+        canBeUndone: false,
+      ),
+      'scan' => card(
+        'Scan a code',
+        operation: action,
+        explanation: 'The camera opens. You point it at a code, or close it.',
+        always: (scope: 'scan', label: 'asking you to scan a code'),
+      ),
+      'photos' => card(
+        'See your newest photos',
+        operation: action,
+        explanation: 'It sees the photos you took last, without you choosing.',
+        lines: [pictures],
+        always: (scope: 'photos', label: 'looking at your newest photos'),
+      ),
+      _ => card(
+        'Ask you for photos',
+        operation: action,
+        explanation: 'You choose what it sees, or close the photos.',
+        lines: [pictures],
+        always: (scope: 'pick', label: 'asking you for photos'),
+      ),
+    };
   }
 }

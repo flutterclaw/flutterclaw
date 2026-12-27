@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_runtime/fc_runtime.dart'
+    show WorkspacePathException, WorkspacePaths;
 import 'package:path/path.dart' as p;
 
 import '../../phone/pictures.dart';
@@ -9,57 +11,35 @@ import 'tool_error.dart';
 /// The workspace of a call. Nothing outside it is read or written, not even
 /// through a symbolic link.
 final class WorkspaceFolder {
-  WorkspaceFolder(this.root);
+  WorkspaceFolder(this.root) : _paths = WorkspacePaths(root);
 
   /// Absolute path of the workspace.
   final String root;
-
-  String get _realRoot {
-    try {
-      final directory = Directory(root);
-      if (!directory.existsSync()) directory.createSync(recursive: true);
-      return directory.resolveSymbolicLinksSync();
-    } on FileSystemException {
-      throw const PhoneToolError('The workspace is not available.');
-    }
-  }
+  final WorkspacePaths _paths;
 
   /// [absolute] as the model names it: from the root of the workspace, with
   /// forward slashes.
-  String relative(String absolute) =>
-      p.posix.relative(absolute, from: _realRoot);
+  String relative(String absolute) => _checked(() => _paths.relative(absolute));
 
   /// The real path of the file [path] names, which must exist and be a regular
   /// file in the workspace.
   String existingFile(String path) {
-    final real = _realRoot;
-    if (path.isEmpty || path.length > 1024 || path.contains('\u0000')) {
-      throw const PhoneToolError('That is not a path of a file.');
-    }
-    var logical = p.posix.normalize(p.posix.join(real, path));
-    final lexicalRoot = p.posix.normalize(p.posix.absolute(root));
-    if (p.posix.isWithin(lexicalRoot, logical)) {
-      logical = p.posix.join(
-        real,
-        p.posix.relative(logical, from: lexicalRoot),
-      );
-    }
-    final outside = PhoneToolError(
-      '"$path" is outside the workspace. Only files in the workspace can be '
-      'used.',
-    );
-    if (!p.posix.isWithin(real, logical)) throw outside;
-    final String resolved;
+    final resolved = _checked(() => _paths.resolve(path));
+    return switch (FileSystemEntity.typeSync(resolved)) {
+      FileSystemEntityType.file => resolved,
+      FileSystemEntityType.notFound => throw PhoneToolError(
+        'There is no file "$path" in the workspace.',
+      ),
+      _ => throw PhoneToolError('"$path" is not a file.'),
+    };
+  }
+
+  static T _checked<T>(T Function() work) {
     try {
-      resolved = File(logical).resolveSymbolicLinksSync();
-    } on FileSystemException {
-      throw PhoneToolError('There is no file "$path" in the workspace.');
+      return work();
+    } on WorkspacePathException catch (error) {
+      throw PhoneToolError(error.message);
     }
-    if (!p.posix.isWithin(real, resolved)) throw outside;
-    if (FileSystemEntity.typeSync(resolved) != FileSystemEntityType.file) {
-      throw PhoneToolError('"$path" is not a file.');
-    }
-    return resolved;
   }
 
   /// A new, empty file in [folder] with a name close to [name].
@@ -121,8 +101,7 @@ final class WorkspaceFolder {
   /// The real path of [folder], which is created. Ask before the user is asked
   /// for files, so that a wrong name costs them nothing.
   String folder(String folder) {
-    final real = _realRoot;
-    var current = real;
+    var current = _checked(() => _paths.realRoot);
     final parts = p.posix.split(p.posix.normalize(folder));
     if (parts.length > 8 || p.posix.isAbsolute(folder)) {
       throw const PhoneToolError('That folder is outside the workspace.');

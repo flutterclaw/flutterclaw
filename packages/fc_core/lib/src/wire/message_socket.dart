@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'keep_alive.dart';
 import 'open_socket.dart';
 
 /// Why and how a [MessageSocket] ended.
@@ -62,15 +63,13 @@ final class IoMessageSocket implements MessageSocket {
     );
   }
 
-  /// Opens a client connection, see [openWebSocket]. [pingInterval] adds
-  /// protocol-level pings; leave it null when the application protocol has its
-  /// own heartbeat.
+  /// Opens a client connection, see [openWebSocket].
   static Future<IoMessageSocket> connect(
     Uri url, {
     Iterable<String> protocols = const [],
     Map<String, String> headers = const {},
     Duration timeout = const Duration(seconds: 15),
-    Duration? pingInterval,
+    KeepAlive? keepAlive,
     HttpClient? client,
   }) async {
     // Closed by whoever gets the message socket.
@@ -81,8 +80,8 @@ final class IoMessageSocket implements MessageSocket {
       headers: headers,
       timeout: timeout,
       client: client,
+      keepAlive: keepAlive,
     );
-    socket.pingInterval = pingInterval;
     return IoMessageSocket(socket);
   }
 

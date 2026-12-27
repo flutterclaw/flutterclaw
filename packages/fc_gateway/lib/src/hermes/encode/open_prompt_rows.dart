@@ -20,8 +20,7 @@ JsonMap approvalRow(ApprovalPrompt prompt, {DateTime? now}) => {
   'command': prompt.action,
   'description': prompt.explanation,
   'choices': _choicesOf(prompt),
-  if (prompt.scopeLabel case final label?)
-    'why': '"Session" and "always" would cover: $label',
+  ..._facts(prompt),
   ..._stamps(prompt, now),
 };
 
@@ -32,7 +31,62 @@ JsonMap pendingApprovalRow(ApprovalPrompt prompt) => {
   'description': prompt.explanation,
   'choices': _choicesOf(prompt),
   'allow_permanent': prompt.choices.contains(ApprovalChoice.always),
+  ..._facts(prompt),
 };
+
+/// What is known about the action by itself. `command` says all of it again,
+/// for the clients that show nothing else.
+///
+/// `tool_action`, `tool_content`, `can_be_undone` and `covers` are not known to
+/// Hermes. There is no `approval_kind`: those besides a command mean a sandbox
+/// that asks for a folder or a site.
+JsonMap _facts(ApprovalPrompt prompt) {
+  final facts = prompt.facts;
+  return {
+    'tool_name': prompt.toolName,
+    'tool_action': ?facts.operation,
+    'tool_content': ?facts.content,
+    'path': ?facts.path,
+    'host': ?facts.site,
+    'runs_on': ?facts.runsOn,
+    'can_be_undone': ?facts.canBeUndone,
+    'effect': ?_effectOf(prompt),
+    if (facts.diff case final diff?)
+      'file_diff': {
+        'path': facts.path ?? '',
+        'diff': diff,
+        'partial': _wasCut.hasMatch(diff),
+      },
+    if (prompt.scopeLabel case final label?
+        when prompt.choices.contains(ApprovalChoice.session)) ...{
+      'why': '"Session" and "always" would cover: $label',
+      'covers': label,
+    },
+  };
+}
+
+/// How the runtime ends a change that was too long to show whole.
+final RegExp _wasCut = RegExp(r'(\n… [^\n]* not shown|… \([^\n]*\))$');
+
+/// Only for what is sent or prepared for somebody. Hermes knows a deletion as
+/// one in an account of a service, which would be the wrong words for an event
+/// in the calendar of the phone.
+JsonMap? _effectOf(ApprovalPrompt prompt) {
+  final facts = prompt.facts;
+  final action = switch ((prompt.toolName, facts.operation)) {
+    ('send_message', _) || ('notifications', 'reply') => 'send',
+    ('compose', 'text' || 'email') => 'draft',
+    _ => null,
+  };
+  if (action == null || facts.recipients.isEmpty) return null;
+  return {
+    'action': action,
+    'recipients': facts.recipients,
+    'account': null,
+    'reversible': facts.canBeUndone,
+    'unreadable': const <String>[],
+  };
+}
 
 List<String> _choicesOf(ApprovalPrompt prompt) => [
   for (final choice in _choiceOrder)

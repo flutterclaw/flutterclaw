@@ -16,17 +16,28 @@ final class CronAlarm {
   Timer? _timer;
   DateTime? _at;
 
+  /// What the OS was asked for.
+  DateTime? _wakeAt;
+
   /// Calls back at [at], replacing what was set before. Null turns it off.
-  void set(DateTime? at) {
-    final hasMoved = at != _at;
-    if (!hasMoved && (at == null || (_timer?.isActive ?? false))) return;
-    cancel();
-    _at = at;
-    if (at != null) {
-      final wait = at.difference(_kernel.now);
-      _timer = Timer(wait.isNegative ? Duration.zero : wait, _onDue);
+  ///
+  /// The OS is asked for the same moment, or for [wakeBy] if that comes first:
+  /// a look that only a process that sleeps or has ended needs.
+  void set(DateTime? at, {DateTime? wakeBy}) {
+    if (at != _at || at != null && !(_timer?.isActive ?? false)) {
+      _stop();
+      _at = at;
+      if (at != null) {
+        final wait = at.difference(_kernel.now);
+        _timer = Timer(wait.isNegative ? Duration.zero : wait, _onDue);
+      }
     }
-    if (hasMoved) unawaited(_askHost(at));
+    final wakeAt = wakeBy != null && (at == null || wakeBy.isBefore(at))
+        ? wakeBy
+        : at;
+    if (wakeAt == _wakeAt) return;
+    _wakeAt = wakeAt;
+    unawaited(_askHost(wakeAt));
   }
 
   Future<void> _askHost(DateTime? at) async {
@@ -39,6 +50,11 @@ final class CronAlarm {
 
   /// Stops the timer. The OS still wakes the app.
   void cancel() {
+    _stop();
+    _wakeAt = null;
+  }
+
+  void _stop() {
     _timer?.cancel();
     _timer = null;
     _at = null;

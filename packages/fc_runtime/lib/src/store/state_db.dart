@@ -106,6 +106,11 @@ final class StateDb {
   bool _isAborted = false;
   bool _closed = false;
 
+  /// Grows with everything that may have changed the data. What was read is
+  /// still true while it stays the same: nobody else can open the file.
+  int get revision => _revision;
+  int _revision = 0;
+
   int get schemaVersion =>
       _db.select('PRAGMA user_version').first.columnAt(0) as int;
 
@@ -141,6 +146,7 @@ final class StateDb {
           _statements.remove(_statements.keys.first)!.close();
         }
       }
+      if (!statement.isReadOnly) _revision++;
       return use(_statements[sql] = statement);
     } on SqliteException catch (error, stack) {
       _isAborted = _depth > 0 && _db.autocommit;
@@ -209,6 +215,7 @@ final class StateDb {
       return result;
     } catch (_) {
       if (!_db.autocommit) _db.execute('ROLLBACK');
+      _revision++;
       rethrow;
     } finally {
       _depth--;

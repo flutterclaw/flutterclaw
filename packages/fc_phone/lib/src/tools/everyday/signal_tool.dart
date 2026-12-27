@@ -2,6 +2,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/schema.dart';
 
 /// Light and vibration, to be noticed.
@@ -12,6 +13,7 @@ final class SignalTool extends PhoneTool {
 
   @override
   HostTool? offer(Phone phone) => HostTool(
+    isOwnerOnly: true,
     descriptor: ToolDescriptor(
       name: 'signal',
       toolset: 'phone',
@@ -31,5 +33,21 @@ final class SignalTool extends PhoneTool {
           : doors.torch(isOn: action == 'torch_on'),
     );
     return const ToolResult(text: 'Done.');
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final action = request.arguments.choice('action', _actions);
+    return card(
+      switch (action) {
+        'torch_on' => 'Switch the torch on',
+        'torch_off' => 'Switch the torch off',
+        _ => 'Vibrate the phone',
+      },
+      operation: action,
+      explanation: 'It uses the phone to be noticed.',
+      canBeUndone: true,
+      always: (scope: 'signal', label: 'using the torch and vibration'),
+    );
   }
 }

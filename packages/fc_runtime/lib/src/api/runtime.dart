@@ -8,6 +8,7 @@ import 'agent.dart';
 import 'catalog.dart';
 import 'channel.dart';
 import 'cron.dart';
+import 'energy.dart';
 import 'event.dart';
 import 'host.dart';
 import 'interaction.dart';
@@ -103,6 +104,9 @@ abstract interface class ClawRuntime {
 
   /// The platform this runtime runs on.
   HostServices get host;
+
+  /// How much the phone can spare, and why.
+  EnergyService get energy;
 
   /// Stops taking new work, waits up to [grace] for the running turns, stops
   /// the rest and closes the database. Nothing may be asked of the runtime
@@ -352,6 +356,11 @@ abstract interface class CronService {
     String? extraPrompt,
     required Principal by,
   });
+
+  /// Why [job], which is due, has not started: the phone is too empty or too
+  /// hot. It starts by itself when that is over. Null when nothing holds it
+  /// back. `Catalog.cron` is announced when this changes.
+  EnergyReason? waitingFor(CronJob job);
 
   /// Newest first.
   List<CronRun> runs(String jobId, {int limit = 20});

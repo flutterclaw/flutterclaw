@@ -141,6 +141,7 @@ final class McpTool extends Tool implements UsesOwnerAccount {
     explanation: 'Uses a tool of the server $server.',
     scope: 'mcp:$server:${definition.name}:${definition.fingerprint}',
     scopeLabel: '${definition.name} on $server',
+    facts: ActionFacts(operation: arguments.str('action'), runsOn: server),
   );
 
   @override

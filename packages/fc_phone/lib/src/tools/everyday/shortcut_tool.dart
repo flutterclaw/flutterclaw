@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/ability.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 
@@ -17,6 +18,7 @@ final class RunShortcutTool extends PhoneTool {
     return HostTool(
       isAvailable: refusal == null,
       unavailableReason: refusal,
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'run_shortcut',
         toolset: 'phone',
@@ -59,5 +61,20 @@ final class RunShortcutTool extends PhoneTool {
       'output': cut(output, 20000),
       'note': output == null ? 'The shortcut returned nothing.' : null,
     }, summary: 'Shortcut run');
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final name = args.require('name', max: 200);
+    return card(
+      'Run a shortcut',
+      explanation: 'It does whatever you put into this shortcut.',
+      lines: [
+        quoted(name),
+        detail('It receives', args.text('input', max: 20000), max: 6000),
+      ],
+      always: (scope: name, label: 'running the shortcut ${quoted(name)}'),
+    );
   }
 }

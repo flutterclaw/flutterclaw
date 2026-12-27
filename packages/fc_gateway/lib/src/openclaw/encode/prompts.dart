@@ -69,7 +69,7 @@ JsonMap approvalDetails(ApprovalPrompt prompt, {required Scrub scrub}) => {
   'commandText': scrub(prompt.action),
   'commandPreview': null,
   'allowedDecisions': Decision.allowedFor(prompt),
-  'host': 'gateway',
+  'host': _hostOf(prompt),
   'nodeId': null,
   'agentId': prompt.agentId,
   'expiresAtMs': _expiry(prompt),
@@ -90,7 +90,7 @@ JsonMap approvalSnapshot(
     'kind': 'exec',
     'commandText': scrub(prompt.action),
     'warningText': _warning(prompt, scrub),
-    'host': 'gateway',
+    'host': _hostOf(prompt),
     'agentId': prompt.agentId,
     'allowedDecisions': Decision.allowedFor(prompt),
   },
@@ -126,7 +126,8 @@ JsonMap _request(ApprovalPrompt prompt, PromptPlace place, Scrub scrub) {
   return {
     'command': scrub(prompt.action),
     'cwd': null,
-    'host': 'gateway',
+    'host': _hostOf(prompt),
+    'toolName': prompt.toolName,
     'ask': 'always',
     'warningText': _warning(prompt, scrub),
     'allowedDecisions': allowed,
@@ -140,8 +141,22 @@ JsonMap _request(ApprovalPrompt prompt, PromptPlace place, Scrub scrub) {
   };
 }
 
-String? _warning(ApprovalPrompt prompt, Scrub scrub) =>
-    prompt.explanation.isEmpty ? null : scrub(prompt.explanation);
+/// Why it is asked, and what "always" would cover, which this protocol has no
+/// field for.
+String? _warning(ApprovalPrompt prompt, Scrub scrub) {
+  final covered = prompt.choices.contains(ApprovalChoice.always)
+      ? prompt.scopeLabel
+      : null;
+  final said = [
+    if (prompt.explanation.isNotEmpty) prompt.explanation,
+    if (covered != null) '"Always" would cover: $covered',
+  ];
+  return said.isEmpty ? null : scrub(said.join('\n'));
+}
+
+/// `gateway` is the phone.
+String _hostOf(ApprovalPrompt prompt) =>
+    prompt.facts.runsOn == ShellExecutor.placeName ? 'sandbox' : 'gateway';
 
 /// Clients need a time. One that waits for good is shown for a week.
 int _expiry(OpenPrompt prompt) =>

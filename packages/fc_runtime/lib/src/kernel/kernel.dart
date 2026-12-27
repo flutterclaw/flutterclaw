@@ -5,9 +5,11 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:http/http.dart' show Client;
 
 import '../api/channel.dart';
+import '../api/energy.dart';
 import '../api/event.dart';
 import '../api/host.dart';
 import '../api/runtime.dart';
+import '../energy/local_energy.dart';
 import '../services/memory/memory_editor.dart';
 import '../services/skills/skill_editor.dart';
 import '../store/state_store.dart';
@@ -40,6 +42,9 @@ final class Kernel {
   final Clock clock;
   final Random random;
   final EventBus events = EventBus();
+
+  /// What may be spent now. Ask it whenever something costs energy.
+  late final EnergyService energy = LocalEnergy(host);
 
   /// Changed by the engine only.
   RuntimePhase phase = RuntimePhase.starting;

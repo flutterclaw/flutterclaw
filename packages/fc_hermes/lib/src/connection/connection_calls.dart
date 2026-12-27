@@ -69,9 +69,11 @@ extension HermesCalls on HermesConnection {
     }
   }
 
-  /// Runs `session.create` with [params] and follows the new session.
+  /// Runs `session.create` with [params] and follows the new session. For
+  /// [loadMessages] see [openSession].
   Future<HermesSnapshot> createSession(
     JsonMap params, {
+    bool loadMessages = true,
     CancelToken? cancel,
   }) => _guard(() async {
     final link = _requireLink();
@@ -87,7 +89,7 @@ extension HermesCalls on HermesConnection {
       final session = OpenSession(
         id: snapshot.sessionId,
         profile: params.text('profile'),
-        loadMessages: true,
+        loadMessages: loadMessages,
         liveId: snapshot.liveId,
       );
       _sessions

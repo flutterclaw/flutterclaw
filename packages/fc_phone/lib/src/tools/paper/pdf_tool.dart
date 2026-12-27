@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import '../../phone/papers.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/schema.dart';
 
 /// Reads PDF files of the workspace, a few pages at a time.
@@ -65,6 +66,18 @@ final class PdfTool extends PhoneTool {
     } finally {
       await paper.close();
     }
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    return card(
+      'Read a PDF file',
+      explanation: 'It reads a file of its workspace.',
+      files: [args.require('path')],
+      lines: [detail('Pages', args.text('pages', max: 200))],
+      always: (scope: 'read', label: 'reading PDF files of its workspace'),
+    );
   }
 
   Future<ToolResult> _text(

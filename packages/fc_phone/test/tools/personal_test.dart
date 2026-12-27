@@ -335,6 +335,17 @@ void main() {
       expect((read['contact']! as Map)['notes'], 'Likes tea');
     });
 
+    test('a search says when the app sees only some of them', () async {
+      final h = Harness();
+      const search = {'action': 'search', 'query': 'vera'};
+      final all = await h.ok('contacts', search);
+      h.phone.setPermission(PhoneAbility.contacts, PermissionState.limited);
+      final some = await h.ok('contacts', search);
+
+      expect(all['note'], isNull);
+      expect(some['note'], contains('only some contacts'));
+    });
+
     test('entries may be plain texts or labeled', () async {
       final h = Harness();
 

@@ -1,4 +1,5 @@
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart' show LocalEnergy;
 
 /// A runtime of which a test replaces a part. Everything else is the real one.
 final class WrappedRuntime implements ClawRuntime {
@@ -12,6 +13,8 @@ final class WrappedRuntime implements ClawRuntime {
   final HostServices host;
   @override
   final PromptService prompts;
+  @override
+  late final EnergyService energy = LocalEnergy(host);
 
   @override
   Stream<RuntimeEvent> get events => _real.events;

@@ -99,16 +99,15 @@ final class PhoneTools implements HostToolProvider {
     final context = call.context;
     try {
       context.cancel.throwIfCancelled();
-      final request = ToolRequest(
-        phone: phone,
-        context: context,
-        arguments: Arguments(call.arguments, _zone),
-        clock: _clock,
-        zone: _zone,
-        media: _media,
-        askedBy: _agentName?.call(context.agentId) ?? context.agentId,
-      );
-      if (offer.descriptor.needsForeground) request.needScreen(call.name);
+      final request = _requestOf(call);
+      final action = offer.actions[call.arguments['action']];
+      if (action?.needsScreen ?? offer.descriptor.needsForeground) {
+        request.needScreen(
+          action == null
+              ? call.name
+              : '${call.name} ${call.arguments['action']}',
+        );
+      }
       return await tool.run(request);
     } on CancelledException {
       rethrow;
@@ -122,6 +121,40 @@ final class PhoneTools implements HostToolProvider {
       // Only the type: the message could hold text of the user.
       _log.severe('${call.name} failed: ${error.runtimeType}', null, stack);
       return ToolResult.error('${call.name} failed unexpectedly.');
+    }
+  }
+
+  ToolRequest _requestOf(HostToolCall call) => ToolRequest(
+    phone: phone,
+    context: call.context,
+    arguments: Arguments(call.arguments, _zone),
+    clock: _clock,
+    zone: _zone,
+    media: _media,
+    askedBy: _agentName?.call(call.context.agentId) ?? call.context.agentId,
+  );
+
+  @override
+  Future<ToolActionSummary> describe(HostToolCall call) async {
+    final found = _isClosed
+        ? null
+        : _current.firstWhereOrNull(
+            (entry) => entry.$2.descriptor.name == call.name,
+          );
+    if (found == null) throw StateError('There is no tool ${call.name} here');
+    try {
+      return await found.$1.describe(_requestOf(call));
+    } on PhoneToolError {
+      // The call will be refused for it. The message could hold text of the
+      // user, and what is thrown here is logged.
+      throw StateError('The arguments of ${call.name} make no sense');
+    }
+  }
+
+  @override
+  Future<void> turnEnded(String turnId) async {
+    for (final tool in _tools) {
+      await tool.endTurn(turnId);
     }
   }
 

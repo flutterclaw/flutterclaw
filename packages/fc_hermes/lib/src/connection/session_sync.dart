@@ -75,9 +75,10 @@ final class SessionSync {
     }
     if (!isFirst && !session.hasGap && _isBehind(session, snapshot)) {
       final page = await _nextPage(session);
-      if (page == null ||
-          await _applyWindows(session, page) == _Replay.gap ||
-          _isBehind(session, snapshot)) {
+      final replay = page == null
+          ? _Replay.gap
+          : await _applyWindows(session, page, until: snapshot.lastSequence);
+      if (replay == _Replay.gap || _isBehind(session, snapshot)) {
         session.hasGap = true;
       }
     }
@@ -160,8 +161,13 @@ final class SessionSync {
   bool _isBehind(OpenSession session, HermesSnapshot snapshot) =>
       (snapshot.lastSequence ?? 0) > session.cursor.sequence;
 
-  /// Applies [window] and the pages after it.
-  Future<_Replay> _applyWindows(OpenSession session, JsonMap window) async {
+  /// Applies [window] and the pages after it. Events after the number [until]
+  /// wait for the snapshot, which does not know of them: it would undo them.
+  Future<_Replay> _applyWindows(
+    OpenSession session,
+    JsonMap window, {
+    int? until,
+  }) async {
     JsonMap? current = window;
     while (current != null) {
       // A refusal here says nothing about the session: resuming will.
@@ -171,6 +177,7 @@ final class SessionSync {
       }
       _onOpenRequests(current.objects('open_requests'));
       final before = session.cursor.sequence;
+      final later = <HermesFrame>[];
       for (final item in current.objects('events')) {
         final frame = HermesFrame.decode({
           ...item,
@@ -178,14 +185,27 @@ final class SessionSync {
         }, isReplayed: true);
         if (frame == null) continue;
         if (_isOtherEpoch(session, frame.replayEpoch)) return _Replay.gap;
-        _sessions.apply(session, frame);
+        if (until != null && (frame.sequence ?? 0) > until) {
+          later.add(frame);
+        } else {
+          _sessions.apply(session, frame);
+        }
+      }
+      if (later.isNotEmpty) {
+        session
+          ..cursor.sequence = max(session.cursor.sequence, until!)
+          ..keepFirst(later);
+        return _Replay.complete;
       }
       if (!current.flag('more')) {
         // The last numbers can belong to events that were joined or dropped.
         final latest =
             current.integer('last_sequence') ?? current.integer('latest_seq');
         if (latest != null) {
-          session.cursor.sequence = max(session.cursor.sequence, latest);
+          session.cursor.sequence = max(
+            session.cursor.sequence,
+            until == null ? latest : min(latest, until),
+          );
         }
         return _Replay.complete;
       }

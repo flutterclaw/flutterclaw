@@ -20,7 +20,10 @@ final class CompletionStream {
     required this._clock,
     required this._canApprove,
   }) : _scrub = PathScrubber(runtime) {
-    _text = DeltaJoiner((delta) => _body.add(_frames.content(delta)));
+    _text = DeltaJoiner(
+      (delta) => _body.add(_frames.content(delta)),
+      window: runtime.energy.state.limits.textInterval,
+    );
   }
 
   final SseBody _body;

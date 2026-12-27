@@ -124,8 +124,15 @@ final class OpenClawHub {
     _ready[connection.id] = connection;
     context.connections.add(connection);
     _presenceVersion++;
-    _tick ??= Timer.periodic(tickInterval, (_) => _sendTick());
+    _startTicking();
   }
+
+  /// The connection stays open until the owner has decided about its device.
+  void waitsForOwner(OpenClawConnection connection) => _startTicking();
+
+  /// One timer for everybody, so that several clients wake the radio together.
+  void _startTicking() =>
+      _tick ??= Timer.periodic(tickInterval, (_) => _sendTick());
 
   /// The greeting is on its way; events may follow.
   void greeted(OpenClawConnection connection) {
@@ -139,7 +146,12 @@ final class OpenClawHub {
 
   void closed(OpenClawConnection connection) {
     _waiting.remove(connection);
-    if (_ready.remove(connection.id) == null) return;
+    final wasReady = _ready.remove(connection.id) != null;
+    if (_ready.isEmpty && !_waiting.any((c) => c.isWaitingForOwner)) {
+      _tick?.cancel();
+      _tick = null;
+    }
+    if (!wasReady) return;
     context.connections.remove(connection);
     if (connection.isNode) {
       nodes.disconnected(connection);
@@ -147,12 +159,7 @@ final class OpenClawHub {
       relay.disconnected(connection);
     }
     _presenceVersion++;
-    if (_ready.isEmpty) {
-      _tick?.cancel();
-      _tick = null;
-    } else {
-      _presenceChanged();
-    }
+    if (_ready.isNotEmpty) _presenceChanged();
   }
 
   List<JsonMap> presence() => presenceRows(this);
@@ -184,6 +191,9 @@ final class OpenClawHub {
     final tick = OutgoingEvent('tick', {'ts': nowMs});
     for (final connection in [..._ready.values]) {
       connection.sendEncoded(tick);
+    }
+    for (final connection in _waiting) {
+      if (connection.isWaitingForOwner) connection.sendUnnumbered(tick);
     }
   }
 

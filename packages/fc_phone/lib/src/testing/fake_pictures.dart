@@ -117,8 +117,12 @@ final class FakeCamera implements Camera {
   }
 
   @override
-  Future<ScannedCode?> scan() async {
-    await _control.enter('camera.scan', of: PhoneAbility.camera);
+  Future<ScannedCode?> scan({CancelToken? cancel}) async {
+    await _control.enter(
+      'camera.scan',
+      of: PhoneAbility.camera,
+      cancel: cancel,
+    );
     return userScans;
   }
 }

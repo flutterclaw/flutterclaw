@@ -501,11 +501,27 @@ void main() {
     expect(result.text, startsWith('The user stopped it.'));
   });
 
+  test('the card names the app and is asked in every turn', () async {
+    final opening = await kit.card('screen', _open);
+    await kit.ok('screen', _open);
+    final tapping = await kit.card('screen', {'action': 'tap', 'element': 2});
+    final unknown = await kit.card('screen', {..._open, 'app': 'Bank'});
+
+    expect(
+      opening.facts.content,
+      '“Chat”\nApp com.chat\nWhat for: Answer Vera',
+    );
+    expect(opening.scope, isNull);
+    expect(tapping.facts.content, 'On “Send”');
+    expect(tapping.scopeLabel, 'operating the apps you allowed');
+    expect(unknown.explanation, startsWith('The phone could not look this up'));
+  });
+
   test('ends with the turn', () async {
     await kit.ok('screen', _open);
-    await tool.endTurn('another');
+    await kit.tools.turnEnded('another');
     expect(phone.screen.agent, 'Ada');
-    await tool.endTurn('t1');
+    await kit.tools.turnEnded('t1');
     expect(phone.screen.agent, isNull);
     expect(count('screen.end'), 1);
     expect(

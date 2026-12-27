@@ -50,6 +50,10 @@ final class PromptSubmission {
 
   /// Extra facts for the model, not shown in the chat: the channel, the reply
   /// being quoted, the battery level.
+  ///
+  /// Text of anybody but the author, such as a quote or the page a client has
+  /// open, has to be wrapped with `wrapUntrusted`. It then counts as text of a
+  /// stranger when the agent wants to do something in this turn.
   final String? context;
 
   /// For this turn only.

@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/schema.dart';
 
 /// The share sheet of the system.
@@ -14,6 +15,7 @@ final class ShareTool extends PhoneTool {
 
   @override
   HostTool? offer(Phone phone) => HostTool(
+    isOwnerOnly: true,
     descriptor: ToolDescriptor(
       name: 'share',
       toolset: 'phone',
@@ -33,12 +35,7 @@ final class ShareTool extends PhoneTool {
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
-    final args = request.arguments;
-    final text = args.text('text', max: 100000);
-    final names = args.texts('paths', max: 10, maxLength: 1024) ?? const [];
-    if (text == null && names.isEmpty) {
-      throw const PhoneToolError('Give "text" or "paths" to share.');
-    }
+    final (:text, :names) = _shared(request.arguments);
     final workspace = request.workspace;
     final paths = [for (final name in names) workspace.existingFile(name)];
     final total = paths.fold(0, (sum, path) => sum + File(path).lengthSync());
@@ -53,5 +50,27 @@ final class ShareTool extends PhoneTool {
           ? 'The user picked where to share it.'
           : 'The user closed the share sheet. Nothing was shared.',
     );
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final (:text, :names) = _shared(request.arguments);
+    return card(
+      'Open the share sheet',
+      explanation: 'You choose where it goes, or close the sheet.',
+      files: names,
+      body: text == null ? null : ('Text', text),
+      canBeUndone: true,
+      always: (scope: 'share', label: 'opening the share sheet'),
+    );
+  }
+
+  static ({String? text, List<String> names}) _shared(Arguments args) {
+    final text = args.text('text', max: 100000);
+    final names = args.texts('paths', max: 10, maxLength: 1024) ?? const [];
+    if (text == null && names.isEmpty) {
+      throw const PhoneToolError('Give "text" or "paths" to share.');
+    }
+    return (text: text, names: names);
   }
 }

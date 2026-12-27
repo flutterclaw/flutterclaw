@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/phone.dart';
 import '../../phone/pictures.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/incoming.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
@@ -15,6 +16,7 @@ final class FilesFromUserTool extends PhoneTool {
 
   @override
   HostTool? offer(Phone phone) => HostTool(
+    isOwnerOnly: true,
     descriptor: ToolDescriptor(
       name: 'files_from_user',
       toolset: 'phone',
@@ -61,4 +63,14 @@ final class FilesFromUserTool extends PhoneTool {
       'left_out': picked.length > _maxFiles ? picked.length - _maxFiles : null,
     }, summary: '${taken.files.length} files');
   }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async => card(
+    'Ask you for files',
+    explanation: 'You choose the files. It gets copies of them.',
+    lines: [
+      detail('Kept in the folder', request.arguments.text('folder', max: 200)),
+    ],
+    always: (scope: 'pick', label: 'asking you for files'),
+  );
 }

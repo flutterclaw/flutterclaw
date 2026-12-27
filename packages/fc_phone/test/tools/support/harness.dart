@@ -16,7 +16,15 @@ final class Harness {
     workspace = Directory.systemTemp.createTempSync('workspace_');
     tools = PhoneTools(
       phone,
-      tools: deviceTools(),
+      tools: deviceTools(
+        addresses: WebAddresses(
+          lookup: (host) async => [
+            InternetAddress(
+              host.endsWith('.home.example') ? '192.168.1.1' : '93.184.216.34',
+            ),
+          ],
+        ),
+      ),
       clock: clock,
       zone: this.zone,
       agentName: (id) => 'Ada',
@@ -45,16 +53,27 @@ final class Harness {
     String name,
     Map<String, Object?> arguments, {
     CancelToken? cancel,
-  }) => tools.run(
-    HostToolCall(
-      name: name,
-      arguments: arguments,
-      context: ToolContext(
-        agentId: 'main',
-        principal: Principal.owner,
-        workspace: workspace.path,
-        cancel: cancel ?? CancelToken(),
-      ),
+  }) => tools.run(_callOf(name, arguments, cancel));
+
+  /// What the card of a call says.
+  Future<ToolActionSummary> card(
+    String name,
+    Map<String, Object?> arguments, {
+    CancelToken? cancel,
+  }) => tools.describe(_callOf(name, arguments, cancel));
+
+  HostToolCall _callOf(
+    String name,
+    Map<String, Object?> arguments,
+    CancelToken? cancel,
+  ) => HostToolCall(
+    name: name,
+    arguments: arguments,
+    context: ToolContext(
+      agentId: 'main',
+      principal: Principal.owner,
+      workspace: workspace.path,
+      cancel: cancel ?? CancelToken(),
     ),
   );
 

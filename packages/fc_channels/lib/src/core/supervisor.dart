@@ -26,6 +26,7 @@ final class Supervisor {
     required this.kind,
     required this._memo,
     required this._status,
+    required this._longestRetry,
     required this._listener,
     required this._clock,
     required Random random,
@@ -35,6 +36,9 @@ final class Supervisor {
   final ChannelKind kind;
   final ChannelMemo _memo;
   final DeviceStatus Function() _status;
+
+  /// The longest wait between two attempts that the phone can afford now.
+  final Duration Function() _longestRetry;
   final SupervisorListener _listener;
   final Clock _clock;
   final ReconnectPolicy _policy;
@@ -242,7 +246,7 @@ final class Supervisor {
           _log.warning('${kind.id} needs the owner');
           return _enter(ConnectionPhase.needsOwner);
         }
-        _nextAttempt = _clock.elapsed() + _policy.next(_status());
+        _nextAttempt = _clock.elapsed() + _policy.next(_longestRetry());
         _enter(ConnectionPhase.reconnecting);
       }
     } on CancelledException {

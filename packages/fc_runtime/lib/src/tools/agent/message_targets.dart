@@ -2,6 +2,7 @@ import '../../api/catalog.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
+import '../text_window.dart';
 import '../tool_failure.dart';
 
 /// A chat the agent has been in, and what it is called.
@@ -12,6 +13,11 @@ final class KnownChat {
   final String name;
 
   String get address => addressOf(target);
+
+  /// For the user: `Ana (telegram:12345)`. The person chose the name, so the
+  /// address always stands next to it.
+  String get label =>
+      name == target.chatId ? address : '${oneLine(name, 100)} ($address)';
 }
 
 /// `telegram:12345`, or `telegram:12345:7` for a thread.

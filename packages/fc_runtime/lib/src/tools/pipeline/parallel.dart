@@ -20,7 +20,7 @@ bool canRunTogether(ToolMatch next, List<ToolMatch> running, String workspace) {
 }
 
 bool _isEligible(ToolMatch match) =>
-    match.tool.descriptor.isParallelSafe &&
+    match.tool.isParallelSafeFor(match.arguments) &&
     switch (match.tool.riskOf(match.arguments)) {
       ToolRisk.read || ToolRisk.write => true,
       _ => false,
@@ -42,9 +42,10 @@ _Access _accessOf(ToolMatch match, String workspace) {
   } else {
     paths = [
       for (final name in tool.descriptor.pathArguments)
-        switch (arguments[name]) {
-          final String path => path,
-          _ => '',
+        ...switch (pathsIn(arguments[name])) {
+          // The tool decides, which may be the whole workspace.
+          [] => const [''],
+          final paths => paths,
         },
     ];
   }

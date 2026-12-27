@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/host.dart' show ShellExecutor;
 import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
@@ -81,6 +82,10 @@ final class ProcessTool extends Tool
     explanation: 'Manages a background command in the Linux sandbox.',
     scope: 'shell',
     scopeLabel: 'commands in the sandbox',
+    facts: ActionFacts(
+      operation: arguments.str('action'),
+      runsOn: ShellExecutor.placeName,
+    ),
   );
 
   @override

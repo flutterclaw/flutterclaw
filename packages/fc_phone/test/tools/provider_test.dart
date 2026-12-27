@@ -118,6 +118,44 @@ void main() {
     );
   });
 
+  test('only the owner gets the tools about them', () {
+    for (final h in [Harness(), Harness(isAndroid: false)]) {
+      for (final tool in h.tools.tools) {
+        expect(
+          tool.isOwnerOnly,
+          tool.descriptor.name != 'phone_status',
+          reason: tool.descriptor.name,
+        );
+      }
+    }
+  });
+
+  test('what an action needs is said by action', () {
+    final h = Harness();
+    bool? needsScreen(String tool, String action) =>
+        h.tool(tool)!.actions[action]?.needsScreen ??
+        h.tool(tool)!.descriptor.needsForeground;
+
+    expect(needsScreen('camera', 'snap'), isTrue);
+    expect(needsScreen('camera', 'photos'), isFalse);
+    expect(needsScreen('clipboard', 'read'), isTrue);
+    expect(needsScreen('clipboard', 'write'), isFalse);
+    expect(needsScreen('notifications', 'open'), isTrue);
+    expect(needsScreen('notifications', 'reply'), isFalse);
+    for (final tool in h.tools.tools) {
+      for (final MapEntry(key: action, value: facts) in tool.actions.entries) {
+        expect(_actions(h, tool.descriptor.name), contains(action));
+        // Two calls at once must not change the same thing.
+        if (facts.isParallelSafe ?? false) {
+          expect(
+            tool.actionRisks[action]!.index,
+            lessThanOrEqualTo(ToolRisk.readPrivate.index),
+          );
+        }
+      }
+    }
+  });
+
   test('what strangers write is marked as such', () {
     final h = Harness();
     for (final name in [

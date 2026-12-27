@@ -7,6 +7,7 @@ import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import 'openclaw/support_gwo.dart' show Wire, identityOf;
+import 'support/free_ports.dart';
 import 'support/gwh_lab.dart' show EventFrame, Talk;
 import 'support/ipv6_loopback.dart';
 import 'support/other_address.dart';
@@ -16,19 +17,6 @@ final class _Network implements NetworkView {
 
   @override
   Future<List<LocalAddress>> addresses() async => now;
-}
-
-/// Ports that nobody uses at the moment.
-Future<List<int>> _freePorts(int count) async {
-  final sockets = [
-    for (var i = 0; i < count; i++)
-      await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
-  ];
-  final ports = [for (final socket in sockets) socket.port];
-  for (final socket in sockets) {
-    await socket.close();
-  }
-  return ports;
 }
 
 const _goodbye = (1012, 'service restart');
@@ -43,7 +31,7 @@ void main() {
   late int openClawPort;
 
   Future<void> start([JsonMap settings = const {}]) async {
-    [hermesPort, openClawPort] = await _freePorts(2);
+    [hermesPort, openClawPort] = await freePorts(2);
     phone = await TestRuntime.open(
       tearDown: addTearDown,
       config: {
@@ -240,7 +228,7 @@ void main() {
     expect(client.socket.isOpen, isTrue);
     expect(node.isClosed, isFalse);
 
-    final [moved] = await _freePorts(1);
+    final [moved] = await freePorts(1);
     await set({'openclaw_port': moved});
     expect(await node.closed, _goodbye);
     await expectClosed('127.0.0.1', openClawPort);

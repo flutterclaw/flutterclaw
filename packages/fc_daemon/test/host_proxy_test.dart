@@ -158,6 +158,95 @@ void main() {
       expect(await stopped.future, 'stopped');
     });
 
+    test('say which actions differ and that they are for the owner', () async {
+      install(const [
+        HostTool(
+          descriptor: ToolDescriptor(
+            name: 'calendar',
+            description: 'Test tool.',
+            parameters: {'type': 'object'},
+            toolset: 'device',
+          ),
+          actions: {'events': HostAction(needsScreen: false)},
+          isOwnerOnly: true,
+        ),
+      ]);
+      await settle();
+      final tool = proxy.tools.tools.single;
+      expect(tool.isOwnerOnly, isTrue);
+      expect(tool.actions['events']!.needsScreen, isFalse);
+      expect(tool.actions['events']!.isParallelSafe, isNull);
+    });
+
+    test('describe a call with all they know', () async {
+      phone.tools.describer = (call) async => ToolActionSummary(
+        action: 'Delete event ${call.arguments['id']}',
+        explanation: 'For ${call.context.agentId} in ${call.context.turnId}.',
+        scope: 's',
+        scopeLabel: 'events',
+        facts: const ActionFacts(
+          operation: 'delete',
+          content: 'Dentist',
+          recipients: ['Ana', 'Ben'],
+          path: 'a.txt',
+          diff: '+a',
+          site: 'example.com',
+          runsOn: 'phone',
+          canBeUndone: false,
+        ),
+      );
+      final found = await proxy.tools.describe(
+        HostToolCall(
+          name: 'calendar',
+          arguments: const {'id': 7},
+          context: context(),
+        ),
+      );
+      expect(found.action, 'Delete event 7');
+      expect(found.explanation, 'For main in t1.');
+      expect(found.scope, 's');
+      expect(found.scopeLabel, 'events');
+      final facts = found.facts;
+      expect(facts.operation, 'delete');
+      expect(facts.content, 'Dentist');
+      expect(facts.recipients, ['Ana', 'Ben']);
+      expect(facts.path, 'a.txt');
+      expect(facts.diff, '+a');
+      expect(facts.site, 'example.com');
+      expect(facts.runsOn, 'phone');
+      expect(facts.canBeUndone, isFalse);
+      expect(phone.tools.calls, isEmpty);
+    });
+
+    test('stop describing when nobody waits any more', () async {
+      final stopped = Completer<void>();
+      phone.tools.describer = (call) async {
+        await call.context.cancel.whenCancelled;
+        stopped.complete();
+        throw const CancelledException();
+      };
+      final cancel = CancelToken();
+      final described = expectLater(
+        proxy.tools.describe(
+          HostToolCall(
+            name: 'calendar',
+            arguments: const {},
+            context: context(cancel: cancel),
+          ),
+        ),
+        throwsA(isA<CancelledException>()),
+      );
+      await settle();
+      cancel.cancel('time limit');
+      await described;
+      await stopped.future;
+    });
+
+    test('hear of the end of a turn', () async {
+      await proxy.tools.turnEnded('t1');
+      expect(phone.tools.endedTurns, ['t1']);
+    });
+
     test('fail with the error of the phone', () async {
       phone.tools.handler = (_) => throw const FormatException('No such lens');
       await expectLater(

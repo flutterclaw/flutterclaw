@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../phone/ability.dart';
 import '../phone/phone.dart';
+import '../phone/phone_error.dart';
 import 'support/arguments.dart';
 import 'support/local_zone.dart';
 import 'support/media.dart';
@@ -28,6 +31,14 @@ abstract base class PhoneTool {
   /// [PhoneToolError], `PhoneUnavailable`, `PhoneFailed` and
   /// [CancelledException].
   Future<ToolResult> run(ToolRequest request);
+
+  /// Says what the call would do, for the user who decides about it. Changes
+  /// nothing; what the phone knows about it comes from [ToolRequest.find].
+  /// Arguments that [run] refuses may be refused here in the same way.
+  Future<ToolActionSummary> describe(ToolRequest request);
+
+  /// Ends what was lent for the turn [turnId].
+  Future<void> endTurn(String turnId) async {}
 
   /// Releases what the tool keeps between calls.
   Future<void> close() async {}
@@ -78,6 +89,35 @@ final class ToolRequest {
     cancel.throwIfCancelled();
     await wait(phone.ensure(ability));
   }
+
+  /// Whether the user shows the app only a part of [ability], such as chosen
+  /// photos. What is missing then can exist all the same.
+  bool seesOnlyPart(PhoneAbility ability) =>
+      phone.permission(ability) == PermissionState.limited;
+
+  /// Looks something up for a card. Null when the phone does not know it, may
+  /// not be asked or takes too long: the card is shown without it then.
+  Future<T?> find<T>(PhoneAbility ability, Future<T?> Function() work) async {
+    cancel.throwIfCancelled();
+    switch (phone.permission(ability)) {
+      case PermissionState.notAsked || PermissionState.denied:
+        return null;
+      case PermissionState.granted || PermissionState.limited:
+    }
+    try {
+      return await cancel.race(work()).timeout(_patience);
+    } on PhoneUnavailable {
+      return null;
+    } on PhoneFailed {
+      return null;
+    } on TimeoutException {
+      return null;
+    }
+  }
+
+  /// Of the three seconds the runtime waits for a card, so that two of these
+  /// fit in.
+  static const Duration _patience = Duration(milliseconds: 1200);
 
   /// Ends the call at once when the app is not in front of the user. [what]
   /// completes "… needs the app on the screen".

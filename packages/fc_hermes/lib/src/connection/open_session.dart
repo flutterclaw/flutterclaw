@@ -67,6 +67,9 @@ final class OpenSession {
 
   void keep(HermesFrame frame) => _held?.add(frame);
 
+  /// Keeps [frames] that were sent before those that are kept already.
+  void keepFirst(List<HermesFrame> frames) => _held?.insertAll(0, frames);
+
   List<HermesFrame> release() {
     final frames = _held ?? const [];
     _held = null;

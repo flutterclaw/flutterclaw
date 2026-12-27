@@ -1,10 +1,10 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:fc_openclaw/fc_openclaw.dart';
 
 import '../../consent/borrower.dart';
+import '../../phone/encoded_file.dart';
 import '../../phone/phone_error.dart';
 import '../../phone/pictures.dart';
 import '../lending_failure.dart';
@@ -81,7 +81,7 @@ final class OpenClawPictures {
         delay: params.delay > _warning ? params.delay : _warning,
         cancel: cancel,
       );
-      final bytes = await _take(
+      final base64 = await _take(
         file,
         _maxPictureBytes,
         (size) =>
@@ -89,7 +89,7 @@ final class OpenClawPictures {
             'Reduce maxWidth or quality and retry.',
       );
       return CameraPhoto(
-        base64: base64Encode(bytes),
+        base64: base64,
         width: file.width ?? 0,
         height: file.height ?? 0,
       );
@@ -111,7 +111,7 @@ final class OpenClawPictures {
             withSound: params.includeAudio,
             cancel: cancel,
           );
-          final bytes = await _take(
+          final base64 = await _take(
             file,
             _maxClipBytes,
             (size) =>
@@ -119,7 +119,7 @@ final class OpenClawPictures {
                 'Reduce durationMs and retry.',
           );
           return CameraVideo(
-            base64: base64Encode(bytes),
+            base64: base64,
             duration: file.duration ?? params.duration,
             hasAudio: params.includeAudio,
           );
@@ -135,8 +135,8 @@ final class OpenClawPictures {
     if (params.includeAudio) 'with sound' else 'without sound',
   ]);
 
-  /// The bytes of [file], which is deleted whatever happens.
-  Future<List<int>> _take(
+  /// [file] as base64. It is deleted whatever happens.
+  Future<String> _take(
     PhoneFile file,
     int most,
     String Function(int size) tooLarge,
@@ -146,7 +146,7 @@ final class OpenClawPictures {
       if (size > most) {
         throw NodeCommandException('PAYLOAD_TOO_LARGE', tooLarge(size));
       }
-      return await File(file.path).readAsBytes();
+      return await encodedFile(file.path);
     } on FileSystemException {
       throw const PhoneFailed('The recording could not be read.');
     } finally {

@@ -4,6 +4,7 @@ import '../../phone/ability.dart';
 import '../../phone/everyday.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 import 'web_address.dart';
@@ -14,7 +15,8 @@ final class OpenTool extends PhoneTool {
 
   static List<String> _actions(Phone phone) => [
     'url',
-    if (phone.abilities.contains(PhoneAbility.apps)) 'app',
+    if (phone.abilities.contains(PhoneAbility.apps) && phone.apps.opensAlone)
+      'app',
     if (phone.doors.settingsPages.isNotEmpty) 'settings',
     'map',
   ];
@@ -30,6 +32,7 @@ final class OpenTool extends PhoneTool {
         'settings': ToolRisk.write,
         'map': ToolRisk.write,
       },
+      isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'open',
         toolset: 'phone',
@@ -95,18 +98,12 @@ final class OpenTool extends PhoneTool {
   Future<ToolResult> _app(ToolRequest request, String target) async {
     await request.need(PhoneAbility.apps);
     final apps = await request.wait(request.phone.apps.list());
-    final wanted = target.toLowerCase();
-    List<PhoneApp> matching(bool Function(String name) test) => [
-      for (final app in apps)
-        if (test(app.name.toLowerCase())) app,
-    ];
-    var found = matching((name) => name == wanted);
-    if (found.isEmpty) found = matching((name) => name.startsWith(wanted));
-    if (found.isEmpty) found = matching((name) => name.contains(wanted));
+    final found = _matching(apps, target);
     if (found.isEmpty) {
       throw PhoneToolError('No app named "$target" is installed.');
     }
-    if (found.length > 1 && found.first.name.toLowerCase() != wanted) {
+    if (found.length > 1 &&
+        found.first.name.toLowerCase() != target.toLowerCase()) {
       throw PhoneToolError(
         'Several apps match: '
         '${found.take(10).map((app) => oneLineOf(app.name, 60)).join(', ')}. '
@@ -115,5 +112,85 @@ final class OpenTool extends PhoneTool {
     }
     await request.wait(request.phone.apps.open(found.first.id));
     return answer({'opened': found.first.name}, summary: 'App opened');
+  }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final args = request.arguments;
+    final action = args.choice('action', _actions(request.phone));
+    final target = args.require('target', max: 2000);
+    switch (action) {
+      case 'url':
+        final address = webAddress(target);
+        final isPage = address.isScheme('http') || address.isScheme('https');
+        return card(
+          isPage ? 'Open a web page' : 'Open a link of an app',
+          operation: action,
+          explanation: isPage
+              ? 'The page opens in the browser or in the app it belongs to.'
+              : 'Another app opens and does what the link says.',
+          site: isPage ? address.authority : null,
+          lines: ['Address: $address'],
+          always: isPage
+              ? (
+                  scope: 'url ${address.origin}',
+                  label: 'opening pages of ${address.authority}',
+                )
+              : null,
+        );
+      case 'app':
+        final apps = await request.find(
+          PhoneAbility.apps,
+          request.phone.apps.list,
+        );
+        final app = _matching(apps ?? const [], target).firstOrNull;
+        return card(
+          'Open an app',
+          operation: action,
+          explanation: app == null
+              ? unknownToPhone
+              : 'This app opens on your screen.',
+          lines: [
+            quoted(app?.name ?? target),
+            if (app != null) 'App ${oneLineOf(app.id, 200)}',
+          ],
+          canBeUndone: true,
+          always: app == null
+              ? null
+              : (scope: 'app ${app.id}', label: 'opening ${quoted(app.name)}'),
+        );
+      case 'settings':
+        return card(
+          'Open the settings of the phone',
+          operation: action,
+          explanation: 'Only you can change something there.',
+          lines: ['Page ${quoted(target)}'],
+          canBeUndone: true,
+          always: (scope: 'settings', label: 'opening the settings'),
+        );
+      default:
+        return card(
+          'Show a place on the map',
+          operation: action,
+          explanation: 'The map opens and searches for this.',
+          lines: [quoted(target, max: 2000)],
+          canBeUndone: true,
+          always: (scope: 'map', label: 'showing places on the map'),
+        );
+    }
+  }
+
+  /// The apps called [name], or else those whose name begins with it or has it
+  /// inside.
+  static List<PhoneApp> _matching(List<PhoneApp> apps, String name) {
+    final wanted = name.toLowerCase();
+    List<PhoneApp> those(bool Function(String name) test) => [
+      for (final app in apps)
+        if (test(app.name.toLowerCase())) app,
+    ];
+    final same = those((name) => name == wanted);
+    if (same.isNotEmpty) return same;
+    final begins = those((name) => name.startsWith(wanted));
+    return begins.isNotEmpty ? begins : those((name) => name.contains(wanted));
   }
 }

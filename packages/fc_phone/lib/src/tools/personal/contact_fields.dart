@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../phone/personal.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 
 /// A contact as a model reads it.
@@ -87,6 +88,37 @@ bool isEmptyDraft(ContactDraft draft) =>
     draft.addresses == null &&
     draft.birthday == null &&
     draft.notes == null;
+
+/// What [draft] puts into a contact, and what [old] has there now.
+List<String> contactLines(ContactDraft draft, PhoneContact? old) {
+  String? all(List<Labeled>? values) => values
+      ?.map(
+        (entry) => switch (present(entry.label)) {
+          null => oneLineOf(entry.value, 500),
+          final label =>
+            '${oneLineOf(entry.value, 500)} (${oneLineOf(label, 50)})',
+        },
+      )
+      .join('\n');
+  final fields = [
+    ('First name', draft.givenName, old?.givenName),
+    ('Last name', draft.familyName, old?.familyName),
+    ('Company', draft.company, old?.company),
+    ('Job title', draft.jobTitle, old?.jobTitle),
+    ('Phone', all(draft.phones), all(old?.phones)),
+    ('E-mail', all(draft.emails), all(old?.emails)),
+    ('Address', all(draft.addresses), all(old?.addresses)),
+    ('Birthday', draft.birthday, old?.birthday),
+    ('Notes', draft.notes, old?.notes),
+  ];
+  return [
+    for (final (label, next, before) in fields)
+      if (old == null)
+        ?detail(label, next)
+      else
+        ...changed(label, next, before),
+  ];
+}
 
 String _limited(String name, String value) {
   if (value.length > 500) {

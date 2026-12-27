@@ -90,6 +90,7 @@ final class TerminalTool extends Tool
     explanation: 'Runs a command in the Linux sandbox.',
     scope: 'shell',
     scopeLabel: 'commands in the sandbox',
+    facts: const ActionFacts(runsOn: ShellExecutor.placeName),
   );
 
   @override

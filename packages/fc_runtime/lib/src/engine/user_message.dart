@@ -6,6 +6,7 @@ import '../api/prompt.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
+import '../tools/pipeline/untrusted.dart';
 import 'local_time.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
@@ -33,12 +34,16 @@ MessageDraft userMessage(
     apiText: [
       _facts(kernel),
       if (prompt.context?.trim() case final context? when context.isNotEmpty)
-        // It can hold text of others, such as the message being quoted.
+        // Text of others in it, such as the message being quoted, is wrapped by
+        // whoever wrote it, and the tools find it there.
         defangMarkers(context),
       ?_memoryNews(kernel, session, agent, by),
       [
         if (hasStrangers && author.isNotEmpty) '[$author] ',
-        if (hasStrangers) defangMarkers(prompt.text) else prompt.text,
+        if (hasStrangers)
+          neutralizeMarkers(defangMarkers(prompt.text))
+        else
+          prompt.text,
       ].join(),
     ].where((part) => part.isNotEmpty).join('\n\n'),
     media: [

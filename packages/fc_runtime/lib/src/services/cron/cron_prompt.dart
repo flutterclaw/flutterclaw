@@ -30,7 +30,7 @@ String cronContext({
     'Time of this run: ${shown(now)}.',
     if (isLate && !isManual)
       'It was due at ${shown(scheduledFor)} and is late, because the phone was '
-          'off or asleep. Runs in between were left out. Take care that the '
+          'off, asleep or almost empty. Runs in between were left out. Take care that the '
           'answer makes sense now.',
     if (missingSkills.isNotEmpty)
       'These skills of the job do not exist any more: '

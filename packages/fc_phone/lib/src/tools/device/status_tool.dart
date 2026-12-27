@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/ability.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
 
@@ -65,4 +66,11 @@ final class PhoneStatusTool extends PhoneTool {
       _ => null,
     };
   }
+
+  @override
+  Future<ToolActionSummary> describe(ToolRequest request) async => card(
+    'Check this phone',
+    explanation: 'It sees battery, network, storage, model and system.',
+    always: (scope: 'read', label: 'checking this phone'),
+  );
 }

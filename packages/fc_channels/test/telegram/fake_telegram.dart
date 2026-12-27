@@ -90,6 +90,11 @@ final class FakeTelegram {
 
   void push(JsonMap update) {
     queue.add(update);
+    endWait();
+  }
+
+  /// Answers the requests that wait, as if their time was over.
+  void endWait() {
     _arrived.complete();
     _arrived = Completer();
   }

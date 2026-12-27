@@ -2,6 +2,7 @@ import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/src/core/supervisor.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart' show FakeHost, LocalEnergy;
 
 /// Notes what a [Supervisor] tells.
 final class QuietListener implements SupervisorListener {
@@ -28,3 +29,7 @@ final class QuietListener implements SupervisorListener {
     if (phases.lastOrNull != supervisor.phase) phases.add(supervisor.phase);
   }
 }
+
+/// The longest wait between two attempts on a phone in this [status].
+Duration retryLimit(DeviceStatus status) =>
+    LocalEnergy(FakeHost()..status = status).state.limits.longestRetry;
