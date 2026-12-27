@@ -41,26 +41,42 @@ jobs:
       - run: dart run tool/check_packages.dart ${{ matrix.group.packages }}
 
   app:
-    name: App
+    name: "App: format, analysis, texts"
     concurrency:
       group: ci-app-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
         id: setup
       # Every step runs, so that one push tells everything that is wrong.
       - run: dart format --output=none --set-exit-if-changed lib test tool
-      - run: flutter analyze --no-pub --fatal-infos lib test tool
+      - run: dart analyze --fatal-infos lib test tool
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
       - run: dart run tool/words.dart --check
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
       - run: dart run tool/reference.dart --check
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-      - run: flutter test --no-pub -r failures-only
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+
+  app-tests:
+    name: "App: tests ${{ matrix.part }} of 3"
+    # A run that has begun may end; of those that wait, only the newest stays.
+    concurrency:
+      group: ci-app-tests-${{ matrix.part }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - name: Tests
+        run: flutter test --no-pub -r failures-only --total-shards 3 --shard-index $(( ${{ matrix.part }} - 1 ))
 
   android:
     name: "Android: ${{ matrix.flavor }}"
