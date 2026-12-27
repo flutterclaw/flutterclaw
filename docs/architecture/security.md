@@ -56,28 +56,62 @@ setting counts as closed.
 | Hermes (`/api/ws`, `/api/*`) and OpenClaw on one router | 9120 and 18789 | loopback only |
 | Hermes API server for peers (`/v1/*`) | 8642 | off |
 
-Listening on the local network is a separate switch, with an explanation, and
-always requires sign-in. The gateway refuses to start on a reachable address
-without it.
+| Setting | Default | Meaning |
+|---|---|---|
+| `gateway.enabled` | true | Accept programs on this phone |
+| `gateway.lan` | false | Also accept machines on the same network or VPN |
+| `gateway.port`, `gateway.openclaw_port` | 9120, 18789 | |
+| `gateway.allowed_hosts` | `[]` | Names under which the phone is reached, besides its addresses, `*.local` and `*.ts.net` |
+| `gateway.allowed_origins` | `[]` | Web pages from elsewhere that may connect |
+| `gateway.peer_api`, `gateway.peer_api_port` | false, 8642 | |
+
+Sign-in is required everywhere, also on loopback, because any app on the phone can
+reach that. There is no setting to turn it off. The user interface of the app is
+the one exception: it is connected in memory and needs no port at all.
+
+The gateway binds each address by name, never all of them at once. Interfaces of
+the mobile network are left out whatever the settings say: some operators let
+strangers connect to phones. The addresses follow the network as it changes.
 
 **Signing in.** A client can get in by
 
 1. approval on the phone: the client opens the sign-in page of the phone in a
-   browser, the phone shows which client asks and a code to compare, and the user
-   accepts (OAuth with PKCE, as Hermes Desktop does natively);
+   browser (OAuth with PKCE, as Hermes Desktop does natively). The page shows a
+   number of two digits, and the phone asks which of three numbers is on that
+   screen. Choosing keeps people from accepting a request they did not make; a
+   wrong choice refuses it;
 2. an access key the user created on the phone, for clients that take a token
    (Hermes TUI, CLI and web app, OpenClaw with a shared token);
 3. an OpenClaw setup code, valid for ten minutes and one device, or a pairing
    request the user accepts.
 
-Access tokens are random and short-lived, refresh tokens rotate, tickets for the
-WebSocket work once for 30 seconds. Only hashes are stored. Every client is listed
-with its last use and can be signed out, which closes its connections at once.
-Failed attempts are slowed down per address.
+| Credential | Lives | Stored |
+|---|---|---|
+| Access key `fcgw_…` | until deleted | hash |
+| Access token `fcat_…` | 12 hours | hash |
+| Refresh token `fcrt_…` | 30 days, replaced at every use | hash |
+| Token of an OpenClaw device | until the device is removed | hash |
+| Ticket for one WebSocket | 30 seconds, once | in memory |
+| Sign-in request, sign-in code | 5 minutes, 2 minutes | in memory |
+| Setup code | 10 minutes, one device | in memory |
+
+A refresh token stays valid until a token issued in exchange for it has been used,
+so an answer that got lost does not sign anybody out. A minute after that, seeing
+it again means that somebody copied it, and the whole sign-in ends.
+
+Hashes are plain SHA-256: the tokens are 256 random bits, so there is nothing to
+guess. Every client is listed with its last use and can be signed out, which closes
+its connections at once. Whether a client may approve actions or change settings
+can be changed at any time and applies to its next request.
 
 - A request with a foreign `Origin` or an unknown `Host` is refused, so a web page
   cannot reach the gateway through the browser or by DNS rebinding.
-- Payloads, connections and requests per client are limited.
+- Connections per address, request bodies, messages and what a client may send
+  before it has signed in are limited. A client that stops reading is dropped
+  before its messages fill the memory.
+- Failed attempts are answered later and later. They are never answered with
+  "too many requests", because clients take that for a broken server. A valid
+  credential is never delayed.
 - Traffic on the local network is not encrypted unless the user puts a tunnel in
   front of it, such as Tailscale. The app says so before turning it on.
 

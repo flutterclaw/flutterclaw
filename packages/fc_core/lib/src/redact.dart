@@ -44,7 +44,9 @@ final List<(RegExp, String Function(Match))> _rules = [
     RegExp(
       r'\b(?:sk-[A-Za-z0-9_-]{12,}|xox[abprs]-[A-Za-z0-9-]{10,}|xapp-[A-Za-z0-9-]{10,}|'
       r'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|'
-      r'AKIA[0-9A-Z]{16}|gsk_[A-Za-z0-9]{20,})',
+      r'AKIA[0-9A-Z]{16}|gsk_[A-Za-z0-9]{20,}|'
+      // Our own: access keys, access and refresh tokens of the gateway.
+      r'fc(?:gw|at|rt)_[A-Za-z0-9_-]{20,})',
     ),
     (_) => '[redacted]',
   ),

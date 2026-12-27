@@ -41,6 +41,7 @@ void main() {
       '{"api_key":"abcdef123456"}': null,
       'https://api.telegram.org/bot123456789:AAEabcdefghijklmnopqrstuvwxyz01234567/getMe':
           null,
+      'login failed for fcgw_abcdef123456abcdef123456abcdef123456': null,
     };
     samples.forEach((input, expected) {
       final out = redactSecrets(input);
