@@ -1,0 +1,50 @@
+# Tests on simulators and emulators
+
+`.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet after every push,
+walks through it like a person, and keeps the pictures and films of every screen for seven days as artifacts of the run. What
+only a real phone can prove is in [device-checks.md](device-checks.md).
+
+There are two journeys in `test/devices`:
+
+- **`tour.journey`** shows every important screen, with a life that is made up (`tour_main.dart`). It runs in light, dark, with
+  large text and in a large window. Look at its pictures after a change of the design. `flutter test test/devices` walks through
+  it without a phone, so a text that changes is noticed at once.
+- **`app.journey`** uses the app as it is, from the first start on: account, chat, permission, a kill in the middle of an
+  answer, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
+
+## Steps
+
+A journey is a text file with one step a line. Things are called by what a screen reader says: the name itself, or its
+beginning, or a part of it.
+
+| Step | What it does |
+|---|---|
+| `chapter <name>` | Begins a part. After a step that fails, the journey goes on with the next one |
+| `open [welcome]` | Starts the app anew; with `welcome` as if it had just been installed (only in the tour) |
+| `tap <name>`, `hold <name>` | Touches something, and moves it into view first |
+| `see <name>`, `gone <name>` | Waits until something is there, or not there any more |
+| `write <text>` | Types into the field that has the focus |
+| `back`, `drag up`, `drag down` | What the finger does |
+| `turn landscape`, `turn portrait` | Turns the device |
+| `leave`, `return`, `kill` | Goes to the home screen, comes back, ends the process |
+| `link <address>` | Opens a link from outside |
+| `allow <button>` | Answers a question of the system |
+| `shot <name>` | Takes a picture when the screen has come to rest, and writes down what a screen reader finds |
+| `read <name>` | Remembers what is said there, as `$answer` |
+| `ask <path>` | Asks the companion, and remembers the answer as `$answer` |
+| `shell <command>` | Android: runs a command of `adb shell` |
+
+`ios:`, `android:`, `phone:` and `tablet:` before a step limit it to these.
+
+## Running them yourself
+
+```sh
+scripts/ci/ios-devices.sh build test/devices/tour_main.dart      # on a Mac
+scripts/ci/ios-devices.sh tour iphone
+
+scripts/ci/android-devices.sh build full test/devices/tour_main.dart
+scripts/ci/android-devices.sh start 36                           # on Linux with KVM
+scripts/ci/android-devices.sh tour phone
+```
+
+The results are in `build/devices`.

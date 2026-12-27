@@ -44,6 +44,23 @@ void main() {
     expect(phone.windows, 1);
   });
 
+  test(
+    'agents that could not start get another chance from the user',
+    () async {
+      final phone = AppPhone(isAndroid: false, llm: obedientModel);
+      phone.vault.isLocked = true;
+      phone.native.system
+        ..isUiAttached = false
+        ..state.isForeground = false;
+      await phone.open(waitsForAgents: false);
+      final state = phone.core.phone.state;
+      expect(await until(state, (it) => it is PhoneBroken), isA<PhoneBroken>());
+      phone.vault.isLocked = false;
+      phone.change(isForeground: true);
+      expect(await until(state, (it) => it is PhoneReady), isA<PhoneReady>());
+    },
+  );
+
   test('a window that comes while the opening fails is shown', () async {
     final phone = AppPhone(llm: obedientModel)..obstacle = Exception('Locked');
     final system = phone.native.system

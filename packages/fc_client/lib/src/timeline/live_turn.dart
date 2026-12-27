@@ -19,6 +19,7 @@ final class LiveTurn {
     this.turnId,
     this.generation,
     this.admissionId,
+    this._tellsOldCalls = false,
   }) : _hadUses = earlier.any(_hasUses) {
     _continueIn(stretch);
     _writer.reopen();
@@ -44,6 +45,10 @@ final class LiveTurn {
 
   /// The model said something and went on, since the turn or this stretch began.
   bool _hasInterim = false;
+
+  /// The machine goes on with a turn after it was started again. Until the model
+  /// is asked, it says what became of calls that were made before.
+  bool _tellsOldCalls;
 
   static bool _hasUses(Stretch stretch) =>
       stretch.steps.any((step) => step.uses.isNotEmpty);
@@ -102,6 +107,7 @@ final class LiveTurn {
   bool _apply(HermesEvent event) {
     switch (event) {
       case AgentStepEvent():
+        _tellsOldCalls = false;
         stretch.isAtBoundary = true;
         return false;
       case final MessageDeltaEvent delta:
@@ -125,14 +131,22 @@ final class LiveTurn {
         final added = _writer.toolDrafted(name);
         return _unpause() || added;
       case final ToolStartEvent event:
-        final added = _writer.toolStarted(event, at: _clock.now());
+        final added = _writer.toolStarted(
+          event,
+          at: _clock.now(),
+          isOld: _tellsOldCalls,
+        );
         return _unpause() || added;
       case final ToolProgressEvent event:
         return _writer.toolProgressed(event);
       case TerminalOutputEvent(:final processId, :final chunk):
         return _writer.toolWrote(processId, chunk);
       case final ToolCompleteEvent event:
-        final facts = _writer.toolDone(event, at: _clock.now());
+        final facts = _writer.toolDone(
+          event,
+          at: _clock.now(),
+          isOld: _tellsOldCalls,
+        );
         if (facts != null && event.todos != null) {
           stretch.latestTodos = todosOf(event.todos!);
         }

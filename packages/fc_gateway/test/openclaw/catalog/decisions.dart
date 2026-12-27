@@ -43,7 +43,7 @@ node.pending.pull node.pending.ack node.pending.drain
 /// No heartbeat, no updater, no voice and no quota plans on the phone.
 const String _neutral = '''
 health.ping last-heartbeat update.status usage.status
-presence.activity artifacts.list progressCard.get
+presence.activity artifacts.list progressCard.get cron.listSuspended
 tts.status tts.providers talk.config talk.catalog
 ''';
 
@@ -51,6 +51,7 @@ tts.status tts.providers talk.config talk.catalog
 /// it does not work.
 const String _refused = '''
 logs.tail update.run doctor.memory.status
+sessions.usage skills.search skills.library.list
 tts.enable tts.disable tts.setProvider tts.speak tts.convert
 talk.speak talk.mode
 channels.start channels.stop channels.logout web.login.start web.login.wait
@@ -134,7 +135,7 @@ users.prefs.get
 /// leave these parts out: pull requests, boards, plugins, other people,
 /// environments. None of them is asked again and again.
 const String leftOutByClients = '''
-board.get controlUi.sessionPullRequests.subscribe cron.listSuspended
+board.get controlUi.sessionPullRequests.subscribe
 environments.list exec.approvals.get mcp.app.discover mentions.list
 plugin.surface.refresh plugins.controlUi.list plugins.controlUi.report
 plugins.list session.discussion.info session.members.listEvidence

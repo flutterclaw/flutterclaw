@@ -86,13 +86,16 @@ String _settings(JsonMap schema) {
       for (final MapEntry(:key, :value) in properties.entries) {
         walk(path.isEmpty ? key : '$path.$key', asJsonMap(value)!);
       }
-    } else if (each != null && each.object('properties') != null) {
+    }
+    if (each != null && each.object('properties') != null) {
       final part = switch (path.split('.').last) {
-        'providers' || 'channels' || 'mcp_servers' => '<id>',
+        'providers' || 'channels' || 'mcp_servers' || 'stt' => '<id>',
         'groups' => '<chat id>',
         _ => '<name>',
       };
       walk('$path.$part', each);
+    } else if (properties != null) {
+      return;
     } else if (each != null && !path.endsWith('>')) {
       walk('$path.<name>', each, node.str('description') ?? '');
     } else {
@@ -107,7 +110,7 @@ String _settings(JsonMap schema) {
       ].join(' ');
       final fallback = switch (node['default']) {
         null => '',
-        [] => 'empty',
+        [] || '' => 'empty',
         final value => '`$value`',
       };
       rows.writeln('| `$path` | $fallback | ${_cell(meaning)} |');

@@ -18,8 +18,8 @@ are relative to it. Photos, downloads and other apps' files are outside.
 | Task | Tool |
 |---|---|
 | Find a file by name, or text inside files | `search_files` |
-| Read text | `read_file`, in parts when the file is long |
-| Read a PDF or Office document | `read_document` |
+| Read text or an Office document | `read_file`, in parts when the file is long |
+| Read a PDF file | `pdf` |
 | Change part of a file | `patch` |
 | Create a file or replace all of it | `write_file` |
 

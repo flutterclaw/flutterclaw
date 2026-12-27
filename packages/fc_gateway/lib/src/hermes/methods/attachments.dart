@@ -12,6 +12,7 @@ import '../wire/method_table.dart';
 import '../wire/params.dart';
 import '../wire/refusals.dart';
 import '../wire/staged_files.dart';
+import 'prompt_input.dart';
 
 /// The largest file a client can send in one message, as in the reference for
 /// pictures. The messages of `/api/ws` may be a third larger, for base64.
@@ -149,6 +150,9 @@ Future<JsonMap> _attachFile(HermesCall call) async {
   }
   final path = call.optText('path') ?? '';
   if (await _inWorkspace(call, session, path) case final row?) return row;
+  if (await storedFile(call.runtime.media, path) case final file?) {
+    return _fileRow(name: file.name, path: path, ref: path, uploaded: false);
+  }
   final upload = decodeUpload(
     call.optText('data_url') ?? '',
     maxBytes: maxUploadBytes,

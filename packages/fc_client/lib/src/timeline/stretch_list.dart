@@ -103,8 +103,12 @@ final class StretchList {
   bool hasKey(String key) => _all.any((stretch) => stretch.key == key);
 
   /// Whether a part of the turn that began with [message] is here.
-  bool hasTurn(String message) =>
-      _all.any((stretch) => stretch.key == message || stretch.turn == message);
+  bool hasTurn(String message) => _all.any(
+    (stretch) =>
+        stretch.key == message ||
+        stretch.turn == message ||
+        stretch.head?.id == message,
+  );
 
   /// The first stretch of the turn that ends with [last]. A note to the agent
   /// starts another stretch of the same turn.

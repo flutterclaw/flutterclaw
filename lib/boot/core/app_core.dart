@@ -303,7 +303,7 @@ final class AppCore {
     for (final MapEntry(key: name, value: forget) in steps.entries) {
       try {
         await forget();
-      } on Exception catch (error, stack) {
+      } on Object catch (error, stack) {
         // The rest still has to go.
         _logger.severe('Not deleted: $name, ${error.runtimeType}', null, stack);
       }

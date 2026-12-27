@@ -20,6 +20,7 @@ const Map<String, String> _scopes = {
   'pairing': Scope.pairing,
   'talk': Scope.talk,
   'sessions.read': Scope.sessionsRead,
+  'cron': Scope.cron,
 };
 
 /// Where the scope here differs from the reference, which decides by what a

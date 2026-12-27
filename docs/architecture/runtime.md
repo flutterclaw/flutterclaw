@@ -22,6 +22,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
     skills/<category>/<name>/SKILL.md
     workspace/                the only place file tools can reach
       AGENTS.md               standing instructions
+      attachments/            copies of files that came with messages
       .trash/                 deleted files, for 30 days
 ```
 
@@ -102,7 +103,7 @@ routines wait and people do not; see [energy.md](energy.md).
 One state machine runs every turn, for every surface:
 
 1. Store the user message, with the per-turn facts for the model kept apart from
-   the text the user wrote.
+   the text the user wrote. Then read its files; see [below](#files-and-recordings).
 2. Read notes the user sent meanwhile (steering). Compact when the last call used
    more than half of the context window, three quarters below 512K.
 3. Call the model. Retries and fallbacks belong to `fc_llm`; once text was shown
@@ -123,6 +124,39 @@ One state machine runs every turn, for every surface:
 | The same call again with the same result | Warn at two, refuse at five |
 | 60 model calls (30 unattended) | Ask for a summary without tools |
 | Failure | A visible note with the reason and a "Continue" action; the error text never reaches the model |
+
+### Files and recordings
+
+What came with a message is read once, as the first step of its turn, so that the
+message is in the chat at once and Stop works meanwhile. The result is stored with
+the message and never changes, which keeps prompt caches valid. A turn that ended
+before that is done leaves it to the next one.
+
+| Kind | What the model gets |
+|---|---|
+| Text, source code, tables, mail, calendar and contact files | The text, up to 15 % of the context window or 25,000 tokens for all files together, and where to read on |
+| Office files (docx, xlsx, pptx, odt, ods, odp, epub, rtf) | Their text, in the same way |
+| Pictures, PDF files, videos | The file, if the model and its provider take it. If not, a line that names the tool to open it with |
+| Voice notes and other recordings | The sound, if the model hears. If not, what is said in it |
+| Anything else | Its name, kind and size |
+
+Outside groups, a copy lies in `attachments/` of the workspace, under a name that
+follows from the content. It is made again when a tool names it, and deleted when no
+message refers to it any more.
+
+What the author of a message spoke, a *voice note*, becomes the text of the message:
+the model, the search and all clients see it there. Every other recording and every
+file is text of others and is marked as such, because the user may only have passed it
+on. A messenger says what is a voice note; one that was forwarded does not count.
+
+Recordings are written down by the first connected account that can (`stt.*`), then
+by the recognition of the phone. When neither can, the agent is told that it cannot
+hear, and once in a chat what the user can do about it.
+
+`image_generate` uses the first account that makes pictures (`image_gen.*`) and is not
+offered without one. It makes at most four pictures for a call and eight for a turn.
+A provider that refuses a picture is not followed by another one. The costs of both
+are booked on the chat like those of any call.
 
 ### Stop, steer, redirect
 
@@ -215,7 +249,7 @@ schemas however many tools there are.
 | `terminal` | `terminal`, `process` |
 | `automation` | `cronjob_manage` |
 | `messaging` | `send_message` |
-| `media` | `vision_analyze`, `image_generate`, `text_to_speech`, `read_document` |
+| `media` | `vision_analyze`, `image_generate` |
 | `phone`, `personal`, `camera`, `screen`, `browser`, `documents` | Supplied by the platform; these are the tools the gateway offers at `/mcp` |
 | `mcp-<server>` | Whatever the server offers |
 
@@ -346,6 +380,12 @@ on iOS, and it offers to run the job on a connected machine instead.
 | `delegation.max_concurrent_children` | 2 | |
 | `web.search_backend` | `auto` | |
 | `web.searxng_url` | none | Address of a SearXNG server |
+| `stt.enabled` | true | Whether recordings become text |
+| `stt.provider` | `auto` | Id of a provider, or `local` for the phone alone |
+| `stt.language` | empty | ISO 639-1; empty finds out |
+| `stt.<provider>.model` | none | Instead of the model the app would take |
+| `image_gen.provider` | `auto` | Id of a provider, or `off` |
+| `image_gen.model` | none | Only together with a provider |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills come from |
 | `cron.enabled` | true | |
 | `mcp_servers.<name>` | | `url`, `enabled`, `agents`; without `agents` all of them may use it |

@@ -188,6 +188,31 @@ void main() {
       expect(book.calls.where((call) => call.startsWith('save')), hasLength(2));
     });
 
+    testWidgets('one that is deleted elsewhere keeps what was written', (
+      tester,
+    ) async {
+      final app = await showRoutines(
+        tester,
+        at: editorPlace('phone', 'briefing'),
+      );
+      await typeInto(tester, 'What should it do?', 'Only the weather');
+      bookOf(app).all.value = [
+        for (final routine in bookOf(app).all.value)
+          if (routine.id != 'briefing') routine,
+      ];
+      await tester.pumpAndSettle();
+      expect(
+        find.text('This routine was deleted in the meantime.'),
+        findsOneWidget,
+      );
+      expect(find.text('Only the weather'), findsOneWidget);
+      await tapOn(tester, buttonNamed('Save'));
+      expect(
+        bookOf(app).all.value.where((routine) => routine.id == 'briefing'),
+        isEmpty,
+      );
+    });
+
     testWidgets('agent, result and name are folded away', (tester) async {
       final app = await showRoutines(tester, at: editorPlace('studio'));
       expect(find.text('Vera · A chat of its own'), findsOneWidget);

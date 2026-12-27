@@ -117,7 +117,7 @@ void main() {
   });
 
   group('while the agent works', () {
-    final stop = find.bySemanticsLabel('Stop');
+    Finder stop() => find.bySemanticsLabel('Stop');
 
     Future<FakeChat> work(
       WidgetTester tester, {
@@ -145,23 +145,23 @@ void main() {
     }
 
     Finder inComposer() =>
-        find.descendant(of: find.byType(FcComposer), matching: stop);
+        find.descendant(of: find.byType(FcComposer), matching: stop());
 
     testWidgets('there is one button that stops it, at the thumb', (
       tester,
     ) async {
       final chat = await work(tester);
-      expect(stop, findsOneWidget);
+      expect(stop(), findsOneWidget);
       expect(inComposer(), findsOneWidget);
       await tester.enterText(field(), 'And the tram?');
       await tester.play(const Duration(seconds: 1));
       expect(find.bySemanticsLabel('Send'), findsOneWidget);
-      expect(stop, findsOneWidget);
+      expect(stop(), findsOneWidget);
       expect(inComposer(), findsNothing);
-      await tester.tap(stop);
+      await tester.tap(stop());
       await tester.pumpAndSettle();
       expect(chat.calls, contains('stop'));
-      expect(stop, findsNothing);
+      expect(stop(), findsNothing);
       expect(tester.written, 'And the tram?');
     });
 
@@ -173,7 +173,7 @@ void main() {
       await tester.play(const Duration(seconds: 1));
       await tester.tap(find.bySemanticsLabel('Dictate'));
       await tester.play(const Duration(seconds: 1));
-      expect(stop, findsOneWidget);
+      expect(stop(), findsOneWidget);
       expect(inComposer(), findsNothing);
       await app.speech.listening!.finish();
       await tester.play(const Duration(seconds: 1));
@@ -184,7 +184,7 @@ void main() {
 
     testWidgets('a chat that is only read has it in the line', (tester) async {
       final chat = await work(tester, isReadOnly: true);
-      expect(stop, findsOneWidget);
+      expect(stop(), findsOneWidget);
       chat.update(isRunning: false);
       await tester.pumpWidget(const SizedBox());
     });

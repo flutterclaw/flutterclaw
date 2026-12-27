@@ -2,6 +2,7 @@ import '../../auth/client_record.dart';
 import '../../context.dart';
 import '../../server/request.dart';
 import '../../server/route_table.dart';
+import 'chat_upload_routes.dart';
 import 'config_routes.dart';
 import 'credential_routes.dart';
 import 'cron_routes.dart';
@@ -49,6 +50,7 @@ void addHermesRestRoutes(
   addUsageRoutes(rest);
   addFsRoutes(rest);
   addFilesRoutes(rest);
+  addChatUploadRoutes(rest);
   addSessionListRoutes(rest);
   addSessionRoutes(rest);
 }

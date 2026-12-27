@@ -117,6 +117,7 @@ ApprovalAsk approval(
   String id = '7',
   String action = 'git push origin main',
   String? diff,
+  String? site,
   DateTime? expiresAt,
   List<ApprovalChoice> choices = const [
     ApprovalChoice.once,
@@ -129,6 +130,7 @@ ApprovalAsk approval(
   subject: ApprovalSubject.command,
   action: action,
   diff: diff,
+  site: site,
   expiresAt: expiresAt,
   choices: choices,
 );
@@ -215,6 +217,16 @@ void main() {
       await pumpEventQueue();
       expect(office.shown, isEmpty);
       expect(office.phone.badge, 0);
+    });
+
+    test('says to which site something goes', () async {
+      office
+        ..attach()
+        ..here.addAsk(
+          approval(office.here, action: 'Fill the form', site: 'example.org'),
+        );
+      await pumpEventQueue();
+      expect(office.shown.values.single.body, 'Fill the form\nexample.org');
     });
 
     test('that the agent took back does not return', () async {

@@ -99,7 +99,7 @@ void main() {
 
     // It is a new phone: somebody signs in and chooses the model again.
     final accounts = phone.core.phone.accounts;
-    await accounts.connect('fake', key: 'another key');
+    await accounts.connect('fake', key: 'sk-another');
     await accounts.setDefault(const ModelRef('fake', 'fake-model'));
     final chat = await say(phone, 'Is anybody there?');
     await answer(chat);

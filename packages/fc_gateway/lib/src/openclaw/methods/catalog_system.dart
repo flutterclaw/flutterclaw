@@ -81,6 +81,20 @@ const Map<String, ({String scope, String why})> _missing = {
     scope: Scope.read,
     why: 'there is no memory index to examine',
   ),
+  'sessions.usage': (
+    scope: Scope.read,
+    why:
+        'the phone counts by day and not by chat: see Usage in FlutterClaw on '
+        'the phone, or run openclaw gateway usage-cost',
+  ),
+  'skills.search': (
+    scope: Scope.read,
+    why: 'find and add skills in FlutterClaw on the phone',
+  ),
+  'skills.library.list': (
+    scope: Scope.read,
+    why: 'the phone has no shared library of skills',
+  ),
 };
 
 /// Adds `health`, `status` and what else describes the gateway itself.

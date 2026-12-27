@@ -114,17 +114,14 @@ await scenario(
     },
     async 'question of the agent'() {
       const call = { questions: [{ question: 'Tea or coffee?', choices: ['Tea', 'Coffee'] }] };
-      const said = await count('Tool said:');
       await ui.send(`[[tool clarify ${JSON.stringify(call)}]]`);
       await sleep(2500);
       await ui.shot('question');
       await ui.page.getByText('Coffee', { exact: true }).last().click();
       await sleep(500);
-      if ((await count('Tool said:')) <= said) {
-        const submit = ui.page.getByRole('button', { name: /submit|send answer|confirm|continue/i });
-        if (await submit.count()) await submit.last().click();
-      }
-      await until('the answer', async () => (await count('Tool said:')) > said);
+      const submit = button('Submit');
+      if (await submit.count()) await submit.click();
+      await ui.waitFor('"user_response":"Coffee"');
     },
     async 'stop'() {
       await ui.send('[[slow]]');
@@ -150,7 +147,7 @@ await scenario(
       await ui.shot('picture');
     },
     async 'model of the chat'() {
-      await button(/mock-1/).click();
+      await ui.page.getByText('mock-1', { exact: true }).last().click();
       await sleep(1000);
       await ui.shot('models');
       await ui.page.getByText('mock-2').last().click();
@@ -185,7 +182,11 @@ await scenario(
       return JSON.stringify(calls('sessions.compact').at(-1).payload).slice(0, 200);
     },
     async 'new chat, and the list'() {
-      await ui.page.getByRole('link', { name: 'New session' }).first().click();
+      const names = await ui.page
+        .locator('button:visible, a:visible')
+        .evaluateAll((all) => all.map((one) => one.ariaLabel ?? one.title ?? one.innerText));
+      console.log(names.join(' | '));
+      await ui.page.locator('[aria-label*="New session"]:visible').first().click();
       await sleep(1500);
       await ui.shot('new-chat');
       const box = ui.page.locator('textarea:visible').first();
@@ -218,8 +219,8 @@ await scenario(
         await sleep(3500);
         const name = path.replace(/\W+/g, '_');
         await ui.shot(`page${name}`);
-        const text = await ui.page.locator('main, #main-content, .content').first().innerText();
-        console.log(`  ${path}: ${text.replace(/\s+/g, ' ').slice(0, 700)}`);
+        const text = await ui.text();
+        console.log(`  ${path}: ${text.slice(0, 900)}`);
         if (!words.test(text)) broken.push(`${path}: ${text.slice(0, 200)}`);
         if (/unknown method|missing scope|undefined|NaN/.test(text)) broken.push(`${path}: ${text}`);
       }

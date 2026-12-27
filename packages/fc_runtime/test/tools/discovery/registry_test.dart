@@ -75,7 +75,7 @@ void main() {
     expect(names, {
       'http_request', 'session_search', 'skills_list', 'skill_manage', //
       'todo_list', 'delegate_task', 'terminal', 'process', 'cronjob_manage',
-      'send_message', 'vision_analyze',
+      'send_message', 'vision_analyze', 'image_generate',
     });
     for (final view in fixture.tools.toolsOf('default')) {
       expect(view.descriptor.parameters['type'], 'object');

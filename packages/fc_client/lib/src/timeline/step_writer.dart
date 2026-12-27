@@ -64,15 +64,12 @@ final class StepWriter extends TextWriter {
       );
       final said = row.toolContext;
       if (isUniqueCall(callId)) {
-        stretch.addStray(
+        _useElsewhere(
           callId,
-          ToolStep(
-            id: knownId ?? stretch.names.resultOf(callId),
-            tool: name,
-            arguments: arguments,
-            target: targetOf(arguments, said: said),
-            state: StepState.running,
-          ),
+          name,
+          arguments: arguments,
+          said: said,
+          knownId: knownId,
         );
       } else {
         if (knownId != null) stretch.resume(knownId);
@@ -176,29 +173,55 @@ final class StepWriter extends TextWriter {
     return true;
   }
 
-  bool toolStarted(ToolStartEvent event, {DateTime? at}) {
-    final (:name, :arguments) = unwrapCall(event.name, event.arguments);
+  /// A tool was called: now, or before the first row that is here when it
+  /// [isOld].
+  bool toolStarted(ToolStartEvent event, {DateTime? at, bool isOld = false}) {
     // The rows can have had it before. A number can stand for another call.
     final known = _useOf(event.callId);
     if (known != null &&
         (known.state == StepState.running || isUniqueCall(event.callId))) {
       return false;
     }
+    _called(
+      event.callId,
+      event.name,
+      event.arguments,
+      said: event.context,
+      label: _labelOf(event.labels),
+      at: at,
+      isOld: isOld,
+    );
+    return true;
+  }
+
+  void _called(
+    String callId,
+    String calledName,
+    JsonMap calledWith, {
+    required String? said,
+    required DateTime? at,
+    required bool isOld,
+    String? label,
+  }) {
+    final (:name, :arguments) = unwrapCall(calledName, calledWith);
+    if (isOld && isUniqueCall(callId)) {
+      _useElsewhere(callId, name, arguments: arguments, said: said);
+      return;
+    }
     final target = step();
     endThought(target);
     sealText();
-    if (!stretch.drafts.remove(event.name)) stretch.drafts.remove(name);
+    if (!stretch.drafts.remove(calledName)) stretch.drafts.remove(name);
     target.uses.removeWhere(TextWriter.isDraft);
     _use(
-      event.callId,
+      callId,
       name,
       arguments: arguments,
-      said: event.context,
-      label: _labelOf(event.labels),
+      said: said,
+      label: label,
       startedAt: at,
     );
     _showDraft(target);
-    return true;
   }
 
   bool toolProgressed(ToolProgressEvent event) {
@@ -230,19 +253,19 @@ final class StepWriter extends TextWriter {
   });
 
   /// Returns what the result says, or null when that was known.
-  ToolResultFacts? toolDone(ToolCompleteEvent event, {DateTime? at}) {
+  ToolResultFacts? toolDone(
+    ToolCompleteEvent event, {
+    DateTime? at,
+    bool isOld = false,
+  }) {
     if (_useOf(event.callId) == null) {
-      final (:name, :arguments) = unwrapCall(event.name, event.arguments);
-      final target = step();
-      endThought(target);
-      sealText();
-      target.uses.removeWhere(TextWriter.isDraft);
-      _use(
+      _called(
         event.callId,
-        name,
-        arguments: arguments,
+        event.name,
+        event.arguments,
         said: event.context,
-        startedAt: at,
+        at: at,
+        isOld: isOld,
       );
     }
     final use = _useOf(event.callId)!;
@@ -290,6 +313,24 @@ final class StepWriter extends TextWriter {
     null => null,
     (final step, final index) => step.uses[index] as ToolStep,
   };
+
+  /// The tool was called in another stretch, or before the first row.
+  void _useElsewhere(
+    String callId,
+    String name, {
+    required JsonMap arguments,
+    String? said,
+    String? knownId,
+  }) => stretch.addStray(
+    callId,
+    ToolStep(
+      id: knownId ?? stretch.names.resultOf(callId),
+      tool: name,
+      arguments: arguments,
+      target: targetOf(arguments, said: said),
+      state: StepState.running,
+    ),
+  );
 
   void _use(
     String callId,

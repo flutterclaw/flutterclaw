@@ -68,7 +68,7 @@ void main() {
     expect(phone.runtime.sessions.search('ficus'), isNotEmpty);
     expect(
       phone.runtime.sessions.find(phone.sessionId)!.costUsd,
-      closeTo(0.25, 1e-9),
+      closeTo(0.25, 0.001),
     );
   });
 

@@ -30,6 +30,7 @@ your screen lock, and leaves out pictures and recordings.
     skills/                   instructions for kinds of tasks
     workspace/                the only place its file tools reach
       AGENTS.md               standing instructions
+      attachments/            files that came with messages, and pictures the agent made
       .trash/                 deleted files, for 30 days
 ```
 
@@ -73,15 +74,21 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `approvals.timeout` | `300` | After this many seconds without an answer the request is denied. 10 to 86400. |
 | `approvals.tools.<name>` |  | By name of a tool or toolset, or by a pattern such as mcp-*. allow lets it run without asking, ask always asks, deny never lets it run. One of `allow`, `ask`, `deny`. |
 | `approvals.deny` | empty | Shell commands that never run, whoever asks. * stands for any text, as in git push*. |
-| `compression.enabled` | `true` | Replaces the older part by a summary before the conversation gets too long for the model. You still see all of it. |
+| `compression.enabled` | `true` | Replaces the older part by a summary before the chat gets too long for the model. You still see all of it. |
 | `compression.threshold` | `0.5` | How full the context window of the model may get: 0.5 is half. 0.1 to 0.95. |
-| `memory.memory_enabled` | `true` | Lets the agent keep notes in MEMORY.md and gives them to every new conversation. |
-| `memory.user_profile_enabled` | `true` | Lets the agent keep what it learns about you in USER.md and gives it to every new conversation. |
+| `memory.memory_enabled` | `true` | Lets the agent keep notes in MEMORY.md and gives them to every new chat. |
+| `memory.user_profile_enabled` | `true` | Lets the agent keep what it learns about you in USER.md and gives it to every new chat. |
 | `memory.memory_char_limit` | `2200` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `memory.user_char_limit` | `1375` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `delegation.max_concurrent_children` | `2` | Helpers an agent starts for parts of a task. Further ones wait for their turn. 1 to 8. |
 | `web.search_backend` | `auto` | auto, searxng, brave, tavily or duckduckgo. auto takes the first of them that is set up. Brave and Tavily need a key. |
 | `web.searxng_url` |  | Your own search server, if you have one. |
+| `stt.enabled` | `true` | When this is off, agents are told that there is a voice note they cannot hear. |
+| `stt.provider` | `auto` | Id of an AI provider, such as openai, groq, mistral, gemini or openrouter. local uses only the recognition of the phone. auto takes the first connected account that can, and the phone after that. |
+| `stt.language` | empty | Two letters, such as de. Empty finds out by itself. |
+| `stt.<id>.model` |  | Which model of this provider writes down recordings. Without it, a good one is chosen. |
+| `image_gen.provider` | `auto` | Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures. |
+| `image_gen.model` |  | Which model of this provider makes pictures. Without it, a good one is chosen. |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
@@ -91,11 +98,11 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `channels.<id>.agent` |  | Id of the agent that answers. Without one, the default agent does. Empty after its agent was deleted: then nobody answers. |
 | `channels.<id>.dm_policy` |  | ask lets you decide about each new sender and is the default. allowlist answers only the people listed here. off answers nobody, not even you. One of `ask`, `allowlist`, `off`. |
 | `channels.<id>.allow_from` |  | Ids of the people the agent answers in direct messages, besides you. |
-| `channels.<id>.owners` |  | Ids of your accounts on this channel. Only they can approve actions from a chat. |
+| `channels.<id>.owners` |  | Ids of your accounts in this messenger. Only they can approve actions from a chat. |
 | `channels.<id>.groups.<chat id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings. |
 | `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it or reply to it. On unless you turn it off. |
 | `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
-| `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the channel answers. |
+| `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the messenger answers. |
 | `channels.<id>.show_progress` |  | Says in the chat what the agent is doing. On unless you turn it off. |
 | `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |

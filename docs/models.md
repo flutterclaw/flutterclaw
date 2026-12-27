@@ -47,6 +47,25 @@ A small model may not be able to use tools. Then your agent can talk but not act
 
 The model list says what each model can do, for example **Sees pictures**, **Can’t use tools** or **Free**.
 
+## Voice notes and pictures
+
+Some accounts can do more than chat. FlutterClaw takes the first one you connected, whatever model your agent thinks
+with.
+
+| Account | Writes down voice notes | Makes pictures |
+|---|---|---|
+| OpenAI, with a key | yes | yes |
+| Google Gemini | yes | yes |
+| OpenRouter | yes | yes |
+| Groq, Mistral | yes | no |
+| xAI | no | yes |
+
+A ChatGPT plan pays for chats only and can do neither. To choose the account yourself, set `stt.provider` or
+`image_gen.provider` under **Advanced**. `stt.provider` can also be a server of your own that has
+`/audio/transcriptions`. If recordings must not go to a company, set it to `local`.
+
+Both cost extra: a minute of speech well below one cent, a picture a few cents.
+
 ## When a model does not answer
 
 Under **If it doesn’t answer**, tap **Add a fallback model**. Best take one from another company. The fallbacks

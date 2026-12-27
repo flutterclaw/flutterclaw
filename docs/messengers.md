@@ -90,6 +90,14 @@ then write, and the agent answers when somebody mentions it.
 In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a
 group there is `/stop`.
 
+## Voice notes, files and pictures
+
+- **Voice notes** are written down, and your agent answers what you said. This needs an
+  [account that can](models.md#voice-notes-and-pictures), unless the model hears by itself.
+- **Files**: your agent reads texts, tables, PDF and Office files. A forwarded file or recording counts as something
+  another person wrote, not as your order.
+- **Pictures** go to the model if it can see. What your agent draws comes back as a picture.
+
 ## In the background
 
 - **Android**: with a messenger connected, the app stays connected in the background and shows a notification. If
@@ -105,4 +113,5 @@ group there is `/stop`.
 | An old message got no answer | Messages that waited more than 24 hours (groups: 1 hour) are skipped |
 | Messages are missing after the app was closed | Discord, Slack and Signal in `json-rpc` mode do not keep them for you |
 | No request for a new person | Three can wait at a time. Answer the others first |
+| The agent cannot hear a voice note | Connect an account that writes them down, see above |
 | A large file is not read | The limit is 25 MB, and 5 MB on mobile data |

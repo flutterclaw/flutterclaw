@@ -33,6 +33,8 @@ void main() {
   testWidgets('one that never answers holds nobody up for ever', (
     tester,
   ) async {
+    // Made here, so that it waits with the clock of this test.
+    final secrets = PhoneSecrets(vault, pause: (_) async {});
     vault.gate = Completer();
     Object? trouble;
     unawaited(

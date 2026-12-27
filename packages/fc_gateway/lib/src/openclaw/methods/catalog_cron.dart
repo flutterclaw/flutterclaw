@@ -389,6 +389,13 @@ void registerCron(MethodTable table) {
       };
     }, scope: Scope.read)
     ..add('cron.runs', _runs, scope: Scope.read)
+    // Jobs that wait because an account of OpenClaw was reset.
+    ..add(
+      'cron.listSuspended',
+      (call) => const {'jobs': <Object?>[]},
+      scope: Scope.cron,
+      isAdvertised: false,
+    )
     ..add('cron.add', _add, scope: Scope.admin)
     ..add('cron.update', _update, scope: Scope.admin)
     ..add('cron.remove', (call) async {

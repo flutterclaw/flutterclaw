@@ -18,6 +18,9 @@ spends money asks you.
 Under **When it asks** you choose **Always** (the default), **When in doubt** (a second model checks each step) or
 **Never**. With **Never**, a text on the internet could mislead your agent into sending your data away.
 
+A picture your agent makes costs a few cents and does not ask. It can make eight for one message at most. Set
+`image_gen.provider` to `off` under **Advanced** if you do not want that.
+
 [Routines](routines.md#what-a-routine-may-do) have nobody to ask and may do less. Other people in a group can use
 almost nothing: web search, reading web pages and questions. Another agent that writes to yours can read what is not
 private, needs your yes to write, and can do nothing else.
@@ -94,7 +97,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `patch` | Change parts of files; use this instead of sed or awk. | runs | runs |  |
-| `read_file` | Read a text file with line numbers, look at an image, or list a directory. | runs | runs |  |
+| `read_file` | Read a text file with line numbers, the text of an Office document (docx, xlsx, pptx, odt, ods, epub, rtf), look at an image, or list a directory. | runs | runs |  |
 | `search_files` | Search the text of files or find files by name. | runs | runs |  |
 | `write_file` | Create a file or replace all of its content. | runs | runs |  |
 
@@ -121,6 +124,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
+| `image_generate` | Make pictures from a description, or change and combine pictures that exist. | runs | runs |  |
 | `vision_analyze` | Look at an image from the workspace or the web. | runs | runs |  |
 
 ### Planning

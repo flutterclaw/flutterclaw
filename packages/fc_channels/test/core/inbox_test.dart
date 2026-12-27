@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_core/fc_core.dart';
@@ -55,6 +56,30 @@ void main() {
         );
       },
     );
+
+    test('that was spoken is one, unless somebody else spoke it', () async {
+      final bench = await Bench.open();
+      bench.phone.host.hears = 'Buy bread.';
+      bench.phone.model.otherwise = ScriptedModel.saying('Yes.');
+      final voice = IncomingFile(
+        name: 'voice.ogg',
+        mimeType: 'audio/ogg',
+        isVoiceNote: true,
+        open: (_) => Stream.value(utf8.encode('OggS')),
+      );
+      String told() => bench.phone.model.requests.last.messages.last.text;
+      await bench.channel.receive('', files: [voice]);
+      await bench.sent(1);
+      expect(told(), endsWith('Buy bread.'));
+      await bench.channel.receive(
+        '',
+        files: [voice],
+        forwarded: const [ForwardedMessage(text: '', authorName: 'Eve')],
+      );
+      await bench.sent(2);
+      expect(told(), contains('What is said in it:'));
+      expect(told(), isNot(endsWith('Buy bread.')));
+    });
 
     test('is answered although a mistake breaks its file', () async {
       final bench = await Bench.open();

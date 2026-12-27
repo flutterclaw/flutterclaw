@@ -156,6 +156,7 @@ final class TurnTracker {
       turnId: event.turnId,
       generation: generation,
       admissionId: admissionId,
+      tellsOldCalls: isOwnGateway,
     );
     return true;
   }
@@ -165,6 +166,7 @@ final class TurnTracker {
     String? turnId,
     int? generation,
     String? admissionId,
+    bool tellsOldCalls = false,
   }) {
     _mark++;
     final from = _stretches.indexOf(_stretches.startOfTurn(stretch));
@@ -176,6 +178,7 @@ final class TurnTracker {
       turnId: turnId,
       generation: generation,
       admissionId: admissionId,
+      tellsOldCalls: tellsOldCalls,
     );
     _stretches.touch(stretch);
   }
@@ -205,10 +208,12 @@ final class TurnTracker {
 
   /// Whether the turn that runs is the one that [last] belongs to.
   bool _isOf(Stretch last, {DateTime? startedAt, String? message}) {
-    // What looks like its answer can be stored long before it ends.
+    // What looks like its answer can be stored long before it ends. But the next
+    // turn can begin in the same moment as the last one ended.
     final stored = last.rows.lastOrNull?.timestamp;
-    if (startedAt != null && stored != null && !stored.isBefore(startedAt)) {
-      return true;
+    if (startedAt != null && stored != null) {
+      if (stored.isAfter(startedAt)) return true;
+      if (stored.isAtSameMomentAs(startedAt) && !last.hasEnding) return true;
     }
     if (message == null) return startedAt == null && last.endsWithTools;
     final first = _stretches.startOfTurn(last);

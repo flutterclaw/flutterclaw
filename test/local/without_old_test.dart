@@ -41,6 +41,7 @@ void main() {
     await phone.startWithoutOldVersion();
     expect(phone.state.value, isA<PhoneReady>());
     expect(names(phone), isNot(contains('Lobster')));
+    await phone.accounts.connect('fake', key: 'sk-secret');
     expect(await phone.say('Hello'), 'ok');
     expect(File('${test.root.path}/old/config.json').existsSync(), isTrue);
 
@@ -79,6 +80,7 @@ void main() {
     expect(names(phone), contains('Lobster'));
     expect((phone.state.value as PhoneReady).movedIn, isNotNull);
     expect((await phone.storage.facts()).isOldVersionWaiting, isFalse);
+    await phone.accounts.connect('fake', key: 'sk-secret');
     expect(await phone.say('Hello'), 'ok');
     expect(names(await test.reopen()), contains('Lobster'));
   });

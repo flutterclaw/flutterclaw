@@ -70,7 +70,8 @@ export async function startMockModel() {
     const json = (status, value) =>
       response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value));
     if (request.method === 'GET') {
-      const data = ['mock-1', 'mock-2'].map((id) => ({ id, object: 'model', owned_by: 'mock' }));
+      const architecture = { input_modalities: ['text', 'image'] };
+      const data = ['mock-1', 'mock-2'].map((id) => ({ id, object: 'model', architecture }));
       return json(200, { object: 'list', data });
     }
     const body = JSON.parse(raw);

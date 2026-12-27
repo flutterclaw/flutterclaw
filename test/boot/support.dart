@@ -26,8 +26,13 @@ import '../support/fake_services.dart' show FakeOutside, FakeSpeech;
 final class MemoryVault implements SecretVault {
   final Map<String, String> values = {};
 
+  /// As before the phone was unlocked for the first time.
+  bool isLocked = false;
+
   @override
-  Future<String?> read(String key) async => values[key];
+  Future<String?> read(String key) async => isLocked
+      ? throw const VaultException(VaultFault.unavailable, 'locked')
+      : values[key];
 
   @override
   Future<void> write(

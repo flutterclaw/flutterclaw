@@ -2,6 +2,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/chat/output/ansi.dart';
 import 'package:fc_design/src/chat/output/diff_lines.dart';
 import 'package:fc_design/src/chat/work/detail_view.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,5 +60,46 @@ void main() {
     await tester.tap(find.text('Show all'));
     await tester.pumpAndSettle();
     expect(shows('line 59'), isTrue);
+  });
+
+  testWidgets('one tap copies all of the code, also what is folded', (
+    tester,
+  ) async {
+    final code = [for (var i = 0; i < 400; i++) 'line $i'].join('\n');
+    final copied = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text']);
+        }
+        return null;
+      },
+    );
+    await tester.pumpChat(
+      SingleChildScrollView(
+        child: FcCodeBlock(code: code, language: 'dart', preview: 5),
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel(RegExp('^Copy')).first);
+    await tester.pumpAndSettle();
+    expect(copied, [code]);
+  });
+
+  testWidgets('every paragraph is read in its own direction', (tester) async {
+    await tester.pumpChat(
+      const FcMarkdown(text: 'In Arabic it is:\n\nمرحبا بك\n\n- نعم'),
+    );
+    TextDirection? of(String words) => tester
+        .widgetList<RichText>(find.byType(RichText))
+        .firstWhere((one) => one.text.toPlainText().contains(words))
+        .textDirection;
+    expect(of('In Arabic'), TextDirection.ltr);
+    expect(of('مرحبا'), TextDirection.rtl);
+    expect(
+      tester.getTopRight(find.textContaining('مرحبا', findRichText: true)).dx,
+      greaterThan(700),
+      reason: 'it begins at the right edge',
+    );
   });
 }

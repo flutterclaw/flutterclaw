@@ -97,6 +97,11 @@ void main() {
           'data:text/plain;base64,${base64Encode(utf8.encode('Buy milk'))}',
     });
     expect(row['uploaded'], isTrue);
+    final again = await client.call('file.attach', {
+      'session_id': id,
+      'path': row['path'],
+    });
+    expect(again['ref_text'], row['ref_text']);
     lab.model.says('Milk.');
     await client.ask(id, 'Read ${row['ref_text']} please');
     final prompt = lab.model.requests.last.messages.last;
