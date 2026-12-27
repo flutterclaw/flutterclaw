@@ -33,8 +33,9 @@ start() {
   (yes 2> /dev/null || true) | sdkmanager --install "$image" emulator platform-tools > /dev/null
   mkdir -p "$ANDROID_AVD_HOME"
   echo no | avdmanager create avd --force --name "api$1" --package "$image" --device pixel_7
+  # The emulator ends without a word when an app draws with Vulkan in software.
   nohup emulator -avd "api$1" -no-window -no-audio -no-boot-anim -no-snapshot \
-    -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.log" 2>&1 &
+    -feature -Vulkan -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.log" 2>&1 &
   local emulator=$!
   until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
     kill -0 $emulator 2> /dev/null || { cat "$out/emulator.log"; return 1; }
@@ -63,7 +64,10 @@ walk() {
   mkdir -p "$pictures"
   adb shell rm -rf "/sdcard/Android/data/$tests/files"
   adb push -q "test/devices/$1.journey" /data/local/tmp/
-  adb logcat -G 16M -c
+  adb logcat -c
+  # All the time, for the case that the emulator does not live until the end.
+  adb logcat > "$pictures/logcat.txt" &
+  local log=$!
   # The same time and a full battery in all pictures.
   demo enter
   demo clock -e hhmm 0941
@@ -77,12 +81,16 @@ walk() {
     ${4:+-e chapters "$4"} ${COMPANION:+-e companion "$COMPANION"} \
     "$tests/androidx.test.runner.AndroidJUnitRunner" > "$pictures/instrument.log"
   # Everything after this would wait forever for an emulator that has ended.
-  adb get-state > /dev/null || return 1
+  if ! adb get-state > /dev/null; then
+    tail -20 "$out/emulator.log"
+    sudo dmesg | tail -20
+    return 1
+  fi
   adb shell pkill -INT screenrecord || true
   wait $film || true
   adb pull -q /sdcard/film.mp4 "$pictures" || true
   grep -q "^OK (" "$pictures/instrument.log" || failed=1
-  adb logcat -d > "$pictures/logcat.txt"
+  kill $log
   adb pull -q "/sdcard/Android/data/$tests/files/." "$pictures" || true
   cat "$pictures/journey.log" || cat "$pictures/instrument.log"
   return $failed

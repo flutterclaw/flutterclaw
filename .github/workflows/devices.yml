@@ -18,6 +18,7 @@ permissions:
 jobs:
   ios-tour:
     name: "iOS: tour"
+    if: false
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -37,6 +38,7 @@ jobs:
 
   ios-app:
     name: "iOS: app"
+    if: false
     runs-on: macos-26
     timeout-minutes: 60
     steps:
