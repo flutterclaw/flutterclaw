@@ -102,7 +102,8 @@ Notes withNotes(List<String> sentences, Notes before) => {
   for (final sentence in sentences) sentence: before[sentence] ?? '',
 };
 
-/// What is wrong in [translation], and which sentences it lacks in [gaps].
+/// What is wrong in [translation], and which sentences it lacks in [gaps]. One
+/// that is not said any more is nothing wrong.
 Iterable<String> problemsOf(
   String language,
   Map<String, String> translation,
@@ -118,9 +119,8 @@ Iterable<String> problemsOf(
     );
   }
   for (final MapEntry(key: sentence, value: text) in translation.entries) {
-    if (!known.contains(sentence)) {
-      yield '$language: there is no phrase "$sentence"';
-    } else if (text.trim().isEmpty) {
+    if (!known.contains(sentence)) continue;
+    if (text.trim().isEmpty) {
       yield '$language: "$sentence" is empty';
     } else if (!_isSame(_placeholders(sentence), _placeholders(text))) {
       yield '$language: "$sentence" needs '
@@ -137,8 +137,9 @@ Set<String> _placeholders(String text) => {
 bool _isSame(Set<String> a, Set<String> b) =>
     a.length == b.length && a.containsAll(b);
 
-/// Brings the list in `en.json` up to date, or only compares it when [isCheck].
-/// Returns how many sentences there are. [only] names the languages to look at;
+/// Brings the list in `en.json` up to date and takes out of the translations what
+/// is not said any more, or only compares when [isCheck]. Returns how many
+/// sentences there are. [only] names the languages to look at;
 /// empty means all.
 int updatePhrases({
   required bool isCheck,
@@ -156,9 +157,7 @@ int updatePhrases({
     if (isCheck) {
       problems.add('${list.path} is old: run dart run tool/words.dart');
     } else if (problems.isEmpty) {
-      list.writeAsStringSync(
-        '${const JsonEncoder.withIndent('  ').convert(notes)}\n',
-      );
+      _write(list, notes);
     }
   }
   final files =
@@ -175,6 +174,11 @@ int updatePhrases({
     }
     final translation = _read(file, problems);
     problems.addAll(problemsOf(language, translation, sentences, gaps));
+    if (isCheck || problems.isNotEmpty) continue;
+    final still = sentences.where(translation.containsKey);
+    if (still.length < translation.length) {
+      _write(file, {for (final s in still) s: translation[s]!});
+    }
   }
   for (final language in only) {
     if (language != 'en' && !File('$_phrases/$language.json').existsSync()) {
@@ -194,3 +198,7 @@ Map<String, String> _read(File file, List<String> problems) {
     return const {};
   }
 }
+
+void _write(File file, Map<String, String> phrases) => file.writeAsStringSync(
+  '${const JsonEncoder.withIndent('  ').convert(phrases)}\n',
+);

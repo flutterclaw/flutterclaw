@@ -2,7 +2,7 @@
 ///
 ///     dart run tool/words.dart                 write lib/words/arb and lib/words/generated
 ///     dart run tool/words.dart --check         write nothing, fail when something is wrong
-///     dart run tool/words.dart --check de      the same for one language
+///     dart run tool/words.dart --check de      the same for one language, which must be complete
 ///
 /// Each feature keeps its English texts in `lib/words/parts/<feature>.arb`; every
 /// key begins with the name of the feature. A translation is a directory of the
@@ -13,15 +13,21 @@
 /// What the packages say is collected in `lib/words/phrases/en.json`, each
 /// sentence with a note for translators, which may be empty. A translation is
 /// `lib/words/phrases/<language>.json`, from the English sentence to its own.
+///
+/// Whoever changes English does not need to know the other languages: what is
+/// gone in English is taken out of the translations, and what has changed is
+/// listed for translators in `lib/words/old.json`.
 library;
 
 import 'dart:convert';
 import 'dart:io';
 
+import 'old_texts.dart';
 import 'phrases.dart';
 
 const _parts = 'lib/words/parts';
 const _arb = 'lib/words/arb';
+const _old = 'lib/words/old.json';
 
 Future<void> main(List<String> arguments) async {
   final isCheck = arguments.contains('--check');
@@ -50,9 +56,21 @@ Future<void> main(List<String> arguments) async {
     problems: problems,
     gaps: gaps,
   );
+  final old = readOldTexts(File(_old));
+  if (isCheck) {
+    for (final language in translations.keys) {
+      if (old[language] case final keys?) {
+        gaps.add(_many(language, keys, 'older than their English text'));
+      }
+    }
+    if (only.isEmpty && !_isWritten({'en': english, ...translations})) {
+      problems.add('$_arb is old: run dart run tool/words.dart');
+    }
+    gaps.forEach(stderr.writeln);
+  }
   problems.forEach(stderr.writeln);
-  if (isCheck) gaps.forEach(stderr.writeln);
-  if (problems.isNotEmpty || isCheck && gaps.isNotEmpty) exit(1);
+  // Somebody who adds an English text cannot translate it into every language.
+  if (problems.isNotEmpty || only.isNotEmpty && gaps.isNotEmpty) exit(1);
   final count = english.keys.where((key) => key[0] != '@').length;
   if (isCheck) {
     stdout.writeln(
@@ -65,10 +83,21 @@ Future<void> main(List<String> arguments) async {
   final guard = lock.openSync(mode: FileMode.write)
     ..lockSync(FileLock.blockingExclusive);
   try {
-    _write('$_arb/words_en.arb', english);
-    translations.forEach((language, words) {
-      _write('$_arb/words_$language.arb', words);
+    final before = _written('en');
+    writeOldTexts(File(_old), {
+      ...old,
+      for (final MapEntry(key: language, value: words) in translations.entries)
+        language: oldTexts(
+          english: english,
+          englishBefore: before,
+          translation: words,
+          translationBefore: _written(language),
+          before: old[language] ?? const [],
+        ),
     });
+    languages.values.forEach(_takeOut(english));
+    _write(_arbOf('en'), english);
+    translations.forEach((language, words) => _write(_arbOf(language), words));
     final flutter = Platform.isWindows ? 'flutter.bat' : 'flutter';
     // The rest is in l10n.yaml.
     final result = await Process.run(flutter, ['gen-l10n']);
@@ -81,6 +110,39 @@ Future<void> main(List<String> arguments) async {
   }
   stdout.writeln('$count texts, $sentences phrases');
 }
+
+String _arbOf(String language) => '$_arb/words_$language.arb';
+
+/// The texts of [language] as they were written the last time.
+Texts _written(String language) {
+  final file = File(_arbOf(language));
+  return file.existsSync()
+      ? jsonDecode(file.readAsStringSync()) as Texts
+      : const {};
+}
+
+bool _isWritten(Map<String, Texts> languages) => languages.entries.every(
+  (entry) => jsonEncode(_written(entry.key)) == jsonEncode(entry.value),
+);
+
+String _many(String language, List<String> keys, String what) =>
+    '$language: ${keys.length} $what, such as ${keys.take(5).join(', ')}';
+
+/// Takes the texts that [english] does not have any more out of the files of a
+/// translation.
+void Function(Directory) _takeOut(Texts english) => (directory) {
+  for (final file in directory.listSync().whereType<File>()) {
+    if (!file.path.endsWith('.arb')) continue;
+    final part = jsonDecode(file.readAsStringSync()) as Texts;
+    final gone = [
+      for (final key in part.keys)
+        if (key[0] != '@' && !english.containsKey(key)) key,
+    ];
+    if (gone.isEmpty) continue;
+    gone.forEach(part.remove);
+    _write(file.path, part);
+  }
+};
 
 /// The texts of the files in [directory], which all begin with their file's
 /// name.
@@ -165,18 +227,9 @@ Map<String, Object?> _translation(
         : 'is not a text';
     if (wrong != null) problems.add('$language, $key: $wrong');
   }
-  for (final key in words.keys) {
-    if (key[0] != '@' && !english.containsKey(key)) {
-      problems.add('$language, $key: there is no such text');
-    }
-  }
-  if (missing.isNotEmpty) {
-    gaps.add(
-      '$language: ${missing.length} missing, such as '
-      '${missing.take(5).join(', ')}',
-    );
-  }
-  return words;
+  if (missing.isNotEmpty) gaps.add(_many(language, missing, 'missing'));
+  return words
+    ..removeWhere((key, _) => key[0] != '@' && !english.containsKey(key));
 }
 
 /// What is different between a text and its translation that must not be.

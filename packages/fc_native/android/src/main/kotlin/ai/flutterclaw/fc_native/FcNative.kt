@@ -17,6 +17,7 @@ import ai.flutterclaw.fc_native.engine.OpenIntents
 import ai.flutterclaw.fc_native.engine.ShareReader
 import ai.flutterclaw.fc_native.engine.UiState
 import ai.flutterclaw.fc_native.engine.WindowFlags
+import ai.flutterclaw.fc_native.hearing.Hearing
 import ai.flutterclaw.fc_native.lock.Absences
 import ai.flutterclaw.fc_native.lock.LockApi
 import ai.flutterclaw.fc_native.lock.Owner

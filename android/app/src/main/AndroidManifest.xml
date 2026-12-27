@@ -162,15 +162,9 @@
             android:exported="true"
             tools:ignore="ExportedService" />
 
-        <!-- Services of plugins that would run next to the one of fc_native. -->
+        <!-- A service of a plugin that would run next to the one of fc_native. -->
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
-            tools:node="remove" />
-        <receiver
-            android:name="com.pravera.flutter_foreground_task.service.RebootReceiver"
-            tools:node="remove" />
-        <receiver
-            android:name="com.pravera.flutter_foreground_task.service.RestartReceiver"
             tools:node="remove" />
 
         <meta-data

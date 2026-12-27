@@ -74,7 +74,6 @@ void main() {
     expect(problems, [
       contains('"Found: {count}" needs {count}'),
       contains('"Paused" is empty'),
-      contains('no phrase "Gone"'),
     ]);
     expect(gaps.single, allOf(contains('1 phrases'), contains('"Finished"')));
   });

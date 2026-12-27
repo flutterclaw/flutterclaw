@@ -115,7 +115,7 @@ jobs:
     name: "Android: Kotlin tests, lint and sandbox"
     concurrency:
       group: ci-android-tests-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -137,11 +137,15 @@ jobs:
       # Writes android/local.properties, which Gradle needs to find Flutter.
       - run: flutter build apk --config-only --no-pub --flavor full
       - run: >-
-          ./gradlew --console=plain
+          ./gradlew --console=plain --continue
           :fc_native:testDebugUnitTest :app:testFullDebugUnitTest
           :fc_native:lintDebug :app:lintPlayDebug :app:lintFullDebug
         working-directory: android
+      - name: What lint found
+        if: failure()
+        run: find build -name 'lint-results-*.txt' -print -exec cat {} +
       - run: scripts/ci/sandbox-conformance.sh
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
