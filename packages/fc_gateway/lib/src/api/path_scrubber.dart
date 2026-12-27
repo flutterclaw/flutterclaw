@@ -1,0 +1,43 @@
+import 'package:fc_runtime/fc_runtime.dart';
+
+/// Takes the directories of this phone out of what leaves it.
+///
+/// Tools speak of files by their absolute path. A client gets them relative to
+/// the workspace, and every other directory of the app as `~`.
+final class PathScrubber {
+  const PathScrubber(this._runtime);
+
+  final ClawRuntime _runtime;
+
+  String text(String value) {
+    if (!value.contains('/')) return value;
+    var out = value;
+    for (final (path, stand) in _places()) {
+      out = out.replaceAll('$path/', stand.isEmpty ? '' : '$stand/');
+      out = out.replaceAll(path, stand.isEmpty ? '.' : stand);
+    }
+    return out;
+  }
+
+  /// [value], a JSON value, with every string in it cleaned.
+  Object? json(Object? value) => switch (value) {
+    final String string => text(string),
+    final Map<Object?, Object?> map => {
+      for (final MapEntry(:key, :value) in map.entries) '$key': json(value),
+    },
+    final List<Object?> list => [for (final item in list) json(item)],
+    _ => value,
+  };
+
+  /// Longest first, so that a workspace inside the home wins over the home.
+  List<(String, String)> _places() {
+    final places = <(String, String)>[
+      for (final agent in _runtime.agents.all) ...[
+        (agent.workspace, ''),
+        (agent.home, '~'),
+      ],
+      (_runtime.identity.home, '~'),
+    ]..removeWhere((place) => place.$1.length < 2);
+    return places..sort((a, b) => b.$1.length.compareTo(a.$1.length));
+  }
+}

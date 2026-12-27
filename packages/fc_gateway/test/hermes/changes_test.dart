@@ -1,0 +1,221 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:test/test.dart';
+
+import '../support/gwh_lab.dart';
+
+/// `session.mutate`, operation by operation.
+void main() {
+  late Lab lab;
+  late Talk client;
+  late String id;
+
+  Future<void> say(String sessionId, String text, String answer) async {
+    lab.model.says(answer);
+    await client.restOf(await client.submit(sessionId, text));
+  }
+
+  setUp(() async {
+    lab = await Lab.open();
+    client = await lab.connect();
+    id = await client.create({'title': 'Rome'});
+    await say(id, 'Question 1', 'Answer 1.');
+    await say(id, 'Question 2', 'Answer 2.');
+  });
+
+  const now = {'expected_generation': 2};
+
+  test(
+    'a change is made once, and every client of the session hears of it',
+    () async {
+      final other = await lab.connect();
+      await other.call('session.resume', {'session_id': id});
+      final request = lab.mutation(id, 'rename', {'title': 'Paris'});
+      final receipt = await client.call('session.mutate', request);
+      expect(receipt['operation'], 'rename');
+      expect(receipt['title'], 'Paris');
+      expect(receipt['revision'], (request['expected_revision']! as int) + 1);
+      expect(await client.call('session.mutate', request), receipt);
+      final heard = await other.event('session.updated');
+      expect(heard.payload['title'], 'Paris');
+      expect(heard.payload['revision'], receipt['revision']);
+      expect(
+        (await client.call('session.info', {'session_id': id}))['title'],
+        'Paris',
+      );
+    },
+  );
+
+  test('a change of an old state is refused with the new one', () async {
+    final request = lab.mutation(id, 'rename', {'title': 'Paris'});
+    await lab.change(client, id, 'archive', {'archived': true});
+    final refused = await client.refusalOf('session.mutate', request);
+    expect(refused.code, 4001);
+    expect(refused.reason, 'revision_conflict');
+    expect(
+      refused.data['revision'],
+      request['expected_revision']! as int > 0
+          ? (request['expected_revision']! as int) + 1
+          : 1,
+    );
+    expect(refused.data['execution_generation'], 2);
+  });
+
+  test('the listing of a session', () async {
+    final answer = await lab.change(client, id, 'sidebar', {
+      'pinned': true,
+      'unread': true,
+      'project_membership': {'state': 'auto'},
+    });
+    expect(answer['operation'], 'sidebar');
+    final session = lab.phone.runtime.sessions.find(id)!;
+    expect(session.isPinned, isTrue);
+    expect(session.isUnread, isTrue);
+    await lab.change(client, id, 'archive', {'archived': true});
+    expect(lab.phone.runtime.sessions.find(id)!.isArchived, isTrue);
+  });
+
+  test('another model and another effort', () async {
+    await lab.change(client, id, 'model', {
+      'model': 'other-model',
+      'provider': 'fake',
+    }, now);
+    await lab.change(client, id, 'reasoning', {'effort': 'high'}, now);
+    final settings = await client.event(
+      'session.info',
+      where: (event) =>
+          event.payload['model'] == 'other-model' &&
+          event.payload['reasoning_effort'] == 'high',
+    );
+    expect(settings.sessionId, id);
+    await say(id, 'Question 3', 'Answer 3.');
+    expect(lab.model.requests.last.models.first.model, 'other-model');
+  });
+
+  test('another folder', () async {
+    await lab.change(client, id, 'workspace', {'cwd': '/workspace/trip'}, now);
+    final info = await client.call('session.info', {'session_id': id});
+    expect(info['cwd'], '/workspace/trip');
+    for (final folder in ['/etc', '/workspace/../etc', '/data/user/0/app']) {
+      final refused = await client.refusalOf(
+        'session.mutate',
+        lab.mutation(id, 'workspace', {'cwd': folder}, now),
+      );
+      expect(refused.code, 4001, reason: folder);
+    }
+  });
+
+  test('a branch opens at once', () async {
+    final answer = await lab.change(client, id, 'branch', const {}, now);
+    final branch = answer.str('branched_session_id')!;
+    expect(answer['copied_messages'], 4);
+    await say(branch, 'Another question', 'Another answer.');
+    expect(
+      client.eventsOf(branch).map((event) => event.type),
+      contains('message.complete'),
+    );
+    expect(lab.phone.transcript(id), hasLength(4));
+    expect(lab.phone.transcript(branch), hasLength(6));
+  });
+
+  test('going back to a question', () async {
+    final messages = (await client.call('session.resume', {
+      'session_id': id,
+    })).objects('messages');
+    final answer = await lab.change(client, id, 'rewind', {
+      'target_message_id': messages[2]['id'],
+    }, now);
+    expect(answer['rewound_count'], 2);
+    expect(answer.object('target_message')!['content'], 'Question 2');
+    expect(answer['new_head_id'], messages[1]['id']);
+    expect(lab.phone.transcript(id), hasLength(2));
+    final wrong = await client.refusalOf(
+      'session.mutate',
+      lab.mutation(id, 'rewind', {'target_message_id': messages[1]['id']}, now),
+    );
+    expect(wrong.data['field'], 'target_message_id');
+  });
+
+  test('starting over, and the clients of the old one go along', () async {
+    final answer = await lab.change(client, id, 'reset', const {}, now);
+    final next = answer.str('target_session_id')!;
+    expect(next, isNot(id));
+    await client.call('session.resume', {'session_id': next});
+    await say(next, 'Fresh', 'Start.');
+    expect(lab.phone.transcript(next), hasLength(2));
+  });
+
+  test('deleting, and asking twice', () async {
+    final request = lab.mutation(id, 'delete', const {}, now);
+    final answer = await client.call('session.mutate', request);
+    expect(answer['deleted_ids'], [id]);
+    expect(await client.call('session.mutate', request), answer);
+    final refused = await client.refusalOf('session.resume', {
+      'session_id': id,
+    });
+    expect(refused.reason, 'not_found');
+  });
+
+  test('nothing changes under a running turn', () async {
+    lab.model.hangs(first: 'I');
+    final receipt = await client.submit(id, 'Question 3');
+    await client.event(
+      'message.delta',
+      where: (event) => event.payload['text'] == 'I',
+    );
+    for (final operation in ['reset', 'rewind', 'delete', 'compress']) {
+      final refused = await client.refusalOf(
+        'session.mutate',
+        lab.mutation(
+          id,
+          operation,
+          operation == 'rewind' ? {'target_message_id': 1} : const {},
+          {'expected_generation': 3},
+        ),
+      );
+      expect(refused.reason, 'session_busy', reason: operation);
+    }
+    // A name can change at any time.
+    await lab.change(client, id, 'rename', {'title': 'Now'});
+    await client.call('session.interrupt', {
+      'session_id': id,
+      'execution_generation': 3,
+    });
+    await client.endOf(receipt);
+  });
+
+  test('every payload is checked', () async {
+    final before = lab.phone.runtime.sessions.find(id)!.revision;
+    for (final (operation, payload, more, reason)
+        in <(String, JsonMap, JsonMap, String)>[
+          ('fly', {}, now, 'invalid_params'),
+          ('import', {}, now, 'unsupported_control'),
+          ('rename', {}, now, 'invalid_params'),
+          ('rename', {'title': 'x', 'colour': 'red'}, now, 'invalid_params'),
+          ('archive', {'archived': 'yes'}, now, 'invalid_params'),
+          ('sidebar', {}, now, 'invalid_params'),
+          (
+            'sidebar',
+            {
+              'project_membership': {'state': 'assigned', 'project_id': 'p'},
+            },
+            now,
+            'invalid_project',
+          ),
+          ('model', {'model': ''}, now, 'invalid_params'),
+          ('model', {'model': 'x'}, {}, 'invalid_params'),
+          ('reasoning', {'effort': 'extreme'}, now, 'invalid_params'),
+          ('compress', {'partial': true}, now, 'unsupported_control'),
+          ('rewind', {'target_message_id': -1}, now, 'invalid_params'),
+          ('rewind', {'target_message_id': 999}, now, 'invalid_params'),
+          ('reset', {'x': 1}, now, 'invalid_params'),
+          ('reset', {}, {'expected_generation': 1}, 'stale_generation'),
+        ]) {
+      final refused = await client.refusalOf(
+        'session.mutate',
+        lab.mutation(id, operation, payload, more),
+      );
+      expect(refused.reason, reason, reason: '$operation $payload: $refused');
+    }
+    expect(lab.phone.runtime.sessions.find(id)!.revision, before);
+  });
+}

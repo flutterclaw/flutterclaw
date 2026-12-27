@@ -1,0 +1,87 @@
+import 'package:fc_core/fc_core.dart';
+
+/// What `/v1/capabilities` answers. Only what really works is true, for the one
+/// who asks: a caller that may not approve is told that it cannot.
+JsonMap capabilities({required String model, required bool canApprove}) => {
+  'object': 'hermes.api_server.capabilities',
+  'platform': 'hermes-agent',
+  'model': model,
+  'auth': const {'type': 'bearer', 'required': true},
+  'runtime': const {
+    'mode': 'server_agent',
+    'tool_execution': 'server',
+    'split_runtime': false,
+    'description':
+        'FlutterClaw on a phone. The agent and its tools run on the phone.',
+  },
+  'features': {
+    'chat_completions': true,
+    'chat_completions_streaming': true,
+    'responses_api': true,
+    'responses_streaming': true,
+    'run_submission': true,
+    'runs_idempotency': const {
+      'supported': true,
+      'durable': true,
+      'retention_seconds': 86400,
+    },
+    'run_status': true,
+    'run_events_sse': true,
+    'run_stop': true,
+    'run_cancel': true,
+    'run_steer': true,
+    'run_if_busy': false,
+    'run_unknown_resolution': false,
+    'run_approval_response': canApprove,
+    'tool_progress_events': true,
+    'approval_events': canApprove,
+    'session_resources': true,
+    'session_chat': true,
+    'session_chat_streaming': true,
+    'session_fork': true,
+    'session_model_lock': false,
+    'model_options': true,
+    'reasoning_streaming': true,
+    'admin_config_rw': false,
+    'jobs_admin': false,
+    'memory_write_api': false,
+    'skills_api': true,
+    'audio_api': false,
+    'realtime_voice': false,
+    'session_continuity_header': 'X-Hermes-Session-Id',
+    'session_key_header': 'X-Hermes-Session-Key',
+    'cors': false,
+  },
+  'endpoints': {
+    for (final (name, method, path) in _endpoints)
+      if (canApprove || name != 'run_approval')
+        name: {'method': method, 'path': path},
+  },
+};
+
+const List<(String, String, String)> _endpoints = [
+  ('health', 'GET', '/health'),
+  ('health_detailed', 'GET', '/health/detailed'),
+  ('models', 'GET', '/v1/models'),
+  ('model_options', 'GET', '/api/model/options'),
+  ('chat_completions', 'POST', '/v1/chat/completions'),
+  ('responses', 'POST', '/v1/responses'),
+  ('runs', 'POST', '/v1/runs'),
+  ('run_status', 'GET', '/v1/runs/{run_id}'),
+  ('run_events', 'GET', '/v1/runs/{run_id}/events'),
+  ('run_approval', 'POST', '/v1/runs/{run_id}/approval'),
+  ('run_steer', 'POST', '/v1/runs/{run_id}/steer'),
+  ('run_stop', 'POST', '/v1/runs/{run_id}/stop'),
+  ('run_cancel', 'POST', '/v1/runs/{run_id}/cancel'),
+  ('skills', 'GET', '/v1/skills'),
+  ('toolsets', 'GET', '/v1/toolsets'),
+  ('sessions', 'GET', '/api/sessions'),
+  ('session_create', 'POST', '/api/sessions'),
+  ('session', 'GET', '/api/sessions/{session_id}'),
+  ('session_update', 'PATCH', '/api/sessions/{session_id}'),
+  ('session_delete', 'DELETE', '/api/sessions/{session_id}'),
+  ('session_messages', 'GET', '/api/sessions/{session_id}/messages'),
+  ('session_fork', 'POST', '/api/sessions/{session_id}/fork'),
+  ('session_chat', 'POST', '/api/sessions/{session_id}/chat'),
+  ('session_chat_stream', 'POST', '/api/sessions/{session_id}/chat/stream'),
+];

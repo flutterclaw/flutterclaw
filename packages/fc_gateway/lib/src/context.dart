@@ -7,6 +7,7 @@ import 'auth/setup_codes.dart';
 import 'auth/sign_in.dart';
 import 'auth/ticket_office.dart';
 import 'live_connections.dart';
+import 'openclaw/auth/pairing_desk.dart';
 import 'settings.dart';
 
 /// What the protocol modules share.
@@ -29,6 +30,10 @@ final class GatewayContext {
   final TicketOffice tickets;
   final SignInBroker signIns;
   final SetupCodeDesk setupCodes;
+
+  /// OpenClaw devices that wait for the owner's approval.
+  late final PairingDesk pairing = PairingDesk(clients, clock: clock);
+
   final LiveConnections connections;
   final Clock clock;
   final GatewaySettings Function() _settings;

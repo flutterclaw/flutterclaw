@@ -1,0 +1,166 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import 'media_paths.dart';
+
+/// Text of [message] as people see it, with a line for each file. Models put
+/// spaces and empty lines around what they say; people type them on purpose.
+String messageText(MessageRecord message) {
+  final text = message.displayText ?? message.text;
+  return withFileLines(message.role == 'assistant' ? text.trim() : text, [
+    for (final part in message.media) _fileLine(part),
+  ]);
+}
+
+/// [text] followed by [files], the way Hermes shows files of a message.
+String withFileLines(String text, List<String> files) => files.isEmpty
+    ? text
+    : text.isEmpty
+    ? files.join('\n')
+    : '$text\n\n${files.join('\n')}';
+
+String _fileLine(MediaPart part) =>
+    MediaPaths.reference(MediaPaths.ofPart(part), isImage: part.isImage);
+
+/// The kinds Hermes clients draw in a special way. Ours have the same names;
+/// the rest are plain messages to them.
+String? _displayKind(MessageRecord message) => switch (message.displayKind) {
+  'hidden' || 'compaction' => 'hidden',
+  final kind? when _sharedKinds.contains(kind) => kind,
+  _ => null,
+};
+
+const Set<String> _sharedKinds = {'steer', 'failed_turn'};
+
+/// Whether people are meant to see [message].
+bool isShown(MessageRecord message) => _displayKind(message) != 'hidden';
+
+JsonMap? _displayMetadata(MessageRecord message) {
+  final submission = message.submissionId;
+  return submission == null
+      ? null
+      : {'submission_id': submission, 'presentation': 'user'};
+}
+
+/// A stored message, as `session.resume` and `GET /api/sessions/{id}/messages`
+/// return it.
+JsonMap messageRow(MessageRecord message) => withoutNulls({
+  'id': message.id,
+  'row_id': message.id,
+  'role': message.role,
+  'content': messageText(message),
+  'timestamp': message.at.epochSeconds,
+  'tool_calls': message.toolCalls.isEmpty
+      ? null
+      : [
+          for (final call in message.toolCalls)
+            {
+              'id': call.id,
+              'type': 'function',
+              'function': {'name': call.name, 'arguments': call.argumentsJson},
+            },
+        ],
+  'tool_call_id': message.toolCallId,
+  'tool_name': message.toolName,
+  'reasoning': message.reasoning,
+  'finish_reason': message.finish,
+  'display_kind': _displayKind(message),
+  'display_metadata': _displayMetadata(message),
+  'active': message.isActive ? null : false,
+  'compacted': message.isCompacted ? true : null,
+});
+
+/// [messages] ready to draw: one row per bubble or tool call, without what
+/// people are not meant to see. Tool rows carry the arguments of their call,
+/// which is looked up in [earlier] and among the messages before them.
+List<JsonMap> displayRows(
+  Iterable<MessageRecord> messages, {
+  Iterable<MessageRecord> earlier = const [],
+}) {
+  final calls = <String, ToolCallPart>{
+    for (final message in earlier)
+      for (final call in message.toolCalls) call.id: call,
+  };
+  final rows = <JsonMap>[];
+  for (final message in messages) {
+    for (final call in message.toolCalls) {
+      calls[call.id] = call;
+    }
+    final row = message.role == 'tool'
+        ? _toolRow(message, calls[message.toolCallId])
+        : _bubbleRow(message);
+    if (row != null) rows.add(row);
+  }
+  return rows;
+}
+
+JsonMap? _bubbleRow(MessageRecord message) {
+  if (!isShown(message)) return null;
+  final text = messageText(message);
+  if (text.trim().isEmpty && (message.reasoning ?? '').isEmpty) return null;
+  return withoutNulls({
+    'role': message.role,
+    'text': text,
+    'timestamp': message.at.epochSeconds,
+    'row_id': message.id,
+    'reasoning': message.reasoning,
+    'display_kind': _displayKind(message),
+    'display_metadata': _displayMetadata(message),
+  });
+}
+
+/// Tools whose cards show the result, not only the call.
+const Set<String> _showsResult = {
+  'write_file',
+  'patch',
+  'skill_manage',
+  'clarify',
+};
+
+JsonMap _toolRow(MessageRecord message, ToolCallPart? call) {
+  final name = call?.name ?? message.toolName ?? 'tool';
+  final arguments = _argumentsOf(call);
+  return withoutNulls({
+    'role': 'tool',
+    'name': name,
+    'context': callContext(arguments),
+    'content': _showsResult.contains(name) ? message.text : null,
+    'tool_call_id': message.toolCallId,
+    'timestamp': message.at.epochSeconds,
+    'args': arguments.isEmpty ? null : arguments,
+  });
+}
+
+JsonMap _argumentsOf(ToolCallPart? call) => call == null
+    ? const {}
+    : tryDecodeJsonObject(call.argumentsJson) ?? const {};
+
+/// A preview of at most 80 characters: the argument that says most about the
+/// call.
+String callContext(JsonMap arguments) {
+  const telling = [
+    'command',
+    'path',
+    'query',
+    'url',
+    'question',
+    'text',
+    'name',
+    'goal',
+  ];
+  for (final key in telling) {
+    if (arguments[key] case final String value when value.trim().isNotEmpty) {
+      return _short(value);
+    }
+  }
+  return switch (arguments.values.whereType<String>().firstOrNull) {
+    final String value => _short(value),
+    null => '',
+  };
+}
+
+String _short(String text) {
+  final line = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return line.length <= 80 ? line : '${line.substring(0, 77)}...';
+}

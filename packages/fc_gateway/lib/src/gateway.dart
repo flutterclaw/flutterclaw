@@ -16,6 +16,7 @@ import 'auth/ticket_office.dart';
 import 'context.dart';
 import 'hermes/hermes_module.dart';
 import 'live_connections.dart';
+import 'openclaw/node/directory.dart';
 import 'openclaw/openclaw_module.dart';
 import 'server/guards.dart';
 import 'server/http_listener.dart';
@@ -113,7 +114,12 @@ final class ClawGateway {
   final List<StreamSubscription<void>> _subscriptions = [];
   GatewaySettings _settings = const GatewaySettings(reach: GatewayReach.off);
   GatewayStatus _status = const GatewayStatus();
+  bool _isSuspended = false;
   bool _closed = false;
+
+  /// The devices that joined as OpenClaw nodes, for the screen where the owner
+  /// approves and removes them.
+  NodeDirectory get nodes => _openClaw.hub.nodes;
 
   GatewayStatus get status => _status;
 
@@ -143,9 +149,12 @@ final class ClawGateway {
   /// Hermes, with the permissions of the owner.
   MessageSocket connectApp() {
     final pair = MessageSocketPair();
-    _hermes.serve(pair.server, Caller.app);
+    serveApp(pair.server);
     return pair.client;
   }
+
+  /// The same over a [socket] whose other end the app has already.
+  void serveApp(MessageSocket socket) => _hermes.serve(socket, Caller.app);
 
   /// Runs an HTTP request of the app without a network.
   Future<HttpReply> callFromApp(HttpCall call) async =>
@@ -155,9 +164,21 @@ final class ClawGateway {
   /// The phone joined or left a network.
   Future<void> networkChanged() => _changing.run(_listen);
 
+  /// The app is about to be frozen: closes the ports and hangs up on every
+  /// client but the app itself, who would otherwise wait for answers that cannot
+  /// come. [resumed] opens the same ports again.
+  ///
+  /// Completes when the clients know, after about two seconds at most. Until
+  /// then the app has to keep the system from freezing it.
+  Future<void> suspend() => _changing.run(() async {
+    _isSuspended = true;
+    await _listen();
+  });
+
   /// The app is back on the screen. iOS takes the ports of a suspended app away
   /// without telling it, so they are checked.
   Future<void> resumed() => _changing.run(() async {
+    _isSuspended = false;
     for (final listener in _listeners.values) {
       if (listener.boundPort != null && !await listener.isAlive()) {
         await listener.rebind();
@@ -195,33 +216,26 @@ final class ClawGateway {
     final wanted = GatewaySettings.of(_runtime.config);
     if (wanted == _settings) return;
     _settings = wanted;
-    // Names and origins are part of a listener, so it is made anew. Open
-    // connections are not affected.
+    await Future.wait([
+      for (final use in GatewayPort.values)
+        if (_listeners[use]?.port != _portOf(use))
+          ?_listeners.remove(use)?.close(),
+    ]);
     final hosts = HostRule(extra: wanted.allowedHosts);
     final origins = OriginRule(extra: wanted.allowedOrigins);
     for (final use in GatewayPort.values) {
       final port = _portOf(use);
-      final listener = _listeners[use];
-      if (listener != null) {
-        if (listener.port == port &&
-            listener.hosts.isSameAs(hosts) &&
-            listener.origins.isSameAs(origins)) {
-          continue;
-        }
-        _listeners.remove(use);
-        await listener.close();
-      }
       if (port == null) continue;
-      _listeners[use] = HttpListener(
+      final listener = _listeners[use] ??= HttpListener(
         name: use.name,
         port: port,
         modules: _modulesOf(use),
         hosts: hosts,
         origins: origins,
       );
-    }
-    if (wanted.reach != GatewayReach.network) {
-      context.connections.dropRemote();
+      listener
+        ..hosts = hosts
+        ..origins = origins;
     }
     await _listen();
   });
@@ -243,10 +257,11 @@ final class ClawGateway {
     },
   ];
 
-  /// Answers on the addresses the phone has now.
+  /// Answers on the addresses the phone has now, and hangs up on those who may
+  /// not reach it any more.
   Future<void> _listen() async {
     if (_closed) return;
-    final reach = _settings.reach;
+    final reach = _isSuspended ? GatewayReach.off : _settings.reach;
     var networks = const <LocalAddress>[];
     if (reach == GatewayReach.network) {
       try {
@@ -290,6 +305,11 @@ final class ClawGateway {
       networks: List.unmodifiable(networks),
     );
     if (!_changes.isClosed) _changes.add(_status);
+    if (reach == GatewayReach.network) return;
+    await Future.wait([
+      for (final listener in _listeners.values)
+        listener.hangUp(onlyRemote: reach == GatewayReach.loopback),
+    ]);
   }
 
   static String _explain(SocketException error, int port) {

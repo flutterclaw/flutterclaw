@@ -1,23 +1,41 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 
 import '../context.dart';
 import '../server/module.dart';
 import '../server/request.dart';
+import 'encode/hello.dart';
+import 'http.dart';
+import 'wire/connection.dart';
+import 'wire/hub.dart';
 
 /// Makes the phone an OpenClaw gateway: protocol 4 over a WebSocket on its own
 /// port, for the OpenClaw CLI, TUI, Control UI, mobile apps and nodes.
 final class OpenClawModule implements GatewayModule {
-  OpenClawModule(this._context);
+  OpenClawModule(GatewayContext context) : hub = OpenClawHub(context);
 
-  // ignore: unused_field, used by the protocol.
-  final GatewayContext _context;
-
-  @override
-  Future<HttpReply?> handle(GatewayRequest request) async => null;
+  final OpenClawHub hub;
 
   @override
-  Future<UpgradeDecision?> upgrade(GatewayRequest request) async => null;
+  FutureOr<HttpReply?> handle(GatewayRequest request) =>
+      openClawHttp(hub.context, request);
+
+  /// Clients connect to whatever path the user typed, mostly `/`.
+  @override
+  UpgradeDecision upgrade(GatewayRequest request) {
+    final origin = request.header('origin');
+    return AcceptUpgrade(
+      (socket) => OpenClawConnection(
+        hub,
+        socket,
+        origin: origin == null || origin.isEmpty ? null : origin,
+      ),
+      maxMessageBytes: WireLimits.message,
+      quotaBytes: WireLimits.beforeSignIn,
+    );
+  }
 
   @override
-  Future<void> close() async {}
+  Future<void> close() => hub.close();
 }

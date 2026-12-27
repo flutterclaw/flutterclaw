@@ -101,6 +101,10 @@ final class Authenticator {
     return _check(token, request.peer, allowPeers: true);
   }
 
+  /// Checks an access key or access token that came inside a message, as in
+  /// the OpenClaw protocol.
+  AuthResult ofToken(String token, Peer peer) => _check(token, peer);
+
   /// How long to wait before answering a failed attempt.
   Future<void> penalty(Peer peer) async {
     if (peer.isThisApp) return;

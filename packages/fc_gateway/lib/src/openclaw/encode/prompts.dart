@@ -1,0 +1,220 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../wire/prompt_ledger.dart';
+import 'messages.dart';
+
+/// Decisions of this protocol. It has none for "for this conversation".
+abstract final class Decision {
+  static const String once = 'allow-once';
+  static const String always = 'allow-always';
+  static const String deny = 'deny';
+
+  static ApprovalChoice? tryParse(String word) => switch (word) {
+    once => ApprovalChoice.once,
+    always => ApprovalChoice.always,
+    deny => ApprovalChoice.deny,
+    _ => null,
+  };
+
+  static String of(ApprovalChoice? choice) => switch (choice) {
+    ApprovalChoice.once || ApprovalChoice.session => once,
+    ApprovalChoice.always => always,
+    // Nobody answered, which means no.
+    ApprovalChoice.deny || null => deny,
+  };
+
+  /// What may be decided about [prompt]. No is always possible.
+  static List<String> allowedFor(ApprovalPrompt prompt) => [
+    if (prompt.choices.contains(ApprovalChoice.once)) once,
+    if (prompt.choices.contains(ApprovalChoice.always)) always,
+    deny,
+  ];
+}
+
+/// Where in the conversations a prompt belongs.
+typedef PromptPlace = ({String sessionKey, String? runId});
+
+/// `exec.approval.requested`, also for tools that are not commands: every
+/// client knows how to show it.
+JsonMap approvalRow(
+  ApprovalPrompt prompt, {
+  required PromptPlace place,
+  required Scrub scrub,
+}) => {
+  'approvalKind': 'exec',
+  'id': prompt.id,
+  'request': _request(prompt, place, scrub),
+  'createdAtMs': prompt.createdAt.millisecondsSinceEpoch,
+  'expiresAtMs': _expiry(prompt),
+};
+
+/// `exec.approval.resolved`.
+JsonMap approvalOutcome(
+  ApprovalPrompt prompt,
+  SettledPrompt settled, {
+  required PromptPlace place,
+  required Scrub scrub,
+}) => {
+  'id': prompt.id,
+  'decision': Decision.of(settled.choice),
+  'resolvedBy': settled.answeredBy,
+  'ts': settled.at.millisecondsSinceEpoch,
+  'request': _request(prompt, place, scrub),
+};
+
+/// The answer of `exec.approval.get`.
+JsonMap approvalDetails(ApprovalPrompt prompt, {required Scrub scrub}) => {
+  'id': prompt.id,
+  'commandText': scrub(prompt.action),
+  'commandPreview': null,
+  'allowedDecisions': Decision.allowedFor(prompt),
+  'host': 'gateway',
+  'nodeId': null,
+  'agentId': prompt.agentId,
+  'expiresAtMs': _expiry(prompt),
+};
+
+/// The form of `approval.get` and `approval.resolve`, which covers every kind
+/// of approval and also those that are over.
+JsonMap approvalSnapshot(
+  ApprovalPrompt prompt, {
+  required Scrub scrub,
+  SettledPrompt? settled,
+}) => {
+  'id': prompt.id,
+  'urlPath': '/approve/${Uri.encodeComponent(prompt.id)}',
+  'createdAtMs': prompt.createdAt.millisecondsSinceEpoch,
+  'expiresAtMs': _expiry(prompt),
+  'presentation': {
+    'kind': 'exec',
+    'commandText': scrub(prompt.action),
+    'warningText': _warning(prompt, scrub),
+    'host': 'gateway',
+    'agentId': prompt.agentId,
+    'allowedDecisions': Decision.allowedFor(prompt),
+  },
+  if (settled == null)
+    'status': 'pending'
+  else ...{
+    'resolvedAtMs': settled.at.millisecondsSinceEpoch,
+    ...switch ((settled.by, settled.choice)) {
+      (PromptSettledBy.timeout, _) => const {
+        'status': 'expired',
+        'reason': 'timeout',
+      },
+      (PromptSettledBy.stop, _) => const {
+        'status': 'cancelled',
+        'reason': 'run-aborted',
+      },
+      (_, null || ApprovalChoice.deny) => const {
+        'status': 'denied',
+        'decision': Decision.deny,
+        'reason': 'user',
+      },
+      (_, final choice) => {
+        'status': 'allowed',
+        'decision': Decision.of(choice),
+        'reason': 'user',
+      },
+    },
+  },
+};
+
+JsonMap _request(ApprovalPrompt prompt, PromptPlace place, Scrub scrub) {
+  final allowed = Decision.allowedFor(prompt);
+  return {
+    'command': scrub(prompt.action),
+    'cwd': null,
+    'host': 'gateway',
+    'ask': 'always',
+    'warningText': _warning(prompt, scrub),
+    'allowedDecisions': allowed,
+    if (!allowed.contains(Decision.always))
+      'unavailableDecisions': const [Decision.always],
+    'agentId': prompt.agentId,
+    'sessionKey': place.sessionKey,
+    'sessionId': prompt.sessionId,
+    'runId': place.runId,
+    'toolCallId': prompt.toolCallId,
+  };
+}
+
+String? _warning(ApprovalPrompt prompt, Scrub scrub) =>
+    prompt.explanation.isEmpty ? null : scrub(prompt.explanation);
+
+/// Clients need a time. One that waits for good is shown for a week.
+int _expiry(OpenPrompt prompt) =>
+    (prompt.deadline ?? prompt.createdAt.add(const Duration(days: 7)))
+        .millisecondsSinceEpoch;
+
+/// The record of a question: `question.requested`, and in lists.
+///
+/// Clients accept only simple words as ids, so the questions of a prompt are
+/// numbered.
+JsonMap questionRow(
+  ClarifyPrompt prompt, {
+  required PromptPlace place,
+  SettledPrompt? settled,
+}) => {
+  'id': prompt.id,
+  'questions': [
+    for (final (index, question) in prompt.questions.indexed)
+      {
+        'questionId': _questionId(index),
+        'header': '',
+        'question': question.text,
+        'options': [
+          for (final choice in question.choices) {'label': choice},
+        ],
+        if (question.allowsSeveral) 'multiSelect': true,
+        // An answer in own words is always possible.
+        'isOther': true,
+      },
+  ],
+  'agentId': prompt.agentId,
+  if (place.sessionKey.isNotEmpty) 'sessionKey': place.sessionKey,
+  'runId': ?place.runId,
+  'createdAtMs': prompt.createdAt.millisecondsSinceEpoch,
+  'expiresAtMs': _expiry(prompt),
+  if (settled == null) 'status': 'pending' else ..._questionEnd(settled),
+};
+
+/// `question.resolved`.
+JsonMap questionOutcome(SettledPrompt settled) => {
+  'id': settled.prompt.id,
+  ..._questionEnd(settled),
+};
+
+JsonMap _questionEnd(SettledPrompt settled) => {
+  'status': settled.isCancelled
+      ? 'cancelled'
+      : switch (settled.by) {
+          PromptSettledBy.answer => 'answered',
+          PromptSettledBy.timeout => 'expired',
+          PromptSettledBy.stop || PromptSettledBy.policy => 'cancelled',
+        },
+  if (settled.by == PromptSettledBy.answer && !settled.isCancelled)
+    // One given elsewhere is only in the chat.
+    'answers': {'answers': settled.answers ?? const <String, Object?>{}},
+  'resolvedBy': ?settled.answeredBy,
+};
+
+String _questionId(int index) => 'q${index + 1}';
+
+/// Answers by our own question ids, from [given] by those of [questionRow].
+/// Null when an answer is missing or one is for no question.
+Map<String, String>? readAnswers(
+  ClarifyPrompt prompt,
+  Map<String, List<String>> given,
+) {
+  if (given.length != prompt.questions.length) return null;
+  final answers = <String, String>{};
+  for (final (index, question) in prompt.questions.indexed) {
+    final values = given[_questionId(index)];
+    if (values == null || values.isEmpty) return null;
+    if (values.length > 1 && !question.allowsSeveral) return null;
+    answers[question.id] = values.join(', ');
+  }
+  return answers;
+}

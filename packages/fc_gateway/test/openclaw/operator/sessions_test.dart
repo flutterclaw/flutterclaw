@@ -1,0 +1,406 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
+import 'package:test/test.dart';
+
+import '../support_gwo.dart';
+
+void main() {
+  late Lab lab;
+  late ScriptedModel model;
+  late Wire wire;
+
+  setUp(() async {
+    lab = await Lab.open();
+    model = lab.phone.model;
+    wire = await lab.operator();
+  });
+
+  Future<void> say(String key, String text, {required String id}) async {
+    model.says('Re: $text');
+    await wire.call('chat.send', {
+      'sessionKey': key,
+      'message': text,
+      'idempotencyKey': id,
+    });
+    await wire.event('chat', (p) => p['runId'] == id && p['state'] == 'final');
+  }
+
+  List<JsonMap> rows(JsonMap list) =>
+      (list['sessions']! as List).cast<JsonMap>();
+
+  List<Object?> keys(JsonMap list) => [for (final r in rows(list)) r['key']];
+
+  Future<String> why(String method, Map<String, Object?> params) async =>
+      (await wire.refusal(method, params))['message']! as String;
+
+  test('conversations of every origin have a key', () async {
+    final runtime = lab.phone.runtime;
+    model
+      ..says('a')
+      ..says('b');
+    final app = await lab.phone.newSession(title: 'App chat');
+    await lab.phone.submit('hello', sessionId: app.id);
+    await lab.phone.newSession(
+      title: 'Group',
+      source: 'telegram',
+      key: 'agent:main:telegram:group:42',
+    );
+    final list = await wire.call('sessions.list');
+    expect(
+      keys(list),
+      unorderedEquals([
+        'agent:main:app:${app.id}',
+        'agent:main:telegram:group:42',
+      ]),
+    );
+    expect(list, containsPair('totalCount', 2));
+    expect(list, containsPair('limitApplied', 100));
+    expect(jsonEncode(list), isNot(contains(lab.phone.home)));
+    // The key works everywhere.
+    await say('agent:main:app:${app.id}', 'from outside', id: 'r1');
+    expect(
+      runtime.sessions
+          .messages(app.id, const MessageQuery())
+          .messages
+          .map((m) => m.text),
+      contains('from outside'),
+    );
+  });
+
+  test('sessions.list filters and pages', () async {
+    await say('one', 'cats', id: 'r1');
+    await say('two', 'dogs', id: 'r2');
+    await say('three', 'birds', id: 'r3');
+    await wire.call('sessions.patch', {'key': 'one', 'pinned': true});
+    final page = await wire.call('sessions.list', {'limit': 2});
+    expect(page, containsPair('count', 2));
+    expect(page, containsPair('nextOffset', 2));
+    expect(page, containsPair('hasMore', true));
+    final rest = await wire.call('sessions.list', {'limit': 2, 'offset': 2});
+    expect(rest, containsPair('nextOffset', null));
+    expect({...keys(page), ...keys(rest)}, hasLength(3));
+    Future<List<Object?>> found(Map<String, Object?> by) async =>
+        keys(await wire.call('sessions.list', by));
+    expect(await found({'pinned': true}), ['agent:main:one']);
+    expect(await found({'search': 'dogs'}), ['agent:main:two']);
+    expect(await found({'activeOnly': true}), isEmpty);
+    expect(await found({'archived': true}), isEmpty);
+    expect(await found({'projectId': 'p'}), isEmpty);
+    expect(await found({'activeMinutes': 5}), hasLength(3));
+  });
+
+  test('sessions.create starts one, with a message if there is one', () async {
+    final empty = await wire.call('sessions.create', {'label': 'Lab'});
+    expect(empty['key'], startsWith('agent:main:dashboard:'));
+    expect(empty['runStarted'], isFalse);
+    expect((empty['entry']! as JsonMap)['label'], 'Lab');
+    expect(empty['resolved'], contains('thinkingLevels'));
+
+    model.says('Hello.');
+    final params = {'message': 'hello', 'idempotencyKey': 'c1'};
+    final busy = await wire.call('sessions.create', params);
+    expect(busy, containsPair('runStarted', true));
+    expect(busy, containsPair('runId', 'c1'));
+    expect(busy, containsPair('status', 'started'));
+    final again = await wire.call('sessions.create', params);
+    expect(again['key'], busy['key']);
+    expect(again['status'], 'in_flight');
+
+    expect(
+      await why('sessions.create', {'worktree': true}),
+      'worktree is not supported',
+    );
+    expect(
+      await why('sessions.create', {'fork': true}),
+      'fork requires parentSessionKey',
+    );
+  });
+
+  test('sessions.patch changes a conversation or nothing', () async {
+    await say('main', 'hello', id: 'r1');
+    final session = lab.phone.runtime.sessions.findByKey('agent:main:main')!;
+    final reply = await wire.call('sessions.patch', {
+      'key': 'main',
+      'label': 'Renamed',
+      'pinned': true,
+      'unread': false,
+      'thinkingLevel': 'high',
+      'model': 'fake/other-model',
+    });
+    expect(reply['key'], 'agent:main:main');
+    expect(reply['entry'], containsPair('label', 'Renamed'));
+    expect(reply['resolved'], containsPair('model', 'other-model'));
+    final changed = lab.phone.runtime.sessions.find(session.id)!;
+    expect(changed.title, 'Renamed');
+    expect(changed.isPinned, isTrue);
+    expect(changed.isUnread, isFalse);
+    expect(changed.model, const ModelRef('fake', 'other-model'));
+
+    expect(
+      await why('sessions.patch', {'key': 'main', 'model': 'nope/none'}),
+      'Unknown provider "nope". Use /models to list providers.',
+    );
+    expect(
+      await why('sessions.patch', {
+        'key': 'main',
+        'label': 'Not kept',
+        'thinkingLevel': 'banana',
+      }),
+      startsWith('invalid thinkingLevel (use off|'),
+    );
+    expect(lab.phone.runtime.sessions.find(session.id)!.title, 'Renamed');
+    expect(
+      await why('sessions.patch', {'key': 'main', 'execAsk': 'off'}),
+      startsWith('execSecurity/execAsk are retired'),
+    );
+    expect(
+      await why('sessions.patch', {'key': 'main', 'archived': true}),
+      'expectedSessionId required for session lifecycle patch: '
+      'agent:main:main',
+    );
+    expect(
+      await why('sessions.patch', {'key': 'main', 'fastMode': true}),
+      'fastMode is not supported',
+    );
+    await wire.call('sessions.patch', {
+      'key': 'main',
+      'fastMode': null,
+      'model': null,
+      'archived': true,
+      'expectedSessionId': session.id,
+    });
+    final last = lab.phone.runtime.sessions.find(session.id)!;
+    expect(last.model, isNull);
+    expect(last.isArchived, isTrue);
+  });
+
+  test('a reset chat keeps its key and starts anew', () async {
+    await wire.call('sessions.subscribe');
+    // One without a key of its own, begun in the app.
+    model.says('a');
+    final app = await lab.phone.newSession();
+    await lab.phone.submit('hello', sessionId: app.id);
+    await wire.event('chat', (p) => p['state'] == 'final');
+    final key = 'agent:main:app:${app.id}';
+    final reply = await wire.call('sessions.reset', {'key': key});
+    expect(reply['key'], key);
+    final next = (reply['entry']! as JsonMap)['sessionId'];
+    expect(next, isNot(app.id));
+    final event = await wire.event(
+      'sessions.changed',
+      (p) => p['reason'] == 'reset',
+    );
+    expect(event['sessionKey'], key);
+    final history = await wire.call('chat.history', {'sessionKey': key});
+    expect(history['messages'], isEmpty);
+    expect(history['sessionId'], next);
+    // The one before can still be read by its id.
+    final before = await wire.call('chat.history', {
+      'sessionKey': key,
+      'sessionId': app.id,
+    });
+    expect(before['messages'], hasLength(2));
+    await say(key, 'again', id: 'r2');
+    expect(keys(await wire.call('sessions.list')), [key]);
+  });
+
+  test('sessions.delete spares the main chat', () async {
+    await wire.call('sessions.subscribe');
+    await say('old', 'hello', id: 'r1');
+    expect(await wire.call('sessions.delete', {'key': 'old'}), {
+      'ok': true,
+      'key': 'agent:main:old',
+      'deleted': true,
+      'archived': <Object?>[],
+    });
+    final event = await wire.event(
+      'sessions.changed',
+      (p) => p['reason'] == 'delete',
+    );
+    expect(event['sessionKey'], 'agent:main:old');
+    expect(
+      await wire.call('sessions.delete', {'key': 'old'}),
+      containsPair('deleted', false),
+    );
+    expect(
+      await why('sessions.delete', {'key': 'main'}),
+      'Cannot delete the main session (agent:main:main).',
+    );
+  });
+
+  test('sessions.compact says when there is nothing to do', () async {
+    expect(await wire.call('sessions.compact', {'key': 'main'}), {
+      'ok': true,
+      'key': 'agent:main:main',
+      'compacted': false,
+      'reason': 'No chat history to compact.',
+    });
+    expect(
+      await why('sessions.compact', {'key': 'main', 'maxLines': 5}),
+      'maxLines is not supported',
+    );
+  });
+
+  test('going back and branching off return the text to edit', () async {
+    await say('main', 'first', id: 'r1');
+    await say('main', 'second', id: 'r2');
+    final history = await wire.call('chat.history', {'sessionKey': 'main'});
+    final second = (history['messages']! as List).cast<JsonMap>()[2];
+    final entry = {
+      'sessionKey': 'main',
+      'entryId': (second['__openclaw']! as JsonMap)['id'],
+    };
+    final fork = await wire.call('sessions.fork', entry);
+    expect(fork['editorText'], 'second');
+    final copy = await wire.call('chat.history', {
+      'sessionKey': fork['sessionKey'],
+    });
+    expect(copy['messages'], hasLength(2));
+    expect(await wire.call('sessions.rewind', entry), {'editorText': 'second'});
+    final left = await wire.call('chat.history', {'sessionKey': 'main'});
+    expect(left['messages'], hasLength(2));
+    expect(
+      await why('sessions.rewind', entry),
+      'entryId must be a user message of the active branch',
+    );
+  });
+
+  test('previews, descriptions, search and lookups', () async {
+    await say('main', 'where are the penguins', id: 'r1');
+    final session = lab.phone.runtime.sessions.findByKey('agent:main:main')!;
+    final preview = await wire.call('sessions.preview', {
+      'keys': ['main', 'none', 'agent:ghost:main'],
+    });
+    final previews = (preview['previews']! as List).cast<JsonMap>();
+    expect(previews.map((p) => p['status']), ['ok', 'missing', 'missing']);
+    expect(previews.first['items'], [
+      {'role': 'user', 'text': 'where are the penguins'},
+      {'role': 'assistant', 'text': 'Re: where are the penguins'},
+    ]);
+
+    final described = await wire.call('sessions.describe', {'key': 'main'});
+    expect(described['session'], containsPair('sessionId', session.id));
+    expect(await wire.call('sessions.describe', {'key': 'none'}), {
+      'session': null,
+    });
+
+    final hits = await wire.call('sessions.search', {'query': 'penguins'});
+    final hit = (hits['results']! as List).cast<JsonMap>().first;
+    expect(hit['sessionKey'], 'agent:main:main');
+    expect(hit['messageId'], isA<String>());
+
+    final found = {'ok': true, 'key': 'agent:main:main', 'agentId': 'main'};
+    expect(await wire.call('sessions.resolve', {'key': 'main'}), found);
+    expect(
+      await wire.call('sessions.resolve', {'sessionId': session.id}),
+      found,
+    );
+    expect(
+      await why('sessions.resolve', {'key': 'none'}),
+      'No session found: none',
+    );
+    expect(
+      await why('sessions.resolve', {'label': 'none'}),
+      'No session found with label: none',
+    );
+  });
+
+  test('sessions.abort works by key and by run', () async {
+    final gate = model.waits();
+    await wire.call('sessions.send', {
+      'key': (await wire.call('sessions.create'))['key'],
+      'message': 'wait',
+      'idempotencyKey': 'r1',
+    });
+    await gate.reached;
+    expect(await wire.call('sessions.abort', {'runId': 'r1'}), {
+      'ok': true,
+      'abortedRunId': 'r1',
+      'status': 'aborted',
+    });
+    expect(await wire.call('sessions.abort', {'key': 'main'}), {
+      'ok': true,
+      'abortedRunId': null,
+      'status': 'no-active-run',
+    });
+    expect(
+      await why('sessions.send', {'key': 'none', 'message': 'x'}),
+      'No session found: agent:main:none',
+    );
+  });
+
+  test('a subscription brings the history along', () async {
+    await say('main', 'hello', id: 'r1');
+    final other = await lab.operator(seed: 2);
+    final reply = await other.call('sessions.messages.subscribe', {
+      'key': 'main',
+      'includeApprovals': true,
+      'initialHistory': {'limit': 1},
+    });
+    expect(reply, containsPair('subscribed', true));
+    expect(reply, containsPair('key', 'agent:main:main'));
+    expect((reply['approvalReplay']! as JsonMap)['approvals'], isEmpty);
+    final history = reply['initialHistory']! as JsonMap;
+    expect(history['ok'], isTrue);
+    final page = history['payload']! as JsonMap;
+    expect(page['messages'], hasLength(1));
+    expect(page['totalMessages'], 2);
+
+    await say('main', 'again', id: 'r2');
+    final first = await other.event('session.message');
+    expect(first['messageSeq'], 3);
+    expect(first['sessionKey'], 'agent:main:main');
+    expect(await other.call('sessions.messages.unsubscribe', {'key': 'main'}), {
+      'subscribed': false,
+      'key': 'agent:main:main',
+    });
+    final before = other.eventsOf('session.message').length;
+    await say('main', 'and again', id: 'r3');
+    await other.event(
+      'chat',
+      (p) => p['runId'] == 'r3' && p['state'] == 'final',
+    );
+    expect(other.eventsOf('session.message'), hasLength(before));
+  });
+
+  test('changes made in the app are announced', () async {
+    await wire.call('sessions.subscribe');
+    final session = await lab.phone.newSession();
+    await lab.phone.runtime.sessions.mutate(
+      SessionMutation(
+        sessionId: session.id,
+        requestId: 'x',
+        change: const ChangeListing(title: 'Holiday'),
+      ),
+      by: Principal.owner,
+    );
+    final event = await wire.event(
+      'sessions.changed',
+      (p) => p['reason'] == 'patch',
+    );
+    expect(event['label'], 'Holiday');
+    expect(event['session'], containsPair('label', 'Holiday'));
+  });
+
+  test('changing needs the right to administer', () async {
+    final writer = await lab.operator(
+      seed: 2,
+      scopes: const ['operator.read', 'operator.write'],
+    );
+    for (final (method, params) in [
+      ('sessions.reset', {'key': 'x'}),
+      ('sessions.delete', {'key': 'x'}),
+      ('sessions.compact', {'key': 'x'}),
+    ]) {
+      final error = await writer.refusal(method, params);
+      expect(error['message'], 'missing scope: operator.admin');
+    }
+    final reader = await lab.operator(seed: 3, scopes: const ['operator.read']);
+    final error = await reader.refusal('sessions.patch', {'key': 'x'});
+    expect(error['message'], 'missing scope: operator.write');
+  });
+}

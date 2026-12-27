@@ -1,0 +1,64 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+
+/// Why a turn failed, in the words Hermes clients translate and act on.
+String failureCode(LlmFailure failure) => switch (failure) {
+  LlmFailure.auth => 'auth',
+  LlmFailure.authPermanent => 'auth_permanent',
+  LlmFailure.billing => 'billing',
+  LlmFailure.rateLimit => 'rate_limit',
+  LlmFailure.upstreamRateLimit => 'upstream_rate_limit',
+  LlmFailure.upstreamBlocked => 'upstream_blocked',
+  LlmFailure.regionBlocked => 'region_blocked',
+  LlmFailure.overloaded => 'overloaded',
+  LlmFailure.serverError => 'server_error',
+  LlmFailure.timeout || LlmFailure.network => 'timeout',
+  LlmFailure.tls => 'ssl_cert_verification',
+  LlmFailure.contextOverflow => 'context_overflow',
+  LlmFailure.payloadTooLarge => 'payload_too_large',
+  LlmFailure.imageTooLarge => 'image_too_large',
+  LlmFailure.imageCorrupt => 'image_corrupt',
+  LlmFailure.modelNotFound => 'model_not_found',
+  LlmFailure.modelEntitlement => 'model_entitlement',
+  LlmFailure.dataPolicy => 'data_policy_denied',
+  LlmFailure.contentPolicy => 'content_policy_blocked',
+  LlmFailure.formatError || LlmFailure.replayInvalid => 'format_error',
+  LlmFailure.reasoningMandatory => 'reasoning_mandatory',
+  LlmFailure.incompleteResponse => 'incomplete_response',
+  LlmFailure.notConfigured => 'auth',
+  LlmFailure.cancelled || LlmFailure.unknown => 'unknown',
+};
+
+/// Sending the same again would fail the same way.
+const Set<String> _isFinal = {
+  'auth',
+  'auth_permanent',
+  'billing',
+  'content_policy_blocked',
+  'data_policy_denied',
+  'model_not_found',
+  'format_error',
+  'ssl_cert_verification',
+  'context_overflow',
+  'upstream_blocked',
+  'region_blocked',
+};
+
+/// Which part failed, so that clients offer the settings that help.
+JsonMap errorSurface(LlmException failure, {ModelRef? model}) {
+  final code = failureCode(failure.failure);
+  final provider = failure.provider ?? model?.provider;
+  final name = failure.model ?? model?.model;
+  return {
+    'layer': switch (code) {
+      'auth' || 'auth_permanent' => 'auth',
+      'billing' => 'billing',
+      _ => 'provider',
+    },
+    'code': code,
+    'retryable': !_isFinal.contains(code),
+    'provider': ?provider,
+    'model': ?name,
+    'provider_label': ?provider,
+  };
+}

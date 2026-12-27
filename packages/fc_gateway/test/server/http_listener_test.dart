@@ -534,7 +534,11 @@ void main() {
       );
       final server = await serverSide;
       final watch = Stopwatch()..start();
-      await server.close(1001, 'bye');
+      final closed = server.close(1001, 'bye');
+      // The module hears the end at once.
+      await server.messages.drain<void>();
+      expect(watch.elapsed, lessThan(const Duration(milliseconds: 1500)));
+      await closed;
       expect(watch.elapsed, lessThan(const Duration(milliseconds: 2500)));
       expect((await server.done).code, 1001);
       raw.destroy();

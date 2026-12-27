@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fc_core/fc_core.dart';
 
 import '../auth/authenticator.dart';
@@ -9,7 +7,13 @@ import '../server/module.dart';
 import '../server/request.dart';
 import '../server/route_table.dart';
 import 'auth_routes.dart';
+import 'methods/attachments.dart';
+import 'methods/catalog.dart';
+import 'methods/session_methods.dart';
 import 'replies.dart';
+import 'rest/rest_routes.dart';
+import 'wire/hermes_hub.dart';
+import 'wire/method_table.dart';
 
 /// Makes the phone a Hermes gateway: the REST surface under `/api`, the sign-in
 /// pages, and the `hermes-gateway-v1` protocol on `/api/ws`.
@@ -18,13 +22,26 @@ final class HermesModule implements GatewayModule {
     HermesAuthRoutes(_context)
       ..addPublic(_public)
       ..addPrivate(_private, _callerOf);
+    addHermesRestRoutes(
+      _context,
+      public: _public,
+      private: _private,
+      callerOf: _callerOf,
+    );
+    addCatalogMethods(_methods);
+    addSessionMethods(_methods, questions: () => _hub.questions);
   }
 
   static const String _socketPath = '/api/ws';
 
+  /// A file of the largest size, in base64, and the request around it.
+  static const int _maxMessageBytes = maxUploadBytes ~/ 3 * 4 + (1 << 16);
+
   final GatewayContext _context;
   final RouteTable _public = RouteTable();
   final RouteTable _private = RouteTable();
+  late final MethodTable _methods = MethodTable(_context);
+  late final HermesHub _hub = HermesHub(_context, _methods);
 
   /// Who sent the request that is being handled. Private routes always have an
   /// entry.
@@ -67,17 +84,26 @@ final class HermesModule implements GatewayModule {
       return RefuseUpgrade(HttpReply(403));
     }
     return AcceptUpgrade(
-      (socket) => serve(socket, auth.caller, peer: request.peer),
+      (socket) => serve(
+        socket,
+        auth.caller,
+        peer: request.peer,
+        profile: request.uri.queryParameters['profile'],
+      ),
       protocol: auth.protocol,
+      maxMessageBytes: _maxMessageBytes,
     );
   }
 
   /// Speaks the protocol with a client that has signed in. The app uses this
-  /// directly, over a socket in memory.
-  void serve(MessageSocket socket, Caller caller, {Peer peer = Peer.thisApp}) {
-    // TODO(hermes): the connection.
-    unawaited(socket.close(1011, 'not implemented'));
-  }
+  /// directly, over a socket in memory. [profile] names the agent the client
+  /// works with, unless a request names another one.
+  void serve(
+    MessageSocket socket,
+    Caller caller, {
+    Peer peer = Peer.thisApp,
+    String? profile,
+  }) => _hub.connect(socket, caller, peer: peer, profile: profile);
 
   static HttpReply _methodNotAllowed(MethodNotAllowed found) => HttpReply.json(
     const {'detail': 'Method Not Allowed'},
@@ -86,5 +112,5 @@ final class HermesModule implements GatewayModule {
   );
 
   @override
-  Future<void> close() async {}
+  Future<void> close() async => _hub.close();
 }

@@ -1,0 +1,154 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import 'api_call.dart';
+import 'api_turn.dart';
+import 'delta_joiner.dart';
+import 'path_scrubber.dart';
+import 'run_book.dart';
+import 'session_rows.dart';
+import 'sse_body.dart';
+import 'turn_frames.dart';
+import 'turn_result.dart';
+
+/// The events of `/api/sessions/{id}/chat/stream`.
+final class SessionStream {
+  SessionStream(
+    this._body,
+    this._run, {
+    required this._runtime,
+    required this._clock,
+    required this._sessionId,
+    required this._canApprove,
+  }) : _scrub = PathScrubber(_runtime),
+       _messageId = 'msg_${newUuidHex()}' {
+    _text = DeltaJoiner(
+      (delta) =>
+          _send('assistant.delta', {'message_id': _messageId, 'delta': delta}),
+    );
+  }
+
+  final SseBody _body;
+  final Run _run;
+  final ClawRuntime _runtime;
+  final Clock _clock;
+  final String _sessionId;
+  final bool _canApprove;
+  final PathScrubber _scrub;
+  final String _messageId;
+  late final DeltaJoiner _text;
+  int _seq = 0;
+
+  /// Sends the opening events and follows [turn] to its end.
+  void follow(ApiTurn turn, {required String asked, ModelRef? model}) {
+    _send('run.started', {
+      'user_message': {'role': 'user', 'content': asked},
+      'runtime': runtimeBlock(model),
+    });
+    _send('message.started', {
+      'message': {'id': _messageId, 'role': 'assistant'},
+    });
+    turn.listen(_on);
+    turn.result.then(_end);
+  }
+
+  void _on(RuntimeEvent event) {
+    switch (event) {
+      case TextStreamed():
+        _text.add(_scrub.text(event.text), segment: event.segment);
+      case ReasoningStreamed():
+        _send('tool.progress', {
+          'message_id': _messageId,
+          'tool_name': '_thinking',
+          'delta': _scrub.text(event.text),
+        });
+      case SegmentSealed() when event.text.trim().isNotEmpty:
+        _send('assistant.commentary', {
+          'message_id': _messageId,
+          'text': _scrub.text(event.text.trim()),
+          'already_streamed': true,
+        });
+      case ToolStarted():
+        _send('tool.started', {
+          'message_id': _messageId,
+          'tool_name': event.toolName,
+          'preview': _scrub.text(event.summary),
+          'args': _scrub.json(event.arguments),
+          'tool_call_id': event.callId,
+        });
+      case ToolCompleted():
+        _send(event.result.isError ? 'tool.failed' : 'tool.completed', {
+          'message_id': _messageId,
+          'tool_name': event.toolName,
+          'preview': null,
+          'args': null,
+          'tool_call_id': event.callId,
+        });
+      case PromptOpened(prompt: final ApprovalPrompt prompt) when _canApprove:
+        _run.promptIds.add(prompt.id);
+        _send('approval.request', {
+          ...pendingApproval(prompt, scrub: _scrub),
+          'message_id': _messageId,
+        });
+      default:
+    }
+  }
+
+  void _end(TurnResult result) {
+    final flags = outcomeFlags(result);
+    final model = runtimeBlock(result.model);
+    if (result.outcome == TurnOutcome.failed) {
+      _send('error', {'message': turnErrorText(result)});
+    } else {
+      _send('assistant.completed', {
+        'message_id': _messageId,
+        'content': replyText(result, _scrub),
+        ...flags,
+        'runtime': model,
+      });
+      final admission = _runtime.prompts.find(_run.admissionId);
+      _send(
+        result.outcome == TurnOutcome.completed
+            ? 'run.completed'
+            : 'run.cancelled',
+        {
+          'message_id': _messageId,
+          ...flags,
+          'messages': admission == null
+              ? const <Object?>[]
+              : [
+                  for (final message in turnMessages(_runtime, admission))
+                    if (message.displayKind != 'hidden')
+                      messageRow(message, _scrub),
+                ],
+          'usage': usageBlock(result.usage),
+          'runtime': model,
+        },
+      );
+    }
+    _send('done', {});
+    _run.updatedAt = _clock.now();
+    _text.dispose();
+    _body.close();
+  }
+
+  void _send(String name, JsonMap fields) {
+    if (name != 'assistant.delta') _text.flush();
+    _run.lastEvent = name;
+    _body.add(
+      encodeSse(
+        jsonEncode({
+          ...fields,
+          'session_id': _sessionId,
+          'run_id': _run.runId,
+          'seq': ++_seq,
+          'ts': unixSeconds(_clock.now()),
+        }),
+        event: name,
+      ),
+    );
+  }
+}

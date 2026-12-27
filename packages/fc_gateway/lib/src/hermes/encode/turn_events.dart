@@ -1,0 +1,201 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import 'media_paths.dart';
+import 'message_rows.dart';
+import 'turn_errors.dart';
+
+/// A prompt longer than this is not repeated in `message.start`; clients read
+/// it from the transcript.
+const int maxPromptEcho = 65536;
+
+/// More of a tool's arguments or result than this stays in the transcript.
+const int maxToolText = 64 << 10;
+
+/// `message.start`. A turn nobody typed shows no message.
+JsonMap startPayload(TurnStarted turn) {
+  if (turn.isHidden) return {'turn_id': turn.turnId};
+  final isLong = turn.text.length > maxPromptEcho;
+  return {
+    'user_submission_id': turn.submissionId,
+    'user_text': isLong ? '' : turn.text,
+    if (isLong) 'user_prompt_deferred': true,
+    if (turn.attachments.isNotEmpty)
+      'user_attachment_refs': [
+        for (final file in turn.attachments)
+          MediaPaths.reference(
+            MediaPaths.ofAttachment(file),
+            isImage: file.mimeType.startsWith('image/'),
+          ),
+      ],
+    'turn_id': turn.turnId,
+  };
+}
+
+/// `message.interim`: a piece of the reply that will not change any more, in
+/// the words that are stored of it.
+JsonMap interimPayload(SegmentSealed sealed) => {
+  'text': sealed.text.trim(),
+  'already_streamed': true,
+  'turn_id': sealed.turnId,
+  'segment': sealed.segment,
+};
+
+/// `tool.start`.
+JsonMap toolStartPayload(ToolStarted call) => _toolCall(
+  callId: call.callId,
+  name: call.toolName,
+  arguments: call.arguments,
+  fallback: call.summary,
+);
+
+/// `tool.complete`.
+JsonMap toolCompletePayload(ToolCompleted call) {
+  final diff = call.result.data['diff'];
+  final image = call.result.media.where((part) => part.isImage).firstOrNull;
+  return {
+    ..._toolCall(
+      callId: call.callId,
+      name: call.toolName,
+      arguments: call.arguments,
+    ),
+    'is_error': call.result.isError,
+    'result': _boundedResult(call.result),
+    'duration_s': call.duration.inMicroseconds / Duration.microsecondsPerSecond,
+    'inline_diff': diff is String ? _cut(diff, maxToolText) : null,
+    'image_path': image == null ? null : MediaPaths.ofPart(image),
+    'summary': ?call.result.summary,
+  };
+}
+
+JsonMap _toolCall({
+  required String callId,
+  required String name,
+  required JsonMap arguments,
+  String fallback = '',
+}) {
+  final context = callContext(arguments);
+  return {
+    'tool_id': callId,
+    'name': name,
+    'context': context.isEmpty ? fallback : context,
+    'tool_call_id': callId,
+    'tool_name': name,
+    'args': _boundedArguments(arguments),
+  };
+}
+
+/// Keeps what an editor needs, such as the path, when a file's text is large.
+JsonMap _boundedArguments(JsonMap arguments) {
+  if (canonicalJson(arguments).length <= maxToolText) return arguments;
+  final kept = <String, Object?>{};
+  var left = maxToolText ~/ 2;
+  for (final MapEntry(:key, :value) in arguments.entries.take(64)) {
+    if (left <= 0) break;
+    final text = value is String ? value : canonicalJson(value);
+    final part = _cut(text, left < 4096 ? left : 4096);
+    kept[_cut(key, 256)] = part;
+    left -= part.length + key.length;
+  }
+  return kept;
+}
+
+String _boundedResult(ToolResult result) => result.text.length <= maxToolText
+    ? result.text
+    : canonicalJson({
+        result.isError ? 'error' : 'output': _cut(
+          result.text,
+          maxToolText ~/ 2,
+        ),
+        'truncated': true,
+      });
+
+/// Never cuts a character in half.
+String _cut(String text, int limit) {
+  if (text.length <= limit) return text;
+  final end = limit > 0 && (text.codeUnitAt(limit - 1) & 0xfc00) == 0xd800
+      ? limit - 1
+      : limit;
+  return text.substring(0, end);
+}
+
+/// `message.complete` of a turn. [usage] is the row of the whole session.
+JsonMap completePayload(TurnCompleted turn, {required JsonMap usage}) {
+  final failure = turn.failure;
+  final text = withFileLines(_finalText(turn), [
+    for (final part in turn.media)
+      MediaPaths.reference(MediaPaths.ofPart(part), isImage: part.isImage),
+  ]);
+  return {
+    'text': text,
+    'content': text,
+    if (turn.reasoning.isNotEmpty) 'reasoning': turn.reasoning,
+    // Clients leave the text where they show it already.
+    if (turn.repeatsSegment && text.isNotEmpty) ...{
+      'response_previewed': true,
+      'response_reused': true,
+    },
+    'admission_id': turn.admissionId,
+    'outcome': switch (turn.status) {
+      TurnStatus.complete => 'completed',
+      TurnStatus.interrupted => 'cancelled',
+      TurnStatus.error => 'failed',
+    },
+    'status': turn.status.name,
+    if (failure != null) ...{
+      'error': failure.message,
+      'error_surface': errorSurface(failure, model: turn.model),
+      'failure_reason': failureCode(failure.failure),
+      if (failure.partialText.isNotEmpty) 'partial': true,
+    },
+    'usage': usage,
+    'persisted_turn': {
+      'row_ids': turn.messageIds,
+      'complete': turn.status == TurnStatus.complete,
+      'user_row_id': turn.userMessageId,
+      'user_row_ids': [?turn.userMessageId],
+      'final_assistant_row_id': ?turn.replyMessageId,
+      'submission_id': turn.submissionId,
+    },
+  };
+}
+
+/// A failed turn ends with the explanation, after what was already written.
+String _finalText(TurnCompleted turn) => switch (turn.failure) {
+  final LlmException failure when turn.status == TurnStatus.error =>
+    turn.text.trim().isEmpty
+        ? failure.message
+        : '${turn.text.trim()}\n\n${failure.message}',
+  _ => turn.text.trim(),
+};
+
+/// `message.complete` of a prompt that was taken back before it started.
+JsonMap cancelledPayload(String admissionId) => {
+  'text': '',
+  'content': '',
+  'admission_id': admissionId,
+  'outcome': 'cancelled',
+};
+
+/// Name of the event for a change of a subagent, and its payload.
+(String, JsonMap) subagentEvent(SubagentChanged change, {required bool isNew}) {
+  final isOver = !const {'queued', 'running'}.contains(change.status);
+  return (
+    isOver
+        ? 'subagent.complete'
+        : isNew
+        ? 'subagent.start'
+        : 'subagent.progress',
+    {
+      'goal': change.goal,
+      'task_count': 1,
+      'task_index': 0,
+      // Clients ask about a helper by the id of its session.
+      'subagent_id': change.childSessionId ?? change.subagentId,
+      'child_session_id': ?change.childSessionId,
+      'status': change.status,
+      if (change.text case final text?) 'summary': _cut(text, maxToolText),
+    },
+  );
+}

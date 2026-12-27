@@ -26,9 +26,6 @@ abstract interface class LiveConnection {
   /// Ends the connection because its client lost its access. The client must
   /// be told so in the way its protocol foresees, or it reconnects for ever.
   void signOut();
-
-  /// Ends the connection for another reason. The client may come back.
-  void drop();
 }
 
 /// Every open connection of the gateway.
@@ -63,14 +60,6 @@ final class LiveConnections {
   void signOut(String clientId) {
     for (final connection in [..._all.values]) {
       if (connection.caller?.id == clientId) connection.signOut();
-    }
-  }
-
-  /// Drops the connections from other machines, because the owner no longer
-  /// lets them reach the phone.
-  void dropRemote() {
-    for (final connection in [..._all.values]) {
-      if (!connection.isLocal) connection.drop();
     }
   }
 

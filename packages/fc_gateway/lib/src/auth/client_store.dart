@@ -248,6 +248,12 @@ final class ClientStore {
     });
   }
 
+  /// Ends what a device may do in one role. The other role keeps working.
+  void revokeDeviceToken(String clientId, {required bool asNode}) => _db.run(
+    'DELETE FROM tokens WHERE client_id = ? AND purpose = ?',
+    [clientId, (asNode ? TokenPurpose.node : TokenPurpose.operator).name],
+  );
+
   // ---------------------------------------------------------------------------
   // Use
 

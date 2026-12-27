@@ -33,10 +33,6 @@ final class HostRule {
 
   final Set<String> _extra;
 
-  /// Whether both let the same names in.
-  bool isSameAs(HostRule other) =>
-      _extra.length == other._extra.length && _extra.containsAll(other._extra);
-
   bool allows(String? authority) {
     final host = hostOf(authority);
     if (host == null) return false;
@@ -59,10 +55,6 @@ final class OriginRule {
 
   final Set<String> _extra;
 
-  /// Whether both let the same pages in.
-  bool isSameAs(OriginRule other) =>
-      _extra.length == other._extra.length && _extra.containsAll(other._extra);
-
   bool allows(String? origin, {required String? host}) {
     if (origin == null || origin.isEmpty || origin == 'null') return true;
     final normal = _normalize(origin);
@@ -78,12 +70,12 @@ final class OriginRule {
     return own != null && own.host == uri.host && own.port == uri.port;
   }
 
-  /// `scheme://host:port` of a web origin, or null for anything else.
+  /// A web origin as browsers write it, or null for anything else.
   static String? _normalize(String origin) {
     final uri = Uri.tryParse(origin.trim());
     if (uri == null || uri.host.isEmpty) return null;
     if (uri.scheme != 'http' && uri.scheme != 'https') return null;
-    return '${uri.scheme}://${uri.host.toLowerCase()}:${uri.port}';
+    return uri.origin;
   }
 }
 

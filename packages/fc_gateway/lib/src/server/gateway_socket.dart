@@ -25,6 +25,7 @@ final class GatewaySocket implements MessageSocket {
         unawaited(close(1009, 'preauth payload too large'));
     _subscription = _socket.listen(
       (Object? frame) {
+        if (_closing != null) return;
         switch (frame) {
           case final String text:
             _incoming.add(text);
@@ -169,12 +170,24 @@ final class GatewaySocket implements MessageSocket {
     }
   }
 
+  /// Ends [messages] at once, and completes when the client has heard it or did
+  /// not listen for two seconds.
   @override
   Future<void> close([int code = 1000, String reason = '']) async {
     if (_done.isCompleted) return;
     if (_closing == null) {
       _closing = SocketClose(code, reason);
-      unawaited(_socket.close(code, _fit(reason)));
+      unawaited(_incoming.close());
+      // dart:io refuses to send "service restart" and "try again later", which
+      // tell a client to come back. The wire puts them in.
+      final isRefused = code >= 1012 && code <= 1014;
+      if (isRefused) _wire.closeCode = code;
+      unawaited(
+        _socket.close(
+          isRefused ? WebSocketStatus.goingAway : code,
+          _fit(reason),
+        ),
+      );
     }
     // A peer that vanished never answers the close frame. dart:io gives up
     // after five seconds; do not make callers wait for that.
@@ -224,6 +237,10 @@ final class _MeteredSocket extends SocketWrapper {
   /// Bytes handed to the operating system so far.
   int flushed = 0;
 
+  /// Replaces the code in the close frame this side sends.
+  int? closeCode;
+  bool _isCloseHeader = false;
+
   @override
   StreamSubscription<Uint8List> listen(
     void Function(Uint8List event)? onData, {
@@ -255,9 +272,20 @@ final class _MeteredSocket extends SocketWrapper {
   Future<Object?> addStream(Stream<List<int>> stream) => inner.addStream(
     stream.map((chunk) {
       flushed += chunk.length;
-      return chunk;
+      return closeCode == null ? chunk : _withCloseCode(chunk);
     }),
   );
+
+  /// The header of a frame and its content come one after the other. No text
+  /// starts with the byte of a close frame, so none is taken for one.
+  List<int> _withCloseCode(List<int> chunk) {
+    if (_isCloseHeader && chunk.length >= 2) {
+      _isCloseHeader = false;
+      return [closeCode! >> 8, closeCode! & 0xff, ...chunk.skip(2)];
+    }
+    _isCloseHeader = chunk.length == 2 && chunk.first == 0x88;
+    return chunk;
+  }
 
   @override
   void add(List<int> data) {

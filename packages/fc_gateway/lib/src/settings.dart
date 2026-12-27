@@ -59,10 +59,10 @@ final class GatewaySettings {
 
   final GatewayReach reach;
 
-  /// 9120 is the usual port of a Hermes gateway and 18789 that of an OpenClaw
-  /// one. Both ports serve both protocols; 0 picks a free one.
+  /// For clients of Hermes, whose gateway usually has 9120. 0 picks a free one.
   final int port;
 
+  /// For clients of OpenClaw, whose gateway usually has 18789.
   final int openClawPort;
 
   /// Null while the API server is off, which is the default.

@@ -6,12 +6,12 @@ import 'dart:typed_data';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
+import 'gate.dart';
 import 'gateway_socket.dart';
 import 'guards.dart';
 import 'module.dart';
 import 'network.dart';
 import 'request.dart';
-import 'socket_wrapper.dart';
 
 final Logger _log = Logger('fc.gateway.http');
 
@@ -32,19 +32,21 @@ final class HttpListener {
   /// For logs and the settings screen.
   final String name;
 
-  /// Requested port; 0 picks a free one. See [boundPort].
+  /// Requested port; 0 picks a free one and stays with it. See [boundPort].
   final int port;
   final List<GatewayModule> _modules;
-  final HostRule hosts;
-  final OriginRule origins;
 
-  final _Gate _gate = _Gate();
+  /// May change at any time. Whoever is connected already stays.
+  HostRule hosts;
+  OriginRule origins;
+
+  final Gate _gate = Gate();
   HttpServer? _server;
   Timer? _reaper;
   bool _closed = false;
 
-  /// Ends the responses that are being streamed.
-  final Set<void Function()> _streams = {};
+  /// Open WebSockets, whether their clients have signed in or not.
+  final Set<GatewaySocket> _sockets = {};
 
   /// The port in use, or null while not listening.
   int? get boundPort => _gate.isBound ? _gate.port : null;
@@ -55,7 +57,7 @@ final class HttpListener {
   int get connectionCount => _gate.connectionCount;
 
   /// Makes the listener answer on exactly [wanted]. Existing connections of an
-  /// address that is no longer wanted stay until they end by themselves.
+  /// address that is no longer wanted stay; see [hangUp].
   ///
   /// Returns the addresses that could not be used, with the reason.
   Future<Map<InternetAddress, SocketException>> listenOn(
@@ -101,16 +103,30 @@ final class HttpListener {
     return listenOn(addresses);
   }
 
-  /// Stops listening. Requests in progress are cut off; WebSockets belong to
-  /// their modules.
+  /// Ends the connections that came in through this port, or only those from
+  /// other machines. WebSockets are closed with the code for a restart, which
+  /// makes their clients come back; requests in progress are cut off.
+  ///
+  /// Completes when the clients have heard it, after two seconds at most.
+  Future<void> hangUp({bool onlyRemote = false}) async {
+    await Future.wait([
+      for (final socket in [..._sockets])
+        if (!onlyRemote || !socket.peer.isLoopback) _dismiss(socket),
+    ]);
+    _gate.cutOff(onlyRemote: onlyRemote);
+  }
+
+  /// What servers of both protocols say when they stop.
+  static Future<void> _dismiss(GatewaySocket socket) =>
+      socket.close(1012, 'service restart');
+
+  /// Closes the port for good, and hangs up on everybody.
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
     _reaper?.cancel();
-    for (final end in [..._streams]) {
-      end();
-    }
     await _gate.unbindAll();
+    await hangUp();
     await _server?.close(force: true);
   }
 
@@ -251,11 +267,14 @@ final class HttpListener {
             maxMessageBytes: accept.maxMessageBytes,
             quotaBytes: accept.quotaBytes,
           );
-          if (_closed) {
-            unawaited(socket.close(1001, 'gateway stopping'));
-          } else {
-            accept.onSocket(socket);
+          // The port may have been closed while the credential was checked.
+          if (!_gate.isBound) {
+            unawaited(_dismiss(socket));
+            return 101;
           }
+          _sockets.add(socket);
+          unawaited(socket.done.then((_) => _sockets.remove(socket)));
+          accept.onSocket(socket);
           return 101;
       }
     }
@@ -341,8 +360,6 @@ final class HttpListener {
       if (!over.isCompleted) over.complete();
     }
 
-    _streams.add(end);
-    if (_closed) end();
     final incoming = socket.listen((_) {}, onError: end, onDone: end);
     // Paused by the socket when the client does not keep up.
     final outgoing = body
@@ -351,6 +368,12 @@ final class HttpListener {
           (chunk) => isChunked ? [_chunkHead(chunk), chunk, _crlf] : [chunk],
         );
     try {
+      if (raw.connectionInfo == null) {
+        // We cut it off while the answer was prepared. `addStream` would not
+        // even listen, and the source would wait for a reader for ever.
+        await body.listen(null).cancel();
+        return;
+      }
       final sent = socket
           .addStream(outgoing)
           .then(
@@ -368,7 +391,6 @@ final class HttpListener {
       await over.future;
       unawaited(sent.onError((_, _) {}));
     } finally {
-      _streams.remove(end);
       await incoming.cancel();
       socket.destroy();
     }
@@ -389,138 +411,4 @@ final class HttpListener {
     'x-content-type-options': 'nosniff',
     'x-frame-options': 'DENY',
   };
-}
-
-/// Merges the sockets of several addresses into one server socket, and counts
-/// who is connected.
-final class _Gate extends StreamView<Socket> implements ServerSocket {
-  factory _Gate() => _Gate._(StreamController(sync: true));
-
-  _Gate._(this._accepted) : super(_accepted.stream);
-
-  /// A desktop client opens some twenty at once when it starts.
-  static const int _maxConnections = 96;
-  static const int _maxPerAddress = 48;
-
-  final StreamController<Socket> _accepted;
-  final Map<String, ServerSocket> _bound = {};
-  final Map<String, int> _connections = {};
-  int connectionCount = 0;
-  void Function()? onAccepted;
-
-  bool get isBound => _bound.isNotEmpty;
-
-  List<InternetAddress> get addresses => [
-    for (final socket in _bound.values) socket.address,
-  ];
-
-  Future<Map<InternetAddress, SocketException>> bind(
-    Iterable<InternetAddress> wanted,
-    int port,
-  ) async {
-    final names = {for (final address in wanted) address.address};
-    for (final gone in _bound.keys.toSet().difference(names)) {
-      await _bound.remove(gone)?.close();
-    }
-    final failures = <InternetAddress, SocketException>{};
-    for (final address in wanted) {
-      if (_bound.containsKey(address.address)) continue;
-      try {
-        final socket = await ServerSocket.bind(
-          address,
-          // Every address gets the same port, also when the system chose it.
-          _bound.isEmpty ? port : this.port,
-          backlog: 16,
-        );
-        _bound[address.address] = socket;
-        socket.listen(
-          _onSocket,
-          onError: (Object error) => _log.fine('accept failed: $error'),
-          onDone: () {
-            if (identical(_bound[address.address], socket)) {
-              _bound.remove(address.address);
-            }
-          },
-        );
-      } on SocketException catch (error) {
-        failures[address] = error;
-      }
-    }
-    return failures;
-  }
-
-  Future<void> unbindAll() async {
-    final sockets = [..._bound.values];
-    _bound.clear();
-    for (final socket in sockets) {
-      await socket.close();
-    }
-  }
-
-  void _onSocket(Socket socket) {
-    final String from;
-    try {
-      from = plainAddress(socket.remoteAddress);
-    } on SocketException {
-      // Closed before we got to it.
-      socket.destroy();
-      return;
-    }
-    final held = _connections[from] ?? 0;
-    if (connectionCount >= _maxConnections || held >= _maxPerAddress) {
-      _log.warning('Too many connections, one was refused');
-      socket.destroy();
-      return;
-    }
-    connectionCount++;
-    _connections[from] = held + 1;
-    onAccepted?.call();
-    _accepted.add(
-      _CountedSocket(socket, () {
-        connectionCount--;
-        final left = (_connections[from] ?? 1) - 1;
-        if (left <= 0) {
-          _connections.remove(from);
-        } else {
-          _connections[from] = left;
-        }
-      }),
-    );
-  }
-
-  @override
-  InternetAddress get address => _bound.isEmpty
-      ? InternetAddress.loopbackIPv4
-      : _bound.values.first.address;
-
-  @override
-  int get port => _bound.isEmpty ? 0 : _bound.values.first.port;
-
-  @override
-  Future<ServerSocket> close() async {
-    await unbindAll();
-    return this;
-  }
-}
-
-/// Tells when a connection is over. The `done` of a socket does not complete
-/// when it is destroyed.
-final class _CountedSocket extends SocketWrapper {
-  _CountedSocket(super.inner, this._onOver) {
-    unawaited(inner.done.then((_) => _over(), onError: (Object _) => _over()));
-  }
-
-  void Function()? _onOver;
-
-  void _over() {
-    final callback = _onOver;
-    _onOver = null;
-    callback?.call();
-  }
-
-  @override
-  void destroy() {
-    super.destroy();
-    _over();
-  }
 }

@@ -12,5 +12,15 @@ export 'src/auth/sign_in.dart' show SignInBroker, SignInRequest;
 export 'src/context.dart';
 export 'src/gateway.dart';
 export 'src/live_connections.dart';
+export 'src/openclaw/auth/pairing_desk.dart'
+    show
+        PairingDecision,
+        PairingDesk,
+        PairingNews,
+        PairingReason,
+        PairingRequest,
+        PairingRequested,
+        PairingResolved;
+export 'src/openclaw/node/directory.dart';
 export 'src/server/network.dart' show LocalAddress, NetworkView, SystemNetworks;
 export 'src/settings.dart';
