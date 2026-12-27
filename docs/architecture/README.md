@@ -21,8 +21,10 @@ a remote agent looks and behaves like a chat with the local one.
 | [openclaw.md](openclaw.md) | The same for OpenClaw's protocol v4 and its node role |
 | [security.md](security.md) | Who may do what, sign-in, network exposure, secrets, untrusted text |
 | [energy.md](energy.md) | Staying available without draining the battery |
+| [performance.md](performance.md) | How fast it is, and how to measure that again |
 | [design.md](design.md) | Information architecture, design system and interaction rules |
 | [migration.md](migration.md) | From the version 1 data to version 2 |
+| [upstream.md](upstream.md) | How to follow new versions of Hermes and OpenClaw |
 
 ## Packages
 

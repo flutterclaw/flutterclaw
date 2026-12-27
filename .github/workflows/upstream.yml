@@ -1,0 +1,24 @@
+name: Upstream
+
+# Tells once a week what changed in the protocols of Hermes Agent and OpenClaw.
+# A red run means that something we use has changed: the summary says what.
+# See docs/architecture/upstream.md.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Hermes Agent and OpenClaw
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - name: Compare
+        shell: bash
+        run: dart tool/upstream.dart | tee -a "$GITHUB_STEP_SUMMARY"
