@@ -19,6 +19,7 @@ workspace:
   - packages/fc_daemon
   - packages/fc_design
   - packages/fc_native
+  - packages/fc_phone
 
 dependencies:
   fc_design: ^2.0.0

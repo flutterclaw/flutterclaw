@@ -20,3 +20,4 @@ export 'src/api/skills.dart';
 export 'src/api/timeline.dart';
 export 'src/api/trouble.dart';
 export 'src/ports/key_store.dart';
+export 'src/ports/loans.dart';

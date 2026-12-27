@@ -1,6 +1,9 @@
+import 'package:meta/meta.dart';
+
 import '../api/fleet.dart';
 import '../api/machine.dart';
 import 'key_store.dart';
+import 'loans.dart';
 import 'memory.dart';
 import 'outbox.dart';
 
@@ -35,6 +38,36 @@ abstract interface class ManagedMachine implements Machine {
   Future<void> close();
 }
 
+/// What this phone remembers of a machine besides its chats and keys.
+@immutable
+final class MachineRecord {
+  const MachineRecord({
+    required this.id,
+    required this.kind,
+    required this.address,
+    required this.addedAt,
+    this.name,
+  });
+
+  /// Random; it stays when the address changes.
+  final String id;
+  final MachineKind kind;
+
+  /// Complete, with scheme and port, and without anything secret.
+  final String address;
+
+  /// Chosen by the user. Null for the name the machine gives itself.
+  final String? name;
+  final DateTime addedAt;
+}
+
+/// Makes the object for a machine that is known, or that somebody is about to
+/// sign in to. Nothing is connected yet.
+typedef MachineFactory = ManagedMachine Function(
+  MachineRecord record,
+  MachineContext context,
+);
+
 /// What a machine needs from its surroundings.
 final class MachineContext {
   const MachineContext({
@@ -44,6 +77,7 @@ final class MachineContext {
     required this.deviceName,
     required this.appVersion,
     required this.isAndroid,
+    this.loans,
   });
 
   final KeyStore keys;
@@ -54,4 +88,7 @@ final class MachineContext {
   final String deviceName;
   final String appVersion;
   final bool isAndroid;
+
+  /// Null where this phone lends nothing to anybody, as in tests.
+  final Loans? loans;
 }
