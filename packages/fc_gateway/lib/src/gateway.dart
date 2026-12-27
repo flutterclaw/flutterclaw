@@ -6,6 +6,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 
+import 'api/api_server_module.dart';
 import 'auth/authenticator.dart';
 import 'auth/client_record.dart';
 import 'auth/client_store.dart';
@@ -15,6 +16,7 @@ import 'auth/ticket_office.dart';
 import 'context.dart';
 import 'hermes/hermes_module.dart';
 import 'live_connections.dart';
+import 'openclaw/openclaw_module.dart';
 import 'server/guards.dart';
 import 'server/http_listener.dart';
 import 'server/module.dart';
@@ -91,6 +93,8 @@ final class ClawGateway {
       settings: () => _settings,
     );
     _hermes = HermesModule(context);
+    _openClaw = OpenClawModule(context);
+    _apiServer = ApiServerModule(context);
   }
 
   final ClawRuntime _runtime;
@@ -100,6 +104,8 @@ final class ClawGateway {
   /// settings screens.
   late final GatewayContext context;
   late final HermesModule _hermes;
+  late final OpenClawModule _openClaw;
+  late final ApiServerModule _apiServer;
 
   final Map<GatewayPort, HttpListener> _listeners = {};
   final Mutex _changing = Mutex();
@@ -167,7 +173,11 @@ final class ClawGateway {
       await subscription.cancel();
     }
     await _changing.run(() async {
-      await _hermes.close();
+      await Future.wait([
+        _hermes.close(),
+        _openClaw.close(),
+        _apiServer.close(),
+      ]);
       for (final listener in _listeners.values) {
         await listener.close();
       }
@@ -223,12 +233,15 @@ final class ClawGateway {
     GatewayPort.apiServer => _settings.apiServerPort,
   };
 
-  /// The API server has paths that mean something else on the Hermes port, so
-  /// it never shares one.
-  List<GatewayModule> _modulesOf(GatewayPort use) => switch (use) {
-    GatewayPort.hermes || GatewayPort.openClaw => [_hermes],
-    GatewayPort.apiServer => const [],
-  };
+  /// The same path means different things to these protocols, so none shares a
+  /// port with another.
+  List<GatewayModule> _modulesOf(GatewayPort use) => [
+    switch (use) {
+      GatewayPort.hermes => _hermes,
+      GatewayPort.openClaw => _openClaw,
+      GatewayPort.apiServer => _apiServer,
+    },
+  ];
 
   /// Answers on the addresses the phone has now.
   Future<void> _listen() async {
