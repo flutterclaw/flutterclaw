@@ -125,6 +125,30 @@ void main() {
       expect(shell.last.kills, 0);
     });
 
+    test('a job in the background can go on writing', () async {
+      await run(() async {
+        shell.last.exitWithoutClosing(0);
+        await time.elapse(CommandRunner.drainTime);
+      });
+      expect(shell.last.isRead, isTrue);
+    });
+
+    test('is given up while the shell is still starting', () async {
+      final giveUps = <int, Future<void> Function()>{
+        CommandRunner.cancelled: () async => token.cancel(),
+        CommandRunner.timedOut: () => time.elapse(const Duration(seconds: 5)),
+      };
+      for (final MapEntry(key: code, value: giveUp) in giveUps.entries) {
+        token = CancelToken();
+        final gate = shell.gate = Completer();
+        final result = await run(giveUp);
+        expect(result['exit_code'], code);
+        gate.complete();
+        await pumpEventQueue();
+        expect(shell.last.kills, 1, reason: 'It must not run on unnoticed');
+      }
+    });
+
     test('a shell that cannot start is a result, not an error', () async {
       shell.failure = Exception('no bash');
       final result = await run(() async {});

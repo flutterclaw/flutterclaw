@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_hermes/fc_hermes.dart';
 
 import 'json_schema.dart';
 
@@ -38,7 +37,7 @@ final class FakeGateway {
   final List<JsonMap> openRequests = [];
 
   /// Fails the next attempts to connect, in order.
-  final List<HermesFailure> dialFailures = [];
+  final List<Object> dialFailures = [];
 
   /// Features in the answer to the greeting.
   JsonMap features = {
@@ -70,7 +69,9 @@ final class FakeGateway {
   Future<MessageSocket> dial(CancelToken cancel) async {
     dials++;
     await Future<void>.value();
-    if (dialFailures.isNotEmpty) throw dialFailures.removeAt(0);
+    if (dialFailures.isNotEmpty) {
+      return Future.error(dialFailures.removeAt(0));
+    }
     final pair = MessageSocketPair();
     final socket = _socket = pair.server;
     for (final session in sessions.values) {
@@ -291,6 +292,7 @@ final class FakeGateway {
       'execution_generation': session.generation,
       'pending': <Object>[],
       'prompts': session.prompts,
+      'open_requests': session.openRequests,
       'info': <String, Object?>{},
     };
   }
@@ -316,6 +318,9 @@ final class FakeSession {
   final List<JsonMap> journal = [];
   final List<JsonMap> messages = [];
   final List<JsonMap> prompts = [];
+
+  /// Requests that a snapshot names as open, even if they no longer are.
+  final List<JsonMap> openRequests = [];
 
   JsonMap _record(String type, JsonMap payload) {
     final event = {

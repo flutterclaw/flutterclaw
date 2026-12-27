@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../conflict.dart';
 import '../wire/values/message.dart';
 import '../wire/values/session.dart';
 import 'api_client.dart';
@@ -203,9 +204,7 @@ final class ApiSessions {
               )
             : HermesMutation.fromJson(answer);
       } on HermesApiError catch (error) {
-        if (!isRepeatable ||
-            attempt > 0 ||
-            error.reason != 'revision_conflict') {
+        if (!isRepeatable || attempt > 0 || !isConflict(error.reason)) {
           rethrow;
         }
       }

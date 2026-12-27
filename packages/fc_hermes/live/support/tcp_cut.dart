@@ -18,6 +18,7 @@ final class CuttableLine {
   final int _targetPort;
   final Set<Socket> _open = {};
   bool _isDown = false;
+  bool _isSilent = false;
 
   int get port => _server.port;
 
@@ -26,6 +27,7 @@ final class CuttableLine {
       client.destroy();
       return;
     }
+    _isSilent = false;
     final server = await Socket.connect('127.0.0.1', _targetPort);
     _join(client, server);
     _join(server, client);
@@ -39,7 +41,13 @@ final class CuttableLine {
       to.destroy();
     }
 
-    from.listen(to.add, onError: (Object _) => end(), onDone: end);
+    from.listen(
+      (bytes) {
+        if (!_isSilent) to.add(bytes);
+      },
+      onError: (Object _) => end(),
+      onDone: end,
+    );
     // Writing to a socket that is gone reports here.
     from.done.catchError((Object _) => end()).ignore();
   }
@@ -54,6 +62,10 @@ final class CuttableLine {
   }
 
   void restore() => _isDown = false;
+
+  /// Loses everything on the open connections without breaking them, like a
+  /// router that forgot them. New connections work.
+  void silence() => _isSilent = true;
 
   Future<void> close() async {
     cut();

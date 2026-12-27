@@ -64,6 +64,20 @@ void main() {
     });
   });
 
+  test('a dialer that breaks does not end the attempts', () async {
+    final server = FakeGateway()
+      ..dialFailures.addAll([
+        const CancelledException('Closing'),
+        StateError(''),
+      ]);
+    await Rig.run(server: server, isConnected: false, (rig) async {
+      rig.connection.start();
+      await rig.time.elapse(const Duration(seconds: 5));
+      expect(server.dials, 3);
+      expect(rig.connection.state, isA<HermesConnected>());
+    });
+  });
+
   test('tries at once when the network changes, never while offline', () async {
     final server = FakeGateway()
       ..dialFailures.addAll([for (var i = 0; i < 7; i++) _unreachable]);

@@ -267,15 +267,142 @@ void main() {
       seen = cancel;
       return Completer<DeviceData>().future;
     };
-    plugin.request(
-      'r1',
-      'location.current',
-      const {},
-      time.clock.now().add(const Duration(seconds: 20)),
-    );
-    await claim();
+    plugin.request('r1', 'location.current', const {});
+    late Future<int> claimed;
+    await time.run(() async {
+      claimed = client.claimNow();
+      // The server waits for the end of the lease, not only of the request.
+      await time.elapse(const Duration(seconds: 34));
+      expect(seen.isCancelled, isFalse);
+      await time.elapse(const Duration(seconds: 1));
+    });
+    await claimed;
     expect(seen.isCancelled, isTrue);
     expect(plugin.results, isEmpty);
+  });
+
+  test('a phone without a usable name can be shared', () async {
+    for (final (name, sent) in [
+      (' ', 'Phone'),
+      ('\u{1F600}' * 200, '\u{1F600}' * 128),
+    ]) {
+      await client.share(
+        'default',
+        DeviceSharing(
+          deviceName: name,
+          grants: const {DeviceGrant.readLocation},
+        ),
+      );
+      expect(plugin.registrations['default']!['name'], sent);
+    }
+  });
+
+  group('while the server is being told', () {
+    late Completer<void> gate;
+
+    /// Makes the server slow for [profile] from now on.
+    void block() => plugin.gates['default'] = (gate = Completer()).future;
+
+    const onlyAlarms = DeviceSharing(
+      deviceName: 'Phone',
+      grants: {DeviceGrant.manageAlarms},
+    );
+
+    test('less is already in force', () async {
+      await client.share('default', _everything);
+      plugin.registrationFailure = const HermesFailure(
+        HermesFailureKind.unreachable,
+      );
+      await expectLater(
+        client.share('default', onlyAlarms),
+        throwsA(isA<HermesFailure>()),
+      );
+      expect(client.sharing['default']!.grants, {DeviceGrant.manageAlarms});
+      plugin.request('r1', 'location.current');
+      await claim();
+      expect(phone.executed, isEmpty);
+      expect(result('r1')['status'], 'unavailable');
+    });
+
+    test('a withdrawal is not undone by an earlier change', () async {
+      await client.share('default', _everything);
+      block();
+      final changed = client.share('default', onlyAlarms);
+      await pumpEventQueue();
+      final withdrawn = client.withdraw('default');
+      gate.complete();
+      await Future.wait([changed, withdrawn]);
+      expect(client.sharing, isEmpty);
+      expect(plugin.registrations['default']!['grants'], isEmpty);
+    });
+
+    test('a request that arrives after the withdrawal gets nothing', () async {
+      await client.share('default', _everything);
+      plugin.request('r1', 'location.current');
+      block();
+      final claimed = client.claimNow();
+      await pumpEventQueue();
+      final withdrawn = client.withdraw('default');
+      gate.complete();
+      await Future.wait([claimed, withdrawn]);
+      expect(phone.executed, isEmpty);
+      expect(result('r1')['status'], 'unavailable');
+    });
+  });
+
+  test('what was read is not delivered after a withdrawal', () async {
+    await client.share('default', _everything);
+    plugin
+      ..request('r1', 'location.current')
+      ..deliveryFailures.add(
+        const HermesFailure(HermesFailureKind.unreachable),
+      );
+    await time.run(() async {
+      final claimed = client.claimNow();
+      await time.settle();
+      expect(phone.executed, hasLength(1));
+      await client.withdraw('default');
+      await time.elapse(const Duration(minutes: 1));
+      await claimed;
+    });
+    expect(plugin.results, isEmpty);
+  });
+
+  test('an agent the server knows nothing about does not stop the '
+      'others', () async {
+    await client.share('gone', _everything);
+    await client.share('default', _everything);
+    for (final refusal in [
+      HttpReply.json({'detail': 'No such profile'}, status: 404),
+      HttpReply.json({'detail': 'No such API endpoint: /x'}, status: 404),
+    ]) {
+      plugin
+        ..results.clear()
+        ..claimFailures['gone'] = refusal
+        ..request('r1', 'location.current');
+      await time.run(() async {
+        final claimed = client.claimNow().then<Object?>(
+          (_) => null,
+          onError: (Object error) => error,
+        );
+        await time.settle();
+        expect(await claimed, isA<Exception>());
+      });
+      expect(result('r1')['status'], 'succeeded');
+    }
+  });
+
+  test('a value JSON cannot express is reported as an error', () async {
+    await client.share('default', _everything);
+    phone.answer = (_, _) async => LocationData(
+      latitude: double.nan,
+      longitude: 0,
+      accuracyMetres: 1,
+      measuredAt: DateTime.utc(2027),
+    );
+    plugin.request('r1', 'location.current');
+    await claim();
+    expect(result('r1')['status'], 'failed');
   });
 
   test('asks the server only while a tool of the phone runs', () async {

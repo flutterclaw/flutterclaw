@@ -13,6 +13,17 @@ final class FakePlugin implements HermesTransport {
   final Map<String, List<JsonMap>> results = {};
   int claims = 0;
 
+  /// The clock of the server, which is years behind the one of the phone.
+  static const double _now = 1700000000.5;
+
+  /// What registering and claiming wait for, by profile.
+  final Map<String, Future<void>> gates = {};
+
+  /// Profiles whose requests cannot be claimed, and what the server says.
+  final Map<String, HttpReply> claimFailures = {};
+
+  HermesFailure? registrationFailure;
+
   /// Failures for the next deliveries.
   final List<Object> deliveryFailures = [];
 
@@ -20,14 +31,14 @@ final class FakePlugin implements HermesTransport {
     String id,
     String operation, [
     JsonMap arguments = const {},
-    DateTime? expiresAt,
+    Duration life = const Duration(seconds: 20),
   ]) => waiting.add({
     'id': id,
     'lease': 'lease-$id-$claims',
     'operation': operation,
     'arguments': arguments,
-    if (expiresAt != null)
-      'expires_at': expiresAt.millisecondsSinceEpoch / 1000,
+    'created_at': _now,
+    'expires_at': _now + life.inSeconds,
   });
 
   @override
@@ -35,7 +46,9 @@ final class FakePlugin implements HermesTransport {
     final body = tryDecodeJsonObject(utf8.decode(call.body)) ?? const {};
     final profile = call.query['profile'] ?? 'default';
     final path = call.path.substring(root.length);
+    await gates[profile];
     if (path == '/devices/phone' && call.method == 'PUT') {
+      if (registrationFailure case final HermesFailure failure) throw failure;
       registrations[profile] = body;
       return HttpReply.json({'ok': true});
     }
@@ -45,6 +58,7 @@ final class FakePlugin implements HermesTransport {
     }
     if (path == '/devices/phone/pending') {
       claims++;
+      if (claimFailures[profile] case final HttpReply failure) return failure;
       final batch = waiting.take(4).toList();
       waiting.removeRange(0, batch.length);
       return HttpReply.json({'requests': batch});

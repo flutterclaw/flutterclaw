@@ -73,6 +73,7 @@ final class HermesCatalog {
       'complete.slash',
       params: {'text': text, 'session_id': ?_wireId(sessionId)},
     ),
+    typed: text,
   );
 
   /// Suggestions for a file that is being mentioned.
@@ -89,6 +90,7 @@ final class HermesCatalog {
         'session_id': ?_wireId(sessionId),
       },
     ),
+    typed: word,
   );
 
   /// The tool groups of the server or of one session.

@@ -140,6 +140,23 @@ void main() {
     expect(server.calls, isEmpty);
   });
 
+  test('a wrong clock does not cost a renewal for each request', () async {
+    start(signIn(1, left: const Duration(days: -1)));
+    server.answer = (_) async => HttpReply.json({
+      'access_token': 'access-2',
+      'refresh_token': 'refresh-2',
+      'expires_at':
+          clock
+              .now()
+              .subtract(const Duration(hours: 5))
+              .millisecondsSinceEpoch ~/
+          1000,
+    });
+    expect(accessOf(await authenticator.valid()), 'access-2');
+    expect(accessOf(await authenticator.valid()), 'access-2');
+    expect(server.calls, hasLength(1));
+  });
+
   test('a refused renewal ends the sign-in', () async {
     start(signIn(1, left: Duration.zero));
     server.answer = (_) async => HttpReply.json({}, status: 401);
@@ -341,7 +358,33 @@ void main() {
         ),
         throwsA(isA<HermesFailure>()),
       );
-      expect(server.calls, hasLength(1));
+      expect(server.calls.where((call) => call.path == '/x'), hasLength(1));
+    });
+
+    test('with an upload work the next time', () async {
+      start(signIn(1));
+      server.answer = (call) async => switch (call.path) {
+        '/auth/native/refresh' => tokens(2),
+        _ when call.headers['authorization'] == 'Bearer access-2' =>
+          HttpReply.json({'ok': true}),
+        _ => HttpReply.json({}, status: 401),
+      };
+      final transport = AuthenticatedTransport(server, authenticator);
+      Future<HttpReply> upload() => transport.open(
+        HttpCall('POST', '/x'),
+        upload: const UploadBody(
+          stream: Stream.empty(),
+          length: 0,
+          contentType: 'x',
+        ),
+      );
+      await expectLater(
+        upload(),
+        throwsA(
+          isA<HermesFailure>().having((f) => f.isTransient, 'again', isTrue),
+        ),
+      );
+      expect((await upload()).isOk, isTrue);
     });
 
     test('carry an access key in the header Hermes expects', () async {

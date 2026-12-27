@@ -179,13 +179,15 @@ extension HermesCalls on HermesConnection {
     Duration? timeout,
     CancelToken? cancel,
   }) => _guard(() async {
-    final link = _requireLink();
+    var link = _requireLink();
     final session = _sessions[sessionId];
     Future<JsonMap> send(String wireId, SessionPosition at) =>
         link.call(method, {'session_id': wireId, ...?build?.call(at)}, timeout);
 
     if (session != null) {
       await session.synced.future;
+      // Catching up can take more than one connection.
+      link = _requireLink();
       return send(
         session.liveId,
         SessionPosition._(session.revision, session.generation),

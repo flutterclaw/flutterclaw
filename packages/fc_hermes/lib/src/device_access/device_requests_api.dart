@@ -15,6 +15,10 @@ final class DeviceRequestsApi {
 
   static const String _root = '/api/plugins/hermes-mobile-app-connector';
 
+  /// How long a claimed request belongs to this phone. The server then gives
+  /// it out again, and accepts an answer until the end of the last lease.
+  static const Duration lease = Duration(seconds: 35);
+
   final ApiClient _client;
   final String deviceId;
   final String deviceToken;
@@ -44,7 +48,7 @@ final class DeviceRequestsApi {
         body: sharing.toWire(deviceToken),
       );
 
-  /// Takes up to four requests for 35 seconds.
+  /// Takes up to four requests for the time of [lease].
   ///
   /// Throws [DeviceNotPaired] if the server does not know this phone.
   Future<List<ClaimedRequest>> claim({required String profile}) async {
@@ -65,9 +69,20 @@ final class DeviceRequestsApi {
             lease: item.requireStr('lease'),
             operation: item.str('operation') ?? '',
             arguments: item.object('arguments') ?? const {},
-            expiresAt: item.epoch('expires_at'),
+            usefulFor: _usefulFor(item),
           ),
     ];
+  }
+
+  /// Only the difference of the two instants counts, because the clocks of
+  /// phone and server disagree. That is too long by the time the request has
+  /// waited, which costs nothing: the server refuses what comes too late.
+  static Duration _usefulFor(JsonMap item) {
+    final created = item.epoch('created_at');
+    final expires = item.epoch('expires_at');
+    if (created == null || expires == null) return lease;
+    final life = expires.difference(created);
+    return life > lease ? life : lease;
   }
 
   /// Repeating an answer that has arrived is harmless.
@@ -129,7 +144,7 @@ final class ClaimedRequest {
     required this.lease,
     required this.operation,
     required this.arguments,
-    this.expiresAt,
+    this.usefulFor = DeviceRequestsApi.lease,
   });
 
   final String id;
@@ -138,7 +153,9 @@ final class ClaimedRequest {
   final String lease;
   final String operation;
   final JsonMap arguments;
-  final DateTime? expiresAt;
+
+  /// After this time from the claim nobody waits for an answer any more.
+  final Duration usefulFor;
 }
 
 /// The server does not know this phone, or knows it with another token.

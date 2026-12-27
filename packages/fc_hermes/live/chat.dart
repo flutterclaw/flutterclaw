@@ -119,6 +119,12 @@ Future<void> _clarifyBatch() => _withChat((chat) async {
   final done = await chat.next<MessageCompleteEvent>();
   expect(done.outcome == 'completed', 'Ended with ${done.outcome}');
   expect(!request.isOpen, 'The request is still open');
+  final result = chat.events<ToolCompleteEvent>().single.resultObject;
+  final sizes = result?.objects('responses').last['user_response'];
+  expect(
+    sizes is List && sizes.length == second.choices.length,
+    'The agent got $sizes',
+  );
 });
 
 Future<void> _stop() => _withChat((chat) async {
@@ -261,10 +267,14 @@ Future<void> _catalog() => _withChat((chat) async {
   expect((await catalog.commands()).commands.isNotEmpty, 'No commands');
   expect((await catalog.toolsets()).isNotEmpty, 'No tool sets');
   expect((await catalog.skillNames()).isNotEmpty, 'No skills');
-  expect(
-    (await catalog.completeCommand('/st')).items.isNotEmpty,
-    'No completions',
-  );
+  for (final typed in ['/st', '/lo', '/verbose \u{1F600} o', '/verbose o']) {
+    final found = await catalog.completeCommand(typed);
+    for (final item in found.items) {
+      final text = typed.replaceRange(found.replaceFrom, null, item.text);
+      expect(RegExp(r'^/\w').hasMatch(text), 'Completed $typed to $text');
+    }
+    expect(found.items.isNotEmpty || typed.contains('\u{1F600}'), typed);
+  }
   await catalog.completePath('@', workspace: Lab.workspace);
   await catalog.mcpServers();
   await catalog.usageBars();

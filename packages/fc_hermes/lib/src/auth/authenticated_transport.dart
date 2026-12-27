@@ -19,8 +19,9 @@ final class AuthenticatedTransport implements HermesTransport {
   Future<HttpReply> send(HttpCall call, {Duration? timeout}) =>
       _authorized(call, (signed) => _inner.send(signed, timeout: timeout));
 
-  /// An [upload] cannot be repeated, so an expired sign-in is noticed before
-  /// it starts, not renewed in the middle.
+  /// An [upload] cannot be repeated. If the server refuses the sign-in only
+  /// then, it is renewed and the failure is a transient one: the next try with
+  /// a new stream works.
   @override
   Future<HttpReply> open(
     HttpCall call, {
@@ -41,12 +42,19 @@ final class AuthenticatedTransport implements HermesTransport {
     final reply = await send(sign(call, credentials));
     if (reply.status != 401) return reply;
     await reply.stream?.drain<void>();
-    if (credentials is! SignInCredentials || !canRepeat) {
+    if (credentials is! SignInCredentials) {
       throw const HermesFailure(HermesFailureKind.signInNeeded, status: 401);
     }
     // The request was refused before it was carried out, so repeating it is
     // safe whatever it does.
     final renewed = await _authenticator.renew(credentials);
+    if (!canRepeat) {
+      throw const HermesFailure(
+        HermesFailureKind.connectionLost,
+        status: 401,
+        detail: 'The sign-in was renewed during the upload',
+      );
+    }
     final second = await send(sign(call, renewed));
     if (second.status == 401) {
       await second.stream?.drain<void>();

@@ -7,6 +7,7 @@ import '../api/api_client.dart';
 import '../connection/failure.dart';
 import '../connection/hermes_connection.dart';
 import '../connection/state.dart';
+import '../unsupported.dart';
 import '../wire/events/event.dart';
 import '../wire/frame.dart';
 import 'device_capabilities.dart';
@@ -71,12 +72,17 @@ final class DeviceAccessClient {
   final RequestRunner _runner;
   final Logger _log;
   final Map<String, CancelToken> _expected = {};
+
+  /// The latest decision about each profile. An older one that is still being
+  /// told to the server must not come into force after it.
+  final Map<String, Object> _decisions = {};
+  final Mutex _registering = Mutex();
   final CancelToken _life = CancelToken();
   final List<StreamSubscription<Object?>> _subscriptions = [];
-  Future<List<Future<void>>>? _claiming;
+  Future<_Claimed>? _claiming;
   bool _claimAgain = false;
 
-  /// What is shared, by profile.
+  /// What is in force, by profile.
   Map<String, DeviceSharing> get sharing => Map.unmodifiable(_sharing);
 
   /// Shares with the agent [profile], or changes what it gets. Requests for
@@ -84,20 +90,17 @@ final class DeviceAccessClient {
   ///
   /// The agent notices new tools after up to half a minute.
   Future<void> share(String profile, DeviceSharing sharing) async {
+    final decision = _decisions[profile] = Object();
+    bool isLatest() => identical(_decisions[profile], decision);
     // Less is in force at once, more only when the server knows it.
-    final before = _sharing[profile];
-    if (before != null) {
-      _runner.restrict(
-        profile,
-        before.effectiveGrants.intersection(sharing.effectiveGrants),
-      );
+    if (_sharing[profile] case final DeviceSharing before) {
+      _enforce(profile, before.limitedTo(sharing));
     }
-    await _api.register(sharing, profile: profile);
-    if (sharing.effectiveGrants.isEmpty) {
-      _sharing.remove(profile);
-    } else {
-      _sharing[profile] = sharing;
-    }
+    await _registering.run(() async {
+      if (!isLatest()) return;
+      await _api.register(sharing, profile: profile);
+      if (isLatest()) _enforce(profile, sharing);
+    });
   }
 
   /// Takes everything back from the agent [profile].
@@ -105,12 +108,25 @@ final class DeviceAccessClient {
   /// The phone stops answering even if the server cannot be told; the error
   /// says so, and the call should be repeated later.
   Future<void> withdraw(String profile) async {
-    final before = _sharing.remove(profile);
-    _runner.restrict(profile, const {});
-    await _api.register(
-      DeviceSharing(deviceName: before?.deviceName ?? 'Phone'),
-      profile: profile,
+    final nothing = DeviceSharing(
+      deviceName: _sharing[profile]?.deviceName ?? 'Phone',
     );
+    final decision = _decisions[profile] = Object();
+    _enforce(profile, nothing);
+    await _registering.run(() async {
+      if (!identical(_decisions[profile], decision)) return;
+      await _api.register(nothing, profile: profile);
+    });
+  }
+
+  void _enforce(String profile, DeviceSharing sharing) {
+    final grants = sharing.effectiveGrants;
+    if (grants.isEmpty) {
+      _sharing.remove(profile);
+    } else {
+      _sharing[profile] = sharing;
+    }
+    _runner.restrict(profile, grants);
   }
 
   /// Watches a connection for tools that need the phone.
@@ -128,17 +144,21 @@ final class DeviceAccessClient {
   /// Fetches and answers everything that waits. Returns the number of
   /// requests, after the last one has been answered.
   ///
-  /// Throws a [HermesFailure] or `HermesApiError` if the server cannot be
-  /// asked.
+  /// If the server cannot be asked for some agent, throws why (a
+  /// [HermesFailure], [HermesApiError] or [HermesUnsupported]) once the
+  /// requests of the others have been answered.
   Future<int> claimNow() async {
-    final answers = await _claim();
-    await Future.wait(answers);
-    return answers.length;
+    final claimed = await _claim();
+    await Future.wait(claimed.answers);
+    if (claimed.failure case (final error, final stack)?) {
+      Error.throwWithStackTrace(error, stack);
+    }
+    return claimed.answers.length;
   }
 
-  /// Fetches everything that waits. The result completes one by one.
-  Future<List<Future<void>>> _claim() {
-    if (_life.isCancelled || _sharing.isEmpty) return Future.value(const []);
+  /// Fetches everything that waits. Never fails.
+  Future<_Claimed> _claim() {
+    if (_life.isCancelled || _sharing.isEmpty) return Future.value(_Claimed());
     if (_claiming case final running?) {
       // What arrives now may be too late for the round in progress.
       _claimAgain = true;
@@ -147,32 +167,47 @@ final class DeviceAccessClient {
     return _claiming = _claimAll().whenComplete(() => _claiming = null);
   }
 
-  Future<List<Future<void>>> _claimAll() async {
-    final answers = <Future<void>>[];
+  Future<_Claimed> _claimAll() async {
+    final claimed = _Claimed();
     do {
       _claimAgain = false;
       for (final profile in _sharing.keys.toList()) {
-        for (var round = 0; round < _maxRounds; round++) {
-          if (!await _claimFrom(profile, answers)) break;
+        try {
+          for (var round = 0; round < _maxRounds; round++) {
+            if (!await _claimFrom(profile, claimed.answers)) break;
+          }
+        } on HermesFailure catch (failure, stack) {
+          claimed.failure ??= (failure, stack);
+          _log.info('Could not ask for device requests: $failure');
+          // The next profile is on the same server.
+          return claimed;
+        } on Exception catch (error, stack) {
+          claimed.failure ??= (error, stack);
+          _log.warning('Device requests were refused: $error');
         }
       }
     } while (_claimAgain && !_life.isCancelled);
-    return answers;
+    return claimed;
   }
 
   /// Returns true if there may be more.
   Future<bool> _claimFrom(String profile, List<Future<void>> answers) async {
-    final sharing = _sharing[profile];
-    if (sharing == null || _life.isCancelled) return false;
+    if (_sharing[profile] == null || _life.isCancelled) return false;
     List<ClaimedRequest> claimed;
     try {
       claimed = await _api.claim(profile: profile);
     } on DeviceNotPaired {
       // The server has lost its data. What the user shared still holds.
       _log.info('Registering this device again');
-      await _api.register(sharing, profile: profile);
+      await _registering.run(() async {
+        final sharing = _sharing[profile];
+        if (sharing != null) await _api.register(sharing, profile: profile);
+      });
+      if (_sharing[profile] == null) return false;
       claimed = await _api.claim(profile: profile);
     }
+    // Read now: the user can have changed it while the server was answering.
+    final sharing = _sharing[profile] ?? const DeviceSharing(deviceName: '');
     for (final request in claimed) {
       answers.add(_runner.run(request, profile, sharing));
     }
@@ -198,7 +233,7 @@ final class DeviceAccessClient {
     try {
       for (final wait in _looks) {
         await token.delay(wait);
-        await _tryClaim();
+        await _claim();
         token.throwIfCancelled();
       }
     } on CancelledException {
@@ -209,19 +244,7 @@ final class DeviceAccessClient {
     }
   }
 
-  void _claimInBackground() => unawaited(_tryClaim());
-
-  Future<void> _tryClaim() async {
-    try {
-      await _claim();
-    } on HermesFailure catch (failure) {
-      _log.info('Could not ask for device requests: $failure');
-    } on HermesApiError catch (error) {
-      _log.warning('Device requests were refused: $error');
-    } on DeviceNotPaired catch (error) {
-      _log.warning('$error');
-    }
-  }
+  void _claimInBackground() => unawaited(_claim());
 
   /// Stops listening and abandons what is running. The server gives the
   /// requests out again later.
@@ -232,4 +255,11 @@ final class DeviceAccessClient {
       await subscription.cancel();
     }
   }
+}
+
+/// What one look at the server has brought.
+final class _Claimed {
+  /// One for each request, complete when its answer is on its way back.
+  final List<Future<void>> answers = [];
+  (Exception, StackTrace)? failure;
 }

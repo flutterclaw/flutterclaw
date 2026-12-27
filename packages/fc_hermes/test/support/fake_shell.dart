@@ -12,6 +12,9 @@ final class FakeShell implements DeviceShell {
   final List<String?> stopped = [];
   Exception? failure;
 
+  /// What starting a script waits for.
+  Completer<void>? gate;
+
   /// Lets every process end at once with this output.
   String? instantOutput;
 
@@ -20,6 +23,7 @@ final class FakeShell implements DeviceShell {
   @override
   Future<ShellProcess> start(ShellScript script) async {
     if (failure case final Exception failure) throw failure;
+    await gate?.future;
     scripts.add(script);
     final process = FakeProcess();
     processes.add(process);
@@ -35,6 +39,9 @@ final class FakeProcess implements ShellProcess {
   final StreamController<List<int>> _output = StreamController();
   final Completer<int> _exit = Completer();
   int kills = 0;
+
+  /// Somebody takes the output, so writing does not block.
+  bool get isRead => _output.hasListener && !_output.isPaused;
 
   void write(String text) => _output.add(utf8.encode(text));
 

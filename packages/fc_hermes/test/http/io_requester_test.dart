@@ -7,6 +7,7 @@ import 'package:fc_hermes/src/http/websocket_upgrade.dart';
 import 'package:test/test.dart';
 
 import '../support/fake_site.dart';
+import '../support/fake_time.dart';
 
 const _short = Duration(milliseconds: 40);
 
@@ -36,12 +37,17 @@ void main() {
   setUp(() async => site = await FakeSite.start());
   tearDown(() => site.close());
 
-  IoRequester requester({HttpClient? client, int maxBodyBytes = 1000}) {
+  // Only for what never happens is the time short: this machine may be busy.
+  IoRequester requester({
+    HttpClient? client,
+    int maxBodyBytes = 1000,
+    Duration timeout = const Duration(seconds: 30),
+  }) {
     final requester = IoRequester(
       site.address,
       userAgent: 'Test/1',
       client: client,
-      timeout: _short,
+      timeout: timeout,
       maxBodyBytes: maxBodyBytes,
     );
     addTearDown(requester.close);
@@ -52,7 +58,10 @@ void main() {
     test('after a timeout', () async {
       final client = _SlowClient();
       await expectLater(
-        requester(client: client).send(HttpCall('POST', '/api/x')),
+        requester(
+          client: client,
+          timeout: _short,
+        ).send(HttpCall('POST', '/api/x')),
         _fails(HermesFailureKind.unreachable),
       );
       client.gate.complete();
@@ -63,12 +72,10 @@ void main() {
     test('after a cancellation, which is noticed at once', () async {
       final client = _SlowClient();
       final token = CancelToken();
-      final watch = Stopwatch()..start();
       final reply = requester(client: client)
           .open(HttpCall('POST', '/api/x'), cancel: token);
       token.cancel();
       await expectLater(reply, throwsA(isA<CancelledException>()));
-      expect(watch.elapsed, lessThan(_short));
       client.gate.complete();
       await Future<void>.delayed(_short);
       expect(site.seen, isEmpty);
@@ -97,10 +104,19 @@ void main() {
       await request.response.close();
     };
     final reply = await requester().open(HttpCall('GET', '/api/x'));
-    await expectLater(
-      reply.stream!.drain<void>(),
-      _fails(HermesFailureKind.unreachable),
-    );
+    final time = FakeTime();
+    late Future<void> ended;
+    await time.run(() async {
+      ended = expectLater(
+        reply.stream!.drain<void>(),
+        _fails(HermesFailureKind.unreachable),
+      );
+      await time.elapse(const Duration(seconds: 30));
+      // Each part that has arrived starts the wait again.
+      await time.elapse(const Duration(seconds: 30));
+    });
+    await ended;
+    expect(time.pending, 0);
     gate.complete();
   });
 

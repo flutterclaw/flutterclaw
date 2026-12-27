@@ -73,7 +73,8 @@ final class HermesSessions {
   /// One page of stored sessions, the newest first.
   ///
   /// On the current protocol sessions in the server's memory are not in this
-  /// list: see [listLive]. The REST list has both, and more detail.
+  /// list: see [listLive]. The REST list has both, and more detail. Older
+  /// servers cannot search with [query].
   Future<HermesSessionPage> listStored({
     String? profile,
     int limit = 50,
@@ -82,6 +83,7 @@ final class HermesSessions {
     bool includeHidden = false,
   }) async {
     final canonical = _connection.isCanonical;
+    if (!canonical && query != null) throw const HermesUnsupported('search');
     final answer = await _connection.call(
       'session.list',
       params: {

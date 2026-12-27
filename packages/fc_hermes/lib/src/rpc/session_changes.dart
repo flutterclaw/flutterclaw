@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../conflict.dart';
 import '../connection/hermes_connection.dart';
 import '../unsupported.dart';
 import '../wire/values/session.dart';
@@ -7,9 +8,9 @@ import '../wire/values/session.dart';
 /// Changes to a session.
 ///
 /// Each change names the version it is based on. If somebody else was faster,
-/// harmless changes are repeated on the new version; changes that destroy
-/// something fail with the reason `revision_conflict`, because what the user
-/// saw is not what would be changed.
+/// harmless changes are repeated on the new version. Changes that destroy
+/// something fail with the reason `revision_conflict` or `stale_generation`,
+/// because what the user saw is not what would be changed.
 final class SessionChanges {
   SessionChanges(this._connection);
 
@@ -97,7 +98,7 @@ final class SessionChanges {
 
   /// Copies the session into a new one, whose id is in
   /// [HermesMutation.branchedSessionId]. With [throughRowId] only up to that
-  /// row of the transcript.
+  /// row of the transcript, which older servers cannot do.
   Future<HermesMutation> branch(
     String sessionId, {
     String? title,
@@ -106,7 +107,7 @@ final class SessionChanges {
     sessionId,
     'branch',
     {'title': ?title, 'through_message_id': ?throughRowId},
-    legacy: ('session.branch', {'name': ?title}),
+    legacy: throughRowId == null ? ('session.branch', {'name': ?title}) : null,
   );
 
   /// Summarises the conversation so far to free context. [focus] says what
@@ -170,6 +171,7 @@ final class SessionChanges {
     final requestId = newUuid();
     int? revision;
     int? generation;
+    var sentGeneration = 0;
     for (var attempt = 0; ; attempt++) {
       try {
         final answer = await _connection.callSession(
@@ -178,7 +180,7 @@ final class SessionChanges {
           build: (at) => {
             'request_id': requestId,
             'expected_revision': revision ?? at.revision ?? 0,
-            'expected_generation': generation ?? at.generation,
+            'expected_generation': sentGeneration = generation ?? at.generation,
             'operation': operation,
             'payload': payload,
           },
@@ -194,14 +196,18 @@ final class SessionChanges {
         return mutation;
       } on RpcError catch (error) {
         final current = error.details.integer('revision');
+        final turn = error.details.integer('execution_generation');
+        // After a reset or a compression there may be nothing left to copy.
+        final wasRewritten = operation == 'branch' && turn != sentGeneration;
         if (isDestructive ||
+            wasRewritten ||
             attempt > 0 ||
-            error.reason != 'revision_conflict' ||
+            !isConflict(error.reason) ||
             current == null) {
           rethrow;
         }
         revision = current;
-        generation = error.details.integer('execution_generation');
+        generation = turn;
       }
     }
   }

@@ -29,31 +29,35 @@ final class CommandRunner {
     required CancelToken cancel,
     String? directory,
   }) async {
+    if (cancel.isCancelled) return _result(_cancelledNote, cancelled);
+    final Future<ShellProcess> starting;
     final ShellProcess process;
     try {
-      cancel.throwIfCancelled();
-      process = await _shell.start(
-        directory == null
-            ? script
-            : ShellScript(
-                command:
-                    'cd -- ${quote(directory)} || exit $noDirectory\n'
-                    '${script.command}',
-                isLogin: script.isLogin,
-                stdin: script.stdin,
-                profile: script.profile,
-              ),
-      );
+      starting = _shell.start(_inDirectory(script, directory));
+    } on Exception catch (error) {
+      return _result('The command could not be started: $error', notStarted);
+    }
+    try {
+      process = await cancel.race(starting).timeout(timeout);
     } on CancelledException {
-      return _result('\n[Command cancelled]', cancelled);
+      _discard(starting);
+      return _result(_cancelledNote, cancelled);
+    } on TimeoutException {
+      _discard(starting);
+      return _result(_timedOutNote(timeout), timedOut);
     } on Exception catch (error) {
       return _result('The command could not be started: $error', notStarted);
     }
 
     final tail = OutputTail();
+    var isWanted = true;
     final closed = Completer<void>();
-    final output = process.output.listen(
-      tail.add,
+    // Never cancelled: a job in the background may write after the end. If
+    // nobody read that, it would block, or die of a broken pipe.
+    process.output.listen(
+      (bytes) {
+        if (isWanted) tail.add(bytes);
+      },
       // A broken pipe ends the output. What arrived before still counts.
       onError: (Object _) {
         if (!closed.isCompleted) closed.complete();
@@ -74,14 +78,9 @@ final class CommandRunner {
       process.kill();
     }
 
-    final timer = Timer(
-      timeout,
-      () => stop(timedOut, '\n[Command timed out after ${timeout.inSeconds}s]'),
-    );
-    final detach = cancel.onCancel(
-      (_) => stop(cancelled, '\n[Command cancelled]'),
-    );
-    if (cancel.isCancelled) stop(cancelled, '\n[Command cancelled]');
+    final timer = Timer(timeout, () => stop(timedOut, _timedOutNote(timeout)));
+    // Runs at once if it was cancelled in the meantime.
+    final detach = cancel.onCancel((_) => stop(cancelled, _cancelledNote));
     process.exitCode.then(end, onError: (Object _) => end(1)).ignore();
     try {
       final (:code, :note) = await ended.future;
@@ -90,9 +89,32 @@ final class CommandRunner {
     } finally {
       timer.cancel();
       detach();
-      unawaited(output.cancel());
+      isWanted = false;
     }
   }
+
+  static const String _cancelledNote = '\n[Command cancelled]';
+
+  static String _timedOutNote(Duration timeout) =>
+      '\n[Command timed out after ${timeout.inSeconds}s]';
+
+  static ShellScript _inDirectory(ShellScript script, String? directory) =>
+      directory == null
+      ? script
+      : ShellScript(
+          command:
+              'cd -- ${quote(directory)} || exit $noDirectory\n'
+              '${script.command}',
+          isLogin: script.isLogin,
+          stdin: script.stdin,
+          profile: script.profile,
+        );
+
+  /// Ends a script nobody waits for any more as soon as it has started.
+  static void _discard(Future<ShellProcess> starting) => starting.then((late) {
+    late.kill();
+    return late.output.drain<void>();
+  }).ignore();
 
   static JsonMap _result(
     String output,

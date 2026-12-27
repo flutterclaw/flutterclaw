@@ -80,7 +80,18 @@ final class ApiClient {
           );
     final reply = await transport.send(call, timeout: timeout);
     check(reply, path);
-    return reply.json;
+    final json = reply.json;
+    if (json == null && !_isEmpty(reply)) {
+      // The page of a Wi-Fi login, for example. The server has not seen the
+      // request then, so this must not count as done.
+      throw HermesServerProbe.failureOf(reply) ?? _unexpected;
+    }
+    return json;
+  }
+
+  static bool _isEmpty(HttpReply reply) {
+    final text = reply.text.trim();
+    return text.isEmpty || text == 'null';
   }
 
   Future<JsonMap> object(

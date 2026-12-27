@@ -14,6 +14,7 @@ import 'support/lab.dart';
 Future<void> main(List<String> arguments) => runScenarios(arguments, {
   'phone-data': _phoneData,
   'shell': _shell,
+  'shell-background': _shellBackground,
   'shell-ask': _shellAsk,
   'shell-cancel': _shellCancel,
   'shell-off': _shellOff,
@@ -219,6 +220,27 @@ Future<void> _shell() =>
       expect(bridge.liveGrants.single.isOnce == false, 'Not one chat grant');
       stdout.writeln('      ${shell.started.length} scripts');
     });
+
+/// A job that is left behind goes on after its command has been answered.
+Future<void> _shellBackground() => _withShell(DeviceAccess.allow, _never, (
+  chat,
+  bridge,
+  shell,
+) async {
+  final file = File('${shell.home}/late.txt');
+  if (file.existsSync()) file.deleteSync();
+  File('${shell.home}/leave.sh').writeAsStringSync(
+    '(set -e; sleep 2; echo one; echo two; echo done > ${file.path}) & echo left',
+  );
+  await chat.say(
+    '[[json:terminal {"device": "user", '
+    '"command": "bash ${shell.home}/leave.sh"}]]',
+  );
+  await chat.next<MessageCompleteEvent>();
+  expect(!file.existsSync(), 'The answer waited for the job');
+  await Future<void>.delayed(const Duration(seconds: 3));
+  expect(file.existsSync(), 'The job died');
+});
 
 Future<void> _shellAsk() async {
   final asked = <DeviceConsentRequest>[];

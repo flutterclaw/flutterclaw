@@ -98,7 +98,8 @@ final class IsolateLink {
     }
     await _subscription.cancel();
     _receive.close();
-    await _incoming.close();
+    // Not awaited: without a listener it would never complete.
+    unawaited(_incoming.close());
   }
 }
 

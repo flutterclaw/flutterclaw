@@ -132,6 +132,40 @@ void main() {
     });
   });
 
+  test('an older list does not bring back what is settled', () async {
+    await Rig.run((rig) async {
+      final session = rig.server.addSession('a');
+      await rig.open('a');
+      rig.server
+        ..ask('answered', 'clarify', _clarify)
+        ..ask('withdrawn', 'clarify', _clarify);
+      await rig.time.settle();
+      session.openRequests.addAll(rig.server.openRequests);
+      rig.requests.first.answer({'outcome': 'cancelled'});
+      rig.server.withdraw('withdrawn', 'clarify');
+      await rig.time.settle();
+      rig.server.answers.clear();
+      await rig.open('a');
+      await rig.time.settle();
+      expect(rig.requests, hasLength(2));
+      expect(rig.connection.openServerRequests, isEmpty);
+      expect(rig.server.answers, isEmpty);
+    });
+  });
+
+  test('one withdrawn during the greeting is never shown', () async {
+    await Rig.run((rig) async {
+      rig.server.handlers['client.capabilities'] = (_) {
+        rig.server
+          ..ask('early', 'clarify', _clarify)
+          ..withdraw('early', 'clarify');
+        return rig.server.features;
+      };
+      await rig.reconnect();
+      expect(rig.requests, isEmpty);
+    });
+  });
+
   test('one that comes during the greeting is not lost', () async {
     await Rig.run((rig) async {
       rig.server.handlers['client.capabilities'] = (_) {

@@ -90,6 +90,25 @@ void main() {
     );
   });
 
+  test('a page that answers for the server does not count as done', () async {
+    site.routes['DELETE /api/cron/jobs/j1'] = (request, _) async {
+      request.response
+        ..headers.contentType = ContentType.html
+        ..write('<html>Sign in to this Wi-Fi</html>');
+      await request.response.close();
+    };
+    await expectLater(
+      remote.api.jobs.delete('j1'),
+      throwsA(
+        isA<HermesFailure>().having(
+          (f) => f.kind,
+          'kind',
+          HermesFailureKind.wrongAddress,
+        ),
+      ),
+    );
+  });
+
   test('the sidebar is not sent twice', () async {
     site.routes['GET /api/profiles/sessions/sidebar'] = (request, seen) async {
       if (seen.headers['if-none-match'] == '"v1"') {

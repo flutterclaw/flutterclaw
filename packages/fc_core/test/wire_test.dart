@@ -189,6 +189,13 @@ void main() {
     await link.close();
     isolate.kill();
   });
+
+  test('IsolateLink closes when nobody asked for incoming sockets', () async {
+    final link = IsolateLink.listen();
+    final socket = link.open('gateway');
+    await link.close().timeout(const Duration(seconds: 1));
+    expect((await socket.done).code, 1001);
+  });
 }
 
 void _echoIsolate(SendPort port) {

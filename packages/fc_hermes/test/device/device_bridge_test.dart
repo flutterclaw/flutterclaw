@@ -222,6 +222,27 @@ void main() {
       });
     });
 
+    test('once does not outlive the connection', () async {
+      await run((rig) async {
+        answer = (_) async => DeviceConsent.once;
+        await authorize(rig);
+        expect(bridge.liveGrants, hasLength(1));
+        await rig.reconnect();
+        expect(bridge.liveGrants, isEmpty);
+      });
+    });
+
+    test('whose question is put away is refused', () async {
+      await run((rig) async {
+        answer = (_) async => throw const CancelledException();
+        final reply = await ask(rig, 'device.authorize', const {
+          'tool': 'terminal',
+          'summary': 'Run a command',
+        });
+        expect(reply(), {'denied': true});
+      });
+    });
+
     test('refused and off run nothing', () async {
       await run((rig) async {
         answer = (_) async => DeviceConsent.refused;

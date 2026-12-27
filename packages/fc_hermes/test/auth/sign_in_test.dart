@@ -191,6 +191,56 @@ void main() {
     );
   });
 
+  test('nothing keeps waiting after giving up', () async {
+    final timers = <Timer>[];
+    await runZoned(
+      () async {
+        final token = CancelToken();
+        await expectLater(
+          remote.signIn(
+            cancel: token,
+            openBrowser: (_) async => token.cancel(),
+          ),
+          throwsA(isA<CancelledException>()),
+        );
+      },
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, duration, callback) {
+          final timer = parent.createTimer(zone, duration, callback);
+          if (duration >= const Duration(minutes: 1)) timers.add(timer);
+          return timer;
+        },
+      ),
+    );
+    await pumpEventQueue();
+    expect(timers, isNotEmpty);
+    expect(timers.where((timer) => timer.isActive), isEmpty);
+  });
+
+  test('a page that answers for the server is not a busy server', () async {
+    site.routes['POST /auth/native/token'] = (request, _) async {
+      request.response
+        ..statusCode = 403
+        ..headers.contentType = ContentType.html
+        ..write('<html>Blocked</html>');
+      await request.response.close();
+    };
+    await expectLater(
+      remote.signIn(
+        openBrowser: (uri) async {
+          await site.browse(uri);
+        },
+      ),
+      throwsA(
+        isA<HermesFailure>().having(
+          (f) => f.kind,
+          'kind',
+          HermesFailureKind.wrongAddress,
+        ),
+      ),
+    );
+  });
+
   test('a browser that cannot be opened is not a hanging sign-in', () async {
     await expectLater(
       remote.signIn(openBrowser: (_) => throw const FormatException('none')),

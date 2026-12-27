@@ -16,6 +16,8 @@ Future<void> main(List<String> arguments) => runScenarios(arguments, {
   'open-approval': _openApproval,
   'retried-submit': _retriedSubmit,
   'restart': _restart,
+  'crash': _crash,
+  'silence': _silence,
 });
 
 Future<void> _withLine(
@@ -128,6 +130,65 @@ Future<void> _retriedSubmit() => _withLine((remote, line) async {
   expect(prompts.length == 1, 'The prompt is there ${prompts.length} times');
 });
 
+/// The line dies without a word while the phone is in a pocket. It is noticed
+/// when the user looks at the chat again.
+Future<void> _silence() => _withLine((remote, line) async {
+  final chat = await Chat.start(remote);
+  await chat.say('[[slow]]');
+  await chat.next<MessageDeltaEvent>();
+  remote.connection.isAttentive = false;
+  line.silence();
+  await Future<void>.delayed(const Duration(seconds: 1));
+  final watch = Stopwatch()..start();
+  remote.connection.isAttentive = true;
+  await remote.connection.states.firstWhere((s) => s is! HermesConnected);
+  await remote.connection.whenConnected();
+  stdout.writeln('      back after ${watch.elapsedMilliseconds} ms');
+  final done = await chat.next<MessageCompleteEvent>();
+  expect(done.status == TurnStatus.complete, 'Ended with ${done.outcome}');
+  final sequences = [for (final frame in chat.log) ?frame.sequence];
+  expect(sequences.toSet().length == sequences.length, 'Repeated events');
+});
+
+Future<void> _restartGateway() async {
+  for (final command in ['gw-stop', 'gw-start']) {
+    final result = await Process.run('${Lab.folder}/bin/lab.sh', [
+      command,
+      'home',
+    ]);
+    expect(result.exitCode == 0, '$command: ${result.stderr}');
+  }
+}
+
+/// The gateway is killed in the middle of a turn. It takes the turn up again by
+/// itself, and the client has to follow.
+Future<void> _crash() async {
+  final remote = Lab.open();
+  remote.connection.start();
+  try {
+    await remote.connection.whenConnected();
+    final chat = await Chat.start(remote);
+    await chat.turn('before the crash');
+    await chat.say('[[slow]]');
+    await chat.next<MessageDeltaEvent>();
+    final from = chat.log.length;
+    final pid = File('${Lab.folder}/logs/gateway-home.pid').readAsStringSync();
+    Process.killPid(int.parse(pid.trim()), ProcessSignal.sigkill);
+    await remote.connection.states.firstWhere((s) => s is HermesRetrying);
+    await _restartGateway();
+    await remote.connection.whenConnected();
+    final back = await chat.next<SessionSnapshotEvent>(from: from);
+    expect(!back.isContinuation, 'The events before the crash still count');
+    expect(back.snapshot.isRunning, 'The turn was lost');
+    final resumed = await chat.next<MessageCompleteEvent>(from: from);
+    expect(resumed.text.endsWith('word200'), 'Answer: ${resumed.text}');
+    final done = await chat.turn('after the crash');
+    expect(done.text.contains('after the crash'), 'Answer: ${done.text}');
+  } finally {
+    await remote.close();
+  }
+}
+
 /// The gateway itself restarts. Its numbering of events starts over, and the
 /// session must go on all the same.
 Future<void> _restart() async {
@@ -138,13 +199,7 @@ Future<void> _restart() async {
     final chat = await Chat.start(remote);
     await chat.turn('before the restart');
     final epoch = remote.connection.ready?.replayEpoch;
-    for (final command in ['gw-stop', 'gw-start']) {
-      final result = await Process.run('${Lab.folder}/bin/lab.sh', [
-        command,
-        'home',
-      ]);
-      expect(result.exitCode == 0, '$command: ${result.stderr}');
-    }
+    await _restartGateway();
     await remote.connection.whenConnected();
     expect(remote.connection.ready?.replayEpoch != epoch, 'Same epoch');
     final done = await chat.turn('after the restart');

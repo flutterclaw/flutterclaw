@@ -123,9 +123,38 @@ final class DeviceSharing {
         grant,
   };
 
+  /// The part of this that [other] allows too.
+  DeviceSharing limitedTo(DeviceSharing other) {
+    final writable = {
+      for (final calendar in other.calendars) calendar.id: calendar.isWritable,
+    };
+    return DeviceSharing(
+      deviceName: other.deviceName,
+      grants: effectiveGrants.intersection(other.effectiveGrants),
+      calendars: [
+        for (final calendar in calendars)
+          if (writable[calendar.id] case final bool isWritable)
+            SharedCalendar(
+              id: calendar.id,
+              title: calendar.title,
+              isWritable: calendar.isWritable && isWritable,
+            ),
+      ],
+      readableHealth: readableHealth.intersection(other.readableHealth),
+      loggableHealth: loggableHealth.intersection(other.loggableHealth),
+      contactFields: contactFields.intersection(other.contactFields),
+    );
+  }
+
+  /// The server refuses an empty name and one of more than 128 characters.
+  String get _nameOnWire {
+    final name = deviceName.trim();
+    return name.isEmpty ? 'Phone' : String.fromCharCodes(name.runes.take(128));
+  }
+
   /// The body of the registration.
   JsonMap toWire(String token) => {
-    'name': deviceName.length > 128 ? deviceName.substring(0, 128) : deviceName,
+    'name': _nameOnWire,
     'grants': [for (final grant in effectiveGrants) grant.wireName],
     'token': token,
     'scope': {

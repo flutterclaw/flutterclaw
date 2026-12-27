@@ -5,6 +5,7 @@ import '../http/gateway_address.dart';
 import '../http/transport.dart';
 import 'credentials.dart';
 import 'loopback_sign_in.dart';
+import 'server_probe.dart';
 
 /// Signs a person in through the browser of the phone, so that the app never
 /// sees a password.
@@ -70,11 +71,12 @@ final class NativeSignIn {
     final json = reply.jsonObject;
     if (reply.status == 400) throw const SignInRefused('expired');
     if (!reply.isOk || json == null) {
-      throw HermesFailure(
-        HermesFailureKind.serverBusy,
-        status: reply.status,
-        detail: 'The sign-in could not be completed',
-      );
+      throw HermesServerProbe.failureOf(reply) ??
+          HermesFailure(
+            HermesFailureKind.serverBusy,
+            status: reply.status,
+            detail: 'The sign-in could not be completed',
+          );
     }
     final SignInCredentials credentials;
     try {

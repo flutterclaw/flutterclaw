@@ -348,6 +348,49 @@ void main() {
       });
     });
 
+    test('are repeated when a turn began in the meantime', () async {
+      await Rig.run((rig) async {
+        rig.server.addSession('a');
+        var isFirst = true;
+        rig.server.handlers['session.mutate'] = (params) {
+          if (isFirst) {
+            isFirst = false;
+            throw const RpcError(
+              4090,
+              'conflict',
+              data: {
+                'reason': 'stale_generation',
+                'revision': 0,
+                'execution_generation': 1,
+              },
+            );
+          }
+          return {'session_id': 'a', 'operation': 'rename', 'revision': 1};
+        };
+        await rig.open('a');
+        await rig.gateway.sessions.changes.rename('a', 'New');
+        expect(
+          rig.server
+              .paramsOf('session.mutate')
+              .map((p) => p['expected_generation']),
+          [0, 1],
+        );
+      });
+    });
+
+    test('never branch from a transcript that was rewritten', () async {
+      await Rig.run((rig) async {
+        rig.server.addSession('a');
+        rig.server.handlers['session.mutate'] = (_) => throw conflict;
+        await rig.open('a');
+        await expectLater(
+          rig.gateway.sessions.changes.branch('a', throughRowId: 3),
+          throwsA(isA<RpcError>()),
+        );
+        expect(rig.server.paramsOf('session.mutate'), hasLength(1));
+      });
+    });
+
     test('that destroy something are not repeated blindly', () async {
       await Rig.run((rig) async {
         rig.server.addSession('a');
@@ -377,10 +420,15 @@ void main() {
 
     test('an older server cannot do all of them', () async {
       await Rig.run(server: server(isCanonical: false), (rig) async {
-        expect(
-          () => rig.gateway.sessions.changes.reset('a'),
-          throwsA(isA<HermesUnsupported>()),
-        );
+        final sessions = rig.gateway.sessions;
+        // Doing something else instead would be worse than a refusal.
+        for (final send in <Future<Object?> Function()>[
+          () => sessions.changes.reset('a'),
+          () => sessions.changes.branch('a', throughRowId: 3),
+          () => sessions.listStored(query: 'x'),
+        ]) {
+          await expectLater(send(), throwsA(isA<HermesUnsupported>()));
+        }
       });
     });
   });

@@ -101,8 +101,15 @@ final class LoopbackSignIn {
     }
   }
 
-  /// Frees the port. Lets the last page reach the browser first.
-  Future<void> close() => _server.close();
+  /// Frees the port and ends the wait for a code. Lets the last page reach the
+  /// browser first.
+  Future<void> close() {
+    if (!_code.isCompleted) {
+      _code.future.ignore();
+      _code.completeError(const CancelledException('Closed'));
+    }
+    return _server.close();
+  }
 
   static String _defaultPage(bool succeeded) =>
       '''

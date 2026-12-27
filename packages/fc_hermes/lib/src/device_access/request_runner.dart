@@ -72,20 +72,34 @@ final class RequestRunner {
   void close() => _life.cancel('Closed');
 
   Future<void> _perform(_Run run, DeviceSharing sharing) async {
-    final deadline = switch (run.request.expiresAt) {
-      final DateTime at => Timer(
-        at.difference(_clock.now()),
-        () => run.token.cancel('Expired'),
-      ),
-      null => null,
-    };
+    final deadline = Timer(
+      run.request.usefulFor,
+      () => run.token.cancel('Expired'),
+    );
     try {
-      final result = await _resultOf(run, sharing);
-      await _deliver(run, _fitting(result));
+      await _deliver(run, await _answerOf(run, sharing));
     } on CancelledException catch (error) {
       _log.info('A device request was given up: ${error.reason}');
     } finally {
-      deadline?.cancel();
+      deadline.cancel();
+    }
+  }
+
+  /// The agent gets an answer whatever goes wrong here. Otherwise it would
+  /// wait to the end and learn nothing.
+  Future<JsonMap> _answerOf(_Run run, DeviceSharing sharing) async {
+    try {
+      return _fitting(await _resultOf(run, sharing));
+    } on CancelledException {
+      rethrow;
+    } on Object catch (error, stack) {
+      _log.severe(
+        'Device operation ${run.request.operation} failed: '
+        '${error.runtimeType}',
+        null,
+        stack,
+      );
+      return _result('failed', error: 'The phone reported an error');
     }
   }
 
@@ -202,8 +216,13 @@ final class RequestRunner {
               'period or fewer items.',
         );
 
+  /// What was read stays here if the user takes it back in the meantime. What
+  /// was changed is reported all the same.
   Future<void> _deliver(_Run run, JsonMap result) async {
+    final isRead = run.operation?.isWrite == false;
+    final cancel = isRead ? run.token : _life;
     for (var attempt = 1; ; attempt++) {
+      cancel.throwIfCancelled();
       try {
         await _api.answer(run.request, result, profile: run.profile);
         return;
@@ -218,11 +237,12 @@ final class RequestRunner {
           _log.info('A device result was not delivered: $failure');
           return;
         }
-      } on DeviceNotPaired {
-        _log.info('The server forgot this device during a request');
+      } on Exception catch (error) {
+        // The plugin is gone, or the server forgot this device.
+        _log.info('A device result was not wanted any more: $error');
         return;
       }
-      await _life.delay(_retry.delayFor(attempt));
+      await cancel.delay(_retry.delayFor(attempt));
     }
   }
 

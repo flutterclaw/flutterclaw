@@ -44,7 +44,7 @@ final class HermesSessionRow {
     messageCount: json.integer('message_count') ?? 0,
     isRunning:
         json.flag('running') ||
-        json.str('status') == 'running' ||
+        _runningStatus.contains(json.str('status')) ||
         json.number('turn_started_at') != null,
     isPinned: _bit(json, 'pinned'),
     isArchived: _bit(json, 'archived'),
@@ -74,6 +74,9 @@ final class HermesSessionRow {
   final String? workspace;
   final String? gitBranch;
   final JsonMap raw;
+
+  /// Older servers distinguish a turn that waits for the user.
+  static const Set<String> _runningStatus = {'running', 'working', 'waiting'};
 
   /// REST rows carry database integers where the gateway sends booleans.
   static bool _bit(JsonMap json, String key) =>

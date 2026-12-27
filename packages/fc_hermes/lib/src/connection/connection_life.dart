@@ -37,6 +37,9 @@ extension _Life on HermesConnection {
       _establish(life, link, ready, hello);
     } on CancelledException {
       await link?.close();
+      // Without effect if this attempt was the one that was given up. The
+      // other case is a server on this phone that is closing.
+      _fail(life, const HermesFailure(HermesFailureKind.unreachable));
     } on HermesFailure catch (failure) {
       await link?.close();
       _fail(life, failure);
@@ -169,10 +172,11 @@ extension _Life on HermesConnection {
     unawaited(link.close());
   }
 
+  /// Asks for one sign of life. Servers without a heartbeat refuse the ping,
+  /// which is a sign as well.
   Future<void> _verify() async {
     final link = _link;
     if (link == null) return;
-    if (_ready?.hasHeartbeat != true) return;
     final isAlive = await link.isAlive(HermesConnection.probeTimeout);
     if (isAlive || !identical(link, _link)) return;
     _policy.reset();

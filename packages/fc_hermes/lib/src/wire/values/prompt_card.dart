@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fc_core/fc_core.dart';
 
 import '../json_fields.dart';
@@ -33,15 +35,22 @@ sealed class HermesPrompt {
   });
 
   /// Decodes the payload of an `approval.request` or `clarify.request` event,
-  /// or an entry of a snapshot's prompt list. Null if it is neither.
+  /// or an entry of a snapshot's prompt list. Null if it is neither or cannot
+  /// be read, so that one strange prompt does not make a session unusable.
   static HermesPrompt? fromEventPayload(
     JsonMap json, {
     required String sessionId,
-  }) => switch (json.str('kind')) {
-    'approval' => ApprovalPrompt.fromJson(json, sessionId: sessionId),
-    'clarify' => ClarifyPrompt.fromJson(json, sessionId: sessionId),
-    _ => null,
-  };
+  }) {
+    try {
+      return switch (json.str('kind')) {
+        'approval' => ApprovalPrompt.fromJson(json, sessionId: sessionId),
+        'clarify' => ClarifyPrompt.fromJson(json, sessionId: sessionId),
+        _ => null,
+      };
+    } on JsonShapeError {
+      return null;
+    }
+  }
 
   final String sessionId;
 
@@ -232,6 +241,8 @@ final class ClarifyPrompt extends HermesPrompt {
   final List<ClarifyQuestion> questions;
 
   /// Answers already locked in, here or on another client, by question id.
+  /// Those of a [ClarifyQuestion.multiSelect] question are read with
+  /// [ClarifyQuestion.splitAnswer].
   final Map<String, String> answers;
 }
 
@@ -262,8 +273,22 @@ final class ClarifyQuestion {
   final List<ClarifyChoice> choices;
   final bool multiSelect;
 
-  /// The answer to send for several chosen values.
-  static String joinAnswers(Iterable<String> values) => values.join(', ');
+  /// The answer to a [multiSelect] question, also if only one value was
+  /// chosen. The server takes any other text as one answer in free text.
+  static String joinAnswers(Iterable<String> values) =>
+      jsonEncode(values.toList());
+
+  /// The values in an answer that [joinAnswers] or another client made.
+  static List<String> splitAnswer(String answer) {
+    try {
+      if (jsonDecode(answer) case final List<Object?> values) {
+        return values.whereType<String>().toList();
+      }
+    } on FormatException {
+      // Free text.
+    }
+    return [answer];
+  }
 }
 
 /// One answer the agent offers.

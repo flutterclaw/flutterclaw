@@ -18,7 +18,8 @@ extension HermesJson on JsonMap {
   /// A number of seconds as a duration.
   Duration? seconds(String key) {
     final value = number(key);
-    if (value == null || !value.isFinite) return null;
+    // Beyond some thousand years it is garbage, and would overflow.
+    if (value == null || !(value.abs() < 1e12)) return null;
     return Duration(microseconds: (value * 1000000).round());
   }
 

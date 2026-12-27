@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fc_core/fc_core.dart';
 
 /// The slash commands of a server.
@@ -137,19 +139,28 @@ final class HermesCommandResult {
 final class HermesCompletions {
   const HermesCompletions({required this.items, this.replaceFrom = 0});
 
-  factory HermesCompletions.fromJson(JsonMap json) => HermesCompletions(
-    items: [
-      for (final item in json.objects('items'))
-        if (item.str('text') case final String text)
-          HermesCompletion(
-            text: text,
-            display: item.text('display') ?? text,
-            hint: item.text('meta'),
-            kind: item.text('kind'),
-          ),
-    ],
-    replaceFrom: json.integer('replace_from') ?? 0,
-  );
+  /// Suggestions for [typed], which the server was asked about.
+  factory HermesCompletions.fromJson(JsonMap json, {required String typed}) {
+    // The server counts code points.
+    final kept = String.fromCharCodes(
+      typed.runes.take(math.max(0, json.integer('replace_from') ?? 0)),
+    );
+    // Some suggestions repeat the slash that stays.
+    final slashes = kept == '/' ? 1 : 0;
+    return HermesCompletions(
+      items: [
+        for (final item in json.objects('items'))
+          if (item.str('text') case final String text)
+            HermesCompletion(
+              text: text.startsWith('/') ? text.substring(slashes) : text,
+              display: item.text('display') ?? text,
+              hint: item.text('meta'),
+              kind: item.text('kind'),
+            ),
+      ],
+      replaceFrom: kept.length,
+    );
+  }
 
   final List<HermesCompletion> items;
 

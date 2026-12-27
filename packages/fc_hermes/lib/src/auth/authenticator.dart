@@ -33,6 +33,11 @@ final class HermesAuthenticator {
   Future<HermesCredentials?>? _loading;
   Future<SignInCredentials>? _renewal;
 
+  /// Seemed expired the moment they were issued, so the clock of this phone is
+  /// wrong. They are used until the server refuses them; otherwise every
+  /// request would renew them.
+  SignInCredentials? _ageless;
+
   /// Changes one at a time, so that a slow keychain cannot bring back a
   /// sign-in that has ended in the meantime.
   final Mutex _changing = Mutex();
@@ -78,7 +83,7 @@ final class HermesAuthenticator {
         return current;
       case SignInCredentials(:final expiresAt):
         final left = expiresAt.difference(_clock.now());
-        if (left > renewBefore) return current;
+        if (left > renewBefore || identical(current, _ageless)) return current;
         try {
           return await renew(current);
         } on HermesFailure catch (failure) {
@@ -148,6 +153,10 @@ final class HermesAuthenticator {
         HermesFailureKind.protocolError,
         detail: error.message,
       );
+    }
+    if (renewed.expiresAt.difference(_clock.now()) <= renewBefore) {
+      _log.warning('The sign-in expires at once. Is the clock right?');
+      _ageless = renewed;
     }
     return _changing.run(() => _keepRenewed(current, renewed));
   }

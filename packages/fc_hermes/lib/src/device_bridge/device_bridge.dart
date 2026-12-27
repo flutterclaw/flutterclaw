@@ -142,11 +142,14 @@ final class DeviceBridge implements DevicePort {
     for (final question in _questions.values.toList()) {
       question.cancel('Disconnected');
     }
-    // Their results have nobody to go to any more. The grants stay for the
-    // next connection.
+    // Their results have nobody to go to any more.
     for (final command in _running.values.toList()) {
       command._token.cancel('Disconnected');
     }
+    // The server can no longer give back what was for one action. Grants for a
+    // chat stay for the next connection.
+    _grants.revokeWhere((grant) => grant.isOnce);
+    _notify();
   }
 
   @override
@@ -244,6 +247,10 @@ final class DeviceBridge implements DevicePort {
             token,
           ),
         );
+      } on CancelledException {
+        if (token.isCancelled) rethrow;
+        // The question was put away without an answer.
+        consent = DeviceConsent.refused;
       } finally {
         _questions.remove(requestId);
       }
