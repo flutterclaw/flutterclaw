@@ -83,6 +83,43 @@ void main() {
       expect(operator_.approvals.pending.last.kind, ApprovalKind.plugin);
     });
 
+    test('of the gateway itself are shown and answered too', () async {
+      JsonMap change(String id) => {
+        ...approval(id),
+        'request': {
+          'title': 'OpenClaw change',
+          'description': 'set config ui.seamColor',
+          'command': 'set config ui.seamColor',
+          'allowedDecisions': ['allow-once', 'deny'],
+        },
+      };
+      gateway.methods.addAll({
+        'openclaw.approval.list': (_, _) => [change('a')],
+        'approval.resolve': (_, _) => {'applied': true},
+      });
+      final operator_ = await open();
+      gateway.peer.broadcast('openclaw.approval.requested', change('b'));
+      await settle();
+      final [a, b] = operator_.approvals.pending;
+      expect(b.title, 'OpenClaw change');
+      expect(b.description, 'set config ui.seamColor');
+      expect(b.command, isNull);
+      await operator_.approvals.resolve(a, ApprovalDecision.allowOnce);
+      expect(gateway.peer.paramsOf('approval.resolve').single, {
+        'id': 'a',
+        'kind': 'system-agent',
+        'decision': 'allow-once',
+      });
+      expect(ids(operator_), ['b']);
+      // Somebody else was faster.
+      gateway.methods['approval.resolve'] = (_, _) => {'applied': false};
+      await expectLater(
+        operator_.approvals.resolve(b, ApprovalDecision.deny),
+        throwsA(isA<GatewayRejected>()),
+      );
+      expect(ids(operator_), isEmpty);
+    });
+
     test('answered while the list loads do not come back', () async {
       late String requestId;
       gateway.methods['exec.approval.list'] = (_, peer) {
@@ -192,6 +229,34 @@ void main() {
       expect(ids(operator_), isEmpty);
     });
 
+    test('are shown even if those of another kind cannot be loaded', () async {
+      gateway.methods['exec.approval.list'] = (_, _) => [approval('a')];
+      final operator_ = await open();
+      gateway.methods['plugin.approval.list'] = (_, _) => [approval('b')];
+      await gateway.peer.close(1006);
+      await bench.time.advance(const Duration(seconds: 1));
+      expect(ids(operator_), ['a', 'b']);
+      gateway.methods['exec.approval.list'] = (_, _) => [approval('c')];
+      gateway.methods['plugin.approval.list'] = (_, _) =>
+          throw const Refusal('UNAVAILABLE', 'the store is broken');
+      await gateway.peer.close(1006);
+      await bench.time.advance(const Duration(seconds: 1));
+      // What was known of the broken kind stays until it expires.
+      expect(ids(operator_), ['b', 'c']);
+    });
+
+    test('are asked for again when the gateway was busy', () async {
+      var isBusy = true;
+      gateway.methods['exec.approval.list'] = (_, _) => isBusy
+          ? throw const Refusal('UNAVAILABLE', 'busy', retryable: true)
+          : [approval('a')];
+      final operator_ = await open();
+      expect(ids(operator_), isEmpty);
+      isBusy = false;
+      await bench.time.advance(const Duration(seconds: 2));
+      expect(ids(operator_), ['a']);
+    });
+
     test('are loaded again after an interruption', () async {
       gateway.methods['exec.approval.list'] = (_, _) => [approval('a')];
       final operator_ = await open();
@@ -288,6 +353,42 @@ void main() {
       await sessions.reset('agent:main:x');
       expect(await sessions.delete('agent:main:x'), isTrue);
       expect(await sessions.describe('agent:main:x'), isNull);
+    });
+
+    test('can be changed while a run changes them too', () async {
+      var calls = 0;
+      gateway.methods['sessions.patch'] = (_, _) => ++calls < 3
+          ? throw const Refusal(
+              'UNAVAILABLE',
+              'Session patch failed unexpectedly. Retry the request.',
+              retryable: true,
+            )
+          : {
+              'ok': true,
+              'resolved': {'model': 'm'},
+            };
+      final sessions = (await open()).sessions;
+      final patched = sessions.patch(
+        'main',
+        const SessionPatch(model: SetTo('p/m')),
+      );
+      await bench.time.advance(const Duration(seconds: 2));
+      expect((await patched).model, 'm');
+    });
+
+    test('can be deleted right after a run', () async {
+      var calls = 0;
+      gateway.methods['sessions.delete'] = (_, _) => ++calls < 2
+          ? throw const Refusal(
+              'INVALID_REQUEST',
+              'Session main changed before deletion. Retry.',
+              details: {'reason': 'session-changed'},
+            )
+          : {'ok': true, 'deleted': true};
+      final sessions = (await open()).sessions;
+      final deleted = sessions.delete('main');
+      await bench.time.advance(const Duration(seconds: 2));
+      expect(await deleted, isTrue);
     });
 
     test('are watched across interruptions', () async {

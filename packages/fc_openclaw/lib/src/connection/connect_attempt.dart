@@ -55,6 +55,7 @@ Future<AttemptResult> connectOnce({
   required TimerFactory timers,
   required CancelToken cancel,
 }) async {
+  if (cancel.isCancelled) return const AttemptCancelled();
   final MessageSocket socket;
   final opening = connector(
     url,
@@ -106,8 +107,8 @@ Future<AttemptResult> connectOnce({
 }
 
 /// Whether [error] is a verdict on the certificate. TLS errors of other kinds
-/// come from a connection that broke off or a server that does not speak TLS, both of
-/// which can pass.
+/// come from a connection that broke off or a server that does not speak TLS,
+/// both of which can pass.
 bool _isAboutCertificate(Exception error) =>
     error is CertificateException ||
     (error is TlsException && '$error'.contains('CERTIFICATE_VERIFY_FAILED'));

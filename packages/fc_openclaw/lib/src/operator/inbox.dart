@@ -136,7 +136,7 @@ abstract base class Inbox<T extends Object> {
   }
 }
 
-/// Approval requests of agents and plugins.
+/// Approval requests of agents, plugins and the gateway itself.
 final class ApprovalInbox extends Inbox<ApprovalRequest> {
   ApprovalInbox(super._connection, {super.timers})
     : super(scope: OperatorScope.approvals);
@@ -154,43 +154,53 @@ final class ApprovalInbox extends Inbox<ApprovalRequest> {
   Future<List<ApprovalRequest>> fetch() async {
     final lists = await Future.wait([
       for (final kind in ApprovalKind.values)
-        if (_connection.hello?.offers('${kind.name}.approval.list') ?? false)
+        if (_connection.hello?.offers('${kind.prefix}.approval.list') ?? false)
           _fetchKind(kind),
     ]);
     return lists.expand((l) => l).toList();
   }
 
   Future<List<ApprovalRequest>> _fetchKind(ApprovalKind kind) async {
-    final answer = await _connection.requestValue(
-      '${kind.name}.approval.list',
-      params: const {},
-    );
-    return [
-      if (answer is List)
-        for (final item in answer)
-          ?ApprovalRequest.tryParse(asJsonMap(item) ?? const {}, kind),
-    ];
+    try {
+      final answer = await _connection.requestValue(
+        '${kind.prefix}.approval.list',
+        params: const {},
+        isIdempotent: true,
+      );
+      return [
+        if (answer is List)
+          for (final item in answer)
+            ?ApprovalRequest.tryParse(asJsonMap(item) ?? const {}, kind),
+      ];
+    } on NotConnected {
+      rethrow;
+    } on OpenClawException catch (error) {
+      // Must not hide the requests of the other kinds.
+      _log.warning('Loading one kind failed: $error');
+      return [
+        for (final known in pending)
+          if (known.kind == kind) known,
+      ];
+    }
   }
 
   @override
-  ApprovalRequest? requestedBy(GatewayEvent event) => switch (event.name) {
-    'exec.approval.requested' => ApprovalRequest.tryParse(
-      event.data,
-      ApprovalKind.exec,
-    ),
-    'plugin.approval.requested' => ApprovalRequest.tryParse(
-      event.data,
-      ApprovalKind.plugin,
-    ),
-    _ => null,
-  };
+  ApprovalRequest? requestedBy(GatewayEvent event) {
+    for (final kind in ApprovalKind.values) {
+      if (event.name == '${kind.prefix}.approval.requested') {
+        return ApprovalRequest.tryParse(event.data, kind);
+      }
+    }
+    return null;
+  }
 
   @override
-  String? resolvedBy(GatewayEvent event) => switch (event.name) {
-    'exec.approval.resolved' ||
-    'plugin.approval.resolved' => event.data.text('id'),
-    _ => null,
-  };
+  String? resolvedBy(GatewayEvent event) =>
+      ApprovalKind.values.any(
+        (kind) => event.name == '${kind.prefix}.approval.resolved',
+      )
+      ? event.data.text('id')
+      : null;
 
   /// Answers [request]. If somebody else was faster, the gateway refuses with
   /// [GatewayRejected] and the request leaves the inbox all the same.
@@ -201,11 +211,32 @@ final class ApprovalInbox extends Inbox<ApprovalRequest> {
     if (!request.decisions.contains(decision)) {
       throw ArgumentError.value(decision, 'decision', 'is not offered');
     }
+    final (method, extra) = switch (request.kind) {
+      // The youngest kind has no method of its own, only the one for all kinds.
+      ApprovalKind.systemAgent => (
+        'approval.resolve',
+        const {'kind': 'system-agent'},
+      ),
+      final kind => (
+        '${kind.prefix}.approval.resolve',
+        const <String, Object?>{},
+      ),
+    };
     try {
-      await _connection.request(
-        '${request.kind.name}.approval.resolve',
-        params: {'id': request.id, 'decision': decision.wire},
+      final answer = await _connection.request(
+        method,
+        params: {'id': request.id, 'decision': decision.wire, ...extra},
       );
+      // The method for all kinds does not refuse what is settled.
+      if (answer['applied'] == false) {
+        throw GatewayRejected(
+          method,
+          const GatewayError(
+            code: 'INVALID_REQUEST',
+            message: 'The approval is already resolved',
+          ),
+        );
+      }
     } on GatewayRejected catch (error) {
       if (_isGone(error.error)) settled(request.id);
       rethrow;
@@ -231,7 +262,11 @@ final class QuestionInbox extends Inbox<QuestionRequest> {
   @override
   Future<List<QuestionRequest>> fetch() async {
     if (!(_connection.hello?.offers('question.list') ?? false)) return const [];
-    final answer = await _connection.request('question.list', params: const {});
+    final answer = await _connection.request(
+      'question.list',
+      params: const {},
+      isIdempotent: true,
+    );
     return [
       for (final item in answer.objects('questions'))
         if (QuestionRequest.tryParse(item) case final question?

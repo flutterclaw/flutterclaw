@@ -67,6 +67,9 @@ final class FakeGateway {
     'method': 'token',
   };
 
+  /// What the welcome waits for, once [onConnect] has decided.
+  Future<void>? welcomeAfter;
+
   final Map<String, MethodHandler> methods = {};
   final List<FakePeer> peers = [];
 
@@ -166,7 +169,13 @@ final class FakePeer {
       }
       if (method == 'connect') {
         connectParams = params;
-        respond(id, _welcome(_gateway.onConnect(params)));
+        final welcome = _welcome(_gateway.onConnect(params));
+        final delay = _gateway.welcomeAfter;
+        if (delay == null) {
+          respond(id, welcome);
+        } else {
+          delay.then((_) => respond(id, welcome)).ignore();
+        }
         return;
       }
       final handler = _gateway.methods[method];

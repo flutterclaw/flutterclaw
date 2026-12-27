@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
@@ -45,7 +46,7 @@ final class OpenClawChat {
   }) {
     _chats.opened(key);
     _subscriptions = [
-      _connection.events.listen(_onEvent),
+      _chats.events.listen(_onEvent),
       _connection.statusChanges.listen((status) {
         if (status is ConnectionReady) unawaited(_load());
       }),
@@ -66,6 +67,9 @@ final class OpenClawChat {
   final StreamController<ChatUpdate> _updates = StreamController.broadcast();
   late final RunBoard _board = RunBoard(_report);
   Set<String> _knownMessages = {};
+
+  /// Position of the last entry known.
+  int _lastSeq = 0;
 
   /// Entries that arrived while the chat was being loaded; null otherwise.
   List<ChatMessage>? _early;
@@ -90,7 +94,8 @@ final class OpenClawChat {
   /// The message is sent at most once, even if the connection breaks: it is
   /// repeated with the same [idempotencyKey], which becomes the id of the run,
   /// after a look at whether it had arrived. Waits for the connection if there
-  /// is none. Throws like [OpenClawConnection.request].
+  /// is none. Throws like [OpenClawConnection.request] and
+  /// [OpenClawConnection.whenReady].
   Future<ChatReceipt> send(
     String text, {
     List<ChatAttachment> attachments = const [],
@@ -180,12 +185,19 @@ final class OpenClawChat {
 
   void _apply(ChatHistory history) {
     _knownMessages = {for (final m in history.messages) ?m.id};
+    _lastSeq = history.messages.fold(0, (last, m) => max(last, m.seq ?? 0));
     final epoch = _connection.epoch;
     final running = history.inFlight;
     final settled = _board.settle(epoch, running: running);
     _report(ChatLoaded(history));
     settled.map(ChatRunEnded.new).forEach(_report);
-    if (running != null) _board.resume(running, epoch);
+    if (running != null) {
+      _board.resume(
+        running,
+        epoch,
+        delivered: _chats.textOf(running.runId, epoch),
+      );
+    }
     _releaseEarly();
   }
 
@@ -201,6 +213,7 @@ final class OpenClawChat {
           'chat.history',
           params: {'sessionKey': key, 'limit': historyLimit, 'offset': ?offset},
           cancel: cancel,
+          isIdempotent: true,
         ),
       );
 
@@ -213,12 +226,15 @@ final class OpenClawChat {
   void _onEvent(LinkEvent received) {
     final event = received.event;
     switch (event.name) {
-      case 'chat':
+      case 'chat' || 'chat.side_result':
         final chat = ChatEvent.tryParse(event.data);
         if (chat != null && _isMine(chat.scope.sessionKey)) {
           _board.onChat(chat, received.epoch);
         }
-      case 'agent':
+      // Only the connection that has sent the message gets the tool calls of
+      // its run as `agent`. All others do as `session.tool`, among them the
+      // next connection of the same phone.
+      case 'agent' || 'session.tool':
         final agent = AgentEvent.tryParse(event.data);
         if (agent != null && _isMine(agent.scope.sessionKey)) {
           _board.onAgent(agent, received.epoch);
@@ -248,17 +264,27 @@ final class OpenClawChat {
         ...meta,
       },
     });
-    final early = _early;
-    if (early == null) {
-      _addMessage(message);
-    } else {
+    if (_early == null && _startsOverWith(message)) unawaited(_load());
+    if (_early case final early?) {
       early.add(message);
+    } else {
+      _addMessage(message);
     }
+  }
+
+  /// Whether the transcript has been replaced: positions only grow otherwise.
+  /// A command such as `/new` in the chat does this without another sign.
+  bool _startsOverWith(ChatMessage message) {
+    final seq = message.seq;
+    return seq != null &&
+        seq <= _lastSeq &&
+        !_knownMessages.contains(message.id);
   }
 
   void _addMessage(ChatMessage message) {
     final id = message.id;
     if (id != null && !_knownMessages.add(id)) return;
+    _lastSeq = max(_lastSeq, message.seq ?? 0);
     _report(ChatMessageAdded(message));
   }
 

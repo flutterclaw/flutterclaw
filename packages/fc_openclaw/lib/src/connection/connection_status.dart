@@ -45,9 +45,13 @@ final class ConnectionWaiting extends ConnectionStatus {
 
 /// Not trying, because an attempt could not succeed or is not wanted now.
 final class ConnectionPaused extends ConnectionStatus {
-  const ConnectionPaused(this.reason);
+  const ConnectionPaused(this.reason, {this.problem});
 
   final PauseReason reason;
+
+  /// What waited for a person when the pause began, such as a pairing request
+  /// that its owner may approve meanwhile.
+  final ConnectProblem? problem;
 }
 
 enum PauseReason {

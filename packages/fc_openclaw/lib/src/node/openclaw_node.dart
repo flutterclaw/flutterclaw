@@ -45,6 +45,8 @@ final class OpenClawNode {
     ];
   }
 
+  static const _tooLarge = 'PAYLOAD_TOO_LARGE';
+
   final OpenClawConnection connection;
   final NodePlatform platform;
   final NodeHandlers handlers;
@@ -178,12 +180,17 @@ final class OpenClawNode {
         epoch: epoch,
       );
     } on RequestTooLarge catch (error) {
+      if (result case NodeFailure(error: NodeCommandException(:final code))
+          when code == _tooLarge) {
+        _log.warning('The gateway accepts no answer at all: $error');
+        return;
+      }
       await _sendResult(
         id,
         nodeId,
         NodeFailure(
           NodeCommandException(
-            'PAYLOAD_TOO_LARGE',
+            _tooLarge,
             'the result has ${error.bytes} bytes; the limit is ${error.limit}',
           ),
         ),

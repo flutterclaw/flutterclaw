@@ -6,7 +6,7 @@ final class ConnectionTimings {
   const ConnectionTimings({
     this.open = const Duration(seconds: 12),
     this.challenge = const Duration(seconds: 6),
-    this.hello = const Duration(seconds: 20),
+    this.hello = const Duration(seconds: 30),
     this.request = const Duration(seconds: 30),
     this.probe = const Duration(seconds: 5),
     this.pairingChecks = const [
@@ -23,7 +23,8 @@ final class ConnectionTimings {
   /// For the gateway's challenge once the socket is open.
   final Duration challenge;
 
-  /// For the answer to `connect`.
+  /// For the answer to `connect`. The gateway itself gives up after 30 seconds;
+  /// whoever leaves earlier can lose the token it grants for a setup code.
   final Duration hello;
 
   /// Default for a request.

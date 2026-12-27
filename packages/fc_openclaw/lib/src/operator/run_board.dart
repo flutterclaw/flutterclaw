@@ -39,6 +39,9 @@ final class RunBoard {
       case ChatDelta():
         final appended = run.addDelta(event);
         if (appended != '') _report(ChatRunText(run, appended: appended));
+      case ChatSideResult(:final question, :final text):
+        run.answerAside(question, text);
+        _report(ChatRunText(run, appended: null));
       case ChatEnded(isAborted: true, :final message):
         _finish(run, RunAborted(message: message));
       case ChatEnded(:final message, :final stopReason):
@@ -78,10 +81,12 @@ final class RunBoard {
     return settled;
   }
 
-  /// Takes up a run in the middle, with all it has done so far.
-  void resume(InFlightRun snapshot, int epoch) {
+  /// Takes up a run in the middle, with all it has done so far. See
+  /// [RunState.startFrom].
+  void resume(InFlightRun snapshot, int epoch, {String? delivered}) {
     if (_finished.contains(snapshot.runId)) return;
-    final run = _run(snapshot.runId, epoch)..startFrom(snapshot, epoch);
+    final run = _run(snapshot.runId, epoch)
+      ..startFrom(snapshot, epoch, delivered: delivered);
     _report(ChatRunText(run, appended: null));
     for (final event in snapshot.events) {
       _apply(event, run);

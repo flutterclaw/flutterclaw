@@ -23,13 +23,26 @@ abstract final class OperatorScope {
   /// What a chat client needs. A setup code grants at least these.
   static const chat = [read, write, approvals, questions];
 
-  /// Whether [granted] covers [scope]: admin covers all, and write covers
-  /// read, talk and cron.
+  static const _sessionsRead = 'operator.sessions.read';
+  static const _sessionsWrite = 'operator.sessions.write';
+
+  static const _withWrite = {
+    read,
+    cron,
+    'operator.talk',
+    _sessionsRead,
+    _sessionsWrite,
+  };
+
+  /// Whether [granted] covers [scope], by the rules of the gateway: admin
+  /// covers all, write covers read, talk, cron and sessions, and read covers
+  /// reading sessions.
   static bool covers(Iterable<String> granted, String scope) =>
       granted.contains(scope) ||
       (scope.startsWith('operator.') && granted.contains(admin)) ||
-      ((scope == read || scope == cron || scope == 'operator.talk') &&
-          granted.contains(write));
+      (_withWrite.contains(scope) && granted.contains(write)) ||
+      (scope == _sessionsRead &&
+          (granted.contains(read) || granted.contains(_sessionsWrite)));
 
   static bool coversAll(Iterable<String> granted, Iterable<String> scopes) =>
       scopes.every((s) => covers(granted, s));

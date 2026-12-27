@@ -5,8 +5,9 @@ import 'package:fc_openclaw/fc_openclaw.dart';
 
 import 'support.dart';
 
-/// Chats with plain text, reasoning, a tool that needs approval, and an abort.
-/// Needs the scripted model of the test setup.
+/// Chats with plain text, a question on the side, reasoning, tools that need
+/// approval, an abort and a new start. Needs the scripted model of the test
+/// setup.
 Future<void> main() => live('chat', (lab, checks) async {
   final connection = await lab.owner();
   final operator_ = OpenClawOperator(connection);
@@ -46,13 +47,15 @@ Future<void> main() => live('chat', (lab, checks) async {
   final again = await chat.send('hello', idempotencyKey: plain.runId);
   checks.that('the same message is known', again.wasRepeated);
 
-  final denied = operator_.approvals.changes
-      .where((list) => list.isNotEmpty)
-      .first
-      .then(
-        (list) =>
-            operator_.approvals.resolve(list.first, ApprovalDecision.deny),
-      );
+  final aside = await ask('/btw what is it');
+  checks.that(
+    'a question on the side',
+    aside.sideQuestion == 'what is it' && aside.text.isNotEmpty,
+    aside.text,
+  );
+
+  final approvals = operator_.approvals;
+  final denied = decideNext(approvals, key, ApprovalDecision.deny);
   final refused = await ask('[[approve]] please');
   await denied;
   checks.that(
@@ -61,20 +64,10 @@ Future<void> main() => live('chat', (lab, checks) async {
     refused.tools.map((t) => '${t.name}: ${t.output}').firstOrNull,
   );
 
-  final requests = <ApprovalRequest>[];
-  final allowed = operator_.approvals.changes
-      .where((list) => list.isNotEmpty)
-      .first
-      .then((list) {
-        requests.addAll(list);
-        return operator_.approvals.resolve(
-          list.first,
-          ApprovalDecision.allowOnce,
-        );
-      });
+  final allowed = decideNext(approvals, key, ApprovalDecision.allowOnce);
   final approved = await ask('[[approve]] please');
-  await allowed;
-  checks.that('approval request', requests.length == 1, requests.first.command);
+  final command = (await allowed).command;
+  checks.that('approval request', command != null, command);
   checks.that(
     'an approved command',
     approved.tools.single.output.contains('approved') &&
@@ -82,7 +75,21 @@ Future<void> main() => live('chat', (lab, checks) async {
     approved.tools.single.output,
   );
   checks.that('the answer uses it', approved.text.isNotEmpty, approved.text);
-  checks.that('nothing waits any more', operator_.approvals.pending.isEmpty);
+
+  final change = decideNext(approvals, key, ApprovalDecision.deny);
+  final unchanged = await ask(
+    r'[[json:openclaw {"message":"config set ui.seamColor \"#00AA00\""}]]',
+  );
+  checks.that(
+    'a denied change of the settings',
+    (await change).kind == ApprovalKind.systemAgent &&
+        unchanged.tools.single.output.contains('No change'),
+    unchanged.tools.single.output,
+  );
+  checks.that(
+    'nothing waits any more',
+    approvals.pending.every((a) => a.sessionKey != key),
+  );
 
   await operator_.sessions.patch(
     key,
@@ -115,7 +122,7 @@ Future<void> main() => live('chat', (lab, checks) async {
     '${clock.elapsedMilliseconds} ms, kept "${stopped.text}"',
   );
 
-  final small = SessionApi(connection).open(key, historyLimit: 2);
+  final small = operator_.sessions.open(key, historyLimit: 2);
   final loaded = await nextWhere<ChatLoaded>(small.updates, (_) => true);
   final older = loaded.history.nextOffset;
   checks.that(
@@ -125,6 +132,19 @@ Future<void> main() => live('chat', (lab, checks) async {
   );
   stdout.writeln('    ${loaded.history.messages.length} entries on the page');
   await small.close();
+
+  Future<List<String>> loadedAgain() async => (await nextWhere<ChatLoaded>(
+    chat.updates,
+    (_) => true,
+  )).history.messages.map((m) => m.kind ?? m.text).toList();
+  final afterCommand = loadedAgain();
+  await chat.send('/new');
+  final fresh = await afterCommand;
+  checks.that('starting over by a command', !fresh.contains('hello'), fresh);
+  final afterReset = loadedAgain();
+  await operator_.sessions.reset(key);
+  final empty = await afterReset;
+  checks.that('starting over by a button', !empty.contains('/new'), empty);
   await chat.close();
   await operator_.sessions.delete(key);
   await operator_.close();

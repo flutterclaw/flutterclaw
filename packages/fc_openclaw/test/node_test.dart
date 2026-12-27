@@ -196,6 +196,16 @@ void main() {
       await settle();
       expect(errorOf(results().single)['code'], 'PAYLOAD_TOO_LARGE');
     });
+
+    test('is given up if not even the error fits', () async {
+      await open();
+      invoke('i' * 100001, 'camera.snap');
+      await settle();
+      expect(results(), isEmpty);
+      invoke('2', 'camera.snap');
+      await settle();
+      expect(results().single['id'], '2');
+    });
   });
 
   group('exactly once', () {
@@ -255,6 +265,26 @@ void main() {
       invoke('first', 'camera.snap', key: 'k0');
       await settle();
       expect(runs, 5);
+    });
+
+    test('nor are outcomes of large requests', () async {
+      handlers.on(NodeOperations.contactsSearch, (_, _) async {
+        runs++;
+        return const [];
+      });
+      await open();
+      Future<void> search(String id, String key) {
+        final params = {'query': 'a' * 5000000};
+        invoke(id, 'contacts.search', key: key, params: params);
+        return settle();
+      }
+
+      await search('1', 'k1');
+      await search('2', 'k2');
+      await search('3', 'k2');
+      expect(runs, 2);
+      await search('4', 'k1');
+      expect(runs, 3);
     });
 
     test('work that ends after its time is not done again', () async {

@@ -162,6 +162,32 @@ void main() {
       expect(connection.status, isA<ConnectionReady>());
     });
 
+    test('stays known while nothing is tried', () async {
+      gateway.onConnect = (_) => refuse('PAIRING_REQUIRED');
+      final connection = await start(
+        bench.connection(addresses: const ['wss://gw.example']),
+      );
+      connection.suspend();
+      await settle();
+      final paused = connection.status as ConnectionPaused;
+      expect(paused.reason, PauseReason.suspended);
+      expect(paused.problem, isA<PairingRequired>());
+      connection
+        ..networkChanged(online: false)
+        ..resume();
+      await settle();
+      final offline = connection.status as ConnectionPaused;
+      expect(offline.reason, PauseReason.offline);
+      expect(offline.problem, isA<PairingRequired>());
+      gateway.onConnect = (params) => {'role': 'operator'};
+      connection.networkChanged(online: true);
+      await settle();
+      expect(connection.status, isA<ConnectionReady>());
+      connection.suspend();
+      await settle();
+      expect((connection.status as ConnectionPaused).problem, isNull);
+    });
+
     test('takes a changed profile as a reason to try again', () async {
       gateway.onConnect = (_) => refuse('AUTH_SCOPE_MISMATCH');
       final connection = await start(bench.connection());
@@ -194,6 +220,16 @@ void main() {
     connection.resume();
     await settle();
     expect(connection.status, isA<ConnectionReady>());
+  });
+
+  test('an attempt ended before it began opens no socket', () async {
+    final secrets = _Secrets()..gate = Completer();
+    final connection = await start(bench.connection(secrets: secrets));
+    connection.suspend();
+    secrets.gate!.complete();
+    await settle();
+    expect(gateway.dialed, isEmpty);
+    expect(connection.status, isA<ConnectionPaused>());
   });
 
   test('too many attempts end by themselves', () async {
@@ -316,12 +352,14 @@ final class _Secrets implements SecretStore {
   final Map<String, String> values = {};
   bool isLocked = false;
 
-  /// While set, writing and deleting wait for it.
+  /// While set, everything waits for it.
   Completer<void>? gate;
 
   @override
-  Future<String?> read(String key) async =>
-      isLocked ? throw Exception('locked') : values[key];
+  Future<String?> read(String key) async {
+    await gate?.future;
+    return isLocked ? throw Exception('locked') : values[key];
+  }
 
   @override
   Future<void> write(String key, String value) async {

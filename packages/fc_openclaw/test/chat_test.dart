@@ -11,6 +11,7 @@ void main() {
   late Bench bench;
   late FakeGateway gateway;
   late OpenClawConnection connection;
+  late SessionApi sessions;
   late JsonMap history;
 
   setUp(() async {
@@ -28,11 +29,12 @@ void main() {
     });
     connection = bench.connection();
     addTearDown(connection.close);
+    sessions = SessionApi(connection);
   });
 
   Future<(OpenClawChat, List<ChatUpdate>)> open([String key = 'main']) async {
     connection.start();
-    final chat = SessionApi(connection).open(key);
+    final chat = sessions.open(key);
     addTearDown(chat.close);
     final updates = <ChatUpdate>[];
     chat.updates.listen(updates.add, onError: (Object _) {});
@@ -156,6 +158,47 @@ void main() {
     await settle();
     expect(updates, [isA<ChatLoaded>(), isA<ChatMessageAdded>()]);
     expect((updates.last as ChatMessageAdded).message.id, 'b');
+  });
+
+  group('a chat that started over', () {
+    void entry(int seq, String id) =>
+        gateway.peer.broadcast('session.message', {
+          'sessionKey': 'agent:main:main',
+          'messageId': id,
+          'messageSeq': seq,
+          'message': {'role': 'user', 'content': id},
+        });
+
+    test('by a command, which no event tells, is loaded again', () async {
+      final (_, updates) = await open();
+      entry(1, 'a');
+      entry(2, 'b');
+      await settle();
+      expect(updates.whereType<ChatMessageAdded>(), hasLength(2));
+      history = {
+        'messages': [message('/new', 'user', '/new')],
+      };
+      entry(2, '/new');
+      await settle();
+      expect((updates.last as ChatLoaded).history.messages.single.text, '/new');
+      expect(updates.whereType<ChatLoaded>(), hasLength(2));
+      entry(3, 'c');
+      await settle();
+      expect(updates.last, isA<ChatMessageAdded>());
+    });
+
+    test('elsewhere is loaded again', () async {
+      gateway.methods['sessions.subscribe'] = (_, _) => {'subscribed': true};
+      final (_, updates) = await open();
+      // Without it the gateway keeps such news to itself.
+      expect(gateway.peer.paramsOf('sessions.subscribe'), hasLength(1));
+      gateway.peer.broadcast('sessions.changed', {
+        'sessionKey': 'agent:main:main',
+        'reason': 'reset',
+      });
+      await settle();
+      expect(updates.whereType<ChatLoaded>(), hasLength(2));
+    });
   });
 
   group('sending', () {
@@ -347,6 +390,80 @@ void main() {
       expect(chat.runs.single.thinking, ['one two three four five']);
     });
 
+    JsonMap delta(String text) => {
+      'runId': 'r',
+      'sessionKey': 'agent:main:main',
+      'state': 'delta',
+      'deltaText': text,
+    };
+
+    for (final (includes, snapshot) in [
+      ('includes', 'one two three'),
+      ('lacks', 'one two'),
+      ('includes a part of', 'one two th'),
+    ]) {
+      test('joined in the middle is whole if the answer $includes what arrived '
+          'meanwhile', () async {
+        final (chat, _) = await open();
+        gateway.methods['chat.history'] = (_, peer) {
+          peer
+            ..broadcast('chat', delta(' th'))
+            ..broadcast('chat', delta('ree'));
+          return {
+            'messages': <Object?>[],
+            'inFlightRun': {'runId': 'r', 'text': snapshot},
+          };
+        };
+        await chat.reload();
+        await settle();
+        expect(chat.runs.single.text, 'one two three');
+        gateway.peer.broadcast('chat', delta(' four'));
+        await settle();
+        expect(chat.runs.single.text, 'one two three four');
+      });
+    }
+
+    test(
+      'joined in the middle repeats nothing the gateway held back',
+      () async {
+        final (first, _) = await open();
+        gateway.peer
+          ..broadcast('chat', {
+            ...delta('one two'),
+            'message': {'role': 'assistant', 'content': 'one two'},
+          })
+          ..broadcast('chat', delta(' three'));
+        await settle();
+        // The answer is ahead of the events, which come a few times a second.
+        history = {
+          'messages': <Object?>[],
+          'inFlightRun': {'runId': 'r', 'text': 'one two three fo'},
+        };
+        final (second, _) = await open();
+        gateway.peer.broadcast('chat', delta(' four'));
+        await settle();
+        expect(first.runs.single.text, 'one two three four');
+        expect(second.runs.single.text, 'one two three four');
+      },
+    );
+
+    test('taken up after its text was cleared keeps all of it', () async {
+      final (chat, _) = await open();
+      gateway.peer
+        ..broadcast('chat', delta('draft'))
+        ..broadcast('chat', {...delta(''), 'replace': true});
+      history = {
+        'messages': <Object?>[],
+        'inFlightRun': {'runId': 'r', 'text': 'The answer'},
+      };
+      await settle();
+      await gateway.peer.close(1006);
+      await bench.time.advance(const Duration(seconds: 1));
+      gateway.peer.broadcast('chat', delta(' is 42'));
+      await settle();
+      expect(chat.runs.single.text, 'The answer is 42');
+    });
+
     test('forgets what its last stage said', () async {
       final (chat, _) = await open();
       final at = bench.time.clock.now().millisecondsSinceEpoch + 5000;
@@ -415,6 +532,90 @@ void main() {
         'u',
       ]);
     });
+
+    test('that somebody else started shows its tool calls', () async {
+      final (chat, updates) = await open();
+      void tool(JsonMap data) => gateway.peer.broadcast('session.tool', {
+        'runId': 'r',
+        'sessionKey': 'agent:main:main',
+        'stream': 'tool',
+        'data': {'toolCallId': 't', 'name': 'exec', ...data},
+      });
+      tool({'phase': 'start'});
+      tool({'phase': 'result', 'result': 'done'});
+      await settle();
+      final call = chat.runs.single.tools.single;
+      expect((call.name, call.output, call.isRunning), ('exec', 'done', false));
+      expect(updates.whereType<ChatRunTool>(), hasLength(2));
+    });
+
+    test('taken up again ends the calls the gateway no longer lists', () async {
+      final (chat, updates) = await open();
+      agent('tool', {'phase': 'start', 'toolCallId': 'old', 'name': 'exec'});
+      await settle();
+      // It lists the newest events only, and those of the call were dropped.
+      history = {
+        'messages': <Object?>[],
+        'inFlightRun': {
+          'runId': 'r',
+          'events': [
+            {
+              'runId': 'r',
+              'stream': 'tool',
+              'data': {'phase': 'start', 'toolCallId': 'new', 'name': 'read'},
+            },
+          ],
+        },
+      };
+      updates.clear();
+      await gateway.peer.close(1006);
+      await bench.time.advance(const Duration(seconds: 1));
+      expect(
+        [for (final t in chat.runs.single.tools) (t.callId, t.isRunning)],
+        [('old', false), ('new', true)],
+      );
+      expect(updates.whereType<ChatRunTool>().map((u) => u.tool.callId), [
+        'old',
+        'new',
+      ]);
+    });
+
+    test('loaded again keeps a call that began meanwhile', () async {
+      final (chat, _) = await open();
+      gateway.methods['chat.history'] = (_, _) {
+        agent('tool', {'phase': 'start', 'toolCallId': 't', 'name': 'exec'});
+        return {
+          'messages': <Object?>[],
+          'inFlightRun': {'runId': 'r', 'text': ''},
+        };
+      };
+      await chat.reload();
+      await settle();
+      expect(chat.runs.single.tools.single.isRunning, isTrue);
+    });
+  });
+
+  test('the answer to a question on the side is not lost', () async {
+    final (_, updates) = await open();
+    // It comes apart from the end, and the transcript never has it.
+    gateway.peer
+      ..broadcast('chat.side_result', {
+        'kind': 'btw',
+        'runId': 'r',
+        'sessionKey': 'agent:main:main',
+        'question': 'what is it',
+        'text': 'A test',
+        'isError': false,
+      })
+      ..broadcast('chat', {
+        'runId': 'r',
+        'sessionKey': 'agent:main:main',
+        'state': 'final',
+      });
+    await settle();
+    expect(updates.whereType<ChatRunText>(), hasLength(1));
+    final run = updates.whereType<ChatRunEnded>().single.run;
+    expect((run.sideQuestion, run.text), ('what is it', 'A test'));
   });
 
   group('after an interruption', () {
@@ -494,7 +695,6 @@ void main() {
 
   test('closing one of two views of a chat leaves the other alone', () async {
     connection.start();
-    final sessions = SessionApi(connection);
     final first = sessions.open('main');
     final second = sessions.open('agent:main:main');
     await settle();

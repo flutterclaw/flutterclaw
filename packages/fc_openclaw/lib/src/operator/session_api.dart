@@ -14,6 +14,9 @@ final _log = Logger('openclaw.sessions');
 
 /// The chats of a gateway.
 final class SessionApi {
+  /// Make one for each connection, before that starts. A chat opened in the
+  /// middle of an answer can miss or repeat a few words until its end if nobody
+  /// has listened since the beginning.
   SessionApi(this._connection) : _chats = ChatSubscriptions(_connection);
 
   final OpenClawConnection _connection;
@@ -45,6 +48,7 @@ final class SessionApi {
         'archived': ?archived,
       },
       cancel: cancel,
+      isIdempotent: true,
     ),
   );
 
@@ -53,6 +57,7 @@ final class SessionApi {
     final answer = await _connection.request(
       'sessions.describe',
       params: {'key': key},
+      isIdempotent: true,
     );
     final row = answer.object('session');
     return row == null || row.text('key') == null
@@ -78,6 +83,7 @@ final class SessionApi {
         'model': ?model,
         'thinkingLevel': ?thinkingLevel,
       },
+      isIdempotent: true,
     );
     return answer.text('key') ??
         (throw const UnexpectedAnswer('sessions.create', 'no key'));
@@ -91,6 +97,9 @@ final class SessionApi {
     final answer = await _connection.request(
       'sessions.patch',
       params: patch.toJson(key),
+      // The gateway refuses it when a run changes the session meanwhile, and
+      // asks to try again.
+      isIdempotent: true,
     );
     final resolved = answer.object('resolved') ?? const {};
     return (
@@ -110,6 +119,7 @@ final class SessionApi {
     final answer = await _connection.request(
       'sessions.delete',
       params: {'key': key},
+      isIdempotent: true,
     );
     return answer.flag('deleted');
   }
@@ -124,7 +134,11 @@ final class SessionApi {
     late final StreamController<SessionChange?> changes;
     Future<void> subscribe() async {
       try {
-        await _connection.request('sessions.subscribe', params: const {});
+        await _connection.request(
+          'sessions.subscribe',
+          params: const {},
+          isIdempotent: true,
+        );
       } on NotConnected {
         return;
       } on OpenClawException catch (error) {

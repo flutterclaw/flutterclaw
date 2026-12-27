@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_openclaw/fc_openclaw.dart';
 import 'package:test/test.dart';
@@ -89,6 +91,69 @@ void main() {
       'operator.read',
       'operator.write',
     ]);
+  });
+
+  group('a setup code is not wasted, as it works only once,', () {
+    late OpenClawConnection connection;
+
+    Future<void> pairDuring(void Function() disturbance) async {
+      var wasUsed = false;
+      gateway.onConnect = (params) {
+        if (params.object('auth')?.text('bootstrapToken') == null) {
+          return {'role': 'operator'};
+        }
+        if (wasUsed) refuse('AUTH_BOOTSTRAP_TOKEN_INVALID');
+        wasUsed = true;
+        // Now the code is spent, and the token is on its way.
+        disturbance();
+        return {'role': 'operator', 'deviceToken': 'tok'};
+      };
+      connection = bench.connection(credential: const BootstrapToken('once'));
+      await start(connection);
+    }
+
+    test('when the network changes', () async {
+      await pairDuring(() => connection.networkChanged(online: true));
+      expect(connection.status, isA<ConnectionReady>());
+      expect((await stored('operator'))!.value, 'tok');
+      // How this connection ends still counts.
+      await gateway.peer.close(4001, 'device removed');
+      await settle();
+      expect(problemOf(connection), isA<DeviceRemoved>());
+    });
+
+    test('when a permission changes', () async {
+      await pairDuring(
+        () => connection.useProfile(
+          const OperatorProfile(scopes: [OperatorScope.read]),
+        ),
+      );
+      expect(connection.status, isA<ConnectionReady>());
+      expect(authOf(gateway.peer), {'deviceToken': 'tok'});
+      expect(gateway.peer.connectParams!['scopes'], [OperatorScope.read]);
+    });
+
+    test('when the gateway takes its time', () async {
+      final delay = Completer<void>();
+      gateway.welcomeAfter = delay.future;
+      await pairDuring(() {});
+      await time.advance(const Duration(seconds: 28));
+      delay.complete();
+      await settle();
+      expect(gateway.peers, hasLength(1));
+      expect(connection.status, isA<ConnectionReady>());
+      expect((await stored('operator'))!.value, 'tok');
+    });
+
+    test('when the app goes to the background', () async {
+      await pairDuring(() => connection.suspend());
+      expect(connection.status, isA<ConnectionPaused>());
+      expect(gateway.peer.isOpen, isFalse);
+      connection.resume();
+      await settle();
+      expect(connection.status, isA<ConnectionReady>());
+      expect(authOf(gateway.peer), {'deviceToken': 'tok'});
+    });
   });
 
   test('stores a token that the gateway rotated', () async {

@@ -4,12 +4,12 @@ import 'package:meta/meta.dart';
 import 'chat_message.dart';
 import 'system.dart';
 
-/// A `chat` event: the visible answer of a run.
+/// A `chat` or `chat.side_result` event: the visible answer of a run.
 @immutable
 sealed class ChatEvent {
   const ChatEvent(this.scope);
 
-  /// Decodes the payload; null for states this client does not know.
+  /// Decodes the payload; null for kinds this client does not know.
   static ChatEvent? tryParse(JsonMap json) {
     final runId = json.text('runId');
     if (runId == null) return null;
@@ -34,9 +34,15 @@ sealed class ChatEvent {
         );
       case 'error':
         return ChatFailed(scope, RunFailure.fromChat(json));
-      default:
-        return null;
     }
+    return switch ((json.text('question'), json.text('text'))) {
+      (final question?, final text?) => ChatSideResult(
+        scope,
+        question: question,
+        text: text,
+      ),
+      _ => null,
+    };
   }
 
   final RunScope scope;
@@ -81,6 +87,19 @@ final class ChatDelta extends ChatEvent {
 
   /// All text so far, which the gateway sends now and then.
   final String? fullText;
+}
+
+/// The whole answer to a question on the side, such as `/btw`. The end of the
+/// run follows and does not repeat it.
+final class ChatSideResult extends ChatEvent {
+  const ChatSideResult(
+    super.scope, {
+    required this.question,
+    required this.text,
+  });
+
+  final String question;
+  final String text;
 }
 
 /// The run is over.
@@ -164,7 +183,8 @@ sealed class AgentEvent {
         );
       case 'tool':
         final callId = data.text('toolCallId');
-        if (callId == null) return null;
+        // Some automations work out of sight.
+        if (callId == null || data['display'] == false) return null;
         return AgentTool.fromJson(scope, callId, data);
       case 'run_status':
         return AgentStatus(

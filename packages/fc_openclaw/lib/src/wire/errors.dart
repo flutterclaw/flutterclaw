@@ -56,6 +56,13 @@ final class GatewayError {
         'gateway-suspending',
       }.contains(details.str('reason'));
 
+  /// Whether nothing was done and the same request can succeed right away. The
+  /// gateway says so by [retryable], except when a run changed the session at
+  /// the same moment.
+  bool get asksForRepetition =>
+      (retryable && code == 'UNAVAILABLE') ||
+      details.str('reason') == 'session-changed';
+
   @override
   String toString() => '${detailCode ?? code}: ${redactSecrets(message)}';
 }

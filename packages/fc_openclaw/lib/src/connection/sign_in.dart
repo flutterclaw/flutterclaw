@@ -14,6 +14,10 @@ final class SignIn {
   GatewayCredential? _presented;
   bool _preferDeviceToken = false;
 
+  /// Whether the current attempt spends a setup code. Breaking it off could
+  /// lose the token that the gateway gives for the code, once.
+  bool get spendsSetupCode => _presented is BootstrapToken;
+
   /// Replaces the credential of the user.
   void use(GatewayCredential credential) {
     _credential = credential;

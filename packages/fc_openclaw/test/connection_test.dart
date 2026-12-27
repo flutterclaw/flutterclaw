@@ -146,6 +146,24 @@ void main() {
       expect(await result, containsPair('summary', 'completed'));
     });
 
+    test('are not repeated once they were accepted', () async {
+      gateway.methods['agent'] = (_, _) => {'status': 'accepted'};
+      final connection = await ready();
+      final result = connection.requestValue(
+        'agent',
+        onAccepted: (_) {},
+        isIdempotent: true,
+      );
+      await settle();
+      gateway.peer.refuse(
+        gateway.peer.requests.last.id,
+        const Refusal('UNAVAILABLE', 'model overloaded', retryable: true),
+      );
+      await expectLater(result, throwsA(isA<GatewayRejected>()));
+      await time.advance(const Duration(seconds: 5));
+      expect(gateway.peer.paramsOf('agent'), hasLength(1));
+    });
+
     test('fail when they are larger than the gateway accepts', () async {
       final connection = await ready();
       await expectLater(
@@ -278,5 +296,24 @@ void main() {
     expect(connection.status, isA<ConnectionIdle>());
     expect(time.armed, 0);
     expect(connection.start, throwsStateError);
+  });
+
+  test('scopes cover each other as on the gateway', () {
+    const read = OperatorScope.read;
+    const write = OperatorScope.write;
+    const admin = OperatorScope.admin;
+    bool covers(String granted, String scope) =>
+        OperatorScope.covers([granted], scope);
+
+    expect(covers(write, read), isTrue);
+    expect(covers(read, write), isFalse);
+    expect(covers(admin, OperatorScope.approvals), isTrue);
+    expect(covers(write, OperatorScope.approvals), isFalse);
+    expect(covers(write, 'operator.sessions.write'), isTrue);
+    expect(covers(read, 'operator.sessions.read'), isTrue);
+    expect(covers(read, 'operator.sessions.write'), isFalse);
+    expect(covers('operator.sessions.write', read), isFalse);
+    // Scopes of other roles are not the operator's to give.
+    expect(covers(admin, 'node.exec'), isFalse);
   });
 }

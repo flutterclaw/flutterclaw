@@ -226,7 +226,11 @@ final class InvokeDispatcher {
   }
 
   void _keep(String key, NodeSuccess result) {
-    final outcome = _Outcome(result, _clock.elapsed());
+    final outcome = _Outcome(
+      result,
+      _clock.elapsed(),
+      characters: key.length + (result.payloadJson?.length ?? 0),
+    );
     _finished[key] = outcome;
     _characters += outcome.characters;
     _trim();
@@ -276,10 +280,11 @@ final class _Work {
 }
 
 final class _Outcome {
-  const _Outcome(this.result, this.endedAt);
+  const _Outcome(this.result, this.endedAt, {required this.characters});
 
   final NodeSuccess result;
   final Duration endedAt;
 
-  int get characters => result.payloadJson?.length ?? 0;
+  /// Size of the result and of the key, which contains the parameters.
+  final int characters;
 }

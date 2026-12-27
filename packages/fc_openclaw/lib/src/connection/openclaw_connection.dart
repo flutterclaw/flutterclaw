@@ -85,6 +85,9 @@ final class OpenClawConnection {
 
   GatewayLink? _link;
   CancelToken? _attempt;
+
+  /// Whether the attempt that is under way must end once it has succeeded.
+  bool _isOutdated = false;
   int _epoch = 0;
   Duration _gatewayLead = Duration.zero;
 
@@ -129,7 +132,8 @@ final class OpenClawConnection {
   /// Replaces what the user signs in with, and tries again.
   void useCredential(GatewayCredential credential) {
     _signIn.use(credential);
-    _reconnect('credential changed');
+    _attempt?.cancel('credential changed');
+    _gate.poke();
   }
 
   /// Changes scopes or what the node offers. The gateway only learns this when
@@ -139,7 +143,9 @@ final class OpenClawConnection {
       throw ArgumentError.value(profile.role, 'role', 'cannot change');
     }
     _profile = profile;
-    if (_attempt != null || _isBlockedByProfile) _reconnect('profile changed');
+    if (_attempt == null && !_isBlockedByProfile) return;
+    _breakOff('profile changed');
+    _gate.poke();
   }
 
   /// Reports a change of the phone's network. Without one nothing is tried,
@@ -155,17 +161,18 @@ final class OpenClawConnection {
     if (_link case final link?) {
       unawaited(_probe(link));
     } else if (_status is! ConnectionBlocked || _mayRetryUnasked) {
-      _reconnect('network changed');
+      if (!_isSpendingSetupCode) _attempt?.cancel('network changed');
+      _gate.poke();
     }
   }
 
   /// Closes the connection until [resume], for an app in the background that
   /// should not keep the radio awake. A problem that needs a person stays
-  /// [status].
+  /// visible in [status].
   void suspend() {
     if (_suspended) return;
     _suspended = true;
-    _attempt?.cancel('suspended');
+    _breakOff('suspended');
     if (!_isStuck) _gate.poke();
   }
 
@@ -210,7 +217,7 @@ final class OpenClawConnection {
   ///
   /// With [epoch], it is sent only if that connection is still the current
   /// one. [onAccepted] is for methods that answer twice, and [isIdempotent]
-  /// for requests with a key against repetition; see [GatewayLink.request].
+  /// for requests that do no harm when repeated; see [GatewayLink.request].
   ///
   /// A gateway that is still starting refuses for some seconds. That is part
   /// of the wait for the answer and not reported.
@@ -285,12 +292,18 @@ final class OpenClawConnection {
         _setStatus(
           ConnectionPaused(
             _suspended ? PauseReason.suspended : PauseReason.offline,
+            problem: switch (_status) {
+              ConnectionBlocked(:final problem) => problem,
+              ConnectionPaused(:final problem) => problem,
+              _ => null,
+            },
           ),
         );
         await _gate.sleep(null);
         continue;
       }
       final cancel = _attempt = CancelToken();
+      _isOutdated = false;
       final end = await _connectAndStay(cancel);
       _attempt = null;
       if (end == null || _gate.isPoked) continue;
@@ -348,6 +361,10 @@ final class OpenClawConnection {
       case AttemptSucceeded(:final link, :final hello):
         // Before anything else, as a setup code works only once.
         await _signIn.accepted(hello.auth);
+        if (_isOutdated) {
+          link.close('outdated', code: 1000);
+          return null;
+        }
         final close = await _stay(link, hello);
         if (cancel.isCancelled) return null;
         return describeClose(close, auth.kind, wasReady: true);
@@ -359,6 +376,8 @@ final class OpenClawConnection {
     if (link.isOpen) {
       _epoch = link.epoch;
       _link = link;
+      // Whoever asked for a connection has it. How it ends must be looked at.
+      _gate.clear();
       _gatewayLead = link.gatewayLead;
       _addresses.succeeded();
       _schedule.connected();
@@ -454,9 +473,17 @@ final class OpenClawConnection {
     timeout: timings.probe,
   );
 
-  void _reconnect(String reason) {
-    _attempt?.cancel(reason);
-    _gate.poke();
+  bool get _isSpendingSetupCode =>
+      _attempt != null && _link == null && _signIn.spendsSetupCode;
+
+  /// Ends the connection or the attempt to make one, but not before a setup
+  /// code has been exchanged for a token.
+  void _breakOff(String reason) {
+    if (_isSpendingSetupCode) {
+      _isOutdated = true;
+    } else {
+      _attempt?.cancel(reason);
+    }
   }
 
   void _setStatus(ConnectionStatus status) {

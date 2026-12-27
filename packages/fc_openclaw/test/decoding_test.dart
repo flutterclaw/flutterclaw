@@ -107,6 +107,16 @@ void main() {
     expect(GatewayHealth.fromJson(answers.requireObject('health')).ok, isTrue);
   });
 
+  test('a tool call that the gateway hides is skipped', () {
+    AgentEvent? call({bool? display}) => AgentEvent.tryParse({
+      'runId': 'r',
+      'stream': 'tool',
+      'data': {'phase': 'start', 'toolCallId': 't', 'display': ?display},
+    });
+    expect(call(), isA<AgentTool>());
+    expect(call(display: false), isNull);
+  });
+
   group('tolerates surprises', () {
     test('members of the wrong type and unknown members', () {
       final session = SessionInfo.fromJson({

@@ -12,8 +12,9 @@ import 'session_api.dart';
 
 /// Everything a person does with a remote gateway.
 ///
-/// Wraps a connection in the operator role. It neither starts nor closes that
-/// connection.
+/// Wraps a connection in the operator role. Make one for each connection, before
+/// that starts, or an answer already being written can lack its beginning. It
+/// neither starts nor closes the connection.
 final class OpenClawOperator {
   OpenClawOperator(this.connection, {TimerFactory timers = systemTimer})
     : sessions = SessionApi(connection),

@@ -30,11 +30,15 @@ final class Lab {
   final String sharedToken;
   final File _stateFile;
 
-  /// The gateway's owner. Keeps its identity between scripts.
-  Future<OpenClawConnection> owner({List<String>? scopes}) async {
+  /// The gateway's owner. Keeps its identity between scripts. [address] leads
+  /// to the same gateway by another way.
+  Future<OpenClawConnection> owner({
+    List<String>? scopes,
+    GatewayAddress? address,
+  }) async {
     final store = _FileStore(_stateFile);
     final connection = OpenClawConnection(
-      target: GatewayTarget(id: 'lab', addresses: [address]),
+      target: GatewayTarget(id: 'lab', addresses: [address ?? this.address]),
       identity: await DeviceIdentity.load(store),
       client: phone('Live owner'),
       profile: OperatorProfile(
@@ -69,7 +73,7 @@ Future<void> live(
     await script(
       Lab.fromEnvironment(),
       checks,
-    ).timeout(const Duration(minutes: 3));
+    ).timeout(const Duration(minutes: 5));
   } on Object catch (error, stack) {
     checks.failures++;
     stdout.writeln('  FAILED $error\n$stack');
@@ -109,14 +113,29 @@ final class Checks {
 Future<T> nextWhere<T>(
   Stream<Object?> stream,
   bool Function(T value) test, {
-  Duration timeout = const Duration(seconds: 40),
+  Duration timeout = const Duration(minutes: 1),
 }) async =>
     await stream.firstWhere((e) => e is T && test(e)).timeout(timeout) as T;
+
+/// Waits for the approval that the chat [sessionKey] asks for next, answers it
+/// and returns it. Others may wait since a script broke off.
+Future<ApprovalRequest> decideNext(
+  ApprovalInbox inbox,
+  String sessionKey,
+  ApprovalDecision decision,
+) async {
+  final request = await nextWhere<ApprovalRequest>(
+    inbox.changes.expand((waiting) => waiting),
+    (r) => r.sessionKey == sessionKey,
+  );
+  await inbox.resolve(request, decision);
+  return request;
+}
 
 /// Waits until [connection] has a status of type [S].
 Future<S> untilStatus<S extends ConnectionStatus>(
   OpenClawConnection connection, {
-  Duration timeout = const Duration(seconds: 40),
+  Duration timeout = const Duration(minutes: 1),
 }) async {
   final now = connection.status;
   if (now is S) return now;

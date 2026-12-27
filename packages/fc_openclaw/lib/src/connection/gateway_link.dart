@@ -106,9 +106,9 @@ final class GatewayLink {
   ///
   /// While the gateway starts it accepts connections but refuses most methods
   /// for some seconds. With [untilReady], the request is then repeated until
-  /// [timeout]. With [isIdempotent], for requests that carry a key against
-  /// repetition, so is one that the gateway asks to repeat for other reasons;
-  /// if it goes on doing so until [timeout], its last refusal is reported.
+  /// [timeout]. With [isIdempotent], for requests that do no harm when
+  /// repeated, so is one that the gateway asks to repeat for other reasons; if
+  /// it goes on doing so until [timeout], its last refusal is reported.
   ///
   /// Some methods answer twice: at once with `status: accepted`, and again
   /// with the result. Pass [onAccepted] to receive the first and get the
@@ -198,8 +198,11 @@ final class GatewayLink {
         onAccepted != null &&
         payload is JsonMap &&
         payload['status'] == 'accepted') {
-      pending.onAccepted = null;
-      pending.timer?.cancel();
+      pending
+        ..onAccepted = null
+        // The work has begun; what fails from now on is its result.
+        ..frame = null
+        ..timer?.cancel();
       if (pending.resultTimeout case final timeout?) {
         _armTimeout(response.id, pending, timeout);
       }
@@ -346,7 +349,7 @@ final class _Pending {
   final String method;
 
   /// What to send again while the gateway is not ready; null not to.
-  final String? frame;
+  String? frame;
   final bool isIdempotent;
   void Function(JsonMap)? onAccepted;
   final Duration? resultTimeout;
@@ -362,8 +365,7 @@ final class _Pending {
   void Function()? removeCancel;
 
   bool mayRepeatAfter(GatewayError error) =>
-      error.isNotReady ||
-      (isIdempotent && error.retryable && error.code == 'UNAVAILABLE');
+      error.isNotReady || (isIdempotent && error.asksForRepetition);
 
   void release() {
     timer?.cancel();

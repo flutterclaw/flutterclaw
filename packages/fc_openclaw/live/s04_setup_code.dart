@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_openclaw/fc_openclaw.dart';
 
@@ -35,6 +37,7 @@ Future<void> main() => live('pairing with a setup code', (lab, checks) async {
   final node = nodes.firstWhere((n) => n.nodeId == device.identity.deviceId);
   checks.that('its commands are usable', node.commands.isNotEmpty);
   await checkCommands(owner, device, checks);
+  await _checkAgent(owner, device, checks);
 
   // The same phone signs in as an operator with the token it was given.
   final second = OpenClawConnection(
@@ -74,3 +77,29 @@ Future<void> main() => live('pairing with a setup code', (lab, checks) async {
   await owner.close();
   await owner.connection.close();
 });
+
+/// Lets the scripted model use the phone in the middle of an answer.
+Future<void> _checkAgent(
+  OpenClawOperator owner,
+  ScriptedPhone device,
+  Checks checks,
+) async {
+  final key = await owner.sessions.create(label: 'Agent ${newUuid()}');
+  final chat = owner.sessions.open(key);
+  await nextWhere<ChatLoaded>(chat.updates, (_) => true);
+  final before = ScriptedPhone.searches;
+  final call = jsonEncode({
+    'action': 'invoke',
+    'node': device.identity.deviceId,
+    'invokeCommand': 'contacts.search',
+    'invokeParamsJson': '{"query":"Ann"}',
+  });
+  final ended = nextWhere<ChatRunEnded>(chat.updates, (_) => true);
+  await chat.send('[[json:nodes $call]]');
+  final run = (await ended).run;
+  checks
+    ..that('the agent uses the phone', ScriptedPhone.searches == before + 1)
+    ..that('and gets the answer', run.text.contains('Example Ann'), run.text);
+  await chat.close();
+  await owner.sessions.delete(key);
+}

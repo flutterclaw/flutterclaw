@@ -4,7 +4,22 @@ import 'package:meta/meta.dart';
 import 'system.dart';
 
 /// Which part of the gateway asks.
-enum ApprovalKind { exec, plugin }
+enum ApprovalKind {
+  /// A command is to be run.
+  exec('exec'),
+
+  /// A plugin is about to do something.
+  plugin('plugin'),
+
+  /// The settings of the gateway are to be changed, by its own assistant or on
+  /// behalf of an agent.
+  systemAgent('openclaw');
+
+  const ApprovalKind(this.prefix);
+
+  /// What the names of the methods and events about this kind begin with.
+  final String prefix;
+}
 
 /// The answers the gateway understands.
 enum ApprovalDecision {
@@ -50,7 +65,8 @@ final class ApprovalRequest {
     final id = json.text('id');
     if (id == null) return null;
     final request = json.object('request') ?? const {};
-    final command = request.text('command');
+    // The other kinds repeat their description there, or have nothing.
+    final command = kind == ApprovalKind.exec ? request.text('command') : null;
     return ApprovalRequest(
       id: id,
       kind: kind,
@@ -76,7 +92,7 @@ final class ApprovalRequest {
   final String id;
   final ApprovalKind kind;
 
-  /// What to show first: the command, or the plugin's own title.
+  /// What to show first: the command, or a title by who asks.
   final String title;
   final String? command;
   final String? cwd;
