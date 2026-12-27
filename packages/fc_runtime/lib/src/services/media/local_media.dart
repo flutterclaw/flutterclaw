@@ -12,7 +12,7 @@ import '../../api/prompt.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 import 'mime_sniffer.dart';
 
 /// Files of conversations, stored once under their SHA-256 below `media/`.

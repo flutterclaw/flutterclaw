@@ -191,6 +191,18 @@ void main() {
       }, 'does not exist');
     });
 
+    test('moves a whole directory, but not into itself', () async {
+      fixture.put('old/a.txt', 'a');
+      Future<ToolResult> move(String to) => fixture.call('patch', {
+        'patch': '*** Begin Patch\n*** Move File: old -> $to\n*** End Patch',
+      }, here);
+      expect((await move('old/inside')).isError, isTrue);
+      expect(fixture.file('old/a.txt').existsSync(), isTrue);
+      final result = await move('new/place');
+      expect(result.isError, isFalse, reason: result.text);
+      expect(fixture.file('new/place/a.txt').readAsStringSync(), 'a');
+    });
+
     test('applies a patch to several files at once', () async {
       fixture
         ..put('keep.txt', 'a\nb\nc\n')

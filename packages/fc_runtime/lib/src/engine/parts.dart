@@ -1,7 +1,6 @@
 import 'package:meta/meta.dart';
 
 import '../api/principal.dart';
-import '../api/refusal.dart';
 import '../api/runtime.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
@@ -64,8 +63,13 @@ abstract interface class TurnHost implements PromptService {
   /// Whether somebody rewrites the history of the session right now.
   bool isHeld(String sessionId);
 
+  /// Whether the prompts of the session wait until somebody writes again or
+  /// lets them go on: after Stop, or because one of them could not be started.
+  bool isQueueHeld(String sessionId);
+
   /// Replaces the older messages of an idle session by a summary. [onCommit]
-  /// runs in the transaction that makes the change.
+  /// runs in the transaction that makes the change, and also when there was
+  /// nothing to do, but not for a preview.
   Future<MutationReceipt> compactNow(
     String sessionId,
     CompactSession change, {
@@ -99,10 +103,3 @@ extension EngineParts on Kernel {
       [for (var i = 0; i < length; i++) random.nextInt(16).toRadixString(16)]
           .join();
 }
-
-RuntimeRefusal invalidParam(String field, String detail) => RuntimeRefusal(
-  RefusalReason.invalidParams,
-  field: field,
-  fields: [field],
-  detail: detail,
-);

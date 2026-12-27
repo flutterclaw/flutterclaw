@@ -69,6 +69,24 @@ void main() {
     expect(f.agents.defaultAgent.approvalMode, ApprovalMode.off);
   });
 
+  test('a mode chosen for an agent stays, whatever the global one', () async {
+    await f.config.patch({
+      'approvals': {'mode': 'off'},
+    });
+    // Asked to be careful although nothing else asks.
+    await f.agents.save(
+      f.agents.defaultAgent.copyWith(approvalMode: ApprovalMode.manual),
+    );
+    await f.config.patch({
+      'approvals': {'mode': 'manual'},
+    });
+    await f.agents.save(f.agents.defaultAgent.copyWith(description: 'x'));
+    await f.config.patch({
+      'approvals': {'mode': 'off'},
+    });
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+  });
+
   test('keeps settings it does not know', () async {
     final file = File('${f.home}/agents/main/agent.json');
     final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;

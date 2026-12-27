@@ -274,6 +274,103 @@ void main() {
     });
   });
 
+  group('a clock that was wrong', () {
+    test('does not leave the jobs waiting for a date far ahead', () async {
+      f.cron.start();
+      final daily = await create(const RunOnCron('0 9 * * *'));
+      final often = await create(hourly);
+      // The phone was a year ahead for a moment, and then is corrected.
+      f.clock.jumpTo(DateTime.utc(2028, 1, 4, 9, 30));
+      f.host.wakes.wake();
+      await f.settle();
+      await finish();
+      await finish();
+      f.clock.jumpTo(DateTime.utc(2027, 1, 4, 9, 30));
+      f.host.wakes.wake();
+      await f.settle();
+      expect(reload(daily).nextRunAt, DateTime.utc(2027, 1, 5, 9));
+      expect(reload(often).nextRunAt, DateTime.utc(2027, 1, 4, 10));
+      expect(f.host.wakes.at, DateTime.utc(2027, 1, 4, 10));
+    });
+
+    test('set back a little does not repeat a run', () async {
+      f.cron.start();
+      final job = await create(const RunOnCron('0 9 * * *'));
+      await pass(const Duration(days: 1));
+      await finish();
+      f.clock.jumpTo(DateTime.utc(2027, 1, 5, 8));
+      f.host.wakes.wake();
+      await f.settle();
+      f.clock.advance(const Duration(hours: 1));
+      f.host.wakes.wake();
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(1));
+      expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 6, 9));
+    });
+
+    test('before the job was created keeps the beat of an interval', () async {
+      f.cron.start();
+      final job = await create(hourly);
+      f.clock.jumpTo(DateTime.utc(2027, 1, 1, 9, 30));
+      f.host.wakes.wake();
+      await f.settle();
+      expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 1, 10));
+    });
+  });
+
+  test('a zone that the phone tells late still counts', () async {
+    f.host.status = const DeviceStatus(platform: 'linux');
+    f.cron.start();
+    final job = await create(const RunOnCron('0 9 * * *'));
+    expect(job.nextRunAt, DateTime.utc(2027, 1, 5, 9));
+    f.host.status = _inZone('Europe/Madrid');
+    await f.settle();
+    expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 5, 8));
+  });
+
+  test('what came due while the app slept runs when it returns', () async {
+    f.cron.start();
+    await create(hourly);
+    // No alarm of the system, and the timer did not count the sleep.
+    f.clock.advance(const Duration(hours: 2));
+    f.host.status = const DeviceStatus(platform: 'linux', timeZone: 'UTC');
+    await f.settle();
+    expect(f.prompts.submitted, hasLength(1));
+  });
+
+  test('a run that cannot be stored is tried again later', () async {
+    final timers = <Duration>[];
+    final errors = <Object>[];
+    await runZonedGuarded(
+      () async {
+        f.cron.start();
+        final job = await create(hourly);
+        // As on a full disk: nothing can be written.
+        f.kernel.store.execute(
+          'CREATE TEMP TRIGGER full BEFORE INSERT ON cron_runs '
+          "BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END",
+        );
+        timers.clear();
+        await pass(const Duration(hours: 1));
+        expect(f.prompts.submitted, isEmpty);
+        // Not at once again, which would spin.
+        expect(timers, [const Duration(minutes: 1)]);
+        f.kernel.store.execute('DROP TRIGGER full');
+        await pass(const Duration(minutes: 1));
+        expect(f.prompts.submitted, hasLength(1));
+        expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 4, 11));
+      },
+      (error, stack) => errors.add(error),
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, duration, body) {
+          if (duration > Duration.zero) timers.add(duration);
+          return parent.createTimer(zone, duration, body);
+        },
+      ),
+    );
+    expect(errors, isEmpty);
+  });
+
   group('failures', () {
     test('are retried after 1, 5 and 30 minutes', () async {
       f.cron.start();

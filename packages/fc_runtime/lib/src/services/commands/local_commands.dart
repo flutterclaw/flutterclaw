@@ -5,7 +5,7 @@ import '../../api/principal.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 import '../shared/text.dart';
 import 'conversation_commands.dart';
 import 'info_commands.dart';
@@ -47,21 +47,23 @@ final class LocalCommands implements CommandService {
   };
 
   @override
-  List<CommandInfo> commandsFor(Principal principal) => [
+  List<CommandInfo> commandsFor(Principal principal, {String? agentId}) => [
     for (final command in _all)
       if (_isAllowed(command.info, principal)) command.info,
-    ..._skillCommands(principal).where((info) => _isAllowed(info, principal)),
+    ..._skillCommands(agentId).where((info) => _isAllowed(info, principal)),
   ];
 
   static bool _isAllowed(CommandInfo info, Principal by) =>
       info.surfaces.contains(by.surface) &&
       (!info.needsOwner || by.canAdminister);
 
-  /// Skills of all agents: which conversation the command is for is not known
-  /// yet. Built-in commands win over a skill of the same name.
-  Iterable<CommandInfo> _skillCommands(Principal principal) {
+  /// Built-in commands win over a skill of the same name.
+  Iterable<CommandInfo> _skillCommands(String? agentId) {
     final infos = <String, CommandInfo>{};
-    for (final agent in _kernel.agents.all) {
+    final agents = agentId == null
+        ? _kernel.agents.all
+        : [requireAgent(_kernel, agentId)];
+    for (final agent in agents) {
       for (final skill in _kernel.skills.installed(agent.id)) {
         final name = normalizeCommandName(skill.name);
         if (!skill.isEnabled ||
@@ -85,7 +87,27 @@ final class LocalCommands implements CommandService {
     String sessionId,
     String line, {
     required Principal by,
-  }) async {
+    String? requestId,
+  }) {
+    if (requestId == null) return _run(sessionId, line, by);
+    final key = (by.id, sessionId, requestId);
+    if (_recent[key] case final outcome?) return outcome;
+    if (_recent.length >= _maxRecent) _recent.remove(_recent.keys.first);
+    final outcome = _recent[key] = _run(sessionId, line, by);
+    // A command that failed may be tried again.
+    outcome.then<void>((_) {}, onError: (_) => _recent.remove(key)).ignore();
+    return outcome;
+  }
+
+  /// Outcomes by principal, session and request id, the oldest first.
+  final Map<(String, String, String), Future<CommandOutcome>> _recent = {};
+  static const int _maxRecent = 64;
+
+  Future<CommandOutcome> _run(
+    String sessionId,
+    String line,
+    Principal by,
+  ) async {
     final parsed = parseCommandLine(line);
     if (parsed == null) return const CommandUnknown();
     final session =
@@ -170,7 +192,7 @@ final class LocalCommands implements CommandService {
   }
 
   Future<CommandOutcome> _help(CommandCall call) async {
-    final infos = commandsFor(call.by);
+    final infos = commandsFor(call.by, agentId: call.agent.id);
     if (call.arguments.isNotEmpty) {
       final name = normalizeCommandName(
         call.arguments.replaceFirst(RegExp('^/'), ''),

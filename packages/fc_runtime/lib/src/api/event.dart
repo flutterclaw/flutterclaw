@@ -55,6 +55,11 @@ sealed class TurnEvent extends RuntimeEvent {
 }
 
 /// The queue or the running state of a session changed.
+///
+/// Also sent when messages were stored outside of a turn: an import, or what a
+/// turn that was cut off had written, once somebody decided that it ends or goes
+/// on. A client that shows the conversation then reads its latest messages
+/// again.
 final class SessionStateChanged extends RuntimeEvent {
   const SessionStateChanged({
     required super.cursor,
@@ -161,7 +166,8 @@ final class TurnStatusChanged extends TurnEvent {
 ///
 /// The visible reply is a list of segments separated by tool calls. [offset] is
 /// the position in the segment in UTF-16 code units, which is what Dart and
-/// JavaScript use, so a client can drop a chunk it already has.
+/// JavaScript use, so a client can drop a chunk it already has. A turn that goes
+/// on after a restart counts on from the segments it had stored.
 final class TextStreamed extends TurnEvent {
   const TextStreamed({
     required super.cursor,
@@ -396,6 +402,7 @@ final class TurnCompleted extends TurnEvent {
     this.replyMessageId,
     this.failure,
     this.isSilent = false,
+    this.repeatsSegment = false,
   });
 
   final String submissionId;
@@ -419,6 +426,12 @@ final class TurnCompleted extends TurnEvent {
 
   /// The agent chose not to answer, or the turn was machinery. Do not notify.
   final bool isSilent;
+
+  /// The latest [SegmentSealed] with a text turned out to be the reply: only
+  /// housekeeping came after it, and the agent had nothing to add. [text] is the
+  /// same text once more, so a client that showed the segment must not show it
+  /// again.
+  final bool repeatsSegment;
 }
 
 /// A subagent started, reported something or finished.
@@ -458,6 +471,11 @@ enum Catalog {
 }
 
 /// A list changed; clients that show it should read it again.
+///
+/// What belongs to one agent carries its id, and tools are announced for each
+/// agent. What all agents share (models, channels, the configuration) carries
+/// the id of the default agent. A setting changed through the configuration
+/// announces the lists it affects as well.
 final class CatalogChanged extends RuntimeEvent {
   const CatalogChanged({
     required super.cursor,

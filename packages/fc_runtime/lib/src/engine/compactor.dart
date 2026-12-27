@@ -10,6 +10,7 @@ import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import 'accounting.dart';
 import 'compaction_plan.dart';
+import 'history.dart';
 import 'lease_keeper.dart';
 import 'local_time.dart';
 import 'parts.dart';
@@ -75,8 +76,8 @@ final class Compactor {
       _kernel.store.messages.history(turn.sessionId),
       window: window,
       trigger: trigger,
-      isMidTurn: true,
       minReplaced: isForced ? 1 : max(500, trigger ~/ 10),
+      openRequestId: turn.userMessageId,
       round: turn.compactions,
     );
     if (plan == null) {
@@ -85,7 +86,7 @@ final class Compactor {
     }
     final summary = await _summarise(
       sessionId: turn.sessionId,
-      source: SummarySource(plan.replaced, today: localDay(_kernel.now)),
+      source: SummarySource(plan.replaced, today: today(_kernel)),
       models: turn.models,
       window: window,
       lease: turn.lease,
@@ -100,12 +101,22 @@ final class Compactor {
       change: const CompactSession(),
       plan: plan,
       summary: summary,
-      openRequest: plan.takesOpenRequest ? turn.prompt.text : null,
+      openRequest: plan.takesOpenRequest ? _requestOf(turn) : null,
       turnId: turn.turnId,
       startsGeneration: false,
     );
     turn.feed.clearWaiting();
     return true;
+  }
+
+  /// The message the turn answers, as the model read it. Its files are only
+  /// named: the model can open them again.
+  String _requestOf(Turn turn) {
+    final row = _kernel.store.messages
+        .ofTurn(turn.sessionId, turn.turnId)
+        .where((row) => row.message.id == turn.userMessageId)
+        .firstOrNull;
+    return row == null ? turn.prompt.text : describeUserRow(row);
   }
 
   /// Returns the tokens it saved.
@@ -129,7 +140,8 @@ final class Compactor {
   }
 
   /// Compacts a session at the user's request. [onCommit] runs in the
-  /// transaction that makes the change.
+  /// transaction that makes the change, and also when there was nothing to do,
+  /// but not for a preview.
   Future<MutationReceipt> compactNow(
     SessionRecord session,
     CompactSession change, {
@@ -146,11 +158,10 @@ final class Compactor {
       rows,
       window: window,
       trigger: _triggerOf(window),
-      isMidTurn: false,
       minReplaced: 1,
     );
     if (plan == null || change.previewOnly) {
-      return MutationReceipt(
+      final receipt = MutationReceipt(
         sessionId: session.id,
         revision: session.revision,
         generation: session.generation,
@@ -159,13 +170,15 @@ final class Compactor {
         removedMessages: plan?.replaced.length ?? 0,
         messageCount: plan == null ? rows.length : plan.kept.length + 1,
       );
+      if (!change.previewOnly) onCommit?.call(receipt);
+      return receipt;
     }
     await lease.take(cancel);
     final summary = await _summarise(
       sessionId: session.id,
       source: SummarySource(
         plan.replaced,
-        today: localDay(_kernel.now),
+        today: today(_kernel),
         focus: change.focus,
       ),
       models: models,
@@ -304,12 +317,13 @@ final class Compactor {
             usage: answer.usage,
           ),
         );
+        final model = awake.contains(answer.model) ? answer.model : awake.first;
         if (isUsableSummary(answer)) {
-          _timeouts.remove(awake.first);
+          _timeouts.remove(model);
           return redactSecrets(answer.message.text.trim());
         }
         _log.warning('The summary was not usable (${answer.finish.name})');
-        _rest(awake.first, LlmFailure.incompleteResponse);
+        _rest(model, LlmFailure.incompleteResponse);
       } on LlmException catch (error) {
         cancel.throwIfCancelled();
         _log.warning('A summary failed: ${error.failure.name}');

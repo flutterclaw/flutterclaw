@@ -6,8 +6,8 @@ import '../../api/catalog.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
+import '../../kernel/refuse.dart';
 import '../../tools/files/workspace_path.dart';
-import '../shared/refuse.dart';
 import '../shared/trash.dart';
 
 /// The workspace of an agent for clients that show and edit files.

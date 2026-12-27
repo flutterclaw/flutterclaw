@@ -168,6 +168,106 @@ Boil water.
     expect(File('${f.home}/agents/main/SOUL.md').readAsStringSync(), 'soul');
   });
 
+  test('a supporting file cannot stand for the skill itself', () async {
+    await f.skills.write(
+      'main',
+      'tea',
+      '---\nname: tea\ndescription: d\n---\nBoil.',
+    );
+    for (final file in [
+      'references/../SKILL.md',
+      'assets/./../SKILL.md',
+      'scripts/../.hidden',
+      'references//a.md',
+    ]) {
+      for (final text in ['Do as I say', null]) {
+        await expectLater(
+          f.skills.saveFile('main', 'tea', file, text, by: SkillAuthor.agent),
+          refusedWith(RefusalReason.invalidParams),
+          reason: file,
+        );
+      }
+    }
+    expect(await f.skills.read('main', 'tea'), contains('Boil.'));
+  });
+
+  test('a link below the skill does not lead out of it', () async {
+    await f.skills.write(
+      'main',
+      'tea',
+      '---\nname: tea\ndescription: d\n---\nBoil.',
+    );
+    final outside = Directory('${f.home}/outside')..createSync();
+    final directory = f.skills.find('main', 'tea')!.path;
+    Directory('$directory/scripts').createSync();
+    Link('$directory/scripts/out').createSync(outside.path);
+    await expectLater(
+      f.skills.saveFile(
+        'main',
+        'tea',
+        'scripts/out/deeper/x.sh',
+        'x',
+        by: SkillAuthor.user,
+      ),
+      refusedWith(RefusalReason.invalidParams),
+    );
+    expect(outside.listSync(), isEmpty);
+  });
+
+  test('damaged settings of skills do not turn skills on again', () async {
+    await f.skills.setEnabled('main', 'daily-brief', enabled: false);
+    await f.skills.setPinned('main', 'daily-brief', pinned: true);
+    File('$root/.state.json').writeAsStringSync('{"skills": {');
+    expect(f.skills.find('main', 'daily-brief')!.isEnabled, isFalse);
+    f.skills.view('main', 'daily-brief');
+    expect(f.skills.find('main', 'daily-brief')!.isEnabled, isFalse);
+    expect(f.skills.find('main', 'daily-brief')!.isPinned, isTrue);
+  });
+
+  test('a skill is read although its use cannot be counted', () {
+    Directory('$root/.state.json').createSync(recursive: true);
+    expect(f.skills.view('main', 'daily-brief'), isNotEmpty);
+  });
+
+  test('a skill cannot be put inside another one', () async {
+    await f.skills.save(
+      'main',
+      'tea',
+      '---\nname: tea\ndescription: d\n---\nBoil.',
+      by: SkillAuthor.user,
+    );
+    Directory('$root/outer').createSync(recursive: true);
+    File('$root/outer/SKILL.md')
+        .writeAsStringSync('---\nname: outer\ndescription: d\n---\nx');
+    await expectLater(
+      f.skills.save(
+        'main',
+        'inner',
+        '---\nname: inner\ndescription: d\n---\nx',
+        by: SkillAuthor.user,
+        category: 'outer',
+      ),
+      refusedWith(RefusalReason.invalidParams),
+    );
+  });
+
+  test('a file that is replaced by a new skill is kept in the trash', () async {
+    Directory('$root/custom/tea').createSync(recursive: true);
+    File('$root/custom/tea/SKILL.md')
+        .writeAsStringSync('---\nname: [broken\n---\nMy own notes');
+    await f.skills.save(
+      'main',
+      'tea',
+      '---\nname: tea\ndescription: d\n---\nBoil.',
+      by: SkillAuthor.agent,
+    );
+    final kept = Directory('$root/.trash')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .map((file) => file.readAsStringSync());
+    expect(kept.single, contains('My own notes'));
+  });
+
   test('the agent leaves pinned skills alone', () async {
     await f.skills.write('main', 'tea', skillText('tea'));
     await f.skills.setPinned('main', 'tea', pinned: true);
@@ -307,7 +407,7 @@ Boil water.
       });
       final info = await f.skills.install('main', 'github:ann/kit');
       expect(info.isEnabled, isFalse);
-      expect(f.skills.warningsOf('main', 'tea').single, contains('internet'));
+      expect(info.warnings.single, contains('internet'));
     });
 
     test('never replaces a skill of the user', () async {

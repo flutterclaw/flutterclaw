@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
 import '../api/event.dart';
@@ -11,13 +10,14 @@ import '../api/refusal.dart';
 import '../api/runtime.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
-import 'compaction_plan.dart' show cutBefore;
+import '../kernel/phone_state.dart';
+import '../kernel/refuse.dart';
 import 'compactor.dart';
 import 'feed.dart';
 import 'lease_keeper.dart';
 import 'notices.dart';
 import 'parts.dart';
-import 'texts.dart';
+import 'resumption.dart';
 import 'titles.dart';
 import 'turn.dart';
 import 'turn_end.dart';
@@ -65,8 +65,9 @@ final class Scheduler {
   /// Sessions whose history is being rewritten.
   final Set<String> _held = {};
 
-  /// Sessions whose prompt could not be started because of an error. They wait
-  /// for the next prompt instead of failing in a loop.
+  /// Sessions whose prompt could not be started because of an error, or whose
+  /// queue could not be held in the store. They wait for the next prompt, or
+  /// until the user lets them go on, instead of failing in a loop.
   final Set<String> _stuck = {};
 
   /// Turns that ended while the store could not be written.
@@ -110,30 +111,18 @@ final class Scheduler {
     _closing.cancel(describeStop(StopReason.shutdown));
     await Future.wait([for (final slot in _slots.values) slot.done]);
     await Future.wait([..._errands]);
+    _settleLeftovers();
     _kernel.phase = RuntimePhase.stopped;
   }
 
   /// Sessions that may run at the same time.
-  int get _limit {
-    final status = _kernel.host.status;
-    final isLow = (status.batteryPercent ?? 100) < 20;
-    return status.isLowPowerMode || (isLow && !(status.isCharging ?? false))
-        ? 2
-        : 3;
-  }
+  int get _limit => _kernel.host.status.savesEnergy ? 2 : 3;
 
   /// One slot always stays free of subagents, so that the user is not kept
   /// waiting by work they handed out.
   int get _subagentLimit => _kernel
       .setting<int>('delegation.max_concurrent_children', 2)
       .clamp(1, _limit - 1);
-
-  /// Whether the phone is in no state for work nobody waits for.
-  bool get _isExhausted {
-    final status = _kernel.host.status;
-    return status.thermal == ThermalLevel.critical ||
-        ((status.batteryPercent ?? 100) < 5 && !(status.isCharging ?? false));
-  }
 
   /// Starts as many turns as there are free slots.
   void poke() {
@@ -147,7 +136,8 @@ final class Scheduler {
       }
       final source = _kernel.store.sessions.require(id).source;
       final isSubagent = source == SessionSource.subagent;
-      if (_isExhausted && (isSubagent || source == SessionSource.cron)) {
+      if (_kernel.host.status.isExhausted &&
+          (isSubagent || source == SessionSource.cron)) {
         continue;
       }
       if (isSubagent &&
@@ -180,25 +170,63 @@ final class Scheduler {
         // stays in the queue.
         if (slot.stopReason == StopReason.shutdown) return;
       }
-      if (_held.contains(slot.sessionId)) return;
-      final openCalls = _claim(slot, lease);
-      final turn = slot.turn;
-      if (turn == null) return;
+      if (_held.contains(slot.sessionId)) {
+        // The prompt stays in the queue. After Stop it must not start by itself.
+        if (slot.holdsQueue) {
+          holdQueue(slot.sessionId);
+          announce(slot.sessionId);
+        }
+        return;
+      }
+      final claimed = _claim(slot, lease);
+      if (claimed == null) return;
+      final (:turn, :resumption) = claimed;
+      slot.turn = turn;
+      lease.onChange = ({required isSuspended}) {
+        if (!turn.isOver) _markSuspended(turn, isSuspended: isSuspended);
+      };
       final end = _kernel.events.turnOf(turn.admissionId)..ignore();
-      _announceStart(turn);
-      await TurnRunner(turn, _compactor).run(openCalls: openCalls);
+      _announceStart(turn, resumption);
+      await TurnRunner(
+        turn,
+        _compactor,
+      ).run(openCalls: resumption?.openCalls ?? const []);
       _afterwards(turn, await end);
     } on Object catch (error, stack) {
-      _log.severe('A prompt could not be started', error, stack);
-      _stuck.add(slot.sessionId);
+      if (slot.turn == null) {
+        _log.severe('A prompt could not be started', error, stack);
+        _stuck.add(slot.sessionId);
+        announce(slot.sessionId);
+      } else {
+        _log.severe('The work after a turn failed', error, stack);
+      }
     } finally {
-      await lease.release();
+      lease.release();
     }
   }
 
-  /// Marks the prompt as started and stores the user's message, both or
-  /// neither. Returns the calls an earlier process left open.
-  List<ToolCallPart> _claim(TurnSlot slot, LeaseKeeper lease) {
+  void _markSuspended(Turn turn, {required bool isSuspended}) {
+    try {
+      _kernel.store.admissions.setSuspended(
+        turn.admissionId,
+        suspended: isSuspended,
+      );
+    } on Object catch (error, stack) {
+      // The mark only decides whether the end of the process now counts as a
+      // crash. The work has to stop or go on either way.
+      _log.severe('A turn could not be marked as suspended', error, stack);
+    }
+    isSuspended
+        ? turn.feed.status('suspended', 'Waiting until the app may go on')
+        : turn.feed.clearWaiting();
+  }
+
+  /// Marks the next prompt as started and stores the user's message, both or
+  /// neither. Null when there is nothing to start any more.
+  ({Turn turn, Resumption? resumption})? _claim(
+    TurnSlot slot,
+    LeaseKeeper lease,
+  ) {
     final store = _kernel.store;
     return store.transaction(() {
       final claim = store.admissions.claimNext(
@@ -207,10 +235,10 @@ final class Scheduler {
         turnId: _kernel.randomId(),
         now: _kernel.now,
       );
-      if (claim == null) return const [];
+      if (claim == null) return null;
       final session = store.sessions.require(slot.sessionId);
-      final agent =
-          _kernel.agents.find(session.agentId) ?? _kernel.agents.defaultAgent;
+      // Another agent has other rights and other memories.
+      final agent = requireAgent(_kernel, session.agentId);
       final trace = claim.isResume
           ? TurnTrace(store.messages.ofTurn(session.id, claim.turnId))
           : null;
@@ -227,7 +255,7 @@ final class Scheduler {
               turnId: claim.turnId,
             ),
           );
-      if (slot.holdsQueue) holdQueue(session.id);
+      if (slot.holdsQueue) _storeHold(session.id);
       final feed = TurnFeed(_kernel, claim, segment: trace?.segments ?? 0);
       final turn = Turn(
         _kernel,
@@ -240,45 +268,16 @@ final class Scheduler {
         userMessageId: messageId,
         parentPrincipal: store.subagents.ofSession(session.id)?.parentPrincipal,
       )..stopReason = slot.stopReason;
-      if (trace != null) {
-        if (_hasLaterPrompt(session.id, messageId)) {
-          turn.appendNudge(Nudge.returnTo(cutBefore(claim.prompt.text, 500)));
-        }
-        turn
-          ..modelCalls = trace.modelCalls
-          ..shown = trace.shown
-          ..shownReasoning = trace.shownReasoning
-          ..fragmentId = trace.fragmentId
-          ..fragmentText = trace.fragmentText;
-      }
-      lease.onChange = ({required isSuspended}) {
-        store.admissions.setSuspended(
-          claim.admission.id,
-          suspended: isSuspended,
-        );
-        isSuspended
-            ? feed.status('suspended', 'Waiting until the app may go on')
-            : feed.clearWaiting();
-      };
-      slot.turn = turn;
-      return trace?.openCalls ?? const [];
+      final resumption = trace == null ? null : Resumption(turn, trace);
+      resumption?.prepare(request: claim.prompt.text);
+      return (turn: turn, resumption: resumption);
     });
   }
 
-  bool _hasLaterPrompt(String sessionId, int messageId) => _kernel
-      .store
-      .messages
-      .history(sessionId)
-      .any(
-        (row) =>
-            row.message.id > messageId &&
-            row.message.role == 'user' &&
-            row.message.submissionId != null,
-      );
-
-  void _announceStart(Turn turn) {
+  void _announceStart(Turn turn, Resumption? resumption) {
     announce(turn.sessionId);
     turn.feed.started(userMessageId: turn.userMessageId);
+    resumption?.announce();
     // A client that saw nothing of the earlier process gets what it had shown.
     turn.feed
       ..text(turn.shown)
@@ -286,9 +285,7 @@ final class Scheduler {
   }
 
   void _afterwards(Turn turn, TurnCompleted end) {
-    turn.lease.onChange = null;
-    final stored = _kernel.store.admissions.find(turn.admissionId);
-    if (stored?.status == AdmissionStatus.started) {
+    if (_isUnsettled(turn.admissionId)) {
       _unsettled[turn.admissionId] = switch (end.status) {
         TurnStatus.interrupted => AdmissionOutcome.interrupted,
         _ => AdmissionOutcome.failed,
@@ -304,46 +301,82 @@ final class Scheduler {
     }
   }
 
-  void _settleLeftovers() {
-    if (_unsettled.isEmpty) return;
+  bool _isUnsettled(String admissionId) {
     try {
-      for (final MapEntry(:key, :value) in {..._unsettled}.entries) {
-        _kernel.store.admissions.settle(key, value, now: _kernel.now);
-        _unsettled.remove(key);
-      }
+      return _kernel.store.admissions.find(admissionId)?.status ==
+          AdmissionStatus.started;
     } on Object catch (error, stack) {
-      _log.severe('The store still cannot be written', error, stack);
+      _log.severe('The state of a prompt cannot be read', error, stack);
+      return true;
     }
   }
 
-  /// Makes the prompts behind a stopped turn wait. Does nothing without any.
-  void holdQueue(String sessionId) {
-    final store = _kernel.store;
-    final hasMore = store.admissions
-        .open(sessionId)
-        .any((admission) => admission.status == AdmissionStatus.queued);
-    if (hasMore) store.sessions.update(sessionId, {'queue_held': 1});
+  void _settleLeftovers() {
+    final admissions = _kernel.store.admissions;
+    for (final MapEntry(key: id, value: outcome) in {..._unsettled}.entries) {
+      try {
+        // Its session can be deleted by now, and the prompt with it.
+        final settled = admissions.find(id) == null
+            ? null
+            : admissions.settle(id, outcome, now: _kernel.now);
+        _unsettled.remove(id);
+        if (settled != null) announce(settled.sessionId);
+      } on Object catch (error, stack) {
+        _log.severe('The store still cannot be written', error, stack);
+      }
+    }
   }
 
+  bool isQueueHeld(String sessionId) =>
+      _kernel.store.sessions.frame(sessionId).queueHeld ||
+      (_stuck.contains(sessionId) && _hasQueued(sessionId));
+
+  bool _hasQueued(String sessionId) => _kernel.store.admissions
+      .open(sessionId)
+      .any((admission) => admission.status == AdmissionStatus.queued);
+
+  /// Makes the prompts behind a stopped turn wait. Does nothing without any.
+  /// Never throws: the turn has to stop also when nothing can be stored.
+  void holdQueue(String sessionId) {
+    try {
+      _storeHold(sessionId);
+    } on Object catch (error, stack) {
+      _log.severe('A queue could not be held', error, stack);
+      _stuck.add(sessionId); // It waits as long as this process lives.
+    }
+  }
+
+  void _storeHold(String sessionId) {
+    if (!_hasQueued(sessionId)) return;
+    _kernel.store.sessions.update(sessionId, {'queue_held': 1});
+  }
+
+  /// Tells everybody about the queue and the state of a session. Never throws:
+  /// it follows a change that is stored already.
   void announce(String sessionId) {
     final store = _kernel.store;
-    final session = store.sessions.find(sessionId);
-    if (session == null) return;
-    _kernel.events.emit(
-      (cursor) => SessionStateChanged(
+    final SessionRecord? before;
+    try {
+      before = store.sessions.find(sessionId);
+    } on Object catch (error, stack) {
+      _log.severe('The state of a session cannot be read', error, stack);
+      return;
+    }
+    if (before == null) return;
+    _kernel.events.emit((cursor) {
+      // Read when it is delivered, so that it is never older than a snapshot
+      // that was taken before it.
+      final now = store.sessions.find(sessionId);
+      return SessionStateChanged(
         cursor: cursor,
         at: _kernel.now,
-        agentId: session.agentId,
+        agentId: before!.agentId,
         sessionId: sessionId,
-        // Read when it is delivered, so that it is never older than a snapshot
-        // that was taken before it.
-        session: store.sessions.find(sessionId) ?? session,
+        session: now ?? before,
         pending: store.admissions.open(sessionId),
-        queueHeld:
-            store.sessions.find(sessionId) != null &&
-            store.sessions.frame(sessionId).queueHeld,
-      ),
-    );
+        queueHeld: now != null && isQueueHeld(sessionId),
+      );
+    });
   }
 
   Future<T> holding<T>(String sessionId, Future<T> Function() body) async {
@@ -370,8 +403,7 @@ final class Scheduler {
     void Function(MutationReceipt receipt)? onCommit,
   }) {
     final session = _kernel.store.sessions.require(sessionId);
-    final agent =
-        _kernel.agents.find(session.agentId) ?? _kernel.agents.defaultAgent;
+    final agent = requireAgent(_kernel, session.agentId);
     Future<MutationReceipt> compact() async {
       final lease = LeaseKeeper(_kernel);
       final cancel = _closing.child();
@@ -388,7 +420,7 @@ final class Scheduler {
         throw const RuntimeRefusal(RefusalReason.runtimeDraining);
       } finally {
         cancel.dispose();
-        await lease.release();
+        lease.release();
       }
     }
 

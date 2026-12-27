@@ -8,7 +8,7 @@ import '../../api/event.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 
 final Logger _log = Logger('fc.deliveries');
 
@@ -19,7 +19,14 @@ final Logger _log = Logger('fc.deliveries');
 /// sent again without the user. A message for a channel that is offline costs
 /// nothing: the channel says when it is back.
 final class LocalDeliveries implements DeliveryLedger {
-  LocalDeliveries(this._kernel);
+  LocalDeliveries(
+    this._kernel, {
+    this.sendTimeout = const Duration(minutes: 5),
+  });
+
+  /// How long a channel may take for one message, uploads included, before it
+  /// is given up on.
+  final Duration sendTimeout;
 
   static const int maxAttempts = 3;
   static const List<Duration> _retryDelays = [
@@ -27,8 +34,12 @@ final class LocalDeliveries implements DeliveryLedger {
     Duration(seconds: 120),
   ];
   static const Duration _staleAfter = Duration(hours: 24);
+  static const Duration _afterAFault = Duration(minutes: 1);
   static const Duration _longestRateLimit = Duration(minutes: 15);
   static const int _maxParallel = 4;
+
+  /// Places one channel may take, so that a slow one does not stop the others.
+  static const int _maxPerChannel = 2;
 
   final Kernel _kernel;
 
@@ -54,13 +65,26 @@ final class LocalDeliveries implements DeliveryLedger {
     if (_isStarted) return;
     _isStarted = true;
     _isAbandoned = false;
-    final lost = _kernel.store.deliveries.markInterrupted(now: _kernel.now);
-    if (lost > 0) {
-      _log.warning('$lost messages were on their way when the app was closed.');
-      _changed(null);
-    }
+    _reportInterrupted();
     _wakes = _kernel.host.wakes.wakes.listen((_) => flush());
     flush();
+  }
+
+  /// What was on its way when the last process ended may have arrived. The
+  /// user decides about it, so they have to hear of it.
+  void _reportInterrupted() {
+    final lost = [
+      for (final delivery in _kernel.store.deliveries.open)
+        if (delivery.status == DeliveryStatus.sending) delivery,
+    ];
+    if (lost.isEmpty) return;
+    _log.warning(
+      '${lost.length} messages were on their way when the app was closed.',
+    );
+    _kernel.store.deliveries.markInterrupted(now: _kernel.now);
+    for (final delivery in lost) {
+      _tell(delivery, DeliveryStatus.unknown, 'The app was closed meanwhile');
+    }
   }
 
   /// Interrupts what is on its way and waits up to two seconds for the channels
@@ -157,7 +181,14 @@ final class LocalDeliveries implements DeliveryLedger {
     _isPumpPlanned = true;
     scheduleMicrotask(() {
       _isPumpPlanned = false;
-      if (_isStarted) _pump();
+      if (!_isStarted) return;
+      try {
+        _pump();
+      } on Exception catch (error, stack) {
+        // A full disk, most likely. What waits stays in the store.
+        _log.severe('Messages could not be sent', error.runtimeType, stack);
+        _timer = Timer(_afterAFault, flush);
+      }
     });
   }
 
@@ -183,6 +214,8 @@ final class LocalDeliveries implements DeliveryLedger {
       }
       seen.add(chat);
       if (_active.containsKey(chat) || !hub.canSend(target.channel)) continue;
+      final busy = _active.keys.where((key) => key.$1 == target.channel).length;
+      if (busy >= _maxPerChannel) continue;
       final at = delivery.nextAttemptAt ?? now;
       if (at.isAfter(now)) {
         if (next == null || at.isBefore(next)) next = at;
@@ -222,7 +255,14 @@ final class LocalDeliveries implements DeliveryLedger {
     await (_lease ??= _acquireLease());
     SendOutcome outcome;
     try {
-      outcome = await hub.send(delivery.message, cancel: cancel);
+      // A channel may answer with a future of one kind of outcome, which would
+      // not take another one from `timeout`.
+      outcome = await Future<SendOutcome>(
+        () async => hub.send(delivery.message, cancel: cancel),
+      ).timeout(sendTimeout);
+    } on TimeoutException {
+      cancel.cancel('timeout');
+      outcome = const SendUncertain('The channel did not answer');
     } on Exception catch (error, stack) {
       // Nobody knows how far it got.
       _log.severe('A channel failed to send', error.runtimeType, stack);
@@ -230,7 +270,13 @@ final class LocalDeliveries implements DeliveryLedger {
     } finally {
       cancel.dispose();
     }
-    if (!_isAbandoned) _settle(hub, delivery, outcome);
+    if (_isAbandoned) return;
+    try {
+      _settle(hub, delivery, outcome);
+    } on Exception catch (error, stack) {
+      // It stays `sending`, so the next start reports it as unknown.
+      _log.severe('An outcome could not be stored', error.runtimeType, stack);
+    }
   }
 
   void _settle(ChannelHub hub, Delivery delivery, SendOutcome outcome) {
@@ -293,6 +339,10 @@ final class LocalDeliveries implements DeliveryLedger {
       'A message to ${delivery.message.target.channel} ended as '
       '${status.name}.',
     );
+    _tell(delivery, status, reason);
+  }
+
+  void _tell(Delivery delivery, DeliveryStatus status, String reason) {
     _changed(delivery);
     _kernel.host.notifier.show(
       HostNotice(

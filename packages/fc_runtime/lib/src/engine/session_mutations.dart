@@ -8,10 +8,12 @@ import '../api/principal.dart';
 import '../api/refusal.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
+import '../kernel/refuse.dart';
 import '../store/state_store.dart';
 import 'notices.dart';
 import 'parts.dart';
 import 'receipt_codec.dart';
+import 'recovery.dart';
 import 'subagents.dart';
 
 /// [path] as an absolute path inside the [root] of an agent. A relative path
@@ -19,7 +21,7 @@ import 'subagents.dart';
 String workspaceWithin(String root, String path) {
   final full = p.normalize(p.isAbsolute(path) ? path : p.join(root, path));
   if (full != p.normalize(root) && !p.isWithin(root, full)) {
-    throw invalidParam('path', 'It is outside the workspace of the agent.');
+    throw invalid('path', 'It is outside the workspace of the agent.');
   }
   return full;
 }
@@ -39,7 +41,7 @@ final class SessionMutations {
     required Principal by,
   }) async {
     if (mutation.requestId.isEmpty) {
-      throw invalidParam('request_id', 'It must not be empty.');
+      throw invalid('request_id', 'It must not be empty.');
     }
     final change = mutation.change;
     final request = (
@@ -110,7 +112,7 @@ final class SessionMutations {
     }
     if (!mutation.change.needsGeneration) return;
     if (mutation.expectedGeneration == null && by.surface != Surface.app) {
-      throw invalidParam(
+      throw invalid(
         'expected_generation',
         'This change must name the generation it is based on.',
       );
@@ -144,7 +146,7 @@ final class SessionMutations {
       case BranchSession():
         return _branch(session, change, events);
       case RewindSession():
-        return _rewind(session, change);
+        return _rewind(session, change, events);
       case ResetSession():
         return _reset(session, change, events);
       case ChangeModel(:final model, :final effort):
@@ -205,7 +207,7 @@ final class SessionMutations {
   ) {
     final title = change.title?.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (title != null && title.length > _maxTitle) {
-      throw invalidParam('title', 'It is longer than $_maxTitle characters.');
+      throw invalid('title', 'It is longer than $_maxTitle characters.');
     }
     final columns = <String, Object?>{
       if (title != null && title != (session.title ?? '')) ...{
@@ -281,7 +283,7 @@ final class SessionMutations {
   ) {
     final through = change.throughMessageId;
     if (through != null && _store.messages.find(session.id, through) == null) {
-      throw invalidParam('message_id', 'No such message in this session.');
+      throw invalid('message_id', 'No such message in this session.');
     }
     final title = change.title?.trim();
     final branch = _store.sessions.fork(
@@ -314,14 +316,21 @@ final class SessionMutations {
         : '${match[1]} (${int.parse(match[2]!) + 1})';
   }
 
-  MutationReceipt _rewind(SessionRecord session, RewindSession change) {
+  MutationReceipt _rewind(
+    SessionRecord session,
+    RewindSession change,
+    List<void Function()> events,
+  ) {
     final message = _store.messages.find(session.id, change.messageId);
     if (message == null || message.role != 'user') {
-      throw invalidParam('message_id', 'Not a message of the user.');
+      throw invalid('message_id', 'Not a message of the user.');
     }
     if (!message.isActive && !message.isCompacted) {
       return _receipt(session, change, status: MutationStatus.noop);
     }
+    final ended = Recovery(_kernel)
+        .abandon(session.id, fromMessageId: message.id);
+    if (ended > 0) events.add(() => _kernel.turns.announce(session.id));
     final removed = _store.messages.rewind(session.id, message.id);
     return _receipt(
       _store.sessions.update(session.id, {
@@ -346,6 +355,9 @@ final class SessionMutations {
         targetSessionId: _store.sessions.resolve(session.id),
       );
     }
+    // Only prompts that have not begun move along. A turn that was cut off
+    // belongs to the conversation that ends here.
+    Recovery(_kernel).abandon(session.id);
     final next = _store.sessions.reset(
       session.id,
       newId: _kernel.newSessionId(),
@@ -354,7 +366,8 @@ final class SessionMutations {
     final moved = _store.admissions.moveQueued(session.id, next.id);
     events
       ..add(() => _emitCreated(next))
-      ..add(() => _kernel.toolBox.forgetSession(session.id));
+      ..add(() => _kernel.toolBox.forgetSession(session.id))
+      ..add(() => _kernel.turns.announce(session.id));
     if (moved > 0) {
       events
         ..add(() => _kernel.turns.announce(next.id))

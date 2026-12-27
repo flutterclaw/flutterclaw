@@ -1,6 +1,9 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:logging/logging.dart';
 
+import '../api/session.dart';
+import '../store/message_store.dart';
 import 'answer_rows.dart';
 import 'compactor.dart';
 import 'history.dart';
@@ -8,6 +11,8 @@ import 'model_call.dart';
 import 'parts.dart';
 import 'texts.dart';
 import 'turn.dart';
+
+final Logger _log = Logger('fc.engine.model');
 
 /// What the turn does after a model call.
 sealed class Step {
@@ -39,8 +44,11 @@ final class StepFinal extends Step {
   final String text;
   final String reasoning;
 
-  /// Null when an earlier row turned out to be the answer.
+  /// Null when the answer is stored already.
   final LlmCompleted? answer;
+
+  /// Set when an earlier segment turned out to be the reply. [text] is then the
+  /// whole of it.
   final int? storedRowId;
 }
 
@@ -66,10 +74,7 @@ final class ModelStep {
   bool _hasDroppedReplay = false;
   bool _isLastCall = false;
 
-  /// The latest answer with both text and calls. When only housekeeping followed
-  /// it and the model has nothing to add, it was the reply.
-  ({int rowId, String text})? _spokenWithChores;
-
+  /// Tools an agent uses after it has said what it had to say.
   static const Set<String> _chores = {
     'memory',
     'todo_list',
@@ -172,7 +177,10 @@ final class ModelStep {
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
           when turn.compactions < _maxCompactions &&
               await _compactor.shrink(turn, isForced: true):
-      case LlmFailure.replayInvalid when _dropReplay():
+      // A history that is refused once is refused for ever. The state of the
+      // provider is all in it that can be left out without a loss for the user.
+      case LlmFailure.replayInvalid || LlmFailure.formatError
+          when _dropReplay():
         turn.modelCalls--;
         return const StepAgain();
       default:
@@ -201,7 +209,9 @@ final class ModelStep {
   bool _dropReplay() {
     if (_hasDroppedReplay) return false;
     _hasDroppedReplay = true;
-    return dropReplay(_turn.kernel.store, _turn.sessionId);
+    final hadAny = dropReplay(_turn.kernel.store, _turn.sessionId);
+    if (hadAny) _log.warning('The state of earlier answers was refused');
+    return hadAny;
   }
 
   Future<Step> _done(CallDone result) async {
@@ -326,14 +336,7 @@ final class ModelStep {
   }
 
   Step _runCalls(CallDone result, List<ToolCallPart> original) {
-    final text = _turn.shown + AnswerRows.visibleTextOf(result);
-    final (:rowId, :calls) = _rows.addCalls(result, original);
-    if (text.trim().isNotEmpty) {
-      _spokenWithChores = (rowId: rowId, text: text);
-    }
-    if (!calls.every((call) => _chores.contains(call.name))) {
-      _spokenWithChores = null;
-    }
+    final calls = _rows.addCalls(result, original);
     _continuations = 0;
     _unreadableAnswers = 0;
     _thinkingNudges = 0;
@@ -357,8 +360,8 @@ final class ModelStep {
       );
     }
     _rows.bookOnly(result);
-    if (_spokenWithChores case final spoken? when afterTools) {
-      return StepFinal(text: spoken.text, storedRowId: spoken.rowId);
+    if (_saidBeforeChores(rows) case final said? when afterTools) {
+      return StepFinal(text: said.text, storedRowId: said.id);
     }
     if (afterTools && !_isNudgedAfterTools) {
       _isNudgedAfterTools = true;
@@ -389,5 +392,19 @@ final class ModelStep {
         model: result.answer.model.model,
       ),
     );
+  }
+
+  /// The text after which a turn that ends with [rows] did nothing but
+  /// housekeeping. When the model has nothing to add to it, it was the reply.
+  static MessageRecord? _saidBeforeChores(List<HistoryRow> rows) {
+    for (final HistoryRow(:message) in rows.reversed) {
+      if (message.role == 'tool') continue;
+      final calls = message.toolCalls;
+      final isChore =
+          calls.isNotEmpty && calls.every((c) => _chores.contains(c.name));
+      if (!isChore) return null;
+      if (message.text.trim().isNotEmpty) return message;
+    }
+    return null;
   }
 }

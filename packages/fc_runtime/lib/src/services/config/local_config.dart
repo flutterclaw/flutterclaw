@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
@@ -10,8 +11,8 @@ import '../../api/event.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
+import '../../kernel/refuse.dart';
 import '../shared/atomic_file.dart';
-import '../shared/refuse.dart';
 import 'config_schema.dart';
 import 'json_tree.dart';
 import 'schema_check.dart';
@@ -78,20 +79,48 @@ final class LocalConfig implements ConfigService {
     }
     if (_hash(next) == _snapshot.hash) return _snapshot;
 
-    final previous = readRegularText(_path);
-    if (previous != null && tryDecodeJsonObject(previous) != null) {
-      writeTextAtomically(_backupPath, previous);
+    try {
+      final previous = readRegularText(_path);
+      if (previous != null && tryDecodeJsonObject(previous) != null) {
+        writeTextAtomically(_backupPath, previous);
+      }
+      writeJsonAtomically(_path, next);
+    } on FileSystemException catch (error) {
+      _log.severe('config.json cannot be written: ${error.osError}');
+      throw const RuntimeRefusal(
+        RefusalReason.storageUnavailable,
+        detail: 'The settings could not be saved. Is the phone full?',
+      );
     }
-    writeJsonAtomically(_path, next);
     _adopt(next);
-    _kernel.changed(
-      Catalog.config,
-      agentId: switch (value('agent.default')) {
-        final String id => id,
-        _ => 'main',
-      },
-    );
+    _announce(patch);
     return _snapshot;
+  }
+
+  /// Lists that are built from sections of the configuration.
+  static const Map<String, Set<Catalog>> _lists = {
+    'model': {Catalog.models},
+    'auxiliary': {Catalog.models},
+    'providers': {Catalog.models},
+    'agent': {Catalog.agents},
+    'approvals': {Catalog.agents, Catalog.tools},
+    'web': {Catalog.tools},
+    'mcp_servers': {Catalog.tools},
+    'channels': {Catalog.channels},
+    'cron': {Catalog.cron},
+    'memory': {Catalog.memory},
+  };
+
+  void _announce(JsonMap patch) {
+    _kernel.changedForAll(Catalog.config);
+    final affected = {for (final section in patch.keys) ...?_lists[section]};
+    for (final catalog in affected) {
+      if (catalog == Catalog.tools) {
+        _kernel.toolsChanged();
+      } else {
+        _kernel.changedForAll(catalog);
+      }
+    }
   }
 
   JsonMap _load() {
@@ -137,10 +166,19 @@ final class LocalConfig implements ConfigService {
     return true;
   }
 
+  /// The end of a name, however it is joined: `bot_token` and `botToken`.
   static final RegExp _secretName = RegExp(
-    r'^(?:.*[_-])?(?:api_?key|token|secret|password|passphrase|private_key)$',
+    r'(?:api[_-]?key|token|secret|password|passphrase|private[_-]?key|'
+    r'authorization)$',
     caseSensitive: false,
   );
+
+  /// Whether the last name of [path] says that its value is a secret. The
+  /// names below `approvals.tools` are those of tools, such as `get_token`.
+  static bool _namesSecret(List<String> path) =>
+      path.isNotEmpty &&
+      _secretName.hasMatch(path.last) &&
+      !(path.length == 3 && path[0] == 'approvals' && path[1] == 'tools');
 
   /// Keeps secrets out of a file that is backed up, exported and shown.
   static void _refuseSecrets(Object? value, List<String> path) {
@@ -155,8 +193,7 @@ final class LocalConfig implements ConfigService {
         }
       case final String text
           when text.isNotEmpty &&
-              (path.isNotEmpty && _secretName.hasMatch(path.last) ||
-                  redactSecrets(text) != text):
+              (_namesSecret(path) || redactSecrets(text) != text):
         throw invalid(
           path.join('.'),
           '${path.join('.')} looks like a secret. Secrets belong in the '

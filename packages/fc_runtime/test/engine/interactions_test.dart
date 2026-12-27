@@ -40,6 +40,39 @@ Future<ApprovalPrompt> _open(
 }
 
 void main() {
+  test('an answer given while the prompt is announced ends all waiting', () {
+    final timers = <Timer>[];
+    return runZoned(
+      () async {
+        final engine = _asking(_contacts());
+        engine.kernel.events.stream.listen((event) {
+          if (event is! PromptOpened) return;
+          engine.interactions
+              .approve(
+                event.prompt.id,
+                ApprovalChoice.once,
+                by: Principal.owner,
+              )
+              .ignore();
+        });
+        final session = await engine.newSession();
+        final end = await engine.ask(session.id, 'Who is Ben?');
+        expect(end.text, 'Done.');
+        expect(engine.interactions.open(), isEmpty);
+        expect(engine.host.notifier.history, isEmpty);
+        expect(timers, hasLength(1));
+        expect(timers.single.isActive, isFalse);
+      },
+      zoneSpecification: ZoneSpecification(
+        createTimer: (_, parent, zone, duration, callback) {
+          final timer = parent.createTimer(zone, duration, callback);
+          if (duration == const Duration(minutes: 5)) timers.add(timer);
+          return timer;
+        },
+      ),
+    );
+  });
+
   group('An approval', () {
     test('lets the tool run once it is given', () async {
       final tool = _contacts();

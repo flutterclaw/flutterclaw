@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
@@ -103,21 +105,25 @@ final class SkillRecord {
   });
 }
 
-/// The records of one agent, in `skills/.state.json`.
+/// The records of one agent, in `skills/.state.json`, with a copy beside it:
+/// when the file is damaged, skills that were turned off must not come back.
 final class SkillStateFile {
   SkillStateFile(String skillsDirectory)
     : _path = p.join(skillsDirectory, '.state.json');
 
   final String _path;
 
+  String get _copyPath => '$_path.bak';
+
+  static JsonMap? _skillsIn(String path) =>
+      tryDecodeJsonObject(readRegularText(path))?.object('skills');
+
   Map<String, SkillRecord> read() {
-    final text = readRegularText(_path);
-    if (text == null) return {};
-    final skills = tryDecodeJsonObject(text)?.object('skills');
+    if (readRegularText(_path) == null) return {};
+    var skills = _skillsIn(_path);
     if (skills == null) {
-      // Without it a skill that was turned off would come back unnoticed.
-      _log.severe('The list of skill settings is damaged and starts anew.');
-      return {};
+      _log.severe('The list of skill settings is damaged.');
+      skills = _skillsIn(_copyPath) ?? const {};
     }
     return {
       for (final entry in skills.entries)
@@ -136,10 +142,28 @@ final class SkillStateFile {
     } else {
       records[name] = next!;
     }
-    writeJsonAtomically(_path, {
+    if (readRegularText(_path) != null && _skillsIn(_path) == null) {
+      File(_path).renameSync('$_path.damaged');
+    }
+    final content = {
       'skills': {
         for (final entry in records.entries) entry.key: entry.value.toJson(),
       },
-    });
+    };
+    writeJsonAtomically(_path, content);
+    writeJsonAtomically(_copyPath, content);
+  }
+
+  /// Counts a use of [name]. A skill can be read on a full phone too, so a
+  /// failure to write is only logged.
+  void countUse(String name, {required DateTime at}) {
+    try {
+      update(
+        name,
+        (record) => record.copyWith(uses: record.uses + 1, lastUsedAt: at),
+      );
+    } on FileSystemException catch (error) {
+      _log.warning('A use of a skill was not counted: ${error.osError}');
+    }
   }
 }

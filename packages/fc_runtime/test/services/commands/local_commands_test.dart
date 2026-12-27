@@ -206,7 +206,7 @@ void main() {
       expect((f.sessions.changes.last as RewindSession).messageId, first);
     });
 
-    test('attachments are not lost silently', () async {
+    test('/retry carries the attachments', () async {
       say(
         'user',
         'Look',
@@ -217,9 +217,31 @@ void main() {
           ),
         ],
       );
-      await error('/retry');
-      expect(f.sessions.changes, isEmpty);
+      final outcome = await run('/retry') as CommandPrompt;
+      expect(outcome.attachments.single.blob.sha256, 'a' * 64);
+      expect(outcome.attachments.single.mimeType, 'image/png');
     });
+  });
+
+  test('a repeated request has one effect', () async {
+    Future<CommandOutcome> send(String id, [Principal by = Principal.owner]) =>
+        f.commands.run(session.id, '/new', by: by, requestId: id);
+    final first = await send('a') as CommandSession;
+    expect((await send('a') as CommandSession).sessionId, first.sessionId);
+    expect(
+      (await send('b') as CommandSession).sessionId,
+      isNot(first.sessionId),
+    );
+    // The ids of two clients have nothing to do with each other.
+    const other = Principal(
+      id: 'other',
+      surface: Surface.client,
+      canAdminister: true,
+    );
+    expect(
+      (await send('a', other) as CommandSession).sessionId,
+      isNot(first.sessionId),
+    );
   });
 
   group('/new', () {
@@ -380,6 +402,10 @@ void main() {
     expect(f.cron.jobs(), isEmpty);
     await error('/cron remove nope');
     await error('/loop soon x');
+    await reply('/loop every 1h30m Stretch');
+    final long = f.cron.jobs().single;
+    expect((long.schedule as RunEvery).interval, const Duration(minutes: 90));
+    expect(long.prompt, 'Stretch');
   });
 
   test('/bg works in a conversation of its own', () async {
@@ -405,34 +431,89 @@ void main() {
     await error('/resume Mars');
   });
 
-  test('/handoff continues in the direct chat', () async {
-    say('user', 'Plan a trip');
-    say('assistant', 'To Rome?');
-    await error('/handoff');
-    await error('/handoff telegram');
-    f.kernel.channels = _Hub();
-    expect(await error('/handoff telegram'), contains('no direct chat'));
-    final chat = await f.sessions.create(
-      const NewSession(
-        requestId: 'k',
-        key: 'telegram:7',
-        source: 'telegram',
-        chatId: '7',
-        chatType: 'dm',
-      ),
-      by: _contact,
-    );
-    await reply('/handoff telegram');
-    expect(
-      f.sessions
-          .messages(chat.id, const MessageQuery())
-          .messages
-          .map((message) => message.text),
-      ['Plan a trip', 'To Rome?'],
-    );
-    final delivery = f.deliveries.open.single;
-    expect(delivery.message.target.chatId, '7');
-    expect(delivery.message.text, contains('To Rome?'));
+  group('/handoff', () {
+    /// A direct chat on Telegram of the sender [id], who has written once.
+    Future<SessionRecord> directChat(String id, {String? chatId}) async {
+      final sender = Principal(
+        id: 'telegram:$id',
+        surface: Surface.directMessage,
+        canApprove: id == '7',
+      );
+      final chat = await f.sessions.create(
+        NewSession(
+          requestId: 'telegram:$id',
+          key: 'agent:main:telegram:direct:${chatId ?? id}',
+          source: 'telegram',
+          chatId: chatId ?? id,
+          chatType: 'direct',
+        ),
+        by: sender,
+      );
+      await f.prompts.submit(
+        PromptSubmission(sessionId: chat.id, submissionId: id, text: 'Hi'),
+        by: sender,
+      );
+      f.kernel.store.messages.append(
+        chat.id,
+        MessageDraft(
+          role: 'user',
+          text: 'Hi',
+          at: f.clock.now(),
+          submissionId: id,
+        ),
+      );
+      return chat;
+    }
+
+    Iterable<String> textsOf(SessionRecord chat) => f.sessions
+        .messages(chat.id, const MessageQuery())
+        .messages
+        .map((message) => message.text);
+
+    setUp(() async {
+      say('user', 'Plan a trip');
+      say('assistant', 'To Rome?');
+      await f.config.patch({
+        'channels': {
+          'telegram': {
+            'owners': ['7'],
+          },
+        },
+      });
+    });
+
+    test('continues in the direct chat of the owner', () async {
+      await error('/handoff');
+      await error('/handoff telegram');
+      f.kernel.channels = _Hub();
+      expect(await error('/handoff telegram'), contains('no direct chat'));
+      final chat = await directChat('7');
+      await reply('/handoff telegram');
+      expect(textsOf(chat), ['Hi', 'Plan a trip', 'To Rome?']);
+      final delivery = f.deliveries.open.single;
+      expect(delivery.message.target.chatId, '7');
+      expect(delivery.message.text, contains('To Rome?'));
+    });
+
+    test('never goes to the chat of somebody else', () async {
+      f.kernel.channels = _Hub();
+      final own = await directChat('7');
+      f.clock.advance(const Duration(minutes: 1));
+      final contact = await directChat('8');
+      await reply('/handoff telegram');
+      expect(textsOf(own), ['Hi', 'Plan a trip', 'To Rome?']);
+      expect(textsOf(contact), ['Hi']);
+      expect(f.deliveries.open.single.message.target.chatId, '7');
+    });
+
+    test('knows the owner where chat ids are not account ids', () async {
+      f.kernel.channels = _Hub();
+      await directChat('7', chatId: 'D99');
+      f.clock.advance(const Duration(minutes: 1));
+      await directChat('8', chatId: 'D100');
+      await reply('/handoff telegram');
+      expect(f.deliveries.open.single.message.target.chatId, 'D99');
+    });
   });
 
   test('information', () async {

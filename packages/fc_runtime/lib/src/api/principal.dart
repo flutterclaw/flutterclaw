@@ -38,6 +38,14 @@ final class Principal {
     this.canAdminister = false,
   });
 
+  /// A subagent, named by the session it works in.
+  Principal.subagent(String sessionId)
+    : this(
+        id: '$_subagentPrefix$sessionId',
+        surface: Surface.subagent,
+        label: 'Subagent',
+      );
+
   /// The person holding this phone.
   static const Principal owner = Principal(
     id: 'owner',
@@ -53,6 +61,8 @@ final class Principal {
     surface: Surface.scheduled,
   );
 
+  static const String _subagentPrefix = 'subagent:';
+
   final String id;
   final Surface surface;
 
@@ -64,6 +74,12 @@ final class Principal {
 
   /// Whether it may change agents, providers, channels and permissions.
   final bool canAdminister;
+
+  /// The session a subagent works in; null for everybody else.
+  String? get subagentSessionId =>
+      surface == Surface.subagent && id.startsWith(_subagentPrefix)
+      ? id.substring(_subagentPrefix.length)
+      : null;
 
   bool get isOwner => id == owner.id;
 }

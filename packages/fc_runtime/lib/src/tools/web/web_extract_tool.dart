@@ -6,10 +6,11 @@ import '../pipeline/result_shaper.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
+import '../tool_traits.dart';
 import 'web_page.dart';
 
 /// `web_extract`: the readable text of web pages.
-final class WebExtractTool extends Tool {
+final class WebExtractTool extends Tool implements NamesTargets {
   WebExtractTool(this._http, this._shaper);
 
   static const int _maxUrls = 5;
@@ -41,6 +42,11 @@ final class WebExtractTool extends Tool {
     hasUntrustedOutput: true,
     timeout: const Duration(seconds: 90),
   );
+
+  @override
+  ArgumentNames namesIn(JsonMap arguments) => {
+    'urls': arguments.strings('urls').map(namesOfUrl).toList(),
+  };
 
   @override
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(

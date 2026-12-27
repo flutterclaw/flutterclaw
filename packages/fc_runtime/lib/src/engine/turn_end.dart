@@ -7,6 +7,7 @@ import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
+import '../store/stored_replay.dart';
 import 'model_step.dart';
 import 'parts.dart';
 import 'texts.dart';
@@ -106,7 +107,8 @@ final class TurnEnd {
     final turn = _turn
       ..partialText = step.text
       ..partialReasoning = step.reasoning;
-    final whole = turn.shown + step.text;
+    final isRepeated = step.storedRowId != null;
+    final whole = isRepeated ? step.text : turn.shown + step.text;
     final isSilent = whole.trim() == silentReply;
     final answer = step.answer;
     final reasoning = turn.shownReasoning + step.reasoning;
@@ -125,7 +127,9 @@ final class TurnEnd {
               apiText: turn.shown.isEmpty ? null : step.text,
               media: ownMedia,
               reasoning: reasoning.isEmpty ? null : reasoning,
-              replay: answer?.message.replay,
+              replay: answer == null
+                  ? null
+                  : StoredReplay.of(answer.message, text: step.text),
               finish: answer?.finish.name,
               model: answer?.model,
               usage: answer?.usage,
@@ -147,6 +151,7 @@ final class TurnEnd {
       media: isSilent ? const [] : media,
       replyMessageId: replyId,
       isSilent: isSilent,
+      repeatsSegment: isRepeated,
     );
     _finish();
   }
@@ -155,9 +160,8 @@ final class TurnEnd {
   void interrupted() {
     final turn = _turn;
     final reason = turn.stopReason ?? StopReason.shutdown;
-    int? replyId;
-    _tryStore(() {
-      replyId = _storePartial('interrupted');
+    final replyId = _tryStore(() {
+      final id = _storePartial('interrupted');
       turn.storeNotes();
       if (reason == StopReason.shutdown || reason == StopReason.thermal) {
         turn.append(
@@ -170,6 +174,7 @@ final class TurnEnd {
         );
       }
       _settle(AdmissionOutcome.interrupted);
+      return id;
     });
     turn.complete(
       TurnStatus.interrupted,
@@ -182,9 +187,8 @@ final class TurnEnd {
 
   void failed(LlmException error) {
     final turn = _turn;
-    int? replyId;
-    _tryStore(() {
-      replyId = _storePartial('error');
+    final replyId = _tryStore(() {
+      final id = _storePartial('error');
       turn
         ..storeNotes()
         ..append(
@@ -202,6 +206,7 @@ final class TurnEnd {
       if (turn.by.surface == Surface.directMessage && !turn.prompt.isHidden) {
         _deliver(_apology, const []);
       }
+      return id;
     });
     turn.complete(
       TurnStatus.error,
@@ -213,14 +218,16 @@ final class TurnEnd {
     _finish();
   }
 
-  /// A full disk must not keep the clients waiting for the end of the turn. The
-  /// scheduler settles the prompt later.
-  void _tryStore(void Function() body) {
+  /// Stores the end and returns the row of the reply. A full disk must not keep
+  /// the clients waiting for the end of the turn: then there is no such row, and
+  /// the scheduler settles the prompt later.
+  int? _tryStore(int? Function() body) {
     _turn.isOver = true;
     try {
-      _kernel.store.transaction(body);
+      return _kernel.store.transaction(body);
     } on Object catch (error, stack) {
       _log.severe('The end of a turn could not be stored', error, stack);
+      return null;
     }
   }
 

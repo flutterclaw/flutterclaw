@@ -10,6 +10,7 @@ import '../api/runtime.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
+import '../kernel/refuse.dart';
 import 'notices.dart';
 import 'parts.dart';
 
@@ -62,13 +63,11 @@ final class LocalInteractions implements InteractionService, PromptGate {
     _ => false,
   };
 
-  Principal? _parentOf(Principal by) {
-    const prefix = 'subagent:';
-    if (!by.id.startsWith(prefix)) return null;
-    return _kernel.store.subagents
-        .ofSession(by.id.substring(prefix.length))
-        ?.parentPrincipal;
-  }
+  Principal? _parentOf(Principal by) => switch (by.subagentSessionId) {
+    final sessionId? =>
+      _kernel.store.subagents.ofSession(sessionId)?.parentPrincipal,
+    null => null,
+  };
 
   @override
   Future<ApprovalDecision> askApproval(
@@ -159,16 +158,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
           ? _parentOf(context.principal) ?? context.principal
           : context.principal,
     );
-    _kernel.events.emit((cursor) {
-      _open[prompt.id] = waiting;
-      return PromptOpened(
-        cursor: cursor,
-        at: prompt.createdAt,
-        agentId: prompt.agentId,
-        sessionId: prompt.sessionId,
-        prompt: prompt,
-      );
-    });
+    // Before anybody hears of the prompt: a listener may answer at once.
     waiting
       ..deadline = Timer(
         _patience,
@@ -177,7 +167,17 @@ final class LocalInteractions implements InteractionService, PromptGate {
       ..removeCancel = context.cancel.onCancel(
         (_) => _settle(waiting, const _Outcome(PromptSettledBy.stop)),
       );
-    _status ??= _kernel.host.statusChanges.listen(_onStatus);
+    _kernel.events.emit((cursor) {
+      _open[prompt.id] = waiting;
+      _status ??= _kernel.host.statusChanges.listen(_onStatus);
+      return PromptOpened(
+        cursor: cursor,
+        at: prompt.createdAt,
+        agentId: prompt.agentId,
+        sessionId: prompt.sessionId,
+        prompt: prompt,
+      );
+    });
     _notice(waiting);
     return waiting.outcome.future;
   }
@@ -285,10 +285,10 @@ final class LocalInteractions implements InteractionService, PromptGate {
     if (waiting == null) return AnswerStatus.alreadyResolved;
     final prompt = waiting.prompt;
     if (prompt is! ApprovalPrompt) {
-      throw invalidParam('prompt_id', 'This prompt is a question.');
+      throw invalid('prompt_id', 'This prompt is a question.');
     }
     if (!prompt.choices.contains(choice)) {
-      throw invalidParam('choice', 'This choice was not offered.');
+      throw invalid('choice', 'This choice was not offered.');
     }
     _settle(
       waiting,
@@ -308,7 +308,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
     if (waiting == null) return AnswerStatus.alreadyResolved;
     final prompt = waiting.prompt;
     if (prompt is! ClarifyPrompt) {
-      throw invalidParam('prompt_id', 'This prompt is an approval.');
+      throw invalid('prompt_id', 'This prompt is an approval.');
     }
     final mayAnswer =
         by.surface == Surface.app ||
@@ -322,7 +322,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
     }
     final ids = {for (final question in prompt.questions) question.id};
     if (!ids.containsAll(answers.keys)) {
-      throw invalidParam('answers', 'An answer belongs to no question.');
+      throw invalid('answers', 'An answer belongs to no question.');
     }
     _settle(
       waiting,

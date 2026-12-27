@@ -15,7 +15,8 @@ import '../tool_traits.dart';
 import 'message_targets.dart';
 
 /// `send_message`: writes to people through the messaging channels.
-final class SendMessageTool extends Tool implements OwnerOnly, ExplainsAbsence {
+final class SendMessageTool extends Tool
+    implements OwnerOnly, ExplainsAbsence, NamesTargets {
   SendMessageTool(this._kernel);
 
   static const int _maxFiles = 10;
@@ -67,6 +68,11 @@ final class SendMessageTool extends Tool implements OwnerOnly, ExplainsAbsence {
   @override
   ToolRisk riskOf(JsonMap arguments) =>
       arguments.str('action') == 'list' ? ToolRisk.read : ToolRisk.outbound;
+
+  @override
+  ArgumentNames namesIn(JsonMap arguments) => {
+    'target': [namesOfTarget(_kernel, arguments.str('target') ?? '')],
+  };
 
   @override
   ToolActionSummary describe(JsonMap arguments) {

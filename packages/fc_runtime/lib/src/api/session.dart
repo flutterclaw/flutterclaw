@@ -532,6 +532,8 @@ final class CompactSession extends SessionChange {
 
   /// What the summary should pay attention to.
   final String? focus;
+
+  /// Only tells what would happen now. A repeated request looks again.
   final bool previewOnly;
 
   @override

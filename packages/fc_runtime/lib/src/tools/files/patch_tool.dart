@@ -7,14 +7,15 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../policy/session_state.dart';
 import '../schema.dart';
+import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'edit/diff.dart';
 import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
 import 'edit/v4a.dart';
+import 'syntax_check.dart';
 import 'workspace_files.dart';
-import 'write_file_tool.dart';
 
 /// `patch`: find and replace in one file, or a V4A patch over several.
 final class PatchTool extends Tool implements NamesPaths {
@@ -69,7 +70,17 @@ final class PatchTool extends Tool implements NamesPaths {
 
   @override
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: (pathsOf(arguments) ?? const ['several files']).join(', '),
+    action: [
+      (pathsOf(arguments) ?? const ['several files']).join(', '),
+      if (arguments.text('patch') case final patch?)
+        '\n${middleCut(patch, 4000)}'
+      else ...[
+        if (arguments.text('old_string') case final old?)
+          '\nOld text:\n${middleCut(old, 2000)}',
+        if (arguments.text('new_string') case final replacement?)
+          '\nNew text:\n${middleCut(replacement, 2000)}',
+      ],
+    ].join('\n'),
     explanation: 'Changes files in the workspace.',
     scope: 'files',
     scopeLabel: 'writing files in the workspace',
@@ -104,7 +115,8 @@ final class PatchTool extends Tool implements NamesPaths {
         'Send either path with old_string and new_string, or patch alone.',
       );
     }
-    return transaction.commit();
+    transaction.commit();
+    return transaction.report(context.cancel);
   }
 }
 
@@ -123,6 +135,8 @@ final class _Transaction {
   final List<String> _notes = [];
   final List<({String from, String to})> _moves = [];
   final Set<String> _binaryTargets = {};
+  final List<String> _done = [];
+  final List<({String path, String before, String after})> _written = [];
 
   String _resolve(String path) => _files.resolveForWriting(path);
 
@@ -247,9 +261,10 @@ final class _Transaction {
     }
   }
 
-  ToolResult commit() {
-    final done = <String>[];
-    final diffs = <String>[];
+  /// Makes all changes without a pause, so that no other call can come in
+  /// between.
+  void commit() {
+    final done = _done;
     try {
       _delete(done);
       for (final (:from, :to) in _moves) {
@@ -273,9 +288,7 @@ final class _Transaction {
           _state.files.forget(resolved);
         }
         done.add('${before == null ? 'Created' : 'Changed'} $shown');
-        diffs.add(unifiedDiff(old?.text ?? '', file.text, path: shown));
-        final problem = syntaxProblem(shown, file.text, before: old?.text);
-        if (problem != null) _notes.add(problem.trim());
+        _written.add((path: shown, before: old?.text ?? '', after: file.text));
       }
     } on ToolFailure catch (failure) {
       throw ToolFailure(
@@ -284,7 +297,24 @@ final class _Transaction {
         wasExecuted: done.isNotEmpty,
       );
     }
-    final diff = diffs.join('\n');
+  }
+
+  /// Says what [commit] did.
+  Future<ToolResult> report(CancelToken cancel) async {
+    final done = _done;
+    for (final (:path, :before, :after) in _written) {
+      final problem = await syntaxProblem(
+        path,
+        after,
+        before: before.isEmpty ? null : before,
+        cancel: cancel,
+      );
+      if (problem != null) _notes.add(problem);
+    }
+    final diff = [
+      for (final (:path, :before, :after) in _written)
+        unifiedDiff(before, after, path: path),
+    ].join('\n');
     return ToolResult(
       text: [
         if (done.isEmpty) 'Nothing had to be changed.' else ...done,

@@ -76,6 +76,19 @@ void main() {
     expect(fixture.gate.requests, isEmpty);
   });
 
+  test('starts in the workspace of the file tools', () async {
+    answer('');
+    await terminal('ls');
+    await terminal('ls', {'workdir': 'src'});
+    await terminal('sleep 9', {'background': true, 'workdir': './src'});
+    expect(
+      shell.commands.map((command) => command.workspace),
+      everyElement(fixture.agent.workspace),
+    );
+    expect(shell.commands.first.workingDirectory, isNull);
+    expect(shell.commands[1].workingDirectory, '/workspace/src');
+  });
+
   test('explains exit codes', () async {
     answer('oops', code: 2);
     final failed = await terminal('make');

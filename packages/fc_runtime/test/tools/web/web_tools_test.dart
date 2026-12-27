@@ -18,10 +18,11 @@ void main() {
   });
 
   group('readable text', () {
-    String markdown(String body) => readPage(
-      '<html><head><title> A  page </title></head><body>$body</body></html>',
+    String markdown(String body) => readPage((
+      html:
+          '<html><head><title> A  page </title></head><body>$body</body></html>',
       base: Uri.parse('https://example.com/dir/page'),
-    ).markdown;
+    )).markdown;
 
     test('keeps headings, lists, links, code and tables', () {
       final text = markdown('''

@@ -562,6 +562,9 @@ ON CONFLICT (day, profile_name, model, source) DO UPDATE SET
 final class AttachmentStore {
   AttachmentStore(this._db, this._codec);
 
+  final StateDb _db;
+  final StoreCodec _codec;
+
   /// Hashes of all content that a message, a waiting prompt or an unsent
   /// delivery needs. Attachments of prompts that were never sent do not count.
   Set<String> get referencedHashes {
@@ -570,8 +573,9 @@ final class AttachmentStore {
       for (final row in _db.select('''
 SELECT media AS json FROM messages WHERE media IS NOT NULL
 UNION ALL SELECT payload_json FROM session_admissions
-  WHERE status <> 'terminal'
-UNION ALL SELECT message_json FROM deliveries WHERE status <> 'sent'
+  WHERE status IN ('queued', 'started', 'unknown')
+UNION ALL SELECT message_json FROM deliveries
+  WHERE status IN ('pending', 'sending', 'failed', 'unknown')
 '''))
         for (final match in hash.allMatches(row.str('json'))) match[1]!,
     };
@@ -588,9 +592,6 @@ UNION ALL SELECT message_json FROM deliveries WHERE status <> 'sent'
         [sha256],
       )
       ?.timeOrNull('at');
-
-  final StateDb _db;
-  final StoreCodec _codec;
 
   void add(Attachment attachment, {required DateTime now}) => _db.run(
     'INSERT OR IGNORE INTO attachments '

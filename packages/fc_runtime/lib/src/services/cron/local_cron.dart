@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:logging/logging.dart';
 
 import '../../api/cron.dart';
 import '../../api/event.dart';
@@ -9,9 +10,10 @@ import '../../api/principal.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 import '../shared/text.dart';
 import 'cron_alarm.dart';
+import 'cron_clock.dart';
 import 'cron_edit.dart';
 import 'cron_launcher.dart';
 import 'cron_notices.dart';
@@ -19,6 +21,8 @@ import 'cron_outcome.dart';
 import 'cron_run_watch.dart';
 import 'cron_zone.dart';
 import 'schedule_times.dart';
+
+final Logger _log = Logger('fc.cron');
 
 /// Runs jobs when they are due.
 ///
@@ -29,6 +33,9 @@ final class LocalCron implements CronService {
   LocalCron(this._kernel) : _launcher = CronLauncher(_kernel);
 
   static const int maxJobs = 100;
+
+  /// How long to leave jobs alone after the store refused a write.
+  static const Duration _afterAFault = Duration(minutes: 1);
 
   final Kernel _kernel;
   final CronLauncher _launcher;
@@ -50,7 +57,14 @@ final class LocalCron implements CronService {
     _isStarted = true;
     _subscriptions
       ..add(_kernel.host.wakes.wakes.listen((_) => _tick()))
-      ..add(_kernel.host.statusChanges.listen((_) => _followZone()))
+      // Also the return to the screen: the timer does not count the time the
+      // phone slept.
+      ..add(
+        _kernel.host.statusChanges.listen((_) {
+          _followZone();
+          _tick();
+        }),
+      )
       ..add(
         _kernel.events.stream.listen((event) {
           if (event case CatalogChanged(catalog: Catalog.config)) _tick();
@@ -184,16 +198,23 @@ final class LocalCron implements CronService {
   /// Starts everything that is due and arms the timer for the rest.
   void _tick() {
     if (!_isStarted || _isEnding) return;
-    if (_isEnabled) {
-      for (final job in _kernel.store.cron.due(_kernel.now)) {
-        try {
-          _startDue(job);
-        } on FormatException catch (error) {
-          _pause(job, 'The schedule is not valid: ${error.message}');
+    try {
+      correctForClock(_kernel).forEach(_changed);
+      if (_isEnabled) {
+        for (final job in _kernel.store.cron.due(_kernel.now)) {
+          try {
+            _startDue(job);
+          } on FormatException catch (error) {
+            _pause(job, 'The schedule is not valid: ${error.message}');
+          }
         }
       }
+      _arm();
+    } on Exception catch (error, stack) {
+      // A full disk, most likely. What is due stays due.
+      _log.severe('Jobs could not be started', error.runtimeType, stack);
+      _alarm.set(_kernel.now.add(_afterAFault));
     }
-    _arm();
   }
 
   bool get _isEnding =>
@@ -324,6 +345,15 @@ final class LocalCron implements CronService {
     // whether the run continues.
     if (!_isCurrent(jobId) || _isEnding) return;
     _running.remove(jobId);
+    try {
+      _record(jobId, runId, result);
+    } on Exception catch (error, stack) {
+      // The run stays open in the store; the next start settles it.
+      _log.severe('A run could not be recorded', error.runtimeType, stack);
+    }
+  }
+
+  void _record(String jobId, String runId, CronResult result) {
     final job = find(jobId);
     final cron = _kernel.store.cron;
     final run = cron.findRun(runId);
@@ -373,7 +403,7 @@ final class LocalCron implements CronService {
 
   void _followZone() {
     if (!rescheduleForZone(_kernel)) return;
-    _kernel.changed(Catalog.cron, agentId: _kernel.agents.defaultAgent.id);
+    _kernel.changedForAll(Catalog.cron);
     _arm();
   }
 

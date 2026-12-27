@@ -1,6 +1,8 @@
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html;
 
+import '../text_window.dart';
+
 /// The readable part of a web page.
 final class PageText {
   const PageText({required this.title, required this.markdown});
@@ -9,12 +11,19 @@ final class PageText {
   final String markdown;
 }
 
+/// A page and the address it came from.
+typedef PageSource = ({String html, Uri base});
+
 /// Finds the main text of an HTML page and writes it as Markdown.
 ///
 /// What a visitor does not see is left out: scripts, menus, and elements that
 /// are hidden, which is also where text meant only for machines is put.
-PageText readPage(String source, {required Uri base}) {
-  final document = html.parse(source);
+///
+/// Pages can be made to take very long. Run this in an isolate that can be
+/// killed.
+PageText readPage(PageSource source) {
+  final base = source.base;
+  final document = html.parse(_withoutPiledFormatting(source.html));
   final title =
       document
           .querySelector('meta[property="og:title"]')
@@ -37,6 +46,41 @@ PageText readPage(String source, {required Uri base}) {
   return PageText(title: _flat(title), markdown: markdown);
 }
 
+/// Formatting that is not closed goes on in every following paragraph, so a
+/// small page can stand for billions of elements. Where that may happen the
+/// formatting is given up; only the emphasis is lost.
+String _withoutPiledFormatting(String source) {
+  final kinds = <String>{};
+  var elements = 0;
+  for (final tag in _startTag.allMatches(source)) {
+    elements++;
+    if (tag[1] == null) continue;
+    // The parser keeps up to three open elements that are the same.
+    final end = source.indexOf('>', tag.start);
+    kinds.add(source.substring(tag.start, end < 0 ? source.length : end));
+    if (kinds.length > _maxFormattingKinds) break;
+  }
+  final isPiled =
+      kinds.length > _maxFormattingKinds ||
+      3 * kinds.length * elements > _maxElements;
+  return isPiled
+      ? source.replaceAllMapped(_formattingTag, (tag) => '${tag[1]}span')
+      : source;
+}
+
+const String _formattingNames =
+    'b|big|code|em|font|i|nobr|s|small|strike|strong|tt|u';
+const int _maxFormattingKinds = 300;
+const int _maxElements = 1000000;
+final RegExp _startTag = RegExp(
+  '<(?:($_formattingNames)(?=[\\s/>])|[a-z])',
+  caseSensitive: false,
+);
+final RegExp _formattingTag = RegExp(
+  '(</?)(?:$_formattingNames)(?=[\\s/>])',
+  caseSensitive: false,
+);
+
 const Set<String> _noise = {
   'script', 'style', 'noscript', 'template', 'svg', 'canvas', 'iframe', //
   'object', 'embed', 'form', 'button', 'input', 'select', 'textarea', 'nav',
@@ -57,6 +101,13 @@ final RegExp _noiseName = RegExp(
 /// Elements deeper than this are dropped. Real pages stay far below, and the
 /// functions here call themselves for every level.
 const int _maxDepth = 200;
+
+/// Lists and quotes repeat their indentation on every line and at every level,
+/// so what they hold needs a limit.
+const int _maxBlockLength = 2000000;
+
+/// Tables with more columns are not filled up to the same width.
+const int _maxFilledColumns = 50;
 
 void _removeNoise(Element root) {
   final doomed = <Element>[];
@@ -140,7 +191,7 @@ final class _Writer {
   final Uri _base;
 
   String write(Element element) => _block(element, 0)
-      .replaceAll(RegExp(r'[ \t]+\n'), '\n')
+      .replaceAll(RegExp(r'(?<![ \t])[ \t]+\n'), '\n')
       .replaceAll(RegExp(r'\n{3,}'), '\n\n')
       .trim();
 
@@ -166,7 +217,7 @@ final class _Writer {
       }
     }
     endLine();
-    return out.toString().trimRight();
+    return safeHead(out.toString().trimRight(), _maxBlockLength);
   }
 
   static const Set<String> _blocks = {
@@ -222,7 +273,7 @@ final class _Writer {
       if (text.trim().isEmpty) continue;
       final marker = list.localName == 'ol' ? '${number++}. ' : '- ';
       final lines = text
-          .replaceAll(RegExp(r'\n{2,}(?=\s*(?:-|\d+\.) )'), '\n')
+          .replaceAll(RegExp(r'(?<!\n)\n{2,}(?=[ \t]*(?:-|\d{1,9}\.) )'), '\n')
           .split('\n');
       out.add(
         [
@@ -250,8 +301,11 @@ final class _Writer {
     final width = rows.map((row) => row.length).reduce((a, b) => a > b ? a : b);
     // Tables with one column are only used for layout.
     if (width < 2) return rows.map((row) => row.join()).join('\n\n');
-    String line(List<String> cells) =>
-        '| ${[for (var i = 0; i < width; i++) i < cells.length ? cells[i] : ''].join(' | ')} |';
+    String line(List<String> cells) {
+      final missing = width > _maxFilledColumns ? 0 : width - cells.length;
+      return '| ${[...cells, for (var i = 0; i < missing; i++) ''].join(' | ')} |';
+    }
+
     return [
       line(rows.first),
       '|${' --- |' * width}',

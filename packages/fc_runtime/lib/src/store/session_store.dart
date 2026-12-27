@@ -129,6 +129,10 @@ INSERT INTO sessions (
       'workspace': session.workspace,
       'project': session.projectId,
       'parent': session.parentId,
+      'max_turns': session.maxTurns,
+      'toolsets': session.toolsets,
+      'skills': session.skills.isEmpty ? null : session.skills,
+      'hidden': session.isHidden ? true : null,
     }),
   );
 
@@ -168,18 +172,20 @@ INSERT INTO sessions (
   }
 
   /// Follows resets from [id] to the live session.
-  String resolve(String id) {
-    var current = id;
-    for (var hops = 0; hops < 1000; hops++) {
-      final next = _db
+  String resolve(String id) => chainOf(id).last;
+
+  /// [id] and, one after the other, the sessions that took its place by a
+  /// reset. The last one is live. There is always an end, because a reset leads
+  /// to a new session.
+  Iterable<String> chainOf(String id) sync* {
+    for (String? current = id; current != null;) {
+      yield current;
+      current = _db
           .selectOne('SELECT next_session_id FROM sessions WHERE id = ?', [
             current,
           ])
           ?.strOrNull('next_session_id');
-      if (next == null) return current;
-      current = next;
     }
-    return current;
   }
 
   /// Sets columns and, unless [bump] is false, increases the revision.
@@ -255,6 +261,14 @@ WHERE s.id = ?''',
         [hash, jsonEncode(toolNames), agentDigest, memoryDigest, id],
       );
   });
+
+  /// Deletes the frozen prompts that no session uses any more. Returns how many
+  /// there were.
+  int prunePrompts() => _db.run(
+    'DELETE FROM system_prompts WHERE hash NOT IN ('
+    'SELECT system_prompt_hash FROM sessions '
+    'WHERE system_prompt_hash IS NOT NULL)',
+  );
 
   /// Makes the next model call build the system prompt and tool list again.
   void unfreeze(String id) => _db.run(
@@ -492,6 +506,9 @@ FROM sessions WHERE id = ?''',
   });
 
   /// Creates a session with the settings of [id] and none of its messages.
+  ///
+  /// A branch of a subagent or of a routine is a chat of the user: it does not
+  /// go away with a parent, and nobody else writes in it.
   SessionRecord fork(
     String id, {
     required String newId,
@@ -507,13 +524,17 @@ INSERT INTO sessions (
   project_id, parent_session_id, root_session_id, started_at,
   last_activity_at, created_by, create_request_id, create_digest
 )
-SELECT ?, profile_name, source, ?, 'user', model, reasoning_effort, options,
+SELECT ?, profile_name, CASE WHEN source IN (?, ?) THEN ? ELSE source END,
+  ?, 'user', model, reasoning_effort, options,
   system_prompt_hash, tool_names, agent_digest, memory_digest, cwd,
   project_id, id,
   COALESCE(root_session_id, id), ?, ?, 'system', 'branch:' || ?, ''
 FROM sessions WHERE id = ?''',
       [
         newId,
+        SessionSource.subagent,
+        SessionSource.cron,
+        SessionSource.app,
         title ?? parent.title,
         now.epochSeconds,
         now.epochSeconds,

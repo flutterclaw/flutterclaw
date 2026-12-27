@@ -25,13 +25,18 @@ List<LlmMessage> buildMessages(List<HistoryRow> rows, ModelInfo model) {
         if (parts.isNotEmpty) messages.add(LlmMessage(LlmRole.user, parts));
       case 'assistant':
         final text = row.modelText;
-        final parts = <ContentPart>[
-          if (text.trim().isNotEmpty) TextPart(text),
-          ...message.toolCalls,
-        ];
-        if (parts.isEmpty) continue;
-        messages.add(LlmMessage(LlmRole.assistant, parts, replay: row.replay));
-        for (final call in message.toolCalls) {
+        final calls = message.toolCalls;
+        final hasText = text.trim().isNotEmpty;
+        if (!hasText && calls.isEmpty) continue;
+        final pieces = row.replay?.piecesOf(text, calls);
+        messages.add(
+          LlmMessage(
+            LlmRole.assistant,
+            pieces ?? [if (hasText) TextPart(text), ...calls],
+            replay: pieces == null ? null : row.replay!.state,
+          ),
+        );
+        for (final call in calls) {
           messages.add(_resultOf(call, results.take(call.id, index), model));
         }
       default:
@@ -110,6 +115,13 @@ List<ContentPart> _userParts(HistoryRow row, ModelInfo model) {
   return [...seen, if (text.isNotEmpty) TextPart(text)];
 }
 
+/// What the model reads for a message of the user, with a line about each file
+/// in place of its content.
+String describeUserRow(HistoryRow row) => [
+  if (row.modelText.trim().isNotEmpty) row.modelText,
+  for (final part in row.message.media) _fileNote(part),
+].join('\n\n');
+
 bool _canRead(ModelInfo model, MediaPart part) {
   final slash = part.mimeType.indexOf('/');
   final kind = part.isPdf
@@ -144,10 +156,6 @@ bool dropReplay(StateStore store, String sessionId) {
     for (final row in store.messages.history(sessionId))
       if (row.replay != null) row.message.id,
   ];
-  store.transaction(() {
-    for (final id in rows) {
-      store.messages.setReplay(id, null);
-    }
-  });
+  store.transaction(() => rows.forEach(store.messages.forgetReplay));
   return rows.isNotEmpty;
 }

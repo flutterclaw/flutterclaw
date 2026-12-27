@@ -69,7 +69,7 @@ final class Turn {
   final LeaseKeeper lease;
   final CancelToken cancel;
   final TurnFeed feed;
-  final int? userMessageId;
+  final int userMessageId;
 
   /// For subagents, the principal the parent turn worked for. A call must be
   /// allowed for both.
@@ -223,6 +223,7 @@ final class Turn {
     LlmException? failure,
     List<MediaPart> media = const [],
     bool isSilent = false,
+    bool repeatsSegment = false,
   }) => feed.completed(
     status: status,
     text: text,
@@ -236,6 +237,7 @@ final class Turn {
     duration: duration,
     failure: failure,
     isSilent: isSilent,
+    repeatsSegment: repeatsSegment,
   );
 
   /// Everybody waits for the end of the turn, so nothing may prevent it.

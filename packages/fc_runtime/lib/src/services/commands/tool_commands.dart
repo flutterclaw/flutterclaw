@@ -3,9 +3,9 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/agent.dart';
 import '../../api/catalog.dart';
 import '../../api/cron.dart';
+import '../../kernel/zones.dart';
 import '../cron/schedule_text.dart';
 import '../shared/text.dart';
-import '../shared/zones.dart';
 import 'conversation_commands.dart';
 import 'slash_command.dart';
 
@@ -213,7 +213,7 @@ Future<CommandOutcome> _loop(CommandCall call) async {
   final times = RegExp(r'\s--times\s+(\d{1,4})\b').firstMatch(text);
   if (times != null) text = text.replaceFirst(times[0]!, '').trim();
   final match = RegExp(
-    r'^(?:every\s+)?(\d+\s?[a-z]+)\s+([\s\S]+)$',
+    r'^(?:every\s+)?((?:\d+\s?[a-z]+)+)\s+([\s\S]+)$',
     caseSensitive: false,
   ).firstMatch(text);
   final interval = match == null ? null : parseDuration(match[1]!);

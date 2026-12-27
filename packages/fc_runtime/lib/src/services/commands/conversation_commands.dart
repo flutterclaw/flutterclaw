@@ -180,11 +180,7 @@ Future<CommandOutcome> _handoff(CommandCall call) async {
   if (hub == null || !hub.canSend(channel)) {
     return commandError('The channel "$channel" is not connected.');
   }
-  final chat = call.kernel.sessions
-      .list(SessionQuery(agentId: call.agent.id, sources: {channel}, limit: 20))
-      .sessions
-      .where((session) => session.chatType == 'dm' && session.key != null)
-      .firstOrNull;
+  final chat = _ownersChat(call, channel);
   final target = chat == null ? null : chatOf(chat);
   if (chat == null || target == null) {
     return commandError(
@@ -222,4 +218,56 @@ Future<CommandOutcome> _handoff(CommandCall call) async {
     sessionId: chat.id,
   );
   return CommandReply('The conversation continues on $channel.');
+}
+
+/// The latest direct chat on [channel] that is with the owner. Contacts the
+/// owner accepted have direct chats too, and must never receive a conversation
+/// this way, so a chat counts only when it is known to be the owner's.
+SessionRecord? _ownersChat(CommandCall call, String channel) {
+  final settings = call.kernel.config.snapshot.values
+      .object('channels')
+      ?.object(channel);
+  final listed = settings?['owners'];
+  // A file written by hand can hold numbers for ids.
+  final owners = {
+    if (listed is List<Object?>)
+      for (final id in listed) '$id'.trim(),
+  };
+  final chats = call.kernel.sessions
+      .list(
+        SessionQuery(agentId: call.agent.id, sources: {channel}, limit: 200),
+      )
+      .sessions
+      .where((session) => session.chatType == 'direct' && session.key != null);
+  return chats
+      .where((chat) => _isWith(call, chat, channel, owners))
+      .firstOrNull;
+}
+
+bool _isWith(
+  CommandCall call,
+  SessionRecord chat,
+  String channel,
+  Set<String> owners,
+) {
+  if (owners.contains(chat.chatId)) return true;
+  // Slack and Discord number their direct chats apart from the accounts, so
+  // there the sender of the latest prompt tells who it is.
+  final latest = call.kernel.sessions
+      .messages(chat.id, const MessageQuery(limit: 20))
+      .messages
+      .reversed
+      .map((message) => message.submissionId)
+      .nonNulls
+      .firstOrNull;
+  return latest != null &&
+      owners.any(
+        (owner) =>
+            call.kernel.store.admissions.findSubmission(
+              sessionId: chat.id,
+              submissionId: latest,
+              principalId: '$channel:$owner',
+            ) !=
+            null,
+      );
 }

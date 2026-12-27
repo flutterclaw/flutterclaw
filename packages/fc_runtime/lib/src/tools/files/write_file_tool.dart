@@ -2,15 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:yaml/yaml.dart';
 
 import '../../api/tool.dart';
 import '../policy/session_state.dart';
 import '../schema.dart';
+import '../text_window.dart';
 import '../tool_failure.dart';
 import 'content_type.dart';
 import 'edit/diff.dart';
 import 'edit/text_file.dart';
+import 'syntax_check.dart';
 import 'workspace_files.dart';
 
 /// `write_file`: replaces a whole file.
@@ -46,7 +47,11 @@ final class WriteFileTool extends Tool {
 
   @override
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.str('path') ?? '',
+    action: [
+      arguments.str('path') ?? '',
+      if (arguments.text('content') case final content?)
+        '\n${middleCut(content, 4000)}',
+    ].join('\n'),
     explanation: 'Writes a file in the workspace.',
     scope: 'files',
     scopeLabel: 'writing files in the workspace',
@@ -92,12 +97,17 @@ final class WriteFileTool extends Tool {
     final diff = before == null
         ? ''
         : unifiedDiff(before, content.replaceAll('\r\n', '\n'), path: shown);
-    final problem = syntaxProblem(shown, content, before: before);
+    final problem = await syntaxProblem(
+      shown,
+      content,
+      before: before,
+      cancel: context.cancel,
+    );
     final lines = content.isEmpty ? 0 : '\n'.allMatches(content).length + 1;
     return ToolResult(
       text:
           '${type == FileSystemEntityType.notFound ? 'Created' : 'Replaced'} $shown '
-          '($lines lines, ${formatBytes(bytes.length)}).${problem ?? ''}',
+          '($lines lines, ${formatBytes(bytes.length)}).${problem == null ? '' : '\n$problem'}',
       summary: shown,
       data: withoutNulls({
         'path': shown,
@@ -121,42 +131,5 @@ final class WriteFileTool extends Tool {
       count++;
     }
     return count >= 3;
-  }
-}
-
-/// A sentence about a syntax error in a JSON or YAML file that was not there
-/// [before], or null.
-String? syntaxProblem(String path, String content, {String? before}) {
-  final check = switch (path.split('.').last.toLowerCase()) {
-    'json' => _jsonError,
-    'yaml' || 'yml' => _yamlError,
-    _ => null,
-  };
-  if (check == null || content.trim().isEmpty) return null;
-  final error = check(content);
-  if (error == null || (before != null && check(before) != null)) return null;
-  return '\nWarning: the file has a syntax error now: $error';
-}
-
-String? _jsonError(String text) {
-  try {
-    jsonDecode(text);
-    return null;
-  } on FormatException catch (error) {
-    final offset = error.offset;
-    final line = offset == null
-        ? ''
-        : ' (line ${'\n'.allMatches(text.substring(0, offset.clamp(0, text.length))).length + 1})';
-    return '${error.message}$line';
-  }
-}
-
-String? _yamlError(String text) {
-  try {
-    loadYamlStream(text);
-    return null;
-  } on YamlException catch (error) {
-    return '${error.message}'
-        '${error.span == null ? '' : ' (line ${error.span!.start.line + 1})'}';
   }
 }

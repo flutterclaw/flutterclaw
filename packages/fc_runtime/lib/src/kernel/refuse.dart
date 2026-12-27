@@ -1,6 +1,6 @@
-import '../../api/agent.dart';
-import '../../api/refusal.dart';
-import '../../kernel/kernel.dart';
+import '../api/agent.dart';
+import '../api/refusal.dart';
+import 'kernel.dart';
 
 /// A refusal because of what the caller sent.
 RuntimeRefusal invalid(String field, String detail) => RuntimeRefusal(

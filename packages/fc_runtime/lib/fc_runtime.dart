@@ -16,3 +16,6 @@ export 'src/api/refusal.dart';
 export 'src/api/runtime.dart';
 export 'src/api/session.dart';
 export 'src/api/tool.dart';
+export 'src/local_runtime.dart' show LocalRuntime;
+export 'src/migration/migration_api.dart';
+export 'src/services/cron/schedule_text.dart' show parseScheduleText;

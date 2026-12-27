@@ -104,7 +104,7 @@ final class SubagentStore {
     for (final row in _db.select(
       'SELECT * FROM subagents '
       "WHERE status IN ('queued', 'running') OR reported = 0 "
-      'ORDER BY rowid',
+      'ORDER BY created_at, rowid',
     ))
       _fromRow(row),
   ];

@@ -1,0 +1,227 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:meta/meta.dart';
+import 'package:path/path.dart' as p;
+
+import '../services/shared/atomic_file.dart';
+
+/// Something the user should know about the migration. The app has a sentence
+/// for each; [MigrationNotice.values] fill its gaps.
+enum MigrationNoticeKind {
+  /// The settings could not be read. Agents were found by their directories.
+  /// `recovered` tells whether an older copy of the settings was used.
+  settingsDamaged,
+
+  /// A file could not be read and is missing. `file` is its place in the old
+  /// data, unless its name comes from the user.
+  fileUnreadable,
+
+  /// `lost` lines of the chat `session` could not be read, `saved` messages are
+  /// there. Without `session`, nothing of a chat could be saved.
+  chatDamaged,
+
+  /// The list of chats named `count` chats whose messages are gone.
+  chatsMissing,
+
+  /// `count` pictures or files of the chat `session` were damaged.
+  attachmentsDamaged,
+
+  /// `count` entries of `document` (`memory` or `user`) of `agent` did not fit
+  /// and are in the notes of the day of the migration, `file`.
+  memoryOverLimit,
+
+  /// The document `document` of `agent` was longer than allowed and was cut.
+  documentCut,
+
+  /// The skill `skill` of `agent` could not be read and is not offered.
+  skillUnreadable,
+
+  /// The routine `job` is paused, see `reason`, a [RoutineIssue].
+  routinePaused,
+
+  /// The heartbeat became the paused routine `job`.
+  heartbeatIsRoutine,
+
+  /// Everybody could write to `channel`. Now the user is asked about new people.
+  channelNowAsks,
+
+  /// `channel` answered in groups. They have to be allowed one by one.
+  channelGroupsOff,
+
+  /// Version 2 has no channel `channel`. Its chats are there.
+  channelUnsupported,
+
+  /// The MCP server `server` is started as a program, which is not possible any
+  /// more.
+  mcpServerUnsupported,
+
+  /// The MCP server `server` is turned off, see `reason`: `address` when it
+  /// cannot be reached safely, `headers` when it needs more than a token.
+  mcpServerOff,
+
+  /// The key of `kind` (`provider`, `channel`, `mcp`, `search`, `gateway`) for
+  /// `name` was missing and has to be entered again.
+  secretMissing,
+
+  /// The provider `name` is turned off, because its address is not encrypted or
+  /// not an address.
+  providerOff,
+
+  /// The model of `agent`, or the default one without `agent`, is unknown.
+  modelUnknown,
+
+  /// The tool `tool` was turned off. Nothing in version 2 corresponds to it.
+  toolRuleDropped,
+
+  /// The gateway was reachable from the network. Now it is not, until the user
+  /// allows it.
+  gatewayNowLocal,
+
+  /// Version 2 has no web search service `service`.
+  searchServiceUnsupported,
+}
+
+/// Why a routine is paused.
+enum RoutineIssue {
+  /// Its schedule could not be read.
+  schedule,
+
+  /// Its day of the month and its weekday had to match together, and version 2
+  /// runs it when one of them does.
+  dayAndWeekday,
+
+  /// It belonged to an agent that was not active, so it did not run.
+  dormant,
+
+  /// Its only date is over.
+  missed,
+
+  /// Its task was empty or too long.
+  task,
+
+  /// There are more routines than allowed.
+  tooMany,
+}
+
+@immutable
+final class MigrationNotice {
+  MigrationNotice(this.kind, [Map<String, Object> values = const {}])
+    : values = Map.unmodifiable(values);
+
+  final MigrationNoticeKind kind;
+
+  /// Names the user gave, ids and numbers. Never a secret and never something
+  /// that was written in a chat.
+  final Map<String, Object> values;
+
+  JsonMap toJson() => {'kind': kind.name, 'values': values};
+
+  static MigrationNotice? _fromJson(JsonMap json) {
+    final kind = MigrationNoticeKind.values.asNameMap()[json.str('kind')];
+    if (kind == null) return null;
+    return MigrationNotice(kind, {
+      for (final MapEntry(:key, :value)
+          in (json.object('values') ?? const {}).entries)
+        if (value is String || value is num || value is bool) key: value!,
+    });
+  }
+
+  @override
+  String toString() => 'MigrationNotice(${kind.name}, $values)';
+}
+
+/// How much was brought over.
+@immutable
+final class MigrationCounts {
+  const MigrationCounts({
+    this.agents = 0,
+    this.chats = 0,
+    this.messages = 0,
+    this.attachments = 0,
+    this.providers = 0,
+    this.channels = 0,
+    this.routines = 0,
+    this.skills = 0,
+    this.memories = 0,
+    this.mcpServers = 0,
+  });
+
+  factory MigrationCounts._fromJson(JsonMap json) => MigrationCounts(
+    agents: json.integer('agents') ?? 0,
+    chats: json.integer('chats') ?? 0,
+    messages: json.integer('messages') ?? 0,
+    attachments: json.integer('attachments') ?? 0,
+    providers: json.integer('providers') ?? 0,
+    channels: json.integer('channels') ?? 0,
+    routines: json.integer('routines') ?? 0,
+    skills: json.integer('skills') ?? 0,
+    memories: json.integer('memories') ?? 0,
+    mcpServers: json.integer('mcp_servers') ?? 0,
+  );
+
+  final int agents;
+  final int chats;
+
+  /// Of all chats, with those that were taken back or summarized.
+  final int messages;
+  final int attachments;
+  final int providers;
+  final int channels;
+  final int routines;
+  final int skills;
+  final int memories;
+  final int mcpServers;
+
+  JsonMap toJson() => {
+    'agents': agents,
+    'chats': chats,
+    'messages': messages,
+    'attachments': attachments,
+    'providers': providers,
+    'channels': channels,
+    'routines': routines,
+    'skills': skills,
+    'memories': memories,
+    'mcp_servers': mcpServers,
+  };
+}
+
+/// What became of the data of version 1.
+@immutable
+final class MigrationReport {
+  MigrationReport({
+    required this.finishedAt,
+    required this.counts,
+    List<MigrationNotice> notices = const [],
+  }) : notices = List.unmodifiable(notices);
+
+  factory MigrationReport.fromJson(JsonMap json) => MigrationReport(
+    finishedAt: dateTimeFromEpochSeconds(json.number('finished_at') ?? 0),
+    counts: MigrationCounts._fromJson(json.object('counts') ?? const {}),
+    notices: [
+      for (final notice in json.objects('notices'))
+        ?MigrationNotice._fromJson(notice),
+    ],
+  );
+
+  final DateTime finishedAt;
+  final MigrationCounts counts;
+  final List<MigrationNotice> notices;
+
+  JsonMap toJson() => {
+    'finished_at': finishedAt.epochSeconds,
+    'counts': counts.toJson(),
+    'notices': [for (final notice in notices) notice.toJson()],
+  };
+}
+
+String _reportPath(String home) => p.join(home, 'migration.json');
+
+void writeMigrationReport(String home, MigrationReport report) =>
+    writeJsonAtomically(_reportPath(home), report.toJson());
+
+/// The report of the migration that made the data directory [home], or null
+/// when it did not come from version 1.
+MigrationReport? readMigrationReport(String home) {
+  final json = tryDecodeJsonObject(readRegularText(_reportPath(home)));
+  return json == null ? null : MigrationReport.fromJson(json);
+}

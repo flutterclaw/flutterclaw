@@ -6,6 +6,7 @@ import '../api/refusal.dart';
 import '../api/runtime.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
+import '../kernel/refuse.dart';
 import '../store/message_store.dart';
 import 'parts.dart';
 import 'session_mutations.dart';
@@ -23,7 +24,7 @@ final class LocalSessions implements SessionService {
     required Principal by,
   }) async {
     if (session.requestId.isEmpty) {
-      throw invalidParam('request_id', 'It must not be empty.');
+      throw invalid('request_id', 'It must not be empty.');
     }
     final agent = session.agentId == null
         ? _kernel.agents.defaultAgent
@@ -115,7 +116,7 @@ final class LocalSessions implements SessionService {
     required Principal by,
   }) async {
     if (ifAbsent.key != key) {
-      throw invalidParam('key', 'The new session has a different key.');
+      throw invalid('key', 'The new session has a different key.');
     }
     return findByKey(key) ?? await create(ifAbsent, by: by);
   }
@@ -144,7 +145,7 @@ final class LocalSessions implements SessionService {
       hasMoreMessages: page?.hasMore ?? session.messageCount > 0,
       pending: store.admissions.open(id),
       prompts: _kernel.interactions.open(sessionId: id),
-      queueHeld: frame.queueHeld,
+      queueHeld: _kernel.turns.isQueueHeld(id),
       todos: frame.todos,
       live: _kernel.turns.liveOf(id),
       eventCursor: _kernel.events.cursor,
@@ -220,7 +221,7 @@ final class LocalSessions implements SessionService {
     if (messages.isEmpty) return const [];
     const roles = {'user', 'assistant', 'tool', 'system'};
     if (messages.any((message) => !roles.contains(message.role))) {
-      throw invalidParam('role', 'A message has an unknown role.');
+      throw invalid('role', 'A message has an unknown role.');
     }
     final ids = store.transaction(() {
       final ids = [

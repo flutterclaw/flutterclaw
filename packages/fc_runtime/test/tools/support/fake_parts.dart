@@ -210,3 +210,23 @@ final class FakeSubagents implements SubagentRunner {
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// One connected channel, `telegram`, that sends nothing.
+final class SilentChannels implements ChannelHub {
+  @override
+  List<ChannelView> channels = const [
+    ChannelView(
+      id: 'telegram',
+      name: 'Telegram',
+      isConfigured: true,
+      isEnabled: true,
+      state: 'connected',
+    ),
+  ];
+
+  @override
+  bool canSend(String channel) => false;
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

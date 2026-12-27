@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
 
+import 'json_limits.dart';
+
 /// The arguments of a call after checking them, or what is wrong with them.
 typedef CheckedArguments = ({JsonMap? arguments, String? problem});
 
@@ -10,6 +12,13 @@ CheckedArguments decodeArguments(String text) {
   if (text.trim().isEmpty) return (arguments: {}, problem: null);
   try {
     final decoded = jsonDecode(text);
+    final problem = jsonProblem(decoded);
+    if (problem != null) {
+      return (
+        arguments: null,
+        problem: 'The arguments cannot be used: $problem.',
+      );
+    }
     final map = asJsonMap(decoded);
     if (map != null) return (arguments: map, problem: null);
     if (decoded == null) return (arguments: {}, problem: null);
@@ -93,7 +102,7 @@ Object? _repair(Object value, JsonMap property) {
   for (final type in types) {
     final repaired = switch ((type, value)) {
       ('integer', final String text) => int.tryParse(text.trim()),
-      ('number', final String text) => num.tryParse(text.trim()),
+      ('number', final String text) => _numberFrom(text),
       ('boolean', final String text) => switch (text.trim().toLowerCase()) {
         'true' => true,
         'false' => false,
@@ -101,7 +110,7 @@ Object? _repair(Object value, JsonMap property) {
       },
       ('string', final num number) => '$number',
       ('string', final bool flag) => '$flag',
-      ('object', final String text) => tryDecodeJsonObject(text),
+      ('object', final String text) => _objectFrom(text),
       ('array', final String text) => _listFrom(text, property),
       ('array', final Map<Object?, Object?> map) => [map],
       ('array', final num number) => [number],
@@ -112,11 +121,18 @@ Object? _repair(Object value, JsonMap property) {
   return null;
 }
 
+num? _numberFrom(String text) {
+  final number = num.tryParse(text.trim());
+  return number != null && number.isFinite ? number : null;
+}
+
 List<Object?>? _listFrom(String text, JsonMap property) {
   if (text.trimLeft().startsWith('[')) {
     try {
       final decoded = jsonDecode(text);
-      if (decoded is List<Object?>) return decoded;
+      if (decoded is List<Object?>) {
+        return jsonProblem(decoded) == null ? decoded : null;
+      }
     } on FormatException {
       // An ordinary text that happens to start with a bracket.
     }
@@ -124,8 +140,13 @@ List<Object?>? _listFrom(String text, JsonMap property) {
   final items = property.object('items');
   final wantsText = items == null || _accepts(items, 'string');
   if (wantsText) return [text];
-  final object = tryDecodeJsonObject(text);
+  final object = _objectFrom(text);
   return object == null ? null : [object];
+}
+
+JsonMap? _objectFrom(String text) {
+  final object = tryDecodeJsonObject(text);
+  return jsonProblem(object) == null ? object : null;
 }
 
 bool _isOf(Object value, String type) => switch (type) {

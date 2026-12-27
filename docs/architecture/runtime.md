@@ -28,6 +28,42 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
 Secrets live in the Keychain or Keystore. `state.db` never stores absolute
 paths, because iOS changes them with every update.
 
+One runtime uses the directory at a time. `state.db` is locked for as long as it
+is open, so a second runtime is refused, in the same process or in another one,
+and a process that died leaves nothing in the way.
+
+## Start, stop and housekeeping
+
+`LocalRuntime.open` reads the store, begins a new epoch, builds the parts and
+then starts them in this order: tools, MCP, prompts (which recover what the last
+process left), deliveries, routines, housekeeping. It returns when the runtime is
+ready. Everything slow, such as the first look into the keychain, goes on in the
+background. Channels are attached afterwards; until then their messages wait.
+
+`close` stores new prompts without starting them, lets running turns finish for
+the time it was given, stops them otherwise, and then ends the other parts, the
+database last. Nothing is lost when the process dies instead: that is what recovery
+is for, and it is tested by copying the directory in the middle of a turn, a tool
+and a delivery.
+
+There are no periodic timers. An idle runtime has at most one timer, for the next
+routine, besides the alarm it sets with the platform.
+
+The housekeeping runs at most once a day: 20 seconds after a start when it is
+due, or else when something woke the runtime anyway, such as the end of a turn,
+an alarm or a charger. It waits while prompts are open or the battery is low. It
+removes old bookkeeping, stored tool results, files, agents and skills that were
+deleted 30 days ago, and attachments nothing refers to; then it refreshes the
+model catalog.
+
+## What changed
+
+`ClawRuntime.events` tells clients which list to read again (`CatalogChanged`).
+What belongs to one agent carries its id, and tools are announced for each agent.
+What all agents share carries the id of the default agent. Changing a setting
+announces `config` and the lists built from that section, such as `tools` for
+`mcp_servers`.
+
 ## Sessions
 
 A session is one transcript with a permanent id, `YYYYMMDD_HHMMSS_<8 hex>`. What
@@ -39,6 +75,8 @@ matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 - **Rewind** hides rows. Rewinding to before a summary brings the original rows
   back.
 - **Reset** ends the session and starts another one under the same key.
+- Both end a turn that was cut off. It could not go on without its messages, and
+  what it had done must not be done again in the new session.
 - Nothing is ever deleted without the user asking for it.
 
 Two numbers protect clients from acting on old information. `revision` grows with
@@ -103,7 +141,13 @@ started are looked at once:
   what was going on and chooses to continue or to leave it.
 - Otherwise it ends as interrupted and offers "Continue".
 
+If other prompts of the session ran in between, the model decides again about
+the calls that had not begun: what it wanted may be out of date.
+
 A system kill in the background is normal on iOS and does not count as a crash.
+
+A damaged `state.db` is moved aside as `state.db.damaged-<time>`, never deleted,
+and the runtime starts with a new one.
 
 ## The prompt
 
@@ -133,6 +177,12 @@ A tool declares what it can do to the user, not just what it does:
 | `outbound` | Messages, e-mail, calls, requests that change remote state | asks |
 | `control` | Deleting, operating other apps, changing settings | asks |
 | `spend` | Money | always asks |
+
+A tool of the platform can state the risk of each value of its argument
+`action`: listing a calendar is `readPrivate`, deleting from it `control`.
+
+Commands of the `terminal` tool start in the workspace of the agent, which they
+see at `/workspace`; nothing else of the app is visible to them.
 
 What other surfaces may do is in [security.md](security.md).
 
@@ -215,10 +265,32 @@ on iOS, and it offers to run the job on a connected machine instead.
 | `memory.memory_char_limit`, `memory.user_char_limit` | 2200, 1375 | |
 | `delegation.max_concurrent_children` | 2 | |
 | `web.search_backend` | `auto` | |
+| `web.searxng_url` | none | Address of a SearXNG server |
+| `skills.hub_url` | `https://clawhub.ai` | Where skills come from |
 | `cron.enabled` | true | |
-| `mcp_servers.<name>` | | `url`, `enabled`, `agents` |
-| `channels.<id>` | | `enabled` and the settings of the channel |
+| `mcp_servers.<name>` | | `url`, `enabled`, `agents`; without `agents` all of them may use it |
+| `channels.<id>` | | See below |
+| `gateway.allowed_hosts`, `gateway.allowed_origins` | `[]` | More names of the phone, and web pages that may connect |
 | `gateway.*` | | See [security.md](security.md) |
 | `energy.mode` | `auto` | See [energy.md](energy.md) |
+
+An agent can have its own model, approval mode and turn limit; the values here
+apply to agents that have none.
+
+The settings of a channel are the same everywhere, and each channel may add its
+own:
+
+| Key of `channels.<id>` | Without it | Meaning |
+|---|---|---|
+| `enabled` | | Turning it off keeps the settings |
+| `agent` | the default agent | Who answers |
+| `dm_policy` | `ask` | `ask` about new senders, `allowlist` or `off` |
+| `allow_from` | nobody | Ids of senders who may write |
+| `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
+| `groups.<chat id>` | ignored | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
+| `show_progress` | | Tell the chat what the agent is doing |
+
+The schema has no defaults for entries with free names, so whoever reads these
+applies the middle column.
 
 Unknown keys are kept, so that a newer version can be tried and left again.

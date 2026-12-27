@@ -22,6 +22,9 @@ final class FakeMcpServer {
     _server.listen((request) => unawaited(_answer(request)));
   }
 
+  /// Turns the server off, connections included.
+  Future<void> close() => _server.close(force: true);
+
   static Future<FakeMcpServer> start(
     String protocol, {
     bool usesStream = false,

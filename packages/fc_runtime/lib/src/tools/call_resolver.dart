@@ -57,6 +57,12 @@ ResolvedCall _unwrap(
       // Models often leave the list out when there is one call.
       ? [arguments]
       : _callsIn(arguments['calls']);
+  if (calls == null) {
+    return _invalid(
+      wrapper.name,
+      '"calls" must be a list of objects with "name" and "arguments".',
+    );
+  }
   if (calls.isEmpty) {
     return _invalid(wrapper.name, '"calls" needs at least one entry.');
   }
@@ -109,14 +115,22 @@ ResolvedCall _unwrap(
   );
 }
 
-List<JsonMap> _callsIn(Object? value) => switch (value) {
-  final List<Object?> list => [for (final item in list) ?asJsonMap(item)],
-  final Map<Object?, Object?> one => [?asJsonMap(one)],
+/// The entries of `calls`, or null when one of them is not an object. Leaving
+/// that one out would tell the model that everything was done.
+List<JsonMap>? _callsIn(Object? value) => switch (value) {
+  final List<Object?> list => _allMaps(list),
+  final Map<Object?, Object?> one => _allMaps([one]),
   final String text => _callsIn(
     decodeArguments('{"calls": $text}').arguments?['calls'],
   ),
-  _ => const [],
+  null => const [],
+  _ => null,
 };
+
+List<JsonMap>? _allMaps(List<Object?> items) {
+  final maps = [for (final item in items) ?asJsonMap(item)];
+  return maps.length == items.length ? maps : null;
+}
 
 /// Models misspell names in a few typical ways: another case, other
 /// separators, a namespace in front. A repair must be unambiguous.

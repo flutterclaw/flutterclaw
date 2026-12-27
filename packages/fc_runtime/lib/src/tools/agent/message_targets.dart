@@ -49,6 +49,17 @@ List<KnownChat> knownChats(Kernel kernel, {String? agentId}) {
   ];
 }
 
+/// The names of a target for rules of the user: its address, and what the chat is
+/// called. None when it is not clear who is meant.
+List<String> namesOfTarget(Kernel kernel, String text) {
+  try {
+    final chat = resolveTarget(kernel, text);
+    return [chat.address, '${chat.target.channel}:${chat.name}'];
+  } on ToolFailure {
+    return const [];
+  }
+}
+
 /// Reads a target such as `telegram:12345`, `telegram:Ana` or `telegram`, which
 /// is enough when there is only one chat. Throws a [ToolFailure] when it is not
 /// clear who is meant.

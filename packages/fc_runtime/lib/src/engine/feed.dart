@@ -316,6 +316,7 @@ final class TurnFeed {
     int? replyMessageId,
     LlmException? failure,
     bool isSilent = false,
+    bool repeatsSegment = false,
   }) => _emit((cursor, f) {
     _isOpen = false;
     return TurnCompleted(
@@ -339,6 +340,7 @@ final class TurnFeed {
       duration: duration,
       failure: failure,
       isSilent: isSilent,
+      repeatsSegment: repeatsSegment,
     );
   });
 }

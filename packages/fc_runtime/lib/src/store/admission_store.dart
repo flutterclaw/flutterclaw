@@ -83,7 +83,7 @@ final class AdmissionStore {
       [by.id, prompt.sessionId, prompt.submissionId],
     );
     if (existing != null) {
-      if (existing.str('payload_digest') != payload) {
+      if (existing.str('payload_json') != payload) {
         throw const RuntimeRefusal(
           RefusalReason.admissionConflict,
           field: 'submission_id',
@@ -96,9 +96,8 @@ final class AdmissionStore {
       '''
 INSERT INTO session_admissions (
   admission_id, request_id, principal_id, principal_json, target_session_id,
-  profile_name, payload_json, payload_digest, status, owner_epoch, priority,
-  created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)''',
+  profile_name, payload_json, status, owner_epoch, priority, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)''',
       [
         id,
         prompt.submissionId,
@@ -106,7 +105,6 @@ INSERT INTO session_admissions (
         jsonEncode(principalToJson(by)),
         prompt.sessionId,
         agentId,
-        payload,
         payload,
         epoch,
         priority,
@@ -448,13 +446,6 @@ WHERE admission_id = ?''',
       ]);
     return find(id)!;
   });
-
-  /// Lets a queued prompt go before the others.
-  void prioritize(String id, int priority) => _db.run(
-    'UPDATE session_admissions SET priority = ? '
-    "WHERE admission_id = ? AND status = 'queued'",
-    [priority, id],
-  );
 
   /// Forgets finished prompts. They are only needed to recognise retries.
   int prune({required DateTime before}) => _db.run(

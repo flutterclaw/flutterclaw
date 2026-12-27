@@ -3,7 +3,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/cron.dart';
 import '../../api/principal.dart';
 import '../../api/refusal.dart';
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 import '../shared/text.dart';
 import 'schedule_times.dart';
 

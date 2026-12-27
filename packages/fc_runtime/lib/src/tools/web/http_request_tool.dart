@@ -13,7 +13,8 @@ import '../tool_traits.dart';
 import 'web_page.dart';
 
 /// `http_request`: calls to web services.
-final class HttpRequestTool extends Tool implements HasVariableRisk {
+final class HttpRequestTool extends Tool
+    implements HasVariableRisk, NamesTargets {
   HttpRequestTool(this._http);
 
   static const int _maxBytes = 2 * 1024 * 1024;
@@ -59,22 +60,55 @@ final class HttpRequestTool extends Tool implements HasVariableRisk {
   @override
   ToolRisk riskOf(JsonMap arguments) => switch (_methodOf(arguments)) {
     // A body turns a request to read into one that sends something.
-    'GET' || 'HEAD' when arguments.text('body') == null => ToolRisk.read,
+    'GET' || 'HEAD'
+        when arguments.text('body') == null &&
+            !_headersOf(arguments).keys.any(_isMethodOverride) =>
+      ToolRisk.read,
     _ => ToolRisk.outbound,
+  };
+
+  /// `X-HTTP-Method-Override` and its variants make some services delete
+  /// something in answer to a GET.
+  static bool _isMethodOverride(String header) =>
+      header.toLowerCase().contains('method');
+
+  static Map<String, String> _headersOf(JsonMap arguments) => {
+    for (final MapEntry(:key, :value)
+        in (arguments.object('headers') ?? const {}).entries)
+      if (value != null) key: '$value',
+  };
+
+  @override
+  ArgumentNames namesIn(JsonMap arguments) => {
+    'url': [namesOfUrl(arguments.str('url') ?? '')],
+    'method': [
+      [_methodOf(arguments)],
+    ],
   };
 
   @override
   ToolActionSummary describe(JsonMap arguments) {
     final method = _methodOf(arguments);
     final url = arguments.str('url')?.trim() ?? '';
-    final host = Uri.tryParse(url)?.host ?? '';
+    // Read exactly as in [run]: what the user approves and what is sent must be
+    // the same.
+    final target = namesOfUrl(url).firstOrNull;
+    final host = target == null ? '' : Uri.parse(target).host;
     final body = arguments.text('body');
+    // A lasting permission says "GET", which must not cover what a header makes
+    // of it.
+    final isLasting =
+        host.isNotEmpty && !_headersOf(arguments).keys.any(_isMethodOverride);
     return ToolActionSummary(
-      action:
-          '$method $url${body == null ? '' : '\n\n${middleCut(body, 4000)}'}',
+      action: [
+        '$method ${target ?? url}',
+        for (final MapEntry(:key, :value) in _headersOf(arguments).entries)
+          '${oneLine(key, 100)}: ${oneLine(value, 500)}',
+        if (body != null) '\n${middleCut(body, 4000)}',
+      ].join('\n'),
       explanation: 'Sends a request to ${host.isEmpty ? 'a server' : host}.',
-      scope: host.isEmpty ? null : '$method $host',
-      scopeLabel: host.isEmpty ? null : '$method requests to $host',
+      scope: isLasting ? '$method $host' : null,
+      scopeLabel: !isLasting ? null : '$method requests to $host',
     );
   }
 
@@ -86,11 +120,7 @@ final class HttpRequestTool extends Tool implements HasVariableRisk {
     if (body != null && body.length > _maxBodyLength) {
       throw const ToolFailure('The body is too large.');
     }
-    final headers = <String, String>{
-      for (final MapEntry(:key, :value)
-          in (arguments.object('headers') ?? const {}).entries)
-        if (value != null) key: '$value',
-    };
+    final headers = _headersOf(arguments);
     if (body != null &&
         !headers.keys.any((name) => name.toLowerCase() == 'content-type')) {
       headers['Content-Type'] = _isJson(body)

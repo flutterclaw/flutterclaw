@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:isolate';
 
 import 'package:fc_core/fc_core.dart';
 
 import '../files/content_type.dart';
 import '../files/workspace_files.dart' show formatBytes;
+import '../killable_work.dart';
 import '../net/safe_http.dart';
+import '../pipeline/json_limits.dart';
 import '../tool_failure.dart';
 import 'html_text.dart';
 
@@ -37,6 +39,18 @@ Uri parseWebUrl(String text) {
     throw ToolFailure('"$trimmed" is not a web address.');
   }
   return url.removeFragment();
+}
+
+/// The spelling of an address for rules of the user, or none when it is not one.
+List<String> namesOfUrl(String text) {
+  try {
+    final url = parseWebUrl(text);
+    // `evil.example.` is the same host as `evil.example`.
+    final host = url.host.replaceFirst(RegExp(r'\.$'), '');
+    return ['${url.replace(host: host)}'];
+  } on ToolFailure {
+    return const [];
+  }
 }
 
 /// Downloads [url] and turns it into readable text.
@@ -92,11 +106,7 @@ Future<FetchedPage> fetchPage(
   }
   final source = decodeText(bytes, response.charset);
   if (type.contains('html') || (type.isEmpty && source.contains('<html'))) {
-    final base = response.url;
-    // Parsing a long page takes long enough to be felt.
-    final page = source.length < 200000
-        ? readPage(source, base: base)
-        : await cancel.race(Isolate.run(() => readPage(source, base: base)));
+    final page = await _read((html: source, base: response.url), cancel);
     return FetchedPage(
       url: response.url,
       title: page.title,
@@ -112,6 +122,27 @@ Future<FetchedPage> fetchPage(
   );
 }
 
+/// Longer than any page a person made takes on an old phone.
+const Duration _maxReadingTime = Duration(seconds: 20);
+
+Future<PageText> _read(PageSource source, CancelToken cancel) async {
+  try {
+    return await runKillable(
+      readPage,
+      source,
+      cancel: cancel,
+      timeLimit: _maxReadingTime,
+    );
+  } on TimeoutException {
+    throw const ToolFailure(
+      'The page is too complicated to read.',
+      wasExecuted: true,
+    );
+  } on IsolateWorkFailed {
+    throw const ToolFailure('The page could not be read.', wasExecuted: true);
+  }
+}
+
 bool _isReadable(String type) =>
     type.isEmpty ||
     type.startsWith('text/') ||
@@ -120,9 +151,14 @@ bool _isReadable(String type) =>
     type.contains('javascript') ||
     type.contains('yaml');
 
+/// JSON with line breaks, which make it readable in pages. Long or deeply
+/// nested data is left alone, because its indentation could outgrow it.
 String _indented(String source) {
+  if (source.length > 1000000) return source;
   try {
-    return const JsonEncoder.withIndent('  ').convert(jsonDecode(source));
+    final value = jsonDecode(source);
+    if (jsonProblem(value, maxDepth: 30) != null) return source;
+    return const JsonEncoder.withIndent('  ').convert(value);
   } on FormatException {
     return source;
   }

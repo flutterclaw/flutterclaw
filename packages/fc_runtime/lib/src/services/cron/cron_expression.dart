@@ -1,6 +1,6 @@
 import 'package:timezone/timezone.dart' as tz;
 
-import '../shared/zones.dart';
+import '../../kernel/zones.dart';
 
 /// A cron expression with five fields: minute, hour, day of month, month and
 /// day of week.

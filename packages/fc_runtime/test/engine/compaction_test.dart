@@ -297,6 +297,50 @@ void main() {
     expect(engine.count<TurnCompleted>(), 1);
   });
 
+  test('the open request keeps its author and its files', () async {
+    var calls = 0;
+    final engine = _small(
+      llm: FakeLlm(
+        fallback: _split(
+          chat: (request) => ++calls <= 12
+              ? FakeLlm.callTools([
+                  ToolCallPart(
+                    id: 'c$calls',
+                    name: 'read',
+                    argumentsJson: '{"n":$calls}',
+                  ),
+                ], usage: _usageOf(request))(request)
+              : FakeLlm.say('Read them all.')(request),
+        ),
+      ),
+    );
+    engine.toolBox.tools
+      ..clear()
+      ..add(
+        FakeTool(
+          'read',
+          handler: (_, _) async => ToolResult(text: 'x' * 12000),
+        ),
+      );
+    final session = await engine.newSession();
+    final admission = await engine.prompts.submit(
+      PromptSubmission(
+        sessionId: session.id,
+        submissionId: 'open',
+        text: 'Read all of these',
+        attachments: [photo],
+        context: 'Ana had written: the blue one',
+      ),
+      by: Principal.owner,
+    );
+    await engine.turnEnd(admission.id);
+    expect(_summaries(engine), greaterThan(0));
+    final summary = engine.lastMessages.first;
+    expect(summary, contains('Read all of these'));
+    expect(summary, contains('Ana had written: the blue one'));
+    expect(summary, contains('media:${photo.blob.sha256}'));
+  });
+
   test('Stop works while the summary is made', () async {
     final engine = _small(
       llm: FakeLlm(fallback: _split(summary: FakeLlm.hang())),
@@ -404,6 +448,38 @@ void main() {
       final receipt = await compact(engine, session.id);
       expect(receipt.status, MutationStatus.noop);
       expect(engine.llm.requests, hasLength(1));
+
+      // The same request says the same after the conversation has grown.
+      _fill(engine, session.id, 20, size: 2000);
+      final again = await compact(engine, session.id);
+      expect(again.status, MutationStatus.noop);
+      expect(again.revision, receipt.revision);
+      expect(engine.llm.requests, hasLength(1));
+      final other = await compact(engine, session.id, requestId: 'other');
+      expect(other.status, MutationStatus.applied);
+    });
+
+    test('Stop holds a prompt that waits for it', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(fallback: _split(summary: FakeLlm.hang())),
+      );
+      final session = await engine.newSession();
+      _fill(engine, session.id, 20, size: 2000);
+      engine.host.leases.isRefusing = true;
+      final prompt = await engine.submit(session.id, 'Hello?');
+      await engine.settled();
+      engine.host.leases.isRefusing = false;
+      final compaction = compact(engine, session.id);
+      await engine.prompts.interrupt(session.id);
+      await engine.until(() => engine.llm.requests.isNotEmpty);
+      engine.llm.fallback = _split();
+      engine.host.leases.expireAll();
+      await compaction;
+      await engine.settled();
+      expect(engine.count<TurnStarted>(), 0);
+      expect(engine.sessions.snapshot(session.id).queueHeld, isTrue);
+      await engine.prompts.resumeQueue(session.id);
+      expect((await engine.turnEnd(prompt.id)).status, TurnStatus.complete);
     });
 
     test('a prompt that comes meanwhile waits', () async {

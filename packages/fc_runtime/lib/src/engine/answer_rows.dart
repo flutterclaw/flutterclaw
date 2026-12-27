@@ -2,6 +2,7 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../api/tool.dart';
 import '../store/message_store.dart';
+import '../store/stored_replay.dart';
 import 'model_call.dart';
 import 'parts.dart';
 import 'texts.dart';
@@ -30,7 +31,7 @@ final class AnswerRows {
     CallResult result, {
     String? finish,
     List<ToolCallPart> calls = const [],
-    ReplayState? replay,
+    StoredReplay? replay,
     String? displayKind,
   }) {
     final text = visibleTextOf(result);
@@ -64,7 +65,9 @@ final class AnswerRows {
           at: turn.kernel.now,
           text: result.text,
           reasoning: _orNull(result.reasoning),
-          replay: answer?.message.replay,
+          replay: answer == null
+              ? null
+              : StoredReplay.of(answer.message, text: result.text),
           finish: answer?.finish.name ?? 'interrupted',
           model: answer?.model,
           usage: answer?.usage,
@@ -111,28 +114,28 @@ final class AnswerRows {
     }
   }
 
-  /// Stores an answer that asks for tools. Returns its row and the calls, each
-  /// with an id of its own.
-  ({int rowId, List<ToolCallPart> calls}) addCalls(
-    CallDone result,
-    List<ToolCallPart> original,
-  ) {
+  /// Stores an answer that asks for tools. Returns the calls, each with an id of
+  /// its own.
+  List<ToolCallPart> addCalls(CallDone result, List<ToolCallPart> original) {
     final calls = _withIds(original);
-    late final int rowId;
     _transact(() {
-      rowId = _turn.append(
+      _turn.append(
         _segment(
           result,
           calls: calls,
           replay: identical(calls, original)
-              ? result.answer.message.replay
+              ? StoredReplay.of(
+                  result.answer.message,
+                  text: visibleTextOf(result),
+                  calls: calls,
+                )
               : null,
         ),
       );
       _turn.book(result.answer);
     });
     _announceSegment(result);
-    return (rowId: rowId, calls: calls);
+    return calls;
   }
 
   /// Stores calls whose arguments cannot be read, with results that say so. They

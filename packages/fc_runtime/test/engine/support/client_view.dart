@@ -78,6 +78,7 @@ final class ClientView {
           lines.add('user: ${event.text}');
         }
       case TextStreamed():
+        if (event.segment > segment && text.isEmpty) segment = event.segment;
         if (event.segment != segment || event.offset != text.length) {
           throw StateError(
             'Text does not fit: $segment/${text.length} got '
@@ -107,7 +108,8 @@ final class ClientView {
         prompts.remove(event.prompt.id);
       case TurnCompleted():
         isRunning = false;
-        if (event.replyMessageId case final id? when _known.add(id)) {
+        if (event.replyMessageId case final id?
+            when _known.add(id) && !event.repeatsSegment) {
           lines.add('assistant: ${event.text}');
         }
         text = '';

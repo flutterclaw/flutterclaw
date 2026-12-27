@@ -63,8 +63,8 @@ final class ProcessTool extends Tool
   String? get absenceReason => hasShell(_kernel) ? null : absentShell;
 
   @override
-  bool returnsUntrustedText(JsonMap arguments) {
-    final id = arguments.text('session_id');
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) {
+    final id = arguments.text('session_id')?.trim();
     if (id == null) return false;
     return _kernel.storage
         .readAll('jobs.')

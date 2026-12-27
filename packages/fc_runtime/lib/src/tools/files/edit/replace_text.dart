@@ -306,8 +306,8 @@ bool _hidesBlankLine(String content, Span span, String oldText) {
   return false;
 }
 
-final RegExp _gutter = RegExp(r'^\s*(\d+)\|', multiLine: true);
-final RegExp _gutterLine = RegExp(r'^\s*(\d+)\|');
+final RegExp _gutter = RegExp(r'^[ \t]*\d+\|', multiLine: true);
+final RegExp _gutterLine = RegExp(r'^[ \t]*(\d+)\|');
 
 /// [text] without consecutive line numbers in front of every line, or null when
 /// it has none, or when the file itself has such lines.
@@ -362,11 +362,12 @@ String _notFound(String content, String oldText) {
   final lines = content.split('\n');
   var best = -1;
   var bestScore = 0.6;
+  final work = SimilarityWork();
   if (wanted.length <= 400 && lines.length <= 5000) {
     for (final (index, line) in lines.indexed) {
       final text = line.trim();
       if (text.length < 3 || text.length > 400) continue;
-      final score = similarity(text, wanted);
+      final score = similarity(text, wanted, work: work);
       if (score > bestScore) {
         best = index;
         bestScore = score;

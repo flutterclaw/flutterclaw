@@ -1,5 +1,5 @@
+import 'package:fc_runtime/src/kernel/zones.dart';
 import 'package:fc_runtime/src/services/cron/cron_expression.dart';
-import 'package:fc_runtime/src/services/shared/zones.dart';
 import 'package:test/test.dart';
 
 /// The next [count] times after [from], both as wall-clock times in [zone]

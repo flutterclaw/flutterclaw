@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
+import '../killable_work.dart';
 import 'content_type.dart';
 import 'gitignore.dart';
 
@@ -73,57 +73,28 @@ Future<SearchResult> searchFiles(
   SearchRequest request, {
   required CancelToken cancel,
 }) async {
-  cancel.throwIfCancelled();
-  final port = ReceivePort();
-  final isolate = await Isolate.spawn(
-    _searchIsolate,
-    (request, port.sendPort),
-    onExit: port.sendPort,
-    onError: port.sendPort,
-    errorsAreFatal: true,
-    debugName: 'file search',
-  );
-  final result = Completer<SearchResult>();
-  void finish(SearchResult value) {
-    if (!result.isCompleted) result.complete(value);
-  }
-
-  final subscription = port.listen(
-    (message) => finish(
-      message is SearchResult
-          ? message
-          : const SearchResult(
-              lines: [],
-              total: 0,
-              problem: 'The search failed.',
-            ),
-    ),
-  );
-  final timer = Timer(
-    request.maxTime * 2,
-    () => finish(
-      const SearchResult(
-        lines: [],
-        total: 0,
-        problem:
-            'The search took too long. Use a simpler pattern or a smaller '
-            'directory.',
-      ),
-    ),
-  );
   try {
-    return await cancel.race(result.future);
-  } finally {
-    timer.cancel();
-    isolate.kill(priority: Isolate.immediate);
-    await subscription.cancel();
-    port.close();
+    return await runKillable(
+      searchFilesSync,
+      request,
+      cancel: cancel,
+      timeLimit: request.maxTime * 2,
+    );
+  } on TimeoutException {
+    return const SearchResult(
+      lines: [],
+      total: 0,
+      problem:
+          'The search took too long. Use a simpler pattern or a smaller '
+          'directory.',
+    );
+  } on IsolateWorkFailed {
+    return const SearchResult(
+      lines: [],
+      total: 0,
+      problem: 'The search failed.',
+    );
   }
-}
-
-void _searchIsolate((SearchRequest, SendPort) message) {
-  final (request, port) = message;
-  Isolate.exit(port, searchFilesSync(request));
 }
 
 /// The search itself.

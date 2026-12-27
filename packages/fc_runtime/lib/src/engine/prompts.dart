@@ -8,6 +8,7 @@ import '../api/refusal.dart';
 import '../api/runtime.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
+import '../kernel/refuse.dart';
 import '../store/admission_store.dart';
 import 'interactions.dart';
 import 'parts.dart';
@@ -58,23 +59,21 @@ final class LocalPrompts implements PromptService, TurnHost {
       throw const RuntimeRefusal(RefusalReason.runtimeDraining);
     }
     if (prompt.text.trim().isEmpty && prompt.attachments.isEmpty) {
-      throw invalidParam('text', 'The prompt is empty.');
+      throw invalid('text', 'The prompt is empty.');
     }
     if (prompt.submissionId.isEmpty) {
-      throw invalidParam('submission_id', 'It must not be empty.');
+      throw invalid('submission_id', 'It must not be empty.');
     }
     final store = _kernel.store;
-    // A repeated submission is answered for the session it was sent to, even if
+    // A repeated submission is answered for the session that has it, even if
     // that was reset since.
-    final isKnown =
-        findSubmission(
-          sessionId: prompt.sessionId,
-          submissionId: prompt.submissionId,
-          by: by,
-        ) !=
-        null;
+    final known = findSubmission(
+      sessionId: prompt.sessionId,
+      submissionId: prompt.submissionId,
+      by: by,
+    );
     final session = store.sessions.require(
-      isKnown ? prompt.sessionId : store.sessions.resolve(prompt.sessionId),
+      known?.sessionId ?? store.sessions.resolve(prompt.sessionId),
     );
     if (_kernel.agents.find(session.agentId) == null) {
       throw RuntimeRefusal(
@@ -132,6 +131,7 @@ final class LocalPrompts implements PromptService, TurnHost {
         authorName: prompt.authorName,
         maxTurns: prompt.maxTurns,
         deliver: prompt.deliver,
+        displayText: prompt.displayText,
       );
 
   @override
@@ -143,11 +143,17 @@ final class LocalPrompts implements PromptService, TurnHost {
     required String sessionId,
     required String submissionId,
     required Principal by,
-  }) => _kernel.store.admissions.findSubmission(
-    sessionId: sessionId,
-    submissionId: submissionId,
-    principalId: by.id,
-  );
+  }) => _kernel.store.sessions
+      .chainOf(sessionId)
+      .map(
+        (id) => _kernel.store.admissions.findSubmission(
+          sessionId: id,
+          submissionId: submissionId,
+          principalId: by.id,
+        ),
+      )
+      .nonNulls
+      .firstOrNull;
 
   @override
   Future<Admission> cancel(String admissionId) async {
@@ -161,21 +167,22 @@ final class LocalPrompts implements PromptService, TurnHost {
         generation: admission.generation,
       );
     }
-    final cancelled = store.transaction(
-      () => store.admissions.turnIdOf(admissionId) == null
+    final sessionId = admission.sessionId;
+    final cancelled = store.transaction(() {
+      final cancelled = store.admissions.turnIdOf(admissionId) == null
           ? store.admissions.settle(
               admissionId,
               AdmissionOutcome.cancelled,
               now: _kernel.now,
             )
           // It had begun before the app was closed, and waited to go on.
-          : Recovery(_kernel).end(admission, isExplained: false),
-    );
-    final sessionId = admission.sessionId;
-    if (store.sessions.frame(sessionId).queueHeld &&
-        !store.admissions.open(sessionId).any(_isQueued)) {
-      store.sessions.update(sessionId, {'queue_held': 0});
-    }
+          : Recovery(_kernel).end(admission, isExplained: false);
+      if (store.sessions.frame(sessionId).queueHeld &&
+          !store.admissions.open(sessionId).any(_isQueued)) {
+        store.sessions.update(sessionId, {'queue_held': 0});
+      }
+      return cancelled;
+    });
     announce(sessionId);
     return cancelled;
   }
@@ -222,13 +229,13 @@ final class LocalPrompts implements PromptService, TurnHost {
   @override
   Future<void> resumeQueue(String sessionId) async {
     final sessions = _kernel.store.sessions..require(sessionId);
+    final wasHeld = isQueueHeld(sessionId);
     if (sessions.frame(sessionId).queueHeld) {
       sessions.update(sessionId, {'queue_held': 0});
-      announce(sessionId);
     }
-    _scheduler
-      ..unstick(sessionId)
-      ..poke();
+    _scheduler.unstick(sessionId);
+    if (wasHeld) announce(sessionId);
+    _scheduler.poke();
   }
 
   @override
@@ -265,7 +272,7 @@ final class LocalPrompts implements PromptService, TurnHost {
     required int? generation,
   }) {
     _kernel.store.sessions.require(sessionId);
-    if (text.trim().isEmpty) throw invalidParam('text', 'The note is empty.');
+    if (text.trim().isEmpty) throw invalid('text', 'The note is empty.');
     final turn = _scheduler.turnOf(sessionId);
     final current = turn?.claim.admission.generation;
     final refusal = turn == null
@@ -321,6 +328,9 @@ final class LocalPrompts implements PromptService, TurnHost {
 
   @override
   bool isHeld(String sessionId) => _scheduler.isHeld(sessionId);
+
+  @override
+  bool isQueueHeld(String sessionId) => _scheduler.isQueueHeld(sessionId);
 
   @override
   Future<MutationReceipt> compactNow(

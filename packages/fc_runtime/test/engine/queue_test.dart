@@ -147,6 +147,82 @@ void main() {
       await engine.settled();
       expect(engine.llm.requests, hasLength(1));
     });
+
+    test('is recognised in every session it could have gone to', () async {
+      final gate = _Gate();
+      final engine = TestEngine(llm: FakeLlm(fallback: gate.reply));
+      final session = await engine.newSession(key: 'telegram:7');
+      Future<String> reset(String sessionId) async {
+        final receipt = await engine.sessions.mutate(
+          SessionMutation(
+            sessionId: sessionId,
+            requestId: 'reset $sessionId',
+            change: const ResetSession(),
+          ),
+          by: Principal.owner,
+        );
+        return receipt.targetSessionId!;
+      }
+
+      await engine.submit(session.id, '1');
+      final waiting = await engine.submit(session.id, '2', submissionId: 's');
+      await engine.until(() => gate.started.isNotEmpty);
+      await engine.prompts.interrupt(session.id);
+      // It moves on to the second session and is answered there.
+      final second = await reset(session.id);
+      await engine.until(() => gate.started.length == 2);
+      gate.open('2');
+      await engine.turnEnd(waiting.id);
+      await engine.settled();
+      final third = await reset(second);
+
+      final again = await engine.submit(session.id, '2', submissionId: 's');
+      await engine.settled();
+      expect(again.id, waiting.id);
+      expect(engine.transcript(third), isEmpty);
+    });
+  });
+
+  test('no other agent answers for one that is gone', () async {
+    final gate = _Gate();
+    final engine = TestEngine(llm: FakeLlm(fallback: gate.reply));
+    final work = AgentProfile(
+      id: 'work',
+      name: 'Work',
+      home: '/data/agents/work',
+      workspace: '/data/agents/work/workspace',
+      createdAt: DateTime.utc(2027),
+    );
+    engine.agents.agents.add(work);
+    final session = await engine.sessions.create(
+      const NewSession(requestId: 'r', agentId: 'work', title: 'Test'),
+      by: Principal.owner,
+    );
+    await engine.submit(session.id, '1');
+    final waiting = await engine.submit(session.id, '2');
+    await engine.until(() => gate.started.isNotEmpty);
+    engine.agents.agents.remove(work);
+    gate.open('1');
+    await engine.settled();
+    expect(gate.started, ['1']);
+    expect(engine.sessions.snapshot(session.id).queueHeld, isTrue);
+    await expectLater(
+      engine.sessions.mutate(
+        SessionMutation(
+          sessionId: session.id,
+          requestId: 'compact',
+          change: const CompactSession(),
+        ),
+        by: Principal.owner,
+      ),
+      throwsA(isA<RuntimeRefusal>()),
+    );
+
+    engine.agents.agents.add(work);
+    await engine.prompts.resumeQueue(session.id);
+    await engine.until(() => gate.started.length == 2);
+    gate.open('2');
+    expect((await engine.turnEnd(waiting.id)).text, 're: 2');
   });
 
   test('Stop holds the queue, and a new message lets it go', () async {

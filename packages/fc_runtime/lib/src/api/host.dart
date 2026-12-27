@@ -25,7 +25,8 @@ abstract interface class HostServices {
   /// Latest known state of the phone. Reading it costs nothing.
   DeviceStatus get status;
 
-  /// Emits when [status] changes.
+  /// Emits when [status] changes. Broadcast, like every stream here: several
+  /// parts of the runtime listen.
   Stream<DeviceStatus> get statusChanges;
 }
 
@@ -56,9 +57,16 @@ final class HostTool {
     required this.descriptor,
     this.isAvailable = true,
     this.unavailableReason,
+    this.actionRisks = const {},
   });
 
+  /// Its risk is that of the worst call.
   final ToolDescriptor descriptor;
+
+  /// For a tool with an argument `action`, the risk of a call by the value of
+  /// that argument: reading a calendar is not changing it. A value that is
+  /// missing here has the risk of the [descriptor].
+  final Map<String, ToolRisk> actionRisks;
   final bool isAvailable;
   final String? unavailableReason;
 }
@@ -80,6 +88,7 @@ final class HostToolCall {
 final class ShellCommand {
   const ShellCommand({
     required this.command,
+    this.workspace,
     this.workingDirectory,
     this.environment = const {},
     this.stdin,
@@ -91,7 +100,13 @@ final class ShellCommand {
   /// Script for `bash -c`.
   final String command;
 
-  /// Path inside the sandbox.
+  /// Directory of the phone the command works with, as an absolute path. The
+  /// command sees it at [ShellExecutor.workspacePath], and nothing else of the
+  /// app. Links that lead out of it do not work in the sandbox.
+  final String? workspace;
+
+  /// Path inside the sandbox to start in. Null means the workspace, or the home
+  /// directory of the sandbox when there is none.
   final String? workingDirectory;
   final Map<String, String> environment;
   final List<int>? stdin;
@@ -119,6 +134,9 @@ final class ShellResult {
 }
 
 abstract interface class ShellExecutor {
+  /// Where a command finds [ShellCommand.workspace].
+  static const String workspacePath = '/workspace';
+
   /// Whether commands can run now, without installing anything.
   bool get isReady;
 
@@ -158,7 +176,16 @@ abstract interface class WakeScheduler {
   Stream<void> get wakes;
 }
 
-enum NoticeKind { approval, question, reply, failure, routine }
+enum NoticeKind {
+  approval,
+  question,
+  reply,
+  failure,
+  routine,
+
+  /// A computer asks to sign in to this phone, and the owner must confirm.
+  signIn,
+}
 
 @immutable
 final class HostNotice {

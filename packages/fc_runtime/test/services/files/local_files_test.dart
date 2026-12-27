@@ -93,6 +93,24 @@ void main() {
     expect(trashed(), 0);
   });
 
+  test('a trash that is a link leads nothing away', () async {
+    final outside = Directory('${f.home}/outside')..createSync();
+    final old = File('${outside.path}/20200101T000000Z-aaaaaa-precious')
+      ..writeAsStringSync('keep');
+    final workspace = f.agents.defaultAgent.workspace;
+    // A command in the sandbox can make links in its workspace.
+    Link('$workspace/.trash').createSync(outside.path);
+    f.files.purgeTrash();
+    expect(old.existsSync(), isTrue);
+    await f.files.write('main', 'a.txt', [1]);
+    await f.files.delete('main', 'a.txt');
+    expect(outside.listSync(), hasLength(1));
+    expect(
+      Directory('$workspace/.trash').listSync().single.path,
+      endsWith('-a.txt'),
+    );
+  });
+
   test('moves without overwriting', () async {
     await f.files.write('main', 'a.txt', utf8.encode('a'));
     await f.files.write('main', 'b.txt', utf8.encode('b'));

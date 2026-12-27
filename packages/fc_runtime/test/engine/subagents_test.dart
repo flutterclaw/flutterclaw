@@ -244,6 +244,29 @@ void main() {
     expect(engine.lastMessages.last, contains('Status: failed'));
   });
 
+  test('that fails hands over what it had found, not the error', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(
+        fallback: FakeLlm.fail(LlmFailure.auth, partial: 'It is in Lisbon.'),
+      ),
+    );
+    final session = await engine.newSession();
+    await engine.subagents.spawn(
+      const [SubagentTask(goal: 'Find it')],
+      ToolContext(
+        agentId: 'main',
+        sessionId: session.id,
+        principal: Principal.owner,
+        workspace: '/data/agents/main/workspace',
+        cancel: CancelToken(),
+      ),
+    );
+    await engine.until(
+      () => engine.subagents.of(session.id).single.status == 'failed',
+    );
+    expect(engine.subagents.of(session.id).single.text, 'It is in Lisbon.');
+  });
+
   test('goes on after a crash, and its report comes once', () async {
     final home = newHome();
     ScriptedReply model({required bool isStuck}) => (request) {

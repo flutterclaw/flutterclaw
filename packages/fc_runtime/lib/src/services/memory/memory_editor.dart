@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
 import '../../api/agent.dart';
+import '../../api/runtime.dart';
 import '../shared/text.dart';
 
 enum MemoryAction { add, patch, remove }
@@ -105,8 +106,8 @@ final class MemoryEdit {
         };
 }
 
-/// The part of the memory service that the memory tool uses.
-abstract interface class MemoryEditor {
+/// The memory service with what the memory tool needs besides.
+abstract interface class MemoryEditor implements MemoryService {
   /// Applies [operations] in order, all of them or none. [document] is
   /// [AgentDocument.memory] or [AgentDocument.user].
   Future<MemoryEdit> apply(

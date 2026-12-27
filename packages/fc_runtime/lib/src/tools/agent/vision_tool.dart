@@ -37,7 +37,7 @@ final class VisionTool extends Tool implements HasVariableTrust {
   );
 
   @override
-  bool returnsUntrustedText(JsonMap arguments) =>
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
       isRemoteImage(arguments.str('image_url') ?? '');
 
   @override

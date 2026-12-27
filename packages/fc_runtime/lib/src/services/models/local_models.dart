@@ -9,8 +9,8 @@ import '../../api/catalog.dart';
 import '../../api/event.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
+import '../../kernel/refuse.dart';
 import '../shared/names.dart';
-import '../shared/refuse.dart';
 import 'credential_vault.dart';
 import 'provider_auth.dart';
 import 'provider_settings.dart';
@@ -34,6 +34,9 @@ final class LocalModels
   /// Providers of sign-ins that wait for the browser.
   final Map<String, ProviderConfig> _logins = {};
 
+  /// Providers that are being disconnected right now.
+  final Set<String> _leaving = {};
+
   // For the model client.
 
   @override
@@ -49,7 +52,8 @@ final class LocalModels
   Future<void> save(Credential credential) async {
     // A token that was being renewed while the user disconnected the provider
     // must not bring the account back.
-    if (_settings.addedIds.contains(credential.providerId)) {
+    final id = credential.providerId;
+    if (!_leaving.contains(id) && _settings.addedIds.contains(id)) {
       await _vault.save(credential);
     }
   }
@@ -320,15 +324,23 @@ final class LocalModels
     if (_logins.remove(loginId) != null) _kernel.llm.cancelSignIn(loginId);
   }
 
+  /// Also removes a provider that is turned off or whose settings are broken.
   @override
   Future<void> disconnect(String providerId) async {
-    _requireAdded(providerId);
-    // Secrets first: if the keychain refuses, the provider stays visible and
-    // the user can try again.
-    await _vault.removeAll(providerId);
-    await _kernel.config.patch({
-      'providers': {providerId: null},
-    });
+    if (!_settings.isStored(providerId) && _vault.hints(providerId).isEmpty) {
+      _requireAdded(providerId);
+    }
+    _leaving.add(providerId);
+    try {
+      // Secrets first: if the keychain refuses, the provider stays visible and
+      // the user can try again.
+      await _vault.removeAll(providerId);
+      await _kernel.config.patch({
+        'providers': {providerId: null},
+      });
+    } finally {
+      _leaving.remove(providerId);
+    }
     _kernel.llm.resetHealth(providerId);
 
     final fallbacks = defaultFallbacks
@@ -371,6 +383,14 @@ final class LocalModels
     if (hasChanged) _changed();
   }
 
+  /// Updates prices, windows and names of known models. Called by the
+  /// housekeeping; the client decides whether it is time and the connection is
+  /// good enough.
+  Future<void> refreshCatalog() async {
+    await _kernel.llm.refreshCatalog();
+    _changed();
+  }
+
   void _requireAdded(String providerId) {
     if (_settings.find(providerId) == null) {
       throw notFound(
@@ -380,6 +400,5 @@ final class LocalModels
     }
   }
 
-  void _changed() =>
-      _kernel.changed(Catalog.models, agentId: _kernel.agents.defaultAgent.id);
+  void _changed() => _kernel.changedForAll(Catalog.models);
 }

@@ -59,10 +59,14 @@ final class AgentProfile {
   /// runtime never switches models, accounts or bills by itself.
   final List<ModelRef> fallbacks;
   final ReasoningEffort? effort;
+
+  /// The mode that applies: that of the agent, or `approvals.mode` of the
+  /// configuration when it has none of its own.
   final ApprovalMode approvalMode;
   final Set<String> disabledToolsets;
 
-  /// Model calls allowed in one turn.
+  /// Model calls allowed in one turn: the agent's own limit, or
+  /// `agent.max_turns` of the configuration.
   final int maxTurns;
 
   /// Directory of `SOUL.md`, `MEMORY.md`, `USER.md` and `skills/`.

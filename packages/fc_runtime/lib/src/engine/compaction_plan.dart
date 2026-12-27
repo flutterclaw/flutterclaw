@@ -19,8 +19,9 @@ final class CompactionPlan {
   /// Never empty.
   final List<HistoryRow> kept;
 
-  /// Whether the message the running turn answers is among [replaced]. The
-  /// summary must then quote it, or the model forgets what it is doing.
+  /// Whether the message the running turn answers is among [replaced], or was
+  /// replaced before. The summary must then quote it, or the model forgets what
+  /// it is doing.
   final bool takesOpenRequest;
 
   int get firstKeptId => kept.first.message.id;
@@ -43,14 +44,15 @@ bool isMachinery(HistoryRow row) =>
 /// Decides where to cut, or returns null when there is nothing worth replacing.
 ///
 /// A call is never separated from its results, nor a piece of an answer from the
-/// rest. [round] counts the attempts for one request: each keeps half of what
-/// the one before kept.
+/// rest. [openRequestId] is the message a running turn answers; without one the
+/// conversation is idle. [round] counts the attempts for one request: each keeps
+/// half of what the one before kept.
 CompactionPlan? planCompaction(
   List<HistoryRow> rows, {
   required int window,
   required int trigger,
-  required bool isMidTurn,
   required int minReplaced,
+  int? openRequestId,
   int round = 0,
 }) {
   final budget =
@@ -73,7 +75,9 @@ CompactionPlan? planCompaction(
       (rows[cut].message.role == 'tool' || isMachinery(rows[cut - 1]))) {
     cut--;
   }
-  final request = rows.lastIndexWhere(_isRequest);
+  final request = openRequestId == null
+      ? rows.lastIndexWhere(_isRequest)
+      : rows.indexWhere((row) => row.message.id == openRequestId);
   if (request >= 0 && request < cut) {
     final more = estimateRows(rows.getRange(request, cut));
     if (tokens + more <= budget * 2 &&
@@ -86,7 +90,7 @@ CompactionPlan? planCompaction(
   return CompactionPlan(
     replaced: replaced,
     kept: rows.sublist(cut),
-    takesOpenRequest: isMidTurn && request < cut,
+    takesOpenRequest: openRequestId != null && request < cut,
   );
 }
 

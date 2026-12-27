@@ -1,11 +1,11 @@
 import '../../api/catalog.dart';
+import '../../api/runtime.dart';
 
 /// Who changes a skill. The agent must leave pinned skills alone.
 enum SkillAuthor { user, agent }
 
-/// The part of the skill service that the skill tools use, in addition to
-/// `SkillService`.
-abstract interface class SkillEditor {
+/// The skill service with what the skill tools need besides.
+abstract interface class SkillEditor implements SkillService {
   SkillInfo? find(String agentId, String name);
 
   /// Text of `SKILL.md`, or of the supporting file [file]. Counts as a use of
@@ -35,7 +35,4 @@ abstract interface class SkillEditor {
   Future<void> removeBy(String agentId, String name, {required SkillAuthor by});
 
   Future<void> setPinned(String agentId, String name, {required bool pinned});
-
-  /// What the check of a downloaded skill found, as sentences.
-  List<String> warningsOf(String agentId, String name);
 }

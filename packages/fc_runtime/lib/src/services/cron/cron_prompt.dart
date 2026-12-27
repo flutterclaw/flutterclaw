@@ -1,4 +1,4 @@
-import '../shared/zones.dart';
+import '../../kernel/zones.dart';
 
 /// Facts for the model that go with the prompt of a run.
 String cronContext({

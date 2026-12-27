@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 
+import '../../api/host.dart';
 import 'command_patterns.dart';
 import 'shell_command.dart';
 import 'shell_parser.dart';
@@ -46,7 +47,13 @@ final class CommandFinding {
 
 /// Judges a command for the Linux sandbox. The floor protects the sandbox and
 /// everything mounted into it, and is the same in every approval mode.
-CommandVerdict judgeCommand(String command) {
+///
+/// [directory] is where the command starts, as an absolute path in the sandbox
+/// or one that begins with `~`.
+CommandVerdict judgeCommand(
+  String command, {
+  String directory = ShellExecutor.workspacePath,
+}) {
   final List<ShellProgram> programs;
   try {
     programs = programsOf(command);
@@ -56,7 +63,7 @@ CommandVerdict judgeCommand(String command) {
       'way, or put the script in a file',
     );
   }
-  final forbidden = _forbidden(command, programs);
+  final forbidden = _forbidden(command, programs, directory);
   if (forbidden != null) return CommandForbidden(forbidden);
 
   final findings = <String, CommandFinding>{
@@ -67,11 +74,16 @@ CommandVerdict judgeCommand(String command) {
       : CommandRisky(findings.values.toList(growable: false));
 }
 
-String? _forbidden(String command, List<ShellProgram> programs) {
+String? _forbidden(
+  String command,
+  List<ShellProgram> programs,
+  String startDirectory,
+) {
   if (_forkBomb.hasMatch(command)) return 'it is a fork bomb';
-  // The directory a relative target refers to, once the script changed it to
-  // somewhere known.
-  String? directory;
+  // What relative paths refer to; null once the script went somewhere unknown.
+  String? directory = startDirectory.startsWith('~')
+      ? '$homeText${startDirectory.substring(1)}'
+      : startDirectory;
   for (final program in programs) {
     final ShellProgram(:name, :arguments, :call) = program;
     for (final redirect in call.redirects) {
@@ -80,7 +92,7 @@ String? _forbidden(String command, List<ShellProgram> programs) {
       }
     }
     if (name == 'cd' || name == 'pushd') {
-      directory = program.operands.firstOrNull ?? homeText;
+      directory = _joined(directory, program.operands.firstOrNull ?? homeText);
       continue;
     }
     if (name.startsWith('mkfs') || name == 'mke2fs' || name == 'wipefs') {
@@ -89,7 +101,10 @@ String? _forbidden(String command, List<ShellProgram> programs) {
     switch (name) {
       case 'rm':
         if (!program.hasFlag('rR', '--recursive')) break;
-        final reason = _criticalTarget(program.operands, directory);
+        final reason = _criticalTarget([
+          ...program.operands,
+          if (program.isFedByXargs) ..._pipedWords(call),
+        ], directory);
         if (reason != null) return 'it deletes $reason';
       case 'find':
         final starts = arguments.takeWhile((word) => !word.startsWith('-'));
@@ -97,8 +112,7 @@ String? _forbidden(String command, List<ShellProgram> programs) {
             arguments.contains('-delete') ||
             (arguments.any((word) => word.startsWith('-exec')) &&
                 arguments.any((word) => word.split('/').last == 'rm'));
-        final isFiltered = arguments.any(_findFilters.contains);
-        if (!deletes || isFiltered) break;
+        if (!deletes || _isFiltered(arguments)) break;
         final reason = _criticalTarget(starts.toList(), directory);
         if (reason != null) return 'it deletes $reason';
       case 'dd':
@@ -138,7 +152,11 @@ String? _forbidden(String command, List<ShellProgram> programs) {
         }
       default:
         if (_interpreters.hasMatch(name) &&
-            arguments.any(_embeddedDeletion.hasMatch)) {
+            [
+              ...arguments,
+              ?call.input,
+              if (call.pipedFrom case final source?) ?printedText(source),
+            ].any(_embeddedDeletion.hasMatch)) {
           return 'it deletes the root or home directory';
         }
     }
@@ -155,12 +173,41 @@ String? _criticalTarget(Iterable<String> targets, String? directory) {
   return null;
 }
 
-String? _criticalPath(String target, String? directory) {
-  var path = target;
-  if (!path.startsWith('/') && !path.startsWith(homeText)) {
-    if (directory == null || path.startsWith(unknownText)) return null;
-    path = '$directory/$path';
+/// [path] as seen from [directory], or null when that cannot be known.
+String? _joined(String? directory, String path) {
+  if (path.startsWith('/') || path.startsWith(homeText)) return path;
+  return directory == null || path.startsWith(unknownText)
+      ? null
+      : '$directory/$path';
+}
+
+/// The arguments `xargs` reads, when the script itself spells them out.
+List<String> _pipedWords(ShellCall call) {
+  final source = call.pipedFrom;
+  final text = call.input ?? (source == null ? null : printedText(source));
+  return text == null
+      ? const []
+      : [
+          for (final word in text.split(RegExp(r'\s+')))
+            if (word.isNotEmpty) word,
+        ];
+}
+
+/// Whether a `find` only looks for some of the files.
+bool _isFiltered(List<String> arguments) {
+  for (final (index, argument) in arguments.indexed) {
+    if (!_findFilters.contains(argument)) continue;
+    final isNegated =
+        index > 0 && const {'!', '-not'}.contains(arguments[index - 1]);
+    final value = arguments.elementAtOrNull(index + 1) ?? '';
+    if (!isNegated && !_matchesAll.hasMatch(value)) return true;
   }
+  return false;
+}
+
+String? _criticalPath(String target, String? directory) {
+  final path = _joined(directory, target);
+  if (path == null) return null;
   if (path.startsWith(homeText)) {
     final rest = p.posix.normalize('/h${path.substring(homeText.length)}');
     // Also catches `~/..`, which holds every home directory.
@@ -193,10 +240,15 @@ const Set<String> _systemDirectories = {
   'sys', 'usr', 'var',
 };
 
+/// Conditions of `find` that leave most files alone. Others, such as an owner or
+/// a depth, can hold for everything.
 const Set<String> _findFilters = {
   '-name', '-iname', '-path', '-ipath', '-regex', '-iregex', '-mtime', //
-  '-mmin', '-newer', '-size', '-empty', '-user', '-perm', '-maxdepth',
+  '-mmin', '-newer', '-size', '-empty',
 };
+
+/// A pattern, or a comparison with nothing, that every file fulfills.
+final RegExp _matchesAll = RegExp(r'^[*?./]+$|^\+0\w?$|^-\d{4,}$');
 
 final RegExp _blockDevice = RegExp(
   r'/dev/(?:sd|nvme|hd|mmcblk|vd|xvd|dm-|loop|block/)[a-z0-9]*',
@@ -204,17 +256,20 @@ final RegExp _blockDevice = RegExp(
 
 /// A function that starts itself twice in the background, by any name.
 final RegExp _forkBomb = RegExp(
-  r'([\w:.]+)\s*\(\)\s*\{\s*\1\s*\|\s*\1\s*&\s*;?\s*\}',
+  r'(?<![\w:.])([\w:.]{1,64})\s{0,9}\(\)\s{0,9}\{\s{0,9}\1\s{0,9}\|\s{0,9}\1'
+  r'\s{0,9}&\s{0,9};?\s{0,9}\}',
 );
 
 final RegExp _interpreters = RegExp(
   r'^(?:python|perl|ruby|node|php|lua|awk|gawk)[\d.]*$',
 );
 
-/// Deleting the root or home directory from inside another language.
+/// Deleting the root or home directory from inside another language. All
+/// repetitions have limits, because the text can be long and hostile.
 final RegExp _embeddedDeletion = RegExp(
-  r'''\brm\s+(?:-\S+\s+)*-\S*[rR]\S*\s+(?:-\S+\s+)*(?:/|~/?|\$HOME/?)(?:\*|\s|['"`;)]|$)'''
-  r'''|(?:rmtree|rm_rf|rm_r|rmSync|removedirs)\s*\(?\s*['"](?:/|~/?)\*?['"]''',
+  r'''\brm(?=[^;|&\n]{0,200}\s-\w{0,20}[rR])(?:\s{1,9}-\S{1,40}){1,9}\s{1,9}'''
+  r'''(?:/|~/?|\$HOME/?)(?:\*|\s|['"`;)]|$)'''
+  r'''|(?:rmtree|rm_rf|rm_r|rmSync|removedirs)\s{0,9}\(?\s{0,9}['"](?:/|~/?)\*?['"]''',
 );
 
 /// The programs in [command] with their arguments, one line each, as rules of

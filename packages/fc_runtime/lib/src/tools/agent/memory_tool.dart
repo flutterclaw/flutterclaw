@@ -79,7 +79,11 @@ final class MemoryTool extends Tool implements OwnerOnly {
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
     action: [
       for (final item in arguments.objects('operations'))
-        '${item.str('action')}: ${item.str('content') ?? item.str('old_text') ?? ''}',
+        [
+          '${item.str('action')}:',
+          if (item.text('old_text') case final old?) '"$old"',
+          ?item.text('content'),
+        ].join(' '),
     ].join('\n'),
     explanation: arguments.str('target') == 'user'
         ? 'Changes what the agent knows about you.'
@@ -108,11 +112,7 @@ final class MemoryTool extends Tool implements OwnerOnly {
           ),
         },
     ];
-    final editor = switch (_kernel.memory) {
-      final MemoryEditor editor => editor,
-      _ => throw const ToolFailure('Memory cannot be changed here.'),
-    };
-    final edit = await editor.apply(
+    final edit = await _kernel.memory.apply(
       context.agentId,
       target == 'user' ? AgentDocument.user : AgentDocument.memory,
       operations,

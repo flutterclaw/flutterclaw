@@ -1,5 +1,4 @@
 import 'package:fc_runtime/src/engine/texts.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 import 'support/engine.dart';
 
@@ -158,27 +157,23 @@ void main() {
 
   test('nothing runs when the answer cannot be stored', () async {
     final tool = FakeTool('read');
-    final home = newHome();
     final engine = TestEngine(
-      home: home,
       tools: [tool],
       llm: FakeLlm(replies: [FakeLlm.callTool('read', {})]),
     );
     final session = await engine.newSession();
-    final disk = sqlite3.open('$home/state.db')
-      ..execute(
-        'CREATE TRIGGER full BEFORE INSERT ON messages '
-        "WHEN NEW.role = 'assistant' "
-        "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
-      );
-    addTearDown(disk.close);
+    engine.store.execute(
+      'CREATE TRIGGER full BEFORE INSERT ON messages '
+      "WHEN NEW.role = 'assistant' "
+      "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
     final failed = await engine.ask(session.id, 'Hi');
     expect(failed.status, TurnStatus.error);
     expect(tool.calls, isEmpty);
     expect(engine.host.leases.held, isEmpty);
 
     // With room again, the prompt ends and the session goes on.
-    disk.execute('DROP TRIGGER full');
+    engine.store.execute('DROP TRIGGER full');
     final end = await engine.ask(session.id, 'Again');
     expect(end.status, TurnStatus.complete);
     expect(
@@ -426,6 +421,71 @@ void main() {
         engine.sessions.message(session.id, end.replyMessageId!)!.text,
         end.text,
       );
+      expect(end.repeatsSegment, isTrue, reason: 'it was shown already');
+      final next = await engine.ask(session.id, 'Thanks');
+      expect(next.repeatsSegment, isFalse);
+    });
+
+    test('after housekeeping is not an answer to a later note', () async {
+      late final TestEngine engine;
+      engine = TestEngine(
+        tools: [
+          FakeTool(
+            'memory',
+            toolset: 'memory',
+            handler: (arguments, context) async {
+              if (arguments.isEmpty) {
+                await engine.prompts.steer(
+                  context.sessionId!,
+                  'And when does the train leave?',
+                  by: Principal.owner,
+                );
+              }
+              return const ToolResult(text: 'Stored.');
+            },
+          ),
+        ],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.callTool('memory', {}, text: 'Noted, see you at eight.'),
+            FakeLlm.callTool('memory', {'n': 2}, id: 'call_2'),
+            FakeLlm.say(''),
+            FakeLlm.say('At nine.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Dinner at eight');
+      expect(end.text, 'At nine.');
+      expect(end.repeatsSegment, isFalse);
+    });
+
+    test('after housekeeping uses it also when the app was closed in '
+        'between', () async {
+      final home = newHome();
+      final engine = TestEngine(
+        home: home,
+        tools: [FakeTool('memory', toolset: 'memory')],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.callTool('memory', {}, text: 'Noted, see you at eight.'),
+            FakeLlm.hang(),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final admission = await engine.submit(session.id, 'Dinner at eight');
+      await engine.until(() => engine.llm.requests.length == 2);
+      final next = TestEngine(
+        home: crashImage(home, 'killed'),
+        seed: 2,
+        tools: [FakeTool('memory', toolset: 'memory')],
+        llm: FakeLlm(replies: [FakeLlm.say('\n')]),
+      );
+      final end = await next.turnEnd(admission.id);
+      expect(end.text, 'Noted, see you at eight.');
+      expect(end.repeatsSegment, isTrue);
+      expect(next.llm.requests, hasLength(1));
     });
   });
 

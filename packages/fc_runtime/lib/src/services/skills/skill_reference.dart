@@ -1,6 +1,6 @@
 import 'package:meta/meta.dart';
 
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 
 /// Where to get a skill.
 @immutable

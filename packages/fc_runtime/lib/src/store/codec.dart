@@ -62,20 +62,6 @@ List<ToolCallPart> decodeToolCalls(String? text) => text == null
             ),
       ];
 
-String? encodeReplay(ReplayState? replay) =>
-    replay == null ? null : jsonEncode(replay.toJson());
-
-ReplayState? decodeReplay(String? text) {
-  final json = text == null ? null : tryDecodeJsonObject(text);
-  if (json == null) return null;
-  return ReplayState(
-    format: json.requireStr('format'),
-    host: json.requireStr('host'),
-    model: json.requireStr('model'),
-    items: json.objects('items'),
-  );
-}
-
 JsonMap principalToJson(Principal principal) => {
   'id': principal.id,
   'surface': principal.surface.name,
@@ -162,6 +148,7 @@ Admission admissionFromRow(Row row, {bool wasDuplicate = false}) {
       null => null,
     },
     text: payload.str('text') ?? '',
+    displayText: payload.str('display'),
     authorityEpoch: row.integer('owner_epoch'),
     generation: row.integerOrNull('generation'),
     startedAt: row.timeOrNull('started_at'),
@@ -259,6 +246,7 @@ final class StoreCodec {
     'author': prompt.authorName,
     'max_turns': prompt.maxTurns,
     'deliver': prompt.deliver?.toJson(),
+    'display': prompt.displayText,
   });
 
   PromptSubmission submissionFromJson(
@@ -283,6 +271,7 @@ final class StoreCodec {
       final target? => DeliveryTarget.fromJson(target),
       null => null,
     },
+    displayText: json.str('display'),
   );
 
   JsonMap outgoingToJson(OutgoingMessage message) => withoutNulls({

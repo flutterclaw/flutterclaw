@@ -55,7 +55,11 @@ void main() {
     expect(f.config.value('approvals.mode'), 'manual');
     expect(f.config.value('cron.enabled'), false);
     expect(onDisk(f)['cron'], {'enabled': false});
-    expect(events, [Catalog.config, Catalog.config]);
+    // The lists built from a section are announced with it, each once.
+    expect(events, [
+      Catalog.config, Catalog.agents, Catalog.tools, Catalog.cron, //
+      Catalog.config, Catalog.agents, Catalog.tools,
+    ]);
     expect(
       () => f.config.patch({}, baseHash: hash),
       refusedWith(RefusalReason.revisionConflict),
@@ -92,6 +96,59 @@ void main() {
     expect(f.config.snapshot.values, isEmpty);
   });
 
+  test('a channel has its own settings besides the common ones', () async {
+    final f = Fixture.create();
+    await f.config.patch({
+      'channels': {
+        'telegram': {
+          'enabled': true,
+          'agent': 'main',
+          'dm_policy': 'allowlist',
+          'allow_from': ['42'],
+          'owners': ['42'],
+          'groups': {
+            '-100': {'require_mention': false},
+          },
+          'show_progress': false,
+          'poll_seconds': 30,
+        },
+      },
+    });
+    expect(f.config.value('channels.telegram.poll_seconds'), 30);
+    expect(f.config.value('channels.telegram.groups'), {
+      '-100': {'require_mention': false},
+    });
+    for (final (key, value) in [
+      ('dm_policy', 'everybody'),
+      ('owners', '42'),
+      ('groups', {'-100': true}),
+    ]) {
+      await expectLater(
+        f.config.patch({
+          'channels': {
+            'telegram': {key: value},
+          },
+        }),
+        refusedWith(RefusalReason.invalidParams),
+        reason: key,
+      );
+    }
+  });
+
+  test('names and origins of the gateway are lists', () async {
+    final f = Fixture.create();
+    expect(f.config.value('gateway.allowed_hosts'), isEmpty);
+    expect(f.config.value('gateway.allowed_origins'), isEmpty);
+    await f.config.patch({
+      'gateway': {
+        'allowed_origins': ['https://chat.example.com'],
+      },
+    });
+    expect(f.config.value('gateway.allowed_origins'), [
+      'https://chat.example.com',
+    ]);
+  });
+
   test('refuses secrets by name and by look', () {
     final f = Fixture.create();
     for (final patch in [
@@ -109,6 +166,49 @@ void main() {
         refusedWith(RefusalReason.invalidParams),
       );
     }
+  });
+
+  test('refuses secrets however their names are written', () async {
+    final f = Fixture.create();
+    for (final name in [
+      'botToken',
+      'accessToken',
+      'clientSecret',
+      'PassWord',
+    ]) {
+      await expectLater(
+        f.config.patch({
+          'channels': {
+            'matrix': {name: 'abc123'},
+          },
+        }),
+        refusedWith(RefusalReason.invalidParams),
+        reason: name,
+      );
+    }
+    expect(f.config.snapshot.values, isEmpty);
+  });
+
+  test('takes a rule for a tool whose name sounds like a secret', () async {
+    final f = Fixture.create();
+    await f.config.patch({
+      'approvals': {
+        'tools': {'get_token': 'deny'},
+      },
+    });
+    expect(f.config.value('approvals.tools'), {'get_token': 'deny'});
+  });
+
+  test('says so when the file cannot be written', () async {
+    final f = Fixture.create();
+    Directory('${f.home}/config.json').createSync();
+    await expectLater(
+      f.config.patch({
+        'cron': {'enabled': false},
+      }),
+      refusedWith(RefusalReason.storageUnavailable),
+    );
+    expect(f.config.value('cron.enabled'), isTrue);
   });
 
   test('keeps what a newer version wrote', () async {

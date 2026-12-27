@@ -9,6 +9,7 @@ import '../api/session.dart';
 import 'codec.dart';
 import 'session_store.dart';
 import 'state_db.dart';
+import 'stored_replay.dart';
 
 /// What happened to the outside world when a tool call ended.
 enum ToolEffect {
@@ -67,7 +68,7 @@ final class MessageDraft {
   final bool isError;
   final ToolEffect? effect;
   final String? reasoning;
-  final ReplayState? replay;
+  final StoredReplay? replay;
   final String? finish;
   final ModelRef? model;
   final LlmUsage? usage;
@@ -95,7 +96,7 @@ final class HistoryRow {
 
   final MessageRecord message;
   final String? apiText;
-  final ReplayState? replay;
+  final StoredReplay? replay;
   final String? effect;
   final String? turnId;
   final String? authorName;
@@ -169,7 +170,7 @@ INSERT INTO messages (
           if (draft.isError) 1 else 0,
           draft.effect?.column,
           draft.reasoning,
-          encodeReplay(draft.replay),
+          draft.replay?.encode(),
           draft.finish,
           draft.model?.toString(),
           switch (draft.usage) {
@@ -282,7 +283,7 @@ INSERT INTO messages (
   HistoryRow _historyRow(Row row) => HistoryRow(
     message: _codec.messageFromRow(row),
     apiText: row.strOrNull('api_content'),
-    replay: decodeReplay(row.strOrNull('replay')),
+    replay: StoredReplay.decode(row.strOrNull('replay')),
     effect: row.strOrNull('effect_disposition'),
     turnId: row.strOrNull('turn_id'),
     authorName: row.strOrNull('author_name'),
@@ -298,22 +299,28 @@ INSERT INTO messages (
       'AND $_order >= (SELECT $_order FROM messages WHERE id = ?)',
       [sessionId, messageId],
     );
-    // Going back to before a compaction brings the original messages back.
-    final lastSummary = _db.selectOne(
-      'SELECT 1 FROM messages WHERE session_id = ? AND active = 1 '
-      "AND display_kind = 'compaction' LIMIT 1",
-      [sessionId],
-    );
-    if (lastSummary == null) {
-      _db.run(
-        'UPDATE messages SET active = 1, compacted = 0 '
-        'WHERE session_id = ? AND compacted = 1',
-        [sessionId],
-      );
-    }
+    _reviveWithoutSummary(sessionId);
     _recount(sessionId);
     return removed;
   });
+
+  /// Brings back what the model saw before a summary that is no longer part of
+  /// the conversation: the summary before it with the messages that followed, or
+  /// everything if there was none. Does nothing while a summary is active.
+  void _reviveWithoutSummary(String sessionId) {
+    final latest = _db.selectOne(
+      'SELECT active, $_order AS o FROM messages WHERE session_id = ? '
+      "AND display_kind = 'compaction' AND (active = 1 OR compacted = 1) "
+      'ORDER BY $_order DESC LIMIT 1',
+      [sessionId],
+    );
+    if (latest != null && latest.flag('active')) return;
+    _db.run(
+      'UPDATE messages SET active = 1, compacted = 0 '
+      'WHERE session_id = ? AND compacted = 1 AND $_order >= ?',
+      [sessionId, latest?.realOrNull('o') ?? 0],
+    );
+  }
 
   /// Replaces the active messages before [firstKeptId] by [summary]. The
   /// originals stay readable. Returns the row id of the summary.
@@ -345,9 +352,8 @@ INSERT INTO messages (
   session_id, role, content, api_content, api_media, media, tool_calls,
   tool_call_id, tool_name, is_error, effect_disposition, reasoning, replay,
   finish_reason, model, usage, timestamp, position, active, compacted,
-  display_kind,
-  display_text, display_metadata, submission_id, platform_message_id,
-  author_name, turn_id
+  display_kind, display_text, display_metadata, submission_id,
+  platform_message_id, author_name, turn_id
 )
 SELECT ?, role, content, api_content, api_media, media, tool_calls, tool_call_id,
   tool_name, is_error, effect_disposition, reasoning, replay, finish_reason,
@@ -361,17 +367,10 @@ WHERE session_id = ? AND (active = 1 OR compacted = 1)
 ORDER BY $_order''',
           [toSessionId, fromSessionId, throughId, throughId],
         );
+        _reviveWithoutSummary(toSessionId);
         _recount(toSessionId);
         return copied;
       });
-
-  /// Replaces the stored text of a message, for example the part of a reply
-  /// that was streamed before the user pressed Stop.
-  void rewrite(int id, {required String text, String? finish}) => _db.run(
-    'UPDATE messages SET content = ?, api_content = NULL, '
-    'finish_reason = COALESCE(?, finish_reason) WHERE id = ?',
-    [text, finish, id],
-  );
 
   /// Shows a hidden message, with [text] for people and [apiText] for the model.
   /// Used when a reply that was sent in pieces ends with the piece [id].
@@ -401,10 +400,9 @@ ORDER BY $_order''',
   void setModelText(int id, String text) =>
       _db.run('UPDATE messages SET api_content = ? WHERE id = ?', [text, id]);
 
-  void setReplay(int id, ReplayState? replay) => _db.run(
-    'UPDATE messages SET replay = ? WHERE id = ?',
-    [encodeReplay(replay), id],
-  );
+  /// Stops sending the state of its provider with an answer.
+  void forgetReplay(int id) =>
+      _db.run('UPDATE messages SET replay = NULL WHERE id = ?', [id]);
 
   /// Computes the counters and the preview of a session from its messages.
   void _recount(String sessionId) {
@@ -435,6 +433,10 @@ UPDATE sessions SET
       AND m.role IN ('user', 'assistant')
       AND (m.active = 1 OR m.compacted = 1)
       AND COALESCE(m.display_kind, '') NOT IN ('hidden', 'compaction')
+  ),
+  tool_call_count = (
+    SELECT coalesce(sum(json_array_length(m.tool_calls)), 0) FROM messages m
+    WHERE m.session_id = sessions.id AND (m.active = 1 OR m.compacted = 1)
   ),
   last_reply_at = (
     SELECT max(m.timestamp) FROM messages m WHERE m.session_id = sessions.id
@@ -476,10 +478,11 @@ WHERE id = ?''',
         's.source NOT IN '
             '(${List.filled(excludeSources.length, '?').join(', ')})',
     ].join(' AND ');
-    final rows = _db.select(
+    // Ranking looks at every match of a common word, so it must not build
+    // snippets and read whole rows for them.
+    final ranked = _db.select(
       '''
-SELECT m.id AS message_id, m.role AS message_role, m.timestamp AS message_at,
-  snippet($table, 0, '>>>', '<<<', '…', 24) AS snippet, s.*
+SELECT m.id AS message_id, m.session_id AS session_id
 FROM $table
 JOIN messages m ON m.id = $table.rowid
 JOIN sessions s ON s.id = m.session_id
@@ -487,21 +490,39 @@ WHERE $filters
 ORDER BY bm25($table), m.id DESC LIMIT 300''',
       [match, ?agentId, ?sessionId, ...?sources, ...excludeSources],
     );
-    final hits = <SearchHit>[];
     final seen = <String>{};
-    for (final row in rows) {
-      if (sessionId == null && !seen.add(row.str('id'))) continue;
-      hits.add(
-        SearchHit(
+    final ids = [
+      for (final row in ranked)
+        if (sessionId != null || seen.add(row.str('session_id')))
+          row.integer('message_id'),
+    ];
+    final hits = _hits(table, match, ids.skip(offset).take(limit).toList());
+    return [for (final id in ids) ?hits[id]];
+  }
+
+  Map<int, SearchHit> _hits(String table, String match, List<int> ids) {
+    if (ids.isEmpty) return const {};
+    // The plus keeps FTS5 from evaluating the search once for each id.
+    final rows = _db.select(
+      '''
+SELECT m.id AS message_id, m.role AS message_role, m.timestamp AS message_at,
+  snippet($table, 0, '>>>', '<<<', '…', 24) AS snippet, s.*
+FROM $table
+JOIN messages m ON m.id = $table.rowid
+JOIN sessions s ON s.id = m.session_id
+WHERE $table MATCH ? AND +$table.rowid IN (${List.filled(ids.length, '?').join(', ')})''',
+      [match, ...ids],
+    );
+    return {
+      for (final row in rows)
+        row.integer('message_id'): SearchHit(
           session: _codec.sessionFromRow(row),
           snippet: row.str('snippet'),
           messageId: row.integer('message_id'),
           role: row.str('message_role'),
           at: row.time('message_at'),
         ),
-      );
-    }
-    return hits.skip(offset).take(limit).toList();
+    };
   }
 
   /// Chinese, Japanese and Korean have no spaces, so words cannot be indexed.

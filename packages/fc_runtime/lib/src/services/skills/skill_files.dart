@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../kernel/refuse.dart';
 import '../shared/atomic_file.dart';
-import '../shared/refuse.dart';
 import '../shared/threat_scan.dart';
 import 'bundled/bundled_skills.dart';
 import 'skill_document.dart';
@@ -24,7 +24,8 @@ String readSkillText(StoredSkill skill, String? file) {
   }
   final bytes = directory == null
       ? null
-      : readRegularFile(skillFilePath(directory, file));
+      // Models write `./references/x.md` too, which reading can allow.
+      : readRegularFile(skillFilePath(directory, p.posix.normalize(file)));
   if (bytes == null) {
     throw notFound('file', 'The skill "${skill.name}" has no file "$file".');
   }
@@ -36,19 +37,29 @@ String readSkillText(StoredSkill skill, String? file) {
 
 /// The absolute path of [file], which must stay inside [directory] also when
 /// links are followed.
+///
+/// [file] names each directory once: `references/../SKILL.md` would pass for a
+/// supporting file and be the skill itself.
 String skillFilePath(String directory, String file) {
-  final path = p.normalize(p.join(directory, file));
-  final parent = Directory(p.dirname(path));
   if (p.isAbsolute(file) ||
-      !p.isWithin(directory, path) ||
-      parent.existsSync() &&
-          !_isSameOrWithin(
-            Directory(directory).resolveSymbolicLinksSync(),
-            parent.resolveSymbolicLinksSync(),
-          )) {
-    throw invalid('file', '"$file" is outside the skill.');
+      file.split('/').any((part) => const {'', '.', '..'}.contains(part))) {
+    throw invalid('file', '"$file" is not the name of a file of a skill.');
   }
-  return path;
+  final path = p.join(directory, file);
+  // What does not exist yet is created below the nearest directory that does.
+  var existing = p.dirname(path);
+  while (FileSystemEntity.typeSync(existing, followLinks: false) ==
+      FileSystemEntityType.notFound) {
+    existing = p.dirname(existing);
+  }
+  try {
+    final root = Directory(directory).resolveSymbolicLinksSync();
+    final real = Directory(existing).resolveSymbolicLinksSync();
+    if (_isSameOrWithin(root, real)) return path;
+  } on FileSystemException {
+    // A broken link, or a file where a directory is expected.
+  }
+  throw invalid('file', '"$file" is outside the skill.');
 }
 
 bool _isSameOrWithin(String parent, String child) =>

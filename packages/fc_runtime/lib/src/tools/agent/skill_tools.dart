@@ -21,11 +21,6 @@ const Set<Surface> _surfaces = {
   Surface.subagent,
 };
 
-SkillEditor _editorOf(Kernel kernel) => switch (kernel.skills) {
-  final SkillEditor editor => editor,
-  _ => throw const ToolFailure('Skills are not available here.'),
-};
-
 /// `skill_view`: the text of a skill, when a task calls for it.
 final class SkillViewTool extends Tool implements PagesItsResults {
   SkillViewTool(this._kernel, this._states);
@@ -60,7 +55,7 @@ final class SkillViewTool extends Tool implements PagesItsResults {
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
-    final editor = _editorOf(_kernel);
+    final editor = _kernel.skills;
     final name = arguments.requireStr('name').trim();
     final skill = editor.find(context.agentId, name);
     if (skill == null) {
@@ -86,7 +81,7 @@ final class SkillViewTool extends Tool implements PagesItsResults {
     );
     _states.of(context.sessionId).viewedSkills.add(name);
     final others = file == null ? skill.files : const <String>[];
-    final warnings = editor.warningsOf(context.agentId, name);
+    final warnings = skill.warnings;
     return ToolResult(
       text: [
         middleCut(content, 100000),
@@ -210,22 +205,33 @@ final class SkillManageTool extends Tool implements OwnerOnly {
 
   @override
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: [
-      for (final item in arguments.objects('operations'))
-        '${item.str('action')} ${item.str('name')}'
-            '${item.text('file_path') == null ? '' : '/${item.str('file_path')}'}',
-    ].join('\n'),
+    action: arguments.objects('operations').map(_shown).join('\n'),
     explanation: 'Changes the skills of the agent.',
     scope: 'skills',
     scopeLabel: 'changing its skills',
   );
+
+  static String _shown(JsonMap operation) => [
+    oneLine(
+      [
+        operation.str('action') ?? '',
+        [operation.str('name') ?? '', ?operation.text('file_path')].join('/'),
+      ].join(' '),
+      300,
+    ),
+    for (final key in const [
+      'old_string', 'new_string', 'content', 'file_content', //
+    ])
+      if (operation.text(key) case final text?)
+        '$key:\n${middleCut(text, 2000)}',
+  ].join('\n');
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     final operations = arguments.objects('operations');
     if (operations.isEmpty) throw const ToolFailure('There are no operations.');
     final batch = _SkillBatch(
-      _editorOf(_kernel),
+      _kernel.skills,
       _kernel,
       context.agentId,
       _states.of(context.sessionId).viewedSkills,

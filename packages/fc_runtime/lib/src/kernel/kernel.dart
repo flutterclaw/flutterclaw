@@ -8,6 +8,8 @@ import '../api/channel.dart';
 import '../api/event.dart';
 import '../api/host.dart';
 import '../api/runtime.dart';
+import '../services/memory/memory_editor.dart';
+import '../services/skills/skill_editor.dart';
 import '../store/state_store.dart';
 import 'event_bus.dart';
 import 'ports.dart';
@@ -31,6 +33,9 @@ final class Kernel {
   final RuntimeIdentity identity;
   final StateStore store;
   final HostServices host;
+
+  /// For servers the runtime itself talks to, such as the skill hub. Requests a
+  /// model can steer go through the guarded client of the tools.
   final Client http;
   final Clock clock;
   final Random random;
@@ -49,8 +54,8 @@ final class Kernel {
   late final ModelService models;
   late final CommandService commands;
   late final CronService cron;
-  late final SkillService skills;
-  late final MemoryService memory;
+  late final SkillEditor skills;
+  late final MemoryEditor memory;
   late final ToolService tools;
   late final McpService mcp;
   late final ConfigService config;
@@ -78,6 +83,18 @@ final class Kernel {
         final T value => value,
         _ => fallback,
       };
+
+  /// Announces that a list changed which all agents share. Such an event carries
+  /// the id of the default agent.
+  void changedForAll(Catalog catalog) =>
+      changed(catalog, agentId: agents.defaultAgent.id);
+
+  /// Announces to every agent that its tools changed.
+  void toolsChanged() {
+    for (final agent in agents.all) {
+      changed(Catalog.tools, agentId: agent.id);
+    }
+  }
 
   /// Announces that a list changed.
   void changed(Catalog catalog, {required String agentId, String? sessionId}) =>

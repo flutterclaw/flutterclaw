@@ -155,11 +155,7 @@ ${lines.join('\n')}
         .where((skill) => skill.name == name && skill.record.isEnabled)
         .firstOrNull;
     if (skill == null) return null;
-    SkillStateFile(root).update(
-      name,
-      (record) =>
-          record.copyWith(uses: record.uses + 1, lastUsedAt: _kernel.now),
-    );
+    SkillStateFile(root).countUse(name, at: _kernel.now);
     return skillForPrompt(skill);
   }
 

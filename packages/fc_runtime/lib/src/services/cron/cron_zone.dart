@@ -17,7 +17,8 @@ bool rescheduleForZone(Kernel kernel) {
   final cron = kernel.store.cron;
   kernel.store.transaction(() {
     meta.write(_zoneKey, zone);
-    if (known == null) return;
+    // A zone the phone tells for the first time counts as well: what was
+    // planned before was planned in UTC.
     for (final job in cron.jobs()) {
       final next = job.nextRunAt;
       // What is due already stays due.
@@ -37,5 +38,5 @@ bool rescheduleForZone(Kernel kernel) {
       }
     }
   });
-  return known != null;
+  return true;
 }

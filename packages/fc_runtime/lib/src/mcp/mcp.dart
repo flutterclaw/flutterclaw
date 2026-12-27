@@ -8,7 +8,7 @@ import '../api/event.dart';
 import '../api/runtime.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
-import '../services/shared/refuse.dart';
+import '../kernel/refuse.dart';
 import '../tools/net/address_guard.dart';
 import '../tools/net/safe_http.dart';
 import 'mcp_catalog.dart';
@@ -18,7 +18,7 @@ import 'mcp_protocol.dart';
 import 'mcp_settings.dart';
 import 'mcp_tool.dart';
 
-final Logger _log = Logger('fc_runtime.mcp');
+final Logger _log = Logger('fc.mcp');
 
 /// Where the tool registry gets the tools of MCP servers from.
 abstract interface class McpToolSource {
@@ -126,8 +126,12 @@ final class LocalMcp implements McpService, McpToolSource {
       await _settings.forgetCredential(name);
     }
     await _unlink(name);
-    if (server.isEnabled) await _refreshQuietly(name);
-    _announce();
+    // Connecting announces the new state itself.
+    if (server.isEnabled) {
+      await _refreshQuietly(name);
+    } else {
+      _kernel.toolsChanged();
+    }
     return _view(
       _settings.find(name) ?? (throw notFound('name', 'No server "$name".')),
     );
@@ -149,7 +153,7 @@ final class LocalMcp implements McpService, McpToolSource {
         _kernel.store.rules.remove(rule.id);
       }
     }
-    _announce();
+    _kernel.toolsChanged();
   }
 
   @override
@@ -158,7 +162,6 @@ final class LocalMcp implements McpService, McpToolSource {
     if (server == null) throw notFound('name', 'No server "$name".');
     await _unlink(name);
     if (server.isEnabled) await _refreshQuietly(name);
-    _announce();
     return _view(server);
   }
 
@@ -302,8 +305,9 @@ final class LocalMcp implements McpService, McpToolSource {
       if (!identical(_links[server.name], link)) return;
       link.failures = 0;
       final isChanged = _catalog.save(server.name, stored);
-      _setState(link, McpConnectionState.ready);
-      if (isChanged) _announce();
+      if (!_setState(link, McpConnectionState.ready) && isChanged) {
+        _kernel.toolsChanged();
+      }
     } on McpLoginRequired catch (error) {
       link.failed(_kernel.now);
       _setState(link, McpConnectionState.needsLogin, error: error.message);
@@ -327,8 +331,9 @@ final class LocalMcp implements McpService, McpToolSource {
       }, cancel: _life);
       for (final json in result.objects('tools')) {
         final tool = McpToolDefinition(json);
-        final hasValidHeaders = headerParameters(tool.schema) != null;
-        if (tool.name.isEmpty || !hasValidHeaders || !seen.add(tool.name)) {
+        if (!tool.isUsable ||
+            headerParameters(tool.schema) == null ||
+            !seen.add(tool.name)) {
           _log.info('${server.name} offers a tool that cannot be used');
           continue;
         }
@@ -386,17 +391,20 @@ final class LocalMcp implements McpService, McpToolSource {
     }
   }
 
-  void _setState(_Link link, McpConnectionState state, {String? error}) {
-    if (link.state == state && link.error == error) return;
+  /// Returns whether clients were told. They are not when a connection that is
+  /// being checked again turns out as it was before.
+  bool _setState(_Link link, McpConnectionState state, {String? error}) {
     link
       ..state = state
       ..error = error;
-  }
-
-  void _announce() {
-    for (final agent in _kernel.agents.all) {
-      _kernel.changed(Catalog.tools, agentId: agent.id);
+    if (state == McpConnectionState.connecting ||
+        _life.isCancelled ||
+        link.shown == (state, error)) {
+      return false;
     }
+    link.shown = (state, error);
+    _kernel.toolsChanged();
+    return true;
   }
 
   // Configuration
@@ -425,6 +433,9 @@ final class _Link {
   final McpConnection connection;
   McpConnectionState state = McpConnectionState.off;
   String? error;
+
+  /// What clients were told last.
+  (McpConnectionState, String?) shown = (McpConnectionState.off, null);
 
   /// The listing under way.
   Future<void>? refresh;

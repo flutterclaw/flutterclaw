@@ -4,11 +4,30 @@ import '../api/prompt.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
+import '../store/state_store.dart';
 import 'texts.dart';
 import 'turn_end.dart';
 import 'turn_trace.dart';
 
 final Logger _log = Logger('fc.engine.recovery');
+
+/// The result of a call that was running when the process ended, or that nobody
+/// has heard of since.
+MessageDraft lostResult(
+  Kernel kernel, {
+  required String callId,
+  required String toolName,
+  required String? turnId,
+}) => MessageDraft(
+  role: 'tool',
+  at: kernel.now,
+  text: ToolNote.lost(toolName),
+  toolCallId: callId,
+  toolName: toolName,
+  isError: true,
+  effect: ToolEffect.unknown,
+  turnId: turnId,
+);
 
 /// Decides about the turns an earlier process was running when it ended.
 ///
@@ -22,12 +41,25 @@ final class Recovery {
 
   final Kernel _kernel;
 
+  /// Decides about all of them. Throws when the store cannot be written; the
+  /// next start decides then.
   void run() {
     final orphans = _kernel.store.admissions.orphans(
       epoch: _kernel.identity.authorityEpoch,
     );
     for (final orphan in orphans) {
-      _kernel.store.transaction(() => _decide(orphan));
+      try {
+        _kernel.store.transaction(() => _decide(orphan));
+      } on Object catch (error, stack) {
+        if (StateStore.isTemporary(error)) rethrow;
+        // One damaged conversation must not keep the app from starting.
+        _log.severe('A cut-off turn cannot be read', error, stack);
+        _kernel.store.admissions.settle(
+          orphan.id,
+          AdmissionOutcome.failed,
+          now: _kernel.now,
+        );
+      }
     }
     if (orphans.isNotEmpty) {
       _log.info('${orphans.length} turns were cut off by the last shutdown');
@@ -71,6 +103,32 @@ final class Recovery {
           countsAsCrash: false,
         );
       });
+
+  /// Ends the turns of a session that were cut off and wait to go on, or for
+  /// the user's decision, if any of their messages is [fromMessageId] or a later
+  /// one. Call it before those messages are taken away: a turn that went on
+  /// without them would do again what it did already. Returns how many there
+  /// were.
+  int abandon(String sessionId, {int fromMessageId = 0}) {
+    final store = _kernel.store;
+    var ended = 0;
+    for (final admission in store.admissions.open(sessionId)) {
+      final turnId = store.admissions.turnIdOf(admission.id);
+      if (turnId == null) continue;
+      final isTouched = store.messages
+          .ofTurn(sessionId, turnId)
+          .any(
+            (row) =>
+                row.message.id >= fromMessageId &&
+                // A summary is newer than the messages around it.
+                row.message.displayKind != DisplayKind.compaction,
+          );
+      if (!isTouched) continue;
+      end(admission, isExplained: false);
+      ended++;
+    }
+    return ended;
+  }
 
   /// Ends a turn that will not continue. What it had written stays visible, and
   /// with [isExplained] a note offers to go on.
@@ -133,14 +191,10 @@ final class Recovery {
       if (call.hasEffects) {
         store.messages.append(
           admission.sessionId,
-          MessageDraft(
-            role: 'tool',
-            at: _kernel.now,
-            text: ToolNote.lost(call.toolName),
-            toolCallId: call.callId,
+          lostResult(
+            _kernel,
+            callId: call.callId,
             toolName: call.toolName,
-            isError: true,
-            effect: ToolEffect.unknown,
             turnId: turnId,
           ),
         );

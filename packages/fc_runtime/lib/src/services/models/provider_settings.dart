@@ -2,7 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
 import '../../kernel/kernel.dart';
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 
 const Map<String, WireFormat> wireNames = {
   'openai_chat': WireFormat.openAiChat,
@@ -27,6 +27,9 @@ final class ProviderSettings {
       if (asJsonMap(entry.value)?.boolean('enabled') ?? true) entry.key,
   ];
 
+  /// Whether the configuration mentions [id], usable or not.
+  bool isStored(String id) => _all.containsKey(id);
+
   ProviderInfo? known(String id) => _kernel.llm.knownProviders
       .where((provider) => provider.id == id)
       .firstOrNull;
@@ -37,7 +40,9 @@ final class ProviderSettings {
       addedIds.contains(id) ? configFor(id) : null;
 
   /// What requests to [id] use. [baseUrl] and [name] are values the user is
-  /// about to save.
+  /// about to save. Null also for plain http to a server on the internet: the
+  /// configuration can be written without the check of [checkedAddress], and a
+  /// key saved for that host must not travel in the clear.
   ProviderConfig? configFor(String id, {Uri? baseUrl, String? name}) {
     final stored = _all.object(id) ?? const {};
     final info = known(id);
@@ -48,7 +53,7 @@ final class ProviderSettings {
           null => null,
         } ??
         info?.baseUrl;
-    if (url == null) return null;
+    if (url == null || url.isScheme('http') && !isHomeAddress(url)) return null;
     final isLocal = (info?.isLocal ?? false) || isHomeAddress(url);
     return ProviderConfig(
       id: id,
@@ -107,6 +112,8 @@ final class ProviderSettings {
           // Carrier range, which Tailscale uses for its devices.
           a == 100 && b >= 64 && b < 128;
     }
+    // A bare number is an IPv4 address in disguise, not the name of a machine.
+    if (RegExp(r'^(?:\d+|0x[0-9a-f]+)$').hasMatch(host)) return false;
     return !host.contains('.') ||
         const [
           '.local',

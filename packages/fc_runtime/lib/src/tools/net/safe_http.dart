@@ -250,6 +250,7 @@ final class SafeHttp {
         wasSent: request != null,
       );
     } on Exception {
+      request?.abort();
       cancel.throwIfCancelled();
       throw SafeHttpException(
         '${_shown(url)} closed the connection or sent an invalid answer.',
@@ -359,11 +360,16 @@ final class SafeHttp {
     final checked = <String, String>{};
     headers.forEach((name, value) {
       final key = name.toLowerCase();
-      if (!_headerName.hasMatch(key) ||
-          _managedHeaders.contains(key) ||
-          value.contains(_lineBreak)) {
+      if (!_headerName.hasMatch(key) || _managedHeaders.contains(key)) {
         throw SafeHttpException(
           'The header "$name" cannot be set.',
+          wasSent: false,
+        );
+      }
+      if (!_headerValue.hasMatch(value)) {
+        throw SafeHttpException(
+          'The header "$key" has characters that headers cannot have. Only '
+          'plain ASCII is possible.',
           wasSent: false,
         );
       }
@@ -373,7 +379,7 @@ final class SafeHttp {
   }
 
   static final RegExp _headerName = RegExp(r"^[a-z0-9!#$%&'*+.^_`|~-]+$");
-  static final RegExp _lineBreak = RegExp('[\r\n\u0000]');
+  static final RegExp _headerValue = RegExp(r'^[\t\x20-\x7e]*$');
   static const Set<String> _managedHeaders = {
     'host',
     'content-length',

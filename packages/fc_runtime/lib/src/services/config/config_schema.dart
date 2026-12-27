@@ -249,6 +249,14 @@ const JsonMap configSchema = {
           'description': 'What web_search asks.',
           'default': 'auto',
         },
+        'searxng_url': {
+          'type': 'string',
+          'title': 'Address of SearXNG',
+          'description': 'Your own search server, for web_search.',
+          'pattern': r'^https?://[^\s@?#]+$',
+          'patternDescription':
+              'must be an http or https address without a password',
+        },
       },
     },
     'skills': {
@@ -302,7 +310,8 @@ const JsonMap configSchema = {
           'agents': {
             'type': 'array',
             'title': 'Agents that may use it',
-            'description': 'Ids of agents. Empty means all of them.',
+            'description':
+                'Ids of agents. Without this setting all of them may.',
             'items': {'type': 'string'},
           },
         },
@@ -320,6 +329,75 @@ const JsonMap configSchema = {
             'type': 'boolean',
             'title': 'Enabled',
             'description': 'Turning it off keeps the settings.',
+          },
+          'agent': {
+            'type': 'string',
+            'title': 'Agent',
+            'description':
+                'Id of the agent that answers. Without one, the default agent '
+                'does.',
+          },
+          'dm_policy': {
+            'type': 'string',
+            'title': 'Direct messages',
+            'description':
+                'ask lets you decide about each new sender, allowlist answers '
+                'only the senders you listed, off answers nobody.',
+            'enum': ['ask', 'allowlist', 'off'],
+          },
+          'allow_from': {
+            ..._senders,
+            'title': 'People who may write',
+            'description': 'Ids of senders on this channel.',
+          },
+          'owners': {
+            ..._senders,
+            'title': 'Your own accounts',
+            'description':
+                'Ids of senders that are you. Only they can approve actions '
+                'from a chat.',
+          },
+          'groups': {
+            'type': 'object',
+            'title': 'Groups',
+            'description':
+                'Groups the agent reads, by chat id. It ignores all others.',
+            'additionalProperties': {
+              'type': 'object',
+              'properties': {
+                'enabled': {
+                  'type': 'boolean',
+                  'title': 'Enabled',
+                  'description': 'Turning it off keeps the settings.',
+                },
+                'require_mention': {
+                  'type': 'boolean',
+                  'title': 'Only when addressed',
+                  'description':
+                      'The agent reads only messages that mention or answer '
+                      'it. This is so unless you turn it off.',
+                },
+                'allow_from': {
+                  ..._senders,
+                  'title': 'People who may write',
+                  'description':
+                      'Ids of senders in this group. Empty means everybody in '
+                      'it.',
+                },
+                'agent': {
+                  'type': 'string',
+                  'title': 'Agent',
+                  'description':
+                      'Id of the agent for this group. Without one, the agent '
+                      'of the channel answers.',
+                },
+              },
+            },
+          },
+          'show_progress': {
+            'type': 'boolean',
+            'title': 'Show progress',
+            'description': 'Says in the chat what the agent is doing.',
           },
         },
       },
@@ -354,6 +432,24 @@ const JsonMap configSchema = {
           'title': 'Port for OpenClaw clients',
           'description': 'Clients expect 18789.',
           'default': 18789,
+        },
+        'allowed_hosts': {
+          'type': 'array',
+          'title': 'Names of this phone',
+          'description':
+              'Host names under which clients reach the phone, besides its '
+              'addresses, *.local and *.ts.net.',
+          'items': {'type': 'string'},
+          'default': <Object?>[],
+        },
+        'allowed_origins': {
+          'type': 'array',
+          'title': 'Web pages that may connect',
+          'description':
+              'Origins such as https://chat.example.com. Pages from elsewhere '
+              'are refused.',
+          'items': {'type': 'string'},
+          'default': <Object?>[],
         },
         'peer_api': {
           'type': 'boolean',
@@ -394,6 +490,11 @@ const JsonMap _idSchema = {
   'pattern': r'^[a-z0-9][a-z0-9_-]{0,63}$',
   'patternDescription':
       'may only contain lowercase letters, digits, - and _ in its name',
+};
+
+const JsonMap _senders = {
+  'type': 'array',
+  'items': {'type': 'string'},
 };
 
 const JsonMap _port = {'type': 'integer', 'minimum': 1024, 'maximum': 65535};

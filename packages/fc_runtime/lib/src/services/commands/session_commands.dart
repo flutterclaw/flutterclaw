@@ -132,14 +132,21 @@ List<MessageRecord> _userMessages(CommandCall call) => call.kernel.sessions
 Future<CommandOutcome> _retry(CommandCall call) async {
   final last = _userMessages(call).firstOrNull;
   if (last == null) return commandError('There is no message to ask again.');
-  if (last.media.isNotEmpty) {
-    // A command can only return text; going on would lose the files.
-    return commandError(
-      'The last message has attachments. Send it again instead.',
-    );
-  }
   await call.mutate(RewindSession(last.id));
-  return CommandPrompt(last.text, notice: 'Asking again.');
+  return CommandPrompt(
+    last.text,
+    display: last.displayText,
+    notice: 'Asking again.',
+    attachments: [
+      for (final (index, file) in last.media.indexed)
+        Attachment(
+          id: 'message:${last.id}:$index',
+          name: file.name ?? 'file',
+          mimeType: file.mimeType,
+          blob: file.blob,
+        ),
+    ],
+  );
 }
 
 Future<CommandOutcome> _undo(CommandCall call) async {

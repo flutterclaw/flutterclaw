@@ -98,13 +98,15 @@ abstract interface class ClawRuntime {
   /// Null until [attachChannels].
   ChannelHub? get channels;
 
+  /// Call it once, when the channels are set up. Messages that wait are sent.
   void attachChannels(ChannelHub hub);
 
   /// The platform this runtime runs on.
   HostServices get host;
 
   /// Stops taking new work, waits up to [grace] for the running turns, stops
-  /// the rest and closes the database.
+  /// the rest and closes the database. Nothing may be asked of the runtime
+  /// afterwards. Further calls wait for the first one.
   Future<void> close({Duration grace = const Duration(seconds: 3)});
 }
 
@@ -198,6 +200,8 @@ abstract interface class PromptService {
 
   Admission? find(String admissionId);
 
+  /// What [by] sent to a session under [submissionId]. A prompt that moved on
+  /// with a reset is found under the session it was sent to as well.
   Admission? findSubmission({
     required String sessionId,
     required String submissionId,
@@ -288,7 +292,9 @@ abstract interface class ModelService {
   Future<List<ModelInfo>> modelsOf(String providerId, {bool refresh = false});
 
   /// Checks a key against the provider and stores it in the keychain. Throws an
-  /// `LlmException` when the provider rejects it.
+  /// `LlmException` when the provider rejects it. What else a provider needs,
+  /// such as the region of Bedrock, is set in the configuration before, under
+  /// `providers.<id>`.
   Future<ProviderView> connect(
     String providerId, {
     String? apiKey,
@@ -299,7 +305,9 @@ abstract interface class ModelService {
   Future<ProviderLogin> startLogin(String providerId);
 
   /// Completes when the user finished in the browser. [redirect] is the URL the
-  /// browser returned to, for logins with a `redirectScheme`.
+  /// browser returned to, for logins with a `redirectScheme`. For the others,
+  /// call it as soon as the browser is open and keep the app alive meanwhile:
+  /// the browser returns to an address on this phone that is served only then.
   Future<ProviderView> finishLogin(String loginId, {Uri? redirect});
 
   Future<void> cancelLogin(String loginId);
@@ -308,13 +316,18 @@ abstract interface class ModelService {
 }
 
 abstract interface class CommandService {
-  List<CommandInfo> commandsFor(Principal principal);
+  /// Commands [principal] can use, the skills of [agentId] included. Without an
+  /// agent, the skills of all of them.
+  List<CommandInfo> commandsFor(Principal principal, {String? agentId});
 
-  /// Runs a line that starts with a slash.
+  /// Runs a line that starts with a slash. A repeated call of the same principal
+  /// with the same [requestId] gets the first outcome again and has no other
+  /// effect, for as long as the process lives.
   Future<CommandOutcome> run(
     String sessionId,
     String line, {
     required Principal by,
+    String? requestId,
   });
 }
 

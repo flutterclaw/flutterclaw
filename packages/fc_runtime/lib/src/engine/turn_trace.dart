@@ -7,6 +7,7 @@ import 'texts.dart';
 final class TurnTrace {
   TurnTrace(List<HistoryRow> rows)
     : userMessageId = _userMessageOf(rows),
+      latestUserRowId = _latestUserRowOf(rows),
       segments = rows.where(_isSegment).length,
       modelCalls = rows
           .where(
@@ -15,9 +16,14 @@ final class TurnTrace {
           )
           .length,
       openCalls = _openCallsOf(rows),
+      isRequestInSight = rows.any(_quotesRequest),
       _pieces = _piecesOf(rows);
 
   final int? userMessageId;
+
+  /// The last thing the turn told the model in the role of the user: the request
+  /// itself, a note or a reminder.
+  final int? latestUserRowId;
 
   /// Number of text segments that are complete.
   final int segments;
@@ -25,6 +31,11 @@ final class TurnTrace {
 
   /// Calls of the latest answer that have no result.
   final List<ToolCallPart> openCalls;
+
+  /// Whether the model still reads the request the turn answers: as the message
+  /// it was, or in a summary the turn made. The user can compact a conversation
+  /// while a turn waits to go on.
+  final bool isRequestInSight;
   final List<HistoryRow> _pieces;
 
   /// The answer that was being written in pieces, as far as it got.
@@ -46,6 +57,23 @@ final class TurnTrace {
     return null;
   }
 
+  /// By its number and not by its place: a summary stands before the messages it
+  /// was made after.
+  static int? _latestUserRowOf(List<HistoryRow> rows) {
+    int? latest;
+    for (final row in rows) {
+      final id = row.message.id;
+      if (row.message.role == 'user' && id > (latest ?? 0)) latest = id;
+    }
+    return latest;
+  }
+
+  static bool _quotesRequest(HistoryRow row) =>
+      row.message.isActive &&
+      row.message.role == 'user' &&
+      (row.message.submissionId != null ||
+          row.message.displayKind == DisplayKind.compaction);
+
   static bool _isSegment(HistoryRow row) =>
       row.message.role == 'assistant' &&
       (row.message.text.isNotEmpty || row.message.reasoning != null) &&
@@ -54,7 +82,8 @@ final class TurnTrace {
 
   static List<ToolCallPart> _openCallsOf(List<HistoryRow> rows) {
     final last = rows.lastIndexWhere((row) => row.message.toolCalls.isNotEmpty);
-    if (last < 0) return const [];
+    // The model would not see the result of a call that a summary has replaced.
+    if (last < 0 || !rows[last].message.isActive) return const [];
     final answered = {
       for (final row in rows.skip(last + 1)) ?row.message.toolCallId,
     };

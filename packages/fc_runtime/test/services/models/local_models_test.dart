@@ -6,6 +6,7 @@ import 'package:fc_llm/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
 import 'package:fc_runtime/src/services/models/credential_vault.dart';
+import 'package:fc_runtime/src/services/models/provider_settings.dart';
 import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 
@@ -147,6 +148,59 @@ void main() {
       for (var i = 0; i < 10; i++) f.models.connect('fake', apiKey: 'key$i'),
     ]);
     expect(await secrets('fake'), hasLength(11));
+  });
+
+  test('a key is not sent without encryption to another server', () async {
+    await f.models.connect('fake', apiKey: _key);
+    final host = f.models.provider('fake')!.baseUrl.host;
+    await f.config.patch({
+      'providers': {
+        'fake': {'base_url': 'http://$host/v1'},
+      },
+    });
+    expect(f.models.provider('fake'), isNull);
+    // The same address with https is fine again.
+    await f.config.patch({
+      'providers': {
+        'fake': {'base_url': 'https://$host/v1'},
+      },
+    });
+    expect(await secrets('fake'), [_key]);
+  });
+
+  test('only addresses at home may do without encryption', () {
+    bool isHome(String host) =>
+        ProviderSettings.isHomeAddress(Uri.parse('http://$host/'));
+    for (final host in ['localhost', '192.168.1.4', 'nas', 'pc.local']) {
+      expect(isHome(host), isTrue, reason: host);
+    }
+    // A number without dots is the address 8.8.8.8.
+    for (final host in ['134744072', '0x08080808', 'example.com', '8.8.8.8']) {
+      expect(isHome(host), isFalse, reason: host);
+    }
+  });
+
+  test('a provider that was turned off can still be removed', () async {
+    await f.models.connect('fake', apiKey: _key);
+    await f.config.patch({
+      'providers': {
+        'fake': {'enabled': false},
+      },
+    });
+    await f.models.disconnect('fake');
+    expect(f.host.secrets.values, isEmpty);
+    expect(f.config.value('providers.fake'), isNull);
+  });
+
+  test('a token renewed while disconnecting does not come back', () async {
+    await f.models.connect('fake', apiKey: _key);
+    final credential = (await f.models.credentialsFor(
+      f.models.provider('fake')!,
+    )).single;
+    final removing = f.models.disconnect('fake');
+    final saving = f.models.save(credential);
+    await Future.wait([removing, saving]);
+    expect(f.host.secrets.values, isEmpty);
   });
 
   group('signing in', () {

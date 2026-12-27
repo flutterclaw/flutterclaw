@@ -5,6 +5,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/store/message_store.dart';
 import 'package:fc_runtime/src/store/state_store.dart';
+import 'package:fc_runtime/src/store/stored_replay.dart';
 import 'package:test/test.dart';
 
 final DateTime _t0 = DateTime.utc(2027, 1, 4, 9);
@@ -65,6 +66,32 @@ void main() {
 
   Matcher refuses(RefusalReason reason) =>
       throwsA(isA<RuntimeRefusal>().having((e) => e.reason, 'reason', reason));
+
+  test('a transaction that SQLite gave up stores nothing more', () {
+    // This is what it does by itself when the phone is full.
+    store.execute(
+      'CREATE TRIGGER full BEFORE INSERT ON sessions '
+      "BEGIN SELECT RAISE(ROLLBACK, 'full'); END",
+    );
+    expect(
+      () => store.transaction(() {
+        store.meta.write('first', '1');
+        try {
+          newSession('a');
+        } on Exception {
+          // The caller believes it can go on.
+        }
+        store.meta.write('second', '2');
+      }),
+      throwsA(anything),
+    );
+    expect(store.meta.read('first'), isNull);
+    expect(store.meta.read('second'), isNull);
+    store
+      ..execute('DROP TRIGGER full')
+      ..transaction(() => newSession('a'));
+    expect(store.sessions.find('a'), isNotNull);
+  });
 
   group('sessions', () {
     test('a repeated request returns the first session', () {
@@ -171,6 +198,55 @@ void main() {
       expect(store.messages.search('forget'), isEmpty);
     });
 
+    test('a branch of a subagent is a chat of its own', () {
+      newSession('a');
+      newSession('sub', source: SessionSource.subagent, parentId: 'a');
+      store.sessions.fork('sub', newId: 'branch', now: _at(1));
+      expect(store.sessions.require('branch').source, SessionSource.app);
+      expect(
+        store.sessions.list(const SessionQuery()).sessions.map((s) => s.id),
+        ['branch', 'a'],
+      );
+      expect(store.sessions.delete('a'), ['a', 'sub']);
+      expect(store.sessions.find('branch'), isNotNull);
+    });
+
+    test('frozen prompts are kept as long as a session uses them', () {
+      newSession('a');
+      void freeze(String text) => store.sessions.freeze(
+        'a',
+        system: SystemPrompt(stable: text),
+        toolNames: const [],
+        hash: text,
+      );
+      freeze('old');
+      freeze('new');
+      store.prune(_at(1));
+      expect(store.sessions.prunePrompts(), 0, reason: 'done by prune');
+      expect(store.sessions.frame('a').system!.stable, 'new');
+      store.sessions.delete('a');
+      expect(store.sessions.prunePrompts(), 1);
+    });
+
+    test('a request id cannot be used for other rights', () {
+      SessionRecord create(List<String> toolsets) => store.sessions
+          .create(
+            NewSession(requestId: 'r', toolsets: toolsets),
+            id: 'x${toolsets.length}',
+            agentId: 'main',
+            workspace: '/w',
+            principalId: 'owner',
+            now: _t0,
+          )
+          .session;
+      create(const ['web']);
+      expect(create(const ['web']).id, 'x1');
+      expect(
+        () => create(const ['web', 'files']),
+        refuses(RefusalReason.admissionConflict),
+      );
+    });
+
     test('keeps the frozen prompt until it is unfrozen', () {
       newSession('a');
       expect(store.sessions.frame('a').system, isNull);
@@ -240,12 +316,34 @@ void main() {
             ToolCallPart(id: 'c1', name: 'camera', argumentsJson: '{"a": 1 }'),
           ],
           reasoning: 'hm',
-          replay: const ReplayState(
-            format: 'anthropic_messages',
-            host: 'api.anthropic.com',
-            model: 'm',
-            items: [
-              {'type': 'thinking', 'signature': 's'},
+          replay: StoredReplay.of(
+            const LlmMessage(
+              LlmRole.assistant,
+              [
+                TextPart('Look'),
+                ToolCallPart(
+                  id: 'c1',
+                  name: 'camera',
+                  argumentsJson: '{"a": 1 }',
+                ),
+                TextPart('ing.'),
+              ],
+              replay: ReplayState(
+                format: 'anthropic_messages',
+                host: 'api.anthropic.com',
+                model: 'm',
+                items: [
+                  {'type': 'thinking', 'signature': 's'},
+                ],
+              ),
+            ),
+            text: 'Looking.',
+            calls: const [
+              ToolCallPart(
+                id: 'c1',
+                name: 'camera',
+                argumentsJson: '{"a": 1 }',
+              ),
             ],
           ),
           usage: const LlmUsage(input: 3, output: 4, calls: 1),
@@ -256,7 +354,13 @@ void main() {
       expect(row.message.media.single.blob.path, '/data/media/ab/abcd');
       expect(row.message.toolCalls.single.argumentsJson, '{"a": 1 }');
       expect(row.message.usage!.output, 4);
-      expect(row.replay!.items.single['signature'], 's');
+      expect(row.replay!.state.items.single['signature'], 's');
+      expect(
+        row.replay!.piecesOf(row.modelText, row.message.toolCalls),
+        hasLength(3),
+      );
+      expect(row.replay!.piecesOf('Looking', row.message.toolCalls), isNull);
+      expect(row.replay!.piecesOf(row.modelText, const []), isNull);
       expect(row.modelText, 'Looking.');
       expect(row.turnId, 't1');
     });
@@ -420,7 +524,7 @@ void main() {
     test('follows edits', () {
       newSession('a');
       final id = say('a', 'assistant', 'the first draft');
-      store.messages.rewrite(id, text: 'the final version');
+      store.messages.reveal(id, text: 'the final version', apiText: 'final');
       expect(store.messages.search('draft'), isEmpty);
       expect(store.messages.search('final'), hasLength(1));
     });
@@ -481,10 +585,10 @@ void main() {
       expect(second.admission.generation, 2);
     });
 
-    test('a held queue starts nothing, and priority jumps it', () {
+    test('a held queue starts nothing, and an urgent prompt goes first', () {
       newSession('a');
       admit('a', 'p1');
-      final urgent = admit('a', 'p2');
+      admit('a', 'p2', priority: 10);
       store.sessions.update('a', {'queue_held': 1});
       expect(store.admissions.runnableSessions(), isEmpty);
       expect(
@@ -492,7 +596,6 @@ void main() {
         isNull,
       );
       store.sessions.update('a', {'queue_held': 0});
-      store.admissions.prioritize(urgent.id, 10);
       expect(
         store.admissions
             .claimNext('a', epoch: 1, turnId: 't', now: _t0)!
@@ -684,10 +787,31 @@ void main() {
 
     test('sets a damaged database aside instead of deleting it', () {
       File('${home.path}/state.db').writeAsStringSync('not a database' * 99);
+      expect(
+        () => StateStore.open(home.path),
+        throwsA(predicate(StateStore.isDamage)),
+      );
+      final aside = StateStore.setAside(home.path);
+      expect(File(aside).readAsStringSync(), startsWith('not a database'));
       final opened = StateStore.open(home.path);
-      expect(File(opened.quarantinedPath!).existsSync(), isTrue);
       expect(opened.sessions.list(const SessionQuery()).total, 0);
       opened.close();
+    });
+
+    test('a search index that lost its texts is no reason to give up the '
+        'database', () {
+      newSession('a');
+      say('a', 'user', 'needle');
+      store.execute(
+        "INSERT INTO messages_fts(messages_fts) VALUES ('delete-all')",
+      );
+      expect(
+        () => store.execute(
+          'INSERT INTO messages_fts(messages_fts, rank) '
+          "VALUES ('integrity-check', 1)",
+        ),
+        throwsA(isNot(predicate(StateStore.isDamage))),
+      );
     });
 
     test('a failed transaction leaves nothing behind', () {

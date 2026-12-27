@@ -78,12 +78,20 @@ final class WorkspaceFiles {
     Trash(p.posix.join(_paths.realRoot, trashName)).add(entity, now: now);
   });
 
+  /// Moves a file or a directory with everything in it.
   void move(String from, String to) => _explained(() {
+    if (p.posix.isWithin(from, to)) {
+      throw const ToolFailure('A directory cannot be moved into itself.');
+    }
     Directory(p.posix.dirname(to)).createSync(recursive: true);
     // Checked again, because a directory was just created.
     final target = _paths.resolve(to);
     if (exists(target)) throw const ToolFailure('The destination exists.');
-    File(from).renameSync(target);
+    // `File.renameSync` refuses directories, and the other way round.
+    final entity = typeOf(from) == FileSystemEntityType.directory
+        ? Directory(from)
+        : File(from);
+    entity.renameSync(target);
   });
 
   T _explained<T>(T Function() body) {

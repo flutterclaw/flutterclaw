@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
 import 'principal.dart';
+import 'prompt.dart';
 import 'tool.dart';
 
 /// A slash command.
@@ -48,13 +49,22 @@ final class CommandReply extends CommandOutcome {
 
 /// The command stands for a prompt, which the caller must submit.
 final class CommandPrompt extends CommandOutcome {
-  const CommandPrompt(this.text, {this.display, this.notice});
+  const CommandPrompt(
+    this.text, {
+    this.display,
+    this.notice,
+    this.attachments = const [],
+  });
 
   final String text;
 
-  /// What to show in the chat instead of [text].
+  /// What to show in the chat instead of [text]: the caller passes it on as
+  /// `PromptSubmission.displayText`.
   final String? display;
+
+  /// A line for the user, shown once and not stored.
   final String? notice;
+  final List<Attachment> attachments;
 }
 
 /// The conversation continues in another session.
@@ -88,6 +98,7 @@ final class SkillInfo {
     this.files = const [],
     this.useCount = 0,
     this.lastUsedAt,
+    this.warnings = const [],
   });
 
   final String name;
@@ -113,6 +124,10 @@ final class SkillInfo {
   final List<String> files;
   final int useCount;
   final DateTime? lastUsedAt;
+
+  /// What the check of a downloaded skill found, as sentences for the user. Such
+  /// a skill is off until the user turns it on.
+  final List<String> warnings;
 }
 
 /// A skill that can be installed.
@@ -204,7 +219,7 @@ final class McpServer {
   final Uri url;
   final bool isEnabled;
 
-  /// Agents that may use it. Null means all.
+  /// Agents that may use it. Null means all, an empty set none.
   final Set<String>? agentIds;
   final bool hasCredential;
   final McpConnectionState state;

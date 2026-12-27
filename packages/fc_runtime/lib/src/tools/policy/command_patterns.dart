@@ -33,11 +33,23 @@ Iterable<CommandFinding> riskyFindings(
     }
   }
   if (_downloadThenRun(programs)) yield _remoteCode;
+  if (programs.any((program) => program.name == unknownText) &&
+      programs.any((program) => _decoders.contains(program.name))) {
+    yield _hiddenScript;
+  }
 }
 
 const CommandFinding _remoteCode = CommandFinding(
   'remote-code',
   'runs a script from the internet',
+);
+const CommandFinding _hiddenScript = CommandFinding(
+  'hidden-script',
+  'runs a script that is encoded, so nobody can read it first',
+);
+const CommandFinding _computedScript = CommandFinding(
+  'computed-script',
+  'runs a script that is only known when it runs',
 );
 const CommandFinding _config = CommandFinding(
   'startup-files',
@@ -159,9 +171,12 @@ Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
       }
     case 'crontab':
       yield const CommandFinding('crontab', 'schedules commands');
+    case 'eval' when arguments.any(_isComputed):
+      yield _computedScript;
     default:
       if (shellNames.contains(name)) yield* _ofShell(program);
   }
+  if (_scriptRunners.hasMatch(name)) yield* _ofScriptRunner(program);
   if (_databaseClients.contains(name)) {
     final statement = [...arguments, call.input ?? ''].join(' ');
     if (_destructiveSql.hasMatch(statement) ||
@@ -172,29 +187,43 @@ Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
 }
 
 Iterable<CommandFinding> _ofShell(ShellProgram program) sync* {
-  final source = program.call.pipedFrom;
-  if (source != null) {
-    final sources = _chain(source);
-    if (sources.any(_downloaders.contains)) {
-      yield _remoteCode;
-    } else if (sources.any(_decoders.contains)) {
-      yield const CommandFinding(
-        'hidden-script',
-        'runs a script that is encoded, so nobody can read it first',
-      );
-    }
-  }
+  yield* _ofPipedScript(program.call.pipedFrom);
   final readsSubstitution = [
     ...program.arguments,
     for (final redirect in program.call.redirects) redirect.target,
-  ].any((word) => word.startsWith(unknownText));
-  if (readsSubstitution && program.operands.length <= 1) {
-    yield const CommandFinding(
-      'computed-script',
-      'runs a script that is only known when it runs',
-    );
+  ].any(_isComputed);
+  if (readsSubstitution && program.operands.length <= 1) yield _computedScript;
+}
+
+/// `python`, `node` and their like, which run a script from their input when
+/// they are given no file.
+Iterable<CommandFinding> _ofScriptRunner(ShellProgram program) sync* {
+  final arguments = program.arguments;
+  final index = arguments.indexWhere(
+    const {'-c', '-e', '-r', '--eval', '--execute'}.contains,
+  );
+  if (index >= 0) {
+    if (arguments.skip(index + 1).take(1).any(_isComputed)) {
+      yield _computedScript;
+    }
+  } else if (program.operands.every((word) => word == '-')) {
+    yield* _ofPipedScript(program.call.pipedFrom);
   }
 }
+
+/// A script that arrives through a pipe from [source].
+Iterable<CommandFinding> _ofPipedScript(ShellCall? source) sync* {
+  if (source == null) return;
+  final sources = _chain(source);
+  if (sources.any(_downloaders.contains)) {
+    yield _remoteCode;
+  } else if (sources.any(_decoders.contains) ||
+      (printedText(source)?.contains(_encodedCharacter) ?? false)) {
+    yield _hiddenScript;
+  }
+}
+
+bool _isComputed(String word) => word.startsWith(unknownText);
 
 Iterable<CommandFinding> _ofGit(ShellProgram program) sync* {
   final arguments = program.arguments;
@@ -258,6 +287,8 @@ Iterable<CommandFinding> _ofDownloader(ShellProgram program) sync* {
       : program.flags.any(
           (flag) => RegExp('^--(?:post|body|method)').hasMatch(flag),
         );
+  // An address can carry data as well.
+  if (!isUpload && text.contains(unknownText)) yield _upload;
   if (!isUpload) return;
   final source = program.call.pipedFrom;
   final readsSecret =
@@ -349,6 +380,7 @@ final RegExp _destructiveSql = RegExp(
 final RegExp _sqlDelete = RegExp(r'\bDELETE\s+FROM\b', caseSensitive: false);
 final RegExp _sqlWhere = RegExp(r'\bWHERE\b', caseSensitive: false);
 final RegExp _scriptRunners = RegExp(r'^(?:python|perl|ruby|node|php)[\d.]*$');
+final RegExp _encodedCharacter = RegExp(r'\\(?:x[0-9a-fA-F]|[0-7]{2,3}|u)');
 final RegExp _devSocket = RegExp('/dev/(?:tcp|udp)/');
 final RegExp _metadata = RegExp(
   r'(?<![\d.])(?:169\.254\.169\.254|100\.100\.100\.200)(?![\d.])'

@@ -45,6 +45,7 @@ MessageDraft userMessage(
       for (final file in prompt.attachments)
         MediaPart(mimeType: file.mimeType, blob: file.blob, name: file.name),
     ],
+    displayText: prompt.displayText,
     displayKind: prompt.isHidden ? DisplayKind.hidden : null,
     submissionId: prompt.submissionId,
     externalId: prompt.externalId,

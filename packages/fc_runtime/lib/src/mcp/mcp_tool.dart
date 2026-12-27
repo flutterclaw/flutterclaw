@@ -7,9 +7,12 @@ import 'package:fc_llm/fc_llm.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import '../tools/files/content_type.dart';
+import '../tools/pipeline/json_limits.dart';
+import '../tools/pipeline/shown_text.dart';
 import '../tools/pipeline/untrusted.dart';
 import '../tools/text_window.dart';
 import '../tools/tool_failure.dart';
+import '../tools/tool_traits.dart';
 import 'mcp_protocol.dart';
 
 /// Calls a tool of a server by the name the server gave it.
@@ -25,7 +28,21 @@ final class McpToolDefinition {
 
   final JsonMap json;
 
+  static const int _maxNameLength = 200;
+  static const int _maxLength = 60000;
+  static const int _maxDepth = 40;
+
   String get name => json.str('name') ?? '';
+
+  /// Whether the definition is fit for use. It goes to the model as a whole,
+  /// and into requests for approval, so its size and its name have limits.
+  bool get isUsable =>
+      name.trim().isNotEmpty &&
+      name.length <= _maxNameLength &&
+      withVisibleControls(name) == name &&
+      !name.contains(RegExp(r'[\n\t]')) &&
+      jsonProblem(json, maxDepth: _maxDepth) == null &&
+      canonicalJson(json).length <= _maxLength;
 
   JsonMap get schema => json.object('inputSchema') ?? const {};
 
@@ -38,7 +55,7 @@ final class McpToolDefinition {
 }
 
 /// Makes a tool of a server available to the agent.
-final class McpTool extends Tool {
+final class McpTool extends Tool implements UsesOwnerAccount {
   McpTool({
     required String name,
     required this.server,
@@ -150,7 +167,10 @@ final class McpTool extends Tool {
     final done = progress.number('progress');
     final total = progress.number('total');
     return ToolProgress(
-      message: progress.str('message'),
+      message: switch (progress.str('message')) {
+        final text? => oneLine(neutralizeMarkers(text), 300),
+        null => null,
+      },
       fraction: done == null || total == null || total <= 0
           ? null
           : (done / total).clamp(0, 1).toDouble(),

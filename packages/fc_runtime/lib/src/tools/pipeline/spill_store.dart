@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
-final Logger _log = Logger('fc_runtime.tools');
+final Logger _log = Logger('fc.tools');
 
 /// Keeps results that are too long for the model in files, for a day.
 ///
@@ -25,7 +25,6 @@ final class SpillStore {
 
   final String _directory;
   final Clock _clock;
-  DateTime? _lastCleanup;
 
   /// Stores [text] and returns the path the model can use.
   String save(
@@ -34,7 +33,6 @@ final class SpillStore {
     required String name,
     required bool isUntrusted,
   }) {
-    _cleanUp();
     final folder = Directory('$_directory/${_safe(sessionId)}')
       ..createSync(recursive: true);
     final base = _safe(name);
@@ -79,21 +77,24 @@ final class SpillStore {
     if (folder.existsSync()) folder.deleteSync(recursive: true);
   }
 
-  /// Deletes old files, at most once an hour and only while a new one is being
-  /// written, so an idle app does nothing.
-  void _cleanUp() {
-    final now = _clock.now();
-    final last = _lastCleanup;
-    if (last != null && now.difference(last) < const Duration(hours: 1)) return;
-    _lastCleanup = now;
+  /// Deletes files older than [retention] and folders that became empty.
+  void cleanUp() {
     final root = Directory(_directory);
     if (!root.existsSync()) return;
+    final now = _clock.now();
     try {
-      for (final entry in root.listSync(recursive: true, followLinks: false)) {
-        if (entry is File &&
-            now.difference(entry.statSync().modified) > retention) {
-          entry.deleteSync();
+      for (final folder in root.listSync(followLinks: false)) {
+        if (folder is! Directory) continue;
+        var isEmpty = true;
+        for (final file in folder.listSync(followLinks: false)) {
+          if (file is File &&
+              now.difference(file.statSync().modified) > retention) {
+            file.deleteSync();
+          } else {
+            isEmpty = false;
+          }
         }
+        if (isEmpty) folder.deleteSync();
       }
     } on FileSystemException catch (error) {
       _log.warning('Could not delete old tool results', error);

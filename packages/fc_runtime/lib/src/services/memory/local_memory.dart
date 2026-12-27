@@ -7,10 +7,9 @@ import 'package:path/path.dart' as p;
 
 import '../../api/agent.dart';
 import '../../api/event.dart';
-import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
+import '../../kernel/refuse.dart';
 import '../shared/atomic_file.dart';
-import '../shared/refuse.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 import 'memory_batch.dart';
@@ -23,7 +22,7 @@ final Logger _log = Logger('fc.memory');
 ///
 /// The files are read for every use and never cached: the user, the agent's
 /// file tools and a restored backup may all change them.
-final class LocalMemory implements MemoryService, MemoryEditor {
+final class LocalMemory implements MemoryEditor {
   const LocalMemory(this._kernel);
 
   final Kernel _kernel;
@@ -183,10 +182,13 @@ final class LocalMemory implements MemoryService, MemoryEditor {
   }
 
   /// Copies a file that this service would not have written this way, before
-  /// it is rewritten.
+  /// it is rewritten. An earlier copy of the same second is not overwritten.
   String _backUp(String path) {
     final stamp = _kernel.now.millisecondsSinceEpoch ~/ 1000;
-    final backup = '$path.bak.$stamp';
+    var backup = '$path.bak.$stamp';
+    for (var n = 1; File(backup).existsSync(); n++) {
+      backup = '$path.bak.$stamp.$n';
+    }
     File(path).copySync(backup);
     return backup;
   }

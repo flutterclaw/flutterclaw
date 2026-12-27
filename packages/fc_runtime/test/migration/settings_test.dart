@@ -1,0 +1,223 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/tools/policy/tool_rules.dart';
+import 'package:path/path.dart' as p;
+import 'package:test/test.dart';
+
+import 'legacy_home.dart';
+import 'realistic_home.dart';
+import 'support.dart';
+
+void main() {
+  group('settings that make no sense', () {
+    for (final (name, text) in [
+      ('empty', ''),
+      ('not JSON', '{"agent_profiles": ['),
+      ('a list', '[]'),
+      ('binary', String.fromCharCodes(List.generate(300, (i) => i % 256))),
+      ('nested', '${'[' * 100000}${']' * 100000}'),
+      (
+        'wrong types',
+        jsonEncode({
+          for (final key in [
+            'agents',
+            'model_list',
+            'channels',
+            'tools',
+            'heartbeat',
+            'gateway',
+            'agent_profiles',
+            'provider_credentials',
+            'mcp_servers',
+          ])
+            key: 5,
+        }),
+      ),
+      (
+        'odd values',
+        jsonEncode({
+          'agents': {
+            'defaults': {
+              'max_tool_iterations': -5,
+              'auto_compact_threshold': 1e300,
+              'model_name': '',
+            },
+          },
+          'agent_profiles': [
+            null,
+            <String, Object?>{},
+            {'id': '', 'name': 'x'},
+            {'id': '../..', 'name': '../../etc', 'workspace_path': '..'},
+            {'id': 'd', 'name': '', 'created_at': 'yesterday'},
+            {'id': 'd', 'name': '\u202e\u0000', 'max_tool_iterations': 1e300},
+            {'id': 'e', 'name': 'default', 'model_name': 5},
+            {'id': 'f', 'name': 'main', 'emoji': 'x' * 5000},
+          ],
+          'model_list': [
+            null,
+            {'model': 'a', 'api_base': 'ftp://x'},
+            {'model': 'b', 'api_base': '::::', 'api_key': 'k'},
+            {'model': 'c', 'provider': ':', 'api_key': 'k'},
+          ],
+          'provider_credentials': {
+            '': {'api_key': 'k'},
+            'custom': {'api_base': 'http://public.example.com/v1?key=1'},
+            'openai:x': {'api_key': r'{"$ref":"env:KEY"}'},
+            'groq': {'api_key': 7, 'api_base': 'https://user:pw@h.example/v1'},
+            'bedrock': {'api_key': 'a', 'aws_region': '../x'},
+          },
+          'channels': {
+            'telegram': {'enabled': 'yes', 'allow_from': 'all'},
+            'discord': {
+              'enabled': true,
+              'token': 't',
+              'dm_policy': 'whatever',
+              'allow_from': [null, '*', 5, ''],
+            },
+            'signal': {'enabled': true, 'api_url': 5},
+          },
+          'gateway': {'host': 5, 'port': 1e9, 'token': 5},
+          'tools': {
+            'disabled': [null, '*', 'x' * 500, 'run_shell_command'],
+            'web': <Object?>[],
+          },
+          'heartbeat': {'interval': -1},
+          'mcp_servers': [
+            null,
+            <String, Object?>{},
+            {
+              'name': '../x',
+              'base_url': 'https://a.example/?token=sk-12345678901234567890',
+            },
+            {'name': '../x', 'base_url': 'http://public.example.com/'},
+          ],
+        }),
+      ),
+    ]) {
+      test(name, () async {
+        final phone = UpdatedPhone();
+        phone.legacy
+          ..write('config.json', text)
+          ..write('auth_profiles.json', text)
+          ..write('agents/x/SOUL.md', 'Found by its directory')
+          ..write('workspace/cron/jobs.json', text)
+          ..write('credentials/telegram-allowFrom.json', text)
+          ..write('${LegacyHome.sessions}/old.json', text)
+          ..write('${LegacyHome.sessions}/sessions.json', text)
+          ..transcript('webchat:default').user('Still here');
+        await phone.migrate();
+        final runtime = await phone.open();
+        expect(sessionsOf(runtime).single.preview, 'Still here');
+        final ids = runtime.agents.all.map((agent) => agent.id);
+        expect(ids.toSet(), hasLength(ids.length));
+        expect(ids, everyElement(matches(r'^[a-z0-9][a-z0-9_-]{0,63}$')));
+        final channels = asJsonMap(runtime.config.value('channels')) ?? {};
+        expect(
+          channels.keys.map((id) => channels.object(id)!['dm_policy']),
+          everyElement('ask'),
+        );
+        final off = asJsonMap(runtime.config.value('providers')) ?? {};
+        for (final id in off.keys) {
+          final url = '${off.object(id)!['base_url'] ?? 'https://'}';
+          if (url.startsWith('http://')) {
+            expect(off.object(id)!['enabled'], isFalse);
+          }
+        }
+        expect(phone.newFiles, isNot(contains('sk-1234567890')));
+      });
+    }
+  });
+
+  test('the copy of the settings stands in for damaged ones', () async {
+    final phone = UpdatedPhone();
+    writeRealisticHome(phone.legacy);
+    final config = File(p.join(phone.legacy.path, 'config.json'));
+    config.copySync('${config.path}.bak');
+    config.writeAsStringSync('{"agents": {');
+    final report = await phone.migrate();
+    expect(report!.counts.agents, 3);
+    expect(
+      noticesOf(report, MigrationNoticeKind.settingsDamaged).single.values,
+      {'recovered': true},
+    );
+  });
+
+  test('a phone that was never set up has nothing to report', () async {
+    final phone = UpdatedPhone()
+      ..legacy.config({
+        'agents': {
+          'defaults': {'model_name': 'gpt-4o'},
+        },
+        'model_list': <Object?>[],
+        'agent_profiles': [
+          {
+            'id': 'a',
+            'name': 'Assistant',
+            'workspace_path': 'agents/a',
+            'model_name': 'gpt-4o',
+          },
+        ],
+      })
+      ..legacy.write('agents/a/memory/MEMORY.md', '# Memory\n\n');
+    expect((await phone.migrate())!.notices, isEmpty);
+  });
+
+  test('a tool that was turned off stays off under its new name', () async {
+    // The names the app gives its tools now.
+    const successors = {
+      'edit_file': ['patch'],
+      'write_file': ['patch', 'write_file'],
+      'web_browse': ['web_extract', 'browser_navigate', 'browser_act'],
+      'camera_take_photo': ['camera'],
+      'scan_qr': ['camera'],
+      'pick_image_to_workspace': ['camera', 'files_from_user'],
+      'get_location': ['location'],
+      'get_health_data': ['health', 'activity'],
+      'contacts_search': ['contacts'],
+      'calendar_create_event': ['calendar'],
+      'clipboard_read': ['clipboard'],
+      'send_notification': ['notifications'],
+      'share_content': ['share', 'compose'],
+      'media_play': ['media'],
+      'run_shortcut': ['run_shortcut'],
+      'device_status': ['phone_status'],
+      'open_external_uri': ['open'],
+      'ui_launch_app': ['open', 'screen'],
+      'ui_tap': ['screen'],
+      'schedule_reminder': ['cronjob_manage', 'reminders', 'alarm'],
+      'pdf': ['pdf'],
+      'mcp_a__b_read.all': ['mcp_a_b_read_all'],
+    };
+    for (final MapEntry(key: old, value: names) in successors.entries) {
+      final phone = UpdatedPhone()
+        ..legacy.config({
+          'tools': {
+            'disabled': [old],
+          },
+          'mcp_servers': [
+            {'name': 'A  B', 'base_url': 'https://a.example/mcp'},
+          ],
+        });
+      await phone.migrate();
+      final runtime = await phone.open();
+      final rules = ToolRules.parse(runtime.config.value('approvals.tools'));
+      for (final name in names) {
+        expect(
+          rules.effectOn(
+            ToolDescriptor(
+              name: name,
+              description: '',
+              parameters: const {},
+              toolset: 'device',
+            ),
+          ),
+          RuleEffect.deny,
+          reason: '$old is $name now',
+        );
+      }
+    }
+  });
+}

@@ -112,6 +112,7 @@ final class BackgroundJobs {
     String command, {
     required String agentId,
     required String? sessionId,
+    required String workspace,
     required String? workdir,
     required CancelToken cancel,
   }) async {
@@ -143,6 +144,7 @@ final class BackgroundJobs {
             'echo \$? > $directory/exit.tmp; '
             'mv $directory/exit.tmp $directory/exit) > /dev/null 2>&1 &\n'
             'echo \$! > $directory/pid',
+        workspace: workspace,
         workingDirectory: workdir,
         environment: quietEnvironment,
         stdin: utf8.encode('$command\n'),

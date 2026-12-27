@@ -8,6 +8,7 @@ HostTool hostTool(
   String? reason,
   ToolRisk risk = ToolRisk.read,
   String description = 'A function of the phone.',
+  Map<String, ToolRisk> actionRisks = const {},
 }) => HostTool(
   descriptor: ToolDescriptor(
     name: name,
@@ -23,6 +24,7 @@ HostTool hostTool(
   ),
   isAvailable: isAvailable,
   unavailableReason: reason,
+  actionRisks: actionRisks,
 );
 
 void main() {
@@ -141,6 +143,13 @@ void main() {
 
     test('cannot call itself, unknown tools or nothing', () {
       expect(find('tool_call', '{"calls":[]}').miss, isNotNull);
+      expect(
+        find(
+          'tool_call',
+          '{"calls":[{"name":"skills_list","arguments":{}},"cronjob"]}',
+        ).message,
+        contains('must be a list of objects'),
+      );
       expect(
         find('tool_call', '{"calls":[{"name":"nope","arguments":{}}]}').miss,
         ToolMiss.unknownTool,
@@ -306,6 +315,23 @@ void main() {
       await fixture.call('calendar', {'action': 'move', 'x': 1}, here);
       expect(fixture.gate.requests, hasLength(1));
       await fixture.call('calendar', {'action': 'delete'}, here);
+      expect(fixture.gate.requests, hasLength(2));
+    });
+
+    test('have the risk of the action', () async {
+      fixture.host.tools.tools.add(
+        hostTool(
+          'calendar',
+          risk: ToolRisk.control,
+          actionRisks: {'list': ToolRisk.read},
+        ),
+      );
+      await fixture.call('calendar', {'action': 'list'}, here);
+      expect(fixture.gate.requests, isEmpty);
+      await fixture.call('calendar', {'action': 'delete'}, here);
+      expect(fixture.gate.requests, hasLength(1));
+      // What is not listed, or not a text, is judged by the tool.
+      await fixture.call('calendar', {'action': 'LIST'}, here);
       expect(fixture.gate.requests, hasLength(2));
     });
 

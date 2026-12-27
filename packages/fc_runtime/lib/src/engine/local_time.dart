@@ -1,4 +1,5 @@
 import '../kernel/kernel.dart';
+import '../kernel/zones.dart';
 
 const List<String> _days = [
   'Monday',
@@ -28,34 +29,37 @@ const List<String> _months = [
 String _two(int value) => value.toString().padLeft(2, '0');
 
 /// Calendar day where the user is, `2027-01-04`.
-String localDay(DateTime moment) {
-  final local = moment.toLocal();
-  return '${local.year}-${_two(local.month)}-${_two(local.day)}';
-}
+String today(Kernel kernel) =>
+    localDay(kernel.now, kernel.host.status.timeZone);
 
 String _dayName(DateTime local) =>
     '${_days[local.weekday - 1]}, ${_months[local.month - 1]} '
     '${local.day}, ${local.year}';
 
-String _offset(DateTime local) {
-  final minutes = local.timeZoneOffset.inMinutes;
-  final sign = minutes < 0 ? '-' : '+';
-  return 'UTC$sign${_two(minutes.abs() ~/ 60)}:${_two(minutes.abs() % 60)}';
-}
+DateTime _localOf(Kernel kernel, DateTime moment) =>
+    wallClock(moment, zoneOrUtc(kernel.host.status.timeZone));
 
-String _zone(Kernel kernel, DateTime local) =>
-    [?kernel.host.status.timeZone, _offset(local)].join(', ');
+String _zone(Kernel kernel, DateTime moment, DateTime local) {
+  final minutes =
+      (local.millisecondsSinceEpoch - moment.millisecondsSinceEpoch) ~/
+      Duration.millisecondsPerMinute;
+  final sign = minutes < 0 ? '-' : '+';
+  final offset =
+      'UTC$sign${_two(minutes.abs() ~/ 60)}:${_two(minutes.abs() % 60)}';
+  return [?kernel.host.status.timeZone, offset].join(', ');
+}
 
 /// Day precision, for the system prompt: a clock time there would make every
 /// session's prompt different.
 String dayLine(Kernel kernel) {
-  final local = kernel.now.toLocal();
-  return '${_dayName(local)} (${_zone(kernel, local)})';
+  final now = kernel.now;
+  final local = _localOf(kernel, now);
+  return '${_dayName(local)} (${_zone(kernel, now, local)})';
 }
 
 /// Day and time, for a single message.
 String timeLine(Kernel kernel, DateTime moment) {
-  final local = moment.toLocal();
+  final local = _localOf(kernel, moment);
   return '${_dayName(local)}, ${_two(local.hour)}:${_two(local.minute)} '
-      '(${_zone(kernel, local)})';
+      '(${_zone(kernel, moment, local)})';
 }

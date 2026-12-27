@@ -45,6 +45,10 @@ const String unknownText = '\uE000';
 /// Stands for the home directory, however it was written.
 const String homeText = '\uE001';
 
+/// Blank space from an unquoted variable, which separates words like a space in
+/// the script itself.
+const String _gap = '\uE002';
+
 /// Splits a script into the simple commands it runs, including those inside
 /// substitutions, subshells and function bodies.
 ///
@@ -69,6 +73,10 @@ final RegExp _reserved = RegExp('[\u0000\uE000-\uE0FF]');
 
 const int _maxLength = 256 * 1024;
 const int _maxDepth = 16;
+
+/// Limits of brace expansion, which grows with every pair of braces.
+const int _maxExpansions = 256;
+const int _maxExpandedLength = 1024 * 1024;
 
 /// Characters that mean something to the shell unless quoted. Quoted ones are
 /// moved to the private use area while a word is being read.
@@ -198,7 +206,9 @@ final class _Parser {
           } else if (words.length == 1 && _isFunctionHead()) {
             // The body follows as ordinary commands.
             words = [];
-          } else if (words.isEmpty || _isKeyword(words.first)) {
+          } else if (words.isEmpty ||
+              words.first == 'time' ||
+              _isKeyword(words.first)) {
             _position++;
             finish();
             _nested(')');
@@ -235,6 +245,7 @@ final class _Parser {
               _digits.hasMatch(_text.substring(start, _position))) {
             break; // A file descriptor.
           }
+          if (expanded.isEmpty) break; // Nothing but blank space.
           if (words.isEmpty && expanded.length == 1) {
             final word = expanded.single;
             if (word == '[[') {
@@ -263,14 +274,14 @@ final class _Parser {
   static final RegExp _digits = RegExp(r'^\d+$');
   static final RegExp _arrayHead = RegExp(r'^\w+\+?=$');
   static final RegExp _assignment = RegExp(
-    r'^([A-Za-z_]\w*)=(.*)$',
+    r'^([A-Za-z_]\w*)(\+?)=(.*)$',
     dotAll: true,
   );
 
   /// Words after which another command starts.
   static const Set<String> _transparentKeywords = {
     'if', 'then', 'else', 'elif', 'fi', 'while', 'until', 'do', 'done', //
-    'esac', '{', '}', '!', 'time', 'coproc',
+    'esac', '{', '}', '!', 'coproc',
   };
 
   static bool _isKeyword(String word) => const {
@@ -291,6 +302,10 @@ final class _Parser {
   }
 
   void _rememberAssignments(List<String> words) {
+    if (words.length > 2 && words.first == 'for') {
+      _rememberLoop(words[1], words.skip(3));
+      return;
+    }
     for (final word in words) {
       final match = _assignment.firstMatch(word);
       if (match == null) {
@@ -300,12 +315,28 @@ final class _Parser {
         }
         return;
       }
-      final value = match[2]!;
+      final name = match[1]!;
+      final before = match[2]!.isEmpty ? '' : _variables[name] ?? unknownText;
+      final value = '$before${match[3]!}';
       if (value.contains(unknownText)) {
-        _variables.remove(match[1]);
+        _variables.remove(name);
       } else {
-        _variables[match[1]!] = value;
+        _variables[name] = value;
       }
+    }
+  }
+
+  /// Of the values a loop goes through, the shortest absolute path is the one
+  /// that can do the most harm.
+  void _rememberLoop(String name, Iterable<String> values) {
+    final paths = [
+      for (final value in values)
+        if (value.startsWith('/') || value.startsWith(homeText)) value,
+    ]..sort((a, b) => a.length - b.length);
+    if (paths.isEmpty) {
+      _variables.remove(name);
+    } else {
+      _variables[name] = paths.first;
     }
   }
 
@@ -397,7 +428,8 @@ final class _Parser {
   }
 
   /// Reads one word and applies brace expansion. The position must be at its
-  /// first character.
+  /// first character. Several words come from braces and from variables with
+  /// blank space in them, none from a variable that is all blank.
   List<String> _word() {
     final out = StringBuffer();
     var isQuoted = false;
@@ -436,8 +468,13 @@ final class _Parser {
         case '~' when _position == start:
           _position++;
           final next = _peek();
+          final user = _userName.matchAsPrefix(_text, _position);
           if (next == null || '/ \t\n;|&)<>'.contains(next)) {
             out.write(homeText);
+          } else if (user != null) {
+            // `~root`: the home directory of somebody is as precious.
+            out.write(homeText);
+            _position = user.end;
           } else {
             out.write('~');
           }
@@ -451,8 +488,20 @@ final class _Parser {
       throw const ShellSyntaxException('it is not understood');
     }
     if (word.isEmpty && !isQuoted) return const [''];
-    return [for (final item in _expandBraces(word)) _unquote(item)];
+    final words = [for (final item in _expandBraces(word)) _unquote(item)];
+    if (!word.contains(_gap)) return words;
+    // An assignment takes the value as it is.
+    if (_assignment.hasMatch(words.first)) {
+      return [for (final item in words) item.replaceAll(_gap, ' ')];
+    }
+    return [
+      for (final item in words)
+        for (final part in item.split(_gap))
+          if (part.isNotEmpty) part,
+    ];
   }
+
+  static final RegExp _userName = RegExp(r'[A-Za-z_][\w-]*(?=[/\s;|&)<>]|$)');
 
   String _doubleQuoted() {
     final out = StringBuffer();
@@ -528,7 +577,10 @@ final class _Parser {
             _position++;
         }
       }
-      return _variable(_text.substring(start, _position - 1));
+      return _variable(
+        _text.substring(start, _position - 1),
+        inQuotes: inQuotes,
+      );
     }
     if (next == "'" && !inQuotes) {
       _position += 2;
@@ -544,13 +596,41 @@ final class _Parser {
       return r'$';
     }
     _position = match.end;
-    return _variable(match[0]!);
+    return _variable(match[0]!, inQuotes: inQuotes);
   }
 
   static final RegExp _name = RegExp(r'[A-Za-z_]\w*|[0-9@*#?$!-]');
 
-  String _variable(String name) =>
-      _variables[name] ?? (name == 'HOME' ? homeText : unknownText);
+  /// The value of an expansion, given what stands between the braces.
+  String _variable(String expression, {required bool inQuotes}) {
+    final parts = _expansion.firstMatch(expression);
+    if (parts == null) return unknownText;
+    final name = parts[1]!;
+    final rest = parts[2]!;
+    final value = _variables[name];
+    final String known;
+    if (value != null && rest.isEmpty) {
+      known = value;
+    } else if (name == 'HOME') {
+      // Also `${HOME:?}` and `${HOME%/}`, which end up in the same place.
+      known = homeText;
+    } else if (name == 'IFS' && value == null) {
+      known = ' ';
+    } else {
+      final fallback = value ?? _fallback.firstMatch(rest)?[1] ?? '';
+      // Only paths that may be precious are worth the guess.
+      if (fallback != '/' && fallback != '~') return unknownText;
+      known = fallback == '~' ? homeText : fallback;
+    }
+    return inQuotes ? _quoted(known) : known.replaceAll(_blank, _gap);
+  }
+
+  static final RegExp _expansion = RegExp(
+    r'^([A-Za-z_]\w*)((?:[^\w].*)?)$',
+    dotAll: true,
+  );
+  static final RegExp _fallback = RegExp('''^:?[-=]["']?([/~])["']?\$''');
+  static final RegExp _blank = RegExp(r'[ \t\n]+');
 
   String _ansiQuoted() {
     final out = StringBuffer();
@@ -658,7 +738,7 @@ final class _Parser {
         _position++;
         continue;
       }
-      if (_word().first == ']]') return;
+      if (_word().firstOrNull == ']]') return;
     }
   }
 
@@ -710,25 +790,36 @@ final class _Parser {
 
   /// `a{b,c}d` stands for `abd acd`. Ranges such as `{1..9}` are left alone.
   static List<String> _expandBraces(String word) {
+    if (!word.contains('{')) return [word];
     final done = <String>[];
     final open = [word];
+    var length = 0;
     while (open.isNotEmpty) {
       final item = open.removeLast();
-      final match = _braces.firstMatch(item);
-      if (match == null || done.length + open.length > 256) {
+      final match = _braces
+          .allMatches(item)
+          .where((match) => match[1]!.contains(','))
+          .firstOrNull;
+      if (match == null) {
         done.add(item);
         continue;
       }
       final before = item.substring(0, match.start);
       final after = item.substring(match.end);
       for (final choice in match[1]!.split(',').reversed) {
-        open.add('$before$choice$after');
+        final next = '$before$choice$after';
+        length += next.length;
+        if (done.length + open.length >= _maxExpansions ||
+            length > _maxExpandedLength) {
+          throw const ShellSyntaxException('its braces stand for too much');
+        }
+        open.add(next);
       }
     }
     return done;
   }
 
-  static final RegExp _braces = RegExp(r'(?<!\$)\{([^{}]*,[^{}]*)\}');
+  static final RegExp _braces = RegExp(r'(?<!\$)\{([^{}]*)\}');
 }
 
 /// Here-documents are read after the command they belong to.

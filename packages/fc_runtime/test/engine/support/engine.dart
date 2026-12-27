@@ -311,7 +311,8 @@ void expectValid(List<LlmMessage> messages) {
           expect(open.firstOrNull, callId, reason: 'Results out of order');
           open = open.sublist(1);
         case TextPart(:final text):
-          expect(text, isNotEmpty);
+          // An empty piece is only there for the state that belongs to it.
+          if (message.replay == null) expect(text, isNotEmpty);
           if (message.role != LlmRole.assistant) {
             expect(open, isEmpty, reason: 'A call without a result');
           }

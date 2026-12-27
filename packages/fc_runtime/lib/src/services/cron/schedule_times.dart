@@ -1,8 +1,8 @@
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../api/cron.dart';
-import '../shared/refuse.dart';
-import '../shared/zones.dart';
+import '../../kernel/refuse.dart';
+import '../../kernel/zones.dart';
 import 'cron_expression.dart';
 
 /// Computes when a schedule is due.
@@ -27,7 +27,8 @@ final class ScheduleTimes {
       case RunEvery(:final interval):
         final step = interval.inMicroseconds;
         final passed = after.difference(anchor).inMicroseconds;
-        final beats = passed < 0 ? 1 : passed ~/ step + 1;
+        // Rounded down, also for a clock that was set back before the anchor.
+        final beats = (passed - passed % step) ~/ step + 1;
         return anchor.toUtc().add(Duration(microseconds: beats * step));
       case RunOnCron(:final expression, :final timeZone):
         return CronExpression.parse(expression)

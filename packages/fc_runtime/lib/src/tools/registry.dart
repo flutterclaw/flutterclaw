@@ -26,7 +26,7 @@ import 'policy/session_state.dart';
 import 'policy/tool_policy.dart';
 import 'tool_traits.dart';
 
-final Logger _log = Logger('fc_runtime.tools');
+final Logger _log = Logger('fc.tools');
 
 /// Every tool there is, and the only way to run one.
 ///
@@ -40,7 +40,7 @@ final class LocalTools implements ToolService, ToolBox {
   final SafeHttp? _givenHttp;
 
   late final SafeHttp _http = _givenHttp ?? SafeHttp();
-  final ToolSessionStates _states = ToolSessionStates();
+  late final ToolSessionStates _states = ToolSessionStates(_kernel);
   late final ResultShaper _shaper = ResultShaper(_kernel);
   late final ToolPolicy _policy = ToolPolicy(_kernel, _states);
   late final ToolExecutor _executor = ToolExecutor(
@@ -63,19 +63,31 @@ final class LocalTools implements ToolService, ToolBox {
   final Map<String, HostToolAdapter> _hostTools = {};
   StreamSubscription<void>? _hostChanges;
 
+  /// Calls outside a conversation that are under way.
+  final Set<Future<void>> _invocations = {};
+  final CancelToken _life = CancelToken();
+
   /// Tells clients when the tools of the phone change. Everything else works
   /// without it.
   void start() {
-    _hostChanges ??= _kernel.host.tools.changes.listen((_) => _announce());
+    _hostChanges ??= _kernel.host.tools.changes.listen(
+      (_) => _kernel.toolsChanged(),
+    );
   }
 
-  /// Ends network requests that are under way. No tool can use the network
-  /// afterwards.
+  /// Stops calls outside a conversation and network requests that are under
+  /// way. No tool can run or use the network afterwards.
   Future<void> close() async {
+    _life.cancel('The app is closing.');
     await _hostChanges?.cancel();
     _hostChanges = null;
     _http.close();
+    await Future.wait([..._invocations]);
   }
+
+  /// Deletes stored tool results nobody needs any more. Called by the
+  /// housekeeping.
+  void cleanUp() => _shaper.spill.cleanUp();
 
   // Catalog
 
@@ -154,13 +166,7 @@ final class LocalTools implements ToolService, ToolBox {
       throw ArgumentError.value(name, 'tool', 'There is a tool of this name');
     }
     _registered[name] = tool;
-    if (_kernel.phase != RuntimePhase.starting) _announce();
-  }
-
-  void _announce() {
-    for (final agent in _kernel.agents.all) {
-      _kernel.changed(Catalog.tools, agentId: agent.id);
-    }
+    if (_kernel.phase != RuntimePhase.starting) _kernel.toolsChanged();
   }
 
   @override
@@ -265,6 +271,28 @@ final class LocalTools implements ToolService, ToolBox {
     required String agentId,
     required Principal by,
     CancelToken? cancel,
+  }) {
+    final call = _invoke(
+      name,
+      arguments,
+      agentId: agentId,
+      by: by,
+      cancel: cancel,
+    );
+    late final Future<void> end;
+    end = call
+        .then<void>((_) {}, onError: (Object _) {})
+        .whenComplete(() => _invocations.remove(end));
+    _invocations.add(end);
+    return call;
+  }
+
+  Future<ToolResult> _invoke(
+    String name,
+    JsonMap arguments, {
+    required String agentId,
+    required Principal by,
+    required CancelToken? cancel,
   }) async {
     final agent = _kernel.agents.find(agentId);
     if (agent == null) {
@@ -278,7 +306,8 @@ final class LocalTools implements ToolService, ToolBox {
     if (checked.arguments == null) {
       return ToolResult.error(checked.problem!, wasExecuted: false);
     }
-    final token = (cancel ?? CancelToken.never).child();
+    final token = _life.child();
+    final unlink = cancel?.onCancel(token.cancel);
     final lease = await _kernel.host.leases.acquire(WorkKind.toolProcess);
     unawaited(
       lease.expired.then((_) => token.cancel('The system stopped the work.')),
@@ -307,6 +336,7 @@ final class LocalTools implements ToolService, ToolBox {
       cancel?.throwIfCancelled();
       return ToolResult.error(error.reason ?? 'It was cancelled.');
     } finally {
+      unlink?.call();
       token.dispose();
       try {
         await lease.release();

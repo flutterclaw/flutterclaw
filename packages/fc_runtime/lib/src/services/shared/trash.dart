@@ -10,6 +10,10 @@ final Logger _log = Logger('fc.trash');
 ///
 /// The name of an entry starts with the time it was deleted. File times would
 /// not do: moving a directory does not change them.
+///
+/// A link in place of the trash is never followed: commands in the sandbox can
+/// make one in the workspace, and it would lead files elsewhere or empty
+/// another directory.
 final class Trash {
   const Trash(this.path);
 
@@ -19,6 +23,7 @@ final class Trash {
 
   /// Moves [entity] here and returns its new path.
   String add(FileSystemEntity entity, {required DateTime now}) {
+    if (FileSystemEntity.isLinkSync(path)) Link(path).deleteSync();
     Directory(path).createSync(recursive: true);
     final stamp = now
         .toUtc()
@@ -37,7 +42,10 @@ final class Trash {
   /// be deleted are tried again next time.
   int purge({required DateTime now}) {
     final directory = Directory(path);
-    if (!directory.existsSync()) return 0;
+    if (FileSystemEntity.typeSync(path, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      return 0;
+    }
     var count = 0;
     for (final entry in directory.listSync(followLinks: false)) {
       final at = _deletedAt(p.basename(entry.path));

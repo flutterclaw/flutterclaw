@@ -2,11 +2,14 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/agent.dart';
 import '../../api/catalog.dart';
+import '../../api/event.dart';
 import '../../api/interaction.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../pipeline/shown_text.dart';
 import '../tool_traits.dart';
+import 'argument_names.dart';
 import 'command_guard.dart';
 import 'glob.dart';
 import 'session_state.dart';
@@ -79,9 +82,13 @@ final class ToolPolicy {
     if (!_isNamed(tool, toolsets)) return false;
     final rules = _rules;
     if (rules.effectOn(descriptor) == RuleEffect.deny) return false;
-    final risk = tool is HasVariableRisk
-        ? (tool as HasVariableRisk).lowestRisk
-        : descriptor.risk;
+    final risk = _riskFor(
+      origin,
+      tool,
+      tool is HasVariableRisk
+          ? (tool as HasVariableRisk).lowestRisk
+          : descriptor.risk,
+    );
     switch (policyOf(origin.surface, risk)) {
       case PolicyAnswer.allow:
         return true;
@@ -120,7 +127,11 @@ final class ToolPolicy {
     );
     if (excluded != null) return CallRefused(excluded);
 
-    final rule = _rules.effectOn(tool.descriptor, arguments);
+    final rule = _rules.effectOn(
+      tool.descriptor,
+      arguments,
+      argumentNames(tool, arguments, context),
+    );
     if (rule == RuleEffect.deny) {
       return CallRefused('The user does not allow ${tool.name}.');
     }
@@ -129,12 +140,16 @@ final class ToolPolicy {
     // anything that could allow the call.
     var findings = const <CommandFinding>[];
     if (tool is RunsShellCommands) {
-      final command = (tool as RunsShellCommands).commandOf(arguments);
+      final runner = tool as RunsShellCommands;
+      final command = runner.commandOf(arguments);
       if (command != null) {
         if (_isDeniedCommand(command)) {
           return const CallRefused('The user does not allow this command.');
         }
-        switch (judgeCommand(command)) {
+        switch (judgeCommand(
+          command,
+          directory: runner.directoryOf(arguments),
+        )) {
           case CommandForbidden(:final reason):
             return CallRefused('This command was blocked: $reason.');
           case CommandRisky(findings: final found):
@@ -145,7 +160,7 @@ final class ToolPolicy {
     }
 
     final state = _states.of(context.sessionId);
-    final isUntrusted = _isUntrusted(state, context, origin);
+    final isUntrusted = _isUntrusted(context, origin);
     if (!isUntrusted) {
       findings = [
         for (final finding in findings)
@@ -153,7 +168,7 @@ final class ToolPolicy {
       ];
     }
 
-    final risk = tool.riskOf(arguments);
+    final risk = _riskFor(origin, tool, tool.riskOf(arguments));
     final table = policyOf(origin.surface, risk);
     if (table == PolicyAnswer.deny) {
       return CallRefused(_notFromHere(tool.name, origin.surface));
@@ -249,6 +264,7 @@ final class ToolPolicy {
             createdAt: _kernel.now,
           ),
         );
+        _kernel.changed(Catalog.tools, agentId: agentId);
       case ApprovalChoice.once || ApprovalChoice.deny:
     }
   }
@@ -308,28 +324,37 @@ final class ToolPolicy {
     if (setting == null) return false;
     // A setting that is not a list was meant to deny something.
     if (setting is! List<Object?>) return true;
-    final patterns = [for (final item in setting) wildcard('$item'.trim())];
+    final patterns = [for (final item in setting) Glob('$item'.trim())];
     if (patterns.isEmpty) return false;
     final texts = {command.trim(), ...simpleCommandsOf(command)};
-    return patterns.any((pattern) => texts.any(pattern.hasMatch));
+    return patterns.any((pattern) => texts.any(pattern.matches));
   }
 
   /// Whether text of a stranger can be behind this call: from this turn, from
   /// a subagent, whose report may repeat what it read, or from the turn that
   /// wrote the task of this subagent.
-  bool _isUntrusted(
-    ToolSessionState state,
-    ToolContext context,
-    Origin origin,
-  ) {
-    if (state.isUntrusted(context.turnId)) return true;
+  bool _isUntrusted(ToolContext context, Origin origin) {
     final sessionId = context.sessionId;
+    if (_states.isUntrusted(sessionId, context.turnId)) return true;
     if (sessionId == null) return false;
-    bool saw(String id) => _states.peek(id)?.sawUntrustedText ?? false;
     final parentId = origin.sessionId;
-    return (parentId != null && parentId != sessionId && saw(parentId)) ||
-        _kernel.subagents.of(sessionId).any((child) => saw(child.sessionId));
+    return (parentId != null &&
+            parentId != sessionId &&
+            _states.sawUntrustedText(parentId)) ||
+        _kernel.subagents
+            .of(sessionId)
+            .any((child) => _states.sawUntrustedText(child.sessionId));
   }
+
+  /// For people who are not the owner, reading from an account of the owner is
+  /// reading something private. A routine works for the owner.
+  static ToolRisk _riskFor(Origin origin, Tool tool, ToolRisk risk) =>
+      risk == ToolRisk.read &&
+          tool is UsesOwnerAccount &&
+          !origin.isOwner &&
+          origin.surface != Surface.scheduled
+      ? ToolRisk.readPrivate
+      : risk;
 
   bool _hasStoredRule(String agentId, String tool) => _kernel.store.rules
       .all(agentId: agentId)
@@ -356,8 +381,9 @@ final class ToolPolicy {
     final explanation = findings.isEmpty
         ? own.explanation
         : 'This command $labels.';
+    final scopeLabel = own.scopeLabel;
     return ToolActionSummary(
-      action: own.action,
+      action: withVisibleControls(own.action),
       explanation: isUntrusted
           ? '$explanation Text from a stranger entered this turn, so this is '
                 'asked again.'
@@ -366,7 +392,7 @@ final class ToolPolicy {
           ? own.scope
           : ([for (final finding in findings) finding.id]..sort()).join('+'),
       scopeLabel: findings.isEmpty
-          ? own.scopeLabel
+          ? (scopeLabel == null ? null : withVisibleControls(scopeLabel))
           : 'any command that $labels',
     );
   }

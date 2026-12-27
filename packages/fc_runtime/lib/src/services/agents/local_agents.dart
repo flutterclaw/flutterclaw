@@ -11,11 +11,11 @@ import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
+import '../../kernel/refuse.dart';
 import '../memory/memory_text.dart';
 import '../shared/atomic_file.dart';
 import '../shared/copy_directory.dart';
 import '../shared/names.dart';
-import '../shared/refuse.dart';
 import '../shared/trash.dart';
 import 'agent_file.dart';
 
@@ -148,11 +148,17 @@ final class LocalAgents implements AgentService {
         model: agent.model,
         fallbacks: agent.fallbacks,
         effort: agent.effort,
-        approvalMode: agent.approvalMode == _defaultApprovalMode
-            ? null
-            : agent.approvalMode,
+        approvalMode: _chosen(
+          agent.approvalMode,
+          own: current.approvalMode,
+          fallback: _defaultApprovalMode,
+        ),
         disabledToolsets: agent.disabledToolsets,
-        maxTurns: agent.maxTurns == _defaultMaxTurns ? null : agent.maxTurns,
+        maxTurns: _chosen(
+          agent.maxTurns,
+          own: current.maxTurns,
+          fallback: _defaultMaxTurns,
+        ),
         revision: current.revision + 1,
         unknown: current.unknown,
       ),
@@ -304,6 +310,14 @@ final class LocalAgents implements AgentService {
     writeJsonAtomically(_fileOf(id), file.toJson());
     _agents[id] = file;
   }
+
+  /// What to store for a setting that has a global default. An agent that has
+  /// none of its own keeps following the global one while nobody changes the
+  /// value. Once chosen it stays, also when it equals the default of today:
+  /// somebody who asked to be asked must not stop being asked because the
+  /// global setting changes later.
+  static T? _chosen<T>(T value, {required T? own, required T fallback}) =>
+      own == null && value == fallback ? null : value;
 
   int get _defaultMaxTurns => _kernel.setting('agent.max_turns', 60);
 

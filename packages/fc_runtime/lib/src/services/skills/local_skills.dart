@@ -7,11 +7,10 @@ import '../../api/agent.dart';
 import '../../api/catalog.dart';
 import '../../api/event.dart';
 import '../../api/refusal.dart';
-import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
+import '../../kernel/refuse.dart';
 import '../shared/atomic_file.dart';
 import '../shared/names.dart';
-import '../shared/refuse.dart';
 import '../shared/threat_scan.dart';
 import '../shared/trash.dart';
 import 'bundled/bundled_skills.dart';
@@ -26,7 +25,7 @@ import 'skill_scan.dart';
 import 'skill_state.dart';
 
 /// Skills as directories below `skills/` of each agent, plus the bundled ones.
-final class LocalSkills implements SkillService, SkillEditor {
+final class LocalSkills implements SkillEditor {
   LocalSkills(this._kernel) : _downloads = SkillDownloads(_kernel);
 
   final Kernel _kernel;
@@ -72,6 +71,7 @@ final class LocalSkills implements SkillService, SkillEditor {
     },
     useCount: skill.record.uses,
     lastUsedAt: skill.record.lastUsedAt,
+    warnings: skill.record.warnings,
   );
 
   StoredSkill? _find(AgentProfile agent, String name) => _library
@@ -91,11 +91,8 @@ final class LocalSkills implements SkillService, SkillEditor {
     final agent = requireAgent(_kernel, agentId);
     final skill = _require(agent, name);
     final text = readSkillText(skill, file);
-    SkillStateFile(p.join(agent.home, 'skills')).update(
-      name,
-      (record) =>
-          record.copyWith(uses: record.uses + 1, lastUsedAt: _kernel.now),
-    );
+    SkillStateFile(p.join(agent.home, 'skills'))
+        .countUse(name, at: _kernel.now);
     return text;
   }
 
@@ -133,7 +130,17 @@ final class LocalSkills implements SkillService, SkillEditor {
       _ => category,
     };
     final directory = current?.directory ?? p.join(root, folder, name);
-    writeTextAtomically(p.join(directory, 'SKILL.md'), text);
+    final main = p.join(directory, 'SKILL.md');
+    if (current?.directory == null) {
+      _checkPlace(root, directory);
+      // A file there that is no skill of this name, such as one with a typo in
+      // its front matter, is still somebody's work.
+      if (FileSystemEntity.typeSync(main, followLinks: false) ==
+          FileSystemEntityType.file) {
+        Trash(p.join(root, '.trash')).add(File(main), now: _kernel.now);
+      }
+    }
+    writeTextAtomically(main, text);
     _library.forget(directory);
     SkillStateFile(root).update(name, (record) {
       // An edited skill of a hub is still that skill; its hash tells that it
@@ -144,6 +151,23 @@ final class LocalSkills implements SkillService, SkillEditor {
       return record.copyWith(origin: origin, isRemoved: false);
     });
     return _changed(agent, name);
+  }
+
+  /// A directory with a `SKILL.md` is a skill, and what is inside it is not
+  /// looked at, so a new skill there would not be seen.
+  static void _checkPlace(String root, String directory) {
+    for (
+      var parent = p.dirname(directory);
+      p.isWithin(root, parent);
+      parent = p.dirname(parent)
+    ) {
+      if (File(p.join(parent, 'SKILL.md')).existsSync()) {
+        throw invalid(
+          'category',
+          '"${p.basename(parent)}" is a skill and not a category.',
+        );
+      }
+    }
   }
 
   static void _checkPinned(StoredSkill skill, SkillAuthor by) {
@@ -288,6 +312,7 @@ final class LocalSkills implements SkillService, SkillEditor {
           document.category.isEmpty ? 'installed' : document.category,
           name,
         );
+    if (current?.directory == null) _checkPlace(root, directory);
     final incoming = p.join(root, '.incoming-${randomHex(4)}');
     try {
       for (final MapEntry(key: file, value: bytes)
@@ -300,6 +325,12 @@ final class LocalSkills implements SkillService, SkillEditor {
       }
       Directory(p.dirname(directory)).createSync(recursive: true);
       Directory(incoming).renameSync(directory);
+    } on FileSystemException {
+      throw invalid(
+        'reference',
+        'The skill could not be stored: the phone is full, or the skill uses '
+            'a name both for a file and for a folder.',
+      );
     } finally {
       final left = Directory(incoming);
       if (left.existsSync()) left.deleteSync(recursive: true);
@@ -323,10 +354,6 @@ final class LocalSkills implements SkillService, SkillEditor {
     );
     return _changed(agent, name);
   }
-
-  @override
-  List<String> warningsOf(String agentId, String name) =>
-      _require(requireAgent(_kernel, agentId), name).record.warnings;
 
   /// Whether a downloaded skill was edited since it was installed.
   bool isModified(String agentId, String name) {

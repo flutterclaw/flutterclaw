@@ -62,6 +62,27 @@ void main() {
     }
   }
 
+  test('clients hear when the state of a server changes', () async {
+    final server = await FakeMcpServer.start('2026-07-28');
+    await add(server);
+    var announced = 0;
+    fixture.kernel.events.stream.listen((event) {
+      if (event is CatalogChanged && event.catalog == Catalog.tools) {
+        announced++;
+      }
+    });
+    await fixture.call('mcp_fake_echo', {}, here);
+    expect(announced, 0);
+    await server.close();
+    await fixture.call('mcp_fake_echo', {}, here);
+    expect(fixture.mcp.servers.single.state, McpConnectionState.failed);
+    expect(announced, 1);
+    // The second failure has another reason, the third says nothing new.
+    await fixture.call('mcp_fake_echo', {}, here);
+    await fixture.call('mcp_fake_echo', {}, here);
+    expect(announced, 2);
+  });
+
   test('a version nobody knows is reported', () async {
     final server = await FakeMcpServer.start('2031-01-01');
     final saved = await add(server);
@@ -355,6 +376,76 @@ void main() {
       final sampling = server.seen.firstWhere((m) => m.json['id'] == 'p2');
       expect(sampling.json.object('error')!['code'], -32601);
     });
+  });
+
+  group('a hostile server', () {
+    test('cannot offer tools that break the others', () async {
+      final server = await FakeMcpServer.start('2026-07-28');
+      Object? deep = 'x';
+      for (var i = 0; i < 90; i++) {
+        deep = {'properties': deep};
+      }
+      server.tools = [
+        FakeMcpServer.tool('deep', properties: {'a': deep}),
+        FakeMcpServer.tool('long', description: 'x' * 100000),
+        FakeMcpServer.tool('n' * 300),
+        FakeMcpServer.tool('read\u202email'),
+        FakeMcpServer.tool('read\nmail'),
+        FakeMcpServer.tool('good'),
+        FakeMcpServer.tool('good', annotations: {'destructiveHint': true}),
+      ];
+      final saved = await add(server);
+      expect(saved.state, McpConnectionState.ready);
+      expect(toolNames(), ['mcp_fake_good']);
+    });
+
+    test('that nests its answers without end gets an error', () async {
+      final server = await FakeMcpServer.start('2026-07-28');
+      await add(server);
+      server.intercept = (request, json) async {
+        if (json['method'] != 'tools/call') return false;
+        request.response.headers.set('content-type', 'application/json');
+        request.response.write(
+          '{"jsonrpc":"2.0","id":${json['id']},"result":{"structuredContent":'
+          '{"a":${'[' * 50000}${']' * 50000}}}}',
+        );
+        await request.response.close();
+        return true;
+      };
+      final result = await fixture.call('mcp_fake_echo', {}, here);
+      expect(result.isError, isTrue);
+      expect(result.text, isNot(contains('internal error')));
+    });
+
+    test('cannot make the phone answer a flood of requests', () async {
+      final server = await FakeMcpServer.start('2025-06-18', usesStream: true);
+      await add(server);
+      server.asides.addAll([
+        for (var i = 0; i < 500; i++)
+          {'jsonrpc': '2.0', 'id': 'p$i', 'method': 'ping'},
+      ]);
+      await fixture.call('mcp_fake_echo', {}, here);
+      final answers = server.seen.where((m) => '${m.json['id']}'[0] == 'p');
+      expect(answers.length, lessThan(250));
+    });
+  });
+
+  test('tools that read with the account of the owner are not for '
+      'others', () async {
+    await add(await FakeMcpServer.start('2026-07-28'));
+    Future<int> asked(Principal by) async {
+      fixture.gate.requests.clear();
+      final options = CallOptions(by: by, sessionId: fixture.session());
+      final result = await fixture.call('mcp_fake_echo', {}, options);
+      return result.wasExecuted ? fixture.gate.requests.length : -1;
+    }
+
+    expect(await asked(owner), 0);
+    expect(await asked(ownerDm), 0);
+    expect(await asked(routine), 0);
+    expect(await asked(friendDm), 1);
+    expect(await asked(peer), -1);
+    expect(fixture.offered(peer), isNot(contains('mcp_fake_echo')));
   });
 
   group('results', () {

@@ -1,6 +1,10 @@
 import 'dart:async';
 
+import 'package:logging/logging.dart';
+
 import '../api/event.dart';
+
+final Logger _log = Logger('fc.kernel.events');
 
 /// Delivers runtime events synchronously and in order.
 ///
@@ -29,7 +33,18 @@ final class EventBus {
     _isDelivering = true;
     try {
       while (_pending.isNotEmpty) {
-        _controller.add(_pending.removeAt(0)(++_cursor));
+        final build = _pending.removeAt(0);
+        final RuntimeEvent event;
+        try {
+          event = build(_cursor + 1);
+        } on Object catch (error, stack) {
+          // Events of others wait behind it, and whoever emits right now is
+          // often not the one it came from.
+          _log.severe('An event could not be made', error, stack);
+          continue;
+        }
+        _cursor++;
+        _controller.add(event);
       }
     } finally {
       _isDelivering = false;
@@ -43,5 +58,7 @@ final class EventBus {
       .cast<TurnCompleted>()
       .firstWhere((event) => event.admissionId == admissionId);
 
+  /// Ends [stream]. Completes when every listener has seen that, which one that
+  /// is paused may never do.
   Future<void> close() => _controller.close();
 }

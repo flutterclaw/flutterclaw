@@ -163,6 +163,25 @@ void main() {
     });
   });
 
+  test('two copies made in the same second are both kept', () async {
+    final file = File('${f.home}/agents/main/memories/MEMORY.md')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('first\n\n§\n\nsecond');
+    await f.memory.apply('main', AgentDocument.memory, [
+      const MemoryOperation.add('third'),
+    ]);
+    file.writeAsStringSync('fourth\n\n§\n\nfifth');
+    await f.memory.apply('main', AgentDocument.memory, [
+      const MemoryOperation.add('sixth'),
+    ]);
+    final copies = [
+      for (final entry in file.parent.listSync().whereType<File>())
+        if (entry.path.contains('.bak.')) entry.readAsStringSync(),
+    ];
+    expect(copies, hasLength(2));
+    expect(copies.join(), allOf(contains('first'), contains('fourth')));
+  });
+
   test('a list that is too long can be shortened in steps', () async {
     write(List.generate(30, (i) => 'Entry $i ${'x' * 100}').join('\n§\n'));
     final entries = f.memory.entries('main', AgentDocument.memory);

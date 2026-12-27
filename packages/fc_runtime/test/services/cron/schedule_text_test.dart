@@ -1,5 +1,4 @@
 import 'package:fc_runtime/fc_runtime.dart';
-import 'package:fc_runtime/src/services/cron/schedule_text.dart';
 import 'package:fc_runtime/src/services/cron/schedule_times.dart';
 import 'package:test/test.dart';
 
@@ -68,6 +67,8 @@ void main() {
     '0m',
     'tomorrow at 9',
     '2027-13-45',
+    '2027-03-09T25:00',
+    '2027-03-09 14:75',
   ]) {
     test('refuses "$text"', () {
       expect(() {
@@ -95,14 +96,14 @@ void main() {
       );
     });
 
-    test('survive a clock that was set back', () {
+    test('keep it when the clock is set back before the start', () {
       expect(
         times.next(
           const RunEvery(Duration(hours: 1)),
-          after: _now.subtract(const Duration(days: 2)),
+          after: _now.subtract(const Duration(days: 2, minutes: 10)),
           anchor: _now,
         ),
-        _now.add(const Duration(hours: 1)),
+        _now.subtract(const Duration(days: 2)),
       );
     });
   });

@@ -60,7 +60,7 @@ final class SearchFilesTool extends Tool implements HasVariableTrust {
   );
 
   @override
-  bool returnsUntrustedText(JsonMap arguments) =>
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
       SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '');
 
   @override

@@ -5,9 +5,10 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../tools/net/safe_http.dart';
+import '../tools/pipeline/json_limits.dart';
 import 'mcp_protocol.dart';
 
-final Logger _log = Logger('fc_runtime.mcp');
+final Logger _log = Logger('fc.mcp');
 
 /// Talks to one server over Streamable HTTP.
 ///
@@ -43,6 +44,10 @@ final class McpConnection {
 
   McpEra? _era;
   int _nextId = 1;
+
+  /// Side messages that are on their way.
+  int _asides = 0;
+  static const int _maxAsides = 8;
 
   late final Reach _reach = ConfiguredReach(url);
 
@@ -435,11 +440,14 @@ final class McpConnection {
   static List<JsonMap> _messagesIn(String text) {
     if (text.trim().isEmpty) return const [];
     try {
-      return switch (jsonDecode(text)) {
+      final decoded = jsonDecode(text);
+      // Nothing a server says for a good reason is nested like that.
+      if (jsonProblem(decoded) != null) return const [];
+      return switch (decoded) {
         final List<Object?> batch => [
           for (final item in batch) ?asJsonMap(item),
         ],
-        final decoded => [?asJsonMap(decoded)],
+        _ => [?asJsonMap(decoded)],
       };
     } on FormatException {
       return const [];
@@ -485,7 +493,12 @@ final class McpConnection {
   }, era);
 
   /// Sends a message nobody waits for.
+  ///
+  /// Every request of a server costs one, so a server that floods the client
+  /// gets no more answers than fit on the way at a time.
   void _sendAside(JsonMap message, HandshakeEra era) {
+    if (_asides >= _maxAsides) return;
+    _asides++;
     final cancel = CancelToken();
     unawaited(
       _post(
@@ -498,7 +511,10 @@ final class McpConnection {
             (response) => response.discard(),
             onError: (Object error) => _log.fine('Side message lost: $error'),
           )
-          .whenComplete(cancel.dispose),
+          .whenComplete(() {
+            _asides--;
+            cancel.dispose();
+          }),
     );
   }
 }

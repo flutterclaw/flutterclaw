@@ -51,11 +51,13 @@ final class ToolRound {
         await Future.any(running.values);
       }
     } on Object {
-      // A result could not be stored. Nothing else may run in this turn.
-      for (final other in running.values) {
-        other.ignore();
-      }
+      // A result could not be stored. The turn ends, and nothing of it may
+      // still run or be announced after that.
       token.cancel('The app could not store a result.');
+      await Future.wait([
+        for (final other in [...running.values])
+          other.then<void>((_) {}, onError: _logLateFailure),
+      ]);
       rethrow;
     } finally {
       token.dispose();
@@ -74,6 +76,9 @@ final class ToolRound {
       );
     }
   }
+
+  static void _logLateFailure(Object error, StackTrace stack) =>
+      _log.warning('Another result could not be stored', error, stack);
 
   /// Reports the calls that did not get their turn because of Stop.
   void _skip(List<_Plan> plans) {
@@ -194,14 +199,21 @@ final class ToolRound {
             },
           ),
           onStart: () {
+            try {
+              turn.kernel.store.admissions.markToolStarted(
+                turn.admissionId,
+                callId: plan.call.id,
+                toolName: match.tool.name,
+                hasEffects: hasEffects,
+                now: turn.kernel.now,
+              );
+            } on Object {
+              // After a crash nobody would know that it had run, and it would
+              // run again. So neither it nor the rest of a batch may begin.
+              token.cancel('The app could not store that it starts.');
+              rethrow;
+            }
             isStarted = true;
-            turn.kernel.store.admissions.markToolStarted(
-              turn.admissionId,
-              callId: plan.call.id,
-              toolName: match.tool.name,
-              hasEffects: hasEffects,
-              now: turn.kernel.now,
-            );
           },
         ),
       );

@@ -117,10 +117,12 @@ final class LeaseKeeper {
     token.dispose();
   }
 
-  Future<void> release() async {
+  /// Gives the permission back. Nobody waits for the system to take it: a call
+  /// into the platform that hangs must not keep a session busy.
+  void release() {
     final lease = _lease;
     _lease = null;
-    if (lease != null) await _giveBack(lease);
+    if (lease != null) unawaited(_giveBack(lease));
   }
 
   static Future<void> _giveBack(WorkLease lease) async {

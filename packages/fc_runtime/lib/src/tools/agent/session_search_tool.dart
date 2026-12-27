@@ -60,8 +60,30 @@ final class SessionSearchTool extends Tool
   );
 
   @override
-  bool returnsUntrustedText(JsonMap arguments) =>
-      _rolesOf(arguments).contains('tool');
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
+      _rolesOf(arguments).contains('tool') || result.data.flag(_hasOthers);
+
+  /// Says in the result that other people wrote in a conversation it shows.
+  static const String _hasOthers = 'has_text_of_others';
+
+  static JsonMap _dataOf(Iterable<SessionRecord> sessions) => {
+    if (sessions.any(_isWithOthers)) _hasOthers: true,
+  };
+
+  /// Whether somebody besides the owner may have written in [session]: it is a
+  /// chat of a messaging channel, or not one of the ways the owner has.
+  static bool _isWithOthers(SessionRecord session) =>
+      session.chatId != null || !_ownSources.contains(session.source);
+
+  static const Set<String> _ownSources = {
+    SessionSource.app,
+    SessionSource.cli,
+    SessionSource.tui,
+    SessionSource.api,
+    SessionSource.cron,
+    SessionSource.subagent,
+    SessionSource.tool,
+  };
 
   @override
   ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
@@ -119,6 +141,7 @@ final class SessionSearchTool extends Tool
                     '#${hit.messageId} ${hit.role}: ${oneLine(hit.snippet, 400)}',
                 '\nRead on with around_message_id.',
               ].join('\n'),
+        data: _dataOf([session]),
       );
     }
     final page = _kernel.sessions.messages(
@@ -151,7 +174,7 @@ final class SessionSearchTool extends Tool
     final sessions = [
       for (final session in page.sessions)
         if (session.id != context.sessionId) session,
-    ].take((arguments.integer('limit') ?? 10).clamp(1, 10));
+    ].take((arguments.integer('limit') ?? 10).clamp(1, 10)).toList();
     return ToolResult(
       text: sessions.isEmpty
           ? 'There are no other conversations.'
@@ -162,6 +185,7 @@ final class SessionSearchTool extends Tool
                 )
                 .join('\n'),
       summary: 'Recent conversations',
+      data: _dataOf(sessions),
     );
   }
 
@@ -229,6 +253,7 @@ final class SessionSearchTool extends Tool
     return ToolResult(
       text: out.join('\n'),
       summary: '${shown.length} conversations',
+      data: _dataOf(shown.map((hit) => hit.session)),
     );
   }
 
@@ -253,14 +278,14 @@ final class SessionSearchTool extends Tool
     int size,
     Set<String> roles,
   ) {
-    bool isShown(MessageRecord message) =>
-        message.id == messageId || roles.contains(message.role);
+    bool isShown(MessageRecord message) => roles.contains(message.role);
+    final center = _kernel.store.messages.find(sessionId, messageId);
+    if (center == null || !(center.isActive || center.isCompacted)) {
+      return const [];
+    }
     // Tool messages lie in between, so more is read than shown.
     final earlier = _kernel.sessions
-        .messages(
-          sessionId,
-          MessageQuery(beforeId: messageId + 1, limit: size * 6 + 1),
-        )
+        .messages(sessionId, MessageQuery(beforeId: messageId, limit: size * 6))
         .messages
         .where(isShown)
         .toList();
@@ -276,8 +301,12 @@ final class SessionSearchTool extends Tool
         .messages
         .where(isShown)
         .take(size);
-    final from = earlier.length - size - 1;
-    return [...earlier.skip(from < 0 ? 0 : from), ...later];
+    final from = earlier.length - size;
+    return [
+      ...earlier.skip(from < 0 ? 0 : from),
+      if (isShown(center)) center,
+      ...later,
+    ];
   }
 
   ToolResult _shown(
@@ -291,6 +320,7 @@ final class SessionSearchTool extends Tool
       for (final message in messages) _line(message),
     ].join('\n'),
     summary: session.title ?? session.id,
+    data: _dataOf([session]),
   );
 
   static String _line(MessageRecord message) =>

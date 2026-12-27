@@ -6,11 +6,10 @@ import '../../api/interaction.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../policy/tool_policy.dart';
-import '../text_window.dart';
 import 'small_model.dart';
 import 'untrusted.dart';
 
-final Logger _log = Logger('fc_runtime.tools');
+final Logger _log = Logger('fc.tools');
 
 /// Gets an answer to a [CallNeedsApproval]: from a second model where the user
 /// wants that, otherwise from the user.
@@ -26,7 +25,9 @@ final class Approver {
     ToolContext context,
     ToolPolicy policy,
   ) async {
-    if (request.mayBeReviewed && await _isHarmless(request, tool, context)) {
+    if (request.mayBeReviewed &&
+        request.action.action.length <= _maxReviewed &&
+        await _isHarmless(request, tool, context)) {
       return null;
     }
     final decision = await _kernel.gate.askApproval(
@@ -81,7 +82,7 @@ final class Approver {
               system: _instructions,
               message: LlmMessage.user(
                 '<action tool="${tool.name}" kind="${request.risk.name}">\n'
-                '${middleCut(neutralizeMarkers(_escape(request.action.action)), 6000)}\n'
+                '${neutralizeMarkers(_escape(request.action.action))}\n'
                 '</action>\n'
                 '<why_it_is_asked>'
                 '${_escape(request.action.explanation)}'
@@ -94,8 +95,11 @@ final class Approver {
           )
           .timeout(_reviewTime);
       if (answer == null) return false;
-      final words = answer.trim().toUpperCase().split(RegExp(r'[^A-Z]+'));
-      return words.where((word) => word.isNotEmpty).firstOrNull == 'APPROVE';
+      // "APPROVE only if ..." is not an approval.
+      return RegExp(
+        r'^\W*APPROVE\W*$',
+        caseSensitive: false,
+      ).hasMatch(answer.trim());
     } on CancelledException {
       context.cancel.throwIfCancelled();
       return false;
@@ -111,6 +115,10 @@ final class Approver {
         ..dispose();
     }
   }
+
+  /// Longer actions are for the user. A model that only sees parts of one could
+  /// miss what is in the middle.
+  static const int _maxReviewed = 6000;
 
   static const Duration _reviewTime = Duration(seconds: 30);
 

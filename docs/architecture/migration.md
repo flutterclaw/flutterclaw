@@ -13,7 +13,17 @@ old one. An update that goes wrong therefore loses nothing.
 5. Store the secrets under their new names in the keychain.
 6. Rename the temporary directory. This is the only step that makes the migration
    count, so it can be repeated after an interruption at any point.
-7. Show the user what was brought over and what was not.
+7. Show the user what was brought over and what was not. The report stays in the new
+   directory as `migration.json`. It has counts and kinds of notices, never a secret or
+   something the user wrote.
+
+A damaged line, file or setting costs only itself and is named in the report. When the
+phone is locked, its storage is full or the keychain does not answer, nothing has
+changed and the app tries again later.
+
+`migrateFromVersion1` in `fc_runtime` does all of this. Call it before
+`LocalRuntime.open`, from one isolate of one process only: two migrations at the same
+time would remove each other's temporary directory.
 
 After 30 days of use the app offers to delete the old directory. It never does so by
 itself.
@@ -22,14 +32,16 @@ itself.
 
 | Version 1 | Version 2 |
 |---|---|
-| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The default agent becomes `main`, the others get an id made from their name |
+| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `main`, because it answered in the channels. The others get an id made from their name |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
-| `config.json`: `channels` | `channels.<id>`. `dm_policy: open` becomes "ask me", and the user is told |
-| `config.json`: `gateway` | `gateway.*`. The old token becomes an access key named "Version 1" |
+| `config.json`: `channels` | `channels.<id>`, with the people who were let in. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
+| `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
+| `config.json`: `gateway` | `gateway.*`, reachable from this phone only. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A paused routine if `HEARTBEAT.md` says more than the template, else nothing |
-| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported |
+| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. A server with headers of its own, or without HTTPS outside the home network, is turned off |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
-| `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2 |
+| `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
+| Conversations before a reset | Ended sessions that lead to the present one |
 | Session key `telegram:123` | `agent:main:telegram:direct:123`, or `group` when the chat id is one |
 | Images and documents inside messages | `media/` |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
@@ -39,7 +51,7 @@ itself.
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/` |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
-| `cron/jobs.json` | Routines, paused if their schedule cannot be read |
+| `cron/jobs.json` | Routines, which never run for times that have passed. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
 ## What is not brought over
 
@@ -47,6 +59,12 @@ itself.
   the app and none of their code worked.
 - Automation rules, watchers and geofences: they could be created only by the agent
   and could not be seen or removed.
+- WhatsApp, which has no adapter in version 2. Its conversations stay readable.
+- The connection of old Signal conversations to new messages: version 1 knew people by
+  their number, Signal and version 2 by an id. The conversations stay readable.
+- Perplexity as a search service.
+- Temperature and longest answer of an agent. Version 2 has no such settings.
+- The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the
   changelog.

@@ -6,7 +6,7 @@ import '../../api/prompt.dart';
 import '../../api/refusal.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
-import '../shared/refuse.dart';
+import '../../kernel/refuse.dart';
 import 'cron_prompt.dart';
 import 'cron_run_watch.dart';
 

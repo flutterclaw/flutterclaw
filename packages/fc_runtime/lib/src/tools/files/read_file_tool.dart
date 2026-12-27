@@ -58,7 +58,7 @@ final class ReadFileTool extends Tool
   );
 
   @override
-  bool returnsUntrustedText(JsonMap arguments) =>
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
       SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '');
 
   @override

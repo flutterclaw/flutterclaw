@@ -20,6 +20,9 @@ CREATE TABLE runtime_epoch (
   started_at REAL NOT NULL,
   clean_shutdown INTEGER NOT NULL DEFAULT 0
 )''',
+  // In every table the columns that queries filter by come before long text:
+  // SQLite has to read a row up to the last column it needs.
+  //
   // System prompts are frozen per session; most sessions of an agent share one.
   '''
 CREATE TABLE system_prompts (
@@ -73,7 +76,6 @@ CREATE TABLE sessions (
   reasoning_tokens INTEGER NOT NULL DEFAULT 0,
   context_tokens INTEGER NOT NULL DEFAULT 0,
   estimated_cost_usd REAL,
-  rewind_count INTEGER NOT NULL DEFAULT 0,
   pinned INTEGER NOT NULL DEFAULT 0,
   archived INTEGER NOT NULL DEFAULT 0,
   hidden INTEGER NOT NULL DEFAULT 0,
@@ -84,10 +86,13 @@ CREATE TABLE sessions (
   create_digest TEXT NOT NULL,
   UNIQUE (created_by, create_request_id)
 )''',
-  'CREATE INDEX sessions_activity ON sessions(last_activity_at DESC, id)',
-  'CREATE INDEX sessions_started ON sessions(started_at DESC, id)',
+  'CREATE INDEX sessions_activity ON sessions(last_activity_at, id)',
+  'CREATE INDEX sessions_started ON sessions(started_at, id)',
   'CREATE INDEX sessions_parent ON sessions(parent_session_id) '
       'WHERE parent_session_id IS NOT NULL',
+  'CREATE INDEX sessions_next ON sessions(next_session_id) '
+      'WHERE next_session_id IS NOT NULL',
+  'CREATE INDEX sessions_prompt ON sessions(system_prompt_hash)',
   // A key routes to one live session. A reset ends it and starts another.
   'CREATE UNIQUE INDEX sessions_live_key ON sessions(session_key) '
       'WHERE session_key IS NOT NULL AND ended_at IS NULL',
@@ -96,39 +101,43 @@ CREATE TABLE messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'tool', 'system')),
-  content TEXT NOT NULL DEFAULT '',
-  api_content TEXT,
-  api_media INTEGER NOT NULL DEFAULT 1,
-  media TEXT,
-  tool_calls TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  compacted INTEGER NOT NULL DEFAULT 0,
+  position REAL,
+  turn_id TEXT,
+  timestamp REAL NOT NULL,
+  display_kind TEXT,
+  submission_id TEXT,
+  platform_message_id TEXT,
+  author_name TEXT,
   tool_call_id TEXT,
   tool_name TEXT,
   is_error INTEGER NOT NULL DEFAULT 0,
   effect_disposition TEXT,
-  reasoning TEXT,
-  replay TEXT,
   finish_reason TEXT,
   model TEXT,
   usage TEXT,
-  timestamp REAL NOT NULL,
-  position REAL,
-  active INTEGER NOT NULL DEFAULT 1,
-  compacted INTEGER NOT NULL DEFAULT 0,
-  display_kind TEXT,
+  api_media INTEGER NOT NULL DEFAULT 1,
+  media TEXT,
+  content TEXT NOT NULL DEFAULT '',
+  api_content TEXT,
+  tool_calls TEXT,
+  reasoning TEXT,
+  replay TEXT,
   display_text TEXT,
-  display_metadata TEXT,
-  submission_id TEXT,
-  platform_message_id TEXT,
-  author_name TEXT,
-  turn_id TEXT
+  display_metadata TEXT
 )''',
   // Messages are ordered by id, except for summaries, which take the place of
   // the messages they replace.
-  'CREATE INDEX messages_order '
-      'ON messages(session_id, COALESCE(position, id))',
+  'CREATE INDEX messages_order ON messages('
+      'session_id, COALESCE(position, id), active, compacted)',
+  'CREATE INDEX messages_turn '
+      'ON messages(session_id, turn_id, COALESCE(position, id)) '
+      'WHERE turn_id IS NOT NULL',
   'CREATE INDEX messages_platform_id '
       'ON messages(session_id, platform_message_id) '
       'WHERE platform_message_id IS NOT NULL',
+  'CREATE INDEX messages_media ON messages(id) WHERE media IS NOT NULL',
   '''
 CREATE TABLE session_admissions (
   seq INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -138,8 +147,6 @@ CREATE TABLE session_admissions (
   principal_json TEXT NOT NULL,
   target_session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
   profile_name TEXT NOT NULL,
-  payload_json TEXT NOT NULL,
-  payload_digest TEXT NOT NULL,
   status TEXT NOT NULL
     CHECK (status IN ('queued', 'started', 'unknown', 'terminal')),
   outcome TEXT,
@@ -150,15 +157,17 @@ CREATE TABLE session_admissions (
   attempts INTEGER NOT NULL DEFAULT 0,
   resumes INTEGER NOT NULL DEFAULT 0,
   suspended INTEGER NOT NULL DEFAULT 0,
-  notes TEXT,
   created_at REAL NOT NULL,
   started_at REAL,
   finished_at REAL,
+  notes TEXT,
+  payload_json TEXT NOT NULL,
   UNIQUE (principal_id, target_session_id, request_id)
 )''',
-  'CREATE INDEX admissions_open '
-      'ON session_admissions(target_session_id, priority DESC, seq) '
-      "WHERE status IN ('queued', 'started', 'unknown')",
+  'CREATE INDEX admissions_of_session ON session_admissions('
+      'target_session_id, status, priority DESC, seq)',
+  'CREATE INDEX admissions_by_status '
+      'ON session_admissions(status, target_session_id)',
   // A row exists while a tool runs. After a crash it tells calls that may have
   // had effects from calls that never began.
   '''
@@ -179,13 +188,16 @@ CREATE TABLE subagents (
   parent_principal TEXT NOT NULL,
   deliver TEXT,
   session_id TEXT NOT NULL UNIQUE REFERENCES sessions(id) ON DELETE CASCADE,
-  goal TEXT NOT NULL,
   status TEXT NOT NULL,
-  result TEXT NOT NULL DEFAULT '',
   reported INTEGER NOT NULL DEFAULT 0,
-  created_at REAL NOT NULL
+  created_at REAL NOT NULL,
+  goal TEXT NOT NULL,
+  result TEXT NOT NULL DEFAULT ''
 )''',
   'CREATE INDEX subagents_parent ON subagents(parent_session_id)',
+  // The same words as in the query, or SQLite does not use it.
+  'CREATE INDEX subagents_open ON subagents(created_at) '
+      "WHERE status IN ('queued', 'running') OR reported = 0",
   '''
 CREATE TABLE mutation_receipts (
   principal_id TEXT NOT NULL,
@@ -214,18 +226,17 @@ CREATE TABLE deliveries (
   session_id TEXT,
   admission_id TEXT,
   channel TEXT NOT NULL,
-  message_json TEXT NOT NULL,
   status TEXT NOT NULL
     CHECK (status IN ('pending', 'sending', 'sent', 'failed', 'unknown')),
   attempts INTEGER NOT NULL DEFAULT 0,
   next_attempt_at REAL,
   external_ids TEXT,
-  error TEXT,
   created_at REAL NOT NULL,
-  updated_at REAL NOT NULL
+  updated_at REAL NOT NULL,
+  error TEXT,
+  message_json TEXT NOT NULL
 )''',
-  'CREATE INDEX deliveries_due ON deliveries(next_attempt_at) '
-      "WHERE status IN ('pending', 'sending')",
+  'CREATE INDEX deliveries_by_status ON deliveries(status, created_at)',
   '''
 CREATE TABLE cron_jobs (
   id TEXT PRIMARY KEY,
@@ -322,7 +333,8 @@ CREATE VIRTUAL TABLE messages_fts USING fts5(
   content,
   content = 'messages_words',
   content_rowid = 'id',
-  tokenize = 'unicode61 remove_diacritics 2'
+  tokenize = 'unicode61 remove_diacritics 2',
+  prefix = '2 3'
 )''',
   '''
 CREATE VIRTUAL TABLE messages_fts_trigram USING fts5(

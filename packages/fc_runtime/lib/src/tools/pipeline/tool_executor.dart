@@ -16,7 +16,7 @@ import '../tool_traits.dart';
 import 'approver.dart';
 import 'result_shaper.dart';
 
-final Logger _log = Logger('fc_runtime.tools');
+final Logger _log = Logger('fc.tools');
 
 /// Runs one call through every step, from the policy to the final text.
 final class ToolExecutor {
@@ -107,7 +107,10 @@ final class ToolExecutor {
         result.wasExecuted &&
         (descriptor.hasUntrustedOutput ||
             (tool is HasVariableTrust &&
-                (tool as HasVariableTrust).returnsUntrustedText(arguments)));
+                (tool as HasVariableTrust).returnsUntrustedText(
+                  arguments,
+                  result,
+                )));
     if (isUntrusted && (result.text.isNotEmpty || result.media.isNotEmpty)) {
       _states.of(context.sessionId).markUntrusted(context.turnId);
     }

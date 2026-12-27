@@ -11,6 +11,7 @@ import '../api/session.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
+import '../kernel/refuse.dart';
 import '../store/subagent_store.dart';
 import 'compaction_plan.dart' show cutBefore;
 import 'parts.dart';
@@ -36,16 +37,16 @@ final class LocalSubagents implements SubagentRunner {
   /// Sessions of the subagents that are not done.
   final Set<String> _working = {};
 
+  /// Sessions of those whose end could not be stored, or whose result could not
+  /// be handed over. The next change of any session is a chance to do it.
+  final Set<String> _late = {};
+
   /// Picks up what the last process left. Call it after the recovery of the
   /// turns, which decides what goes on.
   void start() {
     for (final row in _kernel.store.subagents.open) {
       _working.add(row.sessionId);
-      if (row.isOver) {
-        _report(row);
-      } else {
-        _check(row.sessionId);
-      }
+      _finish(row.sessionId);
     }
     _events = _kernel.events.stream.listen(_onEvent);
   }
@@ -62,13 +63,13 @@ final class LocalSubagents implements SubagentRunner {
   ) async {
     final parentId = context.sessionId;
     if (parentId == null) {
-      throw invalidParam('session_id', 'Subagents need a conversation.');
+      throw invalid('session_id', 'Subagents need a conversation.');
     }
     if (tasks.isEmpty || tasks.length > _maxTasks) {
-      throw invalidParam('tasks', 'Give between 1 and $_maxTasks tasks.');
+      throw invalid('tasks', 'Give between 1 and $_maxTasks tasks.');
     }
     if (tasks.any((task) => task.goal.trim().isEmpty)) {
-      throw invalidParam('goal', 'A task needs a goal.');
+      throw invalid('goal', 'A task needs a goal.');
     }
     if (context.principal.surface == Surface.subagent) {
       throw const RuntimeRefusal(
@@ -170,11 +171,7 @@ final class LocalSubagents implements SubagentRunner {
       ),
       id: _kernel.randomId(),
       agentId: parent.agentId,
-      by: Principal(
-        id: 'subagent:$sessionId',
-        surface: Surface.subagent,
-        label: 'Subagent',
-      ),
+      by: Principal.subagent(sessionId),
       epoch: _kernel.identity.authorityEpoch,
       now: _kernel.now,
       priority: PromptPriority.subagent,
@@ -222,12 +219,20 @@ final class LocalSubagents implements SubagentRunner {
   }
 
   /// Stops the subagents a turn started. The user stopped the turn and does not
-  /// want to hear from them.
+  /// want to hear from them. Never throws.
   void stopAllOf(String turnId) {
-    for (final row in _kernel.store.subagents.open) {
-      if (row.parentTurnId == turnId && !row.isOver) unawaited(_stop(row));
+    try {
+      for (final row in _kernel.store.subagents.open) {
+        if (row.parentTurnId != turnId || row.isOver) continue;
+        unawaited(_stop(row).onError(_logFailedStop));
+      }
+    } on Object catch (error, stack) {
+      _logFailedStop(error, stack);
     }
   }
+
+  static void _logFailedStop(Object error, StackTrace stack) =>
+      _log.severe('A subagent could not be stopped', error, stack);
 
   /// Stops every subagent of a session that is about to be deleted.
   Future<void> stopAllIn(String sessionId) async {
@@ -240,8 +245,12 @@ final class LocalSubagents implements SubagentRunner {
     SubagentRow row, {
     StopReason reason = StopReason.user,
   }) async {
-    // Whoever stops it knows already, so there is nothing to report.
-    _kernel.store.subagents.markReported(row.id);
+    try {
+      // Whoever stops it knows already, so there is nothing to report.
+      _kernel.store.subagents.markReported(row.id);
+    } on Object catch (error, stack) {
+      _log.severe('A subagent will report that it stopped', error, stack);
+    }
     try {
       for (final admission in _kernel.store.admissions.open(row.sessionId)) {
         if (admission.status == AdmissionStatus.queued) {
@@ -266,21 +275,47 @@ final class LocalSubagents implements SubagentRunner {
 
   void _onEvent(RuntimeEvent event) {
     final sessionId = event.sessionId;
-    if (sessionId == null || !_working.contains(sessionId)) return;
+    if (sessionId == null) return;
+    if (event is SessionStateChanged && _late.isNotEmpty) {
+      final late = {..._late};
+      _late.clear();
+      late.forEach(_finish);
+    }
+    if (!_working.contains(sessionId)) return;
     switch (event) {
       case TurnStarted():
-        final row = _kernel.store.subagents.ofSession(sessionId);
-        if (row == null || row.status != 'queued') return;
-        _kernel.store.subagents.setStatus(row.id, 'running');
-        _announce(_kernel.store.subagents.find(row.id)!);
+        _markRunning(sessionId);
       case SessionStateChanged():
         // The session is idle: every prompt was answered or cancelled.
-        if (event.pending.isEmpty) _check(sessionId);
+        if (event.pending.isEmpty) _finish(sessionId);
       default:
     }
   }
 
-  /// Closes a subagent whose session has nothing left to do.
+  void _markRunning(String sessionId) {
+    final subagents = _kernel.store.subagents;
+    try {
+      final row = subagents.ofSession(sessionId);
+      if (row == null || row.status != 'queued') return;
+      subagents.setStatus(row.id, 'running');
+      _announce(subagents.find(row.id)!);
+    } on Object catch (error, stack) {
+      // It shows as queued until it is done.
+      _log.severe('The state of a subagent could not be stored', error, stack);
+    }
+  }
+
+  void _finish(String sessionId) {
+    try {
+      _check(sessionId);
+    } on Object catch (error, stack) {
+      _log.severe('The end of a subagent could not be stored', error, stack);
+      _late.add(sessionId);
+    }
+  }
+
+  /// Closes a subagent whose session has nothing left to do, and hands over
+  /// what it found.
   void _check(String sessionId) {
     final store = _kernel.store;
     final row = store.subagents.ofSession(sessionId);
@@ -288,21 +323,32 @@ final class LocalSubagents implements SubagentRunner {
       _working.remove(sessionId); // Deleted with its parent.
       return;
     }
-    if (row.isOver || store.admissions.open(sessionId).isNotEmpty) return;
+    if (row.isOver) return unawaited(_report(row));
+    if (store.admissions.open(sessionId).isNotEmpty) return;
+    // Why a turn failed is for people. The parent gets what was found so far.
     final last = store.messages
         .history(sessionId)
-        .where((r) => r.message.role == 'assistant' && r.message.text != '')
-        .lastOrNull
-        ?.message;
+        .map((row) => row.message)
+        .where(
+          (message) =>
+              message.role == 'assistant' &&
+              message.text.trim().isNotEmpty &&
+              !DisplayKind.notForModel.contains(message.displayKind),
+        )
+        .lastOrNull;
     final outcome = store.admissions.lastOutcomeOf(sessionId);
-    store.subagents.setStatus(row.id, switch (outcome) {
-      AdmissionOutcome.completed => 'completed',
-      AdmissionOutcome.failed => 'failed',
-      _ => 'interrupted',
-    }, result: last == null || last.text == silentReply ? '' : last.text);
+    store.subagents.setStatus(
+      row.id,
+      switch (outcome) {
+        AdmissionOutcome.completed => 'completed',
+        AdmissionOutcome.failed => 'failed',
+        _ => 'interrupted',
+      },
+      result: last == null || last.text.trim() == silentReply ? '' : last.text,
+    );
     final done = store.subagents.find(row.id)!;
     _announce(done);
-    _report(done);
+    unawaited(_report(done));
   }
 
   void _announce(SubagentRow row) {
@@ -324,31 +370,33 @@ final class LocalSubagents implements SubagentRunner {
   }
 
   /// Hands the result to the parent session. The submission id makes a second
-  /// attempt, after a crash, harmless.
-  void _report(SubagentRow row) {
+  /// attempt harmless.
+  Future<void> _report(SubagentRow row) async {
     _working.remove(row.sessionId);
     if (row.wasReported) return;
-    final report = PromptSubmission(
-      sessionId: row.parentSessionId,
-      submissionId: 'subagent:${row.id}',
-      text: _reportOf(row),
-      isHidden: true,
-      deliver: row.deliver,
-    );
-    unawaited(
-      _kernel.prompts.submit(report, by: row.parentPrincipal).then<void>(
-        (_) {
-          if (_kernel.phase != RuntimePhase.stopped) {
-            _kernel.store.subagents.markReported(row.id);
-          }
-        },
-        onError: (Object error, StackTrace stack) => _log.warning(
-          'The result of a subagent could not be handed over',
-          error,
-          stack,
+    try {
+      await _kernel.prompts.submit(
+        PromptSubmission(
+          sessionId: row.parentSessionId,
+          submissionId: 'subagent:${row.id}',
+          text: _reportOf(row),
+          isHidden: true,
+          deliver: row.deliver,
         ),
-      ),
-    );
+        by: row.parentPrincipal,
+      );
+      if (_kernel.phase != RuntimePhase.stopped) {
+        _kernel.store.subagents.markReported(row.id);
+      }
+    } on RuntimeRefusal catch (refusal) {
+      // The agent is gone, for example. That does not change.
+      _log.warning(
+        'Nobody takes the result of a subagent: ${refusal.reason.token}',
+      );
+    } on Object catch (error, stack) {
+      _log.severe('The result of a subagent is not handed over', error, stack);
+      _late.add(row.sessionId);
+    }
   }
 
   static String _reportOf(SubagentRow row) {

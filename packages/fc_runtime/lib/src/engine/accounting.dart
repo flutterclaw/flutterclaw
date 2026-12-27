@@ -33,7 +33,7 @@ void bookUsage(
     costUsd: cost,
   );
   kernel.store.usage.add(
-    day: localDay(kernel.now),
+    day: today(kernel),
     agentId: session.agentId,
     model: model,
     source: session.source,

@@ -13,7 +13,7 @@ import '../tool_traits.dart';
 import 'message_targets.dart';
 
 /// `cronjob_manage`: reminders and routines.
-final class CronjobTool extends Tool implements OwnerOnly {
+final class CronjobTool extends Tool implements OwnerOnly, NamesTargets {
   CronjobTool(this._kernel);
 
   /// Toolsets that let a routine do no more than any routine may. Naming
@@ -88,7 +88,7 @@ final class CronjobTool extends Tool implements OwnerOnly {
   ToolRisk riskOf(JsonMap arguments) => switch (_actionOf(arguments)) {
     'list' || 'runs' => ToolRisk.read,
     'remove' => ToolRisk.control,
-    'create' || 'update' =>
+    'create' || 'update' || 'run' =>
       _permissions(arguments).isNotEmpty
           ? ToolRisk.control
           : _isElsewhere(arguments)
@@ -97,33 +97,88 @@ final class CronjobTool extends Tool implements OwnerOnly {
     _ => ToolRisk.write,
   };
 
-  static List<String> _permissions(JsonMap arguments) => [
-    for (final name in arguments.strings('enabled_toolsets'))
-      if (!_harmlessToolsets.contains(name)) name,
-  ];
+  CronJob? _jobOf(JsonMap arguments) {
+    final id = arguments.text('job_id')?.trim();
+    return id == null ? null : _kernel.cron.find(id);
+  }
 
-  static bool _isElsewhere(JsonMap arguments) =>
-      !const {null, 'local', 'origin'}.contains(arguments.text('deliver'));
+  /// Whether the call gives an existing routine something else to do. Then what
+  /// the user once allowed it has to be allowed again: the permission was for
+  /// the old task.
+  static bool _changesTask(JsonMap arguments) =>
+      arguments.text('prompt') != null || arguments['skills'] != null;
+
+  /// What the routine may do unasked after this call and the user has not agreed
+  /// to for this task.
+  List<String> _permissions(JsonMap arguments) {
+    final named = arguments['enabled_toolsets'] == null
+        ? _changesTask(arguments)
+              ? _jobOf(arguments)?.toolsets ?? const <String>[]
+              : const <String>[]
+        : arguments.strings('enabled_toolsets');
+    return [
+      for (final name in named)
+        if (!_harmlessToolsets.contains(name)) name,
+    ];
+  }
+
+  /// Whether what the call says goes to another chat than that of the user.
+  bool _isElsewhere(JsonMap arguments) {
+    final deliver = arguments.text('deliver')?.trim();
+    if (deliver != null) return deliver != 'local' && deliver != 'origin';
+    final job = _changesTask(arguments) ? _jobOf(arguments) : null;
+    final target = job?.deliver;
+    if (job == null || target == null) return false;
+    final origin = job.originSessionId == null
+        ? null
+        : _kernel.sessions.find(job.originSessionId!);
+    return origin == null ||
+        origin.source != target.channel ||
+        origin.chatId != target.chatId;
+  }
+
+  @override
+  ArgumentNames namesIn(JsonMap arguments) {
+    final deliver = arguments.text('deliver')?.trim();
+    final target = _changesTask(arguments) ? _jobOf(arguments)?.deliver : null;
+    return {
+      if (deliver != null && deliver != 'local' && deliver != 'origin')
+        'deliver': [namesOfTarget(_kernel, deliver)]
+      else if (deliver == null && target != null)
+        'deliver': [namesOfTarget(_kernel, addressOf(target))],
+    };
+  }
 
   @override
   ToolActionSummary describe(JsonMap arguments) {
     final action = _actionOf(arguments);
     final id = arguments.text('job_id');
-    final job = id == null ? null : _kernel.cron.find(id);
+    final job = _jobOf(arguments);
+    final target = job?.deliver;
     final permissions = _permissions(arguments);
     return ToolActionSummary(
       action: [
-        '$action ${job?.name ?? arguments.text('name') ?? id ?? ''}'.trim(),
-        if (arguments.text('schedule') case final schedule?) 'When: $schedule',
-        if (arguments.text('deliver') case final deliver?) 'To: $deliver',
+        oneLine(
+          '$action ${job?.name ?? arguments.text('name') ?? id ?? ''}',
+          300,
+        ),
+        if (arguments.text('schedule') case final schedule?)
+          'When: ${oneLine(schedule, 200)}',
+        if (arguments.text('deliver') case final deliver?)
+          'To: ${oneLine(deliver, 200)}'
+        else if (target != null)
+          'To: ${addressOf(target)}',
         if (permissions.isNotEmpty)
-          'May use without asking: ${permissions.join(', ')}',
+          'May use without asking: ${oneLine(permissions.join(', '), 500)}',
+        if (arguments.strings('skills') case final skills
+            when skills.isNotEmpty)
+          'Skills: ${oneLine(skills.join(', '), 500)}',
         if (arguments.text('prompt') case final prompt?)
           middleCut(prompt, 3000),
       ].join('\n'),
       explanation: switch (action) {
         'remove' => 'Deletes a routine.',
-        'create' || 'update' when permissions.isNotEmpty =>
+        'create' || 'update' || 'run' when permissions.isNotEmpty =>
           'Sets up a routine that may do more than usual while nobody watches.',
         'create' || 'update' => 'Sets up a routine.',
         _ => 'Manages routines.',

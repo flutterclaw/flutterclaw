@@ -21,9 +21,7 @@ const List<MatchStrategy> matchStrategies = [
   MatchStrategy('exact', findExact),
   MatchStrategy('line_trimmed', _lineTrimmed),
   MatchStrategy('whitespace_normalized', _whitespaceNormalized),
-  MatchStrategy('indentation_flexible', _indentationFlexible),
   MatchStrategy('escape_normalized', _escapeNormalized),
-  MatchStrategy('trimmed_boundary', _trimmedBoundary),
   MatchStrategy('unicode_normalized', _unicodeNormalized),
   MatchStrategy('whitespace_collapsed', _whitespaceCollapsed),
   MatchStrategy('block_anchor', _blockAnchor, isApproximate: true),
@@ -83,24 +81,6 @@ List<Span> _byLine(
 
 List<Span> _lineTrimmed(String content, String pattern) =>
     _byLine(content, pattern, (line) => line.trim());
-
-List<Span> _indentationFlexible(String content, String pattern) =>
-    _byLine(content, pattern, (line) => line.trimLeft());
-
-List<Span> _trimmedBoundary(String content, String pattern) {
-  final lines = content.split('\n');
-  final wanted = pattern.split('\n');
-  return _blocks(lines, wanted.length, (first) {
-    for (var k = 0; k < wanted.length; k++) {
-      final isBoundary = k == 0 || k == wanted.length - 1;
-      final line = lines[first + k];
-      if (isBoundary ? line.trim() != wanted[k].trim() : line != wanted[k]) {
-        return false;
-      }
-    }
-    return true;
-  });
-}
 
 List<Span> _escapeNormalized(String content, String pattern) {
   final plain = pattern
@@ -232,6 +212,8 @@ List<Span> _blockAnchor(String content, String pattern) {
   final normal = plainPunctuation(content).text.split('\n');
   final first = wanted.first.trim();
   final last = wanted.last.trim();
+  // A blank line is no anchor: it is everywhere.
+  if (first.isEmpty || last.isEmpty) return const [];
   final candidates = {
     for (var i = 0; i + wanted.length <= normal.length; i++)
       if (normal[i].trim() == first &&
@@ -242,12 +224,14 @@ List<Span> _blockAnchor(String content, String pattern) {
   if (candidates.length > 200) return const [];
   final threshold = candidates.length == 1 ? 0.5 : 0.7;
   final middle = wanted.sublist(1, wanted.length - 1).join('\n');
-  return _blocks(lines, wanted.length, (i) {
+  final work = SimilarityWork();
+  final spans = _blocks(lines, wanted.length, (i) {
     if (!candidates.contains(i)) return false;
     if (wanted.length <= 2) return true;
     final block = normal.sublist(i + 1, i + wanted.length - 1).join('\n');
-    return similarity(block, middle) >= threshold;
+    return similarity(block, middle, work: work) >= threshold;
   });
+  return work.isExhausted ? const [] : spans;
 }
 
 /// Every line resembles its counterpart.
@@ -255,11 +239,12 @@ List<Span> _contextAware(String content, String pattern) {
   final lines = content.split('\n');
   final wanted = [for (final line in pattern.split('\n')) line.trim()];
   if (wanted.length > lines.length) return const [];
+  final work = SimilarityWork();
   bool isLike(String a, String b) =>
       3 * (a.length < b.length ? a.length : b.length) >=
           2 * (a.length > b.length ? a.length : b.length) &&
-      similarity(a, b) >= 0.8;
-  return _blocks(lines, wanted.length, (i) {
+      similarity(a, b, work: work) >= 0.8;
+  final spans = _blocks(lines, wanted.length, (i) {
     if (!isLike(lines[i].trim(), wanted.first)) return false;
     if (!isLike(lines[i + wanted.length - 1].trim(), wanted.last)) return false;
     for (var k = 0; k < wanted.length; k++) {
@@ -269,4 +254,6 @@ List<Span> _contextAware(String content, String pattern) {
     }
     return true;
   });
+  // Unfinished work cannot say that a match is the only one.
+  return work.isExhausted ? const [] : spans;
 }

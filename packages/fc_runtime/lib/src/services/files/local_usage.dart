@@ -1,7 +1,7 @@
 import '../../api/catalog.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
-import '../shared/zones.dart';
+import '../../kernel/zones.dart';
 
 /// Token counts per day, where a day is one in the time zone of the phone.
 final class LocalUsage implements UsageService {

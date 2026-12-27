@@ -1,8 +1,8 @@
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../api/cron.dart';
-import '../shared/refuse.dart';
-import '../shared/zones.dart';
+import '../../kernel/refuse.dart';
+import '../../kernel/zones.dart';
 
 /// Reads a schedule the way people and models write it, with the forms Hermes
 /// accepts:
@@ -38,17 +38,23 @@ CronSchedule parseScheduleText(
   if (lower.startsWith('@') || lower.split(' ').length == 5) {
     return RunOnCron(lower, timeZone: timeZone);
   }
-  final date = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(trimmed);
+  final date = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):?(\d{2}))?',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
   if (date != null) {
     final at = DateTime.tryParse(trimmed);
-    // The parser takes the 45th of a month for a day of the next one.
-    final [year, month, day] = [
-      for (var i = 1; i < 4; i++) int.parse(date[i]!),
+    // The parser takes the 45th of a month for a day of the next one, and the
+    // 25th hour for one of the next day.
+    final [year, month, day, hour, minute] = [
+      for (var i = 1; i < 6; i++) int.parse(date[i] ?? '0'),
     ];
     if (at != null &&
         month <= 12 &&
         day >= 1 &&
-        DateTime.utc(year, month, day).day == day) {
+        DateTime.utc(year, month, day).day == day &&
+        hour <= 23 &&
+        minute <= 59) {
       return RunOnce(
         at.isUtc ? at : _inZone(at, zoneOrUtc(timeZone ?? phoneZone)),
       );

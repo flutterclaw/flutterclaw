@@ -113,7 +113,6 @@ void main() {
     test('headers that change the request itself', () async {
       for (final headers in [
         {'Host': 'other.test'},
-        {'X-A': 'b\r\nInjected: yes'},
         {'Transfer-Encoding': 'chunked'},
       ]) {
         await expectLater(
@@ -126,6 +125,21 @@ void main() {
           failsWith('cannot be set', wasSent: false),
         );
       }
+    });
+
+    test('headers with characters that end or break them', () async {
+      for (final value in ['b\r\nInjected: yes', 'a\u0000', 'año', '€']) {
+        await expectLater(
+          http.send(
+            'GET',
+            server.url('/'),
+            cancel: CancelToken.never,
+            headers: {'X-A': value},
+          ),
+          failsWith('"x-a" has characters', wasSent: false),
+        );
+      }
+      expect(server.requests, isEmpty);
     });
   });
 

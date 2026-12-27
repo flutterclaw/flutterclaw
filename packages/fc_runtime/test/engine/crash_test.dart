@@ -338,4 +338,55 @@ void main() {
     await second.until(() => second.count<TurnCompleted>() == 1);
     expect(second.lastMessages.last, contains('In blue'));
   });
+
+  test('a turn that cannot be taken up on a full phone goes on after the next '
+      'start', () async {
+    final home = newHome();
+    final first = await killedWhile(home, tool: stuck('read', ToolRisk.read));
+    final sessionId = first.sessions
+        .list(const SessionQuery())
+        .sessions
+        .single
+        .id;
+    final second = TestEngine(
+      home: crashImage(home, 'image'),
+      tools: [FakeTool('read')],
+      isStarted: false,
+    );
+    second.store.execute(
+      'CREATE TRIGGER full BEFORE UPDATE OF status ON session_admissions '
+      "WHEN new.status = 'queued' BEGIN SELECT RAISE(ABORT, 'full'); END",
+    );
+    expect(second.prompts.start, throwsA(isA<Exception>()));
+    second.store.execute('DROP TRIGGER full');
+
+    second.prompts.start();
+    await second.settled();
+    expect(second.transcript(sessionId).last, 'assistant: ok');
+  });
+
+  test('a conversation that cannot be read does not keep the app from '
+      'starting', () async {
+    final home = newHome();
+    final engine = TestEngine(
+      home: home,
+      llm: FakeLlm(replies: [FakeLlm.say('Hi.'), FakeLlm.hang()]),
+    );
+    final other = await engine.newSession();
+    await engine.ask(other.id, 'Hello');
+    final broken = await engine.newSession();
+    final admission = await engine.submit(broken.id, 'Go');
+    await engine.until(() => engine.llm.requests.length == 2);
+    engine.store.execute(
+      "UPDATE messages SET media = '{' WHERE session_id = '${broken.id}'",
+    );
+
+    final next = TestEngine(
+      home: crashImage(home, 'killed'),
+      seed: 2,
+      clock: ManualClock()..advance(const Duration(hours: 2)),
+    );
+    expect(next.prompts.find(admission.id)!.outcome, AdmissionOutcome.failed);
+    expect((await next.ask(other.id, 'Still there?')).text, isNotEmpty);
+  });
 }

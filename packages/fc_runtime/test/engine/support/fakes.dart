@@ -197,13 +197,14 @@ final class FakeToolBox implements ToolBox {
 /// Leases that the test can refuse, and withdraw all at once.
 final class TestLeases implements WorkLeases {
   final List<FakeLease> all = [];
+  final Set<FakeLease> _expired = {};
   bool isRefusing = false;
 
   Iterable<FakeLease> get held => all.where((lease) => !lease.isReleased);
 
   void expireAll() {
     for (final lease in [...held]) {
-      lease.expire();
+      if (_expired.add(lease)) lease.expire();
     }
   }
 

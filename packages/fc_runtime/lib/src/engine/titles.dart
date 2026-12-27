@@ -33,9 +33,9 @@ final class Titles {
   /// Gives the session a title if it needs one. [models] answered its last turn.
   /// Never throws; without a usable answer the first words of the user serve.
   Future<void> name(String sessionId, List<ModelRef> models) async {
-    if (!_wants(_kernel.store.sessions.find(sessionId))) return;
     if (_cancel.isCancelled || !_busy.add(sessionId)) return;
     try {
+      if (!_wants(_kernel.store.sessions.find(sessionId))) return;
       final opening = _openingOf(sessionId);
       if (opening == null) return;
       final title =
@@ -59,7 +59,8 @@ final class Titles {
     String? fileName;
     for (final message in page.messages) {
       if (message.role != 'user' || message.displayKind != null) continue;
-      if (message.text.trim().isNotEmpty) return message.text.trim();
+      final text = (message.displayText ?? message.text).trim();
+      if (text.isNotEmpty) return text;
       fileName ??= message.media.firstOrNull?.name;
     }
     return fileName;
@@ -74,10 +75,10 @@ final class Titles {
     if (candidates.isEmpty) return null;
     final lease = LeaseKeeper(_kernel);
     final timings = _kernel.turns.timings;
-    final limit = _cancel.child();
+    final cancel = _cancel.child();
     try {
-      await lease.take(limit);
-      final token = lease.guard(limit);
+      await lease.take(cancel);
+      final token = lease.guard(cancel);
       final LlmCompleted answer;
       try {
         answer = await sideCall(
@@ -117,8 +118,8 @@ final class Titles {
       _log.info('No title from the model: ${error.failure.name}');
       return null;
     } finally {
-      limit.dispose();
-      await lease.release();
+      cancel.dispose();
+      lease.release();
     }
   }
 

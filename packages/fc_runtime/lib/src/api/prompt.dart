@@ -36,6 +36,7 @@ final class PromptSubmission {
     this.authorName,
     this.maxTurns,
     this.deliver,
+    this.displayText,
   });
 
   final String sessionId;
@@ -68,6 +69,10 @@ final class PromptSubmission {
 
   /// Where to send the reply besides the session itself.
   final DeliveryTarget? deliver;
+
+  /// What the chat shows instead of [text], such as `/daily-brief` for a skill
+  /// whose instructions are the text.
+  final String? displayText;
 }
 
 /// A place outside the session to deliver a reply to.
@@ -130,6 +135,7 @@ final class Admission {
     this.startedAt,
     this.isHidden = false,
     this.wasDuplicate = false,
+    this.displayText,
   });
 
   final String id;
@@ -146,6 +152,9 @@ final class Admission {
   final AdmissionStatus status;
   final AdmissionOutcome? outcome;
   final String text;
+
+  /// See [PromptSubmission.displayText].
+  final String? displayText;
 
   /// Number of the runtime start that owns the admission.
   final int authorityEpoch;

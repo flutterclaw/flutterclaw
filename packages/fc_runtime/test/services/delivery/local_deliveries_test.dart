@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/services/delivery/local_deliveries.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -67,6 +68,33 @@ void main() {
     f.deliveries.flush();
     await f.settle();
     expect(hub.sent, ['Hi']);
+  });
+
+  test('a full disk delays messages and does not end the app', () async {
+    final errors = <Object>[];
+    await runZonedGuarded(() async {
+      f.deliveries.start();
+      f.kernel.store.execute(
+        'CREATE TEMP TRIGGER full BEFORE UPDATE ON deliveries '
+        "BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END",
+      );
+      final delivery = await send('Hello');
+      await f.settle();
+      expect(hub.sent, isEmpty);
+      f.kernel.store.execute('DROP TRIGGER full');
+      f.deliveries.flush();
+      await f.settle();
+      expect(stored(delivery)!.status, DeliveryStatus.sent);
+    }, (error, stack) => errors.add(error));
+    expect(errors, isEmpty);
+  });
+
+  test('takes a future of any one outcome', () async {
+    f.deliveries.start();
+    hub.isNarrow = true;
+    final delivery = await send('Hello');
+    await f.settle();
+    expect(stored(delivery)!.status, DeliveryStatus.sent);
   });
 
   test('three attempts, after 30 and 120 seconds', () async {
@@ -241,6 +269,50 @@ void main() {
     });
   });
 
+  group('a channel that hangs', () {
+    test('is given up on, and the message is not sent again', () async {
+      final deliveries = LocalDeliveries(
+        f.kernel,
+        sendTimeout: const Duration(milliseconds: 40),
+      )..start();
+      addTearDown(deliveries.stop);
+      hub.isHolding = true;
+      final delivery = await deliveries.enqueue(message('Hello'));
+      await deliveries.enqueue(message('Next'));
+      await f.settle();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await f.settle();
+      expect(hub.cancels.first.isCancelled, isTrue);
+      expect(stored(delivery)!.status, DeliveryStatus.unknown);
+      expect(hub.sent, ['Hello', 'Next']);
+    });
+
+    test('does not take every place from the other channels', () async {
+      f.deliveries.start();
+      hub.isHolding = true;
+      for (var i = 0; i < 6; i++) {
+        await send('t$i', chat: '$i');
+      }
+      await send('discord', channel: 'discord');
+      await f.settle();
+      expect(hub.sent, ['t0', 't1', 'discord']);
+    });
+  });
+
+  test('a message cut off by the end of the process is reported', () async {
+    f.deliveries.start();
+    hub.isHolding = true;
+    final delivery = await send('Hello');
+    await f.settle();
+    // The process dies, so nothing is settled, and another one starts.
+    final next = LocalDeliveries(f.kernel)..start();
+    addTearDown(next.stop);
+    await f.settle();
+    expect(stored(delivery)!.status, DeliveryStatus.unknown);
+    expect(f.host.notifier.visible.values.single.kind, NoticeKind.failure);
+    expect(hub.sent, hasLength(1));
+  });
+
   test('channels may come after the start', () async {
     f.kernel.channels = null;
     f.deliveries.start();
@@ -282,6 +354,10 @@ final class _Hub implements ChannelHub {
   Exception? error;
   bool isHolding = false;
 
+  /// Answers with a future of the one outcome it can have, as a channel with
+  /// nothing to get wrong does.
+  bool isNarrow = false;
+
   void setOnline(String channel, {required bool isOnline}) {
     isOnline ? _offline.remove(channel) : _offline.add(channel);
     _changes.add(null);
@@ -310,6 +386,9 @@ final class _Hub implements ChannelHub {
       final completer = Completer<SendOutcome>();
       _held.add(completer);
       return completer.future;
+    }
+    if (isNarrow) {
+      return Future<SendSucceeded>.value(const SendSucceeded(['m']));
     }
     return Future.value(outcome ?? SendSucceeded(['m${sent.length}']));
   }

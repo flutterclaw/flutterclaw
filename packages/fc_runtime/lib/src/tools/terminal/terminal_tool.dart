@@ -35,8 +35,8 @@ final class TerminalTool extends Tool
     name: 'terminal',
     description:
         'Run a shell command in the Linux sandbox of the phone (Alpine). Each '
-        'call is a new shell in the workspace, so changes of directory and '
-        'variables do not stay. Nobody can type into a command, so use flags '
+        'call is a new shell in ${ShellExecutor.workspacePath}, the workspace of '
+        'the file tools, so changes of directory and variables do not stay. Nobody can type into a command, so use flags '
         'that avoid questions. Long output is shortened by itself; do not pipe '
         'it through head or tail. Use the file tools to read, search and '
         'change files. With background the command goes on after the call; '
@@ -54,7 +54,10 @@ final class TerminalTool extends Tool
           max: _maxTimeout,
           fallback: 180,
         ),
-        'workdir': text('Directory inside the sandbox to start in.'),
+        'workdir': text(
+          'Directory to start in, inside the sandbox or relative to the '
+          'workspace.',
+        ),
       },
       required: ['command'],
     ),
@@ -73,7 +76,12 @@ final class TerminalTool extends Tool
   String? commandOf(JsonMap arguments) => arguments.str('command');
 
   @override
-  bool returnsUntrustedText(JsonMap arguments) =>
+  String directoryOf(JsonMap arguments) =>
+      sandboxDirectory(arguments.text('workdir')) ??
+      ShellExecutor.workspacePath;
+
+  @override
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
       readsFromNetwork(arguments.str('command') ?? '');
 
   @override
@@ -90,12 +98,13 @@ final class TerminalTool extends Tool
     if (command.trim().isEmpty) {
       throw const ToolFailure('The command is empty.');
     }
-    final workdir = arguments.text('workdir')?.trim();
+    final workdir = sandboxDirectory(arguments.text('workdir'));
     if (arguments.flag('background')) {
       final job = await _jobs.start(
         command,
         agentId: context.agentId,
         sessionId: context.sessionId,
+        workspace: context.workspace,
         workdir: workdir,
         cancel: context.cancel,
       );
@@ -116,6 +125,7 @@ final class TerminalTool extends Tool
     final result = await shellOf(_kernel).run(
       ShellCommand(
         command: command,
+        workspace: context.workspace,
         workingDirectory: workdir,
         environment: quietEnvironment,
         timeout: Duration(seconds: seconds),
@@ -134,7 +144,7 @@ final class TerminalTool extends Tool
             output,
             sessionId: sessionId,
             name: context.callId ?? 'terminal',
-            isUntrusted: returnsUntrustedText(arguments),
+            isUntrusted: readsFromNetwork(command),
           )
         : null;
     final code = result.exitCode;

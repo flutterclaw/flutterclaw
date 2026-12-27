@@ -34,22 +34,14 @@ Origin originOf(Kernel kernel, Principal by, String? sessionId) {
         },
       );
     }
-    final own = session ?? _sessionIn(principal.id);
+    // A tool list is asked for without a session, but a subagent names its own.
+    final own = session ?? principal.subagentSessionId;
     final row = own == null ? null : kernel.store.subagents.ofSession(own);
     if (row == null) break;
     principal = row.parentPrincipal;
     session = row.parentSessionId;
   }
   return const Origin(Surface.subagent, isOwner: false);
-}
-
-/// A tool list is asked for without a session, but the id of a subagent names
-/// it.
-String? _sessionIn(String principalId) {
-  const prefix = 'subagent:';
-  return principalId.startsWith(prefix)
-      ? principalId.substring(prefix.length)
-      : null;
 }
 
 /// The toolsets the session [sessionId] was created with, or null when it has

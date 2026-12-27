@@ -4,6 +4,7 @@ import '../../api/host.dart';
 import '../../kernel/kernel.dart';
 import '../policy/shell_command.dart';
 import '../policy/shell_parser.dart';
+import '../text_window.dart';
 import '../tool_failure.dart';
 
 /// Variables that keep programs from waiting for a person.
@@ -31,9 +32,19 @@ const String absentShell =
 
 bool hasShell(Kernel kernel) => kernel.host.shell?.isReady ?? false;
 
+/// The directory a model means by [path], as an absolute one in the sandbox.
+/// Null leaves the start in the workspace.
+String? sandboxDirectory(String? path) => switch (path?.trim()) {
+  null || '' || '.' => null,
+  final path when path.startsWith('/') || path.startsWith('~') => path,
+  final path => '${ShellExecutor.workspacePath}/$path',
+};
+
 /// Whether [command] fetches something, so that its output may hold text of
 /// strangers.
 bool readsFromNetwork(String command) {
+  // An address in the script of another language, such as Python.
+  if (_address.hasMatch(command)) return true;
   try {
     return programsOf(command).any(
       (program) =>
@@ -48,6 +59,11 @@ bool readsFromNetwork(String command) {
   }
 }
 
+final RegExp _address = RegExp(
+  r'(?:https?|ftps?|wss?)://',
+  caseSensitive: false,
+);
+
 const Set<String> _fetchers = {
   'curl', 'wget', 'aria2c', 'lynx', 'w3m', 'links', 'nc', 'ncat', 'netcat', //
   'socat', 'ssh', 'scp', 'sftp', 'rsync', 'ftp', 'telnet', 'http', 'yt-dlp',
@@ -57,5 +73,9 @@ const Set<String> _fetchers = {
 String shownCommand(JsonMap arguments) {
   final workdir = arguments.text('workdir');
   final command = arguments.str('command') ?? '';
-  return workdir == null ? command : '(in $workdir)\n$command';
+  return [
+    if (workdir != null) '(in ${oneLine(workdir, 300)})',
+    if (arguments.flag('background')) '(keeps running in the background)',
+    command,
+  ].join('\n');
 }

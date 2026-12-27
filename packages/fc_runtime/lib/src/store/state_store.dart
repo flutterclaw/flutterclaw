@@ -1,3 +1,6 @@
+import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
+
 import 'admission_store.dart';
 import 'codec.dart';
 import 'ledger_store.dart';
@@ -5,6 +8,10 @@ import 'message_store.dart';
 import 'session_store.dart';
 import 'state_db.dart';
 import 'subagent_store.dart';
+
+export 'state_db.dart' show StateDbInUse;
+
+final Logger _log = Logger('fc.store');
 
 /// Everything the runtime keeps in `state.db`, one object per concern.
 ///
@@ -32,6 +39,17 @@ final class StateStore {
   factory StateStore.memory({String home = '/data'}) =>
       StateStore._(StateDb.memory(), StoreCodec(home));
 
+  /// Whether [error] means that `state.db` is damaged, so that the same would
+  /// happen every time.
+  static bool isDamage(Object error) => StateDb.isDamage(error);
+
+  /// Whether [error] will pass, such as that of a full phone.
+  static bool isTemporary(Object error) => StateDb.isTemporary(error);
+
+  /// Moves the damaged `state.db` in [home] out of the way of a new one. Returns
+  /// where it is.
+  static String setAside(String home) => StateDb.setAside('$home/state.db');
+
   final StateDb _db;
 
   final SessionStore sessions;
@@ -46,13 +64,19 @@ final class StateStore {
   final AttachmentStore attachments;
   final MetaStore meta;
 
-  /// Where a damaged database was moved to when this one was opened.
-  String? get quarantinedPath => _db.quarantinedPath;
-
   /// Runs [body] atomically: all of its writes are kept, or none.
   T transaction<T>(T Function() body) => _db.transaction(body);
 
   void checkpoint() => _db.checkpoint();
+
+  /// Runs any statement, so that a test can make the database fail. Nobody else
+  /// can open the file meanwhile.
+  @visibleForTesting
+  void execute(String sql) => _db.run(sql);
+
+  /// How SQLite carries out each statement used so far, by its text.
+  @visibleForTesting
+  Map<String, List<String>> get queryPlans => _db.queryPlans;
 
   /// Deletes records that only serve to recognise retries or to look back, once
   /// they are old. Conversations are never deleted.
@@ -61,11 +85,18 @@ final class StateStore {
     admissions.prune(before: now.subtract(const Duration(days: 30)));
     deliveries.prune(before: now.subtract(const Duration(days: 30)));
     cron.prune(before: now.subtract(const Duration(days: 90)));
+    sessions.prunePrompts();
   });
 
   void close() {
-    _db
-      ..optimize()
-      ..close();
+    try {
+      _db.optimize();
+    } on Object catch (error, stack) {
+      // On a full phone the file must be closed all the same, or nobody could
+      // open it again before the process ends.
+      _log.warning('The statistics could not be refreshed', error, stack);
+    } finally {
+      _db.close();
+    }
   }
 }
