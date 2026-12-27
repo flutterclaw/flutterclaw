@@ -1,0 +1,125 @@
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../../phone/ability.dart';
+import '../../phone/everyday.dart';
+import '../../phone/phone.dart';
+import '../phone_tool.dart';
+import '../support/output.dart';
+import '../support/schema.dart';
+
+/// Sound: playing, speaking, the keys of whatever plays, and the volume.
+final class MediaTool extends PhoneTool {
+  const MediaTool();
+
+  static const Map<String, MediaKey> _keys = {
+    'pause': MediaKey.pause,
+    'resume': MediaKey.play,
+    'next': MediaKey.next,
+    'previous': MediaKey.previous,
+    'stop': MediaKey.stop,
+  };
+
+  static const List<String> _actions = [
+    'play',
+    'play_url',
+    'speak',
+    'pause',
+    'resume',
+    'next',
+    'previous',
+    'stop',
+    'volume',
+  ];
+
+  @override
+  HostTool? offer(Phone phone) {
+    if (!phone.abilities.contains(PhoneAbility.media)) return null;
+    return HostTool(
+      actionRisks: {
+        for (final name in _actions)
+          name: name == 'play_url' ? ToolRisk.outbound : ToolRisk.write,
+      },
+      descriptor: ToolDescriptor(
+        name: 'media',
+        toolset: 'phone',
+        risk: ToolRisk.outbound,
+        timeout: const Duration(minutes: 10),
+        pathArguments: const ['path'],
+        description:
+            'Sound on this phone. play a file of the workspace, play_url a '
+            'web address, speak text aloud; pause, resume, next, previous and '
+            'stop act on whatever app is playing; volume reads or sets it.',
+        parameters: schema(
+          {
+            'action': action(_actions),
+            'path': string('play'),
+            'url': string('play_url'),
+            'title': string(),
+            'artist': string(),
+            'text': string('speak'),
+            'language': string('speak: such as de-DE'),
+            'level': integer('volume: 0 to 100'),
+          },
+          required: ['action'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<ToolResult> run(ToolRequest request) async {
+    final args = request.arguments;
+    final action = args.choice('action', _actions);
+    final player = request.phone.player;
+    if (_keys[action] case final key?) {
+      await request.need(PhoneAbility.media);
+      await request.wait(player.press(key));
+      return const ToolResult(text: 'Done.');
+    }
+    switch (action) {
+      case 'volume':
+        final level = args.integer('level', min: 0, max: 100);
+        await request.need(PhoneAbility.media);
+        final now = await request.wait(
+          player.volume(level == null ? null : level / 100),
+        );
+        if (now == null) {
+          throw const PhoneToolError(
+            'This phone does not let apps read or change the volume.',
+          );
+        }
+        return answer({'level': (now * 100).round()}, summary: 'Volume');
+      case 'speak':
+        final text = args.require('text', max: 4000);
+        final language = args.text('language', max: 35);
+        await request.need(PhoneAbility.media);
+        await request.wait(
+          player.speak(text, language: language, cancel: request.cancel),
+        );
+        return const ToolResult(text: 'Spoken.');
+      default:
+        final title = args.text('title', max: 200);
+        final artist = args.text('artist', max: 200);
+        final Uri source;
+        if (action == 'play') {
+          final path = args.require('path', max: 1024);
+          source = Uri.file(request.workspace.existingFile(path));
+        } else {
+          final url = args.require('url', max: 2000);
+          final address = Uri.tryParse(url);
+          if (address == null ||
+              !const {'http', 'https'}.contains(address.scheme) ||
+              address.host.isEmpty ||
+              address.userInfo.isNotEmpty) {
+            throw const PhoneToolError(
+              '"url" must be an http or https address.',
+            );
+          }
+          source = address;
+        }
+        await request.need(PhoneAbility.media);
+        await request.wait(player.play(source, title: title, artist: artist));
+        return const ToolResult(text: 'Playing.');
+    }
+  }
+}

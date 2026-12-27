@@ -1,6 +1,6 @@
 /// Something agents can use on this phone. One row on the page *What agents can
 /// use*.
-enum Ability {
+enum PhoneAbility {
   calendar,
   reminders,
   contacts,

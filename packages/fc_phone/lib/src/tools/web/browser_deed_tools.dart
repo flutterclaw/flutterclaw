@@ -1,0 +1,110 @@
+part of 'browser_tools.dart';
+
+final class BrowserActTool extends BrowserTool {
+  const BrowserActTool._(super._pages) : super._();
+
+  @override
+  Map<String, ToolRisk> get _risks => const {
+    'act': ToolRisk.outbound,
+    'commit': ToolRisk.spend,
+  };
+
+  @override
+  ToolDescriptor get _descriptor => BrowserTool._describe(
+    'browser_act',
+    'Fills in fields and taps buttons that send or change something, after '
+        'the user has agreed to exactly these steps. Put a whole form and its '
+        'button into one call. Never for passwords, codes or card numbers: '
+        'those are for browser_ask_user.',
+    schema(
+      {
+        'action': choice(
+          ['act', 'commit'],
+          'commit for anything about money or an account: pay, order, book, '
+          'subscribe, register, delete the account',
+        ),
+        'site': string('Host of the page, such as shop.com'),
+        'steps': array(
+          schema(
+            {
+              'ref': string(),
+              'name': string('Its name, as on the page'),
+              'text': string('Put this in, or choose this option'),
+              'enter': boolean('Press Enter afterwards'),
+              'file': string('Path in the workspace, for a file field'),
+            },
+            required: ['ref', 'name'],
+          ),
+          'In order. Without text, enter or file: tap',
+        ),
+      },
+      required: ['action', 'site', 'steps'],
+    ),
+    // The highest of its actions, as for an action nobody knows.
+    risk: ToolRisk.spend,
+    timeout: const Duration(minutes: 3),
+  );
+
+  @override
+  Future<ToolResult> run(ToolRequest request) async {
+    final args = request.arguments;
+    final mayCommit =
+        args.choice('action', const ['act', 'commit']) == 'commit';
+    final site = args.require('site', max: 300);
+    final steps = readSteps(
+      args.list('steps', max: 30) ?? const [],
+      refOf: _refOf,
+    );
+    final page = _page(request);
+    return _on(request, page, () async {
+      final done = await BrowserSteps(
+        page,
+        workspace: request.workspace,
+        site: site,
+        mayCommit: mayCommit,
+        cancel: request.cancel,
+      ).run(steps);
+      return '$done\n${await page.changes()}';
+    });
+  }
+}
+
+final class BrowserAskUserTool extends BrowserTool {
+  const BrowserAskUserTool._(super._pages) : super._();
+
+  @override
+  ToolDescriptor get _descriptor => BrowserTool._describe(
+    'browser_ask_user',
+    'Shows the page to the user on the phone, who does what only they may do: '
+        'sign in, type a password or a card number, solve a captcha. Returns '
+        'the page after that. Tell them first what you need.',
+    schema(
+      {'reason': string('What they should do, in one sentence')},
+      required: ['reason'],
+    ),
+    risk: ToolRisk.write,
+    needsForeground: true,
+    timeout: const Duration(minutes: 15),
+  );
+
+  @override
+  Future<ToolResult> run(ToolRequest request) async {
+    final reason = revealed(request.arguments.require('reason', max: 300));
+    final page = _page(request);
+    return _on(request, page, () async {
+      final isDone = await page.letUserContinue(
+        askedBy: request.askedBy,
+        reason: reason,
+        cancel: request.cancel,
+      );
+      if (!isDone) {
+        throw const PhoneUnavailable(
+          Obstacle.dismissed,
+          'The user closed the page without finishing. Ask them what they '
+          'want.',
+        );
+      }
+      return page.outline();
+    });
+  }
+}

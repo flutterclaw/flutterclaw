@@ -1,0 +1,276 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:path/path.dart' as p;
+
+import '../support/output.dart';
+import '../support/tool_error.dart';
+import '../support/workspace.dart';
+import 'browser_page.dart';
+import 'page_facts.dart';
+import 'page_judge.dart';
+
+const String askUserHint =
+    'Call browser_ask_user, and the user types them on the page.';
+
+/// One step the user has agreed to.
+final class BrowserStep {
+  const BrowserStep({
+    required this.ref,
+    required this.name,
+    this.text,
+    this.file,
+    this.presses = false,
+  });
+
+  final String ref;
+
+  /// What the model said it is, and the user read.
+  final String name;
+  final String? text;
+
+  /// Path of a file in the workspace, as the user read it.
+  final String? file;
+
+  /// Whether Enter is pressed afterwards.
+  final bool presses;
+}
+
+/// The card that asks the user leaves out the middle of what is longer. Only the
+/// text of a single step may lose something there, never a step.
+const int _shownOnCard = 2000;
+
+List<BrowserStep> readSteps(
+  List<Object?> values, {
+  required String Function(String text) refOf,
+}) {
+  if (values.isEmpty) throw const PhoneToolError('"steps" is empty.');
+  final isShown =
+      canonicalJson(values).length <= _shownOnCard ||
+      values.length == 1 &&
+          canonicalJson({...?asJsonMap(values.single), 'text': ''}).length <=
+              _shownOnCard ~/ 2;
+  if (!isShown) {
+    throw const PhoneToolError(
+      'The user cannot see all of these steps at once. Put a long text into a '
+      'call of its own, and the other steps into several calls.',
+    );
+  }
+  return [
+    for (final value in values)
+      if (asJsonMap(value) case final step?)
+        BrowserStep(
+          ref: refOf(step.str('ref') ?? ''),
+          name:
+              step.str('name') ??
+              (throw const PhoneToolError('A step has no "name".')),
+          text: switch (step['text']) {
+            null => null,
+            final String text when text.length > 20000 =>
+              throw const PhoneToolError(
+                'A text is longer than 20000 characters.',
+              ),
+            final Object text => '$text',
+          },
+          file: step.text('file'),
+          presses: step.flag('enter'),
+        )
+      else
+        throw const PhoneToolError('Each step is an object with "ref".'),
+  ];
+}
+
+/// Where a link leads when it is one, rather than a button in its clothes.
+Uri? linkOf(PageFacts facts) {
+  final text = facts.linkText.trim();
+  if (text.isEmpty || text == '#' || text.startsWith('#!')) return null;
+  if (text.toLowerCase().startsWith('javascript:')) return null;
+  return Uri.tryParse(facts.link);
+}
+
+/// Does what the user agreed to, and stops as soon as the page is not what they
+/// were told.
+final class BrowserSteps {
+  const BrowserSteps(
+    this._page, {
+    required this._workspace,
+    required this._site,
+    required this._mayCommit,
+    required this._cancel,
+  });
+
+  static const int _maxFile = 8 * 1024 * 1024;
+
+  final BrowserPage _page;
+  final WorkspaceFolder _workspace;
+  final String _site;
+  final bool _mayCommit;
+  final CancelToken _cancel;
+
+  /// Returns what was done, in one or a few lines.
+  Future<String> run(List<BrowserStep> steps) async {
+    // Look at all of them first, so that a mistake in the last one is found
+    // before the first one is done.
+    for (final step in steps) {
+      await _check(step);
+    }
+    final done = <String>[];
+    final start = _page.address;
+    for (final (index, step) in steps.indexed) {
+      try {
+        _cancel.throwIfCancelled();
+        if (index > 0) {
+          if (_page.address?.removeFragment() != start?.removeFragment()) {
+            return _stopped(done, step, 'The page is another one now.');
+          }
+          await _check(step);
+        }
+        done.add(await _do(step));
+      } on StaleReference {
+        if (index == 0) rethrow;
+        return _stopped(done, step, '${step.ref} is gone from the page.');
+      } on PhoneToolError catch (error) {
+        if (index == 0) rethrow;
+        return _stopped(done, step, error.message);
+      }
+    }
+    return 'Done: ${done.join(', ')}.';
+  }
+
+  static String _stopped(List<String> done, BrowserStep at, String why) =>
+      'Done: ${done.join(', ')}. Not done: ${at.ref} and what comes after it. '
+      '$why';
+
+  Future<void> _check(BrowserStep step) async {
+    final facts = await _page.look(step.ref);
+    final name = oneLineOf(facts.name, 200);
+    if (_plainHost(facts.host) != _plainHost(_site) ||
+        _plainHost(_page.host) != _plainHost(_site)) {
+      throw PhoneToolError(
+        'The page is from ${oneLineOf(_page.host, 100)}, not from '
+        '${oneLineOf(_site, 100)}. Nothing was done.',
+      );
+    }
+    if (!_isSameName(name, step.name)) {
+      throw PhoneToolError(
+        '${step.ref} is the ${facts.role} "$name", not '
+        '"${oneLineOf(step.name, 100)}". Ask again with the name it has.',
+      );
+    }
+    if (facts.isDisabled) {
+      throw PhoneToolError('${step.ref} ("$name") cannot be used yet.');
+    }
+    if (step.file case final path?) {
+      _workspace.existingFile(path);
+    } else if (facts.type == 'file') {
+      throw PhoneToolError(
+        '${step.ref} ("$name") takes a file: give the path in "file".',
+      );
+    }
+    final writes = step.text != null || step.file != null;
+    if (writes || step.presses) {
+      if (!facts.isEditable) {
+        throw PhoneToolError('${step.ref} ("$name") is not a field.');
+      }
+      final (:deed, :reason) = judgeTyping(facts);
+      if (writes && deed == Deed.never) {
+        throw PhoneToolError('$reason $askUserHint');
+      }
+      if (!step.presses) return;
+    }
+    final (:deed, :reason) = step.presses ? judgeEnter(facts) : judgeTap(facts);
+    if (deed == Deed.commit && !_mayCommit) {
+      throw PhoneToolError(
+        '${step.ref} ("$name") needs action commit. $reason',
+      );
+    }
+  }
+
+  Future<String> _do(BrowserStep step) async {
+    final name = '"${oneLineOf(step.name, 60)}"';
+    final done = await _put(step, name);
+    if (step.presses) {
+      await _page.enter(step.ref, _cancel);
+      return done ?? 'pressed Enter in $name';
+    }
+    if (done != null) return done;
+    await _page.tap(step.ref, _cancel);
+    return 'tapped $name';
+  }
+
+  /// Gives the element its file or its text, if the step has one.
+  Future<String?> _put(BrowserStep step, String name) async {
+    if (step.file case final given?) {
+      // Found again, because a program in the sandbox may have put a link to
+      // something else there since.
+      final path = _workspace.existingFile(given);
+      final file = File(path);
+      if (file.lengthSync() > _maxFile) {
+        throw const PhoneToolError('Only files up to 8 MB can be given.');
+      }
+      await _page.giveFile(
+        step.ref,
+        name: p.basename(path),
+        type: _typeOf(path),
+        data: base64Encode(file.readAsBytesSync()),
+      );
+      await _page.settled();
+      return '$name has the file ${p.basename(path)}';
+    }
+    if (step.text case final text?) {
+      final value = await _page.fill(step.ref, text);
+      return text.isEmpty
+          ? '$name is empty'
+          : '$name is "${oneLineOf(value, 60)}"';
+    }
+    return null;
+  }
+
+  static String _plainHost(String host) {
+    final name = host
+        .trim()
+        .toLowerCase()
+        .replaceFirst(RegExp('^https?://'), '')
+        .replaceFirst(RegExp(r'/.*$'), '');
+    return name.startsWith('www.') ? name.substring(4) : name;
+  }
+
+  /// Capitals, spaces and the kind of quotes do not matter, and a name that was
+  /// shown cut may be given cut.
+  static bool _isSameName(String real, String given) {
+    String plain(String text) => oneLineOf(
+      text,
+      400,
+    ).toLowerCase().replaceAll(RegExp('[\u2018\u2019\u201c\u201d]'), "'");
+    final a = plain(real);
+    final b = plain(given);
+    if (a == b) return true;
+    final shorter = b.endsWith('…') ? b.substring(0, b.length - 1) : null;
+    return shorter != null && shorter.length >= 40 && a.startsWith(shorter);
+  }
+
+  static String _typeOf(String path) => switch (p
+      .extension(path)
+      .toLowerCase()) {
+    '.jpg' || '.jpeg' => 'image/jpeg',
+    '.png' => 'image/png',
+    '.webp' => 'image/webp',
+    '.gif' => 'image/gif',
+    '.heic' => 'image/heic',
+    '.pdf' => 'application/pdf',
+    '.txt' || '.md' => 'text/plain',
+    '.csv' => 'text/csv',
+    '.json' => 'application/json',
+    '.html' => 'text/html',
+    '.mp4' => 'video/mp4',
+    '.mp3' => 'audio/mpeg',
+    '.zip' => 'application/zip',
+    '.doc' => 'application/msword',
+    '.docx' =>
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    '.xlsx' =>
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    _ => 'application/octet-stream',
+  };
+}

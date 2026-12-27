@@ -22,6 +22,9 @@ abstract interface class ScreenControl {
 
   Future<ScreenView> look({int maxElements = 200, bool withPicture = false});
 
+  // Whatever touches or types fails when another app or a dialog of the system
+  // is in front than in the last look: it could be the one for a permission.
+
   /// [element] is the id of a [ScreenElement] of the last [look].
   Future<void> tapElement(int element, {bool isLong = false});
 
@@ -92,7 +95,12 @@ final class ScreenElement {
   /// Its middle.
   final int x;
   final int y;
+
+  /// What is written on it or in it.
   final String? text;
+
+  /// What it is called where that is not written on it, such as the hint or the
+  /// label of a field.
   final String? description;
   final bool isEditable;
   final bool isClickable;

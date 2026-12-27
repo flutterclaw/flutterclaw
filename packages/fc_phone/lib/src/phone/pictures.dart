@@ -52,7 +52,13 @@ abstract interface class Camera {
   });
 
   /// Opens the camera for the user. Null when they did not take a picture.
-  Future<PhoneFile?> letUserTake({bool isVideo = false});
+  /// [maxSize] and [quality] are for a picture: its longer side in pixels and
+  /// its JPEG quality.
+  Future<PhoneFile?> letUserTake({
+    bool isVideo = false,
+    int maxSize = 1600,
+    double quality = 0.85,
+  });
 
   /// Lets the user point the camera at a QR code or a barcode. Null when they
   /// closed it.
@@ -78,5 +84,9 @@ abstract interface class PhotoLibrary {
   });
 
   /// Lets the user choose. Empty when they closed it. Needs no permission.
-  Future<List<PhoneFile>> pick({int limit = 10});
+  Future<List<PhoneFile>> pick({
+    int limit = 10,
+    int maxSize = 1600,
+    double quality = 0.85,
+  });
 }

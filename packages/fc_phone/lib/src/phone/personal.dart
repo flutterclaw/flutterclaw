@@ -4,8 +4,9 @@ import 'package:meta/meta.dart';
 abstract interface class Calendars {
   Future<List<PhoneCalendar>> list();
 
-  /// Events that touch the time between [from] and [to], sorted by their start.
-  /// A repeated event is there once for every time it takes place.
+  /// Events that touch the time between [from] and [to], sorted by their start,
+  /// with those that begin at [from] and have no length. A repeated event is
+  /// there once for every time it takes place.
   Future<List<CalendarEvent>> events({
     required DateTime from,
     required DateTime to,
@@ -251,7 +252,8 @@ final class ReminderDraft {
 
 abstract interface class AddressBook {
   /// Contacts with [text] in a name, a company, an address or a number; the
-  /// best matches first. Numbers match however they are written.
+  /// best matches first. Numbers match however they are written. An empty text
+  /// gives the first ones by name.
   Future<List<PhoneContact>> search(String text, {int limit = 10});
 
   /// Null when it does not exist any more.

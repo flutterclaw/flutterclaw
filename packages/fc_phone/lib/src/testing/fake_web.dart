@@ -1,0 +1,208 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../phone/phone_error.dart';
+import '../phone/pictures.dart';
+import '../phone/web_view.dart';
+import 'fake_control.dart';
+
+/// What a test says is at an address.
+final class FakePage {
+  const FakePage({this.title = '', this.run, this.redirect});
+
+  final String title;
+
+  /// Answers [WebView.run].
+  final Object? Function(String body, Map<String, Object?> arguments)? run;
+
+  /// Where the page sends the visitor on.
+  final Uri? redirect;
+}
+
+/// Web views that load what a test put into [pages].
+final class FakeWebViews implements WebViews {
+  FakeWebViews(this._control);
+
+  final FakeControl _control;
+
+  /// By address. An unknown one gives an empty page.
+  final Map<String, FakePage> pages = {};
+  final List<FakeWebView> opened = [];
+  final List<String> forgotten = [];
+
+  @override
+  Future<WebView> open({
+    required String profile,
+    required Future<bool> Function(Uri address) allows,
+    required Uri proxy,
+  }) async {
+    await _control.enter('webViews.open', arguments: {'profile': profile});
+    final view = FakeWebView._(this, _control, profile, allows, proxy);
+    opened.add(view);
+    return view;
+  }
+
+  @override
+  Stream<void> get memoryWarnings => _memoryWarnings.stream;
+
+  /// The system is short of memory.
+  void warnAboutMemory() => _memoryWarnings.add(null);
+
+  final StreamController<void> _memoryWarnings = StreamController.broadcast(
+    sync: true,
+  );
+
+  @override
+  Future<void> forget(String profile) async {
+    await _control.enter('webViews.forget', arguments: {'profile': profile});
+    forgotten.add(profile);
+  }
+}
+
+final class FakeWebView implements WebView {
+  FakeWebView._(
+    this._views,
+    this._control,
+    this.profile,
+    this._allows,
+    this.proxy,
+  );
+
+  final FakeWebViews _views;
+  final FakeControl _control;
+  final String profile;
+
+  /// What the page was told to load through.
+  final Uri proxy;
+  final Future<bool> Function(Uri address) _allows;
+  final List<Uri> history = [];
+  final List<({double x, double y})> taps = [];
+  final StreamController<WebNews> _news = StreamController.broadcast(
+    sync: true,
+  );
+  bool isClosed = false;
+
+  FakePage get _page => _views.pages['$address'] ?? const FakePage();
+
+  @override
+  Uri? get address => history.lastOrNull;
+
+  @override
+  String get title => _page.title;
+
+  @override
+  Stream<WebNews> get news => _news.stream;
+
+  /// What the page does by itself: a dialog, a download, a crash.
+  void report(WebNews news) => _news.add(news);
+
+  @override
+  Future<void> go(
+    Uri address, {
+    Duration timeout = const Duration(seconds: 30),
+    CancelToken? cancel,
+  }) async {
+    await _control.enter(
+      'webView.go',
+      arguments: {'address': address},
+      cancel: cancel,
+    );
+    _checkOpen();
+    var next = address;
+    for (var hop = 0; hop < 10; hop++) {
+      if (!await _allows(next)) {
+        _news.add(WebNews(WebNewsKind.refused, '$next', address: next));
+        return;
+      }
+      final redirect = _views.pages['$next']?.redirect;
+      if (redirect == null) break;
+      next = redirect;
+    }
+    history.add(next);
+  }
+
+  @override
+  Future<bool> back() async {
+    await _control.enter('webView.back');
+    _checkOpen();
+    if (history.length < 2) return false;
+    history.removeLast();
+    return true;
+  }
+
+  @override
+  Future<Object?> run(
+    String body, {
+    Map<String, Object?> arguments = const {},
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    await _control.enter(
+      'webView.run',
+      arguments: {'body': body, 'arguments': arguments},
+    );
+    _checkOpen();
+    return _page.run?.call(body, arguments);
+  }
+
+  @override
+  Future<void> tap(double x, double y) async {
+    await _control.enter('webView.tap', arguments: {'x': x, 'y': y});
+    _checkOpen();
+    taps.add((x: x, y: y));
+  }
+
+  @override
+  Future<void> settled({Duration timeout = const Duration(seconds: 5)}) async {
+    await _control.enter('webView.settled');
+    _checkOpen();
+  }
+
+  @override
+  Future<PhoneFile> picture({
+    bool isWholePage = false,
+    int maxSize = 1600,
+  }) async {
+    await _control.enter(
+      'webView.picture',
+      arguments: {'isWholePage': isWholePage},
+    );
+    _checkOpen();
+    return _control.file(
+      const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+      name: 'page.png',
+      mimeType: 'image/png',
+      width: 800,
+      height: 600,
+    );
+  }
+
+  /// Whether the user finishes what they are asked to do.
+  bool userContinues = true;
+
+  @override
+  Future<bool> letUserContinue({
+    required String askedBy,
+    required String reason,
+    CancelToken? cancel,
+  }) async {
+    await _control.enter(
+      'webView.letUserContinue',
+      arguments: {'askedBy': askedBy, 'reason': reason},
+      cancel: cancel,
+    );
+    _checkOpen();
+    return userContinues;
+  }
+
+  @override
+  Future<void> close() async {
+    await _control.enter('webView.close');
+    isClosed = true;
+    unawaited(_news.close());
+  }
+
+  void _checkOpen() {
+    if (isClosed) throw const PhoneFailed('The page is closed.');
+  }
+}

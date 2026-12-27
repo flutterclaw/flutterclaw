@@ -61,53 +61,53 @@ final class AbilityAccess {
 /// Something an agent of another machine does with this phone. The app has
 /// words for each, for the card that asks and for the history.
 enum LentAction {
-  readEvents(Ability.calendar),
-  createEvent(Ability.calendar, isChange: true),
-  changeEvent(Ability.calendar, isChange: true),
+  readEvents(PhoneAbility.calendar),
+  createEvent(PhoneAbility.calendar, isChange: true),
+  changeEvent(PhoneAbility.calendar, isChange: true),
 
-  readReminders(Ability.reminders),
-  createReminder(Ability.reminders, isChange: true),
-  changeReminder(Ability.reminders, isChange: true),
-  completeReminder(Ability.reminders, isChange: true),
+  readReminders(PhoneAbility.reminders),
+  createReminder(PhoneAbility.reminders, isChange: true),
+  changeReminder(PhoneAbility.reminders, isChange: true),
+  completeReminder(PhoneAbility.reminders, isChange: true),
 
-  searchContacts(Ability.contacts),
-  createContact(Ability.contacts, isChange: true),
+  searchContacts(PhoneAbility.contacts),
+  createContact(PhoneAbility.contacts, isChange: true),
 
-  locate(Ability.location),
+  locate(PhoneAbility.location),
 
-  readHealth(Ability.health),
-  logHealth(Ability.health, isChange: true),
+  readHealth(PhoneAbility.health),
+  logHealth(PhoneAbility.health, isChange: true),
 
-  readMotion(Ability.motion),
-  countSteps(Ability.motion),
+  readMotion(PhoneAbility.motion),
+  countSteps(PhoneAbility.motion),
 
-  readPhotos(Ability.photos),
-  takePicture(Ability.camera),
-  film(Ability.camera),
+  readPhotos(PhoneAbility.photos),
+  takePicture(PhoneAbility.camera),
+  film(PhoneAbility.camera),
 
-  readAlarms(Ability.alarms),
-  setAlarm(Ability.alarms, isChange: true),
-  startTimer(Ability.alarms, isChange: true),
-  cancelAlarm(Ability.alarms, isChange: true),
+  readAlarms(PhoneAbility.alarms),
+  setAlarm(PhoneAbility.alarms, isChange: true),
+  startTimer(PhoneAbility.alarms, isChange: true),
+  cancelAlarm(PhoneAbility.alarms, isChange: true),
 
-  readNotifications(Ability.notifications),
-  openNotification(Ability.notifications, isChange: true),
-  dismissNotification(Ability.notifications, isChange: true),
-  answerNotification(Ability.notifications, isChange: true),
+  readNotifications(PhoneAbility.notifications),
+  openNotification(PhoneAbility.notifications, isChange: true),
+  dismissNotification(PhoneAbility.notifications, isChange: true),
+  answerNotification(PhoneAbility.notifications, isChange: true),
 
-  showNotice(Ability.notices, isChange: true),
-  readStatus(Ability.status),
-  listApps(Ability.apps),
+  showNotice(PhoneAbility.notices, isChange: true),
+  readStatus(PhoneAbility.status),
+  listApps(PhoneAbility.apps),
 
-  runCommand(Ability.shell, isChange: true),
-  readFile(Ability.shell, isChange: true),
-  writeFile(Ability.shell, isChange: true),
-  searchFiles(Ability.shell, isChange: true),
-  manageProcess(Ability.shell, isChange: true);
+  runCommand(PhoneAbility.shell, isChange: true),
+  readFile(PhoneAbility.shell, isChange: true),
+  writeFile(PhoneAbility.shell, isChange: true),
+  searchFiles(PhoneAbility.shell, isChange: true),
+  manageProcess(PhoneAbility.shell, isChange: true);
 
   const LentAction(this.ability, {this.isChange = false});
 
-  final Ability ability;
+  final PhoneAbility ability;
 
   /// Whether [AbilityAccess.change] decides about it. Whoever may use a shell
   /// may do anything in it, so there is nothing to tell apart.

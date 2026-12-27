@@ -1,0 +1,171 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../phone/ability.dart';
+import '../phone/pictures.dart';
+import 'fake_control.dart';
+
+/// Bytes that start like a JPEG file.
+List<int> fakeJpeg([String content = 'picture']) => [
+  0xff,
+  0xd8,
+  0xff,
+  0xe0,
+  ...utf8.encode(content),
+];
+
+/// A camera whose pictures are small files in a temporary directory.
+final class FakeCamera implements Camera {
+  FakeCamera(this._control);
+
+  final FakeControl _control;
+  Set<CameraSide> lenses = {CameraSide.back, CameraSide.front};
+
+  /// Whether the user takes a picture when the camera opens for them.
+  bool userTakes = true;
+
+  /// What the user points the camera at. Null closes the scanner.
+  ScannedCode? userScans = const ScannedCode(
+    'https://example.org',
+    format: 'qr',
+  );
+
+  PhoneFile _picture(String name, {int width = 1200, int height = 1600}) =>
+      _control.file(
+        fakeJpeg(name),
+        name: name,
+        mimeType: 'image/jpeg',
+        width: width,
+        height: height,
+        takenAt: _control.clock.now(),
+        isNamed: false,
+      );
+
+  @override
+  Future<Set<CameraSide>> sides() async {
+    await _control.enter(
+      'camera.sides',
+      of: PhoneAbility.camera,
+      needsPermission: false,
+    );
+    return {...lenses};
+  }
+
+  @override
+  Future<PhoneFile> snap({
+    required String askedBy,
+    CameraSide side = CameraSide.back,
+    int maxSize = 1600,
+    double quality = 0.85,
+    Duration delay = const Duration(seconds: 3),
+    CancelToken? cancel,
+  }) async {
+    await _control.enter(
+      'camera.snap',
+      arguments: {'askedBy': askedBy, 'side': side, 'maxSize': maxSize},
+      of: PhoneAbility.camera,
+      cancel: cancel,
+    );
+    return _picture('snap.jpg');
+  }
+
+  @override
+  Future<PhoneFile> film({
+    required String askedBy,
+    required Duration duration,
+    CameraSide side = CameraSide.back,
+    bool withSound = true,
+    CancelToken? cancel,
+  }) async {
+    await _control.enter(
+      'camera.film',
+      arguments: {'askedBy': askedBy, 'duration': duration, 'side': side},
+      of: PhoneAbility.camera,
+      cancel: cancel,
+    );
+    return _control.file(
+      utf8.encode('film'),
+      name: 'film.mp4',
+      mimeType: 'video/mp4',
+      duration: duration,
+      isNamed: false,
+    );
+  }
+
+  @override
+  Future<PhoneFile?> letUserTake({
+    bool isVideo = false,
+    int maxSize = 1600,
+    double quality = 0.85,
+  }) async {
+    await _control.enter(
+      'camera.letUserTake',
+      arguments: {'isVideo': isVideo, 'maxSize': maxSize},
+      of: PhoneAbility.camera,
+      needsPermission: false,
+    );
+    if (!userTakes) return null;
+    if (!isVideo) return _picture('photo.jpg');
+    return _control.file(
+      utf8.encode('video'),
+      name: 'video.mp4',
+      mimeType: 'video/mp4',
+      duration: const Duration(seconds: 5),
+      isNamed: false,
+    );
+  }
+
+  @override
+  Future<ScannedCode?> scan() async {
+    await _control.enter('camera.scan', of: PhoneAbility.camera);
+    return userScans;
+  }
+}
+
+/// A photo library. [photos] are names of pictures, the newest first.
+final class FakePhotos implements PhotoLibrary {
+  FakePhotos(this._control);
+
+  final FakeControl _control;
+  final List<String> photos = ['beach.jpg', 'receipt.jpg', 'cat.jpg'];
+
+  /// What the user chooses. Empty closes the picker.
+  List<String> userPicks = ['cat.jpg'];
+
+  PhoneFile _copy(String name) => _control.file(
+    fakeJpeg(name),
+    name: name,
+    mimeType: 'image/jpeg',
+    width: 1600,
+    height: 1200,
+    takenAt: _control.clock.now(),
+  );
+
+  @override
+  Future<List<PhoneFile>> latest({
+    int limit = 1,
+    int maxSize = 1600,
+    double quality = 0.85,
+  }) async {
+    await _control.enter(
+      'photos.latest',
+      arguments: {'limit': limit, 'maxSize': maxSize},
+      of: PhoneAbility.photos,
+    );
+    return [for (final name in photos.take(limit)) _copy(name)];
+  }
+
+  @override
+  Future<List<PhoneFile>> pick({
+    int limit = 10,
+    int maxSize = 1600,
+    double quality = 0.85,
+  }) async {
+    await _control.enter(
+      'photos.pick',
+      arguments: {'limit': limit, 'maxSize': maxSize},
+    );
+    return [for (final name in userPicks.take(limit)) _copy(name)];
+  }
+}

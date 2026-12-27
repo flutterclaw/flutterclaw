@@ -1,0 +1,100 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../phone/ability.dart';
+import '../phone/phone.dart';
+import 'support/arguments.dart';
+import 'support/local_zone.dart';
+import 'support/media.dart';
+import 'support/tool_error.dart';
+import 'support/workspace.dart';
+
+export 'support/arguments.dart';
+export 'support/local_zone.dart';
+export 'support/media.dart';
+export 'support/times.dart';
+export 'support/tool_error.dart';
+export 'support/workspace.dart';
+
+/// One tool about the phone. `PhoneTools` offers it to the runtime.
+abstract base class PhoneTool {
+  const PhoneTool();
+
+  /// The tool as this phone has it now, or null where it cannot have it.
+  /// Asked again after every change of the phone, so it must cost nothing.
+  HostTool? offer(Phone phone);
+
+  /// Runs a call of the tool that [offer] described. It may throw
+  /// [PhoneToolError], `PhoneUnavailable`, `PhoneFailed` and
+  /// [CancelledException].
+  Future<ToolResult> run(ToolRequest request);
+
+  /// Releases what the tool keeps between calls.
+  Future<void> close() async {}
+}
+
+/// One call of a tool and what it may use.
+final class ToolRequest {
+  const ToolRequest({
+    required this.phone,
+    required this.context,
+    required this.arguments,
+    required this.clock,
+    required this.zone,
+    required this.media,
+    required this.askedBy,
+  });
+
+  final Phone phone;
+  final ToolContext context;
+  final Arguments arguments;
+  final Clock clock;
+  final LocalZone zone;
+  final MediaShelf media;
+
+  /// The agent that asks, as the user knows it.
+  final String askedBy;
+
+  CancelToken get cancel => context.cancel;
+
+  WorkspaceFolder get workspace => WorkspaceFolder(context.workspace);
+
+  /// Waits for something the phone does, but not longer than the call lasts.
+  /// [discard] gets what arrives after the call was cancelled, to delete the
+  /// files nobody is going to take.
+  Future<T> wait<T>(Future<T> work, {void Function(T late)? discard}) async {
+    try {
+      return await cancel.race(work);
+    } on CancelledException {
+      if (discard != null) {
+        work.then(discard, onError: (Object _) {}).ignore();
+      }
+      rethrow;
+    }
+  }
+
+  /// [PhoneAccess.ensure] that can be cancelled while the user is asked.
+  Future<void> need(PhoneAbility ability) async {
+    cancel.throwIfCancelled();
+    await wait(phone.ensure(ability));
+  }
+
+  /// Ends the call at once when the app is not in front of the user. [what]
+  /// completes "… needs the app on the screen".
+  void needScreen(String what) {
+    if (!phone.isOnScreen) {
+      throw PhoneToolError(
+        '$what only works while the app is open on the screen of the phone. '
+        'Ask the user to open FlutterClaw.',
+      );
+    }
+  }
+}
+
+/// Why a tool that needs [ability] cannot work, or null when it can, possibly
+/// after asking the user.
+String? refusalOf(Phone phone, PhoneAbility ability) =>
+    phone.permission(ability) == PermissionState.denied
+    ? 'The user does not allow the app to use ${ability.words}. They can '
+          'change that in the settings of the phone, under FlutterClaw.'
+    : null;

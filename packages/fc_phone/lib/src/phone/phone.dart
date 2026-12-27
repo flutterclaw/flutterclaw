@@ -25,17 +25,17 @@ abstract interface class Phone {
 
   /// What this phone can do with its system and this edition of the app. It
   /// stays the same while the app runs.
-  Set<Ability> get abilities;
+  Set<PhoneAbility> get abilities;
 
   /// Whether the user has the app in front of them.
   bool get isOnScreen;
 
   /// Latest known. Nothing is shown to the user.
-  PermissionState permission(Ability ability);
+  PermissionState permission(PhoneAbility ability);
 
   /// Shows the question of the system if there is one left, and returns what is
   /// the case afterwards.
-  Future<PermissionState> request(Ability ability);
+  Future<PermissionState> request(PhoneAbility ability);
 
   /// Emits when [isOnScreen] or a [permission] changed. Broadcast.
   Stream<void> get changes;
@@ -119,6 +119,8 @@ final class PhoneReadings {
     this.memoryTotal,
     this.memoryFree,
     this.isMemoryLow = false,
+    this.lowMemoryLimit,
+    this.isDozing = false,
     this.upSince,
   });
 
@@ -140,13 +142,19 @@ final class PhoneReadings {
   final int? memoryTotal;
   final int? memoryFree;
   final bool isMemoryLow;
+
+  /// Free bytes below which the system ends apps. Android only.
+  final int? lowMemoryLimit;
+
+  /// Whether the system sleeps and holds apps back. Android only.
+  final bool isDozing;
   final DateTime? upSince;
 }
 
 extension PhoneAccess on Phone {
   /// Makes sure that [ability] can be used now, and asks the user for the
   /// permission of the system if it was never asked for.
-  Future<void> ensure(Ability ability) async {
+  Future<void> ensure(PhoneAbility ability) async {
     if (!abilities.contains(ability)) {
       throw PhoneUnavailable(
         Obstacle.unsupported,
@@ -177,27 +185,27 @@ extension PhoneAccess on Phone {
   }
 }
 
-extension AbilityWords on Ability {
+extension AbilityWords on PhoneAbility {
   /// For sentences a model reads.
   String get words => switch (this) {
-    Ability.calendar => 'the calendar',
-    Ability.reminders => 'reminders',
-    Ability.contacts => 'contacts',
-    Ability.location => 'the location',
-    Ability.health => 'health data',
-    Ability.motion => 'motion data',
-    Ability.photos => 'photos',
-    Ability.camera => 'the camera',
-    Ability.alarms => 'alarms and timers',
-    Ability.notifications => 'notifications of other apps',
-    Ability.notices => 'notifications',
-    Ability.messages => 'texts and calls',
-    Ability.clipboard => 'the clipboard',
-    Ability.media => 'media playback',
-    Ability.status => 'its status',
-    Ability.apps => 'the list of apps',
-    Ability.shortcuts => 'shortcuts',
-    Ability.screen => 'screen control',
-    Ability.shell => 'a shell',
+    PhoneAbility.calendar => 'the calendar',
+    PhoneAbility.reminders => 'reminders',
+    PhoneAbility.contacts => 'contacts',
+    PhoneAbility.location => 'the location',
+    PhoneAbility.health => 'health data',
+    PhoneAbility.motion => 'motion data',
+    PhoneAbility.photos => 'photos',
+    PhoneAbility.camera => 'the camera',
+    PhoneAbility.alarms => 'alarms and timers',
+    PhoneAbility.notifications => 'notifications of other apps',
+    PhoneAbility.notices => 'notifications',
+    PhoneAbility.messages => 'texts and calls',
+    PhoneAbility.clipboard => 'the clipboard',
+    PhoneAbility.media => 'media playback',
+    PhoneAbility.status => 'its status',
+    PhoneAbility.apps => 'the list of apps',
+    PhoneAbility.shortcuts => 'shortcuts',
+    PhoneAbility.screen => 'screen control',
+    PhoneAbility.shell => 'a shell',
   };
 }

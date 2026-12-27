@@ -16,33 +16,33 @@ final class LendingRules {
   /// question comes up once, at the moment something is needed.
   static const LendingRules initial = LendingRules(
     abilities: {
-      Ability.calendar: AbilityAccess.ask,
-      Ability.reminders: AbilityAccess.ask,
-      Ability.contacts: AbilityAccess.ask,
-      Ability.location: AbilityAccess.ask,
-      Ability.health: AbilityAccess.ask,
-      Ability.motion: AbilityAccess.ask,
-      Ability.photos: AbilityAccess.ask,
-      Ability.camera: AbilityAccess.ask,
-      Ability.alarms: AbilityAccess.ask,
-      Ability.notifications: AbilityAccess.ask,
-      Ability.apps: AbilityAccess.ask,
-      Ability.notices: AbilityAccess(change: Access.on),
-      Ability.status: AbilityAccess(look: Access.on),
+      PhoneAbility.calendar: AbilityAccess.ask,
+      PhoneAbility.reminders: AbilityAccess.ask,
+      PhoneAbility.contacts: AbilityAccess.ask,
+      PhoneAbility.location: AbilityAccess.ask,
+      PhoneAbility.health: AbilityAccess.ask,
+      PhoneAbility.motion: AbilityAccess.ask,
+      PhoneAbility.photos: AbilityAccess.ask,
+      PhoneAbility.camera: AbilityAccess.ask,
+      PhoneAbility.alarms: AbilityAccess.ask,
+      PhoneAbility.notifications: AbilityAccess.ask,
+      PhoneAbility.apps: AbilityAccess.ask,
+      PhoneAbility.notices: AbilityAccess(change: Access.on),
+      PhoneAbility.status: AbilityAccess(look: Access.on),
     },
   );
 
   /// Abilities that are missing are off.
-  final Map<Ability, AbilityAccess> abilities;
+  final Map<PhoneAbility, AbilityAccess> abilities;
   final LendingScope scope;
 
-  AbilityAccess operator [](Ability ability) =>
+  AbilityAccess operator [](PhoneAbility ability) =>
       abilities[ability] ?? AbilityAccess.off;
 
   Access accessTo(LentAction action) =>
       action.isChange ? this[action.ability].change : this[action.ability].look;
 
-  LendingRules withAccess(Ability ability, AbilityAccess access) =>
+  LendingRules withAccess(PhoneAbility ability, AbilityAccess access) =>
       LendingRules(abilities: {...abilities, ability: access}, scope: scope);
 
   LendingRules withScope(LendingScope scope) =>

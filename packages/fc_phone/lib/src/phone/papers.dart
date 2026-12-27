@@ -1,7 +1,10 @@
+import 'phone_error.dart';
 import 'pictures.dart';
 
 /// Opens PDF files with the functions of the system.
 abstract interface class Papers {
+  /// Throws [PhoneFailed], saying which, when the file is not a PDF, when it
+  /// needs a password, or when [password] is wrong.
   Future<Paper> open(String path, {String? password});
 }
 

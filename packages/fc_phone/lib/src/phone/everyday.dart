@@ -85,6 +85,10 @@ abstract interface class Doors {
 
   /// Shows the sheet of the system to share something. Returns false when the
   /// user closed it.
+  ///
+  /// A program in the sandbox could put a link to something else in the place of
+  /// one of [paths] while the sheet is open, so what is shared are copies, or
+  /// links are not followed.
   Future<bool> share({String? text, List<String> paths = const []});
 
   /// Lets the user choose files. Empty when they closed it.
@@ -101,6 +105,25 @@ abstract interface class Doors {
   Future<void> vibrate();
 
   Future<void> torch({required bool isOn});
+
+  /// The pages of the system's settings that can be opened here. iOS has only
+  /// [SettingsPage.app] and [SettingsPage.notifications], both of this app.
+  Set<SettingsPage> get settingsPages;
+
+  Future<void> openSettings(SettingsPage page);
+}
+
+/// A page of the settings of the system.
+enum SettingsPage {
+  /// The page of this app, with its permissions.
+  app,
+  notifications,
+  wifi,
+  bluetooth,
+  location,
+  battery,
+  display,
+  sound,
 }
 
 abstract interface class Apps {
@@ -113,11 +136,19 @@ abstract interface class Apps {
 
 @immutable
 final class PhoneApp {
-  const PhoneApp({required this.id, required this.name, this.version});
+  const PhoneApp({
+    required this.id,
+    required this.name,
+    this.version,
+    this.isSystem = false,
+  });
 
   final String id;
   final String name;
   final String? version;
+
+  /// Whether it came with the system.
+  final bool isSystem;
 }
 
 /// The Shortcuts app of Apple.

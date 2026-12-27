@@ -20,6 +20,10 @@ abstract interface class HealthRecords {
 
   /// The sum of a category that adds up, such as steps, for every period.
   ///
+  /// Distances are in meters, energy in kcal, exercise, standing and mindful
+  /// time in minutes, steps and floors are counts, and what can be logged is in
+  /// the unit of the category.
+  ///
   /// The system adds them, because it counts nothing twice when a watch and the
   /// phone measured the same. Null means that nothing was measured.
   Future<List<double?>> totals(HealthMetric metric, List<Period> periods);
