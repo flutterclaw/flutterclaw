@@ -1,0 +1,178 @@
+import '../../local/this_phone.dart' show AgentProfile;
+import '../../words/words.dart';
+import 'advanced_fields.dart';
+
+/// One value of a setting that has only a few.
+typedef SettingOption = ({String value, String title, String? subtitle});
+
+/// Where a setting with words of its own is listed.
+enum SettingPlace { agents, phone }
+
+/// What a setting is called and what it does: in the language of the user for
+/// what people may want to change, and in the English of the schema for the
+/// rest.
+final class SettingLook {
+  const SettingLook({
+    required this.title,
+    required this.description,
+    this.place,
+    this.options = const [],
+    this.example,
+    this.unit,
+  });
+
+  /// [agents] are those of this phone.
+  factory SettingLook.of(
+    SettingField field,
+    Words words, {
+    required List<AgentProfile> agents,
+  }) => switch (field.path) {
+    'agent.default' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetAgent,
+      description: words.settingsSetAgentText,
+      options: [
+        for (final agent in agents)
+          (value: agent.id, title: agent.name, subtitle: null),
+      ],
+    ),
+    'approvals.mode' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetAsk,
+      description: words.settingsSetAskText,
+      options: [
+        (
+          value: 'manual',
+          title: words.agentsAskAlways,
+          subtitle: words.agentsAskAlwaysMore,
+        ),
+        (
+          value: 'smart',
+          title: words.agentsAskSmart,
+          subtitle: words.agentsAskSmartMore,
+        ),
+        (
+          value: 'off',
+          title: words.agentsAskNever,
+          subtitle: words.agentsAskNeverMore,
+        ),
+      ],
+    ),
+    'approvals.timeout' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetAskTime,
+      description: words.settingsSetAskTimeText,
+      unit: words.settingsAdvancedSeconds,
+    ),
+    'memory.memory_enabled' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetNotes,
+      description: words.settingsSetNotesText,
+    ),
+    'memory.user_profile_enabled' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetProfile,
+      description: words.settingsSetProfileText,
+    ),
+    'compression.enabled' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetShorten,
+      description: words.settingsSetShortenText,
+    ),
+    'auxiliary.model' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetHelper,
+      description: words.settingsSetHelperText,
+      example: 'openai/gpt-5-mini',
+    ),
+    'cron.enabled' => SettingLook(
+      place: SettingPlace.phone,
+      title: words.settingsSetRoutines,
+      description: words.settingsSetRoutinesText,
+    ),
+    'energy.mode' => SettingLook(
+      place: SettingPlace.phone,
+      title: words.settingsSetReach,
+      description: words.settingsSetReachText,
+      options: [
+        (
+          value: 'auto',
+          title: words.settingsSystemDefault,
+          subtitle: words.settingsSetReachAuto,
+        ),
+        (value: 'open', title: words.settingsSetReachOpen, subtitle: null),
+        (
+          value: 'charging',
+          title: words.settingsSetReachCharging,
+          subtitle: null,
+        ),
+        (
+          value: 'always',
+          title: words.settingsSetReachAlways,
+          subtitle: words.settingsSetReachAlwaysMore,
+        ),
+      ],
+    ),
+    'web.search_backend' => SettingLook(
+      place: SettingPlace.phone,
+      title: words.settingsSetSearch,
+      description: words.settingsSetSearchText,
+      options: [
+        (value: 'auto', title: words.settingsSystemDefault, subtitle: null),
+        (value: 'duckduckgo', title: 'DuckDuckGo', subtitle: null),
+        (
+          value: 'searxng',
+          title: 'SearXNG',
+          subtitle: words.settingsSetSearchOwn,
+        ),
+      ],
+    ),
+    'web.searxng_url' => SettingLook(
+      place: SettingPlace.phone,
+      title: words.settingsSetSearxng,
+      description: words.settingsSetSearxngText,
+      example: 'https://search.example.com',
+    ),
+    _ => SettingLook(
+      title: field.title,
+      description: field.description,
+      options: [
+        for (final option in field.options)
+          (value: option, title: option, subtitle: null),
+      ],
+    ),
+  };
+
+  final String title;
+  final String description;
+
+  /// Null for a setting under its name in the schema.
+  final SettingPlace? place;
+
+  /// The values to choose from. Empty when anything can be entered.
+  final List<SettingOption> options;
+
+  /// What a value looks like.
+  final String? example;
+
+  /// A number with what it counts.
+  final String Function(int count)? unit;
+
+  /// [value] as a row shows it.
+  String valueText(Words words, Object? value) => switch (value) {
+    null => words.settingsAdvancedNotSet,
+    final bool on => on ? words.settingsOn : words.settingsOff,
+    final List<Object?> items when items.isEmpty =>
+      words.settingsAdvancedEmptyList,
+    final List<Object?> items => items.join(', '),
+    final Map<Object?, Object?> map when map.isEmpty =>
+      words.settingsAdvancedEmptyList,
+    final Map<Object?, Object?> map => words.settingsAdvancedEntries(
+      map.length,
+    ),
+    final int count when unit != null => unit!(count),
+    final other =>
+      options.where((option) => option.value == other).firstOrNull?.title ??
+          '$other',
+  };
+}

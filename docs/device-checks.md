@@ -1,0 +1,85 @@
+# Checks on real phones
+
+What tests on a computer cannot prove: permissions, windows that Android takes away, cameras, microphones, other apps and the
+clock of the system. Go through this list before a release, on one iPhone and one Android phone unless a step names one of them.
+Every step says what must happen.
+
+## Permissions
+
+1. For location, contacts, calendar, camera and microphone: refuse, allow, and leave the question with the home gesture. After
+   leaving one, ask an agent for something else. The next question appears within two minutes.
+2. Take a permission away in the system's settings while the app runs, then ask again. The agent says what is missing.
+
+## What the phone knows
+
+3. Ask "Where am I?" indoors and outdoors, with the precise and with the approximate location.
+4. Ask "What did I do today?" Android gives steps, the iPhone gives activity.
+5. Compare a week of health data with the system's health app, if possible with a day on which the clock changed. Ask again with
+   the app in the background and with the iPhone locked. The reason it gives is right.
+6. Create, move and delete an all-day event and one with a time. Look at them in the system's calendar, then again in another time
+   zone.
+7. iPhone: create, change, tick off and delete a reminder.
+8. Set an alarm and a timer, with the phone on silent.
+9. Search in a large address book while scrolling in a chat. Nothing stutters. On iOS 18 and later share only some contacts and
+   search for one that is not shared. The agent says that it sees only some.
+10. Share only some photos, then ask for the newest photo. The agent says that it sees only some.
+
+## Windows and pictures
+
+11. Android: open the camera, the photo picker, the file chooser and the share sheet, each from an agent and from the chat. Swipe
+    the app away in Recents, come back, wait five seconds and try again. It works. Repeat with "Don't keep activities" switched on
+    in the developer options.
+12. Let an agent take a picture and a film. Press Stop, go back, leave the app, take a call. The light of the camera goes out each
+    time. Photos are upright.
+13. Let an agent open the scanner, then stop the agent. The page closes.
+14. Android: pick a photo, wait more than a day, start the app and look at the size of its cache in the system's settings. The
+    photo is gone.
+
+## Voice and sound
+
+15. Dictate while an agent wants to film with sound. The film is refused, the dictation goes on.
+16. Android: leave the question for the microphone by swiping the app away. Then dictate, and have something read aloud.
+17. Play music in another app, start a talk and end it. The music comes back. Repeat with a call, and with headphones pulled out.
+18. Ask to play `http://192.168.1.1/a.mp3`. It is refused. A public file plays.
+
+## Web and other apps
+
+19. Let an agent open a page and hand it to you. Sign in, close it. Another agent is not signed in there. Ask for
+    `http://192.168.1.1`. It is refused.
+20. Android: ask for a picture of a page with a card number typed in. It shows dots.
+21. Android, edition `full`: start the screen control and press Stop, then lock the phone. Both end it at once. Try a bank app, a
+    password field, the settings of FlutterClaw and the accessibility switch. All are refused.
+22. Let an agent read the clipboard on iOS and on Android 12 or later. The notice of the system appears only then.
+23. Copy a picture and then a file in another app, and paste each into a chat. Both arrive with a picture and a name. On iOS the
+    system asks first. Copied text is pasted as text.
+24. Android, edition `full`: without the screen control, ask an agent to open another app. It opens. Ask for a bank app or for the
+    settings by name. It is refused.
+25. Android, edition `full`: while the screen control works in an app, let a question for a permission appear. The agent touches
+    nothing and looks again.
+26. Android: ask for the pages of the settings for Wi-Fi, Bluetooth, location, display, sound and battery. Each opens. Let an agent
+    set the volume, and vibrate the phone while another app is in front. The volume bar appears and the vibration can be felt.
+
+## Notices and work in the background
+
+27. Two agents ask something at the same time. Each notice, and on iOS also the picture at its side, shows the orb of its agent in
+    its own colors, never the same one.
+28. Android: swipe the app away, or let the developer options end it, then press a button of a notice that is still there. The
+    answer arrives once, also when the phone is offline for a while. On the iPhone answer from the lock screen with the app ended.
+29. Android: let an agent work while the notice "Your agents can be reached" is there. It stays the only one, and shows the
+    progress. When the work ends, it says again that the agents can be reached. Let a second agent work at the same time. That one has a notice of its own.
+30. Android: let a routine run every hour through a night with the phone lying still. It is late by what
+    docs/architecture/energy.md says, and never missing.
+31. Android: while an agent works in the background, end the app with `adb shell am crash ai.flutterclaw.flutterclaw`, then open
+    it. "This phone" says that the agents were stopped, and why.
+
+32. Show the code of an OpenClaw computer as a picture and scan it with the camera app of the phone. FlutterClaw opens with the
+    page that connects a machine, filled in, and connects nothing by itself. Do it with the app closed and with it open.
+33. Android: sign in with a model provider in the browser tab, and take three minutes for it. The app is still there afterwards
+    and takes the answer.
+34. iPhone: let an agent open `http://neverssl.com` in its browser. The page appears.
+
+## Documents
+
+35. Let an agent read a PDF with text, one with a password (without it, with a wrong one and with the right one), a scan, and one
+    with pages that are turned to the side. Pictures of pages stand upright on white. On Android 8 to 11 the agent says that it
+    can only look at the pages; on 12 to 14 that depends on the system updates of Google Play; from 15 on it reads the text.

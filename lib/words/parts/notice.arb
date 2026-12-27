@@ -1,0 +1,77 @@
+{
+  "noticeQuestions": "Questions",
+  "@noticeQuestions": {
+    "description": "Name of a switch in the settings of Android"
+  },
+  "noticeReply": "Reply",
+  "noticeReplyHint": "Message",
+  "@noticeReplyHint": {
+    "description": "In the empty field for a reply"
+  },
+  "noticeWaits": "{agent} is waiting for you",
+  "@noticeWaits": {
+    "description": "Instead of what an agent says, on a lock screen that hides it",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeNews": "News from {agent}",
+  "@noticeNews": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeSomebodyWaits": "Somebody is waiting for your answer",
+  "@noticeSomebodyWaits": {
+    "description": "Somebody else than an agent wants something"
+  },
+  "noticeNotDone": "That didn’t work",
+  "@noticeNotDone": {
+    "description": "Something the user did in a notification has failed"
+  },
+  "noticeNotDoneText": "Open the app and try again.",
+  "noticeNotSentText": "Your message is kept and goes out as soon as possible.",
+  "noticeNotNeeded": "Nothing to do any more",
+  "noticeRunDone": "Done",
+  "@noticeRunDone": {
+    "description": "In the list of what runs on the lock screen"
+  },
+  "noticeRunFailed": "It didn’t finish",
+  "noticeServiceReachable": "Your agents can be reached",
+  "@noticeServiceReachable": {
+    "description": "The permanent notification of Android"
+  },
+  "noticeServiceReachableText": "You can stop this at any time.",
+  "noticeServiceLinks": "Connected: {names}",
+  "@noticeServiceLinks": {
+    "description": "The names of messengers and how many other devices",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeServiceClients": "{count, plural, =1{1 other device} other{{count} other devices}}",
+  "@noticeServiceClients": {
+    "description": "Part of the list of what is connected",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeServiceNoLinks": "Nothing is connected right now.",
+  "noticeServiceWorking": "An agent is still working",
+  "noticeServiceWorkingText": "This goes away when the work is done.",
+  "noticeServiceTalking": "You are talking to an agent",
+  "noticeServiceTalkingText": "The microphone is on.",
+  "noticeUnreachable": "Your agents can’t be reached",
+  "@noticeUnreachable": {
+    "description": "Android refused to start the app by itself"
+  },
+  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. Open the app once, and they are there again."
+}

@@ -1,0 +1,497 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import 'support.dart';
+
+const String _skill = '''
+---
+name: tides
+description: Knows the tides.
+---
+Look at the moon.
+''';
+
+void main() {
+  test('agents are made, changed and still there after a restart', () async {
+    final test = await TestPhone.start();
+    var agents = test.now.agents;
+    final ada = await agents.create(
+      const AgentDraft(name: 'Ada', emoji: '🦞', description: 'Counts'),
+    );
+    // The list knows before the call is over.
+    expect(agents.all.value.map((agent) => agent.name), contains('Ada'));
+    final saved = await agents.save(ada.copyWith(name: 'Ada L.', hue: 4));
+    expect(saved.revision, greaterThan(ada.revision));
+
+    await test.reopen();
+    agents = test.now.agents;
+    final again = agents.all.value.firstWhere((agent) => agent.id == ada.id);
+    expect((again.name, again.hue, again.emoji), ('Ada L.', 4, '🦞'));
+    expect(agents.all.value.first.isDefault, isTrue);
+
+    await agents.save(again.copyWith(isDefault: true));
+    expect(agents.all.value.first.id, ada.id);
+  });
+
+  test('of two changes at the same time the second one is told', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final agent = agents.all.value.single;
+    final results = await Future.wait([
+      agents.save(agent.copyWith(name: 'One')).then<Object>((a) => a),
+      agents
+          .save(agent.copyWith(name: 'Two'))
+          .then<Object>((a) => a)
+          .onError<Trouble>((trouble, _) => trouble),
+    ]);
+    expect(results.first, isA<AgentProfile>());
+    expect(results.last, isTrouble(TroubleKind.changed));
+    expect(agents.all.value.single.name, 'One');
+  });
+
+  test('two agents with one name are two agents', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final made = await Future.wait([
+      agents.create(const AgentDraft(name: 'Ada')),
+      agents.create(const AgentDraft(name: 'Ada')),
+    ]);
+    expect(made.first.id, isNot(made.last.id));
+    expect(agents.all.value, hasLength(3));
+  });
+
+  group('deleting', () {
+    test('the last agent stays', () async {
+      final test = await TestPhone.start();
+      final agents = test.now.agents;
+      await expectLater(
+        agents.delete(agents.all.value.single.id),
+        throwsTrouble(TroubleKind.unsupported),
+      );
+      expect(agents.all.value, hasLength(1));
+      await expectLater(
+        agents.delete('nobody'),
+        throwsTrouble(TroubleKind.notFound),
+      );
+    });
+
+    test('another agent becomes the default', () async {
+      final test = await TestPhone.start();
+      final agents = test.now.agents;
+      final first = agents.all.value.single;
+      final ada = await agents.create(const AgentDraft(name: 'Ada'));
+      await agents.delete(first.id);
+      expect(agents.all.value.single.id, ada.id);
+      expect(agents.all.value.single.isDefault, isTrue);
+    });
+
+    test('two at the same time leave one', () async {
+      final test = await TestPhone.start();
+      final agents = test.now.agents;
+      await agents.create(const AgentDraft(name: 'Ada'));
+      final ids = [for (final agent in agents.all.value) agent.id];
+      final results = await Future.wait([
+        for (final id in ids)
+          agents.delete(id).then((_) => true).onError<Trouble>((_, _) => false),
+      ]);
+      expect(results, [true, false]);
+      expect(agents.all.value, hasLength(1));
+    });
+
+    test('an agent comes back with everything it had', () async {
+      final test = await TestPhone.start();
+      var phone = test.now;
+      await phone.accounts.connect('fake', key: 'key');
+      final ada = await phone.agents.create(const AgentDraft(name: 'Ada'));
+      await phone.agents.save(
+        ada.copyWith(hue: 7, description: 'Counts', maxTurns: 12),
+      );
+      await phone.agents.writeDocument(
+        ada.id,
+        AgentDocument.soul,
+        'You are Ada.',
+      );
+      await phone.agents.setMemories(ada.id, AgentDocument.memory, ['Likes 7']);
+      await phone.agents.writeSkill(ada.id, 'tides', _skill);
+      await phone.agents.writeFile(ada.id, 'notes/a.txt', utf8.encode('hi'));
+      await phone.say('What is this?', agentId: ada.id);
+      await phone.there(_chatWithPicture(ada.id));
+      await phone.there(_routines(ada.id));
+      final before = await phone.there(_chatsOf(ada.id));
+      expect(before, hasLength(2));
+
+      await phone.agents.delete(ada.id);
+      expect(await phone.there(_chatsOf(ada.id)), isEmpty);
+      var trash = await phone.storage.trash();
+      expect((trash.single.kind, trash.single.name), (TrashKind.agent, 'Ada'));
+      expect(
+        trash.single.goneAt.difference(trash.single.deletedAt),
+        const Duration(days: 30),
+      );
+
+      phone = await test.reopen();
+      trash = await phone.storage.trash();
+      await phone.storage.restore(trash.single.id);
+      expect(await phone.storage.trash(), isEmpty);
+      phone = await test.reopen();
+      final back = phone.agents.all.value.firstWhere((a) => a.name == 'Ada');
+      expect(
+        (back.id, back.hue, back.description, back.maxTurns),
+        (ada.id, 7, 'Counts', 12),
+      );
+      expect(
+        await phone.agents.readDocument(back.id, AgentDocument.soul),
+        'You are Ada.',
+      );
+      final memories = await phone.agents.memories(
+        back.id,
+        AgentDocument.memory,
+      );
+      expect(memories.entries, ['Likes 7']);
+      expect(
+        (await phone.agents.skills(back.id)).map((skill) => skill.name),
+        contains('tides'),
+      );
+      expect(
+        utf8.decode(await phone.agents.readFile(back.id, 'notes/a.txt')),
+        'hi',
+      );
+      expect(await phone.there(_chatsOf(back.id)), before);
+      expect(await phone.there(_routineNames(back.id)), ['Water: active']);
+    });
+
+    test('an agent whose id is taken comes back as another one', () async {
+      final test = await TestPhone.start();
+      final phone = test.now;
+      final ada = await phone.agents.create(const AgentDraft(name: 'Ada'));
+      await phone.agents.delete(ada.id);
+      await phone.agents.create(AgentDraft(name: 'Other', id: ada.id));
+      await phone.storage.restore((await phone.storage.trash()).single.id);
+      expect(
+        phone.agents.all.value.map((agent) => agent.name),
+        containsAll(['Ada', 'Other']),
+      );
+    });
+
+    test('an interrupted return goes on with the same agent', () async {
+      final test = await TestPhone.start();
+      final phone = test.now;
+      await phone.accounts.connect('fake', key: 'key');
+      final ada = await phone.agents.create(const AgentDraft(name: 'Ada'));
+      await phone.say('Hello', agentId: ada.id);
+      final before = await phone.there(_chatsOf(ada.id));
+      await phone.agents.delete(ada.id);
+      final item = (await phone.storage.trash()).single;
+      await phone.there(_halfRestored(item.id));
+
+      await phone.storage.restore(item.id);
+      expect(
+        phone.agents.all.value.where((agent) => agent.name == 'Ada'),
+        hasLength(1),
+      );
+      expect(await phone.there(_chatsOf(ada.id)), before);
+      expect(await phone.storage.trash(), isEmpty);
+    });
+  });
+
+  test('documents, and their echo', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    await phone.accounts.connect('fake', key: 'key');
+    final agents = phone.agents;
+    final id = phone.agent.id;
+    final changed = <String>[];
+    agents.changed.listen(changed.add);
+
+    await agents.writeDocument(id, AgentDocument.soul, 'Be kind.');
+    await agents.setMemories(id, AgentDocument.user, ['Name is Ana', 'Runs']);
+    await agents.writeSkill(id, 'tides', _skill);
+    await agents.setSkillEnabled(id, 'tides', enabled: false);
+    await agents.save(phone.agent.copyWith(hue: 2));
+    await pumpEventQueue();
+    expect(changed, isEmpty, reason: 'nobody else has changed anything');
+
+    // The agent does.
+    final told = agents.changed.first;
+    final note = jsonEncode({
+      'target': 'user',
+      'operations': [
+        {'action': 'add', 'content': 'Has a cat'},
+      ],
+    });
+    await phone.say('memory $note');
+    expect(await told, id);
+    final memories = await agents.memories(id, AgentDocument.user);
+    expect(memories.entries, ['Name is Ana', 'Runs', 'Has a cat']);
+    expect(memories.limit, greaterThan(100));
+
+    await test.reopen();
+    expect(
+      await test.now.agents.readDocument(id, AgentDocument.soul),
+      'Be kind.',
+    );
+    await expectLater(
+      test.now.agents.readDocument('nobody', AgentDocument.soul),
+      throwsTrouble(TroubleKind.notFound),
+    );
+    await expectLater(
+      test.now.agents.setMemories(id, AgentDocument.user, [
+        for (var i = 0; i < 500; i++) 'A long memory number $i',
+      ]),
+      throwsA(isA<Trouble>()),
+    );
+  });
+
+  test('skills are written, removed and taken back', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final storage = test.now.storage;
+    final id = test.now.agent.id;
+    final written = await agents.writeSkill(id, 'tides', _skill);
+    expect(written.isEnabled, isTrue);
+    expect(await agents.readSkill(id, 'tides'), contains('moon'));
+    await agents.setSkillEnabled(id, 'tides', enabled: false);
+    await agents.removeSkill(id, 'tides');
+    SkillInfo? find(List<SkillInfo> all, String name) =>
+        all.where((skill) => skill.name == name).firstOrNull;
+    expect(find(await agents.skills(id), 'tides'), isNull);
+
+    final item = (await storage.trash()).single;
+    expect((item.kind, item.name), (TrashKind.skill, 'tides'));
+    await storage.restore(item.id);
+    expect(find(await agents.skills(id), 'tides')!.isEnabled, isFalse);
+    expect(await agents.readSkill(id, 'tides'), contains('moon'));
+    expect(await storage.trash(), isEmpty);
+
+    // It may not take the place of another one.
+    await agents.removeSkill(id, 'tides');
+    await agents.writeSkill(id, 'tides', _skill);
+    await expectLater(
+      storage.restore((await storage.trash()).single.id),
+      throwsTrouble(TroubleKind.refusedByMachine, detail: contains('tides')),
+    );
+
+    // One that came with the app, which has no folder.
+    final bundled = (await agents.skills(id))
+        .firstWhere((skill) => skill.name != 'tides');
+    await storage.emptyTrash();
+    await agents.removeSkill(id, bundled.name);
+    expect(find(await agents.skills(id), bundled.name), isNull);
+    await test.reopen();
+    await test.now.storage.restore((await test.now.storage.trash()).single.id);
+    final back = find(await test.now.agents.skills(id), bundled.name);
+    expect(back!.isEnabled, bundled.isEnabled);
+  });
+
+  test('files go to the trash and come back', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final storage = test.now.storage;
+    final id = test.now.agent.id;
+    await agents.createFolder(id, 'plans');
+    await agents.writeFile(id, 'plans/a.txt', utf8.encode('one'));
+    await agents.moveFile(id, 'plans/a.txt', 'plans/b.txt');
+    expect((await agents.files(id, 'plans')).single.name, 'b.txt');
+    await agents.deleteFile(id, 'plans/b.txt');
+    expect(await agents.files(id, 'plans'), isEmpty);
+
+    // Its place is taken meanwhile, and the folder is gone.
+    await agents.writeFile(id, 'plans/b.txt', utf8.encode('two'));
+    final item = (await storage.trash()).single;
+    expect((item.kind, item.name), (TrashKind.file, 'b.txt'));
+    await storage.restore(item.id);
+    expect(utf8.decode(await agents.readFile(id, 'plans/b (2).txt')), 'one');
+    await agents.deleteFile(id, 'plans');
+    await storage.restore((await storage.trash()).single.id);
+    expect(await agents.files(id, 'plans'), hasLength(2));
+
+    await agents.deleteFile(id, 'plans');
+    await storage.emptyTrash();
+    expect(await storage.trash(), isEmpty);
+    await expectLater(
+      storage.restore(item.id),
+      throwsTrouble(TroubleKind.notFound),
+    );
+    await expectLater(
+      agents.readFile(id, '../../state.db'),
+      throwsA(isA<Trouble>()),
+    );
+    await agents.writeFile(id, 'big', List.filled(100, 1));
+    expect(await agents.readFile(id, 'big', maxBytes: 10), hasLength(10));
+  });
+
+  test('tools and permanent permissions', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    final tools = await phone.agents.tools(phone.agent.id);
+    expect(tools.sets, isNotEmpty);
+    expect(tools.tools, isNotEmpty);
+    await expectLater(
+      phone.agents.tools('nobody'),
+      throwsTrouble(TroubleKind.notFound),
+    );
+
+    await phone.accounts.connect('fake', key: 'key');
+    await phone.there(_allowEverything);
+    await phone.say('terminal {"command": "rm -rf build"}');
+    final rule = (await next(
+      phone.agents.rules,
+      (rules) => rules.isNotEmpty,
+    )).single;
+    expect(rule.toolName, 'terminal');
+    await phone.agents.removeRule(rule.id);
+    expect(phone.agents.rules.value, isEmpty);
+  });
+
+  test('a tool is allowed for one routine, until it is taken back', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    final routine = await phone.there(_addRoutine);
+
+    final rule = await phone.agents.allowInRoutine(routine, 'http_request');
+    expect(rule.routineId, routine);
+    expect(phone.agents.rules.value.single.id, rule.id);
+
+    await phone.agents.removeRule(rule.id);
+    expect(phone.agents.rules.value, isEmpty);
+    await expectLater(
+      phone.agents.allowInRoutine(routine, 'clarify'),
+      throwsTrouble(TroubleKind.refusedByMachine),
+    );
+  });
+}
+
+/// A routine for every morning.
+Future<String> _addRoutine(LocalNode node) async {
+  final job = await node.runtime.cron.create(
+    CronDraft(
+      agentId: node.runtime.agents.all.first.id,
+      prompt: 'Look at the server',
+      schedule: const RunOnCron('0 8 * * *'),
+    ),
+    by: Principal.owner,
+  );
+  return job.id;
+}
+
+/// The owner always says yes.
+void _allowEverything(LocalNode node) {
+  final runtime = node.runtime;
+  runtime.events.listen((event) {
+    if (event is! PromptOpened) return;
+    unawaited(
+      runtime.interactions.approve(
+        event.prompt.id,
+        ApprovalChoice.always,
+        by: Principal.owner,
+      ),
+    );
+  });
+}
+
+Future<void> Function(LocalNode node) _chatWithPicture(String agentId) =>
+    (node) async {
+      final runtime = node.runtime;
+      final picture = await runtime.media.import(
+        Stream.value([1, 2, 3]),
+        name: 'cat.png',
+        mimeType: 'image/png',
+      );
+      final session = await runtime.sessions.create(
+        NewSession(
+          requestId: 'picture',
+          source: SessionSource.app,
+          agentId: agentId,
+          title: 'A cat',
+        ),
+        by: Principal.owner,
+      );
+      await runtime.sessions.append(session.id, [
+        MessageRecord(
+          id: 0,
+          sessionId: session.id,
+          role: 'user',
+          at: DateTime.utc(2026, 3, 4, 5),
+          text: 'Look',
+          media: [
+            MediaPart(
+              mimeType: picture.mimeType,
+              name: picture.name,
+              blob: picture.blob,
+            ),
+          ],
+        ),
+        MessageRecord(
+          id: 0,
+          sessionId: session.id,
+          role: 'assistant',
+          at: DateTime.utc(2026, 3, 4, 6),
+          text: 'A cat!',
+          reasoning: 'It has whiskers',
+        ),
+      ]);
+      await runtime.sessions.mutate(
+        SessionMutation(
+          sessionId: session.id,
+          requestId: 'pin',
+          change: const ChangeListing(isPinned: true),
+        ),
+        by: Principal.owner,
+      );
+    };
+
+Future<void> Function(LocalNode node) _routines(String agentId) =>
+    (node) => node.runtime.cron.create(
+      CronDraft(
+        agentId: agentId,
+        name: 'Water',
+        prompt: 'Water the plants',
+        schedule: const RunOnCron('0 9 * * *'),
+      ),
+      by: Principal.owner,
+    );
+
+List<String> Function(LocalNode node) _routineNames(String agentId) =>
+    (node) => [
+      for (final job in node.runtime.cron.jobs(agentId: agentId))
+        '${job.name}: ${job.state.name}',
+    ];
+
+/// Everything the user sees of the chats, latest first.
+List<String> Function(LocalNode node) _chatsOf(String agentId) => (node) {
+  final sessions = node.runtime.sessions;
+  return [
+    for (final session
+        in sessions.list(SessionQuery(agentId: agentId)).sessions)
+      [
+        session.title,
+        session.source,
+        session.isPinned,
+        for (final message
+            in sessions.messages(session.id, const MessageQuery()).messages)
+          '${message.role} ${message.at.toIso8601String()} ${message.text} '
+              '${message.reasoning} '
+              '${message.media.map((part) => '${part.name} ${part.blob.sha256}')}',
+      ].join('\n'),
+  ];
+};
+
+/// What is left when the app is killed while an agent comes back: the agent is
+/// there, with a part of its files, and the rest is still in the trash.
+Future<void> Function(LocalNode node) _halfRestored(String id) => (node) async {
+  final runtime = node.runtime;
+  final entry = Directory('${runtime.identity.home}/$id');
+  final agentId = id.split('-').last;
+  final agent = await runtime.agents.create(
+    AgentDraft(name: 'Ada', id: agentId),
+  );
+  File('${agent.home}/.returning')
+      .writeAsStringSync(entry.path.split('/').last);
+};

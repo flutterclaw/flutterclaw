@@ -1,0 +1,338 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/node/storage/tar.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import 'support.dart';
+
+/// A phone with an account, a chat, a file and an agent.
+Future<TestPhone> _usedPhone() async {
+  final test = await TestPhone.start();
+  final phone = test.now;
+  await phone.accounts.connect('fake', key: 'sk-secret');
+  await phone.agents.create(const AgentDraft(name: 'Ada'));
+  await phone.agents.writeFile(
+    phone.agent.id,
+    'notes/añejo.txt',
+    utf8.encode('hello'),
+  );
+  await phone.say('Remember the milk');
+  return test;
+}
+
+Future<String> _backUp(TestPhone test, {String? password}) async {
+  final steps = await test.now.storage.backUp(password: password).toList();
+  expect(steps.last.done, 1);
+  expect(
+    steps.take(steps.length - 1).map((step) => step.path),
+    everyElement(isNull),
+  );
+  final path = steps.last.path!;
+  // Out of the way of the next one.
+  return File(path)
+      .renameSync('${test.root.path}/${path.split('/').last}')
+      .path;
+}
+
+Future<int> _chats(TestPhone test) => test.now.there(
+  (node) => node.runtime.usage
+      .daily(since: DateTime.now().subtract(const Duration(days: 2)))
+      .length,
+);
+
+Directory _beside(TestPhone test, String suffix) =>
+    Directory('${test.files.home}.$suffix');
+
+void main() {
+  test('tells what takes space, and what was used', () async {
+    final test = await _usedPhone();
+    final storage = test.now.storage;
+    await test.now.agents.writeFile(
+      test.now.agent.id,
+      'big',
+      List.filled(50000, 7),
+    );
+    var facts = await storage.facts();
+    expect(facts.chats, greaterThan(4096));
+    expect(facts.files, greaterThan(50000));
+    final before = facts.files;
+    expect((facts.trash, facts.oldVersion), (0, null));
+    await test.now.agents.deleteFile(test.now.agent.id, 'big');
+    facts = await storage.facts();
+    expect(facts.trash, greaterThanOrEqualTo(50000));
+    expect(facts.files, before - 50000);
+
+    final usage = await storage.usage(
+      since: DateTime.now().subtract(const Duration(days: 2)),
+    );
+    expect(usage.single.usage.output, greaterThan(0));
+    expect(
+      await storage.usage(since: DateTime.now(), agentId: 'nobody'),
+      isEmpty,
+    );
+  });
+
+  group('a backup', () {
+    test('without a password has no keys, and opens anywhere', () async {
+      final test = await _usedPhone();
+      final path = await _backUp(test);
+      expect(path, endsWith('.tar.gz'));
+      final listing = await Process.run('tar', ['-tzf', path]);
+      expect(listing.exitCode, 0, reason: '${listing.stderr}');
+      expect(listing.stdout, contains('home/state.db'));
+      expect(listing.stdout, isNot(contains('secrets')));
+      expect(listing.stdout, isNot(contains('gateway.db')));
+      final all = await Process.run('tar', [
+        '-xzOf',
+        path,
+      ], stdoutEncoding: latin1);
+      expect(all.stdout, isNot(contains('sk-secret')));
+      expect(all.stdout, contains('hello'));
+      // Nothing is left behind.
+      expect(_beside(test, 'snapshot').existsSync(), isFalse);
+
+      // The same phone keeps its keys.
+      await test.now.agents.create(const AgentDraft(name: 'Later'));
+      final key = await test.now.connections.createKey('Laptop');
+      final steps = await test.now.storage.bringBack(path).toList();
+      expect(steps.last.done, 1);
+      final phone = test.now;
+      expect(phone.agents.all.value.map((agent) => agent.name), [
+        isNot('Later'),
+        'Ada',
+      ]);
+      expect(await _chats(test), 1);
+      expect(phone.accounts.all.value.single.isConfigured, isTrue);
+      expect(
+        phone.connections.clients.value.single.id,
+        key.client.id,
+        reason: 'who may connect belongs to the phone',
+      );
+      expect(
+        utf8.decode(
+          await phone.agents.readFile(phone.agent.id, 'notes/añejo.txt'),
+        ),
+        'hello',
+      );
+      for (final suffix in ['restored', 'replaced', 'incoming']) {
+        expect(_beside(test, suffix).existsSync(), isFalse, reason: suffix);
+      }
+    });
+
+    test('with a password moves everything to another phone', () async {
+      final test = await _usedPhone();
+      final path = await _backUp(test, password: 'örtlich 7');
+      expect(path, endsWith('.fcbackup'));
+      expect(
+        latin1.decode(File(path).readAsBytesSync()),
+        isNot(contains('sk-secret')),
+      );
+
+      final other = await TestPhone.start();
+      await other.now.accounts.connect('fake', key: 'sk-other');
+      for (final password in [null, '', 'ortlich 7']) {
+        await expectLater(
+          other.now.storage.bringBack(path, password: password).drain<void>(),
+          throwsTrouble(TroubleKind.rejected),
+        );
+      }
+      expect(_beside(other, 'incoming').existsSync(), isFalse);
+      await other.now.storage
+          .bringBack(path, password: 'örtlich 7')
+          .drain<void>();
+      // Without closing the app as well.
+      await other.now.restart();
+      expect(other.now.agents.all.value, hasLength(2));
+      expect(other.now.accounts.all.value.single.isConfigured, isTrue);
+      final keychain = File('${other.root.path}/keychain').readAsStringSync();
+      expect(keychain, contains('sk-secret'));
+      expect(keychain, isNot(contains('sk-other')));
+      expect(keychain, isNot(contains('restored_secrets')));
+    });
+
+    test('can be given up, and leaves nothing behind', () async {
+      final test = await _usedPhone();
+      final storage = test.now.storage;
+      await test.now.agents.writeFile(
+        test.now.agent.id,
+        'big',
+        List.filled(3 << 20, 7),
+      );
+      final begun = Completer<void>();
+      final backup = storage.backUp(password: 'secret').listen((_) {
+        if (!begun.isCompleted) begun.complete();
+      });
+      await begun.future;
+      await backup.cancel();
+      // The next one waits until the first is cleared away.
+      final path = await _backUp(test);
+      expect(Directory(test.files.exports).listSync(), isEmpty);
+      expect(_beside(test, 'snapshot').existsSync(), isFalse);
+
+      final step = Completer<void>();
+      final back = storage.bringBack(path).listen((_) {
+        if (!step.isCompleted) step.complete();
+      });
+      await step.future;
+      await back.cancel();
+      await storage.backUp().drain<void>();
+      expect(_beside(test, 'incoming').existsSync(), isFalse);
+    });
+
+    test('two at the same time come one after the other', () async {
+      final test = await _usedPhone();
+      final results = await Future.wait([
+        test.now.storage.backUp().last,
+        test.now.storage.backUp(password: 'x').last,
+      ]);
+      expect(results.map((step) => step.done), [1, 1]);
+      expect(File(results.last.path!).existsSync(), isTrue);
+    });
+
+    test('that is none is refused', () async {
+      final test = await TestPhone.start();
+      final storage = test.now.storage;
+      Future<String> file(String name, List<int> bytes) async {
+        final file = File('${test.root.path}/$name');
+        await file.writeAsBytes(bytes);
+        return file.path;
+      }
+
+      Future<String> tar(String name, Map<String, String> files) async => file(
+        name,
+        gzip.encode(
+          await writeTar([
+            for (final MapEntry(:key, :value) in files.entries)
+              TarSource.bytes(key, utf8.encode(value)),
+          ]).expand((chunk) => chunk).toList(),
+        ),
+      );
+
+      const about = '{"format": 1, "app": "2.0.0"}';
+      final good = await tar('good', {
+        'backup.json': about,
+        'home/state.db': 'x',
+      });
+      final refused = {
+        await file('text', utf8.encode('Hello')): TroubleKind.broken,
+        await file('empty', const []): TroubleKind.broken,
+        await file('cut', File(good).readAsBytesSync().sublist(0, 60)):
+            TroubleKind.broken,
+        await tar('foreign', {'readme': 'x'}): TroubleKind.broken,
+        await tar('no-database', {'backup.json': about}): TroubleKind.broken,
+        await tar('outside', {
+          'backup.json': about,
+          'home/state.db': 'x',
+          'home/agents/../../../evil': 'x',
+        }): TroubleKind.broken,
+        await tar('newer', {
+          'backup.json': '{"format": 1, "app": "2.0.10+7"}',
+          'home/state.db': 'x',
+        }): TroubleKind.appTooOld,
+        await tar('newer-format', {
+          'backup.json': '{"format": 2, "app": "2.0.0"}',
+        }): TroubleKind.appTooOld,
+      };
+      for (final MapEntry(key: path, value: kind) in refused.entries) {
+        await expectLater(
+          storage.bringBack(path).drain<void>(),
+          throwsTrouble(kind),
+          reason: path,
+        );
+        expect(_beside(test, 'incoming').existsSync(), isFalse);
+        expect(_beside(test, 'restored').existsSync(), isFalse);
+      }
+      await expectLater(
+        storage.bringBack('${test.root.path}/missing').drain<void>(),
+        throwsA(isA<Trouble>()),
+      );
+
+      // Somebody has added a list of who may connect.
+      await storage
+          .bringBack(
+            await tar('added', {
+              'backup.json': about,
+              'home/state.db': 'x',
+              'home/gateway.db': 'x',
+              'home/agents/a/SOUL.md': 'x',
+              'elsewhere': 'x',
+            }),
+          )
+          .drain<void>();
+      // The agents work with it already.
+      expect(_beside(test, 'restored').existsSync(), isFalse);
+      final home = test.files.home;
+      expect(File('$home/agents/a/SOUL.md').readAsStringSync(), 'x');
+      expect(File('$home/gateway.db').readAsBytesSync(), isNot([120]));
+      expect(
+        FileSystemEntity.typeSync('$home/elsewhere'),
+        FileSystemEntityType.notFound,
+      );
+    });
+  });
+
+  test('a restore that is interrupted is finished', () async {
+    final test = await _usedPhone();
+    final path = await _backUp(test, password: 'x');
+    await test.now.agents.create(const AgentDraft(name: 'Later'));
+    await test.now.storage.bringBack(path, password: 'x').drain<void>();
+    await test.close();
+    // Killed after the old data was put aside.
+    Directory(test.files.home).renameSync('${test.files.home}.replaced');
+    await test.open();
+    expect(test.now.state.value, isA<PhoneReady>());
+    expect(test.now.agents.all.value, hasLength(2));
+    expect(_beside(test, 'replaced').existsSync(), isFalse);
+
+    // Killed while a backup was being unpacked: nothing has happened.
+    await test.close();
+    _beside(test, 'incoming').createSync();
+    File('${test.files.home}.incoming/state.db').writeAsStringSync('half');
+    await test.open();
+    expect(test.now.agents.all.value, hasLength(2));
+    expect(_beside(test, 'incoming').existsSync(), isFalse);
+  });
+
+  test('everything is erased, also what version 1 left', () async {
+    final test = await _usedPhone();
+    Directory('${test.root.path}/old').createSync();
+    File('${test.root.path}/old/config.json').writeAsStringSync('{}');
+    await test.now.connections.createKey('Laptop');
+    await test.now.storage.eraseEverything();
+    final phone = test.now;
+    expect(phone.state.value, isA<PhoneReady>());
+    expect(phone.agents.all.value, hasLength(1));
+    expect(phone.accounts.all.value.single.isConfigured, isFalse);
+    expect(phone.connections.clients.value, isEmpty);
+    expect(await _chats(test), 0);
+    expect(Directory('${test.root.path}/old').existsSync(), isFalse);
+    expect(File('${test.root.path}/keychain').readAsStringSync(), '{}');
+  });
+
+  test('erasing goes on after the app was killed', () async {
+    final test = await _usedPhone();
+    await test.close();
+    File('${test.files.home}.erasing').createSync();
+    await test.open();
+    expect(test.now.agents.all.value, hasLength(1));
+    expect(File('${test.files.home}.erasing').existsSync(), isFalse);
+    expect(
+      File('${test.root.path}/keychain').readAsStringSync(),
+      isNot(contains('sk-secret')),
+    );
+  });
+
+  test('is possible for an agent that does not start any more', () async {
+    final test = await _usedPhone();
+    await test.close();
+    File('${test.files.home}/state.db').deleteSync();
+    Directory('${test.files.home}/state.db').createSync();
+    final phone = await test.open();
+    expect(phone.state.value, isA<PhoneBroken>());
+    await phone.storage.eraseEverything();
+    expect(phone.state.value, isA<PhoneReady>());
+  });
+}

@@ -1,0 +1,841 @@
+{
+  "routinesNew": "New routine",
+  "@routinesNew": {
+    "description": "Button and title: creates something an agent does by itself"
+  },
+  "routinesAttention": "Needs attention",
+  "@routinesAttention": {
+    "description": "Header of the routines that failed"
+  },
+  "routinesScheduled": "Scheduled",
+  "@routinesScheduled": {
+    "description": "Header of the routines that will run"
+  },
+  "routinesPaused": "Paused",
+  "@routinesPaused": {
+    "description": "Header of the routines that are switched off"
+  },
+  "routinesFinished": "Finished",
+  "@routinesFinished": {
+    "description": "Header of the routines that ran for the last time"
+  },
+  "routinesRunNow": "Run now",
+  "@routinesRunNow": {
+    "description": "Button"
+  },
+  "routinesRunAgain": "Run again",
+  "@routinesRunAgain": {
+    "description": "Button on a routine that failed"
+  },
+  "routinesPause": "Pause",
+  "@routinesPause": {
+    "description": "Button that switches a routine off"
+  },
+  "routinesResume": "Resume",
+  "@routinesResume": {
+    "description": "Button that switches a paused routine on again"
+  },
+  "routinesDeleteButton": "Delete routine",
+  "routinesPausedNotice": "“{name}” is paused",
+  "@routinesPausedNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesResumedNotice": "“{name}” is on again",
+  "@routinesResumedNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesStarted": "“{name}” is running",
+  "@routinesStarted": {
+    "description": "Said after the user started a routine by hand",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesDeleteTitle": "Delete “{name}”?",
+  "@routinesDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesDeleteText": "It won’t run again. This can’t be undone.",
+  "routinesDeleted": "“{name}” was deleted",
+  "@routinesDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesSwitch": "{name}, on schedule",
+  "@routinesSwitch": {
+    "description": "What the switch of a routine is called, for screen readers",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesAgentOn": "{agent} · {machine}",
+  "@routinesAgentOn": {
+    "description": "An agent and the machine it lives on",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesNext": "Next: {when}",
+  "@routinesNext": {
+    "description": "When a routine runs the next time",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesSoon": "{count, plural, one{Next in 1 minute} other{Next in {count} minutes}}",
+  "@routinesSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesIn": "{count, plural, one{In 1 minute} other{In {count} minutes}}",
+  "@routinesIn": {
+    "description": "When the next run is, in a row of a list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesDue": "Due now",
+  "@routinesDue": {
+    "description": "The time of the next run has come"
+  },
+  "routinesRunning": "Running now",
+  "routinesFacts": "{first} · {second}",
+  "@routinesFacts": {
+    "description": "Two facts about a routine next to each other",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesLastFailed": "Last run failed",
+  "routinesLastSkipped": "Last run was skipped",
+  "routinesEmptyTitle": "Let an agent do it for you",
+  "@routinesEmptyTitle": {
+    "description": "Title of the empty list of routines"
+  },
+  "routinesEmptyText": "A routine runs at the time you choose and brings you the result.",
+  "routinesExamples": "Start with an example",
+  "routinesExampleBriefing": "Morning briefing",
+  "routinesExampleBriefingPrompt": "Tell me the weather, my appointments and what is left over from yesterday. At most ten lines.",
+  "@routinesExampleBriefingPrompt": {
+    "description": "An instruction to the agent, written by the user"
+  },
+  "routinesExampleReview": "Weekly review",
+  "routinesExampleReviewPrompt": "Look back at my week: what I finished, what is still open and what comes next.",
+  "@routinesExampleReviewPrompt": {
+    "description": "An instruction to the agent, written by the user"
+  },
+  "routinesExamplePlants": "Water the plants",
+  "routinesExamplePlantsPrompt": "Remind me to water the plants.",
+  "@routinesExamplePlantsPrompt": {
+    "description": "An instruction to the agent, written by the user"
+  },
+  "routinesUnable": "{machine} can’t run routines",
+  "@routinesUnable": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesShowAll": "Show all machines",
+  "routinesStale": "{machine} isn’t answering. This is what it last said.",
+  "@routinesStale": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesUnread": "The routines of {machine} couldn’t be loaded.",
+  "@routinesUnread": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesWhat": "What it does",
+  "@routinesWhat": {
+    "description": "Header above the instruction of a routine"
+  },
+  "routinesWhen": "When",
+  "routinesNextRuns": "Next runs",
+  "routinesHistory": "History",
+  "routinesNeverRan": "It hasn’t run yet.",
+  "routinesDetails": "Details",
+  "routinesResultTo": "Result goes to",
+  "routinesModel": "Model",
+  "routinesShowFull": "Show all",
+  "@routinesShowFull": {
+    "description": "Button that shows the whole of a long text"
+  },
+  "routinesShowLess": "Show less",
+  "routinesToChat": "A chat of its own",
+  "@routinesToChat": {
+    "description": "Where the result of a routine goes"
+  },
+  "routinesToLast": "The last messenger used",
+  "@routinesToLast": {
+    "description": "Where the result of a routine goes"
+  },
+  "routinesToWeb": "The web address {host}",
+  "@routinesToWeb": {
+    "description": "Where the result of a routine goes",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesToRecipient": "{channel} · {recipient}",
+  "@routinesToRecipient": {
+    "description": "A messenger and who gets it there",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesGoneTitle": "This routine is gone",
+  "routinesGoneText": "It was deleted, here or on the machine.",
+  "routinesLimited": "This routine does more than this app can show. Change it on {machine}.",
+  "@routinesLimited": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesLocked": "{machine} doesn’t allow changes from this app.",
+  "@routinesLocked": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesPausedNote": "Paused. It won’t run until you turn it on.",
+  "routinesDoneNote": "It ran for the last time.",
+  "routinesFailedTitle": "The last run failed",
+  "routinesRunOk": "Worked",
+  "@routinesRunOk": {
+    "description": "A past run that ended well"
+  },
+  "routinesRunFailed": "Failed",
+  "@routinesRunFailed": {
+    "description": "A past run"
+  },
+  "routinesRunSkipped": "Skipped",
+  "@routinesRunSkipped": {
+    "description": "A past run"
+  },
+  "routinesRunGoing": "Running",
+  "@routinesRunGoing": {
+    "description": "A run that is still going on"
+  },
+  "routinesClockSkipped": "The clocks skip {time} that day.",
+  "@routinesClockSkipped": {
+    "description": "Daylight saving time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesClockRepeated": "{time} comes twice that day; it runs the first time.",
+  "@routinesClockRepeated": {
+    "description": "Daylight saving time",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesZoneNote": "Set by the clock of {place}. The times here are yours.",
+  "@routinesZoneNote": {
+    "description": "place is a city, such as Berlin",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesZoneUnknown": "{machine} works out the times by its own clock.",
+  "@routinesZoneUnknown": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesDaily": "Every day at {times}",
+  "@routinesDaily": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesWorkdays": "Weekdays at {times}",
+  "@routinesWorkdays": {
+    "description": "Monday to Friday",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesWeekends": "Weekends at {times}",
+  "@routinesWeekends": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesEveryWeekday": "Every {day} at {times}",
+  "@routinesEveryWeekday": {
+    "description": "day is a day of the week, such as Monday",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnDays": "{days} at {times}",
+  "@routinesOnDays": {
+    "description": "days are days of the week, such as Mon, Wed and Fri",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesMonthly": "Monthly on day {day} at {times}",
+  "@routinesMonthly": {
+    "description": "day is a number from 1 to 31",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesMonthlyDays": "Monthly on days {days} at {times}",
+  "@routinesMonthlyDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesYearly": "Every year on {date} at {times}",
+  "@routinesYearly": {
+    "description": "date is a day and a month",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesEveryMinutes": "{count, plural, one{Every minute} other{Every {count} minutes}}",
+  "@routinesEveryMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesEveryHours": "{count, plural, one{Every hour} other{Every {count} hours}}",
+  "@routinesEveryHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesEveryDays": "{count, plural, one{Every day} other{Every {count} days}}",
+  "@routinesEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesEveryHoursAt": "{count, plural, one{Every hour at :{minute}} other{Every {count} hours at :{minute}}}",
+  "@routinesEveryHoursAt": {
+    "description": "minute is past the hour, with two digits",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minute": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesBetween": "{what} from {from} to {to}",
+  "@routinesBetween": {
+    "description": "what is such as “Every 15 minutes”, from and to are times",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesAlso": "{what}, {limit}",
+  "@routinesAlso": {
+    "description": "what is such as “Every hour”, limit such as “on weekdays”",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnWorkdays": "on weekdays",
+  "routinesOnWeekends": "on weekends",
+  "routinesOnNamedDays": "on {days}",
+  "@routinesOnNamedDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnMonthDays": "on day {days} of the month",
+  "@routinesOnMonthDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnDate": "on {date}",
+  "@routinesOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesInMonths": "in {months}",
+  "@routinesInMonths": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesListLast": "{first} and {last}",
+  "@routinesListLast": {
+    "description": "The end of a list",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesListMore": "{first}, {rest}",
+  "@routinesListMore": {
+    "description": "Items of a list before the last two",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesCustom": "Custom schedule",
+  "@routinesCustom": {
+    "description": "A schedule too unusual to say in words"
+  },
+  "routinesOnce": "Once · {when}",
+  "@routinesOnce": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesInZone": "{schedule} ({place} time)",
+  "@routinesInZone": {
+    "description": "place is a city",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesEditTitle": "Edit routine",
+  "routinesPrompt": "What should it do?",
+  "routinesPromptHint": "Tell me the weather and my appointments for today.",
+  "routinesPromptHelp": "Write all it needs to know. It doesn’t see your other chats.",
+  "routinesPromptMissing": "Say what it should do.",
+  "routinesRepeat": "Repeat",
+  "routinesKindOnce": "Once",
+  "routinesKindDaily": "Every day",
+  "routinesKindDays": "On certain days",
+  "routinesKindMonthly": "Every month",
+  "routinesKindInterval": "At intervals",
+  "routinesKindCron": "Cron expression",
+  "@routinesKindCron": {
+    "description": "For people who know cron"
+  },
+  "routinesDate": "Date",
+  "routinesTime": "Time",
+  "routinesDays": "Days",
+  "routinesShortMonths": "Months without such a day are left out.",
+  "routinesEvery": "Every",
+  "@routinesEvery": {
+    "description": "Label of the number in “every 3 days”"
+  },
+  "routinesUnit": "Unit",
+  "@routinesUnit": {
+    "description": "Minutes, hours or days; for screen readers"
+  },
+  "routinesMinutes": "Minutes",
+  "routinesHours": "Hours",
+  "routinesDaysUnit": "Days",
+  "routinesExpression": "Expression",
+  "routinesExpressionHelp": "Minute, hour, day, month, weekday",
+  "@routinesExpressionHelp": {
+    "description": "The five parts of a cron expression"
+  },
+  "routinesProblemPast": "That time has passed.",
+  "routinesProblemNoDays": "Choose at least one day.",
+  "routinesProblemInterval": "Enter a number from 1, for at most a year.",
+  "routinesProblemNever": "That day never comes.",
+  "routinesProblemParts": "Write five parts, separated by spaces.",
+  "routinesProblemField": "{field, select, minute{The minute “{text}” isn’t valid.} hour{The hour “{text}” isn’t valid.} day{The day “{text}” isn’t valid.} month{The month “{text}” isn’t valid.} weekday{The weekday “{text}” isn’t valid.} other{“{text}” isn’t valid.}}",
+  "@routinesProblemField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesMore": "More options",
+  "routinesAgent": "Agent",
+  "routinesName": "Name",
+  "routinesDeliver": "Send the result to",
+  "routinesElsewhere": "Somewhere else…",
+  "routinesElsewhereTitle": "Where should it go?",
+  "routinesElsewhereText": "Write it the way {machine} names it, such as telegram:123456.",
+  "@routinesElsewhereText": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesElsewhereUse": "Use",
+  "@routinesElsewhereUse": {
+    "description": "Button that takes what was typed"
+  },
+  "routinesByClockOf": "Times are by the clock of {machine}.",
+  "@routinesByClockOf": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesRemoved": "This routine was deleted in the meantime.",
+  "routinesUsualModel": "The usual model",
+  "routinesAdd": "Add",
+  "@routinesAdd": {
+    "description": "Saves a new routine"
+  },
+  "routinesDiscardTitle": "Discard your changes?",
+  "routinesDiscard": "Discard",
+  "routinesKeepEditing": "Keep editing",
+  "routinesCreated": "“{name}” is scheduled",
+  "@routinesCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesSaved": "Saved",
+  "routinesNoAgent": "No agent here can run routines.",
+  "routinesByHand": "Only when you start it",
+  "@routinesByHand": {
+    "description": "The schedule of a routine that never runs by itself"
+  },
+  "routinesByHandGroup": "When you start them",
+  "@routinesByHandGroup": {
+    "description": "Header above routines that never run by themselves"
+  },
+  "routinesKindYearly": "Every year",
+  "routinesKindByHand": "Only when I start it",
+  "@routinesKindByHand": {
+    "description": "Choice in a menu, next to “Every day”"
+  },
+  "routinesByHandMore": "It never runs by itself. You start it here with Run now.",
+  "routinesEveryWeeks": "{count, plural, one{Every week} other{Every {count} weeks}}",
+  "@routinesEveryWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesWeeks": "Weeks",
+  "routinesAddTime": "Add a time",
+  "@routinesAddTime": {
+    "description": "Another time of the same day"
+  },
+  "routinesRemoveTime": "Remove {time}",
+  "@routinesRemoveTime": {
+    "description": "For screen readers",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesProblemTimes": "One routine can run at {first} and at {second}, but not also at {other}. Make a second routine for that.",
+  "@routinesProblemTimes": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesProblemUnevenMinutes": "With set hours or days, choose 5, 10, 15, 20 or 30 minutes.",
+  "routinesProblemUnevenHours": "With set hours or days, choose at most 23 hours.",
+  "routinesProblemHours": "The end must come after the beginning.",
+  "routinesMonthDays": "Days of the month",
+  "routinesMonths": "Months",
+  "routinesEveryMonth": "Every month",
+  "routinesDaysToo": "On",
+  "@routinesDaysToo": {
+    "description": "Names the days of the week to which “every 2 hours” is kept"
+  },
+  "routinesOnlyHours": "Only between certain hours",
+  "routinesFrom": "From",
+  "@routinesFrom": {
+    "description": "The first hour of the day"
+  },
+  "routinesUntil": "Until",
+  "@routinesUntil": {
+    "description": "The last hour of the day"
+  },
+  "routinesThere": "{time} by the clock of {machine}",
+  "@routinesThere": {
+    "description": "The same moment as shown above, on a machine elsewhere",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesInPlace": "{time} in {place}",
+  "@routinesInPlace": {
+    "description": "The same moment as shown above, in another time zone",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesLateIos": "iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.",
+  "routinesLateAndroid": "It can start up to 10 minutes late, and up to an hour late while the phone lies untouched.",
+  "routinesLateElsewhere": "What must be on time belongs to an agent on a machine that is always on.",
+  "routinesWaitBattery": "Waits for the battery",
+  "@routinesWaitBattery": {
+    "description": "It is due, but the battery is almost empty"
+  },
+  "routinesWaitBatteryMore": "The battery is almost empty. The routine starts by itself when the phone is charging.",
+  "routinesWaitHeat": "Waits for the phone to cool down",
+  "routinesWaitHeatMore": "The phone is too hot. The routine starts by itself when it has cooled down.",
+  "routinesWaitBusy": "Waits until the agent has time",
+  "routinesWaitHours": "Waits for the working hours of the agent",
+  "routinesWaitOther": "Waits: {reason}",
+  "@routinesWaitOther": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesWaitAnyway": "Run now starts it at once.",
+  "routinesResult": "Last result",
+  "routinesResultNone": "It ended without an answer.",
+  "routinesResultSilent": "It had nothing to tell you.",
+  "routinesOpenChat": "Open the chat",
+  "routinesFailedAgain": "Run it again. If it fails again, the chat shows how far it came.",
+  "routinesFailedAgainOnly": "Run it again. If it fails again, look at what it should do and change it.",
+  "routinesMissedMore": "It could not run in time. The next run comes by itself.",
+  "routinesMay": "May do without asking",
+  "routinesMayFooter": "Nobody is there to say yes while it runs. What is off here is not done. What you always allow {agent} in chats works here too.",
+  "@routinesMayFooter": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesMaySends": "After reading web pages or messages of others, it sends nothing in that run, whatever is on here.",
+  "routinesMayWasRefused": "Refused in a recent run",
+  "routinesMayMore": "Show everything",
+  "@routinesMayMore": {
+    "description": "Shows more things that can be allowed"
+  },
+  "routinesMayNothing": "This agent has no tools that would have to ask.",
+  "routinesMayNotSaved": "The routine is saved, but not what it may do.",
+  "routinesMayCalendar": "It sees your appointments and can write them into its result.",
+  "routinesMayReminders": "It sees your reminders and can write them into its result.",
+  "routinesMayContacts": "It sees the names, numbers and addresses of people you know.",
+  "routinesMayLocation": "It finds out where this phone is at that moment.",
+  "routinesMayHealth": "It sees the health values you have turned on.",
+  "routinesMayMotion": "It sees your steps, and whether you walk, drive or rest.",
+  "routinesMayPhotos": "It sees your latest photos.",
+  "routinesMayNotifications": "It reads the notifications of other apps, and can answer them.",
+  "routinesMayMessages": "It writes to others in your messengers. Nobody looks at a message before it is sent.",
+  "routinesMayWeb": "Web requests",
+  "routinesMayWebMore": "It sends data to addresses on the internet and can change things there.",
+  "routinesMayRead": "It sees something personal without asking you.",
+  "routinesMaySend": "It sends something, or changes something elsewhere, without asking you.",
+  "routinesRefusedText": "The last run had to do without: {what}.",
+  "@routinesRefusedText": {
+    "description": "What is a list: “Calendar and Contacts”",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesRefusedAllow": "Choose what it may do",
+  "routinesProblemNoMonths": "Choose at least one month.",
+  "routinesMayMedia": "It plays things from the internet on this phone.",
+  "routinesMayNoAccess": "It can’t do this yet. Ask {agent} about it in a chat first, so that the phone asks you for access.",
+  "@routinesMayNoAccess": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesFailNoAccount": "No AI account is connected. Connect one, then run it again.",
+  "routinesFailRefusedAccount": "The AI provider doesn’t accept the sign-in any more. Renew it, then run it again.",
+  "routinesFailCredit": "There is no credit left at the AI provider. Top it up, or choose another model for this routine.",
+  "routinesFailBusy": "The AI provider was at its limit. This passes by itself: run it again later.",
+  "routinesFailModel": "The model can’t be used any more. Choose another one for this routine.",
+  "routinesFailTooLong": "There was too much to read in one run. Tell the agent to do less at once.",
+  "routinesFailDeclined": "The AI provider didn’t want to answer this. Say differently what the agent should do.",
+  "routinesFailNetwork": "The AI provider couldn’t be reached. Run it again when there is a connection.",
+  "routinesFailSteps": "It did as many steps as it may do in one run. You can let it go on in its chat.",
+  "routinesFailInterrupted": "It was interrupted. Run it again.",
+  "routinesFailInterruptedIos": "iOS stopped it before it was done. Run it again and leave the app open.",
+  "routinesFailAfter": "The agent has answered, see below. What went wrong came after that, such as sending the result.",
+  "routinesOpenAccounts": "Open AI accounts",
+  "routinesChange": "Change the routine",
+  "routinesMayNone": "Nothing",
+  "@routinesMayNone": {
+    "description": "What a routine may do without asking"
+  },
+  "routinesCreatedByHand": "“{name}” is ready when you are",
+  "@routinesCreatedByHand": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesStart": "Start {name}",
+  "@routinesStart": {
+    "description": "For screen readers",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

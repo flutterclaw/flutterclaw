@@ -1,0 +1,95 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../app/parts/attempt.dart';
+import '../../../app/parts/page_head.dart';
+import '../../../app/services/app_services.dart';
+import '../../../app/state/live_watch.dart';
+import '../../../local/this_phone.dart';
+import '../../../words/words.dart';
+
+/// How the agents of this phone are, in a few words.
+@immutable
+final class PhoneLook {
+  const PhoneLook(this.tone, this.label, {this.isReady = false});
+
+  /// Only for use while building.
+  factory PhoneLook.watch(BuildContext context, WidgetRef ref) => PhoneLook.of(
+    context.words,
+    ref.watch(thisPhoneProvider).state.watch(context),
+  );
+
+  factory PhoneLook.of(Words words, PhoneState state) => switch (state) {
+    PhoneReady() => PhoneLook(FcTone.success, words.phoneReady, isReady: true),
+    PhoneStarting() => PhoneLook(FcTone.neutral, words.phoneStarting),
+    PhoneMovingIn() => PhoneLook(FcTone.info, words.phoneMovingIn),
+    PhoneBroken() => PhoneLook(FcTone.danger, words.phoneBroken),
+  };
+
+  final FcTone tone;
+  final String label;
+  final bool isReady;
+}
+
+/// Why the agents of this phone are not there, and what helps. Takes no room
+/// when they are.
+class PhoneObstacle extends ConsumerStatefulWidget {
+  const PhoneObstacle({super.key});
+
+  @override
+  ConsumerState<PhoneObstacle> createState() => _PhoneObstacleState();
+}
+
+class _PhoneObstacleState extends ConsumerState<PhoneObstacle>
+    with Acting<PhoneObstacle> {
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final phone = ref.watch(thisPhoneProvider);
+    final type = context.type;
+    final colors = context.colors;
+    final card = switch (phone.state.watch(context)) {
+      PhoneReady() || PhoneStarting() => null,
+      PhoneMovingIn(:final done) => FcCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              words.linkPhoneMovingIn,
+              style: type.headline.copyWith(color: colors.text),
+            ),
+            const SizedBox(height: FcSpace.x3),
+            FcProgress(value: done, label: words.phoneMovingIn),
+            const SizedBox(height: FcSpace.x3),
+            Text(
+              words.phoneMovingInWhy(words.percent(done)),
+              style: type.callout.copyWith(color: colors.textSecondary),
+            ),
+          ],
+        ),
+      ),
+      PhoneBroken(:final isStorageFull, :final detail) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FcBanner(
+            tone: FcTone.danger,
+            text: isStorageFull ? words.phoneFullWhy : words.phoneBrokenWhy,
+            action: isBusy() ? words.phoneStarting : words.appTryAgain,
+            onAction: isBusy() ? null : () => act(phone.restart),
+          ),
+          const SizedBox(height: FcSpace.x2),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
+            child: Text(
+              words.machinesDetail(detail),
+              style: type.footnote.copyWith(color: colors.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    };
+    return card == null
+        ? const SizedBox.shrink()
+        : Inset(top: FcSpace.x4, child: card);
+  }
+}

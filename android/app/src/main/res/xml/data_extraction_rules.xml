@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 and later. A new phone gets everything over the cable or directly. A backup in the
+  cloud is only made where it is encrypted with the lock of the phone, and without what is large
+  or can be loaded again.
+-->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="file" path="." />
+        <include domain="sharedpref" path="." />
+        <!-- Encrypted with a key that never leaves this phone. -->
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+        <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
+        <!-- What must not repeat itself on another phone: its alarm, its regions, its link key. -->
+        <exclude domain="sharedpref" path="ai.flutterclaw.fc_native.xml" />
+        <exclude domain="file" path="flutterclaw/media" />
+        <exclude domain="file" path="flutterclaw/spill" />
+        <exclude domain="file" path="flutterclaw/cache" />
+        <!-- The sandbox of FlutterClaw 1. -->
+        <exclude domain="file" path="sandbox" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="." />
+        <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+        <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
+        <exclude domain="sharedpref" path="ai.flutterclaw.fc_native.xml" />
+        <exclude domain="file" path="flutterclaw/spill" />
+        <exclude domain="file" path="flutterclaw/cache" />
+        <exclude domain="file" path="sandbox" />
+    </device-transfer>
+</data-extraction-rules>

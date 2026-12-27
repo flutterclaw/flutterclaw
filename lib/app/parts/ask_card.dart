@@ -1,0 +1,344 @@
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show revealed;
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../words/words.dart';
+import '../agent_look.dart';
+import '../look/deeds.dart';
+import '../look/machines.dart';
+import '../services/app_services.dart';
+import '../state/live_watch.dart';
+import 'answering.dart';
+import 'attempt.dart';
+
+/// A request or a question of an agent, with everything needed to answer it. The
+/// same in the chat, in the inbox and while talking.
+///
+/// In a chat it stays when it has been answered; [state] tells what became of it.
+/// Lists of what is open show it without, and it leaves them by itself.
+class AskCard extends ConsumerStatefulWidget {
+  const AskCard(
+    this.ask, {
+    this.state = const AskOpen(),
+    this.index = 1,
+    this.count = 1,
+    super.key,
+  });
+
+  final Ask ask;
+  final AskState state;
+
+  /// Of several that wait in the same place, which one this is, from 1.
+  final int index;
+  final int count;
+
+  @override
+  ConsumerState<AskCard> createState() => _AskCardState();
+}
+
+class _AskCardState extends ConsumerState<AskCard> {
+  /// What the user chose. Stays until the machine says what became of the request,
+  /// which is a moment after it has taken the answer.
+  String? _sent;
+
+  @override
+  void didUpdateWidget(AskCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ask.id != widget.ask.id) _sent = null;
+  }
+
+  Future<void> _answer(
+    String choice,
+    Future<AskOutcome> Function() answer,
+  ) async {
+    if (_sent != null) return;
+    setState(() => _sent = choice);
+    const Answering(isSent: true).dispatch(context);
+    FcHaptics.answered();
+    final words = context.words;
+    final arrived = await attempt(context, () async {
+      if (await answer() == AskOutcome.tooLate && mounted) {
+        showFcNotice(context, words.askTooLate);
+      }
+    });
+    if (arrived || !mounted) return;
+    setState(() => _sent = null);
+    const Answering(isSent: false).dispatch(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ask = widget.ask;
+    final machine = ref.watch(fleetProvider).find(ask.chat.machineId);
+    // It was removed at this moment.
+    if (machine == null) return const SizedBox.shrink();
+    final agent = machine.agents.all
+        .watch(context)
+        .where((agent) => agent.id == ask.chat.agentId)
+        .firstOrNull;
+    final name = agent?.name ?? ask.chat.agentId;
+    return AgentTint(
+      hue: hueOf(
+        context,
+        ref,
+        machineId: machine.id,
+        agentId: ask.chat.agentId,
+      ),
+      child: switch (ask) {
+        ApprovalAsk() => _approval(ask, machine, name, agent?.emoji),
+        QuestionAsk() => _questions(ask, machine, name, agent?.emoji),
+      },
+    );
+  }
+
+  Widget _approval(
+    ApprovalAsk ask,
+    Machine machine,
+    String agent,
+    String? emoji,
+  ) {
+    final words = context.words;
+    final deed = deedOfAsk(ask);
+    final title = words.wants(agent, deed, tool: ask.toolName);
+    if (widget.state case AskAnswered(:final choice, :final by, :final at)) {
+      return FcReceipt(
+        text: '${_settled(choice, by)} · $title',
+        icon: choice == ApprovalChoice.deny ? FcIcon.close : FcIcon.check,
+        tone: choice == ApprovalChoice.deny ? FcTone.neutral : FcTone.success,
+        time: at == null ? null : When.of(context).time(at),
+      );
+    }
+    void decide(ApprovalChoice choice) =>
+        _answer(_idOf(choice), () => machine.decide(ask, choice));
+    return FcApprovalCard(
+      id: '${machine.id}/${ask.id}',
+      title: title,
+      preview: _preview(ask, deed),
+      place: _placeOf(ask, machine),
+      undo: switch (ask.canBeUndone) {
+        true => FcUndo.possible,
+        false => FcUndo.impossible,
+        null when deed?.onlyLooks ?? false => null,
+        null => FcUndo.unknown,
+      },
+      reason: switch ([?ask.explanation, ?ask.reason]) {
+        [] => null,
+        final said => said.join('\n'),
+      },
+      state: _state(machine),
+      expiresAt: ask.expiresAt,
+      index: widget.index,
+      count: widget.count,
+      emoji: emoji,
+      onReconnect: machine.retry,
+      onAllow: () => decide(ApprovalChoice.once),
+      onDeny: () => decide(ApprovalChoice.deny),
+      options: [
+        for (final choice in ask.choices)
+          if (choice == ApprovalChoice.chat)
+            FcApprovalOption(
+              id: _idOf(choice),
+              label: words.askForChat,
+              covers: ask.alwaysCovers,
+            )
+          else if (choice == ApprovalChoice.always)
+            FcApprovalOption(
+              id: _idOf(choice),
+              label: words.askAlways,
+              covers: words.askCoversAlways(
+                ask.alwaysCovers ?? words.askCoversAnything,
+              ),
+              confirm: true,
+            ),
+      ],
+      onOption: (id) => decide(ApprovalChoice.values.byName(id)),
+    );
+  }
+
+  static String _idOf(ApprovalChoice choice) => switch (choice) {
+    ApprovalChoice.once => FcDecision.allow,
+    ApprovalChoice.deny => FcDecision.deny,
+    _ => choice.name,
+  };
+
+  String? _placeOf(ApprovalAsk ask, Machine machine) {
+    final words = context.words;
+    if (ask.runsOn case final place?) {
+      return place == 'sandbox'
+          ? words.askRunsInSandbox
+          : words.askRunsOn(revealed(place));
+    }
+    final machines = ref.watch(fleetProvider).machines.watch(context);
+    return machines.length < 2
+        ? null
+        : words.askOn(machine.nameWithin(context));
+  }
+
+  /// What the agent wrote can try to deceive, so nothing in it stays hidden.
+  FcPreview _preview(ApprovalAsk ask, Deed? deed) {
+    // Without the title to say the rest, only the whole text is complete.
+    final details = deed?.saysAll ?? false ? ask.content : null;
+    final whole = revealed(ask.action);
+    final path = switch (ask.path) {
+      final path? when path != ask.action => revealed(path),
+      _ => null,
+    };
+    final about = [?path, ?_siteOf(ask, details ?? ask.action)].join('\n');
+    final title = about.isEmpty ? null : about;
+    if (ask.diff case final diff?) {
+      return FcChangePreview(revealed(diff, keepsGaps: true), title: path);
+    }
+    if (ask.items.isNotEmpty) {
+      return FcFactsPreview([
+        for (final item in ask.items)
+          (revealed(item.name), revealed(item.summary)),
+      ], title: whole.isEmpty ? null : whole);
+    }
+    if (ask.recipients.isNotEmpty) {
+      return FcMessagePreview(
+        to: revealed(ask.recipients.join(', ')),
+        text: [?title, revealed(details ?? ask.action)].join('\n'),
+      );
+    }
+    // The words of our own tools are written for people. What an unknown tool
+    // is given is shown as it is.
+    final isInWords = switch (ask.subject) {
+      ApprovalSubject.phone ||
+      ApprovalSubject.message ||
+      ApprovalSubject.other => deed != null,
+      _ => false,
+    };
+    if (isInWords) {
+      return switch (details) {
+        final details? when details.trim().isNotEmpty => FcTextPreview(
+          revealed(details),
+          title: title,
+        ),
+        _? when title != null => FcTextPreview(title),
+        _ => FcTextPreview(whole, title: title),
+      };
+    }
+    return FcCommandPreview(
+      details == null || details.isEmpty ? whole : revealed(details),
+      folder: title,
+      language: deed == Deed.runCommand ? 'bash' : '',
+    );
+  }
+
+  /// The site, unless [shown] names it already.
+  static String? _siteOf(ApprovalAsk ask, String shown) => switch (ask.site) {
+    final site? when !shown.contains(site) => revealed(site),
+    _ => null,
+  };
+
+  String _settled(ApprovalChoice? choice, String? by) {
+    final words = context.words;
+    if (choice == null) return words.askSettledElsewhere;
+    final denied = choice == ApprovalChoice.deny;
+    return switch (by) {
+      null => switch (choice) {
+        ApprovalChoice.once => words.askAllowed,
+        ApprovalChoice.chat => words.askAllowedChat,
+        ApprovalChoice.always => words.askAllowedAlways,
+        ApprovalChoice.deny => words.askDenied,
+      },
+      '' => denied ? words.askDeniedElsewhere : words.askAllowedElsewhere,
+      final who => denied ? words.askDeniedBy(who) : words.askAllowedBy(who),
+    };
+  }
+
+  FcDecision _state(Machine machine) {
+    final words = context.words;
+    final isUp = machine.link.watch(context).isUp;
+    return switch (widget.state) {
+      AskOver(:final wasWithdrawn) => FcDecision.expired(
+        wasWithdrawn ? words.askWithdrawn : words.askExpired,
+      ),
+      AskAnswered() => FcDecision.answered(words.askSettledElsewhere),
+      AskAnswering(:final choice) => FcDecision.sending(
+        _sent ?? (choice == null ? FcDecision.allow : _idOf(choice)),
+      ),
+      AskOpen() when _sent != null => FcDecision.sending(_sent!),
+      AskOpen() when !isUp => FcDecision.offline(
+        words.askOffline(machine.nameIn(context)),
+      ),
+      AskOpen() => const FcDecision.waiting(),
+    };
+  }
+
+  Widget _questions(
+    QuestionAsk ask,
+    Machine machine,
+    String agent,
+    String? emoji,
+  ) {
+    final words = context.words;
+    final (state, answers) = switch (widget.state) {
+      AskAnswered(:final answers, :final by) => (
+        FcDecision.answered(switch (by) {
+          null when answers == null => words.askSkipped,
+          null => words.askYourAnswer,
+          _ => words.askSettledElsewhere,
+        }, positive: answers != null),
+        {
+          for (final question in ask.questions)
+            question.id: _said(question, answers?[question.id] ?? const []),
+        },
+      ),
+      _ => (_state(machine), const <String, FcAnswer>{}),
+    };
+    return FcQuestionCard(
+      id: '${machine.id}/${ask.id}',
+      title: ask.questions.length == 1
+          ? null
+          : words.askQuestions(agent, ask.questions.length),
+      questions: [
+        for (final question in ask.questions)
+          FcQuestion(
+            id: question.id,
+            text: question.text,
+            multiple: question.allowsSeveral,
+            allowsOther: question.allowsOther,
+            secret: question.isSecret,
+            options: [
+              for (final choice in question.choices)
+                FcQuestionOption(
+                  id: choice.value,
+                  label: choice.value,
+                  detail: choice.detail,
+                ),
+            ],
+          ),
+      ],
+      state: state,
+      answers: answers,
+      expiresAt: ask.expiresAt,
+      index: widget.index,
+      count: widget.count,
+      emoji: emoji,
+      onReconnect: machine.retry,
+      onAnswer: (answers) => _answer(
+        FcDecision.allow,
+        () => machine.answer(ask, {
+          for (final MapEntry(key: id, value: answer) in answers.entries)
+            id: [
+              ...answer.options,
+              if (answer.text case final text? when text.trim().isNotEmpty)
+                text,
+            ],
+        }),
+      ),
+      onSkip: () => _answer(FcDecision.deny, () => machine.answer(ask, null)),
+    );
+  }
+
+  static FcAnswer _said(Question question, List<String> values) {
+    final offered = {for (final choice in question.choices) choice.value};
+    final own = values.where((value) => !offered.contains(value));
+    return FcAnswer(
+      options: values.where(offered.contains).toSet(),
+      text: own.isEmpty ? null : own.join(', '),
+    );
+  }
+}

@@ -1,0 +1,565 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/accounts/model_card.dart';
+import 'package:flutterclaw/words/words.dart';
+
+import 'accounts_world.dart';
+
+const _list = Place(
+  covers: [
+    SettingsCover([AccountsSpot()]),
+  ],
+);
+
+Place _one(String id) => Place(
+  covers: [
+    SettingsCover([const AccountsSpot(), AccountSpot(id)]),
+  ],
+);
+
+const _sonnet = ModelRef('anthropic', 'claude-sonnet-5-6');
+const _opus = ModelRef('anthropic', 'claude-opus-5-5');
+const _gpt = ModelRef('openai', 'gpt-6.2-sol');
+
+DefaultModels _models(TestApp app) => app.thisPhone.accounts.models.value;
+
+ProviderView _broken(LlmFailure failure) => ProviderView(
+  id: 'anthropic',
+  name: 'Anthropic',
+  baseUrl: Uri.https('api.anthropic.com'),
+  auth: const {ProviderAuth.apiKey},
+  isConfigured: true,
+  accountLabel: 'sk-…3fA9',
+  keyEnd: '3fA9',
+  keyUrl: Uri.https('platform.claude.com', '/settings/keys'),
+  billingUrl: Uri.https('platform.claude.com', '/settings/billing'),
+  modelCount: 3,
+  problem: LlmException(failure, 'no'),
+);
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}
+
+/// Below a row, also where a symbol stands in front of it.
+Finder _found(String text) => find.textContaining(text, findRichText: true);
+
+void main() {
+  group('models and accounts', () {
+    testWidgets('shows the default, the fallbacks and the accounts', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _list, look: tall);
+      expect(find.text('Claude Sonnet 5.6'), findsOneWidget);
+      expect(find.text('GPT-6.2 Sol'), findsOneWidget);
+      expect(
+        find.textContaining(words.accountsConnectedWith(9)),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(words.accountsConnectedWith(1)),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('choosing another default saves it, and Undo takes it back', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      app.machine.models.menu.value;
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(tester, find.byType(ModelCard));
+      await _tap(tester, find.text('Claude Haiku 5.5'));
+      expect(app.thisPhone.calls, contains('default claude-haiku-5-5'));
+      expect(_models(app).fallbacks, [_gpt]);
+      await _tap(tester, find.text(words.appUndo));
+      expect(_models(app).model, _sonnet);
+      expect(_models(app).fallbacks, [_gpt]);
+    });
+
+    testWidgets('a default that could not be saved is not shown', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(tester, find.byType(ModelCard));
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await _tap(tester, find.text('Claude Haiku 5.5'));
+      expect(_models(app).model, _sonnet);
+      expect(find.text(words.troubleBroken), findsOneWidget);
+      expect(find.text(words.accountsDefaultSaved), findsNothing);
+    });
+
+    testWidgets('a fallback is removed, and comes back with Undo', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(
+        tester,
+        find.bySemanticsLabel(words.accountsFallbackMore('GPT-6.2 Sol')),
+      );
+      await _tap(tester, find.text(words.appRemove));
+      expect(_models(app).fallbacks, isEmpty);
+      expect(find.text(words.accountsFallbacksNone), findsOneWidget);
+      await _tap(tester, find.text(words.appUndo));
+      expect(_models(app).fallbacks, [_gpt]);
+    });
+
+    testWidgets('a fallback made default trades places with it', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(
+        tester,
+        find.bySemanticsLabel(words.accountsFallbackMore('GPT-6.2 Sol')),
+      );
+      await _tap(tester, find.text(words.accountsMakeDefault));
+      expect(_models(app).model, _gpt);
+      expect(_models(app).fallbacks, [_sonnet]);
+    });
+
+    testWidgets('a refused key is said, with the way to the account', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(app, _broken(LlmFailure.auth));
+      await app.pump(tester, at: _list, look: tall);
+      expect(
+        find.text(words.accountsDefaultRefused('Anthropic')),
+        findsOneWidget,
+      );
+      expect(find.textContaining(words.accountsKeyRefused), findsOneWidget);
+      await _tap(tester, find.text(words.accountsFix));
+      expect(
+        find.text(words.accountsRefusedTitle('Anthropic')),
+        findsOneWidget,
+      );
+      await _tap(tester, find.text(words.accountsReplaceKey));
+      expect(app.navigator.place.covers.last, isA<AddAccountCover>());
+    });
+
+    testWidgets('no credit leads to where it is added, and to trying again', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(app, _broken(LlmFailure.billing));
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.accountsAddCredit));
+      expect(
+        app.outside.calls,
+        contains('browse https://platform.claude.com/settings/billing'),
+      );
+      await _tap(tester, find.text(words.accountsUseAgain));
+      expect(app.thisPhone.calls, contains('connect anthropic'));
+      // Nobody knows yet whether it works.
+      expect(find.text(words.accountsUsedAgain('Anthropic')), findsOneWidget);
+    });
+
+    testWidgets('a plan that is used up is not sold credit', (tester) async {
+      final app = accountsApp();
+      app.thisPhone.accounts.all.value = [
+        ...app.thisPhone.accounts.all.value,
+        ProviderView(
+          id: 'chatgpt',
+          name: 'ChatGPT plan',
+          baseUrl: Uri.https('chatgpt.com'),
+          auth: const {ProviderAuth.browser},
+          isConfigured: true,
+          accountLabel: 'ana@example.com',
+          isSignedIn: true,
+          signedInAs: 'ana@example.com',
+          problem: const LlmException(LlmFailure.billing, 'limit'),
+        ),
+      ];
+      await app.pump(tester, at: _one('chatgpt'), look: tall);
+      expect(
+        find.text(words.accountsPlanTitle('ChatGPT plan')),
+        findsOneWidget,
+      );
+      expect(find.text(words.accountsAddCredit), findsNothing);
+      expect(find.text(words.accountsUseAgain), findsOneWidget);
+    });
+
+    testWidgets('an ended sign-in asks to sign in, not for a key', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(
+        app,
+        ProviderView(
+          id: 'openai',
+          name: 'OpenAI',
+          baseUrl: Uri.https('api.openai.com'),
+          auth: const {ProviderAuth.browser, ProviderAuth.apiKey},
+          isConfigured: true,
+          accountLabel: 'ana@example.com',
+          isSignedIn: true,
+          signedInAs: 'ana@example.com',
+          problem: const LlmException(LlmFailure.auth, 'token expired'),
+        ),
+      );
+      await app.pump(tester, at: _one('openai'), look: tall);
+      expect(find.text(words.accountsSignedOutTitle('OpenAI')), findsOneWidget);
+      expect(find.text('ana@example.com'), findsOneWidget);
+      expect(find.text(words.accountsReplaceKey), findsNothing);
+      await _tap(tester, find.text(words.accountsSignInAgain));
+      expect(app.navigator.place.covers.last, isA<AddAccountCover>());
+    });
+
+    testWidgets('a check says what it found and what it cannot see', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      expect(find.text(words.accountsCheckLimits), findsOneWidget);
+      await _tap(tester, find.text(words.accountsCheck));
+      expect(app.thisPhone.calls, contains('check anthropic'));
+      expect(_found(words.accountsCheckKey('Anthropic')), findsOneWidget);
+
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.unreachable);
+      await _tap(tester, find.text(words.accountsCheck));
+      expect(_found(words.accountsCheckKey('Anthropic')), findsNothing);
+      expect(_found(words.accountsCantReach('Anthropic')), findsOneWidget);
+    });
+
+    testWidgets('a check does not promise that there is credit', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(app, _broken(LlmFailure.billing));
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.accountsCheck));
+      expect(
+        _found(words.accountsCheckCreditOpen('Anthropic')),
+        findsOneWidget,
+      );
+      expect(find.text(words.accountsCreditTitle('Anthropic')), findsOneWidget);
+    });
+
+    testWidgets('a good check is not believed after a refusal', (tester) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.accountsCheck));
+      putAccount(app, _broken(LlmFailure.auth));
+      await tester.pumpAndSettle();
+      expect(_found(words.accountsCheckKey('Anthropic')), findsNothing);
+    });
+
+    testWidgets('a company that has to answer shows more', (tester) async {
+      final app = accountsApp();
+      app.thisPhone.accounts.all.value = [
+        accountNamed('nous', 'Nous Portal', isConnected: true, keyEnd: '3fA9'),
+      ];
+      await app.pump(tester, at: _one('nous'), look: tall);
+      expect(find.text(words.accountsCheckAsks), findsOneWidget);
+      await _tap(tester, find.text(words.accountsCheck));
+      expect(
+        _found(words.accountsCheckAnswers('Nous Portal')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the bill is one tap away', (tester) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('openai'), look: tall);
+      await _tap(tester, find.text(words.accountsBilling));
+      expect(app.outside.calls, ['browse https://openai.com/billing']);
+    });
+
+    testWidgets('a fallback of an account that is gone says so in words', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(app, accountNamed('openai', 'OpenAI'));
+      await app.pump(tester, at: _list, look: tall);
+      expect(
+        find.textContaining('OpenAI · ${words.accountsNotConnectedState}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a change that came while a menu was open is kept', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(
+        tester,
+        find.bySemanticsLabel(words.accountsFallbackMore('GPT-6.2 Sol')),
+      );
+      app.thisPhone.accounts.models.value = const DefaultModels(
+        model: _opus,
+        fallbacks: [_gpt, _sonnet],
+      );
+      await tester.pump();
+      await _tap(tester, find.text(words.appRemove));
+      expect(_models(app).model, _opus);
+      expect(_models(app).fallbacks, [_sonnet]);
+    });
+
+    testWidgets('the name of a model comes when its list arrives', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      final late = app.thisPhone.accounts.modelsBy.remove('openai')!;
+      putAccount(
+        app,
+        accountNamed('openai', 'OpenAI', isConnected: true, keyEnd: '9xQ2'),
+      );
+      await app.pump(tester, at: _list, look: tall);
+      expect(find.text('GPT-6.2 Sol'), findsNothing);
+      app.thisPhone.accounts.modelsBy['openai'] = late;
+      putAccount(
+        app,
+        accountNamed(
+          'openai',
+          'OpenAI',
+          isConnected: true,
+          keyEnd: '9xQ2',
+          modelCount: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('GPT-6.2 Sol'), findsOneWidget);
+    });
+
+    testWidgets('with no account there is one thing to do', (tester) async {
+      final app = TestApp(
+        thisPhone: FakeThisPhone(
+          accounts: [accountNamed('anthropic', 'Anthropic')],
+          models: const DefaultModels(),
+        ),
+      );
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(tester, find.text(words.accountsAdd));
+      expect(app.navigator.place.covers.last, isA<AddAccountCover>());
+    });
+
+    testWidgets('a phone that is starting does not look empty', (tester) async {
+      final app = TestApp(
+        thisPhone: FakeThisPhone(
+          state: const PhoneStarting(),
+          accounts: const [],
+          models: const DefaultModels(),
+        ),
+      );
+      await app.pump(tester, at: _list, settle: false, look: tall);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(words.accountsEmpty), findsNothing);
+      app.thisPhone.accounts.all.value = [
+        accountNamed('openai', 'OpenAI', isConnected: true, keyEnd: ''),
+      ];
+      app.thisPhone.state.value = const PhoneReady();
+      await tester.pumpAndSettle();
+      expect(find.text('OpenAI'), findsOneWidget);
+    });
+
+    testWidgets('a broken phone can be tried again', (tester) async {
+      final app = TestApp(
+        thisPhone: FakeThisPhone(
+          state: const PhoneBroken('disk', isStorageFull: true),
+        ),
+      );
+      await app.pump(tester, at: _list, look: tall);
+      expect(find.text(words.accountsPhoneFull), findsOneWidget);
+      await _tap(tester, find.text(words.appTryAgain));
+      expect(app.thisPhone.calls, contains('restart'));
+      expect(find.text(words.accountsPhoneFull), findsNothing);
+    });
+  });
+
+  group('one account', () {
+    testWidgets('choosing a model makes it the default', (tester) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      expect(find.text(words.accountsProofKey('3fA9')), findsOneWidget);
+      await _tap(tester, find.text('Claude Opus 5.5'));
+      expect(_models(app).model, _opus);
+    });
+
+    testWidgets('new models are asked for', (tester) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      app.thisPhone.accounts.modelsBy['anthropic'] = [
+        model('anthropic', 'claude-next', 'Claude Next'),
+      ];
+      await _tap(tester, find.bySemanticsLabel(words.accountsLookForModels));
+      expect(find.text('Claude Next'), findsOneWidget);
+    });
+
+    testWidgets('hundreds of models are searched and built lazily', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      app.thisPhone.accounts.modelsBy['anthropic'] = [
+        for (var i = 0; i < 400; i++)
+          model('anthropic', 'model-$i', 'Model number $i'),
+      ];
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      expect(find.byType(FcCheckRow).evaluate().length, lessThan(40));
+      await tester.enterText(find.byType(EditableText), 'number 399');
+      await tester.pumpAndSettle();
+      expect(find.text('Model number 399'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text(words.pickModelNone('zzz')), findsOneWidget);
+    });
+
+    testWidgets('disconnecting says what stops and asks first', (tester) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.accountsDisconnect));
+      expect(find.textContaining(words.accountsDisconnectNext), findsOneWidget);
+      await _tap(tester, find.text(words.appCancel));
+      expect(app.thisPhone.calls, isNot(contains('disconnect anthropic')));
+      await _tap(tester, find.text(words.accountsDisconnect));
+      await _tap(tester, find.text(words.accountsDisconnect).last);
+      expect(app.thisPhone.calls, contains('disconnect anthropic'));
+      expect(app.navigator.place.covers.single.trail, [const AccountsSpot()]);
+    });
+
+    testWidgets('disconnecting the only account says that nobody answers', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(app, accountNamed('openai', 'OpenAI'));
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.accountsDisconnect));
+      expect(
+        find.textContaining(words.accountsDisconnectDefault),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a company that is busy is not called a machine', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.unreachable);
+      await _tap(tester, find.bySemanticsLabel(words.accountsLookForModels));
+      expect(_found(words.accountsCantReach('Anthropic')), findsOneWidget);
+      expect(find.text(words.troubleUnreachable), findsNothing);
+    });
+
+    testWidgets('a disconnection that fails keeps the page', (tester) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('openai'), look: tall);
+      await _tap(tester, find.text(words.accountsDisconnect));
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await _tap(tester, find.text(words.accountsDisconnect).last);
+      expect(find.text(words.troubleBroken), findsOneWidget);
+      expect(app.navigator.place.covers.single.trail.length, 2);
+    });
+
+    testWidgets('an account that goes away while open offers to connect', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('openai'), look: tall);
+      await app.thisPhone.accounts.disconnect('openai');
+      await tester.pumpAndSettle();
+      expect(find.text(words.accountsNotConnected('OpenAI')), findsOneWidget);
+    });
+  });
+
+  group('the memory of the models of an own server', () {
+    const path = 'providers.mac.context_window';
+
+    TestApp withServer() {
+      final app = accountsApp();
+      app.thisPhone.accounts.all.value = [
+        ...app.thisPhone.accounts.all.value,
+        accountNamed('mac', 'Mac', isConnected: true, isCustom: true),
+      ];
+      return app;
+    }
+
+    testWidgets('is chosen from the usual sizes, and taken back', (
+      tester,
+    ) async {
+      final app = withServer();
+      await app.pump(tester, at: _one('mac'), look: tall);
+      expect(find.text(words.accountsMemoryAuto), findsOneWidget);
+      await _tap(tester, find.text(words.accountsMemory));
+      await _tap(tester, find.text(words.accountsMemoryThousands('64')));
+      expect(app.thisPhone.settings[path], 65536);
+      expect(find.text(words.accountsMemoryThousands('64')), findsOneWidget);
+      await _tap(tester, find.text(words.accountsMemory));
+      await _tap(tester, find.text(words.accountsMemoryAuto));
+      expect(app.thisPhone.settings[path], isNull);
+    });
+
+    testWidgets('shows a size that is not one of the usual', (tester) async {
+      final app = withServer();
+      app.thisPhone.settings[path] = 40000;
+      await app.pump(tester, at: _one('mac'), look: tall);
+      expect(find.text(words.tokens(40000)), findsOneWidget);
+      await _tap(tester, find.text(words.accountsMemory));
+      expect(find.text(words.tokens(40000)), findsNWidgets(2));
+    });
+
+    testWidgets('stays as it was when it cannot be saved', (tester) async {
+      final app = withServer();
+      await app.pump(tester, at: _one('mac'), look: tall);
+      await _tap(tester, find.text(words.accountsMemory));
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await _tap(tester, find.text(words.accountsMemoryThousands('8')));
+      expect(find.text(words.troubleBroken), findsOneWidget);
+      expect(find.text(words.accountsMemoryAuto), findsOneWidget);
+    });
+
+    testWidgets('is not asked for at a company', (tester) async {
+      await accountsApp().pump(tester, at: _one('anthropic'), look: tall);
+      expect(find.text(words.accountsMemory), findsNothing);
+    });
+  });
+
+  testWidgets('long names, other scripts and emoji fit a small phone', (
+    tester,
+  ) async {
+    for (final at in [_list, _one('custom')]) {
+      final app = accountsApp();
+      putAccount(
+        app,
+        accountNamed(
+          'custom',
+          'خادم المكتب 🖥️ ${'with a very long name ' * 4}',
+          isConnected: true,
+          isCustom: true,
+          keyEnd: '',
+          modelCount: 1200,
+        ),
+      );
+      await app.pump(tester, at: at, look: AppLooks.smallest);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('targets and labels, and nothing moves at rest', (tester) async {
+    final handle = tester.ensureSemantics();
+    for (final (look, guideline) in [
+      (AppLooks.material, androidTapTargetGuideline),
+      (AppLooks.glass, iOSTapTargetGuideline),
+    ]) {
+      for (final at in [_list, _one('anthropic')]) {
+        await accountsApp().pump(tester, at: at, look: look);
+        await expectLater(tester, meetsGuideline(guideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+    handle.dispose();
+  });
+}

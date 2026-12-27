@@ -1,0 +1,315 @@
+import 'dart:async';
+
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/parts/announce.dart';
+import '../../app/parts/attempt.dart';
+import '../../app/parts/page_head.dart' show Inset;
+import '../../app/parts/step_header.dart';
+import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
+import '../../words/words.dart';
+import 'account_facts.dart';
+import 'browser_sign_in.dart';
+import 'companies.dart';
+import 'key_check.dart';
+import 'key_steps.dart';
+import 'key_words.dart';
+import 'sign_in_waiting.dart';
+
+/// The second step for a company: sign in, or paste a key.
+class CompanyPage extends ConsumerStatefulWidget {
+  const CompanyPage({
+    required this.providerId,
+    required this.onConnected,
+    this.onClose,
+    super.key,
+  });
+
+  final String providerId;
+  final ValueChanged<String> onConnected;
+
+  /// Set when this is the first page, which closes instead of going back.
+  final VoidCallback? onClose;
+
+  @override
+  ConsumerState<CompanyPage> createState() => _CompanyPageState();
+}
+
+class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
+  final _key = TextEditingController();
+  final _signIn = BrowserSignIn();
+
+  /// Why the company did not take [_refused].
+  Trouble? _trouble;
+  String _refused = '';
+
+  Accounts get _accounts => ref.read(thisPhoneProvider).accounts;
+
+  @override
+  void initState() {
+    super.initState();
+    _key.addListener(_onTyped);
+    _signIn.addListener(_onSignIn);
+  }
+
+  @override
+  void dispose() {
+    _key.dispose();
+    _signIn.dispose();
+    super.dispose();
+  }
+
+  void _onTyped() => setState(() {
+    if (_key.text.trim() != _refused) _trouble = null;
+  });
+
+  void _onSignIn() {
+    if (_signIn.value case SignInSucceeded(:final providerId)) {
+      FcHaptics.finished();
+      widget.onConnected(providerId);
+    } else {
+      setState(() {});
+    }
+    if (_signIn.value case SignInDidNotWork(:final trouble)) {
+      FcHaptics.failed();
+      announceOnApple(
+        context,
+        context.words.signInRefusal(trouble, _company?.name ?? '').text,
+      );
+    }
+  }
+
+  ProviderView? get _company => _accounts.all.value
+      .where((view) => view.id == widget.providerId)
+      .firstOrNull;
+
+  Future<void> _connect() async {
+    final text = _key.text.trim();
+    final company = _company;
+    if (isBusy() || company == null || !mayBeKey(company, text)) return;
+    setState(() => _trouble = null);
+    await act(() async {
+      try {
+        await _accounts.connect(widget.providerId, key: text);
+      } on Trouble catch (trouble) {
+        // Said below the field, where it can be put right.
+        if (!mounted) return;
+        FcHaptics.failed();
+        setState(() {
+          _trouble = trouble;
+          _refused = text;
+        });
+        return;
+      }
+      if (!mounted) return;
+      _key.clear();
+      FcHaptics.finished();
+      widget.onConnected(widget.providerId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final company = ref
+        .watch(thisPhoneProvider)
+        .accounts
+        .all
+        .watch(context)
+        .where((view) => view.id == widget.providerId)
+        .firstOrNull;
+    final close = widget.onClose;
+    final leading = close == null
+        ? null
+        : FcBarItem(
+            id: 'close',
+            label: words.appClose,
+            icon: FcIcon.close,
+            onPressed: close,
+          );
+    if (company == null) {
+      return FcPage(
+        title: words.accountsAdd,
+        grouped: true,
+        leading: leading,
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: FcEmpty(title: words.accountsGone)),
+          ),
+        ],
+      );
+    }
+    final signsIn = canSignIn(company);
+    final takesKey = company.auth.contains(ProviderAuth.apiKey);
+    final waiting = _signIn.isUnderWay;
+    final typed = _key.text.trim().isNotEmpty;
+    final refusal = switch (_trouble) {
+      null => null,
+      final trouble => words.keyRefusal(trouble, company.name, key: _refused),
+    };
+    return FcPage(
+      title: company.name,
+      grouped: true,
+      leading: leading,
+      bottom: takesKey && !waiting && (typed || !signsIn)
+          ? BottomAction(
+              trouble: refusal == null || refusal.isAboutKey
+                  ? null
+                  : _textOf(refusal, company.name),
+              child: FcButton(
+                label: words.accountsConnect,
+                size: FcButtonSize.large,
+                expand: true,
+                busy: isBusy(),
+                onPressed: mayBeKey(company, _key.text)
+                    ? () => unawaited(_connect())
+                    : null,
+              ),
+            )
+          : null,
+      slivers: [
+        SliverToBoxAdapter(
+          child: StepHeader(
+            providerId: company.id,
+            name: company.name,
+            title: words.accountsConnectCompany(company.name),
+            text: words.companySummary(company),
+          ),
+        ),
+        if (waiting)
+          SliverToBoxAdapter(
+            child: SignInWaitingView(
+              progress: _signIn.value,
+              company: company.name,
+              onCancel: _signIn.cancel,
+            ),
+          )
+        else ...[
+          if (_signIn.value case SignInDidNotWork(:final trouble))
+            SliverToBoxAdapter(
+              child: Inset(
+                top: FcSpace.x4,
+                child: FcBanner(
+                  tone: FcTone.danger,
+                  text: _textOf(
+                    words.signInRefusal(trouble, company.name),
+                    company.name,
+                  ),
+                ),
+              ),
+            ),
+          if (signsIn)
+            SliverToBoxAdapter(
+              child: _SignIn(
+                company: company,
+                isMain: !typed,
+                onPressed: isBusy()
+                    ? null
+                    : () => _signIn.start(_accounts.signIn(company.id)),
+              ),
+            ),
+          if (takesKey && signsIn)
+            SliverToBoxAdapter(child: _Or(words.accountsOrKey)),
+          if (takesKey)
+            SliverToBoxAdapter(
+              child: KeySteps(
+                company: company,
+                controller: _key,
+                problem: words.keyProblem(
+                  checkKey(company, _key.text),
+                  company,
+                ),
+                refusal: refusal?.isAboutKey ?? false ? refusal : null,
+                onSubmitted: () => unawaited(_connect()),
+              ),
+            ),
+          const SliverToBoxAdapter(child: SizedBox(height: FcSpace.x6)),
+        ],
+      ],
+    );
+  }
+
+  String _textOf(Refusal refusal, String company) => [
+    refusal.text,
+    if (refusal.quote case final quote?)
+      context.words.accountsCompanySays(company, quote),
+  ].join('\n');
+}
+
+/// The way without a key.
+class _SignIn extends StatelessWidget {
+  const _SignIn({
+    required this.company,
+    required this.isMain,
+    required this.onPressed,
+  });
+
+  final ProviderView company;
+
+  /// Nothing was typed into the field of the key.
+  final bool isMain;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    // Where a key can be had as well, its steps say what it costs.
+    final cost = company.auth.contains(ProviderAuth.apiKey)
+        ? null
+        : words.companyCost(company.id, company.name);
+    return Inset(
+      top: FcSpace.x6,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: FcSpace.form),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FcButton(
+                label: words.accountsSignInWith(company.name),
+                size: FcButtonSize.large,
+                kind: isMain ? FcButtonKind.primary : FcButtonKind.secondary,
+                expand: true,
+                onPressed: onPressed,
+              ),
+              const SizedBox(height: FcSpace.x2),
+              Text(
+                [words.accountsSignInText, ?cost].join('\n'),
+                textAlign: TextAlign.center,
+                style: context.type.footnote.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Begins the other way of connecting.
+class _Or extends StatelessWidget {
+  const _Or(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Inset(
+    top: FcSpace.x8,
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: context.type.callout.copyWith(
+          color: context.colors.textSecondary,
+        ),
+      ),
+    ),
+  );
+}

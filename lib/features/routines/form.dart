@@ -1,0 +1,184 @@
+import 'package:fc_client/fc_client.dart';
+import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/widgets.dart' show StringCharacters;
+
+import 'schedule/by_hand.dart';
+import 'schedule/draft.dart';
+
+/// What the editor holds: the fields of a routine before they are saved.
+final class RoutineForm {
+  const RoutineForm({
+    required this.schedule,
+    this.original,
+    this.asOpened,
+    this.machineId,
+    this.agentId,
+    this.prompt = '',
+    this.name = '',
+    this.model,
+    this.deliverTo,
+    this.may = const {},
+  });
+
+  /// The form of [routine], to change it. [may] is what it may do without
+  /// asking.
+  factory RoutineForm.of(
+    Routine routine,
+    DateTime now, {
+    Set<String> may = const {},
+  }) {
+    final schedule = ScheduleDraft.of(routine.timing, now);
+    return RoutineForm(
+      schedule: schedule,
+      original: routine,
+      asOpened: schedule,
+      machineId: routine.machineId,
+      agentId: routine.agentId,
+      prompt: routine.prompt,
+      name: routine.name,
+      model: routine.model,
+      deliverTo: routine.deliverTo,
+      may: may,
+    );
+  }
+
+  /// Null when the schedule of the routine cannot be edited here.
+  final ScheduleDraft? schedule;
+
+  /// The routine that is changed. Null for a new one.
+  final Routine? original;
+
+  /// [schedule] as it was when the editor opened.
+  final ScheduleDraft? asOpened;
+
+  final String? machineId;
+  final String? agentId;
+  final String prompt;
+
+  /// What the user typed. Empty to take [suggestedName].
+  final String name;
+
+  /// Null for the usual one.
+  final String? model;
+
+  /// Null for a chat of its own.
+  final String? deliverTo;
+
+  /// The tools it may use without asking. Only this phone knows such.
+  final Set<String> may;
+
+  /// The first line of the instruction, as far as it fits a list.
+  static String suggestedName(String prompt) {
+    final line = prompt
+        .split('\n')
+        .map((line) => line.trim())
+        .firstWhere((line) => line.isNotEmpty, orElse: () => '');
+    final sentence = line.split(RegExp(r'(?<=[.!?])\s|[。！？]')).first;
+    final text = sentence.replaceFirst(RegExp(r'[.!?。]+$'), '');
+    const most = 40;
+    if (text.characters.length <= most) return text;
+    final cut = text.characters.take(most).toString();
+    final space = cut.lastIndexOf(' ');
+    return '${(space > most ~/ 2 ? cut.substring(0, space) : cut).trimRight()}…';
+  }
+
+  String get effectiveName =>
+      name.trim().isEmpty ? suggestedName(prompt) : name.trim();
+
+  /// What the machine is told about when. A schedule that was not touched stays
+  /// exactly as it was written.
+  RoutineTiming get timing => switch ((original, schedule)) {
+    (final original?, final schedule) when schedule == asOpened =>
+      original.timing,
+    (_, final schedule?) => schedule.timing,
+    (final original?, null) => original.timing,
+    (null, null) => throw StateError('A new routine has a schedule'),
+  };
+
+  /// Whether the schedule has to be checked: not when it stays as it is.
+  bool get isRescheduled => original == null || schedule != asOpened;
+
+  RoutineDraft get draft => RoutineDraft(
+    agentId: agentId!,
+    name: effectiveName,
+    prompt: prompt.trim(),
+    timing: timing,
+    model: model,
+    deliverTo: deliverTo,
+    isEnabled: _isEnabled,
+  );
+
+  /// A routine is on or paused as before, unless its schedule now says
+  /// something else: one that only the user starts is never on, and one that got
+  /// a new time after its last run is meant to run then.
+  bool get _isEnabled {
+    if (isByHand(timing)) return false;
+    final original = this.original;
+    if (original == null || original.isEnabled) return true;
+    return isRescheduled && (original.isDone || isByHand(original.timing));
+  }
+
+  /// Whether the user has typed or chosen something that [other] does not have.
+  bool differsFrom(RoutineForm other) =>
+      prompt.trim() != other.prompt.trim() ||
+      name.trim() != other.name.trim() ||
+      schedule != other.schedule ||
+      agentId != other.agentId ||
+      machineId != other.machineId ||
+      model != other.model ||
+      deliverTo != other.deliverTo ||
+      !setEquals(may, other.may);
+
+  RoutineForm copyWith({
+    ScheduleDraft? schedule,
+    String? prompt,
+    String? name,
+    String? Function()? model,
+    String? Function()? deliverTo,
+    Set<String>? may,
+  }) => RoutineForm(
+    schedule: schedule ?? this.schedule,
+    original: original,
+    asOpened: asOpened,
+    machineId: machineId,
+    agentId: agentId,
+    prompt: prompt ?? this.prompt,
+    name: name ?? this.name,
+    model: model == null ? this.model : model(),
+    deliverTo: deliverTo == null ? this.deliverTo : deliverTo(),
+    may: may ?? this.may,
+  );
+
+  /// The same after [routine] was made from it. Saving again changes that one
+  /// instead of making another.
+  RoutineForm savedAs(Routine routine) => RoutineForm(
+    schedule: schedule,
+    original: routine,
+    asOpened: schedule,
+    machineId: machineId,
+    agentId: agentId,
+    prompt: prompt,
+    name: name,
+    model: model,
+    deliverTo: deliverTo,
+    may: may,
+  );
+
+  /// For another agent. A model and a place to send to belong to its machine,
+  /// and a permission to the agent.
+  RoutineForm of(String machineId, String agentId) {
+    final isSameMachine = machineId == this.machineId;
+    return RoutineForm(
+      schedule: schedule,
+      original: original,
+      asOpened: asOpened,
+      machineId: machineId,
+      agentId: agentId,
+      prompt: prompt,
+      name: name,
+      model: isSameMachine ? model : null,
+      deliverTo: isSameMachine ? deliverTo : null,
+      may: isSameMachine && agentId == this.agentId ? may : const {},
+    );
+  }
+}

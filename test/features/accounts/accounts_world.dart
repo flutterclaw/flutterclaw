@@ -1,0 +1,126 @@
+import 'package:fc_design/fc_design.dart' show DesignLanguage;
+import 'package:fc_llm/fc_llm.dart' show ModelPrice, ReasoningEffort;
+import 'package:flutter/widgets.dart' show EdgeInsets, Locale, Size;
+import 'package:flutterclaw/local/this_phone.dart';
+import 'package:flutterclaw/words/words.dart';
+
+import '../../support/app_harness.dart';
+
+export 'package:flutterclaw/local/this_phone.dart';
+
+export '../../support/app_harness.dart';
+export '../../support/fake_this_phone.dart';
+export '../../support/sample_world.dart';
+
+ModelInfo model(
+  String provider,
+  String id,
+  String? name, {
+  int context = 200000,
+  bool sees = true,
+  bool thinks = true,
+  double? input,
+  double? output,
+}) => ModelInfo(
+  ref: ModelRef(provider, id),
+  name: name,
+  contextWindow: context,
+  inputs: {'text', if (sees) 'image'},
+  efforts: thinks
+      ? const [ReasoningEffort.low, ReasoningEffort.high]
+      : const [],
+  price: input == null ? null : ModelPrice(input: input, output: output ?? 0),
+);
+
+/// The models of the sample accounts.
+void fillModels(TestApp app) {
+  app.thisPhone.accounts.modelsBy.addAll({
+    'anthropic': [
+      model(
+        'anthropic',
+        'claude-sonnet-5-6',
+        'Claude Sonnet 5.6',
+        context: 1000000,
+        input: 3,
+        output: 15,
+      ),
+      model(
+        'anthropic',
+        'claude-haiku-5-5',
+        'Claude Haiku 5.5',
+        context: 400000,
+        input: 1,
+        output: 5,
+      ),
+      model(
+        'anthropic',
+        'claude-opus-5-5',
+        'Claude Opus 5.5',
+        context: 1000000,
+        input: 5,
+        output: 25,
+      ),
+    ],
+    'openai': [
+      model(
+        'openai',
+        'gpt-6.2-sol',
+        'GPT-6.2 Sol',
+        context: 1000000,
+        input: 2.5,
+        output: 10,
+      ),
+    ],
+    'ollama': [
+      model(
+        'ollama',
+        'qwen3:8b',
+        null,
+        context: 32768,
+        sees: false,
+        thinks: false,
+        input: 0,
+        output: 0,
+      ),
+    ],
+  });
+}
+
+/// Replaces the account with the id of [next].
+void putAccount(TestApp app, ProviderView next) {
+  final all = app.thisPhone.accounts.all;
+  all.value = [
+    for (final account in all.value) account.id == next.id ? next : account,
+  ];
+}
+
+/// The samples with two accounts and a fallback.
+TestApp accountsApp() {
+  final app = TestApp()..fillWithSamples();
+  fillModels(app);
+  putAccount(
+    app,
+    accountNamed(
+      'openai',
+      'OpenAI',
+      isConnected: true,
+      keyEnd: '9xQ2',
+      modelCount: 1,
+    ),
+  );
+  app.thisPhone.accounts.models.value = const DefaultModels(
+    model: ModelRef('anthropic', 'claude-sonnet-5-6'),
+    fallbacks: [ModelRef('openai', 'gpt-6.2-sol')],
+  );
+  return app;
+}
+
+/// The words of the app as the screens show them.
+final Words words = lookupWords(const Locale('en'));
+
+/// Tall enough to show a whole page of the tests.
+const tall = FcLook(
+  DesignLanguage.glass,
+  size: Size(393, 1600),
+  padding: EdgeInsets.only(top: 59, bottom: 34),
+);

@@ -1,0 +1,131 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:path/path.dart' as p;
+
+import '../old_version.dart';
+import '../phone_files.dart';
+import '../remembered_secrets.dart';
+
+/// Where the secrets of a backup wait for the next start.
+const String waitingSecrets = 'restored_secrets';
+
+/// What can only happen while no agent runs: putting a backup in the place of
+/// the data, and deleting everything.
+///
+/// The app may be killed at any point. Whatever was begun is finished by the
+/// next call of [finish].
+final class Replacing {
+  const Replacing({
+    required this.files,
+    required this.secrets,
+    required this.oldVersion,
+    this._removeLinux,
+  });
+
+  final PhoneFiles files;
+  final RememberedSecrets secrets;
+
+  final OldVersion oldVersion;
+
+  /// Deletes the Linux environment, which somebody else keeps. It has files of
+  /// the agents too.
+  final Future<void> Function()? _removeLinux;
+
+  /// Decides that everything is deleted. From here on there is no way back.
+  Future<void> beginErasing() async {
+    await File(files.erasing).create(recursive: true);
+  }
+
+  /// Deletes what version 1 has left behind.
+  Future<void> deleteOldVersion() async {
+    await _delete(oldVersion.directory);
+    await oldVersion.deleteSecrets();
+  }
+
+  Future<void> finish() async {
+    if (File(files.erasing).existsSync()) await _erase();
+    await _delete(files.incoming);
+    await _delete(files.snapshot);
+    await _delete(files.exports);
+    if (Directory(files.restored).existsSync()) await _bringIn();
+    if (Directory(files.replaced).existsSync()) {
+      if (Directory(files.home).existsSync()) {
+        await _delete(files.replaced);
+      } else {
+        await Directory(files.replaced).rename(files.home);
+      }
+    }
+    if ((await secrets.names).contains(waitingSecrets)) {
+      await secrets.delete(waitingSecrets);
+    }
+  }
+
+  Future<void> _erase() async {
+    for (final name in await secrets.names) {
+      await secrets.delete(name);
+    }
+    await deleteOldVersion();
+    await _removeLinux?.call();
+    for (final path in [
+      files.restored,
+      files.incoming,
+      files.replaced,
+      files.snapshot,
+      files.exports,
+      files.cache,
+      files.home,
+      files.secretNames,
+      // Last, because it says that something is left to do.
+      files.erasing,
+    ]) {
+      await _delete(path);
+    }
+  }
+
+  Future<void> _bringIn() async {
+    await _takeSecrets();
+    if (Directory(files.home).existsSync()) {
+      // Who may connect belongs to this phone and not to a backup.
+      for (final suffix in const ['', '-wal']) {
+        final now = File(p.join(files.home, 'gateway.db$suffix'));
+        if (now.existsSync()) {
+          await now.copy(p.join(files.restored, 'gateway.db$suffix'));
+        }
+      }
+      await _delete(files.replaced);
+      await Directory(files.home).rename(files.replaced);
+    }
+    await Directory(files.restored).rename(files.home);
+  }
+
+  /// A backup without secrets leaves those of the phone: they fit the accounts
+  /// if it was made here.
+  Future<void> _takeSecrets() async {
+    final waiting = tryDecodeJsonObject(await secrets.read(waitingSecrets));
+    if (waiting == null) return;
+    for (final MapEntry(key: name, :value) in waiting.entries) {
+      if (value is String) await secrets.write(name, value);
+    }
+    for (final name in await secrets.names) {
+      if (!waiting.containsKey(name) && name != waitingSecrets) {
+        await secrets.delete(name);
+      }
+    }
+  }
+
+  /// Keeps [all] until the next start.
+  Future<void> keepSecrets(Map<String, String>? all) => all == null
+      ? secrets.delete(waitingSecrets)
+      : secrets.write(waitingSecrets, jsonEncode(all));
+
+  static Future<void> _delete(String path) async {
+    final type = FileSystemEntity.typeSync(path, followLinks: false);
+    if (type == FileSystemEntityType.notFound) return;
+    await (type == FileSystemEntityType.directory
+            ? Directory(path)
+            : File(path))
+        .delete(recursive: true);
+  }
+}

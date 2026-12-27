@@ -1,0 +1,206 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart' show Mutex;
+import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../api/agents.dart';
+import '../this_phone.dart' show Live, Trouble, TroubleKind;
+import 'echoes.dart';
+import 'node_link.dart';
+import 'storage/deleted_agent.dart';
+import 'storage/trash.dart';
+
+/// The agents of this phone, behind the wall between the isolates.
+final class NodeAgents implements PhoneAgents {
+  NodeAgents(this._link);
+
+  final NodeLink _link;
+  final Echoes _echoes = Echoes();
+
+  /// Two deletions at the same time could otherwise leave no agent.
+  final Mutex _deleting = Mutex();
+
+  late final Mirror<List<AgentProfile>> _all = Mirror(const [], _agentsOf);
+  late final Mirror<List<ApprovalRule>> _rules = Mirror(const [], _rulesOf);
+
+  List<Mirror<Object?>> get mirrors => [_all, _rules];
+
+  static Stream<List<AgentProfile>> _agentsOf(LocalNode node) =>
+      mirrored(() => node.runtime.agents.all, [
+        catalogChanges(node, const {Catalog.agents, Catalog.config}),
+      ]);
+
+  static Stream<List<ApprovalRule>> _rulesOf(LocalNode node) =>
+      mirrored(node.runtime.tools.rules, [
+        catalogChanges(node, const {Catalog.tools}),
+      ]);
+
+  Future<void> follow(NodeIsolate node) => _echoes.follow(node);
+
+  Future<void> stop() => _echoes.stop();
+
+  void close() => _echoes.close();
+
+  @override
+  Live<List<AgentProfile>> get all => _all.live;
+
+  @override
+  Stream<String> get changed => _echoes.changed;
+
+  @override
+  Future<AgentProfile> create(AgentDraft draft) =>
+      _link.change((node) => node.runtime.agents.create(draft));
+
+  @override
+  Future<AgentProfile> save(AgentProfile agent) => _echoes.hush(
+    _link.change(Echoes.noted((runtime) => runtime.agents.save(agent))),
+  );
+
+  @override
+  Future<void> delete(String agentId) =>
+      _deleting.run(() => _link.change(_deletion(agentId)));
+
+  static Future<void> Function(LocalNode node) _deletion(String agentId) =>
+      (node) => deleteAgent(node.runtime, agentId);
+
+  @override
+  Future<String> readDocument(String agentId, AgentDocument document) =>
+      _link.read((node) => node.runtime.agents.readDocument(agentId, document));
+
+  @override
+  Future<void> writeDocument(
+    String agentId,
+    AgentDocument document,
+    String text,
+  ) => _echoes.hush(
+    _link.change(
+      Echoes.noted(
+        (runtime) => runtime.agents.writeDocument(agentId, document, text),
+      ),
+    ),
+  );
+
+  @override
+  Future<Memories> memories(String agentId, AgentDocument document) =>
+      _link.read(
+        (node) => Memories(
+          entries: node.runtime.memory.entries(agentId, document),
+          limit: node.runtime.memory.limitOf(document),
+        ),
+      );
+
+  @override
+  Future<void> setMemories(
+    String agentId,
+    AgentDocument document,
+    List<String> entries,
+  ) => _echoes.hush(
+    _link.change(
+      Echoes.noted(
+        (runtime) => runtime.memory.replaceAll(agentId, document, entries),
+      ),
+    ),
+  );
+
+  // Skills
+
+  @override
+  Future<List<SkillInfo>> skills(String agentId) =>
+      _link.read((node) => node.runtime.skills.installed(agentId));
+
+  @override
+  Future<String> readSkill(String agentId, String name, {String? file}) =>
+      _link.read((node) => node.runtime.skills.read(agentId, name, file: file));
+
+  @override
+  Future<SkillInfo> writeSkill(String agentId, String name, String text) =>
+      _echoes.hush(
+        _link.change(
+          Echoes.noted((runtime) => runtime.skills.write(agentId, name, text)),
+        ),
+      );
+
+  @override
+  Future<void> setSkillEnabled(
+    String agentId,
+    String name, {
+    required bool enabled,
+  }) => _echoes.hush(
+    _link.change(
+      Echoes.noted(
+        (runtime) => runtime.skills.setEnabled(agentId, name, enabled: enabled),
+      ),
+    ),
+  );
+
+  @override
+  Future<void> removeSkill(String agentId, String name) => _echoes.hush(
+    _link.change(
+      Echoes.noted((runtime) => removeSkillToTrash(runtime, agentId, name)),
+    ),
+  );
+
+  @override
+  Future<List<SkillListing>> findSkills(String words) =>
+      _link.read((node) => node.runtime.skills.search(words));
+
+  @override
+  Future<SkillInfo> installSkill(String agentId, SkillListing skill) =>
+      _install(agentId, skill.reference);
+
+  Future<SkillInfo> _install(String agentId, String reference) =>
+      _link.change((node) => node.runtime.skills.install(agentId, reference));
+
+  // Files
+
+  @override
+  Future<List<FileEntry>> files(String agentId, String path) =>
+      _link.read((node) => node.runtime.files.list(agentId, path));
+
+  @override
+  Future<List<int>> readFile(String agentId, String path, {int? maxBytes}) =>
+      _link.read(
+        (node) => node.runtime.files.read(agentId, path, maxBytes: maxBytes),
+      );
+
+  @override
+  Future<void> writeFile(String agentId, String path, List<int> bytes) =>
+      _link.change((node) => node.runtime.files.write(agentId, path, bytes));
+
+  @override
+  Future<void> createFolder(String agentId, String path) =>
+      _link.change((node) => node.runtime.files.createDirectory(agentId, path));
+
+  @override
+  Future<void> moveFile(String agentId, String from, String to) =>
+      _link.change((node) => node.runtime.files.move(agentId, from, to));
+
+  @override
+  Future<void> deleteFile(String agentId, String path) =>
+      _link.change((node) => deleteFileToTrash(node.runtime, agentId, path));
+
+  // Tools
+
+  @override
+  Future<AgentTools> tools(String agentId) => _link.read((node) {
+    final tools = node.runtime.tools;
+    if (node.runtime.agents.find(agentId) == null) {
+      throw const Trouble(TroubleKind.notFound, detail: 'No such agent.');
+    }
+    return AgentTools(sets: tools.toolsets, tools: tools.toolsOf(agentId));
+  });
+
+  @override
+  Live<List<ApprovalRule>> get rules => _rules.live;
+
+  @override
+  Future<ApprovalRule> allowInRoutine(String routineId, String toolName) =>
+      _link.change(
+        (node) => node.runtime.tools.allowInRoutine(routineId, toolName),
+      );
+
+  @override
+  Future<void> removeRule(String ruleId) =>
+      _link.change((node) => node.runtime.tools.removeRule(ruleId));
+}

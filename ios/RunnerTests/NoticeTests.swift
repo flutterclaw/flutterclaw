@@ -1,0 +1,73 @@
+import UserNotifications
+import XCTest
+
+@testable import fc_native
+
+final class NoticeTests: XCTestCase {
+  private let allow = NoticeButton(
+    id: "allow", label: "Allow", isDestructive: false, needsUnlock: true)
+  private let deny = NoticeButton(
+    id: "deny", label: "Deny", isDestructive: true, needsUnlock: false)
+  private let reply = NoticeButton(
+    id: "reply", label: "Reply", isDestructive: false, needsUnlock: false, replyHint: "Message")
+
+  private func notice(
+    _ id: String = "one", topic: NoticeTopic = .approvals, buttons: [NoticeButton] = [],
+    isSilent: Bool = false, expiresInSeconds: Int64? = nil
+  ) -> NoticeSpec {
+    NoticeSpec(
+      id: id, topic: topic, threadId: "chat", title: "Title \(id)", body: "Body",
+      hiddenText: "Agent", buttons: buttons, payload: "payload", isSilent: isSilent,
+      atMillis: 0, expiresInSeconds: expiresInSeconds)
+  }
+
+  func testNoticesWithTheSameButtonsShareACategory() {
+    let first = NoticeCategory(notice("one", buttons: [allow, deny]))
+    let second = NoticeCategory(notice("two", topic: .questions, buttons: [allow, deny]))
+    XCTAssertEqual(first.identifier, second.identifier)
+    XCTAssertTrue(first.identifier.hasPrefix(NoticeCategory.prefix))
+  }
+
+  func testEveryDifferenceMakesAnotherCategory() {
+    var unlocked = allow
+    unlocked.needsUnlock = false
+    var renamed = allow
+    renamed.label = "Yes"
+    let sets = [[], [allow], [allow, deny], [deny, allow], [unlocked], [renamed], [reply]]
+    let names = Set(sets.map { NoticeCategory(notice(buttons: $0)).identifier })
+    XCTAssertEqual(names.count, sets.count)
+  }
+
+  func testButtonsKeepWhatTheyNeed() throws {
+    let actions = NoticeCategory(notice(buttons: [allow, deny, reply])).category.actions
+    XCTAssertEqual(actions.map(\.identifier), ["allow", "deny", "reply"])
+    XCTAssertEqual(actions[0].options, .authenticationRequired)
+    XCTAssertEqual(actions[1].options, .destructive)
+    for action in actions { XCTAssertFalse(action.options.contains(.foreground)) }
+    let text = try XCTUnwrap(actions[2] as? UNTextInputNotificationAction)
+    XCTAssertEqual(text.textInputPlaceholder, "Message")
+  }
+
+  func testOnlyWhatAnAgentWaitsForBreaksThroughAFocus() {
+    let levels = [NoticeTopic.approvals, .questions, .replies, .routines, .status]
+      .map { NoticeContent.level(of: notice(topic: $0)) }
+    XCTAssertEqual(levels, [.timeSensitive, .timeSensitive, .active, .active, .passive])
+    XCTAssertEqual(NoticeContent.level(of: notice(isSilent: true)), .passive)
+  }
+
+  func testContentCarriesWhatComesBackWithAnAnswer() throws {
+    let now = Date(timeIntervalSince1970: 1_000)
+    let content = NoticeContent.make(notice(buttons: [allow], expiresInSeconds: 60), now: now)
+    XCTAssertEqual(content.threadIdentifier, "chat")
+    XCTAssertNotNil(content.sound)
+    let info = try XCTUnwrap(NoticeContent.Info(content.userInfo))
+    XCTAssertEqual(
+      info,
+      NoticeContent.Info(
+        id: "one", payload: "payload", expiresAt: Date(timeIntervalSince1970: 1_060)))
+  }
+
+  func testNotificationsOfPluginsAreLeftAlone() {
+    XCTAssertNil(NoticeContent.Info(["payload": "something else"]))
+  }
+}

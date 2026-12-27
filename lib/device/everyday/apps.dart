@@ -1,0 +1,30 @@
+import 'package:fc_native/fc_native.dart' show NativeScreen;
+import 'package:fc_phone/fc_phone.dart';
+
+import '../permissions/guard.dart';
+
+/// Apps the user can open. Those that agents may not use are left out.
+final class PhoneApps implements Apps {
+  const PhoneApps(this._screen);
+
+  final NativeScreen _screen;
+
+  @override
+  Future<List<PhoneApp>> list() => guard('list the apps', () async {
+    final apps = await _screen.apps();
+    return [
+      for (final app in apps)
+        PhoneApp(
+          id: app.packageName,
+          name: app.name.isEmpty ? app.packageName : app.name,
+        ),
+    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  });
+
+  @override
+  bool get opensAlone => true;
+
+  @override
+  Future<void> open(String id) =>
+      guard('open this app', () => _screen.openApp(id));
+}

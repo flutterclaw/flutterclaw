@@ -1,0 +1,224 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/agents/agent_page.dart';
+import 'package:flutterclaw/features/agents/parts/face.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import '../../support/app_harness.dart';
+import 'help.dart';
+
+void main() {
+  late TestApp app;
+  setUp(() => app = TestApp()..fillWithSamples());
+
+  group('the list', () {
+    const list = Place(destination: Destination.agents);
+
+    testWidgets('has the agents of every machine', (tester) async {
+      await app.pump(tester, at: list);
+      expect(find.text('Molty'), findsOneWidget);
+      await tester.reach('Vera');
+      expect(app.opened, const AgentSpot('studio', 'default'));
+    });
+
+    testWidgets('leads to a new agent and to a new machine', (tester) async {
+      await app.pump(tester, at: list);
+      await tester.tap(find.text('New agent'));
+      await tester.pumpAndSettle();
+      expect(app.navigator.place.covers, const [NewAgentCover()]);
+    });
+
+    testWidgets('shows a new name at once', (tester) async {
+      await app.pump(tester, at: list);
+      await app.thisPhone.agents.save(
+        app.thisPhone.agents.all.value.first.copyWith(name: 'Shelly'),
+      );
+      app.machine.agents.all.value = [
+        for (final agent in app.machine.agents.all.value)
+          agent.id == 'default' ? _named(agent, 'Shelly') : agent,
+      ];
+      await tester.pumpAndSettle();
+      expect(find.text('Shelly'), findsOneWidget);
+      expect(find.text('Molty'), findsNothing);
+    });
+  });
+
+  group('the portrait', () {
+    final page = at(const [AgentSpot('phone', 'nova')]);
+
+    testWidgets('begins a chat', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.tap(find.text('New chat'));
+      await tester.pumpAndSettle();
+      final spot = app.opened;
+      expect(spot, isA<ChatSpot>());
+      expect((spot! as ChatSpot).chat.agentId, 'nova');
+    });
+
+    testWidgets('changes name and color in one sheet', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.tap(iconed(FcIcon.edit));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText).first, '');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(app.asked, isEmpty, reason: 'it needs a name');
+      expect(find.byType(FacePreview), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText).first, ' Stella ');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(app.asked, ['save nova']);
+      expect(app.thisPhone.agents.all.value[1].name, 'Stella');
+      expect(find.byType(FacePreview), findsNothing);
+    });
+
+    testWidgets('says in the sheet why saving failed', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.tap(iconed(FcIcon.edit));
+      await tester.pumpAndSettle();
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FcBanner), findsOneWidget);
+      // Nothing covers the button.
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(app.asked, ['save nova', 'save nova']);
+      expect(find.byType(FacePreview), findsNothing);
+    });
+
+    testWidgets('leads to the missing name on a small phone', (tester) async {
+      await app.pump(tester, at: page, look: AppLooks.smallest);
+      await tester.tap(iconed(FcIcon.edit));
+      await tester.pumpAndSettle();
+      final name = find.byType(EditableText).first;
+      await tester.enterText(name, '');
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      await tester.reach('Save');
+      expect(app.asked, isEmpty);
+      expect(tester.widget<EditableText>(name).focusNode.hasFocus, isTrue);
+      expect(name.hitTestable(), findsOneWidget);
+      expect(find.text('It needs a name.').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('makes it the default one, and copies it', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.tap(iconed(FcIcon.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Let it answer by default'));
+      await tester.pumpAndSettle();
+      expect(app.asked, ['save nova']);
+      expect(app.thisPhone.agents.all.value.first.name, 'Nova');
+
+      await tester.tap(iconed(FcIcon.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Duplicate'));
+      await tester.pumpAndSettle();
+      expect(app.asked.last, startsWith('create '));
+    });
+
+    testWidgets('deletes after a question, and takes it back', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.tap(iconed(FcIcon.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(app.asked, isEmpty);
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      expect(app.asked, ['delete nova']);
+      expect(find.byType(AgentPage), findsNothing);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(app.asked.last, 'restore agent-Nova');
+      expect(app.thisPhone.agents.all.value, hasLength(3));
+    });
+
+    testWidgets('the default one is that again when it comes back', (
+      tester,
+    ) async {
+      await app.pump(tester, at: at(const [AgentSpot('phone', 'default')]));
+      await tester.tap(iconed(FcIcon.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      final heir = app.thisPhone.agents.all.value[1].name;
+      expect(find.textContaining(heir), findsWidgets);
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      expect(app.asked, ['delete default']);
+      expect(app.thisPhone.agents.all.value.first.name, heir);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(app.asked.skip(1), ['restore agent-Molty', 'save default']);
+      expect(app.thisPhone.agents.all.value.first.name, 'Molty');
+    });
+
+    testWidgets('stays when it cannot be deleted', (tester) async {
+      await app.pump(tester, at: page);
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await tester.tap(iconed(FcIcon.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(AgentPage), findsOneWidget);
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text('Something went wrong.'), findsOneWidget);
+    });
+
+    testWidgets('the last agent stays', (tester) async {
+      final app = TestApp();
+      await app.pump(tester, at: at(const [AgentSpot('phone', 'default')]));
+      await tester.tap(iconed(FcIcon.more));
+      await tester.pumpAndSettle();
+      expect(find.text('Duplicate'), findsOneWidget);
+      expect(find.text('Delete'), findsNothing);
+    });
+
+    testWidgets('the rows follow what happens on their pages', (tester) async {
+      await app.pump(tester, at: at(const [AgentSpot('phone', 'default')]));
+      await tester.scrollUntilVisible(
+        find.text('Memory'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      app.thisPhone.agents.remembered[('default', AgentDocument.user)] = [];
+      app.thisPhone.agents.changes.add('default');
+      await tester.pumpAndSettle();
+      expect(find.text('2 things'), findsOneWidget);
+    });
+
+    testWidgets('an agent that is gone says so', (tester) async {
+      await app.pump(tester, at: page);
+      app.machine.agents.all.value = [app.machine.agents.all.value.first];
+      app.thisPhone.agents.all.value = [app.thisPhone.agents.all.value.first];
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('This agent isn’t here any more'), findsOneWidget);
+    });
+
+    testWidgets('of another machine shows what that tells', (tester) async {
+      await app.pump(tester, at: at(const [AgentSpot('studio', 'default')]));
+      expect(find.text('Vera'), findsWidgets);
+      expect(find.text('Personality'), findsNothing);
+      expect(iconed(FcIcon.edit), findsNothing);
+    });
+  });
+}
+
+AgentSummary _named(AgentSummary agent, String name) => AgentSummary(
+  machineId: agent.machineId,
+  id: agent.id,
+  name: name,
+  emoji: agent.emoji,
+  description: agent.description,
+  isDefault: agent.isDefault,
+);

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="control_bar_margin">8dp</dimen>
+    <dimen name="touch_mark">56dp</dimen>
+
+    <!-- Darker than what lies below in light mode and lighter in dark mode, so that it stands out. -->
+    <color name="control_bar">#FF2A2830</color>
+    <color name="control_bar_text">#FFF4F0FA</color>
+    <color name="control_stop">#FFC6BFFF</color>
+    <color name="control_stop_text">#FF211A4D</color>
+    <color name="control_stop_pressed">#33000000</color>
+    <color name="touch_mark">#667361E4</color>
+
+    <style name="ControlBar" parent="DeviceTheme" />
+
+    <style name="ControlBar.Stop" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
+        <item name="android:background">@drawable/control_stop</item>
+        <item name="android:textColor">@color/control_stop_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+    </style>
+</resources>

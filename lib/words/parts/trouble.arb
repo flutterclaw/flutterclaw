@@ -1,0 +1,40 @@
+{
+  "troubleOffline": "This phone is offline.",
+  "troubleUnreachable": "Nobody answers at that address. Is the machine on, and in the same network?",
+  "troubleUnknownHost": "There is no machine with that name.",
+  "troubleRefused": "The machine is there, but its program is not running.",
+  "troubleTimeout": "That took too long.",
+  "troubleCertificate": "The certificate of this machine is not trusted.",
+  "troubleNotAnAddress": "This is neither an address nor a code.",
+  "troubleCodeExpired": "This code has expired. Make a new one on the machine.",
+  "troubleNotEncrypted": "This connection is not encrypted, and it leaves your network. Others could read along.",
+  "troubleNotAGateway": "Something answers there, but it is neither Hermes nor OpenClaw.",
+  "troubleWrongPort": "Hermes or OpenClaw is on this machine, but at another port.",
+  "@troubleWrongPort": {
+    "description": "A button with the right address follows"
+  },
+  "troubleNotAllowed": "The machine does not accept connections from this phone. That can be changed in its settings.",
+  "troubleSignInNeeded": "Sign in to go on.",
+  "troubleSignedOut": "You are signed out.",
+  "troubleWaitingForApproval": "Accept this phone on the machine.",
+  "troubleRejected": "This was not accepted.",
+  "troubleMachineTooOld": "The program on this machine is too old. Update it there.",
+  "troubleAppTooOld": "This machine needs a newer version of the app.",
+  "troubleNotReady": "The machine is starting. This takes a moment.",
+  "troubleBusy": "Too much at once. Wait a moment.",
+  "troubleBusyFor": "Too much at once. Try again in {duration}.",
+  "@troubleBusyFor": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "30 s"
+      }
+    }
+  },
+  "troubleNotFound": "It is not there any more.",
+  "troubleChanged": "Somebody else has changed this in the meantime.",
+  "troubleUnsupported": "This machine cannot do that.",
+  "troubleTooLarge": "This is too large.",
+  "troubleRefusedByMachine": "The machine refused.",
+  "troubleBroken": "Something went wrong."
+}

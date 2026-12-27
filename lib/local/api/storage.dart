@@ -1,0 +1,97 @@
+import 'package:fc_client/fc_client.dart' show Live;
+import 'package:fc_runtime/fc_runtime.dart' show DataState, UsageRow;
+
+export 'package:fc_runtime/fc_runtime.dart'
+    show DamagedCopy, DataState, UsageRow;
+
+/// The space the app takes, copies of the data, and what the agents consumed.
+abstract interface class Storage {
+  /// Whether the agents can store what happens, and the database that could not
+  /// be read and was set aside, if there is one.
+  Live<DataState> get data;
+
+  /// Finds out whether there is space again. [data] has the answer as well.
+  Future<DataState> lookForSpace();
+
+  /// Deletes the file of [DataState.damagedCopy].
+  Future<void> deleteDamagedCopy();
+
+  Future<StorageFacts> facts();
+
+  /// Things that were deleted and can still be taken back.
+  Future<List<TrashItem>> trash();
+  Future<void> restore(String trashId);
+  Future<void> emptyTrash();
+
+  /// Writes chats, agents, settings and files to one file and returns its path.
+  /// Without keys, unless there is a [password], which then encrypts all of it.
+  /// The agents go on working meanwhile.
+  Stream<StorageProgress> backUp({String? password});
+
+  /// Replaces everything with a backup. The agents start again with it before
+  /// the stream ends.
+  Stream<StorageProgress> bringBack(String path, {String? password});
+
+  /// Deletes what version 1 has left behind. Nothing uses it any more.
+  Future<void> deleteOldVersion();
+
+  /// Deletes all agents, chats, keys and settings of this phone.
+  Future<void> eraseEverything();
+
+  /// Tokens and costs by day, newest first.
+  Future<List<UsageRow>> usage({required DateTime since, String? agentId});
+}
+
+final class StorageFacts {
+  const StorageFacts({
+    required this.chats,
+    required this.files,
+    required this.media,
+    required this.linux,
+    required this.trash,
+    this.oldVersion,
+  });
+
+  /// All in bytes.
+  final int chats;
+  final int files;
+  final int media;
+  final int linux;
+  final int trash;
+
+  /// What version 1 has left behind, or null.
+  final int? oldVersion;
+
+  int get total => chats + files + media + linux + trash + (oldVersion ?? 0);
+}
+
+/// An agent comes with everything it had.
+enum TrashKind { agent, skill, file }
+
+final class TrashItem {
+  const TrashItem({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.deletedAt,
+    required this.goneAt,
+  });
+
+  final String id;
+  final TrashKind kind;
+  final String name;
+  final DateTime deletedAt;
+
+  /// When it is deleted for good.
+  final DateTime goneAt;
+}
+
+final class StorageProgress {
+  const StorageProgress(this.done, {this.path});
+
+  /// From 0 to 1.
+  final double done;
+
+  /// The file, once it is complete.
+  final String? path;
+}

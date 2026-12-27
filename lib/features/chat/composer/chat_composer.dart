@@ -1,0 +1,348 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../app/navigation/app_navigator.dart';
+import '../../../app/parts/attempt.dart';
+import '../../../app/parts/link_strip.dart';
+import '../../../app/parts/model_sheet.dart';
+import '../../../app/services/app_services.dart';
+import '../../../app/state/link_mood.dart';
+import '../../../app/state/live_watch.dart';
+import '../../../words/words.dart';
+import '../chat_acts.dart';
+import '../lines/pending.dart';
+import '../views/file_look.dart';
+import 'command_book.dart';
+import 'dictating.dart';
+import 'offering_notices.dart';
+import 'strips.dart';
+
+/// Where the user writes to the agent, with everything above it that belongs to
+/// the next message.
+class ChatComposer extends ConsumerStatefulWidget {
+  const ChatComposer({required this.acts, required this.chat, super.key});
+
+  final ChatActs acts;
+  final ChatRef chat;
+
+  @override
+  ConsumerState<ChatComposer> createState() => ChatComposerState();
+}
+
+class ChatComposerState extends ConsumerState<ChatComposer>
+    with Dictating<ChatComposer>, OfferingNotices<ChatComposer> {
+  late final _commands = CommandBook(widget.acts.handle.commands);
+
+  ChatActs get _acts => widget.acts;
+
+  /// Whether a picture waits to be sent.
+  var _hasPictures = false;
+
+  @override
+  FcComposerController get composer => _acts.desk.controller;
+
+  @override
+  ValueListenable<bool> get isLookedAt => _acts.isLookedAt;
+
+  @override
+  void keepSaid(String text) => _acts.giveBack(ChatMessage(text: text));
+
+  @override
+  void initState() {
+    super.initState();
+    composer.addListener(_onDraft);
+    _hasPictures = _acts.desk.files.any((file) => file.isImage);
+  }
+
+  void _onDraft() {
+    final hasPictures = _acts.desk.files.any((file) => file.isImage);
+    if (hasPictures != _hasPictures) {
+      setState(() => _hasPictures = hasPictures);
+    }
+  }
+
+  @override
+  void dispose() {
+    composer.removeListener(_onDraft);
+    super.dispose();
+  }
+
+  List<Ask> _asksHere(List<Ask> all) {
+    final chatId = _acts.handle.details.value.ref?.chatId;
+    return [
+      for (final ask in all)
+        if (ask.chat.chatId == chatId) ask,
+    ];
+  }
+
+  // Sending.
+
+  void _send(FcDraft draft, FcSendMode mode) {
+    final desk = _acts.desk;
+    final message = desk.messageOf(draft);
+    if (desk.editing.value case final earlier?) {
+      unawaited(_change(earlier, message));
+    } else if (message.files.isEmpty &&
+        message.text.startsWith('/') &&
+        _acts.can(Ability.commands)) {
+      unawaited(_runOrSend(message, mode));
+    } else {
+      _answerOrSend(message, mode);
+    }
+  }
+
+  Future<void> _change(UserMessage earlier, ChatMessage message) async {
+    final desk = _acts.desk
+      ..endEditing()
+      ..onSending();
+    final isDone = await attempt(
+      context,
+      () => _acts.handle.edit(earlier.id, message),
+    );
+    if (!mounted) {
+      if (!isDone) _acts.giveBack(message);
+      return;
+    }
+    desk.onSent();
+    if (isDone) return _acts.scroll.toEnd();
+    desk
+      ..beginEditing(earlier)
+      ..controller.draft = FcDraft(
+        text: message.text,
+        attachments: [for (final file in message.files) desk.keep(file)],
+      );
+  }
+
+  Future<void> _runOrSend(ChatMessage message, FcSendMode mode) async {
+    final line = message.text.trim();
+    final command = await _commands.commandOf(line);
+    if (!mounted) {
+      // What a command does would surprise somebody who has gone elsewhere.
+      return command == null ? _acts.send(message) : _acts.giveBack(message);
+    }
+    if (command == null) return _answerOrSend(message, mode);
+    if (command.name.replaceFirst('/', '') == 'model' &&
+        !line.contains(' ') &&
+        _acts.can(Ability.chooseModel)) {
+      return _acts.chooseModel();
+    }
+    await _acts.run(line);
+  }
+
+  void _answerOrSend(ChatMessage message, FcSendMode mode) {
+    final question = Pending.of(
+      _acts.handle.timeline.value,
+      _asksHere(_acts.machine.asks.value),
+    ).question;
+    if (question != null && message.files.isEmpty) {
+      unawaited(_answer(question, message));
+    } else {
+      _acts.send(
+        message,
+        mode: mode == FcSendMode.queue && _acts.can(Ability.queue)
+            ? SendMode.afterThis
+            : SendMode.now,
+      );
+    }
+  }
+
+  Future<void> _answer(QuestionAsk ask, ChatMessage message) async {
+    AskOutcome? outcome;
+    final isDone = await attempt(context, () async {
+      outcome = await _acts.handle.answer(ask, {
+        ask.questions.single.id: [message.text.trim()],
+      });
+    });
+    if (!isDone) return _acts.giveBack(message);
+    // The agent does not wait for it any more, but should hear it all the same.
+    if (outcome == AskOutcome.tooLate) _acts.send(message);
+  }
+
+  // Files.
+
+  Future<void> _pick(Future<List<ChatFile>> Function() pick) =>
+      attempt(context, () async {
+        final files = await pick();
+        if (!mounted || files.isEmpty) return;
+        _acts.desk
+          ..addFiles(files)
+          ..controller.focus();
+      });
+
+  List<FcAction> _addMenu(MachineInfo info) {
+    final words = context.words;
+    final outside = ref.read(outsideProvider);
+    return [
+      if (info.can(Ability.attachments)) ...[
+        FcAction(
+          label: words.chatPhotos,
+          icon: FcIcon.photos,
+          onSelected: () => _pick(outside.pickPhotos),
+        ),
+        FcAction(
+          label: words.chatCamera,
+          icon: FcIcon.camera,
+          onSelected: () => _pick(() async => [?await outside.takePicture()]),
+        ),
+        FcAction(
+          label: words.chatFiles,
+          icon: FcIcon.files,
+          onSelected: () => _pick(outside.pickFiles),
+        ),
+      ],
+      if (info.can(Ability.commands))
+        FcAction(
+          label: words.chatCommands,
+          icon: FcIcon.command,
+          section: 1,
+          onSelected: () => composer
+            ..draft = FcDraft(text: '/', attachments: composer.attachments)
+            ..focus(),
+        ),
+    ];
+  }
+
+  Future<bool> _pasteFiles() async {
+    final List<ChatFile> files;
+    try {
+      files = await ref.read(outsideProvider).pasteFiles();
+    } on Trouble {
+      return false;
+    }
+    if (files.isEmpty || !mounted) return false;
+    _acts.desk.addFiles(files);
+    return true;
+  }
+
+  void _insert(KeyboardInsertedContent content) {
+    final bytes = content.data;
+    if (bytes == null || bytes.isEmpty) return;
+    _acts.desk.addFiles([
+      GivenFile(
+        id: content.uri,
+        name: context.words.chatImage,
+        mimeType: content.mimeType,
+        bytes: bytes,
+      ),
+    ]);
+  }
+
+  FcAttachment _keepPasted(String text) => _acts.desk.keep(
+    PastedText(
+      id: 'pasted ${DateTime.now().microsecondsSinceEpoch}',
+      name: context.words.chatPastedText,
+      text: text,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final ChatActs(:machine, :handle, :desk) = _acts;
+    final details = handle.details.watch(context);
+    final pending = Pending.of(
+      handle.timeline.watch(context),
+      _asksHere(machine.asks.watch(context)),
+    );
+    final info = machine.info.watch(context);
+    final canAttach = info.can(Ability.attachments);
+    onWorking(isWorking: details.isRunning);
+    return ValueListenableBuilder(
+      valueListenable: desk.editing,
+      builder: (context, editing, _) => FcComposer(
+        controller: composer,
+        hint: pending.question != null
+            ? words.chatHintAnswer(details.agent.name)
+            : words.chatHint(details.agent.name),
+        onSend: _send,
+        working: details.isRunning && editing == null,
+        canSteer: info.can(Ability.steer),
+        canQueue: info.can(Ability.queue),
+        onStop: _acts.stop,
+        onTalk: () => context.cover(TalkCover(details.ref ?? widget.chat)),
+        onDictate: startDictating,
+        dictation: dictation,
+        add: _addMenu(info),
+        pill: _pill(details, info),
+        complete: info.can(Ability.commands)
+            ? (query) => query.kind == FcCompletionKind.command
+                  ? _commands.find(query.text, words)
+                  : const []
+            : null,
+        onLongPaste: canAttach ? _keepPasted : null,
+        onPaste: canAttach ? _pasteFiles : null,
+        onInsertContent: canAttach ? _insert : null,
+        onOpenAttachment: (attachment) {
+          if (desk.fileOf(attachment.id) case final file?) {
+            _acts.open(file, among: desk.files);
+          }
+        },
+        enterSends: ref.watch(preferencesProvider).returnSends.watch(context),
+        above: _above(details, pending, isEditing: editing != null),
+      ),
+    );
+  }
+
+  /// From the top, what matters least first.
+  List<Widget> _above(
+    ChatDetails details,
+    Pending pending, {
+    required bool isEditing,
+  }) {
+    final words = context.words;
+    final machine = _acts.machine;
+    final mood = ref.watch(linkMoodProvider(machine.id)).watch(context);
+    final model = modelOf(machine.models.menu.watch(context), details);
+    return [
+      if (pending.helpers.isNotEmpty)
+        HelpersStrip(pending.helpers, acts: _acts),
+      if (isNoticeDue)
+        FcConnectionStrip(
+          icon: FcIcon.notifications,
+          text: words.chatNotifyOffer(details.agent.name),
+          action: words.chatNotify,
+          onAction: askForNotices,
+        ),
+      if (mood != LinkMood.fine && mood != LinkMood.brief) LinkStrip(machine),
+      if (pending.queued.isNotEmpty)
+        QueuedStrip(pending.queued, isHeld: pending.isHeld, acts: _acts),
+      if (_hasPictures && model?.seesImages == false)
+        FcConnectionStrip(
+          icon: FcIcon.hide,
+          text: words.chatNoImages(model!.name),
+          action: words.chatChooseModel,
+          onAction: _acts.chooseModel,
+        ),
+      if (isEditing)
+        FcConnectionStrip(
+          icon: FcIcon.edit,
+          text: words.chatEditing,
+          action: words.appCancel,
+          onAction: _acts.desk.endEditing,
+        ),
+    ];
+  }
+
+  FcComposerPill? _pill(ChatDetails details, MachineInfo info) {
+    if (!info.can(Ability.chooseModel)) return null;
+    final words = context.words;
+    final model =
+        modelNameOf(_acts.machine.models.menu.watch(context), details) ??
+        words.chatModelUsual;
+    return FcComposerPill(
+      label: switch (details.effort) {
+        final effort? when effort.isNotEmpty => words.chatModelEffort(
+          model,
+          words.effort(effort),
+        ),
+        _ => model,
+      },
+      hint: words.chatModelHint,
+      onTap: _acts.chooseModel,
+    );
+  }
+}

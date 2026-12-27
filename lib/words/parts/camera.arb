@@ -1,0 +1,53 @@
+{
+  "cameraTakingPicture": "{agent} is taking a picture",
+  "@cameraTakingPicture": {
+    "description": "Title over the camera while an agent takes a picture on its own",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraFilming": "{agent} is filming without sound",
+  "@cameraFilming": {
+    "description": "Title over the camera while an agent films on its own",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraFilmingSound": "{agent} is filming and recording sound",
+  "@cameraFilmingSound": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraOpening": "Opening the camera…",
+  "cameraCountdown": "Starting in {seconds} s",
+  "@cameraCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraRecording": "Recording, {seconds} s left",
+  "@cameraRecording": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraSaving": "Saving…",
+  "cameraStop": "Stop",
+  "@cameraStop": {
+    "description": "Button that ends what the agent does with the camera and keeps nothing"
+  },
+  "cameraScanTitle": "Point the camera at a code",
+  "cameraClose": "Close",
+  "cameraNotAvailable": "The camera cannot be used. Check in the settings of the phone that FlutterClaw may use it."
+}

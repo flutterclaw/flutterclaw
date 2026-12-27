@@ -1,0 +1,224 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_client/fc_client.dart' show LiveValue;
+import 'package:fc_core/fc_core.dart' show SystemClock;
+import 'package:fc_llm/fc_llm.dart' show LlmBackendFactory;
+import 'package:fc_native/fc_native.dart' show NativeStatus;
+import 'package:fc_native/testing.dart' show FakeNative;
+import 'package:fc_phone/testing.dart' show FakePhone;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/log_book.dart';
+import 'package:flutterclaw/boot/app_paths.dart';
+import 'package:flutterclaw/boot/core/app_core.dart';
+import 'package:flutterclaw/boot/core/phone_parts.dart';
+import 'package:flutterclaw/boot/core/surroundings.dart';
+import 'package:flutterclaw/boot/running_app.dart';
+import 'package:flutterclaw/device/camera/temp_files.dart';
+import 'package:flutterclaw/host/secrets/phone_secrets.dart';
+import 'package:flutterclaw/host/secrets/secret_vault.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import '../support/fake_services.dart' show FakeOutside, FakeSpeech;
+
+/// The keychain of a phone, which stays when the app is gone.
+final class MemoryVault implements SecretVault {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(
+    String key,
+    String value, {
+    bool startsOver = false,
+  }) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key, {bool startsOver = false}) async =>
+      values.remove(key);
+}
+
+/// A phone with this app on it. The app is the real one; around it is what a
+/// phone would do.
+final class AppPhone {
+  AppPhone({this.isAndroid = true, this.llm}) {
+    addTearDown(close);
+  }
+
+  final bool isAndroid;
+  final LlmBackendFactory? llm;
+  final Directory root = Directory.systemTemp.createTempSync('boot_');
+  final vault = MemoryVault();
+  final speech = FakeSpeech();
+  final outside = FakeOutside();
+  final isInTalk = LiveValue(false);
+
+  late final FakePhone phone = FakePhone(
+    isAndroid: isAndroid,
+    time: const SystemClock(),
+  );
+
+  /// Settings of the agents, for a new directory.
+  Map<String, Object?> config = const {};
+
+  late final paths = AppPaths(
+    support: '${root.path}/support',
+    documents: '${root.path}/documents',
+    cache: '${root.path}/cache',
+    temporary: '${root.path}/temporary',
+  );
+
+  /// Another one for each process: what the system has given out is gone with it.
+  FakeNative native = FakeNative();
+  RunningApp? app;
+  Widget? window;
+  int windows = 0;
+  int deletedOldSecrets = 0;
+
+  AppCore get core => app!.core!;
+
+  /// What the system has written about the app to its own files.
+  Future<RunningApp> open({bool waitsForAgents = true}) async {
+    await _writeConfig();
+    final app = this.app = RunningApp(
+      Surroundings(
+        native: native.native,
+        paths: paths,
+        isAndroid: isAndroid,
+        secrets: PhoneSecrets(vault, pause: (_) async {}),
+        deleteOldSecrets: () async => deletedOldSecrets++,
+        makePhone: _makePhone,
+        llm: llm,
+      ),
+      log: LogBook(),
+      show: (widget) {
+        window = widget;
+        windows++;
+      },
+    );
+    await app.start();
+    if (waitsForAgents) await until(core.phone.state, (s) => s is PhoneReady);
+    return app;
+  }
+
+  Future<PhoneParts> _makePhone(PhoneSetting setting) async => PhoneParts(
+    phone: phone,
+    speech: speech,
+    outside: outside,
+    files: TemporaryFiles(base: () async => Directory(paths.temporary)),
+    isInTalk: isInTalk,
+  );
+
+  /// The ports of a gateway on the same machine are somebody else's.
+  Future<void> _writeConfig() async {
+    final file = File('${paths.phone.home}/config.json');
+    // Version 1 brings its own.
+    if (file.existsSync() || Directory(paths.oldVersion).existsSync()) return;
+    final sockets = [
+      for (var i = 0; i < 2; i++)
+        await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
+    ];
+    final ports = [for (final socket in sockets) socket.port];
+    for (final socket in sockets) {
+      await socket.close();
+    }
+    file
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'gateway': {
+            'enabled': false,
+            'port': ports.first,
+            'openclaw_port': ports.last,
+          },
+          ...config,
+        }),
+      );
+  }
+
+  /// The user goes away, or comes back.
+  void change({bool? isForeground, bool? isOnline, List<String>? addresses}) {
+    final now = native.system.state;
+    native.system.change(
+      NativeStatus(
+        batteryPercent: now.batteryPercent,
+        isCharging: now.isCharging,
+        isLowPowerMode: now.isLowPowerMode,
+        thermal: now.thermal,
+        transport: now.transport,
+        isOnline: isOnline ?? now.isOnline,
+        isMetered: now.isMetered,
+        isConstrained: now.isConstrained,
+        hasVpn: now.hasVpn,
+        localAddresses: addresses ?? now.localAddresses,
+        timeZone: now.timeZone,
+        locale: now.locale,
+        isForeground: isForeground ?? now.isForeground,
+      ),
+    );
+  }
+
+  /// The process ends, and with it everything the system did for it.
+  Future<void> endProcess() async {
+    await app?.close();
+    app = null;
+    window = null;
+    final launch = native.system.launch;
+    native = FakeNative()..system.launch = launch;
+  }
+
+  /// The system ends the process without a word. What the next one finds is what
+  /// was on the disk in that moment.
+  Future<void> kill() async {
+    final left = Directory('${root.path}/left');
+    _copy(Directory(paths.support), left);
+    await endProcess();
+    Directory(paths.support).deleteSync(recursive: true);
+    left.renameSync(paths.support);
+  }
+
+  static void _copy(Directory from, Directory to) {
+    to.createSync(recursive: true);
+    for (final entity in from.listSync(followLinks: false)) {
+      final target =
+          '${to.path}/${entity.uri.pathSegments.lastWhere((part) => part.isNotEmpty)}';
+      switch (entity) {
+        case Directory():
+          _copy(entity, Directory(target));
+        case File():
+          entity.copySync(target);
+        case Link():
+          Link(target).createSync(entity.targetSync());
+      }
+    }
+  }
+
+  Future<void> close() async {
+    await endProcess();
+    phone.dispose();
+    if (root.existsSync()) root.deleteSync(recursive: true);
+  }
+}
+
+/// Waits for a value.
+Future<T> until<T>(Live<T> live, bool Function(T value) isWanted) async {
+  if (isWanted(live.value)) return live.value;
+  return live.changes
+      .firstWhere(isWanted)
+      .timeout(const Duration(seconds: 30), onTimeout: () => live.value);
+}
+
+/// Waits until [isTrue], for things that nobody announces.
+Future<void> eventually(
+  bool Function() isTrue, {
+  Duration atMost = const Duration(seconds: 20),
+}) async {
+  final watch = Stopwatch()..start();
+  while (!isTrue()) {
+    if (watch.elapsed > atMost) fail('It did not happen within $atMost');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}

@@ -1,0 +1,167 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart' show Live, LiveValue;
+import 'package:fc_core/fc_core.dart';
+import 'package:logging/logging.dart';
+
+final _log = Logger('phone.sound');
+
+/// What the app does with sound. The later ones decide how the sound of the
+/// phone is set up while several are true.
+enum SoundUse {
+  /// Plays music or a recording. Other apps stop theirs.
+  music,
+
+  /// Reads something aloud. Other apps go on, more quietly.
+  voice,
+
+  /// The user talks with an agent. Other apps stop.
+  talk,
+
+  /// The microphone is on. The recognizer sets up the sound by itself.
+  hearing,
+}
+
+enum SoundEvent {
+  /// A call, an alarm or another app has taken the sound.
+  lost,
+
+  /// The same, but for a moment. On Android the recognizer of the system does
+  /// that too when it begins to listen for this app.
+  lostBriefly,
+
+  /// The sound is ours again.
+  back,
+
+  /// Headphones went away, and sound would come from the speaker now.
+  headphonesGone,
+}
+
+/// The sound of the phone as the system shares it out among the apps.
+abstract interface class SoundSession {
+  Stream<SoundEvent> get events;
+
+  /// Sets it up for [use] and takes it. False when the system refuses, such as
+  /// during a call.
+  Future<bool> take(SoundUse use);
+
+  Future<void> giveBack();
+
+  /// Whether there is a call, as far as that can be known.
+  Future<bool> isInCall();
+}
+
+/// Knows what the app needs sound for, so that one part does not take it away
+/// from another. Nothing of it is set up before the first use.
+final class SoundDesk {
+  SoundDesk(this._open);
+
+  final Future<SoundSession> Function() _open;
+  final Mutex _mutex = Mutex();
+  final Set<SoundUse> _uses = {};
+  final StreamController<SoundEvent> _events = StreamController.broadcast(
+    sync: true,
+  );
+  final LiveValue<bool> _isTalking = LiveValue(false);
+  final LiveValue<bool> _isInTalk = LiveValue(false);
+  Future<SoundSession>? _session;
+  StreamSubscription<SoundEvent>? _subscription;
+
+  /// What the system has been told last.
+  SoundUse? _current;
+
+  /// Emits [SoundEvent.lostBriefly] only as [SoundEvent.lost].
+  Stream<SoundEvent> get events => _events.stream;
+
+  /// Whether a voice or the microphone is on, so that music has to wait.
+  Live<bool> get isTalking => _isTalking;
+
+  /// Whether the user and an agent talk, from the first word to the last.
+  Live<bool> get isInTalk => _isInTalk;
+
+  /// False when the system refuses. Even then [release] has to follow.
+  Future<bool> take(SoundUse use) {
+    _uses.add(use);
+    _update();
+    return _mutex.run(() => _apply(isForced: use != SoundUse.talk));
+  }
+
+  Future<void> release(SoundUse use) async {
+    if (!_uses.remove(use)) return;
+    _update();
+    // The recognizer leaves the sound switched off when it ends.
+    await _mutex.run(() => _apply(isForced: use == SoundUse.hearing));
+  }
+
+  Future<bool> isInCall() async {
+    try {
+      return await (await _opened()).isInCall();
+    } on Exception catch (error) {
+      _log.warning('looking for a call: ${error.runtimeType}');
+      return false;
+    }
+  }
+
+  Future<void> close() async {
+    _uses.clear();
+    _update();
+    if (_session != null) await _mutex.run(() => _apply(isForced: false));
+    await _subscription?.cancel();
+    await _events.close();
+    _isTalking.close();
+    _isInTalk.close();
+  }
+
+  Future<bool> _apply({required bool isForced}) async {
+    final use = SoundUse.values.lastWhereOrNull(_uses.contains);
+    if (use == _current && !(isForced && use != null)) return true;
+    try {
+      final session = await _opened();
+      // A change would stop the recognizer.
+      if (use == SoundUse.hearing) return true;
+      _current = null;
+      if (use == null) {
+        await session.giveBack();
+        return true;
+      }
+      final isOurs = await session.take(use);
+      if (isOurs) _current = use;
+      return isOurs;
+    } on Exception catch (error) {
+      _log.warning('setting up the sound: ${error.runtimeType}');
+      return false;
+    }
+  }
+
+  Future<SoundSession> _opened() async {
+    final opening = _session ??= _open();
+    try {
+      final session = await opening;
+      _subscription ??= session.events.listen(_onEvent);
+      return session;
+    } on Exception {
+      _session = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _onEvent(SoundEvent event) async {
+    if (event == SoundEvent.lostBriefly) {
+      if (_uses.contains(SoundUse.hearing) && !await isInCall()) return;
+      if (!_events.isClosed) _events.add(SoundEvent.lost);
+      return;
+    }
+    if (event == SoundEvent.lost) _current = null;
+    if (!_events.isClosed) _events.add(event);
+  }
+
+  void _update() {
+    _isTalking.value = _uses.any((use) => use != SoundUse.music);
+    _isInTalk.value = _uses.contains(SoundUse.talk);
+  }
+}
+
+extension on List<SoundUse> {
+  SoundUse? lastWhereOrNull(bool Function(SoundUse) test) =>
+      reversed.where(test).firstOrNull;
+}

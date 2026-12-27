@@ -1,0 +1,355 @@
+import 'dart:io';
+
+import 'package:fc_native/fc_native.dart' hide MediaKey, PostedNotice;
+import 'package:fc_native/fc_native.dart' as native show PostedNotice;
+import 'package:fc_native/testing.dart';
+import 'package:fc_phone/fc_phone.dart';
+import 'package:flutter/services.dart'
+    show MethodCall, PlatformException, SystemChannels;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/device/camera/temp_files.dart';
+import 'package:flutterclaw/device/everyday/apps.dart';
+import 'package:flutterclaw/device/everyday/clipboard.dart';
+import 'package:flutterclaw/device/everyday/doors.dart';
+import 'package:flutterclaw/device/everyday/messages.dart';
+import 'package:flutterclaw/device/everyday/posted_notices.dart';
+import 'package:flutterclaw/device/everyday/readings.dart';
+import 'package:flutterclaw/device/outside/file_picking.dart';
+import 'package:flutterclaw/device/outside/share_sheet.dart';
+
+Matcher throwsObstacle(Obstacle obstacle) => throwsA(
+  isA<PhoneUnavailable>().having((e) => e.obstacle, 'obstacle', obstacle),
+);
+
+final class _Pickers implements SystemPickers {
+  List<ChosenFile> chosen = [];
+  String? error;
+
+  @override
+  Future<List<ChosenFile>> files({required bool several}) async {
+    if (error case final code?) throw PlatformException(code: code);
+    return chosen;
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+final class _FullSystem implements NativeSystem {
+  NativeException? error;
+
+  @override
+  Future<NativeStatus> status() => FakeSystem().status();
+
+  @override
+  Future<NativeResources> resources() async {
+    if (error case final error?) throw error;
+    return NativeResources(
+      totalMemory: 8000,
+      availableMemory: 2000,
+      totalStorage: 100000,
+      freeStorage: 40000,
+      uptimeSeconds: 3600,
+      isMemoryLow: true,
+      lowMemoryLimit: 500,
+      isDozing: true,
+    );
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+void main() {
+  final messenger =
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+  late FakeNative fake;
+  late bool isOnScreen;
+  late List<Uri> opened;
+
+  setUp(() {
+    fake = FakeNative();
+    isOnScreen = true;
+    opened = [];
+  });
+
+  Future<bool> open(Uri address) async {
+    opened.add(address);
+    return address.scheme != 'nobody';
+  }
+
+  test('notifications of other apps, the newest first', () async {
+    native.PostedNotice posted(String key, int at, {String app = 'Mail'}) =>
+        native.PostedNotice(
+          key: key,
+          packageName: 'com.example.mail',
+          appName: app,
+          title: 'T',
+          postedMillis: at,
+          isOngoing: false,
+          canDismiss: true,
+          canReply: false,
+        );
+    fake.posted.notices.addAll([posted('a', 1), posted('b', 2, app: '')]);
+    final [first, second] = await PhonePostedNotices(fake.posted).list();
+    expect((first.key, first.app), ('b', 'com.example.mail'));
+    expect((second.app, second.postedAt.millisecondsSinceEpoch), ('Mail', 1));
+  });
+
+  group('Messages', () {
+    late PhoneMessages messages;
+    setUp(
+      () => messages = PhoneMessages(
+        fake.device,
+        isOnScreen: () => isOnScreen,
+        open: open,
+      ),
+    );
+
+    test('reach only whom they name', () async {
+      await messages.writeText(['+49 (30) 123-45'], 'Hi');
+      expect(fake.device.messages.single.recipients, ['+493012345']);
+      await messages.call('*100#');
+      expect(fake.device.dialed, ['*100#']);
+      for (final number in ['1234;5678', 'Ann', '12,34', '']) {
+        await expectLater(
+          messages.writeText([number], 'Hi'),
+          throwsA(isA<PhoneFailed>()),
+        );
+      }
+    });
+
+    test('an e-mail', () async {
+      await messages.writeEmail(
+        to: ['a+b@example.com', 'c@example.com'],
+        subject: 'A & B?',
+        body: 'Line\nbcc=x@example.com',
+      );
+      expect(
+        '${opened.single}',
+        'mailto:a%2Bb%40example.com,c%40example.com?subject=A%20%26%20B%3F'
+            '&body=Line%0D%0Abcc%3Dx%40example.com',
+      );
+      await expectLater(
+        messages.writeEmail(to: ['a@example.com?bcc=x@example.com']),
+        throwsA(isA<PhoneFailed>()),
+      );
+    });
+
+    test('need the screen', () async {
+      isOnScreen = false;
+      await expectLater(
+        messages.call('123'),
+        throwsObstacle(Obstacle.needsScreen),
+      );
+      await expectLater(
+        messages.writeEmail(to: ['a@example.com']),
+        throwsObstacle(Obstacle.needsScreen),
+      );
+    });
+  });
+
+  test('the clipboard', () async {
+    final calls = <MethodCall>[];
+    var text = 'Hello';
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      calls.add(call);
+      return call.method == 'Clipboard.getData' ? {'text': text} : null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final clipboard = PhoneClipboard(isOnScreen: () => isOnScreen);
+    expect(await clipboard.read(), 'Hello');
+    text = '';
+    expect(await clipboard.read(), isNull);
+    isOnScreen = false;
+    await expectLater(clipboard.read(), throwsObstacle(Obstacle.needsScreen));
+    await clipboard.write('x');
+    expect(calls.last.arguments, {'text': 'x'});
+  });
+
+  test('apps by name', () async {
+    fake.screen.installed = [
+      ScreenApp(packageName: 'b', name: 'zoo'),
+      ScreenApp(packageName: 'a', name: 'Ant'),
+    ];
+    final apps = await PhoneApps(fake.screen).list();
+    expect([for (final app in apps) app.name], ['Ant', 'zoo']);
+  });
+
+  test('an app opens without control of the screen', () async {
+    final apps = PhoneApps(fake.screen);
+    expect(apps.opensAlone, isTrue);
+    await apps.open('com.example.mail');
+    expect(fake.screen.actions, ['openApp com.example.mail']);
+    fake.screen.isAppOnScreen = false;
+    await expectLater(
+      apps.open('com.example.mail'),
+      throwsObstacle(Obstacle.needsScreen),
+    );
+  });
+
+  group('Doors', () {
+    late Directory directory;
+    late _Pickers pickers;
+    late List<List<String>> shared;
+    late bool showsContent;
+    NoticeAgent? agent;
+
+    setUp(() {
+      directory = Directory.systemTemp.createTempSync('fc_doors_');
+      pickers = _Pickers();
+      shared = [];
+      showsContent = true;
+      agent = NoticeAgent(id: 'k', name: 'Kay', color: 1);
+      addTearDown(() => directory.deleteSync(recursive: true));
+    });
+
+    PhoneDoors doors({bool isAndroid = true}) {
+      final files = TemporaryFiles(base: () async => directory);
+      return PhoneDoors(
+        fake.native,
+        files: files,
+        sheet: ShareSheet(
+          files: files,
+          show: ({text, paths = const [], from}) async {
+            shared.add(paths);
+            return text != 'no';
+          },
+        ),
+        pickers: pickers,
+        isAndroid: isAndroid,
+        isOnScreen: () => isOnScreen,
+        showsContent: () => showsContent,
+        agentOf: (name) => agent,
+        hiddenText: (name) => 'News from $name',
+        open: open,
+      );
+    }
+
+    test('open what an app may open', () async {
+      await doors().open(Uri.parse('https://example.com'));
+      await doors().open(Uri.parse('spotify:track:1'));
+      await expectLater(
+        doors().open(Uri.parse('nobody:x')),
+        throwsObstacle(Obstacle.unsupported),
+      );
+      for (final address in [
+        'FlutterClaw://pair?x=1',
+        'intent://x#Intent;end',
+        'file:///etc/hosts',
+        'content://sms',
+        'javascript:alert(1)',
+        'oc-pair://abc',
+        'example.com',
+      ]) {
+        await expectLater(
+          doors().open(Uri.parse(address)),
+          throwsA(isA<PhoneFailed>()),
+        );
+      }
+      expect(opened, hasLength(3));
+      isOnScreen = false;
+      await expectLater(
+        doors().open(Uri.parse('https://example.com')),
+        throwsObstacle(Obstacle.needsScreen),
+      );
+    });
+
+    test('share copies, and no links', () async {
+      final path = '${directory.path}/a.txt';
+      File(path).writeAsStringSync('x');
+      expect(await doors().share(paths: [path]), isTrue);
+      expect(shared.single.single, isNot(path));
+      expect(File(shared.single.single).readAsStringSync(), 'x');
+      Link('${directory.path}/link').createSync(path);
+      await expectLater(
+        doors().share(paths: ['${directory.path}/link']),
+        throwsA(isA<PhoneFailed>()),
+      );
+      expect(await doors().share(text: 'no'), isFalse);
+      await expectLater(doors().share(), throwsA(isA<PhoneFailed>()));
+    });
+
+    test('let the user choose files', () async {
+      final path = '${directory.path}/b.csv';
+      File(path).writeAsStringSync('x');
+      pickers.chosen = [ChosenFile(path: path, name: 'b.csv')];
+      final file = (await doors().pickFiles()).single;
+      expect((file.name, file.mimeType), ('b.csv', 'text/csv'));
+      expect(File(file.path).existsSync(), isTrue);
+      pickers.error = 'already_active';
+      await expectLater(doors().pickFiles(), throwsObstacle(Obstacle.busy));
+    });
+
+    test('a notice names the agent', () async {
+      final door = doors();
+      await door.notify(askedBy: 'Kay', title: 'Bank', body: 'Pay');
+      final notice = fake.notices.shown.values.single;
+      expect(
+        (notice.agent?.name, notice.title, notice.body),
+        ('Kay', 'Bank', 'Pay'),
+      );
+      agent = null;
+      await door.notify(askedBy: 'Kay', title: 'Bank', body: 'Pay');
+      expect(fake.notices.shown.values.last.title, 'Kay: Bank');
+      showsContent = false;
+      await door.notify(askedBy: 'Kay', title: 'Bank', body: 'Pay');
+      final hidden = fake.notices.shown.values.last;
+      expect((hidden.title, hidden.body), ('Kay', 'News from Kay'));
+      for (var i = 0; i < 30; i++) {
+        await door.notify(askedBy: 'Kay', title: '$i', body: '');
+      }
+      expect(fake.notices.shown, hasLength(8));
+      fake.notices.allowed = NoticePermission.denied;
+      await expectLater(
+        door.notify(askedBy: 'Kay', title: 'x', body: ''),
+        throwsObstacle(Obstacle.notAllowed),
+      );
+    });
+
+    test('settings, light and vibration', () async {
+      final door = doors();
+      await door.openSettings(SettingsPage.battery);
+      expect(fake.system.openedSettings, [NativeSettingsPage.battery]);
+      expect(doors(isAndroid: false).settingsPages, {
+        SettingsPage.app,
+        SettingsPage.notifications,
+      });
+      await door.openSettings(SettingsPage.wifi);
+      expect(fake.system.openedSettings.last, NativeSettingsPage.wifi);
+      await expectLater(
+        doors(isAndroid: false).openSettings(SettingsPage.wifi),
+        throwsObstacle(Obstacle.unsupported),
+      );
+      await door.torch(isOn: true);
+      expect(fake.device.isTorchOn, isTrue);
+      isOnScreen = false;
+      await door.vibrate();
+      expect(fake.device.vibrations, 1);
+    });
+  });
+
+  test('readings', () async {
+    final system = _FullSystem();
+    final now = DateTime.utc(2027, 1, 4, 12);
+    Future<PhoneReadings> read({required bool isAndroid}) =>
+        readPhone(system, isAndroid: isAndroid, now: () => now);
+    final android = await read(isAndroid: true);
+    expect(android.memoryFree, 2000);
+    expect(
+      (android.isMemoryLow, android.lowMemoryLimit, android.isDozing),
+      (true, 500, true),
+    );
+    expect(android.storageFree, 40000);
+    expect(android.upSince, DateTime.utc(2027, 1, 4, 11));
+    final ios = await read(isAndroid: false);
+    expect(
+      (ios.storageTotal, ios.storageFree, ios.upSince),
+      (null, null, null),
+    );
+    system.error = const NativeException(NativeErrorCode.failed, 'x');
+    expect((await read(isAndroid: true)).memoryTotal, isNull);
+  });
+}

@@ -1,0 +1,63 @@
+{
+  "bootVoice": "Voice {number}",
+  "@bootVoice": {
+    "description": "One of the voices of the phone, which has no name of its own",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "bootErrorTitle": "This can’t be shown",
+  "bootErrorText": "Something went wrong inside of the app. Go back and try again.",
+  "@bootErrorText": {
+    "description": "Instead of a part of a page"
+  },
+  "bootStuckTitle": "FlutterClaw can’t open",
+  "bootStuckText": "Its files can’t be read or written. Check whether the phone has space left, then try again.",
+  "bootPausedTitle": "Your agents are paused",
+  "bootPausedText": "The app ended right after it was opened, several times in a row. So the agents of this phone were not started this time. Your chats are safe.",
+  "bootPausedStart": "Start them",
+  "bootPausedLater": "Not now",
+  "bootDamagedTitle": "Your chats couldn’t be read",
+  "bootDamagedText": "The file with the chats on this phone was damaged. FlutterClaw has begun a new one and kept the old one. You can share it with somebody who may be able to save what is in it.",
+  "bootDamagedShare": "Share the old file",
+  "bootDamagedClose": "Close",
+  "bootNoAgent": "There is no agent yet. Open the app to add one.",
+  "@bootNoAgent": {
+    "description": "Read aloud by the assistant of the phone"
+  },
+  "bootNoRoutine": "This routine doesn’t exist any more.",
+  "bootNotReached": "That didn’t work. Open the app and try again.",
+  "bootNeedsAnswer": "{agent} needs an answer from you. Open the app.",
+  "@bootNeedsAnswer": {
+    "description": "Read aloud by the assistant of the phone",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "bootRoutineRuns": "It is running. You will find the result in the app.",
+  "bootWaiting": "{count, plural, =1{1 thing is waiting for you} other{{count} things are waiting for you}}",
+  "@bootWaiting": {
+    "description": "On the home screen",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bootQuiet": "Nothing is waiting for you",
+  "@bootQuiet": {
+    "description": "On the home screen"
+  },
+  "bootAsk": "Ask",
+  "@bootAsk": {
+    "description": "Button on the home screen"
+  },
+  "bootTalk": "Talk",
+  "@bootTalk": {
+    "description": "Button on the home screen"
+  }
+}

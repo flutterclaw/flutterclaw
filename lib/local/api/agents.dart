@@ -1,0 +1,126 @@
+import 'package:fc_client/fc_client.dart' show Live;
+import 'package:fc_runtime/fc_runtime.dart'
+    show
+        AgentDocument,
+        AgentDraft,
+        AgentProfile,
+        ApprovalRule,
+        FileEntry,
+        SkillInfo,
+        SkillListing,
+        ToolView,
+        Toolset;
+
+export 'package:fc_llm/fc_llm.dart' show ModelRef;
+export 'package:fc_runtime/fc_runtime.dart'
+    show
+        AgentDocument,
+        AgentDraft,
+        AgentProfile,
+        ApprovalMode,
+        ApprovalRule,
+        FileEntry,
+        SkillInfo,
+        SkillListing,
+        ToolDescriptor,
+        ToolRisk,
+        ToolView,
+        Toolset;
+
+/// The agents of this phone, with everything that belongs to them.
+abstract interface class PhoneAgents {
+  /// The default one first.
+  Live<List<AgentProfile>> get all;
+
+  Future<AgentProfile> create(AgentDraft draft);
+
+  /// Saves an agent made with `copyWith`. Throws `TroubleKind.changed` if
+  /// somebody else has changed it in the meantime.
+  Future<AgentProfile> save(AgentProfile agent);
+
+  /// With its chats, memory and files. They can be taken back for 30 days, see
+  /// `Storage.trash`. The last agent cannot be deleted.
+  Future<void> delete(String agentId);
+
+  Future<String> readDocument(String agentId, AgentDocument document);
+  Future<void> writeDocument(
+    String agentId,
+    AgentDocument document,
+    String text,
+  );
+
+  /// What the agent remembers, one entry each.
+  Future<Memories> memories(String agentId, AgentDocument document);
+  Future<void> setMemories(
+    String agentId,
+    AgentDocument document,
+    List<String> entries,
+  );
+
+  /// Emits when an agent has changed its own documents or skills.
+  Stream<String> get changed;
+
+  // Skills.
+
+  Future<List<SkillInfo>> skills(String agentId);
+  Future<String> readSkill(String agentId, String name, {String? file});
+
+  /// Creates a skill or replaces its instructions.
+  Future<SkillInfo> writeSkill(String agentId, String name, String text);
+  Future<void> setSkillEnabled(
+    String agentId,
+    String name, {
+    required bool enabled,
+  });
+  Future<void> removeSkill(String agentId, String name);
+
+  /// Looks for skills on the internet.
+  Future<List<SkillListing>> findSkills(String words);
+  Future<SkillInfo> installSkill(String agentId, SkillListing skill);
+
+  // Files. Paths are relative to the folder of the agent, `.` is the first one.
+
+  Future<List<FileEntry>> files(String agentId, String path);
+  Future<List<int>> readFile(String agentId, String path, {int? maxBytes});
+  Future<void> writeFile(String agentId, String path, List<int> bytes);
+  Future<void> createFolder(String agentId, String path);
+  Future<void> moveFile(String agentId, String from, String to);
+  Future<void> deleteFile(String agentId, String path);
+
+  // Tools.
+
+  /// Everything an agent could use, with the reason when it cannot. Switched on
+  /// and off by set, with `AgentProfile.disabledToolsets`.
+  Future<AgentTools> tools(String agentId);
+
+  /// What the agent may do without asking, because the user said "always".
+  Live<List<ApprovalRule>> get rules;
+
+  /// Lets the routine [routineId] use a tool while nobody is there to ask.
+  /// [removeRule] takes it back, and it ends with the routine.
+  ///
+  /// Throws `TroubleKind.refusedByMachine` for a tool that no routine may use.
+  Future<ApprovalRule> allowInRoutine(String routineId, String toolName);
+  Future<void> removeRule(String ruleId);
+}
+
+/// What an agent remembers in one document.
+final class Memories {
+  const Memories({required this.entries, required this.limit});
+
+  final List<String> entries;
+
+  /// In characters. What is beyond it, the agent does not see.
+  final int limit;
+
+  int get size =>
+      entries.fold(0, (sum, entry) => sum + entry.length) +
+      (entries.isEmpty ? 0 : entries.length - 1);
+}
+
+final class AgentTools {
+  const AgentTools({required this.sets, required this.tools});
+
+  final List<Toolset> sets;
+  final List<ToolView> tools;
+}

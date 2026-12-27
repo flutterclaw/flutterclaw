@@ -1,0 +1,355 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:fc_client/fc_client.dart' show Trouble, TroubleKind;
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_native/fc_native.dart';
+import 'package:fc_native/testing.dart';
+import 'package:fc_runtime/fc_runtime.dart'
+    show ShellCommand, WorkKind, WorkLease;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/linux_home.dart';
+import 'package:flutterclaw/host/host_failure.dart';
+import 'package:flutterclaw/host/shell/phone_linux.dart';
+import 'package:flutterclaw/host/shell/phone_shell.dart';
+import 'package:flutterclaw/host/shell/sandbox_watch.dart';
+import 'package:flutterclaw/host/work/lease_pool.dart';
+
+void main() {
+  late SlowSandbox sandbox;
+  late SandboxWatch watch;
+
+  setUp(() {
+    sandbox = SlowSandbox();
+    watch = SandboxWatch(sandbox);
+  });
+  tearDown(() => watch.close());
+
+  Uint8List bytes(String text) => utf8.encode(text);
+
+  group('commands', () {
+    late PhoneShell shell;
+    setUp(() => shell = PhoneShell(watch));
+
+    test('see the workspace and start in it', () async {
+      sandbox.onRun = (_) => FakeSandbox.result('hello', exitCode: 3);
+      final result = await shell.run(
+        ShellCommand(
+          command: 'ls',
+          workspace: '/data/files/agents/main',
+          environment: const {'A': 'b'},
+          stdin: utf8.encode('in').toList(),
+          timeout: const Duration(seconds: 9),
+          isLoginShell: true,
+          maxOutputBytes: 1000,
+        ),
+        cancel: CancelToken(),
+      );
+      expect(utf8.decode(result.output), 'hello');
+      expect(result.exitCode, 3);
+      final sent = sandbox.commands.single;
+      expect(sent.mounts.single.hostPath, '/data/files/agents/main');
+      expect(sent.mounts.single.guestPath, '/workspace');
+      expect(sent.workingDirectory, '/workspace');
+      expect(sent.environment, {'A': 'b'});
+      expect(sent.stdin, bytes('in'));
+      expect(sent.timeoutMillis, 9000);
+      expect(sent.isLogin, isTrue);
+      expect(sent.maxOutputBytes, 1000);
+      expect(sent.streamsOutput, isFalse);
+    });
+
+    test('without a workspace start at home, within the limits', () async {
+      await shell.run(
+        const ShellCommand(
+          command: 'ls',
+          timeout: Duration.zero,
+          maxOutputBytes: 1 << 40,
+        ),
+        cancel: CancelToken(),
+      );
+      final sent = sandbox.commands.single;
+      expect(sent.mounts, isEmpty);
+      expect(sent.workingDirectory, isNull);
+      expect(sent.timeoutMillis, 1);
+      expect(sent.maxOutputBytes, 16 << 20);
+    });
+
+    test('show their output while they run, all of it once', () async {
+      final seen = StringBuffer();
+      sandbox.onRun = (command) {
+        sandbox
+          ..emit(SandboxOutput(id: command.id, bytes: bytes('one ')))
+          ..emit(SandboxOutput(id: 'other', bytes: bytes('nothing')));
+        // The rest never comes as an event.
+        return FakeSandbox.result('one two');
+      };
+      final result = await shell.run(
+        const ShellCommand(command: 'x'),
+        cancel: CancelToken(),
+        onOutput: (chunk) => seen.write(utf8.decode(chunk)),
+      );
+      expect(seen.toString(), 'one two');
+      expect(utf8.decode(result.output), 'one two');
+      expect(sandbox.commands.single.streamsOutput, isTrue);
+    });
+
+    test('of output that was cut nothing is made up', () async {
+      final seen = <int>[];
+      sandbox.onRun = (_) =>
+          SandboxResult(output: bytes('end'), exitCode: 0, wasTruncated: true);
+      final result = await shell.run(
+        const ShellCommand(command: 'x', maxOutputBytes: 3),
+        cancel: CancelToken(),
+        onOutput: seen.addAll,
+      );
+      expect(result.wasTruncated, isTrue);
+      expect(seen, isEmpty);
+    });
+
+    test('can be cancelled', () async {
+      sandbox.onRun = (_) => null;
+      final cancel = CancelToken();
+      final running = shell.run(
+        const ShellCommand(command: 'sleep 100'),
+        cancel: cancel,
+      );
+      await pumpEventQueue();
+      cancel.cancel();
+      expect((await running).exitCode, 130);
+      final late = await shell.run(
+        const ShellCommand(command: 'x'),
+        cancel: cancel,
+      );
+      expect(late.exitCode, 130);
+      expect(sandbox.commands, hasLength(1));
+    });
+
+    test('one that hangs is left alone after a while', () async {
+      shell = PhoneShell(watch, patience: const Duration(milliseconds: 5));
+      sandbox
+        ..onRun = ((_) => null)
+        ..isDeaf = true;
+      final cancel = CancelToken();
+      final running = shell.run(
+        const ShellCommand(command: 'x', maxOutputBytes: 4),
+        cancel: cancel,
+        onOutput: (_) {},
+      );
+      await pumpEventQueue();
+      sandbox.emit(
+        SandboxOutput(
+          id: sandbox.commands.single.id,
+          bytes: bytes('0123456789'),
+        ),
+      );
+      await pumpEventQueue();
+      cancel.cancel();
+      final result = await running;
+      expect(result.exitCode, 130);
+      expect(utf8.decode(result.output), '6789');
+    });
+
+    test('a missing system is an error, and is noticed', () async {
+      await pumpEventQueue();
+      expect(shell.isReady, isTrue);
+      sandbox.state = FakeSandbox.statusOf(SandboxPhase.missing);
+      await expectLater(
+        shell.run(const ShellCommand(command: 'x'), cancel: CancelToken()),
+        throwsA(
+          isA<HostFailure>().having(
+            (e) => e.code,
+            'code',
+            NativeErrorCode.missing,
+          ),
+        ),
+      );
+      await pumpEventQueue();
+      expect(shell.isReady, isFalse);
+    });
+
+    test('go on in the old system while a new one is installed', () async {
+      sandbox.state = FakeSandbox.statusOf(SandboxPhase.outdated);
+      await watch.refresh();
+      sandbox.emit(
+        SandboxChanged(status: FakeSandbox.statusOf(SandboxPhase.installing)),
+      );
+      await pumpEventQueue();
+      expect(shell.isReady, isTrue);
+    });
+  });
+
+  group('the Linux page', () {
+    late PhoneLinux linux;
+    late LeasePool pool;
+    late FakeSystem system;
+    var isOnline = true;
+
+    setUp(() async {
+      isOnline = true;
+      system = FakeSystem();
+      pool = LeasePool(
+        system,
+        costsNothing: () => false,
+        wasJustTouched: () => false,
+        title: () => '',
+      );
+      sandbox.state = FakeSandbox.statusOf(SandboxPhase.missing);
+      await watch.refresh();
+      Future<WorkLease> hold() => pool.acquire(WorkKind.transfer);
+      linux = PhoneLinux(watch, hold: hold, isOnline: () => isOnline);
+    });
+    tearDown(() async {
+      await linux.close();
+      await pool.close();
+    });
+
+    test('knows the size before and the version after', () async {
+      await pumpEventQueue();
+      expect(
+        linux.state.value,
+        isA<LinuxMissing>().having((s) => s.downloadBytes, 'bytes', 25 << 20),
+      );
+      final seen = <LinuxState>[];
+      linux.state.changes.listen(seen.add);
+      await linux.install();
+      await pumpEventQueue();
+      expect(seen.whereType<LinuxInstalling>(), isNotEmpty);
+      expect(
+        linux.state.value,
+        isA<LinuxReady>()
+            .having((s) => s.version, 'version', 'Alpine 3.22')
+            .having((s) => s.bytes, 'bytes', 60 << 20),
+      );
+      expect(watch.isUsable, isTrue);
+      expect(system.leases, isEmpty);
+      await linux.remove();
+      expect(linux.state.value, isA<LinuxMissing>());
+      expect(watch.isUsable, isFalse);
+    });
+
+    test('moves forward only, and stays awake for it', () async {
+      final end = sandbox.installation = Completer<void>();
+      final done = linux.install();
+      await pumpEventQueue();
+      expect(system.leases, hasLength(1));
+      final seen = <double>[];
+      linux.state.changes.listen((state) {
+        if (state is LinuxInstalling) seen.add(state.done);
+      });
+      void at(String stage, int done, int total) => sandbox.emit(
+        SandboxInstallProgress(stage: stage, done: done, total: total),
+      );
+      at('download', 50, 100);
+      at('verify', 0, 0);
+      at('unpack', 100, 100);
+      at('something new', 1, 2);
+      at('packages', 10, 20);
+      at('unpack', 0, 100);
+      at('check', 0, 0);
+      await pumpEventQueue();
+      expect(seen, orderedEquals([...seen]..sort()));
+      expect(seen, hasLength(5));
+      expect(seen.last, lessThan(1));
+      expect(identical(linux.install(), linux.install()), isTrue);
+      end.complete();
+      await done;
+      expect(system.leases, isEmpty);
+    });
+
+    test('a user who gives up sees no error', () async {
+      sandbox.installation = Completer<void>();
+      final done = linux.install();
+      await pumpEventQueue();
+      linux.cancelInstall();
+      await done;
+      await pumpEventQueue();
+      expect(linux.state.value, isA<LinuxMissing>());
+      expect(system.leases, isEmpty);
+    });
+
+    test('a failure says why and can be tried again', () async {
+      sandbox.failure = const NativeException(
+        NativeErrorCode.failed,
+        'Needs 300 MB of free storage',
+      );
+      await expectLater(
+        linux.install(),
+        throwsA(
+          isA<Trouble>()
+              .having((t) => t.kind, 'kind', TroubleKind.broken)
+              .having((t) => t.detail, 'detail', contains('300 MB')),
+        ),
+      );
+      expect(linux.state.value, isA<LinuxMissing>());
+      isOnline = false;
+      await expectLater(
+        linux.install(),
+        throwsA(
+          isA<Trouble>().having((t) => t.kind, 'kind', TroubleKind.offline),
+        ),
+      );
+      sandbox.failure = null;
+      await linux.install();
+      expect(linux.state.value, isA<LinuxReady>());
+    });
+
+    test('a damaged system is shown as such', () async {
+      sandbox.state = FakeSandbox.statusOf(SandboxPhase.broken);
+      await watch.refresh();
+      expect(linux.state.value, isA<LinuxBroken>());
+      expect(NoLinux().state.value, isA<LinuxUnsupported>());
+      expect(NoLinux().install(), throwsA(isA<Trouble>()));
+    });
+  });
+}
+
+/// A sandbox whose installation takes time and can fail.
+final class SlowSandbox implements NativeSandbox {
+  final FakeSandbox _sandbox = FakeSandbox();
+  Completer<void>? installation;
+  NativeException? failure;
+
+  /// Commands do not react to being cancelled.
+  bool isDeaf = false;
+
+  List<SandboxCommand> get commands => _sandbox.commands;
+  set state(SandboxStatus value) => _sandbox.state = value;
+  set onRun(FutureOr<SandboxResult>? Function(SandboxCommand) value) =>
+      _sandbox.onRun = value;
+
+  void emit(SandboxEvent event) => _sandbox.emit(event);
+
+  @override
+  Stream<SandboxEvent> get events => _sandbox.events;
+
+  @override
+  Future<SandboxStatus> status() => _sandbox.status();
+
+  @override
+  Future<SandboxResult> run(SandboxCommand command) => _sandbox.run(command);
+
+  @override
+  Future<void> cancel(String commandId) async {
+    if (!isDeaf) await _sandbox.cancel(commandId);
+  }
+
+  @override
+  Future<void> install() async {
+    if (failure case final failure?) throw failure;
+    await installation?.future;
+    await _sandbox.install();
+  }
+
+  @override
+  Future<void> cancelInstall() async => installation?.completeError(
+    const NativeException(NativeErrorCode.cancelled, 'Cancelled'),
+  );
+
+  @override
+  Future<void> remove() => _sandbox.remove();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

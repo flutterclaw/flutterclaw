@@ -1,0 +1,232 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart' show ChatRef, Fleet, Live, Trouble;
+import 'package:fc_native/fc_native.dart'
+    show NativeException, NativeNotices, NativeSettingsPage, NoticeEvent;
+import 'package:fc_runtime/fc_runtime.dart'
+    show HostNotice, HostNotifier, WorkLease;
+import 'package:logging/logging.dart';
+
+import '../../app/navigation/place.dart';
+import '../../app/needs_you.dart';
+import '../../app/services/lending_desk.dart';
+import '../../app/state/preferences.dart';
+import '../../features/machines/notify.dart' as machines;
+import '../../local/this_phone.dart' show AgentProfile;
+import '../../words/words.dart';
+import 'agent_faces.dart';
+import 'answer_desk.dart';
+import 'need_notices.dart';
+import 'notice_board.dart';
+import 'notice_maker.dart';
+import 'phone_notices.dart';
+import 'reply_watch.dart';
+import 'run_display.dart';
+import 'run_step.dart';
+
+final Logger _log = Logger('host.notices');
+
+/// Every notification of the app comes from here: those of the agents of this
+/// phone, those about other machines, and those that show work in progress.
+///
+/// None appears while the app is on the screen. What the user should know then
+/// is on the screen too, and nothing may cover what they are doing.
+final class NoticeCenter implements HostNotifier {
+  NoticeCenter(
+    NativeNotices native, {
+    required bool isAndroid,
+    required Preferences preferences,
+    required Words Function() words,
+    required DateTime Function() now,
+    required String phoneId,
+    required String run,
+    required bool Function() isForeground,
+    required Future<WorkLease> Function(Duration atMost) hold,
+    required Future<void> Function(NativeSettingsPage page) openSettings,
+    required void Function(RunStep step) onStep,
+  }) : _isForeground = isForeground,
+       _native = native {
+    bool notifiesAbout(String machineId) =>
+        machines.notifiesAbout(preferences, machineId).value;
+    final showsContent = preferences.flag(contentSetting, or: true);
+    _faces = AgentFaces(preferences);
+    _maker = NoticeMaker(
+      faces: _faces,
+      words: words,
+      showsContent: () => showsContent.value,
+      now: now,
+      phoneId: phoneId,
+      run: run,
+    );
+    _board = NoticeBoard(native);
+    _needs = NeedNotices(
+      _board,
+      _maker,
+      isForeground: isForeground,
+      memory: preferences.text('notices.shown'),
+      notifiesAbout: notifiesAbout,
+    );
+    _replies = ReplyWatch(
+      _board,
+      _maker,
+      isForeground: isForeground,
+      notifiesAbout: notifiesAbout,
+    );
+    _runs = RunDisplay(
+      native,
+      _maker,
+      isAndroid: isAndroid,
+      isForeground: isForeground,
+      showsContent: () => showsContent.value,
+      onStep: onStep,
+      now: now,
+    );
+    _answers = AnswerDesk(
+      board: _board,
+      needs: _needs,
+      maker: _maker,
+      hold: hold,
+      stop: _stop,
+      onSent: _replies.expect,
+      onRunHidden: _runs.hidden,
+      confirm: _confirm,
+      run: run,
+    );
+    permission = PhoneNotices(native, openSettings: openSettings, words: words);
+    _listening.add(showsContent.changes.listen((_) => _needs.review()));
+  }
+
+  /// "Show what agents say", in the settings of the app.
+  static const String contentSetting = 'settings.lockScreenContent';
+
+  final NativeNotices _native;
+  final bool Function() _isForeground;
+  late final AgentFaces _faces;
+  late final NoticeMaker _maker;
+  late final NoticeBoard _board;
+  late final NeedNotices _needs;
+  late final ReplyWatch _replies;
+  late final RunDisplay _runs;
+  late final AnswerDesk _answers;
+  final List<StreamSubscription<Object?>> _listening = [];
+  Fleet? _fleet;
+
+  /// For the settings and the first start.
+  late final PhoneNotices permission;
+
+  /// Where the user wants to go, because they tapped a notification. The last
+  /// one waits until somebody listens.
+  Stream<Place> get opened => _answers.opened.stream;
+
+  /// Call it once, before anything is shown. Does not wait for the phone.
+  void start() {
+    _runs.clear();
+    unawaited(permission.nameTopics());
+    unawaited(permission.refresh());
+    // What was pressed while nobody ran comes first.
+    _listening.add(
+      _native.events.listen(
+        _take,
+        onError: (Object error) => _log.warning('No answers: $error'),
+      ),
+    );
+  }
+
+  void _take(NoticeEvent event) => _answers.take(event);
+
+  /// Connects the notices with what the screens show. Until then, only the
+  /// agents of this phone can say something, and answers wait.
+  void attach({
+    required Fleet fleet,
+    required Live<List<AgentProfile>> phoneAgents,
+    required Live<List<Need>> needs,
+    required LendingDesk lending,
+  }) {
+    _fleet = fleet;
+    _faces.attach(fleet, phoneAgents);
+    _needs.take(needs.value);
+    _listening
+      ..add(needs.changes.listen(_needs.take))
+      ..add(phoneAgents.changes.listen((_) => _needs.review()));
+    _replies.attach(fleet);
+    _runs.attach(fleet);
+    _answers.attach(fleet, lending);
+  }
+
+  @override
+  void show(HostNotice notice) {
+    if (notice.promptId != null) return _needs.show(notice);
+    if (_isForeground()) return;
+    _board.show(_maker.ofHost(notice));
+  }
+
+  /// The user waits for an answer in [chat], and has no page of it open.
+  void expectReply(ChatRef chat) => _replies.expect(chat);
+
+  /// The user is reading [chat], so there is nothing to tell about it.
+  void chatOpened(ChatRef chat) => _board.dismissThread('$chat');
+
+  /// The app itself has something to say. Nothing appears while the user is
+  /// looking at the app.
+  void tell(String id, {required String title, required String text}) {
+    if (!_isForeground()) _board.show(_maker.ofApp(id, title, text));
+  }
+
+  @override
+  void dismiss(String id) =>
+      id.startsWith('prompt:') ? _needs.dismiss(id) : _board.dismiss(id);
+
+  /// The user came or went.
+  void foregroundChanged() {
+    if (_isForeground()) {
+      _answers.userCame();
+      unawaited(permission.refresh());
+    }
+    _needs.review();
+    _replies.foregroundChanged();
+    _runs.review();
+  }
+
+  /// An agent of this phone began to work, or none does any more.
+  void busyChanged({required bool isBusy}) => _runs.isBusy = isBusy;
+
+  /// The language has changed.
+  void wordsChanged() {
+    unawaited(permission.nameTopics());
+    _needs.review();
+  }
+
+  Future<void> _confirm(String receipt) async {
+    try {
+      await _native.confirm(receipt);
+    } on NativeException catch (error) {
+      _log.warning('A pressed button will come again: ${error.code.name}');
+    }
+  }
+
+  Future<void> _stop(ChatRef chat) async {
+    final handle = _fleet
+        ?.find(chat.machineId)
+        ?.openChat(chat.agentId, chat.chatId);
+    try {
+      await handle?.stop();
+    } on Trouble catch (trouble) {
+      _log.warning('A run could not be stopped: ${trouble.kind.name}');
+      rethrow;
+    } finally {
+      handle?.close();
+    }
+  }
+
+  /// Leaves the notifications: they are still true.
+  Future<void> close() async {
+    for (final subscription in _listening) {
+      unawaited(subscription.cancel());
+    }
+    _answers.close();
+    _replies.close();
+    permission.close();
+    await _runs.close();
+    await _board.settled;
+  }
+}

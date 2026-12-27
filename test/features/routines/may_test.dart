@@ -1,0 +1,223 @@
+import 'dart:io';
+
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/routines/may/may_tool.dart';
+import 'package:flutterclaw/features/routines/result/run_report.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import '../../support/app_harness.dart';
+import 'helpers.dart';
+
+ToolView _tool(
+  String name,
+  String set,
+  ToolRisk risk, {
+  bool isEnabled = true,
+  bool works = true,
+}) => ToolView(
+  descriptor: ToolDescriptor(
+    name: name,
+    description: name,
+    parameters: const {'type': 'object'},
+    toolset: set,
+    risk: risk,
+  ),
+  isEnabled: isEnabled,
+  isAvailable: works,
+);
+
+final _tools = AgentTools(
+  sets: const [],
+  tools: [
+    _tool('read_file', 'files', ToolRisk.read),
+    _tool('calendar', 'personal', ToolRisk.control),
+    _tool('contacts', 'personal', ToolRisk.write, isEnabled: false),
+    _tool('health', 'personal', ToolRisk.write, works: false),
+    _tool('send_message', 'messaging', ToolRisk.outbound),
+    _tool('mcp_notion_search', 'mcp-notion', ToolRisk.readPrivate),
+    _tool('mcp_shop_pay', 'mcp-shop', ToolRisk.spend),
+  ],
+);
+
+const _refusal =
+    'Nobody is here to allow calendar. The user can allow it for this routine '
+    'in its settings. Do not try it again.';
+
+/// Lets the last run of the briefing end with [output] of a tool.
+void _lastRunSaid(TestApp app, String output) {
+  app.fleet
+      .find('phone')!
+      .addChat(
+        agentId: 'default',
+        chatId: 'briefing-run-0',
+        items: [
+          Work(
+            id: 'w',
+            entries: [
+              ToolStep(
+                id: 's',
+                tool: 'calendar',
+                state: StepState.failed,
+                output: output,
+              ),
+            ],
+          ),
+          const AgentReply(
+            id: 'a',
+            text: 'No appointments without a calendar.',
+          ),
+        ],
+      );
+}
+
+void main() {
+  Finder mayRow(String title) => find.widgetWithText(FcSwitchRow, title);
+  bool isOn(WidgetTester tester, String title) =>
+      tester.widget<FcSwitchRow>(mayRow(title)).value;
+
+  test('only what would ask is offered', () {
+    expect(
+      [for (final tool in MayTool.among(_tools)) tool.name],
+      ['calendar', 'health', 'send_message', 'mcp_notion_search'],
+    );
+  });
+
+  test('the refusal is that of the runtime', () {
+    expect(refusedToolIn(_refusal), 'calendar');
+    expect(
+      refusedToolIn(
+        'This action needs the approval of the owner, who cannot be asked '
+        'from here.',
+      ),
+      isNull,
+    );
+    // The words are written there; nothing else ties the two together.
+    final policy = File(
+      'packages/fc_runtime/lib/src/tools/policy/tool_policy.dart',
+    ).readAsStringSync().replaceAll(RegExp(r"'\s+'"), '');
+    final said = RegExp(r'Nobody is here to allow [^;]*?settings\.')
+        .firstMatch(policy)![0]!;
+    expect(refusedToolIn(said.replaceAll(r'${tool.name}', 'camera')), 'camera');
+  });
+
+  testWidgets('what was refused is on the page, and first in the editor', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: pagePlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents.toolsOfAll = _tools;
+        _lastRunSaid(app, _refusal);
+      },
+    );
+    expect(
+      find.text('The last run had to do without: Calendar.'),
+      findsOneWidget,
+    );
+    await tapOn(tester, buttonNamed('Choose what it may do'));
+    expect(
+      find.textContaining('Refused in a recent run\nIt sees your appointments'),
+      findsOneWidget,
+    );
+    expect(isOn(tester, 'Calendar'), isFalse);
+    // The rest is folded away.
+    expect(mayRow('Messages'), findsNothing);
+
+    await tapOn(tester, mayRow('Calendar'));
+    expect(app.thisPhone.calls, isNot(contains('allow calendar in briefing')));
+    await tapOn(tester, buttonNamed('Save'));
+    expect(app.thisPhone.calls, contains('allow calendar in briefing'));
+    expect(find.textContaining('had to do without'), findsNothing);
+    expect(rowNamed('May do without asking'), findsOneWidget);
+    expect(find.text('Calendar'), findsOneWidget);
+  });
+
+  testWidgets('what is allowed can be taken back, and stays in its place', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents.toolsOfAll = _tools;
+        app.thisPhone.agents.rules.value = [
+          for (final (tool, routine) in [
+            ('calendar', 'briefing'),
+            // Its service was removed since.
+            ('mcp_old_send', 'briefing'),
+            ('send_message', 'plants'),
+          ])
+            ApprovalRule(
+              id: '$routine $tool',
+              agentId: 'default',
+              toolName: tool,
+              scope: '',
+              label: tool,
+              createdAt: DateTime(2026),
+              routineId: routine,
+            ),
+        ];
+      },
+    );
+    expect(isOn(tester, 'Calendar'), isTrue);
+    expect(isOn(tester, 'Old: send'), isTrue);
+    expect(mayRow('Messages'), findsNothing);
+    await tapOn(tester, mayRow('Calendar'));
+    await tapOn(tester, mayRow('Old: send'));
+    expect(isOn(tester, 'Calendar'), isFalse);
+    await tapOn(tester, buttonNamed('Save'));
+    expect(
+      [for (final rule in app.thisPhone.agents.rules.value) rule.id],
+      ['plants send_message'],
+    );
+  });
+
+  testWidgets('everything else tells its consequence', (tester) async {
+    await showRoutines(
+      tester,
+      at: editorPlace(),
+      samples: false,
+      prepare: (app) => app.thisPhone.agents.toolsOfAll = _tools,
+    );
+    await tapOn(tester, rowNamed('Show everything'));
+    expect(find.textContaining('writes to others'), findsOneWidget);
+    expect(find.textContaining('in a chat first'), findsOneWidget);
+    expect(mayRow('Notion: search'), findsOneWidget);
+    const never = 'it sends nothing in that run';
+    expect(find.textContaining(never), findsNothing);
+    await tapOn(tester, mayRow('Messages'));
+    expect(find.textContaining(never), findsOneWidget);
+  });
+
+  testWidgets('a permission that fails does not make a second routine', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: editorPlace(),
+      samples: false,
+      prepare: (app) => app.thisPhone.agents.toolsOfAll = _tools,
+    );
+    await typeInto(tester, 'What should it do?', 'Say hello');
+    await tapOn(tester, rowNamed('Show everything'));
+    await tapOn(tester, mayRow('Calendar'));
+    app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
+    await tapOn(tester, buttonNamed('Add'));
+    expect(
+      find.textContaining('The routine is saved, but not what it may do.'),
+      findsOneWidget,
+    );
+    expect(bookOf(app).all.value, hasLength(1));
+    await tapOn(tester, buttonNamed('Add'));
+    expect(bookOf(app).all.value, hasLength(1));
+    expect(app.thisPhone.agents.rules.value.single.toolName, 'calendar');
+    expect(app.navigator.place.covers, isEmpty);
+  });
+
+  testWidgets('another machine asks by its own rules', (tester) async {
+    await showRoutines(tester, at: editorPlace('studio', 'backup'));
+    expect(find.text('May do without asking'), findsNothing);
+  });
+}

@@ -1,0 +1,198 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import 'place.dart';
+
+export 'place.dart';
+
+/// Knows where the user is, and takes them somewhere else.
+///
+/// Pages use [PageLinks]: `context.open(...)`, `context.cover(...)`. Whoever acts
+/// without a page, such as a tapped notification, calls the methods here.
+final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
+  AppNavigator({
+    required this.home,
+    required this.buildCover,
+    this._place = const Place(),
+  });
+
+  /// The destinations, below all covers.
+  final WidgetBuilder home;
+
+  /// [index] is the position in [Place.covers].
+  final Widget Function(BuildContext context, Cover cover, int index)
+  buildCover;
+
+  final _navigator = GlobalKey<NavigatorState>();
+  final Map<Spot, Spot> _firstNames = {};
+  Place _place;
+
+  Place get place => _place;
+  set place(Place next) {
+    if (next == _place) return;
+    _place = next;
+    notifyListeners();
+  }
+
+  /// For pages that do not belong to any [place], such as one an agent shows.
+  /// Null while the app has no window.
+  NavigatorState? get state => _navigator.currentState;
+
+  static AppNavigator of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<NavigatorScope>()!.notifier!;
+
+  /// Like [of], and [context] is built again when the user goes somewhere.
+  static AppNavigator watch(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NavigatorScope>()!.notifier!;
+
+  void select(Destination destination) => place = place.at(destination);
+
+  /// Shows [trail] in [destination], and nothing over it.
+  void go(Destination destination, [List<Spot> trail = const []]) =>
+      place = place.uncovered().at(destination, trail);
+
+  /// Shows [cover] over everything. A second one of the same kind takes the
+  /// place of the first.
+  void cover(Cover cover) {
+    final at = place.covers.indexWhere((other) => other.name == cover.name);
+    place = (at < 0 ? place : place.uncovered(at)).covered(cover);
+  }
+
+  /// The page at [from] is now called [to]. It stays as it is.
+  void rename(Spot from, Spot to) {
+    if (from == to) return;
+    _firstNames[to] = _firstNames.remove(from) ?? from;
+    place = place.renamed(from, to);
+  }
+
+  /// Tells the pages of a trail apart. Survives [rename].
+  LocalKey keyOf(Spot spot) => ValueKey(_firstNames[spot] ?? spot);
+
+  /// Closes the cover on top.
+  void uncover() {
+    if (place.covers.isNotEmpty) {
+      place = place.uncovered(place.covers.length - 1);
+    }
+  }
+
+  void _onRemoved(Page<Object?> page) {
+    // Also called for covers that were taken away here.
+    final last = place.covers.length - 1;
+    if (page.key == ValueKey(last)) place = place.uncovered(last);
+  }
+
+  @override
+  Future<bool> popRoute() async =>
+      await _navigator.currentState?.maybePop() ?? false;
+
+  /// Links reach the app in another way, see lib/boot/launch.
+  @override
+  Future<void> setNewRoutePath(Object configuration) async {}
+
+  @override
+  Widget build(BuildContext context) => NavigatorScope(
+    notifier: this,
+    child: Navigator(
+      key: _navigator,
+      onDidRemovePage: _onRemoved,
+      pages: [
+        fcPage(
+          key: const ValueKey('home'),
+          child: Builder(builder: home),
+        ),
+        for (final (index, cover) in place.covers.indexed)
+          fcPage(
+            key: ValueKey(index),
+            fullscreenDialog: true,
+            child: _CoverPage(
+              key: ValueKey(cover.name),
+              cover: cover,
+              index: index,
+              builder: buildCover,
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _CoverPage extends StatelessWidget {
+  const _CoverPage({
+    required this.cover,
+    required this.index,
+    required this.builder,
+    super.key,
+  });
+
+  final Cover cover;
+  final int index;
+  final Widget Function(BuildContext context, Cover cover, int index) builder;
+
+  @override
+  Widget build(BuildContext context) => StandingScope(
+    standing: Standing.inCover(index, 0),
+    child: Builder(builder: (context) => builder(context, cover, index)),
+  );
+}
+
+class NavigatorScope extends InheritedNotifier<AppNavigator> {
+  const NavigatorScope({
+    required AppNavigator super.notifier,
+    required super.child,
+    super.key,
+  });
+}
+
+/// Tells the widgets of a page where the page stands.
+class StandingScope extends InheritedWidget {
+  const StandingScope({
+    required this.standing,
+    required super.child,
+    super.key,
+  });
+
+  final Standing standing;
+
+  /// A sheet or a dialog lies above all pages, so what it opens does too.
+  static Standing of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StandingScope>()?.standing ??
+      AppNavigator.of(context).place.top;
+
+  /// The same for use outside of a build.
+  static Standing read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<StandingScope>()?.standing ??
+      AppNavigator.of(context).place.top;
+
+  @override
+  bool updateShouldNotify(StandingScope oldWidget) =>
+      standing != oldWidget.standing;
+}
+
+/// How pages lead to other pages.
+extension PageLinks on BuildContext {
+  /// Opens [spot] from this page. What was opened from here before is replaced:
+  /// a list next to its detail shows another one, a detail opens on top.
+  void open(Spot spot) {
+    final navigator = AppNavigator.of(this);
+    navigator.place = navigator.place.opened(
+      spot,
+      from: StandingScope.read(this),
+    );
+  }
+
+  /// Shows [cover] over everything.
+  void cover(Cover cover) => AppNavigator.of(this).cover(cover);
+
+  /// Closes this page and what was opened from it, for example after what it
+  /// shows was deleted.
+  void leave() {
+    final navigator = AppNavigator.of(this);
+    navigator.place = navigator.place.closed(StandingScope.read(this));
+  }
+
+  /// Whether [spot] was opened from this page and stands next to it. A list marks
+  /// its row then.
+  bool showsBeside(Spot spot) =>
+      FcPanes.isSplit(this) &&
+      AppNavigator.watch(this).place.openedFrom(StandingScope.of(this)) == spot;
+}

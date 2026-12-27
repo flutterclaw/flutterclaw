@@ -1,0 +1,166 @@
+import 'package:fc_channels/fc_channels.dart';
+import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../api/channels.dart';
+import '../this_phone.dart' show Live, Trouble, TroubleKind;
+import 'node_link.dart';
+import 'trouble_of.dart';
+
+/// The messengers through which people reach the agents.
+final class NodeChannels implements Channels {
+  NodeChannels(this._link);
+
+  final NodeLink _link;
+
+  late final Mirror<List<ChannelView>> _all = Mirror(const [], _channelsOf);
+  late final Mirror<List<SenderRequest>> _requests = Mirror(
+    const [],
+    _requestsOf,
+  );
+
+  List<Mirror<Object?>> get mirrors => [_all, _requests];
+
+  /// The same as those of `LocalNode`. Their forms are needed before the agent
+  /// has started.
+  static const List<ChannelKind> _kinds = [
+    TelegramChannel(),
+    SignalChannel(),
+    DiscordChannel(),
+    SlackChannel(),
+  ];
+
+  static Stream<List<ChannelView>> _channelsOf(LocalNode node) =>
+      mirrored(() => List.unmodifiable(node.channels.channels.map(_shown)), [
+        node.channels.changes,
+        catalogChanges(node, const {Catalog.channels, Catalog.config}),
+      ]);
+
+  /// Those of a messenger that was removed would come to nothing.
+  static Stream<List<SenderRequest>> _requestsOf(LocalNode node) => mirrored(
+    () {
+      final connected = {
+        for (final channel in node.channels.channels)
+          if (channel.isConfigured) channel.id,
+      };
+      return List.unmodifiable(
+        node.channels.requests.where(
+          (request) => connected.contains(request.channel),
+        ),
+      );
+    },
+    [
+      node.channels.changes,
+      catalogChanges(node, const {Catalog.channels, Catalog.config}),
+    ],
+  );
+
+  static ChannelView _shown(ChannelView view) => view.isConfigured
+      ? view
+      : ChannelView(
+          id: view.id,
+          name: view.name,
+          isConfigured: false,
+          isEnabled: view.isEnabled,
+          state: view.state,
+          detail: view.detail,
+          fault: view.fault,
+          faultDetails: view.faultDetails,
+        );
+
+  @override
+  Live<List<ChannelView>> get all => _all.live;
+
+  @override
+  Live<List<SenderRequest>> get requests => _requests.live;
+
+  @override
+  List<ChannelField> fieldsOf(String channelId) => _kindOf(channelId).fields;
+
+  static ChannelKind _kindOf(String channelId) =>
+      _kinds.where((kind) => kind.id == channelId).firstOrNull ??
+      (throw Trouble(
+        TroubleKind.notFound,
+        detail: 'There is no channel "$channelId".',
+      ));
+
+  @override
+  Future<Map<String, Object?>> settingsOf(String channelId) =>
+      _link.read((node) => node.channels.settingsOf(channelId));
+
+  @override
+  Future<ChannelView> save(
+    String channelId, {
+    Map<String, Object?> settings = const {},
+    Map<String, String?> secrets = const {},
+  }) => _link.change((node) => _configure(node, channelId, settings, secrets));
+
+  static Future<ChannelView> _configure(
+    LocalNode node,
+    String channelId,
+    Map<String, Object?> settings,
+    Map<String, String?> secrets,
+  ) async {
+    try {
+      return await node.channels.configure(
+        channelId,
+        settings: settings,
+        secrets: secrets,
+      );
+    } on RuntimeRefusal catch (refusal) {
+      // Without a field it is what the messenger itself said about them.
+      if (refusal.reason == RefusalReason.invalidParams &&
+          refusal.field == null) {
+        throw refused(refusal, TroubleKind.rejected);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> setEnabled(String channelId, {required bool enabled}) => _link
+      .change((node) => node.channels.setEnabled(channelId, enabled: enabled));
+
+  @override
+  Future<void> remove(String channelId) {
+    final fields = fieldsOf(channelId);
+    return _link.change(
+      _removal(
+        channelId,
+        settings: {
+          for (final field in fields)
+            if (!field.isSecret) field.key: null,
+        },
+        secrets: {
+          for (final field in fields)
+            if (field.isSecret) field.key: null,
+        },
+      ),
+    );
+  }
+
+  static Future<void> Function(LocalNode node) _removal(
+    String channelId, {
+    required Map<String, Object?> settings,
+    required Map<String, String?> secrets,
+  }) => (node) async {
+    await node.channels.configure(
+      channelId,
+      settings: {
+        // Also what a file or a client has set, such as who may write.
+        for (final key in node.channels.settingsOf(channelId).keys) key: null,
+        ...settings,
+      },
+      secrets: secrets,
+    );
+    // The id of the account stays: with it the channel sees that somebody else
+    // signs in later, and forgets what it remembered of this one.
+    node.runtime.storage
+      ..write('channels.$channelId.account_name', null)
+      ..write('channels.$channelId.requests', null);
+  };
+
+  @override
+  Future<void> decide(String requestId, {required bool allow}) =>
+      _link.change((node) => node.channels.decide(requestId, allow: allow));
+}

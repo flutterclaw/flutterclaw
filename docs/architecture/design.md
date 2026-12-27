@@ -210,18 +210,23 @@ than twenty seconds.
 
 ## Lending the phone
 
-The first time a remote agent wants something:
+The first time an agent of another machine wants something, a card looks like that of an
+approval:
 
 ```
- Let Vera on Studio Mac see your calendar?
- It wants: events for tomorrow
+ ◉  Vera on Studio Mac wants to see your calendar
+ ┌────────────────────────────────────────┐
+ │ Events · Today, 9:41 to Mar 25         │
+ └────────────────────────────────────────┘
  The result goes to Studio Mac and its AI provider.
- [ Don't allow ]    [ This time ]    [ Allow ]
+ [  Don't allow  ]        [  Allow once  ]
+                More options
 ```
 
-*What agents can use* is a page with one row per ability and three values: *Off*, *Ask*,
-*On*, for each agent. Below it is the history: when, who, what. Shell and screen control
-never get *On* from a card.
+*More options* has "for this chat", "always" and "never", which switches the ability off
+for that agent. *What agents can use* is a page with one row per ability and three values:
+*Off*, *Ask*, *On*, for each agent. Below it is the history: when, who, what. Commands and
+the screen never get *On* from a card.
 
 ## Accessibility
 

@@ -1,0 +1,90 @@
+{
+  "askAllowed": "You allowed it",
+  "askAllowedChat": "You allowed it for this chat",
+  "askAllowedAlways": "You always allow it",
+  "askDenied": "You didn’t allow it",
+  "askAllowedBy": "{who} allowed it",
+  "@askAllowedBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "askDeniedBy": "{who} didn’t allow it",
+  "@askDeniedBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "askAllowedElsewhere": "Allowed on another device",
+  "askDeniedElsewhere": "Not allowed on another device",
+  "askSettledElsewhere": "Answered on another device",
+  "askExpired": "Not done. Nobody answered in time.",
+  "askWithdrawn": "Not needed any more",
+  "askTooLate": "It has already been answered, or is not needed any more.",
+  "askOffline": "{machine} isn’t connected. You can answer when it is back.",
+  "@askOffline": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "askForChat": "Allow for this chat",
+  "askAlways": "Always allow",
+  "askCoversAlways": "{what}. You can take this back on the page of the agent, under “When it asks”.",
+  "@askCoversAlways": {
+    "description": "What the answer 'always' allows, and where to change it",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askCoversAnything": "Everything of this kind",
+  "askRunsOn": "Runs on {place}",
+  "@askRunsOn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "askRunsInSandbox": "Runs in the sandbox",
+  "askOn": "On {machine}",
+  "@askOn": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "askTo": "To {names}",
+  "@askTo": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "askNobody": "an unknown recipient",
+  "@askNobody": {
+    "description": "In place of the name of who gets a message"
+  },
+  "askQuestions": "{count, plural, one{{agent} has a question} other{{agent} has {count} questions}}",
+  "@askQuestions": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "askYourAnswer": "You answered",
+  "askSkipped": "You skipped the question"
+}

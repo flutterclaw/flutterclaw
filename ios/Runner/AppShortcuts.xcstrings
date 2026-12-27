@@ -1,0 +1,773 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Ask ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "اسأل ${applicationName}",
+              "اسأل ${agent} في ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zeptej se ${applicationName}",
+              "Zeptej se ${agent} v ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Frag ${applicationName}",
+              "Frag ${agent} in ${applicationName}",
+              "Frag ${agent} mit ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ask ${applicationName}",
+              "Ask ${agent} in ${applicationName}",
+              "Ask ${agent} with ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pregunta a ${applicationName}",
+              "Pregunta a ${agent} en ${applicationName}",
+              "Pregunta a ${agent} con ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Demande à ${applicationName}",
+              "Demande à ${agent} dans ${applicationName}",
+              "Demande à ${agent} avec ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} से पूछें",
+              "${applicationName} में ${agent} से पूछें"
+            ]
+          }
+        },
+        "id" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Tanya ${applicationName}",
+              "Tanya ${agent} di ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Chiedi a ${applicationName}",
+              "Chiedi a ${agent} in ${applicationName}",
+              "Chiedi a ${agent} con ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}に質問",
+              "${applicationName}で${agent}に質問"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에 질문",
+              "${applicationName}에서 ${agent}에게 질문"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Vraag het ${applicationName}",
+              "Vraag het ${agent} in ${applicationName}",
+              "Vraag ${agent} met ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zapytaj ${applicationName}",
+              "Zapytaj ${agent} w ${applicationName}"
+            ]
+          }
+        },
+        "pt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pergunte ao ${applicationName}",
+              "Pergunte a ${agent} no ${applicationName}",
+              "Pergunte a ${agent} com ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Спроси ${applicationName}",
+              "Спроси ${agent} в ${applicationName}"
+            ]
+          }
+        },
+        "th" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "ถาม ${applicationName}",
+              "ถาม ${agent} ใน ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} uygulamasına sor",
+              "${applicationName} ile sor: ${agent}"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Запитай ${applicationName}",
+              "Запитай ${agent} в ${applicationName}"
+            ]
+          }
+        },
+        "vi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hỏi ${applicationName}",
+              "Hỏi ${agent} trong ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "向${applicationName}提问",
+              "在${applicationName}中向${agent}提问"
+            ]
+          }
+        }
+      }
+    },
+    "New chat in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "محادثة جديدة في ${applicationName}",
+              "ابدأ محادثة جديدة في ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nový chat v ${applicationName}",
+              "Začít nový chat v ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Neuer Chat in ${applicationName}",
+              "Starte einen neuen Chat in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "New chat in ${applicationName}",
+              "Start a new ${applicationName} chat"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nuevo chat en ${applicationName}",
+              "Empieza un chat nuevo en ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nouveau chat dans ${applicationName}",
+              "Ouvre un nouveau chat dans ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} में नई चैट",
+              "${applicationName} में नई चैट शुरू करें"
+            ]
+          }
+        },
+        "id" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Obrolan baru di ${applicationName}",
+              "Mulai obrolan baru di ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nuova chat in ${applicationName}",
+              "Inizia una nuova chat in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で新しいチャット",
+              "${applicationName}で新しいチャットを始める"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 새 채팅",
+              "${applicationName}에서 새 채팅 시작"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nieuwe chat in ${applicationName}",
+              "Begin een nieuwe chat in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nowy czat w ${applicationName}",
+              "Rozpocznij nowy czat w ${applicationName}"
+            ]
+          }
+        },
+        "pt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Novo chat no ${applicationName}",
+              "Comece um novo chat no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Новый чат в ${applicationName}",
+              "Начать новый чат в ${applicationName}"
+            ]
+          }
+        },
+        "th" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "แชทใหม่ใน ${applicationName}",
+              "เริ่มแชทใหม่ใน ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} ile yeni sohbet",
+              "${applicationName} ile yeni bir sohbet başlat"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Новий чат у ${applicationName}",
+              "Почати новий чат у ${applicationName}"
+            ]
+          }
+        },
+        "vi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Trò chuyện mới trong ${applicationName}",
+              "Bắt đầu trò chuyện mới trong ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中新建聊天",
+              "用${applicationName}开始新聊天"
+            ]
+          }
+        }
+      }
+    },
+    "Run ${routine} in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "شغّل ${routine} في ${applicationName}",
+              "شغّل روتيناً في ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Spusť ${routine} v ${applicationName}",
+              "Spusť rutinu v ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Führe ${routine} in ${applicationName} aus",
+              "Führe eine Routine in ${applicationName} aus"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Run ${routine} in ${applicationName}",
+              "Run a routine in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ejecuta ${routine} en ${applicationName}",
+              "Ejecuta una rutina en ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lance ${routine} dans ${applicationName}",
+              "Lance une routine dans ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} में ${routine} चलाएँ",
+              "${applicationName} में रूटीन चलाएँ"
+            ]
+          }
+        },
+        "id" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jalankan ${routine} di ${applicationName}",
+              "Jalankan rutinitas di ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Esegui ${routine} in ${applicationName}",
+              "Esegui una routine in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${routine}を実行",
+              "${applicationName}でルーティンを実行"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${routine} 실행",
+              "${applicationName}에서 루틴 실행"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Voer ${routine} uit in ${applicationName}",
+              "Voer een routine uit in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Uruchom ${routine} w ${applicationName}",
+              "Uruchom rutynę w ${applicationName}"
+            ]
+          }
+        },
+        "pt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Execute ${routine} no ${applicationName}",
+              "Execute uma rotina no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Запусти ${routine} в ${applicationName}",
+              "Запусти рутину в ${applicationName}"
+            ]
+          }
+        },
+        "th" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "เริ่ม ${routine} ใน ${applicationName}",
+              "เริ่มกิจวัตรใน ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} ile ${routine} çalıştır",
+              "${applicationName} ile bir rutin çalıştır"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Запусти ${routine} в ${applicationName}",
+              "Запусти рутину в ${applicationName}"
+            ]
+          }
+        },
+        "vi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Chạy ${routine} trong ${applicationName}",
+              "Chạy quy trình trong ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "在${applicationName}中运行${routine}",
+              "在${applicationName}中运行例程"
+            ]
+          }
+        }
+      }
+    },
+    "Talk to ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "تحدث مع ${applicationName}",
+              "تحدث مع ${agent} في ${applicationName}",
+              "ابدأ محادثة صوتية في ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mluvit s ${applicationName}",
+              "Mluvit s ${agent} v ${applicationName}",
+              "Zahájit hlasový rozhovor v ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Sprich mit ${applicationName}",
+              "Sprich mit ${agent} in ${applicationName}",
+              "Starte ein Sprachgespräch in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Talk to ${applicationName}",
+              "Talk to ${agent} in ${applicationName}",
+              "Start a voice conversation in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Habla con ${applicationName}",
+              "Habla con ${agent} en ${applicationName}",
+              "Inicia una conversación de voz en ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Parle à ${applicationName}",
+              "Parle à ${agent} dans ${applicationName}",
+              "Démarre une conversation vocale dans ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} से बात करें",
+              "${applicationName} में ${agent} से बात करें",
+              "${applicationName} में बातचीत शुरू करें"
+            ]
+          }
+        },
+        "id" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Bicara dengan ${applicationName}",
+              "Bicara dengan ${agent} di ${applicationName}",
+              "Mulai percakapan suara di ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Parla con ${applicationName}",
+              "Parla con ${agent} in ${applicationName}",
+              "Avvia una conversazione vocale in ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}と話す",
+              "${applicationName}で${agent}と話す",
+              "${applicationName}で音声会話を始める"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}와 대화",
+              "${applicationName}에서 ${agent}와 대화",
+              "${applicationName}에서 음성 대화 시작"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Praat met ${applicationName}",
+              "Praat met ${agent} in ${applicationName}",
+              "Start een spraakgesprek in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Porozmawiaj z ${applicationName}",
+              "Porozmawiaj z ${agent} w ${applicationName}",
+              "Rozpocznij rozmowę głosową w ${applicationName}"
+            ]
+          }
+        },
+        "pt" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Fale com ${applicationName}",
+              "Fale com ${agent} no ${applicationName}",
+              "Inicie uma conversa por voz no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Поговорить с ${applicationName}",
+              "Поговорить с ${agent} в ${applicationName}",
+              "Начать голосовой разговор в ${applicationName}"
+            ]
+          }
+        },
+        "th" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "คุยกับ ${applicationName}",
+              "คุยกับ ${agent} ใน ${applicationName}",
+              "เริ่มสนทนาด้วยเสียงใน ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} ile konuş",
+              "${applicationName} ile ${agent} ile konuş",
+              "${applicationName} ile sesli konuşma başlat"
+            ]
+          }
+        },
+        "uk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Поговорити з ${applicationName}",
+              "Поговорити з ${agent} в ${applicationName}",
+              "Почати голосову розмову в ${applicationName}"
+            ]
+          }
+        },
+        "vi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nói chuyện với ${applicationName}",
+              "Nói chuyện với ${agent} trong ${applicationName}",
+              "Bắt đầu nói chuyện trong ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "与${applicationName}对话",
+              "在${applicationName}中与${agent}对话",
+              "在${applicationName}中开始语音对话"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

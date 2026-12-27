@@ -1,0 +1,204 @@
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_runtime/fc_runtime.dart' show CronExpression;
+import 'package:intl/intl.dart';
+
+import '../../words/words.dart';
+import 'schedule/by_hand.dart';
+import 'schedule/phrase.dart';
+import 'schedule/zones.dart';
+
+/// Schedules in the words of the user.
+extension ScheduleWords on Words {
+  /// "Weekdays at 7:30", "Every 3 days", "Once · Tomorrow, 9:00". Times are
+  /// those of the clock the schedule is set by.
+  String schedule(RoutineTiming timing, When when) => switch (timing) {
+    RunOnce(:final at) => routinesOnce(when.full(at)),
+    RunEvery(:final interval) => everyInterval(interval),
+    _ when isByHand(timing) => routinesByHand,
+    RunByCron(:final expression) => cronSchedule(expression, when),
+    RunOtherwise(:final text) => text,
+  };
+
+  /// Like [schedule], with the place whose clock it is when that differs from
+  /// this phone at [now].
+  String scheduleWithZone(RoutineTiming timing, When when, DateTime now) {
+    final said = schedule(timing, when);
+    final place = foreignPlace(timing, now);
+    return place == null ? said : routinesInZone(said, place);
+  }
+
+  String everyInterval(Duration interval) {
+    if (interval.inSeconds % 60 != 0) return duration(interval);
+    final minutes = interval.inMinutes;
+    if (minutes % (7 * 24 * 60) == 0) {
+      return routinesEveryWeeks(minutes ~/ (7 * 24 * 60));
+    }
+    if (minutes % (24 * 60) == 0) {
+      return routinesEveryDays(minutes ~/ (24 * 60));
+    }
+    return minutes % 60 == 0
+        ? routinesEveryHours(minutes ~/ 60)
+        : routinesEveryMinutes(minutes);
+  }
+
+  /// A cron expression in a sentence, or that it is one of its own kind.
+  String cronSchedule(String expression, When when) {
+    final cron = CronExpression.tryParse(expression);
+    final phrase = cron == null ? null : CronPhrase.of(cron);
+    if (phrase == null) return routinesCustom;
+    var said = switch (phrase.rhythm) {
+      AtTimes(:final times) => _atTimes(
+        list([for (final (hour, minute) in times) clock(when, hour, minute)]),
+        phrase.days,
+      ),
+      EveryMinutes(:final every, :final window, :final last) => _restricted(
+        _between(routinesEveryMinutes(every), window, (0, last), when),
+        phrase.days,
+      ),
+      EveryHours(:final every, :final minute, :final window) => _restricted(
+        _between(
+          minute == 0
+              ? routinesEveryHours(every)
+              : routinesEveryHoursAt(every, '$minute'.padLeft(2, '0')),
+          window,
+          (minute, minute),
+          when,
+        ),
+        phrase.days,
+      ),
+    };
+    if (phrase.months case final months?) {
+      final names = [for (final month in months) monthName(month)];
+      said = routinesAlso(said, routinesInMonths(list(names)));
+    }
+    return said;
+  }
+
+  /// "7:30" for the time of a day, with 12 or 24 hours as the phone is set.
+  String clock(When when, int hour, int minute) =>
+      // A day on which no clock changes.
+      when.time(DateTime(2001, 1, 3, hour, minute));
+
+  String _atTimes(String times, DayRule days) => switch (days) {
+    EveryDay() => routinesDaily(times),
+    Weekdays(:final days) when _isWorkweek(days) => routinesWorkdays(times),
+    Weekdays(:final days) when _isWeekend(days) => routinesWeekends(times),
+    Weekdays(:final days) when days.length == 1 => routinesEveryWeekday(
+      weekdayName(days.single),
+      times,
+    ),
+    Weekdays(:final days) => routinesOnDays(weekdayList(days), times),
+    MonthDays(days: [final day]) => routinesMonthly('$day', times),
+    MonthDays(:final days) => routinesMonthlyDays(
+      list([for (final day in days) '$day']),
+      times,
+    ),
+    YearDay(:final month, :final day) => routinesYearly(
+      dayOfYear(month, day),
+      times,
+    ),
+  };
+
+  String _restricted(String what, DayRule days) {
+    final limit = switch (days) {
+      EveryDay() => null,
+      Weekdays(:final days) when _isWorkweek(days) => routinesOnWorkdays,
+      Weekdays(:final days) when _isWeekend(days) => routinesOnWeekends,
+      Weekdays(:final days) => routinesOnNamedDays(weekdayList(days)),
+      MonthDays(:final days) => routinesOnMonthDays(
+        list([for (final day in days) '$day']),
+      ),
+      YearDay(:final month, :final day) => routinesOnDate(
+        dayOfYear(month, day),
+      ),
+    };
+    return limit == null ? what : routinesAlso(what, limit);
+  }
+
+  /// [minutes] are those of the first and of the last run.
+  String _between(
+    String what,
+    (int, int)? hours,
+    (int, int) minutes,
+    When when,
+  ) => hours == null
+      ? what
+      : routinesBetween(
+          what,
+          clock(when, hours.$1, minutes.$1),
+          clock(when, hours.$2, minutes.$2),
+        );
+
+  /// "December 24".
+  String dayOfYear(int month, int day) =>
+      // A leap year, so that the 29th of February is one.
+      DateFormat.MMMMd(localeName).format(DateTime(2000, month, day));
+
+  static bool _isWorkweek(Set<int> days) =>
+      days.length == 5 && !days.contains(6) && !days.contains(7);
+
+  static bool _isWeekend(Set<int> days) =>
+      days.length == 2 && days.contains(6) && days.contains(7);
+
+  /// [day] is 1 for Monday. In full, or short for lists and buttons.
+  String weekdayName(int day, {bool short = false}) =>
+      // The 1st of January 2001 was a Monday.
+      DateFormat(
+        short ? 'ccc' : 'cccc',
+        localeName,
+      ).format(DateTime(2001, 1, day));
+
+  /// [day] in one or two letters, for round buttons. Two days can have the same.
+  String weekdayLetter(int day) =>
+      DateFormat('ccccc', localeName).format(DateTime(2001, 1, day));
+
+  /// [month] is 1 for January. In full, or short for buttons.
+  String monthName(int month, {bool short = false}) => DateFormat(
+    short ? 'LLL' : 'LLLL',
+    localeName,
+  ).format(DateTime(2001, month));
+
+  /// The seven days, beginning with the one the language begins its week with.
+  List<int> get week {
+    // 0 is Monday.
+    final first = DateFormat.yMd(localeName).dateSymbols.FIRSTDAYOFWEEK;
+    return [for (var i = 0; i < 7; i++) (first + i) % 7 + 1];
+  }
+
+  /// "Mon, Wed and Fri", in the order of the week.
+  String weekdayList(Set<int> days) => list([
+    for (final day in week)
+      if (days.contains(day)) weekdayName(day, short: true),
+  ]);
+
+  /// "a, b and c".
+  String list(List<String> items) {
+    if (items.length < 2) return items.join();
+    var said = routinesListLast(items[items.length - 2], items.last);
+    for (var i = items.length - 3; i >= 0; i--) {
+      said = routinesListMore(items[i], said);
+    }
+    return said;
+  }
+
+  /// "Berlin" when the clock [timing] is set by is not that of this phone
+  /// around [now].
+  String? foreignPlace(RoutineTiming timing, DateTime now) {
+    if (timing case RunByCron(:final timeZone?) when !isByHand(timing)) {
+      final zone = RoutineZone.named(timeZone);
+      // A year in two halves, so that different summer times are noticed.
+      final differs =
+          zone == null ||
+          [
+            now,
+            now.add(const Duration(days: 182)),
+          ].any((at) => zone.offsetAt(at) != RoutineZone.phone.offsetAt(at));
+      if (differs) return placeOf(timeZone);
+    }
+    return null;
+  }
+
+  /// "America/Argentina/Buenos_Aires" is "Buenos Aires".
+  String placeOf(String timeZone) =>
+      timeZone.split('/').last.replaceAll('_', ' ');
+}

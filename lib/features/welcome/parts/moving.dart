@@ -1,0 +1,171 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../local/this_phone.dart';
+import '../../../words/words.dart';
+import 'balanced_text.dart';
+
+/// Title and one or two sentences, the same on every page of the first start.
+class WelcomeHeading extends StatelessWidget {
+  const WelcomeHeading({required this.title, this.text, super.key});
+
+  final String title;
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          liveRegion: true,
+          child: BalancedText(title, style: heroOf(context)),
+        ),
+        if (text case final text?)
+          Padding(
+            padding: const EdgeInsets.only(top: FcSpace.x3),
+            child: BalancedText(
+              text,
+              style: type.body.copyWith(color: colors.textSecondary),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The agents of version 1 are here, or [isComplete] is false and something
+/// needs the user.
+class MovedHeading extends StatelessWidget {
+  const MovedHeading({required this.isComplete, super.key});
+
+  final bool isComplete;
+
+  @override
+  Widget build(BuildContext context) => WelcomeHeading(
+    title: isComplete
+        ? context.words.welcomeMoved
+        : context.words.welcomeMovedMostly,
+  );
+}
+
+/// The agents of version 1 are on their way.
+class MovingInView extends StatelessWidget {
+  const MovingInView(this.done, {super.key});
+
+  final double done;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WelcomeHeading(
+          title: words.welcomeMoving,
+          text: words.welcomeMovingAbout,
+        ),
+        const SizedBox(height: FcSpace.x8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: FcSpace.x8),
+          child: FcProgress(value: done, label: words.welcomeMoving),
+        ),
+        const SizedBox(height: FcSpace.x4),
+        Text(
+          words.percent(done),
+          textAlign: TextAlign.center,
+          style: context.type.callout.copyWith(color: colors.textSecondary),
+        ),
+        const SizedBox(height: FcSpace.x8),
+        Text(
+          words.welcomeMovingLeave,
+          textAlign: TextAlign.center,
+          style: context.type.footnote.copyWith(color: colors.textSecondary),
+        ),
+      ],
+    );
+  }
+}
+
+/// The agents of this phone cannot be used.
+class CannotStartView extends StatelessWidget {
+  const CannotStartView(this.reason, {super.key});
+
+  final PhoneBroken reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WelcomeHeading(
+          title: words.welcomeBroken,
+          text: reason.isStorageFull
+              ? words.welcomeBrokenFull
+              : words.welcomeBrokenAbout,
+        ),
+        if (reason.detail.isNotEmpty) ...[
+          const SizedBox(height: FcSpace.x5),
+          FcWell(
+            child: Text(
+              reason.detail,
+              style: context.type.footnote.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// What can be done about it.
+class CannotStartActions extends StatelessWidget {
+  const CannotStartActions({
+    required this.isBusy,
+    required this.onRetry,
+    required this.onOther,
+    required this.onHelp,
+    super.key,
+  });
+
+  final bool isBusy;
+  final VoidCallback onRetry;
+  final VoidCallback onOther;
+  final VoidCallback onHelp;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FcButton(
+          label: words.appTryAgain,
+          size: FcButtonSize.large,
+          expand: true,
+          busy: isBusy,
+          onPressed: onRetry,
+        ),
+        const SizedBox(height: FcSpace.x2),
+        FcButton(
+          label: words.welcomeBrokenOther,
+          kind: FcButtonKind.plain,
+          onPressed: onOther,
+        ),
+        FcButton(
+          label: words.welcomeBrokenHelp,
+          kind: FcButtonKind.plain,
+          onPressed: onHelp,
+        ),
+      ],
+    );
+  }
+}

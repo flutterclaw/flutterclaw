@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8 to 11. The same as in data_extraction_rules.xml. -->
+<full-backup-content>
+    <include domain="file" path="." requireFlags="clientSideEncryption" />
+    <include domain="sharedpref" path="." requireFlags="clientSideEncryption" />
+    <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
+    <exclude domain="sharedpref" path="ai.flutterclaw.fc_native.xml" />
+    <exclude domain="file" path="flutterclaw/media" />
+    <exclude domain="file" path="flutterclaw/spill" />
+    <exclude domain="file" path="flutterclaw/cache" />
+    <exclude domain="file" path="sandbox" />
+</full-backup-content>

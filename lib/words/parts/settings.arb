@@ -1,0 +1,557 @@
+{
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the page with all settings"
+  },
+  "settingsAccounts": "Models and accounts",
+  "settingsAccountsCount": "{count, plural, =0{None} =1{1 account} other{{count} accounts}}",
+  "@settingsAccountsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsUsage": "Usage",
+  "@settingsUsage": {
+    "description": "What the models have consumed and cost"
+  },
+  "settingsMachines": "Machines",
+  "settingsMachinesCount": "{count, plural, =1{This phone} other{{count} machines}}",
+  "@settingsMachinesCount": {
+    "description": "Value of the row Machines",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsThisPhone": "This phone",
+  "settingsPhoneReady": "Ready",
+  "@settingsPhoneReady": {
+    "description": "State of the agents on this phone"
+  },
+  "settingsPhoneStarting": "Starting",
+  "settingsPhoneBroken": "Not working",
+  "settingsLending": "What agents can use",
+  "settingsLendingCount": "{count, plural, =1{1 other machine} other{{count} other machines}}",
+  "@settingsLendingCount": {
+    "description": "How many other machines may use this phone",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotifications": "Notifications",
+  "settingsOn": "On",
+  "@settingsOn": {
+    "description": "A switch or permission is on"
+  },
+  "settingsOff": "Off",
+  "settingsVoice": "Voice",
+  "settingsAppearance": "Appearance",
+  "settingsPrivacy": "Privacy",
+  "settingsStorage": "Storage and backup",
+  "settingsHelp": "Help",
+  "settingsAdvanced": "Advanced",
+  "settingsAbout": "About",
+  "settingsSystemDefault": "Automatic",
+  "@settingsSystemDefault": {
+    "description": "Follows what the phone does: voice, light or dark"
+  },
+  "settingsChanged": "{count, plural, =1{1 changed} other{{count} changed}}",
+  "@settingsChanged": {
+    "description": "How many advanced settings differ from the standard",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNoAccountTitle": "Add an AI account",
+  "settingsNoAccountText": "Agents on this phone can’t answer without one.",
+  "settingsAccountProblemTitle": "{name} needs attention",
+  "@settingsAccountProblemTitle": {
+    "description": "name is a company such as Anthropic",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAccountProblemText": "Its key or sign-in no longer works.",
+  "settingsBrokenTitle": "Agents on this phone aren’t working",
+  "settingsBrokenText": "Open This phone to see what happened.",
+  "settingsBrokenFullText": "The phone is out of storage.",
+  "settingsSignedOutTitle": "Sign in to {machine} again",
+  "@settingsSignedOutTitle": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSignedOutText": "Its chats stay readable until then.",
+  "settingsBlockedTitle": "{machine} needs attention",
+  "@settingsBlockedTitle": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBlockedText": "Open it to fix the connection.",
+  "settingsNoticesTitle": "Notifications are off",
+  "settingsNoticesText": "You won’t hear when a routine finishes or an agent needs you.",
+  "settingsLookLight": "Light",
+  "@settingsLookLight": {
+    "description": "Appearance with a light background"
+  },
+  "settingsLookDark": "Dark",
+  "@settingsLookDark": {
+    "description": "Appearance with a dark background"
+  },
+  "settingsNotifyAsk": "Let your agents reach you",
+  "settingsNotifyAskText": "Hear when an agent needs you, when an answer is ready and when a routine is done.",
+  "settingsNotifyAllow": "Turn on notifications",
+  "settingsNotifyDenied": "Notifications are off",
+  "settingsNotifyDeniedText": "Turn them on in the settings of your phone.",
+  "settingsNotifyOpenSettings": "Open settings",
+  "settingsNotifyOnRow": "Notifications",
+  "settingsNotifyManage": "Change in the settings of your phone",
+  "settingsNotifyAbout": "What you hear about",
+  "settingsNotifyNeedsYou": "Needs you",
+  "settingsNotifyNeedsYouText": "An agent waits for your answer",
+  "settingsNotifyReplies": "Replies",
+  "settingsNotifyRepliesText": "An answer is ready while you are away",
+  "settingsNotifyRoutines": "Routines",
+  "settingsNotifyRoutinesText": "The result of a routine",
+  "settingsNotifyProblems": "Problems",
+  "settingsNotifyProblemsText": "A sign-in ended or a routine failed",
+  "settingsNotifyContent": "What they show",
+  "settingsNotifyShowContent": "Show what agents say",
+  "settingsNotifyShowContentNote": "When off, a notification names the agent, but not what it says or asks.",
+  "settingsVoiceSample": "Hello. This is how I sound when I read an answer to you.",
+  "@settingsVoiceSample": {
+    "description": "Spoken aloud to try a voice"
+  },
+  "settingsVoicePlay": "Play a sample",
+  "settingsVoiceStop": "Stop",
+  "settingsVoiceSpeaking": "Speaking",
+  "@settingsVoiceSpeaking": {
+    "description": "Heading: how the app reads answers aloud"
+  },
+  "settingsVoiceVoice": "Voice",
+  "settingsVoiceSystem": "System voice",
+  "@settingsVoiceSystem": {
+    "description": "The voice the phone uses by itself"
+  },
+  "settingsVoiceSpeed": "Speed",
+  "settingsVoiceRate": "{rate}×",
+  "@settingsVoiceRate": {
+    "description": "Speed of the voice, such as 1.25×",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsVoiceReadNote": "For talking with an agent, and for messages you have read to you.",
+  "settingsVoiceListening": "Listening",
+  "@settingsVoiceListening": {
+    "description": "Heading: how the app understands speech"
+  },
+  "settingsVoiceLanguage": "Language you speak",
+  "settingsVoiceSameAsPhone": "Same as the phone",
+  "settingsVoiceCannot": "This phone can’t read aloud.",
+  "settingsLookTheme": "Theme",
+  "@settingsLookTheme": {
+    "description": "Heading above the choice of light or dark"
+  },
+  "settingsLookTextSize": "Text size follows the settings of your phone.",
+  "settingsLookWallpaper": "Colors from your wallpaper",
+  "settingsLookChats": "Chats",
+  "settingsLookThoughts": "Show the thinking of models",
+  "settingsLookThoughtsNote": "What a model considers before it answers, folded above the answer.",
+  "settingsLookHapticsApple": "Haptics",
+  "settingsLookHapticsAndroid": "Touch vibration",
+  "settingsLookReturnApple": "Return key sends",
+  "settingsLookReturnAndroid": "Enter key sends",
+  "settingsLookLanguage": "Language",
+  "settingsPrivacyHeadline": "Your agents work on your devices. Only the model is elsewhere.",
+  "settingsPrivacyWhere": "Where your data goes",
+  "settingsPrivacyPhone": "This phone",
+  "settingsPrivacyPhoneText": "Chats, memory and files are stored here. Keys are kept in the secure storage of the phone.",
+  "settingsPrivacyCompany": "The company of the model",
+  "settingsPrivacyCompanyNamed": "What you write and what agents read goes to {companies} to be answered.",
+  "@settingsPrivacyCompanyNamed": {
+    "description": "companies is one name or a list, such as Anthropic, OpenAI",
+    "placeholders": {
+      "companies": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrivacyCompanyUnnamed": "What you write and what agents read goes to the company whose model answers.",
+  "settingsPrivacySpeech": "What you say",
+  "settingsPrivacySpeechApple": "Speech becomes text in iOS. Apple may do that on its servers.",
+  "settingsPrivacySpeechAndroid": "Speech becomes text in the speech service of your phone, often Google’s. It may use its servers.",
+  "settingsPrivacyMachines": "Your machines",
+  "settingsPrivacyMachinesText": "Chats of another machine stay there. Its agents use this phone only if you allow it.",
+  "settingsPrivacyNoTracking": "FlutterClaw has no analytics and sends nothing to its makers.",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsPrivacyHideApple": "Hide in the App Switcher",
+  "settingsPrivacyHideAndroid": "Hide in recent apps",
+  "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyErase": "Delete everything",
+  "settingsPrivacyEraseNote": "Removes all agents, chats, files, keys and settings from this phone. Your other machines keep theirs.",
+  "settingsPrivacyEraseTitle": "Delete everything on this phone?",
+  "settingsPrivacyEraseText": "All agents, chats, memory, files, keys and settings. The app also signs out of your other machines, which keep everything.",
+  "settingsPrivacyEraseContinue": "Continue",
+  "settingsPrivacyEraseAgainTitle": "This can’t be undone",
+  "settingsPrivacyEraseAgainText": "If you might want any of it, make a backup first, under Storage and backup.",
+  "settingsStorageTotal": "Used by FlutterClaw",
+  "settingsStorageChats": "Chats and memory",
+  "settingsStorageFiles": "Files of agents",
+  "settingsStorageMedia": "Pictures and recordings",
+  "settingsStorageLinux": "Linux",
+  "settingsStorageTrash": "Trash",
+  "settingsStorageBackUp": "Back up",
+  "settingsStorageBackUpNote": "Chats, agents, settings and files in one file you can keep anywhere.",
+  "settingsStorageBringBack": "Bring back a backup",
+  "settingsStorageTrashEmpty": "The trash is empty",
+  "settingsStorageTrashNote": "Deleted agents, skills and files stay here for 30 days.",
+  "settingsStorageRestore": "Restore",
+  "settingsStorageRestored": "{name} is back",
+  "@settingsStorageRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageDeletedOn": "{kind} · deleted {date}, gone for good {gone}",
+  "@settingsStorageDeletedOn": {
+    "description": "kind such as Agent, date and gone are dates, such as 4 Mar and 13 Apr",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "gone": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageMoved": "What came from version 1",
+  "@settingsStorageMoved": {
+    "description": "Row and title: what was taken over from the old version of the app"
+  },
+  "settingsStorageKindAgent": "Agent",
+  "settingsStorageKindSkill": "Skill",
+  "settingsStorageKindFile": "File",
+  "settingsStorageEmptyTrash": "Empty trash",
+  "settingsStorageEmptyTrashTitle": "Empty the trash?",
+  "settingsStorageEmptyTrashText": "Everything in it is deleted for good. This frees {size}.",
+  "@settingsStorageEmptyTrashText": {
+    "description": "size such as 3 MB",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageOld": "Left over from version 1",
+  "settingsStorageOldNote": "Nothing uses it any more. Keep it only if you may go back to the old version.",
+  "settingsStorageOldDelete": "Delete old data",
+  "settingsStorageOldTitle": "Delete the data of version 1?",
+  "settingsStorageOldText": "{size} is freed. The old version of the app can’t read your data after this.",
+  "@settingsStorageOldText": {
+    "description": "size such as 42 MB",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStoragePassword": "Password (optional)",
+  "settingsStorageRepeatPassword": "Repeat password",
+  "settingsStoragePasswordMismatch": "The two don’t match.",
+  "settingsStoragePasswordNote": "Without a password the backup has no keys. With one, everything in it is encrypted, and nobody can open it without the password.",
+  "settingsStorageCreate": "Create backup",
+  "settingsStorageBackingUp": "Backing up · {percent}",
+  "@settingsStorageBackingUp": {
+    "description": "percent such as 40 %",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageBackupReady": "Your backup is ready",
+  "settingsStorageBackupKeep": "Keep it somewhere safe, away from this phone.",
+  "settingsStorageShare": "Share",
+  "settingsStorageSave": "Save to a file",
+  "settingsStorageSaved": "Backup saved",
+  "settingsStorageRestorePassword": "Password, if it has one",
+  "settingsStorageReplaces": "Agents, chats, files, keys and settings on this phone are replaced by those in the backup.",
+  "settingsStorageReplace": "Replace everything",
+  "settingsStorageRestoring": "Bringing back · {percent}",
+  "@settingsStorageRestoring": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageRestoreDone": "Backup brought back",
+  "settingsStorageRestoreDoneText": "Your agents work with it now.",
+  "settingsStorageWrongPassword": "That password doesn’t open this backup.",
+  "settingsStorageUnreadable": "This file can’t be read. Choose it from the files of your phone.",
+  "settingsUsageWeek": "7 days",
+  "settingsUsageMonth": "30 days",
+  "settingsUsageRange": "Period",
+  "settingsUsageTokens": "{tokens} in {days} days",
+  "@settingsUsageTokens": {
+    "description": "tokens such as 1.3M tokens",
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsUsageDay": "{day} · {tokens}",
+  "@settingsUsageDay": {
+    "description": "day such as 17 Mar, tokens such as 52K tokens",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUsageDayCost": "{day} · {tokens} · {cost}",
+  "@settingsUsageDayCost": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "tokens": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUsageChart": "Tokens per day",
+  "settingsUsageByAgent": "By agent",
+  "settingsUsageByModel": "By model",
+  "settingsUsageHere": "Only agents on this phone are counted.",
+  "settingsUsageLately": "{cost} in {days} days",
+  "@settingsUsageLately": {
+    "description": "cost such as $2.31",
+    "placeholders": { "cost": { "type": "String" }, "days": { "type": "int" } }
+  },
+  "settingsUsageEstimate": "Costs are estimates from public prices. The bill of the company may differ.",
+  "settingsUsageUnpriced": "Models without a known price are not in the cost.",
+  "settingsUsageEmpty": "Nothing used yet",
+  "settingsUsageEmptyText": "What your agents consume appears here.",
+  "settingsUsageDeletedAgent": "A deleted agent",
+  "settingsHelpQuestions": "Common questions",
+  "settingsHelpAnswerQ": "Why doesn’t my agent answer?",
+  "settingsHelpAnswerA": "An agent needs a connected AI account with credit, and a network. When something is wrong, the chat says what it is and offers to fix it. Check first that your account is connected.",
+  "settingsHelpAnswerDo": "Check accounts",
+  "settingsHelpComputerQ": "How do I use my agents from my computer?",
+  "settingsHelpComputerA": "Hermes and OpenClaw apps can connect to this phone over your network or a VPN such as Tailscale. Allow access from your network, then sign in from the computer and confirm it here. Nothing connects without your approval.",
+  "settingsHelpComputerDo": "Set up a computer",
+  "settingsHelpNoticeQ": "Why don’t I get notifications?",
+  "settingsHelpNoticeAndroid": "Notifications have to be allowed for the app, and each kind has its own switch in the settings of your phone. Battery saving can delay them. Agents that answer messages need the app to stay available.",
+  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. For agents that run all the time, connect a computer.",
+  "settingsHelpNoticeDo": "Check notifications",
+  "settingsHelpSeeQ": "What can agents see on this phone?",
+  "settingsHelpSeeA": "Only what you allow. Agents on this phone ask before they read your calendar or contacts, and the system asks for its own permission too. Agents on other machines get nothing until you lend them this phone.",
+  "settingsHelpSeeDo": "See what agents can use",
+  "settingsHelpCostQ": "What does it cost?",
+  "settingsHelpCostA": "FlutterClaw is free. The company of the model charges for what agents read and write, on the account you connected. Usage shows an estimate for each day.",
+  "settingsHelpCostDo": "See usage",
+  "settingsHelpMore": "Still stuck",
+  "settingsHelpReport": "Report a problem",
+  "settingsHelpLog": "What happened in the app",
+  "settingsReportText": "This is the log of the app. It has no keys and nothing that you or your agents wrote. Look through it before you share it.",
+  "settingsReportShare": "Share log",
+  "settingsReportIssue": "Open the issue tracker",
+  "settingsLogTitle": "Log",
+  "settingsLogAll": "All",
+  "settingsLogWarnings": "Warnings",
+  "settingsLogErrors": "Errors",
+  "settingsLogLevel": "Level",
+  "settingsLogEmpty": "Nothing has happened yet",
+  "settingsLogEmptyText": "What goes on inside the app appears here.",
+  "settingsLogNothing": "Nothing of this kind",
+  "settingsLogCopy": "Copy",
+  "settingsLogShare": "Share",
+  "settingsLogWarning": "Warning",
+  "@settingsLogWarning": {
+    "description": "Read by screen readers before a line of the log"
+  },
+  "settingsLogError": "Error",
+  "@settingsLogError": {
+    "description": "Read by screen readers before a line of the log"
+  },
+  "settingsAboutVersion": "Version {version} ({build})",
+  "@settingsAboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutLine": "Your agents, on this phone and wherever they live.",
+  "settingsAboutSource": "Source code",
+  "settingsAboutLicenses": "Licenses",
+  "settingsAboutThanks": "With thanks to",
+  "settingsAboutHermes": "Hermes Agent by Nous Research",
+  "settingsAboutOpenClaw": "OpenClaw",
+  "settingsAboutThanksNote": "FlutterClaw speaks their protocols, and borrows from both with gratitude.",
+  "settingsAdvancedNote": "Everything below has the names Hermes uses. Change only what you understand.",
+  "settingsAdvancedSearch": "Search settings",
+  "settingsAdvancedNone": "No setting matches",
+  "settingsAdvancedNoneText": "Try the name Hermes uses, such as gateway.port.",
+  "settingsAdvancedChanged": "{key} · changed",
+  "@settingsAdvancedChanged": {
+    "description": "key is the name of a setting, such as gateway.port",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAdvancedChangedOnly": "Changed",
+  "@settingsAdvancedChangedOnly": {
+    "description": "Below the name of a setting that differs from the standard"
+  },
+  "settingsAdvancedLooksLike": "It should look like {example}.",
+  "@settingsAdvancedLooksLike": {
+    "description": "example such as https://search.example.com",
+    "placeholders": { "example": { "type": "String" } }
+  },
+  "settingsAdvancedNotSet": "Not set",
+  "settingsAdvancedEmptyList": "None",
+  "settingsAdvancedDefault": "Standard: {value}",
+  "@settingsAdvancedDefault": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAdvancedReset": "Reset to standard",
+  "settingsAdvancedSave": "Save",
+  "settingsAdvancedListHint": "One per line",
+  "settingsAdvancedMapHint": "Written as JSON. Keys and tokens do not belong here.",
+  "settingsAdvancedSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "@settingsAdvancedSeconds": {
+    "description": "Value of a setting that is a time",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "settingsAdvancedNotJson": "This isn’t valid JSON. Is a bracket, a comma or a quotation mark missing?",
+  "settingsAdvancedEntries": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@settingsAdvancedEntries": {
+    "description": "Value of a setting that is a list with names",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "settingsAdvancedNotANumber": "Enter a number.",
+  "settingsAdvancedTooSmall": "At least {limit}.",
+  "@settingsAdvancedTooSmall": {
+    "description": "limit is a number",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAdvancedTooLarge": "At most {limit}.",
+  "@settingsAdvancedTooLarge": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAdvancedWrongForm": "Not in the expected form: {form}",
+  "@settingsAdvancedWrongForm": {
+    "description": "form says in English what is expected",
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAdvancedWrongFormPlain": "Not in the expected form.",
+  "settingsAdvancedListening": "Listening on {ports}.",
+  "@settingsAdvancedListening": {
+    "description": "ports is a list of numbers, such as 9120, 18789",
+    "placeholders": {
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAdvancedPortProblem": "Port {port}: {problem}",
+  "@settingsAdvancedPortProblem": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAdvancedLanTitle": "Allow your local network?",
+  "settingsAdvancedLanText": "Traffic on the local network is not encrypted. Clients always have to sign in. A VPN such as Tailscale protects it.",
+  "settingsAdvancedLanConfirm": "Allow",
+  "settingsAdvancedNoAskTitle": "Never ask?",
+  "settingsAdvancedNoAskText": "Agents then run commands, send messages and delete things without asking you. Buying something still needs your yes.",
+  "settingsAdvancedNoAskConfirm": "Never ask",
+  "settingsSetAgent": "Default agent",
+  "settingsSetAgentText": "Answers when no other agent was chosen.",
+  "settingsSetAsk": "When agents ask you",
+  "settingsSetAskText": "For all agents without a choice of their own.",
+  "settingsSetAskTime": "Time to answer",
+  "settingsSetAskTimeText": "So many seconds you have to answer an agent. After that it is a no.",
+  "settingsSetNotes": "Agents use their notes",
+  "settingsSetNotesText": "Every new chat begins with what the agent has written down.",
+  "settingsSetProfile": "Agents know you",
+  "settingsSetProfileText": "Every new chat begins with what the agent has learned about you.",
+  "settingsSetShorten": "Shorten long chats",
+  "settingsSetShortenText": "The agent sums up the older part before a chat gets too long for the model.",
+  "settingsSetHelper": "Model for small tasks",
+  "settingsSetHelperText": "Writes titles and summaries. A cheap one is good enough. Without it, the model of the agent does this.",
+  "settingsSetRoutines": "Run routines",
+  "settingsSetRoutinesText": "When off, no routine on this phone starts by itself.",
+  "settingsSetReach": "When agents can be reached",
+  "settingsSetReachText": "From messengers and from your other devices, while the app is not on the screen.",
+  "settingsSetReachAuto": "All the time once you use a messenger or let your network in",
+  "settingsSetReachOpen": "While the app is open",
+  "settingsSetReachCharging": "While the phone charges",
+  "settingsSetReachAlways": "All the time",
+  "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetSearch": "Web search",
+  "settingsSetSearchText": "Where agents search the web.",
+  "settingsSetSearchOwn": "Your own server. Enter its address as well",
+  "settingsSetSearxng": "Address of SearXNG",
+  "settingsSetSearxngText": "A search server of your own."
+}

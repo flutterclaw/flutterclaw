@@ -1,0 +1,857 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart' hide NoticeKind;
+import 'package:fc_client/testing.dart';
+import 'package:fc_core/fc_core.dart' show CancelToken, ManualClock;
+import 'package:fc_native/fc_native.dart'
+    show NoticeOpened, NoticeSpec, NoticeTopic, RunPhase, RunSpec;
+import 'package:fc_native/fc_native.dart' as native;
+import 'package:fc_native/testing.dart';
+import 'package:fc_phone/fc_phone.dart' show LendingStore;
+import 'package:fc_runtime/fc_runtime.dart' show HostNotice, NoticeKind;
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/navigation/place.dart';
+import 'package:flutterclaw/app/needs_you.dart';
+import 'package:flutterclaw/app/services/lending_desk.dart';
+import 'package:flutterclaw/app/services/notices.dart';
+import 'package:flutterclaw/app/state/preferences.dart';
+import 'package:flutterclaw/features/machines/notify.dart';
+import 'package:flutterclaw/host/notices/notice_center.dart';
+import 'package:flutterclaw/host/notices/notice_load.dart';
+import 'package:flutterclaw/host/work/lease_pool.dart';
+import 'package:flutterclaw/local/this_phone.dart' show AgentProfile;
+import 'package:flutterclaw/words/words.dart';
+
+/// The app in the background, with this phone and a computer.
+final class Office {
+  Office({Preferences? preferences, this.isAndroid = true, this.run = 'r1'})
+    : preferences = preferences ?? Preferences.inMemory() {
+    center = NoticeCenter(
+      phone,
+      isAndroid: isAndroid,
+      preferences: this.preferences,
+      words: () => words,
+      now: () => time,
+      phoneId: phoneMachineId,
+      run: run,
+      isForeground: () => isForeground,
+      hold: pool.hold,
+      openSettings: system.openSettings,
+      onStep: (step) => steps.add(step.step),
+    )..start();
+  }
+
+  final bool isAndroid;
+  final String run;
+  final Preferences preferences;
+  final phone = FakeNotices();
+  final system = FakeSystem();
+  late final pool = LeasePool(
+    system,
+    costsNothing: () => false,
+    wasJustTouched: () => false,
+    title: () => '',
+  );
+  late final NoticeCenter center;
+  final Words words = lookupWords(const Locale('en'));
+  DateTime time = DateTime(2026, 10, 5, 12);
+  bool isForeground = false;
+  final List<String> steps = [];
+
+  final here = FakeMachine(
+    id: phoneMachineId,
+    kind: MachineKind.phone,
+    name: 'Pixel 9',
+  );
+  final studio = FakeMachine();
+  late final fleet = FakeFleet([here, studio]);
+  final needs = LiveValue<List<Need>>(const []);
+  final agents = LiveValue<List<AgentProfile>>([
+    AgentProfile(
+      id: 'default',
+      name: 'Molty',
+      home: '/a',
+      workspace: '/a/w',
+      createdAt: DateTime(2026),
+      hue: 3,
+      isDefault: true,
+    ),
+  ]);
+  final LendingDesk lending = () {
+    final store = LendingStore.memory(clock: ManualClock(DateTime(2026)));
+    return LendingDesk(book: store.book, history: store.history);
+  }();
+  StreamSubscription<Object?>? _asks;
+
+  void attach() {
+    void collect(List<Ask> asks) =>
+        needs.value = [for (final ask in asks) AskNeed(ask)];
+    _asks = fleet.asks.changes.listen(collect);
+    collect(fleet.asks.value);
+    center.attach(
+      fleet: fleet,
+      phoneAgents: agents,
+      needs: needs,
+      lending: lending,
+    );
+  }
+
+  set isOpen(bool value) {
+    isForeground = value;
+    center.foregroundChanged();
+  }
+
+  Map<String, NoticeSpec> get shown => phone.shown;
+
+  Future<void> close() async {
+    await _asks?.cancel();
+    await center.close();
+    await pool.close();
+  }
+}
+
+ApprovalAsk approval(
+  FakeMachine machine, {
+  String id = '7',
+  String action = 'git push origin main',
+  String? diff,
+  DateTime? expiresAt,
+  List<ApprovalChoice> choices = const [
+    ApprovalChoice.once,
+    ApprovalChoice.always,
+    ApprovalChoice.deny,
+  ],
+}) => ApprovalAsk(
+  id: id,
+  chat: ChatRef(machineId: machine.id, agentId: 'default', chatId: 'c1'),
+  subject: ApprovalSubject.command,
+  action: action,
+  diff: diff,
+  expiresAt: expiresAt,
+  choices: choices,
+);
+
+QuestionAsk question(FakeMachine machine, Question question) => QuestionAsk(
+  id: '8',
+  chat: ChatRef(machineId: machine.id, agentId: 'default', chatId: 'c1'),
+  questions: [question],
+);
+
+const prompt = HostNotice(
+  kind: NoticeKind.approval,
+  id: 'prompt:7',
+  agentId: 'default',
+  sessionId: 'c1',
+  promptId: '7',
+  title: 'Molty',
+  body: 'git push origin…',
+);
+
+const reply = HostNotice(
+  kind: NoticeKind.reply,
+  id: 'reply:c1',
+  agentId: 'default',
+  sessionId: 'c1',
+  title: 'Molty',
+  body: 'It is done.',
+);
+
+/// A test that turns the clock. Everything has to be made and closed inside of
+/// it to follow that clock.
+void timed(
+  String name,
+  Future<void> Function(WidgetTester tester, Office office) body,
+) => testWidgets(name, (tester) async {
+  final office = Office();
+  await body(tester, office);
+  unawaited(office.close());
+  await tester.pump(const Duration(seconds: 1));
+});
+
+void main() {
+  late Office office;
+  setUp(() => office = Office());
+  tearDown(() => office.close());
+
+  List<String> buttons(NoticeSpec notice) => [
+    for (final button in notice.buttons) button.id,
+  ];
+
+  group('a request', () {
+    test('has one notification, however often it arrives', () async {
+      office.center.show(prompt);
+      await pumpEventQueue();
+      final early = office.shown.values.single;
+      expect(early.id, 'ask:phone:7');
+      expect(early.topic, NoticeTopic.approvals);
+      expect(early.isSilent, isFalse);
+      // Cut off, so nobody can say yes to it.
+      expect(early.buttons, isEmpty);
+
+      office.here.addAsk(approval(office.here));
+      office.attach();
+      await pumpEventQueue();
+      final whole = office.shown.values.single;
+      expect(whole.id, early.id);
+      expect(whole.title, 'Molty wants to run a command');
+      expect(whole.body, 'git push origin main');
+      expect(whole.isSilent, isTrue);
+      expect(buttons(whole), ['allow', 'deny']);
+      expect(whole.buttons.first.needsUnlock, isTrue);
+      expect(whole.buttons.last.needsUnlock, isFalse);
+      expect(whole.hiddenText, isNot(contains('git')));
+      expect(office.phone.badge, 1);
+    });
+
+    test('goes away when it was answered elsewhere', () async {
+      office.attach();
+      final ask = approval(office.studio);
+      office.studio.addAsk(ask);
+      await pumpEventQueue();
+      expect(office.shown['ask:studio:7']!.body, contains('On Studio Mac'));
+      office.studio.removeAsk(ask);
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+      expect(office.phone.badge, 0);
+    });
+
+    test('that the agent took back does not return', () async {
+      office
+        ..attach()
+        ..here.addAsk(approval(office.here));
+      office.center.show(prompt);
+      await pumpEventQueue();
+      expect(office.shown, hasLength(1));
+      office.center.dismiss('prompt:7');
+      office.agents.value = [...office.agents.value];
+      office.center.wordsChanged();
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+
+    test('that is settled does not come back in its first words', () async {
+      final ask = approval(office.here);
+      office
+        ..attach()
+        ..here.addAsk(ask);
+      office.center.show(prompt);
+      await pumpEventQueue();
+      office.here.removeAsk(ask);
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+
+    test('of a machine that is to be quiet says nothing', () async {
+      final wish = notifiesAbout(office.preferences, office.studio.id)
+        ..value = false;
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+      wish.value = true;
+      office.center.wordsChanged();
+      await pumpEventQueue();
+      expect(office.shown, contains('ask:studio:7'));
+    });
+
+    test('is not shown while the app is open, and quietly after', () async {
+      office
+        ..isOpen = true
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      office.center
+        ..show(prompt)
+        ..show(reply);
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+      expect(office.phone.badge, 1);
+      office.isOpen = false;
+      await pumpEventQueue();
+      expect(office.shown.keys, {'ask:studio:7', 'ask:phone:7'});
+      expect(office.shown.values.every((n) => n.isSilent), isTrue);
+      office.isOpen = true;
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+
+    test('can only be allowed when all of it can be read', () async {
+      office.attach();
+      for (final ask in [
+        approval(office.studio, action: 'x' * 401),
+        approval(office.studio, action: 'x\n' * 9),
+        approval(office.studio, diff: '+a'),
+        approval(office.studio, action: ''),
+        approval(office.studio, choices: const [ApprovalChoice.deny]),
+      ]) {
+        office.studio.asks.value = [ask];
+        await pumpEventQueue();
+        expect(buttons(office.shown.values.single), ['deny']);
+      }
+    });
+
+    test('says nothing on a phone that must not', () async {
+      office.preferences.flag('settings.lockScreenContent', or: true).value =
+          false;
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect('${notice.title} ${notice.body}', isNot(contains('git')));
+      expect('${notice.title} ${notice.body}', isNot(contains('command')));
+      expect(buttons(notice), ['deny']);
+    });
+
+    test('ends with the time the machine waits', () async {
+      office
+        ..attach()
+        ..studio.addAsk(
+          approval(
+            office.studio,
+            expiresAt: office.time.add(const Duration(minutes: 5)),
+          ),
+        );
+      await pumpEventQueue();
+      expect(office.shown.values.single.expiresInSeconds, 300);
+      office.studio.asks.value = [
+        approval(
+          office.studio,
+          expiresAt: office.time.subtract(const Duration(seconds: 1)),
+        ),
+      ];
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+
+    test('of an earlier process is removed', () async {
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio))
+        ..here.addAsk(approval(office.here));
+      await pumpEventQueue();
+      final next = Office(preferences: office.preferences, run: 'r2');
+      addTearDown(next.close);
+      next.phone.shown.addAll(office.shown);
+      next.attach();
+      await pumpEventQueue();
+      // The computer may still wait.
+      expect(next.shown.keys, {'ask:studio:7'});
+      next.isOpen = true;
+      await pumpEventQueue();
+      expect(next.shown, isEmpty);
+    });
+
+    test('of another machine to this phone can be refused', () async {
+      office.attach();
+      final answer = office.lending.ask(
+        const LendingRequest(
+          borrower: Borrower('studio', 'default'),
+          action: LentAction.locate,
+        ),
+        CancelToken(),
+      );
+      office.needs.value = [
+        for (final open in office.lending.requests.value) LendingNeed(open),
+      ];
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect(notice.title, 'Molty on Studio Mac');
+      office.phone.press(notice.id, 'deny');
+      expect(await answer, LendingAnswer.refuse);
+    });
+  });
+
+  group('an answer', () {
+    test('reaches the machine once', () async {
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      office.phone.press(notice.id, 'allow');
+      office.phone.shown[notice.id] = notice;
+      office.phone.press(notice.id, 'allow');
+      await pumpEventQueue();
+      expect(office.studio.calls, ['decide once']);
+      expect(office.shown, isEmpty);
+      expect(office.system.leases, isEmpty);
+    });
+
+    timed('given while nobody ran waits for the app', (tester, office) async {
+      final ask = approval(office.studio);
+      office.phone.shown['ask:studio:7'] = NoticeSpec(
+        id: 'ask:studio:7',
+        topic: NoticeTopic.approvals,
+        title: '',
+        body: '',
+        hiddenText: '',
+        buttons: const [],
+        payload: const NoticeLoad(
+          place: NoticeLoad.inbox,
+          machineId: 'studio',
+          askId: '7',
+        ).encode(),
+        isSilent: false,
+        atMillis: 0,
+      );
+      office.phone.press('ask:studio:7', 'deny');
+      await tester.pump();
+      expect(office.system.leases, hasLength(1));
+      office.studio.link.value = const LinkResting();
+      office.attach();
+      await tester.pump(const Duration(seconds: 2));
+      expect(office.studio.calls, ['retry']);
+      office.studio.link.value = const LinkUp();
+      await tester.pump(const Duration(seconds: 1));
+      office.studio.addAsk(ask);
+      await tester.pump(const Duration(seconds: 1));
+      expect(office.studio.calls, ['retry', 'decide deny']);
+      expect(office.shown, isEmpty);
+      expect(office.system.leases, isEmpty);
+    });
+
+    timed('that comes too late says so', (tester, office) async {
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      await tester.pump();
+      final notice = office.shown.values.single;
+      office.studio.asks.value = const [];
+      office.phone.shown[notice.id] = notice;
+      office.phone.press(notice.id, 'allow');
+      await tester.pump(const Duration(seconds: 5));
+      expect(office.studio.calls, isEmpty);
+      expect(office.shown.values.single.isSilent, isTrue);
+      expect(
+        office.shown.values.single.body,
+        contains('already been answered'),
+      );
+      expect(office.system.leases, isEmpty);
+      office.isOpen = true;
+      await tester.pump();
+      expect(office.shown, isEmpty);
+    });
+
+    timed('that does not arrive brings the request back', (
+      tester,
+      office,
+    ) async {
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio))
+        ..studio.link.value = const LinkResting();
+      await tester.pump();
+      office.phone.press('ask:studio:7', 'allow');
+      await tester.pump(const Duration(seconds: 21));
+      expect(office.shown.keys, {'ask:studio:7', 'trouble:ask:studio:7'});
+      expect(
+        office.shown['trouble:ask:studio:7']!.body,
+        contains('Studio Mac'),
+      );
+      office
+        ..studio.link.value = const LinkUp()
+        ..studio.nextTrouble = const Trouble(TroubleKind.timeout);
+      office.phone.press('ask:studio:7', 'allow');
+      await tester.pump(const Duration(seconds: 1));
+      expect(office.shown, contains('ask:studio:7'));
+      office.phone.press('ask:studio:7', 'allow');
+      await tester.pump(const Duration(seconds: 1));
+      expect(office.studio.calls.last, 'decide once');
+      expect(office.shown, isNot(contains('ask:studio:7')));
+    });
+
+    test('to a question is a choice or text', () async {
+      office
+        ..attach()
+        ..studio.addAsk(
+          question(
+            office.studio,
+            const Question(
+              id: 'q',
+              text: 'Which one?',
+              choices: [
+                QuestionChoice(value: 'Red'),
+                QuestionChoice(value: 'Blue'),
+              ],
+            ),
+          ),
+        );
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect(notice.topic, NoticeTopic.questions);
+      expect(buttons(notice), ['choice:0', 'choice:1', 'reply']);
+      expect(notice.buttons.every((b) => b.needsUnlock), isTrue);
+      office.phone.press(notice.id, 'choice:1');
+      await pumpEventQueue();
+      expect(office.studio.calls, ['answer']);
+      expect(office.shown, isEmpty);
+    });
+
+    test('to a secret question is only given in the app', () async {
+      office
+        ..attach()
+        ..studio.addAsk(
+          question(
+            office.studio,
+            const Question(id: 'q', text: 'Password?', isSecret: true),
+          ),
+        );
+      await pumpEventQueue();
+      expect(office.shown.values.single.buttons, isEmpty);
+    });
+  });
+
+  group('a pressed button', () {
+    test('is confirmed when the answer is on its way', () async {
+      final chat = office.here.addChat(chatId: 'c1');
+      office.center.show(reply);
+      await pumpEventQueue();
+      office.phone.press('reply:c1', 'reply', text: 'Hi');
+      await pumpEventQueue();
+      // The app is not there yet, and may never be.
+      expect(office.phone.unconfirmed, hasLength(1));
+      // The native side can give it again, and it is still one answer.
+      office.phone.giveAgain();
+      office.attach();
+      await pumpEventQueue();
+      expect(chat.sent.single.text, 'Hi');
+      expect(office.phone.unconfirmed, isEmpty);
+    });
+
+    test('waits for the next process when this one ends', () async {
+      final first = Office();
+      first.center.show(prompt);
+      await pumpEventQueue();
+      first.phone.press(first.shown.keys.single, 'allow');
+      await pumpEventQueue();
+      await first.close();
+      expect(first.phone.unconfirmed, hasLength(1));
+    });
+
+    timed('is dealt with when the user knows it failed', (
+      tester,
+      office,
+    ) async {
+      office.here.link.value = const LinkNoNetwork();
+      office
+        ..attach()
+        ..center.show(prompt);
+      await tester.pump();
+      office.phone.press(office.shown.keys.single, 'allow');
+      await tester.pump(const Duration(seconds: 21));
+      expect(office.shown, isNotEmpty);
+      expect(office.phone.unconfirmed, isEmpty);
+    });
+
+    test('that comes twice is one', () async {
+      final ask = approval(office.here);
+      office.here.asks.value = [ask];
+      office
+        ..attach()
+        ..center.show(prompt);
+      await pumpEventQueue();
+      final id = office.shown.keys.single;
+      final notice = office.shown.values.single;
+      office.phone.press(id, 'allow');
+      office.phone.shown[id] = notice;
+      office.phone.press(id, 'allow');
+      await pumpEventQueue();
+      expect(office.phone.unconfirmed, isEmpty);
+    });
+  });
+
+  group('a message', () {
+    test('of an agent here leads to its chat and can be answered', () async {
+      final chat = office.here.addChat(chatId: 'c1');
+      office
+        ..attach()
+        ..center.show(reply);
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect(notice.topic, NoticeTopic.replies);
+      expect(notice.body, 'It is done.');
+      office.phone.press(notice.id, 'reply', text: ' And now? ');
+      await pumpEventQueue();
+      expect(chat.sent.single.text, 'And now?');
+      office.phone.shown['x'] = notice;
+      final places = office.center.opened.first;
+      office.phone.open('x');
+      expect((await places).trailOf(Destination.chats), [ChatSpot(chat.ref)]);
+      expect(office.shown, isEmpty);
+    });
+
+    test('is removed when its chat was read', () async {
+      office.center.show(reply);
+      await pumpEventQueue();
+      office.center.dismiss('reply:c1');
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+
+    test('goes away with all others of a chat that is opened', () async {
+      final chat = office.here.addChat(chatId: 'c1').ref;
+      office
+        ..attach()
+        ..center.show(reply);
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      // An earlier process has left this one, and nobody here knows its name.
+      office.shown['old'] = NoticeSpec(
+        id: 'old',
+        topic: NoticeTopic.replies,
+        title: '',
+        body: '',
+        hiddenText: '',
+        threadId: notice.threadId,
+        buttons: const [],
+        payload: '',
+        isSilent: false,
+        atMillis: 0,
+      );
+      office.center.chatOpened(
+        const ChatRef(machineId: 'x', agentId: 'default', chatId: 'c1'),
+      );
+      await pumpEventQueue();
+      expect(office.shown, hasLength(2));
+      office.center.chatOpened(chat);
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+      // The same words can come again.
+      office.center.show(reply);
+      await pumpEventQueue();
+      expect(office.shown, hasLength(1));
+    });
+
+    timed('that cannot be sent now says so', (tester, office) async {
+      office.here
+        ..addChat(chatId: 'c1')
+        ..link.value = const LinkNoNetwork();
+      office
+        ..attach()
+        ..center.show(reply);
+      await tester.pump();
+      office.phone.press('reply:c1', 'reply', text: 'Hi');
+      await tester.pump(const Duration(seconds: 21));
+      expect(office.shown.keys, ['trouble:reply:c1']);
+    });
+
+    test('about a routine leads to it when it has failed', () async {
+      office.center.show(
+        const HostNotice(
+          kind: NoticeKind.failure,
+          id: 'cron-42',
+          agentId: 'default',
+          title: 'Morning news',
+          body: 'No account',
+        ),
+      );
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect(notice.topic, NoticeTopic.status);
+      final place = NoticeLoad.decode(notice.payload).place;
+      expect(place.trailOf(Destination.routines), [
+        const RoutineSpot(phoneMachineId, '42'),
+      ]);
+    });
+
+    test('of another machine comes when the user was waiting', () async {
+      final waited = office.studio.addChat(chatId: 'a')
+        ..update(isRunning: true);
+      final other = office.studio.addChat(chatId: 'b');
+      office
+        ..isForeground = true
+        ..attach()
+        ..isOpen = false;
+      await pumpEventQueue();
+      other.update(isRunning: true);
+      await pumpEventQueue();
+      for (final chat in [waited, other]) {
+        chat
+          ..isUnread = true
+          ..update(isRunning: false);
+      }
+      await pumpEventQueue();
+      expect(office.shown.keys, ['reply:studio:default:a']);
+      waited
+        ..isUnread = false
+        ..update();
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+  });
+
+  test('a load from another version opens the inbox', () {
+    for (final text in ['', '{', '[]', '{"to":7}', '{"chat":["a"]}']) {
+      final load = NoticeLoad.decode(text);
+      expect(load.place.destination, Destination.inbox);
+      expect(load.chat, isNull);
+    }
+  });
+
+  group('the settings', () {
+    test('name the topics, and again in another language', () async {
+      await pumpEventQueue();
+      expect(office.phone.topics, hasLength(NoticeTopic.values.length));
+      expect(office.phone.topics.map((t) => t.name).toSet(), hasLength(5));
+      office.phone.topics = const [];
+      office.center.wordsChanged();
+      await pumpEventQueue();
+      expect(office.phone.topics, isNotEmpty);
+    });
+
+    test('know the permission and ask for it once', () async {
+      office.phone.allowed = native.NoticePermission.notDetermined;
+      final notices = office.center.permission;
+      await notices.refresh();
+      expect(notices.permission.value, NoticePermission.notAsked);
+      office.phone.answer = native.NoticePermission.denied;
+      expect(await notices.ask(), NoticePermission.denied);
+      expect(notices.permission.value, NoticePermission.denied);
+      // Nothing breaks, and it is shown when there is a chance again.
+      office.center.show(reply);
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+      office.phone.allowed = native.NoticePermission.granted;
+      office.center.show(reply);
+      await pumpEventQueue();
+      expect(office.shown, hasLength(1));
+    });
+
+    test('a topic is off when one of its switches is', () async {
+      final notices = office.center.permission;
+      office.phone.silenced.add(NoticeTopic.questions);
+      expect(await notices.isOff(NoticeSubject.needsYou), isTrue);
+      expect(await notices.isOff(NoticeSubject.replies), isFalse);
+    });
+  });
+
+  group('work in progress', () {
+    void work(FakeChat chat, String tool, {bool isRunning = true}) => chat.put(
+      Work(
+        id: 'w',
+        isRunning: isRunning,
+        entries: [ToolStep(id: 't', tool: tool, state: StepState.running)],
+      ),
+    );
+
+    timed('is shown when the user has left, and can be stopped', (
+      tester,
+      office,
+    ) async {
+      final chat = office.here.addChat(
+        chatId: 'c1',
+        items: [const UserMessage(id: 'u', text: 'Plan my week')],
+      );
+      office
+        ..isForeground = true
+        ..attach()
+        ..center.busyChanged(isBusy: true);
+      chat.update(isRunning: true);
+      work(chat, 'web_search');
+      await tester.pump(const Duration(seconds: 10));
+      expect(office.phone.runs, isEmpty);
+      office.isOpen = false;
+      await tester.pump(const Duration(seconds: 1));
+      final run = office.phone.runs.values.single;
+      expect(run.title, 'Plan my week');
+      expect(run.step, isNotEmpty);
+      expect(run.phase, RunPhase.working);
+      expect(run.buttons.single.id, 'stop');
+      office.phone.press(run.id, 'stop');
+      await tester.pump(const Duration(seconds: 1));
+      expect(chat.calls, contains('stop'));
+      chat.update(isRunning: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(office.phone.runs, isEmpty);
+      expect(office.phone.endedRuns.values.single.phase, RunPhase.done);
+    });
+
+    timed('waits for the user, and hides its content', (tester, office) async {
+      final chat = office.here.addChat(chatId: 'c1')..update(isRunning: true);
+      office.preferences.flag('settings.lockScreenContent', or: true).value =
+          false;
+      office
+        ..attach()
+        ..center.busyChanged(isBusy: true);
+      await tester.pump(const Duration(seconds: 2));
+      office.here.addAsk(approval(office.here));
+      // An agent that waits gives its lease back.
+      office.center.busyChanged(isBusy: false);
+      await tester.pump(const Duration(seconds: 2));
+      final run = office.phone.runs.values.single;
+      expect(run.phase, RunPhase.needsYou);
+      expect('${run.title} ${run.step}', isNot(contains('command')));
+      chat.update(isRunning: false);
+      await tester.pump(const Duration(seconds: 2));
+      expect(office.phone.runs, isEmpty);
+    });
+
+    timed('starts on iOS while the app is open', (tester, office) async {
+      final ios = Office(isAndroid: false)..isForeground = true;
+      final chat = ios.here.addChat(chatId: 'c1')..update(isRunning: true);
+      ios
+        ..attach()
+        ..center.busyChanged(isBusy: true);
+      await tester.pump(const Duration(seconds: 3));
+      expect(ios.phone.runs, isEmpty);
+      await tester.pump(const Duration(seconds: 2));
+      final first = ios.phone.runs.values.single.id;
+      ios.phone.hideRun(first);
+      work(chat, 'web_search');
+      await tester.pump(const Duration(seconds: 9));
+      expect(ios.phone.runs, isEmpty);
+      chat.update(isRunning: false);
+      await tester.pump();
+      ios.time = ios.time.add(const Duration(minutes: 1));
+      chat.update(isRunning: true, runningSince: ios.time);
+      await tester.pump(const Duration(seconds: 5));
+      expect(ios.phone.runs.values.single.id, isNot(first));
+      unawaited(ios.close());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    test('of a process that was killed is removed', () async {
+      final next = Office();
+      addTearDown(next.close);
+      expect(next.phone.runs, isA<Map<String, RunSpec>>());
+      next.phone.runs['old'] = _anyRun;
+      await pumpEventQueue();
+      expect(next.phone.runs, isEmpty);
+    });
+  });
+
+  test('the last tap waits for the app', () async {
+    office.phone.shown['a'] = _tap(NoticeLoad.inbox);
+    office.phone.open('a');
+    await pumpEventQueue();
+    expect((await office.center.opened.first).destination, Destination.inbox);
+    expect(NoticeOpened(id: '', payload: ''), isNotNull);
+  });
+}
+
+NoticeSpec _tap(Place place) => NoticeSpec(
+  id: 'a',
+  topic: NoticeTopic.status,
+  title: '',
+  body: '',
+  hiddenText: '',
+  buttons: const [],
+  payload: NoticeLoad(place: place).encode(),
+  isSilent: false,
+  atMillis: 0,
+);
+
+final _anyRun = RunSpec(
+  id: 'old',
+  agent: native.NoticeAgent(id: 'a', name: 'A', color: 0),
+  orbColors: const [0, 0, 0],
+  title: '',
+  step: '',
+  phase: RunPhase.working,
+  startedAtMillis: 0,
+  buttons: const [],
+  payload: '',
+  tint: native.NoticeTint(light: 0, dark: 0),
+);

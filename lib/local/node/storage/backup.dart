@@ -1,0 +1,306 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:path/path.dart' as p;
+
+import '../../api/storage.dart';
+import '../../this_phone.dart' show Trouble, TroubleKind;
+import '../phone_files.dart';
+import 'byte_reader.dart';
+import 'sealing.dart';
+import 'tar.dart';
+import 'trash.dart' show trashName;
+
+// A backup is an archive with `backup.json`, which says what it is,
+// `secrets.json` if it is encrypted, and the data below `home/`.
+
+const int _format = 1;
+const String _about = 'backup.json';
+const String _secrets = 'secrets.json';
+
+/// What a backup has of the data directory. Left out is who may connect, which
+/// belongs to the phone, what can be downloaded again, and the trash.
+const Set<String> _kept = {'config.json', 'agents', 'media'};
+const String _database = 'state.db';
+
+/// Writes the backup. [PhoneFiles.snapshot] has a complete copy of the database.
+///
+/// The file gets its name when it is complete.
+Future<void> Function(void Function(StorageProgress progress) tell)
+writingBackup({
+  required PhoneFiles files,
+  required String target,
+  required String version,
+  required DateTime at,
+  String? password,
+  Map<String, String>? secrets,
+}) => (tell) async {
+  final sources = [
+    TarSource.file('home/$_database', p.join(files.snapshot, _database)),
+    ..._filesOf(files.home),
+  ];
+  final total = sources.fold(0, (sum, source) => sum + _sizeOf(source));
+  final progress = _Progress(total, tell);
+  final archive = writeTar([
+    TarSource.bytes(
+      _about,
+      _json({
+        'format': _format,
+        'app': version,
+        'made_at': at.toUtc().toIso8601String(),
+      }),
+    ),
+    if (secrets != null && password != null)
+      TarSource.bytes(_secrets, _json(secrets)),
+    ...sources,
+  ], onBytes: progress.add);
+  final packed = archive.transform(gzip.encoder);
+  final partial = File('$target.part');
+  final out = partial.openWrite();
+  try {
+    await out.addStream(
+      password == null ? packed : seal(packed, password: password),
+    );
+  } finally {
+    await out.close();
+  }
+  partial.renameSync(target);
+  tell(StorageProgress(1, path: target));
+};
+
+Uint8List _json(Object value) => utf8.encode(jsonEncode(value));
+
+int _sizeOf(TarSource source) {
+  final stat = File(source.path!).statSync();
+  return stat.type == FileSystemEntityType.file ? stat.size : 0;
+}
+
+/// Links are left out: they could lead anywhere on the other phone.
+Iterable<TarSource> _filesOf(String home) sync* {
+  Iterable<TarSource> visit(FileSystemEntity entry) sync* {
+    final name = p.basename(entry.path);
+    // What is half written.
+    if (name == trashName || name == '.incoming') return;
+    if (entry is Directory) {
+      for (final child in entry.listSync(followLinks: false)) {
+        yield* visit(child);
+      }
+    } else if (entry is File) {
+      final path = p.split(p.relative(entry.path, from: home));
+      yield TarSource.file(p.posix.joinAll(['home', ...path]), entry.path);
+    }
+  }
+
+  for (final entry in Directory(home).listSync(followLinks: false)) {
+    if (_kept.contains(p.basename(entry.path))) yield* visit(entry);
+  }
+}
+
+/// Tells of every hundredth. The last one is for a file that is complete.
+final class _Progress {
+  _Progress(this._total, this._tell);
+
+  final int _total;
+  final void Function(StorageProgress progress) _tell;
+  int _bytes = 0;
+  int _hundredths = -1;
+
+  void add(int bytes) {
+    _bytes += bytes;
+    final now = _total == 0 ? 0 : (_bytes * 100 ~/ _total).clamp(0, 99);
+    if (now <= _hundredths) return;
+    _hundredths = now;
+    _tell(StorageProgress(now / 100));
+  }
+}
+
+/// A step of [unpackingBackup].
+sealed class Unpacking {
+  const Unpacking();
+}
+
+final class UnpackingGoesOn extends Unpacking {
+  const UnpackingGoesOn(this.done);
+
+  final double done;
+}
+
+/// Everything is in [PhoneFiles.incoming].
+final class Unpacked extends Unpacking {
+  const Unpacked(this.secrets);
+
+  /// Null when the backup has none.
+  final Map<String, String>? secrets;
+}
+
+/// Checks the backup at [path] and unpacks it into [PhoneFiles.incoming].
+Future<void> Function(void Function(Unpacking step) tell) unpackingBackup({
+  required PhoneFiles files,
+  required String path,
+  required String version,
+  String? password,
+}) => (tell) async {
+  final length = File(path).lengthSync();
+  final progress = _Progress(
+    length,
+    (step) => tell(UnpackingGoesOn(step.done)),
+  );
+  final incoming = Directory(files.incoming);
+  if (incoming.existsSync()) incoming.deleteSync(recursive: true);
+  incoming.createSync(recursive: true);
+  try {
+    final unpacked = await _unpack(
+      ByteReader(await _contentOf(path, password, progress.add)),
+      incoming.path,
+      version,
+    );
+    tell(unpacked);
+  } on Object catch (error, stack) {
+    incoming.deleteSync(recursive: true);
+    Error.throwWithStackTrace(_explained(error), stack);
+  }
+};
+
+Object _explained(Object error) => switch (error) {
+  WrongPassword() => const Trouble(
+    TroubleKind.rejected,
+    detail: 'The password does not open this backup.',
+  ),
+  NewerSeal() => _tooNew,
+  // Dart reports broken gzip data as one of these.
+  FormatException() ||
+  FileSystemException(osError: null) ||
+  ArgumentError() => const Trouble(
+    TroubleKind.broken,
+    detail: 'The file is damaged or is not a backup of FlutterClaw.',
+  ),
+  _ => error,
+};
+
+const Trouble _tooNew = Trouble(
+  TroubleKind.appTooOld,
+  detail: 'A newer version of the app has made this backup.',
+);
+
+/// The archive, decrypted if need be and still packed.
+Future<Stream<List<int>>> _contentOf(
+  String path,
+  String? password,
+  void Function(int bytes) onBytes,
+) async {
+  final start = await ByteReader(File(path).openRead(0, 8)).takeUpTo(8);
+  final bytes = File(path).openRead().map((chunk) {
+    onBytes(chunk.length);
+    return chunk;
+  });
+  if (!isSealed(start)) {
+    return bytes.transform(gzip.decoder);
+  }
+  if (password == null || password.isEmpty) {
+    throw const Trouble(
+      TroubleKind.rejected,
+      detail: 'This backup needs its password.',
+    );
+  }
+  return unseal(ByteReader(bytes), password: password).transform(gzip.decoder);
+}
+
+Future<Unpacked> _unpack(ByteReader input, String into, String version) async {
+  var isKnown = false;
+  Map<String, String>? secrets;
+  try {
+    await for (final entry in readTar(input)) {
+      if (!isKnown) {
+        // It comes first, before anything is written.
+        if (entry.name != _about) throw const FormatException('Not a backup');
+        _checkAbout(await _small(entry), version);
+        isKnown = true;
+      } else if (entry.name == _secrets) {
+        final all = _object(await _small(entry));
+        secrets = {
+          for (final MapEntry(:key, :value) in all.entries)
+            if (value is String) key: value,
+        };
+      } else if (_placeOf(entry.name) case final place?) {
+        await _write(entry, p.join(into, place));
+      } else {
+        await entry.chunks.drain<void>();
+      }
+    }
+  } finally {
+    await input.close();
+  }
+  if (!isKnown || !File(p.join(into, _database)).existsSync()) {
+    throw const FormatException('Something is missing');
+  }
+  return Unpacked(secrets);
+}
+
+/// Path below the data directory. Null for what does not belong there, such as
+/// a list of who may connect that somebody has added.
+String? _placeOf(String name) {
+  final parts = p.posix.split(name);
+  if (parts.length < 2 || parts.first != 'home') return null;
+  final isPlain = parts.every(
+    (part) => part != '.' && part != '..' && part.isNotEmpty,
+  );
+  if (!isPlain || name.contains('\u0000') || p.posix.isAbsolute(name)) {
+    throw const FormatException('A name leads outside');
+  }
+  final top = parts[1];
+  final isOurs = parts.length == 2
+      ? top == _database || top == 'config.json'
+      : _kept.contains(top) && top != 'config.json';
+  return isOurs ? p.joinAll(parts.skip(1)) : null;
+}
+
+/// On disk when it completes: the directory gets its final name later, and that
+/// must not survive a sudden end while its files do not.
+Future<void> _write(TarEntry entry, String path) async {
+  await Directory(p.dirname(path)).create(recursive: true);
+  final file = await File(path).open(mode: FileMode.writeOnly);
+  try {
+    await for (final chunk in entry.chunks) {
+      await file.writeFrom(chunk);
+    }
+    await file.flush();
+  } finally {
+    await file.close();
+  }
+}
+
+Future<Uint8List> _small(TarEntry entry) async {
+  if (entry.length > 8 << 20) throw const FormatException('It is too long');
+  final bytes = BytesBuilder();
+  await entry.chunks.forEach(bytes.add);
+  return bytes.takeBytes();
+}
+
+JsonMap _object(Uint8List bytes) =>
+    tryDecodeJsonObject(utf8.decode(bytes)) ??
+    (throw const FormatException('Not JSON'));
+
+/// An older app cannot read the database of a newer one.
+void _checkAbout(Uint8List bytes, String version) {
+  final about = _object(bytes);
+  if (about.requireInt('format') > _format ||
+      _isNewer(about.str('app') ?? '', version)) {
+    throw _tooNew;
+  }
+}
+
+bool _isNewer(String a, String b) {
+  List<int> numbers(String version) => [
+    for (final part in version.split(RegExp('[+-]')).first.split('.'))
+      int.tryParse(part) ?? 0,
+  ];
+  final (left, right) = (numbers(a), numbers(b));
+  for (var i = 0; i < left.length; i++) {
+    final other = i < right.length ? right[i] : 0;
+    if (left[i] != other) return left[i] > other;
+  }
+  return false;
+}

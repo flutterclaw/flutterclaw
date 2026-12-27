@@ -1,0 +1,164 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_daemon/fc_daemon.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import 'support.dart';
+
+/// The server of somebody who runs Signal at home, or something else that gives
+/// [answers] by path.
+Future<Uri> _serve(Map<String, Object?> answers) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(() => server.close(force: true));
+  server.listen((request) {
+    final answer = answers[request.uri.path];
+    // A receiving connection waits for messages, of which there are none.
+    if (request.uri.path.startsWith('/v1/receive')) return;
+    request.response
+      ..statusCode = answer == null ? 404 : 200
+      ..headers.contentType = ContentType.json
+      ..write(jsonEncode(answer ?? {'error': 'Not found'}));
+    unawaited(request.response.close());
+  });
+  return Uri.parse('http://127.0.0.1:${server.port}');
+}
+
+const String _number = '+34600000000';
+
+Future<Uri> _signal() => _serve({
+  '/v1/about': {
+    'mode': 'normal',
+    'versions': ['v1', 'v2'],
+    'version': '0.98',
+  },
+  '/v1/accounts': [_number],
+});
+
+void main() {
+  test('Signal is checked, connected and removed', () async {
+    final test = await TestPhone.start();
+    var channels = test.now.channels;
+    ChannelView signal(Channels channels) =>
+        channels.all.value.firstWhere((channel) => channel.id == 'signal');
+    final address = await _signal();
+
+    await expectLater(
+      channels.save(
+        'signal',
+        settings: {'url': '$address', 'number': '+4999999999'},
+      ),
+      throwsTrouble(TroubleKind.rejected),
+    );
+    expect(signal(channels).isConfigured, isFalse, reason: 'nothing is kept');
+
+    final view = await channels.save(
+      'signal',
+      settings: {'url': '$address', 'number': _number},
+      secrets: {'login': 'ana:top-secret'},
+    );
+    expect((view.isConfigured, view.isEnabled), (true, true));
+    expect(signal(channels).isConfigured, isTrue);
+    expect(
+      '${await channels.settingsOf('signal')}',
+      isNot(contains('top-secret')),
+    );
+    await channels.setEnabled('signal', enabled: false);
+    expect(signal(channels).isEnabled, isFalse);
+
+    // Two people have written.
+    await test.now.there(_strangers);
+    await test.reopen();
+    channels = test.now.channels;
+    expect(signal(channels).isConfigured, isTrue);
+    expect(channels.requests.value.map((r) => r.senderName), ['Bea', 'Carl']);
+    await channels.decide('1', allow: true);
+    await channels.decide('2', allow: false);
+    expect(channels.requests.value, isEmpty);
+    expect(
+      await channels.settingsOf('signal'),
+      containsPair('allow_from', ['+341']),
+    );
+
+    await test.now.there(_strangers);
+    await test.reopen();
+    channels = test.now.channels;
+    await channels.remove('signal');
+    expect(signal(channels).isConfigured, isFalse);
+    expect(signal(channels).accountName, isNull);
+    expect(channels.requests.value, isEmpty);
+    expect(await channels.settingsOf('signal'), isEmpty);
+    expect(
+      File('${test.root.path}/keychain').readAsStringSync(),
+      isNot(contains('top-secret')),
+    );
+    await test.reopen();
+    expect(signal(test.now.channels).isConfigured, isFalse);
+    expect(test.now.channels.requests.value, isEmpty);
+  });
+
+  test('a channel that somebody else changes', () async {
+    final test = await TestPhone.start();
+    final channels = test.now.channels;
+    final change = next(
+      channels.all,
+      (all) => all.firstWhere((c) => c.id == 'slack').isEnabled,
+    );
+    await test.now.there(_enableSlack);
+    await change;
+  });
+
+  test('skills are found and installed from the hub', () async {
+    final hub = await _serve({
+      '/api/v1/search': {
+        'results': [
+          {'slug': 'tides', 'ownerHandle': 'ana', 'displayName': 'Tides'},
+        ],
+      },
+    });
+    final test = await TestPhone.start(
+      config: {
+        'skills': {'hub_url': '$hub'},
+      },
+    );
+    final agents = test.now.agents;
+    final found = await agents.findSkills('moon');
+    expect(found.single.reference, '@ana/tides');
+    // It was taken down meanwhile.
+    await expectLater(
+      agents.installSkill(test.now.agent.id, found.single),
+      throwsA(isA<Trouble>()),
+    );
+  });
+}
+
+Future<void> _enableSlack(LocalNode node) => node.runtime.config.patch({
+  'channels': {
+    'slack': {'enabled': true},
+  },
+});
+
+/// As the channel notes them itself. It reads them when it starts.
+void _strangers(LocalNode node) => node.runtime.storage.write(
+  'channels.signal.requests',
+  jsonEncode({
+    'waiting': [
+      for (final (id, sender, name) in [
+        ('1', '+341', 'Bea'),
+        ('2', '+342', 'Carl'),
+      ])
+        {
+          'id': id,
+          'sender': sender,
+          'name': name,
+          'code': 'ABCDEF',
+          'group': false,
+          'preview': 'Hi',
+          'created_at': DateTime.now().millisecondsSinceEpoch - 1000,
+          'chat': sender,
+        },
+    ],
+  }),
+);

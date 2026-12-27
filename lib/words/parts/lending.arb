@@ -1,0 +1,236 @@
+{
+  "lendingTitle": "What agents can use",
+  "lendingThisPhone": "This phone",
+  "@lendingThisPhone": {
+    "description": "One of two tabs: the agents on this phone, or those on other machines"
+  },
+  "lendingOthers": "Other machines",
+  "lendingWho": "Whose agents",
+  "lendingOwnHeader": "Agents on this phone",
+  "lendingOwnNote": "An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts on its own.",
+  "lendingAllowed": "Allowed",
+  "@lendingAllowed": {
+    "description": "Permission the system has given"
+  },
+  "lendingLimited": "Limited",
+  "@lendingLimited": {
+    "description": "The system allows only a part, such as some photos"
+  },
+  "lendingDenied": "Not allowed",
+  "lendingNotAsked": "Not asked yet",
+  "lendingDeniedText": "Change it in the settings of your phone.",
+  "lendingSystemSettings": "Open the settings of the phone",
+  "lendingLend": "Lend this phone",
+  "@lendingLend": {
+    "description": "A switch: agents of another machine may use this phone"
+  },
+  "lendingLendTo": "Let agents on {machine} use this phone",
+  "@lendingLendTo": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingNotLent": "Nothing of this phone is offered to {machine}.",
+  "@lendingNotLent": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingLentNote": "Its agents ask you each time, except to show a notification or to see battery, network and storage. You can change that for each thing.",
+  "lendingLentNoteHermes": "Its agents ask you each time. You can change that for each thing.",
+  "@lendingLentNoteHermes": {
+    "description": "Below the switch that lends this phone to a machine with Hermes"
+  },
+  "lendingEveryAgent": "All its agents",
+  "@lendingEveryAgent": {
+    "description": "A row that stands for every agent of an OpenClaw machine"
+  },
+  "lendingNobodyText": "Connect a Hermes or OpenClaw machine, and decide here what its agents may use on this phone.",
+  "lendingAddMachine": "Connect a machine",
+  "lendingHistory": "History",
+  "lendingSummaryNothing": "Nothing",
+  "lendingSummaryAsks": "Only after asking you",
+  "lendingSummaryOn": "{count, plural, =1{1 thing without asking} other{{count} things without asking}}",
+  "@lendingSummaryOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lendingSummaryBoth": "After asking · {count} without",
+  "@lendingSummaryBoth": {
+    "description": "count is a number of things",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lendingToEvery": "{program} doesn’t say which of its agents asks. What you choose here holds for all of them.",
+  "@lendingToEvery": {
+    "placeholders": {
+      "program": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingToUsesNote": "What is off isn’t even offered.",
+  "lendingLacksHermes": "More can’t be lent to Hermes, such as the camera or photos: it has no tools for them.",
+  "@lendingLacksHermes": {
+    "description": "Below the list of what an agent on a Hermes machine can use"
+  },
+  "lendingLacksOpenClaw": "Health and alarms can’t be lent to OpenClaw. It blocks some things, such as the camera, until they are allowed on the machine.",
+  "@lendingLacksOpenClaw": {
+    "description": "Below the list of what the agents of an OpenClaw machine can use"
+  },
+  "lendingPluginMissing": "{machine} lacks the plugin through which agents reach calendar, contacts and the like. Until you add it, they can’t use them.",
+  "@lendingPluginMissing": {
+    "description": "Warning on the pages about lending. The commands to type on the machine follow",
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingToGone": "This machine is no longer connected",
+  "lendingLookAndChange": "See: {look} · Change: {change}",
+  "@lendingLookAndChange": {
+    "description": "look and change are Off, Ask or On",
+    "placeholders": {
+      "look": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingLook": "See",
+  "@lendingLook": {
+    "description": "Looking at something without changing it"
+  },
+  "lendingChange": "Change",
+  "@lendingChange": {
+    "description": "Adding or changing something"
+  },
+  "lendingUse": "Access",
+  "lendingRunShell": "Commands",
+  "lendingAccessOffText": "It isn’t even offered.",
+  "lendingAccessAskText": "You decide each time.",
+  "lendingAccessOnText": "This happens without asking you.",
+  "lendingReset": "Reset to standard",
+  "lendingResetDone": "Back to the standard",
+  "lendingDid": "What happened",
+  "@lendingDid": {
+    "description": "Above the latest things that an agent did with this phone"
+  },
+  "lendingDidNothing": "Nothing yet",
+  "lendingShowAll": "Show all",
+  "lendingAllowTitle": "Allow access to {ability}?",
+  "@lendingAllowTitle": {
+    "description": "ability such as Calendar",
+    "placeholders": {
+      "ability": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingAllowText": "{system} asks you next whether FlutterClaw may use it.",
+  "@lendingAllowText": {
+    "description": "system is iOS or Android",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingContinue": "Continue",
+  "lendingOnTitle": "Never ask for {ability}?",
+  "@lendingOnTitle": {
+    "description": "ability such as Linux",
+    "placeholders": {
+      "ability": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingOnShellText": "{agent} can then run any command in the Linux of this phone, read and delete its files, and you won’t be asked.",
+  "@lendingOnShellText": {
+    "description": "agent is a name",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingOnScreenText": "{agent} can then see and tap what other apps show, and you won’t be asked.",
+  "@lendingOnScreenText": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingOnConfirm": "Never ask",
+  "lendingSystemBlocks": "The system doesn’t allow FlutterClaw to use this yet.",
+  "lendingSystemAllow": "Allow",
+  "lendingPrecise": "Precise location",
+  "lendingPreciseNote": "Off shares only the area, within a few kilometers.",
+  "lendingCalendars": "Calendars",
+  "lendingAllCalendars": "All calendars",
+  "lendingContactsNote": "Names, phone numbers and e-mail addresses.",
+  "lendingHealthHeader": "What it may see and add",
+  "lendingHealthNone": "Nothing until you choose.",
+  "lendingMetric": "{metric, select, weight{Weight} body_fat{Body fat} dietary_energy{Food energy} protein{Protein} carbohydrates{Carbohydrates} fat{Fat} sugar{Sugar} fiber{Fiber} sodium{Sodium} caffeine{Caffeine} water{Water} mindful_minutes{Mindful minutes} steps{Steps} walking_running_distance{Walking and running distance} cycling_distance{Cycling distance} flights_climbed{Flights climbed} active_energy{Active energy} resting_energy{Resting energy} exercise_minutes{Exercise minutes} stand_minutes{Stand minutes} heart_rate{Heart rate} resting_heart_rate{Resting heart rate} walking_heart_rate{Walking heart rate} heart_rate_variability{Heart rate variability} vo2_max{Cardio fitness} respiratory_rate{Breathing rate} blood_oxygen{Blood oxygen} blood_pressure{Blood pressure} blood_glucose{Blood sugar} wrist_temperature{Wrist temperature} lean_body_mass{Lean body mass} body_mass_index{Body mass index} height{Height} sleep{Sleep} workouts{Workouts} other{{metric}}}",
+  "@lendingMetric": {
+    "description": "A kind of health data",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingHistoryAll": "All",
+  "@lendingHistoryAll": {
+    "description": "Every agent"
+  },
+  "lendingHistoryRefused": "Not allowed",
+  "lendingHistoryUnanswered": "No answer",
+  "lendingHistoryFailed": "Failed",
+  "lendingHistoryLine": "{who} · {time}",
+  "@lendingHistoryLine": {
+    "description": "who such as Vera on Studio Mac",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingHistoryProblem": "{line} · {problem}",
+  "@lendingHistoryProblem": {
+    "description": "Something that failed. line: “Vera on Studio Mac · 9:41”, problem: what the phone reported, in English",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "lendingHistoryClear": "Clear",
+  "lendingHistoryClearTitle": "Clear the history?",
+  "lendingHistoryClearText": "The list of what agents did is deleted. What they are allowed to do stays.",
+  "lendingHistoryClearConfirm": "Clear history",
+  "lendingHistoryEmpty": "Nothing yet",
+  "lendingHistoryEmptyText": "When an agent on another machine uses this phone, it is listed here for 90 days.",
+  "lendingHistoryEarlier": "Show earlier"
+}

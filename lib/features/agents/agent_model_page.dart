@@ -1,0 +1,363 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/attempt.dart';
+import '../../app/parts/model_sheet.dart';
+import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
+import '../../words/words.dart';
+import 'parts/changes.dart';
+import 'parts/efforts.dart';
+import 'parts/known_agent.dart';
+import 'parts/model_names.dart';
+
+/// The model an agent uses.
+class AgentModelPage extends StatelessWidget {
+  const AgentModelPage({
+    required this.machineId,
+    required this.agentId,
+    super.key,
+  });
+
+  final String machineId;
+  final String agentId;
+
+  @override
+  Widget build(BuildContext context) => OfAgent.own(
+    machineId: machineId,
+    agentId: agentId,
+    builder: (context, own) => _ModelView(own),
+  );
+}
+
+class _ModelView extends StatefulWidget {
+  const _ModelView(this.own);
+
+  final OwnAgent own;
+
+  @override
+  State<_ModelView> createState() => _ModelViewState();
+}
+
+class _ModelViewState extends State<_ModelView> with Acting {
+  static const double _fewestSteps = 10;
+  static const double _mostSteps = 200;
+
+  /// While the slider moves.
+  double? _steps;
+
+  AgentProfile get _profile => widget.own.profile;
+  Machine get _machine => widget.own.agent.machine;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_machine.models.refresh(agentId: _profile.id));
+  }
+
+  Future<bool> _change(
+    Object key,
+    AgentProfile Function(AgentProfile agent) edit,
+  ) => act(() => widget.own.home.change(_profile.id, edit), key: key);
+
+  void _chooseModel() => unawaited(
+    showModelSheet(
+      context,
+      machine: _machine,
+      modelId: _profile.model?.toString(),
+      agentId: _profile.id,
+      onModel: (option) {
+        final model = ModelRef.tryParse(option.id);
+        if (model == null) return;
+        _change('model', (agent) {
+          final efforts = effortsOf(option);
+          return agent.copyWith(
+            model: model,
+            // Another model may not know how to think that hard.
+            effort: efforts.contains(agent.effort) ? agent.effort : null,
+            fallbacks: [...agent.fallbacks]..remove(model),
+          );
+        });
+      },
+    ),
+  );
+
+  void _addFallback() => unawaited(
+    showModelSheet(
+      context,
+      machine: _machine,
+      modelId: '',
+      agentId: _profile.id,
+      onModel: (option) {
+        final model = ModelRef.tryParse(option.id);
+        if (model == null) return;
+        final first = _profile.model?.toString();
+        if (option.id == (first ?? _machine.models.menu.value.defaultId)) {
+          return showFcNotice(context, context.words.agentsFallbackSame);
+        }
+        _change(
+          'fallbacks',
+          (agent) => agent.copyWith(
+            fallbacks: [...agent.fallbacks.where((m) => m != model), model],
+          ),
+        );
+      },
+    ),
+  );
+
+  void _moveFallback(ModelRef model, int by) => unawaited(
+    _change('fallbacks', (agent) {
+      final all = [...agent.fallbacks];
+      final from = all.indexOf(model);
+      if (from < 0) return agent;
+      all
+        ..removeAt(from)
+        ..insert((from + by).clamp(0, all.length), model);
+      return agent.copyWith(fallbacks: all);
+    }),
+  );
+
+  Future<void> _removeFallback(ModelRef model) async {
+    final index = _profile.fallbacks.indexOf(model);
+    final last = lastingContext(context);
+    final OwnAgent(:home, :profile) = widget.own;
+    final words = context.words;
+    final isDone = await _change(
+      'fallbacks',
+      (agent) => agent.copyWith(
+        fallbacks: [...agent.fallbacks.where((other) => other != model)],
+      ),
+    );
+    if (!isDone || !mounted) return;
+    showFcNotice(
+      context,
+      words.agentsFallbackRemoved,
+      action: words.appUndo,
+      // The page may be closed by then.
+      onAction: () => attempt(
+        last,
+        () => home.change(profile.id, (agent) {
+          final all = [...agent.fallbacks];
+          if (all.contains(model)) return agent;
+          return agent.copyWith(
+            fallbacks: all..insert(math.min(index, all.length), model),
+          );
+        }),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final menu = _machine.models.menu.watch(context);
+    if (menu.options.isEmpty) {
+      return FcPage(
+        title: words.agentsModel,
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: FcEmpty(
+              icon: FcIcon.model,
+              title: words.pickModelEmpty,
+              text: words.agentsModelNoAccount(_profile.name),
+              action: words.pickModelAccounts,
+              onAction: () => context.cover(const AddAccountCover()),
+            ),
+          ),
+        ],
+      );
+    }
+    final own = _profile.model?.toString();
+    final used = menu.options
+        .where((option) => option.id == (own ?? menu.defaultId))
+        .firstOrNull;
+    final usual = modelName(context, _machine, null);
+    final efforts = effortsOf(used);
+    final steps = _steps ?? _profile.maxTurns.toDouble();
+    return FcPage(
+      title: words.agentsModel,
+      grouped: true,
+      slivers: [
+        SliverList.list(
+          children: [
+            FcSection(
+              footer: words.agentsModelMore,
+              children: [
+                FcCheckRow.single(
+                  title: words.agentsModelShared,
+                  subtitle: usual,
+                  selected: own == null,
+                  onTap: () =>
+                      _change('model', (agent) => agent.copyWith(model: null)),
+                ),
+                FcCheckRow.single(
+                  title: words.agentsModelOwn,
+                  subtitle: own == null
+                      ? words.agentsModelOwnMore
+                      : modelName(context, _machine, own),
+                  selected: own != null,
+                  onTap: _chooseModel,
+                ),
+              ],
+            ),
+            FcSection(
+              header: words.agentsFallbacks,
+              footer: _profile.fallbacks.isEmpty
+                  ? words.agentsFallbacksNone(_profile.name)
+                  : words.agentsFallbacksMore,
+              children: [
+                for (final (index, model) in _profile.fallbacks.indexed)
+                  _Fallback(
+                    key: ValueKey(model),
+                    position: index + 1,
+                    name: modelName(context, _machine, '$model')!,
+                    onUp: index == 0 ? null : () => _moveFallback(model, -1),
+                    onDown: index == _profile.fallbacks.length - 1
+                        ? null
+                        : () => _moveFallback(model, 1),
+                    onRemove: () => _removeFallback(model),
+                  ),
+                FcButtonRow(
+                  label: words.agentsFallbackAdd,
+                  icon: FcIcon.add,
+                  busy: isBusy('fallbacks'),
+                  onPressed: _addFallback,
+                ),
+              ],
+            ),
+            if (efforts.isNotEmpty)
+              FcSection(
+                header: words.pickEffort,
+                children: [
+                  FcCheckRow.single(
+                    title: words.agentsEffortAuto,
+                    subtitle: words.agentsEffortAutoMore,
+                    selected: _profile.effort == null,
+                    onTap: () => _change(
+                      'effort',
+                      (agent) => agent.copyWith(effort: null),
+                    ),
+                  ),
+                  for (final effort in efforts)
+                    FcCheckRow.single(
+                      title: words.effort(effort.name),
+                      subtitle: words.aboutEffort(effort),
+                      selected: _profile.effort == effort,
+                      onTap: () => _change(
+                        'effort',
+                        (agent) => agent.copyWith(effort: effort),
+                      ),
+                    ),
+                ],
+              ),
+            FcSection(
+              header: words.agentsSteps,
+              footer: words.agentsStepsMore,
+              children: [
+                FcRowSurface(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        words.agentsStepsCount(steps.round()),
+                        style: context.type.body,
+                      ),
+                      FcSlider(
+                        label: words.agentsSteps,
+                        value: steps.clamp(_fewestSteps, _mostSteps),
+                        min: _fewestSteps,
+                        max: _mostSteps,
+                        divisions: (_mostSteps - _fewestSteps) ~/ 10,
+                        format: (value) =>
+                            words.agentsStepsCount(value.round()),
+                        onChanged: (value) => setState(() => _steps = value),
+                        onChangeEnd: (value) async {
+                          await _change(
+                            'steps',
+                            (agent) => agent.copyWith(maxTurns: value.round()),
+                          );
+                          if (mounted) setState(() => _steps = null);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// A model that takes over. Its place is said by a number, and changed by a menu
+/// that everybody can reach.
+class _Fallback extends StatelessWidget {
+  const _Fallback({
+    required this.position,
+    required this.name,
+    required this.onUp,
+    required this.onDown,
+    required this.onRemove,
+    super.key,
+  });
+
+  final int position;
+  final String name;
+
+  /// Null at the ends of the list.
+  final VoidCallback? onUp;
+  final VoidCallback? onDown;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final remove = FcAction(
+      label: words.appRemove,
+      icon: FcIcon.delete,
+      destructive: true,
+      section: 1,
+      onSelected: onRemove,
+    );
+    return FcSwipe(
+      trailing: [remove],
+      child: FcRow(
+        leading: Text(
+          words.number(position),
+          style: context.type.headline.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
+        title: name,
+        trailing: FcIconButton(
+          icon: FcIcon.more,
+          label: words.agentsFallbackChange(name),
+          onPressed: null,
+          menu: [
+            if (onUp != null)
+              FcAction(
+                label: words.agentsFallbackUp,
+                icon: FcIcon.moveUp,
+                onSelected: onUp,
+              ),
+            if (onDown != null)
+              FcAction(
+                label: words.agentsFallbackDown,
+                icon: FcIcon.down,
+                onSelected: onDown,
+              ),
+            remove,
+          ],
+        ),
+      ),
+    );
+  }
+}

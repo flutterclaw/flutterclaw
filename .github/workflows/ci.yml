@@ -15,28 +15,49 @@ concurrency:
 
 jobs:
   packages:
-    name: Dart packages
+    name: "Packages: ${{ matrix.group.name }}"
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: protocols and models
+            packages: fc_core fc_llm fc_hermes fc_openclaw
+          - name: runtime
+            packages: fc_runtime fc_daemon
+          - name: gateway and channels
+            packages: fc_gateway fc_channels
+          - name: client and phone
+            packages: fc_client fc_phone
+          - name: design and native
+            packages: fc_design fc_native
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
-      - run: dart run tool/check_packages.dart
+      - run: dart run tool/check_packages.dart ${{ matrix.group.packages }}
 
   app:
-    name: App analysis and tests
+    name: App
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
-      - run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib test
+      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: flutter analyze --no-pub --fatal-infos lib test tool
+      - run: dart run tool/words.dart --check
+      - run: dart run tool/reference.dart --check
       - run: flutter test --no-pub
 
   android:
-    name: Android build
+    name: "Android: ${{ matrix.flavor }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [play, full]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -51,17 +72,56 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
-      - run: flutter build apk --debug --no-pub --target-platform android-arm64
+      - run: flutter build apk --debug --no-pub --flavor ${{ matrix.flavor }} --target-platform android-arm64
+      - run: scripts/ci/check-apk.sh build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-debug.apk ${{ matrix.flavor }}
       - uses: actions/upload-artifact@v7
         with:
-          name: flutterclaw-android-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: flutterclaw-android-${{ matrix.flavor }}-debug
+          path: build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-debug.apk
+          retention-days: 7
+
+  android-tests:
+    name: "Android: Kotlin tests, lint and sandbox"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      FC_SANDBOX_CACHE: ${{ github.workspace }}/../sandbox-cache
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: ./.github/actions/setup-flutter
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-tests-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-tests-${{ runner.os }}-
+      # Writes android/local.properties, which Gradle needs to find Flutter.
+      - run: flutter build apk --config-only --no-pub --flavor full
+      - run: >-
+          ./gradlew --console=plain
+          :fc_native:testDebugUnitTest :app:testFullDebugUnitTest
+          :fc_native:lintDebug :app:lintPlayDebug :app:lintFullDebug
+        working-directory: android
+      - run: scripts/ci/sandbox-conformance.sh
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: android-test-reports
+          path: |
+            build/*/reports
+            build/*/test-results
+          if-no-files-found: ignore
           retention-days: 7
 
   ios:
-    name: iOS build
+    name: iOS build and tests
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - run: |
@@ -70,6 +130,30 @@ jobs:
           ls -d /Applications/Xcode*.app
       - uses: ./.github/actions/setup-flutter
       - run: flutter build ios --simulator --debug --no-codesign --no-pub
+      - name: Pick an iPhone with the newest iOS
+        run: |
+          xcrun simctl list devices available iPhone --json | python3 -c '
+          import json, re, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          newest = max(
+              (name for name in runtimes if ".iOS-" in name and runtimes[name]),
+              key=lambda name: [int(part) for part in re.findall(r"\d+", name)],
+          )
+          print("SIMULATOR=" + runtimes[newest][0]["udid"])
+          ' >> "$GITHUB_ENV"
+      - name: Native unit and UI tests
+        run: |
+          xcodebuild test -quiet \
+            -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug \
+            -destination "id=$SIMULATOR" \
+            -resultBundlePath build/ios-tests.xcresult
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-test-results
+          path: build/ios-tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: always()
         with:

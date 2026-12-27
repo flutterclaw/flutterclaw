@@ -1,0 +1,562 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/services.dart' show SystemChannels;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'channels_world.dart';
+
+// Built here, so that no file holds something that looks like a real secret.
+final _telegram = '${'1' * 9}:${'A' * 35}';
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  TestApp app,
+  Place at, {
+  Size size = const Size(393, 2400),
+}) => app.pump(
+  tester,
+  at: at,
+  look: FcLook(
+    DesignLanguage.glass,
+    size: size,
+    padding: const EdgeInsets.only(top: 59, bottom: 34),
+  ),
+);
+
+Finder get _connect => find.widgetWithText(FcButton, words.channelsConnect);
+
+bool _canConnect(WidgetTester tester) =>
+    tester.widget<FcButton>(_connect).onPressed != null;
+
+void main() {
+  group('the list', () {
+    testWidgets('shows who waits, what is connected and what can be', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      await _open(tester, app, channelsList);
+      expect(find.text(words.channelsPersonWaits('Ben')), findsOneWidget);
+      expect(find.textContaining('@molty_bot'), findsOneWidget);
+      expect(find.textContaining(words.channelsAttention), findsOneWidget);
+      expect(find.text(words.channelsAboutDiscord), findsOneWidget);
+      expect(find.text(words.channelsBackgroundIos), findsOneWidget);
+    });
+
+    testWidgets('WhatsApp leads to the machines', (tester) async {
+      final app = channelsApp();
+      await _open(tester, app, channelsList);
+      await _tap(tester, find.text('WhatsApp'));
+      expect(
+        app.navigator.place.covers.single.trail.last,
+        const MachinesSpot(),
+      );
+    });
+
+    testWidgets('Android is sent to the settings of this phone', (
+      tester,
+    ) async {
+      final app = channelsApp(isAndroid: true);
+      await _open(tester, app, channelsList);
+      await _tap(tester, find.text(words.channelsBackgroundSetUp));
+      expect(
+        app.navigator.place.covers.single.trail.last,
+        const ThisPhoneSpot(),
+      );
+    });
+  });
+
+  group('connecting', () {
+    Place at(String id) => channelPlace(id);
+
+    TestApp fresh() {
+      final app = channelsApp();
+      app.thisPhone.channels.put(
+        const ChannelView(
+          id: 'telegram',
+          name: 'Telegram',
+          isConfigured: false,
+          isEnabled: false,
+          state: 'off',
+        ),
+      );
+      return app;
+    }
+
+    testWidgets('Telegram: BotFather, then the token', (tester) async {
+      final app = fresh();
+      await _open(tester, app, at('telegram'));
+      await _tap(tester, find.text(words.channelsOpenBotFather));
+      expect(app.outside.calls, ['open https://t.me/BotFather']);
+      expect(_canConnect(tester), isFalse);
+      await tester.enterText(find.byType(EditableText), 'nonsense');
+      await tester.pumpAndSettle();
+      expect(find.text(words.channelsNotTelegramToken), findsOneWidget);
+      expect(_canConnect(tester), isFalse);
+      await tester.enterText(find.byType(EditableText), 'Token: $_telegram');
+      await tester.pumpAndSettle();
+      await tester.tap(_connect);
+      await tester.tap(_connect);
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls.where((call) => call.startsWith('save')), [
+        'save telegram ',
+      ]);
+      expect(find.text(words.channelsWho), findsOneWidget);
+    });
+
+    testWidgets('a switch is saved as the word the messenger wants', (
+      tester,
+    ) async {
+      final app = fresh();
+      await _open(tester, app, at('telegram'));
+      await tester.enterText(find.byType(EditableText), _telegram);
+      await _tap(tester, find.text(words.channelsRemoveWebhook));
+      await _tap(tester, _connect);
+      expect(app.thisPhone.channels.settings['telegram'], {
+        'remove_webhook': 'yes',
+      });
+    });
+
+    testWidgets('a refusal says what helps, and never repeats the token', (
+      tester,
+    ) async {
+      final app = fresh();
+      await _open(tester, app, at('telegram'));
+      await tester.enterText(find.byType(EditableText), _telegram);
+      await tester.pumpAndSettle();
+      app.thisPhone.nextTrouble = const Trouble(
+        TroubleKind.rejected,
+        detail: 'Telegram rejected the bot token. Copy it again.',
+      );
+      await _tap(tester, _connect);
+      expect(find.text(words.channelsRefusedTelegramToken), findsOneWidget);
+      app.thisPhone.nextTrouble = Trouble(
+        TroubleKind.rejected,
+        detail: 'Odd answer to $_telegram',
+      );
+      await _tap(tester, _connect);
+      expect(
+        find.text(words.channelsDetails('Odd answer to …')),
+        findsOneWidget,
+      );
+      app.thisPhone.nextTrouble = const Trouble(
+        TroubleKind.notReady,
+        detail: 'Telegram is unreachable',
+      );
+      await _tap(tester, _connect);
+      expect(find.text(words.channelsCantReach('Telegram')), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        _telegram,
+      );
+    });
+
+    testWidgets('Discord: the invite link appears with the token', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      await _open(tester, app, at('discord'));
+      expect(find.text(words.channelsDiscordIntent), findsOneWidget);
+      expect(find.text(words.channelsAddToServer), findsNothing);
+      final id = base64Url.encode(utf8.encode('123456789012345678'));
+      await tester.enterText(find.byType(EditableText), '$id.ab.cd');
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text(words.channelsAddToServer));
+      expect(
+        app.outside.calls.single,
+        contains('client_id=123456789012345678'),
+      );
+      await _tap(tester, _connect);
+      // Still offered after connecting, when it is needed.
+      expect(find.text(words.channelsAddToServer), findsOneWidget);
+    });
+
+    testWidgets('Slack: the manifest is copied, two tokens are asked', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.put(
+        const ChannelView(
+          id: 'slack',
+          name: 'Slack',
+          isConfigured: false,
+          isEnabled: false,
+          state: 'off',
+        ),
+      );
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      await _open(tester, app, at('slack'));
+      await _tap(tester, find.text(words.channelsCopyManifest));
+      expect(copied.single, contains('socket_mode_enabled'));
+      await tester.enterText(
+        find.byType(EditableText).at(0),
+        'xoxb-${'1' * 12}',
+      );
+      await tester.pumpAndSettle();
+      expect(_canConnect(tester), isFalse);
+      await tester.enterText(
+        find.byType(EditableText).at(1),
+        'xapp-${'1' * 12}',
+      );
+      await tester.pumpAndSettle();
+      expect(_canConnect(tester), isTrue);
+    });
+
+    testWidgets('Signal: an address, a number and perhaps a sign-in', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      await _open(tester, app, at('signal'));
+      await tester.enterText(
+        find.byType(EditableText).at(0),
+        '192.168.1.10:8080',
+      );
+      await tester.enterText(
+        find.byType(EditableText).at(1),
+        '+34 600 000 000',
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, _connect);
+      expect(app.thisPhone.channels.settings['signal'], {
+        'url': 'http://192.168.1.10:8080',
+        'number': '+34600000000',
+      });
+    });
+
+    testWidgets('a messenger nobody wrote help for still works', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.all.value = [
+        ...app.thisPhone.channels.all.value,
+        const ChannelView(
+          id: 'matrix',
+          name: 'Matrix',
+          isConfigured: false,
+          isEnabled: false,
+          state: 'off',
+        ),
+      ];
+      app.thisPhone.channels.fields['matrix'] = const [
+        ChannelField(key: 'room', label: 'Room', help: 'The room to join.'),
+      ];
+      await _open(tester, app, at('matrix'));
+      expect(find.text('Room'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), '#home');
+      await tester.pumpAndSettle();
+      await _tap(tester, _connect);
+      expect(app.thisPhone.channels.settings['matrix'], {'room': '#home'});
+    });
+  });
+
+  group('a connected messenger', () {
+    testWidgets('that needs attention can be tried again', (tester) async {
+      final app = channelsApp();
+      await _open(tester, app, channelPlace('slack'));
+      expect(
+        find.text(
+          words.channelsDetails('Slack has ended the access of this app.'),
+        ),
+        findsOneWidget,
+      );
+      await _tap(tester, find.text(words.appTryAgain));
+      expect(app.thisPhone.calls, ['slack true']);
+      expect(find.text(words.channelsBroken('Slack')), findsNothing);
+    });
+
+    testWidgets('“This is me” lets in and makes an owner', (tester) async {
+      final app = channelsApp();
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.text(words.channelsMe));
+      expect(app.thisPhone.calls, isEmpty);
+      await _tap(tester, find.text(words.channelsMe).last);
+      expect(app.thisPhone.calls, [
+        'sender sender-1 true',
+        'save telegram owners',
+      ]);
+      expect(app.thisPhone.channels.settings['telegram']!['owners'], [
+        '5521007',
+      ]);
+      expect(find.text(words.channelsOwners), findsOneWidget);
+    });
+
+    testWidgets('who may write is chosen and people are removed', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'owners': ['1'],
+        'allow_from': ['1', '2'],
+        'groups': {
+          '-100': {'require_mention': true},
+        },
+      };
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.text(words.channelsPolicyList));
+      expect(
+        app.thisPhone.channels.settings['telegram']!['dm_policy'],
+        'allowlist',
+      );
+      expect(find.text(words.channelsTelegramPrivacy), findsNothing);
+      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('-100')));
+      await _tap(tester, find.text(words.channelsAnswerAll));
+      // Telegram keeps them from the bot until its owner changes that.
+      expect(
+        find.textContaining(words.channelsTelegramPrivacy),
+        findsOneWidget,
+      );
+      expect(
+        (app.thisPhone.channels.settings['telegram']!['groups'] as Map)['-100'],
+        {'require_mention': false},
+      );
+    });
+
+    testWidgets('another agent answers', (tester) async {
+      final app = channelsApp();
+      await _open(tester, app, channelPlace('telegram'));
+      final agent = app.thisPhone.agents.all.value.first.name;
+      await _tap(tester, find.text(agent));
+      await _tap(tester, find.text('Nova'));
+      expect(app.thisPhone.channels.settings['telegram']!['agent'], 'nova');
+    });
+
+    testWidgets('one who is removed comes back with Undo', (tester) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'owners': ['1'],
+        'allow_from': ['2', '3'],
+        'groups': {
+          '-100': {'require_mention': false},
+        },
+      };
+      Map<String, Object?> saved() =>
+          app.thisPhone.channels.settings['telegram']!;
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('2')));
+      await _tap(tester, find.text(words.appRemove));
+      expect(saved()['allow_from'], ['3']);
+      await _tap(tester, find.text(words.appUndo));
+      expect(saved()['allow_from'], ['3', '2']);
+      expect(saved()['owners'], ['1']);
+      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('-100')));
+      await _tap(tester, find.text(words.appRemove));
+      expect((saved()['groups']! as Map)['-100'], isNull);
+      await _tap(tester, find.text(words.appUndo));
+      expect((saved()['groups']! as Map)['-100'], {'require_mention': false});
+    });
+
+    testWidgets('making somebody an owner asks first', (tester) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'allow_from': ['2'],
+      };
+      app.thisPhone.channels.requests.value = const [];
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('2')));
+      await _tap(tester, find.text(words.channelsMe));
+      expect(app.thisPhone.calls, isEmpty);
+      await _tap(tester, find.text(words.channelsMe).last);
+      expect(app.thisPhone.channels.settings['telegram']!['owners'], ['2']);
+    });
+
+    testWidgets('changes made while one is saved all count, and keep who was '
+        'let in elsewhere', (tester) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'owners': ['1'],
+        'allow_from': ['2'],
+      };
+      await _open(tester, app, channelPlace('telegram'));
+      // Let in from the inbox, which this page does not know yet.
+      app.thisPhone.channels.settings['telegram'] = {
+        'owners': ['1'],
+        'allow_from': ['2', '7'],
+      };
+      final gate = Completer<void>();
+      app.thisPhone.delay = gate.future;
+      await tester.tap(find.text(words.channelsPolicyList));
+      await tester.pump();
+      await tester.tap(find.text(words.channelsProgress));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(words.channelsMoreOf('2')));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text(words.appRemove));
+      await tester.pump(const Duration(seconds: 1));
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.channels.settings['telegram'], {
+        'owners': ['1'],
+        'allow_from': ['7'],
+        'dm_policy': 'allowlist',
+        'show_progress': false,
+      });
+    });
+
+    testWidgets('right after connecting it says how to show who you are', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.requests.value = const [];
+      await _open(tester, app, channelPlace('telegram'));
+      expect(find.text(words.channelsFirst), findsOneWidget);
+      await _tap(tester, find.text(words.channelsFirstOpen('Telegram')));
+      expect(app.outside.calls.single, contains('https://t.me/molty_bot'));
+      // Nobody can show themselves when strangers get no answer.
+      await _tap(tester, find.text(words.channelsPolicyList));
+      expect(find.text(words.channelsFirst), findsNothing);
+      expect(find.text(words.channelsNobody), findsOneWidget);
+    });
+
+    testWidgets('it is paused', (tester) async {
+      final app = channelsApp();
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.text(words.channelsAnswer));
+      expect(app.thisPhone.calls, ['telegram false']);
+      expect(find.textContaining(words.channelsPaused), findsOneWidget);
+    });
+
+    testWidgets('its settings are changed without typing the token again', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.text(words.channelsChange));
+      await _tap(tester, find.text(words.channelsLinkPreviews));
+      await _tap(tester, find.widgetWithText(FcButton, words.appSave));
+      expect(app.thisPhone.channels.settings['telegram'], {
+        'link_previews': 'yes',
+      });
+      expect(find.text(words.channelsWho), findsOneWidget);
+    });
+
+    testWidgets('removing asks and leaves', (tester) async {
+      final app = channelsApp();
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.text(words.channelsRemove('Telegram')));
+      expect(find.text(words.channelsRemoveText), findsOneWidget);
+      await _tap(tester, find.text(words.appRemove));
+      expect(app.thisPhone.calls, ['remove telegram']);
+      expect(app.navigator.place.covers.single.trail, [const ChannelsSpot()]);
+    });
+
+    testWidgets('a change that fails is said and not shown', (tester) async {
+      final app = channelsApp();
+      await _open(tester, app, channelPlace('telegram'));
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await _tap(tester, find.text(words.channelsPolicyOff));
+      expect(find.text(words.troubleBroken), findsOneWidget);
+      expect(app.thisPhone.channels.settings['telegram'], isNull);
+    });
+  });
+
+  testWidgets('strangers with strange names fit, and many stay lazy', (
+    tester,
+  ) async {
+    TestApp strange() {
+      final app = channelsApp();
+      app.thisPhone.channels.requests.value = [
+        SenderRequest(
+          id: 'r',
+          channel: 'telegram',
+          senderId: '42',
+          code: 'AB12',
+          senderName: '\u202eمرحبا 🦞 ${'very long ' * 12}',
+          createdAt: DateTime.utc(2026),
+        ),
+      ];
+      app.thisPhone.channels.settings['telegram'] = {
+        'allow_from': [for (var i = 0; i < 500; i++) 'person $i'],
+      };
+      return app;
+    }
+
+    for (final at in [channelsList, channelPlace('telegram')]) {
+      await strange().pump(tester, at: at, look: AppLooks.smallest);
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('\u202e'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+    await _open(tester, strange(), channelPlace('telegram'));
+    expect(find.textContaining('person ').evaluate().length, lessThan(100));
+  });
+
+  testWidgets('a refusal leaves room on a small phone with huge text', (
+    tester,
+  ) async {
+    final app = channelsApp();
+    app.thisPhone.channels.put(
+      const ChannelView(
+        id: 'telegram',
+        name: 'Telegram',
+        isConfigured: false,
+        isEnabled: false,
+        state: 'off',
+      ),
+    );
+    await app.pump(
+      tester,
+      at: channelPlace('telegram'),
+      look: const FcLook(
+        DesignLanguage.material,
+        size: Size(320, 569),
+        textScale: 3.1,
+        padding: EdgeInsets.only(top: 24),
+      ),
+    );
+    final field = find.byType(EditableText);
+    await tester.scrollUntilVisible(
+      field,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(field, _telegram);
+    await tester.pumpAndSettle();
+    app.thisPhone.nextTrouble = const Trouble(
+      TroubleKind.rejected,
+      detail: 'A webhook is set for this bot.',
+    );
+    await tester.tap(_connect);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.byType(FcBanner).last).dy, greaterThan(150));
+  });
+
+  testWidgets('targets and labels, and nothing moves at rest', (tester) async {
+    final handle = tester.ensureSemantics();
+    for (final (look, guideline) in [
+      (AppLooks.material, androidTapTargetGuideline),
+      (AppLooks.glass, iOSTapTargetGuideline),
+    ]) {
+      for (final at in [
+        channelsList,
+        channelPlace('telegram'),
+        channelPlace('discord'),
+      ]) {
+        await channelsApp().pump(tester, at: at, look: look);
+        await expectLater(tester, meetsGuideline(guideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+    handle.dispose();
+  });
+}

@@ -1,0 +1,109 @@
+{
+  "lendDoReadEvents": "Events",
+  "@lendDoReadEvents": {
+    "description": "What an agent of another machine wants from this phone, before a colon and the details: 'New event: Dentist'. All keys that begin with lendDo are of this kind"
+  },
+  "lendDoCreateEvent": "New event",
+  "lendDoChangeEvent": "Change of an event",
+  "lendDoReadReminders": "Reminders",
+  "lendDoCreateReminder": "New reminder",
+  "lendDoChangeReminder": "Change of a reminder",
+  "lendDoCompleteReminder": "Mark a reminder as done",
+  "lendDoSearchContacts": "Contacts",
+  "lendDoCreateContact": "New contact",
+  "lendDoLocate": "Where this phone is now",
+  "lendDoReadHealth": "Health data",
+  "lendDoLogHealth": "New entry in your health data",
+  "lendDoReadMotion": "Whether you walk, drive or rest",
+  "lendDoCountSteps": "Your steps",
+  "lendDoReadPhotos": "Your latest photos",
+  "lendDoTakePicture": "A picture",
+  "lendDoFilm": "A video",
+  "lendDoReadAlarms": "Alarms",
+  "lendDoSetAlarm": "New alarm",
+  "lendDoStartTimer": "New timer",
+  "lendDoCancelAlarm": "Cancel an alarm",
+  "lendDoReadNotifications": "Notifications of other apps",
+  "lendDoOpenNotification": "Open a notification",
+  "lendDoDismissNotification": "Dismiss a notification",
+  "lendDoAnswerNotification": "Answer to a notification",
+  "lendDoShowNotice": "A notification on this phone",
+  "lendDoReadStatus": "Battery, network and storage",
+  "lendDoListApps": "Which apps you have",
+  "lendDoRunCommand": "Command",
+  "lendDoReadFile": "Read a file",
+  "lendDoWriteFile": "Write a file",
+  "lendDoSearchFiles": "Search in files",
+  "lendDoManageProcess": "Running command",
+  "lendWhat": "{what}: {detail}",
+  "@lendWhat": {
+    "description": "For example: New event: Dentist",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "lendWhen": "{what} · {time}",
+  "@lendWhen": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lendAgentOn": "{agent} on {machine}",
+  "@lendAgentOn": {
+    "description": "For example: Vera on Studio Mac",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendSomebodyOn": "An agent on {machine}",
+  "@lendSomebodyOn": {
+    "description": "When the machine does not say which agent",
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendGoesTo": "The answer goes to {machine} and the AI provider it uses.",
+  "@lendGoesTo": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendPrintsTo": "What it prints goes to {machine} and the AI provider it uses.",
+  "@lendPrintsTo": {
+    "description": "About a command that runs on this phone",
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendStaysHere": "This changes something on this phone. {machine} hears whether it worked.",
+  "@lendStaysHere": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "lendBlocked": "The system does not allow this to the app. You can change that in the settings of the phone.",
+  "lendSettings": "Open settings"
+}

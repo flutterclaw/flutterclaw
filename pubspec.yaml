@@ -1,7 +1,7 @@
 name: flutterclaw
-description: "Standalone AI assistant for iOS and Android. Runs an agent and a Hermes/OpenClaw compatible gateway on your phone."
+description: "An AI agent that lives on your phone, and a gateway for the clients of Hermes Agent and OpenClaw."
 publish_to: 'none'
-version: 1.0.19+20
+version: 2.0.0+21
 
 environment:
   sdk: ^3.14.0
@@ -22,114 +22,67 @@ workspace:
   - packages/fc_phone
 
 dependencies:
+  fc_channels: ^2.0.0
+  fc_client: ^2.0.0
+  fc_core: ^2.0.0
+  fc_daemon: ^2.0.0
   fc_design: ^2.0.0
+  fc_gateway: ^2.0.0
+  fc_llm: ^2.0.0
   fc_native: ^2.0.0
+  fc_phone: ^2.0.0
+  fc_runtime: ^2.0.0
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
 
-  # Design libraries (decoupled from the SDK since Flutter 3.47; SDK copies deprecated in 3.50)
-  material_ui: ^1.14.0
-  cupertino_ui: ^1.1.8
-  cupertino_icons: ^2.0.0
-  dynamic_color: ^2.1.0
-  flutter_svg: ^2.6.0
-  flutter_animate: ^4.5.2
-  smooth_page_indicator: ^3.0.0
-  flutter_curve25519: ^0.1.2
-  qr_flutter: ^4.1.0
-
-  # Chat rendering
-  gpt_markdown: ^1.4.2
-
-  # State
-  flutter_riverpod: ^3.5.0
-
-  # Networking
-  dio: ^5.11.1
-  http: ^1.7.0
-  web_socket_channel: ^3.0.3
-  shelf: ^1.4.3
-  shelf_web_socket: ^3.0.0
-  mailer: ^7.4.0
-
-  # Data / utility
-  path: ^1.9.1
-  path_provider: ^2.1.7
-  html: ^0.15.8
-  uuid: ^4.7.0
-  logging: ^1.3.0
-  intl: ^0.20.3
-  timezone: ^0.11.2
-  csv: ^9.0.0
-  protobuf: ^6.1.0
-  fixnum: ^1.1.1
-
-  # Crypto
   crypto: ^3.0.8
   cryptography: ^2.9.0
-  pointycastle: ^4.0.0
+  flutter_riverpod: ^3.5.0
+  flutter_svg: ^2.6.0
+  intl: ^0.20.3
+  logging: ^1.3.0
+  # Only for the generated texts, which name its localizations.
+  material_ui: ^1.14.0
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  qr: ^4.0.1
+  timezone: ^0.11.2
 
-  # Storage / platform
-  flutter_secure_storage: ^11.2.0
-  package_info_plus: ^10.2.2
-  url_launcher: ^6.3.3
-  share_plus: ^13.3.1
-  file_picker: ^13.6.3
-  image_picker: ^1.2.4
-  connectivity_plus: ^7.3.1
-  battery_plus: ^7.1.2
-  flutter_local_notifications: ^23.2.0
-  flutter_foreground_task: ^11.0.3
-
-  # Device capabilities
-  geolocator: ^14.2.0
-  device_calendar_plus: ^0.12.0
-  flutter_contacts: ^2.6.4
-  health: ^14.0.0
-  mobile_scanner: ^7.5.1
-  pdfx: ^2.11.1
-  flutter_inappwebview: 6.2.0-beta.3
-  xterm: ^4.0.0
-
-  # Audio / voice
+  # What agents and people do with the phone. Only lib/device and lib/host use them.
   audio_session: ^0.2.4
-  just_audio: ^0.10.6
-  audio_service: ^0.18.19
-  record: ^7.2.0
-  speech_to_text: ^7.5.0
+  camera: ^0.12.2
+  device_calendar_plus: ^0.12.0
+  file_picker: ^13.6.3
+  flutter_contacts: ^2.6.4
+  flutter_inappwebview: 6.2.0-beta.3
+  flutter_secure_storage: ^11.2.0
   flutter_tts: ^4.2.5
+  geolocator: ^14.2.0
+  health: ^14.0.0
+  image_picker: ^1.2.4
+  image_picker_android: ^0.8.13
+  image_picker_platform_interface: ^2.11.2
+  just_audio: ^0.10.6
+  mobile_scanner: ^7.5.1
+  share_plus: ^13.3.1
+  speech_to_text: ^7.5.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+  lints: ^6.0.0
 
 flutter:
+  # Flutter makes lib/words/generated again from l10n.yaml in every build. Run
+  # tool/words.dart after a change of the texts.
   generate: true
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
 
   assets:
     - assets/providers/
     - assets/channels/
-    - assets/skills/web-search/SKILL.md
-    - assets/skills/memory-manager/SKILL.md
-    - assets/skills/file-manager/SKILL.md
-    - assets/skills/health-analyst/SKILL.md
-    - assets/audio/silence.mp3
-    - assets/shortcuts/
-
-# Not a dev dependency any more: run via `dart pub global run flutter_launcher_icons`.
-flutter_launcher_icons:
-  android: true
-  ios: true
-  image_path: assets/icons/app_icon.png
-  min_sdk_android: 21
-  remove_alpha_ios: true
-  adaptive_icon_background: "#1a0a2e"
-  adaptive_icon_foreground: assets/icons/app_icon.png
+    - lib/words/phrases/

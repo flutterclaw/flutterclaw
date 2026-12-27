@@ -1,0 +1,155 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
+import 'package:fc_native/fc_native.dart'
+    show Native, NativeSettingsPage, NoticeAgent;
+import 'package:fc_phone/fc_phone.dart' show Phone;
+import 'package:flutter/widgets.dart';
+
+import '../../app/services/outside.dart';
+import '../../app/services/speech.dart';
+import '../../app/state/preferences.dart';
+import '../../device/camera/temp_files.dart';
+import '../../device/outside/browser_sheet.dart';
+import '../../device/outside/file_picking.dart';
+import '../../device/outside/phone_outside.dart';
+import '../../device/outside/share_sheet.dart';
+import '../../device/phone_on_device.dart';
+import '../../device/speech/phone_speech.dart';
+import '../../device/speech/recognizer.dart';
+import '../../device/speech/sound.dart';
+import '../../device/speech/sound_session.dart';
+import '../../device/speech/system_voice.dart';
+import '../../device/speech/voice_engine.dart';
+import '../../features/settings/voice_preferences.dart';
+import '../../words/words.dart';
+import '../app_paths.dart';
+
+/// Everything that reaches the phone through plugins, for the pages and for the
+/// agents. Of most of it a phone has only one, so there is one for the app.
+final class PhoneParts {
+  const PhoneParts({
+    required this.phone,
+    required this.speech,
+    required this.outside,
+    required this.files,
+    required this.isInTalk,
+    this.wrap = _asItIs,
+    this.close = _nothing,
+  });
+
+  final Phone phone;
+  final Speech speech;
+  final Outside outside;
+
+  /// Where files wait that nobody has claimed yet.
+  final TemporaryFiles files;
+
+  /// Whether the user and an agent talk.
+  final Live<bool> isInTalk;
+
+  /// Lies around all pages. Agents take pictures there.
+  final TransitionBuilder wrap;
+  final Future<void> Function() close;
+
+  static Widget _asItIs(BuildContext context, Widget? child) => child!;
+  static Future<void> _nothing() async {}
+}
+
+/// What the phone has to know about the app.
+final class PhoneSetting {
+  const PhoneSetting({
+    required this.preferences,
+    required this.navigator,
+    required this.showsContent,
+    required this.agentOf,
+    required this.words,
+  });
+
+  final Preferences preferences;
+
+  /// Shows the pages that agents hand to the user. Null without a window.
+  final NavigatorState? Function() navigator;
+
+  /// Whether a locked phone may show what agents say.
+  final bool Function() showsContent;
+
+  /// How the agent with a name looks in a notification.
+  final NoticeAgent? Function(String name) agentOf;
+  final Words Function() words;
+}
+
+typedef PhoneMaker = Future<PhoneParts> Function(PhoneSetting setting);
+
+/// The phone this app runs on.
+PhoneMaker realPhone({
+  required Native native,
+  required AppPaths paths,
+  required bool isAndroid,
+  Clock clock = const SystemClock(),
+}) => (setting) async {
+  final sound = SoundDesk(() => PluginSoundSession.open(isAndroid: isAndroid));
+  final voice = VoicePreferences(setting.preferences);
+  VoiceChoice choice() => VoiceChoice(
+    language:
+        voice.language.value ??
+        WidgetsBinding.instance.platformDispatcher.locale.toLanguageTag(),
+    voiceId: voice.voiceId.value,
+    speed: voice.speed,
+  );
+  final speech = PhoneSpeech(
+    voice: SystemVoice(
+      isAndroid: isAndroid,
+      nameOf: (number) => setting.words().bootVoice(number),
+    ),
+    recognizer: SystemRecognizer(isAndroid: isAndroid),
+    sound: sound,
+    choice: choice,
+    keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
+    clock: clock,
+  );
+  final files = TemporaryFiles(
+    base: () async => Directory(paths.temporary),
+    clock: clock,
+  );
+  final sheet = ShareSheet(files: files);
+  final pickers = PluginPickers();
+  final phone = await PhoneOnDevice.create(
+    directory: Directory(paths.support),
+    navigator: setting.navigator,
+    speech: speech,
+    sound: sound,
+    files: files,
+    sheet: sheet,
+    pickers: pickers,
+    showsContent: setting.showsContent,
+    agentOf: setting.agentOf,
+    hiddenText: (agent) => setting.words().noticeNews(agent),
+    screenStopLabel: () => setting.words().chatStop,
+    native: native,
+    clock: clock,
+  );
+  return PhoneParts(
+    phone: phone,
+    speech: speech,
+    outside: PhoneOutside(
+      files: files,
+      sheet: sheet,
+      openSettings: () => native.system.openSettings(NativeSettingsPage.app),
+      limits: native.system.backgroundLimits,
+      lastExit: native.system.lastExit,
+      pasted: native.system.clipboardFiles,
+      browser: PluginBrowserSheet(),
+      pickers: pickers,
+    ),
+    files: files,
+    isInTalk: sound.isInTalk,
+    wrap: (context, child) => phone.wrap(context, child!),
+    close: () async {
+      await phone.close();
+      await speech.close();
+      await sound.close();
+    },
+  );
+};

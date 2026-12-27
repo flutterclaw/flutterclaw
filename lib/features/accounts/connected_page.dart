@@ -1,0 +1,207 @@
+import 'dart:async';
+
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/mark.dart';
+import '../../app/parts/page_head.dart' show Inset;
+import '../../app/parts/step_header.dart';
+import '../../app/services/app_services.dart';
+import '../../app/start_chat.dart';
+import '../../app/state/live_watch.dart';
+import '../../words/words.dart';
+import 'account_facts.dart';
+import 'choose_model.dart';
+import 'companies.dart';
+import 'context_window.dart';
+import 'missing_models.dart';
+import 'model_card.dart';
+
+/// The last step: it works, this is what the agents think with, and on we go.
+class ConnectedPage extends ConsumerWidget {
+  const ConnectedPage({
+    required this.providerId,
+    required this.onClose,
+    this.swapped,
+    super.key,
+  });
+
+  final String providerId;
+
+  /// The models that it does not have at its new address.
+  final SwappedModels? swapped;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.words;
+    final accounts = ref.watch(thisPhoneProvider).accounts;
+    final models = accounts.models.watch(context);
+    final company = companyName(context, ref, providerId);
+    final model = models.model;
+    final isOwnServer = accounts.all
+        .watch(context)
+        .any((view) => view.id == providerId && view.isCustom);
+    // The first start goes on by itself to the next question.
+    final isWelcome = AppNavigator.watch(context).place.covers
+        .any((cover) => cover is WelcomeCover);
+    void choose() => unawaited(
+      chooseModel(
+        context,
+        ref,
+        chosen: model,
+        onChosen: (next) =>
+            unawaited(saveModels(context, accounts, (now) => now.using(next))),
+      ),
+    );
+    return FcPage(
+      title: '',
+      grouped: true,
+      leading: FcBarItem(
+        id: 'close',
+        label: words.appClose,
+        icon: FcIcon.close,
+        onPressed: onClose,
+      ),
+      bottom: BottomAction(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FcButton(
+              label: isWelcome
+                  ? words.accountsContinue
+                  : words.accountsStartChatting,
+              size: FcButtonSize.large,
+              expand: true,
+              onPressed: isWelcome ? onClose : () => startChat(context, ref),
+            ),
+            if (!isWelcome) ...[
+              const SizedBox(height: FcSpace.x1),
+              FcButton(
+                label: words.appDone,
+                kind: FcButtonKind.plain,
+                onPressed: onClose,
+              ),
+            ],
+          ],
+        ),
+      ),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Semantics(
+            liveRegion: true,
+            child: StepHeader(
+              name: company,
+              art: _Arrived(providerId: providerId, name: company),
+              title: words.accountsIsConnected(company),
+              text: switch (companyOf(providerId).billing) {
+                Billing.credit || Billing.byUse => words.accountsNeedsCredit,
+                _ => words.accountsReady,
+              },
+            ),
+          ),
+        ),
+        if (swapped case SwappedModels(:final gone, :final next))
+          SliverToBoxAdapter(
+            child: Inset(
+              top: FcSpace.x4,
+              child: FcBanner(
+                tone: FcTone.info,
+                text: words.accountsSwapped(
+                  gone.length,
+                  gone.first.model,
+                  next.model,
+                ),
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(
+          child: FcSection(
+            header: model == null || model.provider == providerId
+                ? words.accountsAgentsUse
+                : words.accountsAgentsStillUse,
+            footer: model != null && model.provider != providerId
+                ? words.accountsSwitchText(company)
+                : words.accountsChangeLater,
+            children: [
+              if (model == null)
+                FcRow(
+                  title: words.accountsChoose,
+                  icon: FcIcon.model,
+                  iconTone: FcTone.needsYou,
+                  onTap: choose,
+                )
+              else
+                ModelCard(model: model, onTap: choose),
+            ],
+          ),
+        ),
+        if (isOwnServer)
+          SliverToBoxAdapter(
+            child: ContextWindowSection(providerId: providerId),
+          ),
+      ],
+    );
+  }
+}
+
+/// The mark of the company with a check, which arrives with a spring.
+class _Arrived extends StatelessWidget {
+  const _Arrived({required this.providerId, required this.name});
+
+  final String providerId;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final success = context.colors.tone(FcTone.success);
+    const size = FcSpace.x12 + FcSpace.x8;
+    return SizedBox.square(
+      dimension: size + FcSpace.x3,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SpringBuilder(
+            value: 1,
+            from: 0.7,
+            move: FcMove.large,
+            child: Mark.provider(providerId, name: name, size: size),
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+          ),
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: SpringBuilder(
+              value: 1,
+              from: 0,
+              move: FcMove.regular,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: success.solid,
+                  shape: CircleBorder(
+                    side: BorderSide(
+                      color: context.colors.groupedPage,
+                      width: FcSpace.x1,
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(FcSpace.x2),
+                  child: FcIconView(
+                    FcIcon.done,
+                    size: FcSpace.x5,
+                    color: success.onSolid,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,304 @@
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/attempt.dart';
+import '../../app/parts/link_strip.dart';
+import '../../app/parts/timely.dart';
+import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
+import '../../words/words.dart';
+import 'actions.dart';
+import 'agent_orb.dart';
+import 'clock_place.dart';
+import 'delivery.dart';
+import 'groups.dart';
+import 'loads.dart';
+import 'may/may_tool.dart';
+import 'result/failure_card.dart';
+import 'result/last_runs.dart';
+import 'result/result_section.dart';
+import 'routine_header.dart';
+import 'routine_history.dart';
+import 'schedule/by_hand.dart';
+import 'schedule_words.dart';
+import 'support.dart';
+import 'upcoming_section.dart';
+
+/// One routine and its last runs.
+class RoutinePage extends ConsumerStatefulWidget {
+  const RoutinePage({
+    required this.machineId,
+    required this.routineId,
+    super.key,
+  });
+
+  final String machineId;
+  final String routineId;
+
+  @override
+  ConsumerState<RoutinePage> createState() => _RoutinePageState();
+}
+
+class _RoutinePageState extends ConsumerState<RoutinePage>
+    with Acting, RoutineActing {
+  final _loads = RoutineLoads();
+  final _runs = LastRuns();
+
+  @override
+  void dispose() {
+    _loads.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final machine = ref
+        .watch(fleetProvider)
+        .machines
+        .watch(context)
+        .where((machine) => machine.id == widget.machineId)
+        .firstOrNull;
+    if (machine == null) return _gone(context);
+    machine.info.watch(context);
+    if (!runsRoutines(machine)) return _gone(context);
+    final routine = machine.routines!.all
+        .watch(context)
+        .where((routine) => routine.id == widget.routineId)
+        .firstOrNull;
+    if (routine == null) {
+      _loads.ensure(machine);
+      return ListenableBuilder(
+        listenable: _loads,
+        builder: (context, _) => _loads.isPending(machine.id)
+            ? FcPage(
+                title: '',
+                grouped: true,
+                child: const AfterAMoment(child: FcSkeleton.rows(5)),
+              )
+            : _gone(context),
+      );
+    }
+    final entry = RoutineEntry(machine, routine);
+    final canChange = changesRoutines(machine);
+    final agent = agentOf(context, machine, routine.agentId);
+    final now = ref.watch(nowProvider);
+    final place = ClockPlace(
+      machine,
+      machine.routines!.all.value,
+      timeZone: switch (routine.timing) {
+        RunByCron(:final timeZone) => timeZone,
+        _ => null,
+      },
+      isAndroid: ref.watch(factsProvider).isAndroid,
+    );
+    final hasFailed =
+        routine.lastResult == RoutineResult.failed &&
+        (routine.isEnabled || isByHand(routine.timing)) &&
+        !routine.isDone;
+    return FcPage(
+      title: routine.name,
+      subtitle: linkSubtitle(context, ref, machine),
+      grouped: true,
+      items: [
+        if (canChange && routine.canEdit)
+          FcBarItem(
+            id: 'edit-routine',
+            label: words.appEdit,
+            icon: FcIcon.edit,
+            showLabel: context.fc.isApple,
+            onPressed: () => editRoutine(entry),
+          ),
+      ],
+      onRefresh: () async {
+        await _loads.read(machine);
+        if (mounted) setState(_runs.forget);
+      },
+      slivers: [
+        SliverToBoxAdapter(
+          child: RoutineHeader(
+            entry: entry,
+            agent: agent,
+            actions: this,
+            place: place,
+            now: now,
+            failure: hasFailed
+                ? FailureCard(
+                    machine: machine,
+                    routine: routine,
+                    runs: _runs,
+                    onEdit: () => editRoutine(entry),
+                  )
+                : null,
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: ResultSection(
+            machine: machine,
+            routine: routine,
+            runs: _runs,
+            onEdit: () => editRoutine(entry),
+          ),
+        ),
+        if (routine.prompt.isNotEmpty)
+          SliverToBoxAdapter(child: _Prompt(routine.prompt)),
+        SliverToBoxAdapter(
+          child: UpcomingSection(routine: routine, place: place, now: now),
+        ),
+        SliverToBoxAdapter(
+          child: _Details(
+            routine: routine,
+            machine: machine,
+            onEdit: canChange && routine.canEdit
+                ? () => editRoutine(entry)
+                : null,
+          ),
+        ),
+        RoutineHistory(
+          key: ValueKey(entry.key),
+          machine: machine,
+          routine: routine,
+          runs: _runs,
+        ),
+        if (canChange)
+          SliverToBoxAdapter(
+            child: FcSection(
+              children: [
+                FcButtonRow(
+                  label: words.routinesDeleteButton,
+                  icon: FcIcon.delete,
+                  destructive: true,
+                  busy: isDeleting(entry),
+                  onPressed: () async {
+                    if (await deleteRoutine(entry) && context.mounted) {
+                      context.leave();
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        const SliverSafeArea(
+          top: false,
+          sliver: SliverToBoxAdapter(child: SizedBox(height: FcSpace.x6)),
+        ),
+      ],
+    );
+  }
+
+  Widget _gone(BuildContext context) => FcPage(
+    title: '',
+    child: Center(
+      child: SingleChildScrollView(
+        child: FcEmpty(
+          icon: FcIcon.routines,
+          title: context.words.routinesGoneTitle,
+          text: context.words.routinesGoneText,
+        ),
+      ),
+    ),
+  );
+}
+
+/// What the agent is told, which the user or an agent has written.
+class _Prompt extends StatefulWidget {
+  const _Prompt(this.text);
+
+  final String text;
+
+  @override
+  State<_Prompt> createState() => _PromptState();
+}
+
+class _PromptState extends State<_Prompt> {
+  static const int _lines = 6;
+  bool _isOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final isLong =
+        widget.text.length > 240 ||
+        '\n'.allMatches(widget.text).length >= _lines;
+    return FcSection(
+      header: words.routinesWhat,
+      children: [
+        FcRowSurface(
+          child: SoftSize(
+            child: Text(
+              widget.text,
+              maxLines: isLong && !_isOpen ? _lines : null,
+              overflow: isLong && !_isOpen ? TextOverflow.ellipsis : null,
+              style: context.type.body,
+            ),
+          ),
+        ),
+        if (isLong)
+          FcButtonRow(
+            label: _isOpen ? words.routinesShowLess : words.routinesShowFull,
+            onPressed: () => setState(() => _isOpen = !_isOpen),
+          ),
+      ],
+    );
+  }
+}
+
+/// Where the result goes and with which model, as far as it is not the usual.
+class _Details extends ConsumerWidget {
+  const _Details({
+    required this.routine,
+    required this.machine,
+    required this.onEdit,
+  });
+
+  final Routine routine;
+  final Machine machine;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.words;
+    final model = routine.model;
+    final name = model == null
+        ? null
+        : machine.models.menu
+              .watch(context)
+              .options
+              .where((option) => option.id == model)
+              .firstOrNull
+              ?.name;
+    final may = machine.kind == MachineKind.phone
+        ? allowedIn(
+            routine,
+            ref.watch(thisPhoneProvider).agents.rules.watch(context),
+          )
+        : const <String>{};
+    return FcSection(
+      header: words.routinesDetails,
+      children: [
+        FcRow(
+          icon: FcIcon.send,
+          title: words.routinesResultTo,
+          value: words.delivery(routine.deliverTo),
+        ),
+        if (model != null)
+          FcRow(
+            icon: FcIcon.model,
+            title: words.routinesModel,
+            value: name ?? model,
+          ),
+        if (machine.kind == MachineKind.phone)
+          FcRow(
+            icon: FcIcon.approval,
+            title: words.routinesMay,
+            subtitle: may.isEmpty
+                ? words.routinesMayNone
+                : words.list([for (final tool in may) words.mayTitle(tool)]),
+            onTap: onEdit,
+          ),
+      ],
+    );
+  }
+}

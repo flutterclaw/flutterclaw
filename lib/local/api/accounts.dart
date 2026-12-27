@@ -1,0 +1,91 @@
+import 'package:fc_client/fc_client.dart' show Live;
+import 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
+import 'package:fc_runtime/fc_runtime.dart' show ProviderView;
+
+export 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
+export 'package:fc_runtime/fc_runtime.dart' show ProviderAuth, ProviderView;
+
+/// The companies whose models the agents of this phone use, and the models.
+abstract interface class Accounts {
+  /// Those that are connected, and those that could be.
+  Live<List<ProviderView>> get all;
+
+  /// The model of every agent that has none of its own. Null before the first
+  /// account.
+  Live<DefaultModels> get models;
+
+  Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks});
+
+  /// The models of one account, best first. Asks the company with [refresh].
+  Future<List<ModelInfo>> modelsOf(String providerId, {bool refresh = false});
+
+  /// Checks [key] with the company and keeps it. Without one, what is stored is
+  /// checked and stays. Throws `TroubleKind.rejected` when the company does not
+  /// take it.
+  Future<ProviderView> connect(String providerId, {String? key});
+
+  /// Connects a server that speaks the protocol of OpenAI or Anthropic, such as
+  /// Ollama at home.
+  ///
+  /// With the [id] of a server that is there already, that one is changed: it
+  /// keeps its settings and the agents that use it, also at another address. Its
+  /// key stays only while host and port do. When anything fails, it is reached as
+  /// before.
+  Future<ProviderView> connectOwn({
+    required String name,
+    required Uri address,
+    String? key,
+    String? id,
+  });
+
+  /// Asks the company whether the account works now, and throws why it does not.
+  ///
+  /// Mostly this costs nothing, and then it cannot see an empty balance: a
+  /// `problem` with the bill stays, whatever comes back.
+  Future<ProviderView> check(String providerId);
+
+  /// Signs in with an account instead of a key. Emits what to show to the user,
+  /// and ends with [AccountConnected] or an error, which is a `Trouble`.
+  /// Cancelling the subscription gives up.
+  Stream<AccountSignIn> signIn(String providerId);
+
+  /// Goes on with the sign-in [signInId] when the browser did not find the way
+  /// back: [address] is where it ended. The stream of [signIn] tells the outcome.
+  ///
+  /// An address of something else throws `TroubleKind.rejected`, and the sign-in
+  /// goes on.
+  Future<void> endedAt(String signInId, Uri address);
+
+  /// Forgets the key.
+  Future<void> disconnect(String providerId);
+}
+
+final class DefaultModels {
+  const DefaultModels({this.model, this.fallbacks = const []});
+
+  final ModelRef? model;
+
+  /// Used in this order when [model] does not answer.
+  final List<ModelRef> fallbacks;
+}
+
+sealed class AccountSignIn {
+  const AccountSignIn();
+}
+
+/// The user has to go on in the browser, which the implementation has opened.
+/// With a [code], they type it there.
+final class AccountInBrowser extends AccountSignIn {
+  const AccountInBrowser({required this.page, this.code, this.id = ''});
+
+  /// For [Accounts.endedAt].
+  final String id;
+  final Uri page;
+  final String? code;
+}
+
+final class AccountConnected extends AccountSignIn {
+  const AccountConnected(this.account);
+
+  final ProviderView account;
+}

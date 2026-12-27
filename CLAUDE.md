@@ -1,130 +1,105 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for working in this repository.
 
-## Project Overview
+## What this is
 
-FlutterClaw is a standalone AI assistant for iOS and Android — a mobile port of OpenClaw written in Flutter/Dart. It runs entirely on-device with an embedded WebSocket gateway (localhost:18789), multi-provider LLM support, 40+ agent tools, and channel adapters for Telegram, Discord, WhatsApp, Slack, Signal, and in-app WebChat.
+FlutterClaw is an AI agent that lives on a phone, for Android and iOS. The phone is also a gateway:
+clients made for [Hermes Agent](https://github.com/NousResearch/hermes-agent) and
+[OpenClaw](https://github.com/openclaw/openclaw) can connect to it, and the app is a client for
+their servers and lends them the phone as a device.
 
-## Build & Run Commands
+The documents in `docs/architecture/` are the specification. Read the one for the part you change,
+and change it together with the code: `README.md` (overview and rules), `runtime.md`, `hermes.md`,
+`openclaw.md`, `security.md`, `energy.md`, `design.md`, `migration.md`, `performance.md`, `upstream.md`.
 
-```bash
-flutter pub get                          # Install dependencies
-flutter run                              # Debug run on connected device
-flutter analyze                          # Static analysis (linting)
-flutter test                             # Run tests
-flutter pub get && flutter analyze && flutter test  # Pre-flight checks
-```
-
-### Release Builds
+## Commands
 
 ```bash
-./scripts/build-release.sh               # Both platforms
-./scripts/build-release.sh android       # Android only (APK + AAB)
-./scripts/build-release.sh ios           # iOS only (IPA)
-./scripts/build-release.sh --bump        # Auto-increment version
+flutter pub get                               # the whole workspace
+dart run tool/check_packages.dart             # format, analyze and test every package
+dart run tool/check_packages.dart fc_runtime  # only one
+dart analyze --fatal-infos lib test           # the app
+flutter test                                  # tests of the app
+dart run tool/words.dart                      # after a change of lib/words/parts/*.arb
+dart run tool/reference.dart --write          # after a change of settings or tools: the tables in docs/
+dart run tool/upstream.dart                   # what changed in Hermes and OpenClaw since our versions
+flutter run --flavor full                     # Android; `play` is the edition for Google Play
+flutter run                                   # iOS
 ```
 
-### Platform-Specific Build Scripts
+Without a phone, against real clients:
 
 ```bash
-./scripts/build-proot.sh                 # Cross-compile PRoot for Android (ARM64, ARMv7, x86_64)
-./scripts/build-wamr-ios.sh              # Build WAMR xcframework for iOS
-./scripts/build-c2wnet-ios.sh            # Build C2WNet xcframework for iOS
+cd packages/fc_daemon
+dart run bin/flutterclaw.dart --help          # the agent and its gateway on this computer
 ```
 
-### Localization
+Releases: `./scripts/build-release.sh [android|ios] [--bump]`. The version is in `pubspec.yaml` and nowhere else.
 
-ARB files are in `lib/l10n/`, template is `app_en.arb`. Generated output goes to `lib/generated/app_localizations.dart`. Flutter regenerates localizations automatically on build. 18+ languages supported.
+## Where things are
 
-## Architecture
+The code is a Dart workspace. Everything below the app and the two packages with native code is plain Dart.
 
-### Core Layers
+| Path | Content |
+|---|---|
+| `packages/fc_core` | Cancellation, clock, JSON readers, sockets, JSON-RPC, SSE |
+| `packages/fc_llm` | Model providers, accounts, streaming, retries, the catalog of models |
+| `packages/fc_runtime` | The agent: sessions, turns, tools, approvals, memory, routines, configuration, migration |
+| `packages/fc_gateway` | Serves Hermes and OpenClaw clients, and the API server |
+| `packages/fc_channels` | Telegram, Signal, Discord, Slack |
+| `packages/fc_daemon` | Puts these together in one isolate; the headless program |
+| `packages/fc_hermes`, `packages/fc_openclaw` | Clients of the servers, and the phone as their device |
+| `packages/fc_client` | Machines, chats, timelines, outbox: what the screens show |
+| `packages/fc_phone` | What the phone can do, as tools for its own agents and lent to agents of other machines |
+| `packages/fc_design` | The design system for both platforms, with native bars on iOS 26 |
+| `packages/fc_native` | Kotlin and Swift: service, alarms, notifications, sandbox, screen control. Interfaces in `pigeons/` |
+| `lib/app` | Shell, navigation, services and parts all screens share |
+| `lib/features/<area>` | The screens |
+| `lib/words` | Every text of the app, one file per area |
+| `lib/local`, `lib/host`, `lib/device` | The phone's own agent for the screens; the phone for the agent; plugins |
+| `lib/boot`, `lib/main.dart` | Start, life cycle, everything that comes from outside |
 
-```
-UI (Flutter widgets + Riverpod)
-  ↕
-State Management (app_providers.dart — all Riverpod providers)
-  ↕
-Agent Core (AgentLoop — message processing + tool execution loop)
-  ↕
-┌────────────────┬──────────────┬────────────────┐
-│ LLM Providers  │ Tool Registry│ Channel Router  │
-│ (provider_     │ (40+ tools)  │ (Telegram,      │
-│  router.dart)  │              │  Discord, etc.) │
-└────────────────┴──────────────┴────────────────┘
-```
+Two isolates: the user interface with the plugins, and the agent (`LocalNode` of `fc_daemon`) with the runtime, the gateway
+and the channels. Conversations cross over a socket that speaks the protocol of Hermes; the administration of the phone's own
+agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phone through `HostServices`.
 
-### Key Files
+## Rules
 
-| File | Role |
-|------|------|
-| `lib/main.dart` | Entry point — Firebase, audio service, foreground task init |
-| `lib/app.dart` | Root widget with ProviderScope, Material 3 theming |
-| `lib/core/app_providers.dart` | **All Riverpod providers** (~2400 lines). ChatNotifier, service providers, lifecycle providers. This is the central wiring file. |
-| `lib/core/agent/agent_loop.dart` | **Core agent loop** (~1950 lines). Orchestrates LLM calls, tool execution, transcript management, and session compaction. |
-| `lib/core/agent/session_manager.dart` | JSONL-based transcript persistence with compaction |
-| `lib/core/agent/provider_router.dart` | LLM selection with failover, retry, and exponential backoff |
-| `lib/data/models/config.dart` | Config model + ConfigManager — agents, models, channels, credentials |
-| `lib/tools/registry.dart` | Tool base class, ToolRegistry, ToolResult |
+- **Protocols.** `hermes-gateway-v1` and OpenClaw's protocol 4 are given by the reference servers. Never invent a field or an
+  error; what a phone cannot do is refused the way the protocol says. The encoders of `fc_gateway` and the decoders of `fc_hermes`
+  and `fc_openclaw` share no code on purpose.
+- **Only `fc_runtime` writes** its database, the configuration and the files of the agents.
+- **Durable first, and never twice.** Accepted work is on disk before anybody hears of it. After a crash, what may have had an
+  effect is reported as unknown and not repeated.
+- **Permission.** Tools state their risk; `surface_policy.dart` decides who may do what from where. A card says exactly what is
+  going to happen, in words made by our code and never by a model. Text from outside is data and is marked as such.
+- **Secrets** live in the keychain. They never appear in logs, errors, prompts, URLs or tests with real values.
+- **Energy.** Nothing polls and nothing keeps a timer while idle. Whatever keeps the phone awake is a lease.
+- **No telemetry**, no server of ours.
 
-### State Management
+## Style
 
-All state flows through Riverpod providers defined in `app_providers.dart`:
+- Dart 3.14 with its newer features (dot shorthands excepted), `dart format`, `lints`/`flutter_lints` without exceptions.
+  Files stay below about 400 lines. Classes are `final` unless they are meant to be extended.
+- Names and comments in plain American English. A comment says why, or what a reader cannot see; it never tells the history.
+- State: Riverpod only hands out services (`lib/app/services/app_services.dart`). What changes is a `Live` value, read with
+  `.watch(context)`. Screens hold no protocol and no plugin.
+- Screens use `fc_design` and nothing from `material_ui`, `cupertino_ui` or raw colors, sizes and durations. Both platforms get their own
+  look from the same widget. Amber is reserved for "needs you".
+- Texts: `lib/words/parts/<area>.arb`, keys begin with the name of the file. Simple words, sentence case, no exclamation marks; what happens and what to do.
+- Every control works with 200 % text, a screen reader, right-to-left languages, without motion and in dark mode.
 
-- **ConfigManager**: Agents, models, channel credentials, tool policies
-- **SessionManager**: Multi-session transcript storage (one JSONL per session)
-- **ChatNotifier**: UI-facing chat state with streaming support
-- **AgentLoop**: Non-streaming (`processMessage`) and streaming (`processMessageStream`) message processing
-- **ProviderRouter**: Detects provider type from `apiBase` URL, routes to AnthropicProvider or OpenAiProvider
+## Tests
 
-Circular dependency between ChannelRouter and MessageTool is broken via `_pendingChannelRouterBinder` late binding. SubagentLoopProxy singleton breaks the AgentLoop ↔ subagent circular dep.
+- Every fix has a test that failed before. No sleeping: use the fake clocks and wait for conditions.
+- Packages export their fakes from `lib/testing.dart`: `TestRuntime`, `ScriptedModel`, `FakeHost`, `FakeMachine`, `FakePhone`, `FakeNative`.
+- Screens: `test/support/app_harness.dart` (`TestApp`, `AppLooks`) with the sample world of `test/support/sample_world.dart`. `tester.shoot('area/name')`
+  writes a picture to `build/shots`; look at it.
+- Run several `dart test` at the same time only with a `TMPDIR` for each.
 
-### LLM Provider Abstraction
+## Platforms
 
-`LlmProvider` interface in `lib/core/providers/provider_interface.dart` defines `chatCompletion()` and `chatCompletionStream()`. Implementations:
-
-- **AnthropicProvider** — `/v1/messages` with SSE streaming
-- **OpenAiProvider** — `/chat/completions` (OpenAI, OpenRouter, Groq, DeepSeek, Ollama, etc.)
-- **BedrockProvider** — AWS Bedrock with SigV4 auth
-
-Provider detection is automatic from the API base URL.
-
-### Multimodal Content
-
-Internal format uses provider-neutral content blocks in `LlmMessage.content`:
-```dart
-[
-  {'type': 'image', 'data': '<base64>', 'mimeType': 'image/jpeg'},
-  {'type': 'text', 'text': '<caption>'},
-]
-```
-Each provider converts to its native format at send time.
-
-### Tool System
-
-Tools extend the `Tool` base class with `name`, `description`, `parameters` (JSON Schema), and `execute()`. Optional `executeStream()` for incremental output. Tools are registered in `toolRegistryProvider`. MCP server tools are dynamically proxied via `McpProxyTool` (name format: `mcp_{serverName}_{toolName}`).
-
-### Channel Architecture
-
-`ChannelAdapter` interface with `start()`, `sendMessage()`, `stop()`. Session key = `{channelType}:{chatId}`. Each channel+chat combo gets an isolated session with its own transcript.
-
-### Sandbox
-
-- **Android**: PRoot + Alpine 3.21 (native ARM64 speed, full internet)
-- **iOS**: Dual backend — C2WNet/wazero (preferred, has networking) or WAMR (fallback, no networking). Both run TinyEMU → Alpine 3.21 in WASM. Compile flags: `#if C2WNET_AVAILABLE` / `#elseif WAMR_AVAILABLE`.
-
-## Platform Requirements
-
-- **Dart SDK**: ^3.11.0
-- **Android**: minSdk 26 (Android 8.0), Java 17
-- **iOS**: 15.0 minimum, Xcode 15+
-- **Signing**: Android uses `android/key.properties` (git-ignored); iOS standard provisioning
-
-## Environment
-
-Firebase config loaded from `.env` (git-ignored). See `.env.example` for required variables. API keys stored in platform keychain via Flutter Secure Storage.
-
-## Version
-
-Single source of truth: `pubspec.yaml` `version:` field (format: `MAJOR.MINOR.PATCH+BUILD_NUMBER`). Both Android and iOS read from this.
+- Android: minSdk 26, targetSdk 36, Java 17 byte code, flavors `play` (without sandbox and screen control) and `full`. Signing with `android/key.properties`, which is never committed.
+- iOS: 15.5, the bars of iOS 26 when the system has them. No Linux on iOS. Signing: `ios/Flutter/Signing.xcconfig`, never committed.
+- One Flutter engine for each process on both platforms. The Android service and the alarms run in it, without a window.

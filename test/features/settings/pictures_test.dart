@@ -1,0 +1,286 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/log_book.dart';
+import 'package:flutterclaw/app/services/notices.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+import 'package:logging/logging.dart' show Level;
+
+import '../../support/app_harness.dart';
+
+Place _at(Spot spot) => const Place().covered(SettingsCover([spot]));
+
+const _main = <String, Spot>{
+  'notifications': NotificationsSpot(),
+  'voice': VoiceSpot(),
+  'appearance': AppearanceSpot(),
+  'privacy': PrivacySpot(),
+  'storage': StorageSpot(),
+  'usage': UsageSpot(),
+  'help': HelpSpot(),
+  'advanced': AdvancedSpot(),
+  'log': LogSpot(),
+  'about': AboutSpot(),
+};
+
+void _fill(TestApp app) {
+  app.fillWithSamples();
+  app.log
+    ..add(
+      LogLine(at: app.now, level: Level.INFO, source: 'app', text: 'Started'),
+    )
+    ..add(
+      LogLine(
+        at: app.now,
+        level: Level.WARNING,
+        source: 'gateway.hermes',
+        text: 'Connection from 192.168.1.12 closed: too slow',
+      ),
+    )
+    ..add(
+      LogLine(
+        at: app.now,
+        level: Level.SEVERE,
+        source: 'channels.slack',
+        text: 'Slack refused the connection (invalid_auth)',
+      ),
+    );
+}
+
+/// Windows and texts that are rarer, but not rare.
+const _unusual = {
+  'mirrored': FcLook(
+    DesignLanguage.glass,
+    direction: TextDirection.rtl,
+    padding: EdgeInsets.only(top: 59, bottom: 34),
+  ),
+  'largest text': FcLook(
+    DesignLanguage.glass,
+    size: Size(375, 812),
+    textScale: 3.1,
+    padding: EdgeInsets.only(top: 47, bottom: 34),
+  ),
+  'smallest large text': FcLook(
+    DesignLanguage.material,
+    size: Size(320, 569),
+    textScale: 2,
+    padding: EdgeInsets.only(top: 24),
+  ),
+  'on its side': FcLook(DesignLanguage.material, size: Size(800, 360)),
+};
+
+final _report = MigrationReport(
+  finishedAt: DateTime(2026, 3, 18),
+  counts: const MigrationCounts(
+    agents: 3,
+    chats: 128,
+    memories: 57,
+    providers: 2,
+  ),
+  notices: [
+    MigrationNotice(MigrationNoticeKind.secretMissing, const {
+      'kind': 'provider',
+      'name': 'openai',
+    }),
+  ],
+);
+
+void main() {
+  for (final MapEntry(key: window, value: look) in _unusual.entries) {
+    for (final MapEntry(key: name, value: spot) in <String, Spot?>{
+      'settings': null,
+      ..._main,
+    }.entries) {
+      testWidgets('$name, $window', (tester) async {
+        final app = TestApp();
+        _fill(app);
+        await app.pump(
+          tester,
+          at: spot == null
+              ? const Place().covered(const SettingsCover())
+              : _at(spot),
+          look: look,
+          picture: true,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.shoot('settings/$name $window');
+      });
+    }
+  }
+
+  const sheets = <(String, Spot, String)>[
+    ('sheet agent', AdvancedSpot(), 'Default agent'),
+    ('sheet ask', AdvancedSpot(), 'When agents ask you'),
+    ('sheet map', AdvancedSpot(), 'Rules by tool'),
+    ('sheet moved', StorageSpot(), 'What came from version 1'),
+    ('sheet backup', StorageSpot(), 'Back up'),
+    ('sheet voice', VoiceSpot(), 'Language you speak'),
+  ];
+  for (final look in [
+    AppLooks.glass,
+    AppLooks.materialDark,
+    AppLooks.materialLargeText,
+  ]) {
+    for (final (name, spot, row) in sheets) {
+      testWidgets('$name, ${look.name}', (tester) async {
+        final app = TestApp();
+        _fill(app);
+        app.thisPhone.state.value = PhoneReady(movedIn: _report);
+        app.thisPhone.settings['approvals.tools'] = {'send_*': 'ask'};
+        app.thisPhone.settings.all.value = const ConfigSnapshot(
+          values: {
+            'approvals': {
+              'tools': {'send_*': 'ask'},
+            },
+          },
+          hash: '1',
+        );
+        await app.pump(tester, at: _at(spot), look: look, picture: true);
+        final found = find.widgetWithText(FcRow, row);
+        if (found.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            found,
+            200,
+            scrollable: find
+                .descendant(
+                  of: find.byType(CustomScrollView).last,
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+        }
+        await Scrollable.ensureVisible(tester.element(found), alignment: 0.5);
+        await tester.pumpAndSettle();
+        await tester.tap(found);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.shoot('settings/$name ${look.name}');
+      });
+    }
+  }
+
+  for (final look in AppLooks.all) {
+    testWidgets('settings, ${look.name}', (tester) async {
+      final app = TestApp();
+      _fill(app);
+      await app.pump(
+        tester,
+        at: const Place().covered(const SettingsCover()),
+        look: look,
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.shoot('settings/settings ${look.name}');
+    });
+  }
+
+  for (final look in [
+    AppLooks.glass,
+    AppLooks.glassDark,
+    AppLooks.material,
+    AppLooks.materialDark,
+    AppLooks.materialLargeText,
+  ]) {
+    for (final MapEntry(key: name, value: spot) in _main.entries) {
+      testWidgets('$name, ${look.name}', (tester) async {
+        final app = TestApp();
+        _fill(app);
+        if (name == 'notifications') {
+          app.notices.permission.value = NoticePermission.notAsked;
+        }
+        await app.pump(tester, at: _at(spot), look: look, picture: true);
+        expect(tester.takeException(), isNull);
+        await tester.shoot('settings/$name ${look.name}');
+      });
+    }
+  }
+
+  for (final look in [AppLooks.iPad, AppLooks.tablet]) {
+    testWidgets('settings with detail, ${look.name}', (tester) async {
+      final app = TestApp();
+      _fill(app);
+      await app.pump(
+        tester,
+        at: _at(const UsageSpot()),
+        look: look,
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.shoot('settings/beside ${look.name}');
+    });
+  }
+
+  final states = <String, (Spot, void Function(TestApp))>{
+    'usage empty': (
+      const UsageSpot(),
+      (app) => app.thisPhone.storage.rows.clear(),
+    ),
+    'usage failed': (
+      const UsageSpot(),
+      (app) =>
+          app.thisPhone.storage.readTrouble = const Trouble(TroubleKind.broken),
+    ),
+    'storage failed': (
+      const StorageSpot(),
+      (app) =>
+          app.thisPhone.storage.readTrouble = const Trouble(TroubleKind.broken),
+    ),
+    'log empty': (const LogSpot(), (app) => app.log.clear()),
+    'notifications denied': (
+      const NotificationsSpot(),
+      (app) => app.notices.permission.value = NoticePermission.denied,
+    ),
+    'settings with trouble': (
+      const UsageSpot(),
+      (app) {
+        app.notices.permission.value = NoticePermission.denied;
+        app.thisPhone.accounts.all.value = const [];
+      },
+    ),
+  };
+  for (final look in [AppLooks.glass, AppLooks.materialDark]) {
+    for (final MapEntry(key: name, value: (spot, arrange)) in states.entries) {
+      testWidgets('$name, ${look.name}', (tester) async {
+        final app = TestApp();
+        _fill(app);
+        arrange(app);
+        await app.pump(
+          tester,
+          at: name == 'settings with trouble'
+              ? const Place().covered(const SettingsCover())
+              : _at(spot),
+          look: look,
+          picture: true,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.shoot('settings/$name ${look.name}');
+      });
+    }
+  }
+
+  for (final (look, targets) in [
+    (AppLooks.glass, iOSTapTargetGuideline),
+    (AppLooks.material, androidTapTargetGuideline),
+  ]) {
+    for (final spot in <Spot?>[null, ..._main.values]) {
+      testWidgets('${spot ?? 'settings'} can be used and rests, ${look.name}', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        final app = TestApp();
+        _fill(app);
+        await app.pump(
+          tester,
+          at: spot == null
+              ? const Place().covered(const SettingsCover())
+              : _at(spot),
+          look: look,
+        );
+        await expectLater(tester, meetsGuideline(targets));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        handle.dispose();
+      });
+    }
+  }
+}

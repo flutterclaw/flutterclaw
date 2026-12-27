@@ -1,51 +1,115 @@
 # Configuration
 
-FlutterClaw is configured via a single JSON file.
+At the end, you know where your data is and what every setting does.
 
-**Config file path:** `{app_documents}/flutterclaw/config.json`
+## Change a setting
 
-On Android this is typically under app-specific storage; on iOS, in the app's Documents directory.
+Most of what you want has a page of its own: **Models and accounts**, **This phone**, **Messengers**, **Services**,
+the page of an agent. For the rest, open **Settings**, **Advanced**. It lists the settings by the names Hermes uses,
+and it has a search. A Hermes or OpenClaw client that may **Change agents and settings** can change many of them too.
 
----
+The look of the app, voice and notifications are not in this list. They have their own pages under **Settings**.
 
-## Example config.json
+## Where everything is
 
-```json
-{
-  "agents": {
-    "defaults": {
-      "model_name": "gpt-4o",
-      "max_tokens": 8192,
-      "temperature": 0.7,
-      "max_tool_iterations": 20
-    }
-  },
-  "model_list": [
-    {
-      "model_name": "gpt-4o",
-      "model": "openai/gpt-4o",
-      "api_key": "sk-your-key"
-    }
-  ],
-  "channels": {
-    "telegram": {
-      "enabled": true,
-      "token": "YOUR_BOT_TOKEN",
-      "allow_from": ["YOUR_USER_ID"]
-    },
-    "discord": {
-      "enabled": true,
-      "token": "YOUR_BOT_TOKEN",
-      "allow_from": ["YOUR_USER_ID"]
-    }
-  }
-}
+The data is in the private storage of the app, and other apps cannot read it. The backup of your phone (iCloud, or
+Google on Android) can hold a copy, but never of your keys. Android does that only if the backup is encrypted with
+your screen lock, and leaves out pictures and recordings.
+
+```text
+<storage of the app>/flutterclaw/
+  config.json                 settings, never keys
+  state.db                    chats, routines, deliveries and usage
+  gateway.db                  who got in, and the access keys
+  media/                      pictures and files of messages, each stored once
+  agents/<id>/                one folder for each agent
+    agent.json                name, color, model and limits
+    SOUL.md                   personality
+    memories/MEMORY.md        notes of the agent
+    memories/USER.md          what it knows about you
+    skills/                   instructions for kinds of tasks
+    workspace/                the only place its file tools reach
+      AGENTS.md               standing instructions
+      .trash/                 deleted files, for 30 days
 ```
 
-## Sections
+Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.
+The Linux of the `full` edition is in the storage of the app too.
 
-- **agents.defaults** — Default model, max tokens, temperature, and max tool iterations for new agents.
-- **model_list** — List of LLM entries: `model_name`, `model` (provider path), and `api_key` (or equivalent for each provider).
-- **channels** — Channel adapters (e.g. `telegram`, `discord`) with `enabled`, `token`, and `allow_from` (user allowlist) or other provider-specific options.
+Keys and tokens are never in these files. They are in the Keychain of iOS or the Keystore of Android and do not
+move to a new phone, so sign in there again.
 
-API keys are stored securely in the platform keychain; the config file may reference them or they may be set via the app UI.
+## Back up and erase
+
+- **Settings**, **Storage and backup**, **Back up** makes one file with chats, agents, settings and files. Without
+  a password it holds no keys. With one, everything is encrypted, and nobody can open it without the password.
+- **Settings**, **Privacy**, **Delete everything** removes all of it from this phone.
+
+## Settings
+
+An empty default means that nothing is set; the text says what applies then.
+
+**Advanced** shows the settings without a `<…>` in their name. The others belong to the pages of accounts,
+messengers and services, which do not offer all of them. With `energy.mode` on `auto`, an Android phone stays
+reachable once a messenger is connected or it is open to your network. `always` is for Android only.
+
+<!-- settings:begin -->
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `model.default` |  | Used by agents without a model of their own. Written as provider/model. |
+| `model.fallbacks` | empty | Tried in this order when the default model fails. Empty means that the agent never switches models. |
+| `auxiliary.model` |  | Writes titles, summaries and reviews. Without one, the model of the agent does it. |
+| `providers.<id>.name` |  | The name you see in lists. |
+| `providers.<id>.base_url` |  | Where the server is, starting with https://. |
+| `providers.<id>.wire` |  | The protocol the server speaks. Most of them speak openai_chat. One of `openai_chat`, `openai_responses`, `anthropic_messages`, `gemini`, `bedrock`. |
+| `providers.<id>.context_window` |  | How many tokens the models of this server can read, if what the app found out is wrong. At least 1024. |
+| `providers.<id>.region` |  | The AWS region, for Amazon Bedrock. |
+| `providers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the key. |
+| `agent.default` | `default` | Id of the agent that answers where no other one is chosen. |
+| `agent.max_turns` | `60` | After this many calls the agent stops and says how far it came. 1 to 500. |
+| `agent.unattended_max_turns` | `30` | The same limit for routines and for helpers of an agent. 1 to 500. |
+| `approvals.mode` | `manual` | manual asks you. smart lets a model approve what is harmless and asks you about the rest. off asks only before money is spent and about tools whose rule is ask. One of `manual`, `smart`, `off`. |
+| `approvals.timeout` | `300` | After this many seconds without an answer the request is denied. 10 to 86400. |
+| `approvals.tools.<name>` |  | By name of a tool or toolset, or by a pattern such as mcp-*. allow lets it run without asking, ask always asks, deny never lets it run. One of `allow`, `ask`, `deny`. |
+| `approvals.deny` | empty | Shell commands that never run, whoever asks. * stands for any text, as in git push*. |
+| `compression.enabled` | `true` | Replaces the older part by a summary before the conversation gets too long for the model. You still see all of it. |
+| `compression.threshold` | `0.5` | How full the context window of the model may get: 0.5 is half. 0.1 to 0.95. |
+| `memory.memory_enabled` | `true` | Lets the agent keep notes in MEMORY.md and gives them to every new conversation. |
+| `memory.user_profile_enabled` | `true` | Lets the agent keep what it learns about you in USER.md and gives it to every new conversation. |
+| `memory.memory_char_limit` | `2200` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
+| `memory.user_char_limit` | `1375` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
+| `delegation.max_concurrent_children` | `2` | Helpers an agent starts for parts of a task. Further ones wait for their turn. 1 to 8. |
+| `web.search_backend` | `auto` | auto, searxng, brave, tavily or duckduckgo. auto takes the first of them that is set up. Brave and Tavily need a key. |
+| `web.searxng_url` |  | Your own search server, if you have one. |
+| `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
+| `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
+| `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
+| `mcp_servers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the token. |
+| `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |
+| `channels.<id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings and the token. |
+| `channels.<id>.agent` |  | Id of the agent that answers. Without one, the default agent does. Empty after its agent was deleted: then nobody answers. |
+| `channels.<id>.dm_policy` |  | ask lets you decide about each new sender and is the default. allowlist answers only the people listed here. off answers nobody, not even you. One of `ask`, `allowlist`, `off`. |
+| `channels.<id>.allow_from` |  | Ids of the people the agent answers in direct messages, besides you. |
+| `channels.<id>.owners` |  | Ids of your accounts on this channel. Only they can approve actions from a chat. |
+| `channels.<id>.groups.<chat id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings. |
+| `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it or reply to it. On unless you turn it off. |
+| `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
+| `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the channel answers. |
+| `channels.<id>.show_progress` |  | Says in the chat what the agent is doing. On unless you turn it off. |
+| `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
+| `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
+| `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |
+| `gateway.openclaw_port` | `18789` | Those clients try 18789 by themselves. 1024 to 65535. |
+| `gateway.allowed_hosts` | empty | Host names under which clients reach the phone, besides its addresses, *.local and *.ts.net. |
+| `gateway.allowed_origins` | empty | Their addresses, such as https://chat.example.com. All other web pages are refused. |
+| `gateway.peer_api` | `false` | Lets other programs talk to your agents as if they were a server of OpenAI. Each needs a key of its own. |
+| `gateway.peer_api_port` | `8642` | Those programs try 8642 by themselves. 1024 to 65535. |
+| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open. |
+
+<!-- settings:end -->
+
+## Tools
+
+The list of what agents can do is in [tools.md](tools.md). How long they may run without asking is under
+`approvals` above.

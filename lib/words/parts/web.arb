@@ -1,0 +1,48 @@
+{
+  "webDone": "Done",
+  "@webDone": {
+    "description": "Button above a web page that an agent has handed to the user. Gives the page back to the agent"
+  },
+  "webClose": "Close",
+  "@webClose": {
+    "description": "Button above a web page that an agent has handed to the user. Closes it without having done what the agent asked for"
+  },
+  "webAskedBy": "{agent} asks you to continue on this page",
+  "@webAskedBy": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "webReason": "“{reason}”",
+  "@webReason": {
+    "description": "What the agent wrote about it, as a quotation",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "webSecure": "Secure connection",
+  "@webSecure": {
+    "description": "For screen readers, about the symbol before the address of a web page"
+  },
+  "webInsecure": "Not secure",
+  "@webInsecure": {
+    "description": "Before the address of a web page that anybody on the way can read"
+  },
+  "webNowhere": "No page",
+  "@webNowhere": {
+    "description": "In place of the address, while no web page is open"
+  },
+  "webShared": "{agent} sees what you do here and stays signed in where you sign in",
+  "@webShared": {
+    "description": "Below a web page that an agent has handed to the user",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  }
+}

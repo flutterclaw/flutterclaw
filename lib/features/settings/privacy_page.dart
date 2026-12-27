@@ -1,0 +1,165 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart' show MachineKind;
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/attempt.dart';
+import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
+import '../../words/words.dart';
+import 'links.dart';
+
+/// What leaves the phone, and what is protected.
+class PrivacyPage extends ConsumerStatefulWidget {
+  const PrivacyPage({super.key});
+
+  @override
+  ConsumerState<PrivacyPage> createState() => _PrivacyPageState();
+}
+
+class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
+  /// Two questions, because nothing of it can be brought back.
+  Future<void> _erase() async {
+    final words = context.words;
+    final first = await showFcConfirm(
+      context,
+      title: words.settingsPrivacyEraseTitle,
+      message: words.settingsPrivacyEraseText,
+      confirm: words.settingsPrivacyEraseContinue,
+      destructive: true,
+    );
+    if (!first || !mounted) return;
+    final second = await showFcConfirm(
+      context,
+      title: words.settingsPrivacyEraseAgainTitle,
+      message: words.settingsPrivacyEraseAgainText,
+      confirm: words.settingsPrivacyErase,
+      destructive: true,
+    );
+    if (!second || !mounted) return;
+    final navigator = AppNavigator.of(context);
+    final preferences = ref.read(preferencesProvider);
+    final storage = ref.read(thisPhoneProvider).storage;
+    final fleet = ref.read(fleetProvider);
+    final erased = await act(() async {
+      // First, because these can still be reached when something goes wrong.
+      for (final machine in [...fleet.machines.value]) {
+        if (machine.kind != MachineKind.phone) await fleet.remove(machine.id);
+      }
+      await storage.eraseEverything();
+    });
+    if (!erased) return;
+    // Nothing is left, so the app begins as it did the first time.
+    preferences.reset();
+    navigator
+      ..go(Destination.chats)
+      ..cover(const WelcomeCover());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final preferences = ref.watch(preferencesProvider);
+    final companies = [
+      for (final account
+          in ref.watch(thisPhoneProvider).accounts.all.watch(context))
+        if (account.isConfigured) account.name,
+    ];
+    return FcPage(
+      title: words.settingsPrivacy,
+      grouped: true,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              FcWidth.of(context).margin,
+              FcSpace.x4,
+              FcWidth.of(context).margin,
+              FcSpace.x1,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                words.settingsPrivacyHeadline,
+                style: context.type.title,
+              ),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: FcSection(
+            header: words.settingsPrivacyWhere,
+            footer: words.settingsPrivacyNoTracking,
+            children: [
+              FcRow(
+                icon: FcIcon.phone,
+                title: words.settingsPrivacyPhone,
+                subtitle: words.settingsPrivacyPhoneText,
+              ),
+              FcRow(
+                icon: FcIcon.cloud,
+                title: words.settingsPrivacyCompany,
+                subtitle: companies.isEmpty
+                    ? words.settingsPrivacyCompanyUnnamed
+                    : words.settingsPrivacyCompanyNamed(companies.join(', ')),
+                onTap: () => context.open(const AccountsSpot()),
+              ),
+              FcRow(
+                icon: FcIcon.mic,
+                title: words.settingsPrivacySpeech,
+                subtitle: context.fc.isApple
+                    ? words.settingsPrivacySpeechApple
+                    : words.settingsPrivacySpeechAndroid,
+              ),
+              FcRow(
+                icon: FcIcon.computer,
+                title: words.settingsPrivacyMachines,
+                subtitle: words.settingsPrivacyMachinesText,
+                onTap: () => context.open(const LendingSpot()),
+              ),
+              FcRow(
+                icon: FcIcon.link,
+                title: words.settingsPrivacyPolicy,
+                onTap: () => unawaited(
+                  browse(context, ref.read(outsideProvider), Links.privacy),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: FcSection(
+            footer: words.settingsPrivacyHideNote,
+            children: [
+              FcSwitchRow(
+                icon: FcIcon.hide,
+                title: context.fc.isApple
+                    ? words.settingsPrivacyHideApple
+                    : words.settingsPrivacyHideAndroid,
+                value: preferences.privateScreen.watch(context),
+                onChanged: (value) => preferences.privateScreen.value = value,
+              ),
+            ],
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: FcSection(
+            footer: words.settingsPrivacyEraseNote,
+            children: [
+              FcButtonRow(
+                label: words.settingsPrivacyErase,
+                icon: FcIcon.delete,
+                destructive: true,
+                busy: isBusy(),
+                onPressed: _erase,
+              ),
+            ],
+          ),
+        ),
+        const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
+      ],
+    );
+  }
+}

@@ -1,0 +1,136 @@
+import 'package:fc_client/fc_client.dart'
+    show ApprovalAsk, ApprovalChoice, Ask, QuestionAsk;
+import 'package:fc_core/fc_core.dart' show revealed;
+import 'package:fc_native/fc_native.dart' show NoticeButton;
+import 'package:flutter/widgets.dart' show StringCharacters;
+
+import '../../app/look/deeds.dart';
+import '../../words/words.dart';
+
+/// Which buttons a notification can have.
+abstract final class NoticeButtons {
+  static const String allow = 'allow';
+  static const String deny = 'deny';
+  static const String reply = 'reply';
+  static const String stop = 'stop';
+
+  /// Followed by the position of the choice.
+  static const String choice = 'choice:';
+}
+
+/// What an agent asks for, in the space of a notification, and what can be
+/// answered there.
+final class AskTexts {
+  const AskTexts(this._words);
+
+  /// More than this is cut off by the system or not read. A request that is
+  /// longer can only be allowed in the app, where all of it can be seen.
+  static const int mostToAllow = 400;
+  static const int _mostLines = 8;
+
+  final Words _words;
+
+  /// What an agent wants, shortened when it is too long.
+  ({String title, String body}) textOf(Ask ask, String agent) => switch (ask) {
+    final ApprovalAsk ask => (
+      title: _words.wants(agent, deedOfAsk(ask), tool: ask.toolName),
+      body: shortened(_whole(ask)),
+    ),
+    QuestionAsk(:final questions) => (
+      title: _words.askQuestions(agent, questions.length),
+      body: shortened(
+        questions.map((question) => revealed(question.text)).join('\n'),
+      ),
+    ),
+  };
+
+  /// Those that need no more than what the notification shows.
+  List<NoticeButton> buttonsOf(Ask ask, {required bool showsContent}) =>
+      switch (ask) {
+        final ApprovalAsk ask => [
+          if (ask.choices.contains(ApprovalChoice.once) &&
+              showsContent &&
+              _isAllThere(ask))
+            noticeButton(
+              NoticeButtons.allow,
+              _words.chatAllowOnce,
+              // Whoever finds the phone must not be able to allow anything.
+              needsUnlock: true,
+            ),
+          if (ask.choices.contains(ApprovalChoice.deny))
+            noticeButton(NoticeButtons.deny, _words.chatDontAllow),
+        ],
+        QuestionAsk(questions: [final question])
+            when !question.isSecret && showsContent =>
+          [
+            if (!question.allowsSeveral &&
+                question.text.length <= mostToAllow &&
+                question.choices.length <= (question.allowsOther ? 2 : 3) &&
+                // All of them or none.
+                question.choices.every((choice) => choice.value.length <= 40))
+              for (final (index, choice) in question.choices.indexed)
+                noticeButton(
+                  '${NoticeButtons.choice}$index',
+                  revealed(choice.value),
+                  needsUnlock: true,
+                ),
+            if (question.allowsOther || question.choices.isEmpty)
+              noticeButton(
+                NoticeButtons.reply,
+                _words.noticeReply,
+                needsUnlock: true,
+                hint: _words.chatSendAnswer,
+              ),
+          ],
+        QuestionAsk() => const [],
+      };
+
+  /// Whether the notification shows everything there is to know before one can
+  /// say yes.
+  bool _isAllThere(ApprovalAsk ask) {
+    final text = _whole(ask);
+    return ask.action.trim().isNotEmpty &&
+        ask.diff == null &&
+        ask.items.isEmpty &&
+        text.length <= mostToAllow &&
+        '\n'.allMatches(text).length < _mostLines;
+  }
+
+  String _whole(ApprovalAsk ask) {
+    // What the machine says in its own words comes after the facts.
+    final parts = [
+      ask.action,
+      ...ask.recipients,
+      ?ask.path,
+      ?ask.runsOn,
+      ?ask.reason,
+      if (ask.action.trim().isEmpty) ?ask.explanation,
+      for (final item in ask.items) '${item.name}: ${item.summary}',
+    ];
+    return {
+      for (final part in parts)
+        if (part.trim().isNotEmpty) revealed(part.trim()),
+    }.join('\n');
+  }
+}
+
+NoticeButton noticeButton(
+  String id,
+  String label, {
+  bool needsUnlock = false,
+  String? hint,
+}) => NoticeButton(
+  id: id,
+  label: label,
+  isDestructive: false,
+  needsUnlock: needsUnlock,
+  replyHint: hint,
+);
+
+const int _mostText = 1000;
+
+/// Notifications have a limit of their own, but the system refuses those that
+/// are far too long.
+String shortened(String text) => text.length <= _mostText
+    ? text
+    : '${text.characters.take(_mostText).string.trimRight()}…';

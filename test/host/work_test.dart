@@ -1,0 +1,452 @@
+import 'dart:async';
+
+import 'package:fc_native/fc_native.dart';
+import 'package:fc_runtime/fc_runtime.dart' show WorkKind, WorkLease;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/host/host_failure.dart';
+import 'package:flutterclaw/host/work/lease_pool.dart';
+import 'package:flutterclaw/host/work/reachable.dart';
+import 'package:flutterclaw/host/work/wake_bell.dart';
+
+import 'support.dart';
+
+void main() {
+  late SlowSystem system;
+  setUp(() => system = SlowSystem());
+
+  group('leases', () {
+    late LeasePool pool;
+    var isFree = false;
+    var wasTouched = false;
+
+    setUp(() {
+      isFree = false;
+      wasTouched = false;
+      pool = LeasePool(
+        system,
+        costsNothing: () => isFree,
+        wasJustTouched: () => wasTouched,
+        title: () => 'Working',
+      );
+      system.events.listen((event) {
+        if (event is LeaseExpired) pool.expired(event.leaseId);
+      });
+    });
+    tearDown(() => pool.close());
+
+    test('each is counted on its own and given back once', () async {
+      final busy = <bool>[];
+      pool.onBusyChanged = () => busy.add(pool.isBusy);
+      final turn = await pool.acquire(WorkKind.turn);
+      final tool = await pool.acquire(WorkKind.toolProcess);
+      expect(system.leases, hasLength(2));
+      expect(system.leases.values.first.kind, NativeLeaseKind.turn);
+      expect(system.leases.values.first.limitSeconds, 600);
+      await turn.release();
+      await turn.release();
+      expect(system.leases, hasLength(1));
+      expect(pool.isBusy, isTrue);
+      await tool.release();
+      expect(system.leases, isEmpty);
+      expect(busy, [true, false]);
+    });
+
+    test('tells when the system takes one back', () async {
+      final lease = await pool.acquire(WorkKind.turn);
+      system.expire(system.leases.keys.single);
+      await lease.expired;
+      expect(pool.isBusy, isFalse);
+      await lease.release();
+    });
+
+    test('one that ends before it was granted is over', () async {
+      final gate = system.gate = Completer<void>();
+      final asked = pool.acquire(WorkKind.turn);
+      await pumpEventQueue();
+      system.emit(LeaseExpired(leaseId: system.requested.single.id));
+      await pumpEventQueue();
+      gate.complete();
+      final lease = await asked;
+      await expectLater(lease.expired, completes);
+      await pumpEventQueue();
+      expect(system.leases, isEmpty);
+    });
+
+    test('a release does not overtake the request', () async {
+      final gate = system.gate = Completer<void>();
+      final asked = pool.hold(const Duration(seconds: 20));
+      await pumpEventQueue();
+      final closing = pool.close();
+      gate.complete();
+      await (await asked).release();
+      await closing;
+      expect(system.leases, isEmpty);
+    });
+
+    test('a refusal is an error and leaves nothing', () async {
+      system.refusal = const NativeException(NativeErrorCode.failed, 'No');
+      await expectLater(
+        pool.acquire(WorkKind.turn),
+        throwsA(isA<HostFailure>()),
+      );
+      expect(pool.isBusy, isFalse);
+    });
+
+    test('nothing is granted after the end', () async {
+      await pool.acquire(WorkKind.turn);
+      await pool.close();
+      expect(system.leases, isEmpty);
+      expect(pool.acquire(WorkKind.turn), throwsA(isA<HostFailure>()));
+    });
+
+    testWidgets('long work is renewed, but not for ever', (tester) async {
+      final lease = await pool.acquire(WorkKind.transfer);
+      var isOver = false;
+      unawaited(lease.expired.then((_) => isOver = true));
+      isFree = true;
+      await tester.pump(LeasePool.renewal * 20);
+      expect(system.requested.length, 21);
+      isFree = false;
+      await tester.pump(LeasePool.renewal * 8);
+      expect(isOver, isFalse);
+      await tester.pump(LeasePool.renewal);
+      expect(isOver, isTrue);
+      expect(system.leases, isEmpty);
+      // No timer is left, or the test would fail.
+    });
+
+    testWidgets('iOS may go on only with what the user started', (
+      tester,
+    ) async {
+      final other = await pool.acquire(WorkKind.turn);
+      wasTouched = true;
+      final turn = await pool.acquire(WorkKind.turn);
+      expect(
+        [for (final lease in system.requested) lease.isUserStarted],
+        [
+          false, true, //
+        ],
+      );
+      expect(system.requested.last.title, 'Working');
+      pool.report(done: 1, total: 3, step: 'Reading');
+      await tester.pump();
+      expect(system.reports.single, (system.requested.last.id, 1, 3));
+      await tester.pump(LeasePool.pulse);
+      expect(system.reports, hasLength(2));
+      await tester.pump(LeasePool.renewal);
+      expect(system.requested.last.isUserStarted, isFalse);
+      await turn.release();
+      system.reports.clear();
+      await tester.pump(LeasePool.pulse * 3);
+      expect(system.reports, isEmpty);
+      await other.release();
+    });
+  });
+
+  group('wakes', () {
+    late LeasePool pool;
+    late WakeBell bell;
+    final nine = DateTime.utc(2027, 1, 5, 9);
+
+    setUp(() {
+      pool = LeasePool(
+        system,
+        costsNothing: () => false,
+        wasJustTouched: () => false,
+        title: () => '',
+      );
+      bell = WakeBell(system, hold: pool.hold);
+    });
+    tearDown(() async {
+      bell.close();
+      await pool.close();
+    });
+
+    test('the same moment is asked for once, until it came', () async {
+      await bell.schedule(nine);
+      await bell.schedule(nine.toLocal());
+      expect(system.alarms, hasLength(1));
+      expect(system.wake, nine);
+      bell.ring(NativeWakeReason.alarm);
+      await bell.schedule(nine);
+      expect(system.alarms, hasLength(2));
+      await bell.schedule(null);
+      expect(system.wake, isNull);
+    });
+
+    test('the last request wins', () async {
+      final gate = system.gate = Completer<void>();
+      final all = [
+        for (var i = 1; i <= 4; i++)
+          bell.schedule(nine.add(Duration(hours: i))),
+      ];
+      await pumpEventQueue();
+      gate.complete();
+      await Future.wait(all);
+      expect(system.alarms, hasLength(2));
+      expect(system.wake, nine.add(const Duration(hours: 4)));
+    });
+
+    test('a failure is told, and tried again next time', () async {
+      system.refusal = const NativeException(NativeErrorCode.failed, 'No');
+      await expectLater(bell.schedule(nine), throwsA(isA<HostFailure>()));
+      system.refusal = null;
+      await bell.schedule(nine);
+      expect(system.wake, nine);
+    });
+
+    testWidgets('a wake waits for the agent and keeps the phone awake', (
+      tester,
+    ) async {
+      bell
+        ..ring(NativeWakeReason.alarm)
+        ..ring(NativeWakeReason.network);
+      await tester.pump(const Duration(seconds: 10));
+      expect(system.leases, hasLength(1));
+      expect(pool.isBusy, isFalse);
+      var wakes = 0;
+      bell.wakes.listen((_) => wakes++);
+      await tester.pump();
+      expect(wakes, 1);
+      await tester.pump(const Duration(seconds: 2));
+      expect(system.leases, hasLength(1));
+      await tester.pump(const Duration(seconds: 2));
+      expect(system.leases, isEmpty);
+      bell.ring(NativeWakeReason.alarm);
+      await tester.pump();
+      expect(wakes, 2);
+      await tester.pump(WakeBell.handover);
+      expect(system.leases, isEmpty);
+    });
+
+    test('nobody hears the bell after the end', () async {
+      bell.ring(NativeWakeReason.alarm);
+      await pumpEventQueue();
+      expect(system.leases, hasLength(1));
+      bell.close();
+      await pumpEventQueue();
+      expect(system.leases, isEmpty);
+    });
+  });
+
+  group('the service of Android', () {
+    late ReachableService service;
+    late bool isForeground;
+    late bool isCharging;
+    late bool isBusy;
+    late int stops;
+    late int refusals;
+    late List<bool> running;
+
+    ReachableService create({bool isAndroid = true}) => ReachableService(
+      system,
+      isAndroid: isAndroid,
+      notice: ({required isWorking, required usesMicrophone}) =>
+          NativeServiceNotice(
+            title: isWorking ? 'Working' : 'Available',
+            text: '',
+            stopLabel: 'Stop',
+            usesMicrophone: usesMicrophone,
+          ),
+      isForeground: () => isForeground,
+      isCharging: () => isCharging,
+      isBusy: () => isBusy,
+      stopWork: () => stops++,
+      onRunning: ({required isRunning}) => running.add(isRunning),
+      onRefused: () => refusals++,
+    );
+
+    setUp(() {
+      isForeground = true;
+      isCharging = false;
+      isBusy = false;
+      stops = 0;
+      refusals = 0;
+      running = [];
+      service = create();
+      system.events.listen((event) {
+        if (event is ServiceStopped) service.stopped(event.by);
+      });
+    });
+    tearDown(() => service.close());
+
+    testWidgets('carries work the user left behind', (tester) async {
+      service.mode = Availability.whenOpen;
+      isBusy = true;
+      service.busyChanged();
+      await tester.pump();
+      expect(system.service, isNull);
+      isForeground = false;
+      service.foregroundChanged();
+      await tester.pump();
+      expect(system.service?.title, 'Working');
+      isBusy = false;
+      service.busyChanged();
+      await tester.pump(const Duration(seconds: 2));
+      expect(system.service, isNotNull);
+      isBusy = true;
+      service.busyChanged();
+      await tester.pump(const Duration(seconds: 10));
+      expect(system.service, isNotNull);
+      isBusy = false;
+      service.busyChanged();
+      await tester.pump(const Duration(seconds: 10));
+      expect(system.service, isNull);
+    });
+
+    test('goes when the user comes back', () async {
+      service.mode = Availability.whenOpen;
+      isBusy = true;
+      isForeground = false;
+      service.review();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+      isForeground = true;
+      service.foregroundChanged();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+    });
+
+    test('stays when the user wants to be reachable', () async {
+      service.mode = Availability.always;
+      await pumpEventQueue();
+      expect(system.service?.title, 'Available');
+      expect(system.triggers?.onBoot, isTrue);
+      service.mode = Availability.whileCharging;
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      expect(system.triggers?.onBoot, isFalse);
+      expect(system.triggers?.whileCharging, isTrue);
+      isCharging = true;
+      service.review();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+    });
+
+    test('what the system started waits for the settings', () async {
+      system.service = NativeServiceNotice(
+        title: 'Booted',
+        text: '',
+        stopLabel: '',
+        usesMicrophone: false,
+      );
+      service.review();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+      service.mode = Availability.whenOpen;
+      await pumpEventQueue();
+      expect(system.service, isNull);
+    });
+
+    test('stop means stop, until the user opens the app', () async {
+      service.mode = Availability.always;
+      isForeground = false;
+      await pumpEventQueue();
+      system.stopServiceAs(NativeServiceStop.user);
+      await pumpEventQueue();
+      expect(stops, 1);
+      service.review();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      isForeground = true;
+      service.foregroundChanged();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+    });
+
+    test('is not asked for again and again when Android refuses', () async {
+      service.mode = Availability.whenOpen;
+      system.refusal = const NativeException(NativeErrorCode.background, 'No');
+      isForeground = false;
+      isBusy = true;
+      service.foregroundChanged();
+      await pumpEventQueue();
+      system.refusal = null;
+      service.busyChanged();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+    });
+
+    test('the user hears when Android refuses what they wished for', () async {
+      system.refusal = const NativeException(NativeErrorCode.background, 'No');
+      isForeground = false;
+      service.mode = Availability.always;
+      await pumpEventQueue();
+      expect(refusals, 1);
+      service.review();
+      await pumpEventQueue();
+      expect(refusals, 1);
+      system.refusal = null;
+      isForeground = true;
+      service.foregroundChanged();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+      expect(running, [true]);
+    });
+
+    test('a talk has the microphone until it ends', () async {
+      service
+        ..mode = Availability.whenOpen
+        ..isTalking = true;
+      await pumpEventQueue();
+      expect(system.service?.usesMicrophone, isTrue);
+      isForeground = false;
+      service.foregroundChanged();
+      await pumpEventQueue();
+      expect(system.service?.usesMicrophone, isTrue);
+      service.isTalking = false;
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      expect(running, [true, false]);
+    });
+
+    test('a talk that begins in the background gets no microphone', () async {
+      isForeground = false;
+      service
+        ..mode = Availability.always
+        ..isTalking = true;
+      await pumpEventQueue();
+      expect(system.service?.usesMicrophone, isFalse);
+    });
+
+    test('one that was running is known', () async {
+      service.found(isRunning: true);
+      expect(running, [true]);
+      system.stopServiceAs(NativeServiceStop.system);
+      await pumpEventQueue();
+      expect(running, [true, false]);
+    });
+
+    test('changes that come together end in the last state', () async {
+      service.mode = Availability.whenOpen;
+      await pumpEventQueue();
+      final gate = system.gate = Completer<void>();
+      service.mode = Availability.always;
+      await pumpEventQueue();
+      service.mode = Availability.whenOpen;
+      gate.complete();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+    });
+
+    test('iOS has none, only the charger', () async {
+      service = create(isAndroid: false)..mode = Availability.whileCharging;
+      isCharging = true;
+      service.review();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      expect(system.triggers?.whileCharging, isTrue);
+    });
+  });
+
+  test('a lease is a lease', () async {
+    final pool = LeasePool(
+      system,
+      costsNothing: () => true,
+      wasJustTouched: () => false,
+      title: () => '',
+    );
+    final WorkLease lease = await pool.acquire(WorkKind.turn);
+    await lease.release();
+  });
+}

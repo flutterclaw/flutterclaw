@@ -1,0 +1,350 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_native/fc_native.dart';
+import 'package:fc_phone/fc_phone.dart'
+    show
+        LendableShell,
+        LendingStore,
+        PdfTool,
+        PhoneAbility,
+        PhoneLoans,
+        PhoneTools,
+        ScreenTool,
+        WebAddresses,
+        browserTools,
+        deviceTools;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
+import 'package:logging/logging.dart';
+
+import '../../app/navigation/app_navigator.dart';
+import '../../app/needs_you.dart';
+import '../../app/services/app_services.dart';
+import '../../app/services/lending_desk.dart';
+import '../../app/services/log_book.dart';
+import '../../app/state/preferences.dart';
+import '../../host/notices/agent_faces.dart';
+import '../../host/notices/notice_center.dart' show NoticeCenter;
+import '../../host/phone_host.dart';
+import '../../local/node/node_media.dart';
+import '../../local/node/node_phone.dart';
+import '../errors/start_guard.dart';
+import 'app_works.dart';
+import 'deleted_agents.dart';
+import 'late_loans.dart';
+import 'lending_rounds.dart';
+import 'own_machine.dart';
+import 'phone_parts.dart';
+import 'phone_start.dart';
+import 'surroundings.dart';
+
+final Logger _logger = Logger('app.start');
+
+/// Everything the app consists of, without its window. There is one for as long
+/// as the process lives, whether anybody looks at it or not.
+final class AppCore {
+  AppCore._(
+    this._around, {
+    required this.preferences,
+    required this.navigator,
+    required this._log,
+    required this._guard,
+  });
+
+  /// Puts the parts together, in the order in which they need each other. The
+  /// agents of this phone start behind it. When something fails, everything is
+  /// closed again.
+  static Future<AppCore> open(
+    Surroundings around, {
+    required Preferences preferences,
+    required AppNavigator navigator,
+    required LogBook log,
+    required StartGuard guard,
+  }) async {
+    final core = AppCore._(
+      around,
+      preferences: preferences,
+      navigator: navigator,
+      log: log,
+      guard: guard,
+    );
+    try {
+      await core._open();
+      return core;
+    } on Object {
+      await core.close();
+      rethrow;
+    }
+  }
+
+  final Surroundings _around;
+  final Preferences preferences;
+  final AppNavigator navigator;
+  final LogBook _log;
+  final StartGuard _guard;
+
+  /// "Show what agents say", also on a locked phone.
+  late final Preference<bool> showsContent = preferences.flag(
+    NoticeCenter.contentSetting,
+    or: true,
+  );
+  late final AgentFaces faces = AgentFaces(preferences);
+  late final PhoneParts parts;
+  late final PhoneHost host;
+  late final NodePhone phone;
+  late final LocalFleet fleet;
+  late final AppServices services;
+  late final ProviderContainer container;
+  late final Live<List<Need>> needs;
+  late final AppWorks works;
+
+  late final LendingStore _store;
+
+  /// Completes when this phone can be lent, or cannot be.
+  late final Future<void> lending;
+  final LateLoans _loans = LateLoans();
+  PhoneLoans? _lent;
+
+  /// What has to be closed, the last one first.
+  final List<Future<void> Function()> _closers = [];
+  bool _isClosed = false;
+
+  Future<void> _open() async {
+    await _timed('phone', _openPhone);
+    await _timed('host', _openHost);
+    await _timed('machines', () async {
+      _makePhone();
+      _openMachines();
+    });
+    lending = _startLending().timeout(
+      const Duration(seconds: 3),
+      onTimeout: () => _logger.warning('Lending takes its time'),
+    );
+    _connect();
+    unawaited(_timed('agents work', phone.restart));
+  }
+
+  static Future<T> _timed<T>(String part, Future<T> Function() open) async {
+    final watch = Stopwatch()..start();
+    try {
+      return await open();
+    } finally {
+      _logger.info('$part: ${watch.elapsedMilliseconds} ms');
+    }
+  }
+
+  Future<void> _openPhone() async {
+    parts = await _around.makePhone(
+      PhoneSetting(
+        preferences: preferences,
+        navigator: () => navigator.state,
+        showsContent: () => showsContent.value,
+        agentOf: _agentCalled,
+        words: () => host.words,
+      ),
+    );
+    _closers.add(parts.close);
+  }
+
+  NoticeAgent? _agentCalled(String name) {
+    for (final machine in fleet.machines.value) {
+      for (final agent in machine.agents.all.value) {
+        if (agent.name != name) continue;
+        return faces.of(machine.id, agent.id, name: name).agent;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _openHost() async {
+    // Everything that opens a page follows the same rules.
+    final addresses = WebAddresses(clock: _around.clock);
+    final tools = PhoneTools(
+      parts.phone,
+      tools: [
+        ...deviceTools(addresses: addresses),
+        ...browserTools(addresses: addresses),
+        ScreenTool(),
+        const PdfTool(),
+      ],
+      clock: _around.clock,
+      // The temporary files of the phone do not last as long as a chat.
+      media: () => switch (phone.node.value) {
+        final node? => NodeMedia(node),
+        null => null,
+      },
+      agentName: (id) => faces.of(phoneMachineId, id).name,
+      phrases: () => host.phrases,
+    );
+    host = await PhoneHost.create(
+      native: _around.native,
+      tools: tools,
+      closeTools: tools.close,
+      preferences: preferences,
+      isAndroid: _around.isAndroid,
+      secrets: _around.secrets,
+      now: _around.now,
+    );
+    _closers.add(host.close);
+  }
+
+  void _makePhone() {
+    final version = parts.phone.facts.appVersion;
+    final start = PhoneStarter(
+      around: _around,
+      host: host,
+      version: version,
+      guard: _guard,
+    );
+    phone = NodePhone(
+      start: start.call,
+      replacing: start.replacing,
+      version: version,
+      leases: host.leases,
+      browse: parts.outside.browse,
+      isOnline: () => host.system.value?.isOnline ?? true,
+      readLinuxBytes: start.readLinuxBytes,
+    );
+    _closers.add(phone.close);
+  }
+
+  void _openMachines() {
+    final facts = parts.phone.facts;
+    _store = LendingStore.open(_around.paths.lending, clock: _around.clock);
+    _closers.add(() async => _store.close());
+    final line = OwnMachineLine(phone.node);
+    fleet = LocalFleet(
+      paths: _around.paths.client,
+      factories: {
+        MachineKind.phone: (record, context) => HermesMachine.phone(
+          record,
+          context,
+          dial: line.dial,
+          requester: line,
+        ),
+        MachineKind.hermes: HermesMachine.remote,
+        MachineKind.openClaw: openClawMachine,
+      },
+      keyStore: _around.secrets,
+      deviceName: facts.name,
+      appVersion: facts.appVersion,
+      isAndroid: _around.isAndroid,
+      loans: _loans,
+      clock: _around.clock,
+    );
+    _closers
+      ..add(_loans.close)
+      ..add(fleet.close);
+    faces.attach(fleet, phone.agents.all);
+    services = AppServices(
+      facts: AppFacts(
+        version: facts.appVersion,
+        build: facts.appBuild,
+        isAndroid: _around.isAndroid,
+        deviceName: facts.name,
+        systemVersion: facts.systemVersion,
+        canControlScreen: parts.phone.abilities.contains(PhoneAbility.screen),
+      ),
+      preferences: preferences,
+      fleet: fleet,
+      thisPhone: phone,
+      phone: parts.phone,
+      lending: LendingDesk(book: _store.book, history: _store.history),
+      notices: host.notices,
+      linux: host.linux,
+      speech: parts.speech,
+      outside: parts.outside,
+      log: _log,
+      now: _around.now,
+    );
+    container = ProviderContainer(overrides: services.overrides);
+    _closers.add(() async => container.dispose());
+    needs = container.read(needsProvider);
+  }
+
+  void _connect() {
+    host.attach(
+      fleet: fleet,
+      phoneAgents: phone.agents.all,
+      needs: needs,
+      lending: services.lending,
+    );
+    final deleted = DeletedAgents(
+      phone,
+      forget: _forget,
+      notes: preferences.text(DeletedAgents.setting),
+    )..start();
+    _closers.add(deleted.close);
+    works = AppWorks(this, _around, _guard)..start();
+    _closers.add(works.close);
+  }
+
+  /// Everything is tried, whatever fails.
+  Future<void> _forget(AgentTrace agent) => Future.wait([
+    if (host.shell != null)
+      _around.native.sandbox.stopCommandsIn(agent.workspace),
+    ?parts.phone.webViews?.forget(agent.id),
+  ]);
+
+  /// Reads the calendars first, which nobody has to wait for.
+  Future<void> _startLending() async {
+    try {
+      await _lend();
+    } on Exception catch (error, stack) {
+      _logger.warning('Nothing is lent: ${error.runtimeType}', null, stack);
+    }
+  }
+
+  Future<void> _lend() async {
+    final shell = host.shell;
+    final directory = Directory(_around.paths.borrowed);
+    if (shell != null) await directory.create(recursive: true);
+    final loans = await PhoneLoans.start(
+      phone: parts.phone,
+      store: _store,
+      ask: services.lending.ask,
+      nameOf: (borrower) => nameOfBorrower(borrower, faces, host.words),
+      isOwn: (machineId) => machineId == phoneMachineId,
+      shell: shell == null
+          ? null
+          : LendableShell(
+              executor: shell,
+              directory: await directory.resolveSymbolicLinks(),
+              systemName: 'Alpine Linux',
+            ),
+      clock: _around.clock,
+      phrases: () => host.phrases,
+    );
+    if (_isClosed) return loans.close();
+    _lent = loans;
+    final rounds = LendingRounds(loans, fleet)..start();
+    _closers.addAll([loans.close, rounds.close]);
+    _loans.use(
+      loans,
+      lentTo: [
+        for (final machine in fleet.machines.value)
+          if (_store.book.isLent(machine.id)) machine.id,
+      ],
+    );
+  }
+
+  /// The phone may have changed in ways that do not tell, such as the calendars.
+  void lookAgain() => unawaited(_lent?.refresh());
+
+  /// In the order in which nothing is missed: whoever uses another part is
+  /// closed before it.
+  Future<void> close() async {
+    if (_isClosed) return;
+    _isClosed = true;
+    for (final close in _closers.reversed.toList()) {
+      try {
+        await close();
+      } on Object catch (error, stack) {
+        // The others still have to be closed.
+        _logger.warning('Not closed: ${error.runtimeType}', null, stack);
+      }
+    }
+    await preferences.flush();
+  }
+}

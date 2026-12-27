@@ -1,0 +1,249 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/inbox/outside_cards.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import '../../support/app_harness.dart';
+import 'outside_samples.dart';
+
+void main() {
+  // Made inside of each test: what is made in setUp lives outside of its time,
+  // and its streams would never arrive.
+  TestApp? made;
+  TestApp app() => made ??= TestApp()..fillWithSamples();
+  setUp(() => made = null);
+
+  FakeConnections connections() => app().thisPhone.connections;
+
+  /// The cards go away with their request, as in the inbox.
+  Future<void> show<T>(
+    WidgetTester tester,
+    LiveValue<List<T>> requests,
+    Widget Function(T request) card,
+  ) => app().pump(
+    tester,
+    look: const FcLook(DesignLanguage.material, size: Size(412, 1600)),
+    home: FcPage(
+      title: 'Cards',
+      slivers: [
+        SliverToBoxAdapter(
+          child: StreamBuilder(
+            stream: requests.changes,
+            builder: (context, _) => Column(
+              children: [
+                for (final request in requests.value)
+                  KeyedSubtree(key: ObjectKey(request), child: card(request)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> tapIt(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  group('sign-in', () {
+    Future<void> showSignIn(WidgetTester tester) =>
+        show(tester, connections().signIns, SignInCard.new);
+
+    testWidgets('lets in with the right number and few powers', (tester) async {
+      connections().signInNumber = '64';
+      await showSignIn(tester);
+      expect(find.text('Same local network'), findsOne);
+      expect(find.text('192.168.1.12'), findsOne);
+      await tapIt(tester, '64');
+      expect(app().thisPhone.calls, ['approve sign-in-1 64 true false']);
+      expect(find.text('Firefox on macOS is signed in'), findsOne);
+      expect(find.byType(SignInCard), findsNothing);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('a wrong number ends it, and says so', (tester) async {
+      connections().signInNumber = '64';
+      await showSignIn(tester);
+      await tapIt(tester, '27');
+      expect(find.text('That was another number'), findsOne);
+      expect(find.textContaining('this sign-in is over'), findsOne);
+      expect(find.textContaining('is signed in'), findsNothing);
+    });
+
+    testWidgets('gives more power only when asked to', (tester) async {
+      await showSignIn(tester);
+      expect(find.byType(FcSwitch), findsNothing);
+      await tapIt(tester, 'More options');
+      final switches = tester.widgetList<FcSwitch>(find.byType(FcSwitch));
+      expect([for (final s in switches) s.value], [true, false]);
+      await tapIt(tester, 'May change agents, routines and settings');
+      expect(find.textContaining('everything you can do'), findsOne);
+      await tapIt(tester, 'May answer when an agent asks');
+      await tapIt(tester, '81');
+      expect(app().thisPhone.calls, ['approve sign-in-1 81 false true']);
+    });
+
+    testWidgets('two taps answer once', (tester) async {
+      await showSignIn(tester);
+      await tester.tap(find.text('27'));
+      await tester.tap(find.text('64'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(app().thisPhone.calls, hasLength(1));
+    });
+
+    testWidgets('can be refused', (tester) async {
+      await showSignIn(tester);
+      await tapIt(tester, 'I’m not signing in');
+      expect(app().thisPhone.calls, ['deny sign-in-1']);
+      expect(find.byType(SignInCard), findsNothing);
+    });
+
+    testWidgets('stays when the answer could not be given', (tester) async {
+      await showSignIn(tester);
+      app().thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await tapIt(tester, '64');
+      expect(find.byType(SignInCard), findsOne);
+      await tapIt(tester, '64');
+      expect(app().thisPhone.calls.last, 'approve sign-in-1 64 true false');
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('shows what a name tries to hide', (tester) async {
+      connections().signIns.value = [
+        SignInRequest(
+          id: 'x',
+          address: '8.8.8.8',
+          browser: 'Your\u202E bank',
+          choices: const ['1', '2', '3'],
+          createdAt: app().now,
+          expiresAt: app().now.add(const Duration(minutes: 5)),
+        ),
+      ];
+      await showSignIn(tester);
+      expect(find.textContaining('⟨U+202E⟩'), findsOne);
+      expect(find.text('The internet'), findsOne);
+    });
+
+    testWidgets('each number says what it means', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await showSignIn(tester);
+      expect(find.bySemanticsLabel('The other screen shows 27'), findsOne);
+      semantics.dispose();
+    });
+  });
+
+  group('pairing', () {
+    Future<void> showPairing(WidgetTester tester, PairingRequest request) {
+      connections().pairings.value = [request];
+      return show(tester, connections().pairings, PairingCard.new);
+    }
+
+    testWidgets('allows with the usual powers', (tester) async {
+      await showPairing(tester, pairingSample());
+      expect(find.text('pair-7f3a'), findsOne);
+      await tapIt(tester, 'Allow');
+      expect(app().thisPhone.calls, ['pairing pair-7f3a true true false']);
+      expect(find.text('“OpenClaw for iPad” has access now'), findsOne);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('refuses', (tester) async {
+      await showPairing(tester, pairingSample());
+      await tapIt(tester, 'Don’t allow');
+      expect(app().thisPhone.calls, ['pairing pair-7f3a false']);
+      expect(find.textContaining('has access now'), findsNothing);
+    });
+
+    testWidgets('gives an app no more than the card says', (tester) async {
+      await showPairing(tester, pairingSample(canAdminister: true));
+      expect(find.textContaining('everything you can do'), findsNothing);
+      expect(find.textContaining('It also asks to change agents'), findsOne);
+      await tapIt(tester, 'Allow');
+      expect(app().thisPhone.calls, ['pairing pair-7f3a true true false']);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('gives everything only when the user says so', (tester) async {
+      await showPairing(tester, pairingSample(canAdminister: true));
+      await tapIt(tester, 'More options');
+      await tapIt(tester, 'May change agents, routines and settings');
+      expect(find.textContaining('everything you can do'), findsOne);
+      expect(find.textContaining('It also asks to'), findsNothing);
+      await tapIt(tester, 'Allow');
+      expect(app().thisPhone.calls, ['pairing pair-7f3a true true true']);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('a device gets no powers to choose', (tester) async {
+      await showPairing(tester, pairingSample(role: 'node'));
+      expect(find.text('More options'), findsNothing);
+      expect(find.textContaining('You are asked again'), findsOne);
+    });
+
+    testWidgets('warns when a known app has changed', (tester) async {
+      await showPairing(
+        tester,
+        pairingSample(reason: PairingReason.metadataUpgrade),
+      );
+      expect(find.textContaining('it looks different now'), findsOne);
+    });
+  });
+
+  group('helper', () {
+    Future<void> showHelper(WidgetTester tester, NodeSummary helper) {
+      connections().helpers.value = [helper];
+      return show(tester, connections().helpers, HelperCard.new);
+    }
+
+    testWidgets('says what it offers, and lets it in', (tester) async {
+      await showHelper(tester, helperSample());
+      expect(find.text('Camera, Location, State of the phone'), findsOne);
+      expect(find.textContaining('do anything on that device'), findsNothing);
+      await tapIt(tester, 'Allow');
+      expect(app().thisPhone.calls, ['helper node-request-1 true']);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('warns of a command line', (tester) async {
+      await showHelper(tester, helperSample(pending: ['system.run']));
+      expect(find.textContaining('do anything on that device'), findsOne);
+      await tapIt(tester, 'Don’t allow');
+      expect(app().thisPhone.calls, ['helper node-request-1 false']);
+    });
+  });
+
+  group('sender', () {
+    Future<void> showSender(WidgetTester tester) =>
+        show(tester, app().thisPhone.channels.requests, SenderCard.new);
+
+    testWidgets('is let in', (tester) async {
+      await showSender(tester);
+      expect(find.text('K7Q2'), findsOne);
+      expect(find.text('They wrote'), findsOne);
+      await tapIt(tester, 'Let them write');
+      expect(app().thisPhone.calls, ['sender sender-1 true']);
+      expect(find.text('Ben can write to your agents now'), findsOne);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('is kept out', (tester) async {
+      await showSender(tester);
+      await tapIt(tester, 'Not this person');
+      expect(app().thisPhone.calls, ['sender sender-1 false']);
+    });
+
+    testWidgets('a group is called one, with a name or without', (
+      tester,
+    ) async {
+      app().thisPhone.channels.requests.value = [groupSample(name: null)];
+      await showSender(tester);
+      expect(find.text('A group wants to write to your agents'), findsOne);
+      expect(find.textContaining('Everybody in the group'), findsOne);
+      expect(find.text('They wrote'), findsNothing);
+      await tapIt(tester, 'Not this group');
+      expect(app().thisPhone.calls, ['sender sender-2 false']);
+    });
+  });
+}

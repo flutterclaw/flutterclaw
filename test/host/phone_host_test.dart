@@ -1,0 +1,341 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart' show CancelToken;
+import 'package:fc_daemon/fc_daemon.dart' show Remote, RemoteServer;
+// ignore: implementation_imports
+import 'package:fc_daemon/src/host/host_proxy.dart';
+import 'package:fc_native/fc_native.dart';
+import 'package:fc_native/testing.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart' show FakeHostTools;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/linux_home.dart';
+import 'package:flutterclaw/app/state/preferences.dart';
+import 'package:flutterclaw/host/kept_events.dart';
+import 'package:flutterclaw/host/phone_host.dart';
+import 'package:flutterclaw/host/secrets/phone_secrets.dart';
+import 'package:flutterclaw/host/secrets/secret_vault.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeNative phone;
+  late FakeHostTools tools;
+  late bool areToolsClosed;
+
+  Future<PhoneHost> start({bool isAndroid = true, NativeSystem? system}) =>
+      PhoneHost.create(
+        native: system == null
+            ? phone.native
+            : Native(
+                system: system,
+                notices: phone.notices,
+                device: phone.device,
+                posted: phone.posted,
+                papers: phone.papers,
+                sandbox: phone.sandbox,
+                screen: phone.screen,
+              ),
+        tools: tools,
+        closeTools: () async => areToolsClosed = true,
+        preferences: Preferences.inMemory(),
+        isAndroid: isAndroid,
+        secrets: PhoneSecrets(MemoryVault()),
+        patience: const Duration(milliseconds: 20),
+      );
+
+  /// A new state, as the system reports it.
+  void become({bool isForeground = true, int battery = 80, bool? isCharging}) {
+    final last = phone.system.state;
+    phone.system.emit(
+      StatusChanged(
+        status: phone.system.state = NativeStatus(
+          batteryPercent: battery,
+          isCharging: isCharging ?? last.isCharging,
+          isLowPowerMode: last.isLowPowerMode,
+          thermal: last.thermal,
+          transport: last.transport,
+          isOnline: last.isOnline,
+          isMetered: last.isMetered,
+          isConstrained: true,
+          hasVpn: last.hasVpn,
+          localAddresses: last.localAddresses,
+          timeZone: last.timeZone,
+          locale: last.locale,
+          isForeground: isForeground,
+        ),
+      ),
+    );
+  }
+
+  setUp(() {
+    phone = FakeNative();
+    tools = FakeHostTools();
+    areToolsClosed = false;
+  });
+
+  group('from the isolate of the agent', () {
+    late PhoneHost host;
+    late RemoteServer<HostServices> server;
+    late Remote<HostServices> remote;
+    late HostProxy proxy;
+
+    setUp(() async {
+      host = await start();
+      server = RemoteServer<HostServices>(host);
+      remote = Remote<HostServices>(server.port);
+      proxy = await HostProxy.connect(remote);
+    });
+    tearDown(() async {
+      await proxy.close();
+      remote.close();
+      await server.close();
+      await host.close();
+    });
+
+    Future<void> settle() async {
+      for (var i = 0; i < 3; i++) {
+        await proxy.secrets.read('nothing');
+      }
+    }
+
+    test('the phone and its state are known', () async {
+      expect(proxy.status.model, 'Pixel 9');
+      expect(proxy.status.platform, 'android');
+      expect(proxy.status.isMetered, isFalse);
+      final seen = <int?>[];
+      proxy.statusChanges.listen((s) => seen.add(s.batteryPercent));
+      become(battery: 12);
+      await settle();
+      expect(seen, [12]);
+      // Data Saver counts as a metered connection.
+      expect(proxy.status.isMetered, isTrue);
+    });
+
+    test('secrets are kept', () async {
+      await proxy.secrets.write('a', 'b');
+      expect(await host.secrets.read('a'), 'b');
+    });
+
+    test('commands run, and are there as soon as Linux is', () async {
+      phone.sandbox
+        ..state = FakeSandbox.statusOf(SandboxPhase.missing)
+        ..onRun = (command) {
+          phone.sandbox.emit(
+            SandboxOutput(id: command.id, bytes: utf8.encode('one ')),
+          );
+          return FakeSandbox.result('one two');
+        };
+      phone.sandbox.emit(SandboxChanged(status: phone.sandbox.state));
+      await settle();
+      expect(proxy.shell!.isReady, isFalse);
+      await host.linux.install();
+      expect(host.linux.state.value, isA<LinuxReady>());
+      await settle();
+      expect(proxy.shell!.isReady, isTrue);
+      final seen = StringBuffer();
+      final result = await proxy.shell!.run(
+        const ShellCommand(command: 'x', workspace: '/data/agents/main'),
+        cancel: CancelToken(),
+        onOutput: (chunk) => seen.write(utf8.decode(chunk)),
+      );
+      expect(result.exitCode, 0);
+      expect(seen.toString(), 'one two');
+    });
+
+    test('what the phone refuses is an error that travels', () async {
+      phone.sandbox.state = FakeSandbox.statusOf(SandboxPhase.missing);
+      await expectLater(
+        proxy.shell!.run(
+          const ShellCommand(command: 'x'),
+          cancel: CancelToken(),
+        ),
+        throwsA(isA<Exception>()),
+      );
+    });
+
+    test('a lease is held, lost and given back', () async {
+      final lease = await proxy.leases.acquire(WorkKind.turn);
+      expect(phone.system.leases, hasLength(1));
+      phone.system.expire(phone.system.leases.keys.single);
+      await lease.expired;
+      expect(phone.system.leases, isEmpty);
+      final next = await proxy.leases.acquire(WorkKind.turn);
+      await next.release();
+      await settle();
+      expect(phone.system.leases, isEmpty);
+    });
+
+    test('a wake-up is set and rings', () async {
+      final at = DateTime.utc(2030);
+      await proxy.wakes.schedule(at);
+      expect(phone.system.wake, at);
+      final rung = proxy.wakes.wakes.first;
+      await settle();
+      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
+      await rung;
+    });
+
+    test('a notice is shown and taken back', () async {
+      become(isForeground: false);
+      proxy.notifier.show(
+        const HostNotice(
+          kind: NoticeKind.reply,
+          id: 'reply:s',
+          agentId: 'default',
+          sessionId: 's',
+          title: 'Molty',
+          body: 'Done',
+        ),
+      );
+      await settle();
+      expect(phone.notices.shown.keys, ['reply:s']);
+      proxy.notifier.dismiss('reply:s');
+      await settle();
+      expect(phone.notices.shown, isEmpty);
+    });
+  });
+
+  test('work that goes on when the user leaves keeps a service', () async {
+    final host = await start();
+    host.availability = Availability.whenOpen;
+    final lease = await host.leases.acquire(WorkKind.turn);
+    expect(phone.system.service, isNull);
+    become(isForeground: false);
+    await pumpEventQueue();
+    expect(phone.system.service, isNotNull);
+    phone.system.stopServiceAs(NativeServiceStop.user);
+    await lease.expired;
+    await pumpEventQueue();
+    expect(phone.system.leases, isEmpty);
+    await host.close();
+  });
+
+  test('iOS has no Linux and no service', () async {
+    phone.system.phone = phone.system.phone..hasSandbox = false;
+    final host = await start(isAndroid: false);
+    host.availability = Availability.always;
+    expect(host.shell, isNull);
+    expect(host.linux.state.value, isA<LinuxUnsupported>());
+    expect(host.status.platform, 'ios');
+    await host.leases.acquire(WorkKind.turn);
+    become(isForeground: false);
+    await pumpEventQueue();
+    expect(phone.system.service, isNull);
+    await host.close();
+  });
+
+  test('a phone that takes its time does not hold up the start', () async {
+    final system = LateSystem(phone.system);
+    final host = await start(system: system);
+    expect(host.status.model, '');
+    expect(host.shell, isNotNull);
+    expect(host.shell!.isReady, isFalse);
+    system.answer.complete();
+    await host.statusChanges.firstWhere((status) => status.model.isNotEmpty);
+    await pumpEventQueue();
+    expect(host.status.batteryPercent, 80);
+    expect(host.status.isForeground, isTrue);
+    await host.close();
+  });
+
+  test('a phone that cannot tell is no reason to stop', () async {
+    final system = LateSystem(phone.system)
+      ..answer.completeError(
+        const NativeException(NativeErrorCode.failed, 'No'),
+      );
+    final host = await start(system: system);
+    expect(host.status.platform, 'android');
+    await host.close();
+  });
+
+  test('closing ends everything, once', () async {
+    final host = await start();
+    await host.leases.acquire(WorkKind.turn);
+    final closing = host.close();
+    expect(identical(host.close(), closing), isTrue);
+    await closing;
+    expect(areToolsClosed, isTrue);
+    expect(phone.system.leases, isEmpty);
+    become();
+    await expectLater(
+      host.leases.acquire(WorkKind.turn),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('what others need of the system waits for them', () async {
+    final host = await start();
+    phone.system.emit(MemoryLow(isCritical: false));
+    await pumpEventQueue();
+    expect(await host.otherEvents.first, isA<MemoryLow>());
+    await host.close();
+  });
+
+  test('kept events go to the first listener, the oldest go first', () async {
+    final kept = KeptEvents<int>(capacity: 2)
+      ..add(1)
+      ..add(2)
+      ..add(3);
+    final first = <int>[];
+    final second = <int>[];
+    kept.stream.listen(first.add);
+    await kept.listened;
+    kept.stream.listen(second.add);
+    kept.add(4);
+    await pumpEventQueue();
+    expect(first, [2, 3, 4]);
+    expect(second, isNot(contains(2)));
+    kept
+      ..close()
+      ..add(5);
+  });
+}
+
+/// The keychain of a phone that works.
+final class MemoryVault implements SecretVault {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(
+    String key,
+    String value, {
+    bool startsOver = false,
+  }) async => _values[key] = value;
+
+  @override
+  Future<void> delete(String key, {bool startsOver = false}) async =>
+      _values.remove(key);
+}
+
+/// Answers its first questions late, or not at all.
+final class LateSystem implements NativeSystem {
+  LateSystem(this._system);
+
+  final FakeSystem _system;
+  final Completer<void> answer = Completer();
+
+  @override
+  Stream<SystemEvent> get events => _system.events;
+
+  @override
+  Future<NativeInfo> info() => answer.future.then((_) => _system.info());
+
+  @override
+  Future<NativeStatus> status() => answer.future.then((_) => _system.status());
+
+  @override
+  Future<bool> isServiceRunning() =>
+      answer.future.then((_) => _system.isServiceRunning());
+
+  @override
+  Future<void> setServiceTriggers(NativeServiceTriggers triggers) =>
+      _system.setServiceTriggers(triggers);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

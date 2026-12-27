@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).processing</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).refresh</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).turn.*</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -20,12 +26,78 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
-	<key>CFBundleSignature</key>
-	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>flutterclaw</string>
+				<string>oc-pair</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FCAppGroup</key>
+	<string>$(FC_APP_GROUP)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Lets your agent set the alarms and timers you ask for.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- The browser of the agents also opens pages without https. -->
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_openclaw-gw._tcp</string>
+	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Lets your agent look up your events and add new ones when you ask.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Lets your agent look up your events and add new ones when you ask.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Lets you take photos for your agent and scan the code of a machine you want to connect.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Lets your agent find the people you mention.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Lets your agent answer questions about your activity, sleep and other health data.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Lets your agent save health data that you tell it, such as your weight.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Finds computers near you that run your agents, and connects to them.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Lets your agent answer questions about where you are, such as what is nearby.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Lets you talk to your agent and dictate messages.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Lets your agent answer questions about your steps and how you got around.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves pictures from your chats to your photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Lets your agent look at your latest photos when you ask about them.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Lets your agent look up, add and check off your reminders when you ask.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Lets your agent look up, add and check off your reminders when you ask.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turns what you say into text for your agent.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>INSendMessageIntent</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -38,21 +110,23 @@
 					<key>UISceneClassName</key>
 					<string>UIWindowScene</string>
 					<key>UISceneConfigurationName</key>
-					<string>flutter</string>
+					<string>app</string>
 					<key>UISceneDelegateClassName</key>
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-					<key>UISceneStoryboardFile</key>
-					<string>Main</string>
 				</dict>
 			</array>
 		</dict>
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>fetch</string>
+		<string>processing</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -65,56 +139,6 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>FlutterClaw needs access to your photos to send images to the AI assistant.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>FlutterClaw needs camera access to take photos for the AI assistant.</string>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>audio</string>
-		<string>fetch</string>
-		<string>processing</string>
-		<string>remote-notification</string>
-	</array>
-	<key>BGTaskSchedulerPermittedIdentifiers</key>
-	<array>
-		<string>ai.flutterclaw.heartbeat</string>
-		<string>ai.flutterclaw.refresh</string>
-		<string>com.pravera.flutter_foreground_task.refresh</string>
-	</array>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>FlutterClaw needs microphone access to record voice messages and enable voice conversations.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>FlutterClaw uses speech recognition to transcribe your voice messages on-device.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>FlutterClaw needs location access to provide location-aware assistance.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>FlutterClaw needs location access to provide location-aware assistance.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>FlutterClaw needs calendar access to read and create events on your behalf.</string>
-	<key>NSCalendarsUsageDescription</key>
-	<string>FlutterClaw needs calendar access to read and create events on your behalf.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>FlutterClaw needs contacts access to help you find and message people.</string>
-	<key>NSHealthShareUsageDescription</key>
-	<string>FlutterClaw needs health access to provide personalized fitness insights.</string>
-	<key>NSHealthUpdateUsageDescription</key>
-	<string>FlutterClaw needs health access to log health data on your behalf.</string>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLName</key>
-			<string>ai.flutterclaw</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>flutterclaw</string>
-			</array>
-		</dict>
 	</array>
 </dict>
 </plist>

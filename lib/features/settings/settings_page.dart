@@ -1,0 +1,251 @@
+import 'package:fc_client/fc_client.dart' show MachineKind;
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/navigation/app_navigator.dart';
+import '../../app/services/app_services.dart';
+import '../../app/services/notices.dart';
+import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
+import '../../words/words.dart';
+import 'advanced_fields.dart';
+import 'attention_section.dart';
+import 'usage_summary.dart';
+import 'voice_preferences.dart';
+
+/// The list of settings.
+class SettingsPage extends ConsumerStatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  /// Read once per visit: what was consumed and what takes space change too
+  /// slowly to be followed.
+  late final Future<double> _cost;
+  late final Future<int> _space;
+
+  @override
+  void initState() {
+    super.initState();
+    final storage = ref.read(thisPhoneProvider).storage;
+    final now = ref.read(nowProvider)();
+    _cost = storage
+        .usage(since: UsageSummary.firstDay(now, UsageSummary.usualDays))
+        .then(UsageSummary.costOf);
+    _space = storage.facts().then((facts) => facts.total);
+    // A figure that cannot be read is simply not shown.
+    _cost.ignore();
+    _space.ignore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    return FcPage(
+      title: words.settingsTitle,
+      largeTitle: true,
+      grouped: true,
+      items: [
+        // It knows the settings by other names too.
+        FcBarItem(
+          id: 'search',
+          label: words.appSearch,
+          icon: FcIcon.search,
+          onPressed: () => context.cover(const SearchCover()),
+        ),
+      ],
+      slivers: [
+        const SliverToBoxAdapter(child: AttentionSection()),
+        SliverToBoxAdapter(child: _models(context)),
+        SliverToBoxAdapter(child: _app(context)),
+        SliverToBoxAdapter(child: _data(context)),
+        SliverToBoxAdapter(child: _more(context)),
+        const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
+      ],
+    );
+  }
+
+  Widget _models(BuildContext context) {
+    final words = context.words;
+    final accounts = ref.watch(thisPhoneProvider).accounts.all.watch(context);
+    final connected = [
+      for (final account in accounts)
+        if (account.isConfigured) account,
+    ];
+    final machines = ref.watch(fleetProvider).machines.watch(context);
+    final phone = ref.watch(thisPhoneProvider).state.watch(context);
+    final book = ref.watch(lendingProvider).book;
+    final lentTo = machines
+        .where((machine) => machine.kind != MachineKind.phone)
+        .where((machine) => book.isLent(machine.id))
+        .length;
+    return FcSection(
+      children: [
+        _SettingsRow(
+          spot: const AccountsSpot(),
+          icon: FcIcon.key,
+          title: words.settingsAccounts,
+          value: connected.length == 1
+              ? connected.single.name
+              : words.settingsAccountsCount(connected.length),
+        ),
+        FutureBuilder(
+          future: _cost,
+          builder: (context, cost) => _SettingsRow(
+            spot: const UsageSpot(),
+            icon: FcIcon.usage,
+            title: words.settingsUsage,
+            value: switch (cost.data) {
+              final amount? when amount > 0 => words.settingsUsageLately(
+                words.dollars(amount),
+                UsageSummary.usualDays,
+              ),
+              _ => null,
+            },
+          ),
+        ),
+        _SettingsRow(
+          spot: const MachinesSpot(),
+          icon: FcIcon.computer,
+          title: words.settingsMachines,
+          value: words.settingsMachinesCount(machines.length),
+        ),
+        _SettingsRow(
+          spot: const ThisPhoneSpot(),
+          icon: FcIcon.phone,
+          title: words.settingsThisPhone,
+          value: switch (phone) {
+            PhoneReady() => words.settingsPhoneReady,
+            PhoneStarting() || PhoneMovingIn() => words.settingsPhoneStarting,
+            PhoneBroken() => words.settingsPhoneBroken,
+          },
+        ),
+        _SettingsRow(
+          spot: const LendingSpot(),
+          icon: FcIcon.approval,
+          title: words.settingsLending,
+          value: lentTo == 0 ? null : words.settingsLendingCount(lentTo),
+        ),
+      ],
+    );
+  }
+
+  Widget _app(BuildContext context) {
+    final words = context.words;
+    final preferences = ref.watch(preferencesProvider);
+    final permission = ref.watch(noticesProvider).permission.watch(context);
+    final voice = VoicePreferences(preferences).voiceName.watch(context);
+    return FcSection(
+      children: [
+        _SettingsRow(
+          spot: const NotificationsSpot(),
+          icon: FcIcon.notifications,
+          title: words.settingsNotifications,
+          value: permission == NoticePermission.granted
+              ? words.settingsOn
+              : words.settingsOff,
+        ),
+        _SettingsRow(
+          spot: const VoiceSpot(),
+          icon: FcIcon.mic,
+          title: words.settingsVoice,
+          value: voice ?? words.settingsVoiceSystem,
+        ),
+        _SettingsRow(
+          spot: const AppearanceSpot(),
+          icon: FcIcon.appearance,
+          title: words.settingsAppearance,
+          value: switch (preferences.appearance.watch(context)) {
+            FcAppearance.system => words.settingsSystemDefault,
+            FcAppearance.light => words.settingsLookLight,
+            FcAppearance.dark => words.settingsLookDark,
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _data(BuildContext context) {
+    final words = context.words;
+    return FcSection(
+      children: [
+        _SettingsRow(
+          spot: const PrivacySpot(),
+          icon: FcIcon.privacy,
+          title: words.settingsPrivacy,
+        ),
+        FutureBuilder(
+          future: _space,
+          builder: (context, space) => _SettingsRow(
+            spot: const StorageSpot(),
+            icon: FcIcon.storage,
+            title: words.settingsStorage,
+            value: switch (space.data) {
+              final bytes? => words.bytes(bytes),
+              null => null,
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _more(BuildContext context) {
+    final words = context.words;
+    final settings = ref.watch(thisPhoneProvider).settings;
+    final changed = LiveBuilder(
+      live: settings.all,
+      select: (_) =>
+          changedCount(settings, isAndroid: ref.watch(factsProvider).isAndroid),
+      builder: (context, count) => _SettingsRow(
+        spot: const AdvancedSpot(),
+        icon: FcIcon.advanced,
+        title: words.settingsAdvanced,
+        value: count == 0 ? null : words.settingsChanged(count),
+      ),
+    );
+    return FcSection(
+      children: [
+        _SettingsRow(
+          spot: const HelpSpot(),
+          icon: FcIcon.help,
+          title: words.settingsHelp,
+        ),
+        changed,
+        _SettingsRow(
+          spot: const AboutSpot(),
+          icon: FcIcon.info,
+          title: words.settingsAbout,
+          value: ref.watch(factsProvider).version,
+        ),
+      ],
+    );
+  }
+}
+
+/// One entry of the list, marked while its page stands beside it.
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
+    required this.spot,
+    required this.icon,
+    required this.title,
+    this.value,
+  });
+
+  final Spot spot;
+  final FcIcon icon;
+  final String title;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) => FcRow(
+    icon: icon,
+    title: title,
+    value: value,
+    selected: context.showsBeside(spot),
+    onTap: () => context.open(spot),
+  );
+}

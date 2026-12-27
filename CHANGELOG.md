@@ -1,11 +1,72 @@
-# FlutterClaw v1.0.19
+# Changelog
 
-## Highlights
+## 2.0.0
 
-- **OpenRouter onboarding:** Live model search with featured routers, pricing/context badges, and custom model ID fallback during setup.
-- **Chat UI:** Shared `TypingIndicator` replaces inline streaming shimmer while waiting for the first token.
-- **Session switcher:** Cleaner agent label (name only, no emoji prefix).
+FlutterClaw has been rewritten. The agent, the gateway, the channels and every screen are new.
 
-## Notes for builders
+### New
 
-- Version: **1.0.19** (build **20**) — see `pubspec.yaml`.
+- **Hermes Agent.** The phone speaks the current protocol of Hermes (`hermes-gateway-v1`). Hermes Desktop, the Hermes TUI and
+  command line, and other Hermes agents (`hermes peer`) connect to it as they connect to any Hermes server. The app in turn
+  connects to your Hermes servers and can lend the phone to their agents as a device.
+- **OpenClaw.** Version 4 of the protocol, in both directions: the Control UI, the TUI and the command line of OpenClaw connect
+  to the phone, and the app connects to OpenClaw gateways, as a client and as a node.
+- **Several machines in one app.** The chats of the phone and of all your servers in one list, one inbox for everything that
+  waits for you.
+- **A new design.** Liquid Glass with the system's own bars on iOS 26 and later, Material 3 Expressive with dynamic color on
+  Android. Layouts for foldables, tablets and iPad.
+- **Approvals that say what will happen.** A card shows who gets a message, what changes in a file, how risky a command is and
+  which agent wants it. An answer counts for one call, one chat or always.
+- **Signing in instead of copying tokens.** A program asks to connect, the phone shows a number, you confirm. Every connection
+  can be ended on its own.
+- **Routines** with a history, conditions and delivery to a chat or a messenger.
+- **Signal** beside Telegram, Discord and Slack. Somebody new has to be let in by you.
+- **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
+  they are installed.
+- **Chats you can work with.** Search in all of them, pin, archive, branch, edit and send again, take back a step, or correct an
+  agent while it works. Deleted chats stay in the trash for 30 days.
+- **Outside the app.** Share text and files to an agent from any app. Ask, talk or run a routine with Siri and Shortcuts, from
+  widgets, Control Center, or a quick settings tile on Android. Answer and approve from the notification.
+- **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
+  health data that works on Android.
+- **Usage and cost** for each day, agent and model.
+- **Backups,** encrypted with a password if they hold keys.
+- **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.
+
+### Changed
+
+- The app follows current system versions: Android 8 and later (built for Android 16), iOS 15.5 and later (built with the SDK
+  of iOS 26).
+- Android comes in two editions. `play` follows the rules of Google Play and has neither the Linux sandbox nor screen control
+  nor access to the notifications of other apps. If you used them in version 1, install `full` from the releases page.
+- The gateway listens on this phone only until you open it, and asks for a sign-in. Old tokens become an access key named
+  "Version 1" that you can revoke.
+- Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
+  limits for low battery. [energy.md](docs/architecture/energy.md) has the details.
+- No analytics and no crash reports are sent anywhere. Firebase is gone.
+
+### Removed
+
+- The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
+- WhatsApp by the unofficial protocol. It works through a Hermes or OpenClaw server.
+- The HTTP webhook of version 1. The API server does the same with keys and in the format of OpenAI.
+- Automation rules, geofences and watchers, e-mail accounts, and Perplexity as a search service.
+- Voice calls with Gemini Live. **Talk** is the successor: it works with every model and uses the speech recognition and the
+  voices of the phone.
+- Services (MCP) that are started by a command or use the old SSE transport. Services with a current HTTP address work.
+- The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
+- Creating and switching agents by asking in a chat, the sign-in for ClawHub, and the settings for temperature and longest
+  answer.
+
+### Coming from version 1
+
+Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The old data is not changed
+and can be deleted later. [migration.md](docs/architecture/migration.md) lists what becomes what.
+
+Shortcuts on iOS that open the `callbackUrl` of version 1 at the end no longer need that step. Remove it.
+
+## 1.0.19
+
+- Live search for OpenRouter models during setup, with prices and context sizes.
+- A typing indicator while waiting for the first word.
+- Cleaner names of agents in the session switcher.

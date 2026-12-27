@@ -1,0 +1,99 @@
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../words/words.dart';
+import '../lines/chat_line.dart';
+import 'chat_scope.dart';
+import 'made_files.dart';
+
+/// What the agent answered, or is writing right now.
+class AnswerView extends StatelessWidget {
+  const AnswerView(this.line, {super.key});
+
+  final ReplyLine line;
+
+  @override
+  Widget build(BuildContext context) {
+    final ChatScope(:acts, :agent, :texts) = ChatScope.of(context);
+    final reply = line.reply;
+    if (reply.live case final live?) {
+      return FcReply.live(
+        stream: texts.of(live),
+        agent: agent.name,
+        onLink: acts.openLink,
+      );
+    }
+    final text = ValueListenableBuilder(
+      valueListenable: acts.reading,
+      builder: (context, reading, _) =>
+          _finished(context, isReading: reading == reply.id),
+    );
+    if (reply.files.isEmpty) return text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: FcSpace.x3,
+      children: [
+        MadeFiles(reply.files),
+        if (reply.text.isNotEmpty || reply.end != ReplyEnd.complete) text,
+      ],
+    );
+  }
+
+  Widget _finished(BuildContext context, {required bool isReading}) {
+    final words = context.words;
+    final ChatScope(:acts, :agent, :info) = ChatScope.of(context);
+    final reply = line.reply;
+    final note = switch (reply.end) {
+      ReplyEnd.stopped => words.chatStopped,
+      ReplyEnd.cut => words.chatCut,
+      // What broke is said in a card of its own.
+      ReplyEnd.failed || ReplyEnd.complete => switch (reply.model) {
+        final model? => words.chatAnsweredBy(model),
+        null => null,
+      },
+    };
+    final canContinue = reply.end == ReplyEnd.cut && line.isLast;
+    return FcReply(
+      text: reply.text,
+      agent: agent.name,
+      showActions: line.isLast && reply.text.isNotEmpty,
+      time: switch (reply.at) {
+        final at? => When.of(context).time(at),
+        null => null,
+      },
+      note: note,
+      noteAction: canContinue ? words.chatContinue : null,
+      onNoteAction: canContinue ? acts.askToContinue : null,
+      onLink: acts.openLink,
+      actions: [
+        if (reply.text.isNotEmpty)
+          FcAction(
+            label: isReading ? words.chatHush : words.chatListen,
+            icon: isReading ? FcIcon.stop : FcIcon.speaker,
+            onSelected: () => acts.read(reply.id, reply.text),
+          ),
+        if (line.isLast)
+          FcAction(
+            label: words.chatRegenerate,
+            icon: FcIcon.retry,
+            onSelected: acts.regenerate,
+          ),
+        if (reply.rowId != null && info.can(Ability.branch))
+          FcAction(
+            label: words.chatBranch,
+            icon: FcIcon.fork,
+            section: 1,
+            onSelected: () => acts.branch(reply.id),
+          ),
+        if (reply.text.isNotEmpty)
+          FcAction(
+            label: words.appShare,
+            icon: FcIcon.share,
+            section: 1,
+            onSelected: () => acts.shareText(reply.text),
+          ),
+      ],
+    );
+  }
+}

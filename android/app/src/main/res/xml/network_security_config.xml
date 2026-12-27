@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hermes and OpenClaw machines, and models such as Ollama, often run in the network at home and
+  have no certificate, and which address they have is only known at run time. Dart decides
+  whether an address may be used without encryption and warns about it. Certificates that the
+  user installed count too, because that is how such machines get one.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates
+                src="user"
+                tools:ignore="AcceptsUserCertificates" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

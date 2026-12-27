@@ -1,0 +1,108 @@
+# Messengers
+
+At the end, you write to your agent from Telegram, Signal, Discord or Slack. Only people you accept get an answer.
+
+Open **Settings**, **This phone**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
+the keychain.
+
+## Telegram
+
+1. In Telegram, open `@BotFather`, send `/newbot` and answer its two questions.
+2. Copy the token and paste it under **Bot token**. You can paste the whole message of BotFather.
+3. If another service used the bot, turn on **Take the bot over**. That service stops getting its messages.
+
+In a group, a Telegram bot sees only commands, replies and mentions. If you turn **Only when mentioned** off, also
+send `/setprivacy` to BotFather, disable privacy for the bot, and add the bot to the group again.
+
+## Discord
+
+1. In the [developer portal](https://discord.com/developers/applications), press **New Application** and open
+   **Bot**.
+2. Still under **Bot**, turn on **Message Content Intent**. Without it your agent cannot read what people write.
+3. Press **Reset Token**, copy the token and paste it under **Bot token**. Discord shows it once.
+4. Tap **Add to a server** and choose a server. The bot asks to see channels, write in channels and threads,
+   attach files and read the message history.
+
+## Slack
+
+1. In FlutterClaw, tap **Copy the manifest**.
+2. At [api.slack.com/apps](https://api.slack.com/apps), press **Create New App**, choose **From a manifest** and
+   paste it. The manifest sets every permission, the events, Socket Mode and the `/claw` command.
+3. Install the app in your workspace. Copy the **Bot User OAuth Token** under **OAuth & Permissions**. It starts
+   with `xoxb-`.
+4. Under **Basic Information**, create an app-level token with the scope `connections:write`. It starts with
+   `xapp-`.
+5. Type `/invite @FlutterClaw` in each channel where the agent should answer.
+
+## Signal
+
+Signal has no bots. You need a computer that runs
+[signal-cli-rest-api](https://github.com/bbernhard/signal-cli-rest-api), with a number registered or linked there.
+
+1. Run the server in `normal` or `native` mode. In `json-rpc` mode, messages that arrive while the phone is offline
+   are lost.
+2. Under **Server**, enter its address, for example `http://192.168.1.20:8080`. Outside your own network it must
+   be `https`.
+3. Under **Number**, enter the number with `+` and the country code. With your own number, write to
+   **Note to Self**.
+4. **Sign-in** (`user:password`) is only for a proxy in front of the server that asks for one.
+
+## WhatsApp
+
+The phone cannot connect to WhatsApp. Set it up on a computer that runs Hermes or OpenClaw.
+
+```sh
+hermes whatsapp                              # on a Hermes machine
+openclaw channels login --channel whatsapp   # on an OpenClaw machine
+```
+
+The agent of that computer answers there. You can [connect it](connect.md#the-phone-to-your-machines) to the app
+and lend it your phone.
+
+## Who may write
+
+A stranger gets a short reply with a code, and your phone shows a request under **Inbox**.
+
+- **Let them write** accepts the person. Ask for the code if you are not sure who it is.
+- **Not this person** turns them down. Strangers are not answered again for 30 days.
+- **This is me**, on the page of the messenger, makes the account an owner. Owners may always write, and in a
+  direct chat they can answer approvals with `/approve` and `/deny` or with the buttons.
+
+Make yourself an owner first. Approvals that others cause are never shown to them.
+
+On the page of the messenger, under **Who may write**, choose what happens to new people.
+
+| Choice | What happens to a new person |
+|---|---|
+| **Ask me about new people** | They wait until you let them write |
+| **Only people on the list** | They get no answer |
+| **No direct messages** | Nobody is answered in direct chats, not even you |
+
+**Who answers** chooses the agent. Whoever may write can give it tasks, so accept only people you trust with it.
+
+## Groups
+
+Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**. Everybody in the group may
+then write, and the agent answers when somebody mentions it.
+
+## Commands in a chat
+
+In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a
+group there is `/stop`.
+
+## In the background
+
+- **Android**: with a messenger connected, the app stays connected in the background and shows a notification. If
+  messages arrive late, set the battery use of FlutterClaw to unrestricted in the settings of your phone.
+- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open.
+
+## What goes wrong
+
+| What you see | What to do |
+|---|---|
+| **Needs attention** on a messenger | Open it. It shows what the service said. Usually the token is wrong or revoked |
+| The bot never answers you | Accept yourself in **Inbox**, and check **Answer messages** is on |
+| An old message got no answer | Messages that waited more than 24 hours (groups: 1 hour) are skipped |
+| Messages are missing after the app was closed | Discord, Slack and Signal in `json-rpc` mode do not keep them for you |
+| No request for a new person | Three can wait at a time. Answer the others first |
+| A large file is not read | The limit is 25 MB, and 5 MB on mobile data |

@@ -1,0 +1,285 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart' show LiveValue, Trouble;
+import 'package:flutter/widgets.dart';
+import 'package:flutterclaw/app/services/linux_home.dart';
+import 'package:flutterclaw/app/services/notices.dart';
+import 'package:flutterclaw/app/services/outside.dart';
+import 'package:flutterclaw/app/services/speech.dart';
+
+final class FakeNotices implements Notices {
+  @override
+  final LiveValue<NoticePermission> permission = LiveValue(
+    NoticePermission.granted,
+  );
+
+  /// What the user answers.
+  NoticePermission answer = NoticePermission.granted;
+  final Set<NoticeSubject> off = {};
+  final List<String> calls = [];
+
+  @override
+  Future<NoticePermission> ask() async {
+    calls.add('ask');
+    return permission.value = answer;
+  }
+
+  @override
+  Future<bool> isOff(NoticeSubject topic) async => off.contains(topic);
+
+  @override
+  void openSystemSettings() => calls.add('system settings');
+}
+
+final class FakeLinux implements LinuxHome {
+  @override
+  final LiveValue<LinuxState> state = LiveValue(
+    const LinuxMissing(downloadBytes: 4 << 20),
+  );
+  final List<String> calls = [];
+
+  @override
+  Future<void> install() async {
+    calls.add('install');
+    state.value = const LinuxInstalling(0.4);
+  }
+
+  @override
+  void cancelInstall() {
+    calls.add('cancel');
+    state.value = const LinuxMissing(downloadBytes: 4 << 20);
+  }
+
+  @override
+  Future<void> remove() async {
+    calls.add('remove');
+    state.value = const LinuxMissing(downloadBytes: 4 << 20);
+  }
+}
+
+final class FakeSpeech implements Speech {
+  SpeechObstacle? obstacle;
+  FakeListening? listening;
+  final List<String> said = [];
+
+  /// Completes what is being read. Null reads in no time.
+  Completer<void>? reading;
+
+  /// Completes when the microphone goes on. Null takes no time.
+  Completer<void>? starting;
+
+  /// The microphone is on.
+  bool get isListening => !(listening?._done.isCompleted ?? true);
+
+  /// How often the microphone was turned on.
+  int listenings = 0;
+
+  @override
+  bool isInTalk = false;
+
+  final StreamController<SpeechBreak> _breaks = StreamController.broadcast(
+    sync: true,
+  );
+
+  @override
+  Stream<SpeechBreak> get breaks => _breaks.stream;
+
+  /// Something takes the sound away, such as a call.
+  Future<void> interrupt(SpeechBreak reason) async {
+    _breaks.add(reason);
+    await listening?.finish();
+    await hush();
+  }
+
+  @override
+  final LiveValue<bool> isSpeaking = LiveValue(false);
+
+  @override
+  final ValueNotifier<double> voiceLevel = ValueNotifier(0);
+
+  @override
+  Future<Listening> listen({Duration? endsAfterPause}) async {
+    if (starting case final starting?) await starting.future;
+    if (obstacle case final obstacle?) throw SpeechUnavailable(obstacle);
+    listenings++;
+    return listening = FakeListening();
+  }
+
+  @override
+  Future<void> say(String text) async {
+    said.add(text);
+    isSpeaking.value = true;
+    final before = _before;
+    final hush = _hushes;
+    final mine = _before = Completer<void>();
+    if (before != null) await before.future;
+    if (hush == _hushes) await reading?.future;
+    mine.complete();
+    if (_before != mine) return;
+    _before = null;
+    isSpeaking.value = false;
+  }
+
+  /// The last thing that is being read or waits for that.
+  Completer<void>? _before;
+  int _hushes = 0;
+
+  @override
+  Future<void> hush() async {
+    _hushes++;
+    if (reading case final reading? when !reading.isCompleted) {
+      reading.complete();
+    }
+    isSpeaking.value = false;
+  }
+
+  List<Voice> installed = const [
+    Voice(id: 'v1', name: 'Samantha', language: 'en-US'),
+    Voice(id: 'v2', name: 'Daniel', language: 'en-GB'),
+  ];
+
+  @override
+  Future<List<Voice>> voices() async => installed;
+}
+
+final class FakeListening implements Listening {
+  final _done = Completer<String>();
+
+  @override
+  final LiveValue<String> text = LiveValue('');
+
+  @override
+  final ValueNotifier<double> level = ValueNotifier(0);
+
+  @override
+  Future<String> get done => _done.future;
+
+  @override
+  Future<void> finish() async {
+    if (!_done.isCompleted) _done.complete(text.value);
+  }
+
+  @override
+  Future<void> cancel() async {
+    if (!_done.isCompleted) _done.complete('');
+  }
+}
+
+final class FakeOutside implements Outside {
+  /// What the screens asked for, in words.
+  final List<String> calls = [];
+
+  /// What the user chooses next. Empty when they change their mind.
+  List<ChatFile> chosen = const [];
+  List<ChatFile> onClipboard = const [];
+
+  /// Thrown by the next call.
+  Trouble? nextTrouble;
+
+  /// Whether an app for an address is there.
+  bool canOpen = true;
+
+  /// Set while a scanner is on the screen; a test calls it with what the camera
+  /// reads.
+  ValueChanged<String>? onCode;
+  ScannerObstacle? obstacle;
+
+  Future<void> _check(String call) async {
+    calls.add(call);
+    final trouble = nextTrouble;
+    nextTrouble = null;
+    if (trouble != null) throw trouble;
+  }
+
+  @override
+  Future<void> browse(Uri page) => _check('browse $page');
+
+  @override
+  Future<bool> open(Uri address) async {
+    await _check('open $address');
+    return canOpen;
+  }
+
+  @override
+  Future<void> openSystemSettings() => _check('system settings');
+
+  /// What the system does to the app in the background.
+  bool? isFree = true;
+
+  @override
+  Future<bool?> isFreeInBackground() async => isFree;
+
+  UnwantedStop? unwantedStop;
+
+  @override
+  Future<UnwantedStop?> lastUnwantedStop() async => unwantedStop;
+
+  @override
+  Future<List<ChatFile>> pickPhotos({bool several = true}) async {
+    await _check('pick photos');
+    return chosen;
+  }
+
+  @override
+  Future<ChatFile?> takePicture() async {
+    await _check('take picture');
+    return chosen.firstOrNull;
+  }
+
+  @override
+  Future<List<ChatFile>> pickFiles({bool several = true}) async {
+    await _check('pick files');
+    return chosen;
+  }
+
+  @override
+  Future<List<ChatFile>> pasteFiles() async => onClipboard;
+
+  @override
+  Future<void> share({
+    String? text,
+    List<ChatFile> files = const [],
+    BuildContext? from,
+  }) => _check(['share', ?text, for (final file in files) file.name].join(' '));
+
+  @override
+  Future<bool> save(ChatFile file) async {
+    await _check('save ${file.name}');
+    return true;
+  }
+
+  @override
+  Widget scanner({
+    required ValueChanged<String> onCode,
+    required ValueChanged<ScannerObstacle> onObstacle,
+  }) {
+    this.onCode = onCode;
+    return _FakeScanner(obstacle: obstacle, onObstacle: onObstacle);
+  }
+}
+
+class _FakeScanner extends StatefulWidget {
+  const _FakeScanner({required this.obstacle, required this.onObstacle});
+
+  final ScannerObstacle? obstacle;
+  final ValueChanged<ScannerObstacle> onObstacle;
+
+  @override
+  State<_FakeScanner> createState() => _FakeScannerState();
+}
+
+class _FakeScannerState extends State<_FakeScanner> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.obstacle case final obstacle?) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => widget.onObstacle(obstacle),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const ColoredBox(color: Color(0xFF26323A), child: SizedBox.expand());
+}

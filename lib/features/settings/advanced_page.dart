@@ -1,0 +1,172 @@
+import 'dart:async';
+
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
+import '../../words/words.dart';
+import 'advanced_editor.dart';
+import 'advanced_fields.dart';
+import 'advanced_look.dart';
+
+/// Settings few people need.
+class AdvancedPage extends ConsumerStatefulWidget {
+  const AdvancedPage({super.key});
+
+  @override
+  ConsumerState<AdvancedPage> createState() => _AdvancedPageState();
+}
+
+class _AdvancedPageState extends ConsumerState<AdvancedPage> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final phone = ref.watch(thisPhoneProvider);
+    final settings = phone.settings;
+    settings.all.watch(context);
+    final terms = _search.text.toLowerCase().split(' ')
+      ..removeWhere((term) => term.isEmpty);
+    final agents = phone.agents.all.watch(context);
+    final own = <SettingPlace, List<SettingField>>{};
+    final groups = <String, List<SettingField>>{};
+    final looks = <SettingField, SettingLook>{};
+    final isAndroid = ref.watch(factsProvider).isAndroid;
+    for (final field in settingFieldsFor(isAndroid: isAndroid)) {
+      final look = SettingLook.of(field, words, agents: agents);
+      if (!field.matches(terms, '${look.title} ${look.description}')) continue;
+      looks[field] = look;
+      final group = switch (look.place) {
+        final place? => own[place] ??= [],
+        null => groups[field.group] ??= [],
+      };
+      group.add(field);
+    }
+    final margin = FcWidth.of(context).margin;
+    Widget row(SettingField field) =>
+        _row(context, field, looks[field]!, settings);
+    return FcPage(
+      title: words.settingsAdvanced,
+      grouped: true,
+      search: FcPageSearch(
+        controller: _search,
+        hint: words.settingsAdvancedSearch,
+        onChanged: (_) => setState(() {}),
+      ),
+      slivers: [
+        for (final MapEntry(key: place, value: fields) in own.entries)
+          FcSliverSection(
+            header: switch (place) {
+              SettingPlace.agents => words.appAgents,
+              SettingPlace.phone => words.appThisPhone,
+            },
+            itemCount: fields.length,
+            itemBuilder: (context, index) => row(fields[index]),
+          ),
+        if (terms.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(margin, FcSpace.x6, margin, 0),
+              child: Text(
+                words.settingsAdvancedNote,
+                style: context.type.footnote.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        if (looks.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: FcEmpty(
+                icon: FcIcon.search,
+                title: words.settingsAdvancedNone,
+                text: words.settingsAdvancedNoneText,
+              ),
+            ),
+          ),
+        for (final MapEntry(key: group, value: fields) in groups.entries)
+          FcSliverSection(
+            header: group,
+            footer: fields.any((field) => field.path.startsWith('gateway.'))
+                ? _listening(context, phone.connections.status.watch(context))
+                : null,
+            itemCount: fields.length,
+            itemBuilder: (context, index) => row(fields[index]),
+          ),
+        const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
+      ],
+    );
+  }
+
+  /// What the gateway does with the settings of its ports.
+  String? _listening(BuildContext context, GatewayStatus status) {
+    final words = context.words;
+    final ports = [
+      for (final port in status.ports)
+        if (port.isListening) port.port,
+    ];
+    final lines = [
+      if (ports.isNotEmpty) words.settingsAdvancedListening(ports.join(', ')),
+      for (final port in status.ports)
+        if (port.problem case final problem?)
+          words.settingsAdvancedPortProblem('${port.port}', problem),
+    ];
+    return lines.isEmpty ? null : lines.join('\n');
+  }
+
+  Widget _row(
+    BuildContext context,
+    SettingField field,
+    SettingLook look,
+    PhoneSettings settings,
+  ) {
+    final words = context.words;
+    final value = field.valueIn(settings);
+    final isChanged = field.isChangedIn(settings);
+    final isFlag = field.kind == SettingKind.flag;
+    // The key says nothing to those for whom the other words are.
+    final key = look.place == null ? field.path : null;
+    return FcRow(
+      key: ValueKey(field.path),
+      title: look.title,
+      subtitle: switch (key) {
+        final key? when isChanged => words.settingsAdvancedChanged(key),
+        null when isChanged => words.settingsAdvancedChangedOnly,
+        _ => key,
+      },
+      subtitleTone: isChanged ? FcTone.info : null,
+      value: isFlag ? null : look.valueText(words, value),
+      trailing: isFlag
+          ? FcSwitch(
+              value: value == true,
+              label: look.title,
+              onChanged: (on) =>
+                  unawaited(changeSetting(context, settings, field, on)),
+            )
+          : null,
+      menu: [
+        if (isChanged)
+          FcAction(
+            label: words.settingsAdvancedReset,
+            icon: FcIcon.undo,
+            onSelected: () =>
+                unawaited(changeSetting(context, settings, field, null)),
+          ),
+      ],
+      onTap: () => unawaited(
+        showSettingSheet(context, field: field, look: look, settings: settings),
+      ),
+    );
+  }
+}

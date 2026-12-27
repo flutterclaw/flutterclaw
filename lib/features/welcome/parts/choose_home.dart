@@ -1,0 +1,218 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../words/words.dart';
+import 'balanced_text.dart';
+import 'stage.dart';
+
+/// "Where does your agent live?", with three answers.
+class ChooseHomeView extends StatelessWidget {
+  const ChooseHomeView({
+    required this.onPhone,
+    required this.onComputer,
+    required this.onLookAround,
+    required this.onPrivacy,
+    this.connecting,
+    super.key,
+  });
+
+  final VoidCallback onPhone;
+  final VoidCallback onComputer;
+  final VoidCallback onLookAround;
+  final VoidCallback onPrivacy;
+
+  /// Name of the machine that was just connected and has not yet said which
+  /// agents it has.
+  final String? connecting;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final type = context.type;
+    final colors = context.colors;
+    final connecting = this.connecting;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Appearing(
+          index: 2,
+          child: Semantics(
+            header: true,
+            child: BalancedText(words.welcomeTitle, style: heroOf(context)),
+          ),
+        ),
+        const SizedBox(height: FcSpace.x3),
+        Appearing(
+          index: 3,
+          child: BalancedText(
+            words.welcomeAbout,
+            style: type.body.copyWith(color: colors.textSecondary),
+          ),
+        ),
+        const SizedBox(height: FcSpace.x6),
+        if (connecting != null)
+          Padding(
+            padding: const EdgeInsets.all(FcSpace.x6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const FcSpinner(),
+                const SizedBox(width: FcSpace.x3),
+                Flexible(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      words.welcomeConnecting(connecting),
+                      style: type.body.copyWith(color: colors.textSecondary),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          Appearing(
+            index: 4,
+            child: _Home(
+              icon: FcIcon.phone,
+              title: words.welcomeOnPhone,
+              about: words.welcomeOnPhoneAbout,
+              onTap: onPhone,
+            ),
+          ),
+          const SizedBox(height: FcSpace.x3),
+          Appearing(
+            index: 5,
+            child: _Home(
+              icon: FcIcon.computer,
+              title: words.welcomeOnComputer,
+              about: words.welcomeOnComputerAbout,
+              onTap: onComputer,
+            ),
+          ),
+          const SizedBox(height: FcSpace.x3),
+          Appearing(
+            index: 6,
+            child: Center(
+              child: FcButton(
+                label: words.welcomeLookAround,
+                kind: FcButtonKind.plain,
+                onPressed: onLookAround,
+              ),
+            ),
+          ),
+          const SizedBox(height: FcSpace.x2),
+          Appearing(index: 7, child: _Privacy(onTap: onPrivacy)),
+        ],
+      ],
+    );
+  }
+}
+
+/// One place where an agent can live. The whole card is the button.
+class _Home extends StatelessWidget {
+  const _Home({
+    required this.icon,
+    required this.title,
+    required this.about,
+    required this.onTap,
+  });
+
+  final FcIcon icon;
+  final String title;
+  final String about;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final colors = fc.colors;
+    return FcCard(
+      onTap: onTap,
+      semanticLabel: '$title. $about',
+      child: Row(
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.accentContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(FcSpace.x3),
+              child: FcIconView(
+                icon,
+                size: 24,
+                color: colors.onAccentContainer,
+              ),
+            ),
+          ),
+          const SizedBox(width: FcSpace.x4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: fc.type.headline.copyWith(color: colors.text),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  about,
+                  style: fc.type.callout.copyWith(color: colors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          if (fc.isApple) ...[
+            const SizedBox(width: FcSpace.x2),
+            FcIconView(FcIcon.next, size: 16, color: colors.textTertiary),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Privacy extends StatelessWidget {
+  const _Privacy({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final colors = context.colors;
+    // The link can stand anywhere in the sentence.
+    const mark = '\u0000';
+    final [before, after] = words.welcomePrivacy(mark).split(mark);
+    final link = words.welcomePrivacyLink;
+    return Semantics(
+      container: true,
+      link: true,
+      label: words.welcomePrivacy(link),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: context.fc.target),
+          child: Text.rich(
+            TextSpan(
+              text: before,
+              children: [
+                TextSpan(
+                  text: link,
+                  style: TextStyle(color: colors.accent),
+                ),
+                TextSpan(text: after),
+              ],
+            ),
+            textAlign: TextAlign.center,
+            style: context.type.footnote.copyWith(color: colors.textSecondary),
+          ),
+        ),
+      ),
+    );
+  }
+}

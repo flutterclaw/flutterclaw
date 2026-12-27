@@ -1,0 +1,4 @@
+// The base of the targets that are not built by Flutter and use no plugins. It gives them the
+// version of the app, which App Store Connect requires.
+#include "Generated.xcconfig"
+#include? "Signing.xcconfig"

@@ -1,0 +1,465 @@
+import 'dart:async';
+
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/accounts/companies.dart';
+import 'package:flutterclaw/words/words.dart';
+
+import 'accounts_world.dart';
+
+Place _add([String? id]) => Place(covers: [AddAccountCover(id)]);
+
+TestApp _app() => accountsApp();
+
+Finder get _connect => find.widgetWithText(FcButton, words.accountsConnect);
+
+bool _canConnect(WidgetTester tester) =>
+    tester.widget<FcButton>(_connect).onPressed != null;
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _type(WidgetTester tester, String text, {int field = 0}) async {
+  await tester.enterText(find.byType(EditableText).at(field), text);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('a company is found, chosen, and gone back from', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _add(), look: AppLooks.material);
+    await _type(tester, 'grok');
+    expect(find.text('xAI'), findsOneWidget);
+    expect(find.text('Groq'), findsNothing);
+    await _tap(tester, find.text('xAI'));
+    expect(find.text(words.accountsConnectCompany('xAI')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(words.accountsConnectCompany('xAI')), findsNothing);
+    expect(app.navigator.place.covers, hasLength(1));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(app.navigator.place.covers, isEmpty);
+  });
+
+  testWidgets('a key that cannot be one is not sent', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _add('anthropic'), look: tall);
+    expect(_canConnect(tester), isFalse);
+    await _type(tester, 'sk-or-v1-abcdefgh');
+    expect(find.text(words.accountsKeyOfAnother('OpenRouter')), findsOneWidget);
+    expect(_canConnect(tester), isFalse);
+    await _type(tester, 'sk-ant-api03-abcdefgh');
+    expect(_canConnect(tester), isTrue);
+    expect(app.thisPhone.calls, isEmpty);
+  });
+
+  testWidgets('a good key connects, and leads to chatting', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _add('anthropic'), look: tall);
+    await _type(tester, 'sk-ant-api03-abcdefgh');
+    await tester.tap(_connect);
+    await tester.tap(_connect);
+    await tester.pumpAndSettle();
+    expect(
+      app.thisPhone.calls.where((call) => call == 'connect anthropic'),
+      hasLength(1),
+    );
+    expect(find.text(words.accountsIsConnected('Anthropic')), findsOneWidget);
+    expect(find.text('Claude Sonnet 5.6'), findsOneWidget);
+    await _tap(tester, find.text(words.accountsStartChatting));
+    expect(app.navigator.place.covers, isEmpty);
+    expect(app.navigator.place.destination, Destination.chats);
+    expect(app.navigator.place.trailOf(Destination.chats), isNotEmpty);
+  });
+
+  testWidgets('during the first start it goes on by itself', (tester) async {
+    final app = _app();
+    await app.pump(
+      tester,
+      at: const Place(covers: [WelcomeCover(), AddAccountCover('anthropic')]),
+      settle: false,
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await _type(tester, 'sk-ant-api03-abcdefgh');
+    await _tap(tester, _connect);
+    expect(find.text(words.accountsStartChatting), findsNothing);
+    await _tap(tester, find.text(words.accountsContinue));
+    expect(app.navigator.place.covers.single, isA<WelcomeCover>());
+  });
+
+  testWidgets('a refused key is said below the field, and kept', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add('anthropic'), look: tall);
+    await _type(tester, 'sk-ant-api03-abcdefgh');
+    app.thisPhone.nextTrouble = const Trouble(
+      TroubleKind.rejected,
+      detail: 'invalid x-api-key',
+    );
+    await _tap(tester, _connect);
+    expect(
+      find.text(
+        '${words.accountsKeyNotTaken('Anthropic')}\n'
+        '${words.accountsCompanySays('Anthropic', 'invalid x-api-key')}',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'sk-ant-api03-abcdefgh',
+    );
+    await _type(tester, 'sk-ant-api03-another1');
+    expect(
+      find.textContaining(words.accountsKeyNotTaken('Anthropic')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the page where keys are made opens', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _add('anthropic'), look: tall);
+    await _tap(tester, find.text(words.accountsOpenCompany('Anthropic')));
+    expect(app.outside.calls.single, startsWith('browse https://anthropic'));
+  });
+
+  testWidgets('signing in shows the code, opens again and can be left', (
+    tester,
+  ) async {
+    final app = _app();
+    app.thisPhone.accounts
+      ..signInSteps = [
+        AccountInBrowser(
+          page: Uri.https('openrouter.ai', '/auth'),
+          code: 'WDJB-MJHT',
+        ),
+      ]
+      ..signedIn = Completer();
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    await tester.tap(find.text(words.accountsSignInWith('OpenRouter')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('WDJB-MJHT'), findsOneWidget);
+    await tester.tap(find.text(words.accountsOpenAgain));
+    await tester.pump();
+    expect(app.outside.calls, ['browse https://openrouter.ai/auth']);
+    await tester.tap(find.text(words.appCancel));
+    await tester.pumpAndSettle();
+    expect(find.text('WDJB-MJHT'), findsNothing);
+    app.thisPhone.accounts.signedIn.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(words.accountsIsConnected('OpenRouter')), findsNothing);
+  });
+
+  testWidgets('a sign-in that succeeds ends on the last step', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
+    expect(find.text(words.accountsIsConnected('OpenRouter')), findsOneWidget);
+    expect(find.text(words.accountsAgentsStillUse), findsOneWidget);
+  });
+
+  testWidgets('the address where the browser ended finishes a sign-in', (
+    tester,
+  ) async {
+    final app = _app();
+    app.thisPhone.accounts
+      ..signInSteps = [
+        AccountInBrowser(id: 'one', page: Uri.https('openrouter.ai', '/auth')),
+      ]
+      ..signedIn = Completer();
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    await tester.tap(find.text(words.accountsSignInWith('OpenRouter')));
+    Future<void> step() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    await step();
+    final field = find.byType(EditableText);
+    await tester.enterText(field, 'https://openrouter.ai/auth');
+    await step();
+    expect(find.text(words.accountsPasteOther), findsOneWidget);
+    expect(find.text(words.accountsContinue), findsNothing);
+
+    app.thisPhone.nextTrouble = const Trouble(TroubleKind.rejected);
+    await tester.enterText(field, 'http://localhost:3000/?code=other');
+    await step();
+    await tester.tap(find.text(words.accountsContinue));
+    await step();
+    expect(find.text(words.accountsPasteForeign), findsOneWidget);
+
+    await tester.enterText(field, 'localhost:3000/?code=right');
+    await step();
+    await tester.tap(find.text(words.accountsContinue));
+    await tester.pumpAndSettle();
+    expect(
+      app.thisPhone.calls,
+      contains('ended at http://localhost:3000/?code=right'),
+    );
+    expect(find.text(words.accountsIsConnected('OpenRouter')), findsOneWidget);
+  });
+
+  testWidgets('a sign-in that fails is said', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
+    await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
+    expect(find.text(words.accountsSignInTooLong), findsOneWidget);
+    expect(find.text(words.accountsSignInWith('OpenRouter')), findsOneWidget);
+  });
+
+  testWidgets('a server of one’s own is connected by its address', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add('ollama'), look: tall);
+    await _type(tester, 'http://example.com/v1');
+    expect(find.text(words.accountsAddressNotPrivate), findsOneWidget);
+    expect(_canConnect(tester), isFalse);
+    await _type(tester, 'localhost:11434/v1');
+    expect(find.text(words.accountsAddressLoopback), findsOneWidget);
+    await _type(tester, '192.168.1.20:11434/v1');
+    expect(find.text(words.accountsAddressPlain), findsOneWidget);
+    await _type(tester, 'Mac', field: 1);
+    await _tap(tester, _connect);
+    expect(
+      app.thisPhone.calls,
+      contains('connect http://192.168.1.20:11434/v1'),
+    );
+    expect(find.text(words.accountsIsConnected('Mac')), findsOneWidget);
+  });
+
+  testWidgets('a company that is not in the list has a way', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _add(), look: tall);
+    await _type(tester, 'zzz');
+    expect(find.text(words.accountsNoneFound), findsOneWidget);
+    await _tap(tester, find.text(words.accountsOwnServer));
+    expect(find.text(words.accountsServerEnter), findsOneWidget);
+  });
+
+  testWidgets('every company says where its key is and who pays', (
+    tester,
+  ) async {
+    for (final (id, name) in const [
+      ('anthropic', 'Anthropic'),
+      ('google', 'Google Gemini'),
+      ('groq', 'Groq'),
+      ('deepseek', 'DeepSeek'),
+      ('xai', 'xAI'),
+      ('mistral', 'Mistral'),
+    ]) {
+      await _app().pump(tester, at: _add(id), look: tall);
+      expect(find.text(words.accountsGetKey(name)), findsOneWidget);
+      expect(find.text(words.accountsOpenCompany(name)), findsOneWidget);
+      expect(find.text(words.companyCost(id, name)), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a key repeated by the company is never shown', (tester) async {
+    const key = 'sk-ant-api03-abcdefgh';
+    for (final kind in [TroubleKind.rejected, TroubleKind.refusedByMachine]) {
+      final app = _app();
+      await app.pump(tester, at: _add('anthropic'), look: tall);
+      await _type(tester, key);
+      app.thisPhone.nextTrouble = Trouble(kind, detail: 'Bad key: $key!');
+      await _tap(tester, _connect);
+      expect(find.textContaining('Bad key: …!'), findsOneWidget);
+      final shown = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data ?? '');
+      expect(shown.where((text) => text.contains(key)), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a typed key is not read out', (tester) async {
+    final handle = tester.ensureSemantics();
+    const key = 'sk-ant-api03-abcdefgh';
+    await _app().pump(tester, at: _add('anthropic'), look: tall);
+    await _type(tester, key);
+    final tree = tester
+        .binding
+        .renderViews
+        .first
+        .owner!
+        .semanticsOwner!
+        .rootSemanticsNode!
+        .toStringDeep();
+    expect(tree, contains(words.accountsKeyLabel));
+    expect(tree, isNot(contains(key)));
+    handle.dispose();
+  });
+
+  testWidgets('what is not about the key is said as what it is', (
+    tester,
+  ) async {
+    for (final (trouble, text) in [
+      (
+        const Trouble(TroubleKind.unreachable),
+        words.accountsCantReach('Anthropic'),
+      ),
+      (
+        const Trouble(TroubleKind.busy, retryAfter: Duration(minutes: 2)),
+        words.accountsCompanyBusyFor(
+          'Anthropic',
+          words.duration(const Duration(minutes: 2)),
+        ),
+      ),
+      (
+        const Trouble(TroubleKind.notReady),
+        words.accountsCompanyDown('Anthropic'),
+      ),
+      (const Trouble(TroubleKind.timeout), words.accountsTooSlow('Anthropic')),
+      (
+        const Trouble(TroubleKind.certificate),
+        words.accountsNotSafe('Anthropic'),
+      ),
+    ]) {
+      final app = _app();
+      await app.pump(tester, at: _add('anthropic'), look: tall);
+      await _type(tester, 'sk-ant-api03-abcdefgh');
+      app.thisPhone.nextTrouble = trouble;
+      await _tap(tester, _connect);
+      expect(
+        find.widgetWithText(FcBanner, text),
+        findsOneWidget,
+        reason: trouble.kind.name,
+      );
+      expect(_canConnect(tester), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a sign-in that the company ended changes nothing', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    app.thisPhone.nextTrouble = const Trouble(TroubleKind.rejected);
+    await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
+    expect(find.text(words.accountsSignInFailed('OpenRouter')), findsOneWidget);
+  });
+
+  testWidgets('a key and a sign-in do not run at the same time', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    await _type(tester, 'sk-or-v1-abcdefgh');
+    final gate = Completer<void>();
+    app.thisPhone.delay = gate.future;
+    await tester.tap(_connect);
+    await tester.pump();
+    await tester.tap(find.text(words.accountsSignInWith('OpenRouter')));
+    await tester.pump();
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.calls, isNot(contains('sign in openrouter')));
+  });
+
+  group('a server of one’s own', () {
+    testWidgets('that does not work says what to look at', (tester) async {
+      for (final (kind, text) in [
+        (TroubleKind.refused, words.accountsServerOff('192.168.1.20')),
+        (TroubleKind.unknownHost, words.accountsServerUnknown('192.168.1.20')),
+        (TroubleKind.notFound, words.accountsServerNoModels),
+        (
+          TroubleKind.certificate,
+          words.accountsServerCertificate('192.168.1.20'),
+        ),
+      ]) {
+        final app = _app();
+        await app.pump(tester, at: _add('own'), look: tall);
+        await _type(tester, '192.168.1.20:11434');
+        app.thisPhone.nextTrouble = Trouble(kind);
+        await _tap(tester, _connect);
+        expect(find.widgetWithText(FcBanner, text), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('that wants a key says so at the field', (tester) async {
+      final app = _app();
+      await app.pump(tester, at: _add('ollama'), look: tall);
+      await _type(tester, '192.168.1.20:11434');
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.rejected);
+      await _tap(tester, _connect);
+      expect(
+        find.text(words.accountsServerWantsKey('192.168.1.20')),
+        findsOneWidget,
+      );
+      expect(find.byType(FcBanner), findsNothing);
+    });
+
+    testWidgets('at a new address stays the same account', (tester) async {
+      final app = _app();
+      final accounts = app.thisPhone.accounts;
+      accounts.all.value = [
+        ...accounts.all.value,
+        accountNamed(
+          'mac',
+          'Mac',
+          isConnected: true,
+          isCustom: true,
+          auth: const {ProviderAuth.none},
+          keyEnd: '3fA9',
+          baseUrl: Uri.parse('http://192.168.1.20:11434/v1'),
+        ),
+      ];
+      accounts.modelsBy['mac'] = [model('mac', 'llama4', null)];
+      accounts.models.value = const DefaultModels(
+        model: ModelRef('mac', 'qwen3:8b'),
+        fallbacks: [ModelRef('openai', 'gpt-6.2-sol')],
+      );
+      await app.pump(tester, at: _add('mac'), look: tall);
+      expect(find.text(words.accountsServerKeyAgain), findsNothing);
+      await _type(tester, 'http://192.168.1.20:11434/other');
+      expect(find.text(words.accountsServerKeyAgain), findsNothing);
+      await _type(tester, 'http://192.168.1.30:11434/v1');
+      expect(find.text(words.accountsServerMoved), findsOneWidget);
+      expect(find.text(words.accountsServerKeyAgain), findsOneWidget);
+      await _type(tester, 'Studio', field: 1);
+      await _tap(tester, find.text(words.appSave));
+      expect(
+        app.thisPhone.calls,
+        contains('connect http://192.168.1.30:11434/v1 as mac'),
+      );
+      expect(accounts.all.value.where((view) => view.isCustom), hasLength(1));
+      // The model that is not there was replaced, and the user is told.
+      expect(accounts.models.value.model, const ModelRef('mac', 'llama4'));
+      expect(accounts.models.value.fallbacks, [
+        const ModelRef('openai', 'gpt-6.2-sol'),
+      ]);
+      expect(
+        find.text(words.accountsSwapped(1, 'qwen3:8b', 'llama4')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('targets and labels, and nothing moves at rest', (tester) async {
+    final handle = tester.ensureSemantics();
+    for (final (look, guideline) in [
+      (AppLooks.material, androidTapTargetGuideline),
+      (AppLooks.glass, iOSTapTargetGuideline),
+    ]) {
+      for (final at in [_add(), _add('openrouter'), _add('ollama')]) {
+        await _app().pump(tester, at: at, look: look);
+        await expectLater(tester, meetsGuideline(guideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+    handle.dispose();
+  });
+}

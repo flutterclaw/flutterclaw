@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_service_label">FlutterClaw UI Automation</string>
-    <string name="accessibility_service_description">Allows FlutterClaw AI to interact with your screen for automation tasks such as tapping, swiping, and finding elements.</string>
+    <string name="app_name" translatable="false">FlutterClaw</string>
+    <string name="health_title">Your health data</string>
+    <string name="health_rationale">FlutterClaw reads health data only when you ask one of your agents about it, for example how you slept or how far you walked. What the agent needs for its answer goes to the AI provider you chose, and to nobody else. Nothing is collected in the background. You can take the permission back in Health Connect at any time.</string>
 </resources>

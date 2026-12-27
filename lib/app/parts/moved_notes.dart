@@ -1,0 +1,222 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/foundation.dart' show immutable;
+
+import '../../local/this_phone.dart';
+import '../../words/words.dart';
+import '../navigation/place.dart';
+
+/// Something about the move from version 1 that the user should know.
+@immutable
+final class MovedNote {
+  const MovedNote(
+    this.icon,
+    this.title,
+    this.text, {
+    this.providerId,
+    this.channelId,
+    this.settings = const [],
+  });
+
+  final FcIcon icon;
+  final String title;
+  final String text;
+
+  /// The account that needs its key again.
+  final String? providerId;
+
+  /// The messenger that needs its key again.
+  final String? channelId;
+
+  /// The page of the settings where something can be done about it. Empty when
+  /// there is none.
+  final List<Spot> settings;
+}
+
+/// What an id is called.
+enum Named { agent, provider, channel }
+
+typedef NameOf = String Function(Named kind, String id);
+
+/// The names that are known on [phone]. An id that nobody has any more begins
+/// with a capital letter instead.
+NameOf namesOn(ThisPhone phone) => (kind, id) {
+  final known = switch (kind) {
+    Named.agent =>
+      phone.agents.all.value.where((a) => a.id == id).firstOrNull?.name,
+    Named.provider =>
+      phone.accounts.all.value.where((a) => a.id == id).firstOrNull?.name,
+    Named.channel =>
+      phone.channels.all.value.where((c) => c.id == id).firstOrNull?.name,
+  };
+  if (known != null || id.isEmpty) return known ?? id;
+  return id[0].toUpperCase() + id.substring(1);
+};
+
+/// Puts [notices] into words. The same thing about several chats, files or
+/// routines is said once, with their number.
+List<MovedNote> movedNotes(
+  List<MigrationNotice> notices,
+  Words words,
+  NameOf nameOf,
+) {
+  final groups = <(MigrationNoticeKind, Object?), List<MigrationNotice>>{};
+  for (final notice in notices) {
+    groups.putIfAbsent((notice.kind, _groupOf(notice)), () => []).add(notice);
+  }
+  return [for (final group in groups.values) ?_noteOf(group, words, nameOf)];
+}
+
+/// Notices of one kind stand together when this is the same.
+Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
+  MigrationNoticeKind.settingsDamaged ||
+  MigrationNoticeKind.fileUnreadable ||
+  MigrationNoticeKind.chatDamaged ||
+  MigrationNoticeKind.chatsMissing ||
+  MigrationNoticeKind.attachmentsDamaged ||
+  MigrationNoticeKind.heartbeatIsRoutine ||
+  MigrationNoticeKind.gatewayNowLocal => null,
+  MigrationNoticeKind.memoryOverLimit ||
+  MigrationNoticeKind.documentCut => notice.values['agent'],
+  MigrationNoticeKind.routinePaused => notice.values['reason'],
+  _ => notice,
+};
+
+MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
+  final MigrationNotice(:kind, :values) = group.first;
+  String text(String key) => '${values[key] ?? ''}';
+  String agent() => nameOf(Named.agent, text('agent'));
+  String channel() => nameOf(Named.channel, text('channel'));
+  int sum(String key) => group.fold(
+    0,
+    (sum, notice) => sum + ((notice.values[key] as num?)?.toInt() ?? 0),
+  );
+  return switch (kind) {
+    MigrationNoticeKind.settingsDamaged => MovedNote(
+      FcIcon.settings,
+      words.welcomeNoteSettings,
+      values['recovered'] == true
+          ? words.welcomeNoteSettingsCopy
+          : words.welcomeNoteSettingsLost,
+    ),
+    MigrationNoticeKind.fileUnreadable => MovedNote(
+      FcIcon.files,
+      words.welcomeNoteFiles(group.length),
+      words.welcomeNoteFilesAbout,
+    ),
+    MigrationNoticeKind.chatDamaged => MovedNote(
+      FcIcon.chats,
+      words.welcomeNoteChats(group.length),
+      words.welcomeNoteChatsAbout,
+    ),
+    MigrationNoticeKind.chatsMissing => MovedNote(
+      FcIcon.chats,
+      words.welcomeNoteChatsGone(sum('count')),
+      words.welcomeNoteChatsGoneAbout,
+    ),
+    MigrationNoticeKind.attachmentsDamaged => MovedNote(
+      FcIcon.image,
+      words.welcomeNoteAttachments(sum('count')),
+      words.welcomeNoteAttachmentsAbout,
+    ),
+    MigrationNoticeKind.memoryOverLimit => MovedNote(
+      FcIcon.memory,
+      words.welcomeNoteMemory(agent()),
+      words.welcomeNoteMemoryAbout(sum('count')),
+    ),
+    MigrationNoticeKind.documentCut => MovedNote(
+      FcIcon.document,
+      words.welcomeNoteCut(agent()),
+      words.welcomeNoteCutAbout,
+    ),
+    MigrationNoticeKind.skillUnreadable => MovedNote(
+      FcIcon.skill,
+      words.welcomeNoteSkill(text('skill')),
+      words.welcomeNoteSkillAbout,
+    ),
+    MigrationNoticeKind.routinePaused => MovedNote(
+      FcIcon.routines,
+      words.welcomeNoteRoutines(group.length),
+      words.welcomeNoteRoutinesAbout(text('reason')),
+    ),
+    MigrationNoticeKind.heartbeatIsRoutine => MovedNote(
+      FcIcon.routines,
+      words.welcomeNoteHeartbeat,
+      words.welcomeNoteHeartbeatAbout,
+    ),
+    MigrationNoticeKind.channelNowAsks => MovedNote(
+      FcIcon.approval,
+      words.welcomeNoteAsks(channel()),
+      words.welcomeNoteAsksAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelGroupsOff => MovedNote(
+      FcIcon.message,
+      words.welcomeNoteGroups(channel()),
+      words.welcomeNoteGroupsAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelUnsupported => MovedNote(
+      FcIcon.message,
+      words.welcomeNoteChannel(channel()),
+      words.welcomeNoteChannelAbout,
+    ),
+    MigrationNoticeKind.mcpServerUnsupported => MovedNote(
+      FcIcon.connection,
+      words.welcomeNoteService(text('server')),
+      words.welcomeNoteServiceAbout,
+    ),
+    MigrationNoticeKind.mcpServerOff => MovedNote(
+      FcIcon.connection,
+      words.welcomeNoteOff(text('server')),
+      values['reason'] == 'headers'
+          ? words.welcomeNoteOffHeaders
+          : words.welcomeNoteOffAddress,
+      settings: const [ServicesSpot()],
+    ),
+    // The key of the gateway is made anew, for whoever connects.
+    MigrationNoticeKind.secretMissing when values['kind'] == 'gateway' => null,
+    MigrationNoticeKind.secretMissing => MovedNote(
+      FcIcon.key,
+      words.welcomeNoteKey(switch (values['kind']) {
+        'provider' => nameOf(Named.provider, text('name')),
+        'channel' => nameOf(Named.channel, text('name')),
+        'search' => nameOf(Named.provider, text('name')),
+        _ => text('name'),
+      }),
+      words.welcomeNoteKeyAbout,
+      providerId: values['kind'] == 'provider' ? text('name') : null,
+      channelId: values['kind'] == 'channel' ? text('name') : null,
+      settings: switch (values['kind']) {
+        'channel' => [ChannelSpot(text('name'))],
+        'mcp' => const [ServicesSpot()],
+        _ => const [],
+      },
+    ),
+    MigrationNoticeKind.providerOff => MovedNote(
+      FcIcon.unlock,
+      words.welcomeNoteOff(nameOf(Named.provider, text('name'))),
+      words.welcomeNoteOffAddress,
+      settings: [AccountSpot(text('name'))],
+    ),
+    MigrationNoticeKind.modelUnknown => MovedNote(
+      FcIcon.model,
+      values.containsKey('agent')
+          ? words.welcomeNoteModel(agent())
+          : words.welcomeNoteModelAll,
+      words.welcomeNoteModelAbout,
+    ),
+    MigrationNoticeKind.gatewayNowLocal => MovedNote(
+      FcIcon.connection,
+      words.welcomeNoteReach,
+      words.welcomeNoteReachAbout,
+      settings: const [ThisPhoneSpot()],
+    ),
+    MigrationNoticeKind.searchServiceUnsupported => MovedNote(
+      FcIcon.web,
+      words.welcomeNoteSearch,
+      words.welcomeNoteSearchAbout(nameOf(Named.provider, text('service'))),
+    ),
+    // The tool is gone, so it stays off. Nobody has to do or know anything.
+    MigrationNoticeKind.toolRuleDropped => null,
+  };
+}

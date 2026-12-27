@@ -1,0 +1,102 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart';
+
+/// What the chat of a run tells about it.
+final class RunReport {
+  const RunReport({
+    this.answer,
+    this.failure,
+    this.refused = const {},
+    this.isRead = true,
+  });
+
+  factory RunReport.of(Timeline timeline) => RunReport(
+    answer: timeline.items
+        .whereType<AgentReply>()
+        .where((reply) => reply.text.trim().isNotEmpty)
+        .lastOrNull,
+    failure: switch (timeline.items.lastOrNull) {
+      final ChatFailure failure => failure,
+      _ => null,
+    },
+    refused: {
+      for (final work in timeline.items.whereType<Work>())
+        for (final step in work.entries.whereType<ToolStep>())
+          for (final said in [step.output, step.message, step.summary])
+            if (said != null) ?refusedToolIn(said),
+    },
+  );
+
+  /// What an agent answers when there is nothing to tell. Nobody gets it.
+  static const String silence = '[SILENT]';
+
+  /// The last thing the agent said.
+  final AgentReply? answer;
+
+  /// Why it ended, when nothing came after that.
+  final ChatFailure? failure;
+
+  /// The tools it wanted to use and that nobody was there to allow.
+  final Set<String> refused;
+
+  /// False when the chat could not be read.
+  final bool isRead;
+
+  bool get isSilent => answer?.text.trim() == silence;
+}
+
+/// The words of `ToolPolicy` in fc_runtime.
+final RegExp _refusal = RegExp(
+  r'Nobody is here to allow (\S+)\. The user can allow it for this routine',
+);
+
+/// The tool that [output] says a routine was not allowed to use. Null for every
+/// other output, also for what no permission would change.
+String? refusedToolIn(String output) => _refusal.firstMatch(output)?[1];
+
+/// Reads [chat] once, as the machine has it now.
+Future<RunReport> readRun(Machine machine, ChatRef chat) async {
+  final handle = machine.openChat(chat.agentId, chat.chatId);
+  bool isThere(Timeline timeline) => switch (timeline.state) {
+    TimelineState.loading || TimelineState.remembered => false,
+    TimelineState.current || TimelineState.failed || TimelineState.gone => true,
+  };
+  try {
+    var timeline = handle.timeline.value;
+    if (!isThere(timeline)) {
+      timeline = await handle.timeline.changes
+          .firstWhere(isThere, orElse: () => handle.timeline.value)
+          .timeout(
+            const Duration(seconds: 15),
+            // What was seen before is better than nothing.
+            onTimeout: () => handle.timeline.value,
+          );
+    }
+    return timeline.items.isEmpty && timeline.state != TimelineState.current
+        ? const RunReport(isRead: false)
+        : RunReport.of(timeline);
+  } finally {
+    handle.close();
+  }
+}
+
+/// The tools that were refused in the last runs of [routine].
+///
+/// Empty when that cannot be read: it only saves the user from searching.
+Future<Set<String>> refusedLately(
+  Machine machine,
+  Routine routine, {
+  int runs = 3,
+}) async {
+  try {
+    final last = await machine.routines!.runs(routine, limit: runs);
+    final reports = await Future.wait([
+      for (final run in last)
+        if (run.chat case final chat?) readRun(machine, chat),
+    ]);
+    return {for (final report in reports) ...report.refused};
+  } on Trouble {
+    return const {};
+  }
+}

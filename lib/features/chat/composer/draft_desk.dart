@@ -1,0 +1,184 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/foundation.dart';
+
+/// What the user writes in one chat: brings back what was not sent, keeps what is
+/// written, and takes messages back to change them.
+final class DraftDesk {
+  /// [look] is how a file is shown while it waits, with the reason if it cannot
+  /// be sent. [message] is there before anything that was saved.
+  DraftDesk(
+    this._handle, {
+    required this.look,
+    ChatMessage? message,
+    this.pause = const Duration(milliseconds: 400),
+  }) {
+    _put(message ?? _handle.draft.value);
+    if (message != null && !message.isEmpty) _savesLater();
+    controller.addListener(_onChange);
+    // A draft can come from the disk a moment after the chat has opened.
+    _drafts = _handle.draft.changes.listen((draft) {
+      if (!_isTouched && editing.value == null) _put(draft);
+    });
+  }
+
+  final ChatHandle _handle;
+  FcAttachment Function(ChatFile file) look;
+
+  /// Between the last letter and the disk.
+  final Duration pause;
+
+  final FcComposerController controller = FcComposerController();
+
+  /// The earlier message that is being changed.
+  final ValueNotifier<UserMessage?> editing = ValueNotifier(null);
+
+  final Map<String, ChatFile> _files = {};
+  late final StreamSubscription<ChatMessage> _drafts;
+  Timer? _saving;
+
+  /// What the user had begun before they went on to change [editing].
+  ChatMessage? _aside;
+  bool _isTouched = false;
+  bool _isPutting = false;
+  late ({String text, List<String> ids}) _seen;
+
+  /// What is in the composer now.
+  ChatMessage get message => messageOf(controller.draft);
+
+  /// [draft] with the files it stands for.
+  ChatMessage messageOf(FcDraft draft) => ChatMessage(
+    text: draft.text,
+    files: [for (final attachment in draft.attachments) ?_files[attachment.id]],
+  );
+
+  /// Pictures and files that wait to be sent.
+  List<ChatFile> get files => [
+    for (final attachment in controller.attachments) ?_files[attachment.id],
+  ];
+
+  ChatFile? fileOf(String id) => _files[id];
+
+  void addFiles(Iterable<ChatFile> files) {
+    for (final file in files) {
+      controller.attach(keep(file));
+    }
+  }
+
+  /// Remembers [file] for when it is sent.
+  FcAttachment keep(ChatFile file) {
+    _files[file.id] = file;
+    return look(file);
+  }
+
+  /// Judges the files again, because something else is possible now.
+  void lookAgain() {
+    for (final file in files) {
+      controller.attach(look(file));
+    }
+  }
+
+  /// Puts something that was not sent, or was taken back, above what the user has
+  /// written in the meantime.
+  void giveBack(ChatMessage message) {
+    final all = message.followedBy(this.message);
+    controller.draft = FcDraft(
+      text: all.text,
+      attachments: [for (final file in all.files) keep(file)],
+    );
+  }
+
+  /// Puts [message] into the composer. What is there comes back later.
+  void beginEditing(UserMessage message) {
+    if (editing.value == null) {
+      flush();
+      _aside = this.message;
+    }
+    editing.value = message;
+    _put(ChatMessage(text: message.text, files: message.files));
+    controller.focus();
+  }
+
+  void endEditing() {
+    if (editing.value == null) return;
+    editing.value = null;
+    _put(_aside ?? const ChatMessage());
+    _aside = null;
+  }
+
+  /// To be called before something is sent. The chat forgets the draft with every
+  /// message, also with one that did not come from the composer.
+  void onSending() => _isTouched = true;
+
+  /// To be called afterwards: what is left in the composer is still a draft.
+  void onSent() => _save();
+
+  void _put(ChatMessage message) {
+    _isPutting = true;
+    controller.draft = FcDraft(
+      text: message.text,
+      attachments: [for (final file in message.files) keep(file)],
+    );
+    _isPutting = false;
+    _seen = _look();
+  }
+
+  ({String text, List<String> ids}) _look() => (
+    text: controller.text.text,
+    ids: [for (final attachment in controller.attachments) attachment.id],
+  );
+
+  void _onChange() {
+    if (_isPutting) return;
+    final now = _look();
+    if (now.text == _seen.text && listEquals(now.ids, _seen.ids)) return;
+    _seen = now;
+    _isTouched = true;
+    if (editing.value == null) _savesLater();
+  }
+
+  void _savesLater() {
+    _saving?.cancel();
+    _saving = Timer(pause, _save);
+  }
+
+  void _save() {
+    _saving?.cancel();
+    _saving = null;
+    _handle.saveDraft(
+      editing.value == null ? message : _aside ?? const ChatMessage(),
+    );
+  }
+
+  /// Saves at once what is not saved yet. For when the user goes somewhere else.
+  void flush() {
+    if (_saving != null) _save();
+  }
+
+  void close() {
+    flush();
+    unawaited(_drafts.cancel());
+    controller
+      ..removeListener(_onChange)
+      ..dispose();
+    editing.dispose();
+  }
+}
+
+extension FollowedBy on ChatMessage {
+  /// This and [next] in one message.
+  ChatMessage followedBy(ChatMessage next) {
+    final texts = [text, next.text].where((text) => text.trim().isNotEmpty);
+    final ids = {for (final file in files) file.id};
+    return ChatMessage(
+      text: texts.join('\n\n'),
+      files: [
+        ...files,
+        for (final file in next.files)
+          if (!ids.contains(file.id)) file,
+      ],
+    );
+  }
+}

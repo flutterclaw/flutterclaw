@@ -1,0 +1,72 @@
+# Routines
+
+At the end, an agent does a task at the time you choose and brings you the result.
+
+## Make a routine
+
+Open **Routines** and tap **New routine**, or start with one of the examples. Or ask an agent in a chat: "Remind me
+every Monday at 9 to send the report."
+
+1. Under **What should it do?**, write the task. A routine starts with an empty chat and does not see your other
+   chats, so write all it needs to know.
+2. Under **Repeat**, choose **Once**, **Every day**, **On certain days**, **Every month**, **At intervals** or
+   **Cron expression**.
+3. Under **More options**, choose the agent, the model, the name and where the result goes: a chat of its own or a
+   messenger.
+4. Tap **Add**.
+
+The page of a routine shows the next runs and the history. **Run now** tries it at once. **Pause** stops it until
+you choose **Resume**. Turn on notifications for routines under **Settings**, **Notifications**.
+
+## What "on time" means
+
+A phone runs a routine when its system lets it.
+
+**Android.** A routine usually starts within ten minutes, and up to an hour late when the phone sleeps deeply. It
+survives a restart of the phone. After you force stop the app, nothing runs until you open it.
+
+**iOS.** A routine is on time only while FlutterClaw is open. Otherwise iOS decides when the app may run: maybe
+hours later, and not at all if Background App Refresh is off. A long task may not finish.
+
+A missed routine runs once when it can, not once for every time missed. Below 5 percent battery, or when the
+phone is too hot, routines wait.
+
+If it must be on time, put the routine on a [machine](connect.md#the-phone-to-your-machines) that is always on.
+The **Routines** page shows its routines next to those of your phone.
+
+## What a routine may do
+
+Nobody is there to say yes, so a routine can do less than a chat.
+
+- It can read the web, work with its own files and memory and, in the Android `full` edition, use its Linux.
+- It can look at private things, such as your calendar, or send something out, only if you allowed that before.
+  Run the task once as a normal message and choose **Always allow** when the agent asks. What you allowed is listed
+  on the page of the agent under **When it asks**.
+- It cannot buy anything or control other apps.
+
+A run that fails is repeated after 1, 5 and 30 minutes. After five failures in a row the routine pauses and tells
+you.
+
+## Examples to copy
+
+| When | What should it do? |
+|---|---|
+| Weekdays at 07:30 | Tell me the weather in `<your city>`, my appointments today and what is left over from yesterday. At most ten lines. |
+| Fridays at 17:00 | Look back at my week: what I finished, what is still open and what comes next. |
+| Every day at 18:00 | Search the web for news of the last day about `<your topic>`. Three lines, with links. If there is nothing new, reply with exactly [SILENT]. |
+| Every 3 days | Remind me to water the plants. |
+
+The answer `[SILENT]` sends nothing. Use it for checks that should speak up only when there is something to say.
+
+Cron expressions have five parts: minute, hour, day, month and weekday. `30 7 * * 1-5` is weekdays at 07:30.
+
+## What goes wrong
+
+| What you see | What to do |
+|---|---|
+| It ran late | See above. On Android, set the battery use of FlutterClaw to unrestricted |
+| **Last run was skipped** | The phone could not run it in time, or the run before was still going |
+| The result says something was not allowed | Allow it once with **Always allow**, as above |
+| It does not know what you mean | Write the task again with all it needs to know |
+| It is paused | It failed five times. Open the history, fix the cause, choose **Resume** |
+| Nothing arrives | Turn on notifications, and check where the result goes |

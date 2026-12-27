@@ -1,0 +1,865 @@
+{
+  "deedReadFileNow": "Reading a file",
+  "deedReadFileDone": "Read a file",
+  "deedReadFileAsk": "{agent} wants to read a file",
+  "@deedReadFileAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    },
+    "description": "Title of a card on which the agent asks for permission. All keys that end with Ask are of this kind"
+  },
+  "deedWriteFileNow": "Writing a file",
+  "deedWriteFileDone": "Wrote a file",
+  "deedWriteFileAsk": "{agent} wants to write a file",
+  "@deedWriteFileAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeFileNow": "Changing a file",
+  "deedChangeFileDone": "Changed a file",
+  "deedChangeFileAsk": "{agent} wants to change a file",
+  "@deedChangeFileAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedFindFilesNow": "Searching files",
+  "deedFindFilesDone": "Searched files",
+  "deedFindFilesAsk": "{agent} wants to search your files",
+  "@deedFindFilesAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedRunCommandNow": "Running a command",
+  "deedRunCommandDone": "Ran a command",
+  "deedRunCommandAsk": "{agent} wants to run a command",
+  "@deedRunCommandAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedWatchCommandNow": "Checking a running command",
+  "deedWatchCommandDone": "Checked a running command",
+  "deedWatchCommandAsk": "{agent} wants to control a running command",
+  "@deedWatchCommandAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedRunCodeNow": "Running code",
+  "deedRunCodeDone": "Ran code",
+  "deedRunCodeAsk": "{agent} wants to run code",
+  "@deedRunCodeAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedSearchWebNow": "Searching the web",
+  "deedSearchWebDone": "Searched the web",
+  "deedSearchWebAsk": "{agent} wants to search the web",
+  "@deedSearchWebAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadPageNow": "Reading a page",
+  "deedReadPageDone": "Read a page",
+  "deedReadPageAsk": "{agent} wants to read a web page",
+  "@deedReadPageAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedUseBrowserNow": "Using the browser",
+  "deedUseBrowserDone": "Used the browser",
+  "deedUseBrowserAsk": "{agent} wants to do something on a web page",
+  "@deedUseBrowserAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedCallServiceNow": "Sending a web request",
+  "deedCallServiceDone": "Sent a web request",
+  "deedCallServiceAsk": "{agent} wants to send a web request",
+  "@deedCallServiceAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedLookAtPictureNow": "Looking at a picture",
+  "deedLookAtPictureDone": "Looked at a picture",
+  "deedLookAtPictureAsk": "{agent} wants to look at a picture",
+  "@deedLookAtPictureAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedMakePictureNow": "Making a picture",
+  "deedMakePictureDone": "Made a picture",
+  "deedMakePictureAsk": "{agent} wants to make a picture",
+  "@deedMakePictureAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedMakeVideoNow": "Making a video",
+  "deedMakeVideoDone": "Made a video",
+  "deedMakeVideoAsk": "{agent} wants to make a video",
+  "@deedMakeVideoAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedMakeSoundNow": "Making a recording",
+  "deedMakeSoundDone": "Made a recording",
+  "deedMakeSoundAsk": "{agent} wants to make a recording",
+  "@deedMakeSoundAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeMemoryNow": "Updating its memory",
+  "deedChangeMemoryDone": "Updated its memory",
+  "deedChangeMemoryAsk": "{agent} wants to change its memory",
+  "@deedChangeMemoryAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedSearchChatsNow": "Searching earlier chats",
+  "deedSearchChatsDone": "Searched earlier chats",
+  "deedSearchChatsAsk": "{agent} wants to search earlier chats",
+  "@deedSearchChatsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadSkillNow": "Reading a skill",
+  "deedReadSkillDone": "Read a skill",
+  "deedReadSkillAsk": "{agent} wants to read a skill",
+  "@deedReadSkillAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeSkillNow": "Changing a skill",
+  "deedChangeSkillDone": "Changed a skill",
+  "deedChangeSkillAsk": "{agent} wants to change a skill",
+  "@deedChangeSkillAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedPlanNow": "Planning",
+  "deedPlanDone": "Updated its plan",
+  "deedPlanAsk": "{agent} wants to change its plan",
+  "@deedPlanAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAskUserNow": "Asking you",
+  "deedAskUserDone": "Asked you",
+  "deedAskUserAsk": "{agent} wants to ask you something",
+  "@deedAskUserAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedGetHelpNow": "Working with a helper",
+  "deedGetHelpDone": "Worked with a helper",
+  "deedGetHelpAsk": "{agent} wants to get help from another agent",
+  "@deedGetHelpAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedSendMessageNow": "Sending a message",
+  "deedSendMessageDone": "Sent a message",
+  "deedSendMessageAsk": "{agent} wants to send a message",
+  "@deedSendMessageAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedPrepareMessageNow": "Preparing a message",
+  "deedPrepareMessageDone": "Prepared a message",
+  "deedPrepareMessageAsk": "{agent} wants to prepare a message",
+  "@deedPrepareMessageAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedCallSomebodyNow": "Preparing a call",
+  "deedCallSomebodyDone": "Prepared a call",
+  "deedCallSomebodyAsk": "{agent} wants to call somebody",
+  "@deedCallSomebodyAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadRoutinesNow": "Checking routines",
+  "deedReadRoutinesDone": "Checked routines",
+  "deedReadRoutinesAsk": "{agent} wants to see your routines",
+  "@deedReadRoutinesAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeRoutinesNow": "Changing a routine",
+  "deedChangeRoutinesDone": "Changed a routine",
+  "deedChangeRoutinesAsk": "{agent} wants to change a routine",
+  "@deedChangeRoutinesAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadCalendarNow": "Checking your calendar",
+  "deedReadCalendarDone": "Checked your calendar",
+  "deedReadCalendarAsk": "{agent} wants to see your calendar",
+  "@deedReadCalendarAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeCalendarNow": "Changing your calendar",
+  "deedChangeCalendarDone": "Changed your calendar",
+  "deedChangeCalendarAsk": "{agent} wants to change your calendar",
+  "@deedChangeCalendarAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAddEventNow": "Adding an event",
+  "deedAddEventDone": "Added an event",
+  "deedAddEventAsk": "{agent} wants to add an event to your calendar",
+  "@deedAddEventAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeEventNow": "Changing an event",
+  "deedChangeEventDone": "Changed an event",
+  "deedChangeEventAsk": "{agent} wants to change an event in your calendar",
+  "@deedChangeEventAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedDeleteEventNow": "Deleting an event",
+  "deedDeleteEventDone": "Deleted an event",
+  "deedDeleteEventAsk": "{agent} wants to delete an event from your calendar",
+  "@deedDeleteEventAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadRemindersNow": "Checking your reminders",
+  "deedReadRemindersDone": "Checked your reminders",
+  "deedReadRemindersAsk": "{agent} wants to see your reminders",
+  "@deedReadRemindersAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeRemindersNow": "Changing your reminders",
+  "deedChangeRemindersDone": "Changed your reminders",
+  "deedChangeRemindersAsk": "{agent} wants to change your reminders",
+  "@deedChangeRemindersAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAddReminderNow": "Adding a reminder",
+  "deedAddReminderDone": "Added a reminder",
+  "deedAddReminderAsk": "{agent} wants to add a reminder",
+  "@deedAddReminderAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeReminderNow": "Changing a reminder",
+  "deedChangeReminderDone": "Changed a reminder",
+  "deedChangeReminderAsk": "{agent} wants to change a reminder",
+  "@deedChangeReminderAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedCompleteReminderNow": "Ticking off a reminder",
+  "deedCompleteReminderDone": "Ticked off a reminder",
+  "deedCompleteReminderAsk": "{agent} wants to tick off a reminder",
+  "@deedCompleteReminderAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedDeleteReminderNow": "Deleting a reminder",
+  "deedDeleteReminderDone": "Deleted a reminder",
+  "deedDeleteReminderAsk": "{agent} wants to delete a reminder",
+  "@deedDeleteReminderAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadContactsNow": "Looking in your contacts",
+  "deedReadContactsDone": "Looked in your contacts",
+  "deedReadContactsAsk": "{agent} wants to see your contacts",
+  "@deedReadContactsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeContactsNow": "Changing your contacts",
+  "deedChangeContactsDone": "Changed your contacts",
+  "deedChangeContactsAsk": "{agent} wants to change your contacts",
+  "@deedChangeContactsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAddContactNow": "Adding a contact",
+  "deedAddContactDone": "Added a contact",
+  "deedAddContactAsk": "{agent} wants to add a contact",
+  "@deedAddContactAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeContactNow": "Changing a contact",
+  "deedChangeContactDone": "Changed a contact",
+  "deedChangeContactAsk": "{agent} wants to change a contact",
+  "@deedChangeContactAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedLocateNow": "Finding out where you are",
+  "deedLocateDone": "Found out where you are",
+  "deedLocateAsk": "{agent} wants to know where you are",
+  "@deedLocateAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadHealthNow": "Reading your health data",
+  "deedReadHealthDone": "Read your health data",
+  "deedReadHealthAsk": "{agent} wants to see your health data",
+  "@deedReadHealthAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedLogHealthNow": "Adding to your health data",
+  "deedLogHealthDone": "Added to your health data",
+  "deedLogHealthAsk": "{agent} wants to add to your health data",
+  "@deedLogHealthAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadActivityNow": "Checking your activity",
+  "deedReadActivityDone": "Checked your activity",
+  "deedReadActivityAsk": "{agent} wants to see your activity",
+  "@deedReadActivityAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedUseCameraNow": "Using the camera",
+  "deedUseCameraDone": "Used the camera",
+  "deedUseCameraAsk": "{agent} wants to use the camera",
+  "@deedUseCameraAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedTakePhotoNow": "Taking a photo",
+  "deedTakePhotoDone": "Took a photo",
+  "deedTakePhotoAsk": "{agent} wants to take a photo by itself",
+  "@deedTakePhotoAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAskForPhotoNow": "Asking you to take a photo",
+  "deedAskForPhotoDone": "Asked you to take a photo",
+  "deedAskForPhotoAsk": "{agent} wants you to take a photo",
+  "@deedAskForPhotoAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedScanCodeNow": "Asking you to scan a code",
+  "deedScanCodeDone": "Asked you to scan a code",
+  "deedScanCodeAsk": "{agent} wants you to scan a code",
+  "@deedScanCodeAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadPhotosNow": "Looking at your photos",
+  "deedReadPhotosDone": "Looked at your photos",
+  "deedReadPhotosAsk": "{agent} wants to see your photos",
+  "@deedReadPhotosAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedPickPhotosNow": "Asking you for photos",
+  "deedPickPhotosDone": "Asked you for photos",
+  "deedPickPhotosAsk": "{agent} wants photos from you",
+  "@deedPickPhotosAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadAlarmsNow": "Checking alarms",
+  "deedReadAlarmsDone": "Checked alarms",
+  "deedReadAlarmsAsk": "{agent} wants to see your alarms",
+  "@deedReadAlarmsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeAlarmsNow": "Changing your alarms",
+  "deedChangeAlarmsDone": "Changed your alarms",
+  "deedChangeAlarmsAsk": "{agent} wants to change your alarms",
+  "@deedChangeAlarmsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedSetAlarmNow": "Setting an alarm",
+  "deedSetAlarmDone": "Set an alarm",
+  "deedSetAlarmAsk": "{agent} wants to set an alarm",
+  "@deedSetAlarmAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedStartTimerNow": "Starting a timer",
+  "deedStartTimerDone": "Started a timer",
+  "deedStartTimerAsk": "{agent} wants to start a timer",
+  "@deedStartTimerAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedCancelAlarmNow": "Canceling an alarm",
+  "deedCancelAlarmDone": "Canceled an alarm",
+  "deedCancelAlarmAsk": "{agent} wants to cancel an alarm",
+  "@deedCancelAlarmAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadNotificationsNow": "Reading your notifications",
+  "deedReadNotificationsDone": "Read your notifications",
+  "deedReadNotificationsAsk": "{agent} wants to see your notifications",
+  "@deedReadNotificationsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedHandleNotificationNow": "Handling a notification",
+  "deedHandleNotificationDone": "Handled a notification",
+  "deedHandleNotificationAsk": "{agent} wants to handle a notification",
+  "@deedHandleNotificationAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedOpenNotificationNow": "Opening a notification",
+  "deedOpenNotificationDone": "Opened a notification",
+  "deedOpenNotificationAsk": "{agent} wants to open a notification",
+  "@deedOpenNotificationAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedRemoveNotificationNow": "Removing a notification",
+  "deedRemoveNotificationDone": "Removed a notification",
+  "deedRemoveNotificationAsk": "{agent} wants to remove a notification",
+  "@deedRemoveNotificationAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAnswerNotificationNow": "Answering a notification",
+  "deedAnswerNotificationDone": "Answered a notification",
+  "deedAnswerNotificationAsk": "{agent} wants to answer a notification",
+  "@deedAnswerNotificationAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadClipboardNow": "Reading what you copied",
+  "deedReadClipboardDone": "Read what you copied",
+  "deedReadClipboardAsk": "{agent} wants to see what you copied",
+  "@deedReadClipboardAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedWriteClipboardNow": "Copying something",
+  "deedWriteClipboardDone": "Copied something",
+  "deedWriteClipboardAsk": "{agent} wants to copy something",
+  "@deedWriteClipboardAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedControlMediaNow": "Controlling playback",
+  "deedControlMediaDone": "Controlled playback",
+  "deedControlMediaAsk": "{agent} wants to control playback",
+  "@deedControlMediaAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedSpeakAloudNow": "Saying something aloud",
+  "deedSpeakAloudDone": "Said something aloud",
+  "deedSpeakAloudAsk": "{agent} wants to say something aloud",
+  "@deedSpeakAloudAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedGetAttentionNow": "Using light or vibration",
+  "deedGetAttentionDone": "Used light or vibration",
+  "deedGetAttentionAsk": "{agent} wants to use the light or vibrate",
+  "@deedGetAttentionAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedCheckPhoneNow": "Checking this phone",
+  "deedCheckPhoneDone": "Checked this phone",
+  "deedCheckPhoneAsk": "{agent} wants to check this phone",
+  "@deedCheckPhoneAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedShowNoticeNow": "Showing a notification",
+  "deedShowNoticeDone": "Showed a notification",
+  "deedShowNoticeAsk": "{agent} wants to show a notification",
+  "@deedShowNoticeAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadAppsNow": "Looking at your apps",
+  "deedReadAppsDone": "Looked at your apps",
+  "deedReadAppsAsk": "{agent} wants to see which apps you have",
+  "@deedReadAppsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedOpenSomethingNow": "Opening something",
+  "deedOpenSomethingDone": "Opened something",
+  "deedOpenSomethingAsk": "{agent} wants to open something",
+  "@deedOpenSomethingAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedOpenPageNow": "Opening a web page",
+  "deedOpenPageDone": "Opened a web page",
+  "deedOpenPageAsk": "{agent} wants to open a web page",
+  "@deedOpenPageAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedOpenAppNow": "Opening an app",
+  "deedOpenAppDone": "Opened an app",
+  "deedOpenAppAsk": "{agent} wants to open an app",
+  "@deedOpenAppAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedShareSomethingNow": "Sharing something",
+  "deedShareSomethingDone": "Shared something",
+  "deedShareSomethingAsk": "{agent} wants to share something",
+  "@deedShareSomethingAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedGetFilesNow": "Asking you for files",
+  "deedGetFilesDone": "Asked you for files",
+  "deedGetFilesAsk": "{agent} wants files from you",
+  "@deedGetFilesAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadDocumentNow": "Reading a document",
+  "deedReadDocumentDone": "Read a document",
+  "deedReadDocumentAsk": "{agent} wants to read a document",
+  "@deedReadDocumentAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedUseScreenNow": "Using the screen",
+  "deedUseScreenDone": "Used the screen",
+  "deedUseScreenAsk": "{agent} wants to use the screen",
+  "@deedUseScreenAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedRunShortcutNow": "Running a shortcut",
+  "deedRunShortcutDone": "Ran a shortcut",
+  "deedRunShortcutAsk": "{agent} wants to run a shortcut",
+  "@deedRunShortcutAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedFindToolsNow": "Looking for a tool",
+  "deedFindToolsDone": "Looked for a tool",
+  "deedFindToolsAsk": "{agent} wants to look for a tool",
+  "@deedFindToolsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedUseDeviceNow": "Using a device",
+  "deedUseDeviceDone": "Used a device",
+  "deedUseDeviceAsk": "{agent} wants to use a device",
+  "@deedUseDeviceAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedBuyNow": "Buying something",
+  "deedBuyDone": "Bought something",
+  "deedBuyAsk": "{agent} wants to buy something",
+  "@deedBuyAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeSettingsNow": "Changing settings",
+  "deedChangeSettingsDone": "Changed settings",
+  "deedChangeSettingsAsk": "{agent} wants to change settings",
+  "@deedChangeSettingsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@deedReadFileNow": {
+    "description": "What an agent does at this moment, shown next to the time it takes. All keys that end with Now are of this kind"
+  },
+  "@deedReadFileDone": {
+    "description": "The same after it happened, in a list of steps. All keys that end with Done are of this kind"
+  },
+  "deedToolNow": "Using {tool}",
+  "@deedToolNow": {
+    "description": "For a tool this app does not know; its technical name or that of the service it belongs to",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "deedToolDone": "Used {tool}",
+  "@deedToolDone": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "deedToolAsk": "{agent} wants to use {tool}",
+  "@deedToolAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "deedOtherAsk": "{agent} asks for permission",
+  "@deedOtherAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,0 +1,342 @@
+{
+  "machinesTitle": "Machines",
+  "@machinesTitle": {
+    "description": "Title of the list of computers, servers and phones on which agents live"
+  },
+  "machinesOthers": "Other machines",
+  "@machinesOthers": {
+    "description": "Header of the machines besides this phone"
+  },
+  "machinesNone": "Bring in your computer",
+  "machinesNoneWhy": "Agents that run on a computer or server with Hermes or OpenClaw appear here, next to those of this phone.",
+  "machinesAgents": "{count, plural, =0{No agents} one{1 agent} other{{count} agents}}",
+  "@machinesAgents": {
+    "description": "How many agents live on a machine",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "machinesProgram": "{program} {version}",
+  "@machinesProgram": {
+    "description": "Name and version of the program on a machine: Hermes 1.0.6",
+    "placeholders": {
+      "program": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesSignedOut": "Signed out",
+  "@machinesSignedOut": {
+    "description": "State of a machine: the user has to sign in again"
+  },
+  "machinesNotAccepted": "Waits to be accepted",
+  "@machinesNotAccepted": {
+    "description": "State of a machine: somebody has to accept this phone there"
+  },
+  "machinesPhoneOffline": "This phone is offline",
+  "@machinesPhoneOffline": {
+    "description": "State of a machine"
+  },
+  "machinesTrouble": "Needs a look",
+  "@machinesTrouble": {
+    "description": "State of a machine that cannot be used until the user does something"
+  },
+  "machinesRename": "Rename machine",
+  "machinesRenameWhy": "Only this app uses the name.",
+  "machinesName": "Name",
+  "@machinesName": {
+    "description": "Label of the name of a machine"
+  },
+  "machinesNameWhy": "You can change it later, too.",
+  "machinesRemove": "Remove machine",
+  "machinesRemoveAsk": "Remove {name}?",
+  "@machinesRemoveAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesRemoveWhy": "Its chats, drafts and unsent messages disappear from this phone, and you are signed out. On {name} everything stays as it is.",
+  "@machinesRemoveWhy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesRemoved": "{name} was removed",
+  "@machinesRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesNotify": "Notify me",
+  "@machinesNotify": {
+    "description": "Switch: whether this phone shows notifications about a machine"
+  },
+  "machinesNotifyWhy": "About answers, requests and routines of this machine.",
+  "machinesWarningLending": "{name} has not accepted yet what this phone lends. Its agents can’t use it until then.",
+  "@machinesWarningLending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesGone": "This machine is not here any more",
+  "machinesGoneWhy": "It was removed from this app.",
+  "machinesChecking": "Looking for the reason",
+  "machinesChecked": "What was found",
+  "@machinesChecked": {
+    "description": "Header of the steps after the look at a connection is over"
+  },
+  "machinesCheckDoneWhy": "{name} answers and this phone is signed in.",
+  "@machinesCheckDoneWhy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesCheckNetwork": "This phone has a network",
+  "@machinesCheckNetwork": {
+    "description": "A step of the check of a connection, with a check mark, a cross or a spinner next to it"
+  },
+  "machinesCheckAddress": "The address answers",
+  "@machinesCheckAddress": {
+    "description": "A step of the check of a connection"
+  },
+  "machinesCheckEncryption": "Encrypted, or in a private network",
+  "@machinesCheckEncryption": {
+    "description": "A step of the check of a connection"
+  },
+  "machinesCheckProgram": "{program} is running",
+  "@machinesCheckProgram": {
+    "description": "A step of the check of a connection",
+    "placeholders": {
+      "program": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesCheckSignIn": "This phone is signed in",
+  "@machinesCheckSignIn": {
+    "description": "A step of the check of a connection"
+  },
+  "machinesCheckVersion": "The versions fit together",
+  "@machinesCheckVersion": {
+    "description": "A step of the check of a connection"
+  },
+  "machinesCheckOk": "Done",
+  "@machinesCheckOk": {
+    "description": "State of a step, for screen readers"
+  },
+  "machinesCheckFailed": "Failed",
+  "@machinesCheckFailed": {
+    "description": "State of a step, for screen readers"
+  },
+  "machinesDownText": "{name} isn’t answering. What it said last stays readable.",
+  "@machinesDownText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesOfflineText": "This phone has no network. Nothing is lost: it connects by itself when there is one.",
+  "machinesSignedOutText": "Your sign-in to {name} has ended. Your chats are still here.",
+  "@machinesSignedOutText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesWhere": "Where is your machine?",
+  "machinesWhereWhy": "A computer or server with Hermes or OpenClaw, or another phone with this app.",
+  "machinesAddress": "Address, link or code",
+  "@machinesAddress": {
+    "description": "Label of the one field for everything that leads to a machine"
+  },
+  "machinesAddressHint": "192.168.1.20 or studio.ts.net",
+  "machinesContinue": "Continue",
+  "machinesScan": "Scan a code",
+  "machinesScanWhy": "Point the camera at the code on the other screen.",
+  "machinesCamera": "Picture of the camera",
+  "@machinesCamera": {
+    "description": "For screen readers"
+  },
+  "machinesCameraOff": "The camera is off for this app",
+  "machinesCameraOffWhy": "Allow it in the settings, or type the address.",
+  "machinesOpenSettings": "Open settings",
+  "machinesNoCamera": "The camera can’t be used",
+  "machinesNoCameraWhy": "Another app may be using it. You can type the address, or paste the code.",
+  "machinesTypeInstead": "Type it",
+  "machinesFind": "How do I find this?",
+  "@machinesFind": {
+    "description": "Opens an explanation of where the address of a machine comes from"
+  },
+  "machinesUseAddress": "Use {address}",
+  "@machinesUseAddress": {
+    "description": "Button: an address that would probably work",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesRunThere": "Type this on the machine",
+  "@machinesRunThere": {
+    "description": "Above a command that can be copied"
+  },
+  "machinesCopyWhat": "Copy: {what}",
+  "@machinesCopyWhat": {
+    "description": "For screen readers: button that copies the thing with this label",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesDetail": "Reported: {detail}",
+  "@machinesDetail": {
+    "description": "Small print: what the machine or the system said, in English",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesLooking": "Looking who answers…",
+  "machinesConnect": "Connect",
+  "machinesConnectingTo": "Connecting to {name}…",
+  "@machinesConnectingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesBrowserWhy": "Sign in once in the browser, and this phone stays signed in.",
+  "machinesOpenBrowser": "Open sign-in",
+  "@machinesOpenBrowser": {
+    "description": "Button: opens the sign-in page of a machine in the browser"
+  },
+  "machinesInBrowser": "Go on in the browser",
+  "machinesInBrowserWhy": "{name} shows its sign-in there. This page goes on by itself afterwards.",
+  "@machinesInBrowserWhy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesCompare": "Compare the number",
+  "machinesCompareWhy": "Go on there only if the other screen shows the same number.",
+  "machinesKeyWhyHermes": "Enter the key of this machine. Hermes calls it session token.",
+  "machinesKeyWhyOpenClaw": "Enter the token or the password of the gateway, or a setup code.",
+  "@machinesKeyWhyOpenClaw": {
+    "description": "Token, gateway and setup code are the words OpenClaw uses"
+  },
+  "machinesKeyGiven": "Your code has everything that is needed.",
+  "machinesKey": "Key",
+  "@machinesKey": {
+    "description": "Label of a field for a secret"
+  },
+  "machinesKeyKept": "It is kept in the safe storage of this phone.",
+  "machinesKeyRefused": "The machine did not accept this key.",
+  "machinesApprovalWhy": "You accept this phone on the machine. No key is needed.",
+  "machinesAskForAccess": "Ask for access",
+  "machinesNothingNeeded": "You can connect right away.",
+  "machinesAcceptThere": "Accept this phone on {name}",
+  "@machinesAcceptThere": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesAcceptWhy": "Open a terminal there. This page goes on by itself as soon as you have accepted.",
+  "machinesByBrowser": "Sign in with the browser",
+  "machinesByKey": "Use a key",
+  "machinesByApproval": "Accept on the machine",
+  "machinesByAsking": "Connect without a key",
+  "machinesEncrypted": "Encrypted",
+  "machinesEncryptedWhy": "Nobody on the way can read along.",
+  "machinesNotEncrypted": "Not encrypted",
+  "machinesNotEncryptedWhy": "Others in the same Wi-Fi network could read along. Fine at home or through a VPN, not in a café.",
+  "machinesJoined": "{name} is connected",
+  "@machinesJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesJoinedAgents": "{count, plural, one{One agent lives there.} other{{count} agents live there.}}",
+  "@machinesJoinedAgents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "machinesMoreAgents": "{count, plural, one{and 1 more} other{and {count} more}}",
+  "@machinesMoreAgents": {
+    "description": "After the first five agents of a machine",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "machinesStartChat": "Start chatting",
+  "machinesSignedInAgain": "You are signed in again",
+  "machinesFindTitle": "Find your machine",
+  "machinesFindWhich": "Program",
+  "machinesFindAnywhere": "With an account at Nous Research",
+  "machinesFindAnywhereWhy": "A web address of its own, encrypted by Tailscale. Only devices in your private network can reach it.",
+  "machinesFindTailscale": "Install Tailscale on the computer and on this phone, and sign in to the same account.",
+  "machinesFindHermesOpen": "Let Hermes answer browsers and apps.",
+  "machinesFindHermesRestart": "Start Hermes anew.",
+  "@machinesFindHermesRestart": {
+    "description": "Last step of a guide, above a command"
+  },
+  "machinesFindEnter": "Enter the address here. Then sign in with the browser.",
+  "@machinesFindEnter": {
+    "description": "Last step of a guide"
+  },
+  "machinesFindServe": "Give the computer a safe address. The command prints it; it ends in ts.net.",
+  "machinesFindAccount": "Sign in to your account. Leave this out if Hermes is signed in already.",
+  "@machinesFindAccount": {
+    "description": "Step of a guide, above a command"
+  },
+  "machinesFindRegister": "Tell Hermes that address, so that you can sign in there.",
+  "machinesFindAtHome": "At home, or over Tailscale",
+  "machinesFindAtHomeWhy": "With a password of your own. In a Wi-Fi network the connection is not encrypted, so use one you trust. Tailscale encrypts it.",
+  "machinesFindLanOpen": "Open Hermes to your network. Enter the address it prints here, or the Tailscale address of the computer.",
+  "machinesFindCode": "With a code",
+  "machinesFindCodeWhy": "OpenClaw makes a code with everything in it. It works once, for 10 minutes.",
+  "machinesFindQr": "Open a terminal on the computer and type this.",
+  "machinesFindScan": "Scan the code it shows, or paste the setup code that it prints.",
+  "machinesFindClosed": "If only the computer itself is reachable",
+  "machinesFindClosedWhy": "OpenClaw is closed to the outside at first. Tailscale opens it for the devices in your private network.",
+  "machinesFindClosedServe": "Type this on the computer.",
+  "machinesFindClosedRestart": "Start OpenClaw anew, then make the code.",
+  "machinesFindPhoneOpen": "On the other phone, open Settings, This phone, Who can use this phone.",
+  "machinesFindPhoneReach": "Choose “Same Wi-Fi or VPN”.",
+  "machinesFindPhoneScan": "Scan the code it shows, or type its address.",
+  "machinesMachine": "Machine",
+  "@machinesMachine": {
+    "description": "Title of the page of one computer or server with agents"
+  },
+  "machinesFindPasswordSet": "Choose a password. The name to sign in with is admin, unless you have set another."
+}

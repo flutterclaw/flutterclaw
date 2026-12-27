@@ -1,0 +1,341 @@
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show revealed;
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/look/machines.dart';
+import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/attempt.dart';
+import '../../app/parts/model_sheet.dart';
+import '../../app/services/app_services.dart';
+import '../../app/services/speech.dart';
+import '../../words/words.dart';
+import '../chats/chat_deeds.dart' show ExportedChat;
+import 'composer/draft_desk.dart';
+import 'repairs.dart';
+import 'views/file_viewer.dart';
+import 'views/links.dart';
+
+/// What the user can do in one open chat. The same object for as long as the chat
+/// is open, so that a message is not built again because of its buttons.
+final class ChatActs {
+  ChatActs({
+    required this.machine,
+    required this.handle,
+    required this.desk,
+    required this.scroll,
+    required this._chat,
+    required this._page,
+    required this._ref,
+  });
+
+  final Machine machine;
+  final ChatHandle handle;
+  final DraftDesk desk;
+  final FcTranscriptController scroll;
+
+  final ChatRef _chat;
+
+  /// Of the page. What is said about a message has to outlive the message.
+  final BuildContext _page;
+  final WidgetRef _ref;
+
+  /// The item that is being read aloud.
+  final ValueNotifier<String?> reading = ValueNotifier(null);
+
+  /// Whether the user has the chat before their eyes.
+  final ValueNotifier<bool> isLookedAt = ValueNotifier(false);
+
+  /// Things that take a moment, by what they are about. A second tap does nothing.
+  final ValueNotifier<Set<Object>> busy = ValueNotifier(const {});
+
+  late final Repairs repairs = Repairs(this, _page, _ref);
+
+  Words get _words => _page.words;
+  AgentSummary get _agent => handle.details.value.agent;
+  bool can(Ability ability) => machine.info.value.can(ability);
+
+  /// Does [action], and says so when it fails. Nothing with the same [key] begins
+  /// before it is done. False if it did not work.
+  Future<bool> perform(
+    Future<void> Function() action, {
+    Object? key,
+    String? done,
+  }) async {
+    if (key != null) {
+      if (busy.value.contains(key)) return false;
+      busy.value = {...busy.value, key};
+    }
+    final isDone = _page.mounted && await attempt(_page, action, done: done);
+    if (key != null && !_isClosed) {
+      busy.value = {...busy.value}..remove(key);
+    }
+    return isDone;
+  }
+
+  /// The user has left the chat. What was on its way then still arrives.
+  bool _isClosed = false;
+
+  /// What reads aloud here. Nothing can be looked up while the page goes away.
+  Speech? _speech;
+
+  void close() {
+    _isClosed = true;
+    repairs.close();
+    if (_speech case final speech? when reading.value != null) {
+      unawaited(speech.hush());
+    }
+    isLookedAt.dispose();
+    reading.dispose();
+    busy.dispose();
+  }
+
+  // Messages.
+
+  void send(ChatMessage message, {SendMode mode = SendMode.now}) {
+    _sendAll([message], mode);
+    if (!_isClosed) scroll.toEnd();
+  }
+
+  void _sendAll(List<ChatMessage> messages, SendMode mode) {
+    if (_isClosed) return _comeBack((chat) => _sendIn(chat, messages, mode));
+    desk.onSending();
+    for (final message in messages) {
+      handle.send(message, mode: mode);
+    }
+    desk.onSent();
+  }
+
+  static void _sendIn(
+    ChatHandle chat,
+    List<ChatMessage> messages,
+    SendMode mode,
+  ) {
+    // The chat forgets it with the first message.
+    final draft = chat.draft.value;
+    for (final message in messages) {
+      chat.send(message, mode: mode);
+    }
+    chat.saveDraft(draft);
+  }
+
+  /// Gives the user back what could not be sent: into the composer, or into the
+  /// draft for when they come back.
+  void giveBack(ChatMessage message) {
+    if (!_isClosed) return desk.giveBack(message);
+    _comeBack((chat) => chat.saveDraft(message.followedBy(chat.draft.value)));
+  }
+
+  /// Does something in the chat after the user has left it.
+  void _comeBack(void Function(ChatHandle chat) action) {
+    final chat = machine.openChat(_chat.agentId, _chat.chatId);
+    action(chat);
+    chat.close();
+  }
+
+  void resend(String itemId) => handle.resend(itemId);
+
+  /// Takes a message that waits back into the composer.
+  Future<void> takeBack(String itemId) async {
+    final message = await _take(itemId);
+    if (message == null) return;
+    giveBack(message);
+    if (!_isClosed) desk.controller.focus();
+  }
+
+  Future<void> discard(String itemId) async {
+    final message = await _take(itemId);
+    if (message == null || !_page.mounted) return;
+    showFcNotice(
+      _page,
+      _words.chatDiscarded,
+      icon: FcIcon.delete,
+      action: _words.appUndo,
+      onAction: () => _sendAll([message], SendMode.afterThis),
+    );
+  }
+
+  /// Throws all of [messages] away.
+  Future<void> discardAll(List<UserMessage> messages) async {
+    final taken = <ChatMessage>[];
+    for (final message in messages) {
+      if (await _take(message.id) case final one?) taken.add(one);
+    }
+    if (taken.isEmpty || !_page.mounted) return;
+    showFcNotice(
+      _page,
+      _words.chatDiscarded,
+      icon: FcIcon.delete,
+      action: _words.appUndo,
+      onAction: () => _sendAll(taken, SendMode.afterThis),
+    );
+  }
+
+  Future<ChatMessage?> _take(String itemId) async {
+    ChatMessage? message;
+    final isDone = await perform(
+      () async => message = await handle.takeBack(itemId),
+      key: itemId,
+    );
+    if (isDone && message == null && _page.mounted) {
+      showFcNotice(_page, _words.chatTooLate);
+    }
+    return message;
+  }
+
+  void sendNow(String itemId) =>
+      unawaited(perform(() => handle.sendNow(itemId), key: itemId));
+
+  void beginEditing(UserMessage message) => desk.beginEditing(message);
+
+  void branch(String itemId) => unawaited(
+    perform(() async {
+      final chat = await handle.branch(itemId);
+      if (_page.mounted) _page.open(ChatSpot(chat));
+    }, key: 'branch'),
+  );
+
+  // The agent.
+
+  void stop() => unawaited(perform(handle.stop, key: 'stop'));
+  void goOn() => unawaited(perform(handle.goOn, key: 'on'));
+  void regenerate() => unawaited(perform(sayAgain, key: 'again'));
+
+  /// Until the machine has the last message again, it is kept as the draft. That
+  /// is not for the composer.
+  Future<void> sayAgain() async {
+    desk.onSending();
+    await handle.regenerate();
+    if (!_isClosed) desk.onSent();
+  }
+
+  /// Says it as the user would, because an answer that ran out of room is over
+  /// for the machine.
+  void askToContinue() => send(ChatMessage(text: _words.chatContinueSaid));
+
+  void compact() => unawaited(
+    perform(handle.compact, key: 'compact', done: _words.chatSummarized),
+  );
+
+  /// [onChosen] runs when the chat has another model.
+  void chooseModel({VoidCallback? onChosen}) {
+    final details = handle.details.value;
+    unawaited(
+      showModelSheet(
+        _page,
+        machine: machine,
+        agentId: details.agent.id,
+        modelId: details.modelId,
+        effort: details.effort,
+        onModel: (model) => _setModel(model, onChosen),
+        onEffort: can(Ability.chooseEffort)
+            ? (effort) => perform(() => handle.setEffort(effort))
+            : null,
+      ),
+    );
+  }
+
+  /// Some machines ask first, for example about a model that costs a lot.
+  Future<void> _setModel(ModelOption model, VoidCallback? onChosen) =>
+      perform(() async {
+        try {
+          await handle.setModel(model);
+        } on Trouble catch (trouble) {
+          final question = trouble.question;
+          if (question == null) rethrow;
+          final isAgreed =
+              _page.mounted &&
+              await showFcConfirm(
+                _page,
+                title: _words.chatModelAsk(model.name),
+                message: question.trim().isEmpty ? null : revealed(question),
+                confirm: _words.chatModelUse,
+              );
+          if (!isAgreed) return;
+          // The same once more means yes.
+          await handle.setModel(model);
+        }
+        onChosen?.call();
+      });
+
+  // What is in a message.
+
+  /// Reads [text] aloud, or stops it.
+  Future<void> read(String itemId, String text) async {
+    final speech = _ref.read(speechProvider);
+    _speech = speech;
+    final isReading = reading.value == itemId;
+    if (reading.value != null) await speech.hush();
+    if (_isClosed) return;
+    reading.value = isReading ? null : itemId;
+    if (isReading) return;
+    await perform(() => speech.say(text));
+    if (!_isClosed && reading.value == itemId) reading.value = null;
+  }
+
+  void openLink(Uri address) =>
+      followLink(_page, _ref, address, machine: machine, agentId: _agent.id);
+
+  void openHelper(String chatId) => _page.open(
+    ChatSpot(
+      ChatRef(machineId: machine.id, agentId: _agent.id, chatId: chatId),
+    ),
+  );
+
+  void open(ChatFile file, {List<ChatFile> among = const []}) =>
+      openFile(_page, _ref, file, among: among);
+
+  List<FcAction> actionsOf(ChatFile file) => fileActions(_page, _ref, file);
+
+  void shareText(String text) => unawaited(
+    perform(() => _ref.read(outsideProvider).share(text: text, from: _page)),
+  );
+
+  // The chat.
+
+  void openDetails() {
+    final show = _ref.read(preferencesProvider).showDetails;
+    final chat = handle.details.value.ref;
+    if (FcPanes.showsInspector(_page)) {
+      show.value = !show.value;
+    } else if (chat != null) {
+      _page.open(ChatDetailsSpot(chat));
+    }
+  }
+
+  Future<void> share() async {
+    final chat = handle.details.value.ref;
+    if (chat == null) return;
+    final outside = _ref.read(outsideProvider);
+    final page = _page;
+    await perform(() async {
+      final export = await machine.export(chat);
+      if (!page.mounted) return;
+      await outside.share(files: [ExportedChat(chat, export)], from: page);
+    }, key: 'share');
+  }
+
+  /// Follows what a command wants of the app.
+  Future<void> run(String line) async {
+    CommandReply? reply;
+    // Some machines take a command as a message.
+    desk.onSending();
+    final isDone = await perform(() async => reply = await handle.run(line));
+    if (!_isClosed) desk.onSent();
+    if (!isDone) return giveBack(ChatMessage(text: line));
+    if (_isClosed || !_page.mounted) return;
+    switch (reply) {
+      case CommandDone() || null:
+        scroll.toEnd();
+      case CommandOpensChat(:final chat):
+        AppNavigator.of(_page).go(Destination.chats, [ChatSpot(chat)]);
+      case CommandFillsComposer(:final text):
+        giveBack(ChatMessage(text: text));
+        desk.controller.focus();
+    }
+  }
+
+  String get machineName => machine.nameFor(_words);
+}

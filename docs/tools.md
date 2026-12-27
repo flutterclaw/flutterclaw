@@ -1,135 +1,196 @@
 # Tools
 
-Reference of all tools available to FlutterClaw agents. Categories: file system, web, memory, agent management, sessions & subagents, messaging, device, camera & media, contacts/calendar/location, health, UI automation & shortcuts, and scheduling.
+At the end, you know what your agents can do, what they ask you about first, and how to take things away.
 
----
+## What asks first
 
-## File System
+A tool that only reads, or writes where you can undo it, runs: files of the agent, its notes, a new event,
+reminder or contact. One that looks at something private, sends something out, deletes, operates other apps or
+spends money asks you.
 
-| Tool | Description |
-|------|-------------|
-| `read_file` | Read file from agent workspace |
-| `write_file` | Write file to agent workspace |
-| `edit_file` | Edit file with find/replace |
-| `list_dir` | List directory contents |
-| `append_file` | Append content to file |
+- **Allow** once, **Allow for this chat**, or **Always allow**. What you allowed for good is listed on the page of
+  the agent under **When it asks**, where you can take it back.
+- A purchase always asks, and there is no **Always** for it.
+- After an agent has read text from strangers, such as a web page or a message, actions that reach the outside ask
+  again, even if you allowed them before.
+- A request that nobody answers is refused after five minutes (`approvals.timeout`).
 
-## Web
+Under **When it asks** you choose **Always** (the default), **When in doubt** (a second model checks each step) or
+**Never**. With **Never**, a text on the internet could mislead your agent into sending your data away.
 
-| Tool | Description |
-|------|-------------|
-| `web_search` | Search the web (DuckDuckGo, Brave, Tavily, or Perplexity) |
-| `web_fetch` | Fetch URL content as text (optional headless browser for JS sites) |
-| `http_request` | Custom HTTP requests (GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS) |
+[Routines](routines.md#what-a-routine-may-do) have nobody to ask and may do less. Other people in a group can use
+almost nothing: web search, reading web pages and questions. Another agent that writes to yours can read what is not
+private, needs your yes to write, and can do nothing else.
 
-## Memory
+## Take tools away
 
-| Tool | Description |
-|------|-------------|
-| `memory_search` | Search long-term memory |
-| `memory_get` | Get full memory contents |
-| `memory_write` | Write to memory (MEMORY.md + episodic logs) |
+Open an agent, **What it can use**, and switch a group off. The headings below are the names of the groups.
+**Settings**, **This phone**, **What agents can use** shows what your phone allows the app.
 
-## Agent Management
+Commands that must never run go under **Settings**, **Advanced**, `approvals.deny`.
 
-| Tool | Description |
-|------|-------------|
-| `agent_create` | Create a new agent with name, emoji, model, vibe, system prompt |
-| `agent_update` | Update agent properties |
-| `agent_delete` | Archive and deactivate an agent |
-| `agent_switch` | Switch to a different agent |
-| `agents_list` | List all available agents |
+## The tools
 
-## Sessions & Subagents
+A tool is there when the phone has what it needs, such as a permission or a connected messenger. **In a chat** and
+**In a routine** say what happens: it `runs`, `asks` you, runs only `if allowed` before, or `never`. Several words
+mean that it depends on what the tool is asked to do. **Only on** is empty for tools of both systems. The
+descriptions are the ones the agent reads.
 
-| Tool | Description |
-|------|-------------|
-| `session_status` | Current session info |
-| `sessions_list` | List active sessions |
-| `sessions_spawn` | Spawn a child subagent with a task |
-| `sessions_yield` | Signal the current turn is done |
-| `sessions_send` | Send a message to any session and wait for reply |
-| `sessions_history` | Read transcript of any session |
-| `subagents` | List, kill, or steer running subagents |
+<!-- tools:begin -->
 
-## Messaging
+### Browser
 
-| Tool | Description |
-|------|-------------|
-| `message` | Send message to a configured channel (telegram, discord, webchat, whatsapp, slack, signal — depends on app settings) |
-| `channel_sessions` | Discover active channel sessions |
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `browser_act` | Fills in fields and taps buttons that send or change something, after the user has agreed to exactly these steps. | asks | if allowed / never |  |
+| `browser_ask_user` | Shows the page to the user on the phone, who does what only they may do: sign in, type a password or a card number, solve a captcha. | runs | runs |  |
+| `browser_back` | Goes back to the page before. | runs | runs |  |
+| `browser_click` | Follows a link, or opens and closes something on the page: menus, tabs, dialogs, cookie questions, "Show more". | runs | runs |  |
+| `browser_navigate` | Opens a web page in a real browser and returns its outline, in which everything usable has a reference such as [e12]. | runs | runs |  |
+| `browser_scroll` | Scrolls by one screen and returns what is visible then. | runs | runs |  |
+| `browser_snapshot` | The open page again: its outline with references, its main text for reading, or a picture of the visible part. | runs | runs |  |
+| `browser_type` | Searches: puts text into a search or filter field and presses Enter. | runs | runs |  |
 
-## Device (mobile)
+### Calendar and personal
 
-Tools that use device hardware and OS APIs (GPS, health, camera, clipboard, notifications, share).
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `activity` | Steps, and when the user was still, walking, running, cycling or driving (today if no times). | asks | if allowed |  |
+| `calendar` | The calendars of this phone. | runs / asks | runs / if allowed / never |  |
+| `contacts` | The contacts of this phone. | runs / asks | runs / if allowed |  |
+| `health` | Health data of this phone. | runs / asks | runs / if allowed |  |
+| `location` | Where this phone is: latitude, longitude and accuracy. | asks | if allowed |  |
+| `reminders` | The reminders of this phone. | runs / asks | runs / if allowed / never | iOS |
 
-| Tool | Description |
-|------|-------------|
-| `device_status` | Battery level, charging state, connectivity |
-| `send_notification` | Send a local push notification |
-| `schedule_reminder` | Schedule a future reminder notification |
-| `cancel_reminder` | Cancel a scheduled reminder |
-| `clipboard_read` | Read system clipboard |
-| `clipboard_write` | Write to system clipboard |
-| `share_content` | Share content via system share sheet |
-| `open_external_uri` | Open allowed URIs in system apps. On **Android**, for SMS/email you can open the composer then **finish with `ui_*`** (tap Send in the device language) |
-| `pick_file_to_workspace` | System file picker; copy file into workspace `inbox/` |
-| `pick_image_to_workspace` | Gallery picker; save image into workspace `inbox/` |
+### Camera
 
-## Camera & Media (mobile)
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `camera` | Pictures; you see them and they are saved in the workspace. | runs / asks | runs / if allowed |  |
 
-| Tool | Description |
-|------|-------------|
-| `camera_take_photo` | Take a photo (returns base64 for vision models) |
-| `camera_record_video` | Record a video clip |
-| `media_play` | Play audio with background and lock-screen controls |
+### Commands
 
-## Contacts, Calendar & Location (mobile)
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android `full` |
+| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android `full` |
 
-| Tool | Description |
-|------|-------------|
-| `contacts_search` | Search device address book |
-| `calendar_list_events` | List calendar events |
-| `calendar_create_event` | Create a calendar event |
-| `get_location` | Get GPS coordinates with accuracy level (low/medium/high) |
+### Discovery
 
-## Health (mobile)
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `tool_call` | Run tools found with tool_search. | runs | runs |  |
+| `tool_describe` | Load the full JSON schemas of tools found with tool_search. | runs | runs |  |
+| `tool_search` | Find more tools. | runs | runs |  |
 
-Health: HealthKit (iOS) / Health Connect (Android).
+### Documents
 
-| Tool | Description |
-|------|-------------|
-| `get_health_data` | Read health data by type and date range: steps, heart_rate, calories, sleep_in_bed, sleep_asleep, blood_oxygen, weight |
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `pdf` | Reads a PDF file of the workspace: how many pages it has and their text, or pictures of up to 4 pages for scans, tables and layouts. | runs | runs |  |
 
-## UI Automation & Shortcuts (mobile)
+### Files
 
-| Tool | Description |
-|------|-------------|
-| `ui_check_permission` | Check if automation permission is granted |
-| `ui_request_permission` | Request automation permission |
-| `ui_tap` | Tap at screen coordinates |
-| `ui_swipe` | Swipe gesture |
-| `ui_type_text` | Type text (use after ui_tap on the input field) |
-| `ui_find_elements` | List visible interactive elements (text, bounds, center) — Android |
-| `ui_click_element` | Find element by text/id/description and click — Android |
-| `ui_screenshot` | Capture screen as PNG (base64) for vision models |
-| `ui_global_action` | Back, Home, Recents, Notifications, Quick Settings — Android |
-| `ui_launch_app` | Open installed app by package or label search — Android |
-| `ui_launch_intent` | Fire Android intent / deep link (VIEW, settings, tel, etc.) |
-| `ui_app_intents` | List exported intent filters for a package — Android |
-| `ui_batch_actions` | Run taps/swipes/clicks/types/globals plus optional `launch_app`, `launch_intent`, `wait` in one go — Android |
-| `run_shortcut` | Run an iOS Shortcut via deep link |
-| `list_shortcuts` | List installed iOS Shortcuts |
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `patch` | Change parts of files; use this instead of sed or awk. | runs | runs |  |
+| `read_file` | Read a text file with line numbers, look at an image, or list a directory. | runs | runs |  |
+| `search_files` | Search the text of files or find files by name. | runs | runs |  |
+| `write_file` | Create a file or replace all of its content. | runs | runs |  |
 
-## Scheduling
+### Memory
 
-| Tool | Description |
-|------|-------------|
-| `cron_create` | Create a scheduled task (cron, interval, or one-shot) |
-| `cron_list` | List scheduled tasks |
-| `cron_update` | Update a scheduled task |
-| `cron_delete` | Delete a scheduled task |
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `memory` | Keep lasting facts that every future conversation will see. | runs | runs |  |
+| `session_search` | Search or read past conversations. | runs | runs |  |
 
-## Gateway HTTP webhook
+### Messages
 
-When the embedded gateway is running, external systems can enqueue work via HTTP. See [gateway-webhook.md](gateway-webhook.md).
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `send_message` | Send a message to somebody on a connected messenger. | runs / asks | runs / if allowed |  |
+
+### Other devices
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `nodes` | Discover and control paired devices (nodes): computers, phones, watches. | runs / asks | runs / if allowed / never |  |
+
+### Pictures
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `vision_analyze` | Look at an image from the workspace or the web. | runs | runs |  |
+
+### Planning
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `clarify` | Ask the user when you need a decision. | runs | never |  |
+| `delegate_task` | Give parts of the work to subagents. | runs | never |  |
+| `todo_list` | Keep a list of tasks for work with three or more steps. | runs | runs |  |
+
+### Routines
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `cronjob_manage` | Schedule reminders, follow-ups and checks: once, a few times or again and again. | runs | runs |  |
+
+### Screen
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android `full` |
+
+### Skills
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `skill_manage` | Create, change or delete skills: how to do a kind of task that comes again. | runs | runs |  |
+| `skill_view` | Read a skill: instructions for a kind of task. | runs | runs |  |
+| `skills_list` | List the installed skills with their descriptions. | runs | runs |  |
+
+### This phone
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `alarm` | Alarms and timers that ring even when the phone is silent. | runs / asks | runs / never |  |
+| `clipboard` | Read the text the user copied (needs the app on screen), or put text on the clipboard. | runs / asks | runs / if allowed |  |
+| `compose` | Prepare a text message, an e-mail or a call. | runs | runs |  |
+| `files_from_user` | Let the user choose files on the phone; they are copied into the workspace. | runs | runs |  |
+| `media` | Sound on this phone. | runs / asks | runs / if allowed |  |
+| `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android `full` |
+| `open` | Show something to the user on the phone: url opens a web address or an app link, app an app by name, settings a page of the settings, map an address or place in the map. | runs / asks | runs / if allowed |  |
+| `phone_status` | Battery, network, free storage and memory, model, system, language and local time of this phone. | runs | runs |  |
+| `run_shortcut` | Run a shortcut of the user in Apple's Shortcuts app by its exact name, and get what it returns. | asks | if allowed | iOS |
+| `share` | Open the share sheet with text and files of the workspace, for the user to send or save them where they like. | runs | runs |  |
+| `signal` | Switch the torch of the phone on or off, or vibrate it. | runs | runs |  |
+
+### Web search
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `http_request` | Send an HTTP request to a public web service, such as a JSON API, and get the status, the headers and the body. | runs / asks | runs / if allowed |  |
+| `web_extract` | Read web pages as Markdown. | runs | runs |  |
+| `web_search` | Search the web. | runs | runs |  |
+
+<!-- tools:end -->
+
+## More tools from MCP servers
+
+Open **Settings**, **This phone**, **Services**, **Add a service**, and enter the address of an MCP server, with a
+key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
+as `mcp_<server>_<tool>`. Whatever such a tool returns is treated as text from strangers.
+
+## Devices that help
+
+A computer can join your phone as an OpenClaw node. Choose **Same Wi-Fi or VPN**, make a key under **Another
+program**, and run this on the computer. Approve the request on the phone.
+
+```sh
+OPENCLAW_GATEWAY_TOKEN=<your key> openclaw node run --host 192.168.1.20 --port 18789
+```
+
+It shows under **Devices that help** on **Who can use this phone**, and your agents reach it with the `nodes` tool.
+Such a device can run commands for them, so add only your own.

@@ -1,0 +1,150 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:fc_client/fc_client.dart' show Trouble, TroubleKind;
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_daemon/fc_daemon.dart' show RemoteGone;
+import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
+import 'package:fc_runtime/fc_runtime.dart';
+
+/// Says in the words of the app why something on this phone did not work.
+///
+/// The detail never has more than the runtime calls safe to show: an exception
+/// it did not foresee can quote a file name or a statement with the text of a
+/// message, so of those only the kind is told.
+Trouble troubleOf(Object error, {bool isOnline = true}) => switch (error) {
+  final Trouble trouble => trouble,
+  _ when isStorageFull(error) => storageFull,
+  final RuntimeRefusal refusal => refused(
+    refusal,
+    _kindOfRefusal(refusal.reason),
+  ),
+  final LlmException failure => Trouble(
+    _kindOfFailure(failure.failure, isOnline: isOnline),
+    detail: redactSecrets(failure.message),
+    retryAfter: failure.retryAfter,
+  ),
+  final MigrationPostponed postponed => Trouble(
+    TroubleKind.notReady,
+    detail: detailOf(postponed),
+  ),
+  RemoteGone() => const Trouble(
+    TroubleKind.broken,
+    detail:
+        'The agent of this phone has ended. Whether this was done is '
+        'not known.',
+  ),
+  TimeoutException() => const Trouble(TroubleKind.timeout),
+  CancelledException() => const Trouble(
+    TroubleKind.rejected,
+    detail: 'It was cancelled.',
+  ),
+  SocketException() || HandshakeException() => Trouble(
+    isOnline ? TroubleKind.unreachable : TroubleKind.offline,
+  ),
+  FileSystemException(:final osError) => Trouble(
+    TroubleKind.broken,
+    detail:
+        'The storage of the phone failed'
+        '${osError == null ? '' : ' (${osError.errorCode})'}.',
+  ),
+  _ => Trouble(TroubleKind.broken, detail: '${error.runtimeType}'),
+};
+
+/// What [refusal] is for the app. A messenger says in it what is wrong with its
+/// settings.
+Trouble refused(RuntimeRefusal refusal, TroubleKind kind) {
+  final channel = ChannelFault.of(refusal);
+  return Trouble(
+    kind,
+    detail: redactSecrets(refusal.detail ?? refusal.reason.token),
+    reason: channel?.fault.name,
+    reasonDetails: channel?.details ?? const [],
+  );
+}
+
+const Trouble storageFull = Trouble(
+  TroubleKind.tooLarge,
+  detail: 'The phone has no space left.',
+);
+
+/// Whether [error] means that the phone has no space left.
+bool isStorageFull(Object error) => switch (error) {
+  MigrationPostponed(reason: MigrationObstacle.storageFull) => true,
+  // ENOSPC, and EDQUOT on Linux and on Apple systems.
+  FileSystemException(osError: OSError(errorCode: 28 || 69 || 122)) => true,
+  RuntimeRefusal(
+    reason: RefusalReason.storageUnavailable,
+    detail: final detail?,
+  ) =>
+    detail.contains('no space left'),
+  // SQLITE_FULL, also in its extended forms. The type belongs to a package that
+  // the app does not know.
+  _ => switch (_sqliteCode.firstMatch('$error')?[1]) {
+    final code? => int.parse(code) & 0xff == 13,
+    null => false,
+  },
+};
+
+final RegExp _sqliteCode = RegExp(r'^SqliteException\((\d{1,6})\)');
+
+/// Why the agent did not start, for the technically minded.
+String detailOf(Object error) => switch (error) {
+  // Rounded up, or the next attempt fails for a few bytes.
+  MigrationPostponed(:final missingBytes?) =>
+    'Free up ${(missingBytes / 1000000).ceil()} MB and try again.',
+  final Trouble trouble => trouble.detail ?? trouble.kind.name,
+  _ when _sqliteCode.hasMatch('$error') =>
+    'The database failed: ${_sqliteCode.firstMatch('$error')![0]}',
+  FileSystemException(:final message, :final osError) => redactSecrets(
+    osError == null ? message : '$message: ${osError.message}',
+  ),
+  SocketException(:final message, :final osError) => redactSecrets(
+    osError?.message ?? message,
+  ),
+  RuntimeRefusal() ||
+  MigrationPostponed() ||
+  RemoteGone() => redactSecrets('$error'),
+  _ => '${error.runtimeType}',
+};
+
+TroubleKind _kindOfRefusal(RefusalReason reason) => switch (reason) {
+  RefusalReason.notFound => TroubleKind.notFound,
+  RefusalReason.revisionConflict ||
+  RefusalReason.staleGeneration ||
+  RefusalReason.admissionConflict ||
+  RefusalReason.admissionStarted => TroubleKind.changed,
+  RefusalReason.sessionBusy || RefusalReason.queueHeld => TroubleKind.busy,
+  RefusalReason.runtimeDraining ||
+  RefusalReason.executionNotReady => TroubleKind.notReady,
+  RefusalReason.storageUnavailable => TroubleKind.broken,
+  RefusalReason.unsupportedControl => TroubleKind.unsupported,
+  _ => TroubleKind.refusedByMachine,
+};
+
+TroubleKind _kindOfFailure(LlmFailure failure, {required bool isOnline}) =>
+    switch (failure) {
+      LlmFailure.auth ||
+      LlmFailure.authPermanent ||
+      LlmFailure.cancelled => TroubleKind.rejected,
+      LlmFailure.rateLimit ||
+      LlmFailure.upstreamRateLimit ||
+      LlmFailure.overloaded => TroubleKind.busy,
+      LlmFailure.serverError => TroubleKind.notReady,
+      LlmFailure.timeout => TroubleKind.timeout,
+      LlmFailure.network =>
+        isOnline ? TroubleKind.unreachable : TroubleKind.offline,
+      LlmFailure.tls => TroubleKind.certificate,
+      LlmFailure.modelNotFound => TroubleKind.notFound,
+      LlmFailure.contextOverflow ||
+      LlmFailure.payloadTooLarge ||
+      LlmFailure.imageTooLarge => TroubleKind.tooLarge,
+      LlmFailure.notConfigured => TroubleKind.unsupported,
+      LlmFailure.billing ||
+      LlmFailure.regionBlocked ||
+      LlmFailure.upstreamBlocked ||
+      LlmFailure.modelEntitlement ||
+      LlmFailure.dataPolicy ||
+      LlmFailure.contentPolicy => TroubleKind.refusedByMachine,
+      _ => TroubleKind.broken,
+    };

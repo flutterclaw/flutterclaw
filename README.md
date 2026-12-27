@@ -1,378 +1,147 @@
 <p align="center">
-  <img src="assets/logo.png" alt="FlutterClaw" width="400" />
+  <img src="assets/logo.png" alt="FlutterClaw" width="360" />
 </p>
 
-# FlutterClaw
-
-Standalone AI assistant for Android and iOS — the full [OpenClaw](https://github.com/openclaw/openclaw) gateway and agent runtime, running entirely on your phone. Same gateway + agent as OpenClaw, not a thin client: the full runtime, multi-channel adapters, 40+ built-in tools (plus optional MCP servers), and agent orchestration run on the device.
-
-**Highlights**
-
-- **On-device** runtime with an embedded **WebSocket gateway** on `localhost:18789` (OpenClaw-compatible protocol and config)
-- **Multi-channel** messaging (Telegram, Discord, WebChat, WhatsApp, Slack, Signal) with per-channel sessions and DM policies
-- **Sandbox**: Alpine Linux–style environment on **Android** (PRoot) and **iOS** (embedded WASM / networking stack); agents can run shell commands in the sandbox where enabled
-
----
-
-## Disclaimer
-
-FlutterClaw is currently in **early alpha**. This release is experimental: you may run into bugs, crashes, or unexpected behavior. The project is under **continuous iteration** and changes frequently—we're improving it day by day. If you hit an issue, please report it in the [GitHub Issues](https://github.com/flutterclaw/flutterclaw/issues) section; if you have a fix or improvement, a **pull request** is even better. Thank you for trying FlutterClaw and for your patience as we shape it.
-
----
-
-## Table of contents
-
-- [Disclaimer](#disclaimer)
-- [Documentation](#documentation)
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [Roadmap](#roadmap)
-- [Requirements](#requirements)
-- [Building](#building)
-- [Quick Start](#quick-start)
-- [Configuration](#configuration)
-- [Architecture](#architecture)
-- [Supported LLM Providers](#supported-llm-providers)
-- [Tools](#tools)
-- [Security](#security)
-- [Contact](#contact)
-- [Star History](#star-history)
-- [License](#license)
-
----
-
-## Documentation
-
-| Topic | Link |
-|--------|------|
-| Configuration (`config.json`, channels, models) | [docs/configuration.md](docs/configuration.md) |
-| Tool catalog | [docs/tools.md](docs/tools.md) |
-| Release builds, versioning, publishing | [docs/release.md](docs/release.md) |
-| iOS sandbox networking | [docs/ios-sandbox-networking.md](docs/ios-sandbox-networking.md) |
-
----
-
-## Screenshots
+<h1 align="center">FlutterClaw</h1>
 
 <p align="center">
-  <img src="screenshots/screenshot-1.png" width="200" alt="Screenshot 1" />
-  <img src="screenshots/screenshot-2.png" width="200" alt="Screenshot 2" />
-  <img src="screenshots/screenshot-3.png" width="200" alt="Screenshot 3" />
+  An AI agent that lives on your phone.<br />
+  A gateway that <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> and
+  <a href="https://github.com/openclaw/openclaw">OpenClaw</a> clients already know how to talk to.
 </p>
+
 <p align="center">
-  <img src="screenshots/screenshot-4.png" width="200" alt="Screenshot 4" />
-  <img src="screenshots/screenshot-5.png" width="200" alt="Screenshot 5" />
-  <img src="screenshots/screenshot-6.png" width="200" alt="Screenshot 6" />
-</p>
-<p align="center">
-  <img src="screenshots/screenshot-7.png" width="200" alt="Screenshot 7" />
-  <img src="screenshots/screenshot-8.png" width="200" alt="Screenshot 8" />
-  <img src="screenshots/screenshot-9.png" width="200" alt="Screenshot 9" />
+  <img src="screenshots/chat-ios.png" width="24%" alt="A chat on an iPhone" />
+  <img src="screenshots/approval-ios.png" width="24%" alt="An agent asks before it acts" />
+  <img src="screenshots/chats-android.png" width="24%" alt="The chats on Android" />
+  <img src="screenshots/connections-android.png" width="24%" alt="A computer signs in to the phone" />
 </p>
 
----
+FlutterClaw runs a complete agent on Android and iOS: sessions, memory, skills, routines, tools and messengers, with the model
+you choose. There is no server of ours in between, no account with us and no telemetry.
 
-## Features
+## What it does
 
-### Core
+**Your agents, on the phone.** Several agents with their own character, memory, skills and files. They use the calendar,
+contacts, reminders, location, health data, camera, notifications and a browser. On Android they also have a Linux of their own and,
+if you allow it, the screen. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
+what is going to happen.
 
-- **Standalone gateway + agent** running 24/7 in the background (Android foreground service, iOS background modes)
-- **100% API-compatible** with OpenClaw WebSocket protocol and config format
-- **Multi-provider LLM support**: OpenAI, Anthropic, AWS Bedrock, Groq, DeepSeek, Gemini, Zhipu, OpenRouter, Volcengine, Ollama, Qwen
-- **OpenRouter free models**: featured free models (MiMo-V2-Omni, MiMo-V2-Pro) with custom model ID support
-- **Streaming responses** with real-time UI updates (SSE for Anthropic, chunked for OpenAI-compatible)
-- **Embedded WebSocket server** on localhost for external tool/CLI access
-- **MCP**: connect MCP servers; tools are exposed dynamically to the agent (`mcp_*` naming)
-- **Secure storage** for API keys via platform keychain
-- **Guided onboarding** flow (provider setup, channels, permissions)
-- **18+ languages** supported via generated localizations
+**A gateway for the clients you have.** The phone speaks `hermes-gateway-v1` and version 4 of OpenClaw's protocol. Hermes
+Desktop, the Hermes TUI and command line, other Hermes agents (`hermes peer`), the OpenClaw Control UI, its TUI and command
+line connect to the phone as they connect to any server. A chat that began in one of them goes on in the others.
 
-### Multi-Agent System
+**A client for the servers you have.** The app connects to Hermes and OpenClaw servers, shows their chats beside the phone's own,
+answers their questions, and lends them the phone as a device, one ability at a time.
 
-- **Create, switch, and delete agents** with isolated workspaces
-- **Agent profiles** with custom name, emoji, model, personality/vibe, and system prompt
-- **Subagent orchestration**: spawn child agents, yield turns, steer/kill running subagents
-- **Cross-session messaging**: send messages to any session and read transcripts
-- **ClawHub skills**: explore and install skills from ClawHub from within the app
+**Messengers.** Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
 
-### Multimodal
+**Routines.** Every morning, every two hours, on Monday at nine, or once. They run while the app is closed as far as the system
+allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
-- **Vision**: send images from camera or gallery to vision-capable models
-- **Documents**: send PDF and TXT files to the chat for model context
-- **Voice (in-app chat)**: on-device speech recognition from the mic button (OS speech APIs on iOS/Android); final text is sent as a normal user message
-- **Voice (channels)**: when incoming voice messages are transcribed (optional Whisper/API-backed path in the channel router), replies can be synthesized to audio for supported channels
+**Talk.** A conversation with your voice, on the phone's own speech recognition and voices.
 
-### Channels
+**From everywhere.** Share text and files to an agent from any app, ask with Siri, Shortcuts, widgets or a quick settings tile, and
+answer or approve from the notification.
 
-- **Telegram** bot adapter (HTTP long polling)
-- **Discord** bot adapter (WebSocket gateway with session resume, rate limiting, reconnection)
-- **WebChat** built-in adapter (in-app UI)
-- **WhatsApp** adapter (linked device / auth directory workflow)
-- **Slack** Socket Mode adapter (bot + app tokens)
-- **Signal** adapter (via `signal-cli-rest-api`–style HTTP proxy)
-- **DM policies** per channel: open, disabled, allowlist, or pairing code
-- **Slash commands** across channel adapters
+**At home on each platform.** Liquid Glass with the native bars of iOS 26 and later, Material 3 Expressive with dynamic color on
+Android; phones, foldables and tablets; screen readers, large text, right-to-left languages, 20 languages.
 
-### Device Integration
+## Connect a Hermes or OpenClaw client
 
-**Mobile device tools** — agents can use native device capabilities via dedicated tools:
+1. In the app open **Settings → This phone → Who can use this phone** and choose **Same Wi-Fi or VPN**.
+2. Choose what you connect. The page shows the address or the line to copy: Hermes Desktop, Hermes in the browser or in a
+   terminal, another Hermes, the OpenClaw app, `openclaw tui`.
+3. Allow it on the phone. Hermes Desktop opens a page with a number, and you choose the same number on the phone.
 
-- **Location (GPS)**: current coordinates with configurable accuracy (low/medium/high), altitude, speed, timestamp
-- **Health API**: HealthKit (iOS) / Health Connect (Android) — steps, heart rate, active calories, sleep (in bed / asleep), blood oxygen, weight; query by date range
-- **Camera**: take photos (base64 for vision models) and record video
-- **Contacts**: search device address book
-- **Calendar**: list and create events
-- **Clipboard**: read and write system clipboard
-- **Notifications**: local push notifications, scheduled reminders
-- **Media playback**: background audio with lock-screen controls
-- **Device status**: battery level, charging state, connectivity
-- **Share**: system share sheet to send content to other apps
-- **UI automation**: Android AccessibilityService (tap, swipe, type, find elements, screenshot, global actions); iOS screenshots
-- **iOS Shortcuts**: trigger Shortcuts app workflows via deep links; list installed shortcuts
-- **iOS Live Activities**: dynamic lock-screen status display
+[connect.md](docs/connect.md) has every step, in both directions. [hermes.md](docs/architecture/hermes.md) and
+[openclaw.md](docs/architecture/openclaw.md) list what works, what does not and which versions were tested.
 
-### Scheduling
+In a Wi-Fi network this connection is not encrypted. Use it where you trust everybody, or through a VPN such as Tailscale.
 
-- **Heartbeat**: periodic task execution from HEARTBEAT.md
-- **Cron**: 5-field cron expressions, interval-based, and one-shot scheduled tasks
+## Models
 
----
+| Sign in with the browser | With a key | On your own computer |
+|---|---|---|
+| OpenRouter, ChatGPT | Anthropic, OpenAI, Google Gemini, Groq, DeepSeek, xAI, Mistral, AWS Bedrock, Nous, Ollama Cloud | Ollama, LM Studio, vLLM and every other server with an OpenAI or Anthropic interface |
+
+[models.md](docs/models.md) says how to connect each of them, and your own server.
+
+## Two editions for Android
+
+| | `play` | `full` |
+|---|---|---|
+| Agents, gateway, messengers, routines | yes | yes |
+| Linux (Alpine in PRoot) | no | yes |
+| Operating the screen | no | yes |
+| Reading the notifications of other apps | no | yes |
+
+Google Play does not allow these abilities for an app like this one. The full edition is on the
+[releases page](https://github.com/flutterclaw/flutterclaw/releases). iOS has neither.
+
+## Coming from version 1
+
+Version 2 moves your agents, chats, memory, accounts, messengers and routines the first time it starts, and never changes the old
+data. [migration.md](docs/architecture/migration.md) lists what becomes what and what has no successor.
 
 ## Roadmap
 
-- **More AI models**: broader LLM provider and model compatibility
-- **UI automation (Android)**: expanded and improved on-device automation (AccessibilityService)
-- **Sandbox and tools**: deeper Linux sandbox workflows and more tools built around it
-- **Audio**: richer voice-note flows, transcription options, and TTS coverage across surfaces
+- **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
+  can run yourself would wake the phone for a question or a message.
+- **WhatsApp.** Today it needs a Hermes or OpenClaw machine that has it; the app shows and answers those chats.
+- **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
+- **Live voice** through a model that hears and speaks by itself, and voice notes as answers in messengers.
+- **The official mobile app of Hermes** has not been tried with the phone's gateway.
 
----
+## Build it
 
-## Requirements
-
-- **Flutter**: current stable channel, compatible with **Dart SDK `^3.11.0`** as declared in [`pubspec.yaml`](pubspec.yaml) ([install Flutter](https://docs.flutter.dev/get-started/install))
-- **Dart**: `^3.11.0` (bundled with a matching Flutter SDK)
-- **Android**: **API 26+** (Android 8.0+); **JDK 17** for Gradle; Android Studio or command-line SDK
-- **iOS**: **iOS 15.0+** deployment target; **Xcode 15+** and CocoaPods; macOS required to build for iOS
-- **Tools**: `flutter doctor` should report no critical errors
-
-Check your environment:
+You need the Flutter version named in [`.flutter-version`](.flutter-version). Android needs JDK 21, iOS needs Xcode 26.
 
 ```bash
-flutter doctor -v
-```
-
----
-
-## Building
-
-### Contributor setup (Firebase)
-
-The app links **Firebase** (e.g. Analytics). For local builds, copy [`.env.example`](.env.example) to `.env` and set the placeholder values. Do not commit `.env` or platform plist/json secrets. See [Security](#security).
-
-### Development (run on device or emulator)
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/flutterclaw/flutterclaw.git
-   cd flutterclaw
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   flutter pub get
-   ```
-
-3. Run the app:
-
-   ```bash
-   flutter run
-   ```
-
-   With a device connected or emulator running, Flutter will pick the target. To choose a specific one: `flutter run -d <device_id>` (list with `flutter devices`).
-
-### Release builds (scripted)
-
-For maintained release artifacts (Android APK + AAB, iOS IPA), optional version bump, and prerequisites (PRoot for Android sandbox, signing), use:
-
-```bash
-./scripts/build-release.sh              # both platforms
-./scripts/build-release.sh android      # Android only
-./scripts/build-release.sh ios          # iOS only
-./scripts/build-release.sh --bump       # bump build number then build
-```
-
-See [docs/release.md](docs/release.md) for versioning, changelogs, and publishing notes.
-
-### Release build (Flutter CLI only)
-
-**Android (APK):**
-
-```bash
-flutter build apk --release
-```
-
-The APK is at `build/app/outputs/flutter-apk/app-release.apk`.
-
-**Android (App Bundle for Play Store):**
-
-```bash
-flutter build appbundle --release
-```
-
-Output at `build/app/outputs/bundle/release/app-release.aab`.
-
-**iOS:**
-
-Requires macOS and Xcode. Open the project in Xcode or build from the command line:
-
-```bash
-flutter build ios --release
-```
-
-Then open `ios/Runner.xcworkspace` in Xcode to sign and upload to the App Store or install on device.
-
-### Verify before building
-
-```bash
+git clone https://github.com/flutterclaw/flutterclaw.git
+cd flutterclaw
 flutter pub get
-flutter analyze
-flutter test
+flutter run --flavor full    # Android; or --flavor play
+flutter run                  # iOS
 ```
 
----
+No keys and no configuration files are needed. [release.md](docs/release.md) has signing and releases.
 
-## Quick Start
+Without a phone, the same agent and gateway run on a computer, for tests with real clients:
 
-1. Install Flutter (stable, Dart `^3.11.0`–compatible) and verify with `flutter doctor -v`
-2. Clone the repo and `cd` into the folder
-3. Copy `.env.example` to `.env` if you need Firebase-backed local builds
-4. Run `flutter pub get` then `flutter run`
-
----
-
-## Configuration
-
-Configuration is stored in `{app_documents}/flutterclaw/config.json`. It defines agent defaults, the model list (LLM providers and API keys), and channel settings (Telegram, Discord, WebChat, WhatsApp, Slack, Signal, etc.).
-
-**[Configuration reference →](docs/configuration.md)**
-
----
-
-## Architecture
-
-```
-FlutterClaw App
-├── Flutter UI (Chat, Settings, Agents, Channels, Sessions, Onboarding)
-├── Embedded Gateway (WebSocket server on localhost:18789)
-├── Agent Runtime (tool execution loop with streaming)
-│   ├── Provider Router (OpenAI-compatible + Anthropic + Bedrock with failover)
-│   ├── Tool Registry (40+ built-in tools; MCP-proxied tools when connected)
-│   └── Subagent Registry (in-process child agent orchestration)
-├── Channel Adapters
-│   ├── Telegram (HTTP long polling)
-│   ├── Discord (WebSocket gateway)
-│   ├── WebChat (in-app)
-│   ├── WhatsApp (linked auth)
-│   ├── Slack (Socket Mode)
-│   └── Signal (REST proxy)
-├── Sandbox (Alpine-style userland: PRoot on Android, WASM stack on iOS)
-├── Services
-│   ├── Background Service (Android foreground / iOS background)
-│   ├── Heartbeat Runner (periodic HEARTBEAT.md tasks)
-│   ├── Cron Service (scheduled task execution)
-│   ├── Notification Service (local push + reminders)
-│   ├── Audio Player Service (background playback + lock-screen)
-│   ├── UI Automation Service (native Accessibility bridge)
-│   ├── Live Activity Service (iOS dynamic island / lock screen)
-│   ├── Pairing Service (channel device authorization)
-│   ├── Deep Link Service (Shortcuts integration)
-│   └── Security Service (encrypted keychain storage)
-└── Localization (18+ languages)
+```bash
+cd packages/fc_daemon && dart run bin/flutterclaw.dart --help
 ```
 
-High-level flow:
+## Guides
 
-```mermaid
-flowchart TB
-  subgraph ui [Flutter_UI]
-    Chat[Chat_and_Settings]
-  end
-  subgraph core [Agent_Core]
-    Loop[AgentLoop]
-    Tools[ToolRegistry]
-    Providers[ProviderRouter]
-  end
-  subgraph channels [Channel_Adapters]
-    TG[Telegram]
-    DC[Discord]
-    WA[WhatsApp]
-    SL[Slack]
-    SG[Signal]
-    WC[WebChat]
-  end
-  Chat --> Loop
-  Loop --> Tools
-  Loop --> Providers
-  Loop --> channels
-```
+| Guide | |
+|---|---|
+| [connect.md](docs/connect.md) | Hermes and OpenClaw to the phone, the phone to your machines, lending the phone |
+| [models.md](docs/models.md) | Accounts, keys and your own model server |
+| [messengers.md](docs/messengers.md) | Telegram, Signal, Discord and Slack |
+| [routines.md](docs/routines.md) | Work at set times, with examples |
+| [automation.md](docs/automation.md) | Use the agents from scripts and other programs |
+| [configuration.md](docs/configuration.md), [tools.md](docs/tools.md) | Every setting and every tool |
 
----
+## How it is made
 
-## Supported LLM Providers
+A Dart workspace. The agent, the protocols and the messengers are plain Dart, tested without a device; the app adds the design
+system, the screens and the native code. Start with [docs/architecture](docs/architecture/README.md):
+[runtime](docs/architecture/runtime.md), [Hermes](docs/architecture/hermes.md), [OpenClaw](docs/architecture/openclaw.md),
+[security](docs/architecture/security.md), [energy](docs/architecture/energy.md), [performance](docs/architecture/performance.md),
+[design](docs/architecture/design.md).
 
-| Vendor | Protocol | Default API Base |
-|--------|----------|-----------------|
-| OpenAI | OpenAI Chat Completions | https://api.openai.com/v1 |
-| Anthropic | Anthropic Messages API | https://api.anthropic.com |
-| AWS Bedrock | Bedrock Runtime (SigV4 or configured auth) | `https://bedrock-runtime.{region}.amazonaws.com` |
-| Groq | OpenAI-compatible | https://api.groq.com/openai/v1 |
-| DeepSeek | OpenAI-compatible | https://api.deepseek.com/v1 |
-| Gemini | OpenAI-compatible | https://generativelanguage.googleapis.com/v1beta |
-| Zhipu | OpenAI-compatible | https://open.bigmodel.cn/api/paas/v4 |
-| OpenRouter | OpenAI-compatible | https://openrouter.ai/api/v1 |
-| Volcengine | OpenAI-compatible | https://ark.cn-beijing.volces.com/api/v3 |
-| Ollama | OpenAI-compatible | http://localhost:11434/v1 |
-| Qwen | OpenAI-compatible | https://dashscope.aliyuncs.com/compatible-mode/v1 |
+Issues and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) has the commands that CI runs.
 
-OpenRouter models are supported via the OpenRouter provider. Select featured free models (e.g. MiMo-V2-Omni, MiMo-V2-Pro) from the catalog or enter any model ID manually.
+## Thanks
 
----
-
-## Tools
-
-Agents have access to **40+ built-in tools** across categories: file system, web, memory, agent management, sessions and subagents, messaging, device (status, notifications, clipboard, share), camera and media, contacts, calendar, location, health, UI automation and shortcuts, sandbox shell, skills, MCP management, and scheduling. **MCP** servers add more tools at runtime (dynamic registration).
-
-**[Full tools reference →](docs/tools.md)**
-
----
-
-## Security
-
-This repository contains **no secrets, API keys, or credentials**. It is safe to make the repo public. All sensitive data (LLM API keys, ClawHub token, Telegram/Discord/Slack tokens, web search API keys, etc.) are entered by the user in the app and stored only on the device: API keys and the ClawHub token use the platform keychain (Flutter Secure Storage); channel and tool settings are stored in the app’s config directory (outside the repo).
-
-Do not commit `.env` files, `google-services.json`, `GoogleService-Info.plist`, or keystores—they are already listed in `.gitignore`. For local development, use `.env` from `.env.example` only on your machine. If you use CI (e.g. GitHub Actions), use the platform’s secrets (e.g. GitHub Secrets) and pass them as environment variables; do not put keys in the repository.
-
----
+FlutterClaw implements the protocols of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research and
+[OpenClaw](https://github.com/openclaw/openclaw), both MIT, and has learned from both. It is not affiliated with either.
 
 ## Contact
 
 [contact@flutterclaw.ai](mailto:contact@flutterclaw.ai)
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=flutterclaw%2Fflutterclaw&type=date&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=flutterclaw/flutterclaw&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=flutterclaw/flutterclaw&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=flutterclaw/flutterclaw&type=date&legend=top-left" />
- </picture>
-</a>
-
----
 
 ## License
 

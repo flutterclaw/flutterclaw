@@ -1,0 +1,82 @@
+import 'package:fc_design/fc_design.dart';
+
+import '../../../local/this_phone.dart';
+import '../../../words/words.dart';
+
+/// How the first agent talks. More than that is written on its personality page.
+enum Character { calm, warm, witty }
+
+extension CharacterWords on Words {
+  String character(Character character) => switch (character) {
+    Character.calm => welcomeCalm,
+    Character.warm => welcomeWarm,
+    Character.witty => welcomeWitty,
+  };
+
+  /// How it introduces itself, in quotation marks.
+  String hello(Character character, String name) => switch (character) {
+    Character.calm => welcomeCalmHello(name),
+    Character.warm => welcomeWarmHello(name),
+    Character.witty => welcomeWittyHello(name),
+  };
+
+  /// What makes the model be like that.
+  String soulOf(Character character, String name) =>
+      welcomeSoul(name, switch (character) {
+        Character.calm => welcomeSoulCalm,
+        Character.warm => welcomeSoulWarm,
+        Character.witty => welcomeSoulWitty,
+      });
+
+  /// Whether [text] is what [soulOf] writes, for whatever name.
+  bool isSoul(String text) => Character.values.any((character) {
+    final parts = soulOf(character, _anyName).split(_anyName);
+    return text.startsWith(parts.first) && text.endsWith(parts.last);
+  });
+
+  static const _anyName = '\u0000';
+
+  String colorOf(AgentHue hue) => switch (hue) {
+    AgentHue.wing => welcomeColorWing,
+    AgentHue.coral => welcomeColorCoral,
+    AgentHue.tangerine => welcomeColorTangerine,
+    AgentHue.lime => welcomeColorLime,
+    AgentHue.leaf => welcomeColorLeaf,
+    AgentHue.lagoon => welcomeColorLagoon,
+    AgentHue.sky => welcomeColorSky,
+    AgentHue.cobalt => welcomeColorCobalt,
+    AgentHue.orchid => welcomeColorOrchid,
+    AgentHue.graphite => welcomeColorGraphite,
+  };
+}
+
+/// The animal of the app, which the first agent wears until it gets another face.
+const String firstEmoji = '🦞';
+
+/// Gives the agent that the phone made for itself a name and a character, or
+/// creates one if there is none.
+///
+/// The document comes first: should the app end in between, the agent still
+/// counts as new and the user is asked once more. [isOurs] tells a document that
+/// was written then from one the user has, which stays.
+Future<AgentProfile> saveFirstAgent(
+  PhoneAgents agents, {
+  required AgentProfile? blank,
+  required String name,
+  required AgentHue hue,
+  required String soul,
+  required bool Function(String soul) isOurs,
+}) async {
+  if (blank == null) {
+    return agents.create(
+      AgentDraft(name: name, emoji: firstEmoji, hue: hue.index, soul: soul),
+    );
+  }
+  final before = await agents.readDocument(blank.id, AgentDocument.soul);
+  if (before.trim().isEmpty || isOurs(before)) {
+    await agents.writeDocument(blank.id, AgentDocument.soul, soul);
+  }
+  return agents.save(
+    blank.copyWith(name: name, emoji: firstEmoji, hue: hue.index),
+  );
+}

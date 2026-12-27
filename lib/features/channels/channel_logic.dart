@@ -1,0 +1,236 @@
+/// What the screens check and derive before anything goes to a messenger.
+library;
+
+import 'dart:convert';
+
+import '../../app/parts/address.dart';
+import '../../local/this_phone.dart';
+
+/// The messengers with a guide of their own. Others get a form made from their
+/// fields.
+const guidedChannels = {'telegram', 'discord', 'slack', 'signal'};
+
+/// Whether the messenger wants this field as `yes` or nothing.
+bool isSwitch(ChannelField field) =>
+    !field.isSecret &&
+    !field.isRequired &&
+    (const {'remove_webhook', 'link_previews'}.contains(field.key) ||
+        field.help.startsWith('Write yes'));
+
+bool isOn(Object? value) =>
+    value == true || const {'yes', 'true'}.contains('$value'.toLowerCase());
+
+/// Why a typed value cannot be right.
+enum FieldProblem {
+  telegramToken,
+  slackBotToken,
+  slackAppToken,
+  address,
+  addressNotPrivate,
+  phoneNumber,
+}
+
+final _telegramToken = RegExp(r'\d{5,}:[A-Za-z0-9_-]{30,}');
+final _slackToken = RegExp(r'xo(?:x[a-z]|app)-[A-Za-z0-9-]{10,}');
+
+/// What is sent for [text]. A token is found inside of what was copied with it,
+/// such as the whole message of BotFather, and a phone number loses its spaces.
+String cleanValue(String channel, String key, String text) {
+  final value = text.trim();
+  return switch ((channel, key)) {
+    ('telegram', 'token') =>
+      _telegramToken.firstMatch(value)?.group(0) ?? value,
+    ('slack', 'bot_token' || 'app_token') =>
+      _slackToken.firstMatch(value)?.group(0) ?? value,
+    ('signal', 'number') => value.replaceAll(RegExp(r'[\s()-]'), ''),
+    ('signal', 'url') => switch (readAddress(value)) {
+      GoodAddress(:final url) => '$url',
+      _ => value,
+    },
+    _ => value,
+  };
+}
+
+/// What is wrong with [text], as far as can be told while it is typed. Nothing
+/// while it can still become right.
+FieldProblem? fieldProblem(String channel, String key, String text) {
+  final value = cleanValue(channel, key, text);
+  if (value.isEmpty) return null;
+  bool starts(String start) =>
+      start.startsWith(value) || value.startsWith(start);
+  return switch ((channel, key)) {
+    ('telegram', 'token') =>
+      RegExp(r'^\d*(:[A-Za-z0-9_-]*)?$').hasMatch(value)
+          ? null
+          : FieldProblem.telegramToken,
+    ('slack', 'bot_token') =>
+      starts('xoxb-') ? null : FieldProblem.slackBotToken,
+    ('slack', 'app_token') =>
+      starts('xapp-') ? null : FieldProblem.slackAppToken,
+    ('signal', 'url') => switch (readAddress(text)) {
+      AddressNotPrivate() => FieldProblem.addressNotPrivate,
+      NoAddress() || AddressWithPassword() => FieldProblem.address,
+      GoodAddress() => null,
+    },
+    ('signal', 'number') =>
+      RegExp(r'^\+?\d*$').hasMatch(value) &&
+              (value.startsWith('+') || value.isEmpty)
+          ? null
+          : FieldProblem.phoneNumber,
+    _ => null,
+  };
+}
+
+/// Whether [text] is worth sending for the field.
+bool isFilled(String channel, ChannelField field, String text) {
+  final value = cleanValue(channel, field.key, text);
+  if (value.isEmpty) return !field.isRequired;
+  if (fieldProblem(channel, field.key, text) != null) return false;
+  return switch ((channel, field.key)) {
+    ('telegram', 'token') => _telegramToken.hasMatch(value),
+    ('slack', 'bot_token') => value.length > 5,
+    ('slack', 'app_token') => value.length > 5,
+    ('signal', 'number') => value.length > 6,
+    _ => true,
+  };
+}
+
+/// What a Discord bot needs in a server: to see channels, write there and in
+/// threads, attach files and read what was said before.
+const _discordPermissions =
+    (1 << 10) | (1 << 11) | (1 << 15) | (1 << 16) | (1 << 38);
+
+/// The link that invites the bot of [token] to a server. Its first part is the
+/// id of the application. Null for something that is not such a token.
+Uri? discordInvite(String token) {
+  final parts = token.trim().split('.');
+  if (parts.length != 3) return null;
+  final String id;
+  try {
+    id = utf8.decode(base64Url.decode(base64Url.normalize(parts.first)));
+  } on FormatException {
+    return null;
+  }
+  if (!RegExp(r'^\d{15,22}$').hasMatch(id)) return null;
+  return Uri.https('discord.com', '/oauth2/authorize', {
+    'client_id': id,
+    'scope': 'bot applications.commands',
+    'permissions': '$_discordPermissions',
+  });
+}
+
+/// Where one writes to the bot. Only Telegram has a link that is made of its
+/// name.
+Uri? botChat(ChannelView channel) {
+  if (channel.id != 'telegram') return null;
+  final name = RegExp(r'^@(\w{4,})$').firstMatch(channel.accountName ?? '');
+  return name == null ? null : Uri.https('t.me', '/${name[1]}');
+}
+
+/// The part of the settings that says who may write.
+final class Access {
+  Access(Map<String, Object?> settings)
+    : policy = switch (settings['dm_policy']) {
+        null || 'ask' => 'ask',
+        'allowlist' => 'allowlist',
+        _ => 'off',
+      },
+      owners = _ids(settings['owners']),
+      people = _ids(settings['allow_from'])
+          .where((id) => !_ids(settings['owners']).contains(id))
+          .toList(),
+      allowFrom = _ids(settings['allow_from']),
+      groups = {
+        if (settings['groups'] case final Map<Object?, Object?> groups)
+          for (final MapEntry(:key, :value) in groups.entries)
+            if (value case final Map<Object?, Object?> rules)
+              '$key': {
+                for (final MapEntry(:key, :value) in rules.entries)
+                  '$key': value,
+              },
+      };
+
+  /// `ask`, `allowlist` or `off`.
+  final String policy;
+  final List<String> owners;
+
+  /// May write without being an owner.
+  final List<String> people;
+  final List<String> allowFrom;
+
+  /// The rules of each group, by its id.
+  final Map<String, Map<String, Object?>> groups;
+
+  static List<String> _ids(Object? value) => [
+    if (value is List<Object?>)
+      for (final id in value)
+        if ('$id'.trim().isNotEmpty) '$id'.trim(),
+  ];
+
+  /// Nobody is let in, and nobody can ask either.
+  bool get isClosed =>
+      policy == 'allowlist' && owners.isEmpty && people.isEmpty;
+
+  /// Nobody has said yet which account is the user's own.
+  bool get isWaitingForUser =>
+      policy == 'ask' && owners.isEmpty && people.isEmpty;
+
+  /// The settings with [id] as an owner.
+  Map<String, Object?> withOwner(String id) => {
+    'owners': {...owners, id}.toList(),
+  };
+
+  /// The settings without [id], as an owner and otherwise.
+  Map<String, Object?> without(String id) => {
+    'owners': [
+      for (final owner in owners)
+        if (owner != id) owner,
+    ],
+    'allow_from': [
+      for (final other in allowFrom)
+        if (other != id) other,
+    ],
+  };
+
+  /// The settings with [id] as before [without].
+  Map<String, Object?> withPerson(
+    String id, {
+    required bool isOwner,
+    required bool isAllowed,
+  }) => {
+    if (isOwner) ...withOwner(id),
+    if (isAllowed) 'allow_from': {...allowFrom, id}.toList(),
+  };
+
+  Map<String, Object?> withGroup(String id, Map<String, Object?> rules) => {
+    'groups': {...groups, id: rules},
+  };
+
+  Map<String, Object?> withoutGroup(String id) => {
+    'groups': {...groups, id: null},
+  };
+
+  Map<String, Object?> withMention(String id, {required bool needed}) => {
+    'groups': {
+      ...groups,
+      id: {...?groups[id], 'require_mention': needed},
+    },
+  };
+}
+
+/// What to save to get from [before] to [after]. Saved settings are merged, so a
+/// group that is gone has to be named with null.
+Map<String, Object?> settingsPatch(
+  Map<String, Object?> before,
+  Map<String, Object?> after,
+) => {
+  for (final MapEntry(:key, :value) in after.entries)
+    if (!identical(before[key], value))
+      key: value is Map<Object?, Object?>
+          ? {
+              if (before[key] case final Map<Object?, Object?> old)
+                for (final id in old.keys) id: null,
+              ...value,
+            }
+          : value,
+};

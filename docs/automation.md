@@ -1,0 +1,119 @@
+# Automation
+
+At the end, n8n, Zapier, a script or another program sends something to an agent on your phone and gets the answer.
+
+The phone has an API server that speaks like the one of Hermes Agent and takes the requests of programs made for
+OpenAI. It replaces the webhook of FlutterClaw 1 (`POST /v1/tasks`), which no longer exists.
+
+The program has to reach the phone, and on iOS the app must be open. A cloud service such as Zapier cannot reach a
+phone at home. Run your automation in the same network or the same Tailscale network.
+
+## Turn it on
+
+1. Open **Settings**, **This phone**, **Who can use this phone** and choose **Same Wi-Fi or VPN**. A program on the
+   phone itself can use `127.0.0.1` without this.
+2. Open **Settings**, **Advanced**, search `gateway.peer_api` and turn it on. The port is 8642
+   (`gateway.peer_api_port`).
+3. Make a key, on the page of step 1.
+
+Choose the key by where the text comes from.
+
+| Key | Made under | Use it for |
+|---|---|---|
+| Program | **Another program** | Your own scripts. It can read and write chats. Leave the two switches off unless you need them |
+| Agent | **Another agent** | Text that strangers write, such as a web form or an email. Agents then cannot reach private data with it, and cannot approve anything |
+
+## Ask and get the answer
+
+The examples use these two lines.
+
+```sh
+PHONE=http://192.168.1.20:8642
+KEY=<your key>
+```
+
+```sh
+curl "$PHONE/v1/chat/completions" \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"messages":[{"role":"user","content":"Sum up this order: 3 lamps, 1 desk"}]}'
+```
+
+The answer is in `choices[0].message.content`. Add `"stream": true` to get it piece by piece. `model` may be left
+out: the agent uses its own.
+
+Programs made for OpenAI take `http://192.168.1.20:8642/v1` as the address and the key as the API key.
+
+To keep one conversation going, send the same name in the header `X-Hermes-Session-Id`, such as `orders`. With
+`/v1/responses` you can do the same with `"conversation"`.
+
+```sh
+curl "$PHONE/v1/responses" \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"input":"A new order came in: 2 chairs","conversation":"orders"}'
+```
+
+## Send and do not wait
+
+A run returns at once. This is what you want for events, such as a new order.
+
+```sh
+curl "$PHONE/v1/runs" \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-4711" \
+  -d '{"input":"Order 4711 was paid. Tell me if something needs my attention."}'
+```
+
+The reply holds a `run_id`. The `Idempotency-Key` makes a repeated request count once for 24 hours, so a retry of
+your automation does no harm.
+
+```sh
+curl "$PHONE/v1/runs/<run_id>" -H "Authorization: Bearer $KEY"
+```
+
+`status` is `queued`, `running`, `waiting_for_approval`, `completed`, `failed` or `cancelled`. The answer is in
+`output`. `GET /v1/runs/<run_id>/events` streams what happens, and `POST /v1/runs/<run_id>/stop` stops it.
+
+## When the agent needs a yes
+
+Some actions need your approval. The request then waits up to five minutes (`approvals.timeout`). A run shows
+`waiting_for_approval` with the question in `pending_controls`. `/v1/chat/completions` just stays open, so set a
+time limit in your program.
+
+Answer on the phone. A key with **Answer requests** turned on can also answer:
+
+```sh
+curl -X POST "$PHONE/v1/runs/<run_id>/approval" \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"choice":"deny","request_id":"<request_id>"}'
+```
+
+The choices are `once`, `session`, `always` and `deny`.
+
+## Another agent than the default
+
+Put `/p/<agent id>` in front of the path, for example `$PHONE/p/work/v1/runs`. `GET /v1/models` shows what there
+is.
+
+## On the same phone
+
+- **iOS**: the app brings actions to Shortcuts and Siri, so you need no server: **Ask an agent** and
+  **Run a routine**.
+- **Android**: tools such as Tasker can call `http://127.0.0.1:8642` while the app runs.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Requests an agent works on at once | 2. More get `429`, so try again |
+| Size of a request | 10 MB |
+| Files | Images only, as `data:image/...;base64` URLs, up to 20 |
+| Encryption | None in a Wi-Fi network. Use Tailscale |
+
+`GET /health` needs no key and tells you whether the server is there.
+
+To let the phone start something itself, on a schedule, use [routines](routines.md). To write to your agent by
+hand from elsewhere, use a [messenger](messengers.md).

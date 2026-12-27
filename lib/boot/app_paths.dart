@@ -1,0 +1,65 @@
+import 'dart:io';
+
+import 'package:fc_client/fc_client.dart' show ClientPaths;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../local/node/phone_files.dart';
+
+/// Where everything of the app is kept.
+final class AppPaths {
+  const AppPaths({
+    required this.support,
+    required this.documents,
+    required this.cache,
+    required this.temporary,
+  });
+
+  static Future<AppPaths> ofSystem() async {
+    final [support, documents, cache, temporary] = await Future.wait([
+      getApplicationSupportDirectory(),
+      getApplicationDocumentsDirectory(),
+      getApplicationCacheDirectory(),
+      getTemporaryDirectory(),
+    ]);
+    return AppPaths(
+      support: support.path,
+      documents: documents.path,
+      cache: cache.path,
+      temporary: temporary.path,
+    );
+  }
+
+  /// Private to the app. Survives everything but its removal.
+  final String support;
+
+  /// Where version 1 kept its data. On iOS the user sees it in *Files*.
+  final String documents;
+
+  /// The system may empty these two at any time.
+  final String cache;
+  final String temporary;
+
+  File get preferences => File(p.join(support, 'preferences.json'));
+
+  /// Remembers starts that ended too soon.
+  File get starts => File(p.join(support, 'starts.json'));
+
+  String get lending => p.join(support, 'lending.db');
+
+  /// Files that agents on other machines leave in the sandbox of this phone.
+  String get borrowed => p.join(support, 'borrowed');
+
+  String get oldVersion => p.join(documents, 'flutterclaw');
+
+  PhoneFiles get phone => PhoneFiles(
+    home: p.join(support, 'flutterclaw'),
+    cache: p.join(cache, 'agents'),
+    exports: p.join(cache, 'exports'),
+  );
+
+  ClientPaths get client => ClientPaths(
+    directory: p.join(support, 'client'),
+    passing: {temporary, cache}.toList(),
+  );
+}

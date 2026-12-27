@@ -1,0 +1,192 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../app/parts/mark.dart';
+import '../../app/parts/page_head.dart' show Inset;
+import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
+import '../../words/words.dart';
+import 'account_facts.dart';
+import 'companies.dart';
+
+/// The first step: whose models.
+class CompanyList extends ConsumerStatefulWidget {
+  const CompanyList({required this.onChosen, required this.onClose, super.key});
+
+  /// Stands for a server that is not in the list.
+  static const ownServer = 'own';
+
+  final ValueChanged<String> onChosen;
+  final VoidCallback onClose;
+
+  @override
+  ConsumerState<CompanyList> createState() => _CompanyListState();
+}
+
+class _CompanyListState extends ConsumerState<CompanyList> {
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  bool _fits(ProviderView company) {
+    final words = context.words;
+    final text = '${company.name} ${words.companySummary(company) ?? ''}'
+        .toLowerCase();
+    return _query.text.toLowerCase().trim().split(' ').every(text.contains);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final all = ref.watch(thisPhoneProvider).accounts.all.watch(context);
+    final browser = <ProviderView>[];
+    final key = <ProviderView>[];
+    final home = <ProviderView>[];
+    for (final company in all) {
+      if (company.isCustom || !_fits(company)) continue;
+      if (canSignIn(company)) {
+        browser.add(company);
+      } else if (company.auth.contains(ProviderAuth.none)) {
+        home.add(company);
+      } else {
+        key.add(company);
+      }
+    }
+    Widget group(
+      String header,
+      List<ProviderView> companies, {
+      bool withOwn = false,
+    }) => SliverToBoxAdapter(
+      child: FcSection(
+        header: header,
+        children: [
+          for (final company in companies)
+            _CompanyRow(company, onTap: () => widget.onChosen(company.id)),
+          if (withOwn)
+            FcRow(
+              title: words.accountsOwnServer,
+              subtitle: words.accountsOwnServerText,
+              leading: const _ServerTile(),
+              onTap: () => widget.onChosen(CompanyList.ownServer),
+            ),
+        ],
+      ),
+    );
+    final foundNone = browser.isEmpty && key.isEmpty && home.isEmpty;
+    return FcPage(
+      title: words.accountsAdd,
+      // A large title would be cut off when text is large.
+      largeTitle: MediaQuery.textScalerOf(context).scale(1) <= 1.3,
+      grouped: true,
+      leading: FcBarItem(
+        id: 'close',
+        label: words.appClose,
+        icon: FcIcon.close,
+        onPressed: widget.onClose,
+      ),
+      search: FcPageSearch(
+        controller: _query,
+        hint: words.accountsSearch,
+        onChanged: (_) => setState(() {}),
+      ),
+      slivers: [
+        if (_query.text.isEmpty) const SliverToBoxAdapter(child: _Lede()),
+        if (foundNone)
+          SliverToBoxAdapter(
+            child: Inset(
+              top: FcSpace.x4,
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  words.accountsNoneFound,
+                  textAlign: TextAlign.center,
+                  style: context.type.callout.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (browser.isNotEmpty) group(words.accountsBySignIn, browser),
+        if (key.isNotEmpty) group(words.accountsByKey, key),
+        group(words.accountsAtHome, home, withOwn: true),
+        const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
+      ],
+    );
+  }
+}
+
+class _Lede extends StatelessWidget {
+  const _Lede();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: FcWidth.of(context).margin),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: FcSpace.form),
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            context.words.accountsAddText,
+            style: context.type.callout.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _CompanyRow extends StatelessWidget {
+  const _CompanyRow(this.company, {required this.onTap});
+
+  final ProviderView company;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final summary = words.companySummary(company);
+    return FcRow(
+      leading: Mark.provider(company.id, name: company.name),
+      title: company.name,
+      subtitle: company.isConfigured
+          ? words.accountsConnectedState
+          : summary != null && company.isFreeToTry
+          ? words.accountsFreeToTry(summary)
+          : summary,
+      subtitleTone: company.isConfigured ? FcTone.success : null,
+      onTap: onTap,
+    );
+  }
+}
+
+/// Stands where the other rows have a mark.
+class _ServerTile extends StatelessWidget {
+  const _ServerTile();
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: FcSpace.x8 + FcSpace.x2,
+    child: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.colors.fill,
+        shape: context.fc.shape.rounded(context.fc.shape.well),
+      ),
+      child: Center(
+        child: FcIconView(
+          FcIcon.server,
+          size: FcSpace.x5,
+          color: context.colors.text,
+        ),
+      ),
+    ),
+  );
+}

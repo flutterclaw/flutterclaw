@@ -1,191 +1,182 @@
-# Creating a new Android release
+# Releases
 
-This guide covers bumping the app version, **writing a changelog by comparing with the previous release**, building a release APK, and publishing it as a downloadable GitHub Release.
+At the end, a version of FlutterClaw is on GitHub, on Google Play and on the App Store.
 
-Prerequisites:
+## Language
 
-- [Flutter](https://docs.flutter.dev/get-started/install) SDK on your PATH
-- A clone of this repository
-- For uploading releases: [GitHub CLI](https://cli.github.com/) (`gh`) authenticated (`gh auth login`), or use the GitHub web UI instead
+Commits, pull requests, release notes, the changelog and the "What's new" of the stores are in English. Where a
+store wants another language, translate the English text.
 
----
+## 1. Set the version
 
-## Language policy (commits, PRs, release text)
-
-**All contributor-facing and release text must be in English.**
-
-| Area | Requirement |
-|------|-------------|
-| **Git commits** | Subject and body in English (e.g. `chore: bump version to 1.0.9+10`). |
-| **Pull requests** | Title and description in English; keep the main PR thread for that change in English so history and reviews stay consistent. |
-| **Changelog & GitHub Releases** | Release notes and the summarized changelog (§2) in English. |
-| **Store listings** | “What’s new” / release notes for this app: English unless a store requires a localized field (then mirror the English source). |
-
-End-user text inside the app is localized via ARB files; this policy applies to **metadata** (git, GitHub, release tooling), not to UI translations.
-
----
-
-## 1. Version bump
-
-The **single source of truth** for Android `versionName` and `versionCode` is `pubspec.yaml`:
+`pubspec.yaml` is the only place:
 
 ```yaml
-version: 1.0.8+9
+version: 2.0.0+21
 ```
 
-- **Before `+`:** user-visible version (`versionName` on Android), e.g. `1.0.8` — use [semantic versioning](https://semver.org/) as appropriate (patch/minor/major).
-- **After `+`:** integer build number (`versionCode` on Android), e.g. `9` — **must increase** for every upload to Google Play; for GitHub-only releases, still bump it so installs are ordered correctly.
+Before the `+` is the version people see. After it is the build number, which must grow with every upload, also
+across versions. Version 1 ended at `1.0.19+20`.
 
-**Steps:**
+## 2. Write the changelog
 
-1. Edit `pubspec.yaml` and set a new `version`, for example:
-   - From `1.0.8+9` → `1.0.9+10` (new patch and higher build number).
-2. Run:
+`CHANGELOG.md` holds the notes of the release you prepare. Compare with the last tag and rewrite it.
 
-   ```bash
-   flutter pub get
-   ```
-
-3. Commit the change (recommended so the tag matches the tree users build from):
-
-   ```bash
-   git add pubspec.yaml
-   git commit -m "chore: bump version to 1.0.9+10"
-   ```
-
-`android/app/build.gradle.kts` reads `versionName` and `versionCode` from Flutter; you do not need to edit Gradle for a normal bump.
-
----
-
-## 2. Changelog (compare with the previous version)
-
-Before you build or publish, **prepare the release notes** by summarizing what changed since the last shipped version. That baseline should be the **previous release tag** (or commit), not an arbitrary point in history.
-
-**Why:** Users and store listings need to know what is new; comparing against the prior version keeps the changelog accurate and reviewable.
-
-**Steps:**
-
-1. **Identify the previous release** (same scheme as your tags, e.g. `v1.0.8`):
-
-   ```bash
-   git fetch --tags
-   git tag -l 'v*' --sort=-v:refname | head -10
-   ```
-
-   Pick the tag that corresponds to the **last published** version (the one immediately before the version you are about to release).
-
-2. **Generate a raw list of commits** between that tag and your current branch (replace `v1.0.8` and adjust the range if your tag names differ):
-
-   ```bash
-   git log v1.0.8..HEAD --oneline --no-merges
-   ```
-
-   For a slightly more readable summary:
-
-   ```bash
-   git shortlog v1.0.8..HEAD --no-merges
-   ```
-
-3. **Turn that into human-readable notes in English** (see **Language policy** above): group fixes vs features, drop noise (chore-only bumps if you prefer), and write the text you will paste into the GitHub Release description (and Play Store “What’s new” if applicable).
-
-4. **Optional — GitHub compare in the browser:** open  
-   `https://github.com/<org>/<repo>/compare/<previous-tag>...HEAD`  
-   to review merged PRs and file diffs alongside the git log.
-
-If there is **no earlier tag**, use the first public commit or the branch point you consider “v1.0.0”, or state clearly in the notes that this is an initial release.
-
-Use the finished changelog as the body for `gh release create --notes` (see §4) or paste it into the release form on GitHub.
-
----
-
-## 3. Build the release APK
-
-From the repository root:
-
-```bash
-flutter build apk --release
+```sh
+git fetch --tags
+git log <last tag>..HEAD --oneline --no-merges
 ```
 
-**Output path:**
+Group what people notice: new, changed, fixed. Leave out the rest.
+
+## 3. Check
+
+The Flutter version is the one in `.flutter-version`.
+
+```sh
+dart run tool/check_packages.dart     # format, analyze and test every package
+flutter analyze
+flutter test
+dart run tool/words.dart --check      # texts and translations
+dart run tool/reference.dart --check  # tables in docs/
+scripts/ci/sandbox-conformance.sh     # Linux on x86_64 only
+```
+
+CI also builds the Android app and runs the iOS tests on a Mac.
+
+The rules of time zones come with the package `timezone`. Update it with
+`flutter pub upgrade timezone` when its changelog names a newer IANA release, and change `bundledZones` in
+`packages/fc_runtime/lib/src/kernel/zones.dart`; a test compares the two.
+
+## 4. Sign
+
+**Android.** Create a key once and keep it safe. Without it you can never update an installed app.
+
+```sh
+keytool -genkey -v -keystore <path>/upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Then write `android/key.properties`, which git ignores.
+
+```properties
+storeFile=<absolute path>/upload.jks
+storePassword=<your password>
+keyAlias=upload
+keyPassword=<your password>
+```
+
+**iOS.** You need a Mac with a current Xcode and an Apple Developer account. Write your team into
+`ios/Flutter/Signing.xcconfig`, which git ignores:
 
 ```text
-build/app/outputs/flutter-apk/app-release.apk
+DEVELOPMENT_TEAM = <your team id>
 ```
 
-**Signing:**
+The app has two extensions, `Share` and `FlutterClawWidgets`, which share the group `group.ai.flutterclaw` with
+it.
 
-- If `android/key.properties` exists (see `android/app/build.gradle.kts`), the release build uses your Play/App signing keystore.
-- If it does not exist, release builds still succeed but are signed with the **debug** keystore — fine for internal testing; use your real keystore for store or wide distribution.
+## 5. Build
 
-Optional: confirm the version on the built artifact (example):
-
-```bash
-# macOS: path to aapt may vary; or inspect the APK in Android Studio
+```sh
+scripts/build-release.sh            # all platforms this computer can build
+scripts/build-release.sh android    # or ios
+scripts/build-release.sh --bump     # raises the build number first
 ```
 
----
+The files are in `build/release/`.
 
-## 4. Publish a GitHub Release with the APK
+| File | For |
+|---|---|
+| `flutterclaw-<version>-<build>-play.aab` | Google Play |
+| `flutterclaw-<version>-<build>-full.apk` | GitHub and F-Droid |
+| `flutterclaw-<version>-<build>.ipa` | App Store Connect |
 
-### Option A: GitHub CLI (recommended)
+Without `android/key.properties` the script stops. `--debug-signing` builds anyway, for tests only, and marks the
+files `debug-signed`.
 
-1. Push your version-bump commit (and branch) if needed:
+### The two Android editions
 
-   ```bash
-   git push origin <your-branch>
-   ```
+Both have the id `ai.flutterclaw.flutterclaw` and need Android 8 or later.
 
-2. Create a tag that matches the release (example for `1.0.9`):
+- `play` follows the rules of Google Play.
+- `full` adds the Linux sandbox, operating other apps, reading notifications of other apps and access to photos.
 
-   ```bash
-   git tag v1.0.9
-   git push origin v1.0.9
-   ```
+A phone can change from one to the other only if both carry the same signature. With Play App Signing, that means
+giving Google your own app signing key.
 
-3. Create the release and attach the APK (rename the asset for clarity):
+`scripts/ci/check-apk.sh <apk> <play|full>` fails when an APK holds what its edition must not, or grew too large.
+It runs on Linux. To check the `play` edition, build its APK with `flutter build apk --release --flavor play`.
 
-   ```bash
-   cp build/app/outputs/flutter-apk/app-release.apk flutterclaw-1.0.9.apk
+## 6. Publish on GitHub
 
-   gh release create v1.0.9 \
-     --title "v1.0.9" \
-     --notes-file CHANGELOG.md \
-     flutterclaw-1.0.9.apk
-   ```
+```sh
+git tag v2.0.0
+git push origin v2.0.0
+gh release create v2.0.0 --title "v2.0.0" --notes-file CHANGELOG.md build/release/*-full.apk
+```
 
-   Prepare `CHANGELOG.md` from §2 (changelog vs previous version), or use `--notes "..."` with inline text.
+Add `--draft` to look at it first.
 
-Users will see `flutterclaw-1.0.9.apk` under **Assets** on the release page.
+## 7. The Linux sandbox
 
-**Notes:**
+Only `full` has it. It has two parts.
 
-- Replace `v1.0.9` and filenames with the same version you put in `pubspec.yaml` (the part before `+`).
-- You can add `--prerelease` or `--draft` if needed.
+**PRoot** runs the Linux programs. Its binaries are in the repository, under `android/app/src/full/jniLibs`. To
+build them again:
 
-### Option B: GitHub web UI
+```sh
+scripts/build-proot.sh
+```
 
-1. Push your commits and create a tag (`v1.0.9`) as above, or create the tag when drafting the release in the UI.
-2. Open the repository on GitHub → **Releases** → **Draft a new release**.
-3. Choose the tag, set title and **paste the changelog** (from §2) into the description, then **Attach binaries** and upload `app-release.apk` (optionally renamed, e.g. `flutterclaw-1.0.9.apk`).
-4. Publish the release.
+The script takes [termux/proot](https://github.com/termux/proot) at the commit that it names, unchanged, and writes
+to that folder. It needs `git`, `make`, `curl`, `shasum` and the Android NDK. It finds the NDK of the app in the
+Android SDK; set `ANDROID_NDK_HOME` if it is somewhere else. On Linux the result is byte for byte what is in the
+repository, so `git status` shows no difference. On a Mac this has not been tried.
 
----
+To move to a newer PRoot, change the commit in the script, build, and run `scripts/ci/sandbox-conformance.sh`. Do
+not go back behind `60df4f2a`: older ones let a failed hard link move files of the app.
 
-## Checklist
+**The root file system** is not in the app. The phone downloads the Alpine minimal root file system from
+`dl-cdn.alpinelinux.org` when the sandbox is first installed, and checks its SHA-256. To move to a newer Alpine,
+change the version, sizes and checksums in
+`packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt`.
 
-| Step | Action |
-|------|--------|
-| 1 | Increase `version` in `pubspec.yaml` (`name+build`) |
-| 2 | `flutter pub get` and commit `pubspec.yaml` |
-| 3 | **Changelog:** compare `previous-tag..HEAD` (§2), draft notes in **English** for GitHub / store |
-| 4 | `flutter build apk --release` |
-| 5 | Tag, push tag, `gh release create` (or web UI) with APK attached and notes from §2 |
+## 8. The stores
 
-**Language:** Use English for all commits and PRs tied to the release, plus release notes (see **Language policy**).
+Store rules change. Read the current pages before you submit.
 
----
+The icons are drawn by `python3 scripts/make-icons.py` from `assets/logo.png`: a light, a dark and a tinted one for iOS, two layers
+for Android. On a Mac with Xcode 26 or later you can go one step further and make a layered icon in Icon Composer from the same
+picture, so that Liquid Glass can work with it.
 
-## Troubleshooting
+### Google Play (`play`)
 
-- **Build fails:** Run `flutter doctor` and fix reported issues; ensure Android toolchain is installed.
-- **Wrong version inside the app:** Confirm `pubspec.yaml` was saved and rebuild after the bump; clean if needed: `flutter clean && flutter pub get && flutter build apk --release`.
+Everything here is under **Policy and programs → App content**, except the listing.
+
+| What the app has | What Play asks for |
+|---|---|
+| Foreground service of the type `connectedDevice` | A declaration with a video: the user turns on **Always available**, and the app keeps the connections to the computers and messengers of the user. Without it, messages to the agent stay unanswered ([help](https://support.google.com/googleplay/android-developer/answer/13392821)) |
+| Foreground service of the type `microphone` | The same, with a video of a voice conversation that goes on while the screen is off |
+| Health Connect: steps, distance, exercise, heart rate, sleep, energy, oxygen, weight | The declaration for health apps, with a reason for each type, and the same reasons in the privacy policy |
+| Location while the app is used | The data safety form. No declaration: that is only for location in the background |
+| Microphone, camera, calendar, contacts, activity | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
+| Answers written by a model | The declaration about AI-generated content, and a way to report an answer |
+| Notifications | Nothing. The user is asked on the phone |
+
+The app asks for none of the permissions with a declaration of their own beyond these: no exact alarms, no location in
+the background, no photo access (the picker of the system needs none), no list of installed apps, no accessibility
+service, no access to notifications. `check-apk.sh` fails if one slips into `play`.
+
+### App Store
+
+- Every permission in `ios/Runner/Info.plist` has a text that says why. Keep them true.
+- The app reads and writes Health data. Say so in the privacy answers, and never use that data for advertising.
+- Background modes: `audio` for voice conversations, `fetch` and `processing` for routines. Explain them in the
+  review notes.
+- The app asks for the local network, to reach your computers and to be reached by them. Explain how a reviewer
+  can try it, with an account of a model provider in the review notes.
+- `NSAllowsArbitraryLoadsInWebContent` is on, because the browser of the agents opens any page the user asks for, also
+  one without https. Apple can ask for this reason. Everything else in the app keeps the rules of the system.
+- `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`. The app has encryption of its own, though:
+  backups with a password (ChaCha20-Poly1305) and signatures (Ed25519), both standard. Go through Apple's questions about
+  export compliance in App Store Connect once before you submit, and change the value if the answers say so.

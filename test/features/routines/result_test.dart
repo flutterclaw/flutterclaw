@@ -1,0 +1,200 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/routines/result/run_report.dart';
+
+import '../../support/app_harness.dart';
+import 'helpers.dart';
+
+void main() {
+  /// The page of the briefing whose last run ended with [items].
+  Future<TestApp> page(
+    WidgetTester tester,
+    List<TimelineItem> items, {
+    RoutineResult result = RoutineResult.ok,
+    String? error,
+    bool isAndroid = true,
+  }) => showRoutines(
+    tester,
+    at: pagePlace('phone', 'briefing'),
+    isAndroid: isAndroid,
+    prepare: (app) {
+      final book = bookOf(app);
+      book.all.value = [
+        Routine(
+          machineId: 'phone',
+          agentId: 'default',
+          id: 'briefing',
+          name: 'Morning briefing',
+          timing: const RunByCron('30 7 * * 1-5'),
+          lastRunAt: DateTime(2026, 3, 18, 7, 30),
+          lastResult: result,
+          lastError: error,
+        ),
+      ];
+      book.history['briefing'] = [
+        RoutineRun(
+          id: 'run',
+          result: result,
+          startedAt: DateTime(2026, 3, 18, 7, 30),
+          error: error,
+          chat: const ChatRef(
+            machineId: 'phone',
+            agentId: 'default',
+            chatId: 'run',
+          ),
+        ),
+      ];
+      app.fleet
+          .find('phone')!
+          .addChat(agentId: 'default', chatId: 'run', items: items);
+    },
+  );
+
+  testWidgets('the last answer can be read, with its time and its chat', (
+    tester,
+  ) async {
+    final app = await page(tester, const [
+      AgentReply(id: '1', text: 'Let me look.'),
+      AgentReply(id: '2', text: '**Rain** until noon.'),
+    ]);
+    expect(find.text('Last result'), findsOneWidget);
+    expect(
+      find.textContaining('Rain until noon.', findRichText: true),
+      findsWidgets,
+    );
+    expect(find.text('Let me look.'), findsNothing);
+    expect(find.text('Today, 7:30\u202fAM'), findsWidgets);
+    await tapOn(tester, rowNamed('Open the chat'));
+    expect(
+      app.navigator.place.trailOf(Destination.routines).last,
+      isA<ChatSpot>(),
+    );
+  });
+
+  testWidgets('a long answer is folded', (tester) async {
+    final long = [for (var i = 0; i < 90; i++) 'Sentence number $i.'].join(' ');
+    await page(tester, [AgentReply(id: '1', text: long)]);
+    final end = find.textContaining('number 89', findRichText: true);
+    expect(end, findsNothing);
+    await tapOn(tester, buttonNamed('Show all'));
+    expect(end, findsWidgets);
+  });
+
+  testWidgets('silence is said in words', (tester) async {
+    await page(tester, const [AgentReply(id: '1', text: RunReport.silence)]);
+    expect(find.text('It had nothing to tell you.'), findsOneWidget);
+    expect(find.textContaining('SILENT'), findsNothing);
+  });
+
+  testWidgets('a failure says what helps and leads there', (tester) async {
+    final app = await page(
+      tester,
+      const [ChatFailure(id: 'f', kind: FailureKind.accountRefused)],
+      result: RoutineResult.failed,
+      error: '401 invalid x-api-key',
+    );
+    expect(find.textContaining('Renew it, then run it again'), findsOneWidget);
+    expect(find.text('401 invalid x-api-key'), findsWidgets);
+    // No empty result below.
+    expect(find.text('It ended without an answer.'), findsNothing);
+    await tapOn(tester, buttonNamed('Open AI accounts'));
+    expect(app.navigator.place.covers.single, isA<SettingsCover>());
+  });
+
+  testWidgets('an answer that could not be sent is still there', (
+    tester,
+  ) async {
+    await page(
+      tester,
+      const [AgentReply(id: '1', text: 'Rain until noon.')],
+      result: RoutineResult.failed,
+      error: 'telegram: chat not found',
+    );
+    expect(find.textContaining('see below'), findsOneWidget);
+    expect(
+      find.textContaining('Rain until noon.', findRichText: true),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('iOS says that it stopped the run', (tester) async {
+    await page(
+      tester,
+      const [ChatFailure(id: 'f', kind: FailureKind.interrupted)],
+      result: RoutineResult.failed,
+      isAndroid: false,
+    );
+    expect(find.textContaining('iOS stopped it'), findsOneWidget);
+  });
+
+  group('one that is due and waits', () {
+    Routine waiting(RoutineWait? wait) => Routine(
+      machineId: 'phone',
+      agentId: 'default',
+      id: 'briefing',
+      name: 'Morning briefing',
+      timing: const RunByCron('30 7 * * 1-5'),
+      nextRunAt: DateTime(2026, 3, 18, 7, 30),
+      waitingFor: wait,
+    );
+
+    testWidgets('says why in the list', (tester) async {
+      final app = await showRoutines(
+        tester,
+        prepare: (app) => bookOf(app).all.value = [waiting(null)],
+      );
+      expect(find.textContaining('Due now'), findsOneWidget);
+      for (final (kind, said) in [
+        (RoutineWaitKind.emptyBattery, 'Waits for the battery'),
+        (RoutineWaitKind.overheated, 'Waits for the phone to cool down'),
+        (RoutineWaitKind.busy, 'Waits until the agent has time'),
+        (RoutineWaitKind.offHours, 'Waits for the working hours'),
+        (RoutineWaitKind.other, 'Waits: maintenance'),
+      ]) {
+        bookOf(app).all.value = [
+          waiting(RoutineWait(kind, text: 'maintenance')),
+        ];
+        await tester.pumpAndSettle();
+        expect(find.textContaining(said), findsOneWidget, reason: '$kind');
+      }
+    });
+
+    testWidgets('says on its page what to do', (tester) async {
+      await showRoutines(
+        tester,
+        at: pagePlace('phone', 'briefing'),
+        prepare: (app) => bookOf(app).all.value = [
+          waiting(const RoutineWait(RoutineWaitKind.emptyBattery)),
+        ],
+      );
+      expect(
+        find.text(
+          'The battery is almost empty. The routine starts by itself when the '
+          'phone is charging. Run now starts it at once.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('one that only the user starts has a button for it', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      prepare: (app) => bookOf(app).all.value = const [
+        Routine(
+          machineId: 'phone',
+          agentId: 'default',
+          id: 'hand',
+          name: 'Tidy up',
+          timing: RunByCron('59 23 29 2 *'),
+          isEnabled: false,
+        ),
+      ],
+    );
+    expect(find.text('When you start them'), findsOneWidget);
+    expect(switchOf('Tidy up'), findsNothing);
+    await tapOn(tester, find.byTooltip('Start Tidy up'));
+    expect(bookOf(app).started, ['hand']);
+  });
+}

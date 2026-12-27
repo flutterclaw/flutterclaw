@@ -1,0 +1,111 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart' show CancelToken;
+import 'package:fc_runtime/fc_runtime.dart'
+    show HostToolCall, Principal, ToolContext, ToolResult;
+import 'package:fc_phone/fc_phone.dart' show PhoneApp;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/boot/core/old_keychain.dart';
+import 'package:flutterclaw/local/node/node_media.dart';
+import 'package:flutterclaw/local/this_phone.dart';
+
+import '../local/support.dart' show Agent, obedientModel;
+import 'support.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('version 1 moves in, with its keys and its gateway', () async {
+    final phone = AppPhone(llm: obedientModel);
+    final old = Directory(phone.paths.oldVersion)..createSync(recursive: true);
+    File('${old.path}/config.json').writeAsStringSync(
+      jsonEncode({
+        'agent_profiles': [
+          {'id': 'a1', 'name': 'Lobster', 'is_default': true},
+        ],
+        'gateway': {
+          'auto_start': false,
+          'token': r'{"$ref": "secrets/gateway_token"}',
+        },
+      }),
+    );
+    phone.vault.values['secret_gateway_token'] = 'token-of-the-old-gateway';
+    await phone.open();
+    final ready = phone.core.phone.state.value as PhoneReady;
+    expect(ready.movedIn!.counts.agents, greaterThan(0));
+    expect(phone.core.phone.agents.all.value.first.name, 'Lobster');
+    expect(
+      phone.core.phone.connections.clients.value.single.label,
+      'Version 1',
+    );
+    // Until the user says so.
+    expect(phone.deletedOldSecrets, 0);
+    await phone.core.phone.storage.deleteOldVersion();
+    expect(phone.deletedOldSecrets, 1);
+    expect(old.existsSync(), isFalse);
+  });
+
+  test('the agents have the tools of the phone', () async {
+    final phone = AppPhone(llm: obedientModel);
+    await phone.open();
+    final tools = await phone.core.phone.there(
+      (node) => [
+        for (final tool in node.runtime.tools.toolsOf('default'))
+          tool.descriptor.name,
+      ],
+    );
+    expect(
+      tools,
+      containsAll(['calendar', 'compose', 'browser_act', 'screen', 'pdf']),
+    );
+  });
+
+  test('a picture of a tool outlives the temporary files', () async {
+    final phone = AppPhone(llm: obedientModel);
+    await phone.open();
+    final agent = phone.core.phone.agents.all.value.first;
+    Future<ToolResult> use(Map<String, Object?> arguments) =>
+        phone.core.host.tools.run(
+          HostToolCall(
+            name: 'screen',
+            arguments: arguments,
+            context: ToolContext(
+              agentId: agent.id,
+              sessionId: 's',
+              turnId: 't',
+              principal: Principal.owner,
+              workspace: agent.workspace,
+              cancel: CancelToken(),
+            ),
+          ),
+        );
+    phone.phone.apps.installed.add(
+      const PhoneApp(id: 'com.example.app', name: 'Example'),
+    );
+    await use(const {
+      'action': 'open_app',
+      'app': 'Example',
+      'task': 'Look at it',
+    });
+    final result = await use(const {'action': 'look', 'picture': true});
+    final picture = result.media.single.blob;
+    expect(picture.path, startsWith(phone.paths.support));
+    phone.phone.dispose();
+    final node = phone.core.phone.node.value!;
+    final bytes = await NodeMedia(node).open(picture).expand((b) => b).toList();
+    expect(bytes, hasLength(picture.bytes));
+    expect(bytes, isNotEmpty);
+  });
+
+  test('of the keychain only what version 1 wrote is deleted', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      'api_key_openai': 'x',
+      'secret_gateway_token': 'x',
+      'fc.vault': 'x',
+    });
+    await emptyOldKeychain();
+    expect(await const FlutterSecureStorage().readAll(), {'fc.vault': 'x'});
+  });
+}

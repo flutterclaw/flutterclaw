@@ -1,0 +1,56 @@
+import '../../local/this_phone.dart';
+
+/// Models that a server does not have any more, and the one that is used instead.
+final class SwappedModels {
+  const SwappedModels({required this.gone, required this.next});
+
+  final Set<ModelRef> gone;
+  final ModelRef next;
+}
+
+/// Takes the models of [providerId] that it does not have out of use: the first
+/// one it has takes their place as the default model, as a fallback and as the
+/// model of an agent.
+///
+/// Null when all of them are there, and when the server has no list to compare
+/// with.
+Future<SwappedModels?> swapMissingModels(
+  ThisPhone phone,
+  String providerId,
+) async {
+  final accounts = phone.accounts;
+  final offered = [
+    for (final model in await accounts.modelsOf(providerId)) model.ref,
+  ];
+  if (offered.isEmpty) return null;
+  final next = offered.first;
+  final gone = <ModelRef>{};
+  bool isGone(ModelRef ref) =>
+      ref.provider == providerId && !offered.contains(ref);
+  ModelRef swapped(ModelRef ref) {
+    if (!isGone(ref)) return ref;
+    gone.add(ref);
+    return next;
+  }
+
+  final DefaultModels(:model, :fallbacks) = accounts.models.value;
+  if (model != null && [model, ...fallbacks].any(isGone)) {
+    final first = swapped(model);
+    await accounts.setDefault(
+      first,
+      fallbacks: ({...fallbacks.map(swapped)}..remove(first)).toList(),
+    );
+  }
+  for (final agent in phone.agents.all.value) {
+    final own = agent.model;
+    if (![?own, ...agent.fallbacks].any(isGone)) continue;
+    final first = own == null ? null : swapped(own);
+    await phone.agents.save(
+      agent.copyWith(
+        model: first,
+        fallbacks: ({...agent.fallbacks.map(swapped)}..remove(first)).toList(),
+      ),
+    );
+  }
+  return gone.isEmpty ? null : SwappedModels(gone: gone, next: next);
+}

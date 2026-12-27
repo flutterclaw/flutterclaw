@@ -1,0 +1,318 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart' show CancelToken;
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/parts/ask_card.dart';
+import 'package:flutterclaw/app/parts/lend_card.dart';
+import 'package:flutterclaw/app/services/lending_desk.dart';
+
+import '../../support/app_harness.dart';
+
+const _chat = ChatRef(machineId: 'mac', agentId: 'vera', chatId: 'c1');
+
+FakeMachine _mac() => FakeMachine(
+  id: 'mac',
+  name: 'Studio Mac',
+  agents: const [
+    AgentSummary(machineId: 'mac', id: 'vera', name: 'Vera', emoji: '🌿'),
+  ],
+);
+
+Widget _page(List<Widget> cards) => FcPage(
+  title: 'Cards',
+  slivers: [
+    SliverPadding(
+      padding: const EdgeInsets.all(16),
+      sliver: SliverList.separated(
+        itemCount: cards.length,
+        itemBuilder: (context, index) => cards[index],
+        separatorBuilder: (context, index) => const SizedBox(height: 16),
+      ),
+    ),
+  ],
+);
+
+final _asks = <Ask>[
+  const ApprovalAsk(
+    id: 'a1',
+    chat: _chat,
+    subject: ApprovalSubject.command,
+    toolName: 'terminal',
+    action: 'rm -rf build && git push origin main',
+    path: '~/projects/site',
+    reason: 'It deletes files and changes a remote repository.',
+    choices: [ApprovalChoice.once, ApprovalChoice.always, ApprovalChoice.deny],
+    alwaysCovers: 'git push *',
+  ),
+  const ApprovalAsk(
+    id: 'a2',
+    chat: _chat,
+    subject: ApprovalSubject.message,
+    toolName: 'send_message',
+    action: "I'll be there at 7. Shall I bring something?",
+    recipients: ['Ana · WhatsApp'],
+    canBeUndone: false,
+  ),
+  const ApprovalAsk(
+    id: 'a3',
+    chat: _chat,
+    subject: ApprovalSubject.phone,
+    toolName: 'calendar',
+    toolAction: 'events',
+    action: 'Events from March 18 to March 25',
+  ),
+  const QuestionAsk(
+    id: 'q1',
+    chat: _chat,
+    questions: [
+      Question(
+        id: 'where',
+        text: 'Where should I put the backup?',
+        choices: [
+          QuestionChoice(value: 'On this computer'),
+          QuestionChoice(value: 'In the cloud', detail: 'Costs 2 € a month'),
+        ],
+      ),
+    ],
+  ),
+];
+
+void main() {
+  for (final look in [AppLooks.glass, AppLooks.materialDark]) {
+    testWidgets('requests, ${look.name}', (tester) async {
+      final mac = _mac();
+      _asks.forEach(mac.addAsk);
+      final app = TestApp(others: [mac]);
+      await app.pump(
+        tester,
+        look: FcLook(
+          look.language,
+          size: Size(look.size.width, 1900),
+          brightness: look.brightness,
+        ),
+        home: _page([for (final ask in _asks) AskCard(ask)]),
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.shoot('cards/asks ${look.name}');
+    });
+
+    testWidgets('lending, ${look.name}', (tester) async {
+      final app = TestApp(others: [_mac()]);
+      for (final request in [
+        LendingRequest(
+          borrower: const Borrower('mac', 'vera'),
+          action: LentAction.readEvents,
+          from: DateTime(2026, 3, 19),
+          to: DateTime(2026, 3, 20),
+        ),
+        const LendingRequest(
+          borrower: Borrower('mac', 'vera'),
+          action: LentAction.runCommand,
+          detail: 'ls -la /workspace',
+        ),
+      ]) {
+        unawaited(app.lending.ask(request, CancelToken()));
+      }
+      await app.pump(
+        tester,
+        look: look,
+        home: _page([
+          for (final open in app.lending.requests.value) LendCard(open),
+        ]),
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Allow'), findsOneWidget);
+      await tester.shoot('cards/lending ${look.name}');
+    });
+  }
+
+  testWidgets('an answer goes to the machine once', (tester) async {
+    final mac = _mac()..addAsk(_asks.first);
+    final app = TestApp(others: [mac]);
+    await app.pump(tester, home: _page([AskCard(_asks.first)]));
+    await tester.tap(find.text('Allow once'));
+    await tester.tap(find.text('Allow once'));
+    await tester.pumpAndSettle();
+    expect(mac.calls, ['decide once']);
+  });
+
+  testWidgets('after a failure the user can answer again', (tester) async {
+    final mac = _mac()..addAsk(_asks.first);
+    final app = TestApp(others: [mac]);
+    await app.pump(tester, home: _page([AskCard(_asks.first)]));
+    mac.nextTrouble = const Trouble(TroubleKind.timeout);
+    await tester.tap(find.text('Allow once'));
+    await tester.pumpAndSettle();
+    expect(find.text('That took too long.'), findsOneWidget);
+    await tester.tap(find.text('Don’t allow'));
+    await tester.pumpAndSettle();
+    expect(mac.calls, ['decide once', 'decide deny']);
+  });
+
+  testWidgets('hidden characters are shown', (tester) async {
+    const ask = ApprovalAsk(
+      id: 'a9',
+      chat: _chat,
+      subject: ApprovalSubject.command,
+      action: 'echo safe\u202Etxt.exe',
+    );
+    final app = TestApp(others: [_mac()..addAsk(ask)]);
+    await app.pump(tester, home: _page([const AskCard(ask)]));
+    expect(find.textContaining('⟨U+202E⟩', findRichText: true), findsOneWidget);
+  });
+
+  group('what is asked', () {
+    Future<void> show(WidgetTester tester, ApprovalAsk ask) async {
+      final app = TestApp(others: [_mac()..addAsk(ask)]);
+      await app.pump(tester, home: _page([AskCard(ask)]));
+    }
+
+    Finder said(String text) => find.textContaining(text, findRichText: true);
+
+    testWidgets('an event is deleted, by its name and time', (tester) async {
+      await show(
+        tester,
+        const ApprovalAsk(
+          id: 'c1',
+          chat: _chat,
+          subject: ApprovalSubject.phone,
+          toolName: 'calendar',
+          toolAction: 'delete',
+          action: 'Delete an event from your calendar: “Dentist”\nTue 10:00',
+          content: '“Dentist”\nTue 10:00',
+          canBeUndone: false,
+        ),
+      );
+      expect(said('wants to delete an event'), findsOneWidget);
+      expect(said('“Dentist”'), findsOneWidget);
+      // The title says it already.
+      expect(said('Delete an event from your calendar'), findsNothing);
+    });
+
+    testWidgets('a prepared message names who gets it', (tester) async {
+      await show(
+        tester,
+        const ApprovalAsk(
+          id: 'c2',
+          chat: _chat,
+          subject: ApprovalSubject.message,
+          toolName: 'compose',
+          toolAction: 'text',
+          action: 'Prepare a text message\nTo: +49 30 1 (Vera)\nText: Hi',
+          content: 'Hi',
+          recipients: ['+49 30 1 (Vera)'],
+        ),
+      );
+      expect(said('+49 30 1 (Vera)'), findsOneWidget);
+      expect(said('Hi'), findsOneWidget);
+    });
+
+    testWidgets('a title for several things hides nothing', (tester) async {
+      await show(
+        tester,
+        const ApprovalAsk(
+          id: 'c3',
+          chat: _chat,
+          subject: ApprovalSubject.phone,
+          toolName: 'media',
+          toolAction: 'volume',
+          action: 'Change the volume\n30 %',
+          content: '30 %',
+        ),
+      );
+      expect(said('Change the volume'), findsOneWidget);
+    });
+
+    testWidgets('a site is named once, and never left out', (tester) async {
+      const ask = ApprovalAsk(
+        id: 'c4',
+        chat: _chat,
+        subject: ApprovalSubject.phone,
+        toolName: 'open',
+        toolAction: 'url',
+        action: 'Open a web page\nSite: example.org',
+        content: '',
+        site: 'example.org',
+      );
+      await show(tester, ask);
+      expect(said('example.org'), findsOneWidget);
+    });
+
+    testWidgets('without details the whole text is shown', (tester) async {
+      await show(
+        tester,
+        const ApprovalAsk(
+          id: 'c5',
+          chat: _chat,
+          subject: ApprovalSubject.phone,
+          toolName: 'clipboard',
+          toolAction: 'read',
+          action: 'See what you copied',
+          content: '',
+          runsOn: 'sandbox',
+        ),
+      );
+      expect(said('See what you copied'), findsOneWidget);
+      expect(said('Runs in the sandbox'), findsOneWidget);
+    });
+  });
+
+  testWidgets('there is no answer without a connection', (tester) async {
+    final mac = _mac()..addAsk(_asks.first);
+    mac.link.value = const LinkConnecting();
+    final app = TestApp(others: [mac]);
+    await app.pump(tester, home: _page([AskCard(_asks.first)]), settle: false);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Allow once'), warnIfMissed: false);
+    await tester.pump();
+    expect(mac.calls, isEmpty);
+    expect(find.textContaining('Studio Mac isn’t connected'), findsOneWidget);
+  });
+
+  testWidgets('a settled request says who did it', (tester) async {
+    final app = TestApp(others: [_mac()]);
+    await app.pump(
+      tester,
+      home: _page([
+        AskCard(
+          _asks.first,
+          state: AskAnswered(
+            choice: ApprovalChoice.deny,
+            by: 'Ana',
+            at: DateTime(2026, 3, 18, 9, 30),
+          ),
+        ),
+      ]),
+    );
+    expect(
+      find.textContaining('Ana didn’t allow it · Vera wants to run a command'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a long file leaves room for the answers', (tester) async {
+    final app = TestApp(others: [_mac()]);
+    final lines = [for (var i = 1; i <= 400; i++) 'line $i of the file'];
+    unawaited(
+      app.lending.ask(
+        LendingRequest(
+          borrower: const Borrower('mac', 'vera'),
+          action: LentAction.writeFile,
+          detail: 'notes.txt\n${lines.join('\n')}',
+        ),
+        CancelToken(),
+      ),
+    );
+    await app.pump(
+      tester,
+      home: _page([LendCard(app.lending.requests.value.single)]),
+    );
+    expect(find.text('Allow once').hitTestable(), findsOneWidget);
+    expect(find.textContaining('Show', findRichText: true), findsWidgets);
+    expect(find.textContaining('changes something'), findsOneWidget);
+  });
+}

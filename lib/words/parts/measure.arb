@@ -1,0 +1,14 @@
+{
+  "measureBytes": "{count} B",
+  "@measureBytes": {"placeholders": {"count": {"type": "String"}}},
+  "measureKilobytes": "{count} KB",
+  "@measureKilobytes": {"placeholders": {"count": {"type": "String"}}},
+  "measureMegabytes": "{count} MB",
+  "@measureMegabytes": {"placeholders": {"count": {"type": "String"}}},
+  "measureGigabytes": "{count} GB",
+  "@measureGigabytes": {"placeholders": {"count": {"type": "String"}}},
+  "measureTokens": "{count, plural, one{1 token} other{{formatted} tokens}}",
+  "@measureTokens": {"description": "Units in which models count text", "placeholders": {"count": {"type": "int"}, "formatted": {"type": "String"}}},
+  "measureLessThan": "less than {amount}",
+  "@measureLessThan": {"description": "A small amount of money", "placeholders": {"amount": {"type": "String"}}}
+}

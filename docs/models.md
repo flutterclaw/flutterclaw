@@ -1,0 +1,74 @@
+# Accounts and models
+
+At the end, your agents think with a model of your choice, and they keep answering when that model fails.
+
+## Connect an account
+
+Open **Settings**, **Models and accounts**, **Add an account**.
+
+| Company | How you connect |
+|---|---|
+| OpenRouter | Sign in with the browser, or a key |
+| ChatGPT plan | Sign in with the browser |
+| Nous Portal, Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, Groq, Mistral, Ollama Cloud | A key |
+| Amazon Bedrock | A Bedrock API key, or an access key written as `ID:secret` |
+
+**Create a key** opens the right page of the company. The key you paste stays in the secure storage of the phone
+and is sent only to that company.
+
+## Use a computer of your own
+
+Under **Runs at home**, choose **Ollama** or **Your own server** (LM Studio, or anything that speaks like OpenAI or
+Anthropic). Enter the address of that computer, such as `http://192.168.1.20:11434/v1`. `localhost` means the
+phone, where nothing runs.
+
+The computer must listen to your network, not only to itself.
+
+- Ollama: start it with `OLLAMA_HOST=0.0.0.0`. It uses port 11434.
+- LM Studio: turn on serving on the local network. It uses port 1234.
+
+Plain `http` works only for addresses of your home network and of private networks such as Tailscale. Away from
+home, use [Tailscale](connect.md#from-outside-your-home) and enter the Tailscale address of the computer.
+
+The app recognizes Ollama, LM Studio and llama.cpp and asks them how much a model reads at a time and whether it can
+see pictures. Where a server does not say, the app assumes 32,768 tokens. If yours loads a smaller window, long chats
+lose their beginning without a word. Set the window on the server to at least that (for Ollama,
+`OLLAMA_CONTEXT_LENGTH=32768`), or tell the app the right number on the page of the account.
+
+A small model may not be able to use tools. Then your agent can talk but not act.
+
+## Choose models
+
+- **Default model**: under **Models and accounts**. Every agent uses it.
+- **One agent**: open the agent, **Model**, **One of its own**.
+- **One chat**: tap **Model and thinking** where you type.
+- **Helper model**: writes titles, summaries and reviews. Set `auxiliary.model` under **Advanced** to use a cheap
+  one.
+
+The model list says what each model can do, for example **Sees pictures**, **Can’t use tools** or **Free**.
+
+## When a model does not answer
+
+Under **If it doesn’t answer**, tap **Add a fallback model**. Best take one from another company. The fallbacks
+are tried from top to bottom.
+
+The app tries a model up to three times after a passing error, then takes the next. Offline, it waits for the
+network: two minutes while you watch, ten in the background.
+
+## Cost
+
+FlutterClaw is free. The company of the model charges for what agents read and write. Every step sends the
+conversation again, so long chats and many tool calls cost more.
+
+**Settings**, **Usage** estimates the cost by day, agent and model. The bill of the company may differ. To spend
+less, start a new chat for a new subject, and give [routines](routines.md) a cheaper model.
+
+## What goes wrong
+
+| What you see | What to do |
+|---|---|
+| **Key not accepted** | The key was deleted or has expired. Choose **Replace key** or **Sign in again** |
+| **No credit left** | Add credit at the company, then **Check again** |
+| **Not working** | The company answered with an error. **Check again** later |
+| No server answers at your own address | Check that it listens to the network and that the phone is in it |
+| Your agent forgets the start of a chat | Give the server a larger context window, see above |

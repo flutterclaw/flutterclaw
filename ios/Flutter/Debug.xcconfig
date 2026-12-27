@@ -1,2 +1,4 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+// Holds DEVELOPMENT_TEAM on the computer that signs. Never in the repository.
+#include? "Signing.xcconfig"

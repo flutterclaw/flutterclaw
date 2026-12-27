@@ -1,0 +1,63 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_client/fc_client.dart';
+import 'package:fc_native/fc_native.dart' show NativeFile;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/device/camera/temp_files.dart';
+import 'package:flutterclaw/device/outside/browser_sheet.dart';
+import 'package:flutterclaw/device/outside/file_picking.dart';
+import 'package:flutterclaw/device/outside/phone_outside.dart';
+import 'package:flutterclaw/device/outside/share_sheet.dart';
+
+final class _Nobody implements SystemPickers, BrowserSheet {
+  @override
+  Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+void main() {
+  late Directory directory;
+  setUp(() => directory = Directory.systemTemp.createTempSync('fc_pasted_'));
+  tearDown(() => directory.deleteSync(recursive: true));
+
+  PhoneOutside create(Future<List<NativeFile>> Function(String)? pasted) {
+    final files = TemporaryFiles(base: () async => directory);
+    return PhoneOutside(
+      files: files,
+      sheet: ShareSheet(
+        files: files,
+        show: ({text, paths = const [], from}) async => true,
+      ),
+      openSettings: () async {},
+      browser: _Nobody(),
+      pickers: _Nobody(),
+      pasted: pasted,
+      measure: (path) async => (3, 2),
+    );
+  }
+
+  test('nothing where nobody can read them', () async {
+    expect(await create(null).pasteFiles(), isEmpty);
+  });
+
+  test('what was copied becomes files of ours', () async {
+    final outside = create((folder) async {
+      final path = '$folder/1.png';
+      File(path).writeAsStringSync('hello');
+      return [
+        NativeFile(
+          path: path,
+          name: 'Screenshot.png',
+          mimeType: 'image/png',
+          size: 5,
+        ),
+      ];
+    });
+    final taken = (await outside.pasteFiles()).single as LocalFile;
+    expect(
+      (taken.name, taken.mimeType, taken.size, taken.width, taken.height),
+      ('Screenshot.png', 'image/png', 5, 3, 2),
+    );
+    expect(await utf8.decodeStream(taken.open()), 'hello');
+  });
+}
