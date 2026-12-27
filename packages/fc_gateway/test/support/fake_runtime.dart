@@ -24,7 +24,7 @@ final class FakeRuntime implements ClawRuntime {
       CatalogChanged(
         cursor: 0,
         at: DateTime.now(),
-        agentId: 'main',
+        agentId: 'default',
         catalog: Catalog.config,
       ),
     ),

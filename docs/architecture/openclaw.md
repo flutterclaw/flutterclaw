@@ -14,8 +14,11 @@ The reference is OpenClaw 2026.12.21, gateway protocol version 4.
 - **Two protocols, one agent.** The OpenClaw side is an adapter over the same
   runtime. A chat started in the OpenClaw TUI continues in Hermes Desktop.
 - **Session keys** are OpenClaw's: `agent:<id>:<rest>`. A Telegram chat of version
-  1, `telegram:123`, becomes `agent:main:telegram:direct:123`. Chats that began in
+  1, `telegram:123`, becomes `agent:default:telegram:direct:123`. Chats that began in
   the app appear as `agent:<id>:app:<session id>`.
+- **`main` still works.** The first agent of a phone is called `default`, as in
+  Hermes, and `agents.list` says so. Clients that ask for `main` without having
+  read it get the default agent, unless there is an agent with that id.
 - **Official client identity.** A gateway approves a phone automatically only if it
   presents itself as `openclaw-android` or `openclaw-ios`. Those identifiers name
   the role in the protocol, so we use them, and put "FlutterClaw" in the display

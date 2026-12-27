@@ -53,7 +53,8 @@ setting counts as closed.
 
 | Listener | Port | Default |
 |---|---|---|
-| Hermes (`/api/ws`, `/api/*`) and OpenClaw on one router | 9120 and 18789 | loopback only |
+| Hermes (`/api/ws`, `/api/*`) | 9120 | loopback only |
+| OpenClaw (WebSocket) | 18789 | loopback only |
 | Hermes API server for peers (`/v1/*`) | 8642 | off |
 
 | Setting | Default | Meaning |

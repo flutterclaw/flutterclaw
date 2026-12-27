@@ -42,7 +42,7 @@ JsonMap sessionSettings(
   bool isComplete = false,
 }) {
   final agent = runtime.agents.find(session.agentId);
-  final profile = profileNameOf(runtime, session.agentId);
+  final profile = session.agentId;
   final model = modelOfSession(runtime, session);
   final window = model == null
       ? null

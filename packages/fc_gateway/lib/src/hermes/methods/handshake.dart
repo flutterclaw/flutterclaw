@@ -310,7 +310,7 @@ JsonMap _describe(HermesCall call) {
   final identity = call.runtime.identity;
   return {
     'instance_id': identity.instanceId,
-    'profile_id': profileName(call.agent),
+    'profile_id': call.agent.id,
     'authority_epoch': identity.authorityEpoch,
     'capabilities': _abilities,
     'session_create': {

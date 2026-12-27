@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
-import '../encode/names.dart';
-
 /// Tells the clients which of their lists are out of date.
 ///
 /// Changes are collected for a moment, because one turn touches its session
@@ -12,14 +10,12 @@ import '../encode/names.dart';
 /// shows as a hole in the numbers of a profile, and a client that sees one
 /// loads its list anew.
 final class GlobalNews {
-  GlobalNews(this._runtime, {required this.epoch, required this._send});
+  GlobalNews({required this.epoch, required this._send});
 
   static const Duration interval = Duration(seconds: 2);
 
   /// The first change after a pause is not held back for long.
   static const Duration _firstDelay = Duration(milliseconds: 200);
-
-  final ClawRuntime _runtime;
 
   /// Names the numbering of this process.
   final String epoch;
@@ -95,7 +91,7 @@ final class GlobalNews {
     }
     final changes = [
       for (final MapEntry(key: agentId, value: news) in _profiles.entries)
-        if (news.hasNews) news.take(profileNameOf(_runtime, agentId)),
+        if (news.hasNews) news.take(agentId),
     ];
     final types = _types.toList();
     _types.clear();

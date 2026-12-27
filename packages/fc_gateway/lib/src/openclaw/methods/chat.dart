@@ -8,6 +8,7 @@ import '../wire/errors.dart';
 import '../wire/hub.dart';
 import '../wire/params.dart';
 import '../wire/session_book.dart';
+import '../wire/session_keys.dart';
 import 'attachments_input.dart';
 import 'catalog_models.dart';
 import 'catalog_skills.dart';
@@ -68,13 +69,17 @@ final class _Chat {
 
   Future<JsonMap> metadata(MethodCall call) {
     final params = call.params;
-    final agentId = params.has('sessionKey')
-        ? chatOf(_hub, params).agentId
-        : params.str('agentId', min: 1) ?? _runtime.agents.defaultAgent.id;
-    if (_runtime.agents.find(agentId) == null) {
-      throw OpenClawError.invalid('Unknown agent id "$agentId"');
+    if (params.has('sessionKey')) {
+      return _metadata(call, chatOf(_hub, params).agentId);
     }
-    return _metadata(call, agentId);
+    final named = params.str('agentId', min: 1);
+    final agent = named == null
+        ? _runtime.agents.defaultAgent
+        : agentCalled(_runtime, named);
+    if (agent == null) {
+      throw OpenClawError.invalid('Unknown agent id "$named"');
+    }
+    return _metadata(call, agent.id);
   }
 
   Future<JsonMap> _metadata(MethodCall call, String agentId) async => {

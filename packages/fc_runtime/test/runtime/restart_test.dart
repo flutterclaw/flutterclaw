@@ -35,7 +35,7 @@ void main() {
       phone.runtime.attachChannels(channels);
       final job = await phone.runtime.cron.create(
         CronDraft(
-          agentId: 'main',
+          agentId: 'default',
           prompt: 'Will it rain?',
           schedule: RunOnce(clock.now().add(const Duration(hours: 8))),
           deliver: _chat,
@@ -62,7 +62,7 @@ void main() {
         'start', () async {
       await phone.runtime.cron.create(
         CronDraft(
-          agentId: 'main',
+          agentId: 'default',
           prompt: 'Will it rain?',
           schedule: RunOnce(clock.now().add(const Duration(minutes: 5))),
         ),
@@ -80,7 +80,7 @@ void main() {
     test('killed while it runs is finished by the next process', () async {
       final job = await phone.runtime.cron.create(
         CronDraft(
-          agentId: 'main',
+          agentId: 'default',
           prompt: 'Will it rain?',
           schedule: RunOnce(clock.now().add(const Duration(minutes: 5))),
           deliver: _chat,

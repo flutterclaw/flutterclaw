@@ -16,8 +16,7 @@ final class FakeAgents implements AgentService {
   AgentProfile get defaultAgent => profiles.values.first;
 
   @override
-  AgentProfile? find(String id) =>
-      id == 'default' ? defaultAgent : profiles[id];
+  AgentProfile? find(String id) => profiles[id];
 
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

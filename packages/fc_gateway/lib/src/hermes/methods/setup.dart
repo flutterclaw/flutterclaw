@@ -1,6 +1,5 @@
 import 'package:fc_core/fc_core.dart';
 
-import '../encode/names.dart';
 import '../wire/method_table.dart';
 import '../wire/params.dart';
 
@@ -35,7 +34,7 @@ JsonMap _status(HermesCall call) => {
     (provider) => provider.isConfigured,
   ),
   'ready': true,
-  if (call.namesAgent) 'profile': profileName(call.agent),
+  if (call.namesAgent) 'profile': call.agent.id,
 };
 
 /// Whether a new session could be answered.
@@ -57,6 +56,6 @@ JsonMap _runtimeCheck(HermesCall call) {
           ? 'No model is chosen. Set one up in FlutterClaw on the phone.'
           : 'No usable credentials found for $slug. '
                 'Set it up in FlutterClaw on the phone.',
-    if (call.namesAgent) 'profile': profileName(call.agent),
+    if (call.namesAgent) 'profile': call.agent.id,
   };
 }

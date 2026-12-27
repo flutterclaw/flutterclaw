@@ -86,7 +86,7 @@ void main() {
   });
 
   test('a run is stopped, an approval and a question answered', () async {
-    final chat = client.sessions.open('agent:main:main');
+    final chat = client.sessions.open('agent:default:main');
     addTearDown(chat.close);
     await next<ChatLoaded>(chat);
     final model = lab.phone.model;

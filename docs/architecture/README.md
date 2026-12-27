@@ -30,22 +30,24 @@ The repository is a Dart workspace. Everything below the app is plain Dart, so
 it is tested without a device and can run headless against real clients.
 
 ```
-              ┌─────────────────────── app (Flutter) ────────────────────────┐
-              │ lib/features   lib/device (phone capabilities)   lib/shell    │
-              └──┬───────────────┬──────────────────────┬────────────────────┘
-          fc_design          fc_client               fc_native (Kotlin, Swift)
-                                 │
-                       fc_hermes · fc_openclaw            wire models and clients
-                                 │
-        ─ ─ ─ ─ ─ ─ ─ ─ isolate boundary: sockets and host services ─ ─ ─ ─ ─ ─
-                                 │
-                             fc_daemon                     composition, headless binary
-              ┌──────────────────┼──────────────────┐
-          fc_gateway        fc_channels         fc_llm
-              └──────────────────┤                  │
-                             fc_runtime ────────────┘
-                                 │
-                              fc_core
+   ┌──────────────────────────── the app (Flutter) ─────────────────────────────┐
+   │  lib/features   lib/app         screens; navigation, words, shared parts    │
+   │  lib/local      lib/host        runs the daemon; what it needs of the phone │
+   │  lib/device                     calendar, camera, browser and the rest      │
+   └────┬──────────────┬───────────────────┬───────────────────┬────────────────┘
+     fc_design     fc_client            fc_phone            fc_native
+        │              │                   │              (Kotlin, Swift)
+        │     fc_hermes · fc_openclaw ─────┘         wire models and clients
+        │              │
+   ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┴ ─ ─ isolate boundary: sockets and host services ─ ─ ─ ─
+                       │
+                   fc_daemon                         composition, headless binary
+              ┌────────┴─────────┐
+          fc_gateway        fc_channels
+              └────────┬─────────┘
+                   fc_runtime ─────── fc_llm
+                       │                 │
+                    fc_core ─────────────┘
 ```
 
 | Package | Responsibility | Must not |
@@ -58,6 +60,7 @@ it is tested without a device and can run headless against real clients.
 | `fc_daemon` | Puts the above together in one isolate | contain logic |
 | `fc_hermes`, `fc_openclaw` | Clients for remote machines, and this phone as their device | depend on the runtime |
 | `fc_client` | Machines, chats, timelines, outbox: what the UI shows | import Flutter |
+| `fc_phone` | The tools of the phone, for its own agents and lent to other machines, and what each may do | import Flutter, touch a plugin |
 | `fc_design` | Tokens, components and native chrome (Liquid Glass) for both platforms | know about agents |
 | `fc_native` | Android service, wake-ups, notifications, Live Activity, sandbox, screen control | contain product decisions |
 
@@ -76,8 +79,10 @@ the activity attaches to it later. The daemon is never started twice.
 - Reads of runtime state are synchronous and consistent, because everything that
   can change it runs on the same isolate. Nothing can happen between taking a
   snapshot and subscribing to what follows.
-- The UI isolate talks to it over in-memory sockets that carry the same frames
-  as a network connection.
+- Chats of the UI isolate use in-memory sockets that carry the same frames as a
+  network connection, so the app is one more client of the protocol. What only the
+  owner may do, such as accounts, channels and settings, are typed calls across the
+  isolates (`NodeIsolate.run` and `watch`) that no client on the network can make.
 - Flutter plugins are only usable on the UI isolate. The runtime reaches them
   through `HostServices`: secrets, platform tools, the shell, wake locks, alarms
   and notifications.

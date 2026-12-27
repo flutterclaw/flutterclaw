@@ -102,7 +102,7 @@ void main() {
       'channels': {
         'telegram': {
           'enabled': true,
-          'agent': 'main',
+          'agent': 'default',
           'dm_policy': 'allowlist',
           'allow_from': ['42'],
           'owners': ['42'],

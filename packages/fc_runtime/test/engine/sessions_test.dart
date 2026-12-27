@@ -299,7 +299,7 @@ void main() {
     await change(session.id, const ChangeWorkspace('site'));
     expect(
       engine.sessions.find(session.id)!.workspace,
-      '/data/agents/main/workspace/site',
+      '/data/agents/default/workspace/site',
     );
     await expectLater(
       change(session.id, const ChangeWorkspace('/etc')),

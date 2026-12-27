@@ -11,7 +11,7 @@ void main() {
     (cursor) => SessionTitled(
       cursor: cursor,
       at: DateTime.utc(2027),
-      agentId: 'main',
+      agentId: 'default',
       sessionId: 's',
       title: text,
     ),

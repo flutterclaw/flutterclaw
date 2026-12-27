@@ -18,7 +18,7 @@ void main() {
       await bench.sent(1);
       expect(bench.texts, ['Hello Ana.']);
       final session = bench.phone.runtime.sessions.findByKey(
-        'agent:main:telegram:direct:ana',
+        'agent:default:telegram:direct:ana',
       )!;
       expect(session.source, 'telegram');
       expect(session.contactName, 'Name of ana');
@@ -45,7 +45,7 @@ void main() {
         await bench.sent(1);
         expect(bench.texts, ['Back again.']);
         final session = bench.phone.runtime.sessions.findByKey(
-          'agent:main:telegram:direct:ana',
+          'agent:default:telegram:direct:ana',
         )!;
         expect(
           bench.phone.transcript(session.id).where((l) => l.startsWith('user')),
@@ -85,7 +85,7 @@ void main() {
         await bench.sent(1);
         await pumpEventQueue();
         final session = bench.phone.runtime.sessions.findByKey(
-          'agent:main:telegram:direct:ana',
+          'agent:default:telegram:direct:ana',
         )!;
         expect(bench.phone.transcript(session.id), [
           'user: Hi',
@@ -290,7 +290,7 @@ void main() {
       await bench.sent(2);
       final sessions = bench.phone.runtime.sessions;
       expect(
-        sessions.findByKey('agent:main:telegram:group:g:thread:1'),
+        sessions.findByKey('agent:default:telegram:group:g:thread:1'),
         isNotNull,
       );
       expect(

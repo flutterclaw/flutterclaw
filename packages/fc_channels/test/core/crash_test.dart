@@ -52,7 +52,7 @@ void main() {
       await pumpEventQueue();
 
       final session = runtime.sessions.findByKey(
-        'agent:main:telegram:direct:ana',
+        'agent:default:telegram:direct:ana',
       )!;
       final asked = bench.phone
           .transcript(session.id)

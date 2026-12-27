@@ -9,6 +9,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../auth/scopes.dart';
 import '../wire/errors.dart';
 import '../wire/params.dart';
+import '../wire/session_keys.dart';
 import 'catalog_cron_encode.dart';
 import 'method_table.dart';
 
@@ -175,16 +176,18 @@ Future<Object?> _add(MethodCall call) async {
   final payload = _payload(method, params.object('payload')!);
   final message = payload.message;
   if (message == null) _unsupported(method, 'payload.message is required');
-  final agents = call.runtime.agents;
-  final agentId = params.str('agentId') ?? agents.defaultAgent.id;
-  if (agents.find(agentId) == null) {
-    throw OpenClawError.invalid('unknown agent id "$agentId"');
+  final named = params.str('agentId');
+  final agent = named == null
+      ? call.runtime.agents.defaultAgent
+      : agentCalled(call.runtime, named);
+  if (agent == null) {
+    throw OpenClawError.invalid('unknown agent id "$named"');
   }
   final delivery = params.object('delivery');
   final enabled = params.boolean('enabled') ?? true;
   var job = await call.runtime.cron.create(
     CronDraft(
-      agentId: agentId,
+      agentId: agent.id,
       name: params.requireStr('name'),
       prompt: message,
       schedule: _schedule(method, params.object('schedule')!, null),
@@ -266,7 +269,9 @@ JsonMap _page(List<JsonMap> rows, Params params, {required String listKey}) {
 
 Object? _list(MethodCall call) {
   final params = call.params;
-  final all = call.runtime.cron.jobs(agentId: params.str('agentId'));
+  final all = call.runtime.cron.jobs(
+    agentId: agentFilter(call.runtime, params.str('agentId')),
+  );
   final includeDisabled = params.flag('includeDisabled');
   final enabled =
       params.oneOf('enabled', const ['all', 'enabled', 'disabled']) ??

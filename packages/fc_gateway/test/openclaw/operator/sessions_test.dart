@@ -47,21 +47,21 @@ void main() {
     await lab.phone.newSession(
       title: 'Group',
       source: 'telegram',
-      key: 'agent:main:telegram:group:42',
+      key: 'agent:default:telegram:group:42',
     );
     final list = await wire.call('sessions.list');
     expect(
       keys(list),
       unorderedEquals([
-        'agent:main:app:${app.id}',
-        'agent:main:telegram:group:42',
+        'agent:default:app:${app.id}',
+        'agent:default:telegram:group:42',
       ]),
     );
     expect(list, containsPair('totalCount', 2));
     expect(list, containsPair('limitApplied', 100));
     expect(jsonEncode(list), isNot(contains(lab.phone.home)));
     // The key works everywhere.
-    await say('agent:main:app:${app.id}', 'from outside', id: 'r1');
+    await say('agent:default:app:${app.id}', 'from outside', id: 'r1');
     expect(
       runtime.sessions
           .messages(app.id, const MessageQuery())
@@ -85,8 +85,8 @@ void main() {
     expect({...keys(page), ...keys(rest)}, hasLength(3));
     Future<List<Object?>> found(Map<String, Object?> by) async =>
         keys(await wire.call('sessions.list', by));
-    expect(await found({'pinned': true}), ['agent:main:one']);
-    expect(await found({'search': 'dogs'}), ['agent:main:two']);
+    expect(await found({'pinned': true}), ['agent:default:one']);
+    expect(await found({'search': 'dogs'}), ['agent:default:two']);
     expect(await found({'activeOnly': true}), isEmpty);
     expect(await found({'archived': true}), isEmpty);
     expect(await found({'projectId': 'p'}), isEmpty);
@@ -95,7 +95,7 @@ void main() {
 
   test('sessions.create starts one, with a message if there is one', () async {
     final empty = await wire.call('sessions.create', {'label': 'Lab'});
-    expect(empty['key'], startsWith('agent:main:dashboard:'));
+    expect(empty['key'], startsWith('agent:default:dashboard:'));
     expect(empty['runStarted'], isFalse);
     expect((empty['entry']! as JsonMap)['label'], 'Lab');
     expect(empty['resolved'], contains('thinkingLevels'));
@@ -122,7 +122,7 @@ void main() {
 
   test('sessions.patch changes a conversation or nothing', () async {
     await say('main', 'hello', id: 'r1');
-    final session = lab.phone.runtime.sessions.findByKey('agent:main:main')!;
+    final session = lab.phone.runtime.sessions.findByKey('agent:default:main')!;
     final reply = await wire.call('sessions.patch', {
       'key': 'main',
       'label': 'Renamed',
@@ -131,7 +131,7 @@ void main() {
       'thinkingLevel': 'high',
       'model': 'fake/other-model',
     });
-    expect(reply['key'], 'agent:main:main');
+    expect(reply['key'], 'agent:default:main');
     expect(reply['entry'], containsPair('label', 'Renamed'));
     expect(reply['resolved'], containsPair('model', 'other-model'));
     final changed = lab.phone.runtime.sessions.find(session.id)!;
@@ -160,7 +160,7 @@ void main() {
     expect(
       await why('sessions.patch', {'key': 'main', 'archived': true}),
       'expectedSessionId required for session lifecycle patch: '
-      'agent:main:main',
+      'agent:default:main',
     );
     expect(
       await why('sessions.patch', {'key': 'main', 'fastMode': true}),
@@ -185,7 +185,7 @@ void main() {
     final app = await lab.phone.newSession();
     await lab.phone.submit('hello', sessionId: app.id);
     await wire.event('chat', (p) => p['state'] == 'final');
-    final key = 'agent:main:app:${app.id}';
+    final key = 'agent:default:app:${app.id}';
     final reply = await wire.call('sessions.reset', {'key': key});
     expect(reply['key'], key);
     final next = (reply['entry']! as JsonMap)['sessionId'];
@@ -213,7 +213,7 @@ void main() {
     await say('old', 'hello', id: 'r1');
     expect(await wire.call('sessions.delete', {'key': 'old'}), {
       'ok': true,
-      'key': 'agent:main:old',
+      'key': 'agent:default:old',
       'deleted': true,
       'archived': <Object?>[],
     });
@@ -221,21 +221,21 @@ void main() {
       'sessions.changed',
       (p) => p['reason'] == 'delete',
     );
-    expect(event['sessionKey'], 'agent:main:old');
+    expect(event['sessionKey'], 'agent:default:old');
     expect(
       await wire.call('sessions.delete', {'key': 'old'}),
       containsPair('deleted', false),
     );
     expect(
       await why('sessions.delete', {'key': 'main'}),
-      'Cannot delete the main session (agent:main:main).',
+      'Cannot delete the main session (agent:default:main).',
     );
   });
 
   test('sessions.compact says when there is nothing to do', () async {
     expect(await wire.call('sessions.compact', {'key': 'main'}), {
       'ok': true,
-      'key': 'agent:main:main',
+      'key': 'agent:default:main',
       'compacted': false,
       'reason': 'No chat history to compact.',
     });
@@ -271,7 +271,7 @@ void main() {
 
   test('previews, descriptions, search and lookups', () async {
     await say('main', 'where are the penguins', id: 'r1');
-    final session = lab.phone.runtime.sessions.findByKey('agent:main:main')!;
+    final session = lab.phone.runtime.sessions.findByKey('agent:default:main')!;
     final preview = await wire.call('sessions.preview', {
       'keys': ['main', 'none', 'agent:ghost:main'],
     });
@@ -290,10 +290,14 @@ void main() {
 
     final hits = await wire.call('sessions.search', {'query': 'penguins'});
     final hit = (hits['results']! as List).cast<JsonMap>().first;
-    expect(hit['sessionKey'], 'agent:main:main');
+    expect(hit['sessionKey'], 'agent:default:main');
     expect(hit['messageId'], isA<String>());
 
-    final found = {'ok': true, 'key': 'agent:main:main', 'agentId': 'main'};
+    final found = {
+      'ok': true,
+      'key': 'agent:default:main',
+      'agentId': 'default',
+    };
     expect(await wire.call('sessions.resolve', {'key': 'main'}), found);
     expect(
       await wire.call('sessions.resolve', {'sessionId': session.id}),
@@ -329,7 +333,7 @@ void main() {
     });
     expect(
       await why('sessions.send', {'key': 'none', 'message': 'x'}),
-      'No session found: agent:main:none',
+      'No session found: agent:default:none',
     );
   });
 
@@ -342,7 +346,7 @@ void main() {
       'initialHistory': {'limit': 1},
     });
     expect(reply, containsPair('subscribed', true));
-    expect(reply, containsPair('key', 'agent:main:main'));
+    expect(reply, containsPair('key', 'agent:default:main'));
     expect((reply['approvalReplay']! as JsonMap)['approvals'], isEmpty);
     final history = reply['initialHistory']! as JsonMap;
     expect(history['ok'], isTrue);
@@ -353,10 +357,10 @@ void main() {
     await say('main', 'again', id: 'r2');
     final first = await other.event('session.message');
     expect(first['messageSeq'], 3);
-    expect(first['sessionKey'], 'agent:main:main');
+    expect(first['sessionKey'], 'agent:default:main');
     expect(await other.call('sessions.messages.unsubscribe', {'key': 'main'}), {
       'subscribed': false,
-      'key': 'agent:main:main',
+      'key': 'agent:default:main',
     });
     final before = other.eventsOf('session.message').length;
     await say('main', 'and again', id: 'r3');

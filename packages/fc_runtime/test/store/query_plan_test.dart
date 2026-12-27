@@ -21,7 +21,7 @@ void main() {
     void newSession(String id) => store.sessions.create(
       NewSession(requestId: id, key: 'key-$id'),
       id: id,
-      agentId: 'main',
+      agentId: 'default',
       workspace: '/w',
       principalId: 'owner',
       now: now,
@@ -33,7 +33,7 @@ void main() {
     void admit(String id) => store.admissions.admit(
       PromptSubmission(sessionId: 'a', submissionId: id, text: id),
       id: id,
-      agentId: 'main',
+      agentId: 'default',
       by: Principal.owner,
       epoch: 1,
       now: now,

@@ -113,10 +113,10 @@ final class TestEngine {
   final TestHost host = TestHost();
   final FakeAgents agents = FakeAgents(
     AgentProfile(
-      id: 'main',
+      id: 'default',
       name: 'Nova',
-      home: '/data/agents/main',
-      workspace: '/data/agents/main/workspace',
+      home: '/data/agents/default',
+      workspace: '/data/agents/default/workspace',
       createdAt: DateTime.utc(2027),
       isDefault: true,
     ),

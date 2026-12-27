@@ -16,27 +16,32 @@ void addProfileRoutes(RestContext rest) {
     })
     ..admin('POST', '/api/profiles', (request, _) => _create(rest, request))
     ..on('GET', '/api/profiles/active', (_, _) {
-      return HttpReply.json(const {'active': 'default', 'current': 'default'});
+      final id = rest.runtime.agents.defaultAgent.id;
+      return HttpReply.json({'active': id, 'current': id});
     })
     ..admin('POST', '/api/profiles/active', (request, _) async {
       final body = await RestBody.read(request);
       final agent = rest.agentOfProfile(body.requireString('name'));
       if (!agent.isDefault) {
-        throw const RestError.badRequest(
-          'Choose the default agent in FlutterClaw on the phone.',
-        );
+        await rest.runtime.agents.save(agent.copyWith(isDefault: true));
       }
-      return HttpReply.json(const {'ok': true, 'active': 'default'});
+      return HttpReply.json({'ok': true, 'active': agent.id});
     })
     ..admin('PATCH', '/api/profiles/{name}', (request, args) {
       return _rename(rest, request, _agent(rest, args));
     })
     ..admin('DELETE', '/api/profiles/{name}', (_, args) async {
       final agent = _agent(rest, args);
-      if (agent.isDefault) {
+      final runtime = rest.runtime;
+      if (isRootProfile(runtime, agent.id)) {
         throw const RestError.badRequest('Cannot delete the default profile.');
       }
-      await rest.runtime.agents.delete(agent.id);
+      if (agent.isDefault) {
+        // Hermes goes back to its default profile as well.
+        final root = agentNamed(runtime, rootProfile)!;
+        await runtime.agents.save(root.copyWith(isDefault: true));
+      }
+      await runtime.agents.delete(agent.id);
       return HttpReply.json(const {'ok': true, 'path': ''});
     })
     ..on('GET', '/api/profiles/{name}/soul', (_, args) async {
@@ -110,12 +115,12 @@ Future<HttpReply> _create(RestContext rest, GatewayRequest request) async {
     }
   }
   final name = body.requireString('name').trim().toLowerCase();
-  if (name == defaultProfile || agentNamed(rest.runtime, name) != null) {
+  if (agentNamed(rest.runtime, name) != null) {
     throw RestError.badRequest("Profile '$name' already exists.");
   }
   var source = body.string('clone_from')?.trim() ?? '';
   if (source.isEmpty && (body.boolean('clone_from_default') ?? false)) {
-    source = defaultProfile;
+    source = rootProfile;
   }
   final soul = body.string('soul');
   final model = draftModel(
@@ -135,7 +140,7 @@ Future<HttpReply> _create(RestContext rest, GatewayRequest request) async {
   );
   return HttpReply.json({
     'ok': true,
-    'name': profileName(agent),
+    'name': agent.id,
     'path': '',
     'model_set': model.ref != null,
     'model_error': model.error,
@@ -149,8 +154,8 @@ Future<HttpReply> _create(RestContext rest, GatewayRequest request) async {
 
 bool _isEmptyList(Object? value) => value is List<Object?> && value.isEmpty;
 
-/// Agent ids never change. The default agent has a name apart from its id,
-/// which Hermes treats the same way.
+/// Agent ids never change. The root profile has a name apart from its id, as it
+/// has in Hermes.
 Future<HttpReply> _rename(
   RestContext rest,
   GatewayRequest request,
@@ -158,7 +163,7 @@ Future<HttpReply> _rename(
 ) async {
   final body = await RestBody.read(request);
   final name = body.requireString('new_name').trim();
-  if (!agent.isDefault) {
+  if (!isRootProfile(rest.runtime, agent.id)) {
     throw const RestError.badRequest(
       'The id of an agent cannot be changed. Rename it in FlutterClaw.',
     );
@@ -166,7 +171,7 @@ Future<HttpReply> _rename(
   final saved = await rest.runtime.agents.save(agent.copyWith(name: name));
   return HttpReply.json({
     'ok': true,
-    'name': defaultProfile,
+    'name': agent.id,
     'display_name': saved.name,
     'path': '',
   });

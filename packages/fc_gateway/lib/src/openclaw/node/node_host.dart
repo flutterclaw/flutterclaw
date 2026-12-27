@@ -187,15 +187,12 @@ final class NodeHost implements NodeDirectory {
     final principal = _principals[from.nodeId];
     if (principal == null) return false;
     final runtime = _hub.context.runtime;
-    final parts = ask.sessionKey.split(':');
-    final isFull = parts.length >= 3 && parts.first == 'agent';
-    final agentId = isFull ? parts[1] : runtime.agents.defaultAgent.id;
-    if (runtime.agents.find(agentId) == null) return false;
-    final key = isFull
-        ? ask.sessionKey
-        : ask.sessionKey == SessionKeys.mainKey
-        ? SessionKeys.mainOf(agentId)
-        : 'agent:$agentId:${ask.sessionKey}';
+    final parts = SessionKeys.parse(ask.sessionKey);
+    final agentId = parts == null
+        ? runtime.agents.defaultAgent.id
+        : agentCalled(runtime, parts.agentId)?.id;
+    if (agentId == null) return false;
+    final key = 'agent:$agentId:${parts?.rest ?? ask.sessionKey}';
     final session = await runtime.sessions.ofKey(
       key,
       ifAbsent: NewSession(

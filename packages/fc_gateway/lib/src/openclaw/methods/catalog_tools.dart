@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../auth/scopes.dart';
 import '../wire/errors.dart';
+import '../wire/session_keys.dart';
 import 'method_table.dart';
 
 String _sourceOf(String toolset) =>
@@ -97,10 +98,8 @@ String _agentId(MethodCall call) {
     }
   }
   final id = named ?? keyed ?? call.runtime.agents.defaultAgent.id;
-  if (call.runtime.agents.find(id) == null) {
-    throw OpenClawError.invalid('unknown agent id "$id"');
-  }
-  return id;
+  return agentCalled(call.runtime, id)?.id ??
+      (throw OpenClawError.invalid('unknown agent id "$id"'));
 }
 
 Future<Object?> _invoke(MethodCall call) async {

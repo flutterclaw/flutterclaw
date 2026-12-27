@@ -252,7 +252,7 @@ on iOS, and it offers to run the job on a connected machine instead.
 | `model.fallbacks` | `[]` | Tried in order; empty means never switch |
 | `auxiliary.model` | none | Titles, summaries and reviews; none uses the agent's model |
 | `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled` |
-| `agent.default` | `main` | Default agent |
+| `agent.default` | `default` | Default agent. Ids are permanent; the first agent is called `default` |
 | `agent.max_turns` | 60 | Model calls per turn |
 | `agent.unattended_max_turns` | 30 | The same for jobs and subagents |
 | `approvals.mode` | `manual` | `manual`, `smart` or `off` |

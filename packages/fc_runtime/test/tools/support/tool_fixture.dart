@@ -99,9 +99,9 @@ final class ToolFixture {
       ..config = LocalConfig(kernel)
       ..agents = FakeAgents([
         AgentProfile(
-          id: 'main',
+          id: 'default',
           name: 'Main',
-          home: '${kernel.home}/agents/main',
+          home: '${kernel.home}/agents/default',
           workspace: workspace,
           createdAt: clock.now(),
           isDefault: true,
@@ -129,7 +129,8 @@ final class ToolFixture {
     final directory = Directory.systemTemp.createTempSync('fc_tools_');
     addTearDown(() => directory.deleteSync(recursive: true));
     Directory('${directory.path}/work').createSync();
-    Directory('${directory.path}/home/agents/main').createSync(recursive: true);
+    Directory('${directory.path}/home/agents/default')
+        .createSync(recursive: true);
     final fixture = ToolFixture._(
       Directory(directory.resolveSymbolicLinksSync()),
       host: host ?? FakeHost(),
@@ -157,10 +158,10 @@ final class ToolFixture {
 
   String get workspace => '${directory.path}/work';
 
-  AgentProfile get agent => kernel.agents.find('main')!;
+  AgentProfile get agent => kernel.agents.find('default')!;
 
   set agent(AgentProfile profile) =>
-      (kernel.agents as FakeAgents).profiles['main'] = profile;
+      (kernel.agents as FakeAgents).profiles['default'] = profile;
 
   File file(String path) => File('$workspace/$path');
 
@@ -186,7 +187,7 @@ final class ToolFixture {
       .create(
         NewSession(
           requestId: 'r${++_sessions}',
-          agentId: 'main',
+          agentId: 'default',
           source: source,
           toolsets: toolsets,
           chatId: chatId,
@@ -195,7 +196,7 @@ final class ToolFixture {
           parentId: parentId,
         ),
         id: id ?? 's$_sessions',
-        agentId: 'main',
+        agentId: 'default',
         workspace: workspace,
         principalId: 'owner',
         now: kernel.now,
@@ -258,7 +259,7 @@ final class ToolFixture {
     return tools.execute(
       match,
       ToolContext(
-        agentId: 'main',
+        agentId: 'default',
         sessionId: options.sessionId,
         turnId: options.turnId,
         callId: id,

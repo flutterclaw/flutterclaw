@@ -129,14 +129,14 @@ final class ApiServerModule implements GatewayModule {
     );
   }
 
-  /// Hermes calls its own profile `default`, and `hermes peer` assumes one
-  /// called `hermes`: both are the default agent.
+  /// `hermes peer` assumes a profile called `hermes` when nobody names one.
   AgentProfile? _agentOf(String? profile) {
     final agents = _context.runtime.agents;
-    if (profile == null || profile == 'default' || profile == 'hermes') {
-      return agents.defaultAgent;
-    }
-    return agents.find(profile);
+    return switch (profile) {
+      null => agents.defaultAgent,
+      'default' || 'hermes' => agents.find(profile) ?? agents.defaultAgent,
+      _ => agents.find(profile),
+    };
   }
 
   @override

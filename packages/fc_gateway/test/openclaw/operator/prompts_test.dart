@@ -41,7 +41,7 @@ void main() {
       final request = asked['request']! as JsonMap;
       expect(asked['approvalKind'], 'exec');
       expect(request['command'], contains('Ann'));
-      expect(request['sessionKey'], 'agent:main:main');
+      expect(request['sessionKey'], 'agent:default:main');
       expect(request['runId'], 'r1');
       expect(request['allowedDecisions'], containsAll(['allow-once', 'deny']));
       final waiting = await wire.event(
@@ -191,7 +191,7 @@ void main() {
       final record = await ask();
       final id = record['id'];
       expect(record['status'], 'pending');
-      expect(record['sessionKey'], 'agent:main:main');
+      expect(record['sessionKey'], 'agent:default:main');
       expect(record['questions'], [
         {
           'questionId': 'q1',

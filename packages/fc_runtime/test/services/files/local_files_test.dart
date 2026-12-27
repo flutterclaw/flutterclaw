@@ -16,21 +16,21 @@ void main() {
   });
 
   Future<List<String>> names([String path = '']) async => [
-    for (final entry in await f.files.list('main', path)) entry.path,
+    for (final entry in await f.files.list('default', path)) entry.path,
   ];
 
   test('writes, reads, lists', () async {
-    await f.files.write('main', 'notes/a.txt', utf8.encode('hello'));
-    await f.files.write('main', 'B.txt', utf8.encode('b'));
-    await f.files.createDirectory('main', 'zoo');
+    await f.files.write('default', 'notes/a.txt', utf8.encode('hello'));
+    await f.files.write('default', 'B.txt', utf8.encode('b'));
+    await f.files.createDirectory('default', 'zoo');
     expect(await names(), ['notes', 'zoo', 'B.txt']);
     expect(await names('notes'), ['notes/a.txt']);
-    final entry = (await f.files.list('main', 'notes')).single;
+    final entry = (await f.files.list('default', 'notes')).single;
     expect(entry.bytes, 5);
     expect(entry.isDirectory, isFalse);
-    expect(utf8.decode(await f.files.read('main', 'notes/a.txt')), 'hello');
+    expect(utf8.decode(await f.files.read('default', 'notes/a.txt')), 'hello');
     expect(
-      utf8.decode(await f.files.read('main', 'notes/a.txt', maxBytes: 2)),
+      utf8.decode(await f.files.read('default', 'notes/a.txt', maxBytes: 2)),
       'he',
     );
   });
@@ -45,17 +45,17 @@ void main() {
       'a/../../agent.json',
     ]) {
       expect(
-        () => f.files.read('main', path),
+        () => f.files.read('default', path),
         throwsA(isA<RuntimeRefusal>()),
         reason: path,
       );
       expect(
-        () => f.files.write('main', path, [1]),
+        () => f.files.write('default', path, [1]),
         throwsA(isA<RuntimeRefusal>()),
         reason: path,
       );
       expect(
-        () => f.files.delete('main', path),
+        () => f.files.delete('default', path),
         throwsA(isA<RuntimeRefusal>()),
         reason: path,
       );
@@ -68,7 +68,7 @@ void main() {
     final outside = Directory('${f.home}/outside')..createSync();
     File('${outside.path}/x').writeAsStringSync('x');
     Link('$root/link').createSync(outside.path);
-    await f.files.delete('main', 'link');
+    await f.files.delete('default', 'link');
     expect(File('${outside.path}/x').existsSync(), isTrue);
     expect(
       FileSystemEntity.typeSync('$root/link', followLinks: false),
@@ -77,10 +77,10 @@ void main() {
   });
 
   test('deleted files stay in the trash for 30 days', () async {
-    await f.files.write('main', 'a.txt', utf8.encode('one'));
-    await f.files.delete('main', 'a.txt');
-    await f.files.write('main', 'a.txt', utf8.encode('two'));
-    await f.files.delete('main', 'a.txt');
+    await f.files.write('default', 'a.txt', utf8.encode('one'));
+    await f.files.delete('default', 'a.txt');
+    await f.files.write('default', 'a.txt', utf8.encode('two'));
+    await f.files.delete('default', 'a.txt');
     expect(await names(), isEmpty);
     int trashed() =>
         Directory('$root/.trash')
@@ -102,8 +102,8 @@ void main() {
     Link('$workspace/.trash').createSync(outside.path);
     f.files.purgeTrash();
     expect(old.existsSync(), isTrue);
-    await f.files.write('main', 'a.txt', [1]);
-    await f.files.delete('main', 'a.txt');
+    await f.files.write('default', 'a.txt', [1]);
+    await f.files.delete('default', 'a.txt');
     expect(outside.listSync(), hasLength(1));
     expect(
       Directory('$workspace/.trash').listSync().single.path,
@@ -112,20 +112,20 @@ void main() {
   });
 
   test('moves without overwriting', () async {
-    await f.files.write('main', 'a.txt', utf8.encode('a'));
-    await f.files.write('main', 'b.txt', utf8.encode('b'));
+    await f.files.write('default', 'a.txt', utf8.encode('a'));
+    await f.files.write('default', 'b.txt', utf8.encode('b'));
     expect(
-      () => f.files.move('main', 'a.txt', 'b.txt'),
+      () => f.files.move('default', 'a.txt', 'b.txt'),
       refusedWith(RefusalReason.invalidParams),
     );
-    await f.files.move('main', 'a.txt', 'new/c.txt');
+    await f.files.move('default', 'a.txt', 'new/c.txt');
     expect(await names('new'), ['new/c.txt']);
     expect(
-      () => f.files.move('main', 'new', 'new/inside'),
+      () => f.files.move('default', 'new', 'new/inside'),
       refusedWith(RefusalReason.invalidParams),
     );
     expect(
-      () => f.files.move('main', 'gone', 'x'),
+      () => f.files.move('default', 'gone', 'x'),
       refusedWith(RefusalReason.notFound),
     );
   });
@@ -133,7 +133,7 @@ void main() {
   test('the workspace itself stays', () {
     for (final path in ['', '.', '/', '..', 'x/..']) {
       expect(
-        () => f.files.delete('main', path),
+        () => f.files.delete('default', path),
         throwsA(isA<RuntimeRefusal>()),
         reason: path,
       );

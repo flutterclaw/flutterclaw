@@ -2,25 +2,21 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
-/// Name of an agent on the wire, where agents are called profiles. The default
-/// one is `default`, whatever its id.
-String profileName(AgentProfile agent) =>
-    agent.isDefault ? defaultProfile : agent.id;
-
-const String defaultProfile = 'default';
+/// The profile every Hermes has, cannot lose, and calls its default one. Agents
+/// are called profiles on the wire, by their id, and the first agent of a phone
+/// has this id. Which agent answers when nobody names one is something else:
+/// Hermes calls that the active profile.
+const String rootProfile = 'default';
 
 /// The agent behind a profile name. Null when there is none.
 AgentProfile? agentNamed(ClawRuntime runtime, String name) =>
-    name == defaultProfile
-    ? runtime.agents.defaultAgent
-    : runtime.agents.find(name);
+    runtime.agents.find(name) ??
+    // The first agent can be deleted on the phone, and clients do not know that.
+    (name == rootProfile ? runtime.agents.defaultAgent : null);
 
-/// Name of the agent of [agentId], which may have been deleted meanwhile.
-String profileNameOf(ClawRuntime runtime, String agentId) =>
-    switch (runtime.agents.find(agentId)) {
-      final AgentProfile agent => profileName(agent),
-      null => agentId,
-    };
+/// Whether clients should take the agent for the root profile.
+bool isRootProfile(ClawRuntime runtime, String agentId) =>
+    agentNamed(runtime, rootProfile)?.id == agentId;
 
 /// Hermes sends instants as floating-point epoch seconds.
 double? epochOrNull(DateTime? moment) => moment?.epochSeconds;

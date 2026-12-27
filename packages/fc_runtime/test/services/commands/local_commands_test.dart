@@ -341,7 +341,7 @@ void main() {
     ApprovalPrompt prompt(String id) => ApprovalPrompt(
       id: id,
       sessionId: session.id,
-      agentId: 'main',
+      agentId: 'default',
       generation: 1,
       createdAt: f.clock.now(),
       toolName: 'shell',
@@ -365,7 +365,7 @@ void main() {
 
   group('skills', () {
     test('become prompts with their instructions', () async {
-      await f.skills.write('main', 'tea', skillText('tea'));
+      await f.skills.write('default', 'tea', skillText('tea'));
       final outcome = await run('/tea for two') as CommandPrompt;
       expect(outcome.text, startsWith('[IMPORTANT: The user has invoked'));
       expect(outcome.text, contains('Do it.'));
@@ -375,7 +375,7 @@ void main() {
     });
 
     test('that are off or shadowed do not run', () async {
-      await f.skills.write('main', 'status', skillText('status'));
+      await f.skills.write('default', 'status', skillText('status'));
       expect(await reply('/status'), contains('Agent:'));
       await reply('/skills disable daily-brief');
       expect(await error('/daily-brief'), contains('turned off'));
@@ -442,7 +442,7 @@ void main() {
       final chat = await f.sessions.create(
         NewSession(
           requestId: 'telegram:$id',
-          key: 'agent:main:telegram:direct:${chatId ?? id}',
+          key: 'agent:default:telegram:direct:${chatId ?? id}',
           source: 'telegram',
           chatId: chatId ?? id,
           chatType: 'direct',
@@ -523,10 +523,10 @@ void main() {
     expect(await reply('/usage', by: _contact), isNot(contains('30 days')));
     expect(await reply('/tools'), contains('files: read_file, write_file'));
     expect(await reply('/version'), 'FlutterClaw 2.0.0');
-    expect(await reply('/profile'), contains('main'));
+    expect(await reply('/profile'), contains('default'));
     expect(await reply('/whoami', by: _contact), contains('contact'));
     expect(await reply('/agents'), 'Nothing is running.');
-    await f.memory.replaceAll('main', AgentDocument.user, ['Is called Ana']);
+    await f.memory.replaceAll('default', AgentDocument.user, ['Is called Ana']);
     expect(await reply('/memory'), contains('- Is called Ana'));
     expect(await reply('/help'), contains('/daily-brief'));
     expect(await reply('/help compact'), startsWith('/compress'));

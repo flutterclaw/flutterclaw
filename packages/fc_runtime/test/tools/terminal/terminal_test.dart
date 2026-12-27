@@ -137,7 +137,7 @@ void main() {
   group('commands', () {
     test('that destroy everything never run, whatever the mode', () async {
       fixture.agent = AgentProfile(
-        id: 'main',
+        id: 'default',
         name: 'Main',
         home: fixture.agent.home,
         workspace: fixture.workspace,

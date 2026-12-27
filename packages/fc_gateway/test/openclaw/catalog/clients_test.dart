@@ -21,18 +21,22 @@ const List<(String, Object?, List<String>)> _recorded = [
   ),
   ('agents.list', {'includeSessionPlacement': true}, ['defaultId', 'agents']),
   ('agents.list', {'nope': 1}, ['mainKey', 'scope']),
-  ('agents.files.list', {'agentId': 'main'}, ['agentId', 'files']),
-  ('agent.identity.get', {'agentId': 'main'}, ['name', 'avatar']),
+  ('agents.files.list', {'agentId': 'default'}, ['agentId', 'files']),
+  ('agent.identity.get', {'agentId': 'default'}, ['name', 'avatar']),
   ('models.list', {'view': 'default', 'includeDetails': true}, ['models']),
   (
     'models.list',
-    {'agentId': 'main', 'sessionKey': 'agent:main:main', 'view': 'configured'},
+    {
+      'agentId': 'default',
+      'sessionKey': 'agent:default:main',
+      'view': 'configured',
+    },
     ['models'],
   ),
   ('models.list', {'view': 'all'}, ['models']),
   (
     'models.authStatus',
-    {'agentId': 'main', 'refreshUsage': true},
+    {'agentId': 'default', 'refreshUsage': true},
     ['ts', 'providers'],
   ),
   ('config.get', <String, Object?>{}, ['config', 'hash', 'raw', 'valid']),
@@ -40,7 +44,7 @@ const List<(String, Object?, List<String>)> _recorded = [
   (
     'cron.list',
     {
-      'agentId': 'main',
+      'agentId': 'default',
       'compact': true,
       'enabled': 'all',
       'includeDeliveryPreviews': false,
@@ -63,13 +67,13 @@ const List<(String, Object?, List<String>)> _recorded = [
   ('cron.runs', <String, Object?>{}, ['entries', 'total']),
   (
     'commands.list',
-    {'agentId': 'main', 'includeArgs': false, 'scope': 'text'},
+    {'agentId': 'default', 'includeArgs': false, 'scope': 'text'},
     ['commands'],
   ),
   ('tools.catalog', <String, Object?>{}, ['agentId', 'groups']),
   (
     'tools.effective',
-    {'agentId': 'main', 'sessionKey': 'agent:main:main'},
+    {'agentId': 'default', 'sessionKey': 'agent:default:main'},
     ['agentId', 'groups'],
   ),
   ('skills.status', <String, Object?>{}, ['skills', 'agentId']),
@@ -80,7 +84,7 @@ const List<(String, Object?, List<String>)> _recorded = [
   ('voicewake.routing.get', <String, Object?>{}, ['config']),
   ('tts.status', <String, Object?>{}, ['enabled', 'providerStates']),
   ('talk.config', <String, Object?>{}, ['config']),
-  ('talk.catalog', {'sessionKey': 'agent:main:main'}, ['modes', 'speech']),
+  ('talk.catalog', {'sessionKey': 'agent:default:main'}, ['modes', 'speech']),
   (
     'users.prefs.get',
     {
@@ -112,11 +116,14 @@ void main() {
       await wire.call(method, params);
     }
     await wire.call('agents.files.set', {
-      'agentId': 'main',
+      'agentId': 'default',
       'name': 'SOUL.md',
       'content': 'Be kind.',
     });
-    await wire.call('agents.files.get', {'agentId': 'main', 'name': 'SOUL.md'});
+    await wire.call('agents.files.get', {
+      'agentId': 'default',
+      'name': 'SOUL.md',
+    });
     final home = lab.phone.runtime.identity.home;
     final agent = lab.phone.runtime.agents.defaultAgent;
     for (final frame in wire.frames) {
@@ -137,7 +144,7 @@ void main() {
       ('cron.remove', {'id': 'nope'}),
       ('cron.list', {'limit': 'many'}),
       ('agents.create', <String, Object?>{}),
-      ('agents.files.get', {'agentId': 'main', 'name': '../secret'}),
+      ('agents.files.get', {'agentId': 'default', 'name': '../secret'}),
       ('agents.delete', {'agentId': 'nobody'}),
       ('tools.effective', <String, Object?>{}),
       ('voicewake.set', {'triggers': 'hello'}),

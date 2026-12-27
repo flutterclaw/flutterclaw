@@ -3,7 +3,6 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../server/request.dart';
 import '../encode/message_rows.dart';
-import '../encode/names.dart';
 import '../encode/session_rows.dart';
 import 'rest_context.dart';
 import 'rest_error.dart';
@@ -46,7 +45,7 @@ void addSessionRoutes(RestContext rest) {
       }
       return HttpReply.json({
         'session_id': session.id,
-        'profile': rowProfile(rest.runtime, session),
+        'profile': session.agentId,
         'message': messageRow(message),
       });
     })
@@ -57,11 +56,7 @@ void addSessionRoutes(RestContext rest) {
       final body = await RestBody.read(request);
       final agent = rest.agentOfProfile(body.string('profile'));
       // Every session has its agent from the start.
-      return HttpReply.json({
-        'ok': true,
-        'stamped': 0,
-        'profile': profileName(agent),
-      });
+      return HttpReply.json({'ok': true, 'stamped': 0, 'profile': agent.id});
     })
     ..on('PATCH', '/api/sessions/{id}', (request, args) {
       return _change(rest, request, args['id']!);
@@ -120,7 +115,7 @@ HttpReply _messages(
   );
   return conditionalJson(request, {
     'session_id': resolved,
-    'profile': rowProfile(rest.runtime, found),
+    'profile': found.agentId,
     'messages': [for (final message in page.messages) messageRow(message)],
     'pagination': {
       'limit': limit,
@@ -170,7 +165,7 @@ HttpReply _timeline(
   final hasMore = total > entries.length;
   return HttpReply.json({
     'session_id': session.id,
-    'profile': rowProfile(rest.runtime, session),
+    'profile': session.agentId,
     'entries': entries,
     'pagination': {
       'limit': limit,

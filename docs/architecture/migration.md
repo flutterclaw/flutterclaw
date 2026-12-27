@@ -32,7 +32,7 @@ itself.
 
 | Version 1 | Version 2 |
 |---|---|
-| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `main`, because it answered in the channels. The others get an id made from their name |
+| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
@@ -42,7 +42,7 @@ itself.
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Conversations before a reset | Ended sessions that lead to the present one |
-| Session key `telegram:123` | `agent:main:telegram:direct:123`, or `group` when the chat id is one |
+| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one |
 | Images and documents inside messages | `media/` |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |

@@ -12,7 +12,7 @@ void main() {
   setUp(() async {
     rest = await Rest.open();
     await rest.phone.runtime.files.write(
-      'main',
+      'default',
       'notes/todo.md',
       utf8.encode('# Tea\n'),
     );

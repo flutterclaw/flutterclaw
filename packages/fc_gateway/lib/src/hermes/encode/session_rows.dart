@@ -49,7 +49,7 @@ JsonMap sessionListRow(
 /// value it has in an untouched row, because clients read some of it.
 JsonMap sessionRow(ClawRuntime runtime, SessionRecord session) {
   final agent = runtime.agents.find(session.agentId);
-  final profile = profileNameOf(runtime, session.agentId);
+  final profile = session.agentId;
   final model = modelOfSession(runtime, session);
   final usage = session.usage;
   return {
@@ -102,7 +102,7 @@ JsonMap sessionRow(ClawRuntime runtime, SessionRecord session) {
     'unread': session.isUnread,
     'is_active': session.isRunning,
     'profile': profile,
-    'is_default_profile': profile == defaultProfile,
+    'is_default_profile': isRootProfile(runtime, profile),
     if (session.rootId case final root? when root != session.id)
       '_lineage_root_id': root,
   };

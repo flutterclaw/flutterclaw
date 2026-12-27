@@ -1,3 +1,5 @@
+import 'package:fc_runtime/fc_runtime.dart';
+
 /// Session keys of the OpenClaw protocol: `agent:<agent>:<rest>`.
 abstract final class SessionKeys {
   static const String mainKey = 'main';
@@ -12,3 +14,13 @@ abstract final class SessionKeys {
     return (agentId: key.substring(6, end), rest: key.substring(end + 1));
   }
 }
+
+/// The agent with this id. The first agent of an OpenClaw is called `main`, and
+/// clients that do not know better ask for it: they get the default one.
+AgentProfile? agentCalled(ClawRuntime runtime, String id) =>
+    runtime.agents.find(id) ??
+    (id == 'main' ? runtime.agents.defaultAgent : null);
+
+/// The id to look for when a client wants the sessions or jobs of an agent.
+String? agentFilter(ClawRuntime runtime, String? id) =>
+    id == null ? null : agentCalled(runtime, id)?.id ?? id;

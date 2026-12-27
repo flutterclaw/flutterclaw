@@ -173,7 +173,7 @@ void main() {
   test('a skill is a command, and the chat shows what was typed', () async {
     final runtime = phone.runtime;
     await runtime.skills.write(
-      'main',
+      'default',
       'tea-time',
       '---\nname: tea-time\ndescription: Make tea.\n---\nBoil water first.',
     );
@@ -182,7 +182,7 @@ void main() {
     await phone.ask('Hi');
     expect(
       runtime.commands
-          .commandsFor(Principal.owner, agentId: 'main')
+          .commandsFor(Principal.owner, agentId: 'default')
           .map((command) => command.name),
       contains('tea-time'),
     );

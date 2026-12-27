@@ -110,7 +110,7 @@ const JsonMap configSchema = {
           'type': 'string',
           'title': 'Default agent',
           'description': 'Id of the agent that answers when none is named.',
-          'default': 'main',
+          'default': 'default',
         },
         'max_turns': {
           'type': 'integer',

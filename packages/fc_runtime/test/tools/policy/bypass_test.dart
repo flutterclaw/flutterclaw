@@ -226,7 +226,7 @@ void main() {
   group('the second model', () {
     setUp(() {
       fixture.agent = AgentProfile(
-        id: 'main',
+        id: 'default',
         name: 'Main',
         home: fixture.agent.home,
         workspace: fixture.workspace,

@@ -13,7 +13,7 @@ void main() {
     store.sessions.create(
       const NewSession(requestId: 'a'),
       id: 'a',
-      agentId: 'main',
+      agentId: 'default',
       workspace: '/w',
       principalId: 'owner',
       now: _t0,

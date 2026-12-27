@@ -1,7 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
-import 'names.dart';
 import 'session_rows.dart';
 
 /// Name of a change in `session.mutate`.
@@ -105,10 +104,7 @@ String executionState(ClawRuntime runtime, SessionRecord session) {
 /// The state of a session in the answers of `session.interrupt` and
 /// `prompt.resume_queue`.
 JsonMap sessionHandle(ClawRuntime runtime, SessionRecord session) => {
-  'ref': {
-    'profile_id': profileNameOf(runtime, session.agentId),
-    'session_id': session.id,
-  },
+  'ref': {'profile_id': session.agentId, 'session_id': session.id},
   'instance_id': runtime.identity.instanceId,
   'authority_epoch': runtime.identity.authorityEpoch,
   'revision': session.revision,

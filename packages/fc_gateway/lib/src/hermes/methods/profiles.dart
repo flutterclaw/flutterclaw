@@ -128,7 +128,7 @@ Future<JsonMap> _describe(HermesCall call, AgentProfile agent) async {
   final runtime = call.runtime;
   final model = runtime.models.modelOf(agent);
   return {
-    'name': profileName(agent),
+    'name': agent.id,
     'description': agent.description,
     'soul': await runtime.agents.readDocument(agent.id, AgentDocument.soul),
     'model': {'provider': model?.provider ?? '', 'default': model?.model ?? ''},

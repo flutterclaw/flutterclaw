@@ -41,7 +41,7 @@ void main() {
       });
       expect(changed.isError, isFalse, reason: changed.text);
       final text = fixture.kernel.memory
-          .entries('main', AgentDocument.user)
+          .entries('default', AgentDocument.user)
           .join('\n');
       expect(text, contains('Likes coffee'));
       expect(text, isNot(contains('Madrid')));
@@ -58,7 +58,7 @@ void main() {
       expect(result.isError, isTrue);
       expect(result.wasExecuted, isFalse);
       final text = fixture.kernel.memory
-          .entries('main', AgentDocument.memory)
+          .entries('default', AgentDocument.memory)
           .join('\n');
       expect(text, isNot(contains('New')));
     });

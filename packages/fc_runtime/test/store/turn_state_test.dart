@@ -26,7 +26,7 @@ void main() {
       source: parentId == null ? SessionSource.app : SessionSource.subagent,
     ),
     id: id,
-    agentId: 'main',
+    agentId: 'default',
     workspace: '/w',
     principalId: 'owner',
     now: _t0,
@@ -36,7 +36,7 @@ void main() {
       store.admissions.admit(
         PromptSubmission(sessionId: session, submissionId: id, text: id),
         id: id,
-        agentId: 'main',
+        agentId: 'default',
         by: by,
         epoch: 1,
         now: _t0,

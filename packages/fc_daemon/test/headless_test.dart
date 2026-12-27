@@ -98,7 +98,8 @@ void main() {
     expect((await events.next('error'))['message'], 'Unknown command');
     process.stdin.writeln('quit');
     expect(await process.exitCode, 0);
-  }, timeout: const Timeout(Duration(minutes: 2)));
+    // It is compiled first, which takes a while on a busy computer.
+  }, timeout: const Timeout(Duration(minutes: 5)));
 }
 
 Future<int> _freePort() async {

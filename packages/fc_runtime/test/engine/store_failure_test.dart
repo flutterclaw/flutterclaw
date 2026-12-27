@@ -139,11 +139,11 @@ void main() {
         engine.subagents.spawn(
           const [SubagentTask(goal: 'Find it')],
           ToolContext(
-            agentId: 'main',
+            agentId: 'default',
             sessionId: sessionId,
             turnId: 'turn',
             principal: Principal.owner,
-            workspace: '/data/agents/main/workspace',
+            workspace: '/data/agents/default/workspace',
             cancel: CancelToken(),
           ),
         );

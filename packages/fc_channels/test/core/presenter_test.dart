@@ -334,7 +334,7 @@ void main() {
     await bench.sent(1);
     final typed = bench.channel.typingCount;
     final session = bench.phone.runtime.sessions.findByKey(
-      'agent:main:telegram:direct:ana',
+      'agent:default:telegram:direct:ana',
     )!;
     bench.phone.model.says('One two three four.', chunk: 3, pause: _pause);
     await bench.phone.ask('Privately', sessionId: session.id);

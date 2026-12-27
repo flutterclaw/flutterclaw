@@ -124,7 +124,7 @@ final class FakeSessions implements SessionService {
       (cursor) => SessionMutated(
         cursor: cursor,
         at: kernel.now,
-        agentId: 'main',
+        agentId: 'default',
         sessionId: id,
         receipt: receipt,
         session: session,
@@ -183,7 +183,7 @@ final class FakePrompts implements PromptService {
     final admission = kernel.store.admissions.admit(
       prompt,
       id: 'a${kernel.identity.authorityEpoch}-${_ids.length + 1}',
-      agentId: find(prompt.sessionId)?.agentId ?? 'main',
+      agentId: find(prompt.sessionId)?.agentId ?? 'default',
       by: by,
       epoch: kernel.identity.authorityEpoch,
       now: kernel.now,

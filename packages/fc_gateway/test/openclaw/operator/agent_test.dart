@@ -33,8 +33,8 @@ void main() {
       final first = await wire.ask('agent', run('a1'));
       expect(first['payload'], {
         'runId': 'a1',
-        'sessionKey': 'agent:main:main',
-        'agentId': 'main',
+        'sessionKey': 'agent:default:main',
+        'agentId': 'default',
         'status': 'accepted',
         'acceptedAt': isA<int>(),
       });
@@ -59,7 +59,7 @@ void main() {
       final first = await wire.ask(
         'agent',
         run('a1', {
-          'sessionKey': 'agent:main:job',
+          'sessionKey': 'agent:default:job',
           'model': 'fake/other',
           'extraSystemPrompt': 'Speak like a pirate.',
           'timeout': 600,
@@ -70,7 +70,10 @@ void main() {
       final request = model.requests.first;
       expect(request.models.first, const ModelRef('fake', 'other'));
       expect(request.messages.map((m) => m.text).join(), contains('pirate'));
-      expect(lab.phone.runtime.sessions.findByKey('agent:main:job'), isNotNull);
+      expect(
+        lab.phone.runtime.sessions.findByKey('agent:default:job'),
+        isNotNull,
+      );
       final error = await wire.refusal('agent', run('a2', {'cwd': '/'}));
       expect(error['message'], 'cwd is not supported');
     });

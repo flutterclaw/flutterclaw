@@ -221,7 +221,7 @@ void main() {
       ApprovalPrompt(
         id: 'p',
         sessionId: 's',
-        agentId: 'main',
+        agentId: 'default',
         generation: 1,
         createdAt: DateTime.utc(2027),
         toolName: 'terminal',
@@ -240,7 +240,7 @@ void main() {
       ApprovalPrompt(
         id: 'p',
         sessionId: 's',
-        agentId: 'main',
+        agentId: 'default',
         generation: 1,
         createdAt: DateTime.utc(2027),
         toolName: 'terminal',

@@ -2,7 +2,6 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../server/request.dart';
-import '../encode/names.dart';
 import 'rest_context.dart';
 import 'rest_input.dart';
 
@@ -53,7 +52,7 @@ HttpReply _status(RestContext rest, GatewayRequest request) {
   return HttpReply.json({
     ...body,
     'install_id': runtime.identity.installId,
-    'profiles': [for (final agent in agents) profileName(agent)],
+    'profiles': [for (final agent in agents) agent.id],
     'parked_profiles': <String>[],
     'gateway_mode': agents.length > 1 ? 'multiplex' : 'single',
     'active_agents': running,

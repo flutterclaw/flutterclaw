@@ -24,7 +24,7 @@ void main() {
   test('the agents, their models and documents', () async {
     final agents = runtime.agents.all;
     expect(agents.map((agent) => agent.id), [
-      'main',
+      'default',
       'chef-nono',
       'chef-nono-2',
     ]);
@@ -43,12 +43,15 @@ void main() {
     expect(noticesOf(report, MigrationNoticeKind.modelUnknown).single.values, {
       'agent': 'chef-nono-2',
     });
-    final soul = await runtime.agents.readDocument('main', AgentDocument.soul);
+    final soul = await runtime.agents.readDocument(
+      'default',
+      AgentDocument.soul,
+    );
     expect(soul, contains('I am Luna and I am calm.'));
     expect(soul, contains('Born on a boat.'));
     expect(soul, isNot(contains('GLM')));
     expect(
-      await runtime.agents.readDocument('main', AgentDocument.instructions),
+      await runtime.agents.readDocument('default', AgentDocument.instructions),
       contains('The printer is called Bob.'),
     );
     expect(
@@ -58,16 +61,16 @@ void main() {
   });
 
   test('memory in entries, and what does not fit', () async {
-    expect(runtime.memory.entries('main', AgentDocument.user), [
+    expect(runtime.memory.entries('default', AgentDocument.user), [
       'Name: Sam',
       'Food: No nuts',
       'Food: Likes soup\n  - tomato most of all',
     ]);
-    final kept = runtime.memory.entries('main', AgentDocument.memory);
+    final kept = runtime.memory.entries('default', AgentDocument.memory);
     expect(kept.first, startsWith('Fact number 0 '));
     final over = noticesOf(report, MigrationNoticeKind.memoryOverLimit).single;
     expect(over.values['count'], 60 - kept.length);
-    final daily = '${phone.home}/agents/main/memories/daily';
+    final daily = '${phone.home}/agents/default/memories/daily';
     expect(phone.newFiles, contains('$daily/${over.values['file']}'));
     expect(phone.newFiles, contains('Fact number 59 '));
     expect(phone.newFiles, contains('$daily/2026-12-01.md'));
@@ -76,26 +79,26 @@ void main() {
   });
 
   test('files and skills', () async {
-    final files = await runtime.files.list('main', '');
+    final files = await runtime.files.list('default', '');
     expect(
       files.map((file) => file.name),
       unorderedEquals(['AGENTS.md', 'notes']),
     );
     expect(
-      utf8.decode(await runtime.files.read('main', 'notes/list.txt')),
+      utf8.decode(await runtime.files.read('default', 'notes/list.txt')),
       'eggs',
     );
     final tea = runtime.skills
-        .installed('main')
+        .installed('default')
         .singleWhere((skill) => skill.name == 'tea');
     expect(tea.description, 'Make tea');
     expect(
-      await runtime.skills.read('main', 'tea', file: 'data/kinds.txt'),
+      await runtime.skills.read('default', 'tea', file: 'data/kinds.txt'),
       'green',
     );
     expect(report.counts.skills, 2);
     expect(
-      runtime.skills.installed('main').map((skill) => skill.name),
+      runtime.skills.installed('default').map((skill) => skill.name),
       contains('broken'),
     );
   });
@@ -156,12 +159,12 @@ void main() {
     final garden = chat('With roses?');
     expect(garden.title, 'Garden plan');
     expect(garden.model, const ModelRef('192-168-1-20', 'qwen3'));
-    expect(garden.agentId, 'main');
+    expect(garden.agentId, 'default');
     expect(chat('A soup').agentId, 'chef-nono');
     expect(chat('Found').parentId, garden.id);
     expect(chat('Good morning').source, SessionSource.cron);
-    expect(chat('From Telegram').key, 'agent:main:telegram:direct:100');
-    expect(chat('In a Slack channel').key, 'agent:main:slack:group:C1');
+    expect(chat('From Telegram').key, 'agent:default:telegram:direct:100');
+    expect(chat('In a Slack channel').key, 'agent:default:slack:group:C1');
     expect(report.counts.chats, 7);
     expect(report.counts.messages, 10);
   });
@@ -203,7 +206,7 @@ void main() {
     expect(jobs['job-7']!.state, CronJobState.paused);
     expect(jobs['job-1']!.runCount, 12);
     expect(jobs['job-1']!.lastSessionId, isNotNull);
-    final heartbeat = jobs['main-heartbeat']!;
+    final heartbeat = jobs['default-heartbeat']!;
     expect(heartbeat.prompt, '- Check the washing machine');
     expect(heartbeat.state, CronJobState.paused);
     expect((heartbeat.schedule as RunEvery).interval.inMinutes, 45);

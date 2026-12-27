@@ -11,6 +11,7 @@ import '../wire/hub.dart';
 import '../wire/params.dart';
 import '../wire/run_relay.dart';
 import '../wire/session_book.dart';
+import '../wire/session_keys.dart';
 import 'chat_history.dart';
 import 'method_table.dart';
 
@@ -61,7 +62,7 @@ final class _SessionReads {
       _maxLimit,
     );
     final offset = params.integer('offset', min: 0) ?? 0;
-    final agentId = params.str('agentId', min: 1);
+    final agentId = agentFilter(_runtime, params.str('agentId', min: 1));
     final filter = _filterOf(params);
     final query = _queryOf(params, agentId: agentId);
     final List<SessionRecord> page;
@@ -234,7 +235,7 @@ final class _SessionReads {
     final only = params.strings('sessionKeys', max: 200)?.toSet();
     final hits = _runtime.sessions.search(
       text,
-      agentId: params.str('agentId', min: 1),
+      agentId: agentFilter(_runtime, params.str('agentId', min: 1)),
       // Some are left out below.
       limit: limit * 4,
     );
@@ -265,7 +266,7 @@ final class _SessionReads {
   /// Finds a conversation by key, id, or label.
   JsonMap resolve(MethodCall call) {
     final params = call.params;
-    final agentId = params.str('agentId', min: 1);
+    final agentId = agentFilter(_runtime, params.str('agentId', min: 1));
     final key = params.str('key')?.trim() ?? '';
     final sessionId = params.str('sessionId')?.trim() ?? '';
     final label = params.str('label')?.trim() ?? '';

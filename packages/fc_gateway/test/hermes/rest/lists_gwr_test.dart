@@ -224,12 +224,14 @@ void main() {
   group('memory and usage', () {
     test('memory is counted and reset', () async {
       final runtime = rest.phone.runtime;
-      await runtime.memory.replaceAll('main', AgentDocument.memory, ['a note']);
+      await runtime.memory.replaceAll('default', AgentDocument.memory, [
+        'a note',
+      ]);
       final state = await rest.get('/api/memory');
       expect((state['builtin_files']! as JsonMap)['memory'], greaterThan(0));
       final reset = await rest.ok('POST', '/api/memory/reset', body: {});
       expect(reset['deleted'], ['MEMORY.md']);
-      expect(runtime.memory.entries('main', AgentDocument.memory), isEmpty);
+      expect(runtime.memory.entries('default', AgentDocument.memory), isEmpty);
     });
 
     test('usage adds up the turns', () async {

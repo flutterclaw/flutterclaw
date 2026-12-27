@@ -164,7 +164,7 @@ void main() {
     final (_, connection) = await joinPhone(lab, operator);
     final runtime = lab.phone.runtime;
     bool offered() => runtime.tools
-        .toolsOf('main')
+        .toolsOf('default')
         .singleWhere((view) => view.descriptor.name == 'nodes')
         .isAvailable;
     expect(offered(), isTrue);
@@ -172,7 +172,7 @@ void main() {
     final result = await runtime.tools.invoke(
       'nodes',
       {'action': 'camera_snap', 'node': 'Pocket (FlutterClaw)'},
-      agentId: 'main',
+      agentId: 'default',
       by: Principal.owner,
     );
     expect(result.isError, isFalse, reason: result.text);

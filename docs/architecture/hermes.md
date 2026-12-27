@@ -32,8 +32,9 @@ otherwise.
 
 | FlutterClaw | Hermes |
 |---|---|
-| Agent `main` (the default one) | Profile `default` |
 | Agent `<id>` | Profile `<id>` |
+| The first agent, `default` | The root profile, which cannot be deleted over the wire |
+| Default agent | Active profile (`/api/profiles/active`) |
 | Chat | Session |
 | Routine | Cron job |
 | Machine | Gateway connection |
@@ -44,6 +45,10 @@ otherwise.
 - **Session authority.** We advertise `session_authority`, `replay_paging` and
   `reply_surface` together, as current clients expect, and implement what they
   promise: durable admissions, revisions, generations and replay.
+- **Names stay.** The name of a profile is the permanent id of its agent, so a
+  client that remembers one keeps talking to the same agent after another becomes
+  the default. A client that asks for `default` after that agent was deleted gets
+  the default agent.
 - **Truthful identity.** The phone reports the version and name of FlutterClaw. We
   do not pretend to be Hermes and never use the client names of its apps.
 - **Unknown is refused.** A method we do not implement is answered with `-32601`,

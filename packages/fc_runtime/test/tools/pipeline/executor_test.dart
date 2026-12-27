@@ -336,7 +336,7 @@ void main() {
       final result = await fixture.tools.invoke(
         'send',
         {},
-        agentId: 'main',
+        agentId: 'default',
         by: client,
       );
       expect(result.text, 'sent');
@@ -344,14 +344,14 @@ void main() {
       final denied = await fixture.tools.invoke(
         'send',
         {},
-        agentId: 'main',
+        agentId: 'default',
         by: peer,
       );
       expect(denied.wasExecuted, isFalse);
       final none = await fixture.tools.invoke(
         'nothing',
         {},
-        agentId: 'main',
+        agentId: 'default',
         by: client,
       );
       expect(none.text, contains('No tool'));
@@ -366,7 +366,7 @@ void main() {
       final result = await fixture.tools.invoke(
         'slow',
         {},
-        agentId: 'main',
+        agentId: 'default',
         by: owner,
       );
       expect(result.text, 'The system stopped the work.');

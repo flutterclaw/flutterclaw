@@ -69,7 +69,7 @@ void main() {
     expect(runtime.identity.version, '2.0.0');
     expect(runtime.identity.home, phone.home);
     final agent = runtime.agents.all.single;
-    expect(agent.id, 'main');
+    expect(agent.id, 'default');
     expect(agent.isDefault, isTrue);
     expect(Directory(agent.workspace).existsSync(), isTrue);
     expect(runtime.sessions.list(const SessionQuery()).sessions, isEmpty);
@@ -246,7 +246,7 @@ void main() {
       // the process is awake then.
       final at = DateTime.now().add(const Duration(days: 2));
       await phone.runtime.cron.create(
-        CronDraft(agentId: 'main', prompt: 'Rain?', schedule: RunOnce(at)),
+        CronDraft(agentId: 'default', prompt: 'Rain?', schedule: RunOnce(at)),
         by: Principal.owner,
       );
       await pumpEventQueue();

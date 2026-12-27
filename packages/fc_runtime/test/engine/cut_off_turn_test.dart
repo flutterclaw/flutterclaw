@@ -58,7 +58,9 @@ void main() {
             : FakeLlm.hang()(request),
       ),
     );
-    final session = await first.newSession(key: 'agent:main:telegram:direct:7');
+    final session = await first.newSession(
+      key: 'agent:default:telegram:direct:7',
+    );
     final admission = await first.submit(session.id, 'Tell Ben');
     await first.until(
       () => isUndecided

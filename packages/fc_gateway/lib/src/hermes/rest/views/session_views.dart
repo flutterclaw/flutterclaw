@@ -1,7 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
-import '../../encode/names.dart';
 import '../../encode/session_rows.dart';
 
 /// Sources of the sessions that come from messaging channels.
@@ -62,7 +61,3 @@ JsonMap receiptView(MutationReceipt receipt, String operation) => {
   },
   if (receipt.deletedIds.isNotEmpty) 'deleted_ids': receipt.deletedIds,
 };
-
-/// The name of the agent that every row of a list is filed under.
-String rowProfile(ClawRuntime runtime, SessionRecord session) =>
-    profileNameOf(runtime, session.agentId);

@@ -5,7 +5,6 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../encode/admission_rows.dart';
 import '../encode/mutation_rows.dart';
-import '../encode/names.dart';
 import '../encode/turn_result.dart';
 import '../wire/method_table.dart';
 import '../wire/params.dart';
@@ -92,7 +91,7 @@ final class PromptMethods {
       call.optText('input_id'),
     ].nonNulls.firstWhere((id) => id.isNotEmpty, orElse: () => '');
     if (submissionId.isEmpty) throw invalidParams();
-    final profile = profileNameOf(call.runtime, session.agentId);
+    final profile = session.agentId;
     if (_withdrawn.contains((call.principal.id, session.id, submissionId))) {
       return _neverArrived(call, session);
     }
@@ -149,10 +148,7 @@ final class PromptMethods {
   }
 
   static JsonMap _receiptOf(HermesCall call, Admission admission) =>
-      admissionReceipt(
-        admission,
-        profile: profileNameOf(call.runtime, admission.agentId),
-      );
+      admissionReceipt(admission, profile: admission.agentId);
 
   JsonMap _receipt(HermesCall call) {
     final admission = _named(call, call.session(), call.text('admission_id'));
@@ -180,10 +176,7 @@ final class PromptMethods {
   /// The receipt of a prompt that was cancelled before it came.
   static JsonMap _neverArrived(HermesCall call, SessionRecord session) => {
     'admission_id': '',
-    'ref': sessionRef(
-      session.id,
-      profile: profileNameOf(call.runtime, session.agentId),
-    ),
+    'ref': sessionRef(session.id, profile: session.agentId),
     'sequence': 0,
     'status': 'terminal',
     'outcome': 'cancelled',

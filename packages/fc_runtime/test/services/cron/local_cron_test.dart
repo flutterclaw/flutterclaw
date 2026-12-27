@@ -20,7 +20,7 @@ void main() {
     List<String> skills = const [],
   }) => f.cron.create(
     CronDraft(
-      agentId: 'main',
+      agentId: 'default',
       name: 'Report',
       prompt: 'Say what is new',
       schedule: schedule,
@@ -721,7 +721,7 @@ void main() {
       ]) {
         expect(
           () => f.cron.create(
-            const CronDraft(agentId: 'main', prompt: 'x', schedule: hourly),
+            const CronDraft(agentId: 'default', prompt: 'x', schedule: hourly),
             by: Principal(id: 'x', surface: surface),
           ),
           refusedWith(RefusalReason.permissionDenied),
@@ -758,7 +758,7 @@ void main() {
       );
       expect(
         () => f.cron.create(
-          const CronDraft(agentId: 'main', prompt: '  ', schedule: hourly),
+          const CronDraft(agentId: 'default', prompt: '  ', schedule: hourly),
           by: Principal.owner,
         ),
         refusedWith(RefusalReason.invalidParams),

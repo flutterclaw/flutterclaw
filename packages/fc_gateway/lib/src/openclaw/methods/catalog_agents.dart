@@ -48,7 +48,7 @@ JsonMap agentIdentity(AgentProfile agent) => withoutNulls({
 });
 
 AgentProfile _agent(MethodCall call, String id) =>
-    call.runtime.agents.find(id) ??
+    agentCalled(call.runtime, id) ??
     (throw OpenClawError.invalid('agent "$id" not found'));
 
 AgentProfile _named(MethodCall call) =>

@@ -68,7 +68,7 @@ final class AgentImport {
   /// Gives every agent an id. The active one comes first and becomes the default
   /// agent, because that is who answered in the channels.
   static List<PlannedAgent> plan(LegacyConfig config, LegacyFiles files) {
-    final taken = {LocalAgents.firstId, 'default'};
+    final taken = {LocalAgents.firstId};
     return [
       for (final agent in [
         config.activeAgent,

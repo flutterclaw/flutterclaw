@@ -37,7 +37,7 @@ void main() {
   });
 
   ToolView offered() => phone.runtime.tools
-      .toolsOf('main')
+      .toolsOf('default')
       .singleWhere((view) => view.descriptor.name == 'nodes');
 
   FakeLink android() {
@@ -169,6 +169,6 @@ void main() {
     await ask({'action': 'invoke', 'invokeCommand': 'canvas.present'});
 
     expect(result(), contains('is not in the allowlist for platform'));
-    expect(result(), contains('agent=main node=Lab Pixel action=invoke'));
+    expect(result(), contains('agent=default node=Lab Pixel action=invoke'));
   });
 }

@@ -9,9 +9,9 @@ import '../../encode/names.dart';
 JsonMap profileView(ClawRuntime runtime, AgentProfile agent) {
   final model = runtime.models.modelOf(agent);
   return {
-    'name': profileName(agent),
+    'name': agent.id,
     'path': '',
-    'is_default': agent.isDefault,
+    'is_default': isRootProfile(runtime, agent.id),
     'model': model?.model,
     'provider': model?.provider,
     'has_env': false,
@@ -31,10 +31,13 @@ JsonMap profileView(ClawRuntime runtime, AgentProfile agent) {
   };
 }
 
-/// All agents, the default one first.
+/// All agents, the root profile first.
 JsonMap profileList(ClawRuntime runtime) => {
   'profiles': [
-    for (final agent in runtime.agents.all) profileView(runtime, agent),
+    for (final isRoot in const [true, false])
+      for (final agent in runtime.agents.all)
+        if (isRootProfile(runtime, agent.id) == isRoot)
+          profileView(runtime, agent),
   ],
   'unfinished_deletes': <Object?>[],
 };

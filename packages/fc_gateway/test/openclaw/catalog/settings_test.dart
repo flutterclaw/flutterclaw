@@ -104,7 +104,7 @@ void main() {
     await wire.call('agents.delete', {'agentId': id});
     expect(lab.phone.runtime.agents.find(id), isNull);
 
-    final main = await wire.refusal('agents.delete', {'agentId': 'main'});
+    final main = await wire.refusal('agents.delete', {'agentId': 'default'});
     expect(main['code'], 'FORBIDDEN');
     final folder = await wire.refusal('agents.create', {
       'name': 'X',
@@ -115,7 +115,7 @@ void main() {
 
   test('the documents of an agent are read and written', () async {
     final written = await wire.call('agents.files.set', {
-      'agentId': 'main',
+      'agentId': 'default',
       'name': 'AGENTS.md',
       'content': 'Answer briefly.',
     });
@@ -123,14 +123,14 @@ void main() {
     expect(file['content'], 'Answer briefly.');
 
     final error = await wire.refusal('agents.files.set', {
-      'agentId': 'main',
+      'agentId': 'default',
       'name': 'AGENTS.md',
       'content': 'x',
       'expectedHash': 'old',
     });
     expect(error['details'], containsPair('type', 'agent_file_conflict'));
     final other = await wire.refusal('agents.files.get', {
-      'agentId': 'main',
+      'agentId': 'default',
       'name': 'config.json',
     });
     expect(other['message'], 'unsupported file "config.json"');

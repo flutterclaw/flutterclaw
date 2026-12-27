@@ -173,12 +173,12 @@ Future<JsonMap> _create(HermesCall call) async {
   }
   final name = call.optText('name')?.trim().toLowerCase() ?? '';
   if (name.isEmpty) throw const RpcError(4061, 'name required');
-  if (name == defaultProfile || agentNamed(runtime, name) != null) {
+  if (agentNamed(runtime, name) != null) {
     throw RpcError(4062, "Profile '$name' already exists.");
   }
   var source = call.optText('clone_from')?.trim() ?? '';
   if (source.isEmpty && (wordFlag(call.params['clone_config']) ?? false)) {
-    source = defaultProfile;
+    source = rootProfile;
   }
   final origin = source.isEmpty
       ? null
@@ -207,7 +207,7 @@ Future<JsonMap> _create(HermesCall call) async {
   }
   return {
     'ok': true,
-    'name': profileName(agent),
+    'name': agent.id,
     'path': '',
     'soul_written': soul.isNotEmpty,
     'model_set': ref != null,

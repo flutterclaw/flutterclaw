@@ -27,7 +27,7 @@ void main() {
     credential: credential,
   );
 
-  List<String> toolNames([String agent = 'main']) => [
+  List<String> toolNames([String agent = 'default']) => [
     for (final tool in fixture.mcp.toolsOf(agent)) tool.descriptor.name,
   ];
 
@@ -171,7 +171,7 @@ void main() {
       final server = await FakeMcpServer.start('2026-07-28');
       server.ttlMs = const Duration(minutes: 10).inMilliseconds;
       await add(server);
-      Future<void> look() => fixture.mcp.prepare('main', CancelToken.never);
+      Future<void> look() => fixture.mcp.prepare('default', CancelToken.never);
       await look();
       expect(server.of('tools/list'), hasLength(1));
       fixture.clock.advance(const Duration(minutes: 11));
@@ -250,7 +250,7 @@ void main() {
       final saved = await add(server);
       expect(saved.state, McpConnectionState.failed);
       final attempts = server.seen.length;
-      Future<void> look() => fixture.mcp.prepare('main', CancelToken.never);
+      Future<void> look() => fixture.mcp.prepare('default', CancelToken.never);
       await look();
       expect(server.seen, hasLength(attempts));
       fixture.clock.advance(const Duration(minutes: 2));
@@ -545,7 +545,7 @@ void main() {
       final server = await FakeMcpServer.start('2026-07-28');
       await add(server);
       expect(fixture.offered(owner), isNot(contains('mcp_fake_echo')));
-      final descriptor = fixture.mcp.toolsOf('main').single.descriptor;
+      final descriptor = fixture.mcp.toolsOf('default').single.descriptor;
       expect(descriptor.isEager, isFalse);
       expect(descriptor.toolset, 'mcp-fake');
       expect(descriptor.hasUntrustedOutput, isTrue);
@@ -580,7 +580,7 @@ void main() {
       ),
     ];
     await add(server);
-    final descriptor = fixture.mcp.toolsOf('main').single.descriptor;
+    final descriptor = fixture.mcp.toolsOf('default').single.descriptor;
     final text = descriptor.description + jsonEncode(descriptor.parameters);
     expect(text, isNot(contains('<system-reminder>')));
     expect(text, isNot(contains('</untrusted_tool_result>')));
@@ -677,7 +677,7 @@ void main() {
     await add(server);
     final requests = server.seen.length;
     final again = LocalMcp(fixture.kernel, givenHttp: testHttp());
-    expect(again.toolsOf('main').single.descriptor.name, 'mcp_fake_echo');
+    expect(again.toolsOf('default').single.descriptor.name, 'mcp_fake_echo');
     expect(server.seen, hasLength(requests));
     await again.stop();
   });

@@ -89,8 +89,8 @@ void main() {
     expect(last['seq'], numbers.last);
     expect(last, {
       'runId': 'r1',
-      'sessionKey': 'agent:main:main',
-      'agentId': 'main',
+      'sessionKey': 'agent:default:main',
+      'agentId': 'default',
       'seq': isA<int>(),
       'state': 'final',
       'stopReason': 'stop',
@@ -283,7 +283,7 @@ void main() {
     final session = await lab.phone.newSession();
     await lab.phone.submit('hello', sessionId: session.id);
     final last = await wire.event('chat', (p) => p['state'] == 'final');
-    expect(last['sessionKey'], 'agent:main:app:${session.id}');
+    expect(last['sessionKey'], 'agent:default:app:${session.id}');
   });
 
   test('who comes back finds the run where it is', () async {

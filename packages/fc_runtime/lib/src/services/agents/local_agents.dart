@@ -31,7 +31,8 @@ final class LocalAgents implements AgentService {
     }
   }
 
-  static const String firstId = 'main';
+  /// Hermes clients address the first agent by this name.
+  static const String firstId = 'default';
 
   final Kernel _kernel;
   final Map<String, AgentFile> _agents = {};
@@ -62,10 +63,8 @@ final class LocalAgents implements AgentService {
   AgentProfile get defaultAgent => _profile(_defaultId);
 
   @override
-  AgentProfile? find(String id) {
-    if (id == 'default') return defaultAgent;
-    return _agents.containsKey(id) ? _profile(id) : null;
-  }
+  AgentProfile? find(String id) =>
+      _agents.containsKey(id) ? _profile(id) : null;
 
   /// The setting may name an agent that was deleted or restored from a backup
   /// of another phone.
@@ -353,18 +352,18 @@ final class LocalAgents implements AgentService {
 
   String _newId(String? wanted, String name) {
     bool isTaken(String id) =>
-        id == 'default' ||
+        id == firstId ||
         _agents.containsKey(id) ||
         FileSystemEntity.typeSync(_homeOf(id), followLinks: false) !=
             FileSystemEntityType.notFound;
     if (wanted == null) {
       return uniqueId(idFromName(name, fallback: 'agent'), isTaken);
     }
-    if (!validId.hasMatch(wanted) || wanted == 'default') {
+    if (!validId.hasMatch(wanted) || wanted == firstId) {
       throw invalid(
         'id',
         'An agent id has up to 64 lowercase letters, digits, - and _, starts '
-            'with a letter or digit, and is not "default".',
+            'with a letter or digit, and is not "$firstId".',
       );
     }
     if (isTaken(wanted)) {

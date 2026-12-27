@@ -2,7 +2,6 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../server/request.dart';
-import '../encode/names.dart';
 import '../encode/session_rows.dart';
 import 'rest_context.dart';
 import 'rest_error.dart';
@@ -119,7 +118,7 @@ HttpReply _allProfiles(RestContext rest, GatewayRequest request) {
     'profile_totals': {
       for (final agent in runtime.agents.all)
         if (agentId == null || agent.id == agentId)
-          profileName(agent): runtime.sessions
+          agent.id: runtime.sessions
               .list(SessionQuery(agentId: agent.id, limit: 1))
               .total,
     },
@@ -168,8 +167,8 @@ HttpReply _sidebar(RestContext rest, GatewayRequest request) {
   for (final agent in runtime.agents.all) {
     if (agentId != null && agent.id != agentId) continue;
     final own = slice(count, excluded: excluded, agent: agent.id);
-    truncated[profileName(agent)] = own.total > own.sessions.length;
-    usage[profileName(agent)] = {
+    truncated[agent.id] = own.total > own.sessions.length;
+    usage[agent.id] = {
       'tokens': own.sessions.fold(
         0,
         (sum, session) => sum + session.usage.input + session.usage.output,

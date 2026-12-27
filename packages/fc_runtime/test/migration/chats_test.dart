@@ -43,7 +43,7 @@ void main() {
     expect(sessions.map((it) => it.title), [null, 'Greetings']);
     final greeting = sessions.last;
     expect(greeting.source, SessionSource.app);
-    expect(greeting.agentId, 'main');
+    expect(greeting.agentId, 'default');
     expect(greeting.effort, ReasoningEffort.high);
     expect(greeting.startedAt, DateTime.utc(2026, 3));
     expect(greeting.messageCount, 3);
@@ -283,12 +283,14 @@ void main() {
       ..transcript('telegram:-100', at: DateTime.utc(2026, 4)).user('Group')
       ..transcript('whatsapp:1@g.us', at: DateTime.utc(2026, 5)).user('Wa');
     final runtime = await phone.update();
-    final live = runtime.sessions.findByKey('agent:main:telegram:direct:77')!;
+    final live = runtime.sessions.findByKey(
+      'agent:default:telegram:direct:77',
+    )!;
     expect(live.preview, 'Current one');
     expect(live.chatId, '77');
     expect(live.source, 'telegram');
     expect(
-      runtime.sessions.findByKey('agent:main:telegram:group:-100')!.chatType,
+      runtime.sessions.findByKey('agent:default:telegram:group:-100')!.chatType,
       'group',
     );
     // The conversation before a reset leads to the present one.

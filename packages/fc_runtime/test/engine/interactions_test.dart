@@ -351,7 +351,7 @@ void main() {
       final tool = _contacts();
       final decision = await engine.interactions.askApproval(
         ToolContext(
-          agentId: 'main',
+          agentId: 'default',
           sessionId: null,
           turnId: 't',
           callId: 'c',

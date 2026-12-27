@@ -29,11 +29,7 @@ final class HermesHub {
     context.runtime,
     context.clock,
   );
-  late final GlobalNews _news = GlobalNews(
-    context.runtime,
-    epoch: epoch,
-    send: _broadcast,
-  );
+  late final GlobalNews _news = GlobalNews(epoch: epoch, send: _broadcast);
   final Set<HermesConnection> _connections = {};
   StreamSubscription<RuntimeEvent>? _events;
   bool _isClosed = false;

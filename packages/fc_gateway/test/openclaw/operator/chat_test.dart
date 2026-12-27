@@ -90,7 +90,7 @@ void main() {
         await why({
           ...message('x'),
           'agentId': 'other',
-          'sessionKey': 'agent:main:main',
+          'sessionKey': 'agent:default:main',
         }),
         'session key agent does not match agentId',
       );
@@ -294,8 +294,8 @@ void main() {
       final page = await wire.call('chat.history', {'sessionKey': 'new'});
       expect(page['messages'], isEmpty);
       expect(page, isNot(contains('sessionId')));
-      expect((page['sessionInfo']! as JsonMap)['key'], 'agent:main:new');
-      expect(lab.phone.runtime.sessions.findByKey('agent:main:new'), isNull);
+      expect((page['sessionInfo']! as JsonMap)['key'], 'agent:default:new');
+      expect(lab.phone.runtime.sessions.findByKey('agent:default:new'), isNull);
     });
 
     test('has every message in full on request', () async {
@@ -323,7 +323,9 @@ void main() {
     });
 
     test('never shows where files are', () async {
-      final session = lab.phone.runtime.sessions.findByKey('agent:main:main')!;
+      final session = lab.phone.runtime.sessions.findByKey(
+        'agent:default:main',
+      )!;
       await lab.phone.runtime.sessions.append(session.id, [
         MessageRecord(
           id: 0,

@@ -11,7 +11,7 @@ CronJob job({
   CronJobState state = CronJobState.active,
 }) => CronJob(
   id: id,
-  agentId: 'main',
+  agentId: 'default',
   name: 'Morning',
   prompt: 'Say hello.',
   schedule: const RunEvery(Duration(hours: 1)),

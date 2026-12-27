@@ -28,7 +28,7 @@ JsonMap sessionSnapshot(
   bool withDisplayRows = false,
 }) {
   final session = snapshot.session;
-  final profile = profileNameOf(runtime, session.agentId);
+  final profile = session.agentId;
   final messages = snapshot.messages;
   return {
     'session_id': session.id,

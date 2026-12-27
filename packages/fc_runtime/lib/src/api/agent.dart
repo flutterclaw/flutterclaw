@@ -38,9 +38,9 @@ final class AgentProfile {
   });
 
   /// Short, unique and permanent: lowercase letters, digits, `-` and `_`,
-  /// starting with a letter or digit, at most 64 characters. The first agent is
-  /// called `main`. `default` is reserved: it is how Hermes clients address the
-  /// default agent, whichever that is.
+  /// starting with a letter or digit, at most 64 characters. The first agent of
+  /// a phone is called `default`, and it keeps that id when another one becomes
+  /// the default agent.
   final String id;
 
   /// Name chosen by the user.

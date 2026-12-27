@@ -2,7 +2,6 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../encode/mutation_rows.dart';
-import '../encode/names.dart';
 import '../encode/session_info.dart';
 import '../encode/session_snapshot.dart';
 import '../encode/turn_events.dart';
@@ -173,7 +172,7 @@ final class SessionReporter {
         pending: event.pending,
         queueHeld: event.queueHeld,
         authorityEpoch: _runtime.identity.authorityEpoch,
-        profile: profileNameOf(_runtime, session.agentId),
+        profile: session.agentId,
       ),
     );
     final queued = _queuedOf(event.pending);

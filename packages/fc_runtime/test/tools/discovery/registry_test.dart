@@ -69,7 +69,7 @@ void main() {
   test('all deferred tools are there', () {
     fixture.host.shell = FakeShell();
     final names = {
-      for (final view in fixture.tools.toolsOf('main'))
+      for (final view in fixture.tools.toolsOf('default'))
         if (!view.descriptor.isEager) view.descriptor.name,
     };
     expect(names, {
@@ -77,7 +77,7 @@ void main() {
       'todo_list', 'delegate_task', 'terminal', 'process', 'cronjob_manage',
       'send_message', 'vision_analyze',
     });
-    for (final view in fixture.tools.toolsOf('main')) {
+    for (final view in fixture.tools.toolsOf('default')) {
       expect(view.descriptor.parameters['type'], 'object');
       expect(view.descriptor.description, isNot(contains('—')));
       expect(
@@ -300,7 +300,7 @@ void main() {
       final result = await fixture.call('health_steps', {}, here);
       expect(result.text, contains('No permission.'));
       final view = fixture.tools
-          .toolsOf('main')
+          .toolsOf('default')
           .firstWhere((view) => view.descriptor.name == 'health_steps');
       expect(view.isAvailable, isFalse);
       expect(view.unavailableReason, 'No permission.');

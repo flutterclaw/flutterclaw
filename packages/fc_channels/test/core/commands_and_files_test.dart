@@ -30,7 +30,7 @@ void main() {
       await bench.channel.receive('/undo', id: 'u');
       await pumpEventQueue();
       final session = bench.phone.runtime.sessions.findByKey(
-        'agent:main:telegram:direct:ana',
+        'agent:default:telegram:direct:ana',
       )!;
       expect(bench.phone.transcript(session.id), [
         'user: one',

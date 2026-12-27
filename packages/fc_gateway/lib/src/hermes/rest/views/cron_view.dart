@@ -52,8 +52,7 @@ String deliveryName(DeliveryTarget? target) => switch (target) {
 
 /// A job as `/api/cron/jobs` returns it.
 JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
-  final agent = runtime.agents.find(job.agentId);
-  final profile = profileNameOf(runtime, job.agentId);
+  final profile = job.agentId;
   final isPaused = job.state == CronJobState.paused;
   return {
     'id': job.id,
@@ -90,7 +89,7 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'profile': profile,
     'profile_name': profile,
     'hermes_home': '',
-    'is_default_profile': agent?.isDefault ?? false,
+    'is_default_profile': isRootProfile(runtime, profile),
     'external_scheduler': false,
   };
 }
@@ -105,7 +104,7 @@ List<JsonMap> cronRunRows(ClawRuntime runtime, CronJob job, int limit) => [
 JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
   final sessionId = run.sessionId;
   final session = sessionId == null ? null : runtime.sessions.find(sessionId);
-  final profile = profileNameOf(runtime, job.agentId);
+  final profile = job.agentId;
   final outcome = {'status': _outcome(run.status)};
   if (session != null) {
     return {

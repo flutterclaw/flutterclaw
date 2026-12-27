@@ -50,15 +50,20 @@ final class SessionBook {
   SessionTarget target(String raw, {String? agentId}) {
     final wanted = raw.trim();
     final parts = SessionKeys.parse(wanted);
-    if (parts != null && agentId != null && agentId != parts.agentId) {
+    if (parts != null &&
+        agentId != null &&
+        agentFilter(_runtime, agentId) !=
+            agentFilter(_runtime, parts.agentId)) {
       throw const OpenClawError.invalid(
         'session key agent does not match agentId',
       );
     }
-    final id = parts?.agentId ?? agentId ?? _runtime.agents.defaultAgent.id;
-    if (_runtime.agents.find(id) == null) {
-      throw OpenClawError.invalid('Unknown agent id "$id"');
-    }
+    final id = switch (parts?.agentId ?? agentId) {
+      null => _runtime.agents.defaultAgent.id,
+      final named =>
+        agentCalled(_runtime, named)?.id ??
+            (throw OpenClawError.invalid('Unknown agent id "$named"')),
+    };
     final rest = parts?.rest ?? wanted;
     if (rest.isEmpty) throw const OpenClawError.invalid('key required');
     final key = 'agent:$id:$rest';

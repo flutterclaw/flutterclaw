@@ -134,7 +134,7 @@ void main() {
     final engine = TestEngine();
     final session = await engine.newSession();
     ToolContext context(Principal by, String? sessionId) => ToolContext(
-      agentId: 'main',
+      agentId: 'default',
       sessionId: sessionId,
       turnId: 't',
       callId: 'c',
@@ -254,10 +254,10 @@ void main() {
     await engine.subagents.spawn(
       const [SubagentTask(goal: 'Find it')],
       ToolContext(
-        agentId: 'main',
+        agentId: 'default',
         sessionId: session.id,
         principal: Principal.owner,
-        workspace: '/data/agents/main/workspace',
+        workspace: '/data/agents/default/workspace',
         cancel: CancelToken(),
       ),
     );
