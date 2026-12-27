@@ -2,8 +2,8 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:test/test.dart';
 
-import '../../support/gwh_lab.dart';
-import '../../support/gwh_turns.dart';
+import '../../support/hermes_lab.dart';
+import '../../support/recorded_turns.dart';
 
 /// Fields of a Hermes server the phone has nothing to say about.
 const Map<String, Set<String>> _unknownHere = {

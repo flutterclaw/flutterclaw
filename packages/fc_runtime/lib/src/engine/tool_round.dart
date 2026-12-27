@@ -96,7 +96,7 @@ final class ToolRound {
       turn.feed.toolSkipped(
         callId: plan.call.id,
         toolName: plan.toolName,
-        summary: _summaryOf(plan),
+        summary: _summaryOf(plan, turn.kernel.say),
         result: result,
         messageId: messageId,
       );
@@ -141,7 +141,7 @@ final class ToolRound {
       callId: plan.call.id,
       toolName: plan.toolName,
       arguments: arguments,
-      summary: _summaryOf(plan),
+      summary: _summaryOf(plan, turn.kernel.say),
     );
     final start = turn.kernel.clock.elapsed();
     final result = match == null
@@ -188,6 +188,7 @@ final class ToolRound {
             principal: turn.by,
             workspace: _workspace,
             cancel: token,
+            say: turn.kernel.say,
             onProgress: (progress) {
               if (token.isCancelled || plan.isOver) return;
               turn.feed.toolProgressed(
@@ -323,12 +324,12 @@ final class ToolRound {
     }
   }
 
-  static String _summaryOf(_Plan plan) {
+  static String _summaryOf(_Plan plan, Phrases say) {
     final match = plan.match;
     if (match == null) return plan.toolName;
     String action;
     try {
-      action = match.tool.describe(match.arguments).action;
+      action = match.tool.describe(match.arguments, say).action;
     } on Object catch (error, stack) {
       _log.warning('${match.tool.name} cannot describe a call', error, stack);
       action = match.tool.name;

@@ -1,8 +1,10 @@
+import 'package:fc_core/fc_core.dart' show Moments;
 import 'package:fc_hermes/fc_hermes.dart';
 
 import '../../consent/borrower.dart';
 import '../../consent/lending_request.dart';
 import '../../phone/clock_app.dart';
+import '../../tools/support/alarm_words.dart';
 import '../lending_failure.dart';
 import 'hermes_capabilities.dart';
 
@@ -78,7 +80,15 @@ final class HermesAlarms {
       LendingRequest(
         borrower: call.borrower,
         action: LentAction.setAlarm,
-        detail: cardLines([label, time, weekdays.join(', ')]),
+        detail: cardLines([
+          label,
+          if (clock != null)
+            alarmLine(
+              _desk.say,
+              ClockTime(int.parse(clock[1]!), int.parse(clock[2]!)),
+              days,
+            ),
+        ]),
         from: at,
       ),
       (_, _) async {
@@ -119,7 +129,7 @@ final class HermesAlarms {
       LendingRequest(
         borrower: call.borrower,
         action: LentAction.startTimer,
-        detail: cardLines([label, '$duration'.split('.').first]),
+        detail: cardLines([label, _desk.say.length(duration)]),
       ),
       (_, _) async => _created(
         await _clock.startTimer(duration, label: label),
@@ -141,7 +151,7 @@ final class HermesAlarms {
           final next = alarm.nextRing;
           return cardLines([
             alarm.label,
-            if (next != null) _desk.zone.text(next).substring(0, 16),
+            if (next != null) _desk.say.moment(_desk.zone.wallAt(next)),
           ]);
         },
         (_, cancel) async {

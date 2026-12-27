@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
 /// How much the phone can spare right now, least first.
@@ -6,20 +7,29 @@ enum EnergyLevel { paused, saver, balanced, performance }
 /// Why the phone is on an [EnergyLevel]. The UI has its own words for each.
 enum EnergyReason {
   /// Nothing special: enough battery and no wish to save it.
-  usual('Nothing holds the phone back'),
-  charging('The phone is charging'),
+  usual,
+  charging,
 
   /// The user, or the system, turned the battery saver on.
-  lowPowerMode('The battery saver is on'),
-  lowBattery('The battery is low'),
-  warm('The phone is warm'),
-  emptyBattery('The battery is almost empty'),
-  overheated('The phone is too hot');
+  lowPowerMode,
+  lowBattery,
+  warm,
+  emptyBattery,
+  overheated;
 
-  const EnergyReason(this.text);
+  /// For people. No final period.
+  String words(Phrases say) => switch (this) {
+    usual => say('Nothing holds the phone back'),
+    charging => say('The phone is charging'),
+    lowPowerMode => say('The battery saver is on'),
+    lowBattery => say('The battery is low'),
+    warm => say('The phone is warm'),
+    emptyBattery => say('The battery is almost empty'),
+    overheated => say('The phone is too hot'),
+  };
 
-  /// In English, for clients without a translation. No final period.
-  final String text;
+  /// In English, for programs that know it.
+  String get text => words(const Phrases());
 
   /// The name in events and on the wire.
   String get token => switch (this) {

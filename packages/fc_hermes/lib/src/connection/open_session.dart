@@ -241,6 +241,22 @@ final class OpenSessions {
     }
   }
 
+  /// Marks the place of the request [requestId] among the frames of the session
+  /// [id].
+  void placeRequest(String id, String requestId) {
+    final frame = HermesFrame(
+      type: 'session.request',
+      sessionId: id,
+      event: SessionRequestEvent(requestId),
+    );
+    final session = _byId[id];
+    if (session != null && session.isHeld) {
+      session.keep(frame);
+    } else {
+      _emit(frame);
+    }
+  }
+
   void emitLocal(OpenSession session, HermesEvent event, String type) =>
       _emit(HermesFrame(type: type, sessionId: session.id, event: event));
 

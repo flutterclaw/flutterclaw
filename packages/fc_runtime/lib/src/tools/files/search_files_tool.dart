@@ -64,10 +64,11 @@ final class SearchFilesTool extends Tool implements HasVariableTrust {
       SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '');
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.str('pattern') ?? '',
-    explanation: 'Searches the workspace.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.str('pattern') ?? '',
+        explanation: say('Searches the workspace.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -111,7 +112,7 @@ final class SearchFilesTool extends Tool implements HasVariableTrust {
             'No matches for "${oneLine(pattern, 200)}" in '
             '${files.relative(start)}.'
             '${result.isPartial ? ' Not everything was searched.' : ''}',
-        summary: 'No matches',
+        summary: context.say('Nothing found'),
       );
     }
     if (result.lines.isEmpty) {
@@ -127,7 +128,7 @@ final class SearchFilesTool extends Tool implements HasVariableTrust {
     ];
     return ToolResult(
       text: [...result.lines, if (notes.isNotEmpty) '', ...notes].join('\n'),
-      summary: '${result.total} ${result.total == 1 ? 'match' : 'matches'}',
+      summary: context.say('Found: {count}', {'count': result.total}),
     );
   }
 
@@ -172,7 +173,7 @@ final class SearchFilesTool extends Tool implements HasVariableTrust {
                         line.replaceFirst(RegExp('^result(?=[:-])'), path),
                   )
                   .join('\n'),
-        summary: '${result.total} matches',
+        summary: context.say('Found: {count}', {'count': result.total}),
       );
     } finally {
       directory.deleteSync(recursive: true);

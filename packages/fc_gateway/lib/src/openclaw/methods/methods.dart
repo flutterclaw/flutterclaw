@@ -9,6 +9,7 @@ import 'method_table.dart';
 import 'send.dart';
 import 'sessions_change.dart';
 import 'sessions_read.dart';
+import 'sessions_start.dart';
 
 /// Registers every method except those of the nodes.
 void registerMethods(MethodTable table, OpenClawHub hub) {
@@ -17,7 +18,8 @@ void registerMethods(MethodTable table, OpenClawHub hub) {
   registerChat(table, hub, sender);
   registerAgentRuns(table, hub, sender);
   registerSessionReads(table, hub);
-  registerSessionChanges(table, hub, sender);
+  registerSessionStarts(table, hub, sender);
+  registerSessionChanges(table, hub);
   registerPrompts(table, hub);
   registerSend(table, hub);
   registerCatalog(table, hub);

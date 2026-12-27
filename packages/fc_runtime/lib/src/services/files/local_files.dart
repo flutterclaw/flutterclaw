@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../api/catalog.dart';
-import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
@@ -166,10 +165,10 @@ final class LocalFiles implements FileService {
       return body();
     } on WorkspacePathException catch (error) {
       throw invalid('path', error.message);
-    } on FileSystemException {
-      throw const RuntimeRefusal(
-        RefusalReason.storageUnavailable,
-        detail: 'The phone could not read or write the file.',
+    } on FileSystemException catch (error) {
+      throw storageRefusal(
+        error,
+        'The phone could not read or write the file.',
       );
     }
   }

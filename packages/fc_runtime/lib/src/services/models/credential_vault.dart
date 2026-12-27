@@ -16,11 +16,20 @@ final class CredentialHint {
     required this.id,
     required this.host,
     required this.label,
+    required this.isSignIn,
+    this.keyEnd,
   });
 
   final String id;
   final String host;
   final String label;
+
+  /// Came from a sign-in in the browser, not from a key somebody typed.
+  final bool isSignIn;
+
+  /// The last characters of a key. Null for a sign-in, and for a key so short
+  /// that they would give it away.
+  final String? keyEnd;
 }
 
 /// Credentials of model providers in the keychain, one entry per provider that
@@ -48,8 +57,17 @@ final class CredentialVault {
           id: json.str('id') ?? '',
           host: json.str('host') ?? '',
           label: json.str('label') ?? '',
+          isSignIn: json.flag('sign_in'),
+          keyEnd: json.str('key_end'),
         ),
     ];
+  }
+
+  /// Corrects the hints of [providerId]. True when they were wrong.
+  Future<bool> refreshHints(String providerId) async {
+    final before = _kernel.store.meta.read(_hintName(providerId));
+    await read(providerId);
+    return before != _kernel.store.meta.read(_hintName(providerId));
   }
 
   /// Everything stored for [providerId], whatever its host.
@@ -130,11 +148,15 @@ final class CredentialVault {
         : jsonEncode({
             'accounts': [
               for (final credential in credentials)
-                {
+                withoutNulls({
                   'id': credential.id,
                   'host': credential.host,
                   'label': labelOf(credential),
-                },
+                  if (_isSignIn(credential))
+                    'sign_in': true
+                  else
+                    'key_end': _endOf(credential),
+                }),
             ],
           });
     final meta = _kernel.store.meta;
@@ -147,11 +169,21 @@ final class CredentialVault {
   static String labelOf(Credential credential) {
     if (credential.label case final label? when label.isNotEmpty) return label;
     if (credential.kind == CredentialKind.oauth) return 'Signed in';
+    final end = _endOf(credential);
+    if (end == null) return '••••';
+    final prefix =
+        RegExp('^[A-Za-z]{2,4}-').stringMatch(credential.secret) ?? '';
+    return '$prefix…$end';
+  }
+
+  /// OpenRouter hands out a key after a sign-in, next to the id of the account.
+  static bool _isSignIn(Credential credential) =>
+      credential.kind == CredentialKind.oauth || credential.accountId != null;
+
+  static String? _endOf(Credential credential) {
     // Of AWS keys only the first part, which is an identifier and no secret.
     final key = credential.secret.split(':').first;
-    if (key.length < 16) return '••••';
-    final prefix = RegExp('^[A-Za-z]{2,4}-').stringMatch(key) ?? '';
-    return '$prefix…${key.substring(key.length - 4)}';
+    return key.length < 16 ? null : key.substring(key.length - 4);
   }
 
   static Credential _withId(Credential credential, String id) => Credential(

@@ -41,12 +41,13 @@ final class FakeTool extends Tool {
   final List<JsonMap> calls = [];
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: '$name ${jsonEncode(arguments)}',
-    explanation: 'Runs a test tool.',
-    scope: scope,
-    scopeLabel: scope,
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: '$name ${jsonEncode(arguments)}',
+        explanation: 'Runs a test tool.',
+        scope: scope,
+        scopeLabel: scope,
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) {

@@ -68,7 +68,7 @@ final class SlackEvents {
               '${json.str('url_private') ?? ''}]',
     ];
     final shared = _shared(event);
-    if (raw.isEmpty && files.isEmpty && unreachable.isEmpty && shared == null) {
+    if (raw.isEmpty && files.isEmpty && unreachable.isEmpty && shared.isEmpty) {
       return null;
     }
 
@@ -100,7 +100,7 @@ final class SlackEvents {
       at: _time(ts),
       text: [text, ...unreachable].where((it) => it.isNotEmpty).join('\n'),
       files: files,
-      quoted: shared,
+      forwarded: shared,
       isForUs:
           isDirect ||
           mentionsUser(raw, me.userId) ||
@@ -193,20 +193,17 @@ final class SlackEvents {
     return '/$word${input.substring(first.length)}';
   }
 
-  /// A message somebody forwarded into the conversation.
-  QuotedMessage? _shared(JsonMap event) {
-    for (final attachment in event.objects('attachments')) {
-      final text = attachment.text('text') ?? attachment.text('fallback');
-      if (attachment.flag('is_share') && text != null) {
-        return QuotedMessage(
-          id: attachment.str('ts') ?? '',
-          text: text,
-          authorName: attachment.str('author_name'),
-        );
-      }
-    }
-    return null;
-  }
+  /// Messages the sender forwarded into the conversation.
+  static List<ForwardedMessage> _shared(JsonMap event) => [
+    for (final attachment in event.objects('attachments'))
+      if (attachment.flag('is_share'))
+        if (attachment.text('text') ?? attachment.text('fallback')
+            case final text?)
+          ForwardedMessage(
+            text: text,
+            authorName: attachment.str('author_name'),
+          ),
+  ];
 
   /// `channel_type` is missing in mentions and interactions; the ids of direct
   /// messages start with D.

@@ -9,10 +9,18 @@ import 'package:test/test.dart';
 
 /// Tools on a fake phone, called by turns of conversations.
 final class ToolKit {
-  ToolKit(List<PhoneTool> made, {FakePhone? phone})
-    : phone = phone ?? FakePhone(),
-      workspace = Directory.systemTemp.createTempSync('fc_tools_') {
-    tools = PhoneTools(this.phone, tools: made, agentName: (_) => 'Ada');
+  ToolKit(
+    List<PhoneTool> made, {
+    FakePhone? phone,
+    PhrasesNow phrases = inEnglish,
+  }) : phone = phone ?? FakePhone(),
+       workspace = Directory.systemTemp.createTempSync('fc_tools_') {
+    tools = PhoneTools(
+      this.phone,
+      tools: made,
+      agentName: (_) => 'Ada',
+      phrases: phrases,
+    );
     addTearDown(() async {
       await tools.close();
       this.phone.dispose();

@@ -33,6 +33,13 @@ final class Gate extends StreamView<Socket> implements ServerSocket {
     for (final socket in _bound.values) socket.address,
   ];
 
+  /// Whether [address] is one of this phone. Who connects to an address of the
+  /// phone from the phone itself comes from that same address.
+  bool isOwn(InternetAddress address) {
+    final name = plainAddress(address);
+    return _bound.values.any((own) => plainAddress(own.address) == name);
+  }
+
   Future<Map<InternetAddress, SocketException>> bind(
     Iterable<InternetAddress> wanted,
     int port,

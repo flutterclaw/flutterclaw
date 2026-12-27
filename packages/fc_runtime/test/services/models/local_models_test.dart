@@ -6,6 +6,7 @@ import 'package:fc_llm/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
 import 'package:fc_runtime/src/services/models/credential_vault.dart';
+import 'package:fc_runtime/src/services/models/local_models.dart';
 import 'package:fc_runtime/src/services/models/provider_settings.dart';
 import 'package:logging/logging.dart';
 import 'package:test/test.dart';
@@ -37,6 +38,9 @@ void main() {
       final view = await f.models.connect('fake', apiKey: ' $_key ');
       expect(view.isConfigured, isTrue);
       expect(view.accountLabel, 'sk-…3fA9');
+      expect(view.keyEnd, '3fA9');
+      expect(view.isSignedIn, isFalse);
+      expect(view.signedInAs, isNull);
       expect(await secrets('fake'), [_key]);
       expect(f.models.defaultModel, const ModelRef('fake', 'fake-model'));
       for (final entry in f.directory.listSync(recursive: true)) {
@@ -213,10 +217,54 @@ void main() {
       final view = await f.models.finishLogin(login.id);
       expect(view.isConfigured, isTrue);
       expect(view.accountLabel, 'Signed in');
+      expect(view.isSignedIn, isTrue);
+      expect(view.signedInAs, isNull);
+      expect(view.keyEnd, isNull);
       expect(
         () => f.models.finishLogin(login.id),
         refusedWith(RefusalReason.notFound),
       );
+    });
+
+    test('says whose account it is, if the provider told it', () async {
+      final login = await f.models.startLogin('fake');
+      await f.models.finishLogin(login.id);
+      await f.models.save(
+        const Credential(
+          id: 'plan',
+          providerId: 'fake',
+          host: 'llm.test',
+          kind: CredentialKind.oauth,
+          secret: 'another-token',
+          label: 'someone@example.com',
+        ),
+      );
+      final key = (await CredentialVault(f.kernel).read('fake')).first;
+      await CredentialVault(f.kernel).remove('fake', key.id);
+      final view = f.models.providers.first;
+      expect(view.signedInAs, 'someone@example.com');
+      expect(view.isSignedIn, isTrue);
+    });
+
+    test('two that wait for one login get one account', () async {
+      final login = await f.models.startLogin('fake');
+      final views = await Future.wait([
+        f.models.finishLogin(login.id),
+        f.models.finishLogin(login.id, redirect: Uri.parse('http://here/?a')),
+      ]);
+      expect(views.first, same(views.last));
+      final stored = await f.models.credentialsFor(f.models.provider('fake')!);
+      expect(stored, hasLength(1));
+    });
+
+    test('goes on after an address that is not the right one', () async {
+      final login = await f.models.startLogin('fake');
+      final wrong = Uri.parse('http://here/wrong');
+      await expectLater(
+        f.models.finishLogin(login.id, redirect: wrong),
+        throwsA(isA<LlmException>()),
+      );
+      expect((await f.models.finishLogin(login.id)).isSignedIn, isTrue);
     });
 
     test('that was cancelled stores nothing', () async {
@@ -281,6 +329,10 @@ void main() {
       );
       expect(view.isConfigured, isTrue);
       expect(view.isCustom, isTrue);
+      expect(view.isLocal, isTrue);
+      expect(view.isOnThisPhone, isFalse);
+      expect(view.isFreeToTry, isFalse);
+      expect(view.summary, isNull);
       expect(
         () => f.models.connect(
           'remote',
@@ -291,6 +343,80 @@ void main() {
       );
     },
   );
+
+  group('without a key', () {
+    final den = Uri.parse('http://192.168.1.5:1234/v1');
+
+    test('the stored one is checked', () async {
+      final llm = f.llm as FakeLlm;
+      await f.models.connect('den', baseUrl: den, apiKey: _key);
+      expect(llm.checks, isEmpty);
+      await f.models.connect('den', baseUrl: den, name: 'Den');
+      expect(llm.checks, ['den']);
+      expect(await secrets('den'), [_key]);
+      llm.checkError = const LlmException(LlmFailure.auth, 'No');
+      await expectLater(
+        f.models.connect('den', baseUrl: den, name: 'Other'),
+        throwsA(isA<LlmException>()),
+      );
+      expect(f.models.providers.first.name, 'Den');
+    });
+
+    test('a server that moves keeps all but its key', () async {
+      await f.models.connect('den', baseUrl: den, apiKey: _key, name: 'Den');
+      await f.config.patch({
+        'providers': {
+          'den': {'context_window': 65536},
+        },
+      });
+      await f.models.setDefault(const ModelRef('den', 'big'));
+      final next = Uri.parse('http://192.168.1.9:1234/v1');
+      final view = await f.models.connect('den', baseUrl: next);
+      expect(view.id, 'den');
+      expect(view.name, 'Den');
+      expect(view.baseUrl, next);
+      expect(view.isConfigured, isTrue);
+      expect(f.models.defaultModel, const ModelRef('den', 'big'));
+      expect(f.models.provider('den')!.contextWindow, 65536);
+      expect(await secrets('den'), isEmpty);
+    });
+  });
+
+  test('a check asks with what is stored', () async {
+    final llm = f.llm as FakeLlm;
+    expect(() => f.models.check('fake'), refusedWith(RefusalReason.notFound));
+    await f.models.connect('fake', apiKey: _key);
+    expect((await f.models.check('fake')).id, 'fake');
+    expect(llm.checks, ['fake']);
+    llm.checkError = const LlmException(LlmFailure.billing, 'Empty');
+    await expectLater(
+      f.models.check('fake'),
+      throwsA(
+        isA<LlmException>().having((e) => e.failure, 'x', LlmFailure.billing),
+      ),
+    );
+  });
+
+  test('an own server is asked for its models once per start', () async {
+    await f.models.connect(
+      'den',
+      baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
+    );
+    final discoveries = (f.llm as FakeLlm).discoveries;
+    // To find a default model.
+    expect(discoveries, ['den']);
+    await f.models.modelsOf('den');
+    expect(discoveries, hasLength(1));
+    await f.models.modelsOf('den', refresh: true);
+    expect(discoveries, hasLength(2));
+    // It may have other models by the next start, whatever the catalog knows.
+    final next = LocalModels(f.kernel);
+    await next.modelsOf('den');
+    await next.modelsOf('den');
+    expect(discoveries, hasLength(3));
+    await next.modelsOf('fake');
+    expect(discoveries, hasLength(3));
+  });
 
   test('the default model has to belong to a connected provider', () {
     expect(
@@ -331,8 +457,10 @@ final class _BrowserLlm implements LlmBackend {
       _fake.startSignIn(provider);
 
   @override
-  Future<Credential> finishSignIn(String id, {Uri? redirect}) =>
-      _fake.finishSignIn(id, redirect: redirect);
+  Future<Credential> finishSignIn(String id, {Uri? redirect}) async =>
+      redirect?.path == '/wrong'
+      ? throw const LlmException(LlmFailure.auth, 'Not this one')
+      : _fake.finishSignIn(id);
 
   @override
   void cancelSignIn(String id) {}

@@ -8,10 +8,18 @@ import 'package:meta/meta.dart';
 /// The other end of a connection.
 @immutable
 final class Peer {
-  const Peer({required this.address, this.isLoopback = false})
-    : isThisApp = false;
+  const Peer({
+    required this.address,
+    this.isLoopback = false,
+    bool isOnThisPhone = false,
+  }) : isThisApp = false,
+       isOnThisPhone = isLoopback || isOnThisPhone;
 
-  const Peer._thisApp() : address = '', isLoopback = true, isThisApp = true;
+  const Peer._thisApp()
+    : address = '',
+      isLoopback = true,
+      isOnThisPhone = false,
+      isThisApp = true;
 
   /// The app's own user interface, connected in memory.
   static const Peer thisApp = Peer._thisApp();
@@ -19,6 +27,9 @@ final class Peer {
   /// Textual IP address. Empty for the app itself.
   final String address;
   final bool isLoopback;
+
+  /// Whether it is another program on this phone, by whatever address it came.
+  final bool isOnThisPhone;
   final bool isThisApp;
 
   @override

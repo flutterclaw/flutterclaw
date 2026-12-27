@@ -5,6 +5,7 @@ import '../../api/session.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/cron/schedule_text.dart' show parseDuration;
+import '../policy/session_state.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
@@ -66,14 +67,18 @@ final class SessionSearchTool extends Tool
   /// Says in the result that other people wrote in a conversation it shows.
   static const String _hasOthers = 'has_text_of_others';
 
-  static JsonMap _dataOf(Iterable<SessionRecord> sessions) => {
+  JsonMap _dataOf(Iterable<SessionRecord> sessions) => {
     if (sessions.any(_isWithOthers)) _hasOthers: true,
   };
 
-  /// Whether somebody besides the owner may have written in [session]: it is a
-  /// chat of a messaging channel, or not one of the ways the owner has.
-  static bool _isWithOthers(SessionRecord session) =>
-      session.chatId != null || !_ownSources.contains(session.source);
+  /// Whether words of somebody besides the owner may be in [session]: it is a
+  /// chat of a messaging channel, not one of the ways the owner has, or a
+  /// conversation in which the agent read text of strangers and may have
+  /// repeated it.
+  bool _isWithOthers(SessionRecord session) =>
+      session.chatId != null ||
+      !_ownSources.contains(session.source) ||
+      showsUntrustedText(_kernel, session.id);
 
   static const Set<String> _ownSources = {
     SessionSource.app,
@@ -86,13 +91,14 @@ final class SessionSearchTool extends Tool
   };
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action:
-        arguments.text('query') ??
-        arguments.text('session_id') ??
-        'Recent conversations',
-    explanation: 'Looks into past conversations.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action:
+            arguments.text('query') ??
+            arguments.text('session_id') ??
+            say('Recent chats'),
+        explanation: say('Searches earlier chats.'),
+      );
 
   static Set<String> _rolesOf(JsonMap arguments) =>
       (arguments.text('role_filter') ?? 'user,assistant')
@@ -125,7 +131,7 @@ final class SessionSearchTool extends Tool
       return _shown(session, messages);
     }
     if (query != null) {
-      final hits = _kernel.store.messages.search(
+      final hits = _kernel.store.search.messages(
         query,
         agentId: context.agentId,
         sessionId: session.id,
@@ -184,7 +190,7 @@ final class SessionSearchTool extends Tool
                       '${_heading(session)}\n   ${oneLine(session.preview, 200)}',
                 )
                 .join('\n'),
-      summary: 'Recent conversations',
+      summary: context.say('Recent chats'),
       data: _dataOf(sessions),
     );
   }
@@ -227,7 +233,7 @@ final class SessionSearchTool extends Tool
     if (shown.isEmpty) {
       return ToolResult(
         text: 'No earlier conversation mentions "${oneLine(query, 200)}".',
-        summary: 'Nothing found',
+        summary: context.say('Nothing found'),
       );
     }
     final out = <String>[];
@@ -252,7 +258,7 @@ final class SessionSearchTool extends Tool
     out.add('\nRead on with session_id and around_message_id.');
     return ToolResult(
       text: out.join('\n'),
-      summary: '${shown.length} conversations',
+      summary: context.say('Found: {count}', {'count': shown.length}),
       data: _dataOf(shown.map((hit) => hit.session)),
     );
   }
@@ -262,8 +268,8 @@ final class SessionSearchTool extends Tool
   SearchHit? _withRole(SearchHit hit, String query, Set<String> roles) =>
       hit.role == null || roles.contains(hit.role)
       ? hit
-      : _kernel.store.messages
-            .search(
+      : _kernel.store.search
+            .messages(
               query,
               agentId: hit.session.agentId,
               sessionId: hit.session.id,

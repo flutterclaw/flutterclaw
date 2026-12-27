@@ -55,13 +55,15 @@ final class ShareTool extends PhoneTool {
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final (:text, :names) = _shared(request.arguments);
+    final say = request.say;
     return card(
-      'Open the share sheet',
-      explanation: 'You choose where it goes, or close the sheet.',
+      say,
+      say('Open the share sheet'),
+      explanation: say('You choose where it goes, or close the sheet.'),
       files: names,
-      body: text == null ? null : ('Text', text),
+      body: text,
       canBeUndone: true,
-      always: (scope: 'share', label: 'opening the share sheet'),
+      always: (scope: 'share', label: say('opening the share sheet')),
     );
   }
 

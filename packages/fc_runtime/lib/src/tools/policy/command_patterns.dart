@@ -1,4 +1,4 @@
-import 'command_guard.dart';
+import 'command_finding.dart';
 import 'shell_command.dart';
 import 'shell_parser.dart';
 
@@ -12,131 +12,72 @@ Iterable<CommandFinding> riskyFindings(
   List<ShellProgram> programs,
 ) sync* {
   if (_invisible.hasMatch(command)) {
-    yield const CommandFinding(
-      'invisible-text',
-      'contains invisible characters, so it may not be what it looks like',
-    );
+    yield CommandFinding.invisibleText;
   }
   if (_metadata.hasMatch(command)) {
-    yield const CommandFinding(
-      'cloud-metadata',
-      'asks for the credentials of a cloud machine',
-    );
+    yield CommandFinding.cloudMetadata;
   }
   if (_devSocket.hasMatch(command)) {
-    yield const CommandFinding('raw-socket', 'opens a raw network connection');
+    yield CommandFinding.rawSocket;
   }
   for (final program in programs) {
     yield* _ofProgram(program);
     for (final redirect in program.call.redirects) {
-      if (redirect.isWrite && _isSensitiveFile(redirect.target)) yield _config;
+      if (redirect.isWrite && _isSensitiveFile(redirect.target)) {
+        yield CommandFinding.startupFiles;
+      }
     }
-    if (_changesInstructions(program)) yield _instructions;
+    if (_changesInstructions(program)) yield CommandFinding.instructions;
   }
-  if (_downloadThenRun(programs)) yield _remoteCode;
+  if (_downloadThenRun(programs)) yield CommandFinding.remoteCode;
   if (programs.any((program) => program.name == unknownText) &&
       programs.any((program) => _decoders.contains(program.name))) {
-    yield _hiddenScript;
+    yield CommandFinding.hiddenScript;
   }
 }
-
-const CommandFinding _remoteCode = CommandFinding(
-  'remote-code',
-  'runs a script from the internet',
-);
-const CommandFinding _hiddenScript = CommandFinding(
-  'hidden-script',
-  'runs a script that is encoded, so nobody can read it first',
-);
-const CommandFinding _computedScript = CommandFinding(
-  'computed-script',
-  'runs a script that is only known when it runs',
-);
-const CommandFinding _config = CommandFinding(
-  'startup-files',
-  'changes startup, access or system configuration files',
-);
-const CommandFinding _delete = CommandFinding(
-  'recursive-delete',
-  'deletes directories with everything in them',
-);
-const CommandFinding _upload = CommandFinding(
-  'upload',
-  'sends data to a server',
-  onlyAfterUntrusted: true,
-);
-const CommandFinding _instructions = CommandFinding(
-  'instructions',
-  'can change the instructions the agent always follows',
-  onlyAfterUntrusted: true,
-  staysForever: true,
-);
-const CommandFinding _uninstall = CommandFinding(
-  'uninstall',
-  'removes installed packages',
-);
-const CommandFinding _reverseShell = CommandFinding(
-  'reverse-shell',
-  'gives another machine control over the sandbox',
-);
 
 Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
   final ShellProgram(:name, :arguments, :operands, :call) = program;
   if (program.isElevated && program.hasFlag('SAs', '--stdin')) {
-    yield const CommandFinding('sudo', 'asks for administrator rights');
+    yield CommandFinding.sudo;
   }
   switch (name) {
     case 'rm':
       if (program.isFedByXargs) {
-        yield const CommandFinding(
-          'bulk-delete',
-          'deletes every file another command lists',
-        );
+        yield CommandFinding.bulkDelete;
       } else if (program.hasFlag('rR', '--recursive')) {
-        yield _delete;
+        yield CommandFinding.recursiveDelete;
       } else if (operands.any((path) => path.startsWith('/'))) {
-        yield const CommandFinding(
-          'delete-outside',
-          'deletes files outside the working directory',
-        );
+        yield CommandFinding.deleteOutside;
       }
     case 'shred' || 'truncate':
-      yield const CommandFinding('wipe', 'wipes the content of files');
+      yield CommandFinding.wipe;
     case 'find':
       final deletes =
           arguments.any((word) => word.startsWith('-delete')) ||
           (arguments.any((word) => word.startsWith('-exec')) &&
               arguments.any((word) => word.split('/').last == 'rm'));
       if (deletes) {
-        yield const CommandFinding(
-          'bulk-delete',
-          'deletes every file a search finds',
-        );
+        yield CommandFinding.bulkDelete;
       }
     case 'chmod':
       if (arguments.any(_worldWritable.hasMatch)) {
-        yield const CommandFinding(
-          'world-writable',
-          'lets everybody change the files',
-        );
+        yield CommandFinding.worldWritable;
       }
     case 'chown':
       if (program.hasFlag('R', '--recursive') &&
           (operands.firstOrNull ?? '').startsWith('root')) {
-        yield const CommandFinding(
-          'chown-root',
-          'hands files over to the administrator',
-        );
+        yield CommandFinding.chownRoot;
       }
     case 'dd':
-      yield const CommandFinding('raw-copy', 'copies raw data over a file');
+      yield CommandFinding.rawCopy;
     case 'pkill' || 'killall':
       if (arguments.any(_killSignal.hasMatch) || program.hasFlag('r')) {
-        yield const CommandFinding('kill', 'forces programs to stop');
+        yield CommandFinding.kill;
       }
     case 'systemctl':
       if (operands.any(const {'stop', 'restart', 'disable', 'mask'}.contains)) {
-        yield const CommandFinding('services', 'stops system services');
+        yield CommandFinding.services;
       }
     case 'git':
       yield* _ofGit(program);
@@ -144,42 +85,46 @@ Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
       yield* _ofDownloader(program);
     case 'nc' || 'ncat' || 'netcat':
       yield program.hasFlag('ec', '--exec') || arguments.contains('--sh-exec')
-          ? _reverseShell
-          : _upload;
+          ? CommandFinding.reverseShell
+          : CommandFinding.upload;
     case 'socat':
       yield arguments.any(
             (word) =>
                 RegExp('exec:|system:', caseSensitive: false).hasMatch(word),
           )
-          ? _reverseShell
-          : _upload;
+          ? CommandFinding.reverseShell
+          : CommandFinding.upload;
     case 'scp' || 'sftp' || 'ssh' || 'ftp' || 'telnet' || 'sendmail' || 'mail':
-      yield _upload;
+      yield CommandFinding.upload;
     case 'rsync' when operands.any((word) => word.contains(':')):
-      yield _upload;
+      yield CommandFinding.upload;
     case 'npm' || 'pnpm' || 'yarn' || 'pip' || 'pip3' || 'uv':
-      if (operands.take(3).any(_uninstallVerbs.contains)) yield _uninstall;
+      if (operands.take(3).any(_uninstallVerbs.contains)) {
+        yield CommandFinding.uninstall;
+      }
       if (operands.contains('publish')) {
-        yield const CommandFinding('publish', 'publishes a package');
+        yield CommandFinding.publish;
       }
     case 'apk' when operands.contains('del'):
     case 'apt' || 'apt-get' when operands.any(_uninstallVerbs.contains):
-      yield _uninstall;
+      yield CommandFinding.uninstall;
     case 'tee' when operands.any(_isSensitiveFile):
-      yield _config;
+      yield CommandFinding.startupFiles;
     case 'cp' || 'mv' || 'install' || 'ln':
-      if (operands.length > 1 && _isSensitiveFile(operands.last)) yield _config;
+      if (operands.length > 1 && _isSensitiveFile(operands.last)) {
+        yield CommandFinding.startupFiles;
+      }
     case 'touch' || 'mkdir' when operands.any(_isSensitiveFile):
-      yield _config;
+      yield CommandFinding.startupFiles;
     case 'sed' || 'perl' || 'ruby':
       if (program.hasFlag('i', '--in-place') &&
           operands.any(_isSensitiveFile)) {
-        yield _config;
+        yield CommandFinding.startupFiles;
       }
     case 'crontab':
-      yield const CommandFinding('crontab', 'schedules commands');
+      yield CommandFinding.crontab;
     case 'eval' when arguments.any(_isComputed):
-      yield _computedScript;
+      yield CommandFinding.computedScript;
     default:
       if (shellNames.contains(name)) yield* _ofShell(program);
   }
@@ -188,7 +133,7 @@ Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
     final statement = [...arguments, call.input ?? ''].join(' ');
     if (_destructiveSql.hasMatch(statement) ||
         (_sqlDelete.hasMatch(statement) && !_sqlWhere.hasMatch(statement))) {
-      yield const CommandFinding('sql-delete', 'deletes data from a database');
+      yield CommandFinding.sqlDelete;
     }
   }
 }
@@ -199,7 +144,9 @@ Iterable<CommandFinding> _ofShell(ShellProgram program) sync* {
     ...program.arguments,
     for (final redirect in program.call.redirects) redirect.target,
   ].any(_isComputed);
-  if (readsSubstitution && program.operands.length <= 1) yield _computedScript;
+  if (readsSubstitution && program.operands.length <= 1) {
+    yield CommandFinding.computedScript;
+  }
 }
 
 /// `python`, `node` and their like, which run a script from their input when
@@ -211,7 +158,7 @@ Iterable<CommandFinding> _ofScriptRunner(ShellProgram program) sync* {
   );
   if (index >= 0) {
     if (arguments.skip(index + 1).take(1).any(_isComputed)) {
-      yield _computedScript;
+      yield CommandFinding.computedScript;
     }
   } else if (program.operands.every((word) => word == '-')) {
     yield* _ofPipedScript(program.call.pipedFrom);
@@ -223,10 +170,10 @@ Iterable<CommandFinding> _ofPipedScript(ShellCall? source) sync* {
   if (source == null) return;
   final sources = _chain(source);
   if (sources.any(_downloaders.contains)) {
-    yield _remoteCode;
+    yield CommandFinding.remoteCode;
   } else if (sources.any(_decoders.contains) ||
       (printedText(source)?.contains(_encodedCharacter) ?? false)) {
-    yield _hiddenScript;
+    yield CommandFinding.hiddenScript;
   }
 }
 
@@ -251,39 +198,22 @@ Iterable<CommandFinding> _ofGit(ShellProgram program) sync* {
   final rest = ShellProgram('git', arguments.sublist(index + 1), program.call);
   switch (arguments[index]) {
     case 'reset' when rest.flags.any((flag) => flag.startsWith('--h')):
-      yield const CommandFinding(
-        'git-reset',
-        'throws away changes that were not committed',
-      );
+      yield CommandFinding.gitReset;
     case 'clean' when rest.hasFlag('f', '--force'):
-      yield const CommandFinding(
-        'git-clean',
-        'deletes files Git does not know',
-      );
+      yield CommandFinding.gitClean;
     case 'push':
       final isForced =
           rest.hasFlag('f', '--force') ||
           rest.flags.any((flag) => flag.startsWith('--force')) ||
           rest.operands.any((word) => word.startsWith('+'));
-      yield isForced
-          ? const CommandFinding(
-              'git-force-push',
-              'rewrites the history of a remote repository',
-            )
-          : _upload;
+      yield isForced ? CommandFinding.gitForcePush : CommandFinding.upload;
     case 'branch':
       if (rest.hasFlag('D') ||
           (rest.hasFlag('d', '--delete') && rest.hasFlag('f', '--force'))) {
-        yield const CommandFinding(
-          'git-branch-delete',
-          'deletes a branch that may not be merged',
-        );
+        yield CommandFinding.gitBranchDelete;
       }
     case 'checkout' || 'restore' when rest.operands.contains('.'):
-      yield const CommandFinding(
-        'git-reset',
-        'throws away changes that were not committed',
-      );
+      yield CommandFinding.gitReset;
   }
 }
 
@@ -295,18 +225,13 @@ Iterable<CommandFinding> _ofDownloader(ShellProgram program) sync* {
           (flag) => RegExp('^--(?:post|body|method)').hasMatch(flag),
         );
   // An address can carry data as well.
-  if (!isUpload && text.contains(unknownText)) yield _upload;
+  if (!isUpload && text.contains(unknownText)) yield CommandFinding.upload;
   if (!isUpload) return;
   final source = program.call.pipedFrom;
   final readsSecret =
       _secretFile.hasMatch(text) ||
       (source != null && source.words.any(_secretFile.hasMatch));
-  yield readsSecret
-      ? const CommandFinding(
-          'credential-upload',
-          'sends a file that usually holds passwords or keys to a server',
-        )
-      : _upload;
+  yield readsSecret ? CommandFinding.credentialUpload : CommandFinding.upload;
 }
 
 /// Whether the script stores a download in a file and then runs that file.

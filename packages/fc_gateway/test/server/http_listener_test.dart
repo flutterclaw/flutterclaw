@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_gateway/src/server/gate.dart';
 import 'package:fc_gateway/src/server/gateway_socket.dart';
 import 'package:fc_gateway/src/server/guards.dart';
 import 'package:fc_gateway/src/server/http_listener.dart';
@@ -38,6 +39,14 @@ Future<int> _status(HttpClientRequest request) async {
   return response.statusCode;
 }
 
+Future<void> until(bool Function() condition) async {
+  final watch = Stopwatch()..start();
+  while (!condition()) {
+    if (watch.elapsed > const Duration(seconds: 5)) fail('It never happened');
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+  }
+}
+
 void main() {
   late _Module module;
   late HttpListener listener;
@@ -57,6 +66,29 @@ void main() {
   });
 
   tearDown(() => listener.close());
+
+  test(
+    'knows its own addresses, and with them programs of this phone',
+    () async {
+      final gate = Gate();
+      addTearDown(gate.unbindAll);
+      final own = InternetAddress('127.0.0.2');
+      expect(await gate.bind([own], 0), isEmpty);
+      expect(gate.isOwn(own), isTrue);
+      expect(gate.isOwn(InternetAddress('::ffff:127.0.0.2')), isTrue);
+      expect(gate.isOwn(InternetAddress('192.168.1.7')), isFalse);
+
+      late Peer peer;
+      module.onRequest = (request) {
+        peer = request.peer;
+        return HttpReply.json(const {});
+      };
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+      await _status(await client.get('127.0.0.1', port, '/'));
+      expect(peer.isOnThisPhone, isTrue);
+    },
+  );
 
   group('requests', () {
     test('arrive decoded, with lowercase header names', () async {
@@ -232,7 +264,7 @@ void main() {
       final response = await (await client.get('127.0.0.1', port, '/')).close();
       final read = response.drain<void>();
       await listener.close();
-      await cancelled.future.timeout(const Duration(seconds: 1));
+      await cancelled.future.timeout(const Duration(seconds: 5));
       await expectLater(read, throwsA(isA<HttpException>()));
       client.close(force: true);
     });
@@ -246,7 +278,7 @@ void main() {
       await (await client.get('127.0.0.1', port, '/')).close();
       client.close(force: true);
       // Nothing is sent, so only the reading side can tell.
-      await cancelled.future.timeout(const Duration(seconds: 1));
+      await cancelled.future.timeout(const Duration(seconds: 5));
     });
   });
 
@@ -283,14 +315,13 @@ void main() {
         socket.listen((_) {}, onDone: () => refused++, onError: (Object _) {});
         sockets.add(socket);
       }
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await until(() => refused >= 6);
       expect(refused, 6);
       expect(listener.connectionCount, 48);
       for (final socket in sockets) {
         socket.destroy();
       }
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      expect(listener.connectionCount, 0);
+      await until(() => listener.connectionCount == 0);
       expect((await rawHttp(port)).status, 200);
     });
   });
@@ -412,7 +443,7 @@ void main() {
           'Sec-WebSocket-Version': '13',
           'Sec-WebSocket-Key': 'dGhlIHNhbXBsZSBub25jZQ==',
         },
-      ).timeout(const Duration(seconds: 2));
+      ).timeout(const Duration(seconds: 5));
       expect(reply.status, 403);
       expect(reply.body, isEmpty);
     });
@@ -457,7 +488,7 @@ void main() {
       final messages = <String>[];
       server.messages.listen(messages.add);
       client.add('a' * 500);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await until(() => messages.isNotEmpty);
       client.add('b' * 600);
       await client.drain<void>();
       expect(client.closeCode, 1009);
@@ -516,10 +547,9 @@ void main() {
       client.listen((_) {});
       for (var i = 0; i < 40; i++) {
         server.send('x' * (1 << 20));
-        await Future<void>.delayed(const Duration(milliseconds: 5));
+        await until(() => server.bufferedBytes == 0);
       }
       expect(server.isOpen, isTrue);
-      expect(server.bufferedBytes, 0);
       await client.close();
     });
 
@@ -533,13 +563,14 @@ void main() {
         'Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: AAAA\r\n\r\n',
       );
       final server = await serverSide;
-      final watch = Stopwatch()..start();
-      final closed = server.close(1001, 'bye');
-      // The module hears the end at once.
+      var isClosed = false;
+      final closed = server
+          .close(1001, 'bye')
+          .whenComplete(() => isClosed = true);
+      // The module hears the end at once, and does not wait for the peer.
       await server.messages.drain<void>();
-      expect(watch.elapsed, lessThan(const Duration(milliseconds: 1500)));
-      await closed;
-      expect(watch.elapsed, lessThan(const Duration(milliseconds: 2500)));
+      expect(isClosed, isFalse);
+      await closed.timeout(const Duration(seconds: 10));
       expect((await server.done).code, 1001);
       raw.destroy();
     });

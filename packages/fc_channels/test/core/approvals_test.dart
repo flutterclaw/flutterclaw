@@ -47,7 +47,7 @@ void main() {
       // The refusal does not tell whether something waits.
       await bench.channel.receive('/approve');
       await bench.sent(1);
-      expect(bench.texts.single, 'This client may not approve actions.');
+      expect(bench.texts.single, 'You may not do that here.');
       expect(bench.phone.runtime.interactions.open(), hasLength(1));
       await bench.phone.runtime.interactions.approve(
         opened.prompt.id,

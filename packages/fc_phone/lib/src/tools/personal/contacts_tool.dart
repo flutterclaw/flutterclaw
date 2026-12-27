@@ -89,12 +89,10 @@ final class ContactsTool extends PhoneTool {
               ? 'The user shares only some contacts with the app. There can be '
                     'others.'
               : null,
-        }, summary: '${found.length} contacts');
+        }, summary: request.say('Found: {count}', {'count': found.length}));
       case 'read':
         final contact = await _existing(request);
-        return answer({
-          'contact': contactJson(contact, isFull: true),
-        }, summary: 'Contact');
+        return answer({'contact': contactJson(contact, isFull: true)});
       case 'create':
         final draft = contactDraft(args);
         if (draft.givenName == null &&
@@ -103,9 +101,7 @@ final class ContactsTool extends PhoneTool {
           throw const PhoneToolError('A contact needs a name or a company.');
         }
         final contact = await request.wait(book.create(draft));
-        return answer({
-          'created': contactJson(contact, isFull: true),
-        }, summary: 'Contact created');
+        return answer({'created': contactJson(contact, isFull: true)});
       default:
         final old = await _existing(request);
         final changes = contactDraft(args, isChange: true);
@@ -113,9 +109,7 @@ final class ContactsTool extends PhoneTool {
           throw const PhoneToolError('Say what to change.');
         }
         final contact = await request.wait(book.update(old.id, changes));
-        return answer({
-          'updated': contactJson(contact, isFull: true),
-        }, summary: 'Contact changed');
+        return answer({'updated': contactJson(contact, isFull: true)});
     }
   }
 
@@ -133,12 +127,16 @@ final class ContactsTool extends PhoneTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions);
-    const reading = (scope: 'read', label: 'looking in your contacts');
+    final say = request.say;
+    final reading = (scope: 'read', label: say('looking in your contacts'));
     if (action == 'search') {
       return card(
-        'Search your contacts',
+        say,
+        say('Search your contacts'),
         operation: action,
-        explanation: 'It sees the names, numbers and addresses that match.',
+        explanation: say(
+          'It sees the names, numbers and addresses that match.',
+        ),
         lines: [quoted(args.require('query', max: 200))],
         always: reading,
       );
@@ -146,12 +144,13 @@ final class ContactsTool extends PhoneTool {
     if (action == 'create') {
       final draft = contactDraft(args);
       return card(
-        'Add a contact',
+        say,
+        say('Add a contact'),
         operation: action,
-        explanation: 'It adds this contact to your address book.',
-        lines: contactLines(draft, null),
+        explanation: say('It adds this contact to your address book.'),
+        lines: contactLines(say, draft, null),
         canBeUndone: true,
-        always: (scope: 'create', label: 'adding contacts'),
+        always: (scope: 'create', label: say('adding contacts')),
       );
     }
     final id = args.require('id', max: 500);
@@ -160,33 +159,38 @@ final class ContactsTool extends PhoneTool {
       () => request.phone.contacts.read(id),
     );
     final name = contact == null
-        ? 'A contact that was not found'
+        ? say('A contact that was not found')
         : quoted(contact.name);
     if (action == 'read') {
       return card(
-        'See a contact',
+        say,
+        say('See a contact'),
         operation: action,
         explanation: contact == null
-            ? unknownToPhone
-            : 'It sees everything in this contact, also your notes.',
+            ? unknownToPhone(say)
+            : say('It sees everything in this contact, also your notes.'),
         lines: [name],
         always: reading,
       );
     }
     return card(
-      'Change a contact',
+      say,
+      say('Change a contact'),
       operation: action,
       explanation: contact == null
-          ? unknownToPhone
-          : 'It changes this contact in your address book.',
+          ? unknownToPhone(say)
+          : say('It changes this contact in your address book.'),
       lines: [
         name,
-        ...contactLines(contactDraft(args, isChange: true), contact),
+        ...contactLines(say, contactDraft(args, isChange: true), contact),
       ],
       // A number that is swapped unseen sends messages to somebody else.
       always: contact == null
           ? null
-          : (scope: 'update $id', label: 'changing the contact $name'),
+          : (
+              scope: 'update $id',
+              label: say('changing the contact {name}', {'name': name}),
+            ),
     );
   }
 }

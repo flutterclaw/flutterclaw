@@ -66,10 +66,11 @@ final class AskedPrompt {
     }
 
     switch (prompt) {
-      case ApprovalPrompt(:final choices):
+      case ApprovalPrompt(:final choices, :final isOnlyForApp):
         return [
-          button('Allow once', ApprovalChoice.once, ButtonStyle.positive),
-          if (choices.contains(ApprovalChoice.always))
+          if (!isOnlyForApp)
+            button('Allow once', ApprovalChoice.once, ButtonStyle.positive),
+          if (!isOnlyForApp && choices.contains(ApprovalChoice.always))
             button('Always', ApprovalChoice.always),
           button('Deny', ApprovalChoice.deny, ButtonStyle.destructive),
         ];

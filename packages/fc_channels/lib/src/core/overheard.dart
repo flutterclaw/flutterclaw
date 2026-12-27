@@ -14,7 +14,7 @@ final class Overheard {
   final Map<ChatKey, List<MessageReceived>> _chats = {};
 
   void add(MessageReceived message) {
-    if (message.text.trim().isEmpty) return;
+    if (message.shownText.isEmpty) return;
     final key = keyOf(message.chat);
     final messages = _chats.remove(key) ?? [];
     _chats[key] = messages;
@@ -36,4 +36,4 @@ final class Overheard {
 }
 
 OverheardMessage quoteOf(MessageReceived message) =>
-    (author: shortLabel(message.sender), text: message.text);
+    (author: shortLabel(message.sender), text: message.shownText);

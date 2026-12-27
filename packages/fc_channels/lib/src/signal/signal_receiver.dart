@@ -78,6 +78,7 @@ final class SignalReceiver {
     } on Exception {
       throw const ChannelProblem.passing(
         'signal-cli-rest-api is not reachable.',
+        fault: ChannelFault.unreachable,
       );
     }
     final remove = cancel.onCancel((_) => unawaited(socket.close()));

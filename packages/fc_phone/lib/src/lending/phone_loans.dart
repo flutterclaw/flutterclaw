@@ -38,6 +38,7 @@ final class PhoneLoans implements Loans {
     required this._source,
     required this._clock,
     required this._zone,
+    required this._phrases,
     required Duration longestWait,
   }) : gate = LendingGate(
          phone: _phone,
@@ -45,6 +46,7 @@ final class PhoneLoans implements Loans {
          history: _store.history,
          ask: ask,
          clock: _clock,
+         phrases: _phrases,
          longestWait: longestWait,
        ) {
     if (_source case final source?) {
@@ -61,7 +63,8 @@ final class PhoneLoans implements Loans {
   /// [ask] shows the card for a request. [nameOf] says who asks, for what the
   /// phone shows while it films or notifies. [isOwn] tells the ids of the
   /// server on this phone, which never borrows anything: its agents use tools.
-  /// Without [shell] nobody is lent one.
+  /// Without [shell] nobody is lent one. The cards are in the language [phrases]
+  /// has at that moment.
   static Future<PhoneLoans> start({
     required Phone phone,
     required LendingStore store,
@@ -71,6 +74,7 @@ final class PhoneLoans implements Loans {
     LendableShell? shell,
     Clock clock = const SystemClock(),
     LocalZone zone = LocalZone.system,
+    PhrasesNow phrases = inEnglish,
     Duration longestWait = const Duration(minutes: 10),
   }) async {
     final loans = PhoneLoans._(
@@ -82,6 +86,7 @@ final class PhoneLoans implements Loans {
       source: shell,
       clock: clock,
       zone: zone,
+      phrases: phrases,
       longestWait: longestWait,
     );
     // The ids of the calendars belong to what a server is told first. Another
@@ -99,6 +104,7 @@ final class PhoneLoans implements Loans {
   final LendableShell? _source;
   final Clock _clock;
   final LocalZone _zone;
+  final PhrasesNow _phrases;
 
   /// The one way to the phone.
   final LendingGate gate;
@@ -196,6 +202,7 @@ final class PhoneLoans implements Loans {
           store: _store,
           clock: _clock,
           zone: _zone,
+          phrases: _phrases,
         ),
         activity: activity,
         shell: shell == null || source == null
@@ -218,8 +225,10 @@ final class PhoneLoans implements Loans {
           activity: activity,
           clock: _clock,
           zone: _zone,
-          nameOf: (borrower) => visibleText(_nameOf(borrower), limit: 60),
+          nameOf: (borrower) =>
+              visibleText(_nameOf(borrower), limit: 60, say: _phrases()),
           shell: shell,
+          phrases: _phrases,
         ),
       ),
     );

@@ -38,16 +38,18 @@ final class SignalTool extends PhoneTool {
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final action = request.arguments.choice('action', _actions);
+    final say = request.say;
     return card(
+      say,
       switch (action) {
-        'torch_on' => 'Switch the torch on',
-        'torch_off' => 'Switch the torch off',
-        _ => 'Vibrate the phone',
+        'torch_on' => say('Switch the torch on'),
+        'torch_off' => say('Switch the torch off'),
+        _ => say('Vibrate the phone'),
       },
       operation: action,
-      explanation: 'It uses the phone to be noticed.',
+      explanation: say('It uses the phone to be noticed.'),
       canBeUndone: true,
-      always: (scope: 'signal', label: 'using the torch and vibration'),
+      always: (scope: 'signal', label: say('using the torch and vibration')),
     );
   }
 }

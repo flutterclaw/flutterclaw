@@ -85,6 +85,16 @@ final class ChannelRules {
   bool mayWrite(SenderRef sender) =>
       isOwner(sender) || _names(allowFrom, sender);
 
+  /// The people and groups that are named in here.
+  Set<String> get ids => {
+    ...owners,
+    ...allowFrom,
+    for (final MapEntry(:key, :value) in groups.entries) ...{
+      key,
+      ...?value.allowFrom,
+    },
+  };
+
   /// The agent that answers in [chat]; null means the default agent.
   String? agentOf(ChatRef chat) => chat.kind == ChatKind.group
       ? groups[chat.id]?.agentId ?? agentId

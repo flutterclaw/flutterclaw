@@ -149,6 +149,7 @@ final class FakeChannel implements ChannelKind {
     String? albumId,
     List<IncomingFile> files = const [],
     QuotedMessage? quoted,
+    List<ForwardedMessage> forwarded = const [],
   }) => deliver(
     message(
       text,
@@ -161,6 +162,7 @@ final class FakeChannel implements ChannelKind {
       albumId: albumId,
       files: files,
       quoted: quoted,
+      forwarded: forwarded,
     ),
   );
 
@@ -176,6 +178,7 @@ final class FakeChannel implements ChannelKind {
     String? albumId,
     List<IncomingFile> files = const [],
     QuotedMessage? quoted,
+    List<ForwardedMessage> forwarded = const [],
   }) => MessageReceived(
     id: id ?? nextId(),
     chat: chat(from: from, group: group, thread: thread),
@@ -186,6 +189,7 @@ final class FakeChannel implements ChannelKind {
     albumId: albumId,
     files: files,
     quoted: quoted,
+    forwarded: forwarded,
   );
 
   static ChatRef chat({String from = 'ana', String? group, String? thread}) =>

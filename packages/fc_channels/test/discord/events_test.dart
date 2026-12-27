@@ -289,7 +289,9 @@ void main() {
     );
 
     // The words are not those of the person who sent it.
-    expect(event.text, '[Forwarded message]\nthe plan');
+    expect(event.text, isEmpty);
+    expect(event.forwarded.single.text, 'the plan');
+    expect(event.shownText, '[Forwarded message]\nthe plan');
   });
 
   test('an attachment without an address is read from the message', () async {

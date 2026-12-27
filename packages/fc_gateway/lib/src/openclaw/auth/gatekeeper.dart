@@ -1,63 +1,18 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:meta/meta.dart';
 
 import '../../auth/authenticator.dart';
 import '../../auth/client_record.dart';
 import '../../auth/client_store.dart';
-import '../../auth/setup_codes.dart';
 import '../../server/request.dart';
 import '../wire/connect_params.dart';
-import '../wire/errors.dart';
 import '../wire/hub.dart';
+import 'admitted_client.dart';
 import 'connect_error.dart';
 import 'device_metadata.dart';
 import 'device_signature.dart';
 import 'pairing_desk.dart';
 import 'refusals.dart';
 import 'scopes.dart';
-
-/// What let a client in.
-enum AuthMethod {
-  token('token'),
-  password('password'),
-  deviceToken('device-token'),
-  setupCode('bootstrap-token');
-
-  const AuthMethod(this.word);
-
-  /// On the wire.
-  final String word;
-}
-
-/// A client that may come in.
-@immutable
-final class AdmittedClient {
-  const AdmittedClient({
-    required this.caller,
-    required this.method,
-    required this.scopes,
-    this.deviceToken,
-    this.issuedAt,
-    this.operatorToken,
-    this.operatorScopes = const [],
-    this.setupCode,
-  });
-
-  final Caller caller;
-  final AuthMethod method;
-  final ScopeSet scopes;
-
-  /// For the next connections of the device in this role.
-  final String? deviceToken;
-
-  /// Null when [deviceToken] is the one the client came with.
-  final DateTime? issuedAt;
-
-  /// A setup code also lets the device in as an operator.
-  final String? operatorToken;
-  final List<String> operatorScopes;
-  final SetupCode? setupCode;
-}
 
 /// Decides who may connect.
 ///
@@ -83,7 +38,11 @@ final class Gatekeeper {
     if (connect.device == null) {
       return _withoutDevice(connect, shared, peer: peer, origin: origin);
     }
-    final publicKey = await _checkSignature(connect, nonce);
+    final publicKey = await checkDeviceProof(
+      connect,
+      nonce: nonce,
+      nowMs: _hub.nowMs,
+    );
     if (shared case (:final caller, :final method)?) {
       return _withKey(
         connect,
@@ -371,7 +330,7 @@ final class Gatekeeper {
           address: peer.address,
         )!
         .client;
-    final caller = Caller.of(current);
+    final caller = Caller.of(current, isOnThisPhone: peer.isOnThisPhone);
     return AdmittedClient(
       caller: caller,
       method: method,
@@ -384,58 +343,7 @@ final class Gatekeeper {
   }
 
   // ---------------------------------------------------------------------------
-  // Identity
-
-  /// The public key of the device in the form it is stored in.
-  Future<String> _checkSignature(ConnectParams connect, String nonce) async {
-    final proof = connect.device!;
-    Never fail(String message, String code, String reason) =>
-        throw ConnectError(
-          OpenClawError.invalid(
-            message,
-            details: {'code': code, 'reason': reason},
-          ),
-        );
-    final key = parsePublicKey(proof.publicKey);
-    if (key == null || deviceIdOf(key) != proof.id) {
-      fail(
-        'device identity mismatch',
-        'DEVICE_AUTH_DEVICE_ID_MISMATCH',
-        'device-id-mismatch',
-      );
-    }
-    final now = _hub.nowMs;
-    if ((now - proof.signedAt).abs() > signatureSkew.inMilliseconds) {
-      fail(
-        'device signature expired',
-        'DEVICE_AUTH_SIGNATURE_EXPIRED',
-        'device-signature-stale',
-      );
-    }
-    final signedNonce = proof.nonce?.trim() ?? '';
-    if (signedNonce.isEmpty) {
-      fail(
-        'device nonce required',
-        'DEVICE_AUTH_NONCE_REQUIRED',
-        'device-nonce-missing',
-      );
-    }
-    if (signedNonce != nonce) {
-      fail(
-        'device nonce mismatch',
-        'DEVICE_AUTH_NONCE_MISMATCH',
-        'device-nonce-mismatch',
-      );
-    }
-    if (!await isSignatureValid(connect, key)) {
-      fail(
-        'device signature invalid',
-        'DEVICE_AUTH_SIGNATURE_INVALID',
-        'device-signature',
-      );
-    }
-    return base64UrlNoPad(key);
-  }
+  // What is known of the device
 
   ClientRecord? _knownDevice(ConnectParams connect) =>
       _clients.findDevice(connect.device!.id);

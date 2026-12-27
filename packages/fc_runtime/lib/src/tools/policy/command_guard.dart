@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 
 import '../../api/host.dart';
+import 'command_finding.dart';
 import 'command_patterns.dart';
 import 'shell_command.dart';
 import 'shell_parser.dart';
@@ -27,30 +28,8 @@ final class CommandForbidden extends CommandVerdict {
 final class CommandRisky extends CommandVerdict {
   const CommandRisky(this.findings);
 
-  /// At least one.
+  /// At least one, and none twice.
   final List<CommandFinding> findings;
-}
-
-final class CommandFinding {
-  const CommandFinding(
-    this.id,
-    this.label, {
-    this.onlyAfterUntrusted = false,
-    this.staysForever = false,
-  });
-
-  /// Stable name; part of the scope of an "always" answer.
-  final String id;
-
-  /// Such as "deletes a directory with everything in it".
-  final String label;
-
-  /// Ordinary by itself, but a way to send data out after a stranger's text
-  /// entered the turn.
-  final bool onlyAfterUntrusted;
-
-  /// Changes what the agent reads and follows in every later conversation.
-  final bool staysForever;
 }
 
 /// Judges a command for the Linux sandbox. The floor protects the sandbox and
@@ -74,12 +53,10 @@ CommandVerdict judgeCommand(
   final forbidden = _forbidden(command, programs, directory);
   if (forbidden != null) return CommandForbidden(forbidden);
 
-  final findings = <String, CommandFinding>{
-    for (final finding in riskyFindings(command, programs)) finding.id: finding,
-  };
+  final findings = riskyFindings(command, programs).toSet();
   return findings.isEmpty
       ? const CommandFine()
-      : CommandRisky(findings.values.toList(growable: false));
+      : CommandRisky(findings.toList(growable: false));
 }
 
 String? _forbidden(

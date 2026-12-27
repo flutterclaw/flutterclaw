@@ -41,10 +41,14 @@ void main() {
     return link.events.cast<MessageReceived>();
   }
 
-  Matcher problem({required bool needsOwner, String words = ''}) =>
-      isA<ChannelProblem>()
-          .having((p) => p.needsOwner, 'needsOwner', needsOwner)
-          .having((p) => p.message, 'message', contains(words));
+  Matcher problem({
+    required bool needsOwner,
+    String words = '',
+    Object? fault,
+  }) => isA<ChannelProblem>()
+      .having((p) => p.needsOwner, 'needsOwner', needsOwner)
+      .having((p) => p.message, 'message', contains(words))
+      .having((p) => p.fault, 'fault', fault ?? anything);
 
   group('setup', () {
     Future<Object?> verify(String url, {String number = ownNumber}) =>
@@ -67,32 +71,56 @@ void main() {
       ];
       expect(
         await verify(server.url),
-        problem(needsOwner: true, words: 'no account'),
+        problem(
+          needsOwner: true,
+          words: 'no account',
+          fault: ChannelFault.accountMissing,
+        ),
       );
     });
 
     test('says what is wrong', () async {
       expect(
         await verify('not a url'),
-        problem(needsOwner: true, words: 'address'),
+        problem(
+          needsOwner: true,
+          words: 'address',
+          fault: ChannelFault.malformed,
+        ),
       );
       expect(
         await verify(server.url, number: '600000000'),
-        problem(needsOwner: true, words: 'country code'),
+        problem(
+          needsOwner: true,
+          words: 'country code',
+          fault: ChannelFault.malformed,
+        ),
       );
       expect(
         await verify(server.url, number: '+4912345678'),
-        problem(needsOwner: true, words: 'no account'),
+        problem(
+          needsOwner: true,
+          words: 'no account',
+          fault: ChannelFault.accountMissing,
+        ),
       );
       server.answer('/v1/about', 200, {'hello': 'world'});
       expect(
         await verify(server.url),
-        problem(needsOwner: true, words: 'no signal-cli-rest-api'),
+        problem(
+          needsOwner: true,
+          words: 'no signal-cli-rest-api',
+          fault: ChannelFault.addressWrong,
+        ),
       );
       server.answer('/v1/about', 401);
       expect(
         await verify(server.url),
-        problem(needsOwner: true, words: 'sign-in'),
+        problem(
+          needsOwner: true,
+          words: 'sign-in',
+          fault: ChannelFault.signInRefused,
+        ),
       );
       server.answer('/v1/about', 502);
       expect(await verify(server.url), problem(needsOwner: false));
@@ -116,7 +144,11 @@ void main() {
     test('keeps passwords out of the address', () async {
       expect(
         await verify(server.url.replaceFirst('//', '//me:secret@')),
-        problem(needsOwner: true, words: 'Proxy sign-in'),
+        problem(
+          needsOwner: true,
+          words: 'Proxy sign-in',
+          fault: ChannelFault.malformed,
+        ),
       );
       expect(server.requests, isEmpty);
     });

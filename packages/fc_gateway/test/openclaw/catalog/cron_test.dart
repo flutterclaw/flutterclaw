@@ -1,7 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
-import '../support_gwo.dart';
+import '../openclaw_lab.dart';
 
 /// The routine the CLI added to the reference, as recorded.
 const JsonMap _labJob = {

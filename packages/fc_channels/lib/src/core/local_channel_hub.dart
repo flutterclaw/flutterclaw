@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
+import 'channel_environment.dart';
 import 'chat_origin.dart';
 import 'managed_channel.dart';
 import 'outlets.dart';
@@ -295,9 +296,7 @@ final class LocalChannelHub implements ChannelHub {
   @override
   Future<void> decide(String requestId, {required bool allow}) async {
     for (final channel in _channels.values) {
-      if (channel.strangers.has(requestId)) {
-        return channel.strangers.decide(requestId, allow: allow);
-      }
+      if (await channel.decide(requestId, allow: allow)) return;
     }
     throw const RuntimeRefusal(
       RefusalReason.notFound,

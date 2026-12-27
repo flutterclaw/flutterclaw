@@ -11,4 +11,5 @@ export 'src/core/local_channel_hub.dart';
 export 'src/discord/discord_channel.dart' show DiscordChannel;
 export 'src/signal/signal_channel.dart' show SignalChannel;
 export 'src/slack/slack_channel.dart' show SlackChannel;
+export 'src/slack/slack_manifest.dart';
 export 'src/telegram/telegram_channel.dart' show TelegramChannel;

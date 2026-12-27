@@ -5,7 +5,7 @@ library;
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
-import '../support_gwo.dart';
+import '../openclaw_lab.dart';
 
 /// Method, parameters, and the fields the client reads from the answer.
 const List<(String, Object?, List<String>)> _recorded = [
@@ -93,6 +93,13 @@ const List<(String, Object?, List<String>)> _recorded = [
     ['status', 'entries'],
   ),
   ('update.status', <String, Object?>{}, ['updateAvailable']),
+  ('presence.activity', <String, Object?>{}, ['ok']),
+  (
+    'artifacts.list',
+    {'sessionKey': 'agent:default:main', 'messageRole': 'assistant'},
+    ['artifacts'],
+  ),
+  ('progressCard.get', {'sessionKey': 'agent:default:main'}, ['card']),
   ('node.list', <String, Object?>{}, ['ts', 'nodes']),
   ('node.pair.list', <String, Object?>{}, ['pending', 'paired']),
 ];

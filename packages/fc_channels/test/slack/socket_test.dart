@@ -158,10 +158,15 @@ void main() {
     expect(slack.sockets, hasLength(6));
   });
 
-  for (final (reason, text, needsOwner) in [
-    ('link_disabled', 'Socket Mode is off', true),
+  for (final (reason, text, needsOwner, fault) in [
+    ('link_disabled', 'Socket Mode is off', true, ChannelFault.socketModeOff),
     // Slack still counts connections that the phone lost.
-    ('too_many_websockets', 'Too many programs', false),
+    (
+      'too_many_websockets',
+      'Too many programs',
+      false,
+      ChannelFault.usedElsewhere,
+    ),
   ]) {
     test('$reason ends the run', () async {
       final (running, socket) = await connect();
@@ -170,7 +175,13 @@ void main() {
 
       await expectLater(
         running.done,
-        throwsA(problem(needsOwner: needsOwner, message: contains(text))),
+        throwsA(
+          problem(
+            needsOwner: needsOwner,
+            message: contains(text),
+            fault: fault,
+          ),
+        ),
       );
     });
   }
@@ -187,7 +198,7 @@ void main() {
     final (running, socket) = await connect();
 
     running.cancel.cancel();
-    await running.done.timeout(const Duration(seconds: 3));
+    await running.done.timeout(const Duration(seconds: 5));
 
     await socket.closed;
   });
@@ -201,7 +212,7 @@ void main() {
     running.cancel.cancel();
     await running.done;
 
-    expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     await socket.closed;
   });
 

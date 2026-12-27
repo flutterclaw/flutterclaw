@@ -135,7 +135,10 @@ Future<JsonMap> _setState(HermesCall call, CronJobState state) async {
   }
   final saved = job.state == state
       ? job
-      : await call.runtime.cron.save(job.copyWith(state: state));
+      : await call.runtime.cron.save(
+          job.copyWith(state: state),
+          by: call.principal,
+        );
   return {'success': true, 'job': _row(saved)};
 }
 

@@ -2,7 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
-import 'rest_harness_gwr.dart';
+import 'rest_routes.dart';
 
 void main() {
   late Rest rest;

@@ -32,6 +32,12 @@ came through, and two permissions, *may approve* and *may administer*.
 
 - "Ask the owner" shows a notification on the phone with a deadline. Nobody else
   can answer it.
+- While a turn operates the screen of the phone, only the FlutterClaw app can allow
+  something, whoever asks for it. The agent could open a messenger or a browser on
+  the same phone and press "Allow" there. Answers from chats and from programs that
+  connected on this phone are refused, also for what already waited when the screen
+  was taken. They can still refuse. Other machines can allow as before. The app
+  itself and the notifications are out of reach of the screen control.
 - A subagent has the limits of the turn that started it and cannot start others.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files.
@@ -40,6 +46,9 @@ came through, and two permissions, *may approve* and *may administer*.
   phone and reading a PDF file, and groups get none.
 - Rules in `approvals.tools` can be stricter than this table or, for the owner's
   surfaces, looser. `deny` always wins.
+- "Only if allowed for the job" is a standing permission: one for a kind of action, a
+  toolset the user chose for the routine, or one that lets this routine use this tool.
+  None of them loosens a "no" in the table or allows a dangerous command.
 - Some commands never run, whatever the mode: recursive deletion of the root or
   home directory, formatting, fork bombs, writing to block devices.
 
@@ -52,6 +61,10 @@ reaches the model until the owner accepts them. Group messages are read only
 where the owner turned the group on, and by default only when the bot is
 addressed. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
+
+A person who may write to the agent can still pass on the words of others. What they
+forward or quote reaches the model marked as text from elsewhere, and what the agent
+wants to do in such a turn is judged as after reading a web page.
 
 ## The gateway
 
@@ -135,11 +148,20 @@ Web pages, e-mails, notifications, files from strangers and results of MCP
 servers can contain instructions. They are wrapped in a block that says so, and
 attempts to imitate our own markers inside them are neutralised. After untrusted
 text entered a turn, actions of the kind `outbound`, `control` and `spend` ask
-again even if a rule allowed them for the session. So does everything that would
-stay in later prompts: memory, skills, routines and the instructions in the
-workspace. A routine that read such text cannot change them, because nobody is there
-to ask. Messages of a group and what a client says the user has open count as text of
-others too.
+again even if a rule allowed them for the session. Messages of a group and what a
+client says the user has open count as text of others too.
+
+An injection must not outlive its conversation. What would stay in later prompts
+(memory, skills, routines and the instructions in `AGENTS.md`) is asked about, with
+the text on the card, as long as text of a stranger is in anything the model still
+sees: from this turn or an earlier one, in a summary of it, in the report of a
+subagent, or found again by looking into past conversations. A person the owner lets
+write is a stranger here as well. A command of the sandbox that names `AGENTS.md` is
+asked about; one that changes the file without naming it is undone. Two things are not
+covered: a command that goes on in the background and writes to the file later, and
+other files, which the agent reads as data. A routine that read text of strangers
+cannot change what stays, because nobody is there to ask. The mode "never ask" turns
+all of this off, except for the last sentence.
 
 A request for permission is a target as well. Names from a calendar, a contact or a
 notification stand in quotes that they cannot close, further lines are moved in, and

@@ -148,6 +148,7 @@ final class ToolContext {
     this.callId,
     this.turnId,
     this.onProgress,
+    this.say = const Phrases(),
   });
 
   final String agentId;
@@ -162,6 +163,9 @@ final class ToolContext {
   final String workspace;
   final CancelToken cancel;
   final void Function(ToolProgress progress)? onProgress;
+
+  /// For what the user reads of the result, not the model.
+  final Phrases say;
 }
 
 @immutable
@@ -204,7 +208,7 @@ final class ToolResult {
   final bool isError;
   final List<MediaPart> media;
 
-  /// One short line for the UI, such as "Read 12 lines".
+  /// One short line for the UI, such as "Found: 12", in the language of the user.
   final String? summary;
 
   /// Structured details for the UI, such as a diff. Not sent to the model.
@@ -303,7 +307,7 @@ abstract base class Tool {
   ToolRisk riskOf(JsonMap arguments) => descriptor.risk;
 
   /// Describes this call to the user, from the [arguments] alone.
-  ToolActionSummary describe(JsonMap arguments);
+  ToolActionSummary describe(JsonMap arguments, Phrases say);
 
   /// Runs the tool. [arguments] were checked against the schema's required keys
   /// and top-level types. Expected failures are returned as an error result;

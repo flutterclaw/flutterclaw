@@ -54,21 +54,28 @@ final class BrowserActTool extends BrowserTool {
     final site = plainHost(args.require('site', max: 300));
     final steps = _stepsOf(args);
     final isCommit = action == 'commit';
+    final say = request.say;
     return card(
-      isCommit ? 'Order, pay or sign up on a web page' : 'Use a web page',
+      say,
+      isCommit
+          ? say('Order, pay or sign up on a web page')
+          : say('Use a web page'),
       operation: action,
       explanation: isCommit
-          ? 'This can cost money or bind you. It does exactly these steps.'
-          : 'It does exactly these steps, and they can send something.',
+          ? say('This can cost money or bind you. It does exactly these steps.')
+          : say('It does exactly these steps, and they can send something.'),
       site: site,
       lines: [
         for (final (index, step) in steps.indexed)
-          '${index + 1}. ${step.inWords}',
+          '${index + 1}. ${step.inWords(say)}',
       ],
       canBeUndone: false,
       always: isCommit || site.isEmpty
           ? null
-          : (scope: 'act $site', label: 'using pages of $site'),
+          : (
+              scope: 'act $site',
+              label: say('using pages of {site}', {'site': site}),
+            ),
     );
   }
 
@@ -115,13 +122,25 @@ final class BrowserAskUserTool extends BrowserTool {
   );
 
   @override
-  Future<ToolActionSummary> describe(ToolRequest request) async => card(
-    'Show you a web page',
-    explanation: 'The page opens on your screen. You do what only you may do.',
-    site: _host(request),
-    lines: [detail('What for', request.arguments.require('reason', max: 300))],
-    always: (scope: 'show', label: 'showing you web pages'),
-  );
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final say = request.say;
+    return card(
+      say,
+      say('Show you a web page'),
+      explanation: say(
+        'The page opens on your screen. You do what only you may do.',
+      ),
+      site: _host(request),
+      lines: [
+        detail(
+          say,
+          request.arguments.require('reason', max: 300),
+          (text) => say('What for: {text}', {'text': text}),
+        ),
+      ],
+      always: (scope: 'show', label: say('showing you web pages')),
+    );
+  }
 
   @override
   Future<ToolResult> run(ToolRequest request) async {

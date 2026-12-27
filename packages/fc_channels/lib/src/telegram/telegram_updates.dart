@@ -97,11 +97,13 @@ final class TelegramUpdates {
     final content = readContent(message, open: _open);
     if (content == null) return null;
     final ref = _chat(chat, message);
+    final forwarder = forwardedFrom(message.object('forward_origin'));
     final (text, mentioned) = _withoutMention(content);
-    final command = _command(text);
+    final command = forwarder == null
+        ? _command(text)
+        : (text: '', addressed: null);
     final quoted = _quoted(message);
     final album = message.str('media_group_id');
-    final forwarded = forwardedFrom(message.object('forward_origin'));
     final messageId = message.integer('message_id') ?? 0;
     final isForUs =
         ref.kind == ChatKind.direct ||
@@ -120,9 +122,11 @@ final class TelegramUpdates {
       sender: sender,
       at: _date(message.integer('date')),
       messageId: messageId == 0 ? null : '$messageId',
-      text: forwarded == null
-          ? command.text
-          : '[Forwarded from $forwarded]\n${command.text}'.trimRight(),
+      text: command.text,
+      forwarded: [
+        if (forwarder != null)
+          ForwardedMessage(text: content.text, authorName: forwarder),
+      ],
       files: content.files,
       quoted: quoted,
       isForUs: isForUs,

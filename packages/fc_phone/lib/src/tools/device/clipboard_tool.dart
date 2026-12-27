@@ -61,27 +61,30 @@ final class ClipboardTool extends PhoneTool {
     return answer({
       'text': cut(text, _maxRead),
       'note': text == null ? 'The clipboard holds no text.' : null,
-    }, summary: 'Clipboard');
+    });
   }
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
+    final say = request.say;
     final action = request.arguments.choice('action', const ['read', 'write']);
     // What is copied can be a password, so looking is never allowed for good.
     if (action == 'read') {
       return card(
-        'See what you copied',
+        say,
+        say('See what you copied'),
         operation: action,
-        explanation: 'It sees the text you copied last, whatever it is.',
+        explanation: say('It sees the text you copied last, whatever it is.'),
       );
     }
     return card(
-      'Copy a text',
+      say,
+      say('Copy a text'),
       operation: action,
-      explanation: 'This takes the place of what you copied last.',
-      body: ('Text', _written(request)),
+      explanation: say('This takes the place of what you copied last.'),
+      body: _written(request),
       canBeUndone: false,
-      always: (scope: 'write', label: 'copying texts'),
+      always: (scope: 'write', label: say('copying texts')),
     );
   }
 

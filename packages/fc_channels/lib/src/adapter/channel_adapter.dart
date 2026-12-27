@@ -7,6 +7,9 @@ import 'package:meta/meta.dart';
 import 'channel_event.dart';
 import 'service_client.dart';
 
+// Whoever throws a [ChannelProblem] names one.
+export 'package:fc_runtime/fc_runtime.dart' show ChannelFault;
+
 /// Why a channel does not work.
 ///
 /// [message] is shown to the owner: an English sentence without secrets that
@@ -14,16 +17,29 @@ import 'service_client.dart';
 final class ChannelProblem implements Exception {
   /// It may work the next time: no network, the service is down or asks to
   /// wait.
-  const ChannelProblem.passing(this.message, {this.retryAfter})
-    : needsOwner = false;
+  const ChannelProblem.passing(
+    this.message, {
+    this.fault = ChannelFault.other,
+    this.retryAfter,
+  }) : needsOwner = false,
+       details = const [];
 
   /// Trying again is useless until the owner does something: the token was
   /// revoked, a permission is missing, another program uses the same bot.
-  const ChannelProblem.needsOwner(this.message)
-    : needsOwner = true,
-      retryAfter = null;
+  const ChannelProblem.needsOwner(
+    this.message, {
+    required this.fault,
+    this.details = const [],
+  }) : needsOwner = true,
+       retryAfter = null;
 
   final String message;
+
+  /// The same as [message], for programs.
+  final ChannelFault fault;
+
+  /// What [fault] is about, such as the names of missing rights.
+  final List<String> details;
   final bool needsOwner;
 
   /// How long the service asked to wait.
@@ -93,7 +109,17 @@ final class ChannelField {
     this.isSecret = false,
     this.isRequired = true,
     this.example,
-  });
+  }) : isSwitch = false;
+
+  /// Something to turn on or off, which is off without a value.
+  const ChannelField.toggle({
+    required this.key,
+    required this.label,
+    this.help = '',
+  }) : isSwitch = true,
+       isSecret = false,
+       isRequired = false,
+       example = null;
 
   /// Key in the settings of the channel, or name of the secret.
   final String key;
@@ -106,6 +132,9 @@ final class ChannelField {
   final bool isSecret;
   final bool isRequired;
   final String? example;
+
+  /// Whether the value is true or false. Read it with [ChannelSetup.isOn].
+  final bool isSwitch;
 }
 
 /// Everything an adapter works with.
@@ -126,6 +155,12 @@ final class ChannelSetup {
   final ServiceClient http;
   final Clock clock;
   final Random random;
+
+  /// Whether the switch [key] is on, also when a form or a file wrote it as a
+  /// word.
+  bool isOn(String key) =>
+      settings.boolean(key) ??
+      const {'yes', 'true', 'on'}.contains(field(key).toLowerCase());
 
   /// A setting or secret as text; empty when it is missing.
   String field(String key) => (secrets[key] ?? settings.str(key) ?? '').trim();
@@ -153,8 +188,9 @@ abstract interface class ChannelLink {
   void connected(ChannelAccount account);
 
   /// Hands over an event. When this completes, the event is either on disk or
-  /// certainly not wanted, and only then may it be acknowledged to the service.
-  /// It does not wait for the agent.
+  /// certainly not wanted, and only then may it be acknowledged to the service,
+  /// or forgotten by an adapter that keeps it with [remember] meanwhile. It does
+  /// not wait for the agent.
   ///
   /// Hand events over in their order, without waiting for the one before: parts
   /// that belong together are stored together. An error means that the event was

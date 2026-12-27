@@ -62,12 +62,16 @@ final class SlackChannel implements ChannelKind {
       throw const ChannelProblem.needsOwner(
         'The bot token starts with xoxb-. Copy the Bot User OAuth Token from '
         'OAuth & Permissions.',
+        fault: ChannelFault.malformed,
+        details: ['bot_token'],
       );
     }
     if (!api.appToken.startsWith('xapp-')) {
       throw const ChannelProblem.needsOwner(
         'The app-level token starts with xapp-. Create one under Basic '
         'Information > App-Level Tokens.',
+        fault: ChannelFault.malformed,
+        details: ['app_token'],
       );
     }
     final identity = await _call(api, 'auth.test', cancel);
@@ -82,6 +86,8 @@ final class SlackChannel implements ChannelKind {
         throw ChannelProblem.needsOwner(
           'The Slack app lacks the scopes ${missing.join(', ')}. Add them at '
           '$slackAppsUrl and install the app to the workspace again.',
+          fault: ChannelFault.scopesMissing,
+          details: missing,
         );
       }
     }
@@ -102,7 +108,10 @@ final class SlackChannel implements ChannelKind {
     } on SlackError catch (error) {
       throw error.toProblem();
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing('Slack is unreachable: ${error.reason}');
+      throw ChannelProblem.passing(
+        'Slack is unreachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
+      );
     }
   }
 

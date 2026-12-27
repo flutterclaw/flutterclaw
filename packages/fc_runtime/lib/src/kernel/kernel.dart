@@ -79,6 +79,9 @@ final class Kernel {
   /// Data directory of this installation.
   String get home => identity.home;
 
+  /// What people read, in the language they have chosen now.
+  Phrases get say => host.phrases;
+
   /// Current time in UTC.
   DateTime get now => clock.now().toUtc();
 

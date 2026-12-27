@@ -151,9 +151,7 @@ String? forwardedFrom(JsonMap? origin) {
   final user = origin.object('sender_user');
   final chat = origin.object('sender_chat') ?? origin.object('chat');
   final name = [?user?.text('first_name'), ?user?.text('last_name')].join(' ');
-  final from = name.isNotEmpty
+  return name.isNotEmpty
       ? name
-      : origin.text('sender_user_name') ?? chat?.text('title') ?? 'someone';
-  // A name can hold anything; it must not end the line or the bracket.
-  return from.replaceAll(RegExp(r'[\[\]\r\n]'), ' ');
+      : origin.text('sender_user_name') ?? chat?.text('title') ?? 'somebody';
 }

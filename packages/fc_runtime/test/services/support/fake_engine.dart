@@ -67,7 +67,7 @@ final class FakeSessions implements SessionService {
   }
 
   @override
-  SessionPage list(SessionQuery query) => kernel.store.sessions.list(query);
+  SessionPage list(SessionQuery query) => kernel.store.search.sessions(query);
 
   @override
   List<SessionRecord> get active => [

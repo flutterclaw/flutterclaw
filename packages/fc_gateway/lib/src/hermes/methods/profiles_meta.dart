@@ -6,7 +6,8 @@ import 'package:fc_runtime/fc_runtime.dart';
 /// What clients note about a profile, such as the color of its bubble. Each key
 /// has a revision, so that two clients do not overwrite each other.
 final class ProfileNotes {
-  ProfileNotes(this._runtime, String agentId) : _key = 'hermes.notes.$agentId';
+  ProfileNotes(this._runtime, String agentId)
+    : _key = agentKey(agentId, 'hermes.notes');
 
   final ClawRuntime _runtime;
   final String _key;

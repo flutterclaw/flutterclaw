@@ -49,33 +49,49 @@ final class GatewayAddress {
   /// Whether the gateway runs on this phone, so that no network is needed.
   bool get isLoopback => _isLoopback(_policyHost(uri.host));
 
-  /// Whether `ws://` may be used for [host]: loopback, `.local` names and
-  /// private or link-local addresses. A plain name such as `myserver` may
-  /// resolve anywhere and is refused.
+  /// Whether `ws://` may be used for [host]: this device, private and
+  /// link-local addresses, those of Tailscale, which encrypts on its own, and
+  /// names that only have a meaning in such a network: `nas`, `studio.local`,
+  /// `laptop.tail1a2b.ts.net`.
+  ///
+  /// What a name leads to is known after it was looked up. A connector has to
+  /// refuse the connection if [allowsCleartext] is false for that address.
   static bool allowsCleartext(String host) {
     var name = _policyHost(host);
     if (name.isEmpty) return false;
-    if (_isLoopback(name) || _localName.hasMatch(name)) return true;
+    if (_isLoopback(name)) return true;
     final zone = name.indexOf('%');
     if (zone >= 0) name = name.substring(0, zone);
     final address = InternetAddress.tryParse(name);
-    if (address == null) return false;
+    if (address == null) return _isLocalName(name);
     var bytes = address.rawAddress;
     if (_isMappedIpv4(bytes)) bytes = bytes.sublist(12);
     if (bytes.length == 4) {
       return bytes[0] == 10 ||
           (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
           (bytes[0] == 192 && bytes[1] == 168) ||
-          (bytes[0] == 169 && bytes[1] == 254);
+          (bytes[0] == 169 && bytes[1] == 254) ||
+          // Shared address space, which Tailscale uses.
+          (bytes[0] == 100 && bytes[1] >= 64 && bytes[1] < 128);
     }
     final isLinkLocal = bytes[0] == 0xfe && bytes[1] & 0xc0 == 0x80;
     final isUniqueLocal = bytes[0] & 0xfe == 0xfc;
     return isLinkLocal || isUniqueLocal;
   }
 
-  static final _localName = RegExp(
-    r'^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+local$',
+  static bool _isLocalName(String name) =>
+      name.length <= 253 &&
+      _hostName.hasMatch(name) &&
+      // Some systems read a number as an address nobody would recognize.
+      !_number.hasMatch(name) &&
+      (!name.contains('.') || _localSuffix.hasMatch(name));
+
+  static final _hostName = RegExp(
+    r'^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?'
+    r'(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?)*$',
   );
+  static final _number = RegExp(r'^(?:0x[0-9a-f]*|[0-9]+)$');
+  static final _localSuffix = RegExp(r'\.(?:local|lan|home\.arpa|ts\.net)$');
 
   static GatewayAddress? _fromUri(Uri? uri, {int? defaultPort}) {
     if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;

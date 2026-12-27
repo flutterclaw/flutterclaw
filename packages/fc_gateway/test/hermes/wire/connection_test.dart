@@ -8,7 +8,7 @@ import 'package:fc_gateway/src/hermes/wire/method_table.dart';
 import 'package:fc_gateway/src/server/request.dart';
 import 'package:test/test.dart';
 
-import '../../support/gwh_lab.dart';
+import '../../support/hermes_lab.dart';
 
 void main() {
   late Lab lab;

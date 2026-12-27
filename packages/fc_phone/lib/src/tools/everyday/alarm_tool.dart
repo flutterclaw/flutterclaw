@@ -1,9 +1,11 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../phone/ability.dart';
 import '../../phone/clock_app.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../support/alarm_words.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
@@ -99,7 +101,7 @@ final class AlarmTool extends PhoneTool {
         final alarms = await request.wait(clock.alarms());
         return answer({
           'alarms': [for (final alarm in alarms) _json(alarm, request.zone)],
-        }, summary: '${alarms.length} alarms');
+        }, summary: request.say('Found: {count}', {'count': alarms.length}));
       default:
         final id = args.require('id', max: 500);
         final label = args.text('label', max: 100);
@@ -193,7 +195,7 @@ final class AlarmTool extends PhoneTool {
               'Handed to the clock app of the phone. It cannot be listed or '
               'cancelled from here.',
         )
-      : answer({'set': _json(alarm, request.zone)}, summary: 'Set');
+      : answer({'set': _json(alarm, request.zone)});
 
   static Map<String, Object?> _json(PhoneAlarm alarm, LocalZone zone) => {
     'id': alarm.id,
@@ -210,40 +212,44 @@ final class AlarmTool extends PhoneTool {
     final zone = request.zone;
     final action = args.choice('action', _actions(request.phone));
     final label = args.text('label', max: 100);
-    const setting = (scope: 'set', label: 'setting alarms and timers');
+    final say = request.say;
+    final setting = (scope: 'set', label: say('setting alarms and timers'));
     switch (action) {
       case 'set':
         final (:at, :time, :weekdays) = _when(request);
         return card(
-          'Set an alarm',
+          say,
+          say('Set an alarm'),
           operation: action,
-          explanation: 'It rings even when the phone is silent.',
+          explanation: say('It rings even when the phone is silent.'),
           lines: [
             if (label != null) quoted(label),
-            if (at != null) shownTime(at, zone),
-            if (time != null) _repeats(time, weekdays),
+            if (at != null) shownTime(say, at, zone),
+            if (time != null) alarmLine(say, time, weekdays),
           ],
           canBeUndone: true,
           always: setting,
         );
       case 'timer':
         return card(
-          'Start a timer',
+          say,
+          say('Start a timer'),
           operation: action,
-          explanation: 'It rings even when the phone is silent.',
+          explanation: say('It rings even when the phone is silent.'),
           lines: [
             if (label != null) quoted(label),
-            shownLength(_duration(args)),
+            say.length(_duration(args)),
           ],
           canBeUndone: true,
           always: setting,
         );
       case 'list':
         return card(
-          'See the alarms of this app',
+          say,
+          say('See the alarms of this app'),
           operation: action,
-          explanation: 'It sees the alarms and timers agents have set.',
-          always: (scope: 'read', label: 'looking at alarms'),
+          explanation: say('It sees the alarms and timers agents have set.'),
+          always: (scope: 'read', label: say('looking at alarms')),
         );
       default:
         final id = args.require('id', max: 500);
@@ -254,25 +260,27 @@ final class AlarmTool extends PhoneTool {
         final alarm = alarms?.where((alarm) => alarm.id == id).firstOrNull;
         final name = alarm == null ? label : alarm.label;
         return card(
-          alarm?.isTimer ?? false ? 'Cancel a timer' : 'Cancel an alarm',
+          say,
+          alarm?.isTimer ?? false
+              ? say('Cancel a timer')
+              : say('Cancel an alarm'),
           operation: action,
           explanation: alarm == null
-              ? unknownToPhone
-              : 'It will not ring any more.',
+              ? unknownToPhone(say)
+              : say('It will not ring any more.'),
           lines: [
             if (name != null) quoted(name),
-            if (alarm?.time case final time?) _repeats(time, alarm!.weekdays),
+            if (alarm?.time case final time?)
+              alarmLine(say, time, alarm!.weekdays),
             if (alarm?.nextRing case final next?)
-              'Would ring next: ${shownTime(next, zone)}',
+              say('Would ring next: {time}', {
+                'time': shownTime(say, next, zone),
+              }),
           ],
           canBeUndone: false,
         );
     }
   }
-
-  static String _repeats(ClockTime time, Set<int> weekdays) => weekdays.isEmpty
-      ? '${_text(time)}, once'
-      : '${_text(time)} on ${_named(weekdays).join(', ')}';
 
   static String _text(ClockTime time) =>
       '${time.hour.toString().padLeft(2, '0')}:'

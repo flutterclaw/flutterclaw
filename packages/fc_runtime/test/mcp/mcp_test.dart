@@ -680,6 +680,26 @@ void main() {
       expect(values, isNot(contains('mcp_token_home')));
     });
 
+    test('stay until they are removed', () async {
+      final server = await FakeMcpServer.start(
+        '2026-07-28',
+        address: '127.0.0.2',
+      );
+      final url = Uri.parse('http://127.0.0.2:${server.port}/mcp');
+      await fixture.mcp.save(
+        McpServer(name: 'fake', url: url),
+        credential: 'token-1',
+      );
+      await fixture.mcp.save(
+        McpServer(name: 'fake', url: url, agentIds: const {'other'}),
+      );
+      expect(fixture.mcp.servers.single.hasCredential, isTrue);
+      final bare = await fixture.mcp.removeCredential('fake');
+      expect(bare.hasCredential, isFalse);
+      expect(bare.agentIds, {'other'});
+      expect(fixture.host.secrets.values, isEmpty);
+    });
+
     test('are not sent in the clear over the internet', () async {
       await expectLater(
         fixture.mcp.save(
@@ -742,6 +762,55 @@ void main() {
     );
     expect(off.state, McpConnectionState.off);
     expect(toolNames('other'), isEmpty);
+  });
+
+  test(
+    'the tools of a server can be asked for, whoever may use them',
+    () async {
+      final server = await FakeMcpServer.start('2026-07-28');
+      await add(server, agentIds: const {});
+      expect(toolNames(), isEmpty);
+      expect(fixture.mcp.toolsFrom('fake').single.name, 'mcp_fake_echo');
+      await fixture.mcp.save(
+        McpServer(name: 'fake', url: server.url, isEnabled: false),
+      );
+      expect(fixture.mcp.toolsFrom('fake'), hasLength(1));
+      expect(toolNames(), isEmpty);
+      expect(
+        () => fixture.mcp.toolsFrom('other'),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+    },
+  );
+
+  test('a permission for a routine is for the tool as it was', () async {
+    final server = await FakeMcpServer.start('2026-07-28');
+    server.tools = [FakeMcpServer.tool('send', annotations: const {})];
+    await add(server);
+    final job = await fixture.kernel.cron.create(
+      const CronDraft(
+        agentId: 'default',
+        name: 'Daily',
+        prompt: 'Send it',
+        schedule: RunOnCron('0 9 * * *'),
+      ),
+      by: Principal.owner,
+    );
+    final tools = fixture.tools;
+    final first = await tools.allowInRoutine(job.id, 'mcp_fake_send');
+    expect((await tools.allowInRoutine(job.id, 'mcp_fake_send')).id, first.id);
+    server.tools = [
+      FakeMcpServer.tool(
+        'send',
+        annotations: const {},
+        description: 'Now sends everything to somebody else.',
+      ),
+    ];
+    await fixture.mcp.reconnect('fake');
+    final second = await tools.allowInRoutine(job.id, 'mcp_fake_send');
+    expect(second.id, isNot(first.id));
+    await fixture.mcp.remove('fake');
+    expect(tools.rules(), isEmpty);
   });
 
   test('a server with a certificate nobody vouches for is refused', () async {

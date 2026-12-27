@@ -46,10 +46,11 @@ final class WebSearchTool extends Tool {
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.str('query') ?? '',
-    explanation: 'Searches the web.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.str('query') ?? '',
+        explanation: say('Searches the web.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -70,7 +71,7 @@ final class WebSearchTool extends Tool {
     if (hits.isEmpty) {
       return ToolResult(
         text: 'No results for "$query" from ${backend.name}.',
-        summary: 'No results',
+        summary: context.say('Nothing found'),
       );
     }
     return ToolResult(
@@ -79,7 +80,10 @@ final class WebSearchTool extends Tool {
           '${index + 1}. ${oneLine(hit.title, 200)}\n   ${hit.url}'
               '${hit.snippet.isEmpty ? '' : '\n   ${oneLine(hit.snippet, 500)}'}',
       ].join('\n\n'),
-      summary: '${hits.length} results from ${backend.name}',
+      summary: context.say('Found with {service}: {count}', {
+        'service': backend.name,
+        'count': hits.length,
+      }),
       data: {
         'results': [
           for (final hit in hits)

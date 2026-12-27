@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../api/cron.dart';
@@ -157,21 +158,19 @@ const String _dayWord =
     '|tue(?:s(?:days?)?)?|wed(?:nesdays?)?|thu(?:rs(?:days?)?)?'
     '|fri(?:days?)?|sat(?:urdays?)?';
 
-/// A short description, such as `every 2h` or `0 9 * * 1-5 (Europe/Madrid)`.
+/// A short description, such as `Every 2 h` or
+/// `0 9 * * 1-5 (Europe/Madrid)`.
 String describeSchedule(
-  CronSchedule schedule, {
+  CronSchedule schedule,
+  Phrases say, {
   String? phoneZone,
 }) => switch (schedule) {
-  RunOnce(:final at) =>
-    'once at ${wallClock(at, zoneOrUtc(phoneZone)).toIso8601String().substring(0, 16).replaceFirst('T', ' ')}',
-  RunEvery(:final interval) => 'every ${_short(interval)}',
+  RunOnce(:final at) => say('Once: {time}', {
+    'time': say.moment(wallClock(at, zoneOrUtc(phoneZone))),
+  }),
+  RunEvery(:final interval) => say('Every {length}', {
+    'length': say.length(interval),
+  }),
   RunOnCron(:final expression, :final timeZone?) => '$expression ($timeZone)',
   RunOnCron(:final expression) => expression,
 };
-
-String _short(Duration duration) {
-  final minutes = duration.inMinutes;
-  if (minutes % (24 * 60) == 0) return '${minutes ~/ (24 * 60)}d';
-  if (minutes % 60 == 0) return '${minutes ~/ 60}h';
-  return '${minutes}m';
-}

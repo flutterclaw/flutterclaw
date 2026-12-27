@@ -64,6 +64,7 @@ final class DiscordChannel implements ChannelKind {
     if (api.token.isEmpty) {
       throw const ChannelProblem.needsOwner(
         'Enter the bot token in the Discord settings.',
+        fault: ChannelFault.incomplete,
       );
     }
     final user = await _get(api, ['users', '@me'], cancel);
@@ -72,6 +73,8 @@ final class DiscordChannel implements ChannelKind {
     if (flags & _messageContentFlags == 0) {
       throw ChannelProblem.needsOwner(
         discordIntentProblem(application.str('id')),
+        fault: ChannelFault.messageContentIntent,
+        details: [discordIntentPage(application.str('id'))],
       );
     }
     final id = user.str('id') ?? '';
@@ -87,12 +90,22 @@ final class DiscordChannel implements ChannelKind {
     try {
       reply = await api.call('GET', segments, cancel: cancel);
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing('Discord is unreachable: ${error.reason}');
+      throw ChannelProblem.passing(
+        'Discord is unreachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
+      );
     } on DiscordRateLimited catch (error) {
-      throw ChannelProblem.passing('$error', retryAfter: error.retryAfter);
+      throw ChannelProblem.passing(
+        '$error',
+        fault: ChannelFault.rateLimited,
+        retryAfter: error.retryAfter,
+      );
     }
     if (reply.status == 401) {
-      throw const ChannelProblem.needsOwner(discordTokenProblem);
+      throw const ChannelProblem.needsOwner(
+        discordTokenProblem,
+        fault: ChannelFault.tokenRejected,
+      );
     }
     if (!reply.isOk) {
       throw ChannelProblem.passing('Discord answered HTTP ${reply.status}');

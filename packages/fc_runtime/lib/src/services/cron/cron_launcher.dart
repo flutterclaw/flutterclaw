@@ -20,11 +20,13 @@ final class CronLauncher {
 
   /// Completes when the run is over, or with null when the runtime is closing:
   /// the run is then taken up by the next process. [onWatch] is called before
-  /// the prompt is submitted; returning false gives the run up.
+  /// the prompt is submitted; returning false gives the run up. [onAdmitted] is
+  /// called once the prompt can be stopped.
   Future<CronResult?> launch(
     CronJob job,
     CronRun run, {
     required bool Function(CronRunWatch watch) onWatch,
+    required Future<void> Function() onAdmitted,
     String? extraPrompt,
   }) async {
     CronRunWatch? watch;
@@ -38,21 +40,24 @@ final class CronLauncher {
       _kernel.store.cron.setRunSession(run.id, session.id);
       await _submit(job, run, session, extraPrompt: extraPrompt);
       watch.admitted();
+      await onAdmitted();
       return await watch.result;
     } on RuntimeRefusal catch (refusal) {
       watch?.close();
       if (refusal.reason == RefusalReason.runtimeDraining) return null;
       return CronResult(
         CronResult.failed,
-        error: refusal.detail ?? refusal.reason.token,
+        error: _kernel.say('The run could not be started. Details: {details}', {
+          'details': refusal.detail ?? refusal.reason.token,
+        }),
         canRetry: refusal.reason != RefusalReason.notFound,
       );
     } on Exception catch (error, stack) {
       watch?.close();
       _log.severe('A run could not be started', error.runtimeType, stack);
-      return const CronResult(
+      return CronResult(
         CronResult.failed,
-        error: 'The run could not be started.',
+        error: _kernel.say('The run could not be started.'),
         canRetry: true,
       );
     }

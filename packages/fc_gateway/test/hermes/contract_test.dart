@@ -4,8 +4,8 @@ import 'package:fc_gateway/src/hermes/wire/method_table.dart';
 import 'package:fc_gateway/src/hermes/wire/params.dart';
 import 'package:test/test.dart';
 
-import '../support/gwh_lab.dart';
-import '../support/gwh_schema.dart';
+import '../support/hermes_lab.dart';
+import '../support/hermes_schemas.dart';
 
 /// Missing parameters are refused by the handler, in its own words.
 const Set<String> _checksItself = {'client.activity'};

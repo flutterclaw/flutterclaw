@@ -147,7 +147,9 @@ final class Questions {
     if (!asked.isFor(event, channel)) return;
     switch (asked.shown!.buttons[event.value]) {
       case final ApprovalChoice choice:
-        await _approve(asked, choice);
+        if (await _approve(asked, choice) == _Reply.onlyForApp) {
+          await _tell(asked.origin.target, onlyForApp);
+        }
       case final String answer:
         await _answer(asked, answer);
     }
@@ -243,7 +245,14 @@ final class Questions {
     if (!prompt.choices.contains(choice)) {
       return 'This can only be allowed once. Answer with /approve or /deny.';
     }
-    if (!await _approve(asked, choice)) return 'It is too late for that.';
+    switch (await _approve(asked, choice)) {
+      case _Reply.tooLate:
+        return 'It is too late for that.';
+      case _Reply.onlyForApp:
+        return onlyForApp;
+      case _Reply.taken:
+        break;
+    }
     // Several can wait, so say which one it was.
     final action = label(prompt.action, 100);
     return choice == ApprovalChoice.deny
@@ -251,18 +260,24 @@ final class Questions {
         : 'Allowed: $action';
   }
 
-  /// False when it had no effect.
-  Future<bool> _approve(AskedPrompt asked, ApprovalChoice choice) async {
+  Future<_Reply> _approve(AskedPrompt asked, ApprovalChoice choice) async {
     final by = _principalOf(asked.origin);
     // Whoever is no longer an owner cannot use the buttons that are left.
-    if (!by.canApprove) return false;
+    if (!by.canApprove) return _Reply.tooLate;
     asked.isAnsweredHere = true;
-    final status = await _runtime.interactions.approve(
-      asked.prompt.id,
-      choice,
-      by: by,
-    );
-    return status == AnswerStatus.resolved;
+    try {
+      final status = await _runtime.interactions.approve(
+        asked.prompt.id,
+        choice,
+        by: by,
+      );
+      return status == AnswerStatus.resolved ? _Reply.taken : _Reply.tooLate;
+    } on RuntimeRefusal catch (refusal) {
+      if (refusal.reason != RefusalReason.permissionDenied) rethrow;
+      // An agent took the screen after this was asked here.
+      asked.isAnsweredHere = false;
+      return _Reply.onlyForApp;
+    }
   }
 
   /// False when it had no effect. Timers stand still while the phone sleeps, so
@@ -307,7 +322,7 @@ final class Questions {
     // an answer must know that it is over.
     if (shown.isText &&
         !(asked.isAnsweredHere && event.by == PromptSettledBy.answer)) {
-      unawaited(_tellEnd(asked.origin.target, outcome));
+      unawaited(_tell(asked.origin.target, 'The question is over. $outcome'));
     }
   }
 
@@ -320,11 +335,11 @@ final class Questions {
     unawaited(_closeMessage(target, shown));
   }
 
-  Future<void> _tellEnd(DeliveryTarget target, String outcome) async {
+  Future<void> _tell(DeliveryTarget target, String text) async {
     try {
-      await _say(target, 'The question is over. $outcome');
+      await _say(target, text);
     } on Exception catch (error) {
-      _log.info('The end of a question was not told: ${error.runtimeType}');
+      _log.info('A word about a question was lost: ${error.runtimeType}');
     }
   }
 
@@ -357,4 +372,13 @@ final class Questions {
     _open.clear();
     _over.clear();
   }
+}
+
+/// What became of an answer to an approval.
+enum _Reply {
+  taken,
+  tooLate,
+
+  /// It still waits, but no chat can allow it.
+  onlyForApp,
 }

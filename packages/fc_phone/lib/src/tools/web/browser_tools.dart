@@ -69,13 +69,17 @@ sealed class BrowserTool extends PhoneTool {
     String deed, {
     List<String?> lines = const [],
     String? site,
-  }) => card(
-    deed,
-    explanation: 'It uses a browser of its own on this phone.',
-    site: site ?? _host(request),
-    lines: lines,
-    always: (scope: 'look', label: 'looking at web pages'),
-  );
+  }) {
+    final say = request.say;
+    return card(
+      say,
+      deed,
+      explanation: say('It uses a browser of its own on this phone.'),
+      site: site ?? _host(request),
+      lines: lines,
+      always: (scope: 'look', label: say('looking at web pages')),
+    );
+  }
 
   static ToolDescriptor _describe(
     String name,
@@ -164,9 +168,11 @@ final class BrowserNavigateTool extends BrowserTool {
     final url = _addressOf(request.arguments.require('url', max: 8000));
     return _looking(
       request,
-      'Open a web page',
+      request.say('Open a web page'),
       site: url.authority,
-      lines: ['Address: ${oneLineOf('$url', 2000)}'],
+      lines: [
+        request.say('Address: {address}', {'address': oneLineOf('$url', 2000)}),
+      ],
     );
   }
 
@@ -221,8 +227,10 @@ final class BrowserClickTool extends BrowserTool {
   );
 
   @override
-  Future<ToolActionSummary> describe(ToolRequest request) async =>
-      _looking(request, 'Follow a link or open a part of the page');
+  Future<ToolActionSummary> describe(ToolRequest request) async => _looking(
+    request,
+    request.say('Follow a link or open a part of the page'),
+  );
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
@@ -281,7 +289,7 @@ final class BrowserTypeTool extends BrowserTool {
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async => _looking(
     request,
-    'Search on a web page',
+    request.say('Search on a web page'),
     lines: [quoted(request.arguments.text('text', max: 500) ?? '', max: 500)],
   );
 

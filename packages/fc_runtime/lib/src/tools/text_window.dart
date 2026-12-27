@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart' show Phrases;
+
 /// Shortens text without cutting a character in two. A lone half of a surrogate
 /// pair makes some providers reject the whole request.
 String safeHead(String text, int maxLength) {
@@ -14,13 +16,20 @@ String safeTail(String text, int maxLength) {
   return text.substring(start);
 }
 
-/// Keeps the beginning and the end, and says how much is missing.
-String middleCut(String text, int maxLength, {double headShare = 0.7}) {
+/// Keeps the beginning and the end, and says how much is missing: in English for
+/// a model, and with [say] for a person.
+String middleCut(
+  String text,
+  int maxLength, {
+  double headShare = 0.7,
+  Phrases say = const Phrases(),
+}) {
   if (text.length <= maxLength) return text;
   final head = safeHead(text, (maxLength * headShare).round());
   final tail = safeTail(text, maxLength - head.length);
   final missing = text.length - head.length - tail.length;
-  return '$head\n\n[… $missing characters left out …]\n\n$tail';
+  final gap = say('{count} characters left out', {'count': missing});
+  return '$head\n\n[… $gap …]\n\n$tail';
 }
 
 /// [text] on one line and at most [maxLength] characters long.
@@ -31,9 +40,14 @@ String oneLine(String text, int maxLength) {
 
 /// [text] below a label: further lines are moved in, so that none of them can
 /// look like a line of the app.
-String movedIn(String text, {int maxLength = 2000}) => middleCut(
+String movedIn(
+  String text, {
+  int maxLength = 2000,
+  Phrases say = const Phrases(),
+}) => middleCut(
   text,
   maxLength,
+  say: say,
 ).replaceAll(RegExp('\r\n?|[\n\u0085\u2028\u2029]'), '\n    ');
 
 bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit < 0xdc00;

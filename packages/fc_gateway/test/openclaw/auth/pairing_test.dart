@@ -2,7 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_gateway/fc_gateway.dart';
 import 'package:test/test.dart';
 
-import '../support_gwo.dart';
+import '../openclaw_lab.dart';
 
 const _android = {
   'id': 'openclaw-android',

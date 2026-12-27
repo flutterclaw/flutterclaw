@@ -48,12 +48,12 @@ final class TelegramAdapter implements ChannelAdapter {
           await _publishCommands(link, account.id, cancel);
           if (_removeWebhook) await _deleteWebhook(cancel);
           // Asking without waiting shows at once that receiving works.
-          await receiver.fetch(Duration.zero, cancel: cancel);
+          await receiver.fetch(Duration.zero);
           link.connected(account);
           while (true) {
             cancel.throwIfCancelled();
             final asked = _clock.elapsed();
-            final count = await receiver.fetch(_longPoll, cancel: cancel);
+            final count = await receiver.fetch(_longPoll);
             _conflicts = 0;
             // A server that does not hold the request must not be hammered.
             if (count == 0 &&
@@ -76,8 +76,9 @@ final class TelegramAdapter implements ChannelAdapter {
       () => _receive(link, cancel, (receiver, _) async {
         // The request that finds nothing confirms what came before.
         for (var batches = 0; batches < 20; batches++) {
-          if (await receiver.fetch(Duration.zero, cancel: cancel) == 0) break;
+          if (await receiver.fetch(Duration.zero) == 0) break;
         }
+        await receiver.stored;
       }),
     );
   }
@@ -103,24 +104,30 @@ final class TelegramAdapter implements ChannelAdapter {
         ),
         link: link,
         clock: _clock,
-      );
+        cancel: cancel,
+      )..resume();
       await body(receiver, account);
     } on CancelledException {
       if (!cancel.isCancelled) rethrow;
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing(error.reason);
+      throw ChannelProblem.passing(
+        error.reason,
+        fault: ChannelFault.unreachable,
+      );
     } on TelegramConflict {
       throw ++_conflicts > _maxConflicts
           ? const ChannelProblem.needsOwner(
               'Another program is receiving the messages of this bot. Stop it, '
               'or create a separate bot for this phone in @BotFather.',
+              fault: ChannelFault.usedElsewhere,
             )
           : const ChannelProblem.passing(
               'Another program asked for the messages of this bot.',
+              fault: ChannelFault.usedElsewhere,
               retryAfter: Duration(seconds: 20),
             );
     } finally {
-      await receiver?.settle();
+      await receiver?.close();
     }
   }
 
@@ -207,6 +214,7 @@ Future<(TelegramBot, ChannelAccount)> identify(
   if (!api.hasToken) {
     throw const ChannelProblem.needsOwner(
       'Enter the bot token that @BotFather gave you.',
+      fault: ChannelFault.incomplete,
     );
   }
   final reply = await api.call('getMe', cancel: cancel);

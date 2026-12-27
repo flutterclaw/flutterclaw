@@ -51,6 +51,27 @@ void main() {
       expect(out, isNot(contains('api03')));
       expect(out, isNot(contains('AAEabc')));
     });
+    final body = 'A1b2C3d4' * 5;
+    for (final key in [
+      'sk-or-v1-$body',
+      'xai-$body',
+      'gsk_$body',
+      'hf_$body',
+      'nvapi-$body',
+      'pplx-$body',
+      'tvly-dev-$body',
+      'AIza$body',
+      'AQ.$body',
+      'ya29.$body',
+      'AKIA${'A1B2' * 4}:$body',
+      'AKIA${'A1B2' * 4}:$body:$body',
+      'ABSK$body',
+      'bedrock-api-key-$body',
+      '${'0a1b2c3d' * 4}.$body',
+      'eyJ$body.eyJ$body.$body',
+    ]) {
+      expect(redactSecrets('Key "$key" is wrong'), 'Key "[redacted]" is wrong');
+    }
     expect(
       redactSecrets('The token budget is 4000'),
       'The token budget is 4000',

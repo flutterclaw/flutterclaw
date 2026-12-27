@@ -7,7 +7,7 @@ import 'package:fc_gateway/src/server/guards.dart';
 import 'package:fc_gateway/src/server/http_listener.dart';
 import 'package:test/test.dart';
 
-import '../../support/gwh_lab.dart';
+import '../../support/hermes_lab.dart';
 
 /// The protocol over real sockets.
 void main() {

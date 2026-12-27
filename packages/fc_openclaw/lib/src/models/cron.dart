@@ -211,6 +211,7 @@ final class CronJob {
     this.lastStatus,
     this.lastError,
     this.isRunning = false,
+    this.deferredReason,
   });
 
   factory CronJob.fromJson(JsonMap json) {
@@ -230,6 +231,7 @@ final class CronJob {
       lastStatus: state.text('lastStatus') ?? state.text('lastRunStatus'),
       lastError: state.text('lastError'),
       isRunning: state.integer('runningAtMs') != null,
+      deferredReason: state.object('admissionDeferred')?.text('reason'),
     );
   }
 
@@ -249,6 +251,10 @@ final class CronJob {
   final String? lastStatus;
   final String? lastError;
   final bool isRunning;
+
+  /// Why a job that is due has not started: `busy`, or `active-hours` outside
+  /// the hours of its agent.
+  final String? deferredReason;
 }
 
 /// One past run of a job.

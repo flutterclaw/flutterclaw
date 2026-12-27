@@ -7,6 +7,7 @@ import '../../consent/borrower.dart';
 import '../../phone/encoded_file.dart';
 import '../../phone/phone_error.dart';
 import '../../phone/pictures.dart';
+import '../../tools/camera/camera_words.dart';
 import '../lending_failure.dart';
 import 'fitting_photos.dart';
 import 'openclaw_desk.dart';
@@ -94,8 +95,9 @@ final class OpenClawPictures {
         height: file.height ?? 0,
       );
     },
-    detail: params.deviceId ?? params.facing?.name,
-    describe: (_) async => (await _side(params.facing, params.deviceId)).name,
+    detail: _sideAsked(params.facing, params.deviceId),
+    describe: (_) async =>
+        cameraLine(_desk.say, await _side(params.facing, params.deviceId)),
   );
 
   Future<CameraVideo> _clip(CameraClip params, NodeInvocation invocation) =>
@@ -124,16 +126,28 @@ final class OpenClawPictures {
             hasAudio: params.includeAudio,
           );
         },
-        detail: _film(params, params.deviceId ?? params.facing?.name),
-        describe: (_) async =>
-            _film(params, (await _side(params.facing, params.deviceId)).name),
+        detail: _film(params, _sideAsked(params.facing, params.deviceId)),
+        describe: (_) async => _film(
+          params,
+          cameraLine(_desk.say, await _side(params.facing, params.deviceId)),
+        ),
       );
 
-  static String? _film(CameraClip params, String? side) => cardLines([
-    side,
-    '${params.duration.inMilliseconds / 1000} s',
-    if (params.includeAudio) 'with sound' else 'without sound',
-  ]);
+  /// As long as nothing has told which cameras there are.
+  String? _sideAsked(CameraFacing? facing, String? deviceId) {
+    final known = CameraSide.values.asNameMap()[deviceId ?? facing?.name];
+    return known == null ? deviceId : cameraLine(_desk.say, known);
+  }
+
+  String? _film(CameraClip params, String? side) {
+    final say = _desk.say;
+    final millis = params.duration.inMilliseconds;
+    return cardLines([
+      side,
+      say('{count} s', {'count': millis / 1000}),
+      if (params.includeAudio) say('With sound') else say('Without sound'),
+    ]);
+  }
 
   /// [file] as base64. It is deleted whatever happens.
   Future<String> _take(
@@ -160,6 +174,6 @@ final class OpenClawPictures {
         invocation,
         LentAction.readPhotos,
         (_, cancel) => fittingPhotos(_desk.phone.photos, query, cancel),
-        detail: '${query.limit}',
+        detail: picturesLine(_desk.say, query.limit),
       );
 }

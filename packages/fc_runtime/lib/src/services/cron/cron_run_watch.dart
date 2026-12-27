@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
 import '../../api/event.dart';
+import '../../api/model_trouble.dart';
 import '../../api/principal.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
@@ -19,25 +21,30 @@ final class CronResult {
     this.canRetry = false,
   });
 
+  CronResult.stopped(Phrases say)
+    : this(interrupted, error: say('The run was stopped.'));
+
   /// Reads the end of a turn.
-  factory CronResult.ofTurn(TurnCompleted turn) => switch (turn.status) {
-    TurnStatus.complete when turn.text.trimLeft().startsWith(failureToken) =>
-      CronResult(
-        failed,
-        error: turn.text.trimLeft().substring(failureToken.length).trim(),
-      ),
-    TurnStatus.complete when turn.isSilent => const CronResult(silent),
-    TurnStatus.complete => CronResult(ok, text: turn.text),
-    TurnStatus.interrupted => const CronResult(
-      interrupted,
-      error: 'The run was stopped.',
-    ),
-    TurnStatus.error => CronResult(
-      failed,
-      error: turn.failure?.message ?? 'The run failed.',
-      canRetry: !_needsUser.contains(turn.failure?.failure),
-    ),
-  };
+  factory CronResult.ofTurn(TurnCompleted turn, Phrases say) =>
+      switch (turn.status) {
+        TurnStatus.complete
+            when turn.text.trimLeft().startsWith(failureToken) =>
+          CronResult(
+            failed,
+            error: turn.text.trimLeft().substring(failureToken.length).trim(),
+          ),
+        TurnStatus.complete when turn.isSilent => const CronResult(silent),
+        TurnStatus.complete => CronResult(ok, text: turn.text),
+        TurnStatus.interrupted => CronResult.stopped(say),
+        TurnStatus.error => CronResult(
+          failed,
+          error: switch (turn.failure) {
+            final failure? => modelTrouble(failure, say),
+            null => say('The run failed.'),
+          },
+          canRetry: !_needsUser.contains(turn.failure?.failure),
+        ),
+      };
 
   static const String ok = 'ok';
   static const String silent = 'silent';
@@ -103,12 +110,12 @@ final class CronRunWatch {
     if (event.sessionId != sessionId) return;
     switch (event) {
       case TurnCompleted(:final submissionId) when submissionId == runId:
-        _complete(CronResult.ofTurn(event));
+        _complete(CronResult.ofTurn(event, _kernel.say));
       case SessionMutated(session: null):
         _complete(
-          const CronResult(
+          CronResult(
             CronResult.interrupted,
-            error: 'The conversation was deleted.',
+            error: _kernel.say('The chat was deleted.'),
           ),
         );
       case SessionStateChanged() when _isAdmitted:
@@ -147,29 +154,23 @@ final class CronRunWatch {
       by: Principal.system,
     );
     return switch (admission) {
-      null => const CronResult(
-        CronResult.interrupted,
-        error: 'The run was stopped.',
-      ),
+      null => CronResult.stopped(kernel.say),
       Admission(status: AdmissionStatus.queued || AdmissionStatus.started) =>
         null,
-      Admission(status: AdmissionStatus.unknown) => const CronResult(
+      Admission(status: AdmissionStatus.unknown) => CronResult(
         CronResult.interrupted,
-        error: 'The app was closed while a tool was working.',
+        error: kernel.say('The app was closed while a tool was working.'),
       ),
       Admission(outcome: AdmissionOutcome.completed) => _stored(
         kernel,
         sessionId,
       ),
-      Admission(outcome: AdmissionOutcome.failed) => const CronResult(
+      Admission(outcome: AdmissionOutcome.failed) => CronResult(
         CronResult.failed,
-        error: 'The run failed.',
+        error: kernel.say('The run failed.'),
         canRetry: true,
       ),
-      _ => const CronResult(
-        CronResult.interrupted,
-        error: 'The run was stopped.',
-      ),
+      _ => CronResult.stopped(kernel.say),
     };
   }
 

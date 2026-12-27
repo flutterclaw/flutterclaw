@@ -14,6 +14,7 @@ CronJob jobOfDraft(
   required String agentId,
   required DateTime now,
   required ScheduleTimes times,
+  required Principal by,
 }) {
   final prompt = _checkedPrompt(draft.prompt);
   _checkLimit(draft.repeatLimit);
@@ -34,6 +35,7 @@ CronJob jobOfDraft(
     repeatLimit: draft.repeatLimit,
     nextRunAt: times.next(draft.schedule, after: now, anchor: now),
     originSessionId: draft.originSessionId,
+    lastChange: _changeBy(by, now),
   );
 }
 
@@ -44,6 +46,7 @@ CronJob jobOfDraft(
   CronJob edited, {
   required DateTime now,
   required ScheduleTimes times,
+  required Principal by,
 }) {
   if (edited.revision != current.revision) {
     throw RuntimeRefusal(
@@ -79,10 +82,14 @@ CronJob jobOfDraft(
         : startsOver
         ? times.next(edited.schedule, after: now, anchor: current.createdAt)
         : current.nextRunAt,
+    lastChange: _changeBy(by, now),
     revision: current.revision + 1,
   );
   return (job: job, startsOver: startsOver);
 }
+
+CronChange _changeBy(Principal by, DateTime at) =>
+    CronChange(by: by.id, label: by.label, at: at);
 
 String _nameOf(String text) => shorten(oneLine(text), 60);
 

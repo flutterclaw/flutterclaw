@@ -48,6 +48,7 @@ final class SlackAdapter implements ChannelAdapter {
     if (api.botToken.isEmpty || api.appToken.isEmpty) {
       throw const ChannelProblem.needsOwner(
         'Enter the bot token and the app-level token in the Slack settings.',
+        fault: ChannelFault.incomplete,
       );
     }
     try {
@@ -75,7 +76,10 @@ final class SlackAdapter implements ChannelAdapter {
     } on SlackError catch (error) {
       throw error.toProblem();
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing('Slack is unreachable: ${error.reason}');
+      throw ChannelProblem.passing(
+        'Slack is unreachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
+      );
     }
   }
 

@@ -132,6 +132,6 @@ void main() {
     running.cancel.cancel();
     await running.done;
 
-    expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
   });
 }

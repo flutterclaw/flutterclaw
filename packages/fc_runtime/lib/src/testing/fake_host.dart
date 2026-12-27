@@ -58,6 +58,9 @@ final class FakeHost implements HostServices {
   }
 
   @override
+  Phrases phrases = const Phrases();
+
+  @override
   Stream<DeviceStatus> get statusChanges => _changes.stream;
 
   /// Whether anybody still listens to the platform.
@@ -195,16 +198,14 @@ final class FakeLease implements WorkLease {
 final class FakeWakes implements WakeScheduler {
   /// The alarm that is set.
   DateTime? at;
-  bool isExact = false;
 
   /// How often an alarm was set or cleared.
   int changes = 0;
   final StreamController<void> _wakes = StreamController.broadcast(sync: true);
 
   @override
-  Future<void> schedule(DateTime? at, {required bool exact}) async {
+  Future<void> schedule(DateTime? at) async {
     this.at = at;
-    isExact = exact;
     changes++;
   }
 

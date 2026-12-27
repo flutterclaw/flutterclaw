@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
+import '../api/model_trouble.dart';
 import '../api/session.dart';
 import '../store/message_store.dart';
 import 'answer_rows.dart';
@@ -275,6 +276,7 @@ final class ModelStep {
         LlmFailure.incompleteResponse,
         'The agent used all ${_turn.maxCalls} steps of this turn without '
         'giving an answer.',
+        code: stepLimitCode,
       ),
     );
   }
@@ -375,13 +377,21 @@ final class ModelStep {
     }
     final pauses = turn.kernel.turns.timings.emptyAnswerRetries;
     if (_emptyAnswers < pauses.length) {
-      turn.feed.status('retrying', 'The model answered nothing, trying again');
+      turn.feed.status(
+        'retrying',
+        _turn.kernel.say('The model gave no answer. Trying again.'),
+      );
       await turn.cancel.delay(pauses[_emptyAnswers++]);
       return const StepAgain();
     }
     if (turn.models.length > 1) {
       turn.models.removeAt(0);
-      turn.feed.status('fallback', 'Switched to ${turn.models.first.model}');
+      turn.feed.status(
+        'fallback',
+        _turn.kernel.say('Going on with {model}', {
+          'model': turn.models.first.model,
+        }),
+      );
       return const StepAgain();
     }
     throw TurnFailure(

@@ -84,10 +84,22 @@ abstract interface class LlmBackend implements LlmClient {
   /// `auth` when it is rejected. Nothing is stored.
   Future<Credential> verify(ProviderConfig provider, Credential credential);
 
+  /// Whether [provider] accepts what is stored for it: completes as soon as one
+  /// credential works, or throws the `LlmException` of the first that does not.
+  /// Without a credential, it asks without one.
+  ///
+  /// [problemOf] knows the result afterwards. A problem with the bill stays if
+  /// the request cost nothing and so cannot tell. With [isTrial], for settings
+  /// that are not saved yet, nothing is remembered and an unpaid bill is fine.
+  Future<void> check(ProviderConfig provider, {bool isTrial = false});
+
   Future<SignIn> startSignIn(ProviderConfig provider);
 
   /// Completes when the user is done. The credential is not stored yet.
-  /// [redirect] is the URL the browser came back with.
+  ///
+  /// [redirect] is the address the browser ended at, for one that does not find
+  /// the way back. A call that waits already gets it too. When the address does
+  /// not belong to this sign-in, the call throws and the sign-in goes on.
   Future<Credential> finishSignIn(String id, {Uri? redirect});
 
   void cancelSignIn(String id);

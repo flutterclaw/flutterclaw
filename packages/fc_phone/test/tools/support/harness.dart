@@ -9,9 +9,13 @@ import 'package:test/test.dart';
 
 /// A fake phone with its tools and a workspace, torn down with the test.
 final class Harness {
-  Harness({bool isAndroid = true, LocalZone? zone, DateTime? now})
-    : clock = ManualClock(now ?? DateTime.utc(2027, 1, 4, 9)),
-      zone = zone ?? RuleZone.centralEurope() {
+  Harness({
+    bool isAndroid = true,
+    LocalZone? zone,
+    DateTime? now,
+    PhrasesNow phrases = inEnglish,
+  }) : clock = ManualClock(now ?? DateTime.utc(2027, 1, 4, 9)),
+       zone = zone ?? RuleZone.centralEurope() {
     phone = FakePhone(isAndroid: isAndroid, time: clock);
     workspace = Directory.systemTemp.createTempSync('workspace_');
     tools = PhoneTools(
@@ -28,6 +32,7 @@ final class Harness {
       clock: clock,
       zone: this.zone,
       agentName: (id) => 'Ada',
+      phrases: phrases,
     );
     addTearDown(() async {
       await tools.close();

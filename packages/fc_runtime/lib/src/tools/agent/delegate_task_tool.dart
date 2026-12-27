@@ -73,19 +73,26 @@ final class DelegateTaskTool extends Tool {
       _actionOf(arguments) == 'list' ? ToolRisk.read : ToolRisk.write;
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: switch (_actionOf(arguments)) {
-      'spawn' => [
-        for (final task in arguments.objects('tasks'))
-          oneLine(task.str('goal') ?? '', 300),
-      ].join('\n'),
-      final action => '$action ${arguments.str('subagent_id') ?? ''}',
-    },
-    explanation: 'Gives work to subagents.',
-    scope: 'subagents',
-    scopeLabel: 'giving work to subagents',
-    facts: ActionFacts(operation: _actionOf(arguments)),
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: switch (_actionOf(arguments)) {
+          'spawn' => [
+            for (final task in arguments.objects('tasks'))
+              oneLine(task.str('goal') ?? '', 300),
+          ].join('\n'),
+          'steer' => say('Send a note to a helper: {id}', {
+            'id': arguments.str('subagent_id') ?? '',
+          }),
+          'stop' => say('Stop a helper: {id}', {
+            'id': arguments.str('subagent_id') ?? '',
+          }),
+          _ => say('Look at the helpers'),
+        },
+        explanation: say('Gives work to helpers.'),
+        scope: 'subagents',
+        scopeLabel: say('giving work to helpers'),
+        facts: ActionFacts(operation: _actionOf(arguments)),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -164,9 +171,9 @@ final class DelegateTaskTool extends Tool {
             'They work in the background. Their results come as a new message '
             'after your turn. Do not wait for them.',
       }),
-      summary:
-          '${handles.length} '
-          '${handles.length == 1 ? 'subagent' : 'subagents'} started',
+      summary: context.say('Helpers started: {count}', {
+        'count': handles.length,
+      }),
       data: {
         'subagents': [
           for (final handle in handles)

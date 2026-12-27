@@ -2,12 +2,18 @@ import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 
 import 'admission_store.dart';
+import 'attachment_store.dart';
 import 'codec.dart';
+import 'cron_store.dart';
+import 'delivery_store.dart';
 import 'ledger_store.dart';
 import 'message_store.dart';
+import 'rule_store.dart';
+import 'search_store.dart';
 import 'session_store.dart';
 import 'state_db.dart';
 import 'subagent_store.dart';
+import 'usage_store.dart';
 
 export 'state_db.dart' show StateDbInUse;
 
@@ -21,6 +27,7 @@ final class StateStore {
   StateStore._(this._db, StoreCodec codec)
     : sessions = SessionStore(_db, codec),
       messages = MessageStore(_db, codec),
+      search = SearchStore(_db, codec),
       admissions = AdmissionStore(_db, codec),
       receipts = ReceiptStore(_db),
       subagents = SubagentStore(_db),
@@ -46,6 +53,9 @@ final class StateStore {
   /// Whether [error] will pass, such as that of a full phone.
   static bool isTemporary(Object error) => StateDb.isTemporary(error);
 
+  /// Whether [error] means that the phone has no space left.
+  static bool isFullError(Object error) => StateDb.isFullError(error);
+
   /// Moves the damaged `state.db` in [home] out of the way of a new one. Returns
   /// where it is.
   static String setAside(String home) => StateDb.setAside('$home/state.db');
@@ -54,6 +64,7 @@ final class StateStore {
 
   final SessionStore sessions;
   final MessageStore messages;
+  final SearchStore search;
   final AdmissionStore admissions;
   final ReceiptStore receipts;
   final SubagentStore subagents;
@@ -68,6 +79,16 @@ final class StateStore {
   T transaction<T>(T Function() body) => _db.transaction(body);
 
   void checkpoint() => _db.checkpoint();
+
+  /// Whether the last write failed because the phone has no space left.
+  bool get isFull => _db.isFull;
+
+  /// Called after [isFull] changed.
+  set onSpace(void Function() listener) => _db.onSpace = listener;
+
+  /// Copies the database to the new file [path], step by step, with everything
+  /// that is written meanwhile. The file is worthless if the stream is cancelled.
+  Stream<double> copyTo(String path) => _db.copyTo(path);
 
   /// Runs any statement, so that a test can make the database fail. Nobody else
   /// can open the file meanwhile.

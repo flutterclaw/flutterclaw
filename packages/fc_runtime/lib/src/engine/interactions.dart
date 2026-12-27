@@ -33,6 +33,9 @@ final class LocalInteractions implements InteractionService, PromptGate {
   final LinkedHashSet<String> _settled = LinkedHashSet();
   StreamSubscription<DeviceStatus>? _status;
 
+  /// Turns and calls that operate other apps on the screen.
+  final Set<String> _screenUsers = {};
+
   @override
   List<OpenPrompt> open({String? sessionId}) => [
     for (final waiting in _open.values)
@@ -105,6 +108,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
         }),
         scopeLabel: action.scopeLabel,
         facts: action.facts,
+        isOnlyForApp: _screenUsers.isNotEmpty,
       ),
     );
     return ApprovalDecision(outcome.choice ?? ApprovalChoice.deny, outcome.by);
@@ -148,6 +152,24 @@ final class LocalInteractions implements InteractionService, PromptGate {
       generation: _kernel.store.sessions.find(id)?.generation ?? 0,
     );
   }
+
+  @override
+  void screenTaken(String user) {
+    _screenUsers.add(user);
+    // Also after the screen is given back: an answer it pressed at the last
+    // moment may still be on its way.
+    for (final waiting in _open.values) {
+      waiting.isOnlyForApp = true;
+    }
+  }
+
+  @override
+  void screenReturned(String user) => _screenUsers.remove(user);
+
+  /// Whether an agent that operates the screen could be the one who answers as
+  /// [by]. The app itself is out of its reach.
+  static bool _canBeOperated(Principal by) =>
+      by.surface == Surface.directMessage || by.isOnThisPhone;
 
   Future<_Outcome> _wait(ToolContext context, OpenPrompt prompt) {
     if (context.cancel.isCancelled) {
@@ -291,6 +313,16 @@ final class LocalInteractions implements InteractionService, PromptGate {
     if (!prompt.choices.contains(choice)) {
       throw invalid('choice', 'This choice was not offered.');
     }
+    if (waiting.isOnlyForApp &&
+        choice != ApprovalChoice.deny &&
+        _canBeOperated(by)) {
+      throw const RuntimeRefusal(
+        RefusalReason.permissionDenied,
+        detail:
+            'An agent operates the screen of the phone, so this can only be '
+            'allowed in the FlutterClaw app.',
+      );
+    }
     _settle(
       waiting,
       _Outcome(PromptSettledBy.answer, choice: choice),
@@ -352,7 +384,8 @@ final class _Outcome {
 }
 
 final class _Waiting {
-  _Waiting(this.prompt, {required this.asker});
+  _Waiting(this.prompt, {required this.asker})
+    : isOnlyForApp = prompt is ApprovalPrompt && prompt.isOnlyForApp;
 
   final OpenPrompt prompt;
 
@@ -362,5 +395,8 @@ final class _Waiting {
   Timer? deadline;
   void Function()? removeCancel;
   bool isOver = false;
+
+  /// Becomes true when an agent takes the screen while this waits.
+  bool isOnlyForApp;
   bool hasNotice = false;
 }

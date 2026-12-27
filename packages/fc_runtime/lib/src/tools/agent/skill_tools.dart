@@ -48,10 +48,11 @@ final class SkillViewTool extends Tool implements PagesItsResults {
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.str('name') ?? '',
-    explanation: 'Reads a skill.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.str('name') ?? '',
+        explanation: say('Reads a skill.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -117,10 +118,11 @@ final class SkillsListTool extends Tool {
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => const ToolActionSummary(
-    action: 'All skills',
-    explanation: 'Lists the installed skills.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: say('All skills'),
+        explanation: say('Looks at the list of skills.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -134,7 +136,7 @@ final class SkillsListTool extends Tool {
     if (skills.isEmpty) return const ToolResult(text: 'No skills found.');
     return ToolResult(
       text: [for (final skill in skills) _line(skill)].join('\n'),
-      summary: '${skills.length} skills',
+      summary: context.say('Skills: {count}', {'count': skills.length}),
     );
   }
 
@@ -208,30 +210,46 @@ final class SkillManageTool extends Tool
   bool writesStandingText(JsonMap arguments, ToolContext context) => true;
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.objects('operations').map(_shown).join('\n'),
-    explanation: 'Changes the skills of the agent.',
-    scope: 'skills',
-    scopeLabel: 'changing its skills',
-    facts: ActionFacts(
-      operation: commonAction(arguments.objects('operations')),
-      path: {
-        for (final operation in arguments.objects('operations'))
-          _pathOf(operation),
-      }.join(', '),
-    ),
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: [
+          for (final operation in arguments.objects('operations'))
+            _shown(operation, say),
+        ].join('\n'),
+        explanation: say('Changes the skills of the agent.'),
+        scope: 'skills',
+        scopeLabel: say('changing its skills'),
+        facts: ActionFacts(
+          operation: commonAction(arguments.objects('operations')),
+          path: {
+            for (final operation in arguments.objects('operations'))
+              _pathOf(operation),
+          }.join(', '),
+        ),
+      );
 
   static String _pathOf(JsonMap operation) =>
       [operation.str('name') ?? '', ?operation.text('file_path')].join('/');
 
-  static String _shown(JsonMap operation) => [
-    oneLine([operation.str('action') ?? '', _pathOf(operation)].join(' '), 300),
-    for (final key in const [
-      'old_string', 'new_string', 'content', 'file_content', //
-    ])
-      if (operation.text(key) case final text?) '$key: ${movedIn(text)}',
-  ].join('\n');
+  static String _shown(JsonMap operation, Phrases say) {
+    final name = oneLine(_pathOf(operation), 300);
+    return [
+      switch (operation.str('action')) {
+        'create' => say('Create a skill: {name}', {'name': name}),
+        'delete' => say('Delete a skill: {name}', {'name': name}),
+        'write_file' => say('Write a file: {name}', {'name': name}),
+        'remove_file' => say('Delete a file: {name}', {'name': name}),
+        _ => say('Change a skill: {name}', {'name': name}),
+      },
+      if (operation.text('old_string') case final text?)
+        say('Old text: {text}', {'text': movedIn(text, say: say)}),
+      if (operation.text('new_string') case final text?)
+        say('New text: {text}', {'text': movedIn(text, say: say)}),
+      for (final key in const ['content', 'file_content'])
+        if (operation.text(key) case final text?)
+          say('Text: {text}', {'text': movedIn(text, say: say)}),
+    ].join('\n');
+  }
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -247,7 +265,13 @@ final class SkillManageTool extends Tool
       batch.add(operation);
     }
     final done = await batch.commit();
-    return ToolResult(text: done.join('\n'), summary: done.join(', '));
+    return ToolResult(
+      text: done.join('\n'),
+      summary: context.say('Changed: {names}', {
+        'names': {for (final operation in operations) _pathOf(operation)}
+            .join(', '),
+      }),
+    );
   }
 }
 

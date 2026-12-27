@@ -70,12 +70,13 @@ const Set<String> _fetchers = {
 };
 
 /// The command as the user sees it in a request for approval.
-String shownCommand(JsonMap arguments) {
+String shownCommand(JsonMap arguments, Phrases say) {
   final workdir = arguments.text('workdir');
   final command = arguments.str('command') ?? '';
   return [
-    if (workdir != null) '(in ${oneLine(workdir, 300)})',
-    if (arguments.flag('background')) '(keeps running in the background)',
+    if (workdir != null)
+      say('(in {folder})', {'folder': oneLine(workdir, 300)}),
+    if (arguments.flag('background')) say('(keeps running in the background)'),
     command,
   ].join('\n');
 }

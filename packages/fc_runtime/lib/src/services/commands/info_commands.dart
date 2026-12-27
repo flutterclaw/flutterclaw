@@ -1,41 +1,47 @@
+import 'package:fc_core/fc_core.dart';
+
 import '../../api/catalog.dart';
 import '../../api/interaction.dart';
+import '../../api/model_trouble.dart';
 import '../../api/session.dart';
+import '../../kernel/ports.dart';
 import '../shared/text.dart';
 import 'model_commands.dart';
 import 'slash_command.dart';
 
 /// Commands that show something, and the answers to open questions.
-final List<SlashCommand> infoCommands = [
-  const SlashCommand(
+List<SlashCommand> infoCommands(Phrases say) => [
+  SlashCommand(
     CommandInfo(
       name: 'status',
-      description: 'Show model, context and what is running',
+      description: say('Show the model, and what is running'),
       category: 'Info',
     ),
     _status,
   ),
-  const SlashCommand(
+  SlashCommand(
     CommandInfo(
       name: 'usage',
-      description: 'Show tokens and cost of this conversation and this month',
+      description: say('Show tokens and cost of this chat and this month'),
       category: 'Info',
     ),
     _usage,
   ),
   SlashCommand(
-    const CommandInfo(
+    CommandInfo(
       name: 'context',
-      description: 'Show how full the context window is',
+      description: say(
+        'Show how much of this chat the model can still take in',
+      ),
       category: 'Info',
       aliases: ['ctx'],
     ),
-    (call) async => CommandReply('Context: ${contextLine(call)}'),
+    (call) async => CommandReply(contextLine(call)),
   ),
-  const SlashCommand(
+  SlashCommand(
     CommandInfo(
       name: 'agents',
-      description: 'Show conversations and helpers at work',
+      description: say('Show which chats and helpers are at work'),
       category: 'Info',
       aliases: ['tasks'],
       needsOwner: true,
@@ -43,46 +49,48 @@ final List<SlashCommand> infoCommands = [
     _agents,
   ),
   SlashCommand(
-    const CommandInfo(
+    CommandInfo(
       name: 'profile',
-      description: 'Show the agent of this conversation',
+      description: say('Show the agent of this chat'),
       category: 'Info',
     ),
     (call) async => CommandReply('${call.agent.name} (${call.agent.id})'),
   ),
   SlashCommand(
-    const CommandInfo(
+    CommandInfo(
       name: 'whoami',
-      description: 'Show what you may do here',
+      description: say('Show what you may do here'),
       category: 'Info',
     ),
     (call) async => CommandReply(
       call.by.canAdminister
-          ? 'You are the owner: all commands work.'
-          : 'You are a contact: commands that change settings do not work.',
+          ? call.say('You are the owner. All commands work.')
+          : call.say(
+              'You are a contact. Commands that change settings do not work.',
+            ),
     ),
   ),
   SlashCommand(
-    const CommandInfo(
+    CommandInfo(
       name: 'version',
-      description: 'Show the version of FlutterClaw',
+      description: say('Show the version of FlutterClaw'),
       category: 'Info',
       aliases: ['v'],
     ),
     (call) async => CommandReply('FlutterClaw ${call.kernel.identity.version}'),
   ),
-  const SlashCommand(
+  SlashCommand(
     CommandInfo(
       name: 'approve',
-      description: 'Allow the action the assistant asks about',
+      description: say('Allow what the agent asks about'),
       arguments: '[session | always]',
     ),
     _approve,
   ),
   SlashCommand(
-    const CommandInfo(
+    CommandInfo(
       name: 'deny',
-      description: 'Refuse the action the assistant asks about',
+      description: say('Don\'t allow what the agent asks about'),
     ),
     (call) => _answer(call, ApprovalChoice.deny),
   ),
@@ -91,7 +99,9 @@ final List<SlashCommand> infoCommands = [
 Future<CommandOutcome> _status(CommandCall call) async {
   final session = call.session;
   final kernel = call.kernel;
+  final say = call.say;
   final snapshot = kernel.sessions.snapshot(session.id, messageLimit: 0);
+  final waiting = snapshot.pending.length - (snapshot.live == null ? 0 : 1);
   final model = modelOf(call);
   final problem = kernel.models.providers
       .where((provider) => provider.id == model?.provider)
@@ -100,39 +110,43 @@ Future<CommandOutcome> _status(CommandCall call) async {
   return CommandReply(
     [
       ?session.title,
-      'Agent: ${call.agent.name}',
-      'Model: ${model ?? 'none'}'
-          '${problem == null ? '' : ' (${problem.message})'}',
-      if (effortOf(call) case final effort?) 'Reasoning: ${effort.name}',
-      'Context: ${contextLine(call)}',
-      'Messages: ${session.messageCount}',
+      say('Agent: {name}', {'name': call.agent.name}),
+      modelLine(call, model),
+      if (problem != null) modelTrouble(problem, say),
+      if (effortOf(call) case final effort?) effortLine(call, effort),
+      contextLine(call),
+      say('Messages: {count}', {'count': session.messageCount}),
       if (snapshot.live case final live?)
-        'Working for ${_duration(kernel.now.difference(live.startedAt))}'
+        say('Working since: {length}', {
+          'length': say.length(kernel.now.difference(live.startedAt)),
+        })
       else
-        'Idle',
-      if (snapshot.pending.length > (snapshot.live == null ? 0 : 1))
-        'Queue: ${snapshot.pending.length - (snapshot.live == null ? 0 : 1)}'
-            '${snapshot.queueHeld ? ' (paused, continue with /queue resume)' : ''}',
-      if (snapshot.prompts.isNotEmpty) 'Waiting for your answer',
+        say('Nothing is running.'),
+      if (waiting > 0)
+        snapshot.queueHeld
+            ? say('In the queue: {count}. Go on with /queue resume.', {
+                'count': waiting,
+              })
+            : say('In the queue: {count}', {'count': waiting}),
+      if (snapshot.prompts.isNotEmpty) say('Waiting for your answer'),
     ].join('\n'),
   );
 }
 
-String _duration(Duration duration) => duration.inMinutes < 1
-    ? '${duration.inSeconds} s'
-    : duration.inHours < 1
-    ? '${duration.inMinutes} min'
-    : '${duration.inHours} h ${duration.inMinutes % 60} min';
-
 Future<CommandOutcome> _usage(CommandCall call) async {
+  final say = call.say;
   final session = call.session;
   final usage = session.usage;
   final lines = [
-    'This conversation: ${grouped(usage.contextTokens)} tokens read, '
-        '${grouped(usage.output)} written, ${usage.calls} calls'
-        '${_cost(session.costUsd)}',
+    say('This chat'),
+    say('Tokens read: {count}', {'count': usage.contextTokens}),
     if (usage.cacheRead > 0)
-      'From the cache: ${(usage.cacheRead * 100 / usage.contextTokens).round()}%',
+      say('From the cache: {percent}%', {
+        'percent': (usage.cacheRead * 100 / usage.contextTokens).round(),
+      }),
+    say('Tokens written: {count}', {'count': usage.output}),
+    say('Requests: {count}', {'count': usage.calls}),
+    ?_cost(session.costUsd, say),
   ];
   if (call.by.canAdminister) {
     final rows = call.kernel.usage.daily(
@@ -144,29 +158,53 @@ Future<CommandOutcome> _usage(CommandCall call) async {
       tokens += row.usage.total;
       if (row.costUsd case final value?) cost = (cost ?? 0) + value;
     }
-    lines.add(
-      'Last 30 days, all agents: ${grouped(tokens)} tokens${_cost(cost)}',
-    );
+    lines.addAll([
+      '',
+      say('Last 30 days, all agents'),
+      say('Tokens: {count}', {'count': tokens}),
+      ?_cost(cost, say),
+    ]);
   }
   return CommandReply(lines.join('\n'));
 }
 
-String _cost(double? usd) =>
-    usd == null ? '' : ', about \$${usd.toStringAsFixed(usd < 1 ? 4 : 2)}';
+String? _cost(double? usd, Phrases say) => usd == null
+    ? null
+    : say('Cost: about {amount}', {
+        'amount': '\$${usd.toStringAsFixed(usd < 1 ? 4 : 2)}',
+      });
 
 Future<CommandOutcome> _agents(CommandCall call) async {
   final kernel = call.kernel;
   final lines = <String>[
     for (final session in kernel.sessions.active)
-      if (session.source != SessionSource.subagent)
-        '${session.isRunning ? 'Working' : 'Waiting'}: '
-            '${shorten(oneLine(session.title ?? session.preview), 80)}'
-            ' (${kernel.agents.find(session.agentId)?.name ?? session.agentId})',
+      if (session.source != SessionSource.subagent) _workLine(call, session),
     for (final helper in kernel.subagents.of(call.session.id).take(10))
-      'Helper ${helper.id}: ${helper.status}, '
-          '${shorten(oneLine(helper.goal), 80)}',
+      _helperLine(call, helper),
   ];
-  return CommandReply(lines.isEmpty ? 'Nothing is running.' : lines.join('\n'));
+  return CommandReply(
+    lines.isEmpty ? call.say('Nothing is running.') : lines.join('\n'),
+  );
+}
+
+String _workLine(CommandCall call, SessionRecord session) {
+  final values = {
+    'title': shorten(oneLine(session.title ?? session.preview), 80),
+    'agent': call.kernel.agents.find(session.agentId)?.name ?? session.agentId,
+  };
+  return session.isRunning
+      ? call.say('{agent} works: {title}', values)
+      : call.say('{agent} waits: {title}', values);
+}
+
+String _helperLine(CommandCall call, SubagentHandle helper) {
+  final goal = {'goal': shorten(oneLine(helper.goal), 80)};
+  return switch (helper.status) {
+    'running' => call.say('A helper works: {goal}', goal),
+    'queued' => call.say('A helper waits: {goal}', goal),
+    'completed' => call.say('A helper is done: {goal}', goal),
+    _ => call.say('A helper has stopped: {goal}', goal),
+  };
 }
 
 Future<CommandOutcome> _approve(CommandCall call) async {
@@ -177,7 +215,9 @@ Future<CommandOutcome> _approve(CommandCall call) async {
     _ => null,
   };
   return choice == null
-      ? commandError('Use /approve, /approve session or /approve always.')
+      ? commandError(
+          call.say('Use /approve, /approve session or /approve always.'),
+        )
       : _answer(call, choice);
 }
 
@@ -186,23 +226,30 @@ Future<CommandOutcome> _answer(CommandCall call, ApprovalChoice choice) async {
       .open(sessionId: call.session.id)
       .whereType<ApprovalPrompt>()
       .toList();
-  if (open.isEmpty) return commandError('Nothing waits for an approval.');
+  if (open.isEmpty) {
+    return commandError(call.say('Nothing waits for your answer.'));
+  }
   if (open.length > 1 && choice != ApprovalChoice.deny) {
     // Which one the user has seen last is not known.
     return commandError(
-      '${open.length} actions wait for an approval. Answer them one by one in '
-      'the chat.',
+      call.say('Several actions wait for your answer. Answer them one by one.'),
     );
   }
   if (choice != ApprovalChoice.deny && !open.single.choices.contains(choice)) {
-    return commandError('This action can only be allowed once.');
+    return commandError(call.say('This can only be allowed once.'));
   }
   for (final prompt in open) {
     await call.kernel.interactions.approve(prompt.id, choice, by: call.by);
   }
   return CommandReply(
     choice == ApprovalChoice.deny
-        ? 'Refused: ${open.map((prompt) => shorten(prompt.action, 80)).join(', ')}'
-        : 'Allowed: ${shorten(open.single.action, 80)}',
+        ? call.say('Not allowed: {action}', {
+            'action': open
+                .map((prompt) => shorten(prompt.action, 80))
+                .join(', '),
+          })
+        : call.say('Allowed: {action}', {
+            'action': shorten(open.single.action, 80),
+          }),
   );
 }

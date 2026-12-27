@@ -30,7 +30,11 @@ String? _agentFilter(RestContext rest, String? profile) =>
     : rest.agentOfProfile(profile).id;
 
 /// The filters that the session lists share.
-SessionQuery _query(GatewayRequest request, {required String? agentId}) {
+SessionQuery _query(
+  GatewayRequest request, {
+  required String? agentId,
+  int most = 100,
+}) {
   final archived = request.queryText('archived') ?? 'exclude';
   final order = request.queryText('order') ?? 'created';
   if (!const {'exclude', 'only', 'include'}.contains(archived)) {
@@ -58,7 +62,7 @@ SessionQuery _query(GatewayRequest request, {required String? agentId}) {
     order: order == 'recent'
         ? SessionOrder.recentActivity
         : SessionOrder.created,
-    limit: request.queryInt('limit', 20, min: 0, max: 100),
+    limit: request.queryInt('limit', 20, min: 0, max: most),
     offset: request.queryInt('offset', 0, min: 0),
   );
 }
@@ -107,7 +111,8 @@ HttpReply _search(RestContext rest, GatewayRequest request) {
 HttpReply _allProfiles(RestContext rest, GatewayRequest request) {
   final runtime = rest.runtime;
   final agentId = _agentFilter(rest, request.queryText('profile'));
-  final query = _query(request, agentId: agentId);
+  // Desktop asks for 200 at a time.
+  final query = _query(request, agentId: agentId, most: 500);
   final page = runtime.sessions.list(query);
   return conditionalJson(request, {
     'sessions': [

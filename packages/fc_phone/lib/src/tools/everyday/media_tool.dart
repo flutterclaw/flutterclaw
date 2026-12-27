@@ -95,7 +95,7 @@ final class MediaTool extends PhoneTool {
             'This phone does not let apps read or change the volume.',
           );
         }
-        return answer({'level': (now * 100).round()}, summary: 'Volume');
+        return answer({'level': (now * 100).round()});
       case 'speak':
         final text = args.require('text', max: 4000);
         final language = args.text('language', max: 35);
@@ -126,51 +126,66 @@ final class MediaTool extends PhoneTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions);
-    const playing = (scope: 'control', label: 'controlling playback');
+    final say = request.say;
+    final playing = (scope: 'control', label: say('controlling playback'));
     if (_keys.containsKey(action)) {
       return card(
+        say,
         switch (action) {
-          'pause' => 'Pause what is playing',
-          'resume' => 'Go on playing',
-          'next' => 'Play the next title',
-          'previous' => 'Play the title before',
-          _ => 'Stop what is playing',
+          'pause' => say('Pause what is playing'),
+          'resume' => say('Go on playing'),
+          'next' => say('Play the next title'),
+          'previous' => say('Play the title before'),
+          _ => say('Stop what is playing'),
         },
         operation: action,
-        explanation: 'This is for whatever app is playing.',
+        explanation: say('This is for whatever app is playing.'),
         canBeUndone: true,
         always: playing,
       );
     }
     final names = [
-      detail('Title', args.text('title', max: 200)),
-      detail('Artist', args.text('artist', max: 200)),
+      detail(
+        say,
+        args.text('title', max: 200),
+        (text) => say('Title: {text}', {'text': text}),
+      ),
+      detail(
+        say,
+        args.text('artist', max: 200),
+        (text) => say('Artist: {text}', {'text': text}),
+      ),
     ];
     switch (action) {
       case 'volume':
         final level = args.integer('level', min: 0, max: 100);
         return card(
-          level == null ? 'See the volume' : 'Change the volume',
+          say,
+          level == null ? say('See the volume') : say('Change the volume'),
           operation: action,
-          explanation: 'This is the volume for music and videos.',
-          lines: [if (level != null) '$level %'],
+          explanation: say('This is the volume for music and videos.'),
+          lines: [
+            if (level != null) say('{count} %', {'count': level}),
+          ],
           canBeUndone: true,
           always: playing,
         );
       case 'speak':
         return card(
-          'Say something aloud',
+          say,
+          say('Say something aloud'),
           operation: action,
-          explanation: 'The phone speaks this text.',
-          body: ('Text', args.require('text', max: 4000)),
+          explanation: say('The phone speaks this text.'),
+          body: args.require('text', max: 4000),
           canBeUndone: false,
-          always: (scope: 'speak', label: 'speaking aloud'),
+          always: (scope: 'speak', label: say('speaking aloud')),
         );
       case 'play':
         return card(
-          'Play a file',
+          say,
+          say('Play a file'),
           operation: action,
-          explanation: 'It plays a file of its workspace.',
+          explanation: say('It plays a file of its workspace.'),
           files: [args.require('path', max: 1024)],
           lines: names,
           canBeUndone: true,
@@ -179,14 +194,18 @@ final class MediaTool extends PhoneTool {
       default:
         final address = _source(args);
         return card(
-          'Play something from the web',
+          say,
+          say('Play something from the web'),
           operation: action,
-          explanation: 'The phone loads this address and plays it.',
+          explanation: say('The phone loads this address and plays it.'),
           site: address.authority,
-          lines: ['Address: $address', ...names],
+          lines: [
+            say('Address: {address}', {'address': address}),
+            ...names,
+          ],
           always: (
             scope: 'play ${address.origin}',
-            label: 'playing from ${address.authority}',
+            label: say('playing from {site}', {'site': address.authority}),
           ),
         );
     }

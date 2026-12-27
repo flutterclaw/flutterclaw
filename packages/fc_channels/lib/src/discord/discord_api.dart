@@ -19,10 +19,15 @@ const discordTokenProblem =
 String discordIntentProblem([String? applicationId]) {
   final page = applicationId == null
       ? '$discordPortalUrl, choose your application, open Bot'
-      : '$discordPortalUrl/$applicationId/bot';
+      : discordIntentPage(applicationId);
   return 'Discord does not let the bot read messages. Open $page and turn on '
       '"Message Content Intent" under Privileged Gateway Intents.';
 }
+
+/// Where the owner turns that on.
+String discordIntentPage([String? applicationId]) => applicationId == null
+    ? discordPortalUrl
+    : '$discordPortalUrl/$applicationId/bot';
 
 /// Discord asked to wait longer than the caller can.
 final class DiscordRateLimited implements Exception {

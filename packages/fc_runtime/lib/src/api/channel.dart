@@ -161,8 +161,9 @@ abstract interface class ChannelHub {
   /// Settings of a channel, without secrets.
   JsonMap settingsOf(String channel);
 
-  /// Stores settings and secrets, checks them with the service and reconnects.
-  /// Null removes a secret.
+  /// Checks settings and secrets with the service, stores them and reconnects.
+  /// What is not mentioned stays as it is, and so does a secret with an empty
+  /// text. Null removes a setting or a secret.
   Future<ChannelView> configure(
     String channel, {
     JsonMap settings = const {},

@@ -1,13 +1,33 @@
+import 'package:meta/meta.dart';
 import 'package:timezone/data/latest_all.dart' as data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'system_zones.dart';
+
+/// Release of the IANA database in the `timezone` package.
+@visibleForTesting
+const String bundledZones = '2026e';
+
+/// The zones of the system, if they are newer than [bundledZones]. An old phone
+/// may have rules that are years behind.
+final SystemZones? _system = switch (SystemZones.find()) {
+  final system? when system.version.compareTo(bundledZones) > 0 => system,
+  _ => null,
+};
+final Map<String, tz.Location> _fromSystem = {};
+
 /// The rules of the time zone [name], or null when there is no such zone.
 ///
+/// They come from the system or from the app, whichever is newer. The names the
+/// app has include the old ones some phones still report, such as
+/// `Asia/Calcutta`.
+///
 /// The database of the package is process-wide and read-only once loaded. It is
-/// loaded by the first call, because parsing it takes noticeable time and many
-/// phones never need it. It includes the old names some phones still report,
-/// such as `Asia/Calcutta`.
+/// loaded by the first call that needs it, because parsing it takes noticeable
+/// time and many phones never do.
 tz.Location? findZone(String name) {
+  if (_fromSystem[name] case final zone?) return zone;
+  if (_system?.read(name) case final zone?) return _fromSystem[name] = zone;
   if (!tz.timeZoneDatabase.isInitialized) data.initializeTimeZones();
   return tz.timeZoneDatabase.locations[name];
 }

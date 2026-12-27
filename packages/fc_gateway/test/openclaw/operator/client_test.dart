@@ -4,7 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart' show ToolRisk;
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import '../support_gwo.dart';
+import '../openclaw_lab.dart';
 
 /// The OpenClaw client of this project against this gateway, over a socket.
 void main() {

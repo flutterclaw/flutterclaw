@@ -14,7 +14,8 @@ final Logger _log = Logger('fc.phone.tools');
 /// The tools of this phone, for the agents that live on it.
 final class PhoneTools implements HostToolProvider {
   /// [media] is the store of the runtime, for the pictures models look at.
-  /// [agentName] turns an agent id into the name the user knows.
+  /// [agentName] turns an agent id into the name the user knows. The cards are
+  /// in the language [phrases] has at that moment.
   PhoneTools(
     this.phone, {
     required List<PhoneTool> tools,
@@ -22,6 +23,7 @@ final class PhoneTools implements HostToolProvider {
     this._zone = LocalZone.system,
     MediaService? Function()? media,
     this._agentName,
+    this._phrases = inEnglish,
   }) : _tools = List.unmodifiable(tools),
        _media = MediaShelf(media);
 
@@ -31,6 +33,7 @@ final class PhoneTools implements HostToolProvider {
   final LocalZone _zone;
   final MediaShelf _media;
   final String Function(String agentId)? _agentName;
+  final PhrasesNow _phrases;
 
   List<(PhoneTool, HostTool)>? _offered;
   StreamSubscription<void>? _phoneChanges;
@@ -132,6 +135,7 @@ final class PhoneTools implements HostToolProvider {
     zone: _zone,
     media: _media,
     askedBy: _agentName?.call(call.context.agentId) ?? call.context.agentId,
+    say: _phrases(),
   );
 
   @override

@@ -36,6 +36,7 @@ final class Principal {
     this.label = '',
     this.canApprove = false,
     this.canAdminister = false,
+    this.isOnThisPhone = false,
   });
 
   /// A subagent, named by the session it works in.
@@ -74,6 +75,10 @@ final class Principal {
 
   /// Whether it may change agents, providers, channels and permissions.
   final bool canAdminister;
+
+  /// Whether it is another program on this phone, such as a page in the
+  /// browser. An agent that operates the screen could use it as well.
+  final bool isOnThisPhone;
 
   /// The session a subagent works in; null for everybody else.
   String? get subagentSessionId =>

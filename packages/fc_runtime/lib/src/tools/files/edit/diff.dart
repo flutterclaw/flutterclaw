@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart' show Phrases;
+
 import '../../text_window.dart';
 
 /// A unified diff of two texts, with three lines of context.
@@ -9,6 +11,7 @@ String unifiedDiff(
   String after, {
   required String path,
   int maxLines = 400,
+  Phrases say = const Phrases(),
 }) {
   if (before == after) return '';
   final a = before.isEmpty ? const <String>[] : before.split('\n');
@@ -45,12 +48,18 @@ String unifiedDiff(
     }
     index = to;
   }
-  return shortDiff(out.join('\n'), maxLines: maxLines);
+  return shortDiff(out.join('\n'), maxLines: maxLines, say: say);
 }
 
 /// [diff] with at most [maxLines] lines and [maxLength] characters, and with a
-/// last line that says how much is missing.
-String shortDiff(String diff, {int maxLines = 400, int maxLength = 100000}) {
+/// last line that says how much is missing, which always begins with `…` or ends
+/// with `… (…)`.
+String shortDiff(
+  String diff, {
+  int maxLines = 400,
+  int maxLength = 100000,
+  Phrases say = const Phrases(),
+}) {
   final lines = diff.split('\n');
   final kept = <String>[];
   var length = 0;
@@ -60,7 +69,9 @@ String shortDiff(String diff, {int maxLines = 400, int maxLength = 100000}) {
       // One endless line would otherwise hide all of the change.
       if (kept.length < 4 && room > 100) {
         final start = safeHead(line, room);
-        kept.add('$start… (${line.length - start.length} more characters)');
+        kept.add(
+          '$start… (${say('{count} characters left out', {'count': line.length - start.length})})',
+        );
       }
       break;
     }
@@ -71,7 +82,7 @@ String shortDiff(String diff, {int maxLines = 400, int maxLength = 100000}) {
   if (missing == 0) return kept.join('\n');
   return [
     ...kept,
-    '… $missing more ${missing == 1 ? 'line is' : 'lines are'} not shown',
+    '… ${say('Lines left out: {count}', {'count': missing})}',
   ].join('\n');
 }
 

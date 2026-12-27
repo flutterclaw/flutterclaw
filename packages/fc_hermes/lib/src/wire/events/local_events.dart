@@ -37,3 +37,11 @@ final class SessionUnavailableEvent extends HermesEvent {
   /// The server's reason, such as `not_found` or `permission_denied`.
   final String reason;
 }
+
+/// The server asked for something at this point of the event stream. The
+/// connection keeps the request under [requestId] while it is open.
+final class SessionRequestEvent extends HermesEvent {
+  const SessionRequestEvent(this.requestId);
+
+  final String requestId;
+}

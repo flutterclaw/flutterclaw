@@ -80,10 +80,11 @@ final class Authenticator {
       return _redeem(
         offeredTickets.single.substring(_ticketProtocol.length),
         protocol,
+        request.peer,
       );
     }
     if (_present(request.query['ticket']) case final ticket?) {
-      return _redeem(ticket, protocol);
+      return _redeem(ticket, protocol, request.peer);
     }
     final token = _present(request.query['token']);
     if (token == null) return const NoCredential();
@@ -118,7 +119,13 @@ final class Authenticator {
     final client = caller.client;
     if (client == null) return caller;
     final now = _clients.find(client.id);
-    return now == null ? null : Caller.of(now, expiresAt: caller.expiresAt);
+    return now == null
+        ? null
+        : Caller.of(
+            now,
+            expiresAt: caller.expiresAt,
+            isOnThisPhone: caller.principal.isOnThisPhone,
+          );
   }
 
   static String? bearerOf(GatewayRequest request) {
@@ -128,13 +135,20 @@ final class Authenticator {
     return _present(header.substring(7).trim());
   }
 
-  AuthResult _redeem(String ticket, String? protocol) {
+  AuthResult _redeem(String ticket, String? protocol, Peer peer) {
     final caller = tickets.redeem(ticket);
     // The client may have been signed out since the ticket was issued.
     final current = caller == null ? null : refreshed(caller);
-    return current == null
-        ? const BadCredential()
-        : Authenticated(current, protocol: protocol);
+    if (current == null) return const BadCredential();
+    // What matters is where the ticket is used, not where it was issued.
+    return Authenticated(switch (current.client) {
+      final client? => Caller.of(
+        client,
+        expiresAt: current.expiresAt,
+        isOnThisPhone: peer.isOnThisPhone,
+      ),
+      null => current,
+    }, protocol: protocol);
   }
 
   AuthResult _check(String token, Peer peer, {bool allowPeers = false}) {
@@ -148,7 +162,11 @@ final class Authenticator {
     }
     _attempts.succeeded(peer.address);
     return Authenticated(
-      Caller.of(verified.client, expiresAt: verified.expiresAt),
+      Caller.of(
+        verified.client,
+        expiresAt: verified.expiresAt,
+        isOnThisPhone: peer.isOnThisPhone,
+      ),
     );
   }
 

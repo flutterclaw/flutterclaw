@@ -76,17 +76,30 @@ final class ProcessTool extends Tool
   }
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: '${arguments.str('action')} ${arguments.str('session_id') ?? ''}'
-        .trim(),
-    explanation: 'Manages a background command in the Linux sandbox.',
-    scope: 'shell',
-    scopeLabel: 'commands in the sandbox',
-    facts: ActionFacts(
-      operation: arguments.str('action'),
-      runsOn: ShellExecutor.placeName,
-    ),
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: _deed(
+          say,
+          arguments.str('action'),
+          arguments.str('session_id') ?? '',
+        ),
+        explanation: say('Controls a running command in the Linux sandbox.'),
+        scope: 'shell',
+        scopeLabel: say('commands in the sandbox'),
+        facts: ActionFacts(
+          operation: arguments.str('action'),
+          runsOn: ShellExecutor.placeName,
+        ),
+      );
+
+  static String _deed(Phrases say, String? action, String id) =>
+      switch (action) {
+        'poll' ||
+        'log' => say('Read the output of a running command: {id}', {'id': id}),
+        'wait' => say('Wait for a running command: {id}', {'id': id}),
+        'kill' => say('Stop a running command: {id}', {'id': id}),
+        _ => say('Look at the running commands'),
+      };
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -104,6 +117,7 @@ final class ProcessTool extends Tool
             cancel: context.cancel,
             from: _seen[job.id] ?? 0,
           ),
+          context.say,
           from: _seen[job.id] ?? 0,
         );
       case 'log':
@@ -116,6 +130,7 @@ final class ProcessTool extends Tool
         return _output(
           job,
           report,
+          context.say,
           from: from ?? report.size - report.output.length,
         );
       case 'wait':
@@ -128,12 +143,14 @@ final class ProcessTool extends Tool
             seconds: (arguments.integer('timeout') ?? 60).clamp(1, _maxWait),
           ),
         );
-        return _output(job, report, from: from);
+        return _output(job, report, context.say, from: from);
       case 'kill':
         await _jobs.kill(job, cancel: context.cancel);
         return ToolResult(
           text: 'Stopped ${job.id}.',
-          summary: 'Stopped ${oneLine(job.command, 60)}',
+          summary: context.say('Stopped: {name}', {
+            'name': oneLine(job.command, 60),
+          }),
         );
     }
     throw ToolFailure('The action "$action" is not known.');
@@ -164,7 +181,21 @@ final class ProcessTool extends Tool
     );
   }
 
-  ToolResult _output(BackgroundJob job, JobReport report, {required int from}) {
+  static String _stateOf(JobReport report, String command, Phrases say) =>
+      switch (report.state) {
+        'running' => say('Running: {name}', {'name': command}),
+        'exited' => say('Ended: {name}', {'name': command}),
+        _ => say('Gone, because the sandbox was stopped: {name}', {
+          'name': command,
+        }),
+      };
+
+  ToolResult _output(
+    BackgroundJob job,
+    JobReport report,
+    Phrases say, {
+    required int from,
+  }) {
     final end = from + report.output.length;
     _seen[job.id] = end;
     final output = fitOutput(plainOutput(report.output).trimRight());
@@ -180,7 +211,7 @@ final class ProcessTool extends Tool
           '[${report.size - end} more bytes. Go on with action "log" and '
               'offset=$end.]',
       ].join('\n'),
-      summary: '${report.state}: ${oneLine(job.command, 60)}',
+      summary: _stateOf(report, oneLine(job.command, 60), say),
       data: withoutNulls({
         'status': report.state,
         'exit_code': report.exitCode,

@@ -6,6 +6,8 @@ import 'package:cryptography/cryptography.dart';
 import 'package:fc_core/fc_core.dart';
 
 import '../wire/connect_params.dart';
+import '../wire/errors.dart';
+import 'connect_error.dart';
 
 /// How far the time a device signed may be from ours. It signs the time of the
 /// challenge, so only a slow handshake makes a difference.
@@ -84,4 +86,56 @@ Future<bool> isSignatureValid(ConnectParams params, Uint8List publicKey) async {
     if (await Ed25519().verify(text, signature: signed)) return true;
   }
   return false;
+}
+
+/// Checks that the client holds the key of its device and signed [nonce], the
+/// challenge of this connection, just now. Returns the public key in the form
+/// it is stored in, and throws a [ConnectError] when something is wrong.
+Future<String> checkDeviceProof(
+  ConnectParams connect, {
+  required String nonce,
+  required int nowMs,
+}) async {
+  final proof = connect.device!;
+  Never fail(String message, String code, String reason) => throw ConnectError(
+    OpenClawError.invalid(message, details: {'code': code, 'reason': reason}),
+  );
+  final key = parsePublicKey(proof.publicKey);
+  if (key == null || deviceIdOf(key) != proof.id) {
+    fail(
+      'device identity mismatch',
+      'DEVICE_AUTH_DEVICE_ID_MISMATCH',
+      'device-id-mismatch',
+    );
+  }
+  if ((nowMs - proof.signedAt).abs() > signatureSkew.inMilliseconds) {
+    fail(
+      'device signature expired',
+      'DEVICE_AUTH_SIGNATURE_EXPIRED',
+      'device-signature-stale',
+    );
+  }
+  final signedNonce = proof.nonce?.trim() ?? '';
+  if (signedNonce.isEmpty) {
+    fail(
+      'device nonce required',
+      'DEVICE_AUTH_NONCE_REQUIRED',
+      'device-nonce-missing',
+    );
+  }
+  if (signedNonce != nonce) {
+    fail(
+      'device nonce mismatch',
+      'DEVICE_AUTH_NONCE_MISMATCH',
+      'device-nonce-mismatch',
+    );
+  }
+  if (!await isSignatureValid(connect, key)) {
+    fail(
+      'device signature invalid',
+      'DEVICE_AUTH_SIGNATURE_INVALID',
+      'device-signature',
+    );
+  }
+  return base64UrlNoPad(key);
 }

@@ -67,6 +67,25 @@ once an hour, for a process that has ended.
 
 Channels stay connected. A message to the phone is a person who asks.
 
+## How late a routine may be
+
+The app does not ask for the permission to wake a phone to the second
+(`SCHEDULE_EXACT_ALARM`). It is meant for clocks and calendars, and every such alarm
+costs the phone a start of its own. Something that must ring on time belongs in the
+clock app; the tool `alarm` puts it there.
+
+| | A routine starts |
+|---|---|
+| App open, or work under way | On time |
+| Android, phone in use or only just put down | Up to 10 minutes late |
+| Android, phone lying still for an hour or more (Doze) | Up to an hour late, and no two within 9 minutes |
+| Android before 12, in Doze | Usually the same, but the system promises nothing |
+| Android, app restricted by the user or the maker of the phone | When the app is opened |
+| iOS | When the system thinks it fits: in the night on a charger, or hours late, or not at all |
+
+Android gets two alarms for this, one with a window of ten minutes and one that is
+allowed in Doze. The first that rings cancels the other.
+
 ## Rules
 
 1. **No timer while idle.** Work starts because something happened: a packet, a tap,

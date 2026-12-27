@@ -105,7 +105,7 @@ final class CalendarTool extends PhoneTool {
             if (calendar.isDefault) 'default': true,
           }),
       ],
-    }, summary: '${calendars.length} calendars');
+    }, summary: request.say('Found: {count}', {'count': calendars.length}));
   }
 
   Future<ToolResult> _events(ToolRequest request) async {
@@ -137,7 +137,7 @@ final class CalendarTool extends PhoneTool {
         for (final event in events.take(limit)) eventJson(event, zone),
       ],
       'more': events.length > limit ? events.length - limit : null,
-    }, summary: '${events.length} events');
+    }, summary: request.say('Found: {count}', {'count': events.length}));
   }
 
   Future<ToolResult> _create(ToolRequest request) async {
@@ -159,9 +159,7 @@ final class CalendarTool extends PhoneTool {
         ),
       ),
     );
-    return answer({
-      'created': eventJson(event, request.zone),
-    }, summary: 'Event created');
+    return answer({'created': eventJson(event, request.zone)});
   }
 
   Future<ToolResult> _update(ToolRequest request) async {
@@ -196,7 +194,7 @@ final class CalendarTool extends PhoneTool {
       'note': event.isRepeated
           ? 'Only this occurrence of the repeated event was changed.'
           : null,
-    }, summary: 'Event changed');
+    });
   }
 
   Future<ToolResult> _delete(ToolRequest request) async {
@@ -212,7 +210,7 @@ final class CalendarTool extends PhoneTool {
       'note': event.isRepeated
           ? 'Only this occurrence of the repeated event was deleted.'
           : null,
-    }, summary: 'Event deleted');
+    });
   }
 
   Future<CalendarEvent> _existing(ToolRequest request) async {

@@ -8,6 +8,7 @@ import 'files_routes.dart';
 import 'fs_routes.dart';
 import 'mcp_routes.dart';
 import 'memory_routes.dart';
+import 'messaging_routes.dart';
 import 'model_routes.dart';
 import 'profile_routes.dart';
 import 'rest_context.dart';
@@ -41,6 +42,7 @@ void addHermesRestRoutes(
   addSkillRoutes(rest);
   addToolRoutes(rest);
   addMcpRoutes(rest);
+  addMessagingRoutes(rest);
   addMemoryRoutes(rest);
   addUsageRoutes(rest);
   addFsRoutes(rest);

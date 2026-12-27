@@ -112,6 +112,7 @@ final class FakeToolBox implements ToolBox {
   List<ToolDescriptor> offer(
     AgentProfile agent, {
     required Principal by,
+    String? sessionId,
     Set<String>? toolsets,
   }) => [
     for (final tool in [...tools]..sort((a, b) => a.name.compareTo(b.name)))
@@ -167,7 +168,7 @@ final class FakeToolBox implements ToolBox {
       final decision = await _kernel.gate.askApproval(
         context,
         tool: tool.descriptor,
-        action: tool.describe(match.arguments),
+        action: tool.describe(match.arguments, const Phrases()),
         risk: tool.descriptor.risk,
         choices: const [ApprovalChoice.once, ApprovalChoice.session],
       );
@@ -242,6 +243,9 @@ final class TestHost implements HostServices {
   DeviceStatus get status => _host.status;
 
   set status(DeviceStatus value) => _host.status = value;
+
+  @override
+  Phrases get phrases => _host.phrases;
 
   @override
   Stream<DeviceStatus> get statusChanges => _host.statusChanges;

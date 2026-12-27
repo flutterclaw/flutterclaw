@@ -1,7 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
-import '../support/gwh_lab.dart';
+import '../support/hermes_lab.dart';
 
 void main() {
   late Lab lab;

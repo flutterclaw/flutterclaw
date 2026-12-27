@@ -87,10 +87,7 @@ final class LocalConfig implements ConfigService {
       writeJsonAtomically(_path, next);
     } on FileSystemException catch (error) {
       _log.severe('config.json cannot be written: ${error.osError}');
-      throw const RuntimeRefusal(
-        RefusalReason.storageUnavailable,
-        detail: 'The settings could not be saved. Is the phone full?',
-      );
+      throw storageRefusal(error, 'The settings could not be saved.');
     }
     _adopt(next);
     _announce(patch);

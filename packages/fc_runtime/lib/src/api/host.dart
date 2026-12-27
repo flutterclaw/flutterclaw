@@ -25,7 +25,11 @@ abstract interface class HostServices {
   /// Latest known state of the phone. Reading it costs nothing.
   DeviceStatus get status;
 
-  /// Emits when [status] changes. Broadcast, like every stream here: several
+  /// What people read, in the language of the user. Reading it costs nothing, so
+  /// ask each time.
+  Phrases get phrases;
+
+  /// Emits when [status] or [phrases] change. Broadcast, like every stream here: several
   /// parts of the runtime listen.
   Stream<DeviceStatus> get statusChanges;
 }
@@ -69,6 +73,10 @@ abstract interface class HostToolProvider {
   /// here.
   Future<void> turnEnded(String turnId);
 }
+
+/// The toolset of host tools that operate other apps on the screen. While a
+/// turn uses one, approvals can only be given in the FlutterClaw app.
+const String screenToolset = 'screen';
 
 @immutable
 final class HostTool {
@@ -217,7 +225,7 @@ abstract interface class WorkLease {
 abstract interface class WakeScheduler {
   /// Asks to be woken at [at], replacing the previous request. Null cancels it.
   /// The OS may wake us later, and on iOS much later, than asked.
-  Future<void> schedule(DateTime? at, {required bool exact});
+  Future<void> schedule(DateTime? at);
 
   /// Emits when the process was woken, for whatever reason.
   Stream<void> get wakes;

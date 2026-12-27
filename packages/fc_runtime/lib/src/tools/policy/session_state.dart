@@ -20,7 +20,6 @@ final class ToolSessionState {
 
   /// The last turn whose stored messages were looked at.
   String? _checkedTurn;
-  bool _isHistoryChecked = false;
 
   void markUntrusted(String? turnId) => _untrustedTurn = turnId ?? '';
 
@@ -29,6 +28,11 @@ final class ToolSessionState {
 
   void grant(String tool, String scope) => _grants.add('$tool\u0000$scope');
 }
+
+/// Whether the transcript of [sessionId] has text of a stranger that the model
+/// still sees.
+bool showsUntrustedText(Kernel kernel, String sessionId) =>
+    kernel.store.messages.showsText(sessionId, marker: untrustedOpening);
 
 /// The states by session id. The least recently used ones are dropped, which
 /// makes the agent ask again and read files again.
@@ -69,13 +73,12 @@ final class ToolSessionStates {
     return isFound;
   }
 
-  /// Whether text of a stranger is in what the model sees of [sessionId].
+  /// Whether text of a stranger is in what the model sees of [sessionId], from
+  /// any turn.
   bool sawUntrustedText(String sessionId) {
     final state = of(sessionId);
     if (state._untrustedTurn != null) return true;
-    if (state._isHistoryChecked) return false;
-    state._isHistoryChecked = true;
-    final isFound = _kernel.store.messages.history(sessionId).any(_isWrapped);
+    final isFound = showsUntrustedText(_kernel, sessionId);
     if (isFound) state.markUntrusted(null);
     return isFound;
   }

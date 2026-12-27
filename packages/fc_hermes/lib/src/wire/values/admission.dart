@@ -124,6 +124,7 @@ final class HermesCorrection {
     this.status,
     this.reason,
     this.submissionId,
+    this.executionGeneration,
   });
 
   /// False if the turn had already ended or cannot take corrections: send the
@@ -138,4 +139,7 @@ final class HermesCorrection {
 
   /// The submission id with which the server stores the text.
   final String? submissionId;
+
+  /// The turn that the text was for, if the server numbers them.
+  final int? executionGeneration;
 }

@@ -530,8 +530,12 @@ void main() {
   test('what goes wrong is in the history, and reaches the caller', () async {
     await set(PhoneAbility.calendar, allOn);
     for (final (error, problem) in [
-      (const PhoneFailed('No such calendar.'), 'No such calendar.'),
-      (const FormatException('private text'), 'Error: FormatException'),
+      (const PhoneFailed('No such calendar.'), 'It did not work.'),
+      (const FormatException('private text'), 'It did not work.'),
+      (
+        const PhoneUnavailable(Obstacle.busy, 'Try again later.'),
+        'Something else was in the way.',
+      ),
     ]) {
       await expectLater(
         kit.gate.pass<int>(looking(), (_, _) async => throw error),

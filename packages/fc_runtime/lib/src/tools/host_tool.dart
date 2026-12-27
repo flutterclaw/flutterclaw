@@ -72,7 +72,7 @@ final class HostToolAdapter extends Tool
   /// The arguments as they are. Only the platform knows what an "always" can
   /// sensibly cover, so without it there is none.
   @override
-  ToolActionSummary describe(JsonMap arguments) {
+  ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final action = arguments.str('action');
     return ToolActionSummary(
       action: [
@@ -80,9 +80,9 @@ final class HostToolAdapter extends Tool
         for (final MapEntry(:key, :value) in arguments.entries)
           if (key != 'action' && value != null)
             '${oneLine(key, 100)}: '
-                '${movedIn(value is String ? value : canonicalJson(value))}',
+                '${movedIn(value is String ? value : canonicalJson(value), say: say)}',
       ].join('\n'),
-      explanation: safeHead(descriptor.description.split('\n').first, 200),
+      explanation: say('Uses a tool of this phone.'),
       facts: ActionFacts(operation: action),
     );
   }
@@ -108,6 +108,7 @@ final class HostToolAdapter extends Tool
           principal: context.principal,
           workspace: context.workspace,
           cancel: token,
+          say: context.say,
         ),
       );
       return await token.race(_provider.describe(call)).timeout(_patience);
@@ -122,7 +123,7 @@ final class HostToolAdapter extends Tool
         ..cancel('described')
         ..dispose();
     }
-    return describe(arguments);
+    return describe(arguments, context.say);
   }
 
   @override

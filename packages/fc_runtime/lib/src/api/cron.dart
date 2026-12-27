@@ -63,6 +63,25 @@ final class RunOnCron extends CronSchedule {
       withoutNulls({'kind': 'cron', 'expr': expression, 'tz': timeZone});
 }
 
+/// Who set up or changed a routine last.
+@immutable
+final class CronChange {
+  const CronChange({required this.by, required this.at, this.label = ''});
+
+  /// What the agent [agentId] did itself, in a conversation.
+  static String agent(String agentId) => 'agent:$agentId';
+
+  /// `Principal.id`: `owner` for the app on this phone, that of a client or of
+  /// somebody in a chat, or that of [agent].
+  final String by;
+
+  /// Name to show, such as "Hermes Desktop on Studio" or that of the agent.
+  final String label;
+  final DateTime at;
+
+  bool get isByAgent => by.startsWith('agent:');
+}
+
 enum CronJobState { active, paused, completed }
 
 /// Work the agent does by itself at certain times. The UI calls it a routine.
@@ -89,6 +108,8 @@ final class CronJob {
     this.lastError,
     this.lastSessionId,
     this.originSessionId,
+    this.lastChange,
+    this.unreadCount = 0,
     this.revision = 1,
   });
 
@@ -125,6 +146,14 @@ final class CronJob {
 
   /// The conversation the job was created in.
   final String? originSessionId;
+
+  /// Null for a routine from before this was recorded.
+  final CronChange? lastChange;
+
+  /// Runs whose result nobody has read: an answer that stays in the app, or a
+  /// failure that no later run made good. Reading the conversation of a run
+  /// counts, and so does `CronService.markRead`.
+  final int unreadCount;
   final DateTime createdAt;
   final int revision;
 
@@ -147,6 +176,7 @@ final class CronJob {
     Object? lastStatus = _keep,
     Object? lastError = _keep,
     Object? lastSessionId = _keep,
+    CronChange? lastChange,
     int? revision,
   }) => CronJob(
     id: id,
@@ -185,6 +215,8 @@ final class CronJob {
         ? this.lastSessionId
         : lastSessionId as String?,
     originSessionId: originSessionId,
+    lastChange: lastChange ?? this.lastChange,
+    unreadCount: unreadCount,
     revision: revision ?? this.revision,
   );
 }
@@ -234,6 +266,7 @@ final class CronRun {
     this.sessionId,
     this.summary,
     this.error,
+    this.isUnread = false,
   });
 
   final String id;
@@ -248,4 +281,7 @@ final class CronRun {
   final String? sessionId;
   final String? summary;
   final String? error;
+
+  /// See `CronJob.unreadCount`.
+  final bool isUnread;
 }

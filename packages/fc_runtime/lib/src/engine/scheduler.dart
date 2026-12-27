@@ -215,7 +215,10 @@ final class Scheduler {
       _log.severe('A turn could not be marked as suspended', error, stack);
     }
     isSuspended
-        ? turn.feed.status('suspended', 'Waiting until the app may go on')
+        ? turn.feed.status(
+            'suspended',
+            _kernel.say('Waiting until the phone lets the app go on'),
+          )
         : turn.feed.clearWaiting();
   }
 
@@ -279,7 +282,7 @@ final class Scheduler {
     final energy = _kernel.energy.state;
     if (energy.level == EnergyLevel.paused) {
       // It runs, because somebody asked for it, but it may be cut short.
-      turn.feed.status(energy.reason.token, energy.reason.text);
+      turn.feed.status(energy.reason.token, energy.reason.words(_kernel.say));
     }
     // A client that saw nothing of the earlier process gets what it had shown.
     turn.feed

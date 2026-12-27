@@ -104,6 +104,13 @@ void registerSystem(MethodTable table) {
       (call) => call.hub.presence(),
       scope: Scope.sessionsRead,
     )
+    // A page says that somebody uses it. Being connected is enough here.
+    ..add(
+      'presence.activity',
+      (call) => const {'ok': true},
+      scope: Scope.sessionsRead,
+      isAdvertised: false,
+    )
     // No heartbeat ever ran.
     ..add('last-heartbeat', (call) => null, scope: Scope.read)
     ..add(

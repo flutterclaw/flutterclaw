@@ -144,7 +144,10 @@ final class SlackSocket {
     } on SlackError catch (error) {
       throw error.toProblem();
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing('Slack is unreachable: ${error.reason}');
+      throw ChannelProblem.passing(
+        'Slack is unreachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
+      );
     }
     final url = Uri.tryParse(reply.json.str('url') ?? '');
     if (url == null || !url.hasScheme) {
@@ -200,6 +203,7 @@ final class SlackSocket {
           const ChannelProblem.needsOwner(
             'Socket Mode is off for this Slack app. Turn it on under Socket '
             'Mode at $slackAppsUrl.',
+            fault: ChannelFault.socketModeOff,
           ),
         );
       case 'too_many_websockets':
@@ -208,6 +212,7 @@ final class SlackSocket {
           const ChannelProblem.passing(
             'Too many programs are connected to this Slack app. Stop the '
             'others, or create a separate app for this phone.',
+            fault: ChannelFault.usedElsewhere,
             retryAfter: Duration(minutes: 1),
           ),
         );

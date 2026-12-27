@@ -6,7 +6,7 @@ import 'package:fc_openclaw/fc_openclaw.dart';
 import 'package:fc_runtime/fc_runtime.dart' show Principal;
 import 'package:test/test.dart';
 
-import '../support_gwo.dart';
+import '../openclaw_lab.dart';
 
 final String _picture = base64Encode([0xff, 0xd8, 0xff, 0xd9]);
 

@@ -80,7 +80,7 @@ final class NotificationsTool extends PhoneTool {
           for (final notice in posted.take(limit)) _json(notice, request.zone),
         ],
         'more': posted.length > limit ? posted.length - limit : null,
-      }, summary: '${posted.length} notifications');
+      }, summary: request.say('Found: {count}', {'count': posted.length}));
     }
     final key = args.require('key', max: 1000);
     // As long as the card can show it, with nothing left out.
@@ -131,13 +131,21 @@ final class NotificationsTool extends PhoneTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions);
+    final say = request.say;
     if (action == 'list') {
       return card(
-        'See your notifications',
+        say,
+        say('See your notifications'),
         operation: action,
-        explanation: 'It sees what other apps show, such as new messages.',
-        lines: [detail('Only of the app', args.text('app', max: 200))],
-        always: (scope: 'read', label: 'looking at your notifications'),
+        explanation: say('It sees what other apps show, such as new messages.'),
+        lines: [
+          detail(
+            say,
+            args.text('app', max: 200),
+            (text) => say('Only of the app: {text}', {'text': text}),
+          ),
+        ],
+        always: (scope: 'read', label: say('looking at your notifications')),
       );
     }
     final key = args.require('key', max: 1000);
@@ -153,15 +161,19 @@ final class NotificationsTool extends PhoneTool {
     if (action == 'reply') {
       final who = title == null ? null : quoted(title);
       return card(
-        'Answer a notification',
+        say,
+        say('Answer a notification'),
         operation: action,
         explanation: notice == null
-            ? unknownToPhone
-            : 'The answer is sent at once, in the app that shows it.',
+            ? unknownToPhone(say)
+            : say('The answer is sent at once, in the app that shows it.'),
         recipients: [
-          if (app == null) ?who else who == null ? app : '$who in $app',
+          if (app == null)
+            ?who
+          else
+            who == null ? app : say('{who} in {app}', {'who': who, 'app': app}),
         ],
-        body: ('Text', args.require('text', max: 2000)),
+        body: args.require('text', max: 2000),
         canBeUndone: false,
         // Anybody can call themselves what they like, so no answer is allowed
         // for good.
@@ -171,26 +183,35 @@ final class NotificationsTool extends PhoneTool {
     final package = notice?.packageName;
     final isOpened = action == 'open';
     return card(
-      isOpened ? 'Open a notification' : 'Remove a notification',
+      say,
+      isOpened ? say('Open a notification') : say('Remove a notification'),
       operation: action,
       explanation: notice == null
-          ? unknownToPhone
+          ? unknownToPhone(say)
           : isOpened
-          ? 'The app that shows it opens.'
-          : 'It is taken away, and you will not see it any more.',
+          ? say('The app that shows it opens.')
+          : say('It is taken away, and you will not see it any more.'),
       lines: [
         if (title != null) quoted(title),
-        if (app != null) 'App $app' else 'It was not found',
-        detail('It says', notice?.text, max: 500),
+        if (app != null)
+          say('App {name}', {'name': app})
+        else
+          say('It was not found'),
+        detail(
+          say,
+          notice?.text,
+          (text) => say('It says: {text}', {'text': text}),
+          max: 500,
+        ),
       ],
       canBeUndone: isOpened ? null : false,
-      always: package == null
+      always: package == null || app == null
           ? null
           : (
               scope: '$action $package',
               label: isOpened
-                  ? 'opening notifications of $app'
-                  : 'removing notifications of $app',
+                  ? say('opening notifications of {app}', {'app': app})
+                  : say('removing notifications of {app}', {'app': app}),
             ),
     );
   }

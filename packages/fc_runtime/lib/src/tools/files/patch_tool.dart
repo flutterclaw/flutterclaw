@@ -64,21 +64,24 @@ final class PatchTool extends Tool
   }
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
+  ToolActionSummary describe(
+    JsonMap arguments,
+    Phrases say,
+  ) => ToolActionSummary(
     action: [
-      (pathsOf(arguments) ?? const ['several files']).join(', '),
+      pathsOf(arguments)?.join(', ') ?? say('Several files'),
       if (arguments.text('patch') case final patch?)
-        '\n${middleCut(patch, 4000)}'
+        '\n${middleCut(patch, 4000, say: say)}'
       else ...[
         if (arguments.text('old_string') case final old?)
-          '\nOld text:\n${middleCut(old, 2000)}',
+          '\n${say('Old text:')}\n${middleCut(old, 2000, say: say)}',
         if (arguments.text('new_string') case final replacement?)
-          '\nNew text:\n${middleCut(replacement, 2000)}',
+          '\n${say('New text:')}\n${middleCut(replacement, 2000, say: say)}',
       ],
     ].join('\n'),
-    explanation: 'Changes files in the workspace.',
+    explanation: say('Changes files in the workspace.'),
     scope: 'files',
-    scopeLabel: 'writing files in the workspace',
+    scopeLabel: say('writing files in the workspace'),
     facts: ActionFacts(path: pathsOf(arguments)?.join(', ')),
   );
 
@@ -90,10 +93,10 @@ final class PatchTool extends Tool
     JsonMap arguments,
     ToolContext context,
   ) async {
-    final own = describe(arguments);
+    final own = describe(arguments, context.say);
     final ({String paths, String diff}) preview;
     try {
-      preview = _plan(arguments, context).preview();
+      preview = _plan(arguments, context).preview(context.say);
     } on ToolFailure {
       // Running the tool explains what is wrong with it.
       return own;
@@ -114,7 +117,7 @@ final class PatchTool extends Tool
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     final transaction = _plan(arguments, context)..commit();
-    return transaction.report(context.cancel);
+    return transaction.report(context);
   }
 
   /// Works out all changes without making any.

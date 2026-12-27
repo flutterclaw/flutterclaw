@@ -20,6 +20,7 @@ final class SignalApi {
   static const _noAccount = ChannelProblem.needsOwner(
     'signal-cli-rest-api has no account for this number. Register or link '
     'the number there.',
+    fault: ChannelFault.accountMissing,
   );
 
   final ServiceClient _http;
@@ -41,18 +42,24 @@ final class SignalApi {
       throw const ChannelProblem.needsOwner(
         'Enter the address of signal-cli-rest-api, such as '
         'http://192.168.1.10:8080.',
+        fault: ChannelFault.malformed,
+        details: ['url'],
       );
     }
     // The address is stored with the settings, which are no place for it.
     if (url.userInfo.isNotEmpty) {
       throw const ChannelProblem.needsOwner(
         'Put the user and password under "Proxy sign-in", not in the address.',
+        fault: ChannelFault.malformed,
+        details: ['url'],
       );
     }
     if (!RegExp(r'^\+[0-9]{6,15}$').hasMatch(number)) {
       throw const ChannelProblem.needsOwner(
         'Enter the Signal number with its country code, such as '
         '+34600000000.',
+        fault: ChannelFault.malformed,
+        details: ['number'],
       );
     }
   }
@@ -105,6 +112,7 @@ final class SignalApi {
     } on ServiceUnreachable catch (error) {
       throw ChannelProblem.passing(
         'signal-cli-rest-api is not reachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
       );
     }
     if (!reply.isOk) throw problemOf(reply.status, outputOf(reply));
@@ -148,11 +156,13 @@ final class SignalApi {
     if (status == 401 || status == 403) {
       return const ChannelProblem.needsOwner(
         'The server refused the request. Check the proxy sign-in.',
+        fault: ChannelFault.signInRefused,
       );
     }
     if (status == 404) {
       return const ChannelProblem.needsOwner(
         'There is no signal-cli-rest-api at this address.',
+        fault: ChannelFault.addressWrong,
       );
     }
     if (said.contains('not registered') ||
@@ -174,6 +184,7 @@ final class SignalApi {
     if (mode == null) {
       throw const ChannelProblem.needsOwner(
         'There is no signal-cli-rest-api at this address.',
+        fault: ChannelFault.addressWrong,
       );
     }
     final accounts = await get(['v1', 'accounts'], cancel: cancel);

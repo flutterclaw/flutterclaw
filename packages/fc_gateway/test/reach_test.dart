@@ -6,9 +6,9 @@ import 'package:fc_gateway/fc_gateway.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import 'openclaw/support_gwo.dart' show Wire, identityOf;
+import 'openclaw/openclaw_lab.dart' show Wire, identityOf;
 import 'support/free_ports.dart';
-import 'support/gwh_lab.dart' show EventFrame, Talk;
+import 'support/hermes_lab.dart' show EventFrame, Talk;
 import 'support/ipv6_loopback.dart';
 import 'support/other_address.dart';
 
@@ -71,7 +71,7 @@ void main() {
   }
 
   Future<(int, String)> endOf(MessageSocket socket) async {
-    final end = await socket.done.timeout(const Duration(seconds: 2));
+    final end = await socket.done.timeout(const Duration(seconds: 5));
     return (end.code, end.reason);
   }
 

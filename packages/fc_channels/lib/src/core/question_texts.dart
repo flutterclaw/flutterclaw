@@ -13,19 +13,28 @@ String approvalText(ApprovalPrompt prompt, {required bool hasButtons}) {
         '[U+${match[0]!.runes.first.toRadixString(16).toUpperCase().padLeft(4, '0')}]',
   );
   final fence = _fenceFor(action);
-  final offersAlways = prompt.choices.contains(ApprovalChoice.always);
+  final offersAlways =
+      !prompt.isOnlyForApp && prompt.choices.contains(ApprovalChoice.always);
   return [
     'May I do this?',
     '$fence\n$action\n$fence',
     if (prompt.explanation.trim().isNotEmpty) prompt.explanation.trim(),
     if (offersAlways && (prompt.scopeLabel?.isNotEmpty ?? false))
       '"Always" covers: ${prompt.scopeLabel}.',
-    if (!hasButtons)
+    if (prompt.isOnlyForApp)
+      hasButtons ? onlyForApp : '$onlyForApp To refuse, answer with /deny.'
+    else if (!hasButtons)
       offersAlways
           ? 'Answer with /approve, /approve always or /deny.'
           : 'Answer with /approve or /deny.',
   ].join('\n\n');
 }
+
+/// Why a chat cannot allow anything while an agent could be the one who taps
+/// there.
+const String onlyForApp =
+    'An agent uses the screen of the phone at the moment, so this can only be '
+    'allowed in the FlutterClaw app.';
 
 /// Longer than any run of backticks inside [text].
 String _fenceFor(String text) {

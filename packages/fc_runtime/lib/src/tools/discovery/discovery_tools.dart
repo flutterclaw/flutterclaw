@@ -53,10 +53,11 @@ final class ToolSearchTool extends Tool {
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.strings('queries').join(', '),
-    explanation: 'Looks for a suitable tool.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.strings('queries').join(', '),
+        explanation: say('Looks for a suitable tool.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -133,10 +134,11 @@ final class ToolDescribeTool extends Tool implements PagesItsResults {
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.strings('names').join(', '),
-    explanation: 'Reads how a tool is used.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.strings('names').join(', '),
+        explanation: say('Reads how a tool is used.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -221,10 +223,11 @@ final class ToolCallTool extends Tool {
   ToolDescriptor get descriptor => _descriptor;
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => const ToolActionSummary(
-    action: 'Runs a tool',
-    explanation: 'Runs a tool that is not in the main list.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: say('Run a tool'),
+        explanation: say('Runs a tool that is not in the main list.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async =>

@@ -8,6 +8,7 @@ import '../api/event.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
+import '../tools/policy/session_state.dart' show showsUntrustedText;
 import 'accounting.dart';
 import 'compaction_plan.dart';
 import 'history.dart';
@@ -69,7 +70,10 @@ final class Compactor {
     if (!_isEnabled) return false;
     final window = _kernel.models.info(turn.models.first).contextWindow;
     final trigger = _triggerOf(window);
-    turn.feed.status('compacting', 'Compacting the conversation');
+    turn.feed.status(
+      'compacting',
+      _kernel.say('Summarizing the older messages'),
+    );
     final saved = _shortenResults(turn);
     if (!isForced && used != null && used - saved < trigger * 0.7) {
       turn.feed.clearWaiting();
@@ -227,7 +231,12 @@ final class Compactor {
             todos: frame.todos,
           ),
           displayKind: DisplayKind.compaction,
-          displayData: {'replaced': plan.replaced.length},
+          displayData: {
+            'replaced': plan.replaced.length,
+            // What strangers wrote lives on in the summary.
+            if (showsUntrustedText(_kernel, sessionId))
+              MessageStore.untrustedKey: true,
+          },
           turnId: turnId,
         ),
       );

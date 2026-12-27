@@ -6,27 +6,28 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../api/path_scrubber.dart';
 
-/// The toolsets that are the phone itself. Everything else an agent can do,
-/// such as running commands or reading its files, is not offered here.
-const Set<String> phoneToolsets = {
-  'device', 'pim', 'health', 'phone_control', //
-};
-
 /// Largest image or recording that is sent along with a result.
 const int maxMediaBytes = 8 * 1024 * 1024;
 
-/// The tools of the phone that [by] may use through [agentId] right now.
+/// The tools of the phone that [by] may use through [agentId] right now: those
+/// the platform supplies. Everything else an agent can do, such as running
+/// commands or reading its files, is not offered here.
 List<ToolDescriptor> phoneTools(
   ClawRuntime runtime,
   String agentId,
   Principal by,
-) => [
-  for (final view in runtime.tools.toolsOf(agentId, by: by))
-    if (view.isEnabled &&
-        view.isAvailable &&
-        phoneToolsets.contains(view.descriptor.toolset))
-      view.descriptor,
-]..sort((a, b) => a.name.compareTo(b.name));
+) {
+  final ofPhone = {
+    for (final tool in runtime.host.tools.tools) tool.descriptor.name,
+  };
+  return [
+    for (final view in runtime.tools.toolsOf(agentId, by: by))
+      if (view.isEnabled &&
+          view.isAvailable &&
+          ofPhone.contains(view.descriptor.name))
+        view.descriptor,
+  ]..sort((a, b) => a.name.compareTo(b.name));
+}
 
 /// A tool as `tools/list` shows it.
 JsonMap mcpTool(ToolDescriptor tool) {

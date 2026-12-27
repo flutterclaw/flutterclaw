@@ -1,29 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'client_record.dart';
 import 'gateway_db.dart';
+import 'token_store.dart';
 
-/// What a token is good for.
-enum TokenPurpose {
-  /// An access key, valid until it is deleted.
-  key,
-
-  /// Proves a sign-in for some hours.
-  access,
-
-  /// Exchanged for a new pair of tokens.
-  refresh,
-
-  /// An OpenClaw device as operator, and as node.
-  operator,
-  node,
-}
+export 'token_store.dart' show TokenPurpose;
 
 /// Tokens of a sign-in. They exist only in this object and at the client.
 @immutable
@@ -89,6 +75,7 @@ final class ClientStore {
 
   final GatewayDb _db;
   final Clock _clock;
+  late final TokenStore _tokens = TokenStore(_db, _clock);
   final Map<String, ClientRecord> _clients = {};
   final Map<String, DateTime> _touchedOnDisk = {};
   final StreamController<void> _changes = StreamController.broadcast();
@@ -138,7 +125,7 @@ final class ClientStore {
     );
     return (
       client: client,
-      token: _issue(client, TokenPurpose.key, prefix: 'fcgw_'),
+      token: _tokens.issue(client.id, TokenPurpose.key, prefix: 'fcgw_'),
     );
   });
 
@@ -150,8 +137,8 @@ final class ClientStore {
       throw ArgumentError.value(clientId, 'clientId', 'is not an access key');
     }
     final token = _db.transaction(() {
-      _db.run('DELETE FROM tokens WHERE client_id = ?', [clientId]);
-      return _issue(client, TokenPurpose.key, prefix: 'fcgw_');
+      _tokens.remove(clientId);
+      return _tokens.issue(client.id, TokenPurpose.key, prefix: 'fcgw_');
     });
     _revoked.add((client: client, reason: RevokeReason.owner));
     return token;
@@ -184,21 +171,20 @@ final class ClientStore {
   /// used, because the answer to this request can get lost. After that, using
   /// it again ends the sign-in.
   IssuedLogin? renewLogin(String refreshToken) {
-    final row = _lookUp(refreshToken);
-    if (row == null || row.purpose != TokenPurpose.refresh) return null;
+    final found = _find(refreshToken, const {TokenPurpose.refresh});
+    if (found == null) return null;
+    final (client, token) = found;
     final now = _clock.now();
-    final retiredAt = row.retiredAt;
+    final retiredAt = token.retiredAt;
     if (retiredAt != null && now.difference(retiredAt) > _overlap) {
-      revoke(row.client.id, reason: RevokeReason.tokenReused);
+      revoke(client.id, reason: RevokeReason.tokenReused);
       return null;
     }
     return _atomic(() {
-      _confirm(row, now);
-      _db.run('DELETE FROM tokens WHERE client_id = ? AND expires_at < ?', [
-        row.client.id,
-        now.millisecondsSinceEpoch,
-      ]);
-      return _issuePair(_touch(row.client, now), parent: row.grant);
+      _tokens
+        ..confirm(token)
+        ..removeExpired(clientId: client.id);
+      return _issuePair(_touch(client, now), parent: token.grant);
     });
   }
 
@@ -240,19 +226,17 @@ final class ClientStore {
     final client = _require(clientId);
     final purpose = asNode ? TokenPurpose.node : TokenPurpose.operator;
     return _db.transaction(() {
-      _db.run('DELETE FROM tokens WHERE client_id = ? AND purpose = ?', [
-        clientId,
-        purpose.name,
-      ]);
-      return _issue(client, purpose);
+      _tokens.remove(clientId, purpose: purpose);
+      return _tokens.issue(client.id, purpose);
     });
   }
 
   /// Ends what a device may do in one role. The other role keeps working.
-  void revokeDeviceToken(String clientId, {required bool asNode}) => _db.run(
-    'DELETE FROM tokens WHERE client_id = ? AND purpose = ?',
-    [clientId, (asNode ? TokenPurpose.node : TokenPurpose.operator).name],
-  );
+  void revokeDeviceToken(String clientId, {required bool asNode}) =>
+      _tokens.remove(
+        clientId,
+        purpose: asNode ? TokenPurpose.node : TokenPurpose.operator,
+      );
 
   // ---------------------------------------------------------------------------
   // Use
@@ -263,14 +247,14 @@ final class ClientStore {
     required Set<TokenPurpose> purposes,
     String? address,
   }) {
-    final row = _lookUp(token);
-    if (row == null || !purposes.contains(row.purpose)) return null;
-    final now = _clock.now();
-    _confirm(row, now);
+    final found = _find(token, purposes);
+    if (found == null) return null;
+    final (client, stored) = found;
+    _tokens.confirm(stored);
     return VerifiedToken(
-      _touch(row.client, now, address: address),
-      row.purpose,
-      row.expiresAt,
+      _touch(client, _clock.now(), address: address),
+      stored.purpose,
+      stored.expiresAt,
     );
   }
 
@@ -316,8 +300,8 @@ final class ClientStore {
 
   /// Signs out the client that owns [token], whatever kind of token it is.
   bool signOut(String token) {
-    final row = _lookUp(token);
-    return row != null && revoke(row.client.id, reason: RevokeReason.signOut);
+    final id = _tokens.find(token)?.clientId;
+    return id != null && revoke(id, reason: RevokeReason.signOut);
   }
 
   /// A small fact about the gateway, such as its secret salt.
@@ -357,13 +341,11 @@ final class ClientStore {
 
   /// Drops sign-ins nobody can renew any more.
   void _forgetExpired() {
-    final now = _clock.now().millisecondsSinceEpoch;
-    _db
-      ..run('DELETE FROM tokens WHERE expires_at < ?', [now])
-      ..run(
-        "DELETE FROM clients WHERE kind = 'login' AND id NOT IN "
-        "(SELECT client_id FROM tokens WHERE purpose = 'refresh')",
-      );
+    _tokens.removeExpired();
+    _db.run(
+      "DELETE FROM clients WHERE kind = 'login' AND id NOT IN "
+      "(SELECT client_id FROM tokens WHERE purpose = 'refresh')",
+    );
     final left = {
       for (final row in _db.select('SELECT id FROM clients')) row['id'],
     };
@@ -442,22 +424,33 @@ final class ClientStore {
     if (onDisk != null && onDisk != client.lastUsedAt) _write(client);
   }
 
+  /// The client that owns [token], if it is one for [purposes].
+  (ClientRecord, StoredToken)? _find(String token, Set<TokenPurpose> purposes) {
+    final stored = _tokens.find(token);
+    final client = _clients[stored?.clientId];
+    return stored == null ||
+            client == null ||
+            !purposes.contains(stored.purpose)
+        ? null
+        : (client, stored);
+  }
+
   IssuedLogin _issuePair(ClientRecord client, {String? parent}) {
     final grant = randomHex(8);
     final expiresAt = _clock.now().add(accessLifetime);
     return IssuedLogin(
       client: client,
       expiresAt: expiresAt,
-      accessToken: _issue(
-        client,
+      accessToken: _tokens.issue(
+        client.id,
         TokenPurpose.access,
         prefix: 'fcat_',
         grant: grant,
         parent: parent,
         expiresAt: expiresAt,
       ),
-      refreshToken: _issue(
-        client,
+      refreshToken: _tokens.issue(
+        client.id,
         TokenPurpose.refresh,
         prefix: 'fcrt_',
         grant: grant,
@@ -467,83 +460,14 @@ final class ClientStore {
     );
   }
 
-  /// OpenClaw expects tokens of exactly 43 characters, so those have no prefix.
-  String _issue(
-    ClientRecord client,
-    TokenPurpose purpose, {
-    String prefix = '',
-    String? grant,
-    String? parent,
-    DateTime? expiresAt,
-  }) {
-    final token = '$prefix${randomToken()}';
-    _db.run(
-      'INSERT INTO tokens(hash, client_id, purpose, grant_id, parent_grant, '
-      'created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [
-        _hash(token),
-        client.id,
-        purpose.name,
-        grant ?? randomHex(8),
-        parent,
-        _clock.now().millisecondsSinceEpoch,
-        expiresAt?.millisecondsSinceEpoch,
-      ],
-    );
-    return token;
-  }
-
-  static List<int> _hash(String token) =>
-      sha256.convert(utf8.encode(token)).bytes;
-
-  _TokenRow? _lookUp(String token) {
-    if (token.length < 16 || token.length > 512) return null;
-    final row = _db.selectOne('SELECT * FROM tokens WHERE hash = ?', [
-      _hash(token),
-    ]);
-    if (row == null) return null;
-    final client = _clients[row['client_id']];
-    final purpose = TokenPurpose.values.asNameMap()[row['purpose']];
-    if (client == null || purpose == null) return null;
-    final expiresAt = _time(row['expires_at']);
-    if (expiresAt != null && !_clock.now().isBefore(expiresAt)) return null;
-    return _TokenRow(
-      client: client,
-      purpose: purpose,
-      grant: row['grant_id'] as String,
-      parent: row['parent_grant'] as String?,
-      expiresAt: expiresAt,
-      retiredAt: _time(row['retired_at']),
-    );
-  }
-
-  /// The client has the tokens of this grant, so those it had before are no
-  /// longer needed.
-  void _confirm(_TokenRow row, DateTime now) {
-    final parent = row.parent;
-    if (parent == null || !_confirmed.add(row.grant)) return;
-    _db.run(
-      'UPDATE tokens SET retired_at = ? WHERE client_id = ? AND grant_id = ? '
-      'AND retired_at IS NULL',
-      [now.millisecondsSinceEpoch, row.client.id, parent],
-    );
-  }
-
-  /// Grants whose use was noted, to do it once per process.
-  final Set<String> _confirmed = {};
-
-  static DateTime? _time(Object? millis) => millis is int
-      ? DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true)
-      : null;
-
   static ClientRecord _fromRow(Row row) {
     final device = row['device'] as String?;
     return ClientRecord(
       id: row['id'] as String,
       kind: ClientKind.values.byName(row['kind'] as String),
       label: row['label'] as String,
-      createdAt: _time(row['created_at'])!,
-      lastUsedAt: _time(row['last_used_at']),
+      createdAt: storedTime(row['created_at'])!,
+      lastUsedAt: storedTime(row['last_used_at']),
       address: row['address'] as String?,
       app: row['app'] as String?,
       canApprove: row['can_approve'] == 1,
@@ -553,22 +477,4 @@ final class ClientStore {
           : DeviceFacts.fromJson(asJsonMap(jsonDecode(device))!),
     );
   }
-}
-
-final class _TokenRow {
-  const _TokenRow({
-    required this.client,
-    required this.purpose,
-    required this.grant,
-    required this.parent,
-    required this.expiresAt,
-    required this.retiredAt,
-  });
-
-  final ClientRecord client;
-  final TokenPurpose purpose;
-  final String grant;
-  final String? parent;
-  final DateTime? expiresAt;
-  final DateTime? retiredAt;
 }

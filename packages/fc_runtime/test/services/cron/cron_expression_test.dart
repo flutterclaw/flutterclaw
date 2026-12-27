@@ -288,6 +288,38 @@ void main() {
       });
     }
   });
+
+  test('says which field is wrong', () {
+    CronFormatException errorOf(String text) {
+      try {
+        CronExpression.parse(text);
+      } on CronFormatException catch (error) {
+        return error;
+      }
+      throw TestFailure('"$text" was accepted');
+    }
+
+    expect(errorOf('0 25 * * *').field, CronField.hour);
+    expect(errorOf('0 25 * * *').source, '25');
+    expect(errorOf('0 9 * * mon-xyz').field, CronField.weekday);
+    expect(errorOf('0 9 * *').field, isNull);
+    expect(CronExpression.tryParse('0 9 * *'), isNull);
+  });
+
+  test('tells its values', () {
+    final weekdays = CronExpression.parse('*/30 9,17 * JAN mon-fri');
+    expect(weekdays.fields, ['*/30', '9,17', '*', 'jan', 'mon-fri']);
+    expect(weekdays.minutes, [0, 30]);
+    expect(weekdays.hours, [9, 17]);
+    expect(weekdays.months, [1]);
+    expect(weekdays.weekdays, {1, 2, 3, 4, 5});
+    expect(weekdays.followsClock, isFalse);
+    expect(weekdays.runsOn(DateTime(2027, 1, 4)), isTrue);
+    expect(weekdays.runsOn(DateTime(2027, 1, 3)), isFalse);
+    expect(weekdays.runsOn(DateTime(2027, 2)), isFalse);
+    expect(CronExpression.parse('@hourly').followsClock, isTrue);
+    expect(CronExpression.parse('@daily').fields, ['0', '0', '*', '*', '*']);
+  });
 }
 
 String _dayAfter(String day) =>

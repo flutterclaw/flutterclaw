@@ -173,12 +173,14 @@ final class HermesPrompts {
     String text,
     List<HermesAttachment> attachments,
   ) async {
+    int? generation;
     try {
       final answer = await _connection.callSession(
         method,
         sessionId,
         build: (at) => {
-          if (_connection.isCanonical) 'execution_generation': at.generation,
+          if (_connection.isCanonical)
+            'execution_generation': generation = at.generation,
           'text': text,
           if (attachments.isNotEmpty) ..._attached(attachments),
         },
@@ -193,6 +195,7 @@ final class HermesPrompts {
             delivered == null,
         status: status,
         submissionId: answer.text('submission_id'),
+        executionGeneration: generation,
       );
     } on RpcError catch (error) {
       if (const {

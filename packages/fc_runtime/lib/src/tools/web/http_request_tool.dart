@@ -87,7 +87,7 @@ final class HttpRequestTool extends Tool
   };
 
   @override
-  ToolActionSummary describe(JsonMap arguments) {
+  ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final method = _methodOf(arguments);
     final url = arguments.str('url')?.trim() ?? '';
     // Read exactly as in [run]: what the user approves and what is sent must be
@@ -104,11 +104,18 @@ final class HttpRequestTool extends Tool
         '$method ${target ?? url}',
         for (final MapEntry(:key, :value) in _headersOf(arguments).entries)
           '${oneLine(key, 100)}: ${oneLine(value, 500)}',
-        if (body != null) '\n${middleCut(body, 4000)}',
+        if (body != null) '\n${middleCut(body, 4000, say: say)}',
       ].join('\n'),
-      explanation: 'Sends a request to ${host.isEmpty ? 'a server' : host}.',
+      explanation: host.isEmpty
+          ? say('Sends a request to a server.')
+          : say('Sends a request to {host}.', {'host': host}),
       scope: isLasting ? '$method $host' : null,
-      scopeLabel: !isLasting ? null : '$method requests to $host',
+      scopeLabel: !isLasting
+          ? null
+          : say('{method} requests to {host}', {
+              'method': method,
+              'host': host,
+            }),
       facts: ActionFacts(operation: method, site: host.isEmpty ? null : host),
     );
   }
@@ -157,7 +164,10 @@ final class HttpRequestTool extends Tool
     return ToolResult(
       text: out.toString(),
       isError: !response.isOk,
-      summary: '${response.status} from ${response.url.host}',
+      summary: context.say('{status} from {host}', {
+        'status': response.status,
+        'host': response.url.host,
+      }),
       data: {'status': response.status},
     );
   }

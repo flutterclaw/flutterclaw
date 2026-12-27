@@ -1,0 +1,108 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:meta/meta.dart';
+
+import '../isolate/remote.dart';
+import '../isolate/remote_work.dart';
+
+/// The end of a command; its output went before.
+@immutable
+final class _ShellEnd {
+  const _ShellEnd(this.exitCode, {required this.wasTruncated});
+
+  final int exitCode;
+  final bool wasTruncated;
+}
+
+/// The shell of the phone, for an agent that works in another isolate.
+final class RemoteShell implements ShellExecutor {
+  RemoteShell(this._host);
+
+  final Remote<HostServices> _host;
+
+  @override
+  bool isReady = false;
+
+  @override
+  Future<ShellResult> run(
+    ShellCommand command, {
+    required CancelToken cancel,
+    void Function(List<int> chunk)? onOutput,
+  }) async {
+    final output = _Tail(command.maxOutputBytes);
+    try {
+      final end = await outcomeOf<_ShellEnd>(
+        _host.watch(_execute(command)),
+        cancel: cancel,
+        onProgress: (event) {
+          final chunk = event as Uint8List;
+          output.add(chunk);
+          onOutput?.call(chunk);
+        },
+      );
+      return ShellResult(
+        output: output.takeBytes(),
+        exitCode: end.exitCode,
+        wasTruncated: end.wasTruncated || output.wasCut,
+      );
+    } on CancelledException {
+      return ShellResult(
+        output: output.takeBytes(),
+        exitCode: 130,
+        wasTruncated: output.wasCut,
+      );
+    }
+  }
+
+  static Stream<Object> Function(HostServices host) _execute(
+    ShellCommand command,
+  ) =>
+      (host) => cancellable((cancel, emit) async {
+        final shell = host.shell;
+        if (shell == null) throw StateError('There is no shell here');
+        var isStreaming = false;
+        final result = await shell.run(
+          command,
+          cancel: cancel,
+          onOutput: (chunk) {
+            isStreaming = true;
+            emit(Uint8List.fromList(chunk));
+          },
+        );
+        if (!isStreaming && result.output.isNotEmpty) {
+          emit(Uint8List.fromList(result.output));
+        }
+        emit(_ShellEnd(result.exitCode, wasTruncated: result.wasTruncated));
+      });
+}
+
+/// The last bytes of an output.
+final class _Tail {
+  _Tail(this._limit);
+
+  final int _limit;
+  final List<Uint8List> _chunks = [];
+  int _length = 0;
+  bool wasCut = false;
+
+  void add(Uint8List chunk) {
+    _chunks.add(chunk);
+    _length += chunk.length;
+    while (_length - _chunks.first.length >= _limit) {
+      _length -= _chunks.removeAt(0).length;
+      wasCut = true;
+    }
+  }
+
+  Uint8List takeBytes() {
+    final all = BytesBuilder(copy: false);
+    _chunks.forEach(all.add);
+    final bytes = all.takeBytes();
+    if (bytes.length <= _limit) return bytes;
+    wasCut = true;
+    return Uint8List.sublistView(bytes, bytes.length - _limit);
+  }
+}

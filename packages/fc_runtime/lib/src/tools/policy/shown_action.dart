@@ -1,23 +1,33 @@
+import 'package:fc_core/fc_core.dart';
+
 import '../../api/tool.dart';
 import '../pipeline/shown_text.dart';
-import 'command_guard.dart';
+import 'command_finding.dart';
 
 /// Why an answer given earlier does not count.
 enum FreshReason {
   /// The call could act on what a stranger wrote.
-  strangerInTurn(
-    'Text from a stranger entered this turn, so this is asked again.',
-  ),
+  strangerInTurn,
 
   /// The call could make what a stranger wrote last.
-  strangerWouldStay(
-    'Text from a stranger entered this turn, and the agent will follow what is '
-    'written here in later conversations too, so this is asked.',
-  );
+  strangerWouldStay,
 
-  const FreshReason(this.text);
+  /// Somebody besides the owner wants to write what lasts.
+  otherPersonWouldStay;
 
-  final String text;
+  String text(Phrases say) => switch (this) {
+    strangerInTurn => say(
+      'The agent has just read text from a stranger, so you are asked again.',
+    ),
+    strangerWouldStay => say(
+      'Text from a stranger is in this chat, and the agent will follow what is '
+      'written here in later chats too, so you are asked.',
+    ),
+    otherPersonWouldStay => say(
+      'Somebody else asks for it, and the agent will follow what is written '
+      'here in later chats too, so you are asked.',
+    ),
+  };
 }
 
 /// What the user reads about a call: what the tool says about itself, with
@@ -25,25 +35,33 @@ enum FreshReason {
 /// asked although it is usually allowed.
 ToolActionSummary shownAction(
   ToolActionSummary own,
-  List<CommandFinding> findings, {
+  List<CommandFinding> findings,
+  Phrases say, {
   FreshReason? reason,
 }) {
-  final labels = [for (final finding in findings) finding.label].join(', and ');
-  final explanation = findings.isEmpty
-      ? own.explanation
-      : 'This command $labels.';
-  final scopeLabel = own.scopeLabel;
+  final scopeLabel = switch (findings) {
+    [] => own.scopeLabel,
+    [final finding] => finding.kind(say),
+    _ => say('commands that are all of this: {kinds}', {
+      'kinds': say.list([for (final finding in findings) finding.kind(say)]),
+    }),
+  };
   return ToolActionSummary(
-    action: withVisibleControls(own.action),
+    action: withVisibleControls(own.action, say),
     explanation: withVisibleControls(
-      reason == null ? explanation : '$explanation ${reason.text}',
+      [
+        if (findings.isEmpty) own.explanation,
+        for (final finding in findings) finding.warning(say),
+        ?reason?.text(say),
+      ].join(' '),
+      say,
     ),
     scope: findings.isEmpty
         ? own.scope
         : ([for (final finding in findings) finding.id]..sort()).join('+'),
-    scopeLabel: findings.isEmpty
-        ? (scopeLabel == null ? null : withVisibleControls(scopeLabel))
-        : 'any command that $labels',
-    facts: shownFacts(own.facts),
+    scopeLabel: scopeLabel == null
+        ? null
+        : withVisibleControls(scopeLabel, say),
+    facts: shownFacts(own.facts, say),
   );
 }

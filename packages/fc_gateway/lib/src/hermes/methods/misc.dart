@@ -101,6 +101,48 @@ void _addAbsent(MethodTable table) {
     const {'stopped': false, 'disabled_persisted': false},
     optional: {'persist': Param.flag},
   );
+  _fixed(
+    table,
+    'wake.status',
+    const {
+      'listening': false,
+      'owned_by_caller': false,
+      'owner_surface': null,
+      'phrase': '',
+      'provider': '',
+      'configured_surface': 'auto',
+      'input_device': <String, Object?>{},
+      'available': false,
+      'hint': 'The phone does not listen for a wake word.',
+      'enabled': false,
+      'audio_silent': false,
+      'engine_error': '',
+      'capture': 'client',
+      'local_input_available': false,
+      'sample_rate': 16000,
+      'frame_length': 1280,
+      'unheard': <Object?>[],
+    },
+    optional: {'surface': Param.text, 'client_capture': Param.flag},
+  );
+  // Terminals and Desktop report how they are used at every start. The answer
+  // is the same whether it is counted or not; here it is thrown away.
+  _fixed(
+    table,
+    'shared_metrics.startup_latency',
+    const {'ok': true},
+    optional: {
+      'elapsed_ms': Param.any,
+      'surface': Param.text,
+      'launch_id': Param.text,
+    },
+  );
+  _fixed(
+    table,
+    'shared_metrics.slash_command',
+    const {'ok': true},
+    optional: {'command': Param.text, 'session_id': Param.text},
+  );
 }
 
 JsonMap _battery(HermesCall call) {

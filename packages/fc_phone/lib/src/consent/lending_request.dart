@@ -87,7 +87,7 @@ final class LendingEntry {
   final LendingRequest request;
   final LendingOutcome outcome;
 
-  /// For [LendingOutcome.failed], in English.
+  /// For [LendingOutcome.failed], in the language of that moment.
   final String? problem;
 }
 

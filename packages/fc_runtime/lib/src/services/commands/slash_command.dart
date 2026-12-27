@@ -38,6 +38,8 @@ final class CommandCall {
       ? const []
       : arguments.split(RegExp(r'\s+'));
 
+  Phrases get say => kernel.say;
+
   /// The first word in lowercase, or an empty text.
   String get verb => words.isEmpty ? '' : words.first.toLowerCase();
 
@@ -63,10 +65,7 @@ final class CommandCall {
   /// Null when [by] may administer, else the answer to give.
   CommandReply? get refusalUnlessOwner => by.canAdminister
       ? null
-      : const CommandReply(
-          'Only the owner of this phone can do that.',
-          isError: true,
-        );
+      : commandError(say('Only the owner of this phone can do that.'));
 }
 
 CommandReply commandError(String text) => CommandReply(text, isError: true);

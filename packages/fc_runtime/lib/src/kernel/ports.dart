@@ -42,6 +42,7 @@ abstract interface class ToolBox {
   List<ToolDescriptor> offer(
     AgentProfile agent, {
     required Principal by,
+    String? sessionId,
     Set<String>? toolsets,
   });
 
@@ -106,6 +107,14 @@ abstract interface class PromptGate {
     ToolContext context,
     List<ClarifyQuestion> questions,
   );
+
+  /// Notes that the turn or call [user] operates other apps on the screen of
+  /// the phone. What waits for an approval now, or asks for one before
+  /// [screenReturned], can only be allowed in the app.
+  void screenTaken(String user);
+
+  /// Notes that [user] is over. Does nothing when it never had the screen.
+  void screenReturned(String user);
 }
 
 @immutable

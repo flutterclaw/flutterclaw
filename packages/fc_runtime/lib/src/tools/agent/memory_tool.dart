@@ -80,24 +80,39 @@ final class MemoryTool extends Tool implements OwnerOnly, WritesStandingText {
   bool writesStandingText(JsonMap arguments, ToolContext context) => true;
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: [
-      for (final item in arguments.objects('operations'))
-        [
-          '${oneLine(item.str('action') ?? '', 20)}:',
-          if (item.text('old_text') case final old?) '"${movedIn(old)}"',
-          if (item.text('content') case final content?) movedIn(content),
-        ].join(' '),
-    ].join('\n'),
-    explanation: arguments.str('target') == 'user'
-        ? 'Changes what the agent knows about you.'
-        : 'Changes the notes of the agent.',
-    scope: 'memory',
-    scopeLabel: 'changing its memory',
-    facts: ActionFacts(
-      operation: commonAction(arguments.objects('operations')),
-    ),
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: [
+          for (final item in arguments.objects('operations')) _shown(item, say),
+        ].join('\n'),
+        explanation: arguments.str('target') == 'user'
+            ? say('Changes what the agent knows about you.')
+            : say('Changes the memory of the agent.'),
+        scope: 'memory',
+        scopeLabel: say('changing its memory'),
+        facts: ActionFacts(
+          operation: commonAction(arguments.objects('operations')),
+        ),
+      );
+
+  static String _shown(JsonMap operation, Phrases say) {
+    final text = switch (operation.text('content')) {
+      final content? => movedIn(content, say: say),
+      null => '',
+    };
+    final old = switch (operation.text('old_text')) {
+      final old? => movedIn(old, say: say),
+      null => '',
+    };
+    return switch (operation.str('action')) {
+      'add' => say('Add: {text}', {'text': text}),
+      'remove' => say('Remove: {text}', {'text': old.isEmpty ? text : old}),
+      _ => [
+        say('Old text: {text}', {'text': old}),
+        say('New text: {text}', {'text': text}),
+      ].join('\n'),
+    };
+  }
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -128,7 +143,7 @@ final class MemoryTool extends Tool implements OwnerOnly, WritesStandingText {
     return ToolResult(
       text: canonicalJson(json),
       isError: !edit.isSaved,
-      summary: edit.isSaved ? 'Memory updated (${edit.usage})' : null,
+      summary: edit.isSaved ? context.say('Memory updated') : null,
       data: json,
       wasExecuted: edit.isSaved,
     );

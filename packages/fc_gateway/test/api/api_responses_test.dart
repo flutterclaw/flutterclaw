@@ -1,7 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
-import 'gwa_harness.dart';
+import 'api_harness.dart';
 
 void main() {
   late Api api;

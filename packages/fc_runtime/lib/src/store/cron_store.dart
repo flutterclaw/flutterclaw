@@ -1,0 +1,248 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../api/cron.dart';
+import 'codec.dart';
+import 'state_db.dart';
+
+/// Routines and their runs.
+final class CronStore {
+  CronStore(this._db);
+
+  final StateDb _db;
+
+  static const String _select =
+      'SELECT *, (SELECT COUNT(*) FROM cron_runs '
+      'WHERE job_id = cron_jobs.id AND unread = 1) AS unread_count '
+      'FROM cron_jobs';
+
+  List<CronJob> jobs({String? agentId}) => [
+    for (final row in _db.select(
+      '$_select WHERE (? IS NULL OR profile_name = ?) '
+      'ORDER BY next_run_at IS NULL, next_run_at, name',
+      [agentId, agentId],
+    ))
+      cronJobFromRow(row),
+  ];
+
+  CronJob? find(String id) {
+    final row = _db.selectOne('$_select WHERE id = ?', [id]);
+    return row == null ? null : cronJobFromRow(row);
+  }
+
+  /// Inserts or replaces a job, whole.
+  CronJob save(CronJob job) {
+    _db.run(
+      '''
+INSERT INTO cron_jobs (id, profile_name, name, prompt, schedule, state,
+  deliver, model, reasoning_effort, toolsets, skills, repeat_limit, run_count,
+  next_run_at, last_run_at, last_status, last_error, last_session_id,
+  origin_session_id, created_at, revision, changed_by, changed_by_label,
+  changed_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (id) DO UPDATE SET name = excluded.name, prompt = excluded.prompt,
+  schedule = excluded.schedule, state = excluded.state,
+  deliver = excluded.deliver, model = excluded.model,
+  reasoning_effort = excluded.reasoning_effort, toolsets = excluded.toolsets,
+  skills = excluded.skills, repeat_limit = excluded.repeat_limit,
+  run_count = excluded.run_count, next_run_at = excluded.next_run_at,
+  last_run_at = excluded.last_run_at, last_status = excluded.last_status,
+  last_error = excluded.last_error, last_session_id = excluded.last_session_id,
+  revision = excluded.revision, changed_by = excluded.changed_by,
+  changed_by_label = excluded.changed_by_label,
+  changed_at = excluded.changed_at''',
+      [
+        job.id,
+        job.agentId,
+        job.name,
+        job.prompt,
+        jsonEncode(job.schedule.toJson()),
+        job.state.name,
+        switch (job.deliver) {
+          final target? => jsonEncode(target.toJson()),
+          null => null,
+        },
+        job.model?.toString(),
+        job.effort?.name,
+        switch (job.toolsets) {
+          final toolsets? => jsonEncode(toolsets),
+          null => null,
+        },
+        jsonEncode(job.skills),
+        job.repeatLimit,
+        job.runCount,
+        job.nextRunAt?.epochSeconds,
+        job.lastRunAt?.epochSeconds,
+        job.lastStatus,
+        job.lastError,
+        job.lastSessionId,
+        job.originSessionId,
+        job.createdAt.epochSeconds,
+        job.revision,
+        job.lastChange?.by,
+        job.lastChange?.label ?? '',
+        job.lastChange?.at.epochSeconds,
+      ],
+    );
+    return find(job.id)!;
+  }
+
+  void delete(String id) => _db.run('DELETE FROM cron_jobs WHERE id = ?', [id]);
+
+  List<CronJob> due(DateTime now) => [
+    for (final row in _db.select(
+      "$_select WHERE state = 'active' AND next_run_at <= ? "
+      'ORDER BY next_run_at',
+      [now.epochSeconds],
+    ))
+      cronJobFromRow(row),
+  ];
+
+  /// When the next job is due, or the next one after [after].
+  DateTime? nextRunAt({DateTime? after}) => _db
+      .selectOne(
+        "SELECT MIN(next_run_at) AS at FROM cron_jobs WHERE state = 'active' "
+        'AND (?1 IS NULL OR next_run_at > ?1)',
+        [after?.epochSeconds],
+      )
+      ?.timeOrNull('at');
+
+  int failureStreak(String id) => _db
+      .selectOne('SELECT failure_streak FROM cron_jobs WHERE id = ?', [id])!
+      .integer('failure_streak');
+
+  void setFailureStreak(String id, int streak) => _db.run(
+    'UPDATE cron_jobs SET failure_streak = ? WHERE id = ?',
+    [streak, id],
+  );
+
+  /// Records the start of a run. Returns null when [requestId] already ran, so
+  /// an occurrence can never run twice.
+  CronRun? beginRun({
+    required String id,
+    required String jobId,
+    required String requestId,
+    required DateTime scheduledFor,
+    required DateTime now,
+    bool isManual = false,
+  }) {
+    final inserted = _db.run(
+      '''
+INSERT OR IGNORE INTO cron_runs
+  (id, job_id, request_id, scheduled_for, is_manual, status, started_at)
+VALUES (?, ?, ?, ?, ?, 'running', ?)''',
+      [
+        id,
+        jobId,
+        requestId,
+        scheduledFor.epochSeconds,
+        if (isManual) 1 else 0,
+        now.epochSeconds,
+      ],
+    );
+    return inserted == 0 ? null : findRun(id);
+  }
+
+  CronRun? findRun(String id) {
+    final row = _db.selectOne('SELECT * FROM cron_runs WHERE id = ?', [id]);
+    return row == null ? null : cronRunFromRow(row);
+  }
+
+  CronRun? findRequest(String jobId, String requestId) {
+    final row = _db.selectOne(
+      'SELECT * FROM cron_runs WHERE job_id = ? AND request_id = ?',
+      [jobId, requestId],
+    );
+    return row == null ? null : cronRunFromRow(row);
+  }
+
+  /// The job of the run that uses this session.
+  String? jobOf(String sessionId) => _db
+      .selectOne('SELECT job_id FROM cron_runs WHERE session_id = ?', [
+        sessionId,
+      ])
+      ?.str('job_id');
+
+  /// Whether a person started the run that uses this session, and not the time.
+  bool isStartedByHand(String sessionId) =>
+      _db.selectOne(
+        'SELECT 1 FROM cron_runs WHERE session_id = ? AND is_manual = 1',
+        [sessionId],
+      ) !=
+      null;
+
+  void setRunSession(String id, String sessionId) => _db.run(
+    'UPDATE cron_runs SET session_id = ? WHERE id = ?',
+    [sessionId, id],
+  );
+
+  void endRun(
+    String id, {
+    required String status,
+    required DateTime now,
+    String? summary,
+    String? error,
+    bool isUnread = false,
+  }) => _db.run(
+    'UPDATE cron_runs SET status = ?, ended_at = ?, summary = ?, error = ?, '
+    'unread = ? WHERE id = ?',
+    [status, now.epochSeconds, summary, error, if (isUnread) 1 else 0, id],
+  );
+
+  /// Failures of [jobId] that nobody has read stop counting: a later run says
+  /// more.
+  void forgetFailures(String jobId) => _db.run(
+    'UPDATE cron_runs SET unread = 0 WHERE job_id = ? AND unread = 1 '
+    "AND status = 'error'",
+    [jobId],
+  );
+
+  /// Results of [jobId] that nobody has read.
+  List<CronRun> unreadRuns(String jobId) => [
+    for (final row in _db.select(
+      'SELECT * FROM cron_runs WHERE job_id = ? AND unread = 1',
+      [jobId],
+    ))
+      cronRunFromRow(row),
+  ];
+
+  /// Returns whether there was something to mark.
+  bool markRead(String jobId) =>
+      _db.run(
+        'UPDATE cron_runs SET unread = 0 WHERE job_id = ? AND unread = 1',
+        [jobId],
+      ) >
+      0;
+
+  /// Marks the run that has the session [sessionId]. Returns whether that
+  /// changed anything.
+  bool markSessionRead(String sessionId) =>
+      _db.run(
+        'UPDATE cron_runs SET unread = 0 WHERE session_id = ? AND unread = 1',
+        [sessionId],
+      ) >
+      0;
+
+  List<CronRun> runs(String jobId, {int limit = 20}) => [
+    for (final row in _db.select(
+      'SELECT * FROM cron_runs WHERE job_id = ? '
+      'ORDER BY scheduled_for DESC, started_at DESC LIMIT ?',
+      [jobId, limit],
+    ))
+      cronRunFromRow(row),
+  ];
+
+  /// Runs that were going on when an earlier process ended.
+  List<CronRun> get unfinishedRuns => [
+    for (final row in _db.select(
+      "SELECT * FROM cron_runs WHERE status = 'running' ORDER BY started_at",
+    ))
+      cronRunFromRow(row),
+  ];
+
+  int prune({required DateTime before}) => _db.run(
+    "DELETE FROM cron_runs WHERE status <> 'running' AND scheduled_for < ?",
+    [before.epochSeconds],
+  );
+}

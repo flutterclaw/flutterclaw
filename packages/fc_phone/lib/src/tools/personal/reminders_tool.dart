@@ -8,7 +8,9 @@ import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
+import 'contact_words.dart' show notesWords;
 import 'reminder_view.dart';
+import 'reminder_words.dart';
 
 /// Apple's reminders. Phones without them do not get the tool.
 final class RemindersTool extends PhoneTool {
@@ -151,7 +153,7 @@ final class RemindersTool extends PhoneTool {
             if (!list.isWritable) 'read_only': true,
           }),
       ],
-    }, summary: '${found.length} reminders');
+    }, summary: request.say('Found: {count}', {'count': found.length}));
   }
 
   Future<ToolResult> _create(ToolRequest request) async {
@@ -170,9 +172,7 @@ final class RemindersTool extends PhoneTool {
         ),
       ),
     );
-    return answer({
-      'created': reminderJson(reminder, request.zone),
-    }, summary: 'Reminder created');
+    return answer({'created': reminderJson(reminder, request.zone)});
   }
 
   Future<ToolResult> _update(ToolRequest request) async {
@@ -206,9 +206,7 @@ final class RemindersTool extends PhoneTool {
     final reminder = await request.wait(
       request.phone.reminders.update(id, changes),
     );
-    return answer({
-      'updated': reminderJson(reminder, request.zone),
-    }, summary: 'Reminder changed');
+    return answer({'updated': reminderJson(reminder, request.zone)});
   }
 
   Future<ToolResult> _complete(ToolRequest request) async {
@@ -220,9 +218,7 @@ final class RemindersTool extends PhoneTool {
         const ReminderDraft(isCompleted: true),
       ),
     );
-    return answer({
-      'completed': reminderJson(reminder, request.zone),
-    }, summary: 'Reminder completed');
+    return answer({'completed': reminderJson(reminder, request.zone)});
   }
 
   Future<ToolResult> _delete(ToolRequest request) async {
@@ -233,7 +229,7 @@ final class RemindersTool extends PhoneTool {
     await request.wait(request.phone.reminders.delete(id));
     return answer({
       'deleted': {'title': reminder.title},
-    }, summary: 'Reminder deleted');
+    });
   }
 
   Future<Reminder> _existing(ToolRequest request, String id) async {
@@ -273,34 +269,55 @@ final class RemindersTool extends PhoneTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions);
+    final say = request.say;
     if (action == 'list') {
       return card(
-        'See your reminders',
+        say,
+        say('See your reminders'),
         operation: action,
-        explanation: 'It sees your reminders and the names of your lists.',
-        lines: [detail('Only with the text', args.text('query', max: 200))],
-        always: (scope: 'read', label: 'looking at your reminders'),
+        explanation: say('It sees your reminders and the names of your lists.'),
+        lines: [
+          detail(
+            say,
+            args.text('query', max: 200),
+            (text) => say('Only with the text: {text}', {'text': text}),
+          ),
+        ],
+        always: (scope: 'read', label: say('looking at your reminders')),
       );
     }
     final zone = request.zone;
     final due = args.moment('due');
     final wishes = [
-      if (due != null) 'Due: ${_due(due.instant, zone, hasTime: !due.isDate)}',
-      detail('List', args.text('list', max: 200) ?? args.text('list_id')),
-      if (_urgency(args) case final urgency?) 'Priority: ${urgency.name}',
+      if (due != null)
+        say('Due: {time}', {
+          'time': _due(say, due.instant, zone, hasTime: !due.isDate),
+        }),
+      detail(
+        say,
+        args.text('list', max: 200) ?? args.text('list_id'),
+        (text) => say('List: {text}', {'text': text}),
+      ),
+      if (_urgency(args) case final urgency?) urgencyLine(say, urgency),
     ];
     if (action == 'create') {
       return card(
-        'Add a reminder',
+        say,
+        say('Add a reminder'),
         operation: action,
-        explanation: 'It adds this to your reminders.',
+        explanation: say('It adds this to your reminders.'),
         lines: [
           quoted(args.require('title'), max: 1000),
           ...wishes,
-          detail('Notes', args.text('notes', max: 4000), max: 4000),
+          detail(
+            say,
+            args.text('notes', max: 4000),
+            (text) => say('Notes: {text}', {'text': text}),
+            max: 4000,
+          ),
         ],
         canBeUndone: true,
-        always: (scope: 'create', label: 'adding reminders'),
+        always: (scope: 'create', label: say('adding reminders')),
       );
     }
     final id = args.require('id', max: 500);
@@ -316,55 +333,66 @@ final class RemindersTool extends PhoneTool {
       else if (named != null)
         quoted(named, max: 1000)
       else
-        'A reminder that was not found',
+        say('A reminder that was not found'),
       if (reminder?.due case final due?)
-        'Due now: ${_due(due, zone, hasTime: reminder!.hasTime)}',
-      if (reminder?.listTitle case final title?) 'List now: ${quoted(title)}',
+        say('Due now: {time}', {
+          'time': _due(say, due, zone, hasTime: reminder!.hasTime),
+        }),
+      if (reminder?.listTitle case final title?)
+        say('List now: {name}', {'name': quoted(title)}),
     ];
-    String saying(String sentence) =>
-        reminder == null ? unknownToPhone : sentence;
+    String knowing(String sentence) =>
+        reminder == null ? unknownToPhone(say) : sentence;
     return switch (action) {
       'complete' => card(
-        'Tick off a reminder',
+        say,
+        say('Tick off a reminder'),
         operation: action,
-        explanation: saying('It marks this reminder as done.'),
+        explanation: knowing(say('It marks this reminder as done.')),
         lines: shown,
         canBeUndone: true,
-        always: (scope: 'complete', label: 'ticking off reminders'),
+        always: (scope: 'complete', label: say('ticking off reminders')),
       ),
       'delete' => card(
-        'Delete a reminder',
+        say,
+        say('Delete a reminder'),
         operation: action,
-        explanation: saying('It deletes this reminder.'),
+        explanation: knowing(say('It deletes this reminder.')),
         lines: shown,
         canBeUndone: false,
       ),
       _ => card(
-        'Change a reminder',
+        say,
+        say('Change a reminder'),
         operation: action,
-        explanation: saying('It changes this reminder.'),
+        explanation: knowing(say('It changes this reminder.')),
         lines: [
           ...shown,
           if (args.text('title') case final title?)
-            'New title: ${quoted(title, max: 1000)}',
+            say('New title: {title}', {'title': quoted(title, max: 1000)}),
           ...wishes,
-          if (args.flag('clear_due') ?? false) 'The due date is removed',
+          if (args.flag('clear_due') ?? false) say('The due date is removed'),
           switch (args.flag('completed')) {
             null => null,
-            true => 'It is marked as done',
-            false => 'It is open again',
+            true => say('It is marked as done'),
+            false => say('It is open again'),
           },
           ...changed(
-            'Notes',
+            say,
             args.text('notes', max: 4000, mayBeEmpty: true),
             reminder?.notes,
+            notesWords(say),
           ),
         ],
-        always: (scope: 'update', label: 'changing reminders'),
+        always: (scope: 'update', label: say('changing reminders')),
       ),
     };
   }
 
-  static String _due(DateTime due, LocalZone zone, {required bool hasTime}) =>
-      hasTime ? shownTime(due, zone) : shownDay(due, zone);
+  static String _due(
+    Phrases say,
+    DateTime due,
+    LocalZone zone, {
+    required bool hasTime,
+  }) => hasTime ? shownTime(say, due, zone) : shownDay(say, due, zone);
 }

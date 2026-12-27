@@ -25,6 +25,12 @@ void registerPrompts(MethodTable table, OpenClawHub hub) {
       (call) => const <Object?>[],
       scope: Scope.approvals,
     )
+    ..add(
+      'openclaw.approval.list',
+      (call) => const <Object?>[],
+      scope: Scope.approvals,
+      isAdvertised: false,
+    )
     ..add('question.list', questions.list, scope: Scope.questions)
     ..add('question.get', questions.get, scope: Scope.questions)
     ..add('question.resolve', questions.resolve, scope: Scope.questions)

@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:test/test.dart';
 
@@ -78,6 +79,13 @@ void main() {
     final outcome = await h.run(ask(const [ModelRef('custom', 'm')]));
     expect(outcome.error.failure, LlmFailure.notConfigured);
     expect(outcome.error.message, contains('HTTPS'));
+  });
+
+  test('the key of every provider is recognized in a text', () {
+    for (final hint in {for (final info in knownProviderInfos) ?info.keyHint}) {
+      final key = hint.replaceFirst('…', 'A1b2C3d4' * 5);
+      expect(redactSecrets(key), '[redacted]', reason: hint);
+    }
   });
 
   test('verifying checks the host as well', () async {

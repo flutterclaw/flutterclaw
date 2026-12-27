@@ -88,6 +88,24 @@ void main() {
     expect(run.runId, startsWith('cron-request.'));
   });
 
+  test('a job that is due says what holds it back', () {
+    CronJob job(Object? deferred) => CronJob.fromJson({
+      'id': 'j1',
+      'state': {'nextRunAtMs': 1000, 'admissionDeferred': ?deferred},
+    });
+
+    expect(job(null).deferredReason, isNull);
+    expect(
+      job({
+        'reason': 'active-hours',
+        'sinceMs': 1000,
+        'attempts': 1,
+        'retryAtMs': 2000,
+      }).deferredReason,
+      'active-hours',
+    );
+  });
+
   test('paired devices and nodes', () {
     final devices = DeviceList.fromJson(
       answers.requireObject('device.pair.list'),

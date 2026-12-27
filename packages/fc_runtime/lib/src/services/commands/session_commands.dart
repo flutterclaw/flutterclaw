@@ -7,54 +7,56 @@ import '../shared/text.dart';
 import 'slash_command.dart';
 
 /// Commands that act on the conversation and its running turn.
-const List<SlashCommand> sessionCommands = [
+List<SlashCommand> sessionCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'new',
-      description: 'Start a new conversation',
-      arguments: '[title]',
+      description: say('Start a new chat'),
+      arguments: say('[title]'),
       aliases: ['reset'],
     ),
     _new,
   ),
   SlashCommand(
-    CommandInfo(name: 'retry', description: 'Ask the last message again'),
+    CommandInfo(name: 'retry', description: say('Ask the last message again')),
     _retry,
   ),
   SlashCommand(
     CommandInfo(
       name: 'undo',
-      description: 'Take back your last message and the answer',
-      arguments: '[count]',
+      description: say('Take back your last message and the answer'),
+      arguments: say('[count]'),
     ),
     _undo,
   ),
   SlashCommand(
     CommandInfo(
       name: 'title',
-      description: 'Show or change the title',
-      arguments: '[title]',
+      description: say('Show or change the title'),
+      arguments: say('[title]'),
     ),
     _title,
   ),
   SlashCommand(
     CommandInfo(
       name: 'compress',
-      description: 'Summarize the older part to free up context',
-      arguments: '[what to keep in mind | --preview]',
+      description: say(
+        'Summarize the older messages to make room for new ones',
+      ),
+      arguments: say('[what to keep in mind | --preview]'),
       aliases: ['compact'],
     ),
     _compress,
   ),
   SlashCommand(
-    CommandInfo(name: 'stop', description: 'Stop the running answer'),
+    CommandInfo(name: 'stop', description: say('Stop the running answer')),
     _stop,
   ),
   SlashCommand(
     CommandInfo(
       name: 'steer',
-      description: 'Give the running answer a hint without stopping it',
-      arguments: '<text>',
+      description: say('Give the running answer a hint without stopping it'),
+      arguments: say('<text>'),
       aliases: ['s'],
     ),
     _steer,
@@ -62,8 +64,8 @@ const List<SlashCommand> sessionCommands = [
   SlashCommand(
     CommandInfo(
       name: 'queue',
-      description: 'Queue a message, or manage the queue',
-      arguments: '[<text> | list | rm <n> | clear | resume]',
+      description: say('Queue a message, or manage the queue'),
+      arguments: say('[<text> | list | rm <n> | clear | resume]'),
       aliases: ['q'],
     ),
     _queue,
@@ -115,7 +117,7 @@ Future<CommandOutcome> _new(CommandCall call) async {
       );
     }
   }
-  return CommandSession(id, text: 'Started a new conversation.');
+  return CommandSession(id, text: call.say('Started a new chat.'));
 }
 
 /// The messages the user wrote, newest first.
@@ -131,12 +133,14 @@ List<MessageRecord> _userMessages(CommandCall call) => call.kernel.sessions
 
 Future<CommandOutcome> _retry(CommandCall call) async {
   final last = _userMessages(call).firstOrNull;
-  if (last == null) return commandError('There is no message to ask again.');
+  if (last == null) {
+    return commandError(call.say('There is no message to ask again.'));
+  }
   await call.mutate(RewindSession(last.id));
   return CommandPrompt(
     last.text,
     display: last.displayText,
-    notice: 'Asking again.',
+    notice: call.say('Asking again.'),
     attachments: [
       for (final (index, file) in last.media.indexed)
         Attachment(
@@ -152,33 +156,41 @@ Future<CommandOutcome> _retry(CommandCall call) async {
 Future<CommandOutcome> _undo(CommandCall call) async {
   final count = call.arguments.isEmpty ? 1 : int.tryParse(call.arguments);
   if (count == null || count < 1) {
-    return commandError('Use /undo or /undo followed by a number.');
+    return commandError(call.say('Use /undo or /undo followed by a number.'));
   }
   final messages = _userMessages(call);
   if (messages.length < count) {
     return commandError(
       messages.isEmpty
-          ? 'There is nothing to take back.'
-          : 'Only ${messages.length} messages can be taken back.',
+          ? call.say('There is nothing to take back.')
+          : call.say('Messages that can be taken back: {count}', {
+              'count': messages.length,
+            }),
     );
   }
   final target = messages[count - 1];
   await call.mutate(RewindSession(target.id));
   return CommandReply(
-    'Took back ${count == 1 ? 'your last message' : '$count messages'}. The '
-    'conversation continues before: "${shorten(oneLine(target.text), 80)}"',
+    [
+      count == 1
+          ? call.say('Your last message is taken back.')
+          : call.say('Messages taken back: {count}', {'count': count}),
+      call.say('The chat goes on before: “{text}”', {
+        'text': shorten(oneLine(target.text), 80),
+      }),
+    ].join('\n'),
   );
 }
 
 Future<CommandOutcome> _title(CommandCall call) async {
   if (call.arguments.isEmpty) {
     return CommandReply(
-      call.session.title ?? 'This conversation has no title.',
+      call.session.title ?? call.say('This chat has no title.'),
     );
   }
   final title = shorten(oneLine(call.arguments), 100);
   await call.mutate(ChangeListing(title: title));
-  return CommandReply('Title: $title');
+  return CommandReply(call.say('Title: {title}', {'title': title}));
 }
 
 Future<CommandOutcome> _compress(CommandCall call) async {
@@ -191,11 +203,17 @@ Future<CommandOutcome> _compress(CommandCall call) async {
   );
   final removed = receipt.removedMessages ?? 0;
   final text = switch (receipt.status) {
-    MutationStatus.noop => 'There is nothing to summarize yet.',
-    MutationStatus.preview => '$removed messages would be summarized.',
+    MutationStatus.noop => call.say('There is nothing to summarize yet.'),
+    MutationStatus.preview => call.say(
+      'Messages that would be summarized: {count}',
+      {'count': removed},
+    ),
     MutationStatus.confirmationRequired =>
-      receipt.confirmMessage ?? 'This needs a confirmation in the app.',
-    MutationStatus.applied => 'Summarized $removed messages.',
+      receipt.confirmMessage ??
+          call.say('This needs a confirmation in the app.'),
+    MutationStatus.applied => call.say('Messages summarized: {count}', {
+      'count': removed,
+    }),
   };
   final target = receipt.targetSessionId;
   return target == null || target == call.session.id
@@ -209,7 +227,7 @@ Future<CommandOutcome> _stop(CommandCall call) async {
     messageLimit: 0,
   );
   if (!call.session.isRunning && snapshot.live == null) {
-    return const CommandReply('Nothing is running.');
+    return CommandReply(call.say('Nothing is running.'));
   }
   await call.kernel.prompts.interrupt(call.session.id);
   final waiting = snapshot.pending
@@ -217,23 +235,30 @@ Future<CommandOutcome> _stop(CommandCall call) async {
       .length;
   return CommandReply(
     waiting == 0
-        ? 'Stopped.'
-        : 'Stopped. $waiting queued messages wait for /queue resume.',
+        ? call.say('Stopped.')
+        : [
+            call.say('Stopped.'),
+            call.say('In the queue: {count}. Go on with /queue resume.', {
+              'count': waiting,
+            }),
+          ].join(' '),
   );
 }
 
 Future<CommandOutcome> _steer(CommandCall call) async {
-  if (call.arguments.isEmpty) return commandError('Use /steer <text>.');
+  if (call.arguments.isEmpty) {
+    return commandError(call.say('Use /steer <text>.'));
+  }
   final receipt = await call.kernel.prompts.steer(
     call.session.id,
     call.arguments,
     by: call.by,
   );
   return receipt.accepted
-      ? const CommandReply('The hint is read after the current step.')
+      ? CommandReply(call.say('The agent reads it after the current step.'))
       : CommandPrompt(
           call.arguments,
-          notice: 'Nothing is running, so this is a new message.',
+          notice: call.say('Nothing is running, so this is a new message.'),
         );
 }
 
@@ -249,7 +274,7 @@ Future<CommandOutcome> _queue(CommandCall call) async {
     case '' || 'list' when call.rest.isEmpty:
       return CommandReply(
         queued.isEmpty
-            ? 'The queue is empty.'
+            ? call.say('The queue is empty.')
             : [
                 for (final (index, admission) in queued.indexed)
                   '${index + 1}. ${shorten(oneLine(admission.text), 100)}',
@@ -259,21 +284,27 @@ Future<CommandOutcome> _queue(CommandCall call) async {
       for (final admission in queued) {
         await call.kernel.prompts.cancel(admission.id);
       }
-      return CommandReply('Removed ${queued.length} queued messages.');
+      return CommandReply(
+        call.say('Removed from the queue: {count}', {'count': queued.length}),
+      );
     case 'resume' when call.rest.isEmpty:
       await call.kernel.prompts.resumeQueue(call.session.id);
-      return const CommandReply('The queue continues.');
+      return CommandReply(call.say('The queue goes on.'));
     case 'rm' when int.tryParse(call.rest) != null:
       final index = int.parse(call.rest) - 1;
       if (index < 0 || index >= queued.length) {
-        return commandError('There is no message number ${call.rest}.');
+        return commandError(
+          call.say('There is no message number {number}.', {
+            'number': call.rest,
+          }),
+        );
       }
       await call.kernel.prompts.cancel(queued[index].id);
-      return const CommandReply('Removed.');
+      return CommandReply(call.say('Removed.'));
     default:
       return CommandPrompt(
         call.arguments,
-        notice: call.session.isRunning ? 'Queued.' : null,
+        notice: call.session.isRunning ? call.say('Added to the queue.') : null,
       );
   }
 }

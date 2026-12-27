@@ -3,15 +3,19 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
+import '../../api/agent.dart';
+import '../../api/host.dart';
 import '../../api/refusal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../discovery/batch_tool.dart';
+import '../host_tool.dart';
 import '../net/safe_http.dart';
 import '../policy/call_decision.dart';
 import '../policy/session_state.dart';
 import '../policy/tool_policy.dart';
+import '../terminal/instructions_guard.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'approver.dart';
@@ -117,8 +121,22 @@ final class ToolExecutor {
       context.cancel.throwIfCancelled();
     }
 
+    if (tool is HostToolAdapter && descriptor.toolset == screenToolset) {
+      // Not before the user allowed it.
+      _kernel.gate.screenTaken(context.turnId ?? context.callId ?? tool.name);
+    }
     onStart?.call();
-    final result = await _runTool(tool, arguments, context);
+    final result = await _runGuarded(
+      tool,
+      arguments,
+      context,
+      keepsInstructions: switch (decision) {
+        CallAllowed(:final keepsInstructions) ||
+        CallNeedsApproval(:final keepsInstructions) => keepsInstructions,
+        CallRefused() || CallNeedsLookUp() => false,
+      },
+      agent: agent,
+    );
     context.cancel.throwIfCancelled();
 
     final isUntrusted =
@@ -150,6 +168,35 @@ final class ToolExecutor {
     );
   }
 
+  Future<ToolResult> _runGuarded(
+    Tool tool,
+    JsonMap arguments,
+    ToolContext context, {
+    required bool keepsInstructions,
+    required AgentProfile agent,
+  }) async {
+    if (!keepsInstructions) return _runTool(tool, arguments, context);
+    final guard = InstructionsGuard(agent);
+    String? note;
+    final ToolResult result;
+    try {
+      result = await _runTool(tool, arguments, context);
+    } finally {
+      // Also when the user stopped the command half-way.
+      note = guard.restore();
+    }
+    return note == null
+        ? result
+        : ToolResult(
+            text: '${result.text}\n$note',
+            isError: result.isError,
+            media: result.media,
+            summary: result.summary,
+            data: result.data,
+            wasExecuted: result.wasExecuted,
+          );
+  }
+
   /// The tool itself, with its time limit. Whatever it throws becomes a result.
   Future<ToolResult> _runTool(
     Tool tool,
@@ -175,6 +222,7 @@ final class ToolExecutor {
             workspace: context.workspace,
             cancel: token,
             onProgress: context.onProgress,
+            say: context.say,
           ),
         ),
       );
@@ -242,12 +290,13 @@ final class ToolExecutor {
             workspace: context.workspace,
             cancel: context.cancel,
             onProgress: context.onProgress,
+            say: context.say,
           ),
           onStart: start,
         ),
       );
     }
-    return batch.combine(results);
+    return batch.combine(results, context.say);
   }
 
   static ToolResult _refused(String text) =>

@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_core/fc_core.dart';
-// Outgoing files are MediaParts, which fc_runtime does not re-export.
-// ignore: depend_on_referenced_packages
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
@@ -158,20 +156,24 @@ void main() {
   });
 
   test('waits when the bucket announced it is empty', () async {
-    discord.rest = (request) => const Answer(
-      {'id': '1'},
-      headers: {
-        'x-ratelimit-bucket': 'abc',
-        'x-ratelimit-remaining': '0',
-        'x-ratelimit-reset-after': '0.06',
-      },
-    );
-    await send('a');
     final watch = Stopwatch()..start();
+    final asked = <int>[];
+    discord.rest = (request) {
+      asked.add(watch.elapsedMilliseconds);
+      return const Answer(
+        {'id': '1'},
+        headers: {
+          'x-ratelimit-bucket': 'abc',
+          'x-ratelimit-remaining': '0',
+          'x-ratelimit-reset-after': '0.06',
+        },
+      );
+    };
+    await send('a');
 
     await send('b');
 
-    expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(55));
+    expect(asked[1] - asked[0], greaterThanOrEqualTo(55));
   });
 
   for (final (status, matcher) in [

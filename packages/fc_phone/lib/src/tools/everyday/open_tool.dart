@@ -70,7 +70,7 @@ final class OpenTool extends PhoneTool {
       case 'url':
         final address = webAddress(target);
         await request.wait(doors.open(address));
-        return answer({'opened': '$address'}, summary: 'Opened');
+        return answer({'opened': '$address'});
       case 'app':
         return _app(request, target);
       case 'settings':
@@ -82,7 +82,7 @@ final class OpenTool extends PhoneTool {
           );
         }
         await request.wait(doors.openSettings(page));
-        return answer({'opened': 'settings: $target'}, summary: 'Settings');
+        return answer({'opened': 'settings: $target'});
       default:
         final query = Uri.encodeQueryComponent(target).replaceAll('+', '%20');
         final address = Uri.parse(
@@ -91,7 +91,7 @@ final class OpenTool extends PhoneTool {
               : 'https://maps.apple.com/?q=$query',
         );
         await request.wait(doors.open(address));
-        return answer({'shown_on_map': target}, summary: 'Map');
+        return answer({'shown_on_map': target});
     }
   }
 
@@ -111,7 +111,7 @@ final class OpenTool extends PhoneTool {
       );
     }
     await request.wait(request.phone.apps.open(found.first.id));
-    return answer({'opened': found.first.name}, summary: 'App opened');
+    return answer({'opened': found.first.name});
   }
 
   @override
@@ -119,22 +119,30 @@ final class OpenTool extends PhoneTool {
     final args = request.arguments;
     final action = args.choice('action', _actions(request.phone));
     final target = args.require('target', max: 2000);
+    final say = request.say;
     switch (action) {
       case 'url':
         final address = webAddress(target);
         final isPage = address.isScheme('http') || address.isScheme('https');
         return card(
-          isPage ? 'Open a web page' : 'Open a link of an app',
+          say,
+          isPage ? say('Open a web page') : say('Open a link of an app'),
           operation: action,
           explanation: isPage
-              ? 'The page opens in the browser or in the app it belongs to.'
-              : 'Another app opens and does what the link says.',
+              ? say(
+                  'The page opens in the browser or in the app it belongs to.',
+                )
+              : say('Another app opens and does what the link says.'),
           site: isPage ? address.authority : null,
-          lines: ['Address: $address'],
+          lines: [
+            say('Address: {address}', {'address': address}),
+          ],
           always: isPage
               ? (
                   scope: 'url ${address.origin}',
-                  label: 'opening pages of ${address.authority}',
+                  label: say('opening pages of {site}', {
+                    'site': address.authority,
+                  }),
                 )
               : null,
         );
@@ -145,37 +153,46 @@ final class OpenTool extends PhoneTool {
         );
         final app = _matching(apps ?? const [], target).firstOrNull;
         return card(
-          'Open an app',
+          say,
+          say('Open an app'),
           operation: action,
           explanation: app == null
-              ? unknownToPhone
-              : 'This app opens on your screen.',
+              ? unknownToPhone(say)
+              : say('This app opens on your screen.'),
           lines: [
             quoted(app?.name ?? target),
-            if (app != null) 'App ${oneLineOf(app.id, 200)}',
+            if (app != null)
+              say('App {name}', {'name': oneLineOf(app.id, 200)}),
           ],
           canBeUndone: true,
           always: app == null
               ? null
-              : (scope: 'app ${app.id}', label: 'opening ${quoted(app.name)}'),
+              : (
+                  scope: 'app ${app.id}',
+                  label: say('opening {app}', {'app': quoted(app.name)}),
+                ),
         );
       case 'settings':
         return card(
-          'Open the settings of the phone',
+          say,
+          say('Open the settings of the phone'),
           operation: action,
-          explanation: 'Only you can change something there.',
-          lines: ['Page ${quoted(target)}'],
+          explanation: say('Only you can change something there.'),
+          lines: [
+            say('Page {name}', {'name': quoted(target)}),
+          ],
           canBeUndone: true,
-          always: (scope: 'settings', label: 'opening the settings'),
+          always: (scope: 'settings', label: say('opening the settings')),
         );
       default:
         return card(
-          'Show a place on the map',
+          say,
+          say('Show a place on the map'),
           operation: action,
-          explanation: 'The map opens and searches for this.',
+          explanation: say('The map opens and searches for this.'),
           lines: [quoted(target, max: 2000)],
           canBeUndone: true,
-          always: (scope: 'map', label: 'showing places on the map'),
+          always: (scope: 'map', label: say('showing places on the map')),
         );
     }
   }

@@ -48,20 +48,21 @@ final class WriteFileTool extends Tool
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: [
-      arguments.str('path') ?? '',
-      if (arguments.text('content') case final content?)
-        '\n${middleCut(content, 4000)}',
-    ].join('\n'),
-    explanation: 'Writes a file in the workspace.',
-    scope: 'files',
-    scopeLabel: 'writing files in the workspace',
-    facts: ActionFacts(
-      path: arguments.str('path'),
-      content: arguments.text('content'),
-    ),
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: [
+          arguments.str('path') ?? '',
+          if (arguments.text('content') case final content?)
+            '\n${middleCut(content, 4000, say: say)}',
+        ].join('\n'),
+        explanation: say('Writes a file in the workspace.'),
+        scope: 'files',
+        scopeLabel: say('writing files in the workspace'),
+        facts: ActionFacts(
+          path: arguments.str('path'),
+          content: arguments.text('content'),
+        ),
+      );
 
   @override
   bool get looksUpScope => false;
@@ -71,7 +72,7 @@ final class WriteFileTool extends Tool
     JsonMap arguments,
     ToolContext context,
   ) async {
-    final own = describe(arguments);
+    final own = describe(arguments, context.say);
     final content = arguments.str('content') ?? '';
     final files = WorkspaceFiles(context);
     final String path;
@@ -84,6 +85,7 @@ final class WriteFileTool extends Tool
               files.readText(resolved).text,
               content.replaceAll('\r\n', '\n'),
               path: path,
+              say: context.say,
             )
           : '';
     } on ToolFailure {
@@ -94,7 +96,7 @@ final class WriteFileTool extends Tool
       action: own.action,
       explanation: diff.isEmpty
           ? own.explanation
-          : 'Replaces a file in the workspace.',
+          : context.say('Replaces a file in the workspace.'),
       scope: own.scope,
       scopeLabel: own.scopeLabel,
       facts: ActionFacts(
@@ -148,7 +150,12 @@ final class WriteFileTool extends Tool
     ledger.wrote(resolved, bytes);
     final diff = before == null
         ? ''
-        : unifiedDiff(before, content.replaceAll('\r\n', '\n'), path: shown);
+        : unifiedDiff(
+            before,
+            content.replaceAll('\r\n', '\n'),
+            path: shown,
+            say: context.say,
+          );
     final problem = await syntaxProblem(
       shown,
       content,

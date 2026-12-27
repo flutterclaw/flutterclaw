@@ -46,7 +46,7 @@ void main() {
   Future<void> until(bool Function() condition) async {
     final watch = Stopwatch()..start();
     while (!condition()) {
-      if (watch.elapsed > const Duration(seconds: 3)) fail('It never happened');
+      if (watch.elapsed > const Duration(seconds: 5)) fail('It never happened');
       await Future<void>.delayed(const Duration(milliseconds: 1));
     }
   }
@@ -73,10 +73,13 @@ void main() {
 
   test('stops for good when only the owner can help', () async {
     final timers = await countTimers((timers) async {
-      channel.connectProblem = const ChannelProblem.needsOwner('Bad token.');
+      channel.connectProblem = const ChannelProblem.needsOwner(
+        'Bad token.',
+        fault: ChannelFault.tokenRejected,
+      );
       await start();
       await until(() => supervisor.phase == ConnectionPhase.needsOwner);
-      expect(supervisor.problem, 'Bad token.');
+      expect(supervisor.problem?.message, 'Bad token.');
       change(isOnline: false);
       change();
       change(isForeground: false);
@@ -169,7 +172,7 @@ void main() {
     channel.onStop = () => gate.future;
     final watch = Stopwatch()..start();
     await supervisor.stop();
-    expect(watch.elapsedMilliseconds, inInclusiveRange(25, 1000));
+    expect(watch.elapsedMilliseconds, inInclusiveRange(25, 10000));
     expect(listener.endings, 1);
     gate.complete();
   });

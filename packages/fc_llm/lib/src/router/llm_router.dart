@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
@@ -12,6 +13,7 @@ import '../catalog/catalog_updater.dart';
 import '../catalog/discovery.dart';
 import '../catalog/model_registry.dart';
 import '../http/llm_http.dart';
+import '../model/error.dart';
 import '../model/event.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
@@ -46,7 +48,12 @@ final class LlmRouter implements LlmBackend {
     @visibleForTesting RouterSeams seams = const RouterSeams(),
   }) {
     final sender = LlmHttp(http);
-    final registry = ModelRegistry(providers);
+    final registry = ModelRegistry(
+      providers,
+      ownModels: cacheDirectory == null
+          ? null
+          : File('$cacheDirectory/own_models.txt'),
+    );
     final pool = CredentialPool(credentials, clock);
     final oauth = OAuthClient(sender, clock);
     final chatGpt = ChatGptAuth(oauth, clock, issuer: seams.chatGptIssuer);
@@ -132,6 +139,38 @@ final class LlmRouter implements LlmBackend {
     _discovery,
     _core.runner,
   ).run(await _probe(provider, credential), credential, _closed);
+
+  @override
+  Future<void> check(ProviderConfig provider, {bool isTrial = false}) async {
+    final check = CredentialCheck(
+      _discovery,
+      _core.runner,
+      mindsBilling: !isTrial,
+    );
+    final stored = await _core.pool.usable(provider);
+    LlmException? first;
+    for (final credential in stored.isEmpty ? [null] : stored) {
+      try {
+        final call = await _probe(provider, credential);
+        await check.prove(call, _closed);
+        if (!isTrial) {
+          _core.pool.succeeded(
+            provider,
+            credential,
+            isPaid: call.profile.keyCheck == KeyCheck.generate,
+          );
+        }
+        return;
+      } on LlmException catch (error) {
+        // Anything else says nothing about the account, and the next one would
+        // fail the same way.
+        if (!CredentialPool.needsUser(error)) rethrow;
+        if (!isTrial) await _core.pool.failed(provider, credential, error);
+        first ??= error;
+      }
+    }
+    throw first!;
+  }
 
   /// A call that names the provider's default model, for requests that are not
   /// about generating.

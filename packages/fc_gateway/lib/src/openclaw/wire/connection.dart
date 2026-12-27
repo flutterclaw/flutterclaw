@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import '../../auth/client_record.dart';
 import '../../live_connections.dart';
 import '../../server/gateway_socket.dart';
+import '../auth/admitted_client.dart';
 import '../auth/connect_error.dart';
 import '../auth/gatekeeper.dart';
 import '../auth/pairing_desk.dart';

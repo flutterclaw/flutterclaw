@@ -4,7 +4,7 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1];
+const List<List<String>> migrations = [_v1, _v2];
 
 const List<String> _v1 = [
   '''
@@ -395,4 +395,36 @@ CREATE TRIGGER sessions_fts_delete AFTER DELETE ON sessions BEGIN
   INSERT INTO sessions_fts(sessions_fts, rowid, title)
     VALUES ('delete', old.row, old.title);
 END''',
+];
+
+/// Who changed a routine, which results nobody has read, and permissions for
+/// one routine.
+const List<String> _v2 = [
+  'ALTER TABLE cron_jobs ADD COLUMN changed_by TEXT',
+  "ALTER TABLE cron_jobs ADD COLUMN changed_by_label TEXT NOT NULL DEFAULT ''",
+  'ALTER TABLE cron_jobs ADD COLUMN changed_at REAL',
+  'ALTER TABLE cron_runs ADD COLUMN unread INTEGER NOT NULL DEFAULT 0',
+  'CREATE INDEX cron_runs_unread ON cron_runs(job_id) WHERE unread = 1',
+  'CREATE INDEX cron_runs_by_session ON cron_runs(session_id)',
+  'ALTER TABLE approval_rules RENAME TO approval_rules_v1',
+  '''
+CREATE TABLE approval_rules (
+  id TEXT PRIMARY KEY,
+  profile_name TEXT NOT NULL,
+  job_id TEXT REFERENCES cron_jobs(id) ON DELETE CASCADE,
+  tool_name TEXT NOT NULL,
+  scope TEXT NOT NULL,
+  label TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  last_used_at REAL
+) WITHOUT ROWID''',
+  '''
+CREATE UNIQUE INDEX approval_rules_once
+  ON approval_rules(profile_name, tool_name, scope, IFNULL(job_id, ''))''',
+  '''
+INSERT INTO approval_rules
+  (id, profile_name, tool_name, scope, label, created_at, last_used_at)
+  SELECT id, profile_name, tool_name, scope, label, created_at, last_used_at
+  FROM approval_rules_v1''',
+  'DROP TABLE approval_rules_v1',
 ];

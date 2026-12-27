@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
@@ -128,12 +129,20 @@ final class ModelCall {
             ? _feed.status(
                 'retrying',
                 wait.inSeconds < 1
-                    ? 'Trying again'
-                    : 'Trying again in ${wait.inSeconds} s',
+                    ? _kernel.say('Trying again')
+                    : _kernel.say('Trying again in {length}', {
+                        'length': _kernel.say.length(wait),
+                      }),
               )
-            : _feed.status('waiting_network', 'Waiting for the network');
+            : _feed.status(
+                'waiting_network',
+                _kernel.say('Waiting for the network'),
+              );
       case LlmModelChanged(:final to):
-        _feed.status('fallback', 'Switched to ${to.model}');
+        _feed.status(
+          'fallback',
+          _kernel.say('Going on with {model}', {'model': to.model}),
+        );
       case LlmStarted() || LlmCompleted():
         break;
     }

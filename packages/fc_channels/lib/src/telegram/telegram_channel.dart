@@ -45,21 +45,19 @@ final class TelegramChannel implements ChannelKind {
       isSecret: true,
       example: '123456789:AAE...',
     ),
-    ChannelField(
+    ChannelField.toggle(
       key: 'remove_webhook',
-      label: 'Remove webhook',
+      label: 'Take the bot over',
       help:
-          'Write yes if the bot was used by a service that set a webhook and '
-          'should stop sending there.',
-      isRequired: false,
+          'For a bot that was used by a service which set a webhook and should '
+          'stop sending there.',
     ),
-    ChannelField(
+    ChannelField.toggle(
       key: 'link_previews',
       label: 'Link previews',
       help:
-          'Write yes to show previews of links. Telegram then opens every '
-          'address in an answer.',
-      isRequired: false,
+          'Shows previews of links. Telegram then opens every address in an '
+          'answer.',
     ),
   ];
 
@@ -68,7 +66,7 @@ final class TelegramChannel implements ChannelKind {
     final api = _api(setup);
     try {
       final (_, account) = await identify(api, cancel);
-      if (!_isOn(setup, 'remove_webhook')) {
+      if (!setup.isOn('remove_webhook')) {
         final reply = await api.call('getWebhookInfo', cancel: cancel);
         if (reply is TelegramError) throw reply.problem;
         if ((reply as TelegramOk).object.text('url') != null) {
@@ -77,7 +75,10 @@ final class TelegramChannel implements ChannelKind {
       }
       return account;
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing(error.reason);
+      throw ChannelProblem.passing(
+        error.reason,
+        fault: ChannelFault.unreachable,
+      );
     }
   }
 
@@ -86,7 +87,7 @@ final class TelegramChannel implements ChannelKind {
     final api = _api(setup);
     final requests = TelegramRequests(
       api: api,
-      linkPreviews: _isOn(setup, 'link_previews'),
+      linkPreviews: setup.isOn('link_previews'),
     );
     return TelegramAdapter(
       api: api,
@@ -97,7 +98,7 @@ final class TelegramChannel implements ChannelKind {
         random: setup.random,
       ),
       clock: setup.clock,
-      removeWebhook: _isOn(setup, 'remove_webhook'),
+      removeWebhook: setup.isOn('remove_webhook'),
     );
   }
 
@@ -106,9 +107,4 @@ final class TelegramChannel implements ChannelKind {
     token: setup.field('token'),
     base: Uri.parse(baseUrl),
   );
-
-  /// A switch of the configuration, or what was typed into a form.
-  bool _isOn(ChannelSetup setup, String key) =>
-      setup.settings.boolean(key) ??
-      const {'yes', 'true'}.contains(setup.field(key).toLowerCase());
 }

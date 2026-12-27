@@ -42,10 +42,10 @@ final class CronjobTool extends Tool
         'action': oneOf(
           const [
             'create', 'list', 'update', 'pause', 'resume', 'remove', 'run', //
-            'runs',
+            'stop', 'runs',
           ],
           "What to do. create needs schedule and prompt; 'run' starts a job "
-          "now; 'runs' shows how the last runs went.",
+          "now and 'stop' ends its run; 'runs' shows how the last runs went.",
         ),
         'job_id': text('The job, for everything but create and list.'),
         'schedule': text(
@@ -117,9 +117,13 @@ final class CronjobTool extends Tool
               ? _jobOf(arguments)?.toolsets ?? const <String>[]
               : const <String>[]
         : arguments.strings('enabled_toolsets');
+    final job = _changesTask(arguments) ? _jobOf(arguments) : null;
     return [
       for (final name in named)
         if (!_harmlessToolsets.contains(name)) name,
+      if (job != null)
+        for (final rule in _kernel.store.rules.all(agentId: job.agentId))
+          if (rule.routineId == job.id) rule.toolName,
     ];
   }
 
@@ -171,7 +175,7 @@ final class CronjobTool extends Tool
       const {'create', 'update', 'run'}.contains(_actionOf(arguments));
 
   @override
-  ToolActionSummary describe(JsonMap arguments) {
+  ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final action = _actionOf(arguments);
     final id = arguments.text('job_id');
     final job = _jobOf(arguments);
@@ -179,45 +183,70 @@ final class CronjobTool extends Tool
     final permissions = _permissions(arguments);
     return ToolActionSummary(
       action: [
-        oneLine(
-          '$action ${job?.name ?? arguments.text('name') ?? id ?? ''}',
-          300,
+        _deed(
+          say,
+          action,
+          oneLine(job?.name ?? arguments.text('name') ?? id ?? '', 300),
         ),
         if (arguments.text('schedule') case final schedule?)
-          'When: ${oneLine(schedule, 200)}',
-        if (arguments.text('deliver') case final deliver?)
-          'To: ${oneLine(deliver, 200)}'
-        else if (target != null)
-          'To: ${addressOf(target)}',
+          say('When: {time}', {'time': oneLine(schedule, 200)}),
+        ?switch (arguments.text('deliver')?.trim()) {
+          'local' => say('The answers stay in the app'),
+          'origin' => say('The answers go to this chat'),
+          final deliver? => say('To: {name}', {'name': oneLine(deliver, 200)}),
+          null when target != null => say('To: {name}', {
+            'name': addressOf(target),
+          }),
+          null => null,
+        },
         if (permissions.isNotEmpty)
-          'May use without asking: ${oneLine(permissions.join(', '), 500)}',
+          say('May use without asking: {names}', {
+            'names': oneLine(permissions.join(', '), 500),
+          }),
         if (arguments.strings('skills') case final skills
             when skills.isNotEmpty)
-          'Skills: ${oneLine(skills.join(', '), 500)}',
+          say('Skills: {names}', {'names': oneLine(skills.join(', '), 500)}),
         if (arguments.text('prompt') case final prompt?)
-          'Task: ${movedIn(prompt, maxLength: 3000)}',
+          say('Task: {text}', {
+            'text': movedIn(prompt, maxLength: 3000, say: say),
+          }),
       ].join('\n'),
       explanation: switch (action) {
-        'remove' => 'Deletes a routine.',
-        'create' || 'update' || 'run' when permissions.isNotEmpty =>
+        'remove' => say('Deletes a routine.'),
+        'create' || 'update' || 'run' when permissions.isNotEmpty => say(
           'Sets up a routine that may do more than usual while nobody watches.',
-        'create' || 'update' => 'Sets up a routine.',
-        _ => 'Manages routines.',
+        ),
+        'create' || 'update' => say('Sets up a routine.'),
+        _ => say('Manages routines.'),
       },
       // Permissions and recipients are decided one by one.
       scope: riskOf(arguments) == ToolRisk.write ? 'routines' : null,
-      scopeLabel: 'setting up routines',
+      scopeLabel: say('setting up routines'),
       facts: ActionFacts(
         operation: action,
         recipients: [?_recipientOf(arguments)],
         canBeUndone: switch (action) {
-          'remove' || 'run' => false,
+          'remove' || 'run' || 'stop' => false,
           'create' => true,
           _ => null,
         },
       ),
     );
   }
+
+  static String _deed(Phrases say, String action, String name) =>
+      switch (action) {
+        'create' when name.isEmpty => say('Create a routine'),
+        'create' => say('Create a routine: {name}', {'name': name}),
+        'update' => say('Change a routine: {name}', {'name': name}),
+        'remove' => say('Delete a routine: {name}', {'name': name}),
+        'run' => say('Run a routine now: {name}', {'name': name}),
+        'pause' => say('Pause a routine: {name}', {'name': name}),
+        'resume' => say('Resume a routine: {name}', {'name': name}),
+        'stop' => say('Stop a routine: {name}', {'name': name}),
+        'runs' => say('Look at past runs: {name}', {'name': name}),
+        _ => say('Look at the routines'),
+      };
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -231,7 +260,7 @@ final class CronjobTool extends Tool
           text: jobs.isEmpty
               ? 'There are no routines.'
               : canonicalJson({'jobs': jobs.map(_view).toList()}),
-          summary: '${jobs.length} routines',
+          summary: context.say('Routines: {count}', {'count': jobs.length}),
         );
     }
     final id = arguments.text('job_id')?.trim();
@@ -240,27 +269,37 @@ final class CronjobTool extends Tool
     if (job == null || job.agentId != context.agentId) {
       throw ToolFailure('There is no routine "$id". Use action "list".');
     }
+    final by = _agentOf(context);
     switch (action) {
       case 'update':
         return _saved(
-          await _kernel.cron.save(_changed(job, arguments, context)),
+          await _kernel.cron.save(_changed(job, arguments, context), by: by),
           'Changed',
+          context.say('Changed: {name}', {'name': job.name}),
         );
       case 'pause':
         return _saved(
-          await _kernel.cron.save(job.copyWith(state: CronJobState.paused)),
+          await _kernel.cron.save(
+            job.copyWith(state: CronJobState.paused),
+            by: by,
+          ),
           'Paused',
+          context.say('Paused: {name}', {'name': job.name}),
         );
       case 'resume':
         return _saved(
-          await _kernel.cron.save(job.copyWith(state: CronJobState.active)),
+          await _kernel.cron.save(
+            job.copyWith(state: CronJobState.active),
+            by: by,
+          ),
           'Resumed',
+          context.say('Resumed: {name}', {'name': job.name}),
         );
       case 'remove':
         await _kernel.cron.delete(id);
         return ToolResult(
           text: 'Deleted the routine "${job.name}".',
-          summary: 'Deleted ${job.name}',
+          summary: context.say('Deleted: {name}', {'name': job.name}),
         );
       case 'run':
         final run = await _kernel.cron.trigger(
@@ -274,7 +313,17 @@ final class CronjobTool extends Tool
               'The routine "${job.name}" runs in the background now '
               '(${run.status}). Its answer is delivered as usual; do not wait '
               'for it.',
-          summary: 'Started ${job.name}',
+          summary: context.say('Started: {name}', {'name': job.name}),
+        );
+      case 'stop':
+        final wasRunning = await _kernel.cron.cancel(id);
+        return ToolResult(
+          text: wasRunning
+              ? 'Stopped the run of "${job.name}".'
+              : 'The routine "${job.name}" is not running.',
+          summary: wasRunning
+              ? context.say('Stopped: {name}', {'name': job.name})
+              : null,
         );
       case 'runs':
         return ToolResult(
@@ -298,6 +347,14 @@ final class CronjobTool extends Tool
     throw ToolFailure('The action "$action" is not known.');
   }
 
+  /// The agent as the one who changes a routine, with the rights of the person
+  /// it works for.
+  Principal _agentOf(ToolContext context) => Principal(
+    id: CronChange.agent(context.agentId),
+    surface: context.principal.surface,
+    label: _kernel.agents.find(context.agentId)?.name ?? '',
+  );
+
   Future<ToolResult> _create(JsonMap arguments, ToolContext context) async {
     final prompt = arguments.text('prompt');
     final schedule = arguments.text('schedule');
@@ -317,9 +374,13 @@ final class CronjobTool extends Tool
         repeatLimit: arguments.integer('repeat'),
         originSessionId: context.sessionId,
       ),
-      by: context.principal,
+      by: _agentOf(context),
     );
-    return _saved(job, 'Created');
+    return _saved(
+      job,
+      'Created',
+      context.say('Created: {name}', {'name': job.name}),
+    );
   }
 
   CronJob _changed(CronJob job, JsonMap arguments, ToolContext context) {
@@ -377,11 +438,12 @@ final class CronjobTool extends Tool
           );
   }
 
-  static ToolResult _saved(CronJob job, String verb) => ToolResult(
-    text: '$verb: ${canonicalJson(_view(job))}',
-    summary: '$verb ${job.name}',
-    data: {'job_id': job.id},
-  );
+  static ToolResult _saved(CronJob job, String verb, String summary) =>
+      ToolResult(
+        text: '$verb: ${canonicalJson(_view(job))}',
+        summary: summary,
+        data: {'job_id': job.id},
+      );
 
   static JsonMap _view(CronJob job) => withoutNulls({
     'job_id': job.id,

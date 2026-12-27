@@ -6,10 +6,8 @@ import 'package:path/path.dart' as p;
 
 import '../../api/agent.dart';
 import '../../api/event.dart';
-import '../../api/principal.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
-import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../memory/memory_text.dart';
@@ -18,6 +16,7 @@ import '../shared/copy_directory.dart';
 import '../shared/names.dart';
 import '../shared/trash.dart';
 import 'agent_file.dart';
+import 'agent_removal.dart';
 
 final Logger _log = Logger('fc.agents');
 
@@ -184,60 +183,13 @@ final class LocalAgents implements AgentService {
     }
     if (!_deleting.add(agent.id)) return;
     try {
-      // Jobs first: they would start new sessions.
-      for (final job in _kernel.cron.jobs(agentId: agent.id)) {
-        await _kernel.cron.delete(job.id);
-      }
-      await _deleteSessions(agent.id);
-      for (final rule in _kernel.tools.rules(agentId: agent.id)) {
-        await _kernel.tools.removeRule(rule.id);
-      }
+      await AgentRemoval(_kernel).run(agent.id);
       _trash.add(Directory(agent.home), now: _kernel.now);
       _agents.remove(agent.id);
     } finally {
       _deleting.remove(agent.id);
     }
     _kernel.changed(Catalog.agents, agentId: agent.id);
-  }
-
-  /// Deletes page by page. A chat may add a session meanwhile, so the end is
-  /// an empty page and not the end of a list made before.
-  Future<void> _deleteSessions(String agentId) async {
-    final query = SessionQuery(
-      agentId: agentId,
-      archived: null,
-      includeHidden: true,
-      includeChildren: true,
-    );
-    final failed = <String, int>{};
-    while (true) {
-      final page = _kernel.sessions.list(query).sessions;
-      if (page.isEmpty) return;
-      for (final listed in page) {
-        final session = _kernel.sessions.find(listed.id);
-        if (session == null) continue;
-        try {
-          await _kernel.sessions.mutate(
-            SessionMutation(
-              sessionId: session.id,
-              requestId: 'agent-delete-${session.id}-${session.generation}',
-              change: const DeleteSession(),
-              expectedGeneration: session.generation,
-            ),
-            by: Principal.owner,
-          );
-        } on RuntimeRefusal {
-          // A turn that ended in between changes the generation. Not worth
-          // more than a few tries: something else is wrong then.
-          final count = failed.update(
-            session.id,
-            (count) => count + 1,
-            ifAbsent: () => 1,
-          );
-          if (count >= 3) rethrow;
-        }
-      }
-    }
   }
 
   @override

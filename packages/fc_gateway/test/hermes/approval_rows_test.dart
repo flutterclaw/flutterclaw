@@ -3,7 +3,7 @@ import 'package:fc_gateway/src/hermes/encode/open_prompt_rows.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
-import '../support/gwh_schema.dart';
+import '../support/hermes_schemas.dart';
 import '../support/prompt_cards.dart';
 
 void main() {

@@ -11,6 +11,7 @@ import '../pipeline/shown_text.dart';
 import '../tool_traits.dart';
 import 'argument_names.dart';
 import 'call_decision.dart';
+import 'command_finding.dart';
 import 'command_guard.dart';
 import 'glob.dart';
 import 'session_state.dart';
@@ -46,7 +47,10 @@ final class ToolPolicy {
     if (_excluded(tool, agent, by, origin, sessionId: sessionId) != null) {
       return false;
     }
-    if (!_isNamed(tool, toolsets)) return false;
+    final job = _routineOf(origin);
+    if (!_isNamed(tool, toolsets) && !_isAllowedIn(job, agent.id, tool)) {
+      return false;
+    }
     final rules = _rules;
     if (rules.effectOn(descriptor) == RuleEffect.deny) return false;
     final risk = _riskFor(
@@ -64,6 +68,7 @@ final class ToolPolicy {
       case PolicyAnswer.onlyIfAllowed:
         return rules.mayAllow(descriptor) ||
             _hasStoredRule(agent.id, tool.name) ||
+            _isAllowedIn(job, agent.id, tool) ||
             (toolsets?.contains(descriptor.toolset) ?? false) ||
             _isNamedForRoutine(tool, origin);
       case PolicyAnswer.ask:
@@ -74,6 +79,18 @@ final class ToolPolicy {
                 rules.mayAllow(descriptor) ||
                 _hasStoredRule(agent.id, tool.name));
     }
+  }
+
+  /// Whether a permission for a routine could ever let [tool] run there.
+  bool canAllowInRoutines(Tool tool, AgentProfile agent) {
+    final descriptor = tool.descriptor;
+    final risk = tool is HasVariableRisk
+        ? (tool as HasVariableRisk).lowestRisk
+        : descriptor.risk;
+    return !agent.disabledToolsets.contains(descriptor.toolset) &&
+        (descriptor.surfaces?.contains(Surface.scheduled) ?? true) &&
+        _rules.effectOn(descriptor) != RuleEffect.deny &&
+        policyOf(Surface.scheduled, risk) != PolicyAnswer.deny;
   }
 
   /// Decides about a call. After a [CallNeedsLookUp] it is asked again, with
@@ -130,20 +147,31 @@ final class ToolPolicy {
 
     final state = _states.of(context.sessionId);
     final isUntrusted = _isUntrusted(context, origin);
-    if (!isUntrusted) {
-      findings = [
-        for (final finding in findings)
-          if (!finding.onlyAfterUntrusted) finding,
-      ];
-    }
+    // What stays is followed for longer than a turn, so who wrote it is asked
+    // of the whole conversation.
+    final strangerWouldStay = switch (origin) {
+      Origin(surface: Surface.directMessage, isOwner: false) =>
+        FreshReason.otherPersonWouldStay,
+      _ when isUntrusted || _hasTextOfStrangers(context) =>
+        FreshReason.strangerWouldStay,
+      _ => null,
+    };
+    findings = [
+      for (final finding in findings)
+        if (finding.staysForever
+            ? strangerWouldStay != null
+            : isUntrusted || !finding.onlyAfterUntrusted)
+          finding,
+    ];
 
     final risk = _riskFor(origin, tool, tool.riskOf(arguments));
     final table = policyOf(origin.surface, risk);
     if (table == PolicyAnswer.deny) {
       return CallRefused(_notFromHere(tool.name, origin.surface));
     }
-    final own = tool.describe(arguments);
-    final action = shownAction(described ?? own, findings);
+    final say = _kernel.say;
+    final own = tool.describe(arguments, say);
+    final action = shownAction(described ?? own, findings, say);
     final canLookUp = described == null && tool is LooksUpCalls;
     final isRememberable = risk != ToolRisk.spend && action.scope != null;
     final hasStoredAnswer =
@@ -157,6 +185,19 @@ final class ToolPolicy {
                   scope: action.scope!,
                   now: _kernel.now,
                 )));
+    final isAllowedInRoutine =
+        risk != ToolRisk.spend &&
+        rule != RuleEffect.ask &&
+        switch (_routineOf(origin)) {
+          final jobId? => _kernel.store.rules.allows(
+            agentId: agent.id,
+            toolName: tool.name,
+            scope: null,
+            jobId: jobId,
+            now: _kernel.now,
+          ),
+          null => false,
+        };
     final isUserRule =
         rule == RuleEffect.allow &&
         risk != ToolRisk.spend &&
@@ -165,6 +206,7 @@ final class ToolPolicy {
     if (table == PolicyAnswer.onlyIfAllowed &&
         !hasStoredAnswer &&
         !isUserRule &&
+        !isAllowedInRoutine &&
         !_isNamedForRoutine(tool, origin)) {
       if (canLookUp &&
           (tool as LooksUpCalls).looksUpScope &&
@@ -179,43 +221,52 @@ final class ToolPolicy {
       );
     }
 
-    final freshReason = !isUntrusted
-        ? null
-        : tool is WritesStandingText &&
-                  (tool as WritesStandingText).writesStandingText(
-                    arguments,
-                    context,
-                  ) ||
-              findings.any((finding) => finding.staysForever)
-        ? FreshReason.strangerWouldStay
-        : isSensitiveAfterUntrusted(risk) ||
-              findings.any((finding) => finding.onlyAfterUntrusted)
-        ? FreshReason.strangerInTurn
-        : null;
+    final isNamedStanding = findings.any((finding) => finding.staysForever);
+    final writesStanding =
+        isNamedStanding ||
+        tool is WritesStandingText &&
+            (tool as WritesStandingText).writesStandingText(arguments, context);
+    final freshReason =
+        (writesStanding ? strangerWouldStay : null) ??
+        (isUntrusted &&
+                (isSensitiveAfterUntrusted(risk) ||
+                    findings.any((finding) => finding.onlyAfterUntrusted))
+            ? FreshReason.strangerInTurn
+            : null);
     final needsFreshAnswer = freshReason != null;
     final asks =
         table == PolicyAnswer.ask ||
         rule == RuleEffect.ask ||
         findings.isNotEmpty;
-    if (!needsFreshAnswer &&
-        (!asks || hasStoredAnswer || (isUserRule && rule != RuleEffect.ask))) {
-      return CallAllowed(risk);
-    }
-
     final mayUseMode =
         origin.isOwner && risk != ToolRisk.spend && rule != RuleEffect.ask;
-    if (mayUseMode && agent.approvalMode == ApprovalMode.off) {
-      return CallAllowed(risk);
+    final neverAsks = mayUseMode && agent.approvalMode == ApprovalMode.off;
+    final keepsInstructions =
+        tool is RunsShellCommands &&
+        strangerWouldStay != null &&
+        !isNamedStanding &&
+        !neverAsks;
+    if (!needsFreshAnswer &&
+            (!asks ||
+                hasStoredAnswer ||
+                // It names the tool, not a dangerous command.
+                (isAllowedInRoutine && findings.isEmpty) ||
+                (isUserRule && rule != RuleEffect.ask)) ||
+        neverAsks) {
+      return CallAllowed(risk, keepsInstructions: keepsInstructions);
     }
 
     if (canLookUp) return const CallNeedsLookUp();
 
     return CallNeedsApproval(
       risk: risk,
+      keepsInstructions: keepsInstructions,
       action: needsFreshAnswer
-          ? shownAction(described ?? own, findings, reason: freshReason)
+          ? shownAction(described ?? own, findings, say, reason: freshReason)
           : action,
-      plainAction: withVisibleControls(own.action),
+      plainAction: withVisibleControls(
+        tool.describe(arguments, const Phrases()).action,
+      ),
       choices: [
         ApprovalChoice.once,
         if (isRememberable && !needsFreshAnswer && rule != RuleEffect.ask) ...[
@@ -285,7 +336,8 @@ final class ToolPolicy {
       return _notFromHere(tool.name, origin.surface);
     }
     for (final id in {?sessionId, ?origin.sessionId}) {
-      if (!_isNamed(tool, toolsetsOf(_kernel, id))) {
+      if (!_isNamed(tool, toolsetsOf(_kernel, id)) &&
+          !_isAllowedIn(_routineOf(origin), agent.id, tool)) {
         return 'This conversation was set up without ${tool.name}.';
       }
     }
@@ -339,6 +391,13 @@ final class ToolPolicy {
             .any((child) => _states.sawUntrustedText(child.sessionId));
   }
 
+  /// Whether text of a stranger is in what the model sees at all, also from an
+  /// earlier turn.
+  bool _hasTextOfStrangers(ToolContext context) => switch (context.sessionId) {
+    final id? => _states.sawUntrustedText(id),
+    null => false,
+  };
+
   /// For people who are not the owner, reading from an account of the owner is
   /// reading something private. A routine works for the owner.
   static ToolRisk _riskFor(Origin origin, Tool tool, ToolRisk risk) =>
@@ -351,7 +410,31 @@ final class ToolPolicy {
 
   bool _hasStoredRule(String agentId, String tool) => _kernel.store.rules
       .all(agentId: agentId)
-      .any((rule) => rule.toolName == tool);
+      .any((rule) => rule.toolName == tool && rule.routineId == null);
+
+  /// The routine behind a request, if there is one.
+  String? _routineOf(Origin origin) => switch (origin) {
+    Origin(surface: Surface.scheduled, :final sessionId?) =>
+      _kernel.store.cron.jobOf(sessionId),
+    _ => null,
+  };
+
+  bool _isAllowedIn(String? jobId, String agentId, Tool tool) =>
+      jobId != null &&
+      _kernel.store.rules
+          .all(agentId: agentId)
+          .any(
+            (rule) =>
+                rule.routineId == jobId &&
+                rule.toolName == tool.name &&
+                rule.scope == routineScopeOf(tool),
+          );
+
+  /// What a permission for a routine covers: everything the tool does, as long
+  /// as it stays the same tool.
+  static String routineScopeOf(Tool tool) => tool is HasChangingDefinition
+      ? (tool as HasChangingDefinition).definitionScope
+      : '';
 
   /// Whether the user named the toolset when setting up this routine.
   bool _isNamedForRoutine(Tool tool, Origin origin) =>

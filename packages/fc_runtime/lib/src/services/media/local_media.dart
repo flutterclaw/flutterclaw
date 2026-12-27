@@ -9,7 +9,6 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:path/path.dart' as p;
 
 import '../../api/prompt.dart';
-import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
@@ -92,12 +91,7 @@ final class LocalMedia implements MediaService {
       _kernel.store.attachments.add(attachment, now: _kernel.now);
       return attachment;
     } on FileSystemException catch (error) {
-      throw RuntimeRefusal(
-        RefusalReason.storageUnavailable,
-        detail: error.osError?.errorCode == 28
-            ? 'The phone has no space left.'
-            : 'The file could not be stored.',
-      );
+      throw storageRefusal(error, 'The file could not be stored.');
     } finally {
       if (temporary.existsSync()) temporary.deleteSync();
     }

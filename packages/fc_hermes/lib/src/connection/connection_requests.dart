@@ -41,14 +41,18 @@ extension _ServerSide on HermesConnection {
     Object id,
     String method,
     JsonMap params,
-  ) => _requests.receive(
-    id: '$id',
-    method: method,
-    params: params,
-    sessionId: _sessions.idOf(params.str('session_id') ?? ''),
-    respond: (result) => link.respond(id, result),
-    refuse: (error) => link.refuse(id, error),
-  );
+  ) {
+    final sessionId = _sessions.idOf(params.str('session_id') ?? '');
+    return _requests.receive(
+      id: '$id',
+      method: method,
+      params: params,
+      sessionId: sessionId,
+      respond: (result) => link.respond(id, result),
+      refuse: (error) => link.refuse(id, error),
+      onAdded: () => _sessions.placeRequest(sessionId, '$id'),
+    );
+  }
 
   /// Takes the requests a server lists as open after a reconnect. They are not
   /// addressed to us alone, so one we cannot show is left to others.

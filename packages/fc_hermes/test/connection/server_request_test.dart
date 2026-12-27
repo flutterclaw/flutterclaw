@@ -180,6 +180,39 @@ void main() {
     });
   });
 
+  test('its place among the events is told', () async {
+    await Rig.run((rig) async {
+      final session = rig.server.addSession('a');
+      await rig.open('a');
+      rig.frames.clear();
+      rig.server.handlers['session.resume'] = (_) {
+        rig.server
+          ..publish(session, 'notice', {'message': 'Listen'})
+          ..ask('r1', 'clarify', _clarify)
+          ..publish(session, 'notice', {'message': 'And?'});
+        return {
+          'session_id': 'a',
+          'messages_omitted': true,
+          'replay_epoch': session.epoch,
+          'last_sequence': 0,
+        };
+      };
+      await rig.open('a');
+      await rig.time.settle();
+      expect(rig.frames.map((frame) => frame.type), [
+        'session.snapshot',
+        'notice',
+        'session.request',
+        'notice',
+      ]);
+      final place = rig.frames[2].event as SessionRequestEvent;
+      expect(
+        rig.connection.findRequest(place.requestId),
+        same(rig.requests.single),
+      );
+    });
+  });
+
   test('unknown methods are refused at once', () async {
     await Rig.run((rig) async {
       rig.server

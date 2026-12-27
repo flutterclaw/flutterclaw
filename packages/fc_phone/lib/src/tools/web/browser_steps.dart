@@ -39,20 +39,35 @@ final class BrowserStep {
   final bool presses;
 
   /// For the user: `Write “Vera” into “Name”`.
-  String get inWords {
-    final where = quoted(name, max: 400);
-    final then = presses ? ', and press Enter' : '';
+  String inWords(Phrases say) {
+    final field = quoted(name, max: 400);
     if (file case final path?) {
-      return 'Give the file ${quoted(path, max: 1024)} to $where$then';
+      final values = {'file': quoted(path, max: 1024), 'field': field};
+      return presses
+          ? say('Give the file {file} to {field}, and press Enter', values)
+          : say('Give the file {file} to {field}', values);
     }
     if (text case final text?) {
-      if (text.isEmpty) return 'Empty $where$then';
+      if (text.isEmpty) {
+        return presses
+            ? say('Empty {field}, and press Enter', {'field': field})
+            : say('Empty {field}', {'field': field});
+      }
+      if (text.length <= 200 && !text.contains('\n')) {
+        final values = {'text': quoted(text), 'field': field};
+        return presses
+            ? say('Write {text} into {field}, and press Enter', values)
+            : say('Write {text} into {field}', values);
+      }
       // A longer text stands below, so that no quote in it can end it early.
-      return text.length <= 200 && !text.contains('\n')
-          ? 'Write ${quoted(text)} into $where$then'
-          : 'Write into $where$then:\n    ${movedIn(text, maxLength: 6000)}';
+      final line = presses
+          ? say('Write into {field}, and press Enter:', {'field': field})
+          : say('Write into {field}:', {'field': field});
+      return '$line\n    ${movedIn(text, maxLength: 6000, say: say)}';
     }
-    return presses ? 'Press Enter in $where' : 'Tap $where';
+    return presses
+        ? say('Press Enter in {field}', {'field': field})
+        : say('Tap {field}', {'field': field});
   }
 }
 

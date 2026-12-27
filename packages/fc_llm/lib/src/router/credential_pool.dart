@@ -128,9 +128,15 @@ final class CredentialPool {
     return null;
   }
 
-  void succeeded(ProviderConfig provider, Credential? credential) {
-    if (credential != null) _health.remove(_Key.of(credential));
+  /// Not [isPaid] is a request that would have worked without credit too.
+  void succeeded(
+    ProviderConfig provider,
+    Credential? credential, {
+    bool isPaid = true,
+  }) {
     final problem = _problems[provider.id];
+    if (!isPaid && problem != null && !problem.needsSignIn) return;
+    if (credential != null) _health.remove(_Key.of(credential));
     if (problem != null &&
         (problem.credentialId == null ||
             problem.credentialId == credential?.id)) {
@@ -165,14 +171,7 @@ final class CredentialPool {
         _fingerprint(credential),
       );
     }
-    final needsUser = switch (error.failure) {
-      LlmFailure.auth ||
-      LlmFailure.authPermanent ||
-      LlmFailure.billing ||
-      LlmFailure.notConfigured => true,
-      _ => false,
-    };
-    if (!needsUser) return;
+    if (!needsUser(error)) return;
     _problems[provider.id] = LlmProblem(
       providerId: provider.id,
       credentialId: credential?.id,
@@ -182,6 +181,15 @@ final class CredentialPool {
       until: error.failure == LlmFailure.billing ? until : null,
     );
   }
+
+  /// Whether only the user can fix [error].
+  static bool needsUser(LlmException error) => switch (error.failure) {
+    LlmFailure.auth ||
+    LlmFailure.authPermanent ||
+    LlmFailure.billing ||
+    LlmFailure.notConfigured => true,
+    _ => false,
+  };
 
   LlmProblem? problemOf(String providerId) => _problems[providerId];
 

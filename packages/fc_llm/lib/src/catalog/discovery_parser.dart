@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 
 import '../model/model_info.dart';
 import '../model/request.dart';
+import 'estimates.dart';
 import 'model_table.dart';
 
 /// What a provider says about one of its models. Most say little; null means
@@ -30,6 +31,24 @@ final class ListedModel {
   final bool? supportsTemperature;
   final Set<String>? inputs;
   final ModelPrice? price;
+
+  /// With what the server says elsewhere. Null leaves a value as it is, except
+  /// for the context window, where the other place is the better one.
+  ListedModel withDetails({
+    required int? contextWindow,
+    bool? supportsTools,
+    Set<String>? inputs,
+  }) => ListedModel(
+    id,
+    name: name,
+    contextWindow: contextWindow,
+    maxOutput: maxOutput,
+    efforts: efforts,
+    supportsTools: supportsTools ?? this.supportsTools,
+    supportsTemperature: supportsTemperature,
+    inputs: inputs ?? this.inputs,
+    price: price,
+  );
 
   /// Fills the gaps with [known]. The result is an estimate only if both the
   /// provider and the catalog are silent about the context window.
@@ -95,7 +114,7 @@ ListedModel? _read(JsonMap entry) {
       entry.integer('max_input_tokens'),
       entry.integer('inputTokenLimit'),
       entry.object('meta')?.integer('n_ctx'),
-      entry.object('meta')?.integer('n_ctx_train'),
+      windowIfTrainedFor(entry.object('meta')?.integer('n_ctx_train')),
     ]),
     maxOutput: _positive([
       top?.integer('max_completion_tokens'),

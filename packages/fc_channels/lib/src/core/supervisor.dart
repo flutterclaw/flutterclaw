@@ -65,8 +65,8 @@ final class Supervisor {
   ConnectionPhase get phase => _phase;
 
   /// What the owner has to do, in the phase [ConnectionPhase.needsOwner].
-  String? get problem => _problem;
-  String? _problem;
+  ChannelProblem? get problem => _problem;
+  ChannelProblem? _problem;
 
   /// The connected account, or the last one.
   ChannelAccount? get account => _account;
@@ -102,13 +102,16 @@ final class Supervisor {
     try {
       _opened = OpenAdapter(kind.open(setup));
     } on ChannelProblem catch (problem) {
-      _problem = problem.message;
+      _problem = problem;
       _enter(ConnectionPhase.needsOwner);
       return;
     } on Object catch (error, stack) {
       // A mistake in one kind must not keep the other channels from starting.
       _log.severe('${kind.id} did not open', error.runtimeType, stack);
-      _problem = 'An unexpected problem in ${kind.name}.';
+      _problem = ChannelProblem.needsOwner(
+        'An unexpected problem in ${kind.name}.',
+        fault: ChannelFault.other,
+      );
       _enter(ConnectionPhase.needsOwner);
       return;
     }
@@ -121,7 +124,7 @@ final class Supervisor {
 
   /// Ends the connection. [problem] says what the owner has to do before the
   /// channel can work.
-  Future<void> stop({String? problem}) => _changes.run(() async {
+  Future<void> stop({ChannelProblem? problem}) => _changes.run(() async {
     await _close();
     _problem = problem;
     _enter(problem == null ? ConnectionPhase.off : ConnectionPhase.needsOwner);
@@ -255,7 +258,7 @@ final class Supervisor {
   }
 
   void _onFailure(ChannelProblem problem) {
-    if (problem.needsOwner) _problem = problem.message;
+    if (problem.needsOwner) _problem = problem;
     if (problem.retryAfter case final wait?) {
       _notBefore = _clock.elapsed() + wait;
     }

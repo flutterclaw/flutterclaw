@@ -75,6 +75,10 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'paused_reason': isPaused ? job.lastError : null,
     // Ours: why a job that is due does not run yet.
     'waiting_reason': runtime.cron.waitingFor(job)?.text,
+    // Ours: results nobody has read, and who set the job up or changed it last.
+    'unread_count': job.unreadCount,
+    'changed_by': job.lastChange?.label,
+    'changed_at': isoTime(job.lastChange?.at),
     'created_at': isoTime(job.createdAt),
     'next_run_at': isoTime(job.nextRunAt),
     'last_run_at': isoTime(job.lastRunAt),

@@ -109,7 +109,7 @@ void main() {
       expect(facts.runsOn, isNull);
       expect(facts.content, 'Text ‹U+2066›');
       expect(facts.diff!.length, lessThan(30000));
-      expect(facts.diff, contains('more characters'));
+      expect(facts.diff, contains('characters left out'));
     });
   });
 
@@ -193,7 +193,7 @@ void main() {
         context(CancelToken.never),
       );
       expect(found.action, plain);
-      expect(found.explanation, 'Reads and sends mail.');
+      expect(found.explanation, 'Uses a tool of this phone.');
       expect(found.scope, isNull);
       expect(found.facts.operation, 'send');
       expect(seen!.isCancelled, isTrue);

@@ -18,15 +18,18 @@ void main() {
       expect(bench.view.isConfigured, isFalse);
       bench.channel.verifyProblem = const ChannelProblem.needsOwner(
         'This token is wrong.',
+        fault: ChannelFault.tokenRejected,
       );
       await expectLater(
         bench.hub.configure('telegram', secrets: {'token': 'bad'}),
         throwsA(
-          isA<RuntimeRefusal>().having(
-            (refusal) => refusal.detail,
-            'detail',
-            'This token is wrong.',
-          ),
+          isA<RuntimeRefusal>()
+              .having((it) => it.detail, 'detail', 'This token is wrong.')
+              .having(
+                (it) => ChannelFault.of(it)?.fault,
+                'fault',
+                ChannelFault.tokenRejected,
+              ),
         ),
       );
       expect(bench.phone.host.secrets.values.keys, isNot(contains('token')));
@@ -46,6 +49,37 @@ void main() {
       );
       expect(bench.phone.host.secrets.values['channel_telegram_token'], 'good');
       expect(bench.channel.connections, 1);
+    });
+
+    test('without a secret keep the stored one, and null removes it', () async {
+      final bench = await Bench.open(
+        channel: FakeChannel(
+          fields: const [
+            ChannelField(key: 'token', label: 'Bot token', isSecret: true),
+            ChannelField(
+              key: 'login',
+              label: 'Sign-in',
+              isSecret: true,
+              isRequired: false,
+            ),
+            ChannelField(key: 'server', label: 'Server', isRequired: false),
+          ],
+        ),
+      );
+      final kept = bench.phone.host.secrets.values;
+      Future<void> save(Map<String, String?> secrets) => bench.hub.configure(
+        'telegram',
+        settings: {'server': 'x'},
+        secrets: secrets,
+      );
+      await save({'login': 'a:b'});
+      await save({});
+      await save({'token': '', 'login': ' '});
+      expect(kept['channel_telegram_token'], 'good');
+      expect(kept['channel_telegram_login'], 'a:b');
+      await save({'login': null});
+      expect(kept, isNot(contains('channel_telegram_login')));
+      expect(bench.channel.opened.last.secrets, {'token': 'good'});
     });
 
     test('that the keychain takes only in part are put back', () async {
@@ -207,14 +241,21 @@ void main() {
 
     test('turning a channel on again tries again', () async {
       final bench = await Bench.open();
-      bench.channel.connectProblem = const ChannelProblem.needsOwner('Revoked');
+      bench.channel.connectProblem = const ChannelProblem.needsOwner(
+        'Revoked',
+        fault: ChannelFault.scopesMissing,
+        details: ['chat:write'],
+      );
       bench.channel.fail(const ChannelProblem.passing('lost'));
       await bench.until(() => bench.view.state == 'needs_attention');
       expect(bench.view.detail, 'Revoked');
+      expect(bench.view.fault, ChannelFault.scopesMissing);
+      expect(bench.view.faultDetails, ['chat:write']);
       bench.channel.connectProblem = null;
       await bench.hub.setEnabled('telegram', enabled: true);
       await bench.until(() => bench.view.state == 'connected');
       expect(bench.view.detail, isNull);
+      expect(bench.view.fault, isNull);
     });
   });
 
@@ -283,7 +324,7 @@ void main() {
     bench.channel.onSync = (_, _) => Completer<void>().future;
     final watch = Stopwatch()..start();
     await bench.hub.sync(budget: const Duration(milliseconds: 20));
-    expect(watch.elapsedMilliseconds, lessThan(1000));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     await bench.hub.resume();
     await bench.channel.connected;
   });

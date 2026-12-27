@@ -19,7 +19,7 @@ final class BrowserSnapshotTool extends BrowserTool {
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async =>
-      _looking(request, 'Look at the open page');
+      _looking(request, request.say('Look at the open page'));
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
@@ -82,7 +82,7 @@ final class BrowserScrollTool extends BrowserTool {
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async =>
-      _looking(request, 'Scroll the open page');
+      _looking(request, request.say('Scroll the open page'));
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
@@ -115,7 +115,7 @@ final class BrowserBackTool extends BrowserTool {
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async =>
-      _looking(request, 'Go back to the page before');
+      _looking(request, request.say('Go back to the page before'));
 
   @override
   Future<ToolResult> run(ToolRequest request) async {

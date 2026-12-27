@@ -6,7 +6,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import '../support_gwo.dart';
+import '../openclaw_lab.dart';
 
 void main() {
   late Lab lab;
@@ -287,6 +287,16 @@ void main() {
     expect(await wire.call('sessions.describe', {'key': 'none'}), {
       'session': null,
     });
+
+    expect(await wire.call('sessions.processes.list', {'key': 'main'}), {
+      'sessionId': session.id,
+      'processes': <Object?>[],
+      'truncated': false,
+    });
+    expect(
+      await why('sessions.processes.list', {'key': 'none'}),
+      contains('No session found'),
+    );
 
     final hits = await wire.call('sessions.search', {'query': 'penguins'});
     final hit = (hits['results']! as List).cast<JsonMap>().first;

@@ -88,12 +88,19 @@ final class ChannelConfig {
     detail: detail,
   );
 
-  RuntimeRefusal missing(ChannelField field) =>
-      _invalid(field.key, '${field.label} is missing.');
+  RuntimeRefusal missing(ChannelField field) => RuntimeRefusal(
+    RefusalReason.invalidParams,
+    field: 'channels.${kind.id}.${field.key}',
+    detail: '${field.label} is missing.',
+    data: ChannelFault.incomplete.toData([field.key]),
+  );
 
-  /// The secrets after applying [changes].
+  /// The secrets after applying [changes]. Null removes one. An empty text is a
+  /// field that nobody filled in, so what is stored stays.
   Map<String, String> withSecrets(Map<String, String?> changes) => {
-    for (final MapEntry(:key, :value) in {..._secrets, ...changes}.entries)
+    for (final MapEntry(:key, :value) in _secrets.entries)
+      if (!changes.containsKey(key) || changes[key] != null) key: value,
+    for (final MapEntry(:key, :value) in changes.entries)
       if (value != null && value.trim().isNotEmpty) key: value.trim(),
   };
 
@@ -116,9 +123,10 @@ final class ChannelConfig {
       await _write(from: secrets, to: before);
       if (error is RuntimeRefusal) rethrow;
       _log.warning('${kind.id}: the keychain failed: ${error.runtimeType}');
-      throw const RuntimeRefusal(
+      throw RuntimeRefusal(
         RefusalReason.executionNotReady,
         detail: 'The secrets could not be saved in the keychain.',
+        data: ChannelFault.notSaved.toData(),
       );
     }
   }

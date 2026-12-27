@@ -60,7 +60,7 @@ final class StoreSessions implements SessionService {
   SessionRecord? find(String id) => _kernel.store.sessions.find(id);
 
   @override
-  SessionPage list(SessionQuery query) => _kernel.store.sessions.list(query);
+  SessionPage list(SessionQuery query) => _kernel.store.search.sessions(query);
 
   @override
   MessagePage messages(String id, MessageQuery query) =>
@@ -80,7 +80,7 @@ final class StoreSessions implements SessionService {
   }) {
     final seen = <String>{};
     return [
-      for (final hit in _kernel.store.messages.search(
+      for (final hit in _kernel.store.search.messages(
         text,
         agentId: agentId,
         sources: sources,
@@ -154,6 +154,15 @@ final class FakeGate implements PromptGate {
     this.questions.add(questions);
     return answers;
   }
+
+  /// Turns and calls that have the screen.
+  final Set<String> screenUsers = {};
+
+  @override
+  void screenTaken(String user) => screenUsers.add(user);
+
+  @override
+  void screenReturned(String user) => screenUsers.remove(user);
 }
 
 final class ApprovalRequest {

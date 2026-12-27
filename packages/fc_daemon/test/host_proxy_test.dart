@@ -344,9 +344,8 @@ void main() {
     var wakes = 0;
     proxy.wakes.wakes.listen((_) => wakes++);
     final at = DateTime.utc(2027, 1, 2, 3);
-    await proxy.wakes.schedule(at, exact: true);
+    await proxy.wakes.schedule(at);
     expect(phone.wakes.at, at);
-    expect(phone.wakes.isExact, isTrue);
     phone.wakes.wake();
     await settle();
     expect(wakes, 1);

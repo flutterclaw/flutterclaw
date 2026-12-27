@@ -10,7 +10,8 @@ const int _quoteLength = 2000;
 const int _overheardLength = 500;
 
 /// What the model should know about a message besides its text: where it comes
-/// from, what it answers, what was said before and which files are missing.
+/// from, what it answers, what was forwarded with it, what was said before and
+/// which files are missing.
 ///
 /// What others than the sender wrote goes into the block the runtime uses for
 /// text of strangers, which makes the agent ask before it acts on it. In a group
@@ -20,6 +21,7 @@ String promptFacts({
   required String channelName,
   required MessageReceived message,
   QuotedMessage? quoted,
+  List<ForwardedMessage> forwarded = const [],
   List<OverheardMessage> overheard = const [],
   List<String> missingFiles = const [],
 }) {
@@ -34,22 +36,38 @@ String promptFacts({
             'of yours'
           else
             'of ${_line(quoted.authorName ?? 'somebody')}',
-          if (quotedText.isEmpty) '.' else ':\n${_indent(quotedText)}',
+          if (quotedText.isEmpty)
+            '.'
+          else
+            ':\n${_indent(shorten(quotedText, _quoteLength))}',
         ].join();
   final isQuoteTrusted = quoted == null || quoted.isOurs;
+  final missing = missingFiles.isEmpty
+      ? null
+      : [
+          'Files that came with it and were not downloaded:',
+          for (final file in missingFiles) '  ${oneLine(file)}',
+        ].join('\n');
   final bySender = [
     'Sender: ${_nameOf(sender)}',
     if (chat.title?.trim() case final title? when title.isNotEmpty)
       '${isGroup ? 'Group' : 'Chat'}: ${_line(title)}',
     if (isQuoteTrusted) ?quote,
-    if (missingFiles.isNotEmpty)
-      [
-        'Files that came with it and were not downloaded:',
-        for (final file in missingFiles) '  ${oneLine(file)}',
-      ].join('\n'),
+    if (forwarded.isEmpty) ?missing,
   ];
   final byOthers = [
     if (!isQuoteTrusted) ?quote,
+    for (final ForwardedMessage(:text, :authorName) in forwarded)
+      [
+        'The sender forwarded a message of ',
+        _line(authorName ?? 'somebody else'),
+        if (text.trim().isEmpty)
+          ', which has no text.'
+        else
+          ':\n${_indent(text)}',
+      ].join(),
+    // Their names may come from whoever sent them first.
+    if (forwarded.isNotEmpty) ?missing,
     if (overheard.isNotEmpty)
       [
         'Said in the group before, without addressing you:',
@@ -78,4 +96,4 @@ String _nameOf(SenderRef sender) => [
 String _line(String text) => shorten(oneLine(text), 100);
 
 String _indent(String text) =>
-    shorten(text, _quoteLength).split('\n').map((line) => '  $line').join('\n');
+    text.split('\n').map((line) => '  $line').join('\n');

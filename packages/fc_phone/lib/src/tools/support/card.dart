@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart' show Moments, Phrases;
 import 'package:fc_runtime/fc_runtime.dart'
     show ActionFacts, ToolActionSummary, movedIn;
 
@@ -5,10 +6,10 @@ import 'local_zone.dart';
 import 'output.dart';
 
 /// What the answer *always* would allow: [scope] tells such calls apart, and
-/// [label] says it in words that complete "Always allow …".
+/// [label] says it in words that stand alone, such as "adding contacts".
 typedef Always = ({String scope, String label});
 
-/// What the user reads when they decide about a call.
+/// What the user reads when they decide about a call, in the language of [say].
 ///
 /// [deed] is the action without its details, such as `Delete an event`. The app
 /// has words of its own for it, so [lines] and [body] must tell the rest without
@@ -16,11 +17,12 @@ typedef Always = ({String scope, String label});
 /// from looking like a line of ours. [body] is the text that is sent or shown;
 /// it stands alone where there are no lines.
 ToolActionSummary card(
+  Phrases say,
   String deed, {
   required String explanation,
   String? operation,
   List<String?> lines = const [],
-  (String label, String text)? body,
+  String? body,
   List<String> recipients = const [],
   List<String> files = const [],
   String? site,
@@ -28,17 +30,25 @@ ToolActionSummary card(
   Always? always,
 }) {
   final own = lines.nonNulls.toList();
-  final bodyLine = body == null ? null : detail(body.$1, body.$2, max: 8000);
+  final bodyLine = detail(
+    say,
+    body,
+    (text) => say('Text: {text}', {'text': text}),
+    max: 8000,
+  );
+  final names = files.isEmpty
+      ? null
+      : say.list(files.map((file) => oneLineOf(file, 200)));
   final facts = [
-    if (recipients.isNotEmpty) 'To: ${recipients.join(', ')}',
-    if (site != null) 'Site: ${oneLineOf(site, 300)}',
-    if (files.isNotEmpty) 'Files: ${_names(files)}',
+    if (recipients.isNotEmpty) say('To: {who}', {'who': say.list(recipients)}),
+    if (site != null) say('Site: {site}', {'site': oneLineOf(site, 300)}),
+    if (names != null) say('Files: {names}', {'names': names}),
   ];
   final details = [...own, ?bodyLine].join('\n');
   final isNamed = facts.isEmpty && details.startsWith('“');
   return ToolActionSummary(
     action: isNamed
-        ? '$deed: $details'
+        ? say('{deed}: {details}', {'deed': deed, 'details': details})
         : [deed, ...facts, if (details.isNotEmpty) details].join('\n'),
     explanation: explanation,
     scope: always?.scope,
@@ -48,91 +58,97 @@ ToolActionSummary card(
       content: details.isEmpty && facts.isEmpty
           ? null
           : own.isEmpty && body != null
-          ? body.$2
+          ? body
           : details,
       recipients: recipients,
-      path: files.isEmpty ? null : _names(files),
+      path: names,
       site: site,
       canBeUndone: canBeUndone,
     ),
   );
 }
 
-String _names(List<String> files) =>
-    files.map((file) => oneLineOf(file, 200)).join(', ');
-
 /// A name somebody chose, on one line and in quotes it cannot close.
 String quoted(String text, {int max = 200}) =>
     '“${oneLineOf(text, max).replaceAll(RegExp('[“”]'), "'")}”';
 
-/// `label: text`, with further lines moved in. Null without a text.
-String? detail(String label, String? text, {int max = 2000}) =>
-    text == null || text.trim().isEmpty
+/// [text] put into a [line] with a label, such as `Place: Berlin`, with further
+/// lines moved in. Null without a text.
+String? detail(
+  Phrases say,
+  String? text,
+  String Function(String text) line, {
+  int max = 2000,
+}) => text == null || text.trim().isEmpty
     ? null
-    : '$label: ${movedIn(text.trim(), maxLength: max)}';
+    : line(movedIn(text.trim(), maxLength: max, say: say));
 
-/// What becomes of the field called [label]: nothing when [next] is null, and it
-/// is removed when [next] is empty. [before] is what it holds now.
-List<String> changed(String label, String? next, String? before) {
+/// How to say what becomes of a field.
+typedef FieldWords = ({
+  String isRemoved,
+  String Function(String text) becomes,
+  String Function(String text) was,
+});
+
+/// What becomes of a field: nothing when [next] is null, and it is removed when
+/// [next] is empty. [before] is what it holds now.
+List<String> changed(
+  Phrases say,
+  String? next,
+  String? before,
+  FieldWords words,
+) {
   final was = present(before?.trim());
   if (next == null || next == was) return const [];
   return [
-    if (next.isEmpty) '$label: removed' else ?detail('$label, new', next),
-    ?detail('$label, until now', was),
+    if (next.isEmpty) words.isRemoved else ?detail(say, next, words.becomes),
+    ?detail(say, was, words.was),
   ];
 }
 
 /// Said when the phone does not know what the arguments name, so that only the
 /// word of the agent stands on the card.
-const String unknownToPhone =
-    'The phone could not look this up. It shows what the agent wrote.';
+String unknownToPhone(Phrases say) =>
+    say('The phone could not look this up. It shows what the agent wrote.');
 
 /// `Tue 5 Jan 2027`.
-String shownDay(DateTime instant, LocalZone zone) {
-  final wall = zone.wallAt(instant);
-  return '${_weekdays[wall.weekday - 1]} ${wall.day} '
-      '${_months[wall.month - 1]} ${wall.year}';
-}
+String shownDay(Phrases say, DateTime instant, LocalZone zone) =>
+    say.formats.day(zone.wallAt(instant));
 
 /// `Tue 5 Jan 2027, 10:00`.
-String shownTime(DateTime instant, LocalZone zone) =>
-    '${shownDay(instant, zone)}, ${_clock(instant, zone)}';
+String shownTime(Phrases say, DateTime instant, LocalZone zone) =>
+    say.moment(zone.wallAt(instant));
+
+/// `Tue 5 Jan 2027, 10:00 to Wed 6 Jan 2027, 10:00`.
+String shownPeriod(Phrases say, DateTime start, DateTime end, LocalZone zone) =>
+    _fromTo(say, shownTime(say, start, zone), shownTime(say, end, zone));
 
 /// `Tue 5 Jan 2027, 10:00 to 11:00`. The [end] of whole days is the midnight
 /// after the last one.
 String shownSpan(
+  Phrases say,
   DateTime start,
   DateTime end,
   LocalZone zone, {
   bool isAllDay = false,
 }) {
-  final first = shownDay(start, zone);
+  final first = shownDay(say, start, zone);
   if (isAllDay) {
     final last = end.subtract(const Duration(hours: 1));
-    final until = last.isAfter(start) ? shownDay(last, zone) : first;
-    return until == first ? '$first, all day' : '$first to $until, all day';
+    final until = last.isAfter(start) ? shownDay(say, last, zone) : first;
+    return until == first
+        ? say('{day}, all day', {'day': first})
+        : say('{from} to {to}, all day', {'from': first, 'to': until});
   }
-  if (!end.isAfter(start)) return shownTime(start, zone);
-  return shownDay(end, zone) == first
-      ? '${shownTime(start, zone)} to ${_clock(end, zone)}'
-      : '${shownTime(start, zone)} to ${shownTime(end, zone)}';
+  if (!end.isAfter(start)) return shownTime(say, start, zone);
+  return _fromTo(
+    say,
+    shownTime(say, start, zone),
+    shownDay(say, end, zone) == first
+        ? say.formats.time(zone.wallAt(end))
+        : shownTime(say, end, zone),
+  );
 }
 
-/// Such as `1 h 30 min`.
-String shownLength(Duration length) => [
-  if (length.inHours > 0) '${length.inHours} h',
-  if (length.inMinutes % 60 case final minutes when minutes > 0) '$minutes min',
-  if (length.inSeconds % 60 case final seconds when seconds > 0) '$seconds s',
-].join(' ');
-
-String _clock(DateTime instant, LocalZone zone) =>
-    zone.wallAt(instant).toIso8601String().substring(11, 16);
-
-const List<String> _weekdays = [
-  'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', //
-];
-
-const List<String> _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
+String _fromTo(Phrases say, String from, String to) =>
+    say('{from} to {to}', {'from': from, 'to': to});

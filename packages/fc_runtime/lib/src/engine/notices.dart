@@ -1,5 +1,6 @@
 import '../api/event.dart';
 import '../api/host.dart';
+import '../api/model_trouble.dart';
 import '../api/principal.dart';
 import '../kernel/kernel.dart';
 import '../store/admission_store.dart';
@@ -20,9 +21,13 @@ void noticeTurnEnd(Kernel kernel, ClaimedPrompt claim, TurnCompleted end) {
     TurnStatus.interrupted => null,
   };
   if (kind == null) return;
-  final text = kind == NoticeKind.failure
-      ? end.failure?.message ?? ''
-      : end.text;
+  final text = switch (end.failure) {
+    final failure? when kind == NoticeKind.failure => modelTrouble(
+      failure,
+      kernel.say,
+    ),
+    _ => end.text,
+  };
   kernel.host.notifier.show(
     HostNotice(
       kind: kind,

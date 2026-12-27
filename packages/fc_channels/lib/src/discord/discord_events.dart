@@ -48,10 +48,7 @@ final class DiscordEvents {
               ?it.object('message'),
           ]
         : const <JsonMap>[];
-    final content = [
-      data.str('content') ?? '',
-      for (final it in forwarded) it.str('content') ?? '',
-    ].where((it) => it.isNotEmpty).join('\n');
+    final content = data.str('content') ?? '';
     final isVoiceNote = (data.integer('flags') ?? 0) & _voiceMessageFlag != 0;
     final files = [
       for (final source in [data, ...forwarded])
@@ -68,7 +65,10 @@ final class DiscordEvents {
         '[sticker: ${sticker.str('name') ?? '?'}]',
     ];
 
-    if (content.isEmpty && files.isEmpty && stickers.isEmpty) {
+    if (content.isEmpty &&
+        files.isEmpty &&
+        stickers.isEmpty &&
+        !forwarded.any((it) => it.text('content') != null)) {
       if (data.list('embeds').isEmpty &&
           data.list('components').isEmpty &&
           data['poll'] == null) {
@@ -91,11 +91,14 @@ final class DiscordEvents {
         isWebhook: data.str('webhook_id') != null,
       ),
       at: _time(data.str('timestamp'), id),
-      text: [
+      text: text.isEmpty ? stickers.join(' ') : text,
+      forwarded: [
         // Discord does not say who wrote it first.
-        if (isForwarded) '[Forwarded message]',
-        if (text.isEmpty) ...stickers else text,
-      ].join(isForwarded ? '\n' : ' '),
+        for (final it in forwarded)
+          ForwardedMessage(
+            text: _plain(it.str('content') ?? '', mentions, botId, botRole),
+          ),
+      ],
       files: files,
       quoted: quoted,
       isForUs: guildId == null || isMentioned || (quoted?.isOurs ?? false),

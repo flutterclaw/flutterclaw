@@ -53,6 +53,7 @@ final class LoansKit {
     LendingStore? store,
     LendingRules? rules,
     String machine = 'studio',
+    PhrasesNow phrases = inEnglish,
   }) async {
     final clock = ManualClock();
     final phone = FakePhone(
@@ -81,6 +82,7 @@ final class LoansKit {
       shell: shell,
       clock: clock,
       zone: zone,
+      phrases: phrases,
     );
     final kit = LoansKit._(phone, clock, kept, user, loans);
     addTearDown(kit.close);

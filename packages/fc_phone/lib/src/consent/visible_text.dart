@@ -1,26 +1,31 @@
-import 'package:fc_core/fc_core.dart' show revealed;
+import 'package:fc_core/fc_core.dart' show Phrases, revealed;
 
 /// [text] of somebody else, [revealed] and short enough to be shown: what is
-/// longer than [limit] loses its middle, with a note that says so.
-String visibleText(String text, {required int limit}) {
+/// longer than [limit] loses its middle, with a note in the language of [say].
+String visibleText(
+  String text, {
+  required int limit,
+  Phrases say = const Phrases(),
+}) {
   final trimmed = text.trim();
   final headRoom = limit * 2 ~/ 3;
   final tailRoom = limit - headRoom;
   final String head;
   final String tail;
   if (trimmed.length <= limit * 2) {
-    final shown = revealed(trimmed);
+    final shown = revealed(trimmed, say: say);
     if (shown.length <= limit) return shown;
     head = tail = shown;
   } else {
     // A text can have a million characters, so only its ends are looked at.
-    head = revealed(_first(trimmed, headRoom));
-    tail = revealed(_last(trimmed, tailRoom));
+    head = revealed(_first(trimmed, headRoom), say: say);
+    tail = revealed(_last(trimmed, tailRoom), say: say);
   }
   // The beginning says what it is; the end is where a surprise would be.
-  return '${_first(head, headRoom)}\n'
-      '⟨The middle of these ${trimmed.length} characters is not shown⟩\n'
-      '${_last(tail, tailRoom)}';
+  final gap = say('The middle of these {count} characters is not shown', {
+    'count': trimmed.length,
+  });
+  return '${_first(head, headRoom)}\n⟨$gap⟩\n${_last(tail, tailRoom)}';
 }
 
 /// Neither of these cuts a character in two.

@@ -27,6 +27,7 @@ final class HermesDesk {
     required this.store,
     required this.clock,
     required this.zone,
+    required this.phrases,
   });
 
   final Phone phone;
@@ -34,6 +35,10 @@ final class HermesDesk {
   final LendingStore store;
   final Clock clock;
   final LocalZone zone;
+  final PhrasesNow phrases;
+
+  /// For the cards.
+  Phrases get say => phrases();
 }
 
 /// One request of an agent, with what it was told it may use.

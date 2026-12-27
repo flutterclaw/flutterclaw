@@ -41,10 +41,11 @@ final class VisionTool extends Tool implements HasVariableTrust {
       isRemoteImage(arguments.str('image_url') ?? '');
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.str('image_url') ?? '',
-    explanation: 'Looks at an image.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.str('image_url') ?? '',
+        explanation: say('Looks at a picture.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {

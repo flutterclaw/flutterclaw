@@ -726,7 +726,7 @@ void main() {
           .message
           .text;
       expect(text, isNot(contains('billing')));
-      expect(text, contains('try again'));
+      expect(text, contains('Try again'));
     },
   );
 }

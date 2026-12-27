@@ -65,6 +65,7 @@ FrozenPrompt freezePrompt(
     final offered = kernel.toolBox.offer(
       agent,
       by: audience,
+      sessionId: session.id,
       toolsets: toolsets is List<Object?>
           ? {for (final id in toolsets) '$id'}
           : null,

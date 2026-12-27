@@ -4,6 +4,7 @@ import '../../consent/borrower.dart';
 import '../../consent/lending_request.dart';
 import '../../phone/phone_error.dart';
 import '../../tools/health/health_summary.dart';
+import '../../tools/health/health_words.dart';
 import '../lending_failure.dart';
 import 'hermes_capabilities.dart';
 
@@ -35,7 +36,7 @@ final class HermesBody {
       LendingRequest(
         borrower: call.borrower,
         action: LentAction.readHealth,
-        detail: [for (final metric in wanted) metric.wireName].join(', '),
+        detail: metricNames(_desk.say, wanted),
         from: operation.start,
         to: operation.end,
       ),
@@ -85,8 +86,7 @@ final class HermesBody {
         action: LentAction.logHealth,
         detail: cardLines([
           food,
-          for (final HealthEntry(:metric, :value) in entries)
-            '${metric.wireName}: ${_number(value)} ${metric.unit}',
+          for (final entry in entries) entryLine(_desk.say, entry),
         ]),
         from: at,
       ),
@@ -139,7 +139,4 @@ final class HermesBody {
     _askedToLog.addAll(toLog);
     await health.request(read: toRead, log: toLog);
   }
-
-  static String _number(double value) =>
-      value == value.roundToDouble() ? '${value.round()}' : '$value';
 }

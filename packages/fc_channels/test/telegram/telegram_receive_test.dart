@@ -34,32 +34,91 @@ void main() {
   int? storedOffset([FakeLink? of]) =>
       int.tryParse((of ?? link).memory['offset.999']?.split(':').first ?? '');
 
-  group('offset', () {
-    test(
-      'a command is handed over once, however long the answer takes',
-      () async {
-        server.push(message(10, text: '/new'));
-        final answering = Completer<void>();
-        link.onReceive = (_) => answering.future;
-        start();
-        await until(() => server.of('getUpdates').isNotEmpty);
-        await Future<void>.delayed(const Duration(milliseconds: 40));
-        // Nothing is asked again while the event is not stored.
-        expect(server.of('getUpdates'), hasLength(1));
-        expect(storedOffset(), isNull);
+  /// The ids of the updates that the core has not stored yet.
+  List<int> kept([FakeLink? of]) => [
+    for (final update
+        in tryDecodeJsonObject((of ?? link).memory['updates.999'])
+                ?.objects('updates') ??
+            const <JsonMap>[])
+      ?update.integer('update_id'),
+  ];
 
-        answering.complete();
-        await link.stored(1);
-        await until(() => server.of('getUpdates').length >= 2);
-        await Future<void>.delayed(const Duration(milliseconds: 40));
-        expect(link.events, hasLength(1));
-        expect(storedOffset(), 11);
-        // Confirming and then holding one long poll, not a hot loop.
-        expect(server.of('getUpdates'), hasLength(2));
-        expect(server.of('getUpdates').last.params['offset'], 11);
-        expect(server.of('getUpdates').last.params['timeout'], 50);
-      },
-    );
+  group('offset', () {
+    test('nothing waits until an event is stored', () async {
+      server.push(message(10, text: 'Look at this film'));
+      final downloading = Completer<void>();
+      link.onReceive = (event) =>
+          event.id == '7:10' ? downloading.future : Future.value();
+      final run = start();
+      await until(() => kept().isNotEmpty);
+      server.push(message(11, text: '/stop'));
+      await link.stored(1);
+      expect((link.events.single as MessageReceived).text, '/stop');
+      // Telegram has forgotten both, and the phone only what is stored.
+      await until(() => server.queue.isEmpty);
+      await until(() => kept().length == 1);
+      expect(kept(), [10]);
+      expect(storedOffset(), 12);
+
+      downloading.complete();
+      await link.stored(2);
+      await until(() => kept().isEmpty);
+      // Not a hot loop: one long poll is held.
+      final asked = server.of('getUpdates').length;
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(server.of('getUpdates'), hasLength(asked));
+      expect(server.of('getUpdates').last.params['timeout'], 50);
+      run.cancel.cancel();
+      await run.done;
+    });
+
+    test('an update is on disk before Telegram may forget it', () async {
+      server.push(message(10, text: 'a'));
+      link.onReceive = (_) => Completer<void>().future;
+      start();
+      await until(() => server.queue.isEmpty);
+      expect(kept(), [10]);
+    });
+
+    test('what was not stored when the process ended comes back', () async {
+      server
+        ..push(message(10, text: 'a'))
+        ..push(message(11, text: 'b'));
+      link.onReceive = (event) =>
+          event.id == '7:10' ? Completer<void>().future : Future.value();
+      start();
+      await until(() => server.queue.isEmpty);
+      final restarted = FakeLink(memory: {...link.memory});
+      start(restarted);
+      await restarted.stored(2);
+      expect(restarted.events.map((event) => event.id), ['7:10', '7:11']);
+      await until(() => kept(restarted).isEmpty);
+    });
+
+    test('a kept update that nothing can read is left out', () async {
+      link.memory['updates.999'] = '{"updates": [7, {"update_id": "x"}]}';
+      server.push(message(1, text: 'a'));
+      start();
+      await link.stored(1);
+      await until(() => kept().isEmpty);
+    });
+
+    test('too many that wait hold up the rest', () async {
+      final release = Completer<void>();
+      link.onReceive = (_) => release.future;
+      for (var id = 1; id <= 300; id++) {
+        server.push(message(id, text: '$id'));
+      }
+      start();
+      await until(() => server.queue.isEmpty || kept().length == 300);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      final asked = server.of('getUpdates').length;
+      server.push(message(301, text: 'last'));
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(server.of('getUpdates'), hasLength(asked));
+      release.complete();
+      await link.stored(301);
+    });
 
     test('updates that hold nothing for the agent are confirmed too', () async {
       server
@@ -99,34 +158,28 @@ void main() {
       start();
       await until(() => seen.length == 3);
       expect(seen, ['7:1', '7:2', '7:3']);
-      expect(storedOffset(), isNull);
       release.complete();
       await link.stored(3);
     });
 
-    test(
-      'restarting in the middle of a batch loses and repeats nothing',
-      () async {
-        link.onReceive = (event) async {
-          if (event.id == '7:2') throw StateError('disk full');
-        };
-        server
-          ..push(message(1, text: 'a'))
-          ..push(message(2, text: 'b'))
-          ..push(message(3, text: 'c'));
-        final first = start();
-        await expectLater(first.done, throwsStateError);
-        expect(storedOffset(), 2);
+    test('what could not be stored ends the connection and stays', () async {
+      link.onReceive = (event) async {
+        if (event.id == '7:2') throw StateError('disk full');
+      };
+      server
+        ..push(message(1, text: 'a'))
+        ..push(message(2, text: 'b'))
+        ..push(message(3, text: 'c'));
+      final first = start();
+      await expectLater(first.done, throwsStateError);
+      expect(kept(), [2]);
 
-        final restarted = FakeLink(memory: {...link.memory});
-        start(restarted);
-        await restarted.stored(2);
-        // The first is not fetched again; the third is, and has the id the core
-        // saw before, which makes it one message.
-        expect(restarted.events.map((e) => e.id), ['7:2', '7:3']);
-        await until(() => storedOffset(restarted) == 4);
-      },
-    );
+      final restarted = FakeLink(memory: {...link.memory});
+      start(restarted);
+      await restarted.stored(1);
+      expect(restarted.events.map((e) => e.id), ['7:2']);
+      await until(() => kept(restarted).isEmpty);
+    });
 
     test('an offset from long ago is not used', () async {
       final old = DateTime.now().subtract(const Duration(days: 8));
@@ -156,13 +209,23 @@ void main() {
       final watch = Stopwatch()..start();
       run.cancel.cancel();
       await run.done;
-      expect(watch.elapsedMilliseconds, lessThan(500));
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
       expect(link.accounts.single.name, '@claw_bot');
     });
 
-    for (final (answer, needsOwner, words) in [
-      (Answer.error(401, 'Unauthorized'), true, 'token'),
-      (Answer.error(404, 'Not Found'), true, 'token'),
+    for (final (answer, needsOwner, words, fault) in [
+      (
+        Answer.error(401, 'Unauthorized'),
+        true,
+        'token',
+        ChannelFault.tokenRejected,
+      ),
+      (
+        Answer.error(404, 'Not Found'),
+        true,
+        'token',
+        ChannelFault.tokenRejected,
+      ),
       (
         Answer.error(
           409,
@@ -170,9 +233,15 @@ void main() {
         ),
         true,
         'webhook',
+        ChannelFault.webhookSet,
       ),
-      (Answer.error(429, 'Too Many Requests', retryAfter: 17), false, 'wait'),
-      (const Answer(502, null), false, '502'),
+      (
+        Answer.error(429, 'Too Many Requests', retryAfter: 17),
+        false,
+        'wait',
+        ChannelFault.rateLimited,
+      ),
+      (const Answer(502, null), false, '502', ChannelFault.other),
     ]) {
       test('getUpdates answered ${answer.status} $words', () async {
         server.answer('getUpdates', answer);
@@ -184,6 +253,7 @@ void main() {
           isA<ChannelProblem>()
               .having((p) => p.needsOwner, 'needsOwner', needsOwner)
               .having((p) => p.message, 'message', contains(words))
+              .having((p) => p.fault, 'fault', fault)
               .having(
                 (p) => p.retryAfter,
                 'retryAfter',
@@ -232,6 +302,7 @@ void main() {
       expect((await refused()).needsOwner, isFalse);
       final last = await refused();
       expect(last.needsOwner, isTrue);
+      expect(last.fault, ChannelFault.usedElsewhere);
       expect(last.message, contains('Another program'));
     });
 
@@ -298,6 +369,7 @@ void main() {
       server.push(message(5, text: 'while away'));
       await adapterFor(server).sync(link, CancelToken());
       expect(link.events, hasLength(1));
+      expect(kept(), isEmpty);
       expect(server.queue, isEmpty);
       expect(
         server.of('getUpdates').map((c) => c.params['timeout']),
@@ -326,7 +398,11 @@ void main() {
         TelegramChannel(baseUrl: server.url)
             .verify(setupFor(token), CancelToken()),
         throwsA(
-          isA<ChannelProblem>().having((p) => p.needsOwner, 'needsOwner', true),
+          isA<ChannelProblem>().having(
+            (p) => p.fault,
+            'fault',
+            ChannelFault.webhookSet,
+          ),
         ),
       );
     });

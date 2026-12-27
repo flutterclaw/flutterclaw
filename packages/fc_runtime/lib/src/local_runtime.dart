@@ -9,6 +9,7 @@ import 'package:http/io_client.dart';
 import 'package:logging/logging.dart';
 
 import 'api/channel.dart';
+import 'api/data.dart';
 import 'api/energy.dart';
 import 'api/event.dart';
 import 'api/host.dart';
@@ -233,6 +234,9 @@ final class LocalRuntime implements ClawRuntime {
 
   @override
   KeyValueStore get storage => _kernel.storage;
+
+  @override
+  DataService get data => _parts.data;
 
   @override
   ChannelHub? get channels => _kernel.channels;

@@ -9,12 +9,14 @@ import '../../kernel/kernel.dart';
 
 final Logger _log = Logger('fc.cron');
 
+String cronNoticeId(String jobId) => 'cron-$jobId';
+
 /// Shows a notification about [job]; it replaces the one before.
 void showCronNotice(Kernel kernel, NoticeKind kind, CronJob job, String body) =>
     kernel.host.notifier.show(
       HostNotice(
         kind: kind,
-        id: 'cron-${job.id}',
+        id: cronNoticeId(job.id),
         agentId: job.agentId,
         title: job.name,
         body: body,
@@ -30,7 +32,13 @@ void tellCronFailure(Kernel kernel, CronJob job, String reason) {
   if (job.deliver case final target?) {
     unawaited(
       kernel.deliveries.enqueue(
-        OutgoingMessage(target: target, text: '${job.name}: $reason'),
+        OutgoingMessage(
+          target: target,
+          text: kernel.say('{name}: {text}', {
+            'name': job.name,
+            'text': reason,
+          }),
+        ),
         sessionId: job.lastSessionId,
       ),
     );

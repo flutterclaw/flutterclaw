@@ -242,6 +242,10 @@ final class BackgroundJobs {
   void forget(BackgroundJob job) =>
       _kernel.storage.write('$_keyPrefix${job.id}', null);
 
+  /// Drops what is known about the jobs of an agent, without touching the
+  /// sandbox.
+  void forgetAll(String agentId) => of(agentId).forEach(forget);
+
   /// Drops jobs that ended long ago or whose sandbox is gone, with their files.
   Future<void> _forgetFinished(String agentId, CancelToken cancel) async {
     final jobs = of(agentId);

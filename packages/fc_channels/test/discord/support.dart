@@ -263,9 +263,11 @@ ChannelSetup setupWith(Map<String, String> secrets, {Clock? clock}) {
 TypeMatcher<ChannelProblem> problem({
   required bool needsOwner,
   Object? message,
+  Object? fault,
 }) => isA<ChannelProblem>()
     .having((it) => it.needsOwner, 'needsOwner', needsOwner)
-    .having((it) => it.message, 'message', message ?? anything);
+    .having((it) => it.message, 'message', message ?? anything)
+    .having((it) => it.fault, 'fault', fault ?? anything);
 
 /// Runs an adapter and keeps the token that stops it.
 final class Running {

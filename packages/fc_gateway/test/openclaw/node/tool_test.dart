@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_gateway/src/openclaw/node/broker.dart';
 import 'package:fc_gateway/src/openclaw/node/command_policy.dart';
 import 'package:fc_gateway/src/openclaw/node/invoker.dart';
@@ -9,7 +10,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import 'gwn_nodes.dart';
+import 'nodes.dart';
 
 /// The bytes of a one pixel JPEG are not needed: any bytes will do.
 final String _picture = base64Encode([0xff, 0xd8, 0xff, 0xd9]);
@@ -123,12 +124,12 @@ void main() {
       ToolRisk.control,
     );
     expect(
-      tool.describe({'action': 'camera_snap'}).action,
+      tool.describe({'action': 'camera_snap'}, const Phrases()).action,
       'Run camera.snap on a connected device',
     );
     android();
     expect(
-      tool.describe({'action': 'camera_snap'}).scope,
+      tool.describe({'action': 'camera_snap'}, const Phrases()).scope,
       'nodes:camera.snap@pixel',
     );
   });

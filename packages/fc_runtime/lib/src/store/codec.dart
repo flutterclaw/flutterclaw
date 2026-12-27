@@ -99,6 +99,7 @@ CronRun cronRunFromRow(Row row) => CronRun(
   sessionId: row.strOrNull('session_id'),
   summary: row.strOrNull('summary'),
   error: row.strOrNull('error'),
+  isUnread: row.flag('unread'),
 );
 
 CronJob cronJobFromRow(Row row) => CronJob(
@@ -130,6 +131,15 @@ CronJob cronJobFromRow(Row row) => CronJob(
   lastSessionId: row.strOrNull('last_session_id'),
   originSessionId: row.strOrNull('origin_session_id'),
   createdAt: row.time('created_at'),
+  lastChange: switch (row.strOrNull('changed_by')) {
+    final by? => CronChange(
+      by: by,
+      label: row.str('changed_by_label'),
+      at: row.time('changed_at'),
+    ),
+    null => null,
+  },
+  unreadCount: row.integer('unread_count'),
   revision: row.integer('revision'),
 );
 

@@ -32,6 +32,7 @@ final class OpenClawDesk {
     required this.zone,
     required this.nameOf,
     required this.shell,
+    required this.phrases,
   });
 
   final String machineId;
@@ -42,6 +43,10 @@ final class OpenClawDesk {
   final LocalZone zone;
   final String Function(Borrower borrower) nameOf;
   final BorrowedShell? shell;
+  final PhrasesNow phrases;
+
+  /// For the cards.
+  Phrases get say => phrases();
 
   /// The gateway does not name the agent, so the rules of the machine hold.
   late final Borrower borrower = Borrower(machineId, null);

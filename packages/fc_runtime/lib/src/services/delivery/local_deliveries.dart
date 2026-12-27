@@ -83,7 +83,11 @@ final class LocalDeliveries implements DeliveryLedger {
     );
     _kernel.store.deliveries.markInterrupted(now: _kernel.now);
     for (final delivery in lost) {
-      _tell(delivery, DeliveryStatus.unknown, 'The app was closed meanwhile');
+      _tell(
+        delivery,
+        DeliveryStatus.unknown,
+        _kernel.say('The app was closed in the meantime.'),
+      );
     }
   }
 
@@ -208,7 +212,8 @@ final class LocalDeliveries implements DeliveryLedger {
         _fail(
           delivery,
           DeliveryStatus.failed,
-          delivery.error ?? 'It could not be sent within 24 hours',
+          delivery.error ??
+              _kernel.say('It could not be sent within 24 hours.'),
         );
         continue;
       }
@@ -262,11 +267,13 @@ final class LocalDeliveries implements DeliveryLedger {
       ).timeout(sendTimeout);
     } on TimeoutException {
       cancel.cancel('timeout');
-      outcome = const SendUncertain('The channel did not answer');
+      outcome = SendUncertain(_kernel.say('The messenger did not answer.'));
     } on Exception catch (error, stack) {
       // Nobody knows how far it got.
       _log.severe('A channel failed to send', error.runtimeType, stack);
-      outcome = const SendUncertain('The channel had an unexpected problem');
+      outcome = SendUncertain(
+        _kernel.say('The messenger had an unexpected problem.'),
+      );
     } finally {
       cancel.dispose();
     }
@@ -351,12 +358,22 @@ final class LocalDeliveries implements DeliveryLedger {
         agentId: _agentOf(delivery),
         sessionId: delivery.sessionId,
         title: status == DeliveryStatus.unknown
-            ? 'A message may not have arrived'
-            : 'A message was not sent',
-        body: '${delivery.message.target.channel}: $reason',
+            ? _kernel.say('A message may not have arrived')
+            : _kernel.say('A message was not sent'),
+        body: _kernel.say('{name}: {text}', {
+          'name': _nameOf(delivery.message.target.channel),
+          'text': reason,
+        }),
       ),
     );
   }
+
+  String _nameOf(String channel) =>
+      _kernel.channels?.channels
+          .where((view) => view.id == channel)
+          .firstOrNull
+          ?.name ??
+      channel;
 
   static String _noticeId(String id) => 'delivery-$id';
 

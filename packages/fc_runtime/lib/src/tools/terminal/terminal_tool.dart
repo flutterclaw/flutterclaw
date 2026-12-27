@@ -85,13 +85,14 @@ final class TerminalTool extends Tool
       readsFromNetwork(arguments.str('command') ?? '');
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: shownCommand(arguments),
-    explanation: 'Runs a command in the Linux sandbox.',
-    scope: 'shell',
-    scopeLabel: 'commands in the sandbox',
-    facts: const ActionFacts(runsOn: ShellExecutor.placeName),
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: shownCommand(arguments, say),
+        explanation: say('Runs a command in the Linux sandbox.'),
+        scope: 'shell',
+        scopeLabel: say('commands in the sandbox'),
+        facts: const ActionFacts(runsOn: ShellExecutor.placeName),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -117,7 +118,7 @@ final class TerminalTool extends Tool
               'Watch it with process (poll, log, wait, kill). It only runs '
               'while the phone is awake for the app.',
         }),
-        summary: 'Started in the background',
+        summary: context.say('Started in the background'),
         data: {'process_id': job.id},
       );
     }
@@ -168,7 +169,9 @@ final class TerminalTool extends Tool
         ...notes,
       ].join('\n'),
       isError: code != 0 && !_isJustNo(command, code),
-      summary: code == 0 ? oneLine(command, 80) : 'Exit code $code',
+      summary: code == 0
+          ? oneLine(command, 80)
+          : context.say('Exit code {code}', {'code': code}),
       data: {'exit_code': code},
     );
   }

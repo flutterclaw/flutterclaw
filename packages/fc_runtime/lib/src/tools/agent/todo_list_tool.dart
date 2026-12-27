@@ -57,12 +57,13 @@ final class TodoListTool extends Tool {
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.containsKey('todos')
-        ? 'Update the plan'
-        : 'Read the plan',
-    explanation: 'Keeps the list of tasks.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.containsKey('todos')
+            ? say('Update the plan')
+            : say('Read the plan'),
+        explanation: say('Keeps the list of tasks.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -107,12 +108,18 @@ final class TodoListTool extends Tool {
       for (final status in _statuses)
         status: items.where((item) => item.status == status).length,
     };
-    return ToolResult.json({
-      'todos': [
-        for (final item in items)
-          {'id': item.id, 'content': item.text, 'status': item.status},
-      ],
-      'summary': {'total': items.length, ...counts},
-    }, summary: '${counts['completed']} of ${items.length} done');
+    return ToolResult.json(
+      {
+        'todos': [
+          for (final item in items)
+            {'id': item.id, 'content': item.text, 'status': item.status},
+        ],
+        'summary': {'total': items.length, ...counts},
+      },
+      summary: context.say('{done} of {count} done', {
+        'done': counts['completed'] ?? 0,
+        'count': items.length,
+      }),
+    );
   }
 }

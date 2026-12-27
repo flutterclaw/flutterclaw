@@ -25,6 +25,15 @@ final class FakeLlm implements LlmBackend {
   ScriptedReply fallback;
   final List<LlmRequest> requests = [];
 
+  /// Ids of the providers that were asked for their models.
+  final List<String> discoveries = [];
+
+  /// Ids of the providers whose stored credentials were checked.
+  final List<String> checks = [];
+
+  /// What a check of stored credentials ends with.
+  LlmException? checkError;
+
   /// Answers with [text], in pieces of [chunk] characters.
   static ScriptedReply say(
     String text, {
@@ -120,8 +129,10 @@ final class FakeLlm implements LlmBackend {
   final ModelCatalog catalog = const FakeCatalog();
 
   @override
-  Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async =>
-      catalog.modelsOf(provider.id);
+  Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async {
+    discoveries.add(provider.id);
+    return catalog.modelsOf(provider.id);
+  }
 
   @override
   Future<void> refreshCatalog() async {}
@@ -134,6 +145,12 @@ final class FakeLlm implements LlmBackend {
   ) async => credential.secret == 'wrong'
       ? throw const LlmException(LlmFailure.auth, 'The key was rejected')
       : credential;
+
+  @override
+  Future<void> check(ProviderConfig provider, {bool isTrial = false}) async {
+    checks.add(provider.id);
+    if (checkError case final error?) throw error;
+  }
 
   @override
   Future<SignIn> startSignIn(ProviderConfig provider) async => SignIn(

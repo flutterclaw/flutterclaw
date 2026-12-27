@@ -1,0 +1,46 @@
+/// A script that a shell would reject, or that is too tangled to be judged.
+final class ShellSyntaxException implements Exception {
+  const ShellSyntaxException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'ShellSyntaxException: $message';
+}
+
+/// One simple command as the shell would run it, quotes removed.
+base class ShellCall {
+  ShellCall({
+    required this.words,
+    required this.redirects,
+    this.input,
+    this.pipedFrom,
+  });
+
+  /// Program and arguments. Text the parser cannot know, such as the value of a
+  /// variable, is [unknownText]; the home directory is [homeText].
+  final List<String> words;
+  final List<ShellRedirect> redirects;
+
+  /// Text given with `<<` or `<<<`.
+  final String? input;
+
+  /// The command whose output this one reads.
+  final ShellCall? pipedFrom;
+}
+
+final class ShellRedirect {
+  const ShellRedirect(this.operator, this.target);
+
+  /// Such as `>`, `>>`, `<` or `&>`.
+  final String operator;
+  final String target;
+
+  bool get isWrite => operator.contains('>');
+}
+
+/// Stands for a value that is only known when the command runs.
+const String unknownText = '\uE000';
+
+/// Stands for the home directory, however it was written.
+const String homeText = '\uE001';

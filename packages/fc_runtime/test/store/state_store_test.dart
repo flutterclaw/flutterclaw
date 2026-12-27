@@ -4,8 +4,10 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/store/message_store.dart';
+import 'package:fc_runtime/src/store/schema.dart';
 import 'package:fc_runtime/src/store/state_store.dart';
 import 'package:fc_runtime/src/store/stored_replay.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 final DateTime _t0 = DateTime.utc(2027, 1, 4, 9);
@@ -123,22 +125,22 @@ void main() {
       for (var i = 0; i < 5; i++) {
         newSession('s$i', at: i);
       }
-      final first = store.sessions.list(const SessionQuery(limit: 2));
+      final first = store.search.sessions(const SessionQuery(limit: 2));
       expect([for (final s in first.sessions) s.id], ['s4', 's3']);
       expect(first.total, 5);
       // A chat that was already listed moves to the top meanwhile.
       say('s3', 'user', 'hello', at: 100);
-      final second = store.sessions.list(
+      final second = store.search.sessions(
         SessionQuery(limit: 2, cursor: first.nextCursor),
       );
       expect([for (final s in second.sessions) s.id], ['s2', 's1']);
-      final third = store.sessions.list(
+      final third = store.search.sessions(
         SessionQuery(limit: 2, cursor: second.nextCursor),
       );
       expect([for (final s in third.sessions) s.id], ['s0']);
       expect(third.nextCursor, isNull);
       expect(
-        () => store.sessions.list(const SessionQuery(cursor: 'garbage')),
+        () => store.search.sessions(const SessionQuery(cursor: 'garbage')),
         refuses(RefusalReason.invalidParams),
       );
     });
@@ -150,7 +152,7 @@ void main() {
       newSession('child', source: SessionSource.subagent, parentId: 'app');
       store.sessions.update('cron', {'archived': 1});
       List<String> ids(SessionQuery query) =>
-          [for (final s in store.sessions.list(query).sessions) s.id]..sort();
+          [for (final s in store.search.sessions(query).sessions) s.id]..sort();
       expect(ids(const SessionQuery()), ['app']);
       expect(ids(const SessionQuery(archived: null)), ['app', 'cron']);
       expect(ids(const SessionQuery(archived: true)), ['cron']);
@@ -180,7 +182,7 @@ void main() {
       expect(store.sessions.find('old')!.endReason, 'reset');
       expect(
         [
-          for (final s in store.sessions.list(const SessionQuery()).sessions)
+          for (final s in store.search.sessions(const SessionQuery()).sessions)
             s.id,
         ],
         ['new'],
@@ -195,7 +197,7 @@ void main() {
       say('sub', 'user', 'forget me');
       expect(store.sessions.delete('a'), ['a', 'sub']);
       expect(store.sessions.find('branch')!.parentId, isNull);
-      expect(store.messages.search('forget'), isEmpty);
+      expect(store.search.messages('forget'), isEmpty);
     });
 
     test('a branch of a subagent is a chat of its own', () {
@@ -204,7 +206,7 @@ void main() {
       store.sessions.fork('sub', newId: 'branch', now: _at(1));
       expect(store.sessions.require('branch').source, SessionSource.app);
       expect(
-        store.sessions.list(const SessionQuery()).sessions.map((s) => s.id),
+        store.search.sessions(const SessionQuery()).sessions.map((s) => s.id),
         ['branch', 'a'],
       );
       expect(store.sessions.delete('a'), ['a', 'sub']);
@@ -481,7 +483,7 @@ void main() {
       );
       expect(store.sessions.find('a')!.messageCount, 2);
       expect(store.sessions.find('a')!.preview, 'm1');
-      expect(store.messages.search('m4'), isEmpty);
+      expect(store.search.messages('m4'), isEmpty);
     });
 
     test('a branch copies up to a message and nothing after it', () {
@@ -503,20 +505,20 @@ void main() {
     test('ignores accents and case, and completes the last word', () {
       newSession('a', title: 'Vacaciones');
       say('a', 'user', 'Reservé el camión a Mendoza');
-      String only(String q) => store.messages.search(q).single.snippet;
+      String only(String q) => store.search.messages(q).single.snippet;
       expect(only('CAMION'), 'Reservé el >>>camión<<< a Mendoza');
       expect(only('mendo'), contains('>>>Mendoza<<<'));
       expect(only('reserve mendoza'), contains('>>>Reservé<<<'));
-      expect(store.messages.search('camion bariloche'), isEmpty);
-      expect(store.sessions.searchTitles('vacac').single.id, 'a');
-      expect(store.sessions.list(const SessionQuery(text: 'vacac')).total, 1);
+      expect(store.search.messages('camion bariloche'), isEmpty);
+      expect(store.search.titles('vacac').single.id, 'a');
+      expect(store.search.sessions(const SessionQuery(text: 'vacac')).total, 1);
     });
 
     test('finds text written without spaces', () {
       newSession('zh');
       say('zh', 'user', '明天下午三点提醒我开会');
       expect(
-        store.messages.search('提醒我').single.snippet,
+        store.search.messages('提醒我').single.snippet,
         contains('>>>提醒我<<<'),
       );
     });
@@ -525,13 +527,13 @@ void main() {
       newSession('a');
       say('a', 'user', 'C++ and "quotes" AND (parentheses) * 100%');
       for (final query in ['"', '*', 'AND', '(', 'c++', '100%', "'; --", ' ']) {
-        expect(() => store.messages.search(query), returnsNormally);
+        expect(() => store.search.messages(query), returnsNormally);
         expect(
-          () => store.sessions.list(SessionQuery(text: query)),
+          () => store.search.sessions(SessionQuery(text: query)),
           returnsNormally,
         );
       }
-      expect(store.messages.search('c++'), hasLength(1));
+      expect(store.search.messages('c++'), hasLength(1));
     });
 
     test('hides machinery and gives one hit per session', () {
@@ -547,17 +549,17 @@ void main() {
           at: _at(3),
         ),
       );
-      expect(store.messages.search('needle'), hasLength(1));
-      expect(store.messages.search('needle', sessionId: 'a'), hasLength(2));
-      expect(store.messages.search('secret'), isEmpty);
+      expect(store.search.messages('needle'), hasLength(1));
+      expect(store.search.messages('needle', sessionId: 'a'), hasLength(2));
+      expect(store.search.messages('secret'), isEmpty);
     });
 
     test('follows edits', () {
       newSession('a');
       final id = say('a', 'assistant', 'the first draft');
       store.messages.reveal(id, text: 'the final version', apiText: 'final');
-      expect(store.messages.search('draft'), isEmpty);
-      expect(store.messages.search('final'), hasLength(1));
+      expect(store.search.messages('draft'), isEmpty);
+      expect(store.search.messages('final'), hasLength(1));
     });
   });
 
@@ -826,8 +828,65 @@ void main() {
       final aside = StateStore.setAside(home.path);
       expect(File(aside).readAsStringSync(), startsWith('not a database'));
       final opened = StateStore.open(home.path);
-      expect(opened.sessions.list(const SessionQuery()).total, 0);
+      expect(opened.search.sessions(const SessionQuery()).total, 0);
       opened.close();
+    });
+
+    test('a database of the first version keeps routines and '
+        'permissions', () {
+      final old = sqlite3.open('${home.path}/state.db');
+      for (final statement in migrations.first) {
+        old.execute(statement);
+      }
+      old
+        ..execute('PRAGMA user_version = 1')
+        ..execute(
+          'INSERT INTO cron_jobs (id, profile_name, name, prompt, schedule, '
+          "created_at) VALUES ('job', 'default', 'News', 'Look', "
+          "'{\"kind\":\"interval\",\"minutes\":60}', 1000)",
+        )
+        ..execute(
+          'INSERT INTO cron_runs (id, job_id, request_id, scheduled_for, '
+          "status) VALUES ('run', 'job', 'r', 1000, 'ok')",
+        )
+        ..execute(
+          'INSERT INTO approval_rules (id, profile_name, tool_name, scope, '
+          "label, created_at) VALUES ('rule', 'default', 'post', 'board', "
+          "'Notes', 1000)",
+        )
+        ..close();
+
+      final opened = StateStore.open(home.path);
+      addTearDown(opened.close);
+      final job = opened.cron.find('job')!;
+      expect(job.lastChange, isNull);
+      expect(job.unreadCount, 0);
+      expect(opened.cron.runs('job').single.isUnread, isFalse);
+      final rule = opened.rules.all().single;
+      expect(rule.routineId, isNull);
+      expect(rule.label, 'Notes');
+      bool allows({String? jobId}) => opened.rules.allows(
+        agentId: 'default',
+        toolName: 'post',
+        scope: 'board',
+        jobId: jobId,
+        now: _t0,
+      );
+      expect(allows(), isTrue);
+      expect(allows(jobId: 'job'), isTrue);
+
+      // The same answer twice is one rule, as before.
+      opened.rules.add(
+        ApprovalRule(
+          id: 'again',
+          agentId: 'default',
+          toolName: 'post',
+          scope: 'board',
+          label: 'Notes',
+          createdAt: _t0,
+        ),
+      );
+      expect(opened.rules.all(), hasLength(1));
     });
 
     test('a search index that lost its texts is no reason to give up the '
@@ -898,11 +957,11 @@ void main() {
         return fastest;
       }
 
-      final list = time(() => opened.sessions.list(const SessionQuery()));
+      final list = time(() => opened.search.sessions(const SessionQuery()));
       final page = time(
         () => opened.messages.page('s7', const MessageQuery(limit: 50)),
       );
-      final search = time(() => opened.messages.search('topic 41'));
+      final search = time(() => opened.search.messages('topic 41'));
       // Generous limits: they catch a missing index, not a slow machine.
       expect(list, lessThan(const Duration(milliseconds: 15)));
       expect(page, lessThan(const Duration(milliseconds: 15)));

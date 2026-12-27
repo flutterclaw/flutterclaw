@@ -6,29 +6,38 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import '../api/gwa_harness.dart';
+import '../api/api_harness.dart';
 
 void main() {
   late Api api;
-  late FakeTool battery;
-  late FakeTool contacts;
+  late FakeHost host;
 
   setUp(() async {
-    api = await Api.start();
-    battery = FakeTool(
-      'battery_status',
-      toolset: 'device',
-      handler: (_, _) async => const ToolResult(text: '80 percent'),
+    // Whatever toolsets the platform has: they are its own choice.
+    HostTool tool(String name, String toolset, ToolRisk risk) => HostTool(
+      descriptor: ToolDescriptor(
+        name: name,
+        description: 'Test tool $name.',
+        parameters: const {'type': 'object', 'properties': <String, Object?>{}},
+        toolset: toolset,
+        risk: risk,
+      ),
     );
-    contacts = FakeTool(
-      'contacts_search',
-      toolset: 'pim',
-      risk: ToolRisk.readPrivate,
+    host = FakeHost(
+      tools: [
+        tool('contacts_search', 'people', ToolRisk.readPrivate),
+        tool('battery_status', 'gadgets', ToolRisk.read),
+      ],
     );
-    api.phone.runtime.tools
-      ..register(battery)
-      ..register(contacts);
+    host.tools.handler = (_) async => const ToolResult(text: '80 percent');
+    api = await Api.start(host: host);
+    api.phone.runtime.tools.register(FakeTool('other', toolset: 'gadgets'));
   });
+
+  Iterable<String> ran(String name) => [
+    for (final call in host.tools.calls)
+      if (call.name == name) name,
+  ];
 
   const meta = {
     'io.modelcontextprotocol/protocolVersion': '2026-07-28',
@@ -109,7 +118,7 @@ void main() {
       ],
       'isError': false,
     });
-    expect(battery.calls, hasLength(1));
+    expect(ran('battery_status'), hasLength(1));
   });
 
   test('a call can be answered as an event stream', () async {
@@ -182,7 +191,7 @@ void main() {
       ),
       (400, -32020),
     );
-    expect(battery.calls, isEmpty);
+    expect(ran('battery_status'), isEmpty);
   });
 
   test('a peer is offered and allowed only what is harmless', () async {
@@ -196,7 +205,7 @@ void main() {
       key: api.peerKey,
     );
     expect(call.json.object('error')!.integer('code'), -32602);
-    expect(contacts.calls, isEmpty);
+    expect(ran('contacts_search'), isEmpty);
   });
 
   test('a private tool waits for the owner', () async {
@@ -204,7 +213,7 @@ void main() {
     await api.phone.until(
       () => api.phone.runtime.interactions.open().isNotEmpty,
     );
-    expect(contacts.calls, isEmpty);
+    expect(ran('contacts_search'), isEmpty);
     final prompt = api.phone.runtime.interactions.open().single;
     await api.phone.runtime.interactions.approve(
       prompt.id,
@@ -213,7 +222,7 @@ void main() {
     );
     final reply = await pending;
     expect(reply.json.object('result')!.flag('isError'), isFalse);
-    expect(contacts.calls, hasLength(1));
+    expect(ran('contacts_search'), hasLength(1));
   });
 
   test('a cancelled call ends without running', () async {
@@ -234,7 +243,7 @@ void main() {
       reply.json.object('error') ?? reply.json.object('result'),
       isNotNull,
     );
-    expect(contacts.calls, isEmpty);
+    expect(ran('contacts_search'), isEmpty);
     await api.phone.until(() => api.phone.runtime.interactions.open().isEmpty);
   });
 
@@ -245,17 +254,11 @@ void main() {
       name: 'p.png',
       mimeType: 'image/png',
     );
-    runtime.tools.register(
-      FakeTool(
-        'take_photo',
-        toolset: 'device',
-        handler: (_, _) async => ToolResult(
-          text: 'Saved to ${runtime.agents.defaultAgent.workspace}/p.png',
-          media: [MediaPart(mimeType: 'image/png', blob: picture.blob)],
-        ),
-      ),
+    host.tools.handler = (_) async => ToolResult(
+      text: 'Saved to ${runtime.agents.defaultAgent.workspace}/p.png',
+      media: [MediaPart(mimeType: 'image/png', blob: picture.blob)],
     );
-    final reply = await send(request('tools/call', {'name': 'take_photo'}));
+    final reply = await send(request('tools/call', {'name': 'battery_status'}));
     final content = reply.json.object('result')!.objects('content');
     // No path of the phone goes out.
     expect(content.first.str('text'), 'Saved to p.png');
@@ -296,7 +299,7 @@ void main() {
     );
     expect((await api.get('/mcp')).status, 405);
     expect((await api.send('DELETE', '/mcp')).status, 405);
-    expect(battery.calls, isEmpty);
+    expect(ran('battery_status'), isEmpty);
   });
 
   test('the client of this app can use it', () async {
@@ -333,6 +336,6 @@ void main() {
           other.runtime.prompts.find(admission.id)!.status ==
           AdmissionStatus.terminal,
     );
-    expect(battery.calls, hasLength(1));
+    expect(ran('battery_status'), hasLength(1));
   });
 }

@@ -103,36 +103,48 @@ final class ComposeTool extends PhoneTool {
     final (:action, :to, :subject, :body) = _letterOf(request.arguments);
     final names = await withNames(request, to);
     final whom = to.map(plainAddress).toSet().sorted();
-    final shown = to.map((address) => oneLineOf(address, 320)).join(', ');
-    Always always(String doing) =>
-        (scope: '$action ${whom.join(' ')}', label: '$doing $shown');
-    const nothingSent = 'The app of the phone opens, and you send it or not.';
+    final say = request.say;
+    final shown = say.list(to.map((address) => oneLineOf(address, 320)));
+    Always always(String label) =>
+        (scope: '$action ${whom.join(' ')}', label: label);
+    final nothingSent = say(
+      'The app of the phone opens, and you send it or not.',
+    );
     return switch (action) {
       'call' => card(
-        'Call a number',
+        say,
+        say('Call a number'),
         operation: action,
-        explanation: 'The phone app opens with this number.',
+        explanation: say('The phone app opens with this number.'),
         recipients: names,
-        always: always('calling'),
+        always: always(say('calling {who}', {'who': shown})),
       ),
       'email' => card(
-        'Prepare an e-mail',
+        say,
+        say('Prepare an e-mail'),
         operation: action,
         explanation: nothingSent,
         recipients: names,
-        lines: [detail('Subject', subject)],
-        body: ('Text', body),
+        lines: [
+          detail(
+            say,
+            subject,
+            (text) => say('Subject: {text}', {'text': text}),
+          ),
+        ],
+        body: body,
         canBeUndone: true,
-        always: always('preparing e-mails to'),
+        always: always(say('preparing e-mails to {who}', {'who': shown})),
       ),
       _ => card(
-        'Prepare a text message',
+        say,
+        say('Prepare a text message'),
         operation: action,
         explanation: nothingSent,
         recipients: names,
-        body: ('Text', body),
+        body: body,
         canBeUndone: true,
-        always: always('preparing text messages to'),
+        always: always(say('preparing text messages to {who}', {'who': shown})),
       ),
     };
   }

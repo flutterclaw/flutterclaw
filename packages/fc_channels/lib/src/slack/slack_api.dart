@@ -72,8 +72,23 @@ final class SlackError implements Exception {
 
   /// What a failure to connect or to verify means for the channel.
   ChannelProblem toProblem() => needsOwner
-      ? ChannelProblem.needsOwner(message)
-      : ChannelProblem.passing(message, retryAfter: retryAfter);
+      ? ChannelProblem.needsOwner(message, fault: _fault)
+      : ChannelProblem.passing(
+          message,
+          fault: isRateLimited ? ChannelFault.rateLimited : ChannelFault.other,
+          retryAfter: retryAfter,
+        );
+
+  ChannelFault get _fault => switch (code) {
+    'invalid_auth' ||
+    'not_authed' ||
+    'token_revoked' ||
+    'token_expired' ||
+    'account_inactive' ||
+    'not_allowed_token_type' => ChannelFault.tokenRejected,
+    'missing_scope' || 'no_permission' => ChannelFault.scopesMissing,
+    _ => ChannelFault.refused,
+  };
 
   @override
   String toString() => 'SlackError: $code';

@@ -4,7 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:test/test.dart';
 
-import '../support/gwh_lab.dart';
+import '../support/hermes_lab.dart';
 
 /// The smallest picture there is.
 const String _pixel =

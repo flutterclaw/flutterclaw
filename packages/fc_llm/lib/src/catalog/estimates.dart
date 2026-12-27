@@ -30,6 +30,12 @@ const int _hosted = 128000;
 /// models were trained for.
 const int localWindow = 32768;
 
+/// What [trained] says about the window a local server loads. It is only a
+/// limit: the server loads less where memory is short, and may cut longer
+/// requests without a word.
+int? windowIfTrainedFor(int? trained) =>
+    trained != null && trained <= localWindow ? trained : null;
+
 /// A cautious description of a model nobody knows.
 ModelInfo estimateModel(ModelRef ref, {required bool isLocal}) {
   final name = ref.model.toLowerCase();

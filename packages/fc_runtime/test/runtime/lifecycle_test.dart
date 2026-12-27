@@ -156,6 +156,7 @@ void main() {
       Directory(phone.home).listSync().map((entry) => entry.path),
       contains(contains('state.db.damaged-')),
     );
+    expect(next.data.state.damagedCopy, isNotNull);
     await next.close();
     await (await openAt(phone.home)).close();
   });

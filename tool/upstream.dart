@@ -176,7 +176,7 @@ Future<void> _renewFixtures(Map<String, Object?> pin, _Clone clone) async {
     fixtures.forGateway,
   );
   renew(
-    'packages/fc_gateway/test/hermes/catalog/contract_gwr.json',
+    'packages/fc_gateway/test/hermes/catalog/contract.json',
     fixtures.forCatalog,
   );
 }

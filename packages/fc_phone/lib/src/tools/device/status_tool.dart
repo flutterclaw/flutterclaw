@@ -53,7 +53,7 @@ final class PhoneStatusTool extends PhoneTool {
       'memory': _space(state.memoryFree, state.memoryTotal),
       if (state.isMemoryLow) 'memory_low': true,
       if (state.upSince case final up?) 'up_since': request.zone.text(up),
-    }, summary: 'Phone status');
+    });
   }
 
   static String? _space(int? free, int? total) {
@@ -68,9 +68,13 @@ final class PhoneStatusTool extends PhoneTool {
   }
 
   @override
-  Future<ToolActionSummary> describe(ToolRequest request) async => card(
-    'Check this phone',
-    explanation: 'It sees battery, network, storage, model and system.',
-    always: (scope: 'read', label: 'checking this phone'),
-  );
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final say = request.say;
+    return card(
+      say,
+      say('Check this phone'),
+      explanation: say('It sees battery, network, storage, model and system.'),
+      always: (scope: 'read', label: say('checking this phone')),
+    );
+  }
 }

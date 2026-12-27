@@ -65,8 +65,9 @@ JsonMap _facts(ApprovalPrompt prompt) {
   };
 }
 
-/// How the runtime ends a change that was too long to show whole.
-final RegExp _wasCut = RegExp(r'(\n… [^\n]* not shown|… \([^\n]*\))$');
+/// How the runtime ends a change that was too long to show whole, in any
+/// language. Every line of a change itself begins with another character.
+final RegExp _wasCut = RegExp(r'(\n… [^\n]*|… \([^\n]*\))$');
 
 /// Only for what is sent or prepared for somebody. Hermes knows a deletion as
 /// one in an account of a service, which would be the wrong words for an event

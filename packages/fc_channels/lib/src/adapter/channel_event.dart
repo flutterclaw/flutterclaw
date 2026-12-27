@@ -84,6 +84,19 @@ final class QuotedMessage {
   final bool isOurs;
 }
 
+/// Something the sender passed on without having written it, such as a
+/// forwarded message.
+@immutable
+final class ForwardedMessage {
+  const ForwardedMessage({this.text = '', this.authorName});
+
+  /// Empty when it held only files, which are among the files of the message.
+  final String text;
+
+  /// Null when the service does not say who wrote it.
+  final String? authorName;
+}
+
 /// Something that arrived on a channel.
 ///
 /// Strangers can write to a bot, so nothing in here is trusted. Adapters report
@@ -118,6 +131,7 @@ final class MessageReceived extends ChannelEvent {
     this.text = '',
     this.files = const [],
     this.quoted,
+    this.forwarded = const [],
     this.isForUs = true,
     this.albumId,
   });
@@ -125,12 +139,28 @@ final class MessageReceived extends ChannelEvent {
   /// To reply to it, when that differs from [id].
   final String? messageId;
 
-  /// Plain text or Markdown, without the mention of the bot that made
+  /// What the sender wrote, never what others did: that is in [quoted] and
+  /// [forwarded]. Plain text or Markdown, without the mention of the bot that made
   /// [isForUs] true. A command starts with a slash, also when the channel has a
   /// form of its own for them.
   final String text;
   final List<IncomingFile> files;
   final QuotedMessage? quoted;
+  final List<ForwardedMessage> forwarded;
+
+  /// [text] and [forwarded] together, for people.
+  String get shownText => [
+    if (text.trim().isNotEmpty) text,
+    for (final ForwardedMessage(:text, :authorName) in forwarded)
+      [
+        // A name can hold anything; it must not end the line or the bracket.
+        if (authorName?.replaceAll(RegExp(r'[\[\]\s]+'), ' ') case final name?)
+          '[Forwarded from $name]'
+        else
+          '[Forwarded message]',
+        if (text.trim().isNotEmpty) text,
+      ].join('\n'),
+  ].join('\n');
 
   /// Whether the message addresses the bot: a direct chat, a mention, a reply to
   /// one of its messages, or a command.

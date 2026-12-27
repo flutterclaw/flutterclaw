@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import '../model/model_info.dart';
@@ -7,6 +8,7 @@ import '../provider/profile.dart';
 import '../provider/provider.dart';
 import 'discovery_parser.dart';
 import 'estimates.dart';
+import 'kept_models.dart';
 import 'model_snapshot.g.dart';
 import 'model_table.dart';
 
@@ -14,11 +16,15 @@ import 'model_table.dart';
 /// about a server, the provider's own list, the refreshed public catalog, and
 /// the snapshot in the app.
 final class ModelRegistry implements ModelCatalog {
-  ModelRegistry(this._providers, {ModelTable? bundled})
-    : _bundled = bundled ?? ModelTable(modelSnapshot);
+  /// [ownModels] is a file that keeps the lists of servers of one's own, which
+  /// no catalog knows, between starts of the app.
+  ModelRegistry(this._providers, {ModelTable? bundled, File? ownModels})
+    : _bundled = bundled ?? ModelTable(modelSnapshot),
+      _kept = KeptModels(ownModels);
 
   final ProviderDirectory _providers;
   final ModelTable _bundled;
+  final KeptModels _kept;
   ModelTable _refreshed = ModelTable.empty;
 
   /// By provider id and host, because the user may point a provider at another
@@ -64,6 +70,9 @@ final class ModelRegistry implements ModelCatalog {
       });
     final sorted = {for (final id in ids) id: models[id]!};
     _discovered[(provider.id, provider.host)] = sorted;
+    if (provider.isCustom || provider.isLocal) {
+      _kept.write(provider, sorted.values);
+    }
     return modelsOf(provider.id);
   }
 
@@ -72,7 +81,7 @@ final class ModelRegistry implements ModelCatalog {
     final config = _providers.provider(ref.provider);
     final kind = _kindOf(ref.provider, config);
     final info =
-        _discovered[(ref.provider, config?.host ?? '')]?[ref.model] ??
+        _listOf(config)?[ref.model] ??
         _described(kind, ref, isLocal: config?.isLocal ?? false);
     return _withUserWindow(info, config);
   }
@@ -80,7 +89,7 @@ final class ModelRegistry implements ModelCatalog {
   @override
   List<ModelInfo> modelsOf(String provider) {
     final config = _providers.provider(provider);
-    final discovered = _discovered[(provider, config?.host ?? '')];
+    final discovered = _listOf(config);
     final models =
         discovered?.values ??
         [
@@ -92,6 +101,12 @@ final class ModelRegistry implements ModelCatalog {
         if (model.supportsTools) _withUserWindow(model, config),
     ];
   }
+
+  /// What the provider said, now or before the app was started.
+  Map<String, ModelInfo>? _listOf(ProviderConfig? config) => config == null
+      ? null
+      : _discovered[(config.id, config.host)] ??
+            (config.isCustom || config.isLocal ? _kept.read(config) : null);
 
   String _kindOf(String provider, ProviderConfig? config) => config != null
       ? profileOf(config).id

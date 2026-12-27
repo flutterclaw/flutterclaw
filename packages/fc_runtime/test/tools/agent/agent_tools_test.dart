@@ -561,6 +561,18 @@ void main() {
   group('send_message', () {
     setUp(() => fixture.kernel.channels = SilentChannels());
 
+    test('names the messengers in use and no others', () {
+      ToolDescriptor descriptor() => fixture.tools
+          .toolsOf('default')
+          .firstWhere((view) => view.descriptor.name == 'send_message')
+          .descriptor;
+      final names = fixture.kernel.channels!.channels.map((view) => view.name);
+      expect(descriptor().description, contains('(${names.join(', ')})'));
+      expect(identical(descriptor(), descriptor()), isTrue);
+      fixture.kernel.channels = null;
+      expect(descriptor().description, isNot(contains('(')));
+    });
+
     test('is not offered without a channel', () async {
       fixture.kernel.channels = null;
       final result = await call('send_message', {

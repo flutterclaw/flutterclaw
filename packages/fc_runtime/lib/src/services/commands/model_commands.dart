@@ -1,18 +1,18 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
 import '../../api/agent.dart';
 import '../../api/catalog.dart';
 import '../../api/session.dart';
-import '../shared/text.dart';
 import 'slash_command.dart';
 
 /// Commands about the model and what it may do.
-const List<SlashCommand> modelCommands = [
+List<SlashCommand> modelCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'model',
-      description: 'Show or change the model of this conversation',
-      arguments: '[model | reset] [--global]',
+      description: say('Show or change the model of this chat'),
+      arguments: say('[model | reset] [--global]'),
       category: 'Configuration',
     ),
     _model,
@@ -20,7 +20,7 @@ const List<SlashCommand> modelCommands = [
   SlashCommand(
     CommandInfo(
       name: 'reasoning',
-      description: 'Show or change how much the model thinks',
+      description: say('Show or change how much the model thinks'),
       arguments: '[none | minimal | low | medium | high | xhigh | max | reset]',
       category: 'Configuration',
       aliases: ['think'],
@@ -30,7 +30,9 @@ const List<SlashCommand> modelCommands = [
   SlashCommand(
     CommandInfo(
       name: 'approvals',
-      description: 'Show or change who approves risky actions',
+      description: say(
+        'Show or change when the agent asks before risky actions',
+      ),
       arguments: '[manual | smart | off]',
       category: 'Configuration',
       needsOwner: true,
@@ -40,8 +42,9 @@ const List<SlashCommand> modelCommands = [
   SlashCommand(
     CommandInfo(
       name: 'yolo',
-      description:
-          'Turn questions before risky actions of this agent off or on',
+      description: say(
+        'Turn off or on that the agent asks before risky actions',
+      ),
       category: 'Configuration',
       needsOwner: true,
     ),
@@ -62,14 +65,18 @@ Future<CommandOutcome> _model(CommandCall call) async {
   words.remove('--session');
   if (words.isEmpty) return _models(call);
   if (words.length > 1) {
-    return commandError('A model name has no spaces. Use /model to see them.');
+    return commandError(
+      call.say('The name of a model has no spaces. Use /model to see them.'),
+    );
   }
   if (isGlobal) {
     if (call.refusalUnlessOwner case final refusal?) return refusal;
   }
   if (const {'reset', 'default'}.contains(words.single.toLowerCase())) {
     await call.mutate(const ChangeModel(null));
-    return CommandReply('Back to ${call.kernel.models.modelOf(call.agent)}.');
+    return CommandReply(
+      modelLine(call, call.kernel.models.modelOf(call.agent)),
+    );
   }
   final available = await _available(call);
   final (ref, problem) = _find(call, words.single, available);
@@ -77,7 +84,9 @@ Future<CommandOutcome> _model(CommandCall call) async {
   if (isGlobal) await call.kernel.models.setDefault(ref);
   await call.mutate(ChangeModel(ref));
   return CommandReply(
-    isGlobal ? 'Default model: $ref' : 'Model of this conversation: $ref',
+    isGlobal
+        ? call.say('Default model: {model}', {'model': ref})
+        : call.say('Model of this chat: {model}', {'model': ref}),
   );
 }
 
@@ -86,16 +95,22 @@ Future<CommandOutcome> _models(CommandCall call) async {
   const shown = 40;
   return CommandReply(
     [
-      'Model: ${modelOf(call) ?? 'none'}',
+      modelLine(call, modelOf(call)),
       if (available.isNotEmpty) '',
       for (final model in available.take(shown)) '$model',
       if (available.length > shown)
-        'and ${available.length - shown} more; the app has the full list.',
+        call.say('And {count} more. The app has the whole list.', {
+          'count': available.length - shown,
+        }),
       '',
-      'Change it with /model <name>.',
+      call.say('Change it with /model <name>.'),
     ].join('\n'),
   );
 }
+
+String modelLine(CommandCall call, ModelRef? model) => model == null
+    ? call.say('No model is chosen.')
+    : call.say('Model: {model}', {'model': model});
 
 Future<List<ModelRef>> _available(CommandCall call) async {
   final models = <ModelRef>[];
@@ -145,19 +160,23 @@ Future<List<ModelRef>> _available(CommandCall call) async {
   return (
     null,
     similar.isEmpty
-        ? 'There is no model "$name". Use /model to see them.'
-        : 'Which one? ${similar.take(10).join(', ')}',
+        ? call.say('There is no model “{name}”. Use /model to see them.', {
+            'name': name,
+          })
+        : call.say('Which one? {names}', {
+            'names': similar.take(10).join(', '),
+          }),
   );
 }
 
 Future<CommandOutcome> _reasoning(CommandCall call) async {
   final verb = call.verb;
   if (verb.isEmpty) {
-    return CommandReply('Reasoning: ${effortOf(call)?.name ?? 'default'}');
+    return CommandReply(effortLine(call, effortOf(call)));
   }
   if (verb == 'reset' || verb == 'default') {
     await call.mutate(const ChangeEffort(null));
-    return const CommandReply('Reasoning: default');
+    return CommandReply(effortLine(call, null));
   }
   // OpenClaw knows only on and off.
   final effort = switch (verb) {
@@ -167,7 +186,9 @@ Future<CommandOutcome> _reasoning(CommandCall call) async {
   };
   if (effort == null) {
     return commandError(
-      'Use one of ${ReasoningEffort.values.map((e) => e.name).join(', ')}.',
+      call.say('Use one of these: {names}', {
+        'names': ReasoningEffort.values.map((e) => e.name).join(', '),
+      }),
     );
   }
   await call.mutate(ChangeEffort(effort));
@@ -177,23 +198,28 @@ Future<CommandOutcome> _reasoning(CommandCall call) async {
       : call.kernel.models.info(model).efforts;
   return CommandReply(
     efforts.isEmpty || efforts.contains(effort)
-        ? 'Reasoning: ${effort.name}'
-        : 'Reasoning: ${effort.name}. $model uses the nearest level it has.',
+        ? effortLine(call, effort)
+        : [
+            effortLine(call, effort),
+            call.say('{model} uses the nearest level it has.', {
+              'model': model!,
+            }),
+          ].join('\n'),
   );
 }
 
-const Map<ApprovalMode, String> _approvalText = {
-  ApprovalMode.manual: 'asks you before risky actions',
-  ApprovalMode.smart:
-      'lets a second model approve harmless actions and asks you about the '
-      'rest',
-  ApprovalMode.off: 'does not ask before risky actions',
-};
+String effortLine(CommandCall call, ReasoningEffort? effort) => effort == null
+    ? call.say('Reasoning: as the model does it by default')
+    : call.say('Reasoning: {level}', {'level': effort.name});
 
 Future<CommandOutcome> _approvals(CommandCall call) async {
-  if (call.verb.isEmpty) return _approvalReply(call.agent);
+  if (call.verb.isEmpty) return _approvalReply(call, call.agent);
   final mode = ApprovalMode.values.asNameMap()[call.verb];
-  if (mode == null) return commandError('Use manual, smart or off.');
+  if (mode == null) {
+    return commandError(
+      call.say('Use one of these: {names}', {'names': 'manual, smart, off'}),
+    );
+  }
   return _setApprovals(call, mode);
 }
 
@@ -212,20 +238,39 @@ Future<CommandOutcome> _setApprovals(
   CommandCall call,
   ApprovalMode mode,
 ) async => _approvalReply(
+  call,
   await call.kernel.agents.save(call.agent.copyWith(approvalMode: mode)),
 );
 
-CommandReply _approvalReply(AgentProfile agent) => CommandReply(
-  '${agent.name} ${_approvalText[agent.approvalMode]} '
-  '(${agent.approvalMode.name}).',
-);
+CommandReply _approvalReply(CommandCall call, AgentProfile agent) {
+  final name = {'name': agent.name};
+  return CommandReply(switch (agent.approvalMode) {
+    ApprovalMode.manual => call.say(
+      '{name} asks you before risky actions (manual).',
+      name,
+    ),
+    ApprovalMode.smart => call.say(
+      '{name} lets a second model allow harmless actions, and asks you about '
+      'the rest (smart).',
+      name,
+    ),
+    ApprovalMode.off => call.say(
+      '{name} does not ask before risky actions (off).',
+      name,
+    ),
+  });
+}
 
-/// Used tokens and their share of the window, as in `12,300 of 200,000 (6%)`.
+/// Used tokens and their share of the window, as in
+/// `Context: 12,300 of 200,000 (6%)`.
 String contextLine(CommandCall call) {
   final used = call.session.contextTokens;
   final model = modelOf(call);
-  if (model == null) return grouped(used);
+  if (model == null) return call.say('Context: {used}', {'used': used});
   final window = call.kernel.models.info(model).contextWindow;
-  return '${grouped(used)} of ${grouped(window)} '
-      '(${(used * 100 / window).round()}%)';
+  return call.say('Context: {used} of {all} ({percent}%)', {
+    'used': used,
+    'all': window,
+    'percent': (used * 100 / window).round(),
+  });
 }

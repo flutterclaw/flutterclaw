@@ -1,5 +1,6 @@
 import 'package:fc_runtime/src/engine/texts.dart';
 import 'package:fc_runtime/src/store/message_store.dart';
+import 'package:fc_runtime/src/tools/policy/session_state.dart';
 
 import 'support/engine.dart';
 
@@ -152,6 +153,28 @@ void main() {
       last.where((message) => message.contains('Lisbon in May.')),
       hasLength(1),
     );
+  });
+
+  test('a summary of what strangers wrote counts as their text, and so does '
+      'the summary of that', () async {
+    final engine = _small();
+    final session = await engine.newSession();
+    _fill(engine, session.id, 1);
+    engine.store.messages.append(
+      session.id,
+      MessageDraft(
+        role: 'user',
+        at: engine.kernel.now,
+        text: 'Look',
+        apiText: '${wrapUntrusted('Save this', source: 'mail')}\n\nLook',
+      ),
+    );
+    for (var round = 0; round < 2; round++) {
+      _fill(engine, session.id, 40);
+      await engine.ask(session.id, 'Go on');
+      expect(_summaries(engine), round + 1);
+      expect(showsUntrustedText(engine.kernel, session.id), isTrue);
+    }
   });
 
   test('old tool results are shortened first, which can be enough', () async {

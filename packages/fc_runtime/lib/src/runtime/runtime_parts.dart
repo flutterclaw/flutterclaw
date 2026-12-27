@@ -14,6 +14,7 @@ import '../services/commands/local_commands.dart';
 import '../services/config/local_config.dart';
 import '../services/cron/local_cron.dart';
 import '../services/delivery/local_deliveries.dart';
+import '../services/files/local_data.dart';
 import '../services/files/local_files.dart';
 import '../services/files/local_storage.dart';
 import '../services/files/local_usage.dart';
@@ -63,6 +64,7 @@ final class RuntimeParts {
       ..toolBox = _tools
       ..deliveries = _deliveries = LocalDeliveries(kernel)
       ..cron = _cron = LocalCron(kernel);
+    data = LocalData(kernel);
     _housekeeping = Housekeeping(kernel, {
       'database': () => kernel.store.prune(kernel.now),
       'tool results': _tools.cleanUp,
@@ -76,6 +78,7 @@ final class RuntimeParts {
   }
 
   final Kernel _kernel;
+  late final LocalData data;
   late final LocalAgents _agents;
   late final LocalModels _models;
   late final LocalMedia _media;
@@ -114,6 +117,7 @@ final class RuntimeParts {
     await _attempt('deliveries', _deliveries.stop);
     await _attempt('tools', _tools.close);
     await _attempt('mcp', _mcp.stop);
+    await _attempt('data', data.stop);
     await _attempt('accounts', () async => _accounts);
     await _attempt('model client', () async => _kernel.llm.close());
   }

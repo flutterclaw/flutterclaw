@@ -54,6 +54,7 @@ final class ToolRequest {
     required this.zone,
     required this.media,
     required this.askedBy,
+    this.say = const Phrases(),
   });
 
   final Phone phone;
@@ -65,6 +66,9 @@ final class ToolRequest {
 
   /// The agent that asks, as the user knows it.
   final String askedBy;
+
+  /// The language of the user, for [PhoneTool.describe].
+  final Phrases say;
 
   CancelToken get cancel => context.cancel;
 

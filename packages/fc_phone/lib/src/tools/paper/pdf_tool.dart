@@ -71,12 +71,20 @@ final class PdfTool extends PhoneTool {
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
+    final say = request.say;
     return card(
-      'Read a PDF file',
-      explanation: 'It reads a file of its workspace.',
+      say,
+      say('Read a PDF file'),
+      explanation: say('It reads a file of its workspace.'),
       files: [args.require('path')],
-      lines: [detail('Pages', args.text('pages', max: 200))],
-      always: (scope: 'read', label: 'reading PDF files of its workspace'),
+      lines: [
+        detail(
+          say,
+          args.text('pages', max: 200),
+          (text) => say('Pages: {text}', {'text': text}),
+        ),
+      ],
+      always: (scope: 'read', label: say('reading PDF files of its workspace')),
     );
   }
 
@@ -119,7 +127,7 @@ final class PdfTool extends PhoneTool {
               'pictures.',
         ?_rest(pages, read, offset: isWhole ? 0 : end),
       ].join('\n\n'),
-      summary: 'Read ${_count(parts.length)}',
+      summary: request.say('Pages read: {count}', {'count': parts.length}),
     );
   }
 
@@ -166,7 +174,7 @@ final class PdfTool extends PhoneTool {
         ?_rest(pages, shown.length),
       ].join('\n'),
       media: media,
-      summary: 'Looked at ${_count(shown.length)}',
+      summary: request.say('Pages looked at: {count}', {'count': shown.length}),
     );
   }
 

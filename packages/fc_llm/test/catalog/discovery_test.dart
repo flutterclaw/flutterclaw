@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:test/test.dart';
@@ -93,6 +95,10 @@ void main() {
     server.fallback = (request) => request.uri.path == '/api/ps'
         // Added to Ollama later than the others.
         ? const Reply(status: 404)
+        : request.uri.path == '/api/version'
+        ? Reply.json({'version': '0.9.0'})
+        : request.uri.path == '/v1/models'
+        ? Reply.json({'object': 'list', 'data': null})
         : request.uri.path == '/api/tags'
         ? Reply.json({
             'models': [
@@ -138,6 +144,12 @@ void main() {
       List<JsonMap> running = const [],
     }) {
       server.fallback = (request) => switch (request.uri.path) {
+        '/v1/models' => Reply.json({
+          'data': [
+            for (final name in names) {'id': name},
+          ],
+        }),
+        '/api/version' => Reply.json({'version': '0.9.0'}),
         '/api/tags' => Reply.json({
           'models': [
             for (final name in names) {'name': name},
@@ -184,6 +196,187 @@ void main() {
       final (_, models) = await discover(provider());
       expect(models.map((m) => m.ref.model), contains('qwen3:8b'));
     });
+  });
+
+  group('an own server that was added by its address', () {
+    ProviderConfig provider([String path = '/v1']) => providerAt(
+      server.url.replace(path: path),
+      id: 'den',
+      isCustom: true,
+      isLocal: true,
+    );
+
+    /// Answers [replies] by path, and like LM Studio to everything else.
+    void play(Map<String, JsonMap> replies) => server.fallback = (request) =>
+        Reply.json(
+          replies[request.uri.path] ?? const {'error': 'Unexpected endpoint'},
+        );
+
+    const list = {
+      'data': [
+        {'id': 'qwen3:8b'},
+        {'id': 'den/other'},
+      ],
+    };
+
+    test('is recognized as Ollama, also behind a path', () async {
+      play({
+        '/box/v1/models': list,
+        '/box/api/version': {'version': '0.9.0'},
+        '/box/api/tags': {
+          'models': [
+            {'name': 'qwen3:8b'},
+          ],
+        },
+        '/box/api/show': {
+          'capabilities': ['completion', 'tools', 'vision'],
+          'parameters': 'num_ctx 65536',
+        },
+      });
+      final (_, models) = await discover(provider('/box/v1'));
+      expect(models.single.contextWindow, 65536);
+      expect(models.single.isEstimate, isFalse);
+      expect(models.single.inputs, {'text', 'image'});
+    });
+
+    test('is recognized as LM Studio', () async {
+      play({
+        '/v1/models': list,
+        '/api/v1/models': {
+          'models': [
+            {
+              'type': 'llm',
+              'key': 'qwen3:8b',
+              'loaded_instances': [
+                {
+                  'config': {'context_length': 12000},
+                },
+              ],
+              'max_context_length': 131072,
+              'capabilities': {'vision': true, 'trained_for_tool_use': true},
+            },
+            {
+              'type': 'llm',
+              'key': 'den/other',
+              'loaded_instances': <Object?>[],
+              'max_context_length': 131072,
+            },
+          ],
+        },
+      });
+      final (_, models) = await discover(provider());
+      final [loaded, other] = models;
+      expect(loaded.contextWindow, 12000);
+      expect(loaded.inputs, {'text', 'image'});
+      expect(other.isEstimate, isTrue);
+      expect(other.contextWindow, 32768);
+      expect(other.inputs, {'text'});
+    });
+
+    test('is recognized as an older LM Studio', () async {
+      play({
+        '/v1/models': list,
+        '/api/v0/models': {
+          'data': [
+            {
+              'id': 'qwen3:8b',
+              'type': 'vlm',
+              'max_context_length': 131072,
+              'loaded_context_length': 9000,
+            },
+            {
+              'id': 'den/other',
+              'type': 'embeddings',
+              'max_context_length': 512,
+            },
+          ],
+        },
+      });
+      final (_, models) = await discover(provider());
+      expect(models.single.contextWindow, 9000);
+      expect(models.single.inputs, {'text', 'image'});
+    });
+
+    test('is recognized as llama.cpp', () async {
+      play({
+        '/v1/models': {
+          'data': [
+            {
+              'id': 'some.gguf',
+              'meta': {'n_ctx_train': 131072},
+            },
+          ],
+        },
+        '/props': {
+          'default_generation_settings': {'n_ctx': 10240},
+          'modalities': {'vision': true},
+        },
+      });
+      final (_, models) = await discover(provider());
+      expect(models.single.contextWindow, 10240);
+      expect(models.single.inputs, {'text', 'image'});
+    });
+
+    test('is used as it is when it is something else', () async {
+      server.fallback = (request) => request.uri.path == '/v1/models'
+          ? Reply.json(list)
+          : const Reply(status: 404);
+      final (_, models) = await discover(provider());
+      expect(models, hasLength(2));
+      expect(models.every((model) => model.isEstimate), isTrue);
+    });
+
+    test(
+      'is still known after a restart, but not at another address',
+      () async {
+        play({
+          '/v1/models': list,
+          '/api/v0/models': {
+            'data': [
+              {
+                'id': 'qwen3:8b',
+                'type': 'vlm',
+                'max_context_length': 131072,
+                'loaded_context_length': 9000,
+              },
+            ],
+          },
+        });
+        final directory = Directory.systemTemp.createTempSync('own_models');
+        addTearDown(() => directory.deleteSync(recursive: true));
+        Harness start(ProviderConfig provider) {
+          final h = Harness(
+            providers: [provider],
+            cacheDirectory: directory.path,
+          );
+          addTearDown(h.close);
+          return h;
+        }
+
+        final here = provider();
+        await start(here).router.discoverModels(here);
+        server.fallback = (_) => const Reply(status: 500);
+
+        final catalog = start(here).router.catalog;
+        expect(catalog.modelsOf('den'), hasLength(2));
+        final known = catalog.info(const ModelRef('den', 'qwen3:8b'));
+        expect(known.contextWindow, 9000);
+        expect(known.inputs, {'text', 'image'});
+        expect(known.isEstimate, isFalse);
+        expect(
+          catalog.info(const ModelRef('den', 'den/other')).isEstimate,
+          isTrue,
+        );
+
+        final moved = providerAt(
+          Uri.parse('http://192.168.1.9:1234/v1'),
+          id: 'den',
+          isCustom: true,
+          isLocal: true,
+        );
+        expect(start(moved).router.catalog.modelsOf('den'), isEmpty);
+      },
+    );
   });
 
   test('a server at home loads less than a data center', () {

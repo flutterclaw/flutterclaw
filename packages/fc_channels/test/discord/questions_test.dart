@@ -87,23 +87,30 @@ void main() {
           problem(
             needsOwner: true,
             message: contains('/developers/applications/2000/bot'),
-          ),
+            fault: ChannelFault.messageContentIntent,
+          ).having((it) => it.details, 'details', [endsWith('/2000/bot')]),
         ),
       );
     });
 
     test('tells a bad token from a bad network', () async {
       discord.rest = (_) => const Answer({'message': '401'}, status: 401);
-      await expectLater(verify(), throwsA(problem(needsOwner: true)));
+      await expectLater(
+        verify(),
+        throwsA(problem(needsOwner: true, fault: ChannelFault.tokenRejected)),
+      );
 
       await discord.server.close(force: true);
-      await expectLater(verify(), throwsA(problem(needsOwner: false)));
+      await expectLater(
+        verify(),
+        throwsA(problem(needsOwner: false, fault: ChannelFault.unreachable)),
+      );
     });
 
     test('asks for a token', () async {
       await expectLater(
         const DiscordChannel().verify(setupWith(const {}), CancelToken()),
-        throwsA(problem(needsOwner: true)),
+        throwsA(problem(needsOwner: true, fault: ChannelFault.incomplete)),
       );
     });
   });

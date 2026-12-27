@@ -12,7 +12,9 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiChat,
     auth: const [AuthMethod.browser, AuthMethod.apiKey],
     keyUrl: Uri.parse('https://openrouter.ai/keys'),
+    billingUrl: Uri.parse('https://openrouter.ai/settings/credits'),
     keyHint: 'sk-or-…',
+    isFreeToTry: true,
     defaultModel: 'z-ai/glm-5.3',
   ),
   ProviderInfo(
@@ -23,6 +25,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiChat,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://portal.nousresearch.com/'),
+    billingUrl: Uri.parse('https://portal.nousresearch.com/billing'),
     defaultModel: 'z-ai/glm-5.3',
   ),
   ProviderInfo(
@@ -32,6 +35,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     baseUrl: Uri.parse('https://api.openai.com/v1'),
     wire: WireFormat.openAiResponses,
     auth: const [AuthMethod.browser],
+    billingUrl: Uri.parse('https://chatgpt.com/settings/usage'),
     defaultModel: 'gpt-6.2-sol',
   ),
   ProviderInfo(
@@ -42,6 +46,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.anthropicMessages,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://platform.claude.com/settings/keys'),
+    billingUrl: Uri.parse('https://platform.claude.com/settings/billing'),
     keyHint: 'sk-ant-…',
     defaultModel: 'claude-sonnet-5-6',
   ),
@@ -53,6 +58,9 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiResponses,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://platform.openai.com/api-keys'),
+    billingUrl: Uri.parse(
+      'https://platform.openai.com/settings/organization/billing',
+    ),
     keyHint: 'sk-…',
     defaultModel: 'gpt-6.2-sol',
   ),
@@ -64,7 +72,9 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.gemini,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://aistudio.google.com/apikey'),
+    billingUrl: Uri.parse('https://aistudio.google.com/app/billing'),
     keyHint: 'AIza…',
+    isFreeToTry: true,
     defaultModel: 'gemini-3.8-flash',
   ),
   ProviderInfo(
@@ -75,6 +85,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiResponses,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://console.x.ai/'),
+    billingUrl: Uri.parse('https://console.x.ai/team/default/billing'),
     keyHint: 'xai-…',
     defaultModel: 'grok-4.7',
   ),
@@ -86,6 +97,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiChat,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://platform.deepseek.com/api_keys'),
+    billingUrl: Uri.parse('https://platform.deepseek.com/top_up'),
     keyHint: 'sk-…',
     defaultModel: 'deepseek-flash',
   ),
@@ -97,7 +109,9 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiChat,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://console.groq.com/keys'),
+    billingUrl: Uri.parse('https://console.groq.com/settings/billing'),
     keyHint: 'gsk_…',
+    isFreeToTry: true,
     defaultModel: 'openai/gpt-oss-120b',
   ),
   ProviderInfo(
@@ -108,6 +122,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiChat,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://console.mistral.ai/api-keys'),
+    billingUrl: Uri.parse('https://admin.mistral.ai/organization/billing'),
     defaultModel: 'mistral-large-4',
   ),
   ProviderInfo(
@@ -118,6 +133,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiChat,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://ollama.com/settings/keys'),
+    billingUrl: Uri.parse('https://ollama.com/settings'),
     defaultModel: 'deepseek-v4.1-flash',
   ),
   ProviderInfo(
@@ -128,6 +144,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.bedrock,
     auth: const [AuthMethod.apiKey, AuthMethod.awsKeys],
     keyUrl: Uri.parse('https://console.aws.amazon.com/bedrock/'),
+    billingUrl: Uri.parse('https://console.aws.amazon.com/billing/'),
     defaultModel: 'global.anthropic.claude-sonnet-5-6',
   ),
   ProviderInfo(

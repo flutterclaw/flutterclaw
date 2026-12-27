@@ -236,6 +236,11 @@ final class SessionMutations {
       events.add(
         () => _kernel.host.notifier.dismiss(replyNoticeId(session.id)),
       );
+      if (_store.cron.markSessionRead(session.id)) {
+        events.add(
+          () => _kernel.changed(Catalog.cron, agentId: session.agentId),
+        );
+      }
     }
     if (columns.isEmpty) {
       return _receipt(session, change, status: MutationStatus.noop);

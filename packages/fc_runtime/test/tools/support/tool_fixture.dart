@@ -263,6 +263,7 @@ final class ToolFixture {
         turnId: options.turnId,
         callId: id,
         principal: options.by,
+        say: kernel.say,
         workspace: workspace,
         cancel: options.cancel ?? CancelToken.never,
         onProgress: options.onProgress,

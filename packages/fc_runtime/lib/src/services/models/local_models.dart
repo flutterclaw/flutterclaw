@@ -32,7 +32,12 @@ final class LocalModels
   final CredentialVault _vault;
 
   /// Providers of sign-ins that wait for the browser.
-  final Map<String, ProviderConfig> _logins = {};
+  final Map<String, _Login> _logins = {};
+
+  /// The user's own servers that were asked for their models since the start.
+  /// Unlike those of a company, their models change whenever the user installs
+  /// one.
+  final Set<String> _asked = {};
 
   /// Providers that are being disconnected right now.
   final Set<String> _leaving = {};
@@ -94,6 +99,7 @@ final class LocalModels
       isCustom: config.isCustom,
       accountLabel: account?.label,
       keyUrl: info?.keyUrl,
+      billingUrl: info?.billingUrl,
       problem: problem == null
           ? null
           : LlmException(
@@ -102,8 +108,24 @@ final class LocalModels
               provider: id,
             ),
       modelCount: _kernel.llm.catalog.modelsOf(id).length,
+      summary: info?.summary,
+      keyHint: info?.keyHint,
+      isLocal: config.isLocal,
+      isFreeToTry: info?.isFreeToTry ?? false,
+      isSignedIn: account?.isSignIn ?? false,
+      signedInAs: account == null || !account.isSignIn
+          ? null
+          : _nameIn(account.label),
+      keyEnd: account?.keyEnd,
     );
   }
+
+  /// Some providers do not say whose account it is; the label is then a word of
+  /// the app.
+  static String? _nameIn(String label) =>
+      const {'ChatGPT', 'OpenRouter', 'Signed in'}.contains(label)
+      ? null
+      : label;
 
   @override
   ModelRef? get defaultModel =>
@@ -151,8 +173,13 @@ final class LocalModels
     bool refresh = false,
   }) async {
     final known = _kernel.llm.catalog.modelsOf(providerId);
-    if (!refresh && known.isNotEmpty) return known;
     final config = _settings.find(providerId);
+    final isOwn = config != null && (config.isLocal || config.isCustom);
+    if (!refresh &&
+        known.isNotEmpty &&
+        (!isOwn || _asked.contains(providerId))) {
+      return known;
+    }
     if (config == null) {
       if (refresh || _settings.known(providerId) == null) {
         _requireAdded(providerId);
@@ -161,6 +188,7 @@ final class LocalModels
     }
     try {
       final models = await _kernel.llm.discoverModels(config);
+      _asked.add(providerId);
       _changed();
       return models;
     } on LlmException catch (error) {
@@ -200,11 +228,11 @@ final class LocalModels
       throw invalid('api_key', 'A key has no spaces or special characters.');
     }
     final needsKey = !authOf(info, config).contains(ProviderAuth.none);
-    if (key.isEmpty && needsKey) {
-      // Changing only the name keeps the account; another address does not,
-      // because a key belongs to the server it was saved for.
-      final stored = await credentialsFor(config);
-      if (stored.isEmpty) throw invalid('api_key', 'A key is needed.');
+    if (key.isEmpty) {
+      if (needsKey && (await credentialsFor(config)).isEmpty) {
+        throw invalid('api_key', 'A key is needed.');
+      }
+      await _kernel.llm.check(config, isTrial: true);
       return _adopt(config, address: address, name: name);
     }
     final verified = await _kernel.llm.verify(
@@ -219,12 +247,24 @@ final class LocalModels
         secret: key,
       ),
     );
-    return _adopt(
-      config,
-      address: address,
-      name: name,
-      credential: key.isEmpty ? null : verified,
-    );
+    return _adopt(config, address: address, name: name, credential: verified);
+  }
+
+  @override
+  Future<ProviderView> check(String providerId) async {
+    _requireAdded(providerId);
+    final config = _settings.find(providerId)!;
+    final auth = authOf(_settings.known(providerId), config);
+    if (!auth.contains(ProviderAuth.none) &&
+        (await credentialsFor(config)).isEmpty) {
+      throw notFound('provider', 'Nothing is stored for "$providerId".');
+    }
+    try {
+      await _kernel.llm.check(config);
+    } finally {
+      _changed();
+    }
+    return _view(providerId)!;
   }
 
   /// Stores an account that was checked and turns the provider on.
@@ -261,6 +301,7 @@ final class LocalModels
       },
     });
     _kernel.llm.resetHealth(id);
+    _asked.remove(id);
     if (defaultModel == null) await _chooseDefault(id);
     _changed();
     return _view(id)!;
@@ -288,7 +329,7 @@ final class LocalModels
       throw invalid('provider', '${config.name} is connected with a key.');
     }
     final signIn = await _kernel.llm.startSignIn(config);
-    _logins[signIn.id] = config;
+    _logins[signIn.id] = _Login(config);
     return ProviderLogin(
       id: signIn.id,
       providerId: providerId,
@@ -301,17 +342,20 @@ final class LocalModels
 
   @override
   Future<ProviderView> finishLogin(String loginId, {Uri? redirect}) async {
-    final config = _logins[loginId];
-    if (config == null) throw _noLogin;
+    final login = _logins[loginId];
+    if (login == null) throw _noLogin;
     final Credential credential;
     try {
       credential = await _kernel.llm.finishSignIn(loginId, redirect: redirect);
     } on LlmException {
-      _logins.remove(loginId);
+      // After an address that was not the right one, the login goes on.
+      if (redirect == null) _logins.remove(loginId);
       rethrow;
     }
-    if (_logins.remove(loginId) == null) throw _noLogin;
-    return _adopt(config, credential: credential);
+    if (_logins.remove(loginId) == null && login.account == null) {
+      throw _noLogin;
+    }
+    return login.account ??= _adopt(login.config, credential: credential);
   }
 
   static final _noLogin = notFound(
@@ -368,9 +412,8 @@ final class LocalModels
   Future<void> refreshAccounts() async {
     var hasChanged = false;
     for (final id in _settings.addedIds) {
-      final before = _vault.hints(id).length;
       try {
-        await _vault.read(id);
+        hasChanged |= await _vault.refreshHints(id);
       } on Exception catch (error) {
         // Locked after a restart of the phone. The hints stay as they are.
         _log.warning(
@@ -378,7 +421,6 @@ final class LocalModels
           '${error.runtimeType}',
         );
       }
-      hasChanged |= before != _vault.hints(id).length;
     }
     if (hasChanged) _changed();
   }
@@ -401,4 +443,15 @@ final class LocalModels
   }
 
   void _changed() => _kernel.changedForAll(Catalog.models);
+}
+
+/// A sign-in that waits for the browser.
+final class _Login {
+  _Login(this.config);
+
+  final ProviderConfig config;
+
+  /// Set when the user is through. Two may wait for it: one for the browser,
+  /// one with the address the user copied.
+  Future<ProviderView>? account;
 }

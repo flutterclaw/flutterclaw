@@ -73,6 +73,7 @@ final class DiscordAdapter implements ChannelAdapter {
     if (_context.api.token.isEmpty) {
       throw const ChannelProblem.needsOwner(
         'Enter the bot token in the Discord settings.',
+        fault: ChannelFault.incomplete,
       );
     }
     _context.budget.restore(link.recall(discordIdentifyKey));
@@ -145,12 +146,22 @@ final class DiscordAdapter implements ChannelAdapter {
         'bot',
       ], cancel: cancel);
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing('Discord is unreachable: ${error.reason}');
+      throw ChannelProblem.passing(
+        'Discord is unreachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
+      );
     } on DiscordRateLimited catch (error) {
-      throw ChannelProblem.passing('$error', retryAfter: error.retryAfter);
+      throw ChannelProblem.passing(
+        '$error',
+        fault: ChannelFault.rateLimited,
+        retryAfter: error.retryAfter,
+      );
     }
     if (reply.status == 401) {
-      throw const ChannelProblem.needsOwner(discordTokenProblem);
+      throw const ChannelProblem.needsOwner(
+        discordTokenProblem,
+        fault: ChannelFault.tokenRejected,
+      );
     }
     final url = Uri.tryParse(reply.json.str('url') ?? '');
     if (!reply.isOk || url == null || !url.hasScheme) {

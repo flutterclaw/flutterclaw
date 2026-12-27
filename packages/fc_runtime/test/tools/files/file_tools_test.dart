@@ -38,7 +38,7 @@ void main() {
       final all = await call('read_file', {'path': 'a.txt'});
       expect(all.text, startsWith('1|line 1\n2|line 2'));
       expect(all.text, endsWith('50|line 50'));
-      expect(all.summary, 'a.txt (50 lines)');
+      expect(all.summary, 'a.txt, lines: 50');
       final part = await call('read_file', {
         'path': 'a.txt',
         'offset': 10,

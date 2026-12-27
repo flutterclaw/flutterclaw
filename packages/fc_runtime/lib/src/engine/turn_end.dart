@@ -26,11 +26,15 @@ String describeStop(StopReason reason) => switch (reason) {
 
 /// The row that tells the user why a turn has no answer, with what the app needs
 /// for its "Continue" action. The model never reads it.
+///
+/// What is stored outlives a change of the language, so [text] is for developers.
+/// `storedTrouble` says it to people.
 MessageDraft failureNote(
   Kernel kernel, {
   required String failure,
   required String text,
   required String turnId,
+  StopReason? cause,
   LlmException? error,
 }) => MessageDraft(
   role: 'assistant',
@@ -40,6 +44,7 @@ MessageDraft failureNote(
   displayData: {
     'failure': failure,
     'can_continue': true,
+    'cause': ?cause?.name,
     'provider': ?error?.provider,
     'model': ?error?.model,
     'status': ?error?.status,
@@ -91,10 +96,6 @@ int? storePartial(
 /// Ends a turn: stores how, and then tells everybody.
 final class TurnEnd {
   TurnEnd(this._turn);
-
-  static const String _apology =
-      'Something went wrong and I could not answer. Please try again in a '
-      'moment.';
 
   final Turn _turn;
 
@@ -169,6 +170,7 @@ final class TurnEnd {
             _kernel,
             failure: 'interrupted',
             text: describeStop(reason),
+            cause: reason,
             turnId: turn.turnId,
           ),
         );
@@ -204,7 +206,13 @@ final class TurnEnd {
       // A person who wrote on a channel would otherwise wait for ever. The
       // reason is only for the owner, who finds it in the app.
       if (turn.by.surface == Surface.directMessage && !turn.prompt.isHidden) {
-        _deliver(_apology, const []);
+        _deliver(
+          _kernel.say(
+            'Something went wrong and I could not answer. Try again in a '
+            'moment.',
+          ),
+          const [],
+        );
       }
       return id;
     });

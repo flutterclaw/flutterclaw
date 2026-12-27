@@ -153,7 +153,7 @@ final class LocalSessions implements SessionService {
   }
 
   @override
-  SessionPage list(SessionQuery query) => _kernel.store.sessions.list(query);
+  SessionPage list(SessionQuery query) => _kernel.store.search.sessions(query);
 
   @override
   List<SessionRecord> get active {
@@ -187,7 +187,7 @@ final class LocalSessions implements SessionService {
     if (text.trim().isEmpty) return const [];
     final wanted = limit + offset;
     final titles = [
-      for (final session in _kernel.store.sessions.searchTitles(
+      for (final session in _kernel.store.search.titles(
         text,
         agentId: agentId,
         limit: wanted,
@@ -198,7 +198,7 @@ final class LocalSessions implements SessionService {
     final known = {for (final hit in titles) hit.session.id};
     return [
       ...titles,
-      for (final hit in _kernel.store.messages.search(
+      for (final hit in _kernel.store.search.messages(
         text,
         agentId: agentId,
         sources: sources,

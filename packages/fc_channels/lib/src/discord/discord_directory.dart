@@ -81,9 +81,16 @@ final class DiscordDirectory {
       if (reply.status < 500) return null;
       throw ChannelProblem.passing('Discord answered HTTP ${reply.status}');
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing('Discord is unreachable: ${error.reason}');
+      throw ChannelProblem.passing(
+        'Discord is unreachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
+      );
     } on DiscordRateLimited catch (error) {
-      throw ChannelProblem.passing('$error', retryAfter: error.retryAfter);
+      throw ChannelProblem.passing(
+        '$error',
+        fault: ChannelFault.rateLimited,
+        retryAfter: error.retryAfter,
+      );
     }
   }
 

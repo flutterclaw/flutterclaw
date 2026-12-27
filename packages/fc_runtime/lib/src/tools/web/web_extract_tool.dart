@@ -49,11 +49,12 @@ final class WebExtractTool extends Tool implements NamesTargets {
   };
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.strings('urls').join('\n'),
-    explanation: 'Reads web pages.',
-    facts: ActionFacts(site: _siteOf(arguments.strings('urls'))),
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.strings('urls').join('\n'),
+        explanation: say('Reads web pages.'),
+        facts: ActionFacts(site: _siteOf(arguments.strings('urls'))),
+      );
 
   /// Null when there are several.
   static String? _siteOf(List<String> urls) =>
@@ -91,8 +92,10 @@ final class WebExtractTool extends Tool implements NamesTargets {
       isError: pages.every((page) => page.isError),
       summary: urls.length == 1
           ? pages.single.summary
-          : '${pages.where((page) => !page.isError).length} of ${urls.length} '
-                'pages',
+          : context.say('{read} of {count} pages', {
+              'read': pages.where((page) => !page.isError).length,
+              'count': urls.length,
+            }),
       wasExecuted: pages.any((page) => page.wasExecuted),
     );
   }

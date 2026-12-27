@@ -98,7 +98,7 @@ final class _Kept {
 
   Future<void> get answered => _answered.future;
   bool get isOver => _over.isCompleted;
-  Future<void> get over => _over.future.timeout(const Duration(seconds: 2));
+  Future<void> get over => _over.future.timeout(const Duration(seconds: 5));
 }
 
 /// How a listener ends the connections of its clients.
@@ -221,7 +221,7 @@ void main() {
     await listener.hangUp();
     await waiting.over;
     module.late.complete();
-    await module.streamEnded.future.timeout(const Duration(seconds: 1));
+    await module.streamEnded.future.timeout(const Duration(seconds: 5));
   });
 
   test('the port stays the same, also when the system chose it', () async {

@@ -46,10 +46,11 @@ final class LoopbackListener {
   /// The URL the browser was sent back to.
   Future<Uri> get redirect => _redirect.future;
 
-  bool _isOurs(HttpRequest request) {
-    if (request.method != 'GET' || request.uri.path != path) return false;
+  /// Whether [address] is one this sign-in handed out, whatever its host.
+  bool isOurs(Uri address) {
+    if (!constantTimeEquals(address.path, path)) return false;
     try {
-      final state = request.uri.queryParameters['state'] ?? '';
+      final state = address.queryParameters['state'] ?? '';
       return _state == null || constantTimeEquals(state, _state);
     } on FormatException {
       return false; // Not valid UTF-8.
@@ -58,9 +59,9 @@ final class LoopbackListener {
 
   Future<void> _answer(HttpRequest request) async {
     final response = request.response;
-    final isOurs = _isOurs(request);
-    response.statusCode = isOurs ? HttpStatus.ok : HttpStatus.notFound;
-    if (isOurs) {
+    final isAnswer = request.method == 'GET' && isOurs(request.uri);
+    response.statusCode = isAnswer ? HttpStatus.ok : HttpStatus.notFound;
+    if (isAnswer) {
       response.headers.contentType = ContentType.html;
       // The address holds a one-time code.
       response.headers.set('referrer-policy', 'no-referrer');
@@ -71,9 +72,12 @@ final class LoopbackListener {
     } on IOException {
       // The browser left early; its request is all that matters.
     }
-    if (isOurs && !_redirect.isCompleted) {
-      _redirect.complete(request.requestedUri);
-    }
+    if (isAnswer) take(request.requestedUri);
+  }
+
+  /// Counts [address] as the one the browser came back with.
+  void take(Uri address) {
+    if (!_redirect.isCompleted) _redirect.complete(address);
   }
 
   Future<void> close() => _server.close(force: true);

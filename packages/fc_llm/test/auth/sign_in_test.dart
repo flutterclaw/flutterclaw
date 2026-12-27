@@ -128,6 +128,32 @@ void main() {
       expect(auth.seen, isEmpty);
     });
 
+    test('a pasted address ends the wait for the browser', () async {
+      auth.replies.add(Reply.json(const {'key': 'sk-or-new'}));
+      final h = harness(provider);
+      final signIn = await h.router.startSignIn(provider);
+      final waiting = h.router.finishSignIn(signIn.id);
+      final callback = Uri.parse(signIn.url.queryParameters['callback_url']!);
+      for (final wrong in [
+        callback, // Before the user agreed.
+        callback.replace(path: '/', queryParameters: {'code': 'c1'}),
+        signIn.url,
+      ]) {
+        await expectLater(
+          h.router.finishSignIn(signIn.id, redirect: wrong),
+          failsWith(LlmFailure.auth),
+        );
+      }
+      final pasted = await h.router.finishSignIn(
+        signIn.id,
+        redirect: callback.replace(queryParameters: {'code': 'c1'}),
+      );
+      expect(pasted.secret, 'sk-or-new');
+      expect((await waiting).id, pasted.id);
+      // The code works once.
+      expect(auth.seen, hasLength(1));
+    });
+
     test('can be cancelled', () async {
       final h = harness(provider);
       final signIn = await h.router.startSignIn(provider);

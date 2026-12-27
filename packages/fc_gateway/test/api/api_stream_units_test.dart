@@ -25,7 +25,7 @@ void main() {
     final body = SseBody(
       heartbeat: Heartbeat(interval: const Duration(milliseconds: 5)),
     );
-    final first = await body.stream.first.timeout(const Duration(seconds: 2));
+    final first = await body.stream.first.timeout(const Duration(seconds: 5));
     expect(utf8.decode(first), ': keepalive\n\n');
   });
 

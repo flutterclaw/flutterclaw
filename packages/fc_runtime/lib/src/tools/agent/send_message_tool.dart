@@ -24,46 +24,66 @@ final class SendMessageTool extends Tool
 
   final Kernel _kernel;
 
+  ({String messengers, ToolDescriptor descriptor})? _described;
+
+  /// Names the messengers in use, because the agent would offer others.
   @override
-  final ToolDescriptor descriptor = ToolDescriptor(
-    name: 'send_message',
-    description:
-        'Send a message to somebody on a connected channel such as Telegram or '
-        "WhatsApp. Do not use it to answer in the current conversation. 'list' "
-        'shows the channels and chats.',
-    parameters: schema({
-      'action': oneOf(const ['send', 'list'], 'What to do.', fallback: 'send'),
-      'target': text(
-        "Who gets it: 'telegram:12345', 'telegram:Ana', or only the channel "
-        'when it has one chat.',
-      ),
-      'message': text('The text, as Markdown.'),
-      'files': list(
-        text(),
-        'Files of the workspace to attach.',
-        max: _maxFiles,
-      ),
-    }),
-    toolset: 'messaging',
-    risk: ToolRisk.outbound,
-    surfaces: const {
-      Surface.app,
-      Surface.client,
-      Surface.directMessage,
-      Surface.scheduled,
-    },
-  );
+  ToolDescriptor get descriptor {
+    final inUse = _inUse;
+    final messengers = inUse.map((channel) => channel.name).join(', ');
+    final known = _described;
+    if (known != null && known.messengers == messengers) {
+      return known.descriptor;
+    }
+    final example = inUse.firstOrNull?.id ?? 'telegram';
+    final descriptor = ToolDescriptor(
+      name: 'send_message',
+      description:
+          'Send a message to somebody on a connected messenger'
+          '${messengers.isEmpty ? '' : ' ($messengers)'}. Do not use it to '
+          "answer in the current conversation. 'list' shows the messengers and "
+          'chats.',
+      parameters: schema({
+        'action': oneOf(
+          const ['send', 'list'],
+          'What to do.',
+          fallback: 'send',
+        ),
+        'target': text(
+          "Who gets it: '$example:<chat id>', '$example:Ana', or only "
+          "'$example' when it has one chat.",
+        ),
+        'message': text('The text, as Markdown.'),
+        'files': list(
+          text(),
+          'Files of the workspace to attach.',
+          max: _maxFiles,
+        ),
+      }),
+      toolset: 'messaging',
+      risk: ToolRisk.outbound,
+      surfaces: const {
+        Surface.app,
+        Surface.client,
+        Surface.directMessage,
+        Surface.scheduled,
+      },
+    );
+    _described = (messengers: messengers, descriptor: descriptor);
+    return descriptor;
+  }
+
+  List<ChannelView> get _inUse => [
+    for (final channel in _kernel.channels?.channels ?? const <ChannelView>[])
+      if (channel.isConfigured && channel.isEnabled) channel,
+  ];
 
   @override
   bool isAvailable(Principal principal) => absenceReason == null;
 
   @override
-  String? get absenceReason {
-    final channels = _kernel.channels?.channels ?? const <ChannelView>[];
-    return channels.any((channel) => channel.isConfigured && channel.isEnabled)
-        ? null
-        : 'No messaging channel is set up.';
-  }
+  String? get absenceReason =>
+      _inUse.isEmpty ? 'No messaging channel is set up.' : null;
 
   @override
   ToolRisk riskOf(JsonMap arguments) =>
@@ -75,7 +95,7 @@ final class SendMessageTool extends Tool
   };
 
   @override
-  ToolActionSummary describe(JsonMap arguments) {
+  ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final target = arguments.str('target') ?? '';
     KnownChat? chat;
     try {
@@ -87,14 +107,17 @@ final class SendMessageTool extends Tool
     final name = chat?.label ?? oneLine(target, 200);
     // The files come first, because the message can have any lines.
     final content = [
-      if (files.isNotEmpty) 'Files: ${oneLine(files.join(', '), 1000)}',
-      middleCut(arguments.str('message') ?? '', 6000),
+      if (files.isNotEmpty)
+        say('Files: {names}', {'names': oneLine(files.join(', '), 1000)}),
+      middleCut(arguments.str('message') ?? '', 6000, say: say),
     ].join('\n');
     return ToolActionSummary(
-      action: 'To: $name\n$content',
-      explanation: 'Sends a message to somebody.',
+      action: '${say('To: {name}', {'name': name})}\n$content',
+      explanation: say('Sends a message to somebody.'),
       scope: chat?.address,
-      scopeLabel: chat == null ? null : 'messages to $name',
+      scopeLabel: chat == null
+          ? null
+          : say('messages to {name}', {'name': name}),
       facts: ActionFacts(
         operation: arguments.str('action') ?? 'send',
         content: content,
@@ -141,7 +164,7 @@ final class SendMessageTool extends Tool
         _ => 'The message to ${chat.name} is on its way. Do not send it again.',
       },
       isError: delivery.status == DeliveryStatus.failed,
-      summary: 'Message to ${chat.name}',
+      summary: context.say('Message to {name}', {'name': chat.name}),
       data: {'delivery_id': delivery.id, 'target': chat.address},
     );
   }
@@ -156,7 +179,7 @@ final class SendMessageTool extends Tool
         for (final chat in chats)
           '- ${chat.address}: ${oneLine(chat.name, 80)}',
       ].join('\n'),
-      summary: 'Chats',
+      summary: context.say('Looked at the chats'),
     );
   }
 

@@ -162,6 +162,92 @@ void main() {
       expect(f.agents.all, hasLength(1));
     });
 
+    test('leaves nothing that names it to the next agent of that id', () async {
+      final agent = await f.agents.create(const AgentDraft(name: 'Temp'));
+      final id = agent.id;
+      await f.config.patch({
+        'mcp_servers': {
+          'only': {
+            'url': 'https://a.test/mcp',
+            'agents': [id],
+          },
+          'both': {
+            'url': 'https://b.test/mcp',
+            'agents': [id, 'default'],
+          },
+          'all': {'url': 'https://c.test/mcp'},
+        },
+        'channels': {
+          'telegram': {
+            'enabled': true,
+            'agent': id,
+            'groups': {
+              '-1': {'agent': 'default', 'enabled': true},
+            },
+          },
+          'discord': {
+            'enabled': true,
+            'groups': {
+              '7': {'agent': id, 'enabled': true},
+              '8': {'enabled': true},
+            },
+          },
+          'signal': {'enabled': true},
+        },
+      });
+      f.kernel.store.rules.add(
+        ApprovalRule(
+          id: 'rule',
+          agentId: id,
+          toolName: 'terminal',
+          scope: 'git status',
+          label: 'git status',
+          createdAt: f.clock.now(),
+        ),
+      );
+      final storage = f.kernel.storage;
+      storage
+        ..write(agentKey(id, 'notes'), 'x')
+        ..write(agentKey('$id-2', 'notes'), 'y')
+        ..write(
+          'jobs.proc_0123456789ab',
+          '{"agent": "$id", "started_at": "2027-01-01T00:00:00Z"}',
+        );
+
+      await f.agents.delete(id);
+      final config = f.config.snapshot.values;
+      expect(config['mcp_servers'], {
+        'only': {'url': 'https://a.test/mcp', 'agents': <String>[]},
+        'both': {
+          'url': 'https://b.test/mcp',
+          'agents': ['default'],
+        },
+        'all': {'url': 'https://c.test/mcp'},
+      });
+      expect(config['channels'], {
+        'telegram': {
+          'enabled': true,
+          'agent': '',
+          'groups': {
+            '-1': {'agent': 'default', 'enabled': true},
+          },
+        },
+        'discord': {
+          'enabled': true,
+          'groups': {
+            '7': {'agent': '', 'enabled': true},
+            '8': {'enabled': true},
+          },
+        },
+        'signal': {'enabled': true},
+      });
+      expect(f.kernel.store.rules.all(), isEmpty);
+      expect(storage.read(agentKey(id, 'notes')), isNull);
+      expect(storage.read(agentKey('$id-2', 'notes')), 'y');
+      expect(storage.readAll('jobs.'), isEmpty);
+      expect((await f.agents.create(const AgentDraft(name: 'Temp'))).id, id);
+    });
+
     test('is not possible for the default agent', () async {
       expect(
         () => f.agents.delete('default'),

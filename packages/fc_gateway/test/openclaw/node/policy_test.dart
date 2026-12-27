@@ -2,7 +2,7 @@ import 'package:fc_gateway/src/openclaw/node/command_policy.dart';
 import 'package:fc_gateway/src/openclaw/node/surface.dart';
 import 'package:test/test.dart';
 
-import 'gwn_nodes.dart';
+import 'nodes.dart';
 
 void main() {
   group('the platform of a node', () {

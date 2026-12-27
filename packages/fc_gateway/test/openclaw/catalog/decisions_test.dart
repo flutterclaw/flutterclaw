@@ -3,9 +3,9 @@ import 'package:fc_gateway/src/openclaw/methods/method_table.dart';
 import 'package:fc_gateway/src/openclaw/wire/errors.dart';
 import 'package:test/test.dart';
 
-import '../support_gwo.dart';
-import 'gwn_decisions.dart';
-import 'gwn_reference_methods.dart';
+import '../openclaw_lab.dart';
+import 'decisions.dart';
+import 'reference_methods.dart';
 
 /// Method name to the scope the reference asks for.
 final Map<String, String> _reference = {
@@ -60,6 +60,14 @@ void main() {
       }
     }
     expect(wrong, isEmpty);
+  });
+
+  test('clients get an answer to what they ask on their own', () {
+    Set<String> names(String text) => text.trim().split(RegExp(r'\s+')).toSet();
+    expect({
+      for (final name in names(askedByClients))
+        if (table[name] == null) name,
+    }, names(leftOutByClients));
   });
 
   test('no method outside the reference is registered', () {

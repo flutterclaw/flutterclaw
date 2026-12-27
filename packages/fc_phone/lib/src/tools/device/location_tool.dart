@@ -61,18 +61,23 @@ final class LocationTool extends PhoneTool {
       'speed_mps': place.speedMps == null ? null : round(place.speedMps!, 1),
       'heading_degrees': place.headingDegrees?.round(),
       'measured_at': request.zone.text(place.measuredAt),
-    }, summary: 'Location');
+    });
   }
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
+    final say = request.say;
     final isPrecise = request.arguments.flag('precise') ?? true;
     return card(
-      'See where you are',
+      say,
+      say('See where you are'),
       explanation: isPrecise
-          ? 'It sees where the phone is now, as precisely as you allow the app.'
-          : 'It sees about where the phone is now.',
-      always: (scope: 'read', label: 'seeing where you are'),
+          ? say(
+              'It sees where the phone is now, as precisely as you allow the '
+              'app.',
+            )
+          : say('It sees about where the phone is now.'),
+      always: (scope: 'read', label: say('seeing where you are')),
     );
   }
 }

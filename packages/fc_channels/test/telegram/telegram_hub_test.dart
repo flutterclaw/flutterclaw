@@ -73,7 +73,7 @@ void main() {
     server.answer('getWebhookInfo', Answer.ok({'url': 'https://x.test/h'}));
     await hub.configure(
       'telegram',
-      settings: {'remove_webhook': 'yes', 'link_previews': 'yes'},
+      settings: {'remove_webhook': 'yes', 'link_previews': true},
       secrets: {'token': token},
     );
     await until(() => server.of('deleteWebhook').isNotEmpty);

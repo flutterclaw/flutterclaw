@@ -46,24 +46,28 @@ final class TelegramError extends TelegramReply {
     if (status == 401 || status == 404) {
       return const ChannelProblem.needsOwner(
         'Telegram rejected the bot token. Copy it again from @BotFather.',
+        fault: ChannelFault.tokenRejected,
       );
     }
     if (status == 409) {
       return const ChannelProblem.needsOwner(
         'A webhook is set for this bot, so another service receives its '
-        'messages. Turn on "Remove webhook", or create a separate bot for this '
+        'messages. Turn on "Take the bot over", or create a separate bot for this '
         'phone in @BotFather.',
+        fault: ChannelFault.webhookSet,
       );
     }
     if (status == 429 || retryAfter != null) {
       return ChannelProblem.passing(
         'Telegram asks to wait before the next request.',
+        fault: ChannelFault.rateLimited,
         retryAfter: retryAfter,
       );
     }
     if (status == 403) {
       return ChannelProblem.needsOwner(
         'Telegram refused the bot: $description',
+        fault: ChannelFault.refused,
       );
     }
     return ChannelProblem.passing('Telegram answered $status: $description');

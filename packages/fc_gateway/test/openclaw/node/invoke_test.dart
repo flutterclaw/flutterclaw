@@ -8,7 +8,7 @@ import 'package:fc_gateway/src/openclaw/wire/errors.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import 'gwn_nodes.dart';
+import 'nodes.dart';
 
 Matcher refused(String code, String message, [Object? details]) => throwsA(
   isA<OpenClawError>()

@@ -1,0 +1,299 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+
+import 'agent.dart';
+import 'catalog.dart';
+import 'channel.dart';
+import 'cron.dart';
+import 'energy.dart';
+import 'principal.dart';
+import 'prompt.dart';
+import 'tool.dart';
+
+abstract interface class ModelService {
+  List<ProviderView> get providers;
+
+  /// Null until the user connected a provider.
+  ModelRef? get defaultModel;
+
+  List<ModelRef> get defaultFallbacks;
+
+  Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks});
+
+  /// Model an agent uses, after applying the defaults.
+  ModelRef? modelOf(AgentProfile agent);
+
+  ModelInfo info(ModelRef ref);
+
+  /// Models of a provider. [refresh] asks the provider; otherwise the answer
+  /// comes from the catalog and the last refresh.
+  Future<List<ModelInfo>> modelsOf(String providerId, {bool refresh = false});
+
+  /// Checks a key against the provider and stores it in the keychain. Throws an
+  /// `LlmException` when the provider rejects it. Without [apiKey], what is
+  /// stored for the same server is checked and stays.
+  ///
+  /// With another [baseUrl], a server the user added keeps its id, and with it
+  /// its settings and the agents that use it. Its key does not follow: a key
+  /// belongs to the host and port it was given for. What else a provider needs,
+  /// such as the region of Bedrock, is set in the configuration before, under
+  /// `providers.<id>`.
+  Future<ProviderView> connect(
+    String providerId, {
+    String? apiKey,
+    Uri? baseUrl,
+    String? name,
+  });
+
+  /// Asks the provider whether the stored key or sign-in works now. Throws the
+  /// `LlmException` when it does not; [providers] shows it as `problem` then.
+  ///
+  /// Mostly this reads the list of models or the state of the key, which costs
+  /// nothing but cannot tell an empty balance: a `problem` with the bill stays.
+  /// Nous Portal, Ollama Cloud and Bedrock show that list to everybody, so they
+  /// are asked for an answer of at most 16 tokens.
+  Future<ProviderView> check(String providerId);
+
+  Future<ProviderLogin> startLogin(String providerId);
+
+  /// Completes when the user finished in the browser. For logins without a
+  /// `redirectScheme`, call it as soon as the browser is open and keep the app
+  /// alive meanwhile: the browser returns to an address on this phone that is
+  /// served only then.
+  ///
+  /// [redirect] is the address the browser ended at. Give it for a login with a
+  /// `redirectScheme`, or when the user copies it because the browser did not
+  /// find the way back. A call that waits already then ends with the same
+  /// account. An address of something else throws, and the login goes on.
+  Future<ProviderView> finishLogin(String loginId, {Uri? redirect});
+
+  Future<void> cancelLogin(String loginId);
+
+  Future<void> disconnect(String providerId);
+}
+
+abstract interface class CronService {
+  List<CronJob> jobs({String? agentId});
+
+  CronJob? find(String id);
+
+  Future<CronJob> create(CronDraft draft, {required Principal by});
+
+  /// Replaces the user's settings of a job; times and counters are kept by the
+  /// service. Refused with `revision_conflict` when it is out of date. [by] ends
+  /// up in [CronJob.lastChange].
+  Future<CronJob> save(CronJob job, {Principal by = Principal.owner});
+
+  Future<void> delete(String id);
+
+  /// Runs the job now, besides its schedule. The same [requestId] never runs it
+  /// twice. Refused with `session_busy` while another run is going on.
+  Future<CronRun> trigger(
+    String id, {
+    required String requestId,
+    String? extraPrompt,
+    required Principal by,
+  });
+
+  /// Stops the run that is going on. Completes when it has ended, as
+  /// `interrupted`, and returns false when there was none.
+  Future<bool> cancel(String id);
+
+  /// Every result of the job counts as read. Takes its notification away.
+  Future<void> markRead(String id);
+
+  /// Why [job], which is due, has not started: the phone is too empty or too
+  /// hot. It starts by itself when that is over. Null when nothing holds it
+  /// back. `Catalog.cron` is announced when this changes.
+  EnergyReason? waitingFor(CronJob job);
+
+  /// Newest first.
+  List<CronRun> runs(String jobId, {int limit = 20});
+
+  /// The next [count] times the schedule matches, for a preview. Throws a
+  /// `RuntimeRefusal` when it is not valid or never matches.
+  List<DateTime> preview(CronSchedule schedule, {int count = 3});
+}
+
+abstract interface class SkillService {
+  List<SkillInfo> installed(String agentId);
+
+  /// Text of `SKILL.md`, or of one of the supporting files.
+  Future<String> read(String agentId, String name, {String? file});
+
+  Future<SkillInfo> write(String agentId, String name, String text);
+
+  Future<void> setEnabled(String agentId, String name, {required bool enabled});
+
+  Future<void> remove(String agentId, String name);
+
+  Future<List<SkillListing>> search(String query, {int limit = 20});
+
+  /// Downloads, checks and installs a skill from a hub or a GitHub repository.
+  Future<SkillInfo> install(String agentId, String reference);
+}
+
+abstract interface class MemoryService {
+  /// Entries of `MEMORY.md` or `USER.md`, in order.
+  List<String> entries(String agentId, AgentDocument document);
+
+  /// Characters that fit in [document].
+  int limitOf(AgentDocument document);
+
+  Future<void> replaceAll(
+    String agentId,
+    AgentDocument document,
+    List<String> entries,
+  );
+}
+
+abstract interface class ToolService {
+  List<Toolset> get toolsets;
+
+  /// Every tool of an agent, enabled or not.
+  List<ToolView> toolsOf(String agentId, {Principal by = Principal.owner});
+
+  /// Adds tools from another part of the app, such as `fc_channels`.
+  void register(Tool tool);
+
+  /// Runs a tool outside a conversation, for example for a connected Hermes
+  /// server that uses this phone. Policy and approvals apply as in a turn.
+  Future<ToolResult> invoke(
+    String name,
+    JsonMap arguments, {
+    required String agentId,
+    required Principal by,
+    CancelToken? cancel,
+  });
+
+  /// Standing permissions, also those of single routines.
+  List<ApprovalRule> rules({String? agentId});
+
+  /// Lets the routine [routineId] use a tool while nobody is there to ask.
+  /// [removeRule] takes it back, and it ends with the routine. Allowing it twice
+  /// returns the same rule.
+  ///
+  /// It loosens nothing else: a tool that no routine may use is refused with
+  /// `permission_denied`, as is a caller that may not administer.
+  Future<ApprovalRule> allowInRoutine(
+    String routineId,
+    String toolName, {
+    Principal by = Principal.owner,
+  });
+
+  Future<void> removeRule(String id);
+}
+
+abstract interface class McpService {
+  List<McpServer> get servers;
+
+  /// The tools of the server [name] as it listed them last, whoever may use
+  /// them. Empty until it was reached once; [reconnect] asks it again.
+  List<ToolDescriptor> toolsFrom(String name);
+
+  /// Adds a server or replaces the one with the same name, and connects to it.
+  ///
+  /// [credential] is a bearer token; it goes to the keychain. Without one, the
+  /// stored token stays, unless the server moves to another address: a token
+  /// belongs to the server it was given for. An empty one removes it.
+  Future<McpServer> save(McpServer server, {String? credential});
+
+  /// Deletes the stored token and connects without it.
+  Future<McpServer> removeCredential(String name);
+
+  Future<void> remove(String name);
+
+  Future<McpServer> reconnect(String name);
+}
+
+/// The configuration file. Its keys are those of Hermes where both have the
+/// setting; see `docs/architecture/runtime.md`.
+abstract interface class ConfigService {
+  /// Secrets are never part of the configuration.
+  ConfigSnapshot get snapshot;
+
+  /// The value at a dotted path such as `approvals.mode`, or its default.
+  Object? value(String path);
+
+  /// Merges [patch] into the configuration; null removes a key. Refused with
+  /// `revision_conflict` when [baseHash] is not the current hash, and with
+  /// `invalid_params` when a value does not fit.
+  Future<ConfigSnapshot> patch(JsonMap patch, {String? baseHash});
+
+  /// JSON Schema of the configuration, with titles and descriptions.
+  JsonMap get schema;
+
+  JsonMap get defaults;
+}
+
+/// Files that belong to messages: photos, voice notes, documents.
+abstract interface class MediaService {
+  /// Copies [bytes] into the store. Equal content is stored once.
+  Future<Attachment> import(
+    Stream<List<int>> bytes, {
+    required String name,
+    required String mimeType,
+  });
+
+  Attachment? attachment(String id);
+
+  Stream<List<int>> open(BlobRef blob);
+}
+
+/// The workspace of an agent. Paths are relative, use forward slashes and
+/// cannot leave it, not even through a symbolic link.
+abstract interface class FileService {
+  Future<List<FileEntry>> list(String agentId, String path);
+
+  Future<List<int>> read(String agentId, String path, {int? maxBytes});
+
+  Future<void> write(String agentId, String path, List<int> bytes);
+
+  Future<void> createDirectory(String agentId, String path);
+
+  Future<void> move(String agentId, String from, String to);
+
+  /// Moves the entry to the workspace trash, which keeps it for 30 days.
+  Future<void> delete(String agentId, String path);
+}
+
+/// Sends messages through the channels, exactly once whenever that is possible.
+///
+/// Replies to channels are stored here in the same transaction as the reply
+/// itself, so a crash between the two cannot lose them.
+abstract interface class DeliveryService {
+  /// Completes as soon as the message is stored.
+  Future<Delivery> enqueue(
+    OutgoingMessage message, {
+    String? sessionId,
+    String? admissionId,
+  });
+
+  /// Messages that were not sent yet or need a decision, oldest first.
+  List<Delivery> get open;
+
+  /// Sends a `failed` or `unknown` message again.
+  Future<void> retry(String id);
+
+  Future<void> discard(String id);
+}
+
+abstract interface class UsageService {
+  /// One row per day, agent, model and source, newest day first.
+  List<UsageRow> daily({required DateTime since, String? agentId});
+}
+
+/// The key under which a [KeyValueStore] keeps something about an agent. It is
+/// deleted with the agent.
+String agentKey(String agentId, String name) => 'agent.$agentId/$name';
+
+abstract interface class KeyValueStore {
+  String? read(String key);
+
+  /// Null deletes the value. On disk when this returns.
+  void write(String key, String? value);
+
+  Map<String, String> readAll(String prefix);
+}

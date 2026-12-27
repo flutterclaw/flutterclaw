@@ -56,13 +56,14 @@ final class ClarifyTool extends Tool {
   );
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: [
-      for (final item in arguments.objects('questions'))
-        item.str('question') ?? '',
-    ].join('\n'),
-    explanation: 'Asks you something.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: [
+          for (final item in arguments.objects('questions'))
+            item.str('question') ?? '',
+        ].join('\n'),
+        explanation: say('Asks you something.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -118,9 +119,9 @@ final class ClarifyTool extends Tool {
           'note': 'The user will write something else. End your turn.',
       }),
       summary: switch (outcome) {
-        'submitted' => 'Answered',
-        'cancelled' => 'Skipped',
-        _ => 'No answer',
+        'submitted' => context.say('Answered'),
+        'cancelled' => context.say('Skipped'),
+        _ => context.say('No answer'),
       },
     );
   }

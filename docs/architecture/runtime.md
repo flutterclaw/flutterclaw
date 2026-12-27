@@ -12,7 +12,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
   gateway.db                  signed-in clients and access keys (fc_gateway)
   media/<ab>/<sha256>         attachments, stored once per content
   spill/<session>/<call>.txt  tool results too long for the model, kept for a day
-  cache/                      model catalog and skill hub, safe to delete
+  cache/                      model catalog, models of own servers, skill hub; safe to delete
   agents/<id>/                one directory per agent, shaped like a Hermes home
     agent.json                name, color, model, limits
     SOUL.md                   personality, written by the user
@@ -149,7 +149,14 @@ the calls that had not begun: what it wanted may be out of date.
 A system kill in the background is normal on iOS and does not count as a crash.
 
 A damaged `state.db` is moved aside as `state.db.damaged-<time>`, never deleted,
-and the runtime starts with a new one.
+and the runtime starts with a new one. `ClawRuntime.data` names that file, and it says
+when the phone has no space left to store anything.
+
+### Backup
+
+`data.copyTo` writes a copy of `state.db` while the agent works, through the backup
+interface of SQLite. The copy is one file that has everything stored until it was
+finished. Put into an empty data directory as `state.db`, it is what the next start opens.
 
 ## The prompt
 
@@ -209,7 +216,7 @@ schemas however many tools there are.
 | `automation` | `cronjob_manage` |
 | `messaging` | `send_message` |
 | `media` | `vision_analyze`, `image_generate`, `text_to_speech`, `read_document` |
-| `device`, `pim`, `health`, `phone_control` | Supplied by the platform |
+| `phone`, `personal`, `camera`, `screen`, `browser`, `documents` | Supplied by the platform; these are the tools the gateway offers at `/mcp` |
 | `mcp-<server>` | Whatever the server offers |
 
 A result longer than 100,000 characters, or 15 % of the context window, is saved
@@ -250,7 +257,10 @@ Fields with * are our own; clients of Hermes ignore them.
 
 "Always" stores a rule for one kind of action, such as "messages to Ana on
 Telegram". The tool says how far it reaches, and one recipient, site or app never
-covers another. Some actions have no "always" at all, such as deleting an event or
+covers another. `ToolService.allowInRoutine` stores a rule for one routine instead,
+which covers all a tool does there. It ends with the routine and, for a tool of an
+MCP server, when the server describes it differently. When an agent changes the task
+of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
 answering a notification. Rules are listed in the settings and can be taken back.
 
 ## Memory and skills
@@ -260,8 +270,34 @@ the limits of Hermes. The agent keeps it tidy instead of appending for ever; ful
 conversations are found with `session_search`. A group conversation never sees
 it.
 
+## Deleting an agent
+
+`AgentRemoval` is the one place that knows what belongs to an agent or names it:
+routines, sessions, permissions, processes in the background, what other packages
+stored under `agentKey`, MCP servers that were limited to it and messengers it
+answers in. Whatever stayed would belong to the next agent with the same id.
+
+What it leaves open is closed and not handed to somebody else. A server only that
+agent could use is then for nobody. A messenger waits until the user chooses another
+agent, because the default one may know things that are not for those people.
+
 Skills follow [agentskills.io](https://agentskills.io/specification). The prompt
 lists their names and one line each; the text is read when a task calls for it.
+
+## Accounts
+
+A key is bound to the host and port it was given for. An edited address, in the app or
+in `config.json`, never takes it along; `ModelService.connect` keeps everything else of
+a server that moves.
+
+Whether a key works is known from the last call that failed (`ProviderView.problem`),
+and only since the start. `ModelService.check` asks. That is free where the provider
+has a request that needs the key and creates nothing. Such a request does not notice an
+empty balance, so a problem with the bill stays until an answer was paid.
+
+A sign-in ends when the browser comes back to an address on the phone. If it cannot,
+the user copies that address, and `finishLogin` takes it while the first call still
+waits. An address of something else does not end the sign-in.
 
 ## Routines
 
@@ -270,6 +306,17 @@ answer of `[SILENT]` delivers nothing. The next run is stored *before* the
 current one starts, so a crash can lose a run but never repeats one. Runs missed
 while the phone was off or almost empty become a single one. After five failures in
 a row the job is paused and the user is told.
+
+A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
+runs count as unread until somebody opens their session or calls `markRead`. A result
+that goes to a messenger is read there.
+
+Offsets of the phone's own zone and of all others come from the IANA database. The app
+brings one with the `timezone` package. The systems have one too: Android 10 and later
+update it through Google Play, iOS and older versions of Android with the system. The
+newer of the two is used, so an old phone does not fall behind and a new rule does not
+have to wait for a release. The package is updated before each release, see
+[release.md](../release.md).
 
 Neither system lets an app run at an exact minute whenever it likes. The app says
 so where it matters: "About 9:00" on Android, "When you open the app, from 9:00"

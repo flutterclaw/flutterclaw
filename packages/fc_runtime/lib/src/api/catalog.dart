@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
+import 'channel_fault.dart';
 import 'principal.dart';
 import 'prompt.dart';
 import 'tool.dart';
@@ -25,6 +26,8 @@ final class CommandInfo {
 
   /// Hint such as `<model>`.
   final String arguments;
+
+  /// A stable English word, not for people.
   final String category;
   final List<String> aliases;
   final Set<Surface> surfaces;
@@ -184,17 +187,23 @@ final class ApprovalRule {
     required this.label,
     required this.createdAt,
     this.lastUsedAt,
+    this.routineId,
   });
 
   final String id;
   final String agentId;
   final String toolName;
 
-  /// Matches `ToolActionSummary.scope`.
+  /// Matches `ToolActionSummary.scope`. Empty for a rule of a routine, which
+  /// covers everything the tool does there.
   final String scope;
   final String label;
   final DateTime createdAt;
   final DateTime? lastUsedAt;
+
+  /// The only routine this holds for. Null for a rule that holds whenever the
+  /// owner asks, and in all routines.
+  final String? routineId;
 }
 
 enum McpConnectionState { off, connecting, ready, needsLogin, failed }
@@ -242,8 +251,16 @@ final class ProviderView {
     this.isCustom = false,
     this.accountLabel,
     this.keyUrl,
+    this.billingUrl,
     this.problem,
     this.modelCount = 0,
+    this.summary,
+    this.keyHint,
+    this.isLocal = false,
+    this.isFreeToTry = false,
+    this.isSignedIn = false,
+    this.signedInAs,
+    this.keyEnd,
   });
 
   final String id;
@@ -255,15 +272,51 @@ final class ProviderView {
   /// Added by the user, such as a local Ollama server.
   final bool isCustom;
 
-  /// Which account or key is in use, masked: `sk-…3fA9`.
+  /// Which account or key is in use, masked: `sk-…3fA9`. [isSignedIn],
+  /// [signedInAs] and [keyEnd] say the same in parts.
   final String? accountLabel;
 
   /// Page where the user can create a key.
   final Uri? keyUrl;
 
+  /// Page where the user sees what they pay and can add credit. Null for a
+  /// server the user added.
+  final Uri? billingUrl;
+
   /// Why the last call failed, if it did for a reason the user can fix.
   final LlmException? problem;
   final int modelCount;
+
+  /// One line in English for somebody who has never heard of it. Null for a
+  /// server the user added.
+  final String? summary;
+
+  /// What its keys look like, such as `sk-or-…`.
+  final String? keyHint;
+
+  /// Runs in the user's own network, or on this phone.
+  final bool isLocal;
+
+  /// Answers within limits before anybody pays.
+  final bool isFreeToTry;
+
+  /// Connected with a sign-in in the browser instead of a key.
+  final bool isSignedIn;
+
+  /// The account of a sign-in, such as an email address, if the provider told
+  /// it.
+  final String? signedInAs;
+
+  /// The last characters of the key in use. Null without a key, and for one so
+  /// short that they would give it away.
+  final String? keyEnd;
+
+  /// Whether the server runs on this phone itself.
+  bool get isOnThisPhone => const {
+    'localhost',
+    '127.0.0.1',
+    '::1',
+  }.contains(baseUrl.host.toLowerCase());
 }
 
 /// A sign-in in progress.
@@ -304,11 +357,14 @@ final class ChannelView {
     required this.state,
     this.accountName,
     this.detail,
+    this.fault,
+    this.faultDetails = const [],
     this.lastActivityAt,
     this.pendingPairings = 0,
+    this.names = const {},
   });
 
-  /// `telegram`, `discord`, `slack`, `signal`, `whatsapp`.
+  /// `telegram`, `discord`, `slack` or `signal`.
   final String id;
   final String name;
   final bool isConfigured;
@@ -320,12 +376,22 @@ final class ChannelView {
   /// The bot or number in use.
   final String? accountName;
 
-  /// What to do about it, when [state] is `needs_attention`.
+  /// What to do about it, when [state] is `needs_attention`. An English
+  /// sentence; [fault] says the same for programs.
   final String? detail;
+  final ChannelFault? fault;
+
+  /// What [fault] is about, such as the names of missing rights.
+  final List<String> faultDetails;
   final DateTime? lastActivityAt;
 
   /// Unknown senders waiting for the owner to accept them.
   final int pendingPairings;
+
+  /// What the people and groups in the settings of the channel call themselves,
+  /// by id, as far as it is known. Anybody can take any name, so show the id as
+  /// well where it matters.
+  final Map<String, String> names;
 }
 
 /// Entry of a workspace directory.

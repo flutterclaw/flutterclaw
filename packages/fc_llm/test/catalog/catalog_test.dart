@@ -214,6 +214,89 @@ void main() {
     });
   });
 
+  group('check', () {
+    late FakeServer server;
+    setUp(() async => server = await FakeServer.start());
+    tearDown(() => server.close());
+
+    Harness harness(ProviderConfig provider, List<String> keys) {
+      final h = Harness(
+        providers: [provider],
+        credentials: [
+          for (final key in keys) keyFor(provider, id: key, secret: key),
+        ],
+      );
+      addTearDown(h.close);
+      return h;
+    }
+
+    Reply answer(int status) => status == 200
+        ? Reply.sse(chatAnswer('Hi', finish: 'length'))
+        : Reply.json(const {'error': 'No'}, status: status);
+
+    Matcher failsWith(LlmFailure failure) => throwsA(
+      isA<LlmException>().having((e) => e.failure, 'failure', failure),
+    );
+
+    test('one key that works is enough', () async {
+      server.fallback = (request) =>
+          request.headers['authorization']!.contains('old')
+          ? answer(401)
+          : Reply.json(const {'data': <Object>[]});
+      final provider = providerAt(server.url, id: 'openai');
+      final h = harness(provider, ['old', 'new']);
+      await h.router.check(provider);
+      expect(server.seen, hasLength(2));
+      await expectLater(
+        harness(provider, ['old']).router.check(provider),
+        failsWith(LlmFailure.auth),
+      );
+    });
+
+    test('is remembered, unless the settings are only tried', () async {
+      server.fallback = (_) => answer(401);
+      final provider = providerAt(server.url, id: 'nous');
+      final h = harness(provider, ['key']);
+      await expectLater(
+        h.router.check(provider, isTrial: true),
+        failsWith(LlmFailure.auth),
+      );
+      expect(h.router.problemOf('nous'), isNull);
+      await expectLater(h.router.check(provider), failsWith(LlmFailure.auth));
+      expect(h.router.problemOf('nous')!.needsSignIn, isTrue);
+      server.fallback = (_) => answer(200);
+      await h.router.check(provider);
+      expect(h.router.problemOf('nous'), isNull);
+    });
+
+    test('an unpaid bill counts, and only an answer settles it', () async {
+      server.fallback = (request) => request.method == 'GET'
+          ? Reply.json(const {'data': <Object>[]})
+          : answer(402);
+      final nous = providerAt(server.url, id: 'nous');
+      await harness(nous, ['key']).router.check(nous, isTrial: true);
+      await expectLater(
+        harness(nous, ['key']).router.check(nous),
+        failsWith(LlmFailure.billing),
+      );
+
+      final openAi = providerAt(server.url, id: 'openai');
+      final h = harness(openAi, ['key']);
+      await h.run(ask(const [ModelRef('openai', 'gpt')]));
+      expect(h.router.problemOf('openai')!.needsSignIn, isFalse);
+      await h.router.check(openAi);
+      expect(h.router.problemOf('openai')!.needsSignIn, isFalse);
+    });
+
+    test('a server that is away says nothing about the key', () async {
+      final provider = providerAt(server.url, id: 'openai');
+      final h = harness(provider, ['key']);
+      server.fallback = (_) => answer(503);
+      await expectLater(h.router.check(provider), throwsA(isA<LlmException>()));
+      expect(h.router.problemOf('openai'), isNull);
+    });
+  });
+
   group('refresh', () {
     late FakeServer server;
     late Directory directory;

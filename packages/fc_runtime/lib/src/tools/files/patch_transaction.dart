@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:fc_core/fc_core.dart';
+import 'package:fc_core/fc_core.dart' show Phrases;
 
 import '../../api/tool.dart';
 import '../policy/session_state.dart';
@@ -29,6 +29,9 @@ final class PatchTransaction {
   final List<({String from, String to})> _moves = [];
   final Set<String> _binaryTargets = {};
   final List<String> _done = [];
+
+  /// The paths [commit] changed.
+  final Set<String> _touched = {};
   final List<({String path, String before, String after})> _written = [];
 
   String _resolve(String path) => _files.resolveForWriting(path);
@@ -156,7 +159,7 @@ final class PatchTransaction {
 
   /// What [commit] would do: the paths, and the changes in the format of git.
   /// Empty when nothing has to be changed.
-  ({String paths, String diff}) preview() {
+  ({String paths, String diff}) preview(Phrases say) {
     final paths = <String>{};
     final parts = <String>[];
     for (final (:from, :to) in _moves) {
@@ -172,7 +175,7 @@ final class PatchTransaction {
       if (file == null) parts.add('deleted file $shown');
       final diff = before == null
           ? ''
-          : unifiedDiff(before, file?.text ?? '', path: shown);
+          : unifiedDiff(before, file?.text ?? '', path: shown, say: say);
       if (file == null || diff.isNotEmpty) paths.add(shown);
       if (diff.isNotEmpty) parts.add(diff);
     }
@@ -188,6 +191,7 @@ final class PatchTransaction {
       for (final (:from, :to) in _moves) {
         _files.move(from, to);
         _state.files.forget(from);
+        _touched.add(_files.relative(to));
         done.add('Moved ${_files.relative(from)} to ${_files.relative(to)}');
       }
       _delete(done);
@@ -205,6 +209,7 @@ final class PatchTransaction {
         } else {
           _state.files.forget(resolved);
         }
+        _touched.add(shown);
         done.add('${before == null ? 'Created' : 'Changed'} $shown');
         _written.add((path: shown, before: old?.text ?? '', after: file.text));
       }
@@ -218,20 +223,20 @@ final class PatchTransaction {
   }
 
   /// Says what [commit] did.
-  Future<ToolResult> report(CancelToken cancel) async {
+  Future<ToolResult> report(ToolContext context) async {
     final done = _done;
     for (final (:path, :before, :after) in _written) {
       final problem = await syntaxProblem(
         path,
         after,
         before: before.isEmpty ? null : before,
-        cancel: cancel,
+        cancel: context.cancel,
       );
       if (problem != null) _notes.add(problem);
     }
     final diff = [
       for (final (:path, :before, :after) in _written)
-        unifiedDiff(before, after, path: path),
+        unifiedDiff(before, after, path: path, say: context.say),
     ].join('\n');
     return ToolResult(
       text: [
@@ -239,7 +244,9 @@ final class PatchTransaction {
         for (final note in _notes) 'Note: $note',
         if (diff.isNotEmpty) '\n$diff',
       ].join('\n'),
-      summary: done.isEmpty ? 'No changes' : done.join(', '),
+      summary: _touched.isEmpty
+          ? context.say('No changes')
+          : context.say('Changed: {names}', {'names': _touched.join(', ')}),
       data: {if (diff.isNotEmpty) 'diff': diff},
     );
   }
@@ -255,6 +262,7 @@ final class PatchTransaction {
       }
       _files.moveToTrash(resolved, now: now);
       _state.files.forget(resolved);
+      _touched.add(_files.relative(resolved));
       done.add('Deleted ${_files.relative(resolved)}');
     }
   }

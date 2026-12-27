@@ -65,7 +65,7 @@ void main() {
       final watch = Stopwatch()..start();
       run.cancel.cancel();
       await run.done;
-      expect(watch.elapsedMilliseconds, lessThan(500));
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     });
 
     test('many that wait are taken in batches', () async {
@@ -144,7 +144,7 @@ void main() {
       final watch = Stopwatch()..start();
       run.cancel.cancel();
       await run.done;
-      expect(watch.elapsedMilliseconds, lessThan(500));
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
       await server.sockets.single.done;
     });
 

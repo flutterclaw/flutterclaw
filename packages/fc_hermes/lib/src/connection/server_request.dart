@@ -160,7 +160,7 @@ final class ServerRequestDesk {
 
   /// Takes a request or its repetition: on a new connection, or in one of the
   /// lists of open requests, which overlap. Returns false if the method is not
-  /// handled here.
+  /// handled here, and calls [onAdded] if the request is new.
   bool receive({
     required String id,
     required String method,
@@ -168,6 +168,7 @@ final class ServerRequestDesk {
     required String sessionId,
     required void Function(JsonMap result) respond,
     required void Function(RpcError error) refuse,
+    required void Function() onAdded,
   }) {
     if (!handledMethods.contains(method)) return false;
     var known = _requests[id];
@@ -179,6 +180,7 @@ final class ServerRequestDesk {
       _dropOldAnswers();
       _requests[id] = request;
       _added.add(request);
+      onAdded();
     } else {
       request._deliver();
     }

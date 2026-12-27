@@ -7,7 +7,6 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../api/session.dart';
 import 'codec.dart';
-import 'session_store.dart';
 import 'state_db.dart';
 import 'stored_replay.dart';
 
@@ -112,6 +111,9 @@ final class MessageStore {
   MessageStore(this._db, this._codec);
 
   static const String _order = 'COALESCE(position, id)';
+
+  /// Set in the display data of a summary of text from strangers.
+  static const String untrustedKey = 'untrusted';
 
   final StateDb _db;
   final StoreCodec _codec;
@@ -290,6 +292,20 @@ INSERT INTO messages (
     return rows;
   }
 
+  /// Whether any text of the kind [marker] begins is in what the model still
+  /// sees: in the result of a tool, in what was added to a message of the user,
+  /// or behind a summary.
+  bool showsText(String sessionId, {required String marker}) =>
+      _db.selectOne(
+        'SELECT 1 FROM messages WHERE session_id = ? AND active = 1 AND ('
+        "role = 'tool' AND instr(content, ?) > 0 OR "
+        "role = 'user' AND instr(COALESCE(api_content, ''), ?) > 0 OR "
+        "display_kind = 'compaction' AND "
+        "json_extract(display_metadata, '\$.$untrustedKey') = 1) LIMIT 1",
+        [sessionId, marker, marker],
+      ) !=
+      null;
+
   /// Every row a turn stored, oldest first.
   List<HistoryRow> ofTurn(String sessionId, String turnId) => [
     for (final row in _db.select(
@@ -467,92 +483,4 @@ WHERE id = ?''',
       [preview, sessionId],
     );
   }
-
-  /// Full-text search over what was said, best match first and at most one hit
-  /// per session unless [sessionId] narrows it to one.
-  List<SearchHit> search(
-    String text, {
-    String? agentId,
-    String? sessionId,
-    Set<String>? sources,
-    Set<String> excludeSources = const {},
-    int limit = 20,
-    int offset = 0,
-  }) {
-    if (text.trim().isEmpty) return const [];
-    final table = _needsTrigrams(text)
-        ? 'messages_fts_trigram'
-        : 'messages_fts';
-    final match = table == 'messages_fts'
-        ? matchExpression(text)
-        : '"${text.trim().replaceAll('"', '""')}"';
-    final filters = [
-      '$table MATCH ?',
-      '(m.active = 1 OR m.compacted = 1)',
-      's.hidden = 0',
-      if (agentId != null) 's.profile_name = ?',
-      if (sessionId != null) 'm.session_id = ?',
-      if (sources != null)
-        's.source IN (${List.filled(sources.length, '?').join(', ')})',
-      if (excludeSources.isNotEmpty)
-        's.source NOT IN '
-            '(${List.filled(excludeSources.length, '?').join(', ')})',
-    ].join(' AND ');
-    // Ranking looks at every match of a common word, so it must not build
-    // snippets and read whole rows for them.
-    final ranked = _db.select(
-      '''
-SELECT m.id AS message_id, m.session_id AS session_id
-FROM $table
-JOIN messages m ON m.id = $table.rowid
-JOIN sessions s ON s.id = m.session_id
-WHERE $filters
-ORDER BY bm25($table), m.id DESC LIMIT 300''',
-      [match, ?agentId, ?sessionId, ...?sources, ...excludeSources],
-    );
-    final seen = <String>{};
-    final ids = [
-      for (final row in ranked)
-        if (sessionId != null || seen.add(row.str('session_id')))
-          row.integer('message_id'),
-    ];
-    final hits = _hits(table, match, ids.skip(offset).take(limit).toList());
-    return [for (final id in ids) ?hits[id]];
-  }
-
-  Map<int, SearchHit> _hits(String table, String match, List<int> ids) {
-    if (ids.isEmpty) return const {};
-    // The plus keeps FTS5 from evaluating the search once for each id.
-    final rows = _db.select(
-      '''
-SELECT m.id AS message_id, m.role AS message_role, m.timestamp AS message_at,
-  snippet($table, 0, '>>>', '<<<', '…', 24) AS snippet, s.*
-FROM $table
-JOIN messages m ON m.id = $table.rowid
-JOIN sessions s ON s.id = m.session_id
-WHERE $table MATCH ? AND +$table.rowid IN (${List.filled(ids.length, '?').join(', ')})''',
-      [match, ...ids],
-    );
-    return {
-      for (final row in rows)
-        row.integer('message_id'): SearchHit(
-          session: _codec.sessionFromRow(row),
-          snippet: row.str('snippet'),
-          messageId: row.integer('message_id'),
-          role: row.str('message_role'),
-          at: row.time('message_at'),
-        ),
-    };
-  }
-
-  /// Chinese, Japanese and Korean have no spaces, so words cannot be indexed.
-  /// Trigrams need at least three characters.
-  static bool _needsTrigrams(String text) =>
-      text.trim().runes.length >= 3 && _unspaced.hasMatch(text);
-
-  static final RegExp _unspaced = RegExp(
-    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}'
-    r'\p{Script=Hangul}\p{Script=Thai}]',
-    unicode: true,
-  );
 }

@@ -118,7 +118,8 @@ final class HermesConnection {
   /// once; events of other sessions as the server sends them.
   Stream<HermesFrame> get frames => _frames.stream;
 
-  /// Requests that wait for the user.
+  /// Requests that wait for the user. A [SessionRequestEvent] in [frames] says
+  /// where in the course of a session one came.
   Stream<ServerRequest> get serverRequests => _requests.added;
 
   List<ServerRequest> get openServerRequests => _requests.open;

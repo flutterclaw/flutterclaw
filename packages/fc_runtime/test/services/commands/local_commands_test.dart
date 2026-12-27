@@ -306,7 +306,7 @@ void main() {
         turnId: 't',
         now: f.clock.now(),
       );
-      expect(await reply('/stop'), contains('1 queued'));
+      expect(await reply('/stop'), contains('In the queue: 1'));
       expect(f.prompts.interrupted, [session.id]);
     });
 
@@ -387,14 +387,14 @@ void main() {
   });
 
   test('/cron and /loop', () async {
-    expect(await reply('/cron'), contains('no scheduled'));
+    expect(await reply('/cron'), contains('no routines'));
     await reply('/loop 30m Check the mail --times 3');
     final job = f.cron.jobs().single;
     expect((job.schedule as RunEvery).interval, const Duration(minutes: 30));
     expect(job.prompt, 'Check the mail');
     expect(job.repeatLimit, 3);
     expect(job.originSessionId, session.id);
-    expect(await reply('/cron list'), contains('every 30m'));
+    expect(await reply('/cron list'), contains('Every 30 min'));
     await reply('/cron pause ${job.id}');
     expect(f.cron.find(job.id)!.state, CronJobState.paused);
     await reply('/cron resume ${job.id}');
@@ -550,6 +550,9 @@ final class _Hub implements ChannelHub {
   @override
   Future<SendOutcome> send(OutgoingMessage message, {CancelToken? cancel}) =>
       Completer<SendOutcome>().future;
+
+  @override
+  List<ChannelView> get channels => const [];
 
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

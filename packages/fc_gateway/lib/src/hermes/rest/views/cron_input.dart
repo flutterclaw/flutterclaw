@@ -223,14 +223,3 @@ CronJob? cronJobNamed(ClawRuntime runtime, String reference) {
   ];
   return named.length == 1 ? named.single : null;
 }
-
-/// Stops the run of [job] that is going on. False when none is.
-Future<bool> cancelCronRun(ClawRuntime runtime, CronJob job) async {
-  final run = runtime.cron
-      .runs(job.id, limit: 5)
-      .where((run) => run.status == 'running' && run.sessionId != null)
-      .firstOrNull;
-  if (run == null) return false;
-  await runtime.prompts.interrupt(run.sessionId!);
-  return true;
-}

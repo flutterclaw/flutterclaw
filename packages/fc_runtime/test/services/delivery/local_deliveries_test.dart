@@ -375,6 +375,9 @@ final class _Hub implements ChannelHub {
   Stream<void> get changes => _changes.stream;
 
   @override
+  List<ChannelView> get channels => const [];
+
+  @override
   bool canSend(String channel) => !_offline.contains(channel);
 
   @override

@@ -57,6 +57,7 @@ final class ApprovalPrompt extends OpenPrompt {
     this.toolCallId,
     this.scopeLabel,
     this.facts = const ActionFacts(),
+    this.isOnlyForApp = false,
   });
 
   final String toolName;
@@ -79,6 +80,11 @@ final class ApprovalPrompt extends OpenPrompt {
 
   /// Parts of [action] by themselves, for clients that lay them out.
   final ActionFacts facts;
+
+  /// Whether only the FlutterClaw app can allow it, because an agent operates
+  /// the screen of the phone. It could open a messenger there and answer for
+  /// the user. Everybody who may approve can still refuse.
+  final bool isOnlyForApp;
 }
 
 @immutable

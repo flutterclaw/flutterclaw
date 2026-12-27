@@ -62,10 +62,11 @@ final class ReadFileTool extends Tool
       SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '');
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
-    action: arguments.str('path') ?? '',
-    explanation: 'Reads a file in the workspace.',
-  );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
+      ToolActionSummary(
+        action: arguments.str('path') ?? '',
+        explanation: say('Reads a file in the workspace.'),
+      );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -167,8 +168,15 @@ final class ReadFileTool extends Tool
     return ToolResult(
       text: out.toString().trimRight(),
       summary: first == 1 && last == count
-          ? '$path ($count lines)'
-          : '$path, lines $first to $last',
+          ? context.say('{path}, lines: {count}', {
+              'path': path,
+              'count': count,
+            })
+          : context.say('{path}, lines {first} to {last}', {
+              'path': path,
+              'first': first,
+              'last': last,
+            }),
       data: {'path': path, 'first': first, 'last': last, 'lines': count},
     );
   }

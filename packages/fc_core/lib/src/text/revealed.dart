@@ -1,11 +1,31 @@
+import 'phrases.dart';
+
 /// [text] of somebody else, so that a person sees everything that is in it before
 /// allowing something.
 ///
 /// Characters that hide, reorder or overwrite others are written out, as in
 /// `⟨U+202E⟩`. Gaps that could push something out of sight are replaced by their
 /// size, unless [keepsGaps], as code needs it.
-String revealed(String text, {bool keepsGaps = false}) =>
-    keepsGaps ? _written(text) : _gaps(_written(text));
+///
+/// [say] is the language of whoever reads it. What [Phrases.setOff] has closed
+/// in stays closed in, without a trace.
+String revealed(
+  String text, {
+  bool keepsGaps = false,
+  Phrases say = const Phrases(),
+}) {
+  final written = say.isRightToLeft
+      ? text.replaceAll('\r\n', '\n').split('\n').map(_writtenSetOff).join('\n')
+      : _written(text);
+  return keepsGaps ? written : _gaps(written, say);
+}
+
+/// One line that can have values closed in between U+2068 and U+2069. Those that
+/// are not a pair were written out by [withoutTurns].
+String _writtenSetOff(String line) =>
+    withoutTurns(line).splitMapJoin(_closing, onNonMatch: _written);
+
+final RegExp _closing = RegExp('[\u2068\u2069]');
 
 String _written(String text) {
   final out = StringBuffer();
@@ -83,9 +103,12 @@ bool _joins(List<int> runes, int index) =>
 final RegExp _emptyLines = RegExp(r'\n(?:[^\S\n]*\n){2,}');
 final RegExp _spaces = RegExp(r'[^\S\n]{9,}');
 
-String _gaps(String text) => text
+String _gaps(String text, Phrases say) => text
+    .replaceAllMapped(_emptyLines, (match) {
+      final count = '\n'.allMatches(match[0]!).length - 1;
+      return '\n⟨${say('{count} empty lines', {'count': count})}⟩\n';
+    })
     .replaceAllMapped(
-      _emptyLines,
-      (match) => '\n⟨${'\n'.allMatches(match[0]!).length - 1} empty lines⟩\n',
-    )
-    .replaceAllMapped(_spaces, (match) => ' ⟨${match[0]!.length} spaces⟩ ');
+      _spaces,
+      (match) => ' ⟨${say('{count} spaces', {'count': match[0]!.length})}⟩ ',
+    );

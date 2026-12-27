@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:test/test.dart';
 
 import '../../support/raw_http.dart';
-import '../support_gwo.dart';
+import '../openclaw_lab.dart';
 
 void main() {
   late Lab lab;

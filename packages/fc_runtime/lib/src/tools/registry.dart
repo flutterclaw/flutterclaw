@@ -9,10 +9,12 @@ import '../api/catalog.dart';
 import '../api/event.dart';
 import '../api/host.dart';
 import '../api/principal.dart';
+import '../api/refusal.dart';
 import '../api/runtime.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
+import '../kernel/refuse.dart';
 import '../mcp/mcp.dart' show McpToolSource;
 import 'builtin_tools.dart';
 import 'call_resolver.dart';
@@ -80,6 +82,7 @@ final class LocalTools implements ToolService, ToolBox {
     );
     _turnEnds ??= _kernel.events.stream.listen((event) {
       if (event is TurnCompleted && _hostTurns.remove(event.turnId)) {
+        _kernel.gate.screenReturned(event.turnId);
         unawaited(_tellTurnEnded(event.turnId));
       }
     });
@@ -146,7 +149,9 @@ final class LocalTools implements ToolService, ToolBox {
 
   @override
   List<Toolset> get toolsets {
-    final known = {for (final toolset in knownToolsets) toolset.id: toolset};
+    final known = {
+      for (final toolset in knownToolsets(_kernel.say)) toolset.id: toolset,
+    };
     for (final tool in _toolsFor(null).values) {
       final id = tool.descriptor.toolset;
       known.putIfAbsent(
@@ -154,8 +159,12 @@ final class LocalTools implements ToolService, ToolBox {
         () => Toolset(
           id,
           id.startsWith('mcp-')
-              ? 'Tools of the server ${id.substring(4)}'
-              : 'Functions of this phone: ${id.replaceAll('_', ' ')}',
+              ? _kernel.say('Tools of the server “{name}”', {
+                  'name': id.substring(4),
+                })
+              : _kernel.say('Functions of this phone: {name}', {
+                  'name': id.replaceAll('_', ' '),
+                }),
         ),
       );
     }
@@ -197,6 +206,52 @@ final class LocalTools implements ToolService, ToolBox {
       _kernel.store.rules.all(agentId: agentId);
 
   @override
+  Future<ApprovalRule> allowInRoutine(
+    String routineId,
+    String toolName, {
+    Principal by = Principal.owner,
+  }) async {
+    final job = _kernel.cron.find(routineId);
+    if (job == null) throw notFound('id', 'No job "$routineId".');
+    final agent = requireAgent(_kernel, job.agentId);
+    final tool = _toolsFor(agent.id)[toolName];
+    if (tool == null) throw notFound('tool', 'No tool "$toolName".');
+    if (!by.canAdminister || !_policy.canAllowInRoutines(tool, agent)) {
+      throw RuntimeRefusal(
+        RefusalReason.permissionDenied,
+        detail: by.canAdminister
+            ? 'No routine of this agent may use $toolName.'
+            : 'Only the owner can give permissions.',
+      );
+    }
+    final scope = ToolPolicy.routineScopeOf(tool);
+    ApprovalRule? known() => rules(agentId: agent.id)
+        .where(
+          (rule) =>
+              rule.routineId == job.id &&
+              rule.toolName == tool.name &&
+              rule.scope == scope,
+        )
+        .firstOrNull;
+    if (known() case final rule?) return rule;
+    _kernel.store.rules.add(
+      ApprovalRule(
+        id: newUuidHex(),
+        agentId: agent.id,
+        routineId: job.id,
+        toolName: tool.name,
+        scope: scope,
+        label: '${tool.name} in the routine "${job.name}"',
+        createdAt: _kernel.now,
+      ),
+    );
+    _kernel
+      ..changed(Catalog.tools, agentId: agent.id)
+      ..changed(Catalog.cron, agentId: agent.id);
+    return known()!;
+  }
+
+  @override
   Future<void> removeRule(String id) async {
     final rule = rules().where((rule) => rule.id == id).firstOrNull;
     if (rule == null) return;
@@ -210,12 +265,19 @@ final class LocalTools implements ToolService, ToolBox {
   List<ToolDescriptor> offer(
     AgentProfile agent, {
     required Principal by,
+    String? sessionId,
     Set<String>? toolsets,
   }) => [
     for (final tool in _toolsFor(agent.id).values)
       if (tool.descriptor.isEager &&
           tool.isAvailable(by) &&
-          _policy.mayOffer(tool, agent, by, toolsets: toolsets))
+          _policy.mayOffer(
+            tool,
+            agent,
+            by,
+            sessionId: sessionId,
+            toolsets: toolsets,
+          ))
         tool.descriptor,
   ]..sort((a, b) => a.name.compareTo(b.name));
 
@@ -363,12 +425,14 @@ final class LocalTools implements ToolService, ToolBox {
           workspace: agent.workspace,
           cancel: token,
           callId: callId,
+          say: _kernel.say,
         ),
       );
     } on CancelledException catch (error) {
       cancel?.throwIfCancelled();
       return ToolResult.error(error.reason ?? 'It was cancelled.');
     } finally {
+      _kernel.gate.screenReturned(callId);
       unlink?.call();
       token.dispose();
       try {

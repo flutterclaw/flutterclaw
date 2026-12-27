@@ -109,10 +109,13 @@ final class FakeTelegram {
   }
 
   Future<void> _handle(HttpRequest request) async {
-    final body = await request.fold(
-      BytesBuilder(),
-      (builder, chunk) => builder..add(chunk),
-    );
+    final body = BytesBuilder();
+    try {
+      await request.forEach(body.add);
+    } on HttpException {
+      // The bot was closed in the middle of its request.
+      return;
+    }
     final bytes = body.takeBytes();
     final path = request.uri.pathSegments;
     if (path.first == 'file') {

@@ -1,0 +1,77 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+
+import 'session.dart';
+
+/// [LlmException.code] of a turn that ended because it had taken too many steps.
+const String stepLimitCode = 'step_limit';
+
+/// Why a model did not answer, for the user. What a provider says itself is in
+/// English and full of its own terms, so it is only passed on when nothing else
+/// is known.
+String modelTrouble(LlmException error, Phrases say) =>
+    _troubleOf(error.failure, error.message, say, code: error.code);
+
+/// The same for a message of the kind `failed_turn`.
+String storedTrouble(MessageRecord row, Phrases say) {
+  final name = row.displayData['failure'];
+  if (name == 'interrupted') {
+    return row.displayData['cause'] == 'thermal'
+        ? say('The phone was too hot, so the agent stopped.')
+        : say('The app was closed before the answer was complete.');
+  }
+  final failure = LlmFailure.values.asNameMap()[name] ?? LlmFailure.unknown;
+  return _troubleOf(failure, row.text, say, code: row.displayData.str('code'));
+}
+
+String _troubleOf(
+  LlmFailure failure,
+  String details,
+  Phrases say, {
+  String? code,
+}) => switch (failure) {
+  LlmFailure.auth || LlmFailure.authPermanent => say(
+    'The AI provider does not accept the sign-in any more. The key may have '
+    'expired.',
+  ),
+  LlmFailure.billing => say('There is no credit left at the AI provider.'),
+  LlmFailure.rateLimit || LlmFailure.upstreamRateLimit => say(
+    'The AI provider has reached its limit. This passes by itself.',
+  ),
+  LlmFailure.overloaded || LlmFailure.serverError => say(
+    'The AI provider is overloaded. This usually passes within a minute.',
+  ),
+  LlmFailure.timeout => say('The AI provider took too long.'),
+  LlmFailure.network ||
+  LlmFailure.tls => say('The AI provider cannot be reached.'),
+  LlmFailure.contextOverflow => say(
+    'This chat has become too long. Summarize the older messages, or go on in '
+    'a new chat.',
+  ),
+  LlmFailure.payloadTooLarge ||
+  LlmFailure.imageTooLarge => say('What was sent is too large for the model.'),
+  LlmFailure.imageCorrupt => say('The model cannot read a picture.'),
+  LlmFailure.modelNotFound || LlmFailure.modelEntitlement => say(
+    'This model cannot be used. It does not exist any more, or the account may '
+    'not use it.',
+  ),
+  LlmFailure.regionBlocked ||
+  LlmFailure.upstreamBlocked ||
+  LlmFailure.dataPolicy => say('The AI provider does not allow this request.'),
+  LlmFailure.contentPolicy => say(
+    'The AI provider did not want to answer this. Say it differently, or ask '
+    'another model.',
+  ),
+  LlmFailure.notConfigured => say('No AI account is connected.'),
+  LlmFailure.incompleteResponse when code == stepLimitCode => say(
+    'The agent used all its steps without giving an answer.',
+  ),
+  LlmFailure.incompleteResponse => say('The model did not finish its answer.'),
+  LlmFailure.formatError ||
+  LlmFailure.replayInvalid ||
+  LlmFailure.reasoningMandatory ||
+  LlmFailure.cancelled ||
+  LlmFailure.unknown => say('The agent could not finish. Details: {details}', {
+    'details': details,
+  }),
+};

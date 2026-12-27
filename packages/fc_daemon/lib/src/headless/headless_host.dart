@@ -39,6 +39,9 @@ final class HeadlessHost implements HostServices {
   final DeviceStatus status;
 
   @override
+  Phrases get phrases => const Phrases();
+
+  @override
   Stream<DeviceStatus> get statusChanges => const Stream.empty();
 
   @override
@@ -168,7 +171,7 @@ final class TimerWakes implements WakeScheduler {
   Stream<void> get wakes => _wakes.stream;
 
   @override
-  Future<void> schedule(DateTime? at, {required bool exact}) async {
+  Future<void> schedule(DateTime? at) async {
     _timer?.cancel();
     if (at == null) return;
     final delay = at.difference(DateTime.now());

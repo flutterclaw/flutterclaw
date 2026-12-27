@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
@@ -8,6 +7,8 @@ import 'package:meta/meta.dart';
 
 import '../isolate/remote.dart';
 import '../isolate/remote_work.dart';
+import 'remote_leases.dart';
+import 'remote_shell.dart';
 
 final Logger _log = Logger('fc.host');
 
@@ -16,14 +17,19 @@ final Logger _log = Logger('fc.host');
 final class _HostState {
   const _HostState({
     required this.status,
+    required this.phrases,
     required this.tools,
     required this.hasShell,
     required this.isShellReady,
   });
 
-  factory _HostState.of(HostServices host, {required bool withTools}) =>
-      _HostState(
+  factory _HostState.of(
+    HostServices host, {
+    required bool withTools,
+    required bool withPhrases,
+  }) => _HostState(
         status: host.status,
+        phrases: withPhrases ? host.phrases : null,
         tools: withTools ? host.tools.tools : null,
         hasShell: host.shell != null,
         isShellReady: host.shell?.isReady ?? false,
@@ -31,8 +37,9 @@ final class _HostState {
 
   final DeviceStatus status;
 
-  /// Null when they are the same as before: they are long, and the battery
-  /// changes often.
+  /// These two are null when they are the same as before: they are long, and the
+  /// battery changes often.
+  final Phrases? phrases;
   final List<HostTool>? tools;
   final bool hasShell;
   final bool isShellReady;
@@ -74,7 +81,7 @@ final class HostProxy implements HostServices {
   late final SecretStore secrets = _Secrets(_host);
 
   @override
-  late final WorkLeases leases = _Leases(_host);
+  late final WorkLeases leases = RemoteLeases(_host);
 
   @override
   late final WakeScheduler wakes = _Wakes(_host);
@@ -83,7 +90,7 @@ final class HostProxy implements HostServices {
   late final HostNotifier notifier = _Notifier(_host);
 
   late final _Tools _tools = _Tools(_host);
-  late final _Shell _shell = _Shell(_host);
+  late final RemoteShell _shell = RemoteShell(_host);
 
   @override
   HostToolProvider get tools => _tools;
@@ -93,6 +100,10 @@ final class HostProxy implements HostServices {
 
   @override
   DeviceStatus get status => _state.status;
+
+  @override
+  Phrases get phrases => _phrases;
+  Phrases _phrases = const Phrases();
 
   @override
   Stream<DeviceStatus> get statusChanges => _statuses.stream;
@@ -105,6 +116,7 @@ final class HostProxy implements HostServices {
 
   void _take(_HostState state) {
     _state = state;
+    _phrases = state.phrases ?? _phrases;
     if (state.tools case final tools?) _tools._take(tools);
     _shell.isReady = state.isShellReady;
     _statuses.add(state.status);
@@ -117,6 +129,20 @@ final class HostProxy implements HostServices {
     final sources = <StreamSubscription<void>>[];
     var isScheduled = false;
     var withTools = false;
+    Phrases? sent;
+
+    void send() {
+      final phrases = host.phrases;
+      controller.add(
+        _HostState.of(
+          host,
+          withTools: withTools,
+          withPhrases: !identical(phrases, sent),
+        ),
+      );
+      sent = phrases;
+      withTools = false;
+    }
 
     // Changes often come together, such as the charger and the battery level.
     void schedule({bool ofTools = false}) {
@@ -126,8 +152,7 @@ final class HostProxy implements HostServices {
       scheduleMicrotask(() {
         isScheduled = false;
         if (controller.isClosed) return;
-        controller.add(_HostState.of(host, withTools: withTools));
-        withTools = false;
+        send();
       });
     }
 
@@ -136,7 +161,8 @@ final class HostProxy implements HostServices {
         sources
           ..add(host.statusChanges.listen((_) => schedule()))
           ..add(host.tools.changes.listen((_) => schedule(ofTools: true)));
-        controller.add(_HostState.of(host, withTools: true));
+        withTools = true;
+        send();
       },
       onCancel: () => [for (final source in sources) source.cancel()].wait,
     );
@@ -260,168 +286,6 @@ final class _Tools implements HostToolProvider {
       });
 }
 
-/// The end of a command; its output went before.
-@immutable
-final class _ShellEnd {
-  const _ShellEnd(this.exitCode, {required this.wasTruncated});
-
-  final int exitCode;
-  final bool wasTruncated;
-}
-
-final class _Shell implements ShellExecutor {
-  _Shell(this._host);
-
-  final Remote<HostServices> _host;
-
-  @override
-  bool isReady = false;
-
-  @override
-  Future<ShellResult> run(
-    ShellCommand command, {
-    required CancelToken cancel,
-    void Function(List<int> chunk)? onOutput,
-  }) async {
-    final output = _Tail(command.maxOutputBytes);
-    try {
-      final end = await outcomeOf<_ShellEnd>(
-        _host.watch(_execute(command)),
-        cancel: cancel,
-        onProgress: (event) {
-          final chunk = event as Uint8List;
-          output.add(chunk);
-          onOutput?.call(chunk);
-        },
-      );
-      return ShellResult(
-        output: output.takeBytes(),
-        exitCode: end.exitCode,
-        wasTruncated: end.wasTruncated || output.wasCut,
-      );
-    } on CancelledException {
-      return ShellResult(
-        output: output.takeBytes(),
-        exitCode: 130,
-        wasTruncated: output.wasCut,
-      );
-    }
-  }
-
-  static Stream<Object> Function(HostServices host) _execute(
-    ShellCommand command,
-  ) =>
-      (host) => cancellable((cancel, emit) async {
-        final shell = host.shell;
-        if (shell == null) throw StateError('There is no shell here');
-        var isStreaming = false;
-        final result = await shell.run(
-          command,
-          cancel: cancel,
-          onOutput: (chunk) {
-            isStreaming = true;
-            emit(Uint8List.fromList(chunk));
-          },
-        );
-        if (!isStreaming && result.output.isNotEmpty) {
-          emit(Uint8List.fromList(result.output));
-        }
-        emit(_ShellEnd(result.exitCode, wasTruncated: result.wasTruncated));
-      });
-}
-
-/// The last bytes of an output.
-final class _Tail {
-  _Tail(this._limit);
-
-  final int _limit;
-  final List<Uint8List> _chunks = [];
-  int _length = 0;
-  bool wasCut = false;
-
-  void add(Uint8List chunk) {
-    _chunks.add(chunk);
-    _length += chunk.length;
-    while (_length - _chunks.first.length >= _limit) {
-      _length -= _chunks.removeAt(0).length;
-      wasCut = true;
-    }
-  }
-
-  Uint8List takeBytes() {
-    final all = BytesBuilder(copy: false);
-    _chunks.forEach(all.add);
-    final bytes = all.takeBytes();
-    if (bytes.length <= _limit) return bytes;
-    wasCut = true;
-    return Uint8List.sublistView(bytes, bytes.length - _limit);
-  }
-}
-
-enum _LeaseState { granted, expired }
-
-final class _Leases implements WorkLeases {
-  const _Leases(this._host);
-
-  final Remote<HostServices> _host;
-
-  @override
-  Future<WorkLease> acquire(WorkKind kind) {
-    final lease = _Lease();
-    final granted = Completer<WorkLease>();
-    lease._holding = _host
-        .watch(_hold(kind))
-        .listen(
-          (state) {
-            switch (state) {
-              case _LeaseState.granted:
-                granted.complete(lease);
-              case _LeaseState.expired:
-                lease._expire();
-            }
-          },
-          onError: (Object error, StackTrace stack) {
-            if (!granted.isCompleted) granted.completeError(error, stack);
-            lease._expire();
-          },
-          onDone: () {
-            if (!granted.isCompleted) granted.completeError(const RemoteGone());
-            lease._expire();
-          },
-        );
-    return granted.future;
-  }
-
-  static Stream<Object> Function(HostServices host) _hold(WorkKind kind) =>
-      (host) => cancellable((cancel, emit) async {
-        final lease = await host.leases.acquire(kind);
-        try {
-          emit(_LeaseState.granted);
-          await Future.any([lease.expired, cancel.whenCancelled]);
-          // The runtime saves its work first, then lets go.
-          if (!cancel.isCancelled) emit(_LeaseState.expired);
-          await cancel.whenCancelled;
-        } finally {
-          await lease.release();
-        }
-      });
-}
-
-final class _Lease implements WorkLease {
-  late final StreamSubscription<Object> _holding;
-  final Completer<void> _expired = Completer();
-
-  void _expire() {
-    if (!_expired.isCompleted) _expired.complete();
-  }
-
-  @override
-  Future<void> get expired => _expired.future;
-
-  @override
-  Future<void> release() => _holding.cancel();
-}
-
 final class _Wakes implements WakeScheduler {
   _Wakes(this._host);
 
@@ -435,8 +299,7 @@ final class _Wakes implements WakeScheduler {
       .asBroadcastStream();
 
   @override
-  Future<void> schedule(DateTime? at, {required bool exact}) =>
-      _host.run((h) => h.wakes.schedule(at, exact: exact));
+  Future<void> schedule(DateTime? at) => _host.run((h) => h.wakes.schedule(at));
 }
 
 final class _Notifier implements HostNotifier {

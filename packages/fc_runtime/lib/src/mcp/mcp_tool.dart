@@ -55,7 +55,8 @@ final class McpToolDefinition {
 }
 
 /// Makes a tool of a server available to the agent.
-final class McpTool extends Tool implements UsesOwnerAccount {
+final class McpTool extends Tool
+    implements UsesOwnerAccount, HasChangingDefinition {
   McpTool({
     required String name,
     required this.server,
@@ -75,6 +76,10 @@ final class McpTool extends Tool implements UsesOwnerAccount {
 
   @override
   final ToolDescriptor descriptor;
+
+  @override
+  late final String definitionScope =
+      'mcp:$server:${definition.name}:${definition.fingerprint}';
 
   static ToolDescriptor _describeTool(
     String name,
@@ -134,13 +139,19 @@ final class McpTool extends Tool implements UsesOwnerAccount {
   }
 
   @override
-  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
+  ToolActionSummary describe(
+    JsonMap arguments,
+    Phrases say,
+  ) => ToolActionSummary(
     action:
         '${definition.name}\n'
-        '${middleCut(const JsonEncoder.withIndent('  ').convert(arguments), 6000)}',
-    explanation: 'Uses a tool of the server $server.',
-    scope: 'mcp:$server:${definition.name}:${definition.fingerprint}',
-    scopeLabel: '${definition.name} on $server',
+        '${middleCut(const JsonEncoder.withIndent('  ').convert(arguments), 6000, say: say)}',
+    explanation: say('Uses a tool of the server {name}.', {'name': server}),
+    scope: definitionScope,
+    scopeLabel: say('{tool} on {server}', {
+      'tool': definition.name,
+      'server': server,
+    }),
     facts: ActionFacts(operation: arguments.str('action'), runsOn: server),
   );
 
@@ -161,7 +172,7 @@ final class McpTool extends Tool implements UsesOwnerAccount {
         wasExecuted: error.wasExecuted,
       );
     }
-    return _convert(result);
+    return _convert(result, context.say);
   }
 
   static ToolProgress _progressOf(JsonMap progress) {
@@ -178,7 +189,7 @@ final class McpTool extends Tool implements UsesOwnerAccount {
     );
   }
 
-  Future<ToolResult> _convert(JsonMap result) async {
+  Future<ToolResult> _convert(JsonMap result, Phrases say) async {
     final texts = <String>[];
     final media = <MediaPart>[];
     for (final block in result.objects('content')) {
@@ -221,7 +232,7 @@ final class McpTool extends Tool implements UsesOwnerAccount {
       text: text.isEmpty && structured != null ? jsonEncode(structured) : text,
       isError: result.flag('isError'),
       media: media,
-      summary: result.flag('isError') ? 'Failed' : null,
+      summary: result.flag('isError') ? say('Failed') : null,
       data: asJsonMap(structured) ?? const {},
     );
   }

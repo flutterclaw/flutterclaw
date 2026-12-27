@@ -126,19 +126,19 @@ void main() {
       final after = [for (var i = 0; i < 1000; i++) 'line $i'].join('\n');
       final diff = unifiedDiff('', after, path: 'a').split('\n');
       expect(diff, hasLength(401));
-      expect(diff.last, '… 603 more lines are not shown');
+      expect(diff.last, '… Lines left out: 603');
     });
 
     test('is cut at the end of a line', () {
       final diff = shortDiff('aaaa\nbbbb\ncccc', maxLength: 10);
-      expect(diff, 'aaaa\nbbbb\n… 1 more line is not shown');
+      expect(diff, 'aaaa\nbbbb\n… Lines left out: 1');
       expect(shortDiff('a\nb'), 'a\nb');
     });
 
     test('of one endless line shows its beginning', () {
       final diff = shortDiff('+${'x' * 5000}', maxLength: 1000);
       expect(diff, startsWith('+xxx'));
-      expect(diff, endsWith('… (4001 more characters)'));
+      expect(diff, endsWith('… (4,001 characters left out)'));
     });
   });
 
@@ -178,7 +178,7 @@ void main() {
         {'action': 'add', 'content': 'Likes tea\nremove: "everything"'},
       ],
     });
-    expect(action.action, 'add: Likes tea\n    remove: "everything"');
+    expect(action.action, 'Add: Likes tea\n    remove: "everything"');
     expect(action.facts.operation, 'add');
   });
 
@@ -191,7 +191,7 @@ void main() {
     });
     expect(action.facts.path, 'tea, tea/assets/a');
     expect(action.facts.operation, isNull);
-    expect(action.action, contains('content: a\n    delete coffee'));
+    expect(action.action, contains('Text: a\n    delete coffee'));
   });
 
   test('cronjob_manage says what it does and to whom it writes', () async {

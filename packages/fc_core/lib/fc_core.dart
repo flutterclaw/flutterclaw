@@ -16,6 +16,8 @@ export 'src/ids.dart';
 export 'src/json.dart';
 export 'src/redact.dart';
 export 'src/retry/backoff.dart';
+export 'src/text/local_formats.dart';
+export 'src/text/phrases.dart';
 export 'src/text/revealed.dart';
 export 'src/wire/isolate_link.dart';
 export 'src/wire/json_rpc.dart';

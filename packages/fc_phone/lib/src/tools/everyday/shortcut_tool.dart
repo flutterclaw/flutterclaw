@@ -60,21 +60,31 @@ final class RunShortcutTool extends PhoneTool {
     return answer({
       'output': cut(output, 20000),
       'note': output == null ? 'The shortcut returned nothing.' : null,
-    }, summary: 'Shortcut run');
+    });
   }
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final name = args.require('name', max: 200);
+    final say = request.say;
     return card(
-      'Run a shortcut',
-      explanation: 'It does whatever you put into this shortcut.',
+      say,
+      say('Run a shortcut'),
+      explanation: say('It does whatever you put into this shortcut.'),
       lines: [
         quoted(name),
-        detail('It receives', args.text('input', max: 20000), max: 6000),
+        detail(
+          say,
+          args.text('input', max: 20000),
+          (text) => say('It receives: {text}', {'text': text}),
+          max: 6000,
+        ),
       ],
-      always: (scope: name, label: 'running the shortcut ${quoted(name)}'),
+      always: (
+        scope: name,
+        label: say('running the shortcut {name}', {'name': quoted(name)}),
+      ),
     );
   }
 }

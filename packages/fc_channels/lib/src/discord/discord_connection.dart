@@ -126,7 +126,10 @@ final class DiscordConnection {
       // The message can hold the address, which is not for the owner.
       _log.fine('Gateway not reached: ${error.runtimeType}');
       _session.reachesResumeUrl = false;
-      throw const ChannelProblem.passing('The Discord gateway is unreachable');
+      throw const ChannelProblem.passing(
+        'The Discord gateway is unreachable',
+        fault: ChannelFault.unreachable,
+      );
     }
   }
 
@@ -236,12 +239,19 @@ final class DiscordConnection {
     switch (close.code) {
       case 4004:
         _session.id = null;
-        _finish(const ChannelProblem.needsOwner(discordTokenProblem));
+        _finish(
+          const ChannelProblem.needsOwner(
+            discordTokenProblem,
+            fault: ChannelFault.tokenRejected,
+          ),
+        );
       case 4014:
         _session.id = null;
         _finish(
           ChannelProblem.needsOwner(
             discordIntentProblem(_session.applicationId),
+            fault: ChannelFault.messageContentIntent,
+            details: [discordIntentPage(_session.applicationId)],
           ),
         );
       case 4010 || 4011:
@@ -250,6 +260,7 @@ final class DiscordConnection {
           const ChannelProblem.needsOwner(
             'This bot is in too many servers for one connection. Use a bot '
             'that is in fewer than 2500 servers.',
+            fault: ChannelFault.tooManyServers,
           ),
         );
       case 4012 || 4013:
@@ -257,6 +268,7 @@ final class DiscordConnection {
         _finish(
           const ChannelProblem.needsOwner(
             'Discord no longer accepts how this app connects. Update the app.',
+            fault: ChannelFault.appOutdated,
           ),
         );
       case 4003 || 4007 || 4009:

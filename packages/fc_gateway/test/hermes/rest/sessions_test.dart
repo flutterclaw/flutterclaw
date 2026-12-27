@@ -1,0 +1,208 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:test/test.dart';
+
+import 'rest_routes.dart';
+
+void main() {
+  late Rest rest;
+  late SessionRecord session;
+
+  setUp(() async {
+    rest = await Rest.open();
+    session = await rest.phone.newSession();
+    rest.phone.model.says('Sure, boil the water.');
+    await rest.phone.ask('How do I make tea?', sessionId: session.id);
+    session = rest.phone.runtime.sessions.find(session.id)!;
+  });
+
+  Future<JsonMap> row() => rest.get('/api/sessions/${session.id}');
+
+  test('Desktop may ask for as many chats of all agents as it does', () async {
+    final page = {'limit': '200', 'offset': '0', 'archived': 'exclude'};
+    expect(
+      (await rest.get('/api/profiles/sessions', query: page))['limit'],
+      200,
+    );
+    final tooMany = {'limit': '501'};
+    for (final (path, query) in [
+      ('/api/profiles/sessions', tooMany),
+      ('/api/sessions', page),
+    ]) {
+      expect((await rest.send('GET', path, query: query)).status, 422);
+    }
+  });
+
+  test('are listed with the columns of Hermes and no path', () async {
+    final list = await rest.get('/api/sessions');
+    expect(list['total'], 1);
+    final first = (list['sessions']! as List<Object?>).single! as JsonMap;
+    expect(first['id'], session.id);
+    expect(first['cwd'], startsWith('/workspace'));
+    expect(first['profile'], 'default');
+    expect(first['runtime_revision'], session.revision);
+    expect(
+      Rest.text(await rest.send('GET', '/api/sessions')),
+      isNot(contains(rest.phone.home)),
+    );
+  });
+
+  test('an unchanged list answers 304', () async {
+    final first = await rest.send('GET', '/api/sessions');
+    final again = await rest.send(
+      'GET',
+      '/api/sessions',
+      headers: {'if-none-match': first.headers['etag']!},
+    );
+    expect(again.status, 304);
+    expect(again.body, isEmpty);
+  });
+
+  test('messages come as the latest page', () async {
+    final page = await rest.get('/api/sessions/${session.id}/messages');
+    final messages = (page['messages']! as List<Object?>).cast<JsonMap>();
+    expect(messages.map((m) => m['role']), ['user', 'assistant']);
+    expect(page['pagination'], containsPair('order', 'latest'));
+    final one = await rest.get(
+      '/api/sessions/${session.id}/messages',
+      query: {'limit': '1', 'order': 'latest'},
+    );
+    final pagination = one['pagination']! as JsonMap;
+    expect(pagination['has_more'], isTrue);
+    final older = await rest.get(
+      '/api/sessions/${session.id}/messages',
+      query: {
+        'limit': '1',
+        'before_cursor': pagination['next_cursor']! as String,
+      },
+    );
+    expect(
+      (older['messages']! as List<Object?>).single,
+      containsPair('role', 'user'),
+    );
+    final id = messages.first['id'];
+    final single = await rest.get('/api/sessions/${session.id}/messages/$id');
+    expect(single['message'], containsPair('id', id));
+  });
+
+  test('the timeline lists what was asked', () async {
+    final timeline = await rest.get('/api/sessions/${session.id}/timeline');
+    final entries = (timeline['entries']! as List<Object?>).cast<JsonMap>();
+    expect(entries.single['preview'], 'How do I make tea?');
+  });
+
+  test('search and the slices of the sidebar find it', () async {
+    final found = await rest.get('/api/sessions/search', query: {'q': 'water'});
+    expect(found['results'], hasLength(1));
+    expect(await rest.get('/api/sessions/search', query: {'q': ' '}), {
+      'results': <Object?>[],
+    });
+    final sidebar = await rest.get(
+      '/api/profiles/sessions/sidebar',
+      query: {'recents_exclude': 'cron', 'messaging_exclude': 'cron'},
+    );
+    expect((sidebar['recents']! as JsonMap)['sessions'], hasLength(1));
+    expect((sidebar['cron']! as JsonMap)['sessions'], isEmpty);
+    expect((sidebar['messaging']! as JsonMap)['sessions'], isEmpty);
+    final all = await rest.get('/api/profiles/sessions');
+    expect(all['profile_totals'], {'default': 1});
+  });
+
+  group('changes', () {
+    Map<String, Object?> identity([JsonMap? more]) => {
+      'request_id': 'r1',
+      'expected_revision': session.revision,
+      'expected_generation': session.generation,
+      ...?more,
+    };
+
+    test('rename once, however often the request is repeated', () async {
+      final body = identity({'title': 'Tea'});
+      final path = '/api/sessions/${session.id}';
+      final first = await rest.ok('PATCH', path, body: body);
+      final again = await rest.ok('PATCH', path, body: body);
+      expect(first['ok'], isTrue);
+      expect(again['revision'], first['revision']);
+      expect((await row())['title'], 'Tea');
+    });
+
+    test('are refused without an identity or when stale', () async {
+      final path = '/api/sessions/${session.id}';
+      final none = await rest.send('PATCH', path, body: {'title': 'x'});
+      expect(none.status, 409);
+      expect(Rest.text(none), contains('client_upgrade_required'));
+      final half = await rest.send(
+        'PATCH',
+        path,
+        body: {'request_id': 'r', 'title': 'x'},
+      );
+      expect(half.json, {'detail': 'mutation_identity_required'});
+      final stale = await rest.send(
+        'PATCH',
+        path,
+        body: identity({'expected_revision': 0, 'title': 'x'}),
+      );
+      expect(stale.status, 409);
+      expect(stale.json, {'detail': 'revision_conflict'});
+      expect((await row())['title'], isNot('x'));
+    });
+
+    test('delete, and deleting what is gone is fine', () async {
+      final path = '/api/sessions/${session.id}';
+      final query = {
+        'request_id': 'd1',
+        'expected_revision': '${session.revision}',
+        'expected_generation': '${session.generation}',
+      };
+      final deleted = await rest.ok('DELETE', path, query: query);
+      expect(deleted['deleted_ids'], [session.id]);
+      expect((await rest.send('GET', path)).status, 404);
+      expect(await rest.ok('DELETE', '/api/sessions/nothing', query: query), {
+        'ok': true,
+        'already_absent': true,
+      });
+      final snapshot = await rest.get('$path/mutation-snapshot');
+      expect(snapshot['exists'], isFalse);
+    });
+  });
+
+  test('owner backfill has nothing to do', () async {
+    expect(await rest.ok('POST', '/api/sessions/owner-backfill', body: {}), {
+      'ok': true,
+      'stamped': 0,
+      'profile': 'default',
+    });
+  });
+
+  test('a session of another profile is not found', () async {
+    await rest.phone.runtime.agents.create(
+      const AgentDraft(name: 'Work', id: 'work'),
+    );
+    for (final path in [
+      '/api/sessions/${session.id}',
+      '/api/sessions/${session.id}/messages',
+      '/api/sessions/${session.id}/timeline',
+    ]) {
+      final reply = await rest.send('GET', path, query: {'profile': 'work'});
+      expect(reply.status, 404, reason: path);
+    }
+  });
+
+  test('bad parameters are answered', () async {
+    for (final (path, query, status) in [
+      ('/api/sessions', {'limit': '101'}, 422),
+      ('/api/sessions', {'limit': 'x'}, 422),
+      ('/api/sessions', {'offset': '-1'}, 422),
+      ('/api/sessions', {'order': 'up'}, 400),
+      ('/api/sessions', {'archived': 'yes'}, 400),
+      ('/api/sessions/search', {'q': 'a', 'limit': '0'}, 422),
+      ('/api/sessions/${session.id}/messages', {'order': 'up'}, 400),
+      ('/api/sessions/${session.id}/messages', {'before_cursor': 'x'}, 400),
+      ('/api/sessions/${session.id}/messages/x', <String, String>{}, 404),
+      ('/api/sessions/nope/messages', <String, String>{}, 404),
+    ]) {
+      final reply = await rest.send('GET', path, query: query);
+      expect(reply.status, status, reason: '$path $query');
+    }
+  });
+}

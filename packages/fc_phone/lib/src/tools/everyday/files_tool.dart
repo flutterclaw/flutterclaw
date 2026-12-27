@@ -61,16 +61,24 @@ final class FilesFromUserTool extends PhoneTool {
     return answer({
       'files': taken.files,
       'left_out': picked.length > _maxFiles ? picked.length - _maxFiles : null,
-    }, summary: '${taken.files.length} files');
+    }, summary: request.say('Files: {count}', {'count': taken.files.length}));
   }
 
   @override
-  Future<ToolActionSummary> describe(ToolRequest request) async => card(
-    'Ask you for files',
-    explanation: 'You choose the files. It gets copies of them.',
-    lines: [
-      detail('Kept in the folder', request.arguments.text('folder', max: 200)),
-    ],
-    always: (scope: 'pick', label: 'asking you for files'),
-  );
+  Future<ToolActionSummary> describe(ToolRequest request) async {
+    final say = request.say;
+    return card(
+      say,
+      say('Ask you for files'),
+      explanation: say('You choose the files. It gets copies of them.'),
+      lines: [
+        detail(
+          say,
+          request.arguments.text('folder', max: 200),
+          (text) => say('Kept in the folder: {text}', {'text': text}),
+        ),
+      ],
+      always: (scope: 'pick', label: say('asking you for files')),
+    );
+  }
 }

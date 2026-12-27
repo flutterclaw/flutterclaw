@@ -72,8 +72,8 @@ void main() {
         canApprove: true,
         canAdminister: true,
       );
-      expect(changed.principal.canApprove, isFalse);
-      expect(changed.principal.canAdminister, isFalse);
+      expect(changed.principal().canApprove, isFalse);
+      expect(changed.principal().canAdminister, isFalse);
     });
 
     test('can be replaced, which cuts off whoever uses the old one', () async {

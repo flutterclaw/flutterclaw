@@ -42,7 +42,7 @@ final class CronAlarm {
 
   Future<void> _askHost(DateTime? at) async {
     try {
-      await _kernel.host.wakes.schedule(at, exact: false);
+      await _kernel.host.wakes.schedule(at);
     } on Exception catch (error) {
       _log.warning('Could not ask to be woken: ${error.runtimeType}');
     }

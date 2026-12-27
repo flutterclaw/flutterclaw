@@ -171,7 +171,7 @@ void main() {
     expect(row.message.finish, 'x');
     expect(row.modelText, 'two');
     expect(store.sessions.require('s').messageCount, 1);
-    expect(store.messages.search('one'), hasLength(1));
+    expect(store.search.messages('one'), hasLength(1));
   });
 
   test('media left out for the model stay in the conversation', () {

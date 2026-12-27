@@ -88,7 +88,7 @@ final class NodesTool extends Tool {
   }
 
   @override
-  ToolActionSummary describe(JsonMap arguments) {
+  ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final wanted = arguments.str('node');
     final node = _binding.current == null ? null : _find(wanted);
     final name = node == null ? wanted ?? 'a connected device' : _name(node);

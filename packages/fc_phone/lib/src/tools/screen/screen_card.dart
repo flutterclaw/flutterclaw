@@ -13,6 +13,7 @@ import 'screen_picture.dart';
 /// everything in it.
 Future<ToolActionSummary> openingCard(ToolRequest request) async {
   final args = request.arguments;
+  final say = request.say;
   final name = args.require('app', max: 100);
   final isCurrent = name.toLowerCase() == 'current';
   final apps = isCurrent
@@ -20,16 +21,26 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
       : await request.find(PhoneAbility.apps, request.phone.apps.list);
   final app = appsNamed(apps ?? const [], name).singleOrNull;
   return card(
-    'Operate an app on the screen',
+    say,
+    say('Operate an app on the screen'),
     operation: 'open_app',
     explanation: app == null && !isCurrent
-        ? unknownToPhone
-        : 'It sees and operates this app until its answer is done. You can '
-              'watch and stop it.',
+        ? unknownToPhone(say)
+        : say(
+            'It sees and operates this app until its answer is done. You can '
+            'watch and stop it.',
+          ),
     lines: [
-      if (isCurrent) 'The app that is open now' else quoted(app?.name ?? name),
-      if (app != null) 'App ${oneLineOf(app.id, 200)}',
-      detail('What for', args.require('task', max: 200)),
+      if (isCurrent)
+        say('The app that is open now')
+      else
+        quoted(app?.name ?? name),
+      if (app != null) say('App {name}', {'name': oneLineOf(app.id, 200)}),
+      detail(
+        say,
+        args.require('task', max: 200),
+        (text) => say('What for: {text}', {'text': text}),
+      ),
     ],
   );
 }
@@ -41,12 +52,14 @@ ToolActionSummary screenCard(
   String action,
   ScreenPicture? seen,
 ) {
+  final say = request.say;
   if (action == 'apps') {
     return card(
-      'See which apps you have',
+      say,
+      say('See which apps you have'),
       operation: action,
-      explanation: 'It sees the names of the apps on this phone.',
-      always: (scope: 'apps', label: 'seeing which apps you have'),
+      explanation: say('It sees the names of the apps on this phone.'),
+      always: (scope: 'apps', label: say('seeing which apps you have')),
     );
   }
   final args = request.arguments;
@@ -54,24 +67,29 @@ ToolActionSummary screenCard(
   final element = number == null ? null : seen?[number];
   final text = args.text('text', max: 10000, mayBeEmpty: true);
   return card(
+    say,
     switch (action) {
-      'look' => 'Look at the screen',
-      'tap' => 'Tap on the screen',
-      'long_press' => 'Press long on the screen',
-      'type' => 'Type on the screen',
-      'swipe' => 'Swipe over the screen',
-      'scroll' => 'Scroll on the screen',
-      _ => 'Press a key',
+      'look' => say('Look at the screen'),
+      'tap' => say('Tap on the screen'),
+      'long_press' => say('Press long on the screen'),
+      'type' => say('Type on the screen'),
+      'swipe' => say('Swipe over the screen'),
+      'scroll' => say('Scroll on the screen'),
+      _ => say('Press a key'),
     },
     operation: action,
-    explanation: 'It does this in an app you allowed in this turn.',
+    explanation: say('It does this in an app you allowed in this turn.'),
     lines: [
       if (element != null && !element.isSecret && element.label.isNotEmpty)
-        'On ${quoted(element.label)}',
-      detail('Key', args.text('key', max: 20)),
+        say('On {name}', {'name': quoted(element.label)}),
+      detail(
+        say,
+        args.text('key', max: 20),
+        (text) => say('Key: {text}', {'text': text}),
+      ),
     ],
-    body: text == null ? null : ('Text', text),
-    always: (scope: 'act', label: 'operating the apps you allowed'),
+    body: text,
+    always: (scope: 'act', label: say('operating the apps you allowed')),
   );
 }
 

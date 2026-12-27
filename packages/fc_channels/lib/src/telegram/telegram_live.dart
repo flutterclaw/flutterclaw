@@ -84,7 +84,10 @@ final class TelegramLive {
       );
       return current;
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing(error.reason);
+      throw ChannelProblem.passing(
+        error.reason,
+        fault: ChannelFault.unreachable,
+      );
     }
   }
 
@@ -156,7 +159,10 @@ final class TelegramLive {
       }
       return id!;
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing(error.reason);
+      throw ChannelProblem.passing(
+        error.reason,
+        fault: ChannelFault.unreachable,
+      );
     }
   }
 
@@ -175,7 +181,10 @@ final class TelegramLive {
         'reply_markup': {'inline_keyboard': <Object?>[]},
       }, cancel);
     } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing(error.reason);
+      throw ChannelProblem.passing(
+        error.reason,
+        fault: ChannelFault.unreachable,
+      );
     }
   }
 

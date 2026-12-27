@@ -84,38 +84,45 @@ final class ActivityTool extends PhoneTool {
           );
       if (total > Duration.zero) minutes[kind.name] = total.inMinutes;
     }
-    return answer({
-      'from': zone.text(start),
-      'to': zone.text(end),
-      'steps': steps,
-      'steps_note': steps == null ? 'The phone did not count steps.' : null,
-      'activities_note': spans == null
-          ? 'This phone counts steps and does not record how the user moved.'
-          : null,
-      'minutes': spans == null ? null : minutes,
-      'activities': spans == null
+    return answer(
+      {
+        'from': zone.text(start),
+        'to': zone.text(end),
+        'steps': steps,
+        'steps_note': steps == null ? 'The phone did not count steps.' : null,
+        'activities_note': spans == null
+            ? 'This phone counts steps and does not record how the user moved.'
+            : null,
+        'minutes': spans == null ? null : minutes,
+        'activities': spans == null
+            ? null
+            : [
+                for (final span in spans)
+                  {
+                    'from': zone.text(span.period.start),
+                    'to': zone.text(span.period.end),
+                    'kind': span.kind.name,
+                  },
+              ],
+      },
+      summary: steps == null
           ? null
-          : [
-              for (final span in spans)
-                {
-                  'from': zone.text(span.period.start),
-                  'to': zone.text(span.period.end),
-                  'kind': span.kind.name,
-                },
-            ],
-    }, summary: steps == null ? 'Activity' : '$steps steps');
+          : request.say('Steps: {count}', {'count': steps}),
+    );
   }
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final (:start, :end) = _range(request);
+    final say = request.say;
     return card(
-      'See your steps and how you moved',
-      explanation: 'It sees when you were still, walked, ran, cycled or drove.',
-      lines: [
-        '${shownTime(start, request.zone)} to ${shownTime(end, request.zone)}',
-      ],
-      always: (scope: 'read', label: 'looking at your activity'),
+      say,
+      say('See your steps and how you moved'),
+      explanation: say(
+        'It sees when you were still, walked, ran, cycled or drove.',
+      ),
+      lines: [shownPeriod(say, start, end, request.zone)],
+      always: (scope: 'read', label: say('looking at your activity')),
     );
   }
 }

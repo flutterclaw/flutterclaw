@@ -301,7 +301,7 @@ void main() {
       final result = await fixture.call('web_search', {'query': 'x'}, here);
       expect(result.isError, isFalse, reason: result.text);
       expect(result.text, contains('https://t.example'));
-      expect(result.summary, '1 results from SearXNG');
+      expect(result.summary, 'Found with SearXNG: 1');
     });
 
     test('a chosen service without a key is explained', () async {

@@ -86,7 +86,7 @@ final class SenderDesk {
         },
         code: _newCode(),
         isGroup: isGroup,
-        preview: label(event.text, _previewLength),
+        preview: label(event.shownText, _previewLength),
         createdAt: now,
         chatId: event.chat.id,
         threadId: event.chat.threadId,
@@ -142,8 +142,6 @@ final class SenderDesk {
         alphabet.codeUnitAt(_random.nextInt(alphabet.length)),
     ]);
   }
-
-  bool has(String requestId) => _find(requestId) != null;
 
   _Stranger? _find(String requestId) => _waiting
       .where((stranger) => stranger.id == requestId && !_isExpired(stranger))

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
-import '../lending/lending_failure.dart';
 import '../phone/ability.dart';
 import '../phone/phone.dart';
 import '../phone/phone_error.dart';
@@ -13,6 +12,7 @@ import 'lending_card.dart';
 import 'lending_refused.dart';
 import 'lending_request.dart';
 import 'lending_rules.dart';
+import 'problem_words.dart';
 import 'sqlite_lending_history.dart';
 import 'visible_text.dart';
 
@@ -27,6 +27,7 @@ final class LendingGate {
     required this._history,
     required this._ask,
     Clock clock = const SystemClock(),
+    this._phrases = inEnglish,
     this.longestWait = const Duration(minutes: 10),
   }) : _chats = ChatGrants(clock) {
     _subscription = _book.changes.listen(_onChange);
@@ -46,6 +47,7 @@ final class LendingGate {
   final LendingBook _book;
   final SqliteLendingHistory _history;
   final AskAboutLending _ask;
+  final PhrasesNow _phrases;
 
   /// How long a card stays at most, for requests that never end by themselves.
   final Duration longestWait;
@@ -89,7 +91,11 @@ final class LendingGate {
       rethrow;
     } on CancelledException {
       if (passage.isActing) {
-        _note(passage, LendingOutcome.failed, 'It was cancelled.');
+        _note(
+          passage,
+          LendingOutcome.failed,
+          (say) => say('It was cancelled.'),
+        );
       } else {
         _note(passage, LendingOutcome.unanswered);
       }
@@ -102,17 +108,12 @@ final class LendingGate {
         );
       }
       rethrow;
-    } on PhoneUnavailable catch (error) {
-      _note(passage, LendingOutcome.failed, error.message);
-      rethrow;
-    } on PhoneFailed catch (error) {
-      _note(passage, LendingOutcome.failed, error.message);
-      rethrow;
-    } on LendingFailure catch (error) {
-      _note(passage, LendingOutcome.failed, error.message);
-      rethrow;
     } on Object catch (error) {
-      _note(passage, LendingOutcome.failed, 'Error: ${error.runtimeType}');
+      _note(
+        passage,
+        LendingOutcome.failed,
+        (say) => problemInWords(say, error),
+      );
       rethrow;
     } finally {
       _passages.remove(passage);
@@ -238,7 +239,7 @@ final class LendingGate {
     final LendingAnswer answer;
     try {
       answer = await _ask(
-        request._shown(isShell ? _maxCommand : _maxDetail),
+        request._shown(isShell ? _maxCommand : _maxDetail, _phrases()),
         card.cancel,
       );
     } on CancelledException {
@@ -316,18 +317,23 @@ final class LendingGate {
     return isChange ? access.change : access.look;
   }
 
-  void _note(_Passage passage, LendingOutcome outcome, [String? problem]) {
+  void _note(
+    _Passage passage,
+    LendingOutcome outcome, [
+    String Function(Phrases say)? problem,
+  ]) {
     final request = passage.request;
     // Nothing happened, and the user may have deleted everything about it.
     if (outcome != LendingOutcome.done &&
         !_book.isLent(request.borrower.machineId)) {
       return;
     }
+    final say = _phrases();
     try {
       _history.add(
-        request._shown(500),
+        request._shown(500, say),
         outcome,
-        problem: problem == null ? null : visibleText(problem, limit: 300),
+        problem: problem?.call(say),
       );
     } on Exception catch (error, stack) {
       // It is done; the answer goes out all the same.
@@ -368,8 +374,8 @@ extension on LendingRequest {
   );
 
   /// As the user reads it.
-  LendingRequest _shown(int limit) => _about(switch (detail) {
+  LendingRequest _shown(int limit, Phrases say) => _about(switch (detail) {
     null => null,
-    final text => visibleText(text, limit: limit),
+    final text => visibleText(text, limit: limit, say: say),
   });
 }

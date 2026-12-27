@@ -27,9 +27,13 @@ String? whyUnfit(Kernel kernel, StoredSkill skill, ToolReach reach) {
   final here = kernel.host.status.platform;
   if (platforms.isNotEmpty && !platforms.contains(here)) {
     if (!platforms.contains('linux')) {
-      return 'Made for ${platforms.map(_platformName).join(', ')}.';
+      return kernel.say('Made for {names}.', {
+        'names': kernel.say.list(platforms.map(_platformName)),
+      });
     }
-    if (kernel.host.shell == null) return 'Needs the Linux sandbox.';
+    if (kernel.host.shell == null) {
+      return kernel.say('Needs the Linux sandbox.');
+    }
   }
   final conditions = skill.document.conditions;
   final missing = [
@@ -39,7 +43,9 @@ String? whyUnfit(Kernel kernel, StoredSkill skill, ToolReach reach) {
     ...conditions.requiresTools.where((name) => !reach.tools.contains(name)),
   ];
   if (missing.isNotEmpty) {
-    return 'Needs tools that are not available: ${missing.join(', ')}.';
+    return kernel.say('Needs tools that are not available: {names}', {
+      'names': missing.join(', '),
+    });
   }
   return null;
 }

@@ -16,7 +16,7 @@ void main() {
     expect(shown.length, lessThan(400));
     expect(shown, startsWith('begin xxx'));
     expect(shown, endsWith('xxx end'));
-    expect(shown, contains('The middle of these 1000010 characters'));
+    expect(shown, contains('The middle of these 1,000,010 characters'));
   });
 
   test('a text that grows by being written out is limited too', () {

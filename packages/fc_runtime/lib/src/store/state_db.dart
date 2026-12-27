@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
@@ -75,6 +76,10 @@ final class StateDb {
   static bool isTemporary(Object error) =>
       error is SqliteException && !isDamage(error);
 
+  /// Whether [error] means that the phone has no space left.
+  static bool isFullError(Object error) =>
+      error is SqliteException && error.resultCode == _full;
+
   /// Moves the damaged database at [path] out of the way of a new one. It is
   /// never deleted. Returns where it is.
   static String setAside(String path) {
@@ -93,6 +98,8 @@ final class StateDb {
   static const int _notADatabase = 26;
   static const int _corruptIndexOfTable = 267; // SQLITE_CORRUPT_VTAB
 
+  static const int _full = 13;
+
   static const int _maxStatements = 128;
 
   final Database _db;
@@ -105,6 +112,26 @@ final class StateDb {
   /// What follows would be stored although the rest is gone.
   bool _isAborted = false;
   bool _closed = false;
+
+  /// Whether the last write failed because the phone has no space left.
+  bool get isFull => _isFull;
+  bool _isFull = false;
+
+  /// Called after [isFull] changed.
+  void Function()? onSpace;
+
+  void _setFull(bool isFull) {
+    if (_isFull == isFull) return;
+    _isFull = isFull;
+    onSpace?.call();
+  }
+
+  /// Rows changed since the file was opened. Asked only while the phone is
+  /// full: a statement that found nothing to change does not prove that there is
+  /// space again.
+  int get _totalChanges => _isFull
+      ? _db.select('SELECT total_changes()').first.columnAt(0) as int
+      : 0;
 
   /// Grows with everything that may have changed the data. What was read is
   /// still true while it stays the same: nobody else can open the file.
@@ -146,10 +173,16 @@ final class StateDb {
           _statements.remove(_statements.keys.first)!.close();
         }
       }
-      if (!statement.isReadOnly) _revision++;
-      return use(_statements[sql] = statement);
+      _statements[sql] = statement;
+      if (statement.isReadOnly) return use(statement);
+      _revision++;
+      final before = _totalChanges;
+      final result = use(statement);
+      if (_depth == 0 && _totalChanges > before) _setFull(false);
+      return result;
     } on SqliteException catch (error, stack) {
       _isAborted = _depth > 0 && _db.autocommit;
+      if (isFullError(error)) _setFull(true);
       Error.throwWithStackTrace(
         SqliteException(
           extendedResultCode: error.extendedResultCode,
@@ -206,14 +239,17 @@ final class StateDb {
         _depth--;
       }
     }
+    final before = _totalChanges;
     _db.execute('BEGIN IMMEDIATE');
     _depth++;
     try {
       final result = body();
       assert(result is! Future, 'A transaction must be synchronous');
       _db.execute('COMMIT');
+      if (_totalChanges > before) _setFull(false);
       return result;
-    } catch (_) {
+    } catch (error) {
+      if (isFullError(error)) _setFull(true);
       if (!_db.autocommit) _db.execute('ROLLBACK');
       _revision++;
       rethrow;
@@ -230,9 +266,29 @@ final class StateDb {
   /// Refreshes the statistics of the query planner, when they are out of date.
   void optimize() => _db.execute('PRAGMA optimize');
 
+  /// Copies the database to the new file [path] while it stays in use. What is
+  /// written meanwhile gets into the copy. Cancelling the stream or closing the
+  /// database ends it; the file is then worthless.
+  Stream<double> copyTo(String path) async* {
+    final target = sqlite3.open(path);
+    try {
+      target.execute('PRAGMA synchronous = NORMAL');
+      yield* _db.backup(target, nPage: _pagesPerStep);
+      // One file is easier to handle than one with a log.
+      target.execute('PRAGMA journal_mode = DELETE');
+    } finally {
+      target.close();
+    }
+  }
+
+  /// 4 MB with the usual size of a page: a few milliseconds of work before
+  /// others have their turn.
+  static const int _pagesPerStep = 1024;
+
   void close() {
     if (_closed) return;
     _closed = true;
+    onSpace = null;
     for (final statement in _statements.values) {
       statement.close();
     }

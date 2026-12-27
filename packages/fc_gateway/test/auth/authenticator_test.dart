@@ -185,6 +185,36 @@ void main() {
     });
   });
 
+  test('a client on this phone is known as such on every way in', () {
+    const here = Peer(address: '127.0.0.1', isLoopback: true);
+    // The page of a browser may use the address in the Wi-Fi as well.
+    const byWifi = Peer(address: '192.168.1.40', isOnThisPhone: true);
+    const elsewhere = Peer(address: '192.168.1.7');
+    for (final (peer, isHere) in [
+      (here, true),
+      (byWifi, true),
+      (elsewhere, false),
+    ]) {
+      final withToken = {'authorization': 'Bearer ${key.token}'};
+      // It could have asked for the ticket at another address.
+      final ticket = tickets.issue(
+        Caller.of(key.client, isOnThisPhone: !isHere),
+      );
+      for (final result in [
+        auth.ofRequest(request(headers: withToken, peer: peer)),
+        auth.ofApiKey(request(headers: withToken, peer: peer)),
+        auth.ofToken(key.token, peer),
+        auth.ofUpgrade(request(query: {'token': key.token}, peer: peer)),
+        auth.ofUpgrade(request(query: {'ticket': ticket}, peer: peer)),
+      ]) {
+        final caller = result.caller!;
+        expect(caller.principal.isOnThisPhone, isHere);
+        expect(auth.refreshed(caller)!.principal.isOnThisPhone, isHere);
+      }
+    }
+    expect(Caller.app.principal.isOnThisPhone, isFalse);
+  });
+
   test('a long connection learns about changes and sign-outs', () {
     final caller = Caller.of(key.client);
     clients.update(key.client.id, canApprove: false);

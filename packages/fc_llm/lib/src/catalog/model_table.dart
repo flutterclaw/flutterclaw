@@ -62,7 +62,8 @@ const Map<String, String> _inputLetters = {
   'p': 'pdf',
 };
 
-/// Flags: `t` without temperature, `x` without tools.
+/// Flags: `t` without temperature, `x` without tools, `e` for a context window
+/// that is only an estimate.
 ModelInfo? _decode(String provider, String line) {
   final cells = line.split('|');
   if (cells.length < 11) return null;
@@ -82,6 +83,7 @@ ModelInfo? _decode(String provider, String line) {
     ],
     supportsTemperature: !cells[5].contains('t'),
     supportsTools: !cells[5].contains('x'),
+    isEstimate: cells[5].contains('e'),
     inputs: {
       'text',
       for (final letter in cells[6].split('')) ?_inputLetters[letter],
@@ -111,7 +113,11 @@ String encodeModel(ModelInfo model) {
       }.toList()..sort((a, b) => a.index - b.index))
         _effortLetters[effort.index],
     ].join(),
-    [if (!model.supportsTemperature) 't', if (!model.supportsTools) 'x'].join(),
+    [
+      if (!model.supportsTemperature) 't',
+      if (!model.supportsTools) 'x',
+      if (model.isEstimate) 'e',
+    ].join(),
     [
       for (final MapEntry(key: letter, value: input) in _inputLetters.entries)
         if (model.inputs.contains(input)) letter,

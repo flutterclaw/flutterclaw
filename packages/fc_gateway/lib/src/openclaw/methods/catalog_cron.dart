@@ -200,6 +200,7 @@ Future<Object?> _add(MethodCall call) async {
   if (!enabled) {
     job = await call.runtime.cron.save(
       job.copyWith(state: CronJobState.paused, nextRunAt: null),
+      by: call.principal,
     );
   }
   return cronJobView(job);
@@ -250,7 +251,7 @@ Future<Object?> _update(MethodCall call) async {
       state: enabled ? CronJobState.active : CronJobState.paused,
     );
   }
-  return cronJobView(await call.runtime.cron.save(next));
+  return cronJobView(await call.runtime.cron.save(next, by: call.principal));
 }
 
 JsonMap _page(List<JsonMap> rows, Params params, {required String listKey}) {

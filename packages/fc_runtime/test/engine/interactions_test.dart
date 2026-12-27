@@ -74,6 +74,61 @@ void main() {
   });
 
   group('An approval', () {
+    test('that an operated screen could give is only for the app', () async {
+      const chat = Principal(
+        id: 'telegram:1',
+        surface: Surface.directMessage,
+        canApprove: true,
+      );
+      const browser = Principal(
+        id: 'client:1',
+        surface: Surface.client,
+        canApprove: true,
+        isOnThisPhone: true,
+      );
+      const desktop = Principal(
+        id: 'client:2',
+        surface: Surface.client,
+        canApprove: true,
+      );
+      final engine = _asking(_contacts());
+      final prompt = await _open(engine);
+      engine.interactions
+        ..screenTaken('t')
+        ..screenReturned('t');
+      for (final by in [chat, browser]) {
+        for (final choice in [ApprovalChoice.once, ApprovalChoice.always]) {
+          if (!prompt.choices.contains(choice)) continue;
+          await expectLater(
+            engine.interactions.approve(prompt.id, choice, by: by),
+            _refused(RefusalReason.permissionDenied),
+          );
+        }
+      }
+      expect(
+        await engine.interactions.approve(
+          prompt.id,
+          ApprovalChoice.once,
+          by: desktop,
+        ),
+        AnswerStatus.resolved,
+      );
+      final later = _asking(_contacts());
+      later.interactions
+        ..screenTaken('t')
+        ..screenReturned('t');
+      final next = await _open(later);
+      expect(next.isOnlyForApp, isFalse);
+      expect(
+        await later.interactions.approve(
+          next.id,
+          ApprovalChoice.once,
+          by: chat,
+        ),
+        AnswerStatus.resolved,
+      );
+    });
+
     test('lets the tool run once it is given', () async {
       final tool = _contacts();
       final engine = _asking(tool);
@@ -360,7 +415,7 @@ void main() {
           cancel: CancelToken()..cancel('over'),
         ),
         tool: tool.descriptor,
-        action: tool.describe(const {}),
+        action: tool.describe(const {}, const Phrases()),
         risk: ToolRisk.readPrivate,
         choices: const [],
       );

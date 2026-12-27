@@ -84,6 +84,7 @@ final class PromptDesk {
     final last = messages.last;
     final isGroup = last.chat.kind == ChatKind.group;
     final target = targetFor(last);
+    final forwarded = [for (final message in messages) ...message.forwarded];
     final heard = isGroup ? overheard.of(last.chat) : const <MessageReceived>[];
     await _watch.during(() async {
       final session = await sessionFor(last, agent: agent, by: by);
@@ -102,10 +103,18 @@ final class PromptDesk {
         PromptSubmission(
           sessionId: ref.sessionId,
           submissionId: ref.submissionId,
-          text: text.trim().isEmpty && attachments.isEmpty
+          text: text.trim().isNotEmpty
+              ? text
+              : forwarded.isNotEmpty
+              ? '(No text of their own, only what they forwarded.)'
+              : attachments.isEmpty
               ? '(No text, only files that could not be downloaded.)'
               : text,
-          displayText: displayText,
+          displayText:
+              displayText ??
+              (forwarded.isEmpty
+                  ? null
+                  : messages.map((message) => message.shownText).join('\n')),
           attachments: attachments,
           context: promptFacts(
             channelName: channelName,
@@ -114,6 +123,7 @@ final class PromptDesk {
                 .map((message) => message.quoted)
                 .nonNulls
                 .firstOrNull,
+            forwarded: forwarded,
             overheard: [for (final message in heard) quoteOf(message)],
             missingFiles: missingFiles,
           ),

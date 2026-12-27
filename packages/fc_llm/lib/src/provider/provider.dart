@@ -36,9 +36,11 @@ final class ProviderInfo {
     required this.auth,
     this.summary = '',
     this.keyUrl,
+    this.billingUrl,
     this.keyHint,
     this.defaultModel,
     this.isLocal = false,
+    this.isFreeToTry = false,
   });
 
   /// Short lowercase identifier, such as `openrouter`.
@@ -58,6 +60,9 @@ final class ProviderInfo {
   /// Page where the user can create a key.
   final Uri? keyUrl;
 
+  /// Page where the user sees what they pay and can add credit.
+  final Uri? billingUrl;
+
   /// What a key looks like, such as `sk-or-…`.
   final String? keyHint;
 
@@ -66,6 +71,9 @@ final class ProviderInfo {
 
   /// Runs in the user's own network, such as Ollama. Plain HTTP is allowed.
   final bool isLocal;
+
+  /// Answers within limits before anybody pays.
+  final bool isFreeToTry;
 }
 
 /// A provider as the user configured it. Contains no secret.

@@ -1,6 +1,8 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
 import '../../api/catalog.dart';
+import '../../api/model_trouble.dart';
 import '../../api/principal.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
@@ -21,30 +23,43 @@ final class LocalCommands implements CommandService {
 
   final Kernel _kernel;
 
-  late final List<SlashCommand> _all = [
-    ...sessionCommands,
-    ...conversationCommands,
-    ...modelCommands,
-    ...toolCommands,
-    ...infoCommands,
+  /// In the language of the user, which can change.
+  List<SlashCommand> get _all {
+    final say = _kernel.say;
+    if (_made case (final made, final all) when identical(made, say)) {
+      return all;
+    }
+    final all = _commands(say);
+    _made = (say, all);
+    return all;
+  }
+
+  (Phrases, List<SlashCommand>)? _made;
+
+  List<SlashCommand> _commands(Phrases say) => [
+    ...sessionCommands(say),
+    ...conversationCommands(say),
+    ...modelCommands(say),
+    ...toolCommands(say),
+    ...infoCommands(say),
     SlashCommand(
-      const CommandInfo(
+      CommandInfo(
         name: 'help',
-        description: 'Show the commands',
-        arguments: '[command]',
+        description: say('Show the commands'),
+        arguments: say('[command]'),
         category: 'Info',
-        aliases: ['commands'],
+        aliases: const ['commands'],
       ),
       _help,
     ),
   ];
 
-  late final Map<String, SlashCommand> _byName = {
-    for (final command in _all) ...{
-      command.info.name: command,
-      for (final alias in command.info.aliases) alias: command,
-    },
-  };
+  SlashCommand? _find(String name) => _all
+      .where(
+        (command) =>
+            command.info.name == name || command.info.aliases.contains(name),
+      )
+      .firstOrNull;
 
   @override
   List<CommandInfo> commandsFor(Principal principal, {String? agentId}) => [
@@ -68,13 +83,13 @@ final class LocalCommands implements CommandService {
         final name = normalizeCommandName(skill.name);
         if (!skill.isEnabled ||
             skill.unavailableReason != null ||
-            _byName.containsKey(name)) {
+            _find(name) != null) {
           continue;
         }
         infos[name] = CommandInfo(
           name: name,
           description: shorten(oneLine(skill.description), 200),
-          arguments: '[instructions]',
+          arguments: _kernel.say('[what to do]'),
           category: 'Skills',
         );
       }
@@ -120,33 +135,41 @@ final class LocalCommands implements CommandService {
       arguments: parsed.arguments,
       by: by,
     );
-    final command = _byName[parsed.name];
+    final command = _find(parsed.name);
     if (command == null) return _runSkill(call, parsed.name);
     if (!_isAllowed(command.info, by)) {
       return commandError(
         command.info.surfaces.contains(by.surface)
-            ? 'Only the owner of this phone can use /${parsed.name}.'
-            : '/${parsed.name} does not work here.',
+            ? call.say('Only the owner of this phone can use {command}.', {
+                'command': '/${parsed.name}',
+              })
+            : call.say('{command} does not work here.', {
+                'command': '/${parsed.name}',
+              }),
       );
     }
     try {
       return await command.run(call);
     } on RuntimeRefusal catch (refusal) {
-      return commandError(_explain(refusal));
+      return commandError(_explain(refusal, call.say));
     } on LlmException catch (error) {
-      return commandError(error.message);
+      return commandError(modelTrouble(error, call.say));
     }
   }
 
-  static String _explain(RuntimeRefusal refusal) =>
-      refusal.detail ??
+  /// The details are in English, for developers, so they come last.
+  static String _explain(RuntimeRefusal refusal, Phrases say) =>
       switch (refusal.reason) {
-        RefusalReason.sessionBusy =>
-          'The assistant is still working. Use /stop first.',
-        RefusalReason.revisionConflict || RefusalReason.staleGeneration =>
-          'The conversation has just changed. Try again.',
-        RefusalReason.permissionDenied => 'You may not do that here.',
-        final reason => 'That did not work (${reason.token}).',
+        RefusalReason.sessionBusy => say(
+          'The agent is still working. Use /stop first.',
+        ),
+        RefusalReason.revisionConflict || RefusalReason.staleGeneration => say(
+          'The chat has just changed. Try again.',
+        ),
+        RefusalReason.permissionDenied => say('You may not do that here.'),
+        final reason => say('That did not work. Details: {details}', {
+          'details': refusal.detail ?? reason.token,
+        }),
       };
 
   /// Turns `/skill-name do this` into a prompt that carries the instructions
@@ -166,11 +189,16 @@ final class LocalCommands implements CommandService {
       return const CommandUnknown();
     }
     if (!skill.isEnabled) {
-      return commandError('The skill "${skill.name}" is turned off.');
+      return commandError(
+        call.say('The skill “{name}” is turned off.', {'name': skill.name}),
+      );
     }
     if (skill.unavailableReason case final reason?) {
       return commandError(
-        'The skill "${skill.name}" cannot work here: $reason',
+        call.say('The skill “{name}” cannot work here: {reason}', {
+          'name': skill.name,
+          'reason': reason,
+        }),
       );
     }
     final text = _kernel.promptSources.skillText(call.agent, skill.name);
@@ -187,7 +215,7 @@ final class LocalCommands implements CommandService {
       display: call.arguments.isEmpty
           ? '/${skill.name}'
           : '/${skill.name} ${call.arguments}',
-      notice: 'Using the skill "${skill.name}".',
+      notice: call.say('Using the skill “{name}”.', {'name': skill.name}),
     );
   }
 
@@ -200,13 +228,19 @@ final class LocalCommands implements CommandService {
       final info = infos
           .where((info) => info.name == name || info.aliases.contains(name))
           .firstOrNull;
-      if (info == null) return commandError('There is no command "/$name".');
+      if (info == null) {
+        return commandError(
+          call.say('There is no command {command}.', {'command': '/$name'}),
+        );
+      }
       return CommandReply(
         [
           _usageOf(info),
           info.description,
           if (info.aliases.isNotEmpty)
-            'Also: ${info.aliases.map((alias) => '/$alias').join(', ')}',
+            call.say('Also: {names}', {
+              'names': info.aliases.map((alias) => '/$alias').join(', '),
+            }),
         ].join('\n'),
       );
     }
@@ -218,13 +252,22 @@ final class LocalCommands implements CommandService {
       [
         for (final MapEntry(:key, :value) in categories.entries)
           [
-            key,
+            _titleOf(key, call.say),
             for (final info in value)
               '/${info.name}: ${shorten(info.description, 80)}',
           ].join('\n'),
       ].join('\n\n'),
     );
   }
+
+  static String _titleOf(String category, Phrases say) => switch (category) {
+    'Session' => say('Chat'),
+    'Configuration' => say('Settings'),
+    'Tools & Skills' => say('Tools and skills'),
+    'Info' => say('Info'),
+    'Skills' => say('Skills'),
+    _ => category,
+  };
 
   static String _usageOf(CommandInfo info) => info.arguments.isEmpty
       ? '/${info.name}'

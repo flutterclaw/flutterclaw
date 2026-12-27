@@ -89,13 +89,6 @@ final class SignInManager {
         },
       ),
       (redirect, stop) async {
-        // The listener has checked this; a pasted address comes unchecked.
-        if (!constantTimeEquals(redirect.path, listener.path)) {
-          throw const LlmException(
-            LlmFailure.auth,
-            'This address does not belong to this sign-in.',
-          );
-        }
         final answer = redirect.queryParameters;
         final code = answer['code'] ?? '';
         if (code.isEmpty) {
@@ -196,7 +189,7 @@ final class SignInManager {
   }
 
   /// Waits for the browser, or uses [redirect] when the caller already has the
-  /// address.
+  /// address. All calls for one sign-in get the same answer.
   Future<Credential> finish(String id, {Uri? redirect}) async {
     final pending = _pending[id];
     if (pending == null) {
@@ -205,9 +198,22 @@ final class SignInManager {
         'This sign-in is no longer active. Start again.',
       );
     }
+    if (redirect != null) {
+      bool has(String name) => redirect.queryParameters.containsKey(name);
+      if (!pending.listener.isOurs(redirect) || !has('code') && !has('error')) {
+        throw const LlmException(
+          LlmFailure.auth,
+          'This address does not belong to this sign-in.',
+        );
+      }
+      pending.listener.take(redirect);
+    }
+    return pending.result ??= _finish(id, pending);
+  }
+
+  Future<Credential> _finish(String id, _Pending pending) async {
     try {
-      final answer =
-          redirect ?? await pending.stop.race<Uri>(pending.listener.redirect);
+      final answer = await pending.stop.race<Uri>(pending.listener.redirect);
       return await pending.stop.race(pending.exchange(answer, pending.stop));
     } on CancelledException catch (error) {
       throw LlmException(
@@ -245,6 +251,9 @@ final class _Pending {
   final _Exchange exchange;
   final CancelToken stop = CancelToken();
   Timer? timer;
+
+  /// Set as soon as somebody waits for the end.
+  Future<Credential>? result;
 }
 
 /// Reads the id of this installation from [directory], or creates it.

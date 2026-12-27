@@ -21,12 +21,14 @@ void main() {
   Future<void> until(bool Function() condition) =>
       phone.until(condition, limit: const Duration(seconds: 25));
 
-  Future<void> attach() async {
+  Future<void> attach({
+    Duration partsWindow = const Duration(milliseconds: 5),
+  }) async {
     hub = LocalChannelHub(
       phone.runtime,
       kinds: [TelegramChannel(baseUrl: server.url)],
       http: http,
-      partsWindow: const Duration(milliseconds: 5),
+      partsWindow: partsWindow,
       patience: const Duration(milliseconds: 200),
     );
     phone.runtime.attachChannels(hub);
@@ -101,6 +103,24 @@ void main() {
     expect(textsTo(_owner).first, contains('/new'));
     expect(textsTo(_owner).last, 'It is noon.');
     expect(phone.model.requests, hasLength(1));
+  });
+
+  test('the parts of a long text become one prompt', () async {
+    final before = hub;
+    await phone.crash();
+    await before.close();
+    await attach(partsWindow: const Duration(milliseconds: 400));
+    await until(() => hub.canSend('telegram'));
+    for (final part in ['The first half', 'the second', 'and the end.']) {
+      server.push(write(part));
+      // Telegram hands over one part at a time.
+      await until(() => server.queue.isEmpty);
+    }
+    await until(() => textsTo(_owner).isNotEmpty);
+    expect(
+      phone.model.requests.single.messages.last.text,
+      endsWith('The first half\nthe second\nand the end.'),
+    );
   });
 
   test('a stranger gets a code, and an answer once let in', () async {

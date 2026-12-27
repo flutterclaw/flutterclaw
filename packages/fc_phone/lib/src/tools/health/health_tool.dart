@@ -10,6 +10,7 @@ import '../support/output.dart';
 import '../support/schema.dart';
 import 'health_entries.dart';
 import 'health_summary.dart';
+import 'health_words.dart';
 
 /// HealthKit or Health Connect.
 final class HealthTool extends PhoneTool {
@@ -161,7 +162,7 @@ final class HealthTool extends PhoneTool {
       ],
       'metrics': data.metrics,
       'not_available': withheld.isEmpty ? null : withheld,
-    }, summary: 'Health summary');
+    });
   }
 
   Future<ToolResult> _log(ToolRequest request) async {
@@ -188,7 +189,7 @@ final class HealthTool extends PhoneTool {
           {'metric': metric.wireName, 'value': value, 'unit': metric.unit},
       ],
       'at': request.zone.text(at),
-    }, summary: 'Health logged');
+    });
   }
 
   static Set<HealthMetric>? _metrics(Arguments args) {
@@ -205,22 +206,27 @@ final class HealthTool extends PhoneTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final zone = request.zone;
+    final say = request.say;
     final action = args.choice('action', const ['summary', 'log']);
     if (action == 'log') {
       final entries = healthEntries(args, request.phone.health.loggable);
       final at = args.moment('date')?.instant ?? request.clock.now();
       return card(
-        'Add to your health data',
+        say,
+        say('Add to your health data'),
         operation: action,
-        explanation: 'It adds this to the health data of the phone.',
+        explanation: say('It adds this to the health data of the phone.'),
         lines: [
-          for (final HealthEntry(:metric, :value) in entries)
-            '${_inWords(metric)}: ${_plain(value)} ${metric.unit}',
-          detail('Food', args.text('food', max: 200)),
-          'When: ${shownTime(at, zone)}',
+          for (final entry in entries) entryLine(say, entry),
+          detail(
+            say,
+            args.text('food', max: 200),
+            (text) => say('Food: {text}', {'text': text}),
+          ),
+          say('When: {time}', {'time': shownTime(say, at, zone)}),
         ],
         canBeUndone: true,
-        always: (scope: 'log', label: 'adding to your health data'),
+        always: (scope: 'log', label: say('adding to your health data')),
       );
     }
     final (:start, :end) = _period(request);
@@ -228,22 +234,15 @@ final class HealthTool extends PhoneTool {
       request.phone.health.readable,
     );
     return card(
-      'See your health data',
+      say,
+      say('See your health data'),
       operation: action,
-      explanation: 'It sees totals and averages of what you share.',
+      explanation: say('It sees totals and averages of what you share.'),
       lines: [
-        if (metrics.isNotEmpty) metrics.map(_inWords).join(', '),
-        '${shownTime(start, zone)} to ${shownTime(end, zone)}',
+        if (metrics.isNotEmpty) metricNames(say, metrics),
+        shownPeriod(say, start, end, zone),
       ],
-      always: (scope: 'read', label: 'looking at your health data'),
+      always: (scope: 'read', label: say('looking at your health data')),
     );
   }
-
-  static String _inWords(HealthMetric metric) {
-    final words = metric.wireName.replaceAll('_', ' ');
-    return words[0].toUpperCase() + words.substring(1);
-  }
-
-  static String _plain(double value) =>
-      value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
 }

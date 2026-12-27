@@ -127,12 +127,14 @@ final class ClientRecord {
 
   bool get isPeer => kind == ClientKind.peerKey;
 
-  Principal get principal => Principal(
+  /// [isOnThisPhone] says whether it connected from this phone.
+  Principal principal({bool isOnThisPhone = false}) => Principal(
     id: 'client:$id',
     surface: isPeer ? Surface.peer : Surface.client,
     label: label,
     canApprove: canApprove && !isPeer,
     canAdminister: canAdminister && !isPeer,
+    isOnThisPhone: isOnThisPhone,
   );
 
   ClientRecord copyWith({
@@ -162,8 +164,15 @@ final class ClientRecord {
 final class Caller {
   const Caller._(this.principal, this.client, this.expiresAt);
 
-  factory Caller.of(ClientRecord client, {DateTime? expiresAt}) =>
-      Caller._(client.principal, client, expiresAt);
+  factory Caller.of(
+    ClientRecord client, {
+    DateTime? expiresAt,
+    bool isOnThisPhone = false,
+  }) => Caller._(
+    client.principal(isOnThisPhone: isOnThisPhone),
+    client,
+    expiresAt,
+  );
 
   /// The person holding the phone, through the app itself.
   static const Caller app = Caller._(Principal.owner, null, null);

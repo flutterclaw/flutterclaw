@@ -3,6 +3,7 @@ import 'package:fc_hermes/fc_hermes.dart';
 import '../../consent/borrower.dart';
 import '../../consent/lending_request.dart';
 import '../../phone/personal.dart';
+import '../../tools/personal/reminder_words.dart';
 import '../lending_failure.dart';
 import 'hermes_capabilities.dart';
 
@@ -82,7 +83,7 @@ final class HermesReminders {
     String? words(String? list) => cardLines([
       title,
       if (list != null) '→ $list',
-      if (priority != ReminderPriority.none) 'priority: ${priority.name}',
+      if (priority != ReminderPriority.none) _priority(priority),
       notes,
     ]);
     String? shown;
@@ -118,6 +119,9 @@ final class HermesReminders {
     );
   }
 
+  String _priority(ReminderPriority priority) =>
+      urgencyLine(_desk.say, Urgency.values.byName(priority.name));
+
   Future<DeviceData> update(UpdateReminder operation, HermesCall call) {
     final title = operation.title?.trim();
     if (title != null) {
@@ -129,9 +133,12 @@ final class HermesReminders {
     String? words(String? list) => cardLines([
       title,
       if (list != null) '→ $list',
-      if (operation.clearDue) 'due: none',
-      if (priority != null) 'priority: ${priority.name}',
-      if (notes != null && notes.trim().isEmpty) 'notes: none' else notes,
+      if (operation.clearDue) _desk.say('The due date is removed'),
+      if (priority != null) _priority(priority),
+      if (notes != null && notes.trim().isEmpty)
+        _desk.say('Notes: removed')
+      else
+        notes,
       switch (operation.isCompleted) {
         true => '✓',
         false => '○',

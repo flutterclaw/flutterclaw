@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 
-import '../auth/gatekeeper.dart';
+import '../auth/admitted_client.dart';
 import '../methods/catalog.dart';
 import '../wire/connect_params.dart';
 import '../wire/connection.dart';

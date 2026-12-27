@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart' show Phrases;
+
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import 'agent/clarify_tool.dart';
@@ -61,15 +63,15 @@ List<Tool> builtInTools(
 }
 
 /// The toolsets of the runtime and those the phone usually adds.
-const List<Toolset> knownToolsets = [
-  Toolset('files', 'Read, write and search the files of the workspace'),
-  Toolset('web', 'Search the web, read pages and send HTTP requests'),
-  Toolset('memory', 'Remember facts and search past conversations'),
-  Toolset('skills', 'Read, list and write instructions for kinds of tasks'),
-  Toolset('planning', 'Todo lists, questions to the user and subagents'),
-  Toolset('terminal', 'Run commands in the Linux sandbox'),
-  Toolset('automation', 'Reminders and routines'),
-  Toolset('messaging', 'Send messages through the connected channels'),
-  Toolset('media', 'Look at images'),
-  Toolset('discovery', 'Find tools that are loaded on demand'),
+List<Toolset> knownToolsets(Phrases say) => [
+  Toolset('files', say('Read, write and search the files of the workspace')),
+  Toolset('web', say('Search the web, read pages and send HTTP requests')),
+  Toolset('memory', say('Remember facts and search earlier chats')),
+  Toolset('skills', say('Read and write instructions for certain tasks')),
+  Toolset('planning', say('To-do lists, questions to you and helpers')),
+  Toolset('terminal', say('Run commands in the Linux sandbox')),
+  Toolset('automation', say('Reminders and routines')),
+  Toolset('messaging', say('Send messages in the connected messengers')),
+  Toolset('media', say('Look at pictures')),
+  Toolset('discovery', say('Find tools that are loaded when they are needed')),
 ];

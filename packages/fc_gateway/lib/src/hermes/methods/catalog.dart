@@ -2,6 +2,7 @@ import '../wire/method_table.dart';
 import 'config.dart';
 import 'config_set.dart';
 import 'cron.dart';
+import 'inbox.dart';
 import 'misc.dart';
 import 'misc_commands.dart';
 import 'models.dart';
@@ -25,6 +26,7 @@ void addCatalogMethods(MethodTable table) {
   addProfileMethods(table);
   addProfileEditMethods(table);
   addCronMethods(table);
+  addInboxMethods(table);
   addSkillMethods(table);
   addToolMethods(table);
   addMcpMethods(table);

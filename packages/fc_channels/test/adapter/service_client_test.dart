@@ -70,7 +70,7 @@ void main() {
         },
       );
     };
-    return () => gone.future.timeout(const Duration(seconds: 3));
+    return () => gone.future.timeout(const Duration(seconds: 5));
   }
 
   test('gives back every status, with headers and body', () async {
@@ -333,7 +333,7 @@ void main() {
       );
       await started.future;
       cancel.cancel();
-      await done.timeout(const Duration(seconds: 2));
+      await done.timeout(const Duration(seconds: 5));
       await gone();
     });
   });

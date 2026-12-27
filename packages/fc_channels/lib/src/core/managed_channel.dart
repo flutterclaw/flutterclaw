@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
@@ -7,57 +6,21 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
-import '../adapter/service_client.dart';
 import 'channel_config.dart';
+import 'channel_environment.dart';
 import 'channel_memo.dart';
+import 'channel_names.dart';
 import 'channel_rules.dart';
 import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'inbox.dart';
 import 'open_adapter.dart';
-import 'outlets.dart';
 import 'overheard.dart';
 import 'prompt_desk.dart';
-import 'questions.dart';
 import 'sender_desk.dart';
 import 'supervisor.dart';
-import 'turn_watch.dart';
-import 'work_guard.dart';
 
 final Logger _log = Logger('fc.channels');
-
-/// What all channels share.
-final class ChannelEnvironment {
-  const ChannelEnvironment({
-    required this.runtime,
-    required this.http,
-    required this.clock,
-    required this.random,
-    required this.origins,
-    required this.watch,
-    required this.outlets,
-    required this.questions,
-    required this.guard,
-    required this.partsWindow,
-    required this.patience,
-    required this.onChanged,
-    required this.onConnected,
-  });
-
-  final ClawRuntime runtime;
-  final ServiceClient http;
-  final Clock clock;
-  final Random random;
-  final ChatOrigins origins;
-  final TurnWatch watch;
-  final Outlets outlets;
-  final Questions questions;
-  final WorkGuard guard;
-  final Duration partsWindow;
-  final Duration patience;
-  final void Function() onChanged;
-  final void Function(String channel) onConnected;
-}
 
 /// One channel: its settings, its connection and what arrives on it.
 final class ManagedChannel implements SupervisorListener {
@@ -79,6 +42,12 @@ final class ManagedChannel implements SupervisorListener {
   final SenderDesk strangers;
   final EventMemory _memory;
   final ChannelMemo _memo;
+  late final ChannelNames _names = ChannelNames(
+    _env.runtime.storage,
+    kind.id,
+    rules: () => config.rules,
+    onChanged: _env.onChanged,
+  );
   final Overheard _overheard = Overheard();
   final Mutex _changes = Mutex();
 
@@ -133,6 +102,11 @@ final class ManagedChannel implements SupervisorListener {
   String? get _accountId =>
       supervisor.account?.id ?? _env.runtime.storage.read(_accountKey);
 
+  /// What the owner has to do something about.
+  ChannelProblem? get _problem => supervisor.phase == ConnectionPhase.needsOwner
+      ? supervisor.problem
+      : null;
+
   ChannelView get view => ChannelView(
     id: kind.id,
     name: kind.name,
@@ -147,11 +121,12 @@ final class ManagedChannel implements SupervisorListener {
     },
     accountName:
         supervisor.account?.name ?? _env.runtime.storage.read(_nameKey),
-    detail: supervisor.phase == ConnectionPhase.needsOwner
-        ? supervisor.problem
-        : null,
+    detail: _problem?.message,
+    fault: _problem?.fault,
+    faultDetails: _problem?.details ?? const [],
     lastActivityAt: _latest(inbox.lastActivityAt, _lastSentAt),
     pendingPairings: strangers.requests.length,
+    names: _names.known,
   );
 
   static DateTime? _latest(DateTime? a, DateTime? b) =>
@@ -174,9 +149,14 @@ final class ManagedChannel implements SupervisorListener {
     }
   }
 
+  void _settle() {
+    strangers.settle(config.rules);
+    _names.settle();
+  }
+
   /// Follows a change of the configuration, whoever made it.
   Future<void> follow() async {
-    strangers.settle(config.rules);
+    _settle();
     if (_isConfiguring || _life.isCancelled) return;
     await _changes.run(() => _apply(force: false));
   }
@@ -198,7 +178,10 @@ final class ManagedChannel implements SupervisorListener {
     if (rules.isEnabled && _isLocked) {
       _connectedWith = null;
       return supervisor.stop(
-        problem: 'Unlock the phone so that ${kind.name} can sign in.',
+        problem: ChannelProblem.needsOwner(
+          'Unlock the phone so that ${kind.name} can sign in.',
+          fault: ChannelFault.phoneLocked,
+        ),
       );
     }
     if (!rules.isEnabled || !config.isComplete) {
@@ -212,9 +195,12 @@ final class ManagedChannel implements SupervisorListener {
         when _env.runtime.agents.find(id) == null) {
       _connectedWith = null;
       return supervisor.stop(
-        problem:
-            'The agent "$id" does not exist. Choose another one for '
-            '${kind.name}.',
+        problem: ChannelProblem.needsOwner(
+          '${id.isEmpty ? 'The agent was deleted' : 'The agent "$id" does not exist'}. '
+          'Choose another one for ${kind.name}.',
+          fault: ChannelFault.agentMissing,
+          details: [if (id.isNotEmpty) id],
+        ),
       );
     }
     final digest = config.connectionDigest;
@@ -241,9 +227,10 @@ final class ManagedChannel implements SupervisorListener {
     config.validate(settings, secrets);
     if (_isLocked) await _readSecrets();
     if (_isLocked) {
-      throw const RuntimeRefusal(
+      throw RuntimeRefusal(
         RefusalReason.executionNotReady,
         detail: 'Unlock the phone first.',
+        data: ChannelFault.phoneLocked.toData(),
       );
     }
     final nextSettings = config.withSettings(settings);
@@ -280,7 +267,7 @@ final class ManagedChannel implements SupervisorListener {
       }
       _adoptAccount(account);
     }
-    strangers.settle(config.rules);
+    _settle();
     await _apply(force: concernsConnection);
     _env.onChanged();
   });
@@ -296,6 +283,7 @@ final class ManagedChannel implements SupervisorListener {
               cancel.cancel('timeout');
               throw const ChannelProblem.passing(
                 'The service did not answer in time.',
+                fault: ChannelFault.noAnswer,
               );
             },
           );
@@ -305,6 +293,7 @@ final class ManagedChannel implements SupervisorListener {
             ? RefusalReason.invalidParams
             : RefusalReason.executionNotReady,
         detail: problem.message,
+        data: problem.fault.toData(problem.details),
       );
     } on CancelledException {
       throw const RuntimeRefusal(RefusalReason.runtimeDraining);
@@ -331,6 +320,7 @@ final class ManagedChannel implements SupervisorListener {
       _memo.clear();
       _memory.clear();
       strangers.clear();
+      _names.clear();
     }
     if (storage.read(_accountKey) != account.id) {
       storage.write(_accountKey, account.id);
@@ -346,6 +336,7 @@ final class ManagedChannel implements SupervisorListener {
       throw RuntimeRefusal(
         RefusalReason.invalidParams,
         detail: 'Set up ${kind.name} first.',
+        data: ChannelFault.incomplete.toData(),
       );
     }
     _isConfiguring = true;
@@ -372,8 +363,22 @@ final class ManagedChannel implements SupervisorListener {
   }
 
   @override
-  Future<void> onEvent(ChannelEvent event, CancelToken cancel) =>
-      inbox.receive(event, cancel);
+  Future<void> onEvent(ChannelEvent event, CancelToken cancel) async {
+    _names.learn(event);
+    await inbox.receive(event, cancel);
+  }
+
+  /// Answers the request of somebody unknown. False when it is not one of this
+  /// channel.
+  Future<bool> decide(String requestId, {required bool allow}) async {
+    final request = strangers.requests
+        .where((request) => request.id == requestId)
+        .firstOrNull;
+    if (request == null) return false;
+    await strangers.decide(requestId, allow: allow);
+    _names.learnAll({request.senderId: request.senderName});
+    return true;
+  }
 
   @override
   void onConnected(ChannelAccount account) {

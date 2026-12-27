@@ -91,7 +91,12 @@ void main() {
 
       await expectLater(
         verify(),
-        throwsA(problem(needsOwner: true, message: contains('files:read'))),
+        throwsA(
+          problem(
+            needsOwner: true,
+            fault: ChannelFault.scopesMissing,
+          ).having((it) => it.details, 'details', contains('files:read')),
+        ),
       );
     });
 
@@ -103,7 +108,11 @@ void main() {
         await expectLater(
           verify(secrets),
           throwsA(
-            problem(needsOwner: true, message: isNot(contains('secret'))),
+            problem(
+              needsOwner: true,
+              message: isNot(contains('secret')),
+              fault: ChannelFault.malformed,
+            ),
           ),
         );
       }

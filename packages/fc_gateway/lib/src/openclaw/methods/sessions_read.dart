@@ -34,6 +34,26 @@ void registerSessionReads(MethodTable table, OpenClawHub hub) {
       scope: scope,
       isAdvertised: false,
     )
+    // The Control UI asks for these beside every chat, whether they are
+    // advertised or not, and repeats what is unknown. The phone has none.
+    ..add(
+      'artifacts.list',
+      (call) => const {'artifacts': <Object?>[]},
+      scope: Scope.read,
+      isAdvertised: false,
+    )
+    ..add(
+      'progressCard.get',
+      (call) => const {'card': null},
+      scope: Scope.read,
+      isAdvertised: false,
+    )
+    ..add(
+      'sessions.processes.list',
+      sessions.processes,
+      scope: Scope.read,
+      isAdvertised: false,
+    )
     ..announceEvents(const ['session.message', 'sessions.changed']);
 }
 
@@ -307,6 +327,21 @@ final class _SessionReads {
       );
     }
     return {'ok': true, 'key': found.key, 'agentId': found.agentId};
+  }
+
+  /// The programs that run for a conversation: the phone keeps none running
+  /// after the tool that started it.
+  JsonMap processes(MethodCall call) {
+    final target = _target(call.params);
+    final session = target.record;
+    if (session == null) {
+      throw OpenClawError.invalid('No session found: ${target.key}');
+    }
+    return {
+      'sessionId': session.id,
+      'processes': const <Object?>[],
+      'truncated': false,
+    };
   }
 
   // ---------------------------------------------------------------------------

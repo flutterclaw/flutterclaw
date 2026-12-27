@@ -65,7 +65,7 @@ void main() {
         'list': 'Private',
         'priority': 'high',
       });
-      expect(reminder.detail, 'Eggs\n→ Shared with Otto\npriority: high');
+      expect(reminder.detail, 'Eggs\n→ Shared with Otto\nPriority: high');
     });
 
     test('tells what an update removes', () async {
@@ -80,7 +80,10 @@ void main() {
         'notes': '',
         'clear_due': true,
       });
-      expect(request.detail, '"Milk":\ndue: none\nnotes: none');
+      expect(
+        request.detail,
+        '"Milk":\nThe due date is removed\nNotes: removed',
+      );
     });
 
     test('a due day on the card is a day of the phone', () async {
@@ -136,7 +139,7 @@ void main() {
         'end': '2027-01-02T00:00:00Z',
         'metrics': ['heart_rate', 'steps'],
       });
-      expect(request.detail, 'steps');
+      expect(request.detail, 'Steps');
     });
 
     test('two unknown ids are two questions', () async {
@@ -255,14 +258,14 @@ void main() {
       );
       expect(
         await cardFor('camera.snap', {'facing': 'front', 'deviceId': 'back'}),
-        'back',
+        'With the back camera',
       );
       kit.user.card.answer(LendingAnswer.refuse);
-      expect(await cardFor('camera.snap', {}), 'front');
+      expect(await cardFor('camera.snap', {}), 'With the front camera');
       kit.user.card.answer(LendingAnswer.refuse);
       expect(
         await cardFor('camera.clip', {'durationMs': 5000}),
-        'front\n5.0 s\nwith sound',
+        'With the front camera\n5 s\nWith sound',
       );
     });
 

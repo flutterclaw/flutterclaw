@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/adapter/channel_event.dart';
 import 'package:fc_core/fc_core.dart';
-// Outgoing files are MediaParts, which fc_runtime does not re-export.
-// ignore: depend_on_referenced_packages
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';

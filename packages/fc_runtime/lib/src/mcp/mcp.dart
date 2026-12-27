@@ -15,10 +15,11 @@ import '../tools/net/address_guard.dart';
 import '../tools/net/safe_http.dart';
 import 'mcp_catalog.dart';
 import 'mcp_connection.dart';
-import 'mcp_names.dart';
+import 'mcp_link.dart';
 import 'mcp_protocol.dart';
 import 'mcp_settings.dart';
 import 'mcp_tool.dart';
+import 'mcp_tools.dart';
 
 final Logger _log = Logger('fc.mcp');
 
@@ -51,8 +52,9 @@ final class LocalMcp implements McpService, McpToolSource {
       SafeHttp(userAgent: 'FlutterClaw/${_kernel.identity.version}');
   late final McpSettings _settings = McpSettings(_kernel);
   late final McpCatalog _catalog = McpCatalog(_kernel);
+  late final McpTools _tools = McpTools(_kernel, _settings, _catalog, _call);
 
-  final Map<String, _Link> _links = {};
+  final Map<String, McpLink> _links = {};
   final CancelToken _life = CancelToken();
   StreamSubscription<RuntimeEvent>? _events;
   StreamSubscription<DeviceStatus>? _status;
@@ -176,6 +178,13 @@ final class LocalMcp implements McpService, McpToolSource {
   }
 
   @override
+  Future<McpServer> removeCredential(String name) async {
+    final server = _settings.find(name);
+    if (server == null) throw notFound('name', 'No server "$name".');
+    return save(server, credential: '');
+  }
+
+  @override
   Future<McpServer> reconnect(String name) async {
     final server = _settings.find(name);
     if (server == null) throw notFound('name', 'No server "$name".');
@@ -187,59 +196,19 @@ final class LocalMcp implements McpService, McpToolSource {
   // Tools
 
   @override
-  List<Tool> toolsOf(String agentId) {
-    final servers = [
-      for (final server in _settings.servers)
-        if (server.isEnabled) server,
-    ];
-    final known = {
-      for (final server in servers)
-        server.name:
-            _catalog.of(server.name, server.url)?.tools ??
-            const <McpToolDefinition>[],
-    };
-    // All servers take part, so that a name does not depend on who asks.
-    final names = nameMcpTools({
-      for (final MapEntry(:key, :value) in known.entries)
-        key: value.map((tool) => tool.name),
-    });
-    return [
-      for (final server in servers)
-        if (server.agentIds?.contains(agentId) ?? true)
-          for (final definition in known[server.name]!)
-            _toolOf(server.name, definition, names[server.name]!),
-    ];
-  }
-
-  final Map<String, McpTool> _tools = {};
-
-  /// Tools are kept, because cleaning a schema again for every listing would be
-  /// wasted work.
-  McpTool _toolOf(
-    String server,
-    McpToolDefinition definition,
-    Map<String, String> names,
-  ) {
-    final name = names[definition.name]!;
-    final kept = _tools[name];
-    if (kept != null &&
-        kept.server == server &&
-        identical(kept.definition, definition)) {
-      return kept;
-    }
-    return _tools[name] = McpTool(
-      name: name,
-      server: server,
-      definition: definition,
-      kernel: _kernel,
-      call: (arguments, {required cancel, onProgress}) => _call(
+  List<Tool> toolsOf(String agentId) => _tools.of([
+    for (final server in _settings.servers)
+      if (server.isEnabled && (server.agentIds?.contains(agentId) ?? true))
         server,
-        definition,
-        arguments,
-        cancel: cancel,
-        onProgress: onProgress,
-      ),
-    );
+  ]);
+
+  @override
+  List<ToolDescriptor> toolsFrom(String name) {
+    final server = _settings.find(name);
+    if (server == null) throw notFound('name', 'No server "$name".');
+    return [
+      for (final tool in _tools.of([server])) tool.descriptor,
+    ];
   }
 
   @override
@@ -333,7 +302,7 @@ final class LocalMcp implements McpService, McpToolSource {
     ).whenComplete(() => link.refresh = null);
   }
 
-  Future<void> _refresh(McpServer server, _Link link) async {
+  Future<void> _refresh(McpServer server, McpLink link) async {
     _setState(link, McpConnectionState.connecting);
     try {
       final stored = await _list(server, link);
@@ -355,7 +324,7 @@ final class LocalMcp implements McpService, McpToolSource {
     }
   }
 
-  Future<StoredTools> _list(McpServer server, _Link link) async {
+  Future<StoredTools> _list(McpServer server, McpLink link) async {
     final tools = <McpToolDefinition>[];
     final seen = <String>{};
     var ttl = _defaultTtl;
@@ -396,11 +365,11 @@ final class LocalMcp implements McpService, McpToolSource {
 
   // Connections
 
-  _Link _linkOf(McpServer server) {
+  McpLink _linkOf(McpServer server) {
     final known = _links[server.name];
     if (known != null && known.connection.url == server.url) return known;
     if (known != null) unawaited(known.connection.close());
-    return _links[server.name] = _Link(
+    return _links[server.name] = McpLink(
       McpConnection(
         url: server.url,
         http: _http,
@@ -428,7 +397,7 @@ final class LocalMcp implements McpService, McpToolSource {
 
   /// Returns whether clients were told. They are not when a connection that is
   /// being checked again turns out as it was before.
-  bool _setState(_Link link, McpConnectionState state, {String? error}) {
+  bool _setState(McpLink link, McpConnectionState state, {String? error}) {
     link
       ..state = state
       ..error = error;
@@ -459,35 +428,5 @@ final class LocalMcp implements McpService, McpToolSource {
       toolCount: tools?.length ?? 0,
       error: link?.error,
     );
-  }
-}
-
-final class _Link {
-  _Link(this.connection);
-
-  final McpConnection connection;
-  McpConnectionState state = McpConnectionState.off;
-  String? error;
-
-  /// What clients were told last.
-  (McpConnectionState, String?) shown = (McpConnectionState.off, null);
-
-  /// The listing under way.
-  Future<void>? refresh;
-  int failures = 0;
-  DateTime? _failedAt;
-
-  void failed(DateTime now) {
-    failures++;
-    _failedAt = now;
-  }
-
-  /// Whether to leave the server alone after failures: one minute after the
-  /// first, longer after each, half an hour at most.
-  bool isResting(DateTime now) {
-    final failedAt = _failedAt;
-    if (failures == 0 || failedAt == null) return false;
-    final minutes = failures > 5 ? 30 : 1 << (failures - 1);
-    return now.difference(failedAt) < Duration(minutes: minutes);
   }
 }

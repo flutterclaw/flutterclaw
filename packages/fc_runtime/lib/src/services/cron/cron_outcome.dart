@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart';
+
 import '../../api/cron.dart';
 import 'cron_run_watch.dart';
 
@@ -23,6 +25,7 @@ const List<Duration> cronRetryDelays = [
   CronResult result, {
   required int streak,
   required DateTime now,
+  Phrases say = const Phrases(),
 }) {
   final summary = job.copyWith(
     lastRunAt: run.startedAt ?? run.scheduledFor,
@@ -60,7 +63,7 @@ const List<Duration> cronRetryDelays = [
       job: isLost ? summary.copyWith(state: CronJobState.paused) : summary,
       streak: failures,
       pauseReason: isLost
-          ? 'Paused, because it was interrupted and has no other date.'
+          ? say('Paused, because it was interrupted and has no other date.')
           : null,
     );
   }
@@ -73,9 +76,11 @@ const List<Duration> cronRetryDelays = [
       ? now.add(cronRetryDelays[count - 1])
       : null;
   final pauseReason = count >= maxCronFailures
-      ? 'Paused after $maxCronFailures failures in a row.'
+      ? say('Paused, because it failed {count} times in a row.', {
+          'count': maxCronFailures,
+        })
       : retryAt == null && job.nextRunAt == null
-      ? 'Paused, because it failed and has no other date.'
+      ? say('Paused, because it failed and has no other date.')
       : null;
   if (pauseReason != null) {
     return (

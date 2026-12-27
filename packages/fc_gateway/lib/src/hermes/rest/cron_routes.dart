@@ -42,10 +42,10 @@ void addCronRoutes(RestContext rest) {
       return _update(rest, request, _find(rest, request, args));
     })
     ..admin('POST', '/api/cron/jobs/{id}/pause', (request, args) {
-      return _setState(rest, _find(rest, request, args), CronJobState.paused);
+      return _setState(rest, request, args, CronJobState.paused);
     })
     ..admin('POST', '/api/cron/jobs/{id}/resume', (request, args) {
-      return _setState(rest, _find(rest, request, args), CronJobState.active);
+      return _setState(rest, request, args, CronJobState.active);
     })
     ..admin('POST', '/api/cron/jobs/{id}/trigger', (request, args) async {
       final job = _find(rest, request, args);
@@ -60,7 +60,7 @@ void addCronRoutes(RestContext rest) {
     ..admin('POST', '/api/cron/jobs/{id}/cancel', (request, args) async {
       final job = _find(rest, request, args);
       return HttpReply.json({
-        'cancelled': await cancelCronRun(runtime, job),
+        'cancelled': await runtime.cron.cancel(job.id),
         'job_id': job.id,
       });
     })
@@ -106,7 +106,10 @@ Future<HttpReply> _create(RestContext rest, GatewayRequest request) async {
     by: rest.callerOf(request).principal,
   );
   if (isPaused) {
-    job = await runtime.cron.save(job.copyWith(state: CronJobState.paused));
+    job = await runtime.cron.save(
+      job.copyWith(state: CronJobState.paused),
+      by: rest.callerOf(request).principal,
+    );
   }
   return HttpReply.json(cronJobView(runtime, job));
 }
@@ -127,20 +130,30 @@ Future<HttpReply> _update(
     job,
     shownSchedule: scheduleDisplay(job.schedule),
   );
-  return HttpReply.json(cronJobView(runtime, await runtime.cron.save(changed)));
+  return HttpReply.json(
+    cronJobView(
+      runtime,
+      await runtime.cron.save(changed, by: rest.callerOf(request).principal),
+    ),
+  );
 }
 
 Future<HttpReply> _setState(
   RestContext rest,
-  CronJob job,
+  GatewayRequest request,
+  Map<String, String> args,
   CronJobState state,
 ) async {
   final runtime = rest.runtime;
+  final job = _find(rest, request, args);
   if (state == CronJobState.paused && job.state == CronJobState.completed) {
     throw const RestError(409, 'The job has finished; nothing to pause.');
   }
   final saved = job.state == state
       ? job
-      : await runtime.cron.save(job.copyWith(state: state));
+      : await runtime.cron.save(
+          job.copyWith(state: state),
+          by: rest.callerOf(request).principal,
+        );
   return HttpReply.json(cronJobView(runtime, saved));
 }

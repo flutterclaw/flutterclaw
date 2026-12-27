@@ -7,9 +7,13 @@ sealed class PolicyDecision {
 }
 
 final class CallAllowed extends PolicyDecision {
-  const CallAllowed(this.risk);
+  const CallAllowed(this.risk, {this.keepsInstructions = false});
 
   final ToolRisk risk;
+
+  /// Whether the call is a command that must not change `AGENTS.md`, because
+  /// nobody was told that it might.
+  final bool keepsInstructions;
 }
 
 final class CallRefused extends PolicyDecision {
@@ -33,16 +37,20 @@ final class CallNeedsApproval extends PolicyDecision {
     required this.plainAction,
     required this.choices,
     required this.mayBeReviewed,
+    this.keepsInstructions = false,
   });
 
   final ToolRisk risk;
   final ToolActionSummary action;
 
-  /// The action without anything that was looked up, which strangers may have
-  /// written.
+  /// The action in English, for a model that decides, and without anything that
+  /// was looked up, which strangers may have written.
   final String plainAction;
   final List<ApprovalChoice> choices;
 
   /// Whether a second model may decide instead of the user.
   final bool mayBeReviewed;
+
+  /// As in [CallAllowed].
+  final bool keepsInstructions;
 }

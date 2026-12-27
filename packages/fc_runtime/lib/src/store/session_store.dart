@@ -340,105 +340,6 @@ WHERE id = ?''',
     ],
   );
 
-  SessionPage list(SessionQuery query) {
-    final where = <String>[];
-    final args = <Object?>[];
-    if (query.agentId case final agentId?) {
-      where.add('profile_name = ?');
-      args.add(agentId);
-    }
-    if (query.sources case final sources?) {
-      where.add('source IN (${_marks(sources.length)})');
-      args.addAll(sources);
-    }
-    if (query.excludeSources.isNotEmpty) {
-      where.add('source NOT IN (${_marks(query.excludeSources.length)})');
-      args.addAll(query.excludeSources);
-    }
-    if (query.archived case final archived?) {
-      where.add('archived = ${archived ? 1 : 0}');
-    }
-    if (!query.includeHidden) where.add('hidden = 0');
-    if (!query.includeChildren) {
-      where.add("(parent_session_id IS NULL OR source <> 'subagent')");
-    }
-    // Sessions replaced by a reset stay readable but are not listed twice.
-    where.add('next_session_id IS NULL');
-    if (query.minMessages > 0) {
-      where.add('message_count >= ?');
-      args.add(query.minMessages);
-    }
-    if (query.text?.trim() case final text? when text.isNotEmpty) {
-      final match = matchExpression(text);
-      where.add(
-        '(row IN (SELECT rowid FROM sessions_fts WHERE sessions_fts MATCH ?) '
-        r"OR preview LIKE ? ESCAPE '\')",
-      );
-      args
-        ..add(match)
-        ..add('%${escapeLike(text)}%');
-    }
-    final filter = where.join(' AND ');
-    final total = _db
-        .selectOne('SELECT count(*) AS n FROM sessions WHERE $filter', args)!
-        .integer('n');
-
-    final column = switch (query.order) {
-      SessionOrder.recentActivity => 'last_activity_at',
-      SessionOrder.created => 'started_at',
-    };
-    final cursor = _decodeCursor(query.cursor);
-    final rows = _db.select(
-      'SELECT * FROM sessions WHERE $filter'
-      '${cursor == null ? '' : ' AND ($column, id) < (?, ?)'} '
-      'ORDER BY $column DESC, id DESC LIMIT ?'
-      '${cursor == null ? ' OFFSET ?' : ''}',
-      [
-        ...args,
-        if (cursor != null) ...[cursor.$1, cursor.$2],
-        query.limit + 1,
-        if (cursor == null) query.offset,
-      ],
-    );
-    final page = [
-      for (final row in rows.take(query.limit)) _codec.sessionFromRow(row),
-    ];
-    return SessionPage(
-      sessions: page,
-      total: total,
-      nextCursor: rows.length > query.limit
-          ? _encodeCursor(
-              rows[query.limit - 1].realOrNull(column)!,
-              page.last.id,
-            )
-          : null,
-    );
-  }
-
-  static String _marks(int count) => List.filled(count, '?').join(', ');
-
-  static String _encodeCursor(double at, String id) =>
-      base64UrlNoPad(utf8.encode(jsonEncode([at, id])));
-
-  static (double, String)? _decodeCursor(String? cursor) {
-    if (cursor == null || cursor.isEmpty) return null;
-    try {
-      if (jsonDecode(utf8.decode(base64UrlDecodeLenient(cursor))) case [
-        final num at,
-        final String id,
-      ]) {
-        return (at.toDouble(), id);
-      }
-    } on FormatException {
-      // Reported below.
-    }
-    throw const RuntimeRefusal(
-      RefusalReason.invalidParams,
-      field: 'cursor',
-      detail: 'The cursor is not valid.',
-    );
-  }
-
   /// Sessions with prompts that are queued, running or undecided.
   List<SessionRecord> withOpenAdmissions() => [
     for (final row in _db.select('''
@@ -453,23 +354,6 @@ SELECT * FROM sessions WHERE id IN (
     for (final row in _db.select(
       'SELECT * FROM sessions WHERE parent_session_id = ? ORDER BY row',
       [id],
-    ))
-      _codec.sessionFromRow(row),
-  ];
-
-  /// Titles that match [text], best first.
-  List<SessionRecord> searchTitles(
-    String text, {
-    String? agentId,
-    int limit = 20,
-  }) => [
-    for (final row in _db.select(
-      '''
-SELECT s.* FROM sessions_fts f JOIN sessions s ON s.row = f.rowid
-WHERE sessions_fts MATCH ? AND s.hidden = 0 AND s.next_session_id IS NULL
-  AND (? IS NULL OR s.profile_name = ?)
-ORDER BY bm25(sessions_fts), s.last_activity_at DESC LIMIT ?''',
-      [matchExpression(text), agentId, agentId, limit],
     ))
       _codec.sessionFromRow(row),
   ];
@@ -575,20 +459,3 @@ FROM sessions WHERE id = ?''',
     return ids;
   });
 }
-
-/// Turns what a user typed into an FTS5 query: every word must occur, and the
-/// last one may be incomplete.
-String matchExpression(String text) {
-  final words = [
-    for (final word in text.split(RegExp(r'[\s"]+')))
-      if (word.contains(_wordCharacter)) '"$word"',
-  ];
-  // An empty phrase matches nothing, which is what a query of symbols finds.
-  if (words.isEmpty) return '""';
-  return '${words.join(' ')}*';
-}
-
-final RegExp _wordCharacter = RegExp(r'[\p{L}\p{N}]', unicode: true);
-
-String escapeLike(String text) =>
-    text.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}');

@@ -4,6 +4,7 @@ import '../../phone/personal.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
+import 'contact_words.dart';
 
 /// A contact as a model reads it.
 Map<String, Object?> contactJson(PhoneContact contact, {required bool isFull}) {
@@ -90,7 +91,7 @@ bool isEmptyDraft(ContactDraft draft) =>
     draft.notes == null;
 
 /// What [draft] puts into a contact, and what [old] has there now.
-List<String> contactLines(ContactDraft draft, PhoneContact? old) {
+List<String> contactLines(Phrases say, ContactDraft draft, PhoneContact? old) {
   String? all(List<Labeled>? values) => values
       ?.map(
         (entry) => switch (present(entry.label)) {
@@ -101,22 +102,22 @@ List<String> contactLines(ContactDraft draft, PhoneContact? old) {
       )
       .join('\n');
   final fields = [
-    ('First name', draft.givenName, old?.givenName),
-    ('Last name', draft.familyName, old?.familyName),
-    ('Company', draft.company, old?.company),
-    ('Job title', draft.jobTitle, old?.jobTitle),
-    ('Phone', all(draft.phones), all(old?.phones)),
-    ('E-mail', all(draft.emails), all(old?.emails)),
-    ('Address', all(draft.addresses), all(old?.addresses)),
-    ('Birthday', draft.birthday, old?.birthday),
-    ('Notes', draft.notes, old?.notes),
+    (ContactPart.givenName, draft.givenName, old?.givenName),
+    (ContactPart.familyName, draft.familyName, old?.familyName),
+    (ContactPart.company, draft.company, old?.company),
+    (ContactPart.jobTitle, draft.jobTitle, old?.jobTitle),
+    (ContactPart.phone, all(draft.phones), all(old?.phones)),
+    (ContactPart.email, all(draft.emails), all(old?.emails)),
+    (ContactPart.address, all(draft.addresses), all(old?.addresses)),
+    (ContactPart.birthday, draft.birthday, old?.birthday),
+    (ContactPart.notes, draft.notes, old?.notes),
   ];
   return [
-    for (final (label, next, before) in fields)
+    for (final (field, next, before) in fields)
       if (old == null)
-        ?detail(label, next)
+        ?detail(say, next, (text) => newField(say, field, text))
       else
-        ...changed(label, next, before),
+        ...changed(say, next, before, changedField(say, field)),
   ];
 }
 

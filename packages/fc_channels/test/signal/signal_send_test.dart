@@ -4,9 +4,6 @@ import 'dart:io';
 import 'package:fc_channels/src/signal/signal_adapter.dart';
 import 'package:fc_channels/src/signal/signal_channel.dart';
 import 'package:fc_core/fc_core.dart';
-// The media of a message are types of fc_llm, which the package gets through
-// fc_runtime.
-// ignore: depend_on_referenced_packages
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';

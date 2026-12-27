@@ -199,6 +199,10 @@ final class ScriptedModel implements LlmBackend {
       _base.verify(provider, credential);
 
   @override
+  Future<void> check(ProviderConfig provider, {bool isTrial = false}) =>
+      _base.check(provider, isTrial: isTrial);
+
+  @override
   Future<SignIn> startSignIn(ProviderConfig provider) =>
       _base.startSignIn(provider);
 

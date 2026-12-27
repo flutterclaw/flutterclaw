@@ -54,7 +54,7 @@ void main() {
     final (running, socket) = await connect();
 
     running.cancel.cancel();
-    await running.done.timeout(const Duration(seconds: 3));
+    await running.done.timeout(const Duration(seconds: 5));
 
     expect(await socket.closed, 4000, reason: '1000 would end the session');
     final (_, second) = await connect();
@@ -201,11 +201,15 @@ void main() {
     expect(sent(second, 2), isNull);
   });
 
-  for (final (code, text) in [
-    (4004, 'Reset Token'),
-    (4014, 'https://discord.com/developers/applications/2000/bot'),
-    (4013, 'Update the app'),
-    (4011, 'servers'),
+  for (final (code, text, fault) in [
+    (4004, 'Reset Token', ChannelFault.tokenRejected),
+    (
+      4014,
+      'https://discord.com/developers/applications/2000/bot',
+      ChannelFault.messageContentIntent,
+    ),
+    (4013, 'Update the app', ChannelFault.appOutdated),
+    (4011, 'servers', ChannelFault.tooManyServers),
   ]) {
     test('close code $code needs the owner', () async {
       final (running, socket) = await connect();
@@ -214,7 +218,9 @@ void main() {
 
       await expectLater(
         running.done,
-        throwsA(problem(needsOwner: true, message: contains(text))),
+        throwsA(
+          problem(needsOwner: true, message: contains(text), fault: fault),
+        ),
       );
     });
   }

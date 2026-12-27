@@ -187,6 +187,7 @@ final class Inbox {
 
   bool _isAnswer(MessageReceived message) =>
       message.files.isEmpty &&
+      message.forwarded.isEmpty &&
       message.text.trim().isNotEmpty &&
       !ChatCommands.isCommand(message) &&
       _questions.isWaitingFor(message, channel: _channel);
@@ -234,7 +235,7 @@ final class Inbox {
   }
 
   Future<void> _collect(MessageReceived message) async {
-    if (message.text.trim().isEmpty && message.files.isEmpty) return;
+    if (message.shownText.isEmpty && message.files.isEmpty) return;
     await _guard.during(() => _batcher.add(message));
   }
 

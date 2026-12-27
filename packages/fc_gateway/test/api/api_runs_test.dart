@@ -3,7 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:test/test.dart';
 
 import '../support/raw_http.dart';
-import 'gwa_harness.dart';
+import 'api_harness.dart';
 
 void main() {
   late Api api;

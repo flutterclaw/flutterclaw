@@ -6,9 +6,9 @@ import 'package:fc_gateway/fc_gateway.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
-import 'openclaw/support_gwo.dart' show Wire, identityOf;
+import 'openclaw/openclaw_lab.dart' show Wire, identityOf;
 import 'support/free_ports.dart';
-import 'support/gwh_lab.dart' show Talk;
+import 'support/hermes_lab.dart' show Talk;
 import 'support/other_address.dart';
 
 const _hour = Duration(hours: 1);

@@ -13,6 +13,12 @@ abstract interface class RunsShellCommands {
   String directoryOf(JsonMap arguments);
 }
 
+/// A tool that somebody else describes and may change. A standing permission is
+/// for the tool as it was, which this scope names.
+abstract interface class HasChangingDefinition {
+  String get definitionScope;
+}
+
 /// A tool whose risk depends on its arguments.
 abstract interface class HasVariableRisk {
   /// The least any call can do, which decides whether the tool is offered.
