@@ -24,7 +24,7 @@ shot agent
 tap Start chatting
 
 chapter answer
-tap Message
+tap Ask Molty anything
 write What is the capital of France?
 tap Send
 see It is Par
@@ -34,7 +34,7 @@ see on the Seine
 shot answer
 
 chapter stop
-tap Message
+tap Ask Molty anything
 write Count slowly
 tap Send
 see number 5
@@ -43,14 +43,14 @@ see Stopped
 shot stopped
 
 chapter permission
-tap Message
+tap Ask Molty anything
 write Show me the train
 tap Send
 see example.com/tickets
 shot permission
 tap Don’t allow
 see There are the tickets
-tap Message
+tap Ask Molty anything
 write Show me the train
 tap Send
 tap Allow once
@@ -71,7 +71,7 @@ see on the Seine
 shot second-start
 
 chapter killed in an answer
-tap Message
+tap Ask Molty anything
 write Count slowly again
 tap Send
 see number 5
@@ -130,8 +130,7 @@ android: tap Install
 android: see Remove Linux
 android: shot linux-installed
 android: open
-android: tap New chat
-android: tap Message
+android: tap Ask Molty anything
 android: write Which Linux is this?
 android: tap Send
 android: tap Allow once
@@ -139,12 +138,22 @@ android: see Linux says hello
 android: shot linux-hello
 
 chapter always available
+android: open
+android: tap Ask Molty anything
+android: write Remind me in two minutes
+android: tap Send
+android: see I will remind you
 android: leave
 android: shell cmd statusbar expand-notifications
 android: see Your agents can be reached
 android: shot notification
 android: shell cmd statusbar collapse
 android: shell input keyevent KEYCODE_APP_SWITCH
+android: shot recents
 android: drag up
 android: leave
 android: ask hermes/say
+android: shell cmd statusbar expand-notifications
+android: await The plants need water
+android: shot routine-notification
+android: shell cmd statusbar collapse

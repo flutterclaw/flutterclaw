@@ -16,12 +16,15 @@ final class ChromeOverlayView: UIView {
     return hit
   }
 
-  /// Between the buttons of a navigation bar the touch belongs to the content below.
+  /// Between the buttons of a navigation bar the touch belongs to the content below, and so does all
+  /// that is outside of the bar: the view of the navigation controller, which covers the whole page,
+  /// has gestures of its own for going back.
   private func isControl(_ hit: UIView, in page: UIView) -> Bool {
+    var isControl = false
     var view: UIView? = hit
     while let current = view, current !== page {
-      if current is UINavigationBar { return false }
-      if current is UIControl || !(current.gestureRecognizers ?? []).isEmpty { return true }
+      if current is UINavigationBar { return isControl }
+      if current is UIControl || !(current.gestureRecognizers ?? []).isEmpty { isControl = true }
       view = current.superview
     }
     return false

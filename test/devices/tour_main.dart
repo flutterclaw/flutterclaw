@@ -23,8 +23,13 @@ void main() {
   );
 }
 
-/// What the journey wants to see first. A computer can set a variable of an app
-/// on a simulator, and a property of the system on Android.
-String _start() => Platform.isAndroid
-    ? '${Process.runSync('getprop', ['debug.flutterclaw.tour']).stdout}'.trim()
-    : Platform.environment['FLUTTERCLAW_TOUR'] ?? '';
+/// What the journey wants to see first. It sets a property of the system on
+/// Android. A simulator shares the files of its computer.
+String _start() {
+  if (Platform.isAndroid) {
+    final property = Process.runSync('getprop', ['debug.flutterclaw.tour']);
+    return '${property.stdout}'.trim();
+  }
+  final file = File('/tmp/flutterclaw-tour');
+  return file.existsSync() ? file.readAsStringSync() : '';
+}

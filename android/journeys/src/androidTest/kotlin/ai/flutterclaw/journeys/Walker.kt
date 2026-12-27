@@ -63,6 +63,7 @@ class Walker(private val companion: String?) {
             "tap" -> reach(argument).let { device.click(it.x, it.y) }
             "hold" -> reach(argument).let { device.swipe(it.x, it.y, it.x, it.y, 200) }
             "see" -> find(argument)
+            "await" -> find(argument, 300_000)
             "read" -> answer = find(argument).said
             "gone" -> waitFor("“$argument” is still there") { look(argument) == null }
             "write" -> write(argument)
@@ -87,8 +88,8 @@ class Walker(private val companion: String?) {
 
     private class Thing(val middle: Point, val canBeTouched: Boolean, val said: String)
 
-    private fun find(name: String): Thing {
-        waitFor("“$name” is not there") { look(name) != null }
+    private fun find(name: String, patience: Long = PATIENCE): Thing {
+        waitFor("“$name” is not there", patience) { look(name) != null }
         return look(name) ?: throw Lost("“$name” did not stay")
     }
 
@@ -152,8 +153,8 @@ class Walker(private val companion: String?) {
         throw Lost("“$name” is not there")
     }
 
-    private fun waitFor(problem: String, isDone: () -> Boolean) {
-        val end = SystemClock.uptimeMillis() + PATIENCE
+    private fun waitFor(problem: String, patience: Long = PATIENCE, isDone: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + patience
         while (!isDone()) {
             if (SystemClock.uptimeMillis() > end) throw Lost(problem)
             SystemClock.sleep(200)

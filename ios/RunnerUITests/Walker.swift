@@ -10,7 +10,7 @@ struct Lost: Error, CustomStringConvertible {
 @MainActor
 final class Walker {
   /// Long, because the machines of a build server are slow and shared.
-  private static let patience: TimeInterval = 30
+  private static let patience: TimeInterval = 20
 
   private let app = XCUIApplication()
   private let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -30,11 +30,13 @@ final class Walker {
     let argument = step.argument.replacingOccurrences(of: "$answer", with: answer)
     switch step.verb {
     case "open":
-      app.launchEnvironment["FLUTTERCLAW_TOUR"] = argument
+      // tour_main.dart reads it: Dart hides the variables of a process on iOS.
+      try argument.write(toFile: "/tmp/flutterclaw-tour", atomically: true, encoding: .utf8)
       app.launch()
     case "tap": try reach(argument).tap()
     case "hold": try reach(argument).press(forDuration: 1)
     case "see": _ = try find(argument)
+    case "await": _ = try find(argument, patience: 300)
     case "read": answer = try find(argument).said
     case "gone":
       try wait(for: "“\(argument)” is still there") { look(for: argument, toTouch: false) == nil }
@@ -66,9 +68,11 @@ final class Walker {
     let said: String
   }
 
-  private func find(_ name: String, toTouch: Bool = false) throws -> Thing {
+  private func find(
+    _ name: String, toTouch: Bool = false, patience: TimeInterval = Walker.patience
+  ) throws -> Thing {
     var thing: Thing?
-    try wait(for: "“\(name)” is not there") {
+    try wait(for: "“\(name)” is not there", patience: patience) {
       thing = look(for: name, toTouch: toTouch)
       return thing != nil
     }
@@ -132,8 +136,10 @@ final class Walker {
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
   }
 
-  private func wait(for problem: String, until isDone: () -> Bool) throws {
-    let end = Date().addingTimeInterval(Self.patience)
+  private func wait(
+    for problem: String, patience: TimeInterval = Walker.patience, until isDone: () -> Bool
+  ) throws {
+    let end = Date().addingTimeInterval(patience)
     while !isDone() {
       if Date() > end { throw Lost(description: problem) }
       RunLoop.current.run(until: Date().addingTimeInterval(0.2))

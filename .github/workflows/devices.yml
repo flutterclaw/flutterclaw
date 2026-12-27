@@ -4,6 +4,12 @@ name: devices
 on:
   push:
     branches: [master, "claude/**"]
+    paths:
+      - .github/workflows/devices.yml
+      - android/**
+      - ios/**
+      - scripts/ci/*-devices.sh
+      - test/devices/**
   workflow_dispatch:
 
 permissions:

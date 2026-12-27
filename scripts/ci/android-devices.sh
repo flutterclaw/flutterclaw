@@ -21,6 +21,8 @@ PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-t
 build() {
   flutter build apk --debug --no-pub --flavor "$1" --target-platform android-x64 -t "$2"
   android/gradlew -p android/journeys --console=plain -q assembleDebugAndroidTest
+  # The emulator needs the memory.
+  android/gradlew --stop > /dev/null
 }
 
 # start <version of the API>: a new emulator.
@@ -39,15 +41,9 @@ start() {
     [ $SECONDS -lt 600 ] || { echo "The emulator does not start"; return 1; }
     sleep 1
   done
-  # The same time and a full battery in all pictures.
-  adb shell settings put global sysui_demo_allowed 1
-  demo enter
-  demo clock -e hhmm 0941
-  demo battery -e level 100 -e plugged false
-  demo network -e wifi show -e level 4
-  demo notifications -e visible false
   adb shell cmd overlay enable-exclusive --category \
     com.android.internal.systemui.navbar.gestural || true
+  adb shell settings put global sysui_demo_allowed 1
 }
 
 demo() {
@@ -67,12 +63,24 @@ walk() {
   mkdir -p "$pictures"
   adb shell rm -rf "/sdcard/Android/data/$tests/files"
   adb push -q "test/devices/$1.journey" /data/local/tmp/
-  adb logcat -c
-  adb emu screenrecord start --time-limit 1500 "$pictures/film.webm" > /dev/null || true
+  adb logcat -G 16M -c
+  # The same time and a full battery in all pictures.
+  demo enter
+  demo clock -e hhmm 0941
+  demo battery -e level 100 -e plugged false
+  demo network -e wifi show -e level 4
+  demo notifications -e visible false
+  adb shell screenrecord --time-limit 0 --bit-rate 2000000 --size "${SIZE:-720x1600}" \
+    /sdcard/film.mp4 &
+  local film=$!
   adb shell am instrument -w -e journey "/data/local/tmp/$1.journey" -e traits "$3" \
     ${4:+-e chapters "$4"} ${COMPANION:+-e companion "$COMPANION"} \
     "$tests/androidx.test.runner.AndroidJUnitRunner" > "$pictures/instrument.log"
-  adb emu screenrecord stop > /dev/null || true
+  # Everything after this would wait forever for an emulator that has ended.
+  adb get-state > /dev/null || return 1
+  adb shell pkill -INT screenrecord || true
+  wait $film || true
+  adb pull -q /sdcard/film.mp4 "$pictures" || true
   grep -q "^OK (" "$pictures/instrument.log" || failed=1
   adb logcat -d > "$pictures/logcat.txt"
   adb pull -q "/sdcard/Android/data/$tests/files/." "$pictures" || true
@@ -96,7 +104,7 @@ tour() {
     tablet)
       adb shell wm size 2560x1600
       adb shell wm density 320
-      walk tour android-tablet android,tablet || failed=1
+      SIZE=1280x800 walk tour android-tablet android,tablet || failed=1
       adb shell wm size reset
       adb shell wm density reset
       ;;

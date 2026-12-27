@@ -57,6 +57,13 @@ final class _Companion {
         'target': 'https://example.com/tickets',
       }),
       'example.com/tickets': (reply) => reply.say('There are the tickets.'),
+      'Remind me': (reply) => reply.call('cronjob_manage', {
+        'action': 'create',
+        'name': 'Plants',
+        'schedule': 'in 2m',
+        'prompt': 'Say that I have to water the plants',
+      }),
+      'Created': (reply) => reply.say('I will remind you.'),
       'Which Linux': (reply) =>
           reply.call('terminal', {'command': 'echo hello from \$(uname -m)'}),
       'hello from': (reply) => reply.say('Linux says hello.'),

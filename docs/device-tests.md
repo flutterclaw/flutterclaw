@@ -1,7 +1,7 @@
 # Tests on simulators and emulators
 
-`.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet after every push,
-walks through it like a person, and keeps the pictures and films of every screen for seven days as artifacts of the run. What
+`.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet after a push
+that may matter to them, walks through it like a person, and keeps the pictures and films of every screen for seven days as artifacts of the run. What
 only a real phone can prove is in [device-checks.md](device-checks.md).
 
 There are two journeys in `test/devices`:
@@ -23,6 +23,7 @@ beginning, or a part of it.
 | `open [welcome]` | Starts the app anew; with `welcome` as if it had just been installed (only in the tour) |
 | `tap <name>`, `hold <name>` | Touches something, and moves it into view first |
 | `see <name>`, `gone <name>` | Waits until something is there, or not there any more |
+| `await <name>` | Like `see`, for five minutes |
 | `write <text>` | Types into the field that has the focus |
 | `back`, `drag up`, `drag down` | What the finger does |
 | `turn landscape`, `turn portrait` | Turns the device |
