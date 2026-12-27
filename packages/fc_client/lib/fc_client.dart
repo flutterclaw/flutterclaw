@@ -1,2 +1,22 @@
-/// See pubspec.yaml.
+/// What the screens of the app work with: machines, their agents, chats and
+/// routines, whether they are on this phone, on a Hermes server or on an OpenClaw
+/// server.
+///
+/// Start with `Fleet`. Nothing here knows Flutter.
 library;
+
+export 'src/api/agents.dart';
+export 'src/api/asks.dart';
+export 'src/api/chat.dart';
+export 'src/api/chat_handle.dart';
+export 'src/api/files.dart';
+export 'src/api/fleet.dart';
+export 'src/api/live.dart';
+export 'src/api/live_text.dart';
+export 'src/api/machine.dart';
+export 'src/api/models.dart';
+export 'src/api/routines.dart';
+export 'src/api/skills.dart';
+export 'src/api/timeline.dart';
+export 'src/api/trouble.dart';
+export 'src/ports/key_store.dart';
