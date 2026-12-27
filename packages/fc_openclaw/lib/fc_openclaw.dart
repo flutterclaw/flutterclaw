@@ -1,2 +1,52 @@
-/// See pubspec.yaml.
+/// OpenClaw gateway protocol 4 for FlutterClaw: an operator client that shows
+/// the chats of a remote gateway, and a node that offers this phone to it.
 library;
+
+export 'src/connection/connection_config.dart';
+export 'src/connection/connection_status.dart';
+export 'src/connection/connector.dart';
+export 'src/connection/credentials.dart' hide ConnectAuth, ConnectAuthKind;
+export 'src/connection/gateway_link.dart' show LinkEvent;
+export 'src/connection/openclaw_connection.dart';
+export 'src/connection/profile.dart';
+export 'src/identity/client_identity.dart';
+export 'src/identity/device_identity.dart';
+export 'src/identity/device_signature.dart';
+export 'src/identity/secret_store.dart';
+export 'src/models/approval.dart';
+export 'src/models/catalog.dart';
+export 'src/models/chat_message.dart';
+export 'src/models/cron.dart';
+export 'src/models/device.dart';
+export 'src/models/hello.dart';
+export 'src/models/question.dart';
+export 'src/models/run_event.dart';
+export 'src/models/session.dart';
+export 'src/models/system.dart' hide readMs;
+export 'src/node/invoke_dispatcher.dart' show NodeInvocation;
+export 'src/node/node_error.dart';
+export 'src/node/node_events.dart';
+export 'src/node/node_handlers.dart';
+export 'src/node/node_operation.dart' hide clampedInt, isoText, isoTime;
+export 'src/node/node_operations.dart';
+export 'src/node/openclaw_node.dart';
+export 'src/node/shapes/device_shapes.dart';
+export 'src/node/shapes/media_shapes.dart';
+export 'src/node/shapes/personal_shapes.dart'
+    hide contactsToJson, eventsToJson, remindersToJson;
+export 'src/node/shapes/place_shapes.dart';
+export 'src/node/shapes/system_shapes.dart';
+export 'src/operator/catalog_api.dart';
+export 'src/operator/chat.dart';
+export 'src/operator/chat_update.dart';
+export 'src/operator/cron_api.dart';
+export 'src/operator/device_api.dart';
+export 'src/operator/inbox.dart' show ApprovalInbox, QuestionInbox;
+export 'src/operator/openclaw_operator.dart';
+export 'src/operator/run_state.dart';
+export 'src/operator/session_api.dart';
+export 'src/pairing/gateway_address.dart';
+export 'src/pairing/setup_code.dart';
+export 'src/wire/errors.dart' hide readAnswer;
+export 'src/wire/frames.dart';
+export 'src/wire/timers.dart';
