@@ -310,6 +310,35 @@ void main() {
       LlmFailure.replayInvalid,
     ),
     (
+      'Anthropic, an answer that ends with thinking',
+      400,
+      _claude(
+        'invalid_request_error',
+        'messages.3: The final block in an assistant message cannot be '
+            '`thinking`.',
+      ),
+      LlmFailure.replayInvalid,
+    ),
+    (
+      'Anthropic, thinking that is missing',
+      400,
+      _claude(
+        'invalid_request_error',
+        'messages.1.content.0.type: Expected `thinking` or '
+            '`redacted_thinking`, but found `tool_use`.',
+      ),
+      LlmFailure.replayInvalid,
+    ),
+    (
+      'OpenAI, reasoning without what it led to',
+      400,
+      _openAi(
+        "Item 'rs_1' of type 'reasoning' was provided without its required "
+        'following item.',
+      ),
+      LlmFailure.replayInvalid,
+    ),
+    (
       'OpenAI, foreign reasoning',
       400,
       _openAi(

@@ -269,6 +269,7 @@ const List<String> replayInvalid = [
   'conflicting authenticated continuation identities',
   'thought signature is not valid',
   'thought_signature is not valid',
+  'was provided without its required',
 ];
 
 /// Together with the word "thinking".
@@ -279,6 +280,8 @@ const List<String> thinkingChanged = [
   'prefix_mismatch',
   'different conversation',
   'different model',
+  'final block in an assistant message',
+  'expected `thinking`',
 ];
 
 const List<String> malformedToolCall = [
