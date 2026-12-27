@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stands in for the orb until an agent has colors. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:angle="315"
+        android:endColor="#FF3B1E8F"
+        android:startColor="#FF7FB2FF" />
+    <size
+        android:width="40dp"
+        android:height="40dp" />
+</shape>

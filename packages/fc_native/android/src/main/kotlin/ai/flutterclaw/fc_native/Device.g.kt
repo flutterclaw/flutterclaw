@@ -184,11 +184,13 @@ private object DevicePigeonUtils {
 
 }
 
+/** `limited` is for photos of which the user has chosen some. */
 enum class DevicePermission(val raw: Int) {
   GRANTED(0),
-  DENIED(1),
-  NOT_DETERMINED(2),
-  UNSUPPORTED(3);
+  LIMITED(1),
+  DENIED(2),
+  NOT_DETERMINED(3),
+  UNSUPPORTED(4);
 
   companion object {
     private val pigeonValues = values()
@@ -818,17 +820,15 @@ interface DeviceHostApi {
   suspend fun requestReminders(): DevicePermission
   suspend fun reminderLists(): List<ReminderList>
   suspend fun reminders(query: ReminderQuery): List<Reminder>
+  /** Null when it is gone. */
+  suspend fun reminder(id: String): Reminder?
   /** Creates or changes a reminder and returns how it was stored. */
   suspend fun saveReminder(reminder: Reminder): Reminder
   suspend fun deleteReminder(id: String)
   suspend fun photosPermission(): DevicePermission
-  /**
-   * iOS and Android may give access to some photos only, which counts as
-   * granted.
-   */
   suspend fun requestPhotos(): DevicePermission
-  /** The newest photos first, scaled down to [maxWidth]. */
-  suspend fun latestPhotos(limit: Long, maxWidth: Long, quality: Long): List<PhotoData>
+  /** The newest photos first. Their longer side has [maxSize] pixels at most. */
+  suspend fun latestPhotos(limit: Long, maxSize: Long, quality: Long): List<PhotoData>
   suspend fun motionPermission(): DevicePermission
   suspend fun requestMotion(): DevicePermission
   /** How the user moved. `unsupported` on Android, which keeps no history. */
@@ -836,6 +836,17 @@ interface DeviceHostApi {
   suspend fun steps(fromMillis: Long, toMillis: Long): StepCount
   /** Presses a media key for the app that plays now. Android only. */
   suspend fun pressMediaKey(key: MediaKey)
+  /**
+   * Between 0 and 1, for music and videos, after setting it to [level] unless
+   * that is null. Null on iOS, which keeps it to the user, and on phones with a
+   * fixed volume.
+   */
+  suspend fun volume(level: Double?): Double?
+  /**
+   * Also while the app is not on screen. The settings of the user for
+   * notifications decide whether it can be felt.
+   */
+  suspend fun vibrate()
   /** Opens the composer of the messages app. The user sends it. */
   suspend fun composeMessage(recipients: List<String>, text: String)
   /** Opens the phone app with a number. The user calls. */
@@ -1032,6 +1043,25 @@ interface DeviceHostApi {
         }
       }
       run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.reminder$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.reminder(idArg))
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.saveReminder$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
@@ -1110,11 +1140,11 @@ interface DeviceHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val limitArg = args[0] as Long
-            val maxWidthArg = args[1] as Long
+            val maxSizeArg = args[1] as Long
             val qualityArg = args[2] as Long
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.latestPhotos(limitArg, maxWidthArg, qualityArg))
+                listOf(api.latestPhotos(limitArg, maxSizeArg, qualityArg))
               } catch (exception: Throwable) {
                 DevicePigeonUtils.wrapError(exception)
               }
@@ -1209,6 +1239,43 @@ interface DeviceHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 api.pressMediaKey(keyArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.volume$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val levelArg = args[0] as Double?
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.volume(levelArg))
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.vibrate$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.vibrate()
                 listOf(null)
               } catch (exception: Throwable) {
                 DevicePigeonUtils.wrapError(exception)

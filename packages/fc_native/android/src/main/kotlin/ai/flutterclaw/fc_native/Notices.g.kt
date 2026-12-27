@@ -492,7 +492,12 @@ data class NoticeTopicText (
 data class NoticeAgent (
   val id: String,
   val name: String,
-  val avatarPng: ByteArray? = null,
+  /**
+   * Three ARGB colors: the light side of its orb, the middle and the shadow side.
+   * The phone draws the orb itself, because Dart must not paint in the background.
+   * Null for an agent whose look is not known.
+   */
+  val orbColors: List<Long>? = null,
   /** ARGB. */
   val color: Long
 )
@@ -501,16 +506,16 @@ data class NoticeAgent (
     fun fromList(pigeonVar_list: List<Any?>): NoticeAgent {
       val id = pigeonVar_list[0] as String
       val name = pigeonVar_list[1] as String
-      val avatarPng = pigeonVar_list[2] as ByteArray?
+      val orbColors = pigeonVar_list[2] as List<Long>?
       val color = pigeonVar_list[3] as Long
-      return NoticeAgent(id, name, avatarPng, color)
+      return NoticeAgent(id, name, orbColors, color)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       id,
       name,
-      avatarPng,
+      orbColors,
       color,
     )
   }
@@ -522,19 +527,19 @@ data class NoticeAgent (
       return true
     }
     val other = other as NoticeAgent
-    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.name, other.name) && NoticesPigeonUtils.deepEquals(this.avatarPng, other.avatarPng) && NoticesPigeonUtils.deepEquals(this.color, other.color)
+    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.name, other.name) && NoticesPigeonUtils.deepEquals(this.orbColors, other.orbColors) && NoticesPigeonUtils.deepEquals(this.color, other.color)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + NoticesPigeonUtils.deepHash(this.id)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.name)
-    result = 31 * result + NoticesPigeonUtils.deepHash(this.avatarPng)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.orbColors)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.color)
     return result
   }
   override fun toString(): String {
-    return "NoticeAgent(id=$id, name=$name, avatarPng=${avatarPng?.contentToString()}, color=$color)"
+    return "NoticeAgent(id=$id, name=$name, orbColors=$orbColors, color=$color)"
   }
 }
 
@@ -684,6 +689,51 @@ data class NoticeSpec (
 }
 
 /**
+ * One color for light and one for dark surfaces, ARGB.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class NoticeTint (
+  val light: Long,
+  val dark: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NoticeTint {
+      val light = pigeonVar_list[0] as Long
+      val dark = pigeonVar_list[1] as Long
+      return NoticeTint(light, dark)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      light,
+      dark,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NoticeTint
+    return NoticesPigeonUtils.deepEquals(this.light, other.light) && NoticesPigeonUtils.deepEquals(this.dark, other.dark)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.light)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.dark)
+    return result
+  }
+  override fun toString(): String {
+    return "NoticeTint(light=$light, dark=$dark)"
+  }
+}
+
+/**
  * A task of an agent as the lock screen shows it: a Live Activity on iOS, a
  * Live Update on Android.
  *
@@ -704,7 +754,12 @@ data class RunSpec (
   val stepsDone: Long? = null,
   val stepsTotal: Long? = null,
   val buttons: List<NoticeButton>,
-  val payload: String
+  val payload: String,
+  /**
+   * For the word and the symbol of [phase]: the color of the agent while it
+   * works, amber when it needs the user, green when done, red when it failed.
+   */
+  val tint: NoticeTint
 )
  {
   companion object {
@@ -720,7 +775,8 @@ data class RunSpec (
       val stepsTotal = pigeonVar_list[8] as Long?
       val buttons = pigeonVar_list[9] as List<NoticeButton>
       val payload = pigeonVar_list[10] as String
-      return RunSpec(id, agent, orbColors, title, step, phase, startedAtMillis, stepsDone, stepsTotal, buttons, payload)
+      val tint = pigeonVar_list[11] as NoticeTint
+      return RunSpec(id, agent, orbColors, title, step, phase, startedAtMillis, stepsDone, stepsTotal, buttons, payload, tint)
     }
   }
   fun toList(): List<Any?> {
@@ -736,6 +792,7 @@ data class RunSpec (
       stepsTotal,
       buttons,
       payload,
+      tint,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -746,7 +803,7 @@ data class RunSpec (
       return true
     }
     val other = other as RunSpec
-    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.agent, other.agent) && NoticesPigeonUtils.deepEquals(this.orbColors, other.orbColors) && NoticesPigeonUtils.deepEquals(this.title, other.title) && NoticesPigeonUtils.deepEquals(this.step, other.step) && NoticesPigeonUtils.deepEquals(this.phase, other.phase) && NoticesPigeonUtils.deepEquals(this.startedAtMillis, other.startedAtMillis) && NoticesPigeonUtils.deepEquals(this.stepsDone, other.stepsDone) && NoticesPigeonUtils.deepEquals(this.stepsTotal, other.stepsTotal) && NoticesPigeonUtils.deepEquals(this.buttons, other.buttons) && NoticesPigeonUtils.deepEquals(this.payload, other.payload)
+    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.agent, other.agent) && NoticesPigeonUtils.deepEquals(this.orbColors, other.orbColors) && NoticesPigeonUtils.deepEquals(this.title, other.title) && NoticesPigeonUtils.deepEquals(this.step, other.step) && NoticesPigeonUtils.deepEquals(this.phase, other.phase) && NoticesPigeonUtils.deepEquals(this.startedAtMillis, other.startedAtMillis) && NoticesPigeonUtils.deepEquals(this.stepsDone, other.stepsDone) && NoticesPigeonUtils.deepEquals(this.stepsTotal, other.stepsTotal) && NoticesPigeonUtils.deepEquals(this.buttons, other.buttons) && NoticesPigeonUtils.deepEquals(this.payload, other.payload) && NoticesPigeonUtils.deepEquals(this.tint, other.tint)
   }
 
   override fun hashCode(): Int {
@@ -762,10 +819,11 @@ data class RunSpec (
     result = 31 * result + NoticesPigeonUtils.deepHash(this.stepsTotal)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.buttons)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.payload)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.tint)
     return result
   }
   override fun toString(): String {
-    return "RunSpec(id=$id, agent=$agent, orbColors=$orbColors, title=$title, step=$step, phase=$phase, startedAtMillis=$startedAtMillis, stepsDone=$stepsDone, stepsTotal=$stepsTotal, buttons=$buttons, payload=$payload)"
+    return "RunSpec(id=$id, agent=$agent, orbColors=$orbColors, title=$title, step=$step, phase=$phase, startedAtMillis=$startedAtMillis, stepsDone=$stepsDone, stepsTotal=$stepsTotal, buttons=$buttons, payload=$payload, tint=$tint)"
   }
 }
 
@@ -817,6 +875,12 @@ data class NoticeOpened (
 
 /** Generated class from Pigeon that represents data sent in messages. */
 data class NoticePressed (
+  /**
+   * Names this one press. The same can arrive several times until
+   * [NoticesHostApi.confirm].
+   */
+  val receipt: String,
+  /** Of the notice or the run. */
   val id: String,
   val buttonId: String,
   /** What the user typed, for a button with a text field. */
@@ -826,15 +890,17 @@ data class NoticePressed (
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): NoticePressed {
-      val id = pigeonVar_list[0] as String
-      val buttonId = pigeonVar_list[1] as String
-      val text = pigeonVar_list[2] as String?
-      val payload = pigeonVar_list[3] as String
-      return NoticePressed(id, buttonId, text, payload)
+      val receipt = pigeonVar_list[0] as String
+      val id = pigeonVar_list[1] as String
+      val buttonId = pigeonVar_list[2] as String
+      val text = pigeonVar_list[3] as String?
+      val payload = pigeonVar_list[4] as String
+      return NoticePressed(receipt, id, buttonId, text, payload)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
+      receipt,
       id,
       buttonId,
       text,
@@ -849,11 +915,12 @@ data class NoticePressed (
       return true
     }
     val other = other as NoticePressed
-    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.buttonId, other.buttonId) && NoticesPigeonUtils.deepEquals(this.text, other.text) && NoticesPigeonUtils.deepEquals(this.payload, other.payload)
+    return NoticesPigeonUtils.deepEquals(this.receipt, other.receipt) && NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.buttonId, other.buttonId) && NoticesPigeonUtils.deepEquals(this.text, other.text) && NoticesPigeonUtils.deepEquals(this.payload, other.payload)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.receipt)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.id)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.buttonId)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.text)
@@ -861,7 +928,7 @@ data class NoticePressed (
     return result
   }
   override fun toString(): String {
-    return "NoticePressed(id=$id, buttonId=$buttonId, text=$text, payload=$payload)"
+    return "NoticePressed(receipt=$receipt, id=$id, buttonId=$buttonId, text=$text, payload=$payload)"
   }
 }
 
@@ -945,20 +1012,25 @@ private open class NoticesPigeonCodec : StandardMessageCodec() {
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          RunSpec.fromList(it)
+          NoticeTint.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NoticeOpened.fromList(it)
+          RunSpec.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NoticePressed.fromList(it)
+          NoticeOpened.fromList(it)
         }
       }
       139.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          NoticePressed.fromList(it)
+        }
+      }
+      140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           RunHidden.fromList(it)
         }
@@ -996,20 +1068,24 @@ private open class NoticesPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is RunSpec -> {
+      is NoticeTint -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is NoticeOpened -> {
+      is RunSpec -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is NoticePressed -> {
+      is NoticeOpened -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is RunHidden -> {
+      is NoticePressed -> {
         stream.write(139)
+        writeValue(stream, value.toList())
+      }
+      is RunHidden -> {
+        stream.write(140)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1022,6 +1098,11 @@ private open class NoticesPigeonCodec : StandardMessageCodec() {
 interface NoticesHostApi {
   /** Events that happen before Dart listens are kept and delivered first. */
   fun events(): Flow<NoticeEvent>
+  /**
+   * The press with this [receipt] is dealt with. Until then it stays on disk and is
+   * given to whoever listens next, because the system can end the app at any moment.
+   */
+  fun confirm(receipt: String)
   fun setTopics(texts: List<NoticeTopicText>)
   suspend fun permission(): NoticePermission
   suspend fun requestPermission(): NoticePermission
@@ -1029,6 +1110,7 @@ interface NoticesHostApi {
   fun isTopicOff(topic: NoticeTopic): Boolean
   suspend fun show(notice: NoticeSpec)
   fun dismiss(id: String)
+  /** Removes all notices of one chat, also those that an earlier process showed. */
   fun dismissThread(threadId: String)
   fun setBadge(count: Long)
   /**
@@ -1060,6 +1142,24 @@ interface NoticesHostApi {
           api.events()
         },
       )
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.NoticesHostApi.confirm$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val receiptArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.confirm(receiptArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              NoticesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.NoticesHostApi.setTopics$separatedMessageChannelSuffix", codec)
         if (api != null) {

@@ -19,7 +19,8 @@ import 'package:pigeon/pigeon.dart';
     ),
   ),
 )
-enum DevicePermission { granted, denied, notDetermined, unsupported }
+/// `limited` is for photos of which the user has chosen some.
+enum DevicePermission { granted, limited, denied, notDetermined, unsupported }
 
 /// What the clock of this phone lets an app do.
 class ClockSupport {
@@ -213,6 +214,10 @@ abstract class DeviceHostApi {
   @async
   List<Reminder> reminders(ReminderQuery query);
 
+  /// Null when it is gone.
+  @async
+  Reminder? reminder(String id);
+
   /// Creates or changes a reminder and returns how it was stored.
   @async
   Reminder saveReminder(Reminder reminder);
@@ -223,14 +228,12 @@ abstract class DeviceHostApi {
   @async
   DevicePermission photosPermission();
 
-  /// iOS and Android may give access to some photos only, which counts as
-  /// granted.
   @async
   DevicePermission requestPhotos();
 
-  /// The newest photos first, scaled down to [maxWidth].
+  /// The newest photos first. Their longer side has [maxSize] pixels at most.
   @async
-  List<PhotoData> latestPhotos(int limit, int maxWidth, int quality);
+  List<PhotoData> latestPhotos(int limit, int maxSize, int quality);
 
   @async
   DevicePermission motionPermission();
@@ -248,6 +251,17 @@ abstract class DeviceHostApi {
   /// Presses a media key for the app that plays now. Android only.
   @async
   void pressMediaKey(MediaKey key);
+
+  /// Between 0 and 1, for music and videos, after setting it to [level] unless
+  /// that is null. Null on iOS, which keeps it to the user, and on phones with a
+  /// fixed volume.
+  @async
+  double? volume(double? level);
+
+  /// Also while the app is not on screen. The settings of the user for
+  /// notifications decide whether it can be felt.
+  @async
+  void vibrate();
 
   /// Opens the composer of the messages app. The user sends it.
   @async

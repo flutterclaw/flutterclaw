@@ -1,0 +1,224 @@
+package ai.flutterclaw.fc_native
+
+import ai.flutterclaw.fc_native.background.BackgroundReport
+import ai.flutterclaw.fc_native.background.Leases
+import ai.flutterclaw.fc_native.background.Triggers
+import ai.flutterclaw.fc_native.background.WakeAlarm
+import ai.flutterclaw.fc_native.background.WakeWindow
+import ai.flutterclaw.fc_native.core.EventOutbox
+import ai.flutterclaw.fc_native.core.Permissions
+import ai.flutterclaw.fc_native.core.Settings
+import ai.flutterclaw.fc_native.device.DeviceApi
+import ai.flutterclaw.fc_native.device.Steps
+import ai.flutterclaw.fc_native.engine.ActivityCalls
+import ai.flutterclaw.fc_native.engine.FcEngine
+import ai.flutterclaw.fc_native.engine.Launches
+import ai.flutterclaw.fc_native.engine.OpenIntents
+import ai.flutterclaw.fc_native.engine.ShareReader
+import ai.flutterclaw.fc_native.engine.UiState
+import ai.flutterclaw.fc_native.engine.WindowFlags
+import ai.flutterclaw.fc_native.network.Discovery
+import ai.flutterclaw.fc_native.notices.Channels
+import ai.flutterclaw.fc_native.notices.Conversations
+import ai.flutterclaw.fc_native.notices.NoticeEvents
+import ai.flutterclaw.fc_native.notices.Notices
+import ai.flutterclaw.fc_native.notices.NoticesApi
+import ai.flutterclaw.fc_native.notices.Runs
+import ai.flutterclaw.fc_native.papers.Papers
+import ai.flutterclaw.fc_native.posted.Posted
+import ai.flutterclaw.fc_native.sandbox.Sandbox
+import ai.flutterclaw.fc_native.service.ServiceController
+import ai.flutterclaw.fc_native.service.ServiceNotice
+import ai.flutterclaw.fc_native.status.MemoryWatch
+import ai.flutterclaw.fc_native.status.NetworkState
+import ai.flutterclaw.fc_native.status.PhoneInfo
+import ai.flutterclaw.fc_native.status.StatusMonitor
+import ai.flutterclaw.fc_native.surfaces.HomeWidget
+import ai.flutterclaw.fc_native.surfaces.Shortcuts
+import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import androidx.annotation.VisibleForTesting
+import io.flutter.plugin.common.BinaryMessenger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+/**
+ * Implemented by the `Application` of a build that can operate other apps. The process can start
+ * without an activity, so the application is the only place that is always there in time.
+ */
+interface ScreenProvider {
+    val screen: ScreenHostApi
+}
+
+/**
+ * Everything of this package that lives as long as the process, with or without Dart and with or
+ * without a window. Android starts the process for an activity, the service, an alarm, a job, a
+ * broadcast or a button of a notification; each of them comes here first. Main thread only.
+ */
+internal class FcNative private constructor(private val context: Context) {
+    private val main = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val settings = Settings(context)
+    private val permissions = Permissions(context, settings)
+
+    val ui = UiState()
+    val engine = FcEngine(context)
+    val events: EventOutbox<SystemEvent> = EventOutbox(stateOf = ::stateOf, onListening = ::listening)
+
+    val openIntents = OpenIntents(context, settings)
+    private val calls = ActivityCalls(ui)
+    val shortcuts = Shortcuts(context, openIntents)
+    val launches = Launches(
+        events,
+        openIntents,
+        ShareReader(context),
+        shortcuts,
+        scope,
+        Dispatchers.IO,
+    )
+    val windowFlags = WindowFlags(ui)
+
+    private val channels = Channels(context)
+    private val serviceNotice = ServiceNotice(context, settings, openIntents, channels)
+    val service = ServiceController(
+        context,
+        serviceNotice,
+        engine,
+        ui,
+        events,
+    )
+    val leases = Leases(context.getSystemService(PowerManager::class.java), main, events)
+    val wakeWindow = WakeWindow(context, main, leases) { service.isRunning || ui.isForeground }
+    val alarm = WakeAlarm(context, settings)
+    val triggers = Triggers(context, settings, service, main)
+    private val background = BackgroundReport(context)
+
+    private val network = NetworkState(context)
+    private val status = StatusMonitor(context, main, network, ui) { events.send(StatusChanged(it)) }
+    private val memory = MemoryWatch(context) { events.send(MemoryLow(it)) }
+    private val discovery = Discovery(context, main, events)
+    private val steps = Steps(context, settings, permissions, scope)
+    val widget = HomeWidget(context, settings, openIntents)
+
+    val noticeEvents = NoticeEvents(settings)
+    private val conversations = Conversations(shortcuts)
+    val notices = Notices(context, channels, conversations, openIntents)
+    val runs = Runs(context, main, channels, conversations, openIntents, serviceNotice)
+    val posted = Posted(context, main)
+
+    private val sandbox = Sandbox(context, network)
+    private val screen = (context as? ScreenProvider)?.screen
+    private val info = PhoneInfo(
+        context,
+        hasSandbox = sandbox.isIncluded,
+        hasScreenControl = screen != null,
+    )
+
+    init {
+        launches.onNoticeOpened = { id, payload -> noticeEvents.opened(id, payload) }
+        leases.onIdleChanged = wakeWindow::leasesChanged
+        ui.listen(calls)
+        ui.listen(windowFlags)
+        ui.listen(steps)
+        ui.listen(
+            object : UiState.Listener {
+                override fun onAttached(isAttached: Boolean) = events.send(UiAttached(isAttached))
+            },
+        )
+    }
+
+    /** Connects a running engine to the contracts in `pigeons/`. */
+    fun attach(messenger: BinaryMessenger) {
+        SystemHostApi.setUp(messenger, systemApi)
+        NoticesHostApi.setUp(messenger, noticesApi)
+        DeviceHostApi.setUp(messenger, deviceApi)
+        PostedHostApi.setUp(messenger, posted)
+        PapersHostApi.setUp(messenger, papers)
+        SandboxHostApi.setUp(messenger, sandbox.api)
+        ScreenHostApi.setUp(messenger, screen ?: NoScreenControl)
+    }
+
+    fun detach(messenger: BinaryMessenger) {
+        SystemHostApi.setUp(messenger, null)
+        NoticesHostApi.setUp(messenger, null)
+        DeviceHostApi.setUp(messenger, null)
+        PostedHostApi.setUp(messenger, null)
+        PapersHostApi.setUp(messenger, null)
+        papers.closeAll()
+        SandboxHostApi.setUp(messenger, null)
+        ScreenHostApi.setUp(messenger, null)
+    }
+
+    private val systemApi by lazy {
+        SystemApi(
+            this,
+            info,
+            status,
+            background,
+            SettingsPages(context),
+            Clipboard(context, ui),
+            shortcuts,
+            widget,
+            discovery,
+        )
+    }
+    private val noticesApi by lazy {
+        NoticesApi(noticeEvents, channels, notices, runs, permissions, calls)
+    }
+    private val papers = Papers()
+    private val deviceApi by lazy { DeviceApi(context, ui, calls, permissions, steps) }
+
+    /** Something happened that Dart should know of and may have to work for. */
+    fun wake(reason: NativeWakeReason, pending: BroadcastReceiver.PendingResult?) {
+        events.send(Woken(reason))
+        runDart(pending)
+    }
+
+    /**
+     * Makes sure that Dart runs and has the time to look at what happened. [pending] comes from
+     * `goAsync()` and is finished here.
+     */
+    fun runDart(pending: BroadcastReceiver.PendingResult?) {
+        wakeWindow.open(pending)
+        engine.start()
+    }
+
+    private fun stateOf(event: SystemEvent): Any? = when (event) {
+        is StatusChanged -> StatusChanged::class
+        is UiAttached -> UiAttached::class
+        is MemoryLow -> MemoryLow::class
+        else -> null
+    }
+
+    /** Nothing is watched while nobody listens. */
+    private fun listening(isListening: Boolean) {
+        if (isListening) {
+            status.start()
+            memory.start()
+        } else {
+            status.stop()
+            memory.stop()
+        }
+    }
+
+    companion object {
+        @SuppressLint("StaticFieldLeak") // Holds the application, which lives as long as the process.
+        private var instance: FcNative? = null
+
+        fun of(context: Context): FcNative {
+            check(Looper.myLooper() == Looper.getMainLooper()) { "Only for the main thread" }
+            return instance ?: FcNative(context.applicationContext).also { instance = it }
+        }
+
+        /** Each test has an application of its own. */
+        @VisibleForTesting
+        fun forget() {
+            instance = null
+        }
+    }
+}

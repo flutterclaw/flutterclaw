@@ -1,1 +1,126 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<!--
+  What this package needs on every phone. The app module adds what only its flavors may have, and
+  explains each permission of the whole app.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The service that keeps connections open while the user wants the agent to be available. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Android asks for one of a few permissions before it accepts the type connectedDevice. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Added to the service while a voice conversation runs. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Android accepts the type microphone only after the user granted this. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Starts the service again after a restart, if the user chose so, and sets the alarm again. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Keeps the processor awake during one turn of an agent, for a limited time. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Shows a running task in the status bar of Android 16 and later. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Hands an alarm or a timer to the clock app. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- An agent that wants to be noticed. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Reads the step counter, after the user allowed it. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
+    <queries>
+        <!-- Whether there is a clock app to hand an alarm to. -->
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_TIMER" />
+        </intent>
+    </queries>
+
+    <application>
+        <service
+            android:name=".service.FcService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|microphone" />
+
+        <!-- Links to this app, and the codes of a computer that wants to be connected. -->
+        <activity
+            android:name=".network.LinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="flutterclaw" />
+                <data android:scheme="oc-pair" />
+            </intent-filter>
+        </activity>
+
+        <!-- Buttons of notifications. -->
+        <receiver
+            android:name=".notices.NoticeReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".notices.NoticeButtonActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- Reasons to run without a window. -->
+        <receiver
+            android:name=".background.WakeReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".background.SystemReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".background.WakeJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name=".background.ChargingJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name=".surfaces.TalkTile"
+            android:exported="true"
+            android:icon="@drawable/fc_icon_talk"
+            android:label="@string/fc_talk"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <!-- The group it is offered in when the user edits the quick settings. -->
+            <meta-data
+                android:name="android.service.quicksettings.TILE_CATEGORY"
+                android:value="android.service.quicksettings.CATEGORY_UTILITIES" />
+        </service>
+
+        <receiver
+            android:name=".surfaces.HomeWidgetProvider"
+            android:exported="false"
+            android:label="@string/fc_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fc_widget" />
+        </receiver>
+    </application>
+</manifest>

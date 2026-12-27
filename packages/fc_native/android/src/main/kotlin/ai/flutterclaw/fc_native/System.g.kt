@@ -486,9 +486,13 @@ enum class NativeSettingsPage(val raw: Int) {
   APP(0),
   NOTIFICATIONS(1),
   BATTERY(2),
-  EXACT_ALARMS(3),
-  LIVE_UPDATES(4),
-  LOCAL_NETWORK(5);
+  LIVE_UPDATES(3),
+  LOCAL_NETWORK(4),
+  WIFI(5),
+  BLUETOOTH(6),
+  LOCATION(7),
+  DISPLAY(8),
+  SOUND(9);
 
   companion object {
     private val pigeonValues = values()
@@ -512,6 +516,34 @@ enum class NativeLaunchKind(val raw: Int) {
     private val pigeonValues = values()
 
     fun ofRaw(raw: Int): NativeLaunchKind? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class NativeRequestKind(val raw: Int) {
+  ASK(0),
+  RUN_ROUTINE(1);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NativeRequestKind? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/** What became of a [NativeRequest] by the time it is answered. */
+enum class NativeRequestOutcome(val raw: Int) {
+  DONE(0),
+  CONTINUES(1),
+  FAILED(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NativeRequestOutcome? {
       return pigeonValues.getOrNull(raw)
     }
   }
@@ -724,9 +756,26 @@ data class NativeResources (
   /** Bytes, like the three below. */
   val totalMemory: Long,
   val availableMemory: Long,
+  /**
+   * Apple allows to show the storage to the user and to decide by it, not to
+   * send it off the phone. On iOS it must not reach a remote model.
+   */
   val totalStorage: Long,
   val freeStorage: Long,
-  val uptimeSeconds: Long
+  /** Of the phone on Android, of this process on iOS. */
+  val uptimeSeconds: Long,
+  /**
+   * Whether the system is about to end apps. Always false on iOS, which only
+   * tells the app when to give some back.
+   */
+  val isMemoryLow: Boolean,
+  /** Below this many free bytes it does so. Null on iOS. */
+  val lowMemoryLimit: Long? = null,
+  /**
+   * Whether the phone lies around unused and Android holds back the network and
+   * the alarms of apps. Always false on iOS.
+   */
+  val isDozing: Boolean
 )
  {
   companion object {
@@ -736,7 +785,10 @@ data class NativeResources (
       val totalStorage = pigeonVar_list[2] as Long
       val freeStorage = pigeonVar_list[3] as Long
       val uptimeSeconds = pigeonVar_list[4] as Long
-      return NativeResources(totalMemory, availableMemory, totalStorage, freeStorage, uptimeSeconds)
+      val isMemoryLow = pigeonVar_list[5] as Boolean
+      val lowMemoryLimit = pigeonVar_list[6] as Long?
+      val isDozing = pigeonVar_list[7] as Boolean
+      return NativeResources(totalMemory, availableMemory, totalStorage, freeStorage, uptimeSeconds, isMemoryLow, lowMemoryLimit, isDozing)
     }
   }
   fun toList(): List<Any?> {
@@ -746,6 +798,9 @@ data class NativeResources (
       totalStorage,
       freeStorage,
       uptimeSeconds,
+      isMemoryLow,
+      lowMemoryLimit,
+      isDozing,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -756,7 +811,7 @@ data class NativeResources (
       return true
     }
     val other = other as NativeResources
-    return SystemPigeonUtils.deepEquals(this.totalMemory, other.totalMemory) && SystemPigeonUtils.deepEquals(this.availableMemory, other.availableMemory) && SystemPigeonUtils.deepEquals(this.totalStorage, other.totalStorage) && SystemPigeonUtils.deepEquals(this.freeStorage, other.freeStorage) && SystemPigeonUtils.deepEquals(this.uptimeSeconds, other.uptimeSeconds)
+    return SystemPigeonUtils.deepEquals(this.totalMemory, other.totalMemory) && SystemPigeonUtils.deepEquals(this.availableMemory, other.availableMemory) && SystemPigeonUtils.deepEquals(this.totalStorage, other.totalStorage) && SystemPigeonUtils.deepEquals(this.freeStorage, other.freeStorage) && SystemPigeonUtils.deepEquals(this.uptimeSeconds, other.uptimeSeconds) && SystemPigeonUtils.deepEquals(this.isMemoryLow, other.isMemoryLow) && SystemPigeonUtils.deepEquals(this.lowMemoryLimit, other.lowMemoryLimit) && SystemPigeonUtils.deepEquals(this.isDozing, other.isDozing)
   }
 
   override fun hashCode(): Int {
@@ -766,10 +821,13 @@ data class NativeResources (
     result = 31 * result + SystemPigeonUtils.deepHash(this.totalStorage)
     result = 31 * result + SystemPigeonUtils.deepHash(this.freeStorage)
     result = 31 * result + SystemPigeonUtils.deepHash(this.uptimeSeconds)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.isMemoryLow)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.lowMemoryLimit)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.isDozing)
     return result
   }
   override fun toString(): String {
-    return "NativeResources(totalMemory=$totalMemory, availableMemory=$availableMemory, totalStorage=$totalStorage, freeStorage=$freeStorage, uptimeSeconds=$uptimeSeconds)"
+    return "NativeResources(totalMemory=$totalMemory, availableMemory=$availableMemory, totalStorage=$totalStorage, freeStorage=$freeStorage, uptimeSeconds=$uptimeSeconds, isMemoryLow=$isMemoryLow, lowMemoryLimit=$lowMemoryLimit, isDozing=$isDozing)"
   }
 }
 
@@ -785,7 +843,13 @@ data class NativeLease (
   val limitSeconds: Long,
   /** Shown by iOS while it lets us finish in the background. */
   val title: String,
-  val subtitle: String
+  val subtitle: String,
+  /**
+   * Whether the user asked for this work with a tap just now. Only then may
+   * iOS 26 and later keep it running after the user left the app. Ignored on
+   * Android.
+   */
+  val isUserStarted: Boolean
 )
  {
   companion object {
@@ -795,7 +859,8 @@ data class NativeLease (
       val limitSeconds = pigeonVar_list[2] as Long
       val title = pigeonVar_list[3] as String
       val subtitle = pigeonVar_list[4] as String
-      return NativeLease(id, kind, limitSeconds, title, subtitle)
+      val isUserStarted = pigeonVar_list[5] as Boolean
+      return NativeLease(id, kind, limitSeconds, title, subtitle, isUserStarted)
     }
   }
   fun toList(): List<Any?> {
@@ -805,6 +870,7 @@ data class NativeLease (
       limitSeconds,
       title,
       subtitle,
+      isUserStarted,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -815,7 +881,7 @@ data class NativeLease (
       return true
     }
     val other = other as NativeLease
-    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.kind, other.kind) && SystemPigeonUtils.deepEquals(this.limitSeconds, other.limitSeconds) && SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.subtitle, other.subtitle)
+    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.kind, other.kind) && SystemPigeonUtils.deepEquals(this.limitSeconds, other.limitSeconds) && SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.subtitle, other.subtitle) && SystemPigeonUtils.deepEquals(this.isUserStarted, other.isUserStarted)
   }
 
   override fun hashCode(): Int {
@@ -825,10 +891,11 @@ data class NativeLease (
     result = 31 * result + SystemPigeonUtils.deepHash(this.limitSeconds)
     result = 31 * result + SystemPigeonUtils.deepHash(this.title)
     result = 31 * result + SystemPigeonUtils.deepHash(this.subtitle)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.isUserStarted)
     return result
   }
   override fun toString(): String {
-    return "NativeLease(id=$id, kind=$kind, limitSeconds=$limitSeconds, title=$title, subtitle=$subtitle)"
+    return "NativeLease(id=$id, kind=$kind, limitSeconds=$limitSeconds, title=$title, subtitle=$subtitle, isUserStarted=$isUserStarted)"
   }
 }
 
@@ -939,7 +1006,6 @@ data class NativeServiceTriggers (
 data class NativeBackgroundLimits (
   val isExemptFromBatteryOptimization: Boolean,
   val isBackgroundRestricted: Boolean,
-  val canScheduleExactAlarms: Boolean,
   /** `active`, `workingSet`, `frequent`, `rare` or `restricted`; null on iOS. */
   val standbyBucket: String? = null,
   /** Background App Refresh on iOS; true on Android. */
@@ -950,17 +1016,15 @@ data class NativeBackgroundLimits (
     fun fromList(pigeonVar_list: List<Any?>): NativeBackgroundLimits {
       val isExemptFromBatteryOptimization = pigeonVar_list[0] as Boolean
       val isBackgroundRestricted = pigeonVar_list[1] as Boolean
-      val canScheduleExactAlarms = pigeonVar_list[2] as Boolean
-      val standbyBucket = pigeonVar_list[3] as String?
-      val isBackgroundRefreshOn = pigeonVar_list[4] as Boolean
-      return NativeBackgroundLimits(isExemptFromBatteryOptimization, isBackgroundRestricted, canScheduleExactAlarms, standbyBucket, isBackgroundRefreshOn)
+      val standbyBucket = pigeonVar_list[2] as String?
+      val isBackgroundRefreshOn = pigeonVar_list[3] as Boolean
+      return NativeBackgroundLimits(isExemptFromBatteryOptimization, isBackgroundRestricted, standbyBucket, isBackgroundRefreshOn)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       isExemptFromBatteryOptimization,
       isBackgroundRestricted,
-      canScheduleExactAlarms,
       standbyBucket,
       isBackgroundRefreshOn,
     )
@@ -973,20 +1037,19 @@ data class NativeBackgroundLimits (
       return true
     }
     val other = other as NativeBackgroundLimits
-    return SystemPigeonUtils.deepEquals(this.isExemptFromBatteryOptimization, other.isExemptFromBatteryOptimization) && SystemPigeonUtils.deepEquals(this.isBackgroundRestricted, other.isBackgroundRestricted) && SystemPigeonUtils.deepEquals(this.canScheduleExactAlarms, other.canScheduleExactAlarms) && SystemPigeonUtils.deepEquals(this.standbyBucket, other.standbyBucket) && SystemPigeonUtils.deepEquals(this.isBackgroundRefreshOn, other.isBackgroundRefreshOn)
+    return SystemPigeonUtils.deepEquals(this.isExemptFromBatteryOptimization, other.isExemptFromBatteryOptimization) && SystemPigeonUtils.deepEquals(this.isBackgroundRestricted, other.isBackgroundRestricted) && SystemPigeonUtils.deepEquals(this.standbyBucket, other.standbyBucket) && SystemPigeonUtils.deepEquals(this.isBackgroundRefreshOn, other.isBackgroundRefreshOn)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + SystemPigeonUtils.deepHash(this.isExemptFromBatteryOptimization)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isBackgroundRestricted)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.canScheduleExactAlarms)
     result = 31 * result + SystemPigeonUtils.deepHash(this.standbyBucket)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isBackgroundRefreshOn)
     return result
   }
   override fun toString(): String {
-    return "NativeBackgroundLimits(isExemptFromBatteryOptimization=$isExemptFromBatteryOptimization, isBackgroundRestricted=$isBackgroundRestricted, canScheduleExactAlarms=$canScheduleExactAlarms, standbyBucket=$standbyBucket, isBackgroundRefreshOn=$isBackgroundRefreshOn)"
+    return "NativeBackgroundLimits(isExemptFromBatteryOptimization=$isExemptFromBatteryOptimization, isBackgroundRestricted=$isBackgroundRestricted, standbyBucket=$standbyBucket, isBackgroundRefreshOn=$isBackgroundRefreshOn)"
   }
 }
 
@@ -1163,7 +1226,11 @@ data class NativeShortcut (
   val label: String,
   val kind: NativeLaunchKind,
   val agentId: String? = null,
-  val iconPng: ByteArray? = null
+  /**
+   * Those of the agent, see [NativeAgentEntry.orbColors]. Null shows a symbol for
+   * [kind]. iOS always does: its menu takes no pictures.
+   */
+  val orbColors: List<Long>? = null
 )
  {
   companion object {
@@ -1172,8 +1239,8 @@ data class NativeShortcut (
       val label = pigeonVar_list[1] as String
       val kind = pigeonVar_list[2] as NativeLaunchKind
       val agentId = pigeonVar_list[3] as String?
-      val iconPng = pigeonVar_list[4] as ByteArray?
-      return NativeShortcut(id, label, kind, agentId, iconPng)
+      val orbColors = pigeonVar_list[4] as List<Long>?
+      return NativeShortcut(id, label, kind, agentId, orbColors)
     }
   }
   fun toList(): List<Any?> {
@@ -1182,7 +1249,7 @@ data class NativeShortcut (
       label,
       kind,
       agentId,
-      iconPng,
+      orbColors,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1193,7 +1260,7 @@ data class NativeShortcut (
       return true
     }
     val other = other as NativeShortcut
-    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.label, other.label) && SystemPigeonUtils.deepEquals(this.kind, other.kind) && SystemPigeonUtils.deepEquals(this.agentId, other.agentId) && SystemPigeonUtils.deepEquals(this.iconPng, other.iconPng)
+    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.label, other.label) && SystemPigeonUtils.deepEquals(this.kind, other.kind) && SystemPigeonUtils.deepEquals(this.agentId, other.agentId) && SystemPigeonUtils.deepEquals(this.orbColors, other.orbColors)
   }
 
   override fun hashCode(): Int {
@@ -1202,11 +1269,56 @@ data class NativeShortcut (
     result = 31 * result + SystemPigeonUtils.deepHash(this.label)
     result = 31 * result + SystemPigeonUtils.deepHash(this.kind)
     result = 31 * result + SystemPigeonUtils.deepHash(this.agentId)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.iconPng)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.orbColors)
     return result
   }
   override fun toString(): String {
-    return "NativeShortcut(id=$id, label=$label, kind=$kind, agentId=$agentId, iconPng=${iconPng?.contentToString()})"
+    return "NativeShortcut(id=$id, label=$label, kind=$kind, agentId=$agentId, orbColors=$orbColors)"
+  }
+}
+
+/**
+ * One color for light and one for dark surfaces, ARGB.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class NativeTint (
+  val light: Long,
+  val dark: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NativeTint {
+      val light = pigeonVar_list[0] as Long
+      val dark = pigeonVar_list[1] as Long
+      return NativeTint(light, dark)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      light,
+      dark,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NativeTint
+    return SystemPigeonUtils.deepEquals(this.light, other.light) && SystemPigeonUtils.deepEquals(this.dark, other.dark)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + SystemPigeonUtils.deepHash(this.light)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.dark)
+    return result
+  }
+  override fun toString(): String {
+    return "NativeTint(light=$light, dark=$dark)"
   }
 }
 
@@ -1223,7 +1335,12 @@ data class NativeWidgetState (
   val nextRoutine: String? = null,
   val nextRoutineAtMillis: Long? = null,
   val askLabel: String,
-  val talkLabel: String
+  val talkLabel: String,
+  /** Three ARGB colors of the agent that the buttons talk to. */
+  val orbColors: List<Long>,
+  val accent: NativeTint,
+  /** Used while something waits for an answer, and for nothing else. */
+  val attention: NativeTint
 )
  {
   companion object {
@@ -1235,7 +1352,10 @@ data class NativeWidgetState (
       val nextRoutineAtMillis = pigeonVar_list[4] as Long?
       val askLabel = pigeonVar_list[5] as String
       val talkLabel = pigeonVar_list[6] as String
-      return NativeWidgetState(title, line, waiting, nextRoutine, nextRoutineAtMillis, askLabel, talkLabel)
+      val orbColors = pigeonVar_list[7] as List<Long>
+      val accent = pigeonVar_list[8] as NativeTint
+      val attention = pigeonVar_list[9] as NativeTint
+      return NativeWidgetState(title, line, waiting, nextRoutine, nextRoutineAtMillis, askLabel, talkLabel, orbColors, accent, attention)
     }
   }
   fun toList(): List<Any?> {
@@ -1247,6 +1367,9 @@ data class NativeWidgetState (
       nextRoutineAtMillis,
       askLabel,
       talkLabel,
+      orbColors,
+      accent,
+      attention,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1257,7 +1380,7 @@ data class NativeWidgetState (
       return true
     }
     val other = other as NativeWidgetState
-    return SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.line, other.line) && SystemPigeonUtils.deepEquals(this.waiting, other.waiting) && SystemPigeonUtils.deepEquals(this.nextRoutine, other.nextRoutine) && SystemPigeonUtils.deepEquals(this.nextRoutineAtMillis, other.nextRoutineAtMillis) && SystemPigeonUtils.deepEquals(this.askLabel, other.askLabel) && SystemPigeonUtils.deepEquals(this.talkLabel, other.talkLabel)
+    return SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.line, other.line) && SystemPigeonUtils.deepEquals(this.waiting, other.waiting) && SystemPigeonUtils.deepEquals(this.nextRoutine, other.nextRoutine) && SystemPigeonUtils.deepEquals(this.nextRoutineAtMillis, other.nextRoutineAtMillis) && SystemPigeonUtils.deepEquals(this.askLabel, other.askLabel) && SystemPigeonUtils.deepEquals(this.talkLabel, other.talkLabel) && SystemPigeonUtils.deepEquals(this.orbColors, other.orbColors) && SystemPigeonUtils.deepEquals(this.accent, other.accent) && SystemPigeonUtils.deepEquals(this.attention, other.attention)
   }
 
   override fun hashCode(): Int {
@@ -1269,10 +1392,183 @@ data class NativeWidgetState (
     result = 31 * result + SystemPigeonUtils.deepHash(this.nextRoutineAtMillis)
     result = 31 * result + SystemPigeonUtils.deepHash(this.askLabel)
     result = 31 * result + SystemPigeonUtils.deepHash(this.talkLabel)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.orbColors)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.accent)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.attention)
     return result
   }
   override fun toString(): String {
-    return "NativeWidgetState(title=$title, line=$line, waiting=$waiting, nextRoutine=$nextRoutine, nextRoutineAtMillis=$nextRoutineAtMillis, askLabel=$askLabel, talkLabel=$talkLabel)"
+    return "NativeWidgetState(title=$title, line=$line, waiting=$waiting, nextRoutine=$nextRoutine, nextRoutineAtMillis=$nextRoutineAtMillis, askLabel=$askLabel, talkLabel=$talkLabel, orbColors=$orbColors, accent=$accent, attention=$attention)"
+  }
+}
+
+/**
+ * An agent the system may offer outside of the app: in the share sheet, in
+ * Siri and in Shortcuts.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class NativeAgentEntry (
+  val id: String,
+  val name: String,
+  /** Where it runs, when there is more than one machine. */
+  val subtitle: String? = null,
+  /** Three ARGB colors. */
+  val orbColors: List<Long>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NativeAgentEntry {
+      val id = pigeonVar_list[0] as String
+      val name = pigeonVar_list[1] as String
+      val subtitle = pigeonVar_list[2] as String?
+      val orbColors = pigeonVar_list[3] as List<Long>
+      return NativeAgentEntry(id, name, subtitle, orbColors)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      name,
+      subtitle,
+      orbColors,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NativeAgentEntry
+    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.name, other.name) && SystemPigeonUtils.deepEquals(this.subtitle, other.subtitle) && SystemPigeonUtils.deepEquals(this.orbColors, other.orbColors)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + SystemPigeonUtils.deepHash(this.id)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.name)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.subtitle)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.orbColors)
+    return result
+  }
+  override fun toString(): String {
+    return "NativeAgentEntry(id=$id, name=$name, subtitle=$subtitle, orbColors=$orbColors)"
+  }
+}
+
+/**
+ * A routine that Siri and Shortcuts may run.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class NativeRoutineEntry (
+  val id: String,
+  val name: String,
+  val agentId: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NativeRoutineEntry {
+      val id = pigeonVar_list[0] as String
+      val name = pigeonVar_list[1] as String
+      val agentId = pigeonVar_list[2] as String?
+      return NativeRoutineEntry(id, name, agentId)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      name,
+      agentId,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NativeRoutineEntry
+    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.name, other.name) && SystemPigeonUtils.deepEquals(this.agentId, other.agentId)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + SystemPigeonUtils.deepHash(this.id)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.name)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.agentId)
+    return result
+  }
+  override fun toString(): String {
+    return "NativeRoutineEntry(id=$id, name=$name, agentId=$agentId)"
+  }
+}
+
+/**
+ * Something the system asks for while it waits for the result, such as a
+ * question to Siri.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class NativeRequest (
+  val id: String,
+  val kind: NativeRequestKind,
+  /** Null for the agent used last. */
+  val agentId: String? = null,
+  val routineId: String? = null,
+  /** The question. Empty for a routine. */
+  val text: String,
+  /** When the system stops waiting. The work may go on after that. */
+  val secondsLeft: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NativeRequest {
+      val id = pigeonVar_list[0] as String
+      val kind = pigeonVar_list[1] as NativeRequestKind
+      val agentId = pigeonVar_list[2] as String?
+      val routineId = pigeonVar_list[3] as String?
+      val text = pigeonVar_list[4] as String
+      val secondsLeft = pigeonVar_list[5] as Long
+      return NativeRequest(id, kind, agentId, routineId, text, secondsLeft)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      kind,
+      agentId,
+      routineId,
+      text,
+      secondsLeft,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NativeRequest
+    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.kind, other.kind) && SystemPigeonUtils.deepEquals(this.agentId, other.agentId) && SystemPigeonUtils.deepEquals(this.routineId, other.routineId) && SystemPigeonUtils.deepEquals(this.text, other.text) && SystemPigeonUtils.deepEquals(this.secondsLeft, other.secondsLeft)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + SystemPigeonUtils.deepHash(this.id)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.kind)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.agentId)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.routineId)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.text)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.secondsLeft)
+    return result
+  }
+  override fun toString(): String {
+    return "NativeRequest(id=$id, kind=$kind, agentId=$agentId, routineId=$routineId, text=$text, secondsLeft=$secondsLeft)"
   }
 }
 
@@ -1330,67 +1626,6 @@ data class NativePeer (
   }
   override fun toString(): String {
     return "NativePeer(name=$name, type=$type, host=$host, port=$port, txt=$txt)"
-  }
-}
-
-/**
- * A place the system watches for us, without the app running.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
-data class NativeRegion (
-  val id: String,
-  val latitude: Double,
-  val longitude: Double,
-  val radiusMeters: Double,
-  val onEnter: Boolean,
-  val onExit: Boolean
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): NativeRegion {
-      val id = pigeonVar_list[0] as String
-      val latitude = pigeonVar_list[1] as Double
-      val longitude = pigeonVar_list[2] as Double
-      val radiusMeters = pigeonVar_list[3] as Double
-      val onEnter = pigeonVar_list[4] as Boolean
-      val onExit = pigeonVar_list[5] as Boolean
-      return NativeRegion(id, latitude, longitude, radiusMeters, onEnter, onExit)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      id,
-      latitude,
-      longitude,
-      radiusMeters,
-      onEnter,
-      onExit,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as NativeRegion
-    return SystemPigeonUtils.deepEquals(this.id, other.id) && SystemPigeonUtils.deepEquals(this.latitude, other.latitude) && SystemPigeonUtils.deepEquals(this.longitude, other.longitude) && SystemPigeonUtils.deepEquals(this.radiusMeters, other.radiusMeters) && SystemPigeonUtils.deepEquals(this.onEnter, other.onEnter) && SystemPigeonUtils.deepEquals(this.onExit, other.onExit)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + SystemPigeonUtils.deepHash(this.id)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.latitude)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.longitude)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.radiusMeters)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.onEnter)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.onExit)
-    return result
-  }
-  override fun toString(): String {
-    return "NativeRegion(id=$id, latitude=$latitude, longitude=$longitude, radiusMeters=$radiusMeters, onEnter=$onEnter, onExit=$onExit)"
   }
 }
 
@@ -1626,6 +1861,47 @@ data class Launched (
 }
 
 /**
+ * Must be answered with [SystemHostApi.answerRequest]. iOS only.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class Requested (
+  val request: NativeRequest
+) : SystemEvent()
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): Requested {
+      val request = pigeonVar_list[0] as NativeRequest
+      return Requested(request)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      request,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as Requested
+    return SystemPigeonUtils.deepEquals(this.request, other.request)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + SystemPigeonUtils.deepHash(this.request)
+    return result
+  }
+  override fun toString(): String {
+    return "Requested(request=$request)"
+  }
+}
+
+/**
  * The system is short of memory; caches should go.
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -1744,23 +2020,25 @@ data class PeerLost (
   }
 }
 
-/** Generated class from Pigeon that represents data sent in messages. */
-data class RegionCrossed (
-  val regionId: String,
-  val isInside: Boolean
+/**
+ * The user does not let the app use the local network, so nothing of [type] can
+ * be found. The settings page of the app has the switch.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class DiscoveryDenied (
+  val type: String
 ) : SystemEvent()
  {
   companion object {
-    fun fromList(pigeonVar_list: List<Any?>): RegionCrossed {
-      val regionId = pigeonVar_list[0] as String
-      val isInside = pigeonVar_list[1] as Boolean
-      return RegionCrossed(regionId, isInside)
+    fun fromList(pigeonVar_list: List<Any?>): DiscoveryDenied {
+      val type = pigeonVar_list[0] as String
+      return DiscoveryDenied(type)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
-      regionId,
-      isInside,
+      type,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1770,18 +2048,17 @@ data class RegionCrossed (
     if (this === other) {
       return true
     }
-    val other = other as RegionCrossed
-    return SystemPigeonUtils.deepEquals(this.regionId, other.regionId) && SystemPigeonUtils.deepEquals(this.isInside, other.isInside)
+    val other = other as DiscoveryDenied
+    return SystemPigeonUtils.deepEquals(this.type, other.type)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
-    result = 31 * result + SystemPigeonUtils.deepHash(this.regionId)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.isInside)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.type)
     return result
   }
   override fun toString(): String {
-    return "RegionCrossed(regionId=$regionId, isInside=$isInside)"
+    return "DiscoveryDenied(type=$type)"
   }
 }
 private open class SystemPigeonCodec : StandardMessageCodec() {
@@ -1823,123 +2100,153 @@ private open class SystemPigeonCodec : StandardMessageCodec() {
         }
       }
       136.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          NativeInfo.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          NativeRequestKind.ofRaw(it.toInt())
         }
       }
       137.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          NativeStatus.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          NativeRequestOutcome.ofRaw(it.toInt())
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeResources.fromList(it)
+          NativeInfo.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeLease.fromList(it)
+          NativeStatus.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceNotice.fromList(it)
+          NativeResources.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceTriggers.fromList(it)
+          NativeLease.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeBackgroundLimits.fromList(it)
+          NativeServiceNotice.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeExit.fromList(it)
+          NativeServiceTriggers.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeLaunch.fromList(it)
+          NativeBackgroundLimits.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeFile.fromList(it)
+          NativeExit.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeShortcut.fromList(it)
+          NativeLaunch.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeWidgetState.fromList(it)
+          NativeFile.fromList(it)
         }
       }
       148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativePeer.fromList(it)
+          NativeShortcut.fromList(it)
         }
       }
       149.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeRegion.fromList(it)
+          NativeTint.fromList(it)
         }
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          StatusChanged.fromList(it)
+          NativeWidgetState.fromList(it)
         }
       }
       151.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          UiAttached.fromList(it)
+          NativeAgentEntry.fromList(it)
         }
       }
       152.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          LeaseExpired.fromList(it)
+          NativeRoutineEntry.fromList(it)
         }
       }
       153.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Woken.fromList(it)
+          NativeRequest.fromList(it)
         }
       }
       154.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ServiceStopped.fromList(it)
+          NativePeer.fromList(it)
         }
       }
       155.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Launched.fromList(it)
+          StatusChanged.fromList(it)
         }
       }
       156.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MemoryLow.fromList(it)
+          UiAttached.fromList(it)
         }
       }
       157.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PeerFound.fromList(it)
+          LeaseExpired.fromList(it)
         }
       }
       158.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PeerLost.fromList(it)
+          Woken.fromList(it)
         }
       }
       159.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          RegionCrossed.fromList(it)
+          ServiceStopped.fromList(it)
+        }
+      }
+      160.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          Launched.fromList(it)
+        }
+      }
+      161.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          Requested.fromList(it)
+        }
+      }
+      162.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MemoryLow.fromList(it)
+        }
+      }
+      163.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PeerFound.fromList(it)
+        }
+      }
+      164.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PeerLost.fromList(it)
+        }
+      }
+      165.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DiscoveryDenied.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -1975,100 +2282,124 @@ private open class SystemPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeInfo -> {
+      is NativeRequestKind -> {
         stream.write(136)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is NativeStatus -> {
+      is NativeRequestOutcome -> {
         stream.write(137)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is NativeResources -> {
+      is NativeInfo -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is NativeLease -> {
+      is NativeStatus -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is NativeServiceNotice -> {
+      is NativeResources -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is NativeServiceTriggers -> {
+      is NativeLease -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is NativeBackgroundLimits -> {
+      is NativeServiceNotice -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is NativeExit -> {
+      is NativeServiceTriggers -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is NativeLaunch -> {
+      is NativeBackgroundLimits -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is NativeFile -> {
+      is NativeExit -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is NativeShortcut -> {
+      is NativeLaunch -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is NativeWidgetState -> {
+      is NativeFile -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is NativePeer -> {
+      is NativeShortcut -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is NativeRegion -> {
+      is NativeTint -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is StatusChanged -> {
+      is NativeWidgetState -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is UiAttached -> {
+      is NativeAgentEntry -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is LeaseExpired -> {
+      is NativeRoutineEntry -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is Woken -> {
+      is NativeRequest -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is ServiceStopped -> {
+      is NativePeer -> {
         stream.write(154)
         writeValue(stream, value.toList())
       }
-      is Launched -> {
+      is StatusChanged -> {
         stream.write(155)
         writeValue(stream, value.toList())
       }
-      is MemoryLow -> {
+      is UiAttached -> {
         stream.write(156)
         writeValue(stream, value.toList())
       }
-      is PeerFound -> {
+      is LeaseExpired -> {
         stream.write(157)
         writeValue(stream, value.toList())
       }
-      is PeerLost -> {
+      is Woken -> {
         stream.write(158)
         writeValue(stream, value.toList())
       }
-      is RegionCrossed -> {
+      is ServiceStopped -> {
         stream.write(159)
+        writeValue(stream, value.toList())
+      }
+      is Launched -> {
+        stream.write(160)
+        writeValue(stream, value.toList())
+      }
+      is Requested -> {
+        stream.write(161)
+        writeValue(stream, value.toList())
+      }
+      is MemoryLow -> {
+        stream.write(162)
+        writeValue(stream, value.toList())
+      }
+      is PeerFound -> {
+        stream.write(163)
+        writeValue(stream, value.toList())
+      }
+      is PeerLost -> {
+        stream.write(164)
+        writeValue(stream, value.toList())
+      }
+      is DiscoveryDenied -> {
+        stream.write(165)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2095,22 +2426,31 @@ interface SystemHostApi {
   /** Tells iOS, and the user, how far a lease is. Ignored on Android. */
   fun reportProgress(leaseId: String, done: Long, total: Long, subtitle: String)
   fun releaseLease(leaseId: String)
-  /** Asks to be woken once; replaces the previous request, null cancels it. */
-  fun scheduleWake(atMillis: Long?, exact: Boolean)
+  /**
+   * Asks to be woken once; replaces the previous request, null cancels it. The
+   * system decides about the moment: some minutes late on Android, more in Doze,
+   * and on iOS hours or not at all.
+   */
+  fun scheduleWake(atMillis: Long?)
   suspend fun startService(notice: NativeServiceNotice)
   fun updateService(notice: NativeServiceNotice)
   fun stopService()
   fun isServiceRunning(): Boolean
   fun setServiceTriggers(triggers: NativeServiceTriggers)
   fun backgroundLimits(): NativeBackgroundLimits
-  fun recentExits(limit: Long): List<NativeExit>
+  /**
+   * How the process before this one ended. Null on iOS and before Android 11, which
+   * do not tell, and after an installation.
+   */
+  fun lastExit(): NativeExit?
+  /** Fails with `unsupported` where the system has no such page. */
   fun openSettings(page: NativeSettingsPage)
   /**
-   * Opens [url] in the browser sheet of the system, which shares the sign-ins
-   * of the browser. Completes with the address that starts with
-   * [callbackScheme], or null when the user closed the sheet.
+   * Copies the pictures and files on the clipboard to [directory] and leaves
+   * text out. iOS asks the user when another app has put them there. Fails with
+   * `background` while the app is not on the screen.
    */
-  suspend fun authenticate(url: String, callbackScheme: String): String?
+  suspend fun clipboardFiles(directory: String): List<NativeFile>
   /** Keeps the screen on during a voice conversation or while a code is shown. */
   fun setKeepAwake(on: Boolean)
   /**
@@ -2120,17 +2460,22 @@ interface SystemHostApi {
   fun setPrivateScreen(on: Boolean)
   fun setShortcuts(shortcuts: List<NativeShortcut>)
   fun updateWidget(state: NativeWidgetState)
+  /**
+   * Replaces what the share sheet, Siri and Shortcuts can offer; the first
+   * agent is the default. iOS only, Android takes agents from [setShortcuts].
+   */
+  fun setDirectory(agents: List<NativeAgentEntry>, routines: List<NativeRoutineEntry>)
+  /**
+   * Answers a [Requested] with a text the system shows or reads aloud. Ignored
+   * when the system stopped waiting.
+   */
+  fun answerRequest(id: String, outcome: NativeRequestOutcome, text: String)
   /** Reports peers of [type], such as `_openclaw-gw._tcp`, as events. */
   fun startDiscovery(type: String)
   fun stopDiscovery(type: String)
   /** Announces our own gateway; replaces the previous announcement. */
   fun announce(type: String, name: String, port: Long, txt: Map<String, String>)
   fun stopAnnouncing()
-  /**
-   * Replaces the watched places. Fails with `permission` without the
-   * permission to use the location in the background.
-   */
-  suspend fun watchRegions(regions: List<NativeRegion>)
 
   companion object {
     private val streamRegistry = SystemPigeonStreamRegistry()
@@ -2291,9 +2636,8 @@ interface SystemHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val atMillisArg = args[0] as Long?
-            val exactArg = args[1] as Boolean
             val wrapped: List<Any?> = try {
-              api.scheduleWake(atMillisArg, exactArg)
+              api.scheduleWake(atMillisArg)
               listOf(null)
             } catch (exception: Throwable) {
               SystemPigeonUtils.wrapError(exception)
@@ -2407,13 +2751,11 @@ interface SystemHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.recentExits$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.lastExit$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val limitArg = args[0] as Long
+          channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
-              listOf(api.recentExits(limitArg))
+              listOf(api.lastExit())
             } catch (exception: Throwable) {
               SystemPigeonUtils.wrapError(exception)
             }
@@ -2442,15 +2784,14 @@ interface SystemHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.authenticate$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.clipboardFiles$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val urlArg = args[0] as String
-            val callbackSchemeArg = args[1] as String
+            val directoryArg = args[0] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.authenticate(urlArg, callbackSchemeArg))
+                listOf(api.clipboardFiles(directoryArg))
               } catch (exception: Throwable) {
                 SystemPigeonUtils.wrapError(exception)
               }
@@ -2534,6 +2875,45 @@ interface SystemHostApi {
         }
       }
       run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.setDirectory$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val agentsArg = args[0] as List<NativeAgentEntry>
+            val routinesArg = args[1] as List<NativeRoutineEntry>
+            val wrapped: List<Any?> = try {
+              api.setDirectory(agentsArg, routinesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.answerRequest$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            val outcomeArg = args[1] as NativeRequestOutcome
+            val textArg = args[2] as String
+            val wrapped: List<Any?> = try {
+              api.answerRequest(idArg, outcomeArg, textArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.startDiscovery$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
@@ -2601,26 +2981,6 @@ interface SystemHostApi {
               SystemPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.watchRegions$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val regionsArg = args[0] as List<NativeRegion>
-            CoroutineScope(Dispatchers.Main).launch {
-              val wrapped: List<Any?> = try {
-                api.watchRegions(regionsArg)
-                listOf(null)
-              } catch (exception: Throwable) {
-                SystemPigeonUtils.wrapError(exception)
-              }
-              reply.reply(wrapped)
-            }
           }
         } else {
           channel.setMessageHandler(null)

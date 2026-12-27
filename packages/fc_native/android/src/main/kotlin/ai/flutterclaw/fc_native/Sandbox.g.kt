@@ -729,7 +729,7 @@ data class SandboxChanged (
 
 /** Generated class from Pigeon that represents data sent in messages. */
 data class SandboxOutput (
-  /** Of the command or the terminal. */
+  /** Of the command. */
   val id: String,
   val bytes: ByteArray
 ) : SandboxEvent()
@@ -766,47 +766,6 @@ data class SandboxOutput (
   }
   override fun toString(): String {
     return "SandboxOutput(id=$id, bytes=${bytes.contentToString()})"
-  }
-}
-
-/** Generated class from Pigeon that represents data sent in messages. */
-data class SandboxTerminalClosed (
-  val id: String,
-  val exitCode: Long
-) : SandboxEvent()
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): SandboxTerminalClosed {
-      val id = pigeonVar_list[0] as String
-      val exitCode = pigeonVar_list[1] as Long
-      return SandboxTerminalClosed(id, exitCode)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      id,
-      exitCode,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as SandboxTerminalClosed
-    return SandboxPigeonUtils.deepEquals(this.id, other.id) && SandboxPigeonUtils.deepEquals(this.exitCode, other.exitCode)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + SandboxPigeonUtils.deepHash(this.id)
-    result = 31 * result + SandboxPigeonUtils.deepHash(this.exitCode)
-    return result
-  }
-  override fun toString(): String {
-    return "SandboxTerminalClosed(id=$id, exitCode=$exitCode)"
   }
 }
 private open class SandboxPigeonCodec : StandardMessageCodec() {
@@ -852,11 +811,6 @@ private open class SandboxPigeonCodec : StandardMessageCodec() {
           SandboxOutput.fromList(it)
         }
       }
-      137.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          SandboxTerminalClosed.fromList(it)
-        }
-      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -894,10 +848,6 @@ private open class SandboxPigeonCodec : StandardMessageCodec() {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is SandboxTerminalClosed -> {
-        stream.write(137)
-        writeValue(stream, value.toList())
-      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -922,13 +872,11 @@ interface SandboxHostApi {
    */
   suspend fun run(command: SandboxCommand): SandboxResult
   fun cancel(commandId: String)
-  /** Ends everything that still runs in the background. */
-  fun stopBackgroundJobs()
-  /** Opens an interactive shell. Its output comes as events. */
-  suspend fun openTerminal(id: String, columns: Long, rows: Long, mounts: List<SandboxMount>)
-  fun writeTerminal(id: String, bytes: ByteArray)
-  fun resizeTerminal(id: String, columns: Long, rows: Long)
-  fun closeTerminal(id: String)
+  /**
+   * Ends every command that can see [hostPath], also what it left running in the
+   * background. Does nothing for a directory that no command uses.
+   */
+  fun stopCommandsIn(hostPath: String)
 
   companion object {
     private val streamRegistry = SandboxPigeonStreamRegistry()
@@ -1056,91 +1004,13 @@ interface SandboxHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.stopBackgroundJobs$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              api.stopBackgroundJobs()
-              listOf(null)
-            } catch (exception: Throwable) {
-              SandboxPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.openTerminal$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.stopCommandsIn$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val idArg = args[0] as String
-            val columnsArg = args[1] as Long
-            val rowsArg = args[2] as Long
-            val mountsArg = args[3] as List<SandboxMount>
-            CoroutineScope(Dispatchers.Main).launch {
-              val wrapped: List<Any?> = try {
-                api.openTerminal(idArg, columnsArg, rowsArg, mountsArg)
-                listOf(null)
-              } catch (exception: Throwable) {
-                SandboxPigeonUtils.wrapError(exception)
-              }
-              reply.reply(wrapped)
-            }
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.writeTerminal$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val idArg = args[0] as String
-            val bytesArg = args[1] as ByteArray
+            val hostPathArg = args[0] as String
             val wrapped: List<Any?> = try {
-              api.writeTerminal(idArg, bytesArg)
-              listOf(null)
-            } catch (exception: Throwable) {
-              SandboxPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.resizeTerminal$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val idArg = args[0] as String
-            val columnsArg = args[1] as Long
-            val rowsArg = args[2] as Long
-            val wrapped: List<Any?> = try {
-              api.resizeTerminal(idArg, columnsArg, rowsArg)
-              listOf(null)
-            } catch (exception: Throwable) {
-              SandboxPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.closeTerminal$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val idArg = args[0] as String
-            val wrapped: List<Any?> = try {
-              api.closeTerminal(idArg)
+              api.stopCommandsIn(hostPathArg)
               listOf(null)
             } catch (exception: Throwable) {
               SandboxPigeonUtils.wrapError(exception)

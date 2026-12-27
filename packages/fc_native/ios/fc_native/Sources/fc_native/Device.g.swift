@@ -166,11 +166,13 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
+/// `limited` is for photos of which the user has chosen some.
 enum DevicePermission: Int, CaseIterable {
   case granted = 0
-  case denied = 1
-  case notDetermined = 2
-  case unsupported = 3
+  case limited = 1
+  case denied = 2
+  case notDetermined = 3
+  case unsupported = 4
 }
 
 enum MotionKind: Int, CaseIterable {
@@ -777,15 +779,15 @@ protocol DeviceHostApi {
   func requestReminders() async throws -> DevicePermission
   func reminderLists() async throws -> [ReminderList]
   func reminders(query: ReminderQuery) async throws -> [Reminder]
+  /// Null when it is gone.
+  func reminder(id: String) async throws -> Reminder?
   /// Creates or changes a reminder and returns how it was stored.
   func saveReminder(reminder: Reminder) async throws -> Reminder
   func deleteReminder(id: String) async throws
   func photosPermission() async throws -> DevicePermission
-  /// iOS and Android may give access to some photos only, which counts as
-  /// granted.
   func requestPhotos() async throws -> DevicePermission
-  /// The newest photos first, scaled down to [maxWidth].
-  func latestPhotos(limit: Int64, maxWidth: Int64, quality: Int64) async throws -> [PhotoData]
+  /// The newest photos first. Their longer side has [maxSize] pixels at most.
+  func latestPhotos(limit: Int64, maxSize: Int64, quality: Int64) async throws -> [PhotoData]
   func motionPermission() async throws -> DevicePermission
   func requestMotion() async throws -> DevicePermission
   /// How the user moved. `unsupported` on Android, which keeps no history.
@@ -793,6 +795,13 @@ protocol DeviceHostApi {
   func steps(fromMillis: Int64, toMillis: Int64) async throws -> StepCount
   /// Presses a media key for the app that plays now. Android only.
   func pressMediaKey(key: MediaKey) async throws
+  /// Between 0 and 1, for music and videos, after setting it to [level] unless
+  /// that is null. Null on iOS, which keeps it to the user, and on phones with a
+  /// fixed volume.
+  func volume(level: Double?) async throws -> Double?
+  /// Also while the app is not on screen. The settings of the user for
+  /// notifications decide whether it can be felt.
+  func vibrate() async throws
   /// Opens the composer of the messages app. The user sends it.
   func composeMessage(recipients: [String], text: String) async throws
   /// Opens the phone app with a number. The user calls.
@@ -966,6 +975,24 @@ class DeviceHostApiSetup {
     } else {
       remindersChannel.setMessageHandler(nil)
     }
+    /// Null when it is gone.
+    let reminderChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.reminder\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      reminderChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.reminder(id: idArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      reminderChannel.setMessageHandler(nil)
+    }
     /// Creates or changes a reminder and returns how it was stored.
     let saveReminderChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.saveReminder\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -1016,8 +1043,6 @@ class DeviceHostApiSetup {
     } else {
       photosPermissionChannel.setMessageHandler(nil)
     }
-    /// iOS and Android may give access to some photos only, which counts as
-    /// granted.
     let requestPhotosChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.requestPhotos\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       requestPhotosChannel.setMessageHandler { _, reply in
@@ -1033,17 +1058,17 @@ class DeviceHostApiSetup {
     } else {
       requestPhotosChannel.setMessageHandler(nil)
     }
-    /// The newest photos first, scaled down to [maxWidth].
+    /// The newest photos first. Their longer side has [maxSize] pixels at most.
     let latestPhotosChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.latestPhotos\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       latestPhotosChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
         let limitArg = args[0] as! Int64
-        let maxWidthArg = args[1] as! Int64
+        let maxSizeArg = args[1] as! Int64
         let qualityArg = args[2] as! Int64
         Task { @MainActor in
           do {
-            let result = try await api.latestPhotos(limit: limitArg, maxWidth: maxWidthArg, quality: qualityArg)
+            let result = try await api.latestPhotos(limit: limitArg, maxSize: maxSizeArg, quality: qualityArg)
             reply(wrapResult(result))
           } catch {
             reply(wrapError(error))
@@ -1138,6 +1163,43 @@ class DeviceHostApiSetup {
       }
     } else {
       pressMediaKeyChannel.setMessageHandler(nil)
+    }
+    /// Between 0 and 1, for music and videos, after setting it to [level] unless
+    /// that is null. Null on iOS, which keeps it to the user, and on phones with a
+    /// fixed volume.
+    let volumeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.volume\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      volumeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let levelArg: Double? = nilOrValue(args[0])
+        Task { @MainActor in
+          do {
+            let result = try await api.volume(level: levelArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      volumeChannel.setMessageHandler(nil)
+    }
+    /// Also while the app is not on screen. The settings of the user for
+    /// notifications decide whether it can be felt.
+    let vibrateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.vibrate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      vibrateChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.vibrate()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      vibrateChannel.setMessageHandler(nil)
     }
     /// Opens the composer of the messages app. The user sends it.
     let composeMessageChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.composeMessage\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

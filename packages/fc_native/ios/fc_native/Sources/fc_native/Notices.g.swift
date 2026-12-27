@@ -532,7 +532,10 @@ struct NoticeTopicText: Hashable, CustomStringConvertible {
 struct NoticeAgent: Hashable, CustomStringConvertible {
   var id: String
   var name: String
-  var avatarPng: FlutterStandardTypedData? = nil
+  /// Three ARGB colors: the light side of its orb, the middle and the shadow side.
+  /// The phone draws the orb itself, because Dart must not paint in the background.
+  /// Null for an agent whose look is not known.
+  var orbColors: [Int64]? = nil
   /// ARGB.
   var color: Int64
 
@@ -541,13 +544,13 @@ struct NoticeAgent: Hashable, CustomStringConvertible {
   static func fromList(_ pigeonVar_list: [Any?]) -> NoticeAgent? {
     let id = pigeonVar_list[0] as! String
     let name = pigeonVar_list[1] as! String
-    let avatarPng: FlutterStandardTypedData? = nilOrValue(pigeonVar_list[2])
+    let orbColors: [Int64]? = nilOrValue(pigeonVar_list[2])
     let color = pigeonVar_list[3] as! Int64
 
     return NoticeAgent(
       id: id,
       name: name,
-      avatarPng: avatarPng,
+      orbColors: orbColors,
       color: color
     )
   }
@@ -555,7 +558,7 @@ struct NoticeAgent: Hashable, CustomStringConvertible {
     return [
       id,
       name,
-      avatarPng,
+      orbColors,
       color,
     ]
   }
@@ -563,19 +566,19 @@ struct NoticeAgent: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.name, rhs.name) && NoticesPigeonInternal.deepEquals(lhs.avatarPng, rhs.avatarPng) && NoticesPigeonInternal.deepEquals(lhs.color, rhs.color)
+    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.name, rhs.name) && NoticesPigeonInternal.deepEquals(lhs.orbColors, rhs.orbColors) && NoticesPigeonInternal.deepEquals(lhs.color, rhs.color)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("NoticeAgent")
     NoticesPigeonInternal.deepHash(value: id, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: name, hasher: &hasher)
-    NoticesPigeonInternal.deepHash(value: avatarPng, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: orbColors, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: color, hasher: &hasher)
   }
 
   public var description: String {
-    return "NoticeAgent(id: \(String(describing: id)), name: \(String(describing: name)), avatarPng: \(String(describing: avatarPng)), color: \(String(describing: color)))"
+    return "NoticeAgent(id: \(String(describing: id)), name: \(String(describing: name)), orbColors: \(String(describing: orbColors)), color: \(String(describing: color)))"
   }
 }
 
@@ -733,6 +736,48 @@ struct NoticeSpec: Hashable, CustomStringConvertible {
   }
 }
 
+/// One color for light and one for dark surfaces, ARGB.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NoticeTint: Hashable, CustomStringConvertible {
+  var light: Int64
+  var dark: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NoticeTint? {
+    let light = pigeonVar_list[0] as! Int64
+    let dark = pigeonVar_list[1] as! Int64
+
+    return NoticeTint(
+      light: light,
+      dark: dark
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      light,
+      dark,
+    ]
+  }
+  static func == (lhs: NoticeTint, rhs: NoticeTint) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return NoticesPigeonInternal.deepEquals(lhs.light, rhs.light) && NoticesPigeonInternal.deepEquals(lhs.dark, rhs.dark)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NoticeTint")
+    NoticesPigeonInternal.deepHash(value: light, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: dark, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NoticeTint(light: \(String(describing: light)), dark: \(String(describing: dark)))"
+  }
+}
+
 /// A task of an agent as the lock screen shows it: a Live Activity on iOS, a
 /// Live Update on Android.
 ///
@@ -753,6 +798,9 @@ struct RunSpec: Hashable, CustomStringConvertible {
   var stepsTotal: Int64? = nil
   var buttons: [NoticeButton]
   var payload: String
+  /// For the word and the symbol of [phase]: the color of the agent while it
+  /// works, amber when it needs the user, green when done, red when it failed.
+  var tint: NoticeTint
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -768,6 +816,7 @@ struct RunSpec: Hashable, CustomStringConvertible {
     let stepsTotal: Int64? = nilOrValue(pigeonVar_list[8])
     let buttons = pigeonVar_list[9] as! [NoticeButton]
     let payload = pigeonVar_list[10] as! String
+    let tint = pigeonVar_list[11] as! NoticeTint
 
     return RunSpec(
       id: id,
@@ -780,7 +829,8 @@ struct RunSpec: Hashable, CustomStringConvertible {
       stepsDone: stepsDone,
       stepsTotal: stepsTotal,
       buttons: buttons,
-      payload: payload
+      payload: payload,
+      tint: tint
     )
   }
   func toList() -> [Any?] {
@@ -796,13 +846,14 @@ struct RunSpec: Hashable, CustomStringConvertible {
       stepsTotal,
       buttons,
       payload,
+      tint,
     ]
   }
   static func == (lhs: RunSpec, rhs: RunSpec) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.agent, rhs.agent) && NoticesPigeonInternal.deepEquals(lhs.orbColors, rhs.orbColors) && NoticesPigeonInternal.deepEquals(lhs.title, rhs.title) && NoticesPigeonInternal.deepEquals(lhs.step, rhs.step) && NoticesPigeonInternal.deepEquals(lhs.phase, rhs.phase) && NoticesPigeonInternal.deepEquals(lhs.startedAtMillis, rhs.startedAtMillis) && NoticesPigeonInternal.deepEquals(lhs.stepsDone, rhs.stepsDone) && NoticesPigeonInternal.deepEquals(lhs.stepsTotal, rhs.stepsTotal) && NoticesPigeonInternal.deepEquals(lhs.buttons, rhs.buttons) && NoticesPigeonInternal.deepEquals(lhs.payload, rhs.payload)
+    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.agent, rhs.agent) && NoticesPigeonInternal.deepEquals(lhs.orbColors, rhs.orbColors) && NoticesPigeonInternal.deepEquals(lhs.title, rhs.title) && NoticesPigeonInternal.deepEquals(lhs.step, rhs.step) && NoticesPigeonInternal.deepEquals(lhs.phase, rhs.phase) && NoticesPigeonInternal.deepEquals(lhs.startedAtMillis, rhs.startedAtMillis) && NoticesPigeonInternal.deepEquals(lhs.stepsDone, rhs.stepsDone) && NoticesPigeonInternal.deepEquals(lhs.stepsTotal, rhs.stepsTotal) && NoticesPigeonInternal.deepEquals(lhs.buttons, rhs.buttons) && NoticesPigeonInternal.deepEquals(lhs.payload, rhs.payload) && NoticesPigeonInternal.deepEquals(lhs.tint, rhs.tint)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -818,10 +869,11 @@ struct RunSpec: Hashable, CustomStringConvertible {
     NoticesPigeonInternal.deepHash(value: stepsTotal, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: buttons, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: payload, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: tint, hasher: &hasher)
   }
 
   public var description: String {
-    return "RunSpec(id: \(String(describing: id)), agent: \(String(describing: agent)), orbColors: \(String(describing: orbColors)), title: \(String(describing: title)), step: \(String(describing: step)), phase: \(String(describing: phase)), startedAtMillis: \(String(describing: startedAtMillis)), stepsDone: \(String(describing: stepsDone)), stepsTotal: \(String(describing: stepsTotal)), buttons: \(String(describing: buttons)), payload: \(String(describing: payload)))"
+    return "RunSpec(id: \(String(describing: id)), agent: \(String(describing: agent)), orbColors: \(String(describing: orbColors)), title: \(String(describing: title)), step: \(String(describing: step)), phase: \(String(describing: phase)), startedAtMillis: \(String(describing: startedAtMillis)), stepsDone: \(String(describing: stepsDone)), stepsTotal: \(String(describing: stepsTotal)), buttons: \(String(describing: buttons)), payload: \(String(describing: payload)), tint: \(String(describing: tint)))"
   }
 }
 
@@ -873,6 +925,10 @@ struct NoticeOpened: NoticeEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct NoticePressed: NoticeEvent, Hashable, CustomStringConvertible {
+  /// Names this one press. The same can arrive several times until
+  /// [NoticesHostApi.confirm].
+  var receipt: String
+  /// Of the notice or the run.
   var id: String
   var buttonId: String
   /// What the user typed, for a button with a text field.
@@ -882,12 +938,14 @@ struct NoticePressed: NoticeEvent, Hashable, CustomStringConvertible {
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> NoticePressed? {
-    let id = pigeonVar_list[0] as! String
-    let buttonId = pigeonVar_list[1] as! String
-    let text: String? = nilOrValue(pigeonVar_list[2])
-    let payload = pigeonVar_list[3] as! String
+    let receipt = pigeonVar_list[0] as! String
+    let id = pigeonVar_list[1] as! String
+    let buttonId = pigeonVar_list[2] as! String
+    let text: String? = nilOrValue(pigeonVar_list[3])
+    let payload = pigeonVar_list[4] as! String
 
     return NoticePressed(
+      receipt: receipt,
       id: id,
       buttonId: buttonId,
       text: text,
@@ -896,6 +954,7 @@ struct NoticePressed: NoticeEvent, Hashable, CustomStringConvertible {
   }
   func toList() -> [Any?] {
     return [
+      receipt,
       id,
       buttonId,
       text,
@@ -906,11 +965,12 @@ struct NoticePressed: NoticeEvent, Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.buttonId, rhs.buttonId) && NoticesPigeonInternal.deepEquals(lhs.text, rhs.text) && NoticesPigeonInternal.deepEquals(lhs.payload, rhs.payload)
+    return NoticesPigeonInternal.deepEquals(lhs.receipt, rhs.receipt) && NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.buttonId, rhs.buttonId) && NoticesPigeonInternal.deepEquals(lhs.text, rhs.text) && NoticesPigeonInternal.deepEquals(lhs.payload, rhs.payload)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("NoticePressed")
+    NoticesPigeonInternal.deepHash(value: receipt, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: id, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: buttonId, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: text, hasher: &hasher)
@@ -918,7 +978,7 @@ struct NoticePressed: NoticeEvent, Hashable, CustomStringConvertible {
   }
 
   public var description: String {
-    return "NoticePressed(id: \(String(describing: id)), buttonId: \(String(describing: buttonId)), text: \(String(describing: text)), payload: \(String(describing: payload)))"
+    return "NoticePressed(receipt: \(String(describing: receipt)), id: \(String(describing: id)), buttonId: \(String(describing: buttonId)), text: \(String(describing: text)), payload: \(String(describing: payload)))"
   }
 }
 
@@ -989,12 +1049,14 @@ private class NoticesPigeonCodecReader: FlutterStandardReader {
     case 135:
       return NoticeSpec.fromList(self.readValue() as! [Any?])
     case 136:
-      return RunSpec.fromList(self.readValue() as! [Any?])
+      return NoticeTint.fromList(self.readValue() as! [Any?])
     case 137:
-      return NoticeOpened.fromList(self.readValue() as! [Any?])
+      return RunSpec.fromList(self.readValue() as! [Any?])
     case 138:
-      return NoticePressed.fromList(self.readValue() as! [Any?])
+      return NoticeOpened.fromList(self.readValue() as! [Any?])
     case 139:
+      return NoticePressed.fromList(self.readValue() as! [Any?])
+    case 140:
       return RunHidden.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1025,17 +1087,20 @@ private class NoticesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NoticeSpec {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? RunSpec {
+    } else if let value = value as? NoticeTint {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? NoticeOpened {
+    } else if let value = value as? RunSpec {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? NoticePressed {
+    } else if let value = value as? NoticeOpened {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? RunHidden {
+    } else if let value = value as? NoticePressed {
       super.writeByte(139)
+      super.writeValue(value.toList())
+    } else if let value = value as? RunHidden {
+      super.writeByte(140)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1062,6 +1127,9 @@ class NoticesPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
 protocol NoticesHostApi {
   /// Events that happen before Dart listens are kept and delivered first.
   func events() -> AsyncThrowingStream<NoticeEvent, Error>
+  /// The press with this [receipt] is dealt with. Until then it stays on disk and is
+  /// given to whoever listens next, because the system can end the app at any moment.
+  func confirm(receipt: String) throws
   func setTopics(texts: [NoticeTopicText]) throws
   func permission() async throws -> NoticePermission
   func requestPermission() async throws -> NoticePermission
@@ -1069,6 +1137,7 @@ protocol NoticesHostApi {
   func isTopicOff(topic: NoticeTopic) throws -> Bool
   func show(notice: NoticeSpec) async throws
   func dismiss(id: String) throws
+  /// Removes all notices of one chat, also those that an earlier process showed.
   func dismissThread(threadId: String) throws
   func setBadge(count: Int64) throws
   /// Shows or updates a run. False when the system or the user does not allow
@@ -1098,6 +1167,23 @@ class NoticesHostApiSetup {
         }
       }
     )
+    /// The press with this [receipt] is dealt with. Until then it stays on disk and is
+    /// given to whoever listens next, because the system can end the app at any moment.
+    let confirmChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.NoticesHostApi.confirm\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      confirmChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let receiptArg = args[0] as! String
+        do {
+          try api.confirm(receipt: receiptArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      confirmChannel.setMessageHandler(nil)
+    }
     let setTopicsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.NoticesHostApi.setTopics\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       setTopicsChannel.setMessageHandler { message, reply in
@@ -1191,6 +1277,7 @@ class NoticesHostApiSetup {
     } else {
       dismissChannel.setMessageHandler(nil)
     }
+    /// Removes all notices of one chat, also those that an earlier process showed.
     let dismissThreadChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.NoticesHostApi.dismissThread\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       dismissThreadChannel.setMessageHandler { message, reply in

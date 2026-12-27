@@ -323,12 +323,21 @@ enum NativeSettingsPage {
   app,
   notifications,
   battery,
-  exactAlarms,
   liveUpdates,
   localNetwork,
+  wifi,
+  bluetooth,
+  location,
+  display,
+  sound,
 }
 
 enum NativeLaunchKind { link, share, ask, talk, chat, inbox, routine }
+
+enum NativeRequestKind { ask, runRoutine }
+
+/// What became of a [NativeRequest] by the time it is answered.
+enum NativeRequestOutcome { done, continues, failed }
 
 /// Facts that do not change while the process lives.
 class NativeInfo {
@@ -592,6 +601,9 @@ class NativeResources {
     required this.totalStorage,
     required this.freeStorage,
     required this.uptimeSeconds,
+    required this.isMemoryLow,
+    this.lowMemoryLimit,
+    required this.isDozing,
   });
 
   /// Bytes, like the three below.
@@ -599,11 +611,25 @@ class NativeResources {
 
   int availableMemory;
 
+  /// Apple allows to show the storage to the user and to decide by it, not to
+  /// send it off the phone. On iOS it must not reach a remote model.
   int totalStorage;
 
   int freeStorage;
 
+  /// Of the phone on Android, of this process on iOS.
   int uptimeSeconds;
+
+  /// Whether the system is about to end apps. Always false on iOS, which only
+  /// tells the app when to give some back.
+  bool isMemoryLow;
+
+  /// Below this many free bytes it does so. Null on iOS.
+  int? lowMemoryLimit;
+
+  /// Whether the phone lies around unused and Android holds back the network and
+  /// the alarms of apps. Always false on iOS.
+  bool isDozing;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -612,6 +638,9 @@ class NativeResources {
       totalStorage,
       freeStorage,
       uptimeSeconds,
+      isMemoryLow,
+      lowMemoryLimit,
+      isDozing,
     ];
   }
 
@@ -627,6 +656,9 @@ class NativeResources {
       totalStorage: result[2]! as int,
       freeStorage: result[3]! as int,
       uptimeSeconds: result[4]! as int,
+      isMemoryLow: result[5]! as bool,
+      lowMemoryLimit: result[6] as int?,
+      isDozing: result[7]! as bool,
     );
   }
 
@@ -643,7 +675,10 @@ class NativeResources {
         _deepEquals(availableMemory, other.availableMemory) &&
         _deepEquals(totalStorage, other.totalStorage) &&
         _deepEquals(freeStorage, other.freeStorage) &&
-        _deepEquals(uptimeSeconds, other.uptimeSeconds);
+        _deepEquals(uptimeSeconds, other.uptimeSeconds) &&
+        _deepEquals(isMemoryLow, other.isMemoryLow) &&
+        _deepEquals(lowMemoryLimit, other.lowMemoryLimit) &&
+        _deepEquals(isDozing, other.isDozing);
   }
 
   @override
@@ -652,7 +687,7 @@ class NativeResources {
 
   @override
   String toString() {
-    return 'NativeResources(totalMemory: $totalMemory, availableMemory: $availableMemory, totalStorage: $totalStorage, freeStorage: $freeStorage, uptimeSeconds: $uptimeSeconds)';
+    return 'NativeResources(totalMemory: $totalMemory, availableMemory: $availableMemory, totalStorage: $totalStorage, freeStorage: $freeStorage, uptimeSeconds: $uptimeSeconds, isMemoryLow: $isMemoryLow, lowMemoryLimit: $lowMemoryLimit, isDozing: $isDozing)';
   }
 }
 
@@ -664,6 +699,7 @@ class NativeLease {
     required this.limitSeconds,
     required this.title,
     required this.subtitle,
+    required this.isUserStarted,
   });
 
   String id;
@@ -678,8 +714,13 @@ class NativeLease {
 
   String subtitle;
 
+  /// Whether the user asked for this work with a tap just now. Only then may
+  /// iOS 26 and later keep it running after the user left the app. Ignored on
+  /// Android.
+  bool isUserStarted;
+
   List<Object?> _toList() {
-    return <Object?>[id, kind, limitSeconds, title, subtitle];
+    return <Object?>[id, kind, limitSeconds, title, subtitle, isUserStarted];
   }
 
   Object encode() {
@@ -694,6 +735,7 @@ class NativeLease {
       limitSeconds: result[2]! as int,
       title: result[3]! as String,
       subtitle: result[4]! as String,
+      isUserStarted: result[5]! as bool,
     );
   }
 
@@ -710,7 +752,8 @@ class NativeLease {
         _deepEquals(kind, other.kind) &&
         _deepEquals(limitSeconds, other.limitSeconds) &&
         _deepEquals(title, other.title) &&
-        _deepEquals(subtitle, other.subtitle);
+        _deepEquals(subtitle, other.subtitle) &&
+        _deepEquals(isUserStarted, other.isUserStarted);
   }
 
   @override
@@ -719,7 +762,7 @@ class NativeLease {
 
   @override
   String toString() {
-    return 'NativeLease(id: $id, kind: $kind, limitSeconds: $limitSeconds, title: $title, subtitle: $subtitle)';
+    return 'NativeLease(id: $id, kind: $kind, limitSeconds: $limitSeconds, title: $title, subtitle: $subtitle, isUserStarted: $isUserStarted)';
   }
 }
 
@@ -836,7 +879,6 @@ class NativeBackgroundLimits {
   NativeBackgroundLimits({
     required this.isExemptFromBatteryOptimization,
     required this.isBackgroundRestricted,
-    required this.canScheduleExactAlarms,
     this.standbyBucket,
     required this.isBackgroundRefreshOn,
   });
@@ -844,8 +886,6 @@ class NativeBackgroundLimits {
   bool isExemptFromBatteryOptimization;
 
   bool isBackgroundRestricted;
-
-  bool canScheduleExactAlarms;
 
   /// `active`, `workingSet`, `frequent`, `rare` or `restricted`; null on iOS.
   String? standbyBucket;
@@ -857,7 +897,6 @@ class NativeBackgroundLimits {
     return <Object?>[
       isExemptFromBatteryOptimization,
       isBackgroundRestricted,
-      canScheduleExactAlarms,
       standbyBucket,
       isBackgroundRefreshOn,
     ];
@@ -872,9 +911,8 @@ class NativeBackgroundLimits {
     return NativeBackgroundLimits(
       isExemptFromBatteryOptimization: result[0]! as bool,
       isBackgroundRestricted: result[1]! as bool,
-      canScheduleExactAlarms: result[2]! as bool,
-      standbyBucket: result[3] as String?,
-      isBackgroundRefreshOn: result[4]! as bool,
+      standbyBucket: result[2] as String?,
+      isBackgroundRefreshOn: result[3]! as bool,
     );
   }
 
@@ -892,7 +930,6 @@ class NativeBackgroundLimits {
           other.isExemptFromBatteryOptimization,
         ) &&
         _deepEquals(isBackgroundRestricted, other.isBackgroundRestricted) &&
-        _deepEquals(canScheduleExactAlarms, other.canScheduleExactAlarms) &&
         _deepEquals(standbyBucket, other.standbyBucket) &&
         _deepEquals(isBackgroundRefreshOn, other.isBackgroundRefreshOn);
   }
@@ -903,7 +940,7 @@ class NativeBackgroundLimits {
 
   @override
   String toString() {
-    return 'NativeBackgroundLimits(isExemptFromBatteryOptimization: $isExemptFromBatteryOptimization, isBackgroundRestricted: $isBackgroundRestricted, canScheduleExactAlarms: $canScheduleExactAlarms, standbyBucket: $standbyBucket, isBackgroundRefreshOn: $isBackgroundRefreshOn)';
+    return 'NativeBackgroundLimits(isExemptFromBatteryOptimization: $isExemptFromBatteryOptimization, isBackgroundRestricted: $isBackgroundRestricted, standbyBucket: $standbyBucket, isBackgroundRefreshOn: $isBackgroundRefreshOn)';
   }
 }
 
@@ -1102,7 +1139,7 @@ class NativeShortcut {
     required this.label,
     required this.kind,
     this.agentId,
-    this.iconPng,
+    this.orbColors,
   });
 
   String id;
@@ -1113,10 +1150,12 @@ class NativeShortcut {
 
   String? agentId;
 
-  Uint8List? iconPng;
+  /// Those of the agent, see [NativeAgentEntry.orbColors]. Null shows a symbol for
+  /// [kind]. iOS always does: its menu takes no pictures.
+  List<int>? orbColors;
 
   List<Object?> _toList() {
-    return <Object?>[id, label, kind, agentId, iconPng];
+    return <Object?>[id, label, kind, agentId, orbColors];
   }
 
   Object encode() {
@@ -1130,7 +1169,7 @@ class NativeShortcut {
       label: result[1]! as String,
       kind: result[2]! as NativeLaunchKind,
       agentId: result[3] as String?,
-      iconPng: result[4] as Uint8List?,
+      orbColors: (result[4] as List<Object?>?)?.cast<int>(),
     );
   }
 
@@ -1147,7 +1186,7 @@ class NativeShortcut {
         _deepEquals(label, other.label) &&
         _deepEquals(kind, other.kind) &&
         _deepEquals(agentId, other.agentId) &&
-        _deepEquals(iconPng, other.iconPng);
+        _deepEquals(orbColors, other.orbColors);
   }
 
   @override
@@ -1156,7 +1195,50 @@ class NativeShortcut {
 
   @override
   String toString() {
-    return 'NativeShortcut(id: $id, label: $label, kind: $kind, agentId: $agentId, iconPng: $iconPng)';
+    return 'NativeShortcut(id: $id, label: $label, kind: $kind, agentId: $agentId, orbColors: $orbColors)';
+  }
+}
+
+/// One color for light and one for dark surfaces, ARGB.
+class NativeTint {
+  NativeTint({required this.light, required this.dark});
+
+  int light;
+
+  int dark;
+
+  List<Object?> _toList() {
+    return <Object?>[light, dark];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeTint decode(Object result) {
+    result as List<Object?>;
+    return NativeTint(light: result[0]! as int, dark: result[1]! as int);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeTint || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(light, other.light) && _deepEquals(dark, other.dark);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeTint(light: $light, dark: $dark)';
   }
 }
 
@@ -1170,6 +1252,9 @@ class NativeWidgetState {
     this.nextRoutineAtMillis,
     required this.askLabel,
     required this.talkLabel,
+    required this.orbColors,
+    required this.accent,
+    required this.attention,
   });
 
   String title;
@@ -1187,6 +1272,14 @@ class NativeWidgetState {
 
   String talkLabel;
 
+  /// Three ARGB colors of the agent that the buttons talk to.
+  List<int> orbColors;
+
+  NativeTint accent;
+
+  /// Used while something waits for an answer, and for nothing else.
+  NativeTint attention;
+
   List<Object?> _toList() {
     return <Object?>[
       title,
@@ -1196,6 +1289,9 @@ class NativeWidgetState {
       nextRoutineAtMillis,
       askLabel,
       talkLabel,
+      orbColors,
+      accent,
+      attention,
     ];
   }
 
@@ -1213,6 +1309,9 @@ class NativeWidgetState {
       nextRoutineAtMillis: result[4] as int?,
       askLabel: result[5]! as String,
       talkLabel: result[6]! as String,
+      orbColors: (result[7]! as List<Object?>).cast<int>(),
+      accent: result[8]! as NativeTint,
+      attention: result[9]! as NativeTint,
     );
   }
 
@@ -1231,7 +1330,10 @@ class NativeWidgetState {
         _deepEquals(nextRoutine, other.nextRoutine) &&
         _deepEquals(nextRoutineAtMillis, other.nextRoutineAtMillis) &&
         _deepEquals(askLabel, other.askLabel) &&
-        _deepEquals(talkLabel, other.talkLabel);
+        _deepEquals(talkLabel, other.talkLabel) &&
+        _deepEquals(orbColors, other.orbColors) &&
+        _deepEquals(accent, other.accent) &&
+        _deepEquals(attention, other.attention);
   }
 
   @override
@@ -1240,7 +1342,195 @@ class NativeWidgetState {
 
   @override
   String toString() {
-    return 'NativeWidgetState(title: $title, line: $line, waiting: $waiting, nextRoutine: $nextRoutine, nextRoutineAtMillis: $nextRoutineAtMillis, askLabel: $askLabel, talkLabel: $talkLabel)';
+    return 'NativeWidgetState(title: $title, line: $line, waiting: $waiting, nextRoutine: $nextRoutine, nextRoutineAtMillis: $nextRoutineAtMillis, askLabel: $askLabel, talkLabel: $talkLabel, orbColors: $orbColors, accent: $accent, attention: $attention)';
+  }
+}
+
+/// An agent the system may offer outside of the app: in the share sheet, in
+/// Siri and in Shortcuts.
+class NativeAgentEntry {
+  NativeAgentEntry({
+    required this.id,
+    required this.name,
+    this.subtitle,
+    required this.orbColors,
+  });
+
+  String id;
+
+  String name;
+
+  /// Where it runs, when there is more than one machine.
+  String? subtitle;
+
+  /// Three ARGB colors.
+  List<int> orbColors;
+
+  List<Object?> _toList() {
+    return <Object?>[id, name, subtitle, orbColors];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeAgentEntry decode(Object result) {
+    result as List<Object?>;
+    return NativeAgentEntry(
+      id: result[0]! as String,
+      name: result[1]! as String,
+      subtitle: result[2] as String?,
+      orbColors: (result[3]! as List<Object?>).cast<int>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeAgentEntry || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(name, other.name) &&
+        _deepEquals(subtitle, other.subtitle) &&
+        _deepEquals(orbColors, other.orbColors);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeAgentEntry(id: $id, name: $name, subtitle: $subtitle, orbColors: $orbColors)';
+  }
+}
+
+/// A routine that Siri and Shortcuts may run.
+class NativeRoutineEntry {
+  NativeRoutineEntry({required this.id, required this.name, this.agentId});
+
+  String id;
+
+  String name;
+
+  String? agentId;
+
+  List<Object?> _toList() {
+    return <Object?>[id, name, agentId];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeRoutineEntry decode(Object result) {
+    result as List<Object?>;
+    return NativeRoutineEntry(
+      id: result[0]! as String,
+      name: result[1]! as String,
+      agentId: result[2] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeRoutineEntry || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(name, other.name) &&
+        _deepEquals(agentId, other.agentId);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeRoutineEntry(id: $id, name: $name, agentId: $agentId)';
+  }
+}
+
+/// Something the system asks for while it waits for the result, such as a
+/// question to Siri.
+class NativeRequest {
+  NativeRequest({
+    required this.id,
+    required this.kind,
+    this.agentId,
+    this.routineId,
+    required this.text,
+    required this.secondsLeft,
+  });
+
+  String id;
+
+  NativeRequestKind kind;
+
+  /// Null for the agent used last.
+  String? agentId;
+
+  String? routineId;
+
+  /// The question. Empty for a routine.
+  String text;
+
+  /// When the system stops waiting. The work may go on after that.
+  int secondsLeft;
+
+  List<Object?> _toList() {
+    return <Object?>[id, kind, agentId, routineId, text, secondsLeft];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeRequest decode(Object result) {
+    result as List<Object?>;
+    return NativeRequest(
+      id: result[0]! as String,
+      kind: result[1]! as NativeRequestKind,
+      agentId: result[2] as String?,
+      routineId: result[3] as String?,
+      text: result[4]! as String,
+      secondsLeft: result[5]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeRequest || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(kind, other.kind) &&
+        _deepEquals(agentId, other.agentId) &&
+        _deepEquals(routineId, other.routineId) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(secondsLeft, other.secondsLeft);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeRequest(id: $id, kind: $kind, agentId: $agentId, routineId: $routineId, text: $text, secondsLeft: $secondsLeft)';
   }
 }
 
@@ -1306,76 +1596,6 @@ class NativePeer {
   @override
   String toString() {
     return 'NativePeer(name: $name, type: $type, host: $host, port: $port, txt: $txt)';
-  }
-}
-
-/// A place the system watches for us, without the app running.
-class NativeRegion {
-  NativeRegion({
-    required this.id,
-    required this.latitude,
-    required this.longitude,
-    required this.radiusMeters,
-    required this.onEnter,
-    required this.onExit,
-  });
-
-  String id;
-
-  double latitude;
-
-  double longitude;
-
-  double radiusMeters;
-
-  bool onEnter;
-
-  bool onExit;
-
-  List<Object?> _toList() {
-    return <Object?>[id, latitude, longitude, radiusMeters, onEnter, onExit];
-  }
-
-  Object encode() {
-    return _toList();
-  }
-
-  static NativeRegion decode(Object result) {
-    result as List<Object?>;
-    return NativeRegion(
-      id: result[0]! as String,
-      latitude: result[1]! as double,
-      longitude: result[2]! as double,
-      radiusMeters: result[3]! as double,
-      onEnter: result[4]! as bool,
-      onExit: result[5]! as bool,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! NativeRegion || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(id, other.id) &&
-        _deepEquals(latitude, other.latitude) &&
-        _deepEquals(longitude, other.longitude) &&
-        _deepEquals(radiusMeters, other.radiusMeters) &&
-        _deepEquals(onEnter, other.onEnter) &&
-        _deepEquals(onExit, other.onExit);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-
-  @override
-  String toString() {
-    return 'NativeRegion(id: $id, latitude: $latitude, longitude: $longitude, radiusMeters: $radiusMeters, onEnter: $onEnter, onExit: $onExit)';
   }
 }
 
@@ -1622,6 +1842,47 @@ class Launched extends SystemEvent {
   }
 }
 
+/// Must be answered with [SystemHostApi.answerRequest]. iOS only.
+class Requested extends SystemEvent {
+  Requested({required this.request});
+
+  NativeRequest request;
+
+  List<Object?> _toList() {
+    return <Object?>[request];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static Requested decode(Object result) {
+    result as List<Object?>;
+    return Requested(request: result[0]! as NativeRequest);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! Requested || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(request, other.request);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'Requested(request: $request)';
+  }
+}
+
 /// The system is short of memory; caches should go.
 class MemoryLow extends SystemEvent {
   MemoryLow({required this.isCritical});
@@ -1745,40 +2006,36 @@ class PeerLost extends SystemEvent {
   }
 }
 
-class RegionCrossed extends SystemEvent {
-  RegionCrossed({required this.regionId, required this.isInside});
+/// The user does not let the app use the local network, so nothing of [type] can
+/// be found. The settings page of the app has the switch.
+class DiscoveryDenied extends SystemEvent {
+  DiscoveryDenied({required this.type});
 
-  String regionId;
-
-  bool isInside;
+  String type;
 
   List<Object?> _toList() {
-    return <Object?>[regionId, isInside];
+    return <Object?>[type];
   }
 
   Object encode() {
     return _toList();
   }
 
-  static RegionCrossed decode(Object result) {
+  static DiscoveryDenied decode(Object result) {
     result as List<Object?>;
-    return RegionCrossed(
-      regionId: result[0]! as String,
-      isInside: result[1]! as bool,
-    );
+    return DiscoveryDenied(type: result[0]! as String);
   }
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! RegionCrossed || other.runtimeType != runtimeType) {
+    if (other is! DiscoveryDenied || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(regionId, other.regionId) &&
-        _deepEquals(isInside, other.isInside);
+    return _deepEquals(type, other.type);
   }
 
   @override
@@ -1787,7 +2044,7 @@ class RegionCrossed extends SystemEvent {
 
   @override
   String toString() {
-    return 'RegionCrossed(regionId: $regionId, isInside: $isInside)';
+    return 'DiscoveryDenied(type: $type)';
   }
 }
 
@@ -1819,77 +2076,95 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NativeLaunchKind) {
       buffer.putUint8(135);
       writeValue(buffer, value.index);
-    } else if (value is NativeInfo) {
+    } else if (value is NativeRequestKind) {
       buffer.putUint8(136);
-      writeValue(buffer, value.encode());
-    } else if (value is NativeStatus) {
+      writeValue(buffer, value.index);
+    } else if (value is NativeRequestOutcome) {
       buffer.putUint8(137);
-      writeValue(buffer, value.encode());
-    } else if (value is NativeResources) {
+      writeValue(buffer, value.index);
+    } else if (value is NativeInfo) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLease) {
+    } else if (value is NativeStatus) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceNotice) {
+    } else if (value is NativeResources) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceTriggers) {
+    } else if (value is NativeLease) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is NativeBackgroundLimits) {
+    } else if (value is NativeServiceNotice) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is NativeExit) {
+    } else if (value is NativeServiceTriggers) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLaunch) {
+    } else if (value is NativeBackgroundLimits) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is NativeFile) {
+    } else if (value is NativeExit) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is NativeShortcut) {
+    } else if (value is NativeLaunch) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is NativeWidgetState) {
+    } else if (value is NativeFile) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is NativePeer) {
+    } else if (value is NativeShortcut) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is NativeRegion) {
+    } else if (value is NativeTint) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is StatusChanged) {
+    } else if (value is NativeWidgetState) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is UiAttached) {
+    } else if (value is NativeAgentEntry) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is LeaseExpired) {
+    } else if (value is NativeRoutineEntry) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is Woken) {
+    } else if (value is NativeRequest) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is ServiceStopped) {
+    } else if (value is NativePeer) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is Launched) {
+    } else if (value is StatusChanged) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    } else if (value is MemoryLow) {
+    } else if (value is UiAttached) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    } else if (value is PeerFound) {
+    } else if (value is LeaseExpired) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    } else if (value is PeerLost) {
+    } else if (value is Woken) {
       buffer.putUint8(158);
       writeValue(buffer, value.encode());
-    } else if (value is RegionCrossed) {
+    } else if (value is ServiceStopped) {
       buffer.putUint8(159);
+      writeValue(buffer, value.encode());
+    } else if (value is Launched) {
+      buffer.putUint8(160);
+      writeValue(buffer, value.encode());
+    } else if (value is Requested) {
+      buffer.putUint8(161);
+      writeValue(buffer, value.encode());
+    } else if (value is MemoryLow) {
+      buffer.putUint8(162);
+      writeValue(buffer, value.encode());
+    } else if (value is PeerFound) {
+      buffer.putUint8(163);
+      writeValue(buffer, value.encode());
+    } else if (value is PeerLost) {
+      buffer.putUint8(164);
+      writeValue(buffer, value.encode());
+    } else if (value is DiscoveryDenied) {
+      buffer.putUint8(165);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1921,53 +2196,67 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : NativeLaunchKind.values[value];
       case 136:
-        return NativeInfo.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NativeRequestKind.values[value];
       case 137:
-        return NativeStatus.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NativeRequestOutcome.values[value];
       case 138:
-        return NativeResources.decode(readValue(buffer)!);
+        return NativeInfo.decode(readValue(buffer)!);
       case 139:
-        return NativeLease.decode(readValue(buffer)!);
+        return NativeStatus.decode(readValue(buffer)!);
       case 140:
-        return NativeServiceNotice.decode(readValue(buffer)!);
+        return NativeResources.decode(readValue(buffer)!);
       case 141:
-        return NativeServiceTriggers.decode(readValue(buffer)!);
+        return NativeLease.decode(readValue(buffer)!);
       case 142:
-        return NativeBackgroundLimits.decode(readValue(buffer)!);
+        return NativeServiceNotice.decode(readValue(buffer)!);
       case 143:
-        return NativeExit.decode(readValue(buffer)!);
+        return NativeServiceTriggers.decode(readValue(buffer)!);
       case 144:
-        return NativeLaunch.decode(readValue(buffer)!);
+        return NativeBackgroundLimits.decode(readValue(buffer)!);
       case 145:
-        return NativeFile.decode(readValue(buffer)!);
+        return NativeExit.decode(readValue(buffer)!);
       case 146:
-        return NativeShortcut.decode(readValue(buffer)!);
+        return NativeLaunch.decode(readValue(buffer)!);
       case 147:
-        return NativeWidgetState.decode(readValue(buffer)!);
+        return NativeFile.decode(readValue(buffer)!);
       case 148:
-        return NativePeer.decode(readValue(buffer)!);
+        return NativeShortcut.decode(readValue(buffer)!);
       case 149:
-        return NativeRegion.decode(readValue(buffer)!);
+        return NativeTint.decode(readValue(buffer)!);
       case 150:
-        return StatusChanged.decode(readValue(buffer)!);
+        return NativeWidgetState.decode(readValue(buffer)!);
       case 151:
-        return UiAttached.decode(readValue(buffer)!);
+        return NativeAgentEntry.decode(readValue(buffer)!);
       case 152:
-        return LeaseExpired.decode(readValue(buffer)!);
+        return NativeRoutineEntry.decode(readValue(buffer)!);
       case 153:
-        return Woken.decode(readValue(buffer)!);
+        return NativeRequest.decode(readValue(buffer)!);
       case 154:
-        return ServiceStopped.decode(readValue(buffer)!);
+        return NativePeer.decode(readValue(buffer)!);
       case 155:
-        return Launched.decode(readValue(buffer)!);
+        return StatusChanged.decode(readValue(buffer)!);
       case 156:
-        return MemoryLow.decode(readValue(buffer)!);
+        return UiAttached.decode(readValue(buffer)!);
       case 157:
-        return PeerFound.decode(readValue(buffer)!);
+        return LeaseExpired.decode(readValue(buffer)!);
       case 158:
-        return PeerLost.decode(readValue(buffer)!);
+        return Woken.decode(readValue(buffer)!);
       case 159:
-        return RegionCrossed.decode(readValue(buffer)!);
+        return ServiceStopped.decode(readValue(buffer)!);
+      case 160:
+        return Launched.decode(readValue(buffer)!);
+      case 161:
+        return Requested.decode(readValue(buffer)!);
+      case 162:
+        return MemoryLow.decode(readValue(buffer)!);
+      case 163:
+        return PeerFound.decode(readValue(buffer)!);
+      case 164:
+        return PeerLost.decode(readValue(buffer)!);
+      case 165:
+        return DiscoveryDenied.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -2160,8 +2449,10 @@ class SystemHostApi {
     );
   }
 
-  /// Asks to be woken once; replaces the previous request, null cancels it.
-  Future<void> scheduleWake(int? atMillis, bool exact) async {
+  /// Asks to be woken once; replaces the previous request, null cancels it. The
+  /// system decides about the moment: some minutes late on Android, more in Doze,
+  /// and on iOS hours or not at all.
+  Future<void> scheduleWake(int? atMillis) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SystemHostApi.scheduleWake$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -2170,7 +2461,7 @@ class SystemHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[atMillis, exact],
+      <Object?>[atMillis],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -2290,26 +2581,27 @@ class SystemHostApi {
     return pigeonVar_replyValue! as NativeBackgroundLimits;
   }
 
-  Future<List<NativeExit>> recentExits(int limit) async {
+  /// How the process before this one ended. Null on iOS and before Android 11, which
+  /// do not tell, and after an installation.
+  Future<NativeExit?> lastExit() async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.fc_native.SystemHostApi.recentExits$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.fc_native.SystemHostApi.lastExit$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[limit],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
       pigeonVar_replyList,
       pigeonVar_channelName,
-      isNullValid: false,
+      isNullValid: true,
     );
-    return (pigeonVar_replyValue! as List<Object?>).cast<NativeExit>();
+    return pigeonVar_replyValue as NativeExit?;
   }
 
+  /// Fails with `unsupported` where the system has no such page.
   Future<void> openSettings(NativeSettingsPage page) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SystemHostApi.openSettings$pigeonVar_messageChannelSuffix';
@@ -2329,27 +2621,27 @@ class SystemHostApi {
     );
   }
 
-  /// Opens [url] in the browser sheet of the system, which shares the sign-ins
-  /// of the browser. Completes with the address that starts with
-  /// [callbackScheme], or null when the user closed the sheet.
-  Future<String?> authenticate(String url, String callbackScheme) async {
+  /// Copies the pictures and files on the clipboard to [directory] and leaves
+  /// text out. iOS asks the user when another app has put them there. Fails with
+  /// `background` while the app is not on the screen.
+  Future<List<NativeFile>> clipboardFiles(String directory) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.fc_native.SystemHostApi.authenticate$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.fc_native.SystemHostApi.clipboardFiles$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[url, callbackScheme],
+      <Object?>[directory],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
       pigeonVar_replyList,
       pigeonVar_channelName,
-      isNullValid: true,
+      isNullValid: false,
     );
-    return pigeonVar_replyValue as String?;
+    return (pigeonVar_replyValue! as List<Object?>).cast<NativeFile>();
   }
 
   /// Keeps the screen on during a voice conversation or while a code is shown.
@@ -2422,6 +2714,55 @@ class SystemHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[state],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Replaces what the share sheet, Siri and Shortcuts can offer; the first
+  /// agent is the default. iOS only, Android takes agents from [setShortcuts].
+  Future<void> setDirectory(
+    List<NativeAgentEntry> agents,
+    List<NativeRoutineEntry> routines,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.setDirectory$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[agents, routines],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Answers a [Requested] with a text the system shows or reads aloud. Ignored
+  /// when the system stopped waiting.
+  Future<void> answerRequest(
+    String id,
+    NativeRequestOutcome outcome,
+    String text,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.answerRequest$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id, outcome, text],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -2504,27 +2845,6 @@ class SystemHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
-  }
-
-  /// Replaces the watched places. Fails with `permission` without the
-  /// permission to use the location in the background.
-  Future<void> watchRegions(List<NativeRegion> regions) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.fc_native.SystemHostApi.watchRegions$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[regions],
-    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,

@@ -518,9 +518,13 @@ enum NativeSettingsPage: Int, CaseIterable {
   case app = 0
   case notifications = 1
   case battery = 2
-  case exactAlarms = 3
-  case liveUpdates = 4
-  case localNetwork = 5
+  case liveUpdates = 3
+  case localNetwork = 4
+  case wifi = 5
+  case bluetooth = 6
+  case location = 7
+  case display = 8
+  case sound = 9
 }
 
 enum NativeLaunchKind: Int, CaseIterable {
@@ -531,6 +535,18 @@ enum NativeLaunchKind: Int, CaseIterable {
   case chat = 4
   case inbox = 5
   case routine = 6
+}
+
+enum NativeRequestKind: Int, CaseIterable {
+  case ask = 0
+  case runRoutine = 1
+}
+
+/// What became of a [NativeRequest] by the time it is answered.
+enum NativeRequestOutcome: Int, CaseIterable {
+  case done = 0
+  case continues = 1
+  case failed = 2
 }
 
 /// Facts that do not change while the process lives.
@@ -750,9 +766,20 @@ struct NativeResources: Hashable, CustomStringConvertible {
   /// Bytes, like the three below.
   var totalMemory: Int64
   var availableMemory: Int64
+  /// Apple allows to show the storage to the user and to decide by it, not to
+  /// send it off the phone. On iOS it must not reach a remote model.
   var totalStorage: Int64
   var freeStorage: Int64
+  /// Of the phone on Android, of this process on iOS.
   var uptimeSeconds: Int64
+  /// Whether the system is about to end apps. Always false on iOS, which only
+  /// tells the app when to give some back.
+  var isMemoryLow: Bool
+  /// Below this many free bytes it does so. Null on iOS.
+  var lowMemoryLimit: Int64? = nil
+  /// Whether the phone lies around unused and Android holds back the network and
+  /// the alarms of apps. Always false on iOS.
+  var isDozing: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -762,13 +789,19 @@ struct NativeResources: Hashable, CustomStringConvertible {
     let totalStorage = pigeonVar_list[2] as! Int64
     let freeStorage = pigeonVar_list[3] as! Int64
     let uptimeSeconds = pigeonVar_list[4] as! Int64
+    let isMemoryLow = pigeonVar_list[5] as! Bool
+    let lowMemoryLimit: Int64? = nilOrValue(pigeonVar_list[6])
+    let isDozing = pigeonVar_list[7] as! Bool
 
     return NativeResources(
       totalMemory: totalMemory,
       availableMemory: availableMemory,
       totalStorage: totalStorage,
       freeStorage: freeStorage,
-      uptimeSeconds: uptimeSeconds
+      uptimeSeconds: uptimeSeconds,
+      isMemoryLow: isMemoryLow,
+      lowMemoryLimit: lowMemoryLimit,
+      isDozing: isDozing
     )
   }
   func toList() -> [Any?] {
@@ -778,13 +811,16 @@ struct NativeResources: Hashable, CustomStringConvertible {
       totalStorage,
       freeStorage,
       uptimeSeconds,
+      isMemoryLow,
+      lowMemoryLimit,
+      isDozing,
     ]
   }
   static func == (lhs: NativeResources, rhs: NativeResources) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.totalMemory, rhs.totalMemory) && SystemPigeonInternal.deepEquals(lhs.availableMemory, rhs.availableMemory) && SystemPigeonInternal.deepEquals(lhs.totalStorage, rhs.totalStorage) && SystemPigeonInternal.deepEquals(lhs.freeStorage, rhs.freeStorage) && SystemPigeonInternal.deepEquals(lhs.uptimeSeconds, rhs.uptimeSeconds)
+    return SystemPigeonInternal.deepEquals(lhs.totalMemory, rhs.totalMemory) && SystemPigeonInternal.deepEquals(lhs.availableMemory, rhs.availableMemory) && SystemPigeonInternal.deepEquals(lhs.totalStorage, rhs.totalStorage) && SystemPigeonInternal.deepEquals(lhs.freeStorage, rhs.freeStorage) && SystemPigeonInternal.deepEquals(lhs.uptimeSeconds, rhs.uptimeSeconds) && SystemPigeonInternal.deepEquals(lhs.isMemoryLow, rhs.isMemoryLow) && SystemPigeonInternal.deepEquals(lhs.lowMemoryLimit, rhs.lowMemoryLimit) && SystemPigeonInternal.deepEquals(lhs.isDozing, rhs.isDozing)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -794,10 +830,13 @@ struct NativeResources: Hashable, CustomStringConvertible {
     SystemPigeonInternal.deepHash(value: totalStorage, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: freeStorage, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: uptimeSeconds, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: isMemoryLow, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: lowMemoryLimit, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: isDozing, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeResources(totalMemory: \(String(describing: totalMemory)), availableMemory: \(String(describing: availableMemory)), totalStorage: \(String(describing: totalStorage)), freeStorage: \(String(describing: freeStorage)), uptimeSeconds: \(String(describing: uptimeSeconds)))"
+    return "NativeResources(totalMemory: \(String(describing: totalMemory)), availableMemory: \(String(describing: availableMemory)), totalStorage: \(String(describing: totalStorage)), freeStorage: \(String(describing: freeStorage)), uptimeSeconds: \(String(describing: uptimeSeconds)), isMemoryLow: \(String(describing: isMemoryLow)), lowMemoryLimit: \(String(describing: lowMemoryLimit)), isDozing: \(String(describing: isDozing)))"
   }
 }
 
@@ -812,6 +851,10 @@ struct NativeLease: Hashable, CustomStringConvertible {
   /// Shown by iOS while it lets us finish in the background.
   var title: String
   var subtitle: String
+  /// Whether the user asked for this work with a tap just now. Only then may
+  /// iOS 26 and later keep it running after the user left the app. Ignored on
+  /// Android.
+  var isUserStarted: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -821,13 +864,15 @@ struct NativeLease: Hashable, CustomStringConvertible {
     let limitSeconds = pigeonVar_list[2] as! Int64
     let title = pigeonVar_list[3] as! String
     let subtitle = pigeonVar_list[4] as! String
+    let isUserStarted = pigeonVar_list[5] as! Bool
 
     return NativeLease(
       id: id,
       kind: kind,
       limitSeconds: limitSeconds,
       title: title,
-      subtitle: subtitle
+      subtitle: subtitle,
+      isUserStarted: isUserStarted
     )
   }
   func toList() -> [Any?] {
@@ -837,13 +882,14 @@ struct NativeLease: Hashable, CustomStringConvertible {
       limitSeconds,
       title,
       subtitle,
+      isUserStarted,
     ]
   }
   static func == (lhs: NativeLease, rhs: NativeLease) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.kind, rhs.kind) && SystemPigeonInternal.deepEquals(lhs.limitSeconds, rhs.limitSeconds) && SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.subtitle, rhs.subtitle)
+    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.kind, rhs.kind) && SystemPigeonInternal.deepEquals(lhs.limitSeconds, rhs.limitSeconds) && SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.subtitle, rhs.subtitle) && SystemPigeonInternal.deepEquals(lhs.isUserStarted, rhs.isUserStarted)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -853,10 +899,11 @@ struct NativeLease: Hashable, CustomStringConvertible {
     SystemPigeonInternal.deepHash(value: limitSeconds, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: title, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: subtitle, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: isUserStarted, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeLease(id: \(String(describing: id)), kind: \(String(describing: kind)), limitSeconds: \(String(describing: limitSeconds)), title: \(String(describing: title)), subtitle: \(String(describing: subtitle)))"
+    return "NativeLease(id: \(String(describing: id)), kind: \(String(describing: kind)), limitSeconds: \(String(describing: limitSeconds)), title: \(String(describing: title)), subtitle: \(String(describing: subtitle)), isUserStarted: \(String(describing: isUserStarted)))"
   }
 }
 
@@ -961,7 +1008,6 @@ struct NativeServiceTriggers: Hashable, CustomStringConvertible {
 struct NativeBackgroundLimits: Hashable, CustomStringConvertible {
   var isExemptFromBatteryOptimization: Bool
   var isBackgroundRestricted: Bool
-  var canScheduleExactAlarms: Bool
   /// `active`, `workingSet`, `frequent`, `rare` or `restricted`; null on iOS.
   var standbyBucket: String? = nil
   /// Background App Refresh on iOS; true on Android.
@@ -972,14 +1018,12 @@ struct NativeBackgroundLimits: Hashable, CustomStringConvertible {
   static func fromList(_ pigeonVar_list: [Any?]) -> NativeBackgroundLimits? {
     let isExemptFromBatteryOptimization = pigeonVar_list[0] as! Bool
     let isBackgroundRestricted = pigeonVar_list[1] as! Bool
-    let canScheduleExactAlarms = pigeonVar_list[2] as! Bool
-    let standbyBucket: String? = nilOrValue(pigeonVar_list[3])
-    let isBackgroundRefreshOn = pigeonVar_list[4] as! Bool
+    let standbyBucket: String? = nilOrValue(pigeonVar_list[2])
+    let isBackgroundRefreshOn = pigeonVar_list[3] as! Bool
 
     return NativeBackgroundLimits(
       isExemptFromBatteryOptimization: isExemptFromBatteryOptimization,
       isBackgroundRestricted: isBackgroundRestricted,
-      canScheduleExactAlarms: canScheduleExactAlarms,
       standbyBucket: standbyBucket,
       isBackgroundRefreshOn: isBackgroundRefreshOn
     )
@@ -988,7 +1032,6 @@ struct NativeBackgroundLimits: Hashable, CustomStringConvertible {
     return [
       isExemptFromBatteryOptimization,
       isBackgroundRestricted,
-      canScheduleExactAlarms,
       standbyBucket,
       isBackgroundRefreshOn,
     ]
@@ -997,20 +1040,19 @@ struct NativeBackgroundLimits: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.isExemptFromBatteryOptimization, rhs.isExemptFromBatteryOptimization) && SystemPigeonInternal.deepEquals(lhs.isBackgroundRestricted, rhs.isBackgroundRestricted) && SystemPigeonInternal.deepEquals(lhs.canScheduleExactAlarms, rhs.canScheduleExactAlarms) && SystemPigeonInternal.deepEquals(lhs.standbyBucket, rhs.standbyBucket) && SystemPigeonInternal.deepEquals(lhs.isBackgroundRefreshOn, rhs.isBackgroundRefreshOn)
+    return SystemPigeonInternal.deepEquals(lhs.isExemptFromBatteryOptimization, rhs.isExemptFromBatteryOptimization) && SystemPigeonInternal.deepEquals(lhs.isBackgroundRestricted, rhs.isBackgroundRestricted) && SystemPigeonInternal.deepEquals(lhs.standbyBucket, rhs.standbyBucket) && SystemPigeonInternal.deepEquals(lhs.isBackgroundRefreshOn, rhs.isBackgroundRefreshOn)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("NativeBackgroundLimits")
     SystemPigeonInternal.deepHash(value: isExemptFromBatteryOptimization, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: isBackgroundRestricted, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: canScheduleExactAlarms, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: standbyBucket, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: isBackgroundRefreshOn, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeBackgroundLimits(isExemptFromBatteryOptimization: \(String(describing: isExemptFromBatteryOptimization)), isBackgroundRestricted: \(String(describing: isBackgroundRestricted)), canScheduleExactAlarms: \(String(describing: canScheduleExactAlarms)), standbyBucket: \(String(describing: standbyBucket)), isBackgroundRefreshOn: \(String(describing: isBackgroundRefreshOn)))"
+    return "NativeBackgroundLimits(isExemptFromBatteryOptimization: \(String(describing: isExemptFromBatteryOptimization)), isBackgroundRestricted: \(String(describing: isBackgroundRestricted)), standbyBucket: \(String(describing: standbyBucket)), isBackgroundRefreshOn: \(String(describing: isBackgroundRefreshOn)))"
   }
 }
 
@@ -1185,7 +1227,9 @@ struct NativeShortcut: Hashable, CustomStringConvertible {
   var label: String
   var kind: NativeLaunchKind
   var agentId: String? = nil
-  var iconPng: FlutterStandardTypedData? = nil
+  /// Those of the agent, see [NativeAgentEntry.orbColors]. Null shows a symbol for
+  /// [kind]. iOS always does: its menu takes no pictures.
+  var orbColors: [Int64]? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1194,14 +1238,14 @@ struct NativeShortcut: Hashable, CustomStringConvertible {
     let label = pigeonVar_list[1] as! String
     let kind = pigeonVar_list[2] as! NativeLaunchKind
     let agentId: String? = nilOrValue(pigeonVar_list[3])
-    let iconPng: FlutterStandardTypedData? = nilOrValue(pigeonVar_list[4])
+    let orbColors: [Int64]? = nilOrValue(pigeonVar_list[4])
 
     return NativeShortcut(
       id: id,
       label: label,
       kind: kind,
       agentId: agentId,
-      iconPng: iconPng
+      orbColors: orbColors
     )
   }
   func toList() -> [Any?] {
@@ -1210,14 +1254,14 @@ struct NativeShortcut: Hashable, CustomStringConvertible {
       label,
       kind,
       agentId,
-      iconPng,
+      orbColors,
     ]
   }
   static func == (lhs: NativeShortcut, rhs: NativeShortcut) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.label, rhs.label) && SystemPigeonInternal.deepEquals(lhs.kind, rhs.kind) && SystemPigeonInternal.deepEquals(lhs.agentId, rhs.agentId) && SystemPigeonInternal.deepEquals(lhs.iconPng, rhs.iconPng)
+    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.label, rhs.label) && SystemPigeonInternal.deepEquals(lhs.kind, rhs.kind) && SystemPigeonInternal.deepEquals(lhs.agentId, rhs.agentId) && SystemPigeonInternal.deepEquals(lhs.orbColors, rhs.orbColors)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -1226,11 +1270,53 @@ struct NativeShortcut: Hashable, CustomStringConvertible {
     SystemPigeonInternal.deepHash(value: label, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: kind, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: agentId, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: iconPng, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: orbColors, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeShortcut(id: \(String(describing: id)), label: \(String(describing: label)), kind: \(String(describing: kind)), agentId: \(String(describing: agentId)), iconPng: \(String(describing: iconPng)))"
+    return "NativeShortcut(id: \(String(describing: id)), label: \(String(describing: label)), kind: \(String(describing: kind)), agentId: \(String(describing: agentId)), orbColors: \(String(describing: orbColors)))"
+  }
+}
+
+/// One color for light and one for dark surfaces, ARGB.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeTint: Hashable, CustomStringConvertible {
+  var light: Int64
+  var dark: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeTint? {
+    let light = pigeonVar_list[0] as! Int64
+    let dark = pigeonVar_list[1] as! Int64
+
+    return NativeTint(
+      light: light,
+      dark: dark
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      light,
+      dark,
+    ]
+  }
+  static func == (lhs: NativeTint, rhs: NativeTint) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.light, rhs.light) && SystemPigeonInternal.deepEquals(lhs.dark, rhs.dark)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeTint")
+    SystemPigeonInternal.deepHash(value: light, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: dark, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeTint(light: \(String(describing: light)), dark: \(String(describing: dark)))"
   }
 }
 
@@ -1246,6 +1332,11 @@ struct NativeWidgetState: Hashable, CustomStringConvertible {
   var nextRoutineAtMillis: Int64? = nil
   var askLabel: String
   var talkLabel: String
+  /// Three ARGB colors of the agent that the buttons talk to.
+  var orbColors: [Int64]
+  var accent: NativeTint
+  /// Used while something waits for an answer, and for nothing else.
+  var attention: NativeTint
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1257,6 +1348,9 @@ struct NativeWidgetState: Hashable, CustomStringConvertible {
     let nextRoutineAtMillis: Int64? = nilOrValue(pigeonVar_list[4])
     let askLabel = pigeonVar_list[5] as! String
     let talkLabel = pigeonVar_list[6] as! String
+    let orbColors = pigeonVar_list[7] as! [Int64]
+    let accent = pigeonVar_list[8] as! NativeTint
+    let attention = pigeonVar_list[9] as! NativeTint
 
     return NativeWidgetState(
       title: title,
@@ -1265,7 +1359,10 @@ struct NativeWidgetState: Hashable, CustomStringConvertible {
       nextRoutine: nextRoutine,
       nextRoutineAtMillis: nextRoutineAtMillis,
       askLabel: askLabel,
-      talkLabel: talkLabel
+      talkLabel: talkLabel,
+      orbColors: orbColors,
+      accent: accent,
+      attention: attention
     )
   }
   func toList() -> [Any?] {
@@ -1277,13 +1374,16 @@ struct NativeWidgetState: Hashable, CustomStringConvertible {
       nextRoutineAtMillis,
       askLabel,
       talkLabel,
+      orbColors,
+      accent,
+      attention,
     ]
   }
   static func == (lhs: NativeWidgetState, rhs: NativeWidgetState) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.line, rhs.line) && SystemPigeonInternal.deepEquals(lhs.waiting, rhs.waiting) && SystemPigeonInternal.deepEquals(lhs.nextRoutine, rhs.nextRoutine) && SystemPigeonInternal.deepEquals(lhs.nextRoutineAtMillis, rhs.nextRoutineAtMillis) && SystemPigeonInternal.deepEquals(lhs.askLabel, rhs.askLabel) && SystemPigeonInternal.deepEquals(lhs.talkLabel, rhs.talkLabel)
+    return SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.line, rhs.line) && SystemPigeonInternal.deepEquals(lhs.waiting, rhs.waiting) && SystemPigeonInternal.deepEquals(lhs.nextRoutine, rhs.nextRoutine) && SystemPigeonInternal.deepEquals(lhs.nextRoutineAtMillis, rhs.nextRoutineAtMillis) && SystemPigeonInternal.deepEquals(lhs.askLabel, rhs.askLabel) && SystemPigeonInternal.deepEquals(lhs.talkLabel, rhs.talkLabel) && SystemPigeonInternal.deepEquals(lhs.orbColors, rhs.orbColors) && SystemPigeonInternal.deepEquals(lhs.accent, rhs.accent) && SystemPigeonInternal.deepEquals(lhs.attention, rhs.attention)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -1295,10 +1395,181 @@ struct NativeWidgetState: Hashable, CustomStringConvertible {
     SystemPigeonInternal.deepHash(value: nextRoutineAtMillis, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: askLabel, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: talkLabel, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: orbColors, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: accent, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: attention, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeWidgetState(title: \(String(describing: title)), line: \(String(describing: line)), waiting: \(String(describing: waiting)), nextRoutine: \(String(describing: nextRoutine)), nextRoutineAtMillis: \(String(describing: nextRoutineAtMillis)), askLabel: \(String(describing: askLabel)), talkLabel: \(String(describing: talkLabel)))"
+    return "NativeWidgetState(title: \(String(describing: title)), line: \(String(describing: line)), waiting: \(String(describing: waiting)), nextRoutine: \(String(describing: nextRoutine)), nextRoutineAtMillis: \(String(describing: nextRoutineAtMillis)), askLabel: \(String(describing: askLabel)), talkLabel: \(String(describing: talkLabel)), orbColors: \(String(describing: orbColors)), accent: \(String(describing: accent)), attention: \(String(describing: attention)))"
+  }
+}
+
+/// An agent the system may offer outside of the app: in the share sheet, in
+/// Siri and in Shortcuts.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeAgentEntry: Hashable, CustomStringConvertible {
+  var id: String
+  var name: String
+  /// Where it runs, when there is more than one machine.
+  var subtitle: String? = nil
+  /// Three ARGB colors.
+  var orbColors: [Int64]
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeAgentEntry? {
+    let id = pigeonVar_list[0] as! String
+    let name = pigeonVar_list[1] as! String
+    let subtitle: String? = nilOrValue(pigeonVar_list[2])
+    let orbColors = pigeonVar_list[3] as! [Int64]
+
+    return NativeAgentEntry(
+      id: id,
+      name: name,
+      subtitle: subtitle,
+      orbColors: orbColors
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      name,
+      subtitle,
+      orbColors,
+    ]
+  }
+  static func == (lhs: NativeAgentEntry, rhs: NativeAgentEntry) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.name, rhs.name) && SystemPigeonInternal.deepEquals(lhs.subtitle, rhs.subtitle) && SystemPigeonInternal.deepEquals(lhs.orbColors, rhs.orbColors)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeAgentEntry")
+    SystemPigeonInternal.deepHash(value: id, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: name, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: subtitle, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: orbColors, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeAgentEntry(id: \(String(describing: id)), name: \(String(describing: name)), subtitle: \(String(describing: subtitle)), orbColors: \(String(describing: orbColors)))"
+  }
+}
+
+/// A routine that Siri and Shortcuts may run.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeRoutineEntry: Hashable, CustomStringConvertible {
+  var id: String
+  var name: String
+  var agentId: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeRoutineEntry? {
+    let id = pigeonVar_list[0] as! String
+    let name = pigeonVar_list[1] as! String
+    let agentId: String? = nilOrValue(pigeonVar_list[2])
+
+    return NativeRoutineEntry(
+      id: id,
+      name: name,
+      agentId: agentId
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      name,
+      agentId,
+    ]
+  }
+  static func == (lhs: NativeRoutineEntry, rhs: NativeRoutineEntry) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.name, rhs.name) && SystemPigeonInternal.deepEquals(lhs.agentId, rhs.agentId)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeRoutineEntry")
+    SystemPigeonInternal.deepHash(value: id, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: name, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: agentId, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeRoutineEntry(id: \(String(describing: id)), name: \(String(describing: name)), agentId: \(String(describing: agentId)))"
+  }
+}
+
+/// Something the system asks for while it waits for the result, such as a
+/// question to Siri.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeRequest: Hashable, CustomStringConvertible {
+  var id: String
+  var kind: NativeRequestKind
+  /// Null for the agent used last.
+  var agentId: String? = nil
+  var routineId: String? = nil
+  /// The question. Empty for a routine.
+  var text: String
+  /// When the system stops waiting. The work may go on after that.
+  var secondsLeft: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeRequest? {
+    let id = pigeonVar_list[0] as! String
+    let kind = pigeonVar_list[1] as! NativeRequestKind
+    let agentId: String? = nilOrValue(pigeonVar_list[2])
+    let routineId: String? = nilOrValue(pigeonVar_list[3])
+    let text = pigeonVar_list[4] as! String
+    let secondsLeft = pigeonVar_list[5] as! Int64
+
+    return NativeRequest(
+      id: id,
+      kind: kind,
+      agentId: agentId,
+      routineId: routineId,
+      text: text,
+      secondsLeft: secondsLeft
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      kind,
+      agentId,
+      routineId,
+      text,
+      secondsLeft,
+    ]
+  }
+  static func == (lhs: NativeRequest, rhs: NativeRequest) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.kind, rhs.kind) && SystemPigeonInternal.deepEquals(lhs.agentId, rhs.agentId) && SystemPigeonInternal.deepEquals(lhs.routineId, rhs.routineId) && SystemPigeonInternal.deepEquals(lhs.text, rhs.text) && SystemPigeonInternal.deepEquals(lhs.secondsLeft, rhs.secondsLeft)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeRequest")
+    SystemPigeonInternal.deepHash(value: id, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: kind, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: agentId, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: routineId, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: text, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: secondsLeft, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeRequest(id: \(String(describing: id)), kind: \(String(describing: kind)), agentId: \(String(describing: agentId)), routineId: \(String(describing: routineId)), text: \(String(describing: text)), secondsLeft: \(String(describing: secondsLeft)))"
   }
 }
 
@@ -1356,68 +1627,6 @@ struct NativePeer: Hashable, CustomStringConvertible {
 
   public var description: String {
     return "NativePeer(name: \(String(describing: name)), type: \(String(describing: type)), host: \(String(describing: host)), port: \(String(describing: port)), txt: \(String(describing: txt)))"
-  }
-}
-
-/// A place the system watches for us, without the app running.
-///
-/// Generated class from Pigeon that represents data sent in messages.
-struct NativeRegion: Hashable, CustomStringConvertible {
-  var id: String
-  var latitude: Double
-  var longitude: Double
-  var radiusMeters: Double
-  var onEnter: Bool
-  var onExit: Bool
-
-
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> NativeRegion? {
-    let id = pigeonVar_list[0] as! String
-    let latitude = pigeonVar_list[1] as! Double
-    let longitude = pigeonVar_list[2] as! Double
-    let radiusMeters = pigeonVar_list[3] as! Double
-    let onEnter = pigeonVar_list[4] as! Bool
-    let onExit = pigeonVar_list[5] as! Bool
-
-    return NativeRegion(
-      id: id,
-      latitude: latitude,
-      longitude: longitude,
-      radiusMeters: radiusMeters,
-      onEnter: onEnter,
-      onExit: onExit
-    )
-  }
-  func toList() -> [Any?] {
-    return [
-      id,
-      latitude,
-      longitude,
-      radiusMeters,
-      onEnter,
-      onExit,
-    ]
-  }
-  static func == (lhs: NativeRegion, rhs: NativeRegion) -> Bool {
-    if Swift.type(of: lhs) != Swift.type(of: rhs) {
-      return false
-    }
-    return SystemPigeonInternal.deepEquals(lhs.id, rhs.id) && SystemPigeonInternal.deepEquals(lhs.latitude, rhs.latitude) && SystemPigeonInternal.deepEquals(lhs.longitude, rhs.longitude) && SystemPigeonInternal.deepEquals(lhs.radiusMeters, rhs.radiusMeters) && SystemPigeonInternal.deepEquals(lhs.onEnter, rhs.onEnter) && SystemPigeonInternal.deepEquals(lhs.onExit, rhs.onExit)
-  }
-
-  func hash(into hasher: inout Hasher) {
-    hasher.combine("NativeRegion")
-    SystemPigeonInternal.deepHash(value: id, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: latitude, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: longitude, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: radiusMeters, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: onEnter, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: onExit, hasher: &hasher)
-  }
-
-  public var description: String {
-    return "NativeRegion(id: \(String(describing: id)), latitude: \(String(describing: latitude)), longitude: \(String(describing: longitude)), radiusMeters: \(String(describing: radiusMeters)), onEnter: \(String(describing: onEnter)), onExit: \(String(describing: onExit)))"
   }
 }
 
@@ -1639,6 +1848,43 @@ struct Launched: SystemEvent, Hashable, CustomStringConvertible {
   }
 }
 
+/// Must be answered with [SystemHostApi.answerRequest]. iOS only.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct Requested: SystemEvent, Hashable, CustomStringConvertible {
+  var request: NativeRequest
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> Requested? {
+    let request = pigeonVar_list[0] as! NativeRequest
+
+    return Requested(
+      request: request
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      request
+    ]
+  }
+  static func == (lhs: Requested, rhs: Requested) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.request, rhs.request)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("Requested")
+    SystemPigeonInternal.deepHash(value: request, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "Requested(request: \(String(describing: request)))"
+  }
+}
+
 /// The system is short of memory; caches should go.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
@@ -1751,43 +1997,41 @@ struct PeerLost: SystemEvent, Hashable, CustomStringConvertible {
   }
 }
 
+/// The user does not let the app use the local network, so nothing of [type] can
+/// be found. The settings page of the app has the switch.
+///
 /// Generated class from Pigeon that represents data sent in messages.
-struct RegionCrossed: SystemEvent, Hashable, CustomStringConvertible {
-  var regionId: String
-  var isInside: Bool
+struct DiscoveryDenied: SystemEvent, Hashable, CustomStringConvertible {
+  var type: String
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> RegionCrossed? {
-    let regionId = pigeonVar_list[0] as! String
-    let isInside = pigeonVar_list[1] as! Bool
+  static func fromList(_ pigeonVar_list: [Any?]) -> DiscoveryDenied? {
+    let type = pigeonVar_list[0] as! String
 
-    return RegionCrossed(
-      regionId: regionId,
-      isInside: isInside
+    return DiscoveryDenied(
+      type: type
     )
   }
   func toList() -> [Any?] {
     return [
-      regionId,
-      isInside,
+      type
     ]
   }
-  static func == (lhs: RegionCrossed, rhs: RegionCrossed) -> Bool {
+  static func == (lhs: DiscoveryDenied, rhs: DiscoveryDenied) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.regionId, rhs.regionId) && SystemPigeonInternal.deepEquals(lhs.isInside, rhs.isInside)
+    return SystemPigeonInternal.deepEquals(lhs.type, rhs.type)
   }
 
   func hash(into hasher: inout Hasher) {
-    hasher.combine("RegionCrossed")
-    SystemPigeonInternal.deepHash(value: regionId, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: isInside, hasher: &hasher)
+    hasher.combine("DiscoveryDenied")
+    SystemPigeonInternal.deepHash(value: type, hasher: &hasher)
   }
 
   public var description: String {
-    return "RegionCrossed(regionId: \(String(describing: regionId)), isInside: \(String(describing: isInside)))"
+    return "DiscoveryDenied(type: \(String(describing: type)))"
   }
 }
 
@@ -1837,53 +2081,73 @@ private class SystemPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 136:
-      return NativeInfo.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NativeRequestKind(rawValue: enumResultAsInt)
+      }
+      return nil
     case 137:
-      return NativeStatus.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NativeRequestOutcome(rawValue: enumResultAsInt)
+      }
+      return nil
     case 138:
-      return NativeResources.fromList(self.readValue() as! [Any?])
+      return NativeInfo.fromList(self.readValue() as! [Any?])
     case 139:
-      return NativeLease.fromList(self.readValue() as! [Any?])
+      return NativeStatus.fromList(self.readValue() as! [Any?])
     case 140:
-      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
+      return NativeResources.fromList(self.readValue() as! [Any?])
     case 141:
-      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
+      return NativeLease.fromList(self.readValue() as! [Any?])
     case 142:
-      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
+      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
     case 143:
-      return NativeExit.fromList(self.readValue() as! [Any?])
+      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
     case 144:
-      return NativeLaunch.fromList(self.readValue() as! [Any?])
+      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
     case 145:
-      return NativeFile.fromList(self.readValue() as! [Any?])
+      return NativeExit.fromList(self.readValue() as! [Any?])
     case 146:
-      return NativeShortcut.fromList(self.readValue() as! [Any?])
+      return NativeLaunch.fromList(self.readValue() as! [Any?])
     case 147:
-      return NativeWidgetState.fromList(self.readValue() as! [Any?])
+      return NativeFile.fromList(self.readValue() as! [Any?])
     case 148:
-      return NativePeer.fromList(self.readValue() as! [Any?])
+      return NativeShortcut.fromList(self.readValue() as! [Any?])
     case 149:
-      return NativeRegion.fromList(self.readValue() as! [Any?])
+      return NativeTint.fromList(self.readValue() as! [Any?])
     case 150:
-      return StatusChanged.fromList(self.readValue() as! [Any?])
+      return NativeWidgetState.fromList(self.readValue() as! [Any?])
     case 151:
-      return UiAttached.fromList(self.readValue() as! [Any?])
+      return NativeAgentEntry.fromList(self.readValue() as! [Any?])
     case 152:
-      return LeaseExpired.fromList(self.readValue() as! [Any?])
+      return NativeRoutineEntry.fromList(self.readValue() as! [Any?])
     case 153:
-      return Woken.fromList(self.readValue() as! [Any?])
+      return NativeRequest.fromList(self.readValue() as! [Any?])
     case 154:
-      return ServiceStopped.fromList(self.readValue() as! [Any?])
+      return NativePeer.fromList(self.readValue() as! [Any?])
     case 155:
-      return Launched.fromList(self.readValue() as! [Any?])
+      return StatusChanged.fromList(self.readValue() as! [Any?])
     case 156:
-      return MemoryLow.fromList(self.readValue() as! [Any?])
+      return UiAttached.fromList(self.readValue() as! [Any?])
     case 157:
-      return PeerFound.fromList(self.readValue() as! [Any?])
+      return LeaseExpired.fromList(self.readValue() as! [Any?])
     case 158:
-      return PeerLost.fromList(self.readValue() as! [Any?])
+      return Woken.fromList(self.readValue() as! [Any?])
     case 159:
-      return RegionCrossed.fromList(self.readValue() as! [Any?])
+      return ServiceStopped.fromList(self.readValue() as! [Any?])
+    case 160:
+      return Launched.fromList(self.readValue() as! [Any?])
+    case 161:
+      return Requested.fromList(self.readValue() as! [Any?])
+    case 162:
+      return MemoryLow.fromList(self.readValue() as! [Any?])
+    case 163:
+      return PeerFound.fromList(self.readValue() as! [Any?])
+    case 164:
+      return PeerLost.fromList(self.readValue() as! [Any?])
+    case 165:
+      return DiscoveryDenied.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -1913,77 +2177,95 @@ private class SystemPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NativeLaunchKind {
       super.writeByte(135)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeInfo {
+    } else if let value = value as? NativeRequestKind {
       super.writeByte(136)
-      super.writeValue(value.toList())
-    } else if let value = value as? NativeStatus {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? NativeRequestOutcome {
       super.writeByte(137)
-      super.writeValue(value.toList())
-    } else if let value = value as? NativeResources {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? NativeInfo {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLease {
+    } else if let value = value as? NativeStatus {
       super.writeByte(139)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceNotice {
+    } else if let value = value as? NativeResources {
       super.writeByte(140)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceTriggers {
+    } else if let value = value as? NativeLease {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeBackgroundLimits {
+    } else if let value = value as? NativeServiceNotice {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeExit {
+    } else if let value = value as? NativeServiceTriggers {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLaunch {
+    } else if let value = value as? NativeBackgroundLimits {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeFile {
+    } else if let value = value as? NativeExit {
       super.writeByte(145)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeShortcut {
+    } else if let value = value as? NativeLaunch {
       super.writeByte(146)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeWidgetState {
+    } else if let value = value as? NativeFile {
       super.writeByte(147)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePeer {
+    } else if let value = value as? NativeShortcut {
       super.writeByte(148)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeRegion {
+    } else if let value = value as? NativeTint {
       super.writeByte(149)
       super.writeValue(value.toList())
-    } else if let value = value as? StatusChanged {
+    } else if let value = value as? NativeWidgetState {
       super.writeByte(150)
       super.writeValue(value.toList())
-    } else if let value = value as? UiAttached {
+    } else if let value = value as? NativeAgentEntry {
       super.writeByte(151)
       super.writeValue(value.toList())
-    } else if let value = value as? LeaseExpired {
+    } else if let value = value as? NativeRoutineEntry {
       super.writeByte(152)
       super.writeValue(value.toList())
-    } else if let value = value as? Woken {
+    } else if let value = value as? NativeRequest {
       super.writeByte(153)
       super.writeValue(value.toList())
-    } else if let value = value as? ServiceStopped {
+    } else if let value = value as? NativePeer {
       super.writeByte(154)
       super.writeValue(value.toList())
-    } else if let value = value as? Launched {
+    } else if let value = value as? StatusChanged {
       super.writeByte(155)
       super.writeValue(value.toList())
-    } else if let value = value as? MemoryLow {
+    } else if let value = value as? UiAttached {
       super.writeByte(156)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerFound {
+    } else if let value = value as? LeaseExpired {
       super.writeByte(157)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerLost {
+    } else if let value = value as? Woken {
       super.writeByte(158)
       super.writeValue(value.toList())
-    } else if let value = value as? RegionCrossed {
+    } else if let value = value as? ServiceStopped {
       super.writeByte(159)
+      super.writeValue(value.toList())
+    } else if let value = value as? Launched {
+      super.writeByte(160)
+      super.writeValue(value.toList())
+    } else if let value = value as? Requested {
+      super.writeByte(161)
+      super.writeValue(value.toList())
+    } else if let value = value as? MemoryLow {
+      super.writeByte(162)
+      super.writeValue(value.toList())
+    } else if let value = value as? PeerFound {
+      super.writeByte(163)
+      super.writeValue(value.toList())
+    } else if let value = value as? PeerLost {
+      super.writeByte(164)
+      super.writeValue(value.toList())
+    } else if let value = value as? DiscoveryDenied {
+      super.writeByte(165)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -2022,20 +2304,25 @@ protocol SystemHostApi {
   /// Tells iOS, and the user, how far a lease is. Ignored on Android.
   func reportProgress(leaseId: String, done: Int64, total: Int64, subtitle: String) throws
   func releaseLease(leaseId: String) throws
-  /// Asks to be woken once; replaces the previous request, null cancels it.
-  func scheduleWake(atMillis: Int64?, exact: Bool) throws
+  /// Asks to be woken once; replaces the previous request, null cancels it. The
+  /// system decides about the moment: some minutes late on Android, more in Doze,
+  /// and on iOS hours or not at all.
+  func scheduleWake(atMillis: Int64?) throws
   func startService(notice: NativeServiceNotice) async throws
   func updateService(notice: NativeServiceNotice) throws
   func stopService() throws
   func isServiceRunning() throws -> Bool
   func setServiceTriggers(triggers: NativeServiceTriggers) throws
   func backgroundLimits() throws -> NativeBackgroundLimits
-  func recentExits(limit: Int64) throws -> [NativeExit]
+  /// How the process before this one ended. Null on iOS and before Android 11, which
+  /// do not tell, and after an installation.
+  func lastExit() throws -> NativeExit?
+  /// Fails with `unsupported` where the system has no such page.
   func openSettings(page: NativeSettingsPage) throws
-  /// Opens [url] in the browser sheet of the system, which shares the sign-ins
-  /// of the browser. Completes with the address that starts with
-  /// [callbackScheme], or null when the user closed the sheet.
-  func authenticate(url: String, callbackScheme: String) async throws -> String?
+  /// Copies the pictures and files on the clipboard to [directory] and leaves
+  /// text out. iOS asks the user when another app has put them there. Fails with
+  /// `background` while the app is not on the screen.
+  func clipboardFiles(directory: String) async throws -> [NativeFile]
   /// Keeps the screen on during a voice conversation or while a code is shown.
   func setKeepAwake(on: Bool) throws
   /// Hides the window from screenshots and from the list of recent apps while
@@ -2043,15 +2330,18 @@ protocol SystemHostApi {
   func setPrivateScreen(on: Bool) throws
   func setShortcuts(shortcuts: [NativeShortcut]) throws
   func updateWidget(state: NativeWidgetState) throws
+  /// Replaces what the share sheet, Siri and Shortcuts can offer; the first
+  /// agent is the default. iOS only, Android takes agents from [setShortcuts].
+  func setDirectory(agents: [NativeAgentEntry], routines: [NativeRoutineEntry]) throws
+  /// Answers a [Requested] with a text the system shows or reads aloud. Ignored
+  /// when the system stopped waiting.
+  func answerRequest(id: String, outcome: NativeRequestOutcome, text: String) throws
   /// Reports peers of [type], such as `_openclaw-gw._tcp`, as events.
   func startDiscovery(type: String) throws
   func stopDiscovery(type: String) throws
   /// Announces our own gateway; replaces the previous announcement.
   func announce(type: String, name: String, port: Int64, txt: [String: String]) throws
   func stopAnnouncing() throws
-  /// Replaces the watched places. Fails with `permission` without the
-  /// permission to use the location in the background.
-  func watchRegions(regions: [NativeRegion]) async throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -2191,15 +2481,16 @@ class SystemHostApiSetup {
     } else {
       releaseLeaseChannel.setMessageHandler(nil)
     }
-    /// Asks to be woken once; replaces the previous request, null cancels it.
+    /// Asks to be woken once; replaces the previous request, null cancels it. The
+    /// system decides about the moment: some minutes late on Android, more in Doze,
+    /// and on iOS hours or not at all.
     let scheduleWakeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.scheduleWake\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       scheduleWakeChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
         let atMillisArg: Int64? = nilOrValue(args[0])
-        let exactArg = args[1] as! Bool
         do {
-          try api.scheduleWake(atMillis: atMillisArg, exact: exactArg)
+          try api.scheduleWake(atMillis: atMillisArg)
           reply(wrapResult(nil))
         } catch {
           reply(wrapError(error))
@@ -2294,21 +2585,22 @@ class SystemHostApiSetup {
     } else {
       backgroundLimitsChannel.setMessageHandler(nil)
     }
-    let recentExitsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.recentExits\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    /// How the process before this one ended. Null on iOS and before Android 11, which
+    /// do not tell, and after an installation.
+    let lastExitChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.lastExit\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      recentExitsChannel.setMessageHandler { message, reply in
-        let args = message as! [Any?]
-        let limitArg = args[0] as! Int64
+      lastExitChannel.setMessageHandler { _, reply in
         do {
-          let result = try api.recentExits(limit: limitArg)
+          let result = try api.lastExit()
           reply(wrapResult(result))
         } catch {
           reply(wrapError(error))
         }
       }
     } else {
-      recentExitsChannel.setMessageHandler(nil)
+      lastExitChannel.setMessageHandler(nil)
     }
+    /// Fails with `unsupported` where the system has no such page.
     let openSettingsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.openSettings\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       openSettingsChannel.setMessageHandler { message, reply in
@@ -2324,18 +2616,17 @@ class SystemHostApiSetup {
     } else {
       openSettingsChannel.setMessageHandler(nil)
     }
-    /// Opens [url] in the browser sheet of the system, which shares the sign-ins
-    /// of the browser. Completes with the address that starts with
-    /// [callbackScheme], or null when the user closed the sheet.
-    let authenticateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.authenticate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    /// Copies the pictures and files on the clipboard to [directory] and leaves
+    /// text out. iOS asks the user when another app has put them there. Fails with
+    /// `background` while the app is not on the screen.
+    let clipboardFilesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.clipboardFiles\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      authenticateChannel.setMessageHandler { message, reply in
+      clipboardFilesChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let urlArg = args[0] as! String
-        let callbackSchemeArg = args[1] as! String
+        let directoryArg = args[0] as! String
         Task { @MainActor in
           do {
-            let result = try await api.authenticate(url: urlArg, callbackScheme: callbackSchemeArg)
+            let result = try await api.clipboardFiles(directory: directoryArg)
             reply(wrapResult(result))
           } catch {
             reply(wrapError(error))
@@ -2343,7 +2634,7 @@ class SystemHostApiSetup {
         }
       }
     } else {
-      authenticateChannel.setMessageHandler(nil)
+      clipboardFilesChannel.setMessageHandler(nil)
     }
     /// Keeps the screen on during a voice conversation or while a code is shown.
     let setKeepAwakeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setKeepAwake\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
@@ -2408,6 +2699,43 @@ class SystemHostApiSetup {
     } else {
       updateWidgetChannel.setMessageHandler(nil)
     }
+    /// Replaces what the share sheet, Siri and Shortcuts can offer; the first
+    /// agent is the default. iOS only, Android takes agents from [setShortcuts].
+    let setDirectoryChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setDirectory\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setDirectoryChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let agentsArg = args[0] as! [NativeAgentEntry]
+        let routinesArg = args[1] as! [NativeRoutineEntry]
+        do {
+          try api.setDirectory(agents: agentsArg, routines: routinesArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setDirectoryChannel.setMessageHandler(nil)
+    }
+    /// Answers a [Requested] with a text the system shows or reads aloud. Ignored
+    /// when the system stopped waiting.
+    let answerRequestChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.answerRequest\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      answerRequestChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let outcomeArg = args[1] as! NativeRequestOutcome
+        let textArg = args[2] as! String
+        do {
+          try api.answerRequest(id: idArg, outcome: outcomeArg, text: textArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      answerRequestChannel.setMessageHandler(nil)
+    }
     /// Reports peers of [type], such as `_openclaw-gw._tcp`, as events.
     let startDiscoveryChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.startDiscovery\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -2470,25 +2798,6 @@ class SystemHostApiSetup {
       }
     } else {
       stopAnnouncingChannel.setMessageHandler(nil)
-    }
-    /// Replaces the watched places. Fails with `permission` without the
-    /// permission to use the location in the background.
-    let watchRegionsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.watchRegions\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
-    if let api = api {
-      watchRegionsChannel.setMessageHandler { message, reply in
-        let args = message as! [Any?]
-        let regionsArg = args[0] as! [NativeRegion]
-        Task { @MainActor in
-          do {
-            try await api.watchRegions(regions: regionsArg)
-            reply(wrapResult(nil))
-          } catch {
-            reply(wrapError(error))
-          }
-        }
-      }
-    } else {
-      watchRegionsChannel.setMessageHandler(nil)
     }
   }
 }

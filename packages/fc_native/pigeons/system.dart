@@ -121,14 +121,33 @@ class NativeResources {
     required this.totalStorage,
     required this.freeStorage,
     required this.uptimeSeconds,
+    required this.isMemoryLow,
+    required this.lowMemoryLimit,
+    required this.isDozing,
   });
 
   /// Bytes, like the three below.
   int totalMemory;
   int availableMemory;
+
+  /// Apple allows to show the storage to the user and to decide by it, not to
+  /// send it off the phone. On iOS it must not reach a remote model.
   int totalStorage;
   int freeStorage;
+
+  /// Of the phone on Android, of this process on iOS.
   int uptimeSeconds;
+
+  /// Whether the system is about to end apps. Always false on iOS, which only
+  /// tells the app when to give some back.
+  bool isMemoryLow;
+
+  /// Below this many free bytes it does so. Null on iOS.
+  int? lowMemoryLimit;
+
+  /// Whether the phone lies around unused and Android holds back the network and
+  /// the alarms of apps. Always false on iOS.
+  bool isDozing;
 }
 
 enum NativeLeaseKind { turn, toolProcess, transfer }
@@ -141,6 +160,7 @@ class NativeLease {
     required this.limitSeconds,
     required this.title,
     required this.subtitle,
+    required this.isUserStarted,
   });
 
   String id;
@@ -152,6 +172,11 @@ class NativeLease {
   /// Shown by iOS while it lets us finish in the background.
   String title;
   String subtitle;
+
+  /// Whether the user asked for this work with a tap just now. Only then may
+  /// iOS 26 and later keep it running after the user left the app. Ignored on
+  /// Android.
+  bool isUserStarted;
 }
 
 /// Why the process is running or was woken.
@@ -189,14 +214,12 @@ class NativeBackgroundLimits {
   NativeBackgroundLimits({
     required this.isExemptFromBatteryOptimization,
     required this.isBackgroundRestricted,
-    required this.canScheduleExactAlarms,
     required this.standbyBucket,
     required this.isBackgroundRefreshOn,
   });
 
   bool isExemptFromBatteryOptimization;
   bool isBackgroundRestricted;
-  bool canScheduleExactAlarms;
 
   /// `active`, `workingSet`, `frequent`, `rare` or `restricted`; null on iOS.
   String? standbyBucket;
@@ -224,9 +247,15 @@ enum NativeSettingsPage {
   app,
   notifications,
   battery,
-  exactAlarms,
   liveUpdates,
   localNetwork,
+
+  // Android only: those of the whole phone.
+  wifi,
+  bluetooth,
+  location,
+  display,
+  sound,
 }
 
 enum NativeLaunchKind { link, share, ask, talk, chat, inbox, routine }
@@ -276,14 +305,25 @@ class NativeShortcut {
     required this.label,
     required this.kind,
     required this.agentId,
-    required this.iconPng,
+    required this.orbColors,
   });
 
   String id;
   String label;
   NativeLaunchKind kind;
   String? agentId;
-  Uint8List? iconPng;
+
+  /// Those of the agent, see [NativeAgentEntry.orbColors]. Null shows a symbol for
+  /// [kind]. iOS always does: its menu takes no pictures.
+  List<int>? orbColors;
+}
+
+/// One color for light and one for dark surfaces, ARGB.
+class NativeTint {
+  NativeTint({required this.light, required this.dark});
+
+  int light;
+  int dark;
 }
 
 /// What the home screen widget shows.
@@ -296,6 +336,9 @@ class NativeWidgetState {
     required this.nextRoutineAtMillis,
     required this.askLabel,
     required this.talkLabel,
+    required this.orbColors,
+    required this.accent,
+    required this.attention,
   });
 
   String title;
@@ -307,7 +350,78 @@ class NativeWidgetState {
   int? nextRoutineAtMillis;
   String askLabel;
   String talkLabel;
+
+  /// Three ARGB colors of the agent that the buttons talk to.
+  List<int> orbColors;
+  NativeTint accent;
+
+  /// Used while something waits for an answer, and for nothing else.
+  NativeTint attention;
 }
+
+/// An agent the system may offer outside of the app: in the share sheet, in
+/// Siri and in Shortcuts.
+class NativeAgentEntry {
+  NativeAgentEntry({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.orbColors,
+  });
+
+  String id;
+  String name;
+
+  /// Where it runs, when there is more than one machine.
+  String? subtitle;
+
+  /// Three ARGB colors.
+  List<int> orbColors;
+}
+
+/// A routine that Siri and Shortcuts may run.
+class NativeRoutineEntry {
+  NativeRoutineEntry({
+    required this.id,
+    required this.name,
+    required this.agentId,
+  });
+
+  String id;
+  String name;
+  String? agentId;
+}
+
+enum NativeRequestKind { ask, runRoutine }
+
+/// Something the system asks for while it waits for the result, such as a
+/// question to Siri.
+class NativeRequest {
+  NativeRequest({
+    required this.id,
+    required this.kind,
+    required this.agentId,
+    required this.routineId,
+    required this.text,
+    required this.secondsLeft,
+  });
+
+  String id;
+  NativeRequestKind kind;
+
+  /// Null for the agent used last.
+  String? agentId;
+  String? routineId;
+
+  /// The question. Empty for a routine.
+  String text;
+
+  /// When the system stops waiting. The work may go on after that.
+  int secondsLeft;
+}
+
+/// What became of a [NativeRequest] by the time it is answered.
+enum NativeRequestOutcome { done, continues, failed }
 
 /// A service announced on the local network with Bonjour.
 class NativePeer {
@@ -324,25 +438,6 @@ class NativePeer {
   String host;
   int port;
   Map<String, String> txt;
-}
-
-/// A place the system watches for us, without the app running.
-class NativeRegion {
-  NativeRegion({
-    required this.id,
-    required this.latitude,
-    required this.longitude,
-    required this.radiusMeters,
-    required this.onEnter,
-    required this.onExit,
-  });
-
-  String id;
-  double latitude;
-  double longitude;
-  double radiusMeters;
-  bool onEnter;
-  bool onExit;
 }
 
 @HostApi()
@@ -371,8 +466,10 @@ abstract class SystemHostApi {
 
   void releaseLease(String leaseId);
 
-  /// Asks to be woken once; replaces the previous request, null cancels it.
-  void scheduleWake(int? atMillis, bool exact);
+  /// Asks to be woken once; replaces the previous request, null cancels it. The
+  /// system decides about the moment: some minutes late on Android, more in Doze,
+  /// and on iOS hours or not at all.
+  void scheduleWake(int? atMillis);
 
   @async
   void startService(NativeServiceNotice notice);
@@ -387,15 +484,18 @@ abstract class SystemHostApi {
 
   NativeBackgroundLimits backgroundLimits();
 
-  List<NativeExit> recentExits(int limit);
+  /// How the process before this one ended. Null on iOS and before Android 11, which
+  /// do not tell, and after an installation.
+  NativeExit? lastExit();
 
+  /// Fails with `unsupported` where the system has no such page.
   void openSettings(NativeSettingsPage page);
 
-  /// Opens [url] in the browser sheet of the system, which shares the sign-ins
-  /// of the browser. Completes with the address that starts with
-  /// [callbackScheme], or null when the user closed the sheet.
+  /// Copies the pictures and files on the clipboard to [directory] and leaves
+  /// text out. iOS asks the user when another app has put them there. Fails with
+  /// `background` while the app is not on the screen.
   @async
-  String? authenticate(String url, String callbackScheme);
+  List<NativeFile> clipboardFiles(String directory);
 
   /// Keeps the screen on during a voice conversation or while a code is shown.
   void setKeepAwake(bool on);
@@ -408,6 +508,17 @@ abstract class SystemHostApi {
 
   void updateWidget(NativeWidgetState state);
 
+  /// Replaces what the share sheet, Siri and Shortcuts can offer; the first
+  /// agent is the default. iOS only, Android takes agents from [setShortcuts].
+  void setDirectory(
+    List<NativeAgentEntry> agents,
+    List<NativeRoutineEntry> routines,
+  );
+
+  /// Answers a [Requested] with a text the system shows or reads aloud. Ignored
+  /// when the system stopped waiting.
+  void answerRequest(String id, NativeRequestOutcome outcome, String text);
+
   /// Reports peers of [type], such as `_openclaw-gw._tcp`, as events.
   void startDiscovery(String type);
 
@@ -417,11 +528,6 @@ abstract class SystemHostApi {
   void announce(String type, String name, int port, Map<String, String> txt);
 
   void stopAnnouncing();
-
-  /// Replaces the watched places. Fails with `permission` without the
-  /// permission to use the location in the background.
-  @async
-  void watchRegions(List<NativeRegion> regions);
 }
 
 sealed class SystemEvent {}
@@ -463,6 +569,13 @@ class Launched extends SystemEvent {
   NativeLaunch launch;
 }
 
+/// Must be answered with [SystemHostApi.answerRequest]. iOS only.
+class Requested extends SystemEvent {
+  Requested(this.request);
+
+  NativeRequest request;
+}
+
 /// The system is short of memory; caches should go.
 class MemoryLow extends SystemEvent {
   MemoryLow(this.isCritical);
@@ -483,9 +596,10 @@ class PeerLost extends SystemEvent {
   String type;
 }
 
-class RegionCrossed extends SystemEvent {
-  RegionCrossed(this.regionId, this.isInside);
+/// The user does not let the app use the local network, so nothing of [type] can
+/// be found. The settings page of the app has the switch.
+class DiscoveryDenied extends SystemEvent {
+  DiscoveryDenied(this.type);
 
-  String regionId;
-  bool isInside;
+  String type;
 }

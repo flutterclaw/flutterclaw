@@ -732,6 +732,10 @@ class _PigeonCodec extends StandardMessageCodec {
   }
 }
 
+/// `expectedPackage` is the app that the agent has looked at. Nothing is touched, and
+/// the call fails with `notFound`, when another one is in front by now, such as a
+/// question for a permission.
+///
 /// Every action fails with `locked` while the phone is locked, with `protected`
 /// on screens we never touch (password managers, payment, system permission
 /// dialogs, our own approvals), and with `stopped` after the user pressed Stop.
@@ -840,7 +844,7 @@ class ScreenHostApi {
     return pigeonVar_replyValue! as Uint8List;
   }
 
-  Future<void> tapElement(int id) async {
+  Future<void> tapElement(int id, String expectedPackage) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.tapElement$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -849,7 +853,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id],
+      <Object?>[id, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -859,7 +863,7 @@ class ScreenHostApi {
     );
   }
 
-  Future<void> tap(int x, int y, int holdMillis) async {
+  Future<void> tap(int x, int y, int holdMillis, String expectedPackage) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.tap$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -868,7 +872,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[x, y, holdMillis],
+      <Object?>[x, y, holdMillis, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -878,7 +882,14 @@ class ScreenHostApi {
     );
   }
 
-  Future<void> swipe(int fromX, int fromY, int toX, int toY, int millis) async {
+  Future<void> swipe(
+    int fromX,
+    int fromY,
+    int toX,
+    int toY,
+    int millis,
+    String expectedPackage,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.swipe$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -887,7 +898,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[fromX, fromY, toX, toY, millis],
+      <Object?>[fromX, fromY, toX, toY, millis, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -897,7 +908,7 @@ class ScreenHostApi {
     );
   }
 
-  Future<void> setText(int id, String text) async {
+  Future<void> setText(int id, String text, String expectedPackage) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.setText$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -906,7 +917,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id, text],
+      <Object?>[id, text, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -916,7 +927,8 @@ class ScreenHostApi {
     );
   }
 
-  Future<void> press(ScreenKey key) async {
+  /// Only `enter` needs [expectedPackage]. The others lead away from any app.
+  Future<void> press(ScreenKey key, String? expectedPackage) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.press$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -925,7 +937,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[key],
+      <Object?>[key, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -935,6 +947,8 @@ class ScreenHostApi {
     );
   }
 
+  /// While the bar is shown, it completes when the app is on the screen.
+  /// Otherwise this app has to be there, or it fails with `background`.
   Future<void> openApp(String packageName) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.openApp$pigeonVar_messageChannelSuffix';

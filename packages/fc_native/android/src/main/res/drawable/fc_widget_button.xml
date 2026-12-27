@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/fc_widget_pressed">
+    <item>
+        <shape>
+            <solid android:color="@color/fc_widget_button" />
+            <corners android:radius="@dimen/fc_widget_inner_radius" />
+        </shape>
+    </item>
+</ripple>

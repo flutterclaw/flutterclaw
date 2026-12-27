@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fc_shortcut_background">#FF2B2145</color>
+    <color name="fc_shortcut_glyph">#FFCFC0FF</color>
+    <color name="fc_widget_surface">#FF1D1B24</color>
+    <color name="fc_widget_button">#FF302D3A</color>
+    <color name="fc_widget_pressed">#33FFFFFF</color>
+    <color name="fc_widget_text">#FFE9E5F2</color>
+    <color name="fc_widget_text_quiet">#FFC2BDCC</color>
+</resources>

@@ -1,6 +1,24 @@
 import Flutter
-import UIKit
 
+/// Connects one engine to `FcNative`.
 public final class FcNativePlugin: NSObject, FlutterPlugin {
-  public static func register(with registrar: FlutterPluginRegistrar) {}
+  public static func register(with registrar: FlutterPluginRegistrar) {
+    let plugin = FcNativePlugin()
+    // Published, because the engine only tells published plugins that it ends.
+    registrar.publish(plugin)
+    let messenger = registrar.messenger()
+    nonisolated(unsafe) let main = messenger
+    MainActor.assumeIsolated {
+      let native = FcNative.shared
+      SystemHostApiSetup.setUp(binaryMessenger: main, api: SystemApi(native))
+      NoticesHostApiSetup.setUp(binaryMessenger: main, api: NoticesApi(native))
+      DeviceHostApiSetup.setUp(binaryMessenger: main, api: DeviceApi())
+      PapersHostApiSetup.setUp(binaryMessenger: main, api: PapersApi(native.papers))
+      native.didStartDart(plugin)
+    }
+  }
+
+  public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+    onMain { FcNative.shared.didStopDart(self) }
+  }
 }

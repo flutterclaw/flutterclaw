@@ -38,13 +38,17 @@ class NoticeAgent {
   NoticeAgent({
     required this.id,
     required this.name,
-    required this.avatarPng,
+    required this.orbColors,
     required this.color,
   });
 
   String id;
   String name;
-  Uint8List? avatarPng;
+
+  /// Three ARGB colors: the light side of its orb, the middle and the shadow side.
+  /// The phone draws the orb itself, because Dart must not paint in the background.
+  /// Null for an agent whose look is not known.
+  List<int>? orbColors;
 
   /// ARGB.
   int color;
@@ -116,6 +120,14 @@ enum NoticePermission { granted, denied, notDetermined }
 
 enum RunPhase { working, needsYou, done, failed }
 
+/// One color for light and one for dark surfaces, ARGB.
+class NoticeTint {
+  NoticeTint({required this.light, required this.dark});
+
+  int light;
+  int dark;
+}
+
 /// A task of an agent as the lock screen shows it: a Live Activity on iOS, a
 /// Live Update on Android.
 class RunSpec {
@@ -131,6 +143,7 @@ class RunSpec {
     required this.stepsTotal,
     required this.buttons,
     required this.payload,
+    required this.tint,
   });
 
   String id;
@@ -152,12 +165,20 @@ class RunSpec {
   int? stepsTotal;
   List<NoticeButton> buttons;
   String payload;
+
+  /// For the word and the symbol of [phase]: the color of the agent while it
+  /// works, amber when it needs the user, green when done, red when it failed.
+  NoticeTint tint;
 }
 
 @HostApi()
 abstract class NoticesHostApi {
   /// Events that happen before Dart listens are kept and delivered first.
   Stream<NoticeEvent> events();
+
+  /// The press with this [receipt] is dealt with. Until then it stays on disk and is
+  /// given to whoever listens next, because the system can end the app at any moment.
+  void confirm(String receipt);
 
   void setTopics(List<NoticeTopicText> texts);
 
@@ -175,6 +196,7 @@ abstract class NoticesHostApi {
 
   void dismiss(String id);
 
+  /// Removes all notices of one chat, also those that an earlier process showed.
   void dismissThread(String threadId);
 
   void setBadge(int count);
@@ -203,8 +225,13 @@ class NoticeOpened extends NoticeEvent {
 }
 
 class NoticePressed extends NoticeEvent {
-  NoticePressed(this.id, this.buttonId, this.text, this.payload);
+  NoticePressed(this.receipt, this.id, this.buttonId, this.text, this.payload);
 
+  /// Names this one press. The same can arrive several times until
+  /// [NoticesHostApi.confirm].
+  String receipt;
+
+  /// Of the notice or the run.
   String id;
   String buttonId;
 

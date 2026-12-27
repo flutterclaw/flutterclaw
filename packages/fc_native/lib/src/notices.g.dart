@@ -374,7 +374,7 @@ class NoticeAgent {
   NoticeAgent({
     required this.id,
     required this.name,
-    this.avatarPng,
+    this.orbColors,
     required this.color,
   });
 
@@ -382,13 +382,16 @@ class NoticeAgent {
 
   String name;
 
-  Uint8List? avatarPng;
+  /// Three ARGB colors: the light side of its orb, the middle and the shadow side.
+  /// The phone draws the orb itself, because Dart must not paint in the background.
+  /// Null for an agent whose look is not known.
+  List<int>? orbColors;
 
   /// ARGB.
   int color;
 
   List<Object?> _toList() {
-    return <Object?>[id, name, avatarPng, color];
+    return <Object?>[id, name, orbColors, color];
   }
 
   Object encode() {
@@ -400,7 +403,7 @@ class NoticeAgent {
     return NoticeAgent(
       id: result[0]! as String,
       name: result[1]! as String,
-      avatarPng: result[2] as Uint8List?,
+      orbColors: (result[2] as List<Object?>?)?.cast<int>(),
       color: result[3]! as int,
     );
   }
@@ -416,7 +419,7 @@ class NoticeAgent {
     }
     return _deepEquals(id, other.id) &&
         _deepEquals(name, other.name) &&
-        _deepEquals(avatarPng, other.avatarPng) &&
+        _deepEquals(orbColors, other.orbColors) &&
         _deepEquals(color, other.color);
   }
 
@@ -426,7 +429,7 @@ class NoticeAgent {
 
   @override
   String toString() {
-    return 'NoticeAgent(id: $id, name: $name, avatarPng: $avatarPng, color: $color)';
+    return 'NoticeAgent(id: $id, name: $name, orbColors: $orbColors, color: $color)';
   }
 }
 
@@ -615,6 +618,49 @@ class NoticeSpec {
   }
 }
 
+/// One color for light and one for dark surfaces, ARGB.
+class NoticeTint {
+  NoticeTint({required this.light, required this.dark});
+
+  int light;
+
+  int dark;
+
+  List<Object?> _toList() {
+    return <Object?>[light, dark];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NoticeTint decode(Object result) {
+    result as List<Object?>;
+    return NoticeTint(light: result[0]! as int, dark: result[1]! as int);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NoticeTint || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(light, other.light) && _deepEquals(dark, other.dark);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NoticeTint(light: $light, dark: $dark)';
+  }
+}
+
 /// A task of an agent as the lock screen shows it: a Live Activity on iOS, a
 /// Live Update on Android.
 class RunSpec {
@@ -630,6 +676,7 @@ class RunSpec {
     this.stepsTotal,
     required this.buttons,
     required this.payload,
+    required this.tint,
   });
 
   String id;
@@ -658,6 +705,10 @@ class RunSpec {
 
   String payload;
 
+  /// For the word and the symbol of [phase]: the color of the agent while it
+  /// works, amber when it needs the user, green when done, red when it failed.
+  NoticeTint tint;
+
   List<Object?> _toList() {
     return <Object?>[
       id,
@@ -671,6 +722,7 @@ class RunSpec {
       stepsTotal,
       buttons,
       payload,
+      tint,
     ];
   }
 
@@ -692,6 +744,7 @@ class RunSpec {
       stepsTotal: result[8] as int?,
       buttons: (result[9]! as List<Object?>).cast<NoticeButton>(),
       payload: result[10]! as String,
+      tint: result[11]! as NoticeTint,
     );
   }
 
@@ -714,7 +767,8 @@ class RunSpec {
         _deepEquals(stepsDone, other.stepsDone) &&
         _deepEquals(stepsTotal, other.stepsTotal) &&
         _deepEquals(buttons, other.buttons) &&
-        _deepEquals(payload, other.payload);
+        _deepEquals(payload, other.payload) &&
+        _deepEquals(tint, other.tint);
   }
 
   @override
@@ -723,7 +777,7 @@ class RunSpec {
 
   @override
   String toString() {
-    return 'RunSpec(id: $id, agent: $agent, orbColors: $orbColors, title: $title, step: $step, phase: $phase, startedAtMillis: $startedAtMillis, stepsDone: $stepsDone, stepsTotal: $stepsTotal, buttons: $buttons, payload: $payload)';
+    return 'RunSpec(id: $id, agent: $agent, orbColors: $orbColors, title: $title, step: $step, phase: $phase, startedAtMillis: $startedAtMillis, stepsDone: $stepsDone, stepsTotal: $stepsTotal, buttons: $buttons, payload: $payload, tint: $tint)';
   }
 }
 
@@ -776,12 +830,18 @@ class NoticeOpened extends NoticeEvent {
 
 class NoticePressed extends NoticeEvent {
   NoticePressed({
+    required this.receipt,
     required this.id,
     required this.buttonId,
     this.text,
     required this.payload,
   });
 
+  /// Names this one press. The same can arrive several times until
+  /// [NoticesHostApi.confirm].
+  String receipt;
+
+  /// Of the notice or the run.
   String id;
 
   String buttonId;
@@ -792,7 +852,7 @@ class NoticePressed extends NoticeEvent {
   String payload;
 
   List<Object?> _toList() {
-    return <Object?>[id, buttonId, text, payload];
+    return <Object?>[receipt, id, buttonId, text, payload];
   }
 
   Object encode() {
@@ -802,10 +862,11 @@ class NoticePressed extends NoticeEvent {
   static NoticePressed decode(Object result) {
     result as List<Object?>;
     return NoticePressed(
-      id: result[0]! as String,
-      buttonId: result[1]! as String,
-      text: result[2] as String?,
-      payload: result[3]! as String,
+      receipt: result[0]! as String,
+      id: result[1]! as String,
+      buttonId: result[2]! as String,
+      text: result[3] as String?,
+      payload: result[4]! as String,
     );
   }
 
@@ -818,7 +879,8 @@ class NoticePressed extends NoticeEvent {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) &&
+    return _deepEquals(receipt, other.receipt) &&
+        _deepEquals(id, other.id) &&
         _deepEquals(buttonId, other.buttonId) &&
         _deepEquals(text, other.text) &&
         _deepEquals(payload, other.payload);
@@ -830,7 +892,7 @@ class NoticePressed extends NoticeEvent {
 
   @override
   String toString() {
-    return 'NoticePressed(id: $id, buttonId: $buttonId, text: $text, payload: $payload)';
+    return 'NoticePressed(receipt: $receipt, id: $id, buttonId: $buttonId, text: $text, payload: $payload)';
   }
 }
 
@@ -903,17 +965,20 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NoticeSpec) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is RunSpec) {
+    } else if (value is NoticeTint) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is NoticeOpened) {
+    } else if (value is RunSpec) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is NoticePressed) {
+    } else if (value is NoticeOpened) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is RunHidden) {
+    } else if (value is NoticePressed) {
       buffer.putUint8(139);
+      writeValue(buffer, value.encode());
+    } else if (value is RunHidden) {
+      buffer.putUint8(140);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -941,12 +1006,14 @@ class _PigeonCodec extends StandardMessageCodec {
       case 135:
         return NoticeSpec.decode(readValue(buffer)!);
       case 136:
-        return RunSpec.decode(readValue(buffer)!);
+        return NoticeTint.decode(readValue(buffer)!);
       case 137:
-        return NoticeOpened.decode(readValue(buffer)!);
+        return RunSpec.decode(readValue(buffer)!);
       case 138:
-        return NoticePressed.decode(readValue(buffer)!);
+        return NoticeOpened.decode(readValue(buffer)!);
       case 139:
+        return NoticePressed.decode(readValue(buffer)!);
+      case 140:
         return RunHidden.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -981,6 +1048,27 @@ class NoticesHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
       decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as NoticeEvent,
+    );
+  }
+
+  /// The press with this [receipt] is dealt with. Until then it stays on disk and is
+  /// given to whoever listens next, because the system can end the app at any moment.
+  Future<void> confirm(String receipt) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.NoticesHostApi.confirm$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[receipt],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
     );
   }
 
@@ -1098,6 +1186,7 @@ class NoticesHostApi {
     );
   }
 
+  /// Removes all notices of one chat, also those that an earlier process showed.
   Future<void> dismissThread(String threadId) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.NoticesHostApi.dismissThread$pigeonVar_messageChannelSuffix';

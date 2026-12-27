@@ -792,6 +792,10 @@ private open class ScreenPigeonCodec : StandardMessageCodec() {
 
 
 /**
+ * `expectedPackage` is the app that the agent has looked at. Nothing is touched, and
+ * the call fails with `notFound`, when another one is in front by now, such as a
+ * question for a permission.
+ *
  * Every action fails with `locked` while the phone is locked, with `protected`
  * on screens we never touch (password managers, payment, system permission
  * dialogs, our own approvals), and with `stopped` after the user pressed Stop.
@@ -805,11 +809,16 @@ interface ScreenHostApi {
   suspend fun snapshot(maxElements: Long): ScreenSnapshot
   /** A JPEG whose longer side has at most [maxSide] pixels. */
   suspend fun screenshot(maxSide: Long, quality: Long): ByteArray
-  suspend fun tapElement(id: Long)
-  suspend fun tap(x: Long, y: Long, holdMillis: Long)
-  suspend fun swipe(fromX: Long, fromY: Long, toX: Long, toY: Long, millis: Long)
-  suspend fun setText(id: Long, text: String)
-  suspend fun press(key: ScreenKey)
+  suspend fun tapElement(id: Long, expectedPackage: String)
+  suspend fun tap(x: Long, y: Long, holdMillis: Long, expectedPackage: String)
+  suspend fun swipe(fromX: Long, fromY: Long, toX: Long, toY: Long, millis: Long, expectedPackage: String)
+  suspend fun setText(id: Long, text: String, expectedPackage: String)
+  /** Only `enter` needs [expectedPackage]. The others lead away from any app. */
+  suspend fun press(key: ScreenKey, expectedPackage: String?)
+  /**
+   * While the bar is shown, it completes when the app is on the screen.
+   * Otherwise this app has to be there, or it fails with `background`.
+   */
   suspend fun openApp(packageName: String)
   suspend fun apps(): List<ScreenApp>
   /**
@@ -915,9 +924,10 @@ interface ScreenHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val idArg = args[0] as Long
+            val expectedPackageArg = args[1] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.tapElement(idArg)
+                api.tapElement(idArg, expectedPackageArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
@@ -937,9 +947,10 @@ interface ScreenHostApi {
             val xArg = args[0] as Long
             val yArg = args[1] as Long
             val holdMillisArg = args[2] as Long
+            val expectedPackageArg = args[3] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.tap(xArg, yArg, holdMillisArg)
+                api.tap(xArg, yArg, holdMillisArg, expectedPackageArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
@@ -961,9 +972,10 @@ interface ScreenHostApi {
             val toXArg = args[2] as Long
             val toYArg = args[3] as Long
             val millisArg = args[4] as Long
+            val expectedPackageArg = args[5] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.swipe(fromXArg, fromYArg, toXArg, toYArg, millisArg)
+                api.swipe(fromXArg, fromYArg, toXArg, toYArg, millisArg, expectedPackageArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
@@ -982,9 +994,10 @@ interface ScreenHostApi {
             val args = message as List<Any?>
             val idArg = args[0] as Long
             val textArg = args[1] as String
+            val expectedPackageArg = args[2] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.setText(idArg, textArg)
+                api.setText(idArg, textArg, expectedPackageArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
@@ -1002,9 +1015,10 @@ interface ScreenHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val keyArg = args[0] as ScreenKey
+            val expectedPackageArg = args[1] as String?
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.press(keyArg)
+                api.press(keyArg, expectedPackageArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)

@@ -132,23 +132,9 @@ abstract class SandboxHostApi {
 
   void cancel(String commandId);
 
-  /// Ends everything that still runs in the background.
-  void stopBackgroundJobs();
-
-  /// Opens an interactive shell. Its output comes as events.
-  @async
-  void openTerminal(
-    String id,
-    int columns,
-    int rows,
-    List<SandboxMount> mounts,
-  );
-
-  void writeTerminal(String id, Uint8List bytes);
-
-  void resizeTerminal(String id, int columns, int rows);
-
-  void closeTerminal(String id);
+  /// Ends every command that can see [hostPath], also what it left running in the
+  /// background. Does nothing for a directory that no command uses.
+  void stopCommandsIn(String hostPath);
 }
 
 sealed class SandboxEvent {}
@@ -171,14 +157,7 @@ class SandboxChanged extends SandboxEvent {
 class SandboxOutput extends SandboxEvent {
   SandboxOutput(this.id, this.bytes);
 
-  /// Of the command or the terminal.
+  /// Of the command.
   String id;
   Uint8List bytes;
-}
-
-class SandboxTerminalClosed extends SandboxEvent {
-  SandboxTerminalClosed(this.id, this.exitCode);
-
-  String id;
-  int exitCode;
 }

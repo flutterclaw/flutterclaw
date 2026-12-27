@@ -97,6 +97,10 @@ class ScreenApp {
   String name;
 }
 
+/// `expectedPackage` is the app that the agent has looked at. Nothing is touched, and
+/// the call fails with `notFound`, when another one is in front by now, such as a
+/// question for a permission.
+///
 /// Every action fails with `locked` while the phone is locked, with `protected`
 /// on screens we never touch (password managers, payment, system permission
 /// dialogs, our own approvals), and with `stopped` after the user pressed Stop.
@@ -116,20 +120,30 @@ abstract class ScreenHostApi {
   Uint8List screenshot(int maxSide, int quality);
 
   @async
-  void tapElement(int id);
+  void tapElement(int id, String expectedPackage);
 
   @async
-  void tap(int x, int y, int holdMillis);
+  void tap(int x, int y, int holdMillis, String expectedPackage);
 
   @async
-  void swipe(int fromX, int fromY, int toX, int toY, int millis);
+  void swipe(
+    int fromX,
+    int fromY,
+    int toX,
+    int toY,
+    int millis,
+    String expectedPackage,
+  );
 
   @async
-  void setText(int id, String text);
+  void setText(int id, String text, String expectedPackage);
 
+  /// Only `enter` needs [expectedPackage]. The others lead away from any app.
   @async
-  void press(ScreenKey key);
+  void press(ScreenKey key, String? expectedPackage);
 
+  /// While the bar is shown, it completes when the app is on the screen.
+  /// Otherwise this app has to be there, or it fails with `background`.
   @async
   void openApp(String packageName);
 

@@ -1,0 +1,69 @@
+package ai.flutterclaw.fc_native.engine
+
+import ai.flutterclaw.fc_native.PhoneTest
+import android.content.Intent
+import android.net.Uri
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import org.junit.Test
+import org.robolectric.Shadows.shadowOf
+
+class ShareReaderTest : PhoneTest() {
+    private val shares = File(application.cacheDir, "shares")
+    private val reader = ShareReader(application, shares)
+
+    private fun offer(address: String, content: InputStream): Uri {
+        val uri = Uri.parse(address)
+        shadowOf(application.contentResolver).registerInputStream(uri, content)
+        return uri
+    }
+
+    private fun send(uri: Uri) = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+
+    @Test
+    fun `a file is copied, because the right to read it ends`() {
+        val uri = offer("content://gallery/1", ByteArrayInputStream("hello".toByteArray()))
+        val launch = assertNotNull(reader.read(send(uri), "lola"))
+        val file = launch.files.single()
+        assertEquals("hello", File(file.path).readText())
+        assertEquals(5, file.size)
+        assertEquals("text/plain", file.mimeType)
+        assertEquals("lola", launch.agentId)
+        assertTrue(File(file.path).startsWith(shares))
+    }
+
+    @Test
+    fun `our own files cannot be smuggled in`() {
+        val database = File(application.filesDir, "state.db").apply { writeText("secret") }
+        assertNull(reader.read(send(Uri.fromFile(database)), null))
+        val own = offer("content://${application.packageName}.files/state.db", ByteArrayInputStream(ByteArray(3)))
+        assertNull(reader.read(send(own), null))
+    }
+
+    @Test
+    fun `half a file is thrown away, the text stays`() {
+        val broken = object : InputStream() {
+            override fun read(): Int = throw IOException("gone")
+        }
+        val intent = send(offer("content://gallery/2", broken)).putExtra(Intent.EXTRA_TEXT, "Look")
+        val launch = assertNotNull(reader.read(intent, null))
+        assertEquals("Look", launch.text)
+        assertTrue(launch.files.isEmpty())
+        assertFalse(shares.walk().any { it.isFile })
+    }
+
+    @Test
+    fun `an address is recognized, a sentence with one is text`() {
+        fun uriOf(text: String) =
+            reader.read(Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, text), null)?.uri
+        assertEquals("https://example.com/a", uriOf(" https://example.com/a "))
+        assertNull(uriOf("See https://example.com/a"))
+    }
+}

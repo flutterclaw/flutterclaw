@@ -97,7 +97,8 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-enum DevicePermission { granted, denied, notDetermined, unsupported }
+/// `limited` is for photos of which the user has chosen some.
+enum DevicePermission { granted, limited, denied, notDetermined, unsupported }
 
 enum MotionKind { walking, running, cycling, driving, still }
 
@@ -944,6 +945,27 @@ class DeviceHostApi {
     return (pigeonVar_replyValue! as List<Object?>).cast<Reminder>();
   }
 
+  /// Null when it is gone.
+  Future<Reminder?> reminder(String id) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.reminder$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as Reminder?;
+  }
+
   /// Creates or changes a reminder and returns how it was stored.
   Future<Reminder> saveReminder(Reminder reminder) async {
     final pigeonVar_channelName =
@@ -1002,8 +1024,6 @@ class DeviceHostApi {
     return pigeonVar_replyValue! as DevicePermission;
   }
 
-  /// iOS and Android may give access to some photos only, which counts as
-  /// granted.
   Future<DevicePermission> requestPhotos() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.DeviceHostApi.requestPhotos$pigeonVar_messageChannelSuffix';
@@ -1022,10 +1042,10 @@ class DeviceHostApi {
     return pigeonVar_replyValue! as DevicePermission;
   }
 
-  /// The newest photos first, scaled down to [maxWidth].
+  /// The newest photos first. Their longer side has [maxSize] pixels at most.
   Future<List<PhotoData>> latestPhotos(
     int limit,
-    int maxWidth,
+    int maxSize,
     int quality,
   ) async {
     final pigeonVar_channelName =
@@ -1036,7 +1056,7 @@ class DeviceHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[limit, maxWidth, quality],
+      <Object?>[limit, maxSize, quality],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1140,6 +1160,48 @@ class DeviceHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[key],
     );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Between 0 and 1, for music and videos, after setting it to [level] unless
+  /// that is null. Null on iOS, which keeps it to the user, and on phones with a
+  /// fixed volume.
+  Future<double?> volume(double? level) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.volume$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[level],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as double?;
+  }
+
+  /// Also while the app is not on screen. The settings of the user for
+  /// notifications decide whether it can be felt.
+  Future<void> vibrate() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.vibrate$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,

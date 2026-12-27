@@ -1,0 +1,171 @@
+package ai.flutterclaw.fc_native.service
+
+import ai.flutterclaw.fc_native.NativeError
+import ai.flutterclaw.fc_native.NativeServiceNotice
+import ai.flutterclaw.fc_native.NativeServiceStop
+import ai.flutterclaw.fc_native.ServiceStopped
+import ai.flutterclaw.fc_native.SystemEvent
+import ai.flutterclaw.fc_native.core.EventOutbox
+import ai.flutterclaw.fc_native.core.Failures
+import ai.flutterclaw.fc_native.engine.FcEngine
+import ai.flutterclaw.fc_native.engine.UiState
+import android.Manifest.permission.RECORD_AUDIO
+import android.annotation.SuppressLint
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+import android.os.Build
+import android.util.Log
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** Starts and stops [FcService] and knows whether it runs. Main thread only. */
+internal class ServiceController(
+    private val context: Context,
+    private val notice: ServiceNotice,
+    private val engine: FcEngine,
+    private val ui: UiState,
+    private val events: EventOutbox<SystemEvent>,
+) {
+    private var service: Service? = null
+        set(value) {
+            field = value
+            notice.isShown = value != null
+        }
+    private var starting: CompletableDeferred<NativeError?>? = null
+
+    /** Somebody changed their mind before Android had started it. */
+    private var isStopWanted = false
+
+    val isRunning get() = service != null
+
+    /** Returns when the notification is there, and fails when Android does not allow it now. */
+    suspend fun start(next: NativeServiceNotice) {
+        if (next.usesMicrophone) checkMicrophone()
+        notice.current = next
+        service?.let { running ->
+            // The type can only change by going to the foreground again.
+            goToForeground(running)?.let { throw it }
+            return
+        }
+        val started = requestStart()
+        val failure = withTimeoutOrNull(START_TIMEOUT_MILLIS) { started.await() to true }
+            ?: throw Failures.failed("The service did not start in time")
+        failure.first?.let { throw it }
+    }
+
+    /** From a boot, an update or the charger. False when Android does not allow it. */
+    fun startFromBackground(): Boolean {
+        if (isRunning) return true
+        return requestStart().let { !it.isCompleted }
+    }
+
+    private fun requestStart(): CompletableDeferred<NativeError?> {
+        starting?.takeIf { it.isActive }?.let { return it }
+        val result = CompletableDeferred<NativeError?>()
+        starting = result
+        isStopWanted = false
+        try {
+            ContextCompat.startForegroundService(context, Intent(context, FcService::class.java))
+        } catch (error: IllegalStateException) {
+            result.complete(refused(error))
+        } catch (error: SecurityException) {
+            result.complete(refused(error))
+        }
+        return result
+    }
+
+    fun update(next: NativeServiceNotice) {
+        val hadMicrophone = notice.current.usesMicrophone
+        if (next.usesMicrophone && !hadMicrophone) checkMicrophone()
+        notice.current = next
+        val running = service ?: return
+        if (next.usesMicrophone != hadMicrophone) goToForeground(running)?.let { throw it } else notice.refresh()
+    }
+
+    fun stop() {
+        val running = service
+        if (running != null) stopped(running, NativeServiceStop.APP) else isStopWanted = starting?.isActive == true
+    }
+
+    /** Called by the service. False when it cannot stay. */
+    fun started(running: Service): Boolean {
+        // Even when it ends right away: Android insists on the notification once it was asked.
+        val failure = goToForeground(running)
+            ?: if (isStopWanted) NativeError("cancelled", "The service was stopped") else null
+        isStopWanted = false
+        starting?.complete(failure)
+        starting = null
+        if (failure != null) {
+            running.stopSelf()
+            return false
+        }
+        service = running
+        engine.start()
+        return true
+    }
+
+    /** Called by the service, or for it, when it must end. */
+    fun stopped(running: Service, by: NativeServiceStop) {
+        val wasRunning = service != null
+        service = null
+        ServiceCompat.stopForeground(running, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        running.stopSelf()
+        if (wasRunning) events.send(ServiceStopped(by))
+    }
+
+    fun destroyed(running: Service) {
+        if (service === running) {
+            service = null
+            events.send(ServiceStopped(NativeServiceStop.SYSTEM))
+        }
+    }
+
+    private fun goToForeground(running: Service): NativeError? {
+        val failure = show(running, notice.current.usesMicrophone)
+        if (failure == null || !notice.current.usesMicrophone) return failure
+        // The conversation cannot start, but what ran before goes on. A service that was asked
+        // to go to the foreground and does not is ended together with the app.
+        notice.current = notice.current.copy(usesMicrophone = false)
+        show(running, usesMicrophone = false)
+        return failure
+    }
+
+    @SuppressLint("InlinedApi") // ServiceCompat leaves the type out before Android 10.
+    private fun show(running: Service, usesMicrophone: Boolean): NativeError? {
+        var type = FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        if (usesMicrophone && Build.VERSION.SDK_INT >= 30) type = type or FOREGROUND_SERVICE_TYPE_MICROPHONE
+        return try {
+            ServiceCompat.startForeground(running, ServiceNotice.ID, notice.build(), type)
+            null
+        } catch (error: IllegalStateException) {
+            refused(error)
+        } catch (error: SecurityException) {
+            refused(error)
+        }
+    }
+
+    private fun checkMicrophone() {
+        if (ContextCompat.checkSelfPermission(context, RECORD_AUDIO) != PERMISSION_GRANTED) {
+            throw Failures.permission("The microphone is not allowed")
+        }
+        // Later it would start as well, but record silence.
+        if (!ui.isForeground) throw Failures.background("The microphone can only start while the app is on screen")
+    }
+
+    /** `ForegroundServiceStartNotAllowedException` is an IllegalStateException, on Android 12 and later. */
+    private fun refused(error: RuntimeException): NativeError {
+        Log.w("FcService", "Android does not let the service start", error)
+        return Failures.background(error.message ?: "Android does not let the service start now")
+    }
+
+    private companion object {
+        /** Android itself gives a service ten seconds to show its notification. */
+        const val START_TIMEOUT_MILLIS = 10_000L
+    }
+}

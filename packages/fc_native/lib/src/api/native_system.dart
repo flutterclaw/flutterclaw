@@ -1,0 +1,227 @@
+import '../system.g.dart';
+import 'native_exception.dart';
+import 'shared_events.dart';
+
+/// The phone itself: its state, staying awake and available, and what opens
+/// the app from outside.
+abstract interface class NativeSystem {
+  /// Broadcast. What happened before the first listener came is delivered to
+  /// it, so listen before anything else.
+  Stream<SystemEvent> get events;
+
+  Future<NativeInfo> info();
+
+  Future<NativeStatus> status();
+
+  Future<NativeResources> resources();
+
+  /// Whether a window exists. False when the service, an alarm or a button of a
+  /// notification started the process; [UiAttached] follows when the user opens
+  /// the app.
+  Future<bool> hasUi();
+
+  /// The purpose the app was opened with, once.
+  Future<NativeLaunch?> takeLaunch();
+
+  /// Keeps the phone awake for a piece of work. Renews a lease with the same
+  /// id. [LeaseExpired] follows when the time ran out.
+  Future<void> acquireLease(NativeLease lease);
+
+  Future<void> reportProgress(
+    String leaseId, {
+    required int done,
+    required int total,
+    String subtitle = '',
+  });
+
+  Future<void> releaseLease(String leaseId);
+
+  /// Asks to be woken once, instead of what was asked before. Null cancels it.
+  /// The system chooses the moment: some minutes late on Android, more while the
+  /// phone sleeps deeply, and on iOS whenever it likes.
+  Future<void> scheduleWake(DateTime? at);
+
+  /// Completes when the notification is visible. Fails with
+  /// [NativeErrorCode.background] when Android does not allow it now.
+  Future<void> startService(NativeServiceNotice notice);
+
+  Future<void> updateService(NativeServiceNotice notice);
+
+  Future<void> stopService();
+
+  Future<bool> isServiceRunning();
+
+  Future<void> setServiceTriggers(NativeServiceTriggers triggers);
+
+  Future<NativeBackgroundLimits> backgroundLimits();
+
+  /// How the process before this one ended. Null where the system does not tell:
+  /// on iOS, and before Android 11.
+  Future<NativeExit?> lastExit();
+
+  Future<void> openSettings(NativeSettingsPage page);
+
+  /// Copies the pictures and files on the clipboard to [directory] and leaves
+  /// text out. iOS asks the user when another app has put them there. Fails with
+  /// [NativeErrorCode.background] while the app is not on the screen.
+  Future<List<NativeFile>> clipboardFiles(String directory);
+
+  Future<void> setKeepAwake(bool on);
+
+  Future<void> setPrivateScreen(bool on);
+
+  Future<void> setShortcuts(List<NativeShortcut> shortcuts);
+
+  Future<void> updateWidget(NativeWidgetState state);
+
+  Future<void> setDirectory(
+    List<NativeAgentEntry> agents,
+    List<NativeRoutineEntry> routines,
+  );
+
+  Future<void> answerRequest(
+    String id,
+    NativeRequestOutcome outcome,
+    String text,
+  );
+
+  Future<void> startDiscovery(String type);
+
+  Future<void> stopDiscovery(String type);
+
+  Future<void> announce({
+    required String type,
+    required String name,
+    required int port,
+    Map<String, String> txt = const {},
+  });
+
+  Future<void> stopAnnouncing();
+}
+
+final class PlatformSystem implements NativeSystem {
+  PlatformSystem([SystemHostApi? api]) : _api = api ?? SystemHostApi();
+
+  final SystemHostApi _api;
+  late final _events = SharedEvents(_api.events);
+
+  @override
+  Stream<SystemEvent> get events => _events.stream;
+
+  @override
+  Future<NativeInfo> info() => calling(_api.info);
+
+  @override
+  Future<NativeStatus> status() => calling(_api.status);
+
+  @override
+  Future<NativeResources> resources() => calling(_api.resources);
+
+  @override
+  Future<bool> hasUi() => calling(_api.hasUi, absent: () => true);
+
+  @override
+  Future<NativeLaunch?> takeLaunch() =>
+      calling(_api.takeLaunch, absent: () => null);
+
+  @override
+  Future<void> acquireLease(NativeLease lease) =>
+      wishing(() => _api.acquireLease(lease));
+
+  @override
+  Future<void> reportProgress(
+    String leaseId, {
+    required int done,
+    required int total,
+    String subtitle = '',
+  }) => wishing(() => _api.reportProgress(leaseId, done, total, subtitle));
+
+  @override
+  Future<void> releaseLease(String leaseId) =>
+      wishing(() => _api.releaseLease(leaseId));
+
+  @override
+  Future<void> scheduleWake(DateTime? at) =>
+      wishing(() => _api.scheduleWake(at?.millisecondsSinceEpoch));
+
+  @override
+  Future<void> startService(NativeServiceNotice notice) =>
+      calling(() => _api.startService(notice));
+
+  @override
+  Future<void> updateService(NativeServiceNotice notice) =>
+      wishing(() => _api.updateService(notice));
+
+  @override
+  Future<void> stopService() => wishing(_api.stopService);
+
+  @override
+  Future<bool> isServiceRunning() =>
+      calling(_api.isServiceRunning, absent: () => false);
+
+  @override
+  Future<void> setServiceTriggers(NativeServiceTriggers triggers) =>
+      wishing(() => _api.setServiceTriggers(triggers));
+
+  @override
+  Future<NativeBackgroundLimits> backgroundLimits() =>
+      calling(_api.backgroundLimits);
+
+  @override
+  Future<NativeExit?> lastExit() => calling(_api.lastExit, absent: () => null);
+
+  @override
+  Future<void> openSettings(NativeSettingsPage page) =>
+      calling(() => _api.openSettings(page));
+
+  @override
+  Future<List<NativeFile>> clipboardFiles(String directory) =>
+      calling(() => _api.clipboardFiles(directory));
+
+  @override
+  Future<void> setKeepAwake(bool on) => wishing(() => _api.setKeepAwake(on));
+
+  @override
+  Future<void> setPrivateScreen(bool on) =>
+      wishing(() => _api.setPrivateScreen(on));
+
+  @override
+  Future<void> setShortcuts(List<NativeShortcut> shortcuts) =>
+      wishing(() => _api.setShortcuts(shortcuts));
+
+  @override
+  Future<void> updateWidget(NativeWidgetState state) =>
+      wishing(() => _api.updateWidget(state));
+
+  @override
+  Future<void> setDirectory(
+    List<NativeAgentEntry> agents,
+    List<NativeRoutineEntry> routines,
+  ) => wishing(() => _api.setDirectory(agents, routines));
+
+  @override
+  Future<void> answerRequest(
+    String id,
+    NativeRequestOutcome outcome,
+    String text,
+  ) => wishing(() => _api.answerRequest(id, outcome, text));
+
+  @override
+  Future<void> startDiscovery(String type) =>
+      wishing(() => _api.startDiscovery(type));
+
+  @override
+  Future<void> stopDiscovery(String type) =>
+      wishing(() => _api.stopDiscovery(type));
+
+  @override
+  Future<void> announce({
+    required String type,
+    required String name,
+    required int port,
+    Map<String, String> txt = const {},
+  }) => calling(() => _api.announce(type, name, port, txt));
+
+  @override
+  Future<void> stopAnnouncing() => wishing(_api.stopAnnouncing);
+}

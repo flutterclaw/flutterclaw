@@ -28,28 +28,44 @@ plugins {
 android {
     namespace = "ai.flutterclaw.fc_native"
     compileSdk = 37
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    sourceSets {
-        getByName("main") {
-            java.srcDirs("src/main/kotlin")
-        }
-        getByName("test") {
-            java.srcDirs("src/test/kotlin")
+    defaultConfig {
+        minSdk = 26
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
     }
 
-    defaultConfig {
-        minSdk = 26
+    // The helper that starts commands of the sandbox. The app leaves it out of builds without one.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    buildFeatures {
+        buildConfig = false
     }
 
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all { test ->
+                test.maxHeapSize = "1200m"
+                // Set by scripts/ci/sandbox-conformance.sh. Without them those tests are skipped.
+                for (name in listOf("fcproc.library", "fc.sandbox.directory", "fc.sandbox.proot")) {
+                    val value = providers.gradleProperty(name).orNull ?: continue
+                    test.systemProperty(name, value)
+                    test.outputs.upToDateWhen { false }
+                }
+            }
         }
     }
 }
@@ -61,7 +77,13 @@ kotlin {
 }
 
 dependencies {
+    implementation("androidx.activity:activity:1.13.1")
     implementation("androidx.core:core-ktx:1.20.0")
+    // FlutterFragmentActivity, which the plugins for health data and biometrics ask for.
+    implementation("androidx.fragment:fragment:1.9.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
+    testImplementation("androidx.test:core-ktx:1.7.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

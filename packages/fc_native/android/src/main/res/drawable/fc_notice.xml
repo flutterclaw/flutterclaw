@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An agent: an orb with eyes and feelers. White and transparent only, as the status bar needs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,7a7.5,7.5 0 1,0 0.01,0zM9.2,12.1a1.15,1.6 0 1,1 -0.01,0zM14.8,12.1a1.15,1.6 0 1,1 -0.01,0z" />
+    <path
+        android:pathData="M9.7,8C9.4,4.9 7.4,3 4.6,3.5M14.3,8C14.6,4.9 16.6,3 19.4,3.5"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>
