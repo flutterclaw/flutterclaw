@@ -13,6 +13,7 @@ import '../services/shared/text.dart';
 import '../store/message_store.dart';
 import 'chat_address.dart';
 import 'conversation_replay.dart';
+import 'imported_chat.dart';
 import 'legacy_chats.dart';
 import 'legacy_files.dart';
 import 'media_writer.dart';
@@ -23,24 +24,6 @@ import 'new_home.dart';
 import 'transcript_reader.dart';
 
 final Logger _log = Logger('fc.migration');
-
-/// A conversation that is in `state.db` now.
-typedef ImportedChat = ({
-  String sessionId,
-  String legacyKey,
-  ChatAddress address,
-  DateTime startedAt,
-  DateTime endedAt,
-  bool isListed,
-});
-
-/// What became of one file.
-typedef ChatOutcome = ({
-  ImportedChat? chat,
-  int messages,
-  int lostLines,
-  int lostMedia,
-});
 
 /// Writes conversations of version 1 into `state.db`.
 final class TranscriptImport {
@@ -125,13 +108,14 @@ final class _ChatWriter {
   DateTime? _firstAt;
   String? _sessionId;
   late ChatAddress _address;
-  int _messages = 0;
   int _savedMessages = 0;
 
   /// Without a message or a summary there is no conversation yet.
   bool _hasContent = false;
   int _lostLines = 0;
   int _lostMedia = 0;
+
+  int _newCalls = 0;
 
   /// Names of the latest calls. Results do not always say what they are of.
   final Map<String, String> _callNames = {};
@@ -234,7 +218,7 @@ final class _ChatWriter {
       part == null ? _lostMedia++ : media.add(part);
     }
     final calls = role == 'assistant'
-        ? toolCallsOf(json, files, newId: () => 'call_v1_$_messages')
+        ? toolCallsOf(json, files, newId: () => 'call_v1_${_newCalls++}')
         : const <ToolCallPart>[];
     if (calls.isNotEmpty) {
       _callNames
@@ -244,7 +228,6 @@ final class _ChatWriter {
     final entryId = json.str('id');
     final isFirst = !_hasContent;
     _hasContent = true;
-    _messages++;
     _pendingText += content.text.length;
     if (isFirst &&
         role == 'system' &&

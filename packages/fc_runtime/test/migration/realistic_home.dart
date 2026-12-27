@@ -266,6 +266,8 @@ void _writeWorkspaces(LegacyHome home) {
     )
     ..write('$first/notes/list.txt', 'eggs')
     ..write('$first/automation/rules.json', '[]')
+    ..write('$first/automation/ideas.txt', 'Water the plants')
+    ..write('$first/skills/wishes.txt', 'Fold laundry')
     ..write('$first/sessions/copy.jsonl', '{"type":"message"}\n')
     ..write(
       '$first/skills/tea/SKILL.md',

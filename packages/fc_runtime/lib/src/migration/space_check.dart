@@ -8,8 +8,8 @@ import 'migration_progress.dart';
 final Logger _log = Logger('fc.migration');
 
 /// How much a byte of text in a chat needs in `state.db`, with the two indexes
-/// for searching. Chats in English need two and a half.
-const int _perByteOfText = 3;
+/// for searching. Prose needs three to four, results of tools less.
+const int _perByteOfText = 4;
 
 /// A longer line has a picture or a document in it. Those become files, which
 /// are smaller than before.

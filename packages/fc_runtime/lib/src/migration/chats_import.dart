@@ -1,4 +1,6 @@
 import '../api/session.dart';
+import 'chat_address.dart';
+import 'imported_chat.dart';
 import 'legacy_chats.dart';
 import 'migration_journal.dart';
 import 'migration_progress.dart';
@@ -24,10 +26,13 @@ final class ChatsImport {
   /// Session of a routine by its old id, to link the routine to it.
   final Map<String, String> sessionOfJob = {};
 
-  /// Channels with a conversation in a group.
+  /// Channels with a conversation in a group. On Discord version 1 did not write
+  /// down which ones were, so there every conversation may be one.
   Set<String> get channelsWithGroups => {
-    for (final chat in _done)
-      if (chat.address.chatType == 'group') chat.address.source,
+    for (final ChatAddress(:chatType, :source) in _done.map(
+      (chat) => chat.address,
+    ))
+      if (chatType == 'group' || source == 'discord') source,
   };
 
   Future<void> run(

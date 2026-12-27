@@ -237,6 +237,33 @@ void main() {
     expect(damage.values['lost'], 6);
   });
 
+  test(
+    'a message behind half of another one is there with its parts',
+    () async {
+      const half = '{"type":"message","id":"x","role":"us';
+      old.transcript('webchat:default')
+        ..raw(half)
+        ..user([
+          {'type': 'image', 'data': 'iVBORw0KGgo=', 'mimeType': 'image/png'},
+          {'type': 'text', 'text': 'Look'},
+        ])
+        ..raw(half)
+        ..call('c1', 'read_file', {'path': 'a'}, 'text of a');
+      final runtime = await phone.update();
+      final messages = runtime.sessions
+          .messages(sessionsOf(runtime).single.id, const MessageQuery())
+          .messages;
+      expect(messages.map((message) => message.role), [
+        'user',
+        'assistant',
+        'tool',
+      ]);
+      expect(messages.first.text, 'Look');
+      expect(messages.first.media.single.mimeType, 'image/png');
+      expect(messages[1].toolCalls.single.id, 'c1');
+    },
+  );
+
   test('chats that fell off the list are there', () async {
     old
       ..transcript('webchat:default', id: 'purged').user('Months ago')

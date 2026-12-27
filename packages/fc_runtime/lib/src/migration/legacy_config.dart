@@ -115,8 +115,9 @@ final class LegacyConfig {
     );
   }
 
-  /// The number of steps version 1 allowed unless the user changed it.
-  static const int _usualTurns = 20;
+  /// The numbers of steps version 1 allowed unless the user changed it: 40 for
+  /// the agent of a new installation, 20 for the ones added later.
+  static const Set<int> _usualTurns = {20, 40};
 
   final JsonMap json;
 
@@ -183,7 +184,7 @@ final class LegacyConfig {
 
   static int? _turnsOf(JsonMap json) {
     final turns = json.integer('max_tool_iterations');
-    return turns == null || turns == _usualTurns || turns < 1
+    return turns == null || _usualTurns.contains(turns) || turns < 1
         ? null
         : turns.clamp(1, 500);
   }

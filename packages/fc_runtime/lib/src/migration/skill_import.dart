@@ -31,10 +31,19 @@ final class SkillImport {
     final directories = <String>{};
     final names = <String>{};
     for (final entry in _files.list('$workspace/skills')) {
-      if (!entry.isDirectory) continue;
-      final source = '${entry.path}/SKILL.md';
-      if (!_files.isFile(source)) continue;
       final given = p.basename(entry.path);
+      final source = '${entry.path}/SKILL.md';
+      if (!_files.isFile(source)) {
+        // Not a skill, but something the agent keeps there.
+        final target = p.join(agentHome, 'workspace', 'skills', given);
+        await _journal.guard(
+          entry.path,
+          () => entry.isDirectory
+              ? _copy.directory(entry.path, target)
+              : _copy.file(entry.path, target),
+        );
+        continue;
+      }
       await _journal.guard(entry.path, () async {
         final text = _files.readText(source);
         if (text == null) return;

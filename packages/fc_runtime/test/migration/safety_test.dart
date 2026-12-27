@@ -148,7 +148,7 @@ void main() {
         _postponed(MigrationObstacle.storageFull).having(
           (error) => error.missingBytes,
           'missing',
-          inInclusiveRange(6 * megabyte, 7 * megabyte),
+          inInclusiveRange(10 * megabyte, 11 * megabyte),
         ),
       ),
     );

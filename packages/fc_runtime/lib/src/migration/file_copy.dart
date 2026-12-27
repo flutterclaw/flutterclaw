@@ -18,20 +18,20 @@ final class FileCopy {
   final LegacyFiles _files;
   final Pace _pace;
 
-  /// Copies what is in [source], except entries that [skip] names. Links are
-  /// left out, because they could point anywhere.
+  /// Copies what is in [source], except the entries with a path in [skip]. Links
+  /// are left out, because they could point anywhere.
   Future<void> directory(
     String source,
     String target, {
-    bool Function(LegacyEntry entry)? skip,
+    Set<String> skip = const {},
     int depth = 0,
   }) async {
     if (depth > _maxDepth) return;
     for (final entry in _files.list(source)) {
-      if (skip != null && skip(entry)) continue;
+      if (skip.contains(entry.path)) continue;
       final to = p.join(target, p.basename(entry.path));
       if (entry.isDirectory) {
-        await directory(entry.path, to, depth: depth + 1);
+        await directory(entry.path, to, skip: skip, depth: depth + 1);
       } else {
         await file(entry.path, to);
       }

@@ -28,6 +28,14 @@ time would remove each other's temporary directory.
 After 30 days of use the app offers to delete the old directory. It never does so by
 itself.
 
+## Time and space
+
+Every message is indexed for searching, by words and by groups of three letters. So
+`state.db` becomes up to four times as large as the text of the chats, and larger for
+Chinese or Japanese. The migration needs that much free space next to the old data, and
+the time grows with the text, by about a second for each megabyte. Pictures are only
+copied. No more than one line of a transcript is in memory at a time.
+
 ## What becomes what
 
 | Version 1 | Version 2 |
@@ -42,16 +50,16 @@ itself.
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Conversations before a reset | Ended sessions that lead to the present one |
-| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one |
+| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. The ids of Discord do not say, so its old chats count as direct ones and the user is told that groups are off |
 | Images and documents inside messages | `media/` |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
-| Other files of the agent's workspace | `workspace/` |
+| Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like) and the copies of transcripts in `sessions/` |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
-| `cron/jobs.json` | Routines, which never run for times that have passed. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
+| `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
 ## What is not brought over
 
@@ -63,6 +71,8 @@ itself.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
 - Perplexity as a search service.
+- A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
+  gets the limit of version 2.
 - Temperature and longest answer of an agent. Version 2 has no such settings.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.

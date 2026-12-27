@@ -114,7 +114,10 @@ final class HomeBuilder {
         reader: TranscriptReader(_files, _pace),
         media: media,
         addresses: ChatAddressBook(
-          agents: {for (final agent in agents) agent.legacy.id: agent.id},
+          // Of two with the same id, version 1 found the first.
+          agents: {
+            for (final agent in agents.reversed) agent.legacy.id: agent.id,
+          },
           activeAgent: LocalAgents.firstId,
         ),
         modelOf: providers.refOf,

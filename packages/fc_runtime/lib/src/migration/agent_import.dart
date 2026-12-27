@@ -121,7 +121,7 @@ final class AgentImport {
         () => _copy.directory(
           workspace,
           p.join(home, 'workspace'),
-          skip: _isElsewhere,
+          skip: {for (final path in _elsewhere) '$workspace/$path'},
         ),
       );
     } else {
@@ -203,14 +203,9 @@ final class AgentImport {
     }
   }
 
-  /// Documents that have a new place, and directories in which version 1 kept
-  /// its own records.
-  static bool _isElsewhere(LegacyEntry entry) =>
-      (entry.isDirectory ? _ownDirectories : _ownDocuments).contains(
-        p.basename(entry.path),
-      );
-
-  static const Set<String> _ownDocuments = {
+  /// What has a new place, and the records version 1 kept in the workspace. The
+  /// agent can have put files of its own next to those.
+  static const Set<String> _elsewhere = {
     'AGENTS.md',
     'TOOLS.md',
     'IDENTITY.md',
@@ -219,17 +214,15 @@ final class AgentImport {
     'MEMORY.md',
     'HEARTBEAT.md',
     'BOOTSTRAP.md',
-  };
-
-  static const Set<String> _ownDirectories = {
-    'sessions',
-    'state',
-    'cron',
-    'skills',
     'memory',
-    'automation',
-    'watcher',
-    'action_center',
-    'events',
+    'skills',
+    // Those of other agents than the first are copies.
+    'sessions',
+    'cron/jobs.json',
+    'automation/rules.json',
+    'watcher/watchers.json',
+    'geofence/fences.json',
+    'action_center/items.json',
+    'events/event_log.jsonl',
   };
 }

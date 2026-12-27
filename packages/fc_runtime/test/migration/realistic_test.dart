@@ -82,7 +82,16 @@ void main() {
     final files = await runtime.files.list('default', '');
     expect(
       files.map((file) => file.name),
-      unorderedEquals(['AGENTS.md', 'notes']),
+      unorderedEquals(['AGENTS.md', 'automation', 'notes', 'skills']),
+    );
+    // Its own files next to the records of version 1.
+    expect(
+      (await runtime.files.list('default', 'automation')).single.name,
+      'ideas.txt',
+    );
+    expect(
+      (await runtime.files.list('default', 'skills')).single.name,
+      'wishes.txt',
     );
     expect(
       utf8.decode(await runtime.files.read('default', 'notes/list.txt')),

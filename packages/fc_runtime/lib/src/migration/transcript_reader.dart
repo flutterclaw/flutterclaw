@@ -19,8 +19,9 @@ final class TranscriptReader {
   /// Text beyond this in one line is no message. Files do not count.
   static const int _maxText = 16 * 1024 * 1024;
 
-  /// Where an entry begins that was written behind half of another one.
-  static final List<int> _start = ascii.encode('{"type":"');
+  /// Where an entry begins that was written behind half of another one. The
+  /// parts of a message have a type as well, but no id behind it.
+  static final RegExp _start = RegExp(r'\{"type":"[a-z]+","id":"');
 
   final LegacyFiles _files;
   final Pace _pace;
@@ -51,8 +52,8 @@ final class TranscriptReader {
     }
     await onRecord(null);
     // The app died while it wrote a line, and the next one follows on it.
-    final next = _lastStart(text);
-    if (next <= 0) return;
+    final next = _start.allMatches(latin1.decode(text)).lastOrNull?.start ?? 0;
+    if (next == 0) return;
     if (_parse(Uint8List.sublistView(text, next)) case final json?) {
       await onRecord((json: json, files: files));
     }
@@ -68,17 +69,6 @@ final class TranscriptReader {
     } on FormatException {
       return null;
     }
-  }
-
-  static int _lastStart(Uint8List text) {
-    search:
-    for (var at = text.length - _start.length; at > 0; at--) {
-      for (var i = 0; i < _start.length; i++) {
-        if (text[at + i] != _start[i]) continue search;
-      }
-      return at;
-    }
-    return -1;
   }
 
   /// The first versions of the app had all messages in one object, without

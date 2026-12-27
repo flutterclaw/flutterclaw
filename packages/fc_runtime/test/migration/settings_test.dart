@@ -145,6 +145,54 @@ void main() {
     );
   });
 
+  test('only a limit that the user chose stays one', () async {
+    final phone = UpdatedPhone();
+    // 40 came with the installation, 20 with every agent added later.
+    phone.legacy.config({
+      'agent_profiles': [
+        for (final turns in [40, 20, 7])
+          {
+            'id': 'agent-$turns',
+            'name': 'Agent $turns',
+            'max_tool_iterations': turns,
+          },
+      ],
+    });
+    final runtime = await phone.update();
+    expect(runtime.agents.all.map((agent) => agent.maxTurns), [60, 60, 7]);
+  });
+
+  test('of two agents with the same id the first one has the chats', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({
+        'agent_profiles': [
+          {'id': 'a', 'name': 'First'},
+          {'id': 'a', 'name': 'Second'},
+        ],
+      })
+      ..transcript('webchat:a').user('Hi');
+    final runtime = await phone.update();
+    expect(runtime.agents.all.map((agent) => agent.name), ['First', 'Second']);
+    expect(sessionsOf(runtime).single.agentId, 'default');
+  });
+
+  test('Discord may have had chats on servers, so the user is told', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({
+        'channels': {
+          'discord': {'enabled': true, 'token': 'abc'},
+        },
+      })
+      ..transcript('discord:77').user('Hi');
+    final report = await phone.migrate();
+    expect(
+      noticesOf(report!, MigrationNoticeKind.channelGroupsOff).single.values,
+      {'channel': 'discord'},
+    );
+  });
+
   test('a phone that was never set up has nothing to report', () async {
     final phone = UpdatedPhone()
       ..legacy.config({
