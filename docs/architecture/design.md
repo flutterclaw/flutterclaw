@@ -1,0 +1,240 @@
+# Design
+
+> **Quiet paper, vivid agent.** Surfaces are neutral and calm. Color belongs to the
+> agent you are talking to, and the one color with a fixed meaning is amber: *it
+> needs you*.
+
+The mascot is a red lobster with wings that run from azure through violet to
+magenta. The interface takes the wings: every agent is a small orb of three
+blended colors. It is the only thing that glows, and it breathes while the agent
+works.
+
+## Principles
+
+1. **A chat with an agent is the product.** Where the agent runs is an attribute of
+   it, shown but never in the way.
+2. **Each platform gets its own app.** Liquid Glass and the Human Interface
+   Guidelines on iOS, Material 3 Expressive on Android. Same structure, same words,
+   different materials. Nothing imitates the other platform.
+3. **Say what happened, where, and whether it can be undone.** Always in the words
+   of the user, never with the name of a function.
+4. **Ask at the moment of need.** Permissions, keys and sharing are asked for when
+   something needs them, not before.
+5. **Nothing steals focus.** Arrivals change badges and cards; the user opens them.
+6. **Every state is designed:** empty, loading, offline, partial, failed, done.
+
+## Words
+
+| Say | Not |
+|---|---|
+| Agent | Profile, bot, persona |
+| Chat | Session, thread, conversation |
+| Machine: "This phone", "Studio Mac" | Gateway, node, host, server |
+| Routine | Cron job, automation, task |
+| Needs you | Pending approval |
+| Allow once, Don't allow | Approve, deny, grant |
+| What agents can use | Permissions matrix, capabilities |
+| Skill, memory, model | the same |
+
+Short sentences, verbs on buttons, no exclamation marks, no "please", no "Loading…".
+An error says what happened, what is safe and what to do. Everything is written in
+ICU messages with real plurals; sentences are never glued together. The technical
+word of Hermes or OpenClaw appears once, as a subtitle, where a person following
+their manuals would look for it ("Device Access", "Setup code").
+
+## Structure
+
+```
+Chats      Inbox (n)      Routines      Agents            four destinations
+  └ chat     └ item         └ routine     └ agent
+                                              profile button ▸ Settings
+```
+
+- **Chats** is a list of chats of one machine or of all of them, with a composer at
+  the bottom, so that writing starts a new chat with one tap.
+- **Inbox** has *Needs you* (approvals, questions, people who want to write to an
+  agent, sign-ins) and *Updates* (results of routines, failures). The badge counts
+  only what waits for an answer.
+- **Routines** are grouped: needs attention, scheduled, paused, finished.
+- **Agents** are grouped by machine. An agent page has overview, personality, model,
+  skills, memory, files, what it can use, when it asks.
+- **Settings**: Models and accounts · Machines · This phone · What agents can use ·
+  Notifications · Voice · Appearance · Privacy · Storage and backup · Help · Advanced.
+- Search is the trailing tab on iOS and the bar on top of each destination on Android.
+- The **machine switcher** is part of the title of Chats and Agents and appears once
+  there is more than one machine.
+
+### Windows
+
+| Width | iOS | Android |
+|---|---|---|
+| under 600 | Tab bar; a chat covers it | Navigation bar; a chat covers it |
+| 600 to 839 | Tab bar on top, one pane | Rail, one pane |
+| 840 to 1199 | Sidebar and chat | Rail, list of 360 and chat |
+| from 1200 | Sidebar, list, chat | Wide rail, list, chat, details of 320 |
+
+Text columns are at most 720 wide. Selection, scroll position and draft survive
+rotation, folding and resizing. Large accessibility text falls back to one pane.
+
+## Color
+
+Tokens live in `fc_design`. Screens use roles, never literal colors.
+
+- **Surfaces.** iOS uses the system backgrounds and grouped backgrounds. Android uses
+  the roles of Material, from the wallpaper if the user wants it or from our own
+  scheme.
+- **Accent of the app:** `wing`, violet-blue. It tints the selected tab, links and the
+  main action outside a chat.
+- **Agent hues.** Ten: wing, coral, tangerine, lime, leaf, lagoon, sky, cobalt, orchid,
+  graphite. Each has a solid color (4.5:1 with its text and on the surface), a
+  container for the bubble of the user (7:1 with its text) and three colors for the
+  orb, for light and dark. They are generated in OKLCH by
+  `packages/fc_design/tool/gen_palette.dart`, which also checks the contrast.
+- **Amber means "needs you"** and nothing else. Red is for failures that need action
+  and for destructive buttons; green for "connected" and "done"; blue for hints.
+  Color never carries a meaning alone: there is always an icon or a word.
+
+## Type
+
+System fonts and system sizes: SF Pro on iOS, Roboto on Android, always through text
+styles and always following the user's text size. No text below 11 pt. Code is set in
+a monospaced face, 13 to 15 pt. The one large gesture is the greeting of an empty chat.
+
+## Shape and space
+
+- Spacing steps: 4, 8, 12, 16, 20, 24, 32, 48. Screen margins 16, 20 from 600 wide.
+- Targets are at least 44 pt on iOS and 48 dp on Android.
+- Corners are concentric: inner radius = outer radius − padding, at least 8.
+- iOS: continuous corners; rows in grouped lists 26, cards 22, wells 12, composer 28.
+  Android: large 16 for cards, segmented groups 20 outside and 4 inside, composer 28.
+- One elevation: things that float over scrolling content. No shadows elsewhere.
+
+## Glass
+
+Only for controls that float above content on iOS: tab bar, toolbars, composer, menus,
+all drawn by the system from iOS 26 on. Content is never on glass and glass is never
+on glass. Before iOS 26 and with *Reduce Transparency* the same controls are opaque
+with a hairline. We do not imitate glass with shaders.
+
+## Motion
+
+| Moment | iOS | Android |
+|---|---|---|
+| Navigation, sheets | System transitions | Predictive back, shared axis from the system |
+| Press, selection | System | Expressive springs, corner morph on the main action |
+| Message appears | 250 ms rise of 8 pt and fade, once | same |
+| Agent works | The orb breathes: 4 s cycle, scale 0.97 to 1.03, at 24 steps per second | same |
+| Done | The orb settles, light haptic | same |
+
+One expressive moment per screen. With *Reduce Motion*, on battery saver, or when not
+visible, nothing moves by itself. Haptics: sent, answered an approval, routine
+finished, error.
+
+## The chat
+
+**Header.** Orb and name of the agent, below it where it runs if there is more than one
+machine. A tap opens the recent chats. The menu has details, share, rename.
+
+**Transcript.** Replies have no bubble and use the full column. What the user wrote is
+in a bubble tinted with the hue of the agent, at most 78 % of the width. Time is shown
+between messages that are more than an hour apart and on demand.
+
+**Work.** While the agent works there is one live line with what it does now, "Checking
+your calendar · 12 s", and a stop button. Afterwards everything before the answer folds
+into "Worked for 18 s · 3 steps". Opening it shows the steps with their target, duration,
+result and where they ran; "Details" shows input and output. Images, files and answers to
+approvals stay outside of the fold. Red only when something failed for good.
+
+**Streaming.** The first words appear at once, the rest at most every 100 ms. Finished
+blocks are never laid out again. The view follows the end only when it is already there;
+otherwise a button takes the reader to it.
+
+**Composer.** One capsule: plus, text, and one round button that means *talk*, *send* or
+*stop*, never two of them. After *send* the button ignores taps for 700 ms, so a double
+tap cannot stop the answer. Plus offers photos, camera, files, location and commands;
+everything becomes a chip first and nothing is sent by itself. Below the text, a quiet
+pill shows model and effort. Writing while the agent works steers it; a long press on
+send offers *Steer now* and *Send after this*. Drafts are kept per chat.
+
+**Failures** are cards with the right remedy: *Update key*, *Choose another model*,
+*Open billing*, a countdown, *Continue*. What was already written stays.
+
+**Empty chat.** A large orb, a greeting that fits the time of day, and up to four
+suggestions that fit what this agent can use.
+
+### Approvals
+
+```
+ ◉  Molty wants to send a message
+ ┌────────────────────────────────────────┐
+ │ To Ana · WhatsApp                      │
+ │ "I'll be there at 7."                  │
+ └────────────────────────────────────────┘
+ From this phone · Can't be undone
+ [  Don't allow  ]        [  Allow once  ]
+                More options
+```
+
+The card shows exactly what will happen, where, and whether it can be undone. The wider
+answers ("for this chat", "always") are under *More options*, and "always" shows what it
+covers and where to take it back. There is no "allow all". The card closes when the
+machine has confirmed, and says who answered if it was somebody else. If the machine is
+offline the buttons wait; an approval is never queued. A line stays in the chat: "You
+allowed: message to Ana · 14:02".
+
+### Questions
+
+One tap answers a single choice. Several questions share a card and are sent together.
+*Other* opens a field, and writing in the composer answers as well.
+
+## Connections
+
+Nothing is shown for the first two seconds of an interruption, then a small
+"Reconnecting…" below the title, and after ten seconds a line above the composer:
+"Studio Mac isn't answering. Your message will be sent when it's back." Messages wait in
+the outbox and can be edited until then. *Fix connection* checks network, address,
+certificate, sign-in and version in that order and offers one button for the first
+problem it finds.
+
+## First start
+
+1. **"Where does your agent live?"** *On this phone* · *On my computer or server* ·
+   *Look around first*.
+2. Phone: choose an account, sign in or paste a key, done. The model is chosen for you.
+   Computer: one field that takes an address, a setup code or a scanned code; the app
+   finds out whether it is Hermes or OpenClaw and asks only what is missing.
+3. The first chat, with the composer focused.
+
+No permission is asked for. Notifications are offered when the first answer takes longer
+than twenty seconds.
+
+## Lending the phone
+
+The first time a remote agent wants something:
+
+```
+ Let Vera on Studio Mac see your calendar?
+ It wants: events for tomorrow
+ The result goes to Studio Mac and its AI provider.
+ [ Don't allow ]    [ This time ]    [ Allow ]
+```
+
+*What agents can use* is a page with one row per ability and three values: *Off*, *Ask*,
+*On*, for each agent. Below it is the history: when, who, what. Shell and screen control
+never get *On* from a card.
+
+## Accessibility
+
+- VoiceOver and TalkBack can do everything. A finished reply is announced once.
+- Text grows to the largest system size; rows stack instead of truncating.
+- Contrast is at least 4.5:1 for text and 3:1 for controls, and higher with the system
+  setting.
+- Right-to-left languages mirror; code, numbers and orbs do not.
+- Every gesture has a visible equivalent.
+
+## How we check it
+
+Screens are rendered in tests on both platforms, light and dark, at 100 % and 200 % text,
+in English, German, Arabic and Japanese, compact and expanded, and compared with
+approved images. Other tests fail on literal colors and sizes in features, on text
+without a translation, and on frames requested by an idle screen.

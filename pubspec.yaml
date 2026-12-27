@@ -18,8 +18,11 @@ workspace:
   - packages/fc_client
   - packages/fc_daemon
   - packages/fc_design
+  - packages/fc_native
 
 dependencies:
+  fc_design: ^2.0.0
+  fc_native: ^2.0.0
   flutter:
     sdk: flutter
   flutter_localizations:

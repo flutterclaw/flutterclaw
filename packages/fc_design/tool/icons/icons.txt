@@ -1,0 +1,141 @@
+# One line per icon of the app: name, Material Symbol, CupertinoIcons, SF Symbol.
+# Run build_icons.py after a change. SF Symbols are only used by name in controls
+# that iOS draws; Apple's license does not allow them in a font.
+
+# Destinations
+chats            forum                 chat_bubble_2                     bubble.left.and.bubble.right
+inbox            inbox                 tray                              tray
+routines         schedule              clock                             clock
+agents           group                 person_2                          person.2
+settings         settings              gear                              gearshape
+search           search                search                            magnifyingglass
+profile          account_circle        person_crop_circle                person.crop.circle
+
+# Chat
+newChat          edit_square           square_pencil                     square.and.pencil
+send             arrow_upward          arrow_up                          arrow.up
+stop             stop                  stop_fill                         stop.fill
+talk             graphic_eq            waveform                          waveform
+mic              mic                   mic                               mic
+micOff           mic_off               mic_slash                         mic.slash
+endCall          call_end              phone_down                        phone.down
+captions         closed_caption        captions_bubble                   captions.bubble
+speaker          volume_up             speaker_2                         speaker.wave.2
+speakerOff       volume_off            speaker_slash                     speaker.slash
+keyboard         keyboard              keyboard                          keyboard
+add              add                   add                               plus
+photos           photo_library         photo_on_rectangle                photo.on.rectangle
+camera           photo_camera          camera                            camera
+attach           attach_file           paperclip                         paperclip
+command          keyboard_command_key  command                           command
+toLatest         arrow_downward        arrow_down                        arrow.down
+steer            alt_route             arrow_turn_up_right               arrow.turn.up.right
+queue            playlist_add          text_append                       text.append
+effort           speed                 speedometer                       gauge.with.dots.needle.50percent
+
+# Actions
+back             arrow_back            chevron_back                      chevron.backward
+close            close                 xmark                             xmark
+more             more_vert             ellipsis                          ellipsis
+share            share                 share                             square.and.arrow.up
+copy             content_copy          doc_on_doc                        doc.on.doc
+paste            content_paste         doc_on_clipboard                  doc.on.clipboard
+retry            refresh               arrow_clockwise                   arrow.clockwise
+edit             edit                  pencil                            pencil
+delete           delete                trash                             trash
+archive          archive               archivebox                        archivebox
+unarchive        unarchive             tray_arrow_up                     tray.and.arrow.up
+pin              keep                  pin                               pin
+unpin            keep_off              pin_slash                         pin.slash
+reply            reply                 arrowshape_turn_up_left           arrowshape.turn.up.left
+fork             call_split            arrow_branch                      arrow.branch
+selectText       text_select_start     selection_pin_in_out              selection.pin.in.out
+undo             undo                  arrow_uturn_left                  arrow.uturn.backward
+expand           open_in_full          arrow_up_left_arrow_down_right    arrow.up.left.and.arrow.down.right
+sort             sort                  arrow_up_arrow_down               arrow.up.arrow.down
+filter           filter_list           line_horizontal_3_decrease        line.3.horizontal.decrease
+adjust           tune                  slider_horizontal_3               slider.horizontal.3
+duplicate        library_add           plus_square_on_square             plus.square.on.square
+star             star                  star                              star
+play             play_arrow            play_fill                         play.fill
+pause            pause                 pause_fill                        pause.fill
+download         download              arrow_down_circle                 arrow.down.circle
+upload           upload                arrow_up_circle                   arrow.up.circle
+signOut          logout                square_arrow_right                rectangle.portrait.and.arrow.right
+show             visibility            eye                               eye
+hide             visibility_off        eye_slash                         eye.slash
+moveUp           arrow_upward_alt      arrow_up_to_line                  arrow.up.to.line
+drag             drag_handle           line_horizontal_3                 line.3.horizontal
+swap             swap_horiz            arrow_right_arrow_left            arrow.left.arrow.right
+
+# Rows
+next             chevron_right         chevron_forward                   chevron.forward
+down             keyboard_arrow_down   chevron_down                      chevron.down
+up               keyboard_arrow_up     chevron_up                        chevron.up
+unfold           unfold_more           chevron_up_chevron_down           chevron.up.chevron.down
+check            check                 checkmark                         checkmark
+
+# States
+done             check_circle          checkmark_circle_fill             checkmark.circle.fill
+failed           error                 exclamationmark_circle_fill       exclamationmark.circle.fill
+warning          warning               exclamationmark_triangle_fill     exclamationmark.triangle.fill
+info             info                  info_circle                       info.circle
+help             help                  question_circle                   questionmark.circle
+question         contact_support       question_diamond                  questionmark.bubble
+approval         verified_user         checkmark_shield                  checkmark.shield
+waiting          hourglass_empty       hourglass                         hourglass
+offline          cloud_off            wifi_slash                        wifi.slash
+privacy          shield                shield                            shield
+lock             lock                  lock                              lock
+unlock           lock_open             lock_open                         lock.open
+key              key                   lock_rotation                     key
+
+# Machines
+phone            mobile                device_phone_portrait             iphone
+computer         computer              device_laptop                     laptopcomputer
+server           dns                   square_stack_3d_up                server.rack
+cloud            cloud                 cloud                             cloud
+link             link                  link                              link
+scan             qr_code_scanner       qrcode_viewfinder                 qrcode.viewfinder
+code2d           qr_code               qrcode                            qrcode
+network          lan                   antenna_radiowaves_left_right     network
+
+# What an agent uses
+model            memory                cube                              cpu
+memory           neurology             lightbulb                         brain.head.profile
+skill            extension             wand_stars                        wand.and.stars
+files            folder                folder                            folder
+document         description           doc_text                          doc.text
+code             code                  chevron_left_slash_chevron_right  chevron.left.forwardslash.chevron.right
+terminal         terminal              chevron_right_square              terminal
+web              language              globe                             globe
+image            image                 photo                             photo
+video            movie                 film                              film
+audio            audio_file            waveform_circle                   waveform.circle
+table            table_chart           table                             tablecells
+location         place                 location                          location
+calendar         calendar_today        calendar                          calendar
+reminders        checklist             list_bullet                       checklist
+contacts         contacts              person_crop_rectangle             person.crop.rectangle
+health           ecg_heart             heart                             heart
+notifications    notifications         bell                              bell
+muted            notifications_off     bell_slash                        bell.slash
+alarm            alarm                 alarm                             alarm
+timer            timer                 timer                             timer
+screen           touch_app             hand_point_right                  hand.tap
+message          sms                   chat_bubble_text                  text.bubble
+mail             mail                  envelope                          envelope
+payment          credit_card           creditcard                        creditcard
+helper           account_tree          arrow_merge                       arrow.triangle.branch
+connection       hub                   circle_grid_hex                   point.3.connected.trianglepath.dotted
+tool             build                 wrench                            wrench.and.screwdriver
+
+# Settings
+appearance       palette               paintbrush                        paintbrush
+language         translate             textformat                        character.bubble
+storage          hard_drive            rectangle_stack                   internaldrive
+battery          battery_android_full  battery_100                       battery.100percent
+usage            bar_chart             chart_bar                         chart.bar
+history          history               time                              clock.arrow.circlepath
+advanced         data_object           hammer                            hammer
+report           bug_report            ant                               ant

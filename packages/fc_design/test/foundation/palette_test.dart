@@ -1,0 +1,127 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.computeLuminance();
+  return (math.max(first, second) + 0.05) / (math.min(first, second) + 0.05);
+}
+
+void main() {
+  const variants = [
+    (Brightness.light, false),
+    (Brightness.dark, false),
+    (Brightness.light, true),
+    (Brightness.dark, true),
+  ];
+
+  test('every hue can be read on the surfaces it is used on', () {
+    for (final (brightness, strong) in variants) {
+      final colors = FcColors.ios(brightness: brightness, highContrast: strong);
+      for (final hue in AgentHue.values) {
+        final tint = colors.hue(hue);
+        final reason = '$hue $brightness strong=$strong';
+        final text = strong ? 7.0 : 4.5;
+        expect(
+          _contrast(tint.solid, tint.onSolid),
+          greaterThanOrEqualTo(text),
+          reason: reason,
+        );
+        expect(
+          _contrast(tint.solid, colors.page),
+          greaterThanOrEqualTo(text),
+          reason: reason,
+        );
+        expect(
+          _contrast(tint.container, tint.onContainer),
+          greaterThanOrEqualTo(7),
+          reason: reason,
+        );
+        expect(tint.orb, hasLength(3), reason: reason);
+      }
+    }
+  });
+
+  test('every tone can be read as text and inside of its card', () {
+    for (final (brightness, strong) in variants) {
+      final colors = FcColors.ios(brightness: brightness, highContrast: strong);
+      for (final tone in FcTone.values) {
+        final shades = colors.tone(tone);
+        final reason = '$tone $brightness strong=$strong';
+        for (final surface in [colors.page, colors.card]) {
+          expect(
+            _contrast(shades.ink, surface),
+            greaterThanOrEqualTo(4.5),
+            reason: reason,
+          );
+        }
+        expect(
+          _contrast(shades.solid, shades.onSolid),
+          greaterThanOrEqualTo(4.5),
+          reason: reason,
+        );
+        expect(
+          _contrast(shades.container, shades.onContainer),
+          greaterThanOrEqualTo(7),
+          reason: reason,
+        );
+      }
+    }
+  });
+
+  test('text roles keep their promise on both platforms', () {
+    for (final (brightness, strong) in variants) {
+      for (final colors in [
+        FcColors.ios(brightness: brightness, highContrast: strong),
+        FcColors.material(
+          fcBrandScheme(brightness, highContrast: strong),
+          highContrast: strong,
+        ),
+      ]) {
+        final reason = '$brightness strong=$strong';
+        for (final surface in [colors.page, colors.card, colors.groupedPage]) {
+          expect(
+            _contrast(colors.text, surface),
+            greaterThanOrEqualTo(7),
+            reason: reason,
+          );
+          expect(
+            _contrast(colors.textSecondary, surface),
+            greaterThanOrEqualTo(4.5),
+            reason: reason,
+          );
+        }
+        expect(
+          _contrast(colors.accent, colors.onAccent),
+          greaterThanOrEqualTo(4.5),
+          reason: reason,
+        );
+      }
+    }
+  });
+
+  test('an agent without a stored hue always gets the same one', () {
+    expect(AgentHue.parse('coral', seed: 'x'), AgentHue.coral);
+    expect(AgentHue.parse('plaid', seed: 'vera'), AgentHue.forSeed('vera'));
+    expect(AgentHue.parse(null, seed: 'vera'), AgentHue.forSeed('vera'));
+    // Written down: a change would recolor the agents of every user.
+    expect(AgentHue.forSeed('default'), AgentHue.lime);
+    final used = {for (var i = 0; i < 200; i++) AgentHue.forSeed('agent-$i')};
+    expect(used, hasLength(AgentHue.values.length - 1));
+    expect(used, isNot(contains(AgentHue.graphite)));
+  });
+
+  test('the generated palette is up to date', () {
+    final flutter = Platform.resolvedExecutable.split('/bin/cache/').first;
+    final result = Process.runSync('$flutter/bin/cache/dart-sdk/bin/dart', [
+      'run',
+      'tool/gen_palette.dart',
+      '--check',
+    ]);
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+  });
+}

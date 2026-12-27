@@ -58,8 +58,8 @@ it is tested without a device and can run headless against real clients.
 | `fc_daemon` | Puts the above together in one isolate | contain logic |
 | `fc_hermes`, `fc_openclaw` | Clients for remote machines, and this phone as their device | depend on the runtime |
 | `fc_client` | Machines, chats, timelines, outbox: what the UI shows | import Flutter |
-| `fc_design` | Tokens and components for both platforms | know about agents |
-| `fc_native` | Sandbox, foreground service, Live Activity, system chrome | contain product decisions |
+| `fc_design` | Tokens, components and native chrome (Liquid Glass) for both platforms | know about agents |
+| `fc_native` | Android service, wake-ups, notifications, Live Activity, sandbox, screen control | contain product decisions |
 
 The encoders in `fc_gateway` and the decoders in `fc_hermes` are written
 separately on purpose. If one side misreads the protocol, their tests against
@@ -67,17 +67,18 @@ each other fail instead of agreeing on the same mistake.
 
 ## Processes and isolates
 
-There is one process. The runtime, the gateway and the channels share one
-long-lived isolate, the **daemon isolate**. The UI isolate starts it, or
-the Android foreground service does when the app is not open; it is never
-started twice.
+There is one process with one Flutter engine. The runtime, the gateway and the
+channels share one long-lived isolate, the **daemon isolate**. `main()` starts
+it and shows the app once there is a window: on Android the engine belongs to the
+process, so the foreground service can run it at boot without an activity, and
+the activity attaches to it later. The daemon is never started twice.
 
 - Reads of runtime state are synchronous and consistent, because everything that
   can change it runs on the same isolate. Nothing can happen between taking a
   snapshot and subscribing to what follows.
 - The UI isolate talks to it over in-memory sockets that carry the same frames
   as a network connection.
-- Flutter plugins are only usable where the engine is. The runtime reaches them
+- Flutter plugins are only usable on the UI isolate. The runtime reaches them
   through `HostServices`: secrets, platform tools, the shell, wake locks, alarms
   and notifications.
 - Closing the UI does not stop a turn. What needs a visible app fails with a

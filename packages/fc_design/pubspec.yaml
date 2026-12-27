@@ -1,6 +1,6 @@
 name: fc_design
 description: >-
-  FlutterClaw's design system: tokens, typography, motion and adaptive components for iOS and Android.
+  FlutterClaw's design system: tokens, typography, motion, adaptive components and native chrome for iOS and Android.
 publish_to: none
 version: 2.0.0
 resolution: workspace
@@ -10,17 +10,29 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  cupertino_icons: ^2.0.0
   cupertino_ui: ^1.1.8
-  dynamic_color: ^2.1.0
   flutter:
+    sdk: flutter
+  # Only for lib/testing.dart, which the tests of the app use as well.
+  flutter_test:
     sdk: flutter
   material_ui: ^1.14.0
   meta: ^1.16.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
-  flutter_test:
-    sdk: flutter
 
 flutter:
   uses-material-design: true
+  plugin:
+    platforms:
+      android:
+        package: ai.flutterclaw.fc_design
+        pluginClass: FcDesignPlugin
+      ios:
+        pluginClass: FcDesignPlugin
+  fonts:
+    - family: FcSymbols
+      fonts:
+        - asset: assets/fonts/FcSymbols.ttf

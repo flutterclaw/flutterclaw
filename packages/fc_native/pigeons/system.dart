@@ -1,0 +1,458 @@
+// The process and the phone it runs on. Generate with tool/gen_pigeon.sh.
+import 'package:pigeon/pigeon.dart';
+
+@ConfigurePigeon(
+  PigeonOptions(
+    dartPackageName: 'fc_native',
+    dartOut: 'lib/src/system.g.dart',
+    kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/System.g.kt',
+    kotlinOptions: KotlinOptions(
+      package: 'ai.flutterclaw.fc_native',
+      errorClassName: 'SystemError',
+    ),
+    swiftOut: 'ios/fc_native/Sources/fc_native/System.g.swift',
+    swiftOptions: SwiftOptions(errorClassName: 'SystemError'),
+  ),
+)
+/// Facts that do not change while the process lives.
+class NativeInfo {
+  NativeInfo({
+    required this.osVersion,
+    required this.apiLevel,
+    required this.manufacturer,
+    required this.model,
+    required this.deviceName,
+    required this.isTablet,
+    required this.appVersion,
+    required this.buildNumber,
+    required this.packageName,
+    required this.flavor,
+    required this.hasSandbox,
+    required this.hasScreenControl,
+    required this.hasLiveRuns,
+  });
+
+  /// `16`, `26.1`.
+  String osVersion;
+
+  /// The SDK level on Android, the major version on iOS.
+  int apiLevel;
+  String manufacturer;
+
+  /// `Pixel 9`, `iPhone17,1`.
+  String model;
+
+  /// The name the user gave the phone, or a readable model where the system
+  /// does not tell.
+  String deviceName;
+  bool isTablet;
+  String appVersion;
+  String buildNumber;
+  String packageName;
+
+  /// `play` or `full` on Android, `ios` on iOS.
+  String flavor;
+
+  /// Whether this build can have a Linux sandbox, installed or not.
+  bool hasSandbox;
+
+  /// Whether this build can operate other apps, allowed or not.
+  bool hasScreenControl;
+
+  /// Whether a running task can be shown as a Live Activity or Live Update.
+  bool hasLiveRuns;
+}
+
+enum NativeThermal { nominal, fair, serious, critical }
+
+enum NativeTransport { none, wifi, cellular, ethernet, other }
+
+/// The state of the phone. What the system does not tell is null.
+class NativeStatus {
+  NativeStatus({
+    required this.batteryPercent,
+    required this.isCharging,
+    required this.isLowPowerMode,
+    required this.thermal,
+    required this.transport,
+    required this.isOnline,
+    required this.isMetered,
+    required this.isConstrained,
+    required this.hasVpn,
+    required this.localAddresses,
+    required this.timeZone,
+    required this.locale,
+    required this.isForeground,
+  });
+
+  int? batteryPercent;
+  bool? isCharging;
+  bool isLowPowerMode;
+  NativeThermal thermal;
+
+  /// Of the default network, below a VPN if there is one.
+  NativeTransport transport;
+
+  /// Whether the system believes that the internet can be reached.
+  bool isOnline;
+  bool isMetered;
+
+  /// Data Saver or Low Data Mode is on.
+  bool isConstrained;
+  bool hasVpn;
+
+  /// Addresses other devices could reach this phone at: Wi-Fi, Ethernet and
+  /// VPN, never mobile data.
+  List<String> localAddresses;
+
+  /// IANA name.
+  String timeZone;
+
+  /// BCP 47 tag.
+  String locale;
+  bool isForeground;
+}
+
+enum NativeLeaseKind { turn, toolProcess, transfer }
+
+/// A request to keep running while the app is not on screen.
+class NativeLease {
+  NativeLease({
+    required this.id,
+    required this.kind,
+    required this.limitSeconds,
+    required this.title,
+    required this.subtitle,
+  });
+
+  String id;
+  NativeLeaseKind kind;
+
+  /// After this time the lease ends by itself, whatever Dart does.
+  int limitSeconds;
+
+  /// Shown by iOS while it lets us finish in the background.
+  String title;
+  String subtitle;
+}
+
+/// Why the process is running or was woken.
+enum NativeWakeReason { alarm, boot, charging, network, refresh, processing }
+
+/// The permanent notification of the Android service.
+class NativeServiceNotice {
+  NativeServiceNotice({
+    required this.title,
+    required this.text,
+    required this.stopLabel,
+    required this.usesMicrophone,
+  });
+
+  String title;
+  String text;
+  String stopLabel;
+
+  /// Only during a voice conversation, and only started from the foreground.
+  bool usesMicrophone;
+}
+
+enum NativeServiceStop { user, app, system }
+
+/// When the Android service starts without the app being opened.
+class NativeServiceTriggers {
+  NativeServiceTriggers({required this.onBoot, required this.whileCharging});
+
+  bool onBoot;
+  bool whileCharging;
+}
+
+/// What the system does to our background work, for the availability screen.
+class NativeBackgroundLimits {
+  NativeBackgroundLimits({
+    required this.isExemptFromBatteryOptimization,
+    required this.isBackgroundRestricted,
+    required this.canScheduleExactAlarms,
+    required this.standbyBucket,
+    required this.isBackgroundRefreshOn,
+  });
+
+  bool isExemptFromBatteryOptimization;
+  bool isBackgroundRestricted;
+  bool canScheduleExactAlarms;
+
+  /// `active`, `workingSet`, `frequent`, `rare` or `restricted`; null on iOS.
+  String? standbyBucket;
+
+  /// Background App Refresh on iOS; true on Android.
+  bool isBackgroundRefreshOn;
+}
+
+/// Why the process ended before.
+class NativeExit {
+  NativeExit({
+    required this.atMillis,
+    required this.reason,
+    required this.wasInService,
+  });
+
+  int atMillis;
+
+  /// `user`, `crash`, `anr`, `memory`, `system`, `update` or `other`.
+  String reason;
+  bool wasInService;
+}
+
+enum NativeSettingsPage {
+  app,
+  notifications,
+  battery,
+  exactAlarms,
+  liveUpdates,
+  localNetwork,
+}
+
+enum NativeLaunchKind { link, share, ask, talk, chat, inbox, routine }
+
+/// Something outside of the app that opened it with a purpose.
+class NativeLaunch {
+  NativeLaunch({
+    required this.kind,
+    required this.uri,
+    required this.text,
+    required this.files,
+    required this.agentId,
+    required this.targetId,
+  });
+
+  NativeLaunchKind kind;
+  String? uri;
+  String? text;
+
+  /// Copies in our cache. Dart deletes them after use.
+  List<NativeFile> files;
+  String? agentId;
+
+  /// The chat, inbox item or routine to open.
+  String? targetId;
+}
+
+class NativeFile {
+  NativeFile({
+    required this.path,
+    required this.name,
+    required this.mimeType,
+    required this.size,
+  });
+
+  String path;
+  String name;
+  String mimeType;
+  int size;
+}
+
+/// An entry of the long-press menu of the app icon and, with an agent, of the
+/// share sheet.
+class NativeShortcut {
+  NativeShortcut({
+    required this.id,
+    required this.label,
+    required this.kind,
+    required this.agentId,
+    required this.iconPng,
+  });
+
+  String id;
+  String label;
+  NativeLaunchKind kind;
+  String? agentId;
+  Uint8List? iconPng;
+}
+
+/// What the home screen widget shows.
+class NativeWidgetState {
+  NativeWidgetState({
+    required this.title,
+    required this.line,
+    required this.waiting,
+    required this.nextRoutine,
+    required this.nextRoutineAtMillis,
+    required this.askLabel,
+    required this.talkLabel,
+  });
+
+  String title;
+  String line;
+
+  /// How many things wait for an answer.
+  int waiting;
+  String? nextRoutine;
+  int? nextRoutineAtMillis;
+  String askLabel;
+  String talkLabel;
+}
+
+/// A service announced on the local network with Bonjour.
+class NativePeer {
+  NativePeer({
+    required this.name,
+    required this.type,
+    required this.host,
+    required this.port,
+    required this.txt,
+  });
+
+  String name;
+  String type;
+  String host;
+  int port;
+  Map<String, String> txt;
+}
+
+/// A place the system watches for us, without the app running.
+class NativeRegion {
+  NativeRegion({
+    required this.id,
+    required this.latitude,
+    required this.longitude,
+    required this.radiusMeters,
+    required this.onEnter,
+    required this.onExit,
+  });
+
+  String id;
+  double latitude;
+  double longitude;
+  double radiusMeters;
+  bool onEnter;
+  bool onExit;
+}
+
+@HostApi()
+abstract class SystemHostApi {
+  /// Events that happen before Dart listens are kept and delivered first.
+  Stream<SystemEvent> events();
+
+  NativeInfo info();
+
+  NativeStatus status();
+
+  /// Whether a window exists. False when the service or an alarm started the
+  /// process; [UiAttached] follows when the user opens the app.
+  bool hasUi();
+
+  /// The purpose the app was opened with, once. Null after it was read.
+  NativeLaunch? takeLaunch();
+
+  @async
+  void acquireLease(NativeLease lease);
+
+  /// Tells iOS, and the user, how far a lease is. Ignored on Android.
+  void reportProgress(String leaseId, int done, int total, String subtitle);
+
+  void releaseLease(String leaseId);
+
+  /// Asks to be woken once; replaces the previous request, null cancels it.
+  void scheduleWake(int? atMillis, bool exact);
+
+  @async
+  void startService(NativeServiceNotice notice);
+
+  void updateService(NativeServiceNotice notice);
+
+  void stopService();
+
+  bool isServiceRunning();
+
+  void setServiceTriggers(NativeServiceTriggers triggers);
+
+  NativeBackgroundLimits backgroundLimits();
+
+  List<NativeExit> recentExits(int limit);
+
+  void openSettings(NativeSettingsPage page);
+
+  void setShortcuts(List<NativeShortcut> shortcuts);
+
+  void updateWidget(NativeWidgetState state);
+
+  /// Reports peers of [type], such as `_openclaw-gw._tcp`, as events.
+  void startDiscovery(String type);
+
+  void stopDiscovery(String type);
+
+  /// Announces our own gateway; replaces the previous announcement.
+  void announce(String type, String name, int port, Map<String, String> txt);
+
+  void stopAnnouncing();
+
+  /// Replaces the watched places. Fails with `permission` without the
+  /// permission to use the location in the background.
+  @async
+  void watchRegions(List<NativeRegion> regions);
+}
+
+sealed class SystemEvent {}
+
+class StatusChanged extends SystemEvent {
+  StatusChanged(this.status);
+
+  NativeStatus status;
+}
+
+class UiAttached extends SystemEvent {
+  UiAttached(this.isAttached);
+
+  bool isAttached;
+}
+
+/// The system took the permission back; the work must stop within seconds.
+class LeaseExpired extends SystemEvent {
+  LeaseExpired(this.leaseId);
+
+  String leaseId;
+}
+
+class Woken extends SystemEvent {
+  Woken(this.reason);
+
+  NativeWakeReason reason;
+}
+
+class ServiceStopped extends SystemEvent {
+  ServiceStopped(this.by);
+
+  NativeServiceStop by;
+}
+
+class Launched extends SystemEvent {
+  Launched(this.launch);
+
+  NativeLaunch launch;
+}
+
+/// The system is short of memory; caches should go.
+class MemoryLow extends SystemEvent {
+  MemoryLow(this.isCritical);
+
+  bool isCritical;
+}
+
+class PeerFound extends SystemEvent {
+  PeerFound(this.peer);
+
+  NativePeer peer;
+}
+
+class PeerLost extends SystemEvent {
+  PeerLost(this.name, this.type);
+
+  String name;
+  String type;
+}
+
+class RegionCrossed extends SystemEvent {
+  RegionCrossed(this.regionId, this.isInside);
+
+  String regionId;
+  bool isInside;
+}

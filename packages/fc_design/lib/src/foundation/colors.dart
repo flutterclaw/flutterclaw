@@ -1,0 +1,178 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoColors;
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show ColorScheme;
+
+import 'palette.dart';
+
+/// The surfaces, texts and lines of the app. Screens use these roles and never
+/// a literal color.
+///
+/// iOS gets the system's neutral colors with our accent as a tint only; Android
+/// gets the roles of its color scheme, which may come from the wallpaper.
+@immutable
+final class FcColors {
+  const FcColors({
+    required this.brightness,
+    required this.highContrast,
+    required this.page,
+    required this.groupedPage,
+    required this.card,
+    required this.raised,
+    required this.well,
+    required this.fill,
+    required this.pressed,
+    required this.line,
+    required this.outline,
+    required this.text,
+    required this.textSecondary,
+    required this.textTertiary,
+    required this.accent,
+    required this.onAccent,
+    required this.accentContainer,
+    required this.onAccentContainer,
+    required this.scrim,
+    required this.shadow,
+  });
+
+  /// The system colors of iOS, resolved for one appearance.
+  factory FcColors.ios({
+    required Brightness brightness,
+    bool highContrast = false,
+  }) {
+    final dark = brightness == Brightness.dark;
+    final accent = AgentHue.wing.colors(brightness, highContrast: highContrast);
+    Color of(Color light, Color night) => dark ? night : light;
+    Color system(
+      Color light,
+      Color night,
+      Color lightStrong,
+      Color nightStrong,
+    ) => switch ((dark, highContrast)) {
+      (false, false) => light,
+      (true, false) => night,
+      (false, true) => lightStrong,
+      (true, true) => nightStrong,
+    };
+
+    return FcColors(
+      brightness: brightness,
+      highContrast: highContrast,
+      page: of(const Color(0xFFFFFFFF), const Color(0xFF000000)),
+      groupedPage: of(const Color(0xFFF2F2F7), const Color(0xFF000000)),
+      card: of(const Color(0xFFFFFFFF), const Color(0xFF1C1C1E)),
+      raised: of(const Color(0xFFFFFFFF), const Color(0xFF2C2C2E)),
+      well: of(const Color(0xFFF2F2F7), const Color(0xFF1C1C1E)),
+      fill: of(const Color(0x1F767680), const Color(0x3D767680)),
+      pressed: of(const Color(0x14000000), const Color(0x1FFFFFFF)),
+      line: highContrast
+          ? of(const Color(0x8A3C3C43), const Color(0xB3545458))
+          : of(const Color(0x4A3C3C43), const Color(0x99545458)),
+      outline: of(const Color(0xFF8E8E93), const Color(0xFF7C7C80)),
+      text: of(const Color(0xFF000000), const Color(0xFFFFFFFF)),
+      // Darker than Apple's own secondary label, which has 3.4:1 on white.
+      textSecondary: system(
+        const Color(0xFF6C6C70),
+        const Color(0xFFA1A1A7),
+        const Color(0xFF515154),
+        const Color(0xFFC7C7CC),
+      ),
+      textTertiary: system(
+        const Color(0xFF8A8A8E),
+        const Color(0xFF8E8E93),
+        const Color(0xFF6C6C70),
+        const Color(0xFFAEAEB2),
+      ),
+      accent: accent.solid,
+      onAccent: accent.onSolid,
+      accentContainer: accent.container,
+      onAccentContainer: accent.onContainer,
+      scrim: of(const Color(0x33000000), const Color(0x7A000000)),
+      shadow: CupertinoColors.black.withValues(alpha: dark ? 0.5 : 0.12),
+    );
+  }
+
+  /// The roles of a Material color scheme.
+  factory FcColors.material(ColorScheme scheme, {bool highContrast = false}) =>
+      FcColors(
+        brightness: scheme.brightness,
+        highContrast: highContrast,
+        page: scheme.surface,
+        groupedPage: scheme.surfaceContainer,
+        card: scheme.surface,
+        raised: scheme.surfaceContainerHigh,
+        well: scheme.surfaceContainerHigh,
+        fill: scheme.surfaceContainerHighest,
+        pressed: scheme.onSurface.withValues(alpha: 0.1),
+        line: scheme.outlineVariant,
+        outline: scheme.outline,
+        text: scheme.onSurface,
+        textSecondary: scheme.onSurfaceVariant,
+        textTertiary: scheme.outline,
+        accent: scheme.primary,
+        onAccent: scheme.onPrimary,
+        accentContainer: scheme.primaryContainer,
+        onAccentContainer: scheme.onPrimaryContainer,
+        scrim: scheme.scrim.withValues(alpha: 0.32),
+        shadow: scheme.shadow.withValues(alpha: 0.2),
+      );
+
+  final Brightness brightness;
+  final bool highContrast;
+
+  /// Behind chats and other running text.
+  final Color page;
+
+  /// Behind groups of rows.
+  final Color groupedPage;
+
+  /// Rows and cards on [groupedPage].
+  final Color card;
+
+  /// What floats above content without being glass: composer, menus, toasts.
+  final Color raised;
+
+  /// Inset areas: code, a command to approve, a preview.
+  final Color well;
+
+  /// Background of quiet controls: fields, chips, gray buttons. May be
+  /// translucent.
+  final Color fill;
+
+  /// Laid over a control while it is pressed.
+  final Color pressed;
+
+  /// Separators. Decorative, so it may be faint.
+  final Color line;
+
+  /// The border of a control that has no fill, 3:1 against the page.
+  final Color outline;
+
+  final Color text;
+
+  /// Supporting text, 4.5:1 on [page] and [card].
+  final Color textSecondary;
+
+  /// Placeholders and disabled text. Never the only copy of a fact.
+  final Color textTertiary;
+
+  final Color accent;
+  final Color onAccent;
+  final Color accentContainer;
+  final Color onAccentContainer;
+
+  /// Behind sheets and dialogs.
+  final Color scrim;
+
+  /// Of the few things that float over scrolling content.
+  final Color shadow;
+
+  bool get isDark => brightness == Brightness.dark;
+
+  /// The colors of a meaning.
+  ToneColors tone(FcTone tone) =>
+      tone.colors(brightness, highContrast: highContrast);
+
+  /// The colors of an agent.
+  HueColors hue(AgentHue hue) =>
+      hue.colors(brightness, highContrast: highContrast);
+}

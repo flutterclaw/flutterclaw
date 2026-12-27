@@ -1,0 +1,164 @@
+// Operating other apps with the accessibility service. Only in the `full` build for
+// Android, whose app module implements it. Generate with tool/gen_pigeon.sh.
+import 'package:pigeon/pigeon.dart';
+
+@ConfigurePigeon(
+  PigeonOptions(
+    dartPackageName: 'fc_native',
+    dartOut: 'lib/src/screen.g.dart',
+    kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/Screen.g.kt',
+    kotlinOptions: KotlinOptions(
+      package: 'ai.flutterclaw.fc_native',
+      errorClassName: 'ScreenError',
+      includeErrorClass: false,
+    ),
+  ),
+)
+enum ScreenAccess {
+  /// This build cannot do it.
+  unsupported,
+  off,
+
+  /// The system asks for an extra step for apps that do not come from a store.
+  restricted,
+
+  /// Advanced Protection does not allow it.
+  blocked,
+  on,
+}
+
+class ScreenElement {
+  ScreenElement({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.hint,
+    required this.resourceName,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+    required this.depth,
+    required this.isClickable,
+    required this.isEditable,
+    required this.isScrollable,
+    required this.isChecked,
+    required this.isFocused,
+    required this.isEnabled,
+    required this.isPassword,
+  });
+
+  /// Valid until the next snapshot.
+  int id;
+  String role;
+
+  /// Never the content of a password field.
+  String? text;
+  String? hint;
+  String? resourceName;
+  int left;
+  int top;
+  int right;
+  int bottom;
+  int depth;
+  bool isClickable;
+  bool isEditable;
+  bool isScrollable;
+  bool? isChecked;
+  bool isFocused;
+  bool isEnabled;
+  bool isPassword;
+}
+
+class ScreenSnapshot {
+  ScreenSnapshot({
+    required this.packageName,
+    required this.appName,
+    required this.width,
+    required this.height,
+    required this.elements,
+    required this.wasTruncated,
+  });
+
+  String packageName;
+  String appName;
+  int width;
+  int height;
+  List<ScreenElement> elements;
+  bool wasTruncated;
+}
+
+enum ScreenKey { back, home, recents, notifications, quickSettings, enter }
+
+class ScreenApp {
+  ScreenApp({required this.packageName, required this.name});
+
+  String packageName;
+  String name;
+}
+
+/// Every action fails with `locked` while the phone is locked, with `protected`
+/// on screens we never touch (password managers, payment, system permission
+/// dialogs, our own approvals), and with `stopped` after the user pressed Stop.
+@HostApi()
+abstract class ScreenHostApi {
+  Stream<ScreenEvent> events();
+
+  ScreenAccess access();
+
+  void openAccessSettings();
+
+  @async
+  ScreenSnapshot snapshot(int maxElements);
+
+  /// A JPEG whose longer side has at most [maxSide] pixels.
+  @async
+  Uint8List screenshot(int maxSide, int quality);
+
+  @async
+  void tapElement(int id);
+
+  @async
+  void tap(int x, int y, int holdMillis);
+
+  @async
+  void swipe(int fromX, int fromY, int toX, int toY, int millis);
+
+  @async
+  void setText(int id, String text);
+
+  @async
+  void press(ScreenKey key);
+
+  @async
+  void openApp(String packageName);
+
+  @async
+  List<ScreenApp> apps();
+
+  /// Shows who controls the phone and a stop button above every app. Actions
+  /// are refused while it is not visible.
+  @async
+  void showControlBar(String agentName, String step, String stopLabel);
+
+  void updateControlBar(String step);
+
+  void hideControlBar();
+}
+
+sealed class ScreenEvent {}
+
+class ScreenAccessChanged extends ScreenEvent {
+  ScreenAccessChanged(this.access);
+
+  ScreenAccess access;
+}
+
+/// The user pressed Stop, touched the screen while the agent acted, or locked
+/// the phone.
+class ScreenControlEnded extends ScreenEvent {
+  ScreenControlEnded(this.reason);
+
+  /// `stop`, `touch` or `lock`.
+  String reason;
+}
