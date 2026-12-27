@@ -1,0 +1,75 @@
+import 'package:fc_core/fc_core.dart';
+
+/// The models a server can use, grouped by provider.
+final class HermesModelOptions {
+  const HermesModelOptions({
+    required this.providers,
+    this.model,
+    this.provider,
+  });
+
+  factory HermesModelOptions.fromJson(JsonMap json) => HermesModelOptions(
+    providers: [
+      for (final item in json.objects('providers'))
+        if (item.text('slug') != null) HermesModelProvider.fromJson(item),
+    ],
+    model: json.text('model'),
+    provider: json.text('provider'),
+  );
+
+  final List<HermesModelProvider> providers;
+
+  /// The model in use.
+  final String? model;
+  final String? provider;
+}
+
+/// One provider and its models.
+final class HermesModelProvider {
+  const HermesModelProvider({
+    required this.slug,
+    required this.name,
+    this.models = const [],
+    this.featuredModels = const [],
+    this.unavailableModels = const {},
+    this.isCurrent = false,
+    this.isUserDefined = false,
+    this.isAuthenticated = true,
+    this.warning,
+    this.apiUrl,
+    this.capabilities = const {},
+  });
+
+  factory HermesModelProvider.fromJson(JsonMap json) => HermesModelProvider(
+    slug: json.requireStr('slug'),
+    name: json.text('name') ?? json.requireStr('slug'),
+    models: json.strings('models'),
+    featuredModels: json.strings('featured_models'),
+    unavailableModels: json.strings('unavailable_models').toSet(),
+    isCurrent: json.flag('is_current'),
+    isUserDefined: json.flag('is_user_defined'),
+    isAuthenticated: json.flag('authenticated', orElse: true),
+    warning: json.text('warning'),
+    apiUrl: json.text('api_url'),
+    capabilities: {
+      for (final e
+          in (json.object('capabilities') ?? const <String, Object?>{}).entries)
+        e.key: asJsonMap(e.value) ?? const {},
+    },
+  );
+
+  /// The id sent as `provider`.
+  final String slug;
+  final String name;
+  final List<String> models;
+  final List<String> featuredModels;
+  final Set<String> unavailableModels;
+  final bool isCurrent;
+  final bool isUserDefined;
+  final bool isAuthenticated;
+  final String? warning;
+  final String? apiUrl;
+
+  /// What each model can do, as the server words it, by model id.
+  final Map<String, JsonMap> capabilities;
+}
