@@ -1,5 +1,6 @@
 name: devices
 
+# The app on real systems: see docs/device-tests.md.
 on:
   push:
     branches: [master, "claude/**"]
@@ -12,26 +13,21 @@ concurrency:
   group: devices-${{ github.ref }}
 
 jobs:
-  ios:
-    name: iOS
+  ios-tour:
+    name: "iOS: tour"
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
-      - run: flutter build ios --simulator --debug --no-codesign --no-pub --config-only
-      - name: Build
-        run: |
-          set -o pipefail
-          mkdir -p build/devices
-          xcodebuild build-for-testing -continueBuildingAfterErrors \
-            -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug \
-            -destination "generic/platform=iOS Simulator" ARCHS=arm64 \
-            -derivedDataPath build/ios-derived > build/devices/build.log 2>&1 ||
-            { grep -E "error:|warning: .*(fc_|Runner)" build/devices/build.log | sort -u | head -200; tail -30 build/devices/build.log; exit 1; }
+      - run: xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -E "iPhone 1[67]|iPad Pro"
+      - run: scripts/ci/ios-devices.sh build test/devices/tour_main.dart
+      - run: scripts/ci/ios-devices.sh tour iphone
+      - run: scripts/ci/ios-devices.sh tour ipad
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-ios
+          name: devices-ios-tour
           path: build/devices
           retention-days: 7

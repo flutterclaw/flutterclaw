@@ -1,0 +1,154 @@
+# Every important screen of the app with the sample life of tour_main.dart.
+# How steps are written: docs/device-tests.md
+
+chapter chats
+open
+see Trip to Lisbon
+shot chats
+tap Filter
+see Archived chats
+shot chats-filter
+
+chapter answer
+open
+tap Trip to Lisbon
+see 9:30 on Sunday
+shot chat
+burst chat-to-list back
+
+chapter table
+open
+tap Trip to Lisbon
+see 9:30 on Sunday
+drag down
+drag down
+see Tile Museum
+shot chat-table
+tap Worked for
+shot chat-steps
+
+chapter code
+open
+tap Sort photos by month
+see Nothing is overwritten
+shot chat-code
+turn landscape
+see Nothing is overwritten
+shot chat-code-landscape
+turn portrait
+
+chapter permission
+open
+tap Dentist on Friday
+see Allow once
+shot chat-permission
+tap More options
+shot chat-permission-more
+
+chapter question
+open
+tap Dinner for six
+see An hour
+shot chat-question
+
+chapter working
+open
+tap Compare heat pumps
+see Stop
+shot chat-working
+
+chapter composer
+open
+tap Trip to Lisbon
+see 9:30 on Sunday
+tap Message
+write What about a day at the beach instead? Ben has not decided yet, and the children would love it.
+shot composer-keyboard
+tap Send
+see day at the beach
+shot composer-sent
+
+chapter attach
+open
+tap Trip to Lisbon
+see 9:30 on Sunday
+tap Add photos, files and more
+see Files
+shot composer-add
+
+chapter model
+open
+tap Trip to Lisbon
+see 9:30 on Sunday
+tap Model and thinking
+see Medium
+shot chat-model
+
+chapter new chat
+open
+tap New chat
+shot chat-new
+
+chapter inbox
+open
+tap Inbox
+see Needs you
+shot inbox
+
+chapter routines
+open
+tap Routines
+see New routine
+shot routines
+tap Morning briefing
+see Next runs
+shot routine
+
+chapter agents
+open
+tap Agents
+see Nova
+shot agents
+tap Nova
+see Personality
+shot agent
+
+chapter machines
+open
+tap Settings
+see Machines
+shot settings
+drag up
+shot settings-end
+
+chapter machine
+open
+tap Settings
+tap Machines
+see Home server
+shot machines
+tap Studio Mac
+see Remove machine
+shot machine
+tap Remove machine
+see Remove Studio Mac?
+shot dialog
+
+chapter lending
+open
+tap Settings
+tap What agents can use
+shot lending
+
+chapter search
+ios: open
+ios: tap Search
+ios: shot search
+
+chapter welcome
+open welcome
+see Where does your agent live?
+shot welcome
+tap On this phone
+see Your own server
+shot welcome-account
