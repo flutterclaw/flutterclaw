@@ -1,0 +1,226 @@
+import UIKit
+import XCTest
+
+/// Why a step could not be taken.
+struct Lost: Error, CustomStringConvertible {
+  let description: String
+}
+
+/// Uses the app the way a person does who hears its screen: by the names of what is on it.
+@MainActor
+final class Walker {
+  /// Long, because the machines of a build server are slow and shared.
+  private static let patience: TimeInterval = 30
+
+  private let app = XCUIApplication()
+  private let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+  /// The directory for pictures.
+  private let output: URL
+  /// The program that plays everything around the phone. It runs on the computer.
+  private let companion: URL?
+  /// What the companion said last.
+  private var answer = ""
+
+  init(output: URL, companion: URL?) {
+    self.output = output
+    self.companion = companion
+  }
+
+  func take(_ step: JourneyStep) throws {
+    let argument = step.argument.replacingOccurrences(of: "$answer", with: answer)
+    switch step.verb {
+    case "open":
+      app.launchEnvironment["FLUTTERCLAW_TOUR"] = argument
+      app.launch()
+    case "tap": try reach(argument).tap()
+    case "hold": try reach(argument).press(forDuration: 1)
+    case "see": _ = try find(argument)
+    case "gone":
+      try wait(for: "“\(argument)” is still there") { look(for: argument, toTouch: false) == nil }
+    case "write": app.typeText(argument)
+    case "back": try goBack()
+    case "drag": drag(argument == "up" ? -0.3 : 0.3)
+    case "turn":
+      XCUIDevice.shared.orientation = argument == "landscape" ? .landscapeLeft : .portrait
+    case "leave":
+      XCUIDevice.shared.press(.home)
+      try wait(for: "The app is still in front") { app.state != .runningForeground }
+    case "return": app.activate()
+    case "kill": app.terminate()
+    case "link":
+      guard let link = URL(string: argument) else { throw Lost(description: "This is no link") }
+      XCUIDevice.shared.system.open(link)
+    case "allow": try answerSystem(argument)
+    case "ask": answer = try ask(argument)
+    case "shot": try shoot(argument)
+    default: throw Lost(description: "Nobody knows how to do this")
+    }
+  }
+
+  // MARK: - Looking
+
+  private struct Thing {
+    let frame: CGRect
+    let canBeTouched: Bool
+  }
+
+  private func find(_ name: String, toTouch: Bool = false) throws -> Thing {
+    var thing: Thing?
+    try wait(for: "“\(name)” is not there") {
+      thing = look(for: name, toTouch: toTouch)
+      return thing != nil
+    }
+    return thing!
+  }
+
+  /// What is called `name`: exactly, or at the beginning, or somewhere. Of several the one on top.
+  ///
+  /// One picture of the whole tree is much faster than a query for each way to be called.
+  private func look(for name: String, toTouch: Bool) -> Thing? {
+    guard let root = try? app.snapshot() else { return nil }
+    var found: [[Thing]] = [[], [], []]
+    func visit(_ element: any XCUIElementSnapshot) {
+      if element.elementType == .keyboard { return }
+      let said =
+        [
+          element.identifier, element.label, element.title, element.value as? String ?? "",
+          element.placeholderValue ?? "",
+        ]
+      let fit: Int? =
+        if said.contains(name) {
+          0
+        } else if said.contains(where: { $0.hasPrefix(name) }) {
+          1
+        } else if said.contains(where: { $0.contains(name) }) {
+          2
+        } else {
+          nil
+        }
+      if let fit, !element.frame.isEmpty {
+        found[fit].append(
+          Thing(
+            frame: element.frame,
+            canBeTouched: ![.staticText, .other, .image, .navigationBar, .window]
+              .contains(element.elementType)))
+      }
+      element.children.forEach(visit)
+    }
+    visit(root)
+    guard let best = found.first(where: { !$0.isEmpty }) else { return nil }
+    return toTouch ? best.last(where: \.canBeTouched) ?? best.last : best.last
+  }
+
+  /// The middle of what is called `name`, which is moved into view first.
+  private func reach(_ name: String) throws -> XCUICoordinate {
+    let window = app.windows.firstMatch.frame
+    // Bars at both edges cover what is there.
+    let free = window.insetBy(dx: 0, dy: window.height * 0.02)
+    var thing = try find(name, toTouch: true)
+    var tries = 0
+    while !free.contains(CGPoint(x: thing.frame.midX, y: thing.frame.midY)), tries < 8 {
+      drag(thing.frame.midY > window.midY ? -0.3 : 0.3)
+      tries += 1
+      thing = try find(name, toTouch: true)
+    }
+    return point(thing.frame.midX, thing.frame.midY)
+  }
+
+  private func point(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
+  }
+
+  private func wait(for problem: String, until isDone: () -> Bool) throws {
+    let end = Date().addingTimeInterval(Self.patience)
+    while !isDone() {
+      if Date() > end { throw Lost(description: problem) }
+      RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+    }
+  }
+
+  // MARK: - Doing
+
+  private func goBack() throws {
+    for name in ["bar.fc.back", "Back", "Close", "Cancel"] {
+      if let thing = look(for: name, toTouch: true) {
+        return point(thing.frame.midX, thing.frame.midY).tap()
+      }
+    }
+    throw Lost(description: "There is no way back")
+  }
+
+  /// Moves the finger by a part of the height of the window.
+  private func drag(_ part: CGFloat) {
+    let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5 - part / 2))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5 + part / 2))
+    middle.press(forDuration: 0.05, thenDragTo: end)
+  }
+
+  /// Presses a button of a question that iOS asks.
+  private func answerSystem(_ label: String) throws {
+    let button = system.alerts.buttons[label].firstMatch
+    guard button.waitForExistence(timeout: Self.patience) else {
+      throw Lost(description: "iOS does not ask")
+    }
+    button.tap()
+  }
+
+  private func ask(_ path: String) throws -> String {
+    guard let url = companion.flatMap({ URL(string: path, relativeTo: $0) }) else {
+      throw Lost(description: "There is no companion")
+    }
+    var result: Result<String, Lost>?
+    let task = URLSession.shared.dataTask(with: url) { data, response, error in
+      let text = data.map { String(decoding: $0, as: UTF8.self) } ?? ""
+      let isFine = (response as? HTTPURLResponse)?.statusCode == 200
+      DispatchQueue.main.async {
+        result =
+          isFine
+          ? .success(text)
+          : .failure(Lost(description: "The companion: \(error?.localizedDescription ?? text)"))
+      }
+    }
+    task.resume()
+    try wait(for: "The companion does not answer") { result != nil }
+    return try result!.get()
+  }
+
+  // MARK: - Pictures
+
+  /// Takes a picture once the screen has come to rest, and writes down what a screen reader finds.
+  func shoot(_ name: String) throws {
+    var last = XCUIScreen.main.screenshot()
+    let end = Date().addingTimeInterval(4)
+    while Date() < end {
+      RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+      let next = XCUIScreen.main.screenshot()
+      let isStill = Self.looksSame(last.image, next.image)
+      last = next
+      if isStill { break }
+    }
+    try last.pngRepresentation.write(to: output.appendingPathComponent("\(name).png"))
+    try app.debugDescription.write(
+      to: output.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8)
+  }
+
+  /// An orb that breathes changes a few points, a page that moves changes most of them.
+  private static func looksSame(_ a: UIImage, _ b: UIImage) -> Bool {
+    let (a, b) = (points(of: a), points(of: b))
+    let changed = zip(a, b).filter { abs(Int($0) - Int($1)) > 12 }.count
+    return a.count == b.count && changed * 100 < a.count
+  }
+
+  private static func points(of image: UIImage) -> [UInt8] {
+    let size = (width: 60, height: 120)
+    var points = [UInt8](repeating: 0, count: size.width * size.height)
+    points.withUnsafeMutableBytes { bytes in
+      guard let picture = image.cgImage,
+        let context = CGContext(
+          data: bytes.baseAddress, width: size.width, height: size.height, bitsPerComponent: 8,
+          bytesPerRow: size.width, space: CGColorSpaceCreateDeviceGray(),
+          bitmapInfo: CGImageAlphaInfo.none.rawValue)
+      else { return }
+      context.draw(picture, in: CGRect(x: 0, y: 0, width: size.width, height: size.height))
+    }
+    return points
+  }
+}
