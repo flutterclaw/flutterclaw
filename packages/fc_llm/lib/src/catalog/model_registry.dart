@@ -1,0 +1,184 @@
+import 'dart:math';
+
+import '../model/model_info.dart';
+import '../model/request.dart';
+import '../provider/known_providers.dart';
+import '../provider/profile.dart';
+import '../provider/provider.dart';
+import 'discovery_parser.dart';
+import 'estimates.dart';
+import 'model_snapshot.g.dart';
+import 'model_table.dart';
+
+/// Model data from four sources, the most specific first: what the user said
+/// about a server, the provider's own list, the refreshed public catalog, and
+/// the snapshot in the app.
+final class ModelRegistry implements ModelCatalog {
+  ModelRegistry(this._providers, {ModelTable? bundled})
+    : _bundled = bundled ?? ModelTable(modelSnapshot);
+
+  final ProviderDirectory _providers;
+  final ModelTable _bundled;
+  ModelTable _refreshed = ModelTable.empty;
+
+  /// By provider id and host, because the user may point a provider at another
+  /// server.
+  final Map<(String, String), Map<String, ModelInfo>> _discovered = {};
+
+  /// Uses [table] in place of the bundled data, provider by provider.
+  void useRefreshed(ModelTable table) => _refreshed = table;
+
+  /// Stores the list of [provider] and returns it, best first. An empty list
+  /// is ignored where the catalog knows better.
+  List<ModelInfo> useDiscovered(
+    ProviderConfig provider,
+    List<ListedModel> listed,
+  ) {
+    final kind = profileOf(provider).id;
+    if (listed.isEmpty && _table(kind).isNotEmpty) return modelsOf(provider.id);
+    final models = {
+      for (final model in listed)
+        model.id: model.over(
+          _described(
+            kind,
+            ModelRef(provider.id, model.id),
+            isLocal: provider.isLocal,
+          ),
+        ),
+    };
+    // Lists come in any order; the catalog knows which models are good.
+    final ranked = _table(kind).keys.toList();
+    int rank(String id) {
+      final index = ranked.indexOf(id);
+      return index < 0 ? ranked.length : index;
+    }
+
+    final position = {
+      for (final (i, model) in listed.indexed) model.id: (rank(model.id), i),
+    };
+    final ids = models.keys.toList()
+      ..sort((a, b) {
+        final (rankA, orderA) = position[a]!;
+        final (rankB, orderB) = position[b]!;
+        return rankA != rankB ? rankA - rankB : orderA - orderB;
+      });
+    final sorted = {for (final id in ids) id: models[id]!};
+    _discovered[(provider.id, provider.host)] = sorted;
+    return modelsOf(provider.id);
+  }
+
+  @override
+  ModelInfo info(ModelRef ref) {
+    final config = _providers.provider(ref.provider);
+    final kind = _kindOf(ref.provider, config);
+    final info =
+        _discovered[(ref.provider, config?.host ?? '')]?[ref.model] ??
+        _described(kind, ref, isLocal: config?.isLocal ?? false);
+    return _withUserWindow(info, config);
+  }
+
+  @override
+  List<ModelInfo> modelsOf(String provider) {
+    final config = _providers.provider(provider);
+    final discovered = _discovered[(provider, config?.host ?? '')];
+    final models =
+        discovered?.values ??
+        [
+          for (final model in _table(_kindOf(provider, config)).values)
+            _as(model, ModelRef(provider, model.ref.model)),
+        ];
+    return [
+      for (final model in models)
+        if (model.supportsTools) _withUserWindow(model, config),
+    ];
+  }
+
+  String _kindOf(String provider, ProviderConfig? config) => config != null
+      ? profileOf(config).id
+      : profileOf(
+          ProviderConfig(
+            id: provider,
+            name: provider,
+            baseUrl:
+                knownProviderInfos
+                    .where((info) => info.id == provider)
+                    .firstOrNull
+                    ?.baseUrl ??
+                Uri(),
+            wire: WireFormat.openAiChat,
+          ),
+        ).id;
+
+  Map<String, ModelInfo> _table(String kind) {
+    final refreshed = _refreshed.of(kind);
+    return refreshed.isNotEmpty ? refreshed : _bundled.of(kind);
+  }
+
+  /// What the catalogs know about [ref], also under a variant of its id, or
+  /// an estimate.
+  ModelInfo _described(String kind, ModelRef ref, {required bool isLocal}) {
+    final bare = bareModelId(ref.model);
+    for (final id in {ref.model, bare, 'global.$bare'}) {
+      final found = _refreshed.of(kind)[id] ?? _bundled.of(kind)[id];
+      if (found != null) return _as(found, ref);
+    }
+    // The same model at another provider. Limits and prices can differ there,
+    // so this stays an estimate.
+    final tail = _tail(bare);
+    final similar = tail.length < 6 ? null : _byTail[tail];
+    if (similar == null) return estimateModel(ref, isLocal: isLocal);
+    return _as(
+      similar,
+      ref,
+      isEstimate: true,
+      contextWindow: isLocal ? min(similar.contextWindow, localWindow) : null,
+    );
+  }
+
+  late final Map<String, ModelInfo> _byTail = () {
+    final map = <String, ModelInfo>{};
+    for (final provider in _bundled.providers) {
+      for (final model in _bundled.of(provider).values) {
+        final tail = _tail(bareModelId(model.ref.model));
+        final known = map[tail];
+        // Of several providers, the one that promises least.
+        if (known == null || model.contextWindow < known.contextWindow) {
+          map[tail] = model;
+        }
+      }
+    }
+    return map;
+  }();
+
+  /// Vendors write versions with dots or with dashes, and tags after a colon.
+  static String _tail(String id) => id
+      .substring(id.lastIndexOf('/') + 1)
+      .replaceFirst(RegExp('^(?:anthropic|openai|deepseek|meta|amazon)[.]'), '')
+      .toLowerCase()
+      .replaceAll(RegExp('[.:]'), '-');
+
+  ModelInfo _withUserWindow(ModelInfo model, ProviderConfig? config) {
+    final window = config?.contextWindow;
+    return window == null || window <= 0
+        ? model
+        : _as(model, model.ref, contextWindow: window);
+  }
+
+  ModelInfo _as(
+    ModelInfo model,
+    ModelRef ref, {
+    bool? isEstimate,
+    int? contextWindow,
+  }) => ModelInfo(
+    ref: ref,
+    name: model.name,
+    contextWindow: contextWindow ?? model.contextWindow,
+    maxOutput: model.maxOutput,
+    efforts: model.efforts,
+    supportsTools: model.supportsTools,
+    supportsTemperature: model.supportsTemperature,
+    inputs: model.inputs,
+    price: isEstimate ?? false ? null : model.price,
+    isEstimate: isEstimate ?? model.isEstimate,
+  );
+}

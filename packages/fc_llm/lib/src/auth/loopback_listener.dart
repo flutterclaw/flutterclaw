@@ -1,0 +1,80 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../model/error.dart';
+
+/// Waits on this device for the browser to come back from a sign-in page.
+///
+/// It listens on 127.0.0.1 only and is closed as soon as the sign-in ends.
+/// Every page and app on the device can send requests to it, so it does not
+/// react to an address that this sign-in did not hand out.
+final class LoopbackListener {
+  LoopbackListener._(this._server, this.path, this._state) {
+    _server.listen(_answer);
+  }
+
+  /// With [state], only a request that carries it as a parameter counts.
+  /// Otherwise [path] has to be impossible to guess. Throws an [LlmException].
+  static Future<LoopbackListener> bind(String path, {String? state}) async {
+    try {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      return LoopbackListener._(server, path, state);
+    } on IOException catch (error) {
+      throw LlmException(
+        LlmFailure.unknown,
+        'This device cannot receive the answer of a sign-in: $error',
+      );
+    }
+  }
+
+  static const String _page =
+      '<!doctype html><meta charset="utf-8">'
+      '<meta name="viewport" content="width=device-width">'
+      '<title>FlutterClaw</title>'
+      '<body style="font:18px system-ui;text-align:center;margin-top:20vh">'
+      'You can close this page and return to FlutterClaw.</body>';
+
+  final HttpServer _server;
+  final String path;
+  final String? _state;
+  final Completer<Uri> _redirect = Completer();
+
+  int get port => _server.port;
+
+  /// The URL the browser was sent back to.
+  Future<Uri> get redirect => _redirect.future;
+
+  bool _isOurs(HttpRequest request) {
+    if (request.method != 'GET' || request.uri.path != path) return false;
+    try {
+      final state = request.uri.queryParameters['state'] ?? '';
+      return _state == null || constantTimeEquals(state, _state);
+    } on FormatException {
+      return false; // Not valid UTF-8.
+    }
+  }
+
+  Future<void> _answer(HttpRequest request) async {
+    final response = request.response;
+    final isOurs = _isOurs(request);
+    response.statusCode = isOurs ? HttpStatus.ok : HttpStatus.notFound;
+    if (isOurs) {
+      response.headers.contentType = ContentType.html;
+      // The address holds a one-time code.
+      response.headers.set('referrer-policy', 'no-referrer');
+      response.write(_page);
+    }
+    try {
+      await response.close();
+    } on IOException {
+      // The browser left early; its request is all that matters.
+    }
+    if (isOurs && !_redirect.isCompleted) {
+      _redirect.complete(request.requestedUri);
+    }
+  }
+
+  Future<void> close() => _server.close(force: true);
+}

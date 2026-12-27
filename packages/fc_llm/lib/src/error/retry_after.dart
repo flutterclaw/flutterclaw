@@ -1,0 +1,113 @@
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+
+import 'provider_error.dart';
+
+/// When the provider says a refused request can be repeated, or null.
+///
+/// Structured fields win over the header, which wins over prose: aggregators
+/// send a generic header next to the exact reset time.
+Duration? retryAfterOf(ProviderError error, DateTime now) {
+  final payloads = [error.error, error.body, error.metadata];
+  for (final payload in payloads) {
+    final seconds = payload.number('resets_in_seconds');
+    if (seconds != null) return _positive(_seconds(seconds));
+    for (final key in const ['resets_at', 'reset_at']) {
+      final at = _moment(payload[key]);
+      if (at != null) return _positive(at.difference(now));
+    }
+  }
+  final fromHeader = _header(error.headers, now);
+  if (fromHeader != null) return fromHeader;
+  for (final payload in payloads) {
+    final seconds = payload.number('retry_after');
+    if (seconds != null) return _positive(_seconds(seconds));
+  }
+  final reset = error.metadata.object('headers')?.number('X-RateLimit-Reset');
+  if (reset != null) {
+    final at = _moment(reset);
+    if (at != null) return _positive(at.difference(now));
+  }
+  // google.rpc.RetryInfo and QuotaFailure.
+  for (final detail in error.error.objects('details')) {
+    final delay =
+        detail.text('retryDelay') ??
+        detail.object('metadata')?.text('quotaResetDelay');
+    final parsed = delay == null ? null : parseDurationText(delay);
+    if (parsed != null) return _positive(parsed);
+  }
+  return retryAfterInText(error.message);
+}
+
+Duration? _header(Map<String, String> headers, DateTime now) {
+  final millis = double.tryParse(headers['retry-after-ms'] ?? '');
+  if (millis != null) return _positive(_seconds(millis / 1000));
+  final value = headers['retry-after']?.trim();
+  if (value == null || value.isEmpty) return null;
+  final seconds = double.tryParse(value);
+  if (seconds != null) return _positive(_seconds(seconds));
+  try {
+    return _positive(HttpDate.parse(value).difference(now));
+  } on HttpException {
+    return parseDurationText(value);
+  }
+}
+
+Duration _seconds(double value) =>
+    Duration(milliseconds: (value.clamp(0, 1e9) * 1000).round());
+
+Duration? _positive(Duration duration) =>
+    duration > Duration.zero ? duration : null;
+
+/// Epoch seconds, epoch milliseconds or an ISO 8601 date.
+DateTime? _moment(Object? value) => switch (value) {
+  final num n when n > 1e11 => DateTime.fromMillisecondsSinceEpoch(
+    n.round(),
+    isUtc: true,
+  ),
+  final num n when n > 1e9 => dateTimeFromEpochSeconds(n),
+  final String text => _moment(num.tryParse(text)) ?? DateTime.tryParse(text),
+  _ => null,
+};
+
+const String _amount =
+    r'(\d+(?:\.\d+)?)\s*'
+    r'(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|hr|h|'
+    r'days?|d)(?![a-z])';
+final RegExp _amounts = RegExp(_amount, caseSensitive: false);
+final RegExp _explicit = RegExp(
+  r'(?:try again|retry|retrying)(?:\s+\w+)?\s*(?:in|after)?\s*:?\s*'
+  '((?:$_amount[\\s,]*(?:and\\s+)?)+)',
+  caseSensitive: false,
+);
+final RegExp _reset = RegExp(
+  r'resets?\s*(?:in|after)\s*:?\s*'
+  '((?:$_amount[\\s,]*(?:and\\s+)?)+)',
+  caseSensitive: false,
+);
+
+/// Finds phrases such as "try again in 6m0s" or "resets in 4hr 5min".
+Duration? retryAfterInText(String text) {
+  final match = _explicit.firstMatch(text) ?? _reset.firstMatch(text);
+  return match == null ? null : parseDurationText(match[1]!);
+}
+
+/// Adds up amounts such as `6m0s`, `33.4s` or `6 days 4 hours`.
+Duration? parseDurationText(String text) {
+  var total = 0.0;
+  var found = false;
+  for (final match in _amounts.allMatches(text)) {
+    final unit = match[2]!.toLowerCase();
+    final seconds = switch (unit) {
+      'ms' || 'millisecond' || 'milliseconds' => 0.001,
+      _ when unit.startsWith('s') => 1,
+      _ when unit.startsWith('m') => 60,
+      _ when unit.startsWith('h') => 3600,
+      _ => 86400,
+    };
+    total += double.parse(match[1]!) * seconds;
+    found = true;
+  }
+  return found ? _positive(_seconds(total)) : null;
+}

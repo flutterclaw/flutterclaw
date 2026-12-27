@@ -1,0 +1,403 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../http/safe_text.dart';
+import '../model/error.dart';
+import 'error_patterns.dart' as words;
+import 'provider_error.dart';
+import 'retry_after.dart';
+import 'size_patterns.dart' as sizes;
+
+/// Turns a refusal into an exception that is safe to show.
+LlmException describeProviderError(
+  ProviderError error, {
+  required DateTime now,
+  Iterable<String> secrets = const [],
+}) {
+  final failure = classifyProviderError(error);
+  final text = safeText(error.message, secrets: secrets);
+  final code = error.code.isEmpty ? error.type : error.code;
+  return LlmException(
+    failure,
+    text.isEmpty ? _fallbackMessage(error.status) : text,
+    status: error.status,
+    code: code.isEmpty ? null : safeText(code, secrets: secrets, limit: 80),
+    retryAfter: retryAfterOf(error, now),
+  );
+}
+
+String _fallbackMessage(int? status) => status == null
+    ? 'The provider reported an error without a description.'
+    : 'The provider answered with HTTP status $status.';
+
+/// Decides why a provider refused a request.
+///
+/// The order matters and follows Hermes: phrases that mean the same with every
+/// status, then the status, then the structured code, then the wording.
+LlmFailure classifyProviderError(ProviderError error) {
+  final text = error.haystack;
+  final code = error.code.toLowerCase();
+  final type = error.type.toLowerCase();
+  return _anyStatus(error, text, code) ??
+      _byStatus(error, text, code, type) ??
+      _byCode(code) ??
+      _byCode(type) ??
+      _byWording(error, text);
+}
+
+bool _has(String text, List<String> patterns) => patterns.any(text.contains);
+
+LlmFailure? _anyStatus(ProviderError error, String text, String code) {
+  if (code == 'subscription_sharing_user_not_eligible' ||
+      code.startsWith('chatpass_v2_')) {
+    return LlmFailure.authPermanent;
+  }
+  if (_has(text, words.contentPolicy) ||
+      code == 'content_filter' ||
+      // OpenRouter answers 403 when the moderation of a model objects.
+      error.metadata.containsKey('flagged_input')) {
+    return LlmFailure.contentPolicy;
+  }
+  if (_has(text, words.dataPolicy)) return LlmFailure.dataPolicy;
+  if (text.contains('blocked for a previous policy violation')) {
+    return LlmFailure.authPermanent;
+  }
+  if (_rejectsReplay(text, code)) return LlmFailure.replayInvalid;
+  return null;
+}
+
+bool _rejectsReplay(String text, String code) =>
+    code == 'invalid_encrypted_content' ||
+    code == 'thinking_signature_invalid' ||
+    _has(text, words.replayInvalid) ||
+    text.contains('encrypted content') && text.contains('verified') ||
+    text.contains('thinking') &&
+        (_has(text, words.thinkingChanged) ||
+            text.contains('redacted_thinking') && text.contains('invalid'));
+
+LlmFailure? _byStatus(
+  ProviderError error,
+  String text,
+  String code,
+  String type,
+) {
+  final status = error.status;
+  return switch (status) {
+    null => null,
+    >= 300 && < 400 => LlmFailure.formatError,
+    400 => _status400(error, text, code),
+    401 => _status401(text, code),
+    402 => _status402(text),
+    403 => _status403(error, text, code, type),
+    404 => _status404(text, code),
+    408 => LlmFailure.timeout,
+    413 => _status413(text),
+    422 => _status422(text),
+    429 => _status429(error, text, code),
+    503 || 529 => _overflowInServerError(text) ?? LlmFailure.overloaded,
+    504 || >= 520 && <= 524 => LlmFailure.timeout,
+    >= 500 => _status5xx(text, code),
+    >= 400 => LlmFailure.formatError,
+    _ => null,
+  };
+}
+
+final RegExp _connectToUpstream = RegExp(
+  r"\b(?:cannot|can't|could not|couldn't|unable to|failed to) connect to "
+  r'(?:the )?(?:upstream|backend|host|server|origin|endpoint|deployment)\b',
+);
+
+LlmFailure _status401(String text, String code) {
+  // A proxy that cannot reach its upstream may answer 401 without ever having
+  // looked at the key.
+  if (_has(text, words.connectRefused) || _connectToUpstream.hasMatch(text)) {
+    return LlmFailure.timeout;
+  }
+  return LlmFailure.auth;
+}
+
+LlmFailure _status402(String text) =>
+    _has(text, words.usageLimits) && _has(text, words.transientLimitSigns)
+    ? LlmFailure.rateLimit
+    : LlmFailure.billing;
+
+LlmFailure _status403(
+  ProviderError error,
+  String text,
+  String code,
+  String type,
+) {
+  final region =
+      _has(text, words.regionBlocked) || words.regionBlocked.contains(code);
+  final wall =
+      _has(text, words.accountWalls) ||
+      text.contains('resource_exhausted') ||
+      text.contains('resource exhausted');
+  if (type == 'permission_error' || type == 'permission_denied') {
+    if (region) return LlmFailure.regionBlocked;
+    if (wall) return LlmFailure.billing;
+    return LlmFailure.modelEntitlement;
+  }
+  if (wall || words.billingCodes.contains(code)) return LlmFailure.billing;
+  if (region) return LlmFailure.regionBlocked;
+  if (_has(text, words.upstreamBlocked)) return LlmFailure.upstreamBlocked;
+  if (_has(text, words.modelEntitlement)) return LlmFailure.modelEntitlement;
+  if (retryAfterInText(error.message) != null) return LlmFailure.rateLimit;
+  if (code == 'upstream_unavailable' || _has(text, words.overloaded)) {
+    return LlmFailure.overloaded;
+  }
+  return LlmFailure.auth;
+}
+
+LlmFailure _status404(String text, String code) {
+  if (words.billingCodes.contains(code) || _has(text, words.accountWalls)) {
+    return LlmFailure.billing;
+  }
+  if (_namesMissingModel(text) || words.modelNotFoundCodes.contains(code)) {
+    return LlmFailure.modelNotFound;
+  }
+  // Anthropic: {"type": "not_found_error", "message": "model: claude-…"}.
+  if (text.startsWith('model:')) return LlmFailure.modelNotFound;
+  // Google: "models/… is not found for API version v1beta".
+  if (text.contains('models/') && text.contains('not found')) {
+    return LlmFailure.modelNotFound;
+  }
+  return LlmFailure.unknown;
+}
+
+final RegExp _bytes = RegExp(r'\b\d+(?:\.\d+)?\s*(?:bytes?|[kmg]i?b)\b');
+final RegExp _tokens = RegExp(
+  r'\(tpm\)|\b(?:\d[\d,]*[km]?\s*tokens?|tokens?\s*(?:per minute|/min|limit)|'
+  r'too many tokens|prompt is too long|(?:maximum )?context (?:length|size)|'
+  r'maximum context)\b',
+);
+
+LlmFailure _status413(String text) {
+  if (_bytes.hasMatch(text) || _has(text, sizes.payloadTooLarge)) {
+    return LlmFailure.payloadTooLarge;
+  }
+  if (_tokens.hasMatch(text)) return LlmFailure.contextOverflow;
+  if (_has(text, words.rateLimit)) return LlmFailure.rateLimit;
+  return LlmFailure.payloadTooLarge;
+}
+
+LlmFailure _status422(String text) {
+  if (_has(text, sizes.tokenOverflow)) return LlmFailure.contextOverflow;
+  return _image(text) ?? LlmFailure.formatError;
+}
+
+LlmFailure _status429(ProviderError error, String text, String code) {
+  if (words.billingCodes.contains(code) ||
+      text.contains('enforced_spend_limit_reached')) {
+    return LlmFailure.billing;
+  }
+  if (_has(text, sizes.requestAboveRate)) return LlmFailure.contextOverflow;
+  if (_has(text, words.overloaded)) return LlmFailure.overloaded;
+  if (error.upstreamProvider != null) return LlmFailure.upstreamRateLimit;
+  final transient =
+      _has(text, words.transientLimitSigns) ||
+      retryAfterOf(error, DateTime.utc(1970)) != null;
+  if (transient) return LlmFailure.rateLimit;
+  if (_has(text, words.longQuotaWindows)) return LlmFailure.billing;
+  final wall =
+      code == 'usage_limit_reached' ||
+      _has(text, words.usageLimits) ||
+      _has(text, words.accountWalls);
+  return wall && !_has(text, words.rateLimit)
+      ? LlmFailure.billing
+      : LlmFailure.rateLimit;
+}
+
+LlmFailure _status5xx(String text, String code) {
+  if (_has(text, words.invalidParameter)) return LlmFailure.formatError;
+  return _overflowInServerError(text) ?? LlmFailure.serverError;
+}
+
+LlmFailure? _overflowInServerError(String text) {
+  if (_has(text, words.memoryCeiling)) return LlmFailure.overloaded;
+  return _has(text, sizes.overflowInServerError)
+      ? LlmFailure.contextOverflow
+      : null;
+}
+
+LlmFailure? _image(String text) {
+  if (_has(text, sizes.imageCorrupt)) return LlmFailure.imageCorrupt;
+  if (_has(text, sizes.imageTooLarge)) return LlmFailure.imageTooLarge;
+  return null;
+}
+
+final RegExp _reasoningField = RegExp(
+  r'(?<![\w\-/])(?:reasoning_effort|thinking_config|thinking_budget|'
+  r'enable_thinking|thinkingconfig|thinkingbudget|reasoning|thinking|think)'
+  r'(?![\w\-/])(?!\s+models?\b)',
+);
+const List<String> _reasoningRefusals = [
+  'mandatory',
+  'cannot be disabled',
+  "can't be disabled",
+  'must be enabled',
+  'is required',
+  'always enabled',
+  'cannot be turned off',
+  'must be one of',
+  'invalid value',
+  'unsupported',
+  'not supported',
+  'does not support',
+  "doesn't support",
+  'unknown parameter',
+  'unrecognized request argument',
+  'extra inputs are not permitted',
+];
+
+/// Whether the request was refused because of how it controls reasoning. The
+/// remedy is always the same: leave the control out.
+bool _rejectsReasoningControl(ProviderError error, String text, String code) {
+  if (code == 'invalid_reasoning_effort') return true;
+  final param = error.error.str('param') ?? '';
+  if (param.startsWith('reasoning') || param.startsWith('thinking')) {
+    return true;
+  }
+  final field = _reasoningField.firstMatch(text);
+  if (field == null) return false;
+  final near = text.substring(
+    (field.start - 64).clamp(0, text.length),
+    (field.end + 96).clamp(0, text.length),
+  );
+  return _has(near, _reasoningRefusals);
+}
+
+final RegExp _accountGate = RegExp(
+  r'model\b.{0,120}\bis not supported (?:when using|for) this account',
+);
+
+/// Whether only the wanted length of the answer is wrong. A message that also
+/// names the context window is about both, and a shorter conversation helps.
+bool _rejectsOutputLimit(ProviderError error, String text) {
+  if (text.contains('context')) return false;
+  final param = error.error.str('param') ?? '';
+  return _has(text, sizes.outputLimit) ||
+      const {
+        'max_tokens',
+        'max_completion_tokens',
+        'max_output_tokens',
+      }.contains(param);
+}
+
+LlmFailure _status400(ProviderError error, String text, String code) {
+  if (_image(text) case final LlmFailure image) return image;
+  if (_has(text, words.modelEntitlement) || _accountGate.hasMatch(text)) {
+    return LlmFailure.modelEntitlement;
+  }
+  if (_rejectsReasoningControl(error, text, code)) {
+    return LlmFailure.reasoningMandatory;
+  }
+  if (_has(text, words.malformedToolCall)) return LlmFailure.formatError;
+  if (_has(text, sizes.payloadTooLarge) && !_tokens.hasMatch(text)) {
+    return LlmFailure.payloadTooLarge;
+  }
+  if (_has(text, words.regionBlocked)) return LlmFailure.regionBlocked;
+  final reasons = [
+    for (final detail in error.error.objects('details')) detail.str('reason'),
+  ];
+  if (_has(text, words.authIn400) || reasons.contains('API_KEY_INVALID')) {
+    // An aggregator relaying its own upstream's key problem: ours is fine.
+    return error.upstreamProvider == null
+        ? LlmFailure.auth
+        : LlmFailure.serverError;
+  }
+  if (sizes.contextOverflowCodes.contains(code)) {
+    return LlmFailure.contextOverflow;
+  }
+  if (_rejectsOutputLimit(error, text) ||
+      _has(text, words.invalidParameter) ||
+      _has(text, words.invalidRequest)) {
+    return LlmFailure.formatError;
+  }
+  if (_has(text, words.emptyResponse)) return LlmFailure.serverError;
+  if (_has(text, words.memoryCeiling)) return LlmFailure.overloaded;
+  if (_has(text, sizes.contextOverflow)) return LlmFailure.contextOverflow;
+  if (_namesMissingModel(text) || words.modelNotFoundCodes.contains(code)) {
+    return LlmFailure.modelNotFound;
+  }
+  if (_has(text, words.billing) || words.billingCodes.contains(code)) {
+    return LlmFailure.billing;
+  }
+  if (_has(text, words.rateLimit)) return LlmFailure.rateLimit;
+  return LlmFailure.formatError;
+}
+
+final RegExp _quotedModelNotFound = RegExp(
+  r'''\bmodel\s+['"`][^'"`]+['"`]\s*,?\s+(?:was\s+)?not\s+found''',
+);
+
+bool _namesMissingModel(String text) =>
+    _has(text, words.modelNotFound) || _quotedModelNotFound.hasMatch(text);
+
+LlmFailure? _byCode(String code) {
+  if (code.isEmpty) return null;
+  if (words.billingCodes.contains(code)) return LlmFailure.billing;
+  if (words.modelNotFoundCodes.contains(code)) return LlmFailure.modelNotFound;
+  if (sizes.contextOverflowCodes.contains(code)) {
+    return LlmFailure.contextOverflow;
+  }
+  return switch (code) {
+    'unsupported_country_region_territory' => LlmFailure.regionBlocked,
+    'resource_exhausted' ||
+    'throttled' ||
+    'rate_limit_exceeded' ||
+    'rate_limit_error' ||
+    'throttlingexception' ||
+    'servicequotaexceededexception' => LlmFailure.rateLimit,
+    'overloaded_error' ||
+    'overloaded' ||
+    'server_is_overloaded' ||
+    'slow_down' ||
+    'unavailable' ||
+    'serviceunavailableexception' ||
+    'modelnotreadyexception' ||
+    'subscription_sharing_usage_unavailable' ||
+    'subscription_sharing_user_unavailable' => LlmFailure.overloaded,
+    'authentication_error' ||
+    'invalid_api_key' ||
+    'unauthenticated' ||
+    'unrecognizedclientexception' ||
+    'expiredtokenexception' ||
+    'subscription_sharing_invalid_user' ||
+    'accessdeniedexception' => LlmFailure.auth,
+    'permission_error' || 'permission_denied' => LlmFailure.modelEntitlement,
+    'request_too_large' => LlmFailure.payloadTooLarge,
+    'deadline_exceeded' ||
+    'timeout_error' ||
+    'modeltimeoutexception' => LlmFailure.timeout,
+    'api_error' ||
+    'server_error' ||
+    'internal' ||
+    'internal_error' ||
+    'internalserverexception' ||
+    'modelstreamerrorexception' ||
+    'modelerrorexception' => LlmFailure.serverError,
+    'resourcenotfoundexception' => LlmFailure.modelNotFound,
+    _ => null,
+  };
+}
+
+LlmFailure _byWording(ProviderError error, String text) {
+  if (_image(text) case final LlmFailure image) return image;
+  if (_has(text, sizes.payloadTooLarge)) return LlmFailure.payloadTooLarge;
+  if (_has(text, words.regionBlocked)) return LlmFailure.regionBlocked;
+  if (_has(text, words.memoryCeiling)) return LlmFailure.overloaded;
+  if (_has(text, words.billing)) return LlmFailure.billing;
+  if (_has(text, words.overloaded)) return LlmFailure.overloaded;
+  if (_has(text, words.rateLimit)) return LlmFailure.rateLimit;
+  if (_has(text, words.emptyResponse)) return LlmFailure.serverError;
+  if (_rejectsOutputLimit(error, text)) return LlmFailure.formatError;
+  if (_has(text, sizes.contextOverflow)) return LlmFailure.contextOverflow;
+  if (_namesMissingModel(text)) return LlmFailure.modelNotFound;
+  if (_has(text, words.auth)) return LlmFailure.auth;
+  if (_has(text, words.timeout)) return LlmFailure.timeout;
+  if (_has(text, words.connection)) return LlmFailure.network;
+  if (error.error.str('type') == 'invalid_request_error') {
+    return LlmFailure.formatError;
+  }
+  return LlmFailure.unknown;
+}

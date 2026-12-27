@@ -1,0 +1,176 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:meta/meta.dart';
+
+import '../model/model_info.dart';
+import '../model/request.dart';
+import 'model_table.dart';
+
+/// What a provider says about one of its models. Most say little; null means
+/// that the catalog has to know.
+@immutable
+final class ListedModel {
+  const ListedModel(
+    this.id, {
+    this.name,
+    this.contextWindow,
+    this.maxOutput,
+    this.efforts,
+    this.supportsTools,
+    this.supportsTemperature,
+    this.inputs,
+    this.price,
+  });
+
+  final String id;
+  final String? name;
+  final int? contextWindow;
+  final int? maxOutput;
+  final List<ReasoningEffort>? efforts;
+  final bool? supportsTools;
+  final bool? supportsTemperature;
+  final Set<String>? inputs;
+  final ModelPrice? price;
+
+  /// Fills the gaps with [known]. The result is an estimate only if both the
+  /// provider and the catalog are silent about the context window.
+  ModelInfo over(ModelInfo known) => ModelInfo(
+    ref: ModelRef(known.ref.provider, id),
+    name: name ?? known.name,
+    contextWindow: contextWindow ?? known.contextWindow,
+    maxOutput: maxOutput ?? known.maxOutput,
+    efforts: efforts ?? known.efforts,
+    supportsTools: supportsTools ?? known.supportsTools,
+    supportsTemperature: supportsTemperature ?? known.supportsTemperature,
+    inputs: inputs ?? known.inputs,
+    price: price ?? known.price,
+    isEstimate: known.isEstimate && contextWindow == null,
+  );
+}
+
+/// Reads a model list in any of the shapes providers use.
+List<ListedModel> readModelList(JsonMap json) => [
+  for (final entry in modelEntries(json)) ?_read(entry),
+];
+
+ListedModel? _read(JsonMap entry) {
+  // The list for ChatGPT plans has slugs, Google has resource names.
+  final id = entry.text('id') ?? entry.text('slug') ?? entry.text('name');
+  if (id == null) return null;
+  final isGoogle = id.startsWith('models/');
+  if (isGoogle &&
+      !entry
+          .strings('supportedGenerationMethods')
+          .contains('generateContent')) {
+    return null;
+  }
+  if (entry.containsKey('visibility') && entry.str('visibility') != 'list') {
+    return null;
+  }
+  final bare = isGoogle ? id.substring('models/'.length) : id;
+  if (!writesText(bare)) return null;
+  final architecture = entry.object('architecture');
+  final outputs = architecture?.strings('output_modalities') ?? const [];
+  if (outputs.isNotEmpty && !outputs.contains('text')) return null;
+  final parameters = entry.strings('supported_parameters');
+  final hasParameters = parameters.isNotEmpty;
+  final top = entry.object('top_provider');
+  final capabilities = entry.object('capabilities');
+  final modalities =
+      architecture?.strings('input_modalities') ??
+      entry.strings('input_modalities');
+  return ListedModel(
+    bare,
+    name:
+        entry.text('display_name') ??
+        entry.text('displayName') ??
+        (id == entry.str('name') ? null : entry.text('name')),
+    contextWindow: _positive([
+      // LM Studio, next to what the model could do.
+      entry.integer('loaded_context_length'),
+      entry.integer('context_length'),
+      top?.integer('context_length'),
+      entry.integer('context_window'),
+      entry.integer('max_context_length'),
+      entry.integer('max_model_len'),
+      entry.integer('max_input_tokens'),
+      entry.integer('inputTokenLimit'),
+      entry.object('meta')?.integer('n_ctx'),
+      entry.object('meta')?.integer('n_ctx_train'),
+    ]),
+    maxOutput: _positive([
+      top?.integer('max_completion_tokens'),
+      entry.integer('max_completion_tokens'),
+      entry.integer('max_tokens'),
+      entry.integer('outputTokenLimit'),
+    ]),
+    efforts: _efforts(entry, parameters, capabilities),
+    supportsTools: hasParameters
+        ? parameters.contains('tools')
+        : capabilities?.boolean('function_calling'),
+    supportsTemperature: hasParameters
+        ? parameters.contains('temperature')
+        : null,
+    inputs: modalities.isEmpty
+        ? null
+        : {
+            'text',
+            for (final input in modalities) input == 'file' ? 'pdf' : input,
+          },
+    price: _price(entry.object('pricing')),
+  );
+}
+
+int? _positive(List<int?> candidates) =>
+    candidates.nonNulls.where((n) => n > 0).firstOrNull;
+
+List<ReasoningEffort>? _efforts(
+  JsonMap entry,
+  List<String> parameters,
+  JsonMap? capabilities,
+) {
+  final reasoning = entry.object('reasoning');
+  if (reasoning != null) {
+    final levels = parseEfforts(reasoning.list('supported_efforts'));
+    if (levels.isNotEmpty) {
+      return [
+        if (!reasoning.flag('mandatory') &&
+            !levels.contains(ReasoningEffort.none))
+          ReasoningEffort.none,
+        ...levels,
+      ];
+    }
+  }
+  final claude = capabilities?.object('effort');
+  if (claude != null) {
+    return parseEfforts([
+      for (final MapEntry(:key, :value) in claude.entries)
+        if (asJsonMap(value)?.flag('supported') ?? false) key,
+    ]);
+  }
+  final listed = entry.objects('supported_reasoning_levels');
+  if (listed.isNotEmpty) {
+    return parseEfforts(listed.map((level) => level['effort']));
+  }
+  if (parameters.isNotEmpty && !parameters.contains('reasoning')) {
+    return const [];
+  }
+  return null;
+}
+
+/// Prices come per token and as text.
+ModelPrice? _price(JsonMap? pricing) {
+  double? perMillion(String key) {
+    final value = pricing?.number(key);
+    return value == null || value < 0 ? null : value * 1e6;
+  }
+
+  final input = perMillion('prompt');
+  final output = perMillion('completion');
+  if (input == null || output == null) return null;
+  return ModelPrice(
+    input: input,
+    output: output,
+    cacheRead: perMillion('input_cache_read'),
+    cacheWrite: perMillion('input_cache_write'),
+  );
+}

@@ -1,0 +1,404 @@
+import 'dart:convert';
+
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/src/error/error_classifier.dart';
+import 'package:fc_llm/src/error/provider_error.dart';
+import 'package:fc_llm/src/error/retry_after.dart';
+import 'package:test/test.dart';
+
+ProviderError _of(
+  int status,
+  Object body, [
+  Map<String, String> headers = const {},
+]) => ProviderError.fromResponse(
+  status,
+  headers,
+  body is String ? body : jsonEncode(body),
+);
+
+Map<String, Object?> _openAi(String message, {String? code, String? type}) => {
+  'error': {'message': message, 'code': ?code, 'type': ?type},
+};
+
+Map<String, Object?> _claude(String type, String message) => {
+  'type': 'error',
+  'error': {'type': type, 'message': message},
+};
+
+void main() {
+  final table = <(String, int, Object, LlmFailure)>[
+    // Keys and accounts.
+    (
+      'OpenAI, wrong key',
+      401,
+      _openAi('Incorrect API key provided', code: 'invalid_api_key'),
+      LlmFailure.auth,
+    ),
+    (
+      'Claude, wrong key',
+      401,
+      _claude('authentication_error', 'invalid x-api-key'),
+      LlmFailure.auth,
+    ),
+    (
+      'Google, wrong key comes as 400',
+      400,
+      {
+        'error': {
+          'code': 400,
+          'message': 'API key not valid. Please pass a valid API key.',
+          'status': 'INVALID_ARGUMENT',
+          'details': [
+            {'reason': 'API_KEY_INVALID'},
+          ],
+        },
+      },
+      LlmFailure.auth,
+    ),
+    (
+      '401 of a proxy that cannot reach its upstream',
+      401,
+      'cannot connect to upstream',
+      LlmFailure.timeout,
+    ),
+    (
+      'OpenRouter, no credits',
+      402,
+      _openAi(
+        'Insufficient credits. Add more using https://openrouter.ai/credits',
+      ),
+      LlmFailure.billing,
+    ),
+    (
+      'OpenAI, no quota comes as 429',
+      429,
+      _openAi(
+        'You exceeded your current quota, please check your plan and billing details',
+        code: 'insufficient_quota',
+      ),
+      LlmFailure.billing,
+    ),
+    (
+      'Claude, no credits comes as 400',
+      400,
+      _claude(
+        'invalid_request_error',
+        'Your credit balance is too low to access the Anthropic API.',
+      ),
+      LlmFailure.billing,
+    ),
+    (
+      '402 with a limit that resets',
+      402,
+      _openAi('Usage limit reached. Try again in 5 minutes'),
+      LlmFailure.rateLimit,
+    ),
+    // Limits and capacity.
+    ('plain 429', 429, _openAi('Rate limit exceeded'), LlmFailure.rateLimit),
+    (
+      '429 that means overload',
+      429,
+      _openAi('The model is overloaded'),
+      LlmFailure.overloaded,
+    ),
+    (
+      'OpenRouter, limit of the upstream',
+      429,
+      {
+        'error': {
+          'message': 'Provider returned error',
+          'code': 429,
+          'metadata': {'provider_name': 'DeepInfra', 'raw': 'rate limited'},
+        },
+      },
+      LlmFailure.upstreamRateLimit,
+    ),
+    (
+      'Claude, overloaded',
+      529,
+      _claude('overloaded_error', 'Overloaded'),
+      LlmFailure.overloaded,
+    ),
+    ('503', 503, 'Service Unavailable', LlmFailure.overloaded),
+    ('500', 500, _openAi('The server had an error'), LlmFailure.serverError),
+    (
+      'Cloudflare 524',
+      524,
+      '<html><title>524: A timeout occurred</title></html>',
+      LlmFailure.timeout,
+    ),
+    // Size.
+    (
+      'OpenAI, too long',
+      400,
+      _openAi(
+        "This model's maximum context length is 128000 tokens. However, your messages resulted in 130000 tokens.",
+        code: 'context_length_exceeded',
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'Claude, too long',
+      400,
+      _claude(
+        'invalid_request_error',
+        'prompt is too long: 210000 tokens > 200000 maximum',
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'Google, too long',
+      400,
+      _openAi(
+        'The input token count (1200000) exceeds the maximum number of tokens allowed (1048576).',
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'Groq, 413 about tokens',
+      413,
+      _openAi(
+        'Request too large for model on tokens per minute (TPM): Limit 8000, Requested 12000',
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      '413 about bytes',
+      413,
+      'Request body exceeds 32 MB',
+      LlmFailure.payloadTooLarge,
+    ),
+    (
+      'llama.cpp, too long comes as 500',
+      500,
+      _openAi(
+        'the request exceeds the available context size, try increasing it',
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'image too large',
+      400,
+      _claude(
+        'invalid_request_error',
+        'messages.0.content.0.image.source.base64: image exceeds 5 MB maximum',
+      ),
+      LlmFailure.imageTooLarge,
+    ),
+    (
+      'Claude, output limit too high',
+      400,
+      _claude(
+        'invalid_request_error',
+        'max_tokens: 200000 > 128000, which is the maximum allowed number of output tokens for claude-opus-5-6',
+      ),
+      LlmFailure.formatError,
+    ),
+    (
+      'Azure, output limit too high',
+      400,
+      _openAi(
+        'max_tokens is too large: 65536. This model supports at most 32768 completion tokens, whereas you provided 65536.',
+      ),
+      LlmFailure.formatError,
+    ),
+    (
+      'OpenAI, output limit too high',
+      400,
+      {
+        'error': {
+          'message': "Invalid 'max_output_tokens': integer above maximum value. Expected a value <= 128000, but got 900000 instead.",
+          'param': 'max_output_tokens',
+          'code': 'integer_above_max_value',
+        },
+      },
+      LlmFailure.formatError,
+    ),
+    (
+      'vLLM, no room for the output',
+      400,
+      _openAi(
+        "'max_tokens' or 'max_completion_tokens' is too large: 32000. This model's maximum context length is 8192 tokens and your request has 5000 input tokens.",
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'OpenAI, one request above the limit per minute',
+      429,
+      _openAi(
+        'Request too large for gpt-6.2-sol on tokens per min (TPM): Limit 30000, Requested 40036. The input or output tokens must be reduced in order to run successfully.',
+        code: 'rate_limit_exceeded',
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    // Models.
+    (
+      'OpenAI, unknown model',
+      404,
+      _openAi(
+        'The model `gpt-9` does not exist or you do not have access to it.',
+        code: 'model_not_found',
+      ),
+      LlmFailure.modelNotFound,
+    ),
+    (
+      'Claude, unknown model',
+      404,
+      _claude('not_found_error', 'model: claude-sonnet-4-5-20250514'),
+      LlmFailure.modelNotFound,
+    ),
+    (
+      'Google, unknown model',
+      404,
+      _openAi('models/gemini-1.0 is not found for API version v1beta'),
+      LlmFailure.modelNotFound,
+    ),
+    (
+      'Ollama, unknown model',
+      404,
+      {'error': "model 'llama9' not found"},
+      LlmFailure.modelNotFound,
+    ),
+    // Policies.
+    (
+      'OpenRouter, data policy',
+      404,
+      _openAi(
+        'No endpoints found matching your data policy (Free model publication)',
+      ),
+      LlmFailure.dataPolicy,
+    ),
+    (
+      'OpenAI, region',
+      403,
+      _openAi(
+        'Country, region, or territory not supported',
+        code: 'unsupported_country_region_territory',
+      ),
+      LlmFailure.regionBlocked,
+    ),
+    (
+      'OpenRouter, moderation is not about the key',
+      403,
+      {
+        'error': {
+          'code': 403,
+          'message': 'openai/gpt-6.2-sol requires moderation on OpenAI. Your input was flagged for "violence".',
+          'metadata': {
+            'reasons': ['violence'],
+            'flagged_input': '...',
+            'provider_name': 'OpenAI',
+          },
+        },
+      },
+      LlmFailure.contentPolicy,
+    ),
+    (
+      'ChatGPT plan, use not granted',
+      403,
+      _openAi('Not authorized', code: 'chatpass_v2_scope_not_authorized'),
+      LlmFailure.authPermanent,
+    ),
+    // Requests.
+    (
+      'Claude, foreign signature',
+      400,
+      _claude(
+        'invalid_request_error',
+        'messages.1.content.0: Invalid `signature` in `thinking` block',
+      ),
+      LlmFailure.replayInvalid,
+    ),
+    (
+      'OpenAI, foreign reasoning',
+      400,
+      _openAi(
+        'The encrypted content could not be verified.',
+        code: 'invalid_encrypted_content',
+      ),
+      LlmFailure.replayInvalid,
+    ),
+    (
+      'effort not supported',
+      400,
+      {
+        'error': {
+          'message':
+              "Unsupported value: 'minimal' is not supported with this model.",
+          'param': 'reasoning.effort',
+          'code': 'unsupported_value',
+        },
+      },
+      LlmFailure.reasoningMandatory,
+    ),
+    (
+      'anything else',
+      400,
+      _openAi('messages: roles must alternate'),
+      LlmFailure.formatError,
+    ),
+    ('418', 418, 'teapot', LlmFailure.formatError),
+  ];
+  for (final (name, status, body, expected) in table) {
+    test(name, () {
+      expect(classifyProviderError(_of(status, body)), expected);
+    });
+  }
+
+  test('the code of an AWS error is the bare name', () {
+    final error = _of(
+      400,
+      {'message': 'Slow down'},
+      {'x-amzn-errortype': 'ThrottlingException:http://internal.amazon.com/x'},
+    );
+    expect(error.type, 'ThrottlingException');
+    expect(describeProviderError(error, now: DateTime(2027)).code, error.type);
+  });
+
+  group('retry after', () {
+    final now = DateTime.utc(2027, 1, 4, 9);
+    Duration? of(Object body, [Map<String, String> headers = const {}]) =>
+        retryAfterOf(_of(429, body, headers), now);
+
+    test('reads the headers', () {
+      expect(of('', {'retry-after': '12'}), const Duration(seconds: 12));
+      expect(
+        of('', {'retry-after-ms': '1500'}),
+        const Duration(milliseconds: 1500),
+      );
+      expect(
+        of('', {'retry-after': 'Mon, 04 Jan 2027 09:01:00 GMT'}),
+        const Duration(minutes: 1),
+      );
+      expect(of('', {'retry-after': 'Mon, 04 Jan 2027 08:00:00 GMT'}), isNull);
+    });
+
+    test('reads the body', () {
+      expect(
+        of(_openAi('Please try again in 1m30s.')),
+        const Duration(seconds: 90),
+      );
+      expect(
+        of({
+          'error': {
+            'message': 'Quota',
+            'details': [
+              {'retryDelay': '41s'},
+            ],
+          },
+        }),
+        const Duration(seconds: 41),
+      );
+      expect(
+        of(
+          {
+            'error': {'message': 'x', 'resets_in_seconds': 30},
+          },
+          {'retry-after': '1'},
+        ),
+        const Duration(seconds: 30),
+      );
+      expect(of(_openAi('No idea')), isNull);
+    });
+  });
+}

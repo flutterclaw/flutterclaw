@@ -1,0 +1,165 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:meta/meta.dart';
+
+import '../model/error.dart';
+
+/// What to do after a failed attempt.
+@immutable
+sealed class Recovery {
+  const Recovery();
+}
+
+/// Same model and credential again, after [wait].
+final class RepeatAfter extends Recovery {
+  const RepeatAfter(this.wait);
+
+  final Duration wait;
+}
+
+/// Renew the access token, then try again.
+final class RenewToken extends Recovery {
+  const RenewToken();
+}
+
+/// Try the next credential of the provider.
+final class SwitchCredential extends Recovery {
+  const SwitchCredential();
+}
+
+/// Send the request again without provider state from earlier answers.
+final class DropReplay extends Recovery {
+  const DropReplay();
+}
+
+/// Send the request again without telling the model how much to think.
+final class LeaveReasoning extends Recovery {
+  const LeaveReasoning();
+}
+
+/// Go on with the next model the user chose, if there is one.
+final class NextModel extends Recovery {
+  const NextModel();
+}
+
+/// Another attempt cannot help, on this or on any other model.
+final class GiveUp extends Recovery {
+  const GiveUp();
+}
+
+/// What has happened to one model during one request.
+final class RouteProgress {
+  int attempts = 0;
+
+  /// Attempts that failed for reasons that pass by themselves.
+  int transientFailures = 0;
+  final Set<String> renewed = {};
+  final Set<String> limited = {};
+  bool replayDropped = false;
+  bool reasoningLeft = false;
+}
+
+/// Decides how to recover. It has no state and does nothing itself, so every
+/// combination can be tested as a table.
+final class RetryPolicy {
+  const RetryPolicy();
+
+  /// Attempts at one model before moving on.
+  static const int maxAttempts = 3;
+
+  /// Longest wait for a provider's own limit. Nobody watches an app sleep for
+  /// longer than half a minute; a cron job can.
+  static Duration maxWait({required bool isForeground}) =>
+      isForeground ? const Duration(seconds: 30) : const Duration(minutes: 10);
+
+  /// Backoff for failures that pass by themselves.
+  static ({Duration base, Duration cap}) pace({required bool isForeground}) =>
+      isForeground
+      ? (
+          base: const Duration(milliseconds: 1500),
+          cap: const Duration(seconds: 30),
+        )
+      : (base: const Duration(seconds: 5), cap: const Duration(seconds: 120));
+
+  Recovery decide(
+    LlmException error,
+    RouteProgress progress, {
+    required RetryBackoff backoff,
+    required bool isForeground,
+    required bool hasOtherModel,
+    required bool hasOtherCredential,
+    required String? credentialId,
+    required bool canRenew,
+    required bool hadReplay,
+    required bool controlledReasoning,
+  }) {
+    final limit = maxWait(isForeground: isForeground);
+    Recovery repeat() {
+      final failures = ++progress.transientFailures;
+      if (failures >= maxAttempts) return const NextModel();
+      final wait = error.retryAfter ?? backoff.delayFor(failures);
+      return wait > limit ? const NextModel() : RepeatAfter(wait);
+    }
+
+    switch (error.failure) {
+      case LlmFailure.auth:
+        if (canRenew &&
+            credentialId != null &&
+            progress.renewed.add(credentialId)) {
+          return const RenewToken();
+        }
+        return hasOtherCredential
+            ? const SwitchCredential()
+            : const NextModel();
+      case LlmFailure.authPermanent ||
+          LlmFailure.billing ||
+          LlmFailure.modelEntitlement:
+        return hasOtherCredential
+            ? const SwitchCredential()
+            : const NextModel();
+      case LlmFailure.rateLimit:
+        // One more try with the same account, whose prompt cache is warm.
+        final isFirst = progress.limited.add(credentialId ?? '');
+        final wait = error.retryAfter;
+        if (hasOtherCredential && (!isFirst || wait != null && wait > limit)) {
+          return const SwitchCredential();
+        }
+        return repeat();
+      case LlmFailure.overloaded ||
+          LlmFailure.serverError ||
+          LlmFailure.timeout ||
+          LlmFailure.network ||
+          LlmFailure.incompleteResponse ||
+          LlmFailure.unknown:
+        return repeat();
+      case LlmFailure.upstreamRateLimit:
+        // The key is fine, so another one of the same provider would meet the
+        // same limit.
+        return hasOtherModel ? const NextModel() : repeat();
+      case LlmFailure.upstreamBlocked ||
+          LlmFailure.regionBlocked ||
+          LlmFailure.tls ||
+          LlmFailure.modelNotFound ||
+          LlmFailure.notConfigured:
+        return const NextModel();
+      case LlmFailure.replayInvalid:
+        if (!hadReplay || progress.replayDropped) return const GiveUp();
+        progress.replayDropped = true;
+        return const DropReplay();
+      case LlmFailure.reasoningMandatory:
+        if (!controlledReasoning || progress.reasoningLeft) {
+          return const GiveUp();
+        }
+        progress.reasoningLeft = true;
+        return const LeaveReasoning();
+      case LlmFailure.contextOverflow ||
+          LlmFailure.payloadTooLarge ||
+          LlmFailure.imageTooLarge ||
+          LlmFailure.imageCorrupt ||
+          LlmFailure.dataPolicy ||
+          LlmFailure.contentPolicy ||
+          LlmFailure.formatError ||
+          LlmFailure.cancelled:
+        return const GiveUp();
+    }
+  }
+}

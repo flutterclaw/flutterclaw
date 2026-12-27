@@ -7,6 +7,8 @@ import 'package:fc_core/fc_core.dart';
 
 import 'fc_llm.dart';
 
+export 'src/router/seams.dart';
+
 /// What the scripted model does with one request.
 typedef ScriptedReply = Stream<LlmEvent> Function(LlmRequest request);
 

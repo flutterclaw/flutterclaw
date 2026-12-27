@@ -1,0 +1,243 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../model/content.dart';
+import '../model/event.dart';
+import '../model/request.dart';
+import '../model/usage.dart';
+import 'route_call.dart';
+
+/// A piece of the answer in the order the provider sent it.
+sealed class DraftSlot {
+  /// Provider data attached to this piece, such as a signature. Kept for the
+  /// replay state.
+  JsonMap attributes = {};
+}
+
+final class TextSlot extends DraftSlot {
+  final StringBuffer buffer = StringBuffer();
+}
+
+final class ToolSlot extends DraftSlot {
+  String id = '';
+  String name = '';
+  final StringBuffer arguments = StringBuffer();
+  bool announced = false;
+}
+
+/// Provider state that is not content: a thinking block, a reasoning item.
+final class StateSlot extends DraftSlot {
+  StateSlot(this.json);
+
+  final JsonMap json;
+}
+
+/// Collects a streamed answer and reports it as it grows.
+///
+/// All decoders share it, so tool call ids, finish reasons and replay state
+/// follow the same rules on every wire.
+final class AssistantDraft {
+  AssistantDraft(this._call, this._format, this._emit);
+
+  final RouteCall _call;
+  final String _format;
+  final void Function(LlmEvent) _emit;
+  final List<DraftSlot> slots = [];
+  final StringBuffer _reasoning = StringBuffer();
+  bool _started = false;
+  int _toolCount = 0;
+
+  ModelRef get _model => _call.model.ref;
+
+  bool get isEmpty => slots.isEmpty;
+
+  bool get hasText =>
+      slots.any((slot) => slot is TextSlot && slot.buffer.isNotEmpty);
+
+  /// Reports the start of the answer; later calls do nothing.
+  void start([String? responseId]) {
+    if (_started) return;
+    _started = true;
+    _emit(LlmStarted(_model, responseId: responseId));
+  }
+
+  T add<T extends DraftSlot>(T slot) {
+    slots.add(slot);
+    return slot;
+  }
+
+  /// The text piece being written; a new one if something else came last.
+  TextSlot get openText => switch (slots.lastOrNull) {
+    final TextSlot slot => slot,
+    _ => add(TextSlot()),
+  };
+
+  void text(String delta, {TextSlot? to}) {
+    if (delta.isEmpty) return;
+    start();
+    (to ?? openText).buffer.write(delta);
+    _emit(TextDelta(delta));
+  }
+
+  void reasoning(String delta) {
+    if (delta.isEmpty) return;
+    start();
+    _reasoning.write(delta);
+    _emit(ReasoningDelta(delta));
+  }
+
+  /// Separates two reasoning summaries.
+  void reasoningBreak() {
+    if (_reasoning.isNotEmpty) reasoning('\n\n');
+  }
+
+  /// Reports a tool call as soon as its name is known.
+  void announce(ToolSlot slot, String wireName, String name) {
+    slot.name = name;
+    if (slot.announced || wireName.isEmpty) return;
+    slot.announced = true;
+    start();
+    _emit(ToolCallStarted(_toolCount++, name));
+  }
+
+  LlmCompleted complete(LlmFinish finish, LlmUsage usage) {
+    start();
+    if (finish == LlmFinish.length) {
+      // The limit cut a call in half: it can neither run nor stay in history.
+      slots.removeWhere(
+        (slot) =>
+            slot is ToolSlot &&
+            tryDecodeJsonObject('${slot.arguments}') == null,
+      );
+    }
+    final parts = <ContentPart>[];
+    final items = <JsonMap>[];
+    final ids = _UniqueIds(_call.request.messages);
+    for (final slot in slots) {
+      switch (slot) {
+        case TextSlot(:final buffer):
+          if (buffer.isEmpty && slot.attributes.isEmpty) continue;
+          items.add({'part': parts.length, ...slot.attributes});
+          parts.add(TextPart('$buffer'));
+        case ToolSlot(:final name, :final arguments):
+          if (name.isEmpty) continue;
+          items.add({'part': parts.length, ...slot.attributes});
+          parts.add(
+            ToolCallPart(
+              id: ids.claim(slot.id),
+              name: name,
+              argumentsJson: arguments.isEmpty ? '{}' : '$arguments',
+            ),
+          );
+        case StateSlot(:final json):
+          items.add({'state': json});
+      }
+    }
+    final hasState = items.any(
+      (item) => item.length > 1 || item.containsKey('state'),
+    );
+    final calls = parts.any((part) => part is ToolCallPart);
+    return LlmCompleted(
+      message: LlmMessage(
+        LlmRole.assistant,
+        List.unmodifiable(parts),
+        replay: hasState
+            ? ReplayState(
+                format: _format,
+                host: _call.provider.host,
+                model: _model.model,
+                items: List.unmodifiable(items),
+              )
+            : null,
+      ),
+      finish: switch (finish) {
+        LlmFinish.stop when calls => LlmFinish.toolCalls,
+        LlmFinish.toolCalls when !calls => LlmFinish.stop,
+        _ => finish,
+      },
+      usage: usage,
+      model: _model,
+      reasoning: '$_reasoning',
+    );
+  }
+}
+
+/// Tool results are matched to calls by id, so an id must be unique in the
+/// whole conversation. Some servers count from zero in every answer.
+final class _UniqueIds {
+  _UniqueIds(List<LlmMessage> history) {
+    for (final message in history) {
+      for (final call in message.toolCalls) {
+        _used.add(call.id);
+      }
+    }
+  }
+
+  final Set<String> _used = {};
+
+  String claim(String wanted) {
+    var id = wanted.trim();
+    if (id.isEmpty || !_used.add(id)) {
+      do {
+        id = 'call_${randomHex(12)}';
+      } while (!_used.add(id));
+    }
+    return id;
+  }
+}
+
+/// A step of an assistant message on its way back to its provider.
+sealed class ReplayStep {
+  const ReplayStep();
+}
+
+/// Content, with the provider data that belonged to it.
+final class PartStep extends ReplayStep {
+  const PartStep(this.part, [this.attributes = const {}]);
+
+  final ContentPart part;
+  final JsonMap attributes;
+}
+
+final class StateStep extends ReplayStep {
+  const StateStep(this.json);
+
+  final JsonMap json;
+}
+
+/// Puts [message] back in the order the provider produced it. Without usable
+/// state that is just its parts.
+List<ReplayStep> replaySteps(LlmMessage message, ReplayState? state) {
+  if (state == null) {
+    return [for (final part in message.parts) PartStep(part)];
+  }
+  final steps = <ReplayStep>[];
+  final seen = <int>{};
+  for (final item in state.items) {
+    final json = item.object('state');
+    if (json != null) {
+      steps.add(StateStep(json));
+      continue;
+    }
+    final index = item.integer('part');
+    if (index == null || index < 0 || index >= message.parts.length) continue;
+    seen.add(index);
+    steps.add(PartStep(message.parts[index], item));
+  }
+  for (var i = 0; i < message.parts.length; i++) {
+    if (!seen.contains(i)) steps.add(PartStep(message.parts[i]));
+  }
+  return steps;
+}
+
+/// The arguments of [call] as an object. Text that is not one is replaced: a
+/// provider that parses history would refuse the whole conversation for it.
+JsonMap toolArguments(ToolCallPart call) =>
+    tryDecodeJsonObject(call.argumentsJson) ?? const {};
+
+/// Like [toolArguments], keeping the exact text whenever it is valid.
+String toolArgumentsText(ToolCallPart call) =>
+    tryDecodeJsonObject(call.argumentsJson) == null
+    ? jsonEncode(const <String, Object?>{})
+    : call.argumentsJson;

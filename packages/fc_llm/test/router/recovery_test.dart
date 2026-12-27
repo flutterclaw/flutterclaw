@@ -1,0 +1,328 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/src/router/route_memory.dart';
+import 'package:test/test.dart';
+
+import '../support/fake_server.dart';
+import '../support/fixtures.dart';
+import '../support/harness.dart';
+
+const ModelRef _first = ModelRef('one', 'model-a');
+const ModelRef _second = ModelRef('two', 'model-b');
+
+Reply _error(
+  int status,
+  String message, {
+  Map<String, String> headers = const {},
+  String? code,
+}) => Reply.json(
+  {
+    'error': {'message': message, 'code': ?code},
+  },
+  status: status,
+  headers: headers,
+);
+
+final Reply _ok = Reply.sse(chatAnswer('Hi'));
+
+void main() {
+  late FakeServer one;
+  late FakeServer two;
+
+  setUp(() async {
+    one = await FakeServer.start();
+    two = await FakeServer.start();
+    one.fallback = (_) => _ok;
+    two.fallback = (_) => _ok;
+  });
+  tearDown(() async {
+    await one.close();
+    await two.close();
+  });
+
+  Harness harness({
+    List<Credential>? credentials,
+    TestEnvironment? environment,
+    DateTime? now,
+    bool realWaits = false,
+    bool isLocal = false,
+  }) {
+    final harness = Harness(
+      providers: [
+        providerAt(one.url, id: 'one', isLocal: isLocal),
+        providerAt(two.url, id: 'two'),
+      ],
+      credentials: credentials,
+      environment: environment,
+      now: now,
+      realWaits: realWaits,
+    );
+    addTearDown(harness.close);
+    return harness;
+  }
+
+  group('credentials', () {
+    Credential key(String id) => keyFor(
+      providerAt(one.url, id: 'one'),
+      id: id,
+      secret: 'secret-of-$id',
+    );
+    List<String?> sentKeys() => [
+      for (final request in one.seen) request.headers['authorization'],
+    ];
+
+    test('rotate when one is refused, and the bad one rests', () async {
+      one.fallback = (request) =>
+          request.headers['authorization'] == 'Bearer secret-of-a'
+          ? _error(401, 'Invalid key')
+          : _ok;
+      final h = harness(credentials: [key('a'), key('b')]);
+      expect((await h.run(ask(const [_first]))).text, 'Hi');
+      expect((await h.run(ask(const [_first]))).text, 'Hi');
+      expect(sentKeys(), [
+        'Bearer secret-of-a',
+        'Bearer secret-of-b',
+        'Bearer secret-of-b',
+      ]);
+      final problem = h.router.problemOf('one')!;
+      expect(problem.credentialId, 'a');
+      expect(problem.needsSignIn, isTrue);
+
+      h.clock.advance(const Duration(minutes: 6));
+      await h.run(ask(const [_first]));
+      expect(sentKeys()[3], 'Bearer secret-of-a');
+    });
+
+    test('a limited one gets a second chance before the next', () async {
+      one.fallback = (request) =>
+          request.headers['authorization'] == 'Bearer secret-of-a'
+          ? _error(429, 'Rate limit exceeded')
+          : _ok;
+      final h = harness(credentials: [key('a'), key('b')]);
+      expect((await h.run(ask(const [_first]))).text, 'Hi');
+      expect(sentKeys(), [
+        'Bearer secret-of-a',
+        'Bearer secret-of-a',
+        'Bearer secret-of-b',
+      ]);
+    });
+
+    test('a new secret starts with a clean record', () async {
+      one.replies.add(_error(401, 'Invalid key'));
+      final h = harness(credentials: [key('a')]);
+      final failed = await h.run(ask(const [_first, _second]));
+      expect(failed.error.failure, LlmFailure.auth);
+      h.store.credentials[0] = keyFor(
+        providerAt(one.url, id: 'one'),
+        id: 'a',
+        secret: 'fresh-secret',
+      );
+      expect((await h.run(ask(const [_first, _second]))).text, 'Hi');
+      expect(sentKeys().last, 'Bearer fresh-secret');
+      expect(h.router.problemOf('one'), isNull);
+    });
+
+    test('a resting account is skipped while there is a fallback', () async {
+      one.replies.add(_error(402, 'Insufficient credits'));
+      final h = harness();
+      await h.run(ask(const [_first, _second]));
+      await h.run(ask(const [_first, _second]));
+      expect(one.seen, hasLength(1));
+      h.router.resetHealth('one');
+      await h.run(ask(const [_first, _second]));
+      expect(one.seen, hasLength(2));
+    });
+
+    test('a lone account is asked again at once', () async {
+      one.replies.add(_error(402, 'Insufficient credits'));
+      final h = harness();
+      await h.run(ask(const [_first]));
+      expect(h.router.problemOf('one')!.needsSignIn, isFalse);
+      expect((await h.run(ask(const [_first]))).text, 'Hi');
+      expect(h.router.problemOf('one'), isNull);
+    });
+
+    test('none at all is explained', () async {
+      final h = harness(credentials: []);
+      final outcome = await h.run(ask(const [_first]));
+      expect(outcome.error.failure, LlmFailure.notConfigured);
+      expect(one.seen, isEmpty);
+    });
+
+    test('a local server needs none', () async {
+      final h = harness(credentials: [], isLocal: true);
+      expect((await h.run(ask(const [_first]))).text, 'Hi');
+      expect(one.seen.single.headers.containsKey('authorization'), isFalse);
+    });
+  });
+
+  group('repairs', () {
+    test('refused provider state is dropped, for good', () async {
+      final history = [
+        LlmMessage.user('a'),
+        LlmMessage(
+          LlmRole.assistant,
+          const [TextPart('b')],
+          replay: ReplayState(
+            format: 'openai_chat',
+            host: one.host,
+            model: 'z',
+            items: const [
+              {
+                'state': {'reasoning': 'secret-thought'},
+              },
+              {'part': 0},
+            ],
+          ),
+        ),
+        LlmMessage.user('c'),
+      ];
+      final h = Harness(providers: [providerAt(one.url, id: 'openrouter')]);
+      addTearDown(h.close);
+      one.replies.add(_error(400, 'bad', code: 'invalid_encrypted_content'));
+      const ref = ModelRef('openrouter', 'z');
+      final request = ask(const [ref], messages: history, sessionId: 's');
+      final outcome = await h.run(request);
+      expect(outcome.text, 'Hi');
+      await h.run(request);
+      expect(one.seen.map((s) => s.body.contains('secret-thought')), [
+        true,
+        false,
+        false,
+      ]);
+    });
+
+    test('what came after a summary is not taken for refused state', () {
+      final memory = RouteMemory()..dropReplay('host', 'z', 's', 40);
+      expect(memory.replayFrom('host', 'z', 's', 42), 40);
+      expect(memory.replayFrom('host', 'z', 's', 6), 0);
+      expect(memory.replayFrom('host', 'z', 's', 50), 0);
+    });
+
+    test('a model that must think is left alone, for good', () async {
+      final h = Harness(providers: [providerAt(one.url, id: 'openrouter')]);
+      addTearDown(h.close);
+      one.replies.add(_error(400, 'Reasoning is mandatory for this endpoint'));
+      final request = ask(const [
+        ModelRef('openrouter', 'z-ai/glm-5.3'),
+      ], effort: ReasoningEffort.low);
+      expect((await h.run(request)).text, 'Hi');
+      await h.run(request);
+      expect(one.seen.map((s) => s.json.containsKey('reasoning')), [
+        true,
+        false,
+        false,
+      ]);
+    });
+  });
+
+  group('without a connection', () {
+    test('it waits and spends no attempt', () async {
+      final environment = TestEnvironment(isOnline: false);
+      final h = harness(environment: environment, realWaits: true);
+      final running = h.run(ask(const [_first]));
+      while (!environment.isWatched) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(one.seen, isEmpty);
+      environment.isOnline = true;
+      final outcome = await running;
+      expect(outcome.text, 'Hi');
+      expect(outcome.retries, isEmpty);
+      expect(environment.isWatched, isFalse);
+    });
+
+    test('it gives up after two minutes', () async {
+      final h = harness(environment: TestEnvironment(isOnline: false));
+      final outcome = await h.run(ask(const [_first, _second]));
+      expect(outcome.error.failure, LlmFailure.network);
+      expect(h.waits, [const Duration(minutes: 2)]);
+      expect(one.seen, isEmpty);
+    });
+
+    test('a local server is asked anyway', () async {
+      final h = harness(
+        environment: TestEnvironment(isOnline: false),
+        isLocal: true,
+      );
+      expect((await h.run(ask(const [_first]))).text, 'Hi');
+    });
+  });
+
+  group('cancelling', () {
+    test('the request closes the connection', () async {
+      one.replies.add(
+        Reply.sse(
+          sse([
+            chatChunk({'content': 'Once'}),
+          ]),
+          end: ReplyEnd.hang,
+        ),
+      );
+      final cancel = CancelToken();
+      final h = harness();
+      final events = <LlmEvent>[];
+      final done = Completer<Object>();
+      h.router.generate(ask(const [_first], cancel: cancel)).listen((event) {
+        events.add(event);
+        if (event is TextDelta) cancel.cancel('stop button');
+      }, onError: done.complete);
+      final error = await done.future as LlmException;
+      expect(error.failure, LlmFailure.cancelled);
+      expect(error.partialText, 'Once');
+      await one.clientGone.future.timeout(const Duration(seconds: 2));
+    });
+
+    test('the subscription closes the connection', () async {
+      one.replies.add(Reply.silence);
+      final arrived = one.arrivals.first;
+      final h = harness();
+      final subscription = h.router.generate(ask(const [_first])).listen(null);
+      await arrived;
+      await subscription.cancel();
+      await one.clientGone.future.timeout(const Duration(seconds: 2));
+    });
+
+    test('ends a wait at once', () async {
+      one.replies.add(_error(429, 'x', headers: {'retry-after': '25'}));
+      final cancel = CancelToken();
+      final h = harness(realWaits: true);
+      final watch = Stopwatch()..start();
+      final errors = <Object>[];
+      final done = Completer<void>();
+      h.router
+          .generate(ask(const [_first], cancel: cancel))
+          .listen(
+            (event) {
+              if (event is LlmRetrying) cancel.cancel();
+            },
+            onError: errors.add,
+            onDone: done.complete,
+          );
+      await done.future;
+      expect((errors.single as LlmException).isCancelled, isTrue);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    });
+
+    test('before the start sends nothing', () async {
+      final outcome = await harness().run(
+        ask(const [_first], cancel: CancelToken()..cancel()),
+      );
+      expect(outcome.error.isCancelled, isTrue);
+      expect(one.seen, isEmpty);
+    });
+
+    test('closing the router ends everything', () async {
+      one.replies.add(Reply.silence);
+      final arrived = one.arrivals.first;
+      final h = harness();
+      final running = h.run(ask(const [_first]));
+      await arrived;
+      h.router.close();
+      expect((await running).error.isCancelled, isTrue);
+      await one.clientGone.future.timeout(const Duration(seconds: 2));
+    });
+  });
+}

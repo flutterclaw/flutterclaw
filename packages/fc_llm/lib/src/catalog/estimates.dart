@@ -1,0 +1,46 @@
+import '../model/model_info.dart';
+import '../model/request.dart';
+
+/// Context windows by the beginning of a model name, longest match first.
+/// Values are the smallest of each family: guessing too much makes requests
+/// fail, guessing too little only compacts a conversation early.
+const List<(String, int)> _windows = [
+  ('claude-', 200000),
+  ('gpt-6', 400000),
+  ('gpt-5', 272000),
+  ('gpt-4.1', 1000000),
+  ('gpt-4', 128000),
+  ('gpt-oss', 131072),
+  ('gemini-', 1000000),
+  ('grok-4', 256000),
+  ('grok-', 131072),
+  ('deepseek-', 128000),
+  ('glm-', 128000),
+  ('kimi-', 131072),
+  ('minimax-', 192000),
+  ('qwen3', 131072),
+  ('llama-3', 128000),
+  ('mistral-', 128000),
+  ('hermes-4', 128000),
+];
+
+const int _hosted = 128000;
+
+/// Local servers load models with small windows to save memory, whatever the
+/// models were trained for.
+const int localWindow = 32768;
+
+/// A cautious description of a model nobody knows.
+ModelInfo estimateModel(ModelRef ref, {required bool isLocal}) {
+  final name = ref.model.toLowerCase();
+  final tail = name.substring(name.lastIndexOf(RegExp('[/.]')) + 1);
+  final known = [
+    for (final (prefix, window) in _windows)
+      if (name.startsWith(prefix) || tail.startsWith(prefix)) window,
+  ].firstOrNull;
+  return ModelInfo(
+    ref: ref,
+    contextWindow: isLocal ? localWindow : known ?? _hosted,
+    isEstimate: true,
+  );
+}

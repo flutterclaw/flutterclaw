@@ -14,4 +14,6 @@ export 'src/model/model_info.dart';
 export 'src/model/request.dart';
 export 'src/model/usage.dart';
 export 'src/provider/backend.dart';
+export 'src/provider/known_providers.dart';
 export 'src/provider/provider.dart';
+export 'src/router/llm_router.dart';

@@ -1,0 +1,197 @@
+import 'dart:math';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:http/http.dart' as http;
+import 'package:meta/meta.dart';
+
+import '../auth/chatgpt_auth.dart';
+import '../auth/oauth_client.dart';
+import '../auth/sign_in_manager.dart';
+import '../auth/token_renewer.dart';
+import '../catalog/catalog_updater.dart';
+import '../catalog/discovery.dart';
+import '../catalog/model_registry.dart';
+import '../http/llm_http.dart';
+import '../model/event.dart';
+import '../model/model_info.dart';
+import '../model/request.dart';
+import '../provider/backend.dart';
+import '../provider/known_providers.dart';
+import '../provider/profile.dart';
+import '../provider/provider.dart';
+import '../transport/route_call.dart';
+import 'answer_stream.dart';
+import 'attempt.dart';
+import 'credential_check.dart';
+import 'credential_pool.dart';
+import 'router_core.dart';
+import 'seams.dart';
+
+/// Runs model calls against real providers.
+///
+/// It retries, waits, renews tokens and changes credentials by itself. It
+/// changes the model only along [LlmRequest.models], or when the provider has
+/// retired one, and always says so with an [LlmModelChanged].
+final class LlmRouter implements LlmBackend {
+  /// The [http] client belongs to the caller and is not closed. Without a
+  /// [cacheDirectory] nothing is kept between starts of the app.
+  factory LlmRouter({
+    required ProviderDirectory providers,
+    required CredentialStore credentials,
+    required http.Client http,
+    LlmEnvironment environment = const SteadyEnvironment(),
+    String? cacheDirectory,
+    Clock clock = const SystemClock(),
+    Random? random,
+    @visibleForTesting RouterSeams seams = const RouterSeams(),
+  }) {
+    final sender = LlmHttp(http);
+    final registry = ModelRegistry(providers);
+    final pool = CredentialPool(credentials, clock);
+    final oauth = OAuthClient(sender, clock);
+    final chatGpt = ChatGptAuth(oauth, clock, issuer: seams.chatGptIssuer);
+    final runner = AttemptRunner(sender, clock, seams);
+    return LlmRouter._(
+      http: sender,
+      core: RouterCore(
+        providers: providers,
+        pool: pool,
+        renewer: TokenRenewer(chatGpt, pool, credentials, clock),
+        runner: runner,
+        registry: registry,
+        environment: environment,
+        clock: clock,
+        seams: seams,
+        random: random,
+      ),
+      updater: CatalogUpdater(
+        http: sender,
+        registry: registry,
+        environment: environment,
+        clock: clock,
+        url: Uri.parse(seams.modelsUrl),
+        directory: cacheDirectory,
+      ),
+      discovery: ModelDiscovery(sender, clock),
+      signIns: SignInManager(
+        oauth: oauth,
+        chatGpt: chatGpt,
+        clock: clock,
+        openRouterSite: seams.openRouterSite,
+        hostId: () => installationId(cacheDirectory),
+      ),
+    );
+  }
+
+  LlmRouter._({
+    required this._http,
+    required this._core,
+    required this._updater,
+    required this._discovery,
+    required this._signIns,
+  });
+
+  final LlmHttp _http;
+  final RouterCore _core;
+  final CatalogUpdater _updater;
+  final ModelDiscovery _discovery;
+  final SignInManager _signIns;
+
+  /// Cancelled by [close]; every running call hangs on it.
+  final CancelToken _closed = CancelToken();
+
+  @override
+  List<ProviderInfo> get knownProviders => knownProviderInfos;
+
+  @override
+  ModelCatalog get catalog => _core.registry;
+
+  @override
+  Stream<LlmEvent> generate(LlmRequest request) =>
+      answerStream(_core, request, _closed);
+
+  @override
+  Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async {
+    final credential = (await _core.pool.usable(provider)).firstOrNull;
+    final listed = await _discovery.list(
+      await _probe(provider, credential),
+      _closed,
+    );
+    if (listed == null) return catalog.modelsOf(provider.id);
+    return _core.registry.useDiscovered(provider, listed);
+  }
+
+  @override
+  Future<void> refreshCatalog() => _updater.refresh();
+
+  @override
+  Future<Credential> verify(
+    ProviderConfig provider,
+    Credential credential,
+  ) async => CredentialCheck(
+    _discovery,
+    _core.runner,
+  ).run(await _probe(provider, credential), credential, _closed);
+
+  /// A call that names the provider's default model, for requests that are not
+  /// about generating.
+  Future<RouteCall> _probe(
+    ProviderConfig provider,
+    Credential? credential,
+  ) async {
+    var current = credential;
+    if (current != null && _core.renewer.isStale(current)) {
+      current = await _core.renewer.renew(provider, current);
+    }
+    final model =
+        catalog.modelsOf(provider.id).firstOrNull ??
+        catalog.info(ModelRef(provider.id, 'default'));
+    return RouteCall(
+      request: LlmRequest(
+        models: [model.ref],
+        system: SystemPrompt.none,
+        messages: const [],
+        cancel: _closed,
+      ),
+      provider: provider,
+      profile: profileOf(provider),
+      model: model,
+      credential: current,
+    );
+  }
+
+  @override
+  Future<SignIn> startSignIn(ProviderConfig provider) async {
+    // Signing in again after a login ended keeps the account's registration.
+    final problem = _core.pool.problemOf(provider.id);
+    final previous = problem == null || !problem.needsSignIn
+        ? null
+        : (await _core.pool.usable(provider))
+              .where((credential) => credential.id == problem.credentialId)
+              .firstOrNull;
+    return _signIns.start(provider, previous: previous);
+  }
+
+  @override
+  Future<Credential> finishSignIn(String id, {Uri? redirect}) =>
+      _signIns.finish(id, redirect: redirect);
+
+  @override
+  void cancelSignIn(String id) => _signIns.cancel(id);
+
+  @override
+  LlmProblem? problemOf(String providerId) => _core.pool.problemOf(providerId);
+
+  @override
+  void resetHealth(String providerId) => _core.pool.reset(providerId);
+
+  @override
+  void close() {
+    if (_closed.isCancelled) return;
+    _closed.cancel('closed');
+    _signIns.close();
+    _updater.close();
+    _core.renewer.close();
+    _http.close();
+  }
+}
