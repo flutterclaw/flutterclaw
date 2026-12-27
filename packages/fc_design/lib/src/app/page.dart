@@ -403,6 +403,9 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     if (widget.bottom != null) {
       content = _Shade(color: color, child: content);
     }
+    if (native) {
+      content = _BarShade(color: color, isOn: _under, child: content);
+    }
     Widget result = PrimaryScrollController(
       controller: _scroll,
       child: EdgeFrame(
@@ -495,6 +498,55 @@ final class PageParts {
   /// below it.
   double marginOf(BuildContext context) =>
       page.grouped ? FcWidth.of(context).margin : FcSpace.x4;
+}
+
+/// Lets content fade out below the bar of the system, whose own effect at the
+/// edge only knows the content of UIKit.
+class _BarShade extends StatelessWidget {
+  const _BarShade({
+    required this.color,
+    required this.isOn,
+    required this.child,
+  });
+
+  final Color color;
+  final bool isOn;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      child,
+      Align(
+        alignment: Alignment.topCenter,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: isOn ? 1 : 0,
+            duration: context.fc.motion.duration(FcMove.fade),
+            child: SizedBox(
+              height: MediaQuery.paddingOf(context).top,
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      color.withValues(alpha: 0.95),
+                      color.withValues(alpha: 0.8),
+                      color.withValues(alpha: 0),
+                    ],
+                    stops: const [0, 0.55, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Lets content fade out below what is docked at the bottom.

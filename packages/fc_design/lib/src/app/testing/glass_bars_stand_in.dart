@@ -576,7 +576,6 @@ class _Column extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final page = context.colors.page;
     final groups = <List<ChromeItem>>[];
     for (final item in column.items) {
       if (groups.isEmpty ||
@@ -590,23 +589,6 @@ class _Column extends StatelessWidget {
     }
     return Stack(
       children: [
-        if (column.scrolledUnder)
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    page.withValues(alpha: 0.95),
-                    page.withValues(alpha: 0.8),
-                    page.withValues(alpha: 0),
-                  ],
-                  stops: const [0, 0.55, 1],
-                ),
-              ),
-            ),
-          ),
         PositionedDirectional(
           top: top,
           start: inset + FcSpace.x4,

@@ -147,6 +147,14 @@ void main() {
     expect(host(tester).sent, hasLength(1));
   });
 
+  testWidgets('a touch next to the text goes to the field', (tester) async {
+    await tester.pumpChat(ComposerHost(controller: controller));
+    final capsule = tester.getRect(find.byType(FcGlassSurface));
+    await tester.tapAt(capsule.topCenter + const Offset(0, 1.5));
+    await tester.pumpAndSettle();
+    expect(controller.focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('a screen reader finds every way to send', (tester) async {
     final handle = tester.ensureSemantics();
     controller.draft = const FcDraft(text: 'Hi');

@@ -30,7 +30,8 @@ class AppleComposerField extends StatelessWidget {
       ),
     );
     return Semantics(
-      hint: parts.hint,
+      // iOS reads a hint late or, if the user has turned them off, never.
+      label: parts.hint,
       child: Stack(
         children: [
           Positioned.fill(

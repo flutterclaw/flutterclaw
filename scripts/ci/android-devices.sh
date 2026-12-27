@@ -4,7 +4,7 @@
 #
 #   scripts/ci/android-devices.sh build <play|full> <entry point>
 #   scripts/ci/android-devices.sh start <version of the API>
-#   scripts/ci/android-devices.sh tour <phone|tablet>
+#   scripts/ci/android-devices.sh tour <light|dark|large|tablet>
 #   scripts/ci/android-devices.sh app <play|full>
 #
 # Everything it finds goes to build/devices.
@@ -29,28 +29,58 @@ build() {
 start() {
   # The machine has hardware for this, but does not let everybody use it.
   sudo chmod 666 /dev/kvm
-  local image="system-images;android-$1;${IMAGE:-google_apis};x86_64"
+  local image="system-images;android-$1;google_apis;x86_64"
   (yes 2> /dev/null || true) | sdkmanager --install "$image" emulator platform-tools > /dev/null
+  mkdir -p "$ANDROID_AVD_HOME"
+  echo no | avdmanager create avd --force --name phone --package "$image" --device pixel_7
   if [ -n "${BUILD:-}" ]; then
     curl -sSfo "$RUNNER_TEMP/emulator.zip" \
       "https://dl.google.com/android/repository/emulator-linux_x64-$BUILD.zip"
     rm -rf "$ANDROID_HOME/emulator"
     unzip -q "$RUNNER_TEMP/emulator.zip" -d "$ANDROID_HOME"
   fi
-  mkdir -p "$ANDROID_AVD_HOME"
-  echo no | avdmanager create avd --force --name "api$1" --package "$image" --device pixel_7
-  # The emulator ends without a word when an app draws with Vulkan in software.
-  nohup emulator -avd "api$1" -no-window -no-audio -no-boot-anim -no-snapshot \
-    -feature -Vulkan -gpu "${GPU:-swiftshader_indirect}" -memory 4096 -cores "${CORES:-4}" ${EMULATOR:-} > "$out/emulator.log" 2>&1 &
-  local emulator=$!
+  boot
+}
+
+boot() {
+  local emulator end=$((SECONDS + 300))
+  adb kill-server
+  # Vulkan in software is slow.
+  nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -feature -Vulkan \
+    -gpu swiftshader_indirect -memory 4096 -cores 4 >> "$out/emulator.log" 2>&1 &
+  emulator=$!
   until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
-    kill -0 $emulator 2> /dev/null || { cat "$out/emulator.log"; return 1; }
-    [ $SECONDS -lt 600 ] || { echo "The emulator does not start"; return 1; }
+    if ! kill -0 $emulator 2> /dev/null || [ $SECONDS -gt $end ]; then
+      echo "The emulator does not start"
+      tail "$out/emulator.log"
+      return 1
+    fi
     sleep 1
   done
   adb shell cmd overlay enable-exclusive --category \
     com.android.internal.systemui.navbar.gestural || true
+}
+
+# prepare <play|full> <light|dark|large|tablet>: the app and how the system looks.
+prepare() {
+  adb install -r -g "build/app/outputs/flutter-apk/app-$1-debug.apk" > /dev/null
+  adb install -r -g "$(find build/journeys -name '*-androidTest.apk')" > /dev/null
+  adb shell cmd uimode night "$([ "$2" = dark ] && echo yes || echo no)"
+  adb shell settings put system font_scale "$([ "$2" = large ] && echo 1.5 || echo 1.0)"
+  if [ "$2" = tablet ]; then
+    adb shell wm size 2560x1600
+    adb shell wm density 320
+  else
+    adb shell wm size reset
+    adb shell wm density reset
+  fi
+  # The same time and a full battery in all pictures.
   adb shell settings put global sysui_demo_allowed 1
+  demo enter
+  demo clock -e hhmm 0941
+  demo battery -e level 100 -e plugged false
+  demo network -e wifi show -e level 4
+  demo notifications -e visible false
 }
 
 demo() {
@@ -59,93 +89,93 @@ demo() {
   adb shell am broadcast -a com.android.systemui.demo -e command "$command" "$@" > /dev/null
 }
 
-install() {
-  adb install -r -g "build/app/outputs/flutter-apk/app-$1-debug.apk"
-  adb install -r -g "$(find build/journeys -name '*-androidTest.apk')"
-}
-
-# walk <journey> <name of the pictures> <traits> [chapters]
+# walk <journey> <directory> <traits> [chapter]: 0 when all went well, 2 when the
+# emulator has ended on the way.
 walk() {
-  local pictures=$out/$2 failed=0
-  mkdir -p "$pictures"
+  local name=${4:-all} result=0 film log
+  name=${name// /-}
   adb shell rm -rf "/sdcard/Android/data/$tests/files"
   adb push -q "test/devices/$1.journey" /data/local/tmp/
-  adb logcat -c
-  # All the time, for the case that the emulator does not live until the end.
-  adb logcat > "$pictures/logcat.txt" &
-  local log=$!
-  # The same time and a full battery in all pictures.
-  demo enter
-  demo clock -e hhmm 0941
-  demo battery -e level 100 -e plugged false
-  demo network -e wifi show -e level 4
-  demo notifications -e visible false
-  [ -n "${NOFILM:-}" ] || adb shell screenrecord --time-limit 0 --bit-rate 2000000 --size "${SIZE:-720x1600}" \
+  adb logcat -T 1 >> "$2/logcat.txt" &
+  log=$!
+  adb shell screenrecord --time-limit 0 --bit-rate 2000000 --size "${SIZE:-720x1600}" \
     /sdcard/film.mp4 &
-  local film=$!
+  film=$!
   adb shell am instrument -w -e journey "/data/local/tmp/$1.journey" -e traits "$3" \
-    ${4:+-e chapters "$4"} ${COMPANION:+-e companion "$COMPANION"} \
-    "$tests/androidx.test.runner.AndroidJUnitRunner" > "$pictures/instrument.log"
+    ${4:+-e chapters "${4// /_}"} ${COMPANION:+-e companion "$COMPANION"} \
+    "$tests/androidx.test.runner.AndroidJUnitRunner" > "$2/$name.log"
+  grep -q "^OK (" "$2/$name.log" && rm "$2/$name.log" || result=1
   # Everything after this would wait forever for an emulator that has ended.
-  if ! adb get-state > /dev/null; then
-    adb devices -l
-    pgrep -a qemu | cut -c1-200
-    free -m
-    tail -20 "$out/emulator.log"
-    sudo dmesg | tail -5
-    return 1
-  fi
+  adb get-state > /dev/null 2>&1 || return 2
   adb shell pkill -INT screenrecord || true
   wait $film || true
-  adb pull -q /sdcard/film.mp4 "$pictures" || true
-  grep -q "^OK (" "$pictures/instrument.log" || failed=1
   kill $log
-  adb pull -q "/sdcard/Android/data/$tests/files/." "$pictures" || true
-  cat "$pictures/journey.log" || cat "$pictures/instrument.log"
-  return $failed
+  adb pull -q /sdcard/film.mp4 "$2/$name.mp4" || true
+  adb pull -q "/sdcard/Android/data/$tests/files/." "$2/new" || true
+  cat "$2/new/journey.log" | tee -a "$2/journey.log"
+  rm -f "$2/new/journey.log"
+  mv "$2/new/"* "$2/" 2> /dev/null || true
+  rm -rf "$2/new"
+  return $result
 }
 
+# tour <light|dark|large|tablet>: chapter by chapter, because the emulator crashes
+# now and then while an app draws. Then a new one goes on.
 tour() {
-  local failed=0
-  install full
-  case $1 in
-    phone)
-      walk tour android-light android,phone || failed=1
-      adb shell cmd uimode night yes
-      walk tour android-dark android,phone || failed=1
-      adb shell cmd uimode night no
-      adb shell settings put system font_scale 1.5
-      walk tour android-large-text android,phone || failed=1
-      adb shell settings put system font_scale 1.0
-      ;;
-    tablet)
-      adb shell wm size 2560x1600
-      adb shell wm density 320
-      SIZE=1280x800 walk tour android-tablet android,tablet || failed=1
-      adb shell wm size reset
-      adb shell wm density reset
-      ;;
-  esac
+  local pictures=$out/android-$1 kind=phone failed=0 chapter result try
+  if [ "$1" = tablet ]; then
+    kind=tablet
+    SIZE=1280x800
+  fi
+  mkdir -p "$pictures"
+  adb get-state > /dev/null 2>&1 || boot
+  prepare full "$1"
+  while read -r chapter <&3; do
+    for try in 1 2 3; do
+      result=0
+      walk tour "$pictures" "android,$kind" "$chapter" || result=$?
+      [ $result = 2 ] || break
+      echo "The emulator has crashed in “$chapter” (attempt $try)"
+      boot
+      prepare full "$1"
+    done
+    [ $result = 0 ] || failed=1
+  done 3< <(sed -n 's/^chapter //p' test/devices/tour.journey)
   return $failed
 }
 
-# The app as it is, with everything around it played by the companion.
+# The app as it is, with everything around it played by the companion. Its
+# chapters build on each other, so it begins again after a crash of the emulator.
 app() {
-  local failed=0 log=$out/app-$1/logcat.txt
+  local pictures failed=1 result try
   dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
-  install "$1"
-  # A guest at a computer reaches the phone here.
-  adb forward tcp:9120 tcp:9120
-  adb forward tcp:18789 tcp:18789
-  COMPANION=http://10.0.2.2:8812/ walk app "app-$1" android,phone || failed=1
+  for try in 1 2 3; do
+    pictures=$out/app-$1-$try
+    mkdir -p "$pictures"
+    adb get-state > /dev/null 2>&1 || boot
+    adb uninstall "$app" > /dev/null 2>&1 || true
+    prepare "$1" light
+    # A guest at a computer reaches the phone here.
+    adb forward tcp:9120 tcp:9120
+    adb forward tcp:18789 tcp:18789
+    result=0
+    COMPANION=http://10.0.2.2:8812/ walk app "$pictures" android,phone || result=$?
+    if [ $result != 2 ]; then
+      failed=$result
+      break
+    fi
+    echo "The emulator has crashed (attempt $try)"
+  done
   kill %1 || true
-  adb shell dumpsys activity services "$app" > "$out/app-$1/services.txt"
-  adb shell dumpsys notification --noredact | grep -A60 "pkg=$app" > "$out/app-$1/notifications.txt" || true
-  if grep -n "test-key" "$log"; then
+  adb shell dumpsys activity services "$app" > "$pictures/services.txt"
+  adb shell dumpsys notification --noredact | grep -A60 "pkg=$app" > "$pictures/notifications.txt" || true
+  if grep -n "test-key" "$pictures/logcat.txt"; then
     echo "The key of the account is in the log of the system"
     failed=1
   fi
-  if grep -nE "Unhandled|FATAL EXCEPTION|ANR in $app" "$log" | head -20 | grep .; then failed=1; fi
+  if grep -nE "Unhandled|FATAL EXCEPTION|ANR in $app" "$pictures/logcat.txt" | head -20 | grep .; then
+    failed=1
+  fi
   return $failed
 }
 

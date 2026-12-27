@@ -16,6 +16,8 @@ final class ChromeTitleView: UIButton {
 
   override init(frame: CGRect) {
     super.init(frame: frame)
+    // The bar asks a view of its own layout for the smallest size, which cuts a title to one letter.
+    translatesAutoresizingMaskIntoConstraints = false
     // Two lines have to fit into the fixed height of a bar. Who needs larger text presses longer.
     maximumContentSizeCategory = .extraLarge
     showsLargeContentViewer = true
@@ -70,6 +72,29 @@ final class ChromeTitleView: UIButton {
         show()
       }
     }
+  }
+
+  // MARK: - Size
+
+  override var intrinsicContentSize: CGSize {
+    CGSize(width: naturalWidth, height: super.intrinsicContentSize.height)
+  }
+
+  override func sizeThatFits(_ size: CGSize) -> CGSize {
+    CGSize(width: min(naturalWidth, size.width), height: super.sizeThatFits(size).height)
+  }
+
+  /// With everything on it in full. The bar takes away what it has no room for.
+  private var naturalWidth: CGFloat {
+    guard let look = configuration else { return 0 }
+    let text = [look.attributedTitle, look.attributedSubtitle]
+      .compactMap { $0.map { NSAttributedString($0).size().width } }.max() ?? 0
+    var symbol = look.image
+    if picture == nil, let size = look.preferredSymbolConfigurationForImage {
+      symbol = symbol?.applyingSymbolConfiguration(size)
+    }
+    let image = symbol.map { $0.size.width + look.imagePadding } ?? 0
+    return (look.contentInsets.leading + image + text + look.contentInsets.trailing).rounded(.up) + 1
   }
 
   private func makeConfiguration(

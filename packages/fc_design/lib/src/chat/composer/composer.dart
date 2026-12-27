@@ -261,7 +261,14 @@ class _FcComposerState extends State<FcComposer> {
                           maintainSize: true,
                           child: ExcludeFocus(
                             excluding: dictation != null,
-                            child: _capsule(),
+                            // Around the text and the buttons it is still the
+                            // field for whoever touches it.
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              excludeFromSemantics: true,
+                              onTap: widget.controller.focusNode.requestFocus,
+                              child: _capsule(),
+                            ),
                           ),
                         ),
                         if (dictation != null) DictationView(dictation),

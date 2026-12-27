@@ -136,10 +136,16 @@ final class _Walker {
     fail('“$name” is not there. There are: ${all.map(_said).toList()}');
   }
 
-  static List<String> _said(SemanticsNode node) {
+  List<String> _said(SemanticsNode node) {
     final data = node.getSemanticsData();
     return [
-      for (final text in [data.label, data.value, data.hint, data.tooltip])
+      for (final text in [
+        data.label,
+        data.value,
+        data.tooltip,
+        // A test on iOS does not see it, and VoiceOver may be told not to say it.
+        if (!traits.contains('ios')) data.hint,
+      ])
         if (text.isNotEmpty) text,
     ];
   }

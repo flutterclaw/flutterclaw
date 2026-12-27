@@ -233,6 +233,18 @@ void main() {
     expect(calls.columns, hasLength(2));
   });
 
+  testWidgets('content fades out below the bar of the system', (tester) async {
+    await tester.pumpGlass(const NumbersPage());
+    double shade() => tester
+        .widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity))
+        .first
+        .opacity;
+    expect(shade(), 0);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(shade(), 1);
+  });
+
   testWidgets('the title moves into the bar with the scroll', (tester) async {
     final calls = await tester.pumpGlass(const NumbersPage());
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));

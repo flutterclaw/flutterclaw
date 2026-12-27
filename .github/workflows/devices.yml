@@ -54,22 +54,20 @@ jobs:
           retention-days: 7
 
   android-tour:
-    name: "Android: tour ${{ matrix.build }} ${{ matrix.gpu }}"
+    name: "Android: tour ${{ matrix.look }} ${{ matrix.build }}"
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { build: 13701740, gpu: swiftshader_indirect }
-          - { build: 12990079, gpu: swiftshader_indirect }
-          - { build: 12325540, gpu: swiftshader_indirect }
-          - { build: 14472402, gpu: swiftshader_indirect }
-          - { build: "", gpu: swangle_indirect }
-          - { build: "", gpu: lavapipe }
+          - { look: light, build: "" }
+          - { look: dark, build: 13701740 }
+          - { look: large, build: 12990079 }
+          - { look: tablet, build: 14472402 }
+          - { look: light, build: 12325540 }
     env:
       BUILD: ${{ matrix.build }}
-      GPU: ${{ matrix.gpu }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -86,21 +84,22 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
       - run: scripts/ci/android-devices.sh build full test/devices/tour_main.dart
       - run: scripts/ci/android-devices.sh start 36
-      - run: scripts/ci/android-devices.sh tour phone
-      - run: scripts/ci/android-devices.sh tour tablet
-        if: ${{ !cancelled() }}
+      - run: scripts/ci/android-devices.sh tour ${{ matrix.look }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-tour-${{ matrix.build }}-${{ matrix.gpu }}
+          name: devices-android-tour-${{ matrix.look }}-${{ matrix.build }}
           path: build/devices
           retention-days: 7
 
   android-app:
-    name: "Android: app"
-    if: false
+    name: "Android: app ${{ matrix.edition }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [full, play]
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -115,12 +114,12 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
-      - run: scripts/ci/android-devices.sh build full lib/main.dart
+      - run: scripts/ci/android-devices.sh build ${{ matrix.edition }} lib/main.dart
       - run: scripts/ci/android-devices.sh start 36
-      - run: scripts/ci/android-devices.sh app full
+      - run: scripts/ci/android-devices.sh app ${{ matrix.edition }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-app
+          name: devices-android-app-${{ matrix.edition }}
           path: build/devices
           retention-days: 7
