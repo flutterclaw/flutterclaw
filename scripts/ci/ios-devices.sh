@@ -3,7 +3,7 @@
 # takes pictures. See docs/device-tests.md.
 #
 #   scripts/ci/ios-devices.sh build <entry point>
-#   scripts/ci/ios-devices.sh tour <iphone|ipad>
+#   scripts/ci/ios-devices.sh tour <light|dark|text|ipad>...
 #   scripts/ci/ios-devices.sh app
 #
 # Everything it finds goes to build/devices.
@@ -31,11 +31,11 @@ build() {
 }
 
 # device <part of the name of a device type>: a new simulator with the newest
-# system. Prints its identifier.
+# system, or that in RUNTIME, such as "iOS 18". Prints its identifier.
 device() {
   local type runtime id
   type=$(xcrun simctl list devicetypes | grep -F "$1" | tail -1 | sed -E 's/.*\((com[^)]*)\).*/\1/')
-  runtime=$(xcrun simctl list runtimes | grep -E "^iOS" | grep -v unavailable | tail -1 | grep -oE 'com\.apple\S+')
+  runtime=$(xcrun simctl list runtimes | grep -F "${RUNTIME:-iOS }" | grep -v unavailable | tail -1 | grep -oE 'com\.apple\S+')
   id=$(xcrun simctl create "$1 $RANDOM" "$type" "$runtime")
   xcrun simctl bootstatus "$id" -b >&2
   # The lesson about swiping would cover the keyboard.
@@ -66,26 +66,23 @@ walk() {
   return $failed
 }
 
+# Each look gets a simulator that has seen nothing.
 tour() {
-  local id failed=0
-  case $1 in
-    iphone)
-      id=$(device "iPhone 17 Pro (")
-      walk "$id" tour iphone-light "ios phone" || failed=1
-      xcrun simctl ui "$id" appearance dark
-      walk "$id" tour iphone-dark "ios phone" || failed=1
-      xcrun simctl ui "$id" appearance light
-      xcrun simctl ui "$id" content_size extra-extra-extra-large
-      walk "$id" tour iphone-large-text "ios phone" || failed=1
+  local id failed=0 look
+  for look in "$@"; do
+    id=$(device "$([ "$look" = ipad ] && echo "iPad Pro 11-inch (M5)" || echo "${IPHONE:-iPhone 17 Pro} (")")
+    case $look in
+      dark) xcrun simctl ui "$id" appearance dark ;;
+      text) xcrun simctl ui "$id" content_size extra-extra-extra-large ;;
+    esac
+    walk "$id" tour "ios-$look" "ios $([ "$look" = ipad ] && echo tablet || echo phone)" || failed=1
+    if [ "$look" = text ]; then
       xcrun simctl ui "$id" content_size accessibility-extra-large
-      walk "$id" tour iphone-accessibility-text "ios phone" \
+      walk "$id" tour ios-accessibility-text "ios phone" \
         "chats,answer,permission,composer,settings" || failed=1
-      ;;
-    ipad)
-      id=$(device "iPad Pro 11-inch")
-      walk "$id" tour ipad "ios tablet" || failed=1
-      ;;
-  esac
+    fi
+    xcrun simctl shutdown "$id"
+  done
   return $failed
 }
 

@@ -89,7 +89,11 @@ class Walker(private val companion: String?) {
 
     // Looking
 
-    private class Thing(val middle: Point, val canBeTouched: Boolean, val said: String)
+    private class Thing(val node: AccessibilityNodeInfo, val said: String) {
+        val middle = Rect().also(node::getBoundsInScreen).let { Point(it.centerX(), it.centerY()) }
+        val canBeTouched = node.isClickable || node.isEditable
+        var isCovered = false
+    }
 
     private fun find(name: String, patience: Long = PATIENCE): Thing {
         waitFor("“$name” is not there", patience) { look(name) != null }
@@ -99,7 +103,10 @@ class Walker(private val companion: String?) {
     /** What is called [name]: exactly, or at the beginning, or somewhere. Of several the one on top. */
     private fun look(name: String): Thing? {
         val found = List(3) { mutableListOf<Thing>() }
+        // What comes later is on top.
+        val all = mutableListOf<AccessibilityNodeInfo>()
         everything { node, _ ->
+            all += node
             val said = node.said()
             val fit =
                 when {
@@ -109,13 +116,20 @@ class Walker(private val companion: String?) {
                     else -> null
                 }
             val frame = Rect().also(node::getBoundsInScreen)
-            if (fit != null && !frame.isEmpty) {
-                val middle = Point(frame.centerX(), frame.centerY())
-                found[fit] += Thing(middle, node.isClickable || node.isEditable, said.joinToString(" "))
-            }
+            if (fit != null && !frame.isEmpty) found[fit] += Thing(node, said.joinToString(" "))
         }
         val best = found.firstOrNull { it.isNotEmpty() } ?: return null
-        return best.lastOrNull { it.canBeTouched } ?: best.last()
+        val thing = best.lastOrNull { it.canBeTouched } ?: best.last()
+        val inside = generateSequence(listOf(thing.node)) { nodes ->
+            nodes.flatMap { node -> (0 until node.childCount).mapNotNull(node::getChild) }
+                .ifEmpty { null }
+        }.flatten().toSet()
+        thing.isCovered =
+            all.drop(all.indexOf(thing.node) + 1).any { node ->
+                node.isClickable && node !in inside &&
+                    Rect().also(node::getBoundsInScreen).contains(thing.middle.x, thing.middle.y)
+            }
+        return thing
     }
 
     /** Calls [visit] with every node a screen reader finds, from the lowest window to the one on top. */
@@ -148,12 +162,12 @@ class Walker(private val companion: String?) {
         repeat(8) {
             val end = SystemClock.uptimeMillis() + if (it == 0) PATIENCE / 3 else 1_000
             while (SystemClock.uptimeMillis() < end) {
-                look(name)?.let { thing -> return thing.middle }
+                look(name)?.takeUnless { thing -> thing.isCovered }?.let { thing -> return thing.middle }
                 SystemClock.sleep(200)
             }
             drag(-0.3)
         }
-        throw Lost("“$name” is not there")
+        return find(name).middle
     }
 
     private fun waitFor(problem: String, patience: Long = PATIENCE, isDone: () -> Boolean) {

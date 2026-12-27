@@ -17,28 +17,27 @@ permissions:
 
 jobs:
   ios-tour:
-    name: "iOS: tour"
-    if: false
+    name: "iOS: tour ${{ matrix.looks }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        looks: [light dark, text ipad]
     runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
-      - run: xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -E "iPhone 1[67]|iPad Pro"
       - run: scripts/ci/ios-devices.sh build test/devices/tour_main.dart
-      - run: scripts/ci/ios-devices.sh tour iphone
-      - run: scripts/ci/ios-devices.sh tour ipad
-        if: ${{ !cancelled() }}
+      - run: scripts/ci/ios-devices.sh tour ${{ matrix.looks }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-ios-tour
+          name: devices-ios-tour ${{ matrix.looks }}
           path: build/devices
           retention-days: 7
 
   ios-app:
     name: "iOS: app"
-    if: false
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -55,6 +54,7 @@ jobs:
 
   android-tour:
     name: "Android: tour ${{ matrix.look }} ${{ matrix.build }}"
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -94,6 +94,7 @@ jobs:
 
   android-app:
     name: "Android: app ${{ matrix.edition }}"
+    if: false
     strategy:
       fail-fast: false
       matrix:

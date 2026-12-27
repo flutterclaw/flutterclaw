@@ -2,6 +2,7 @@
 # How steps are written: docs/device-tests.md
 
 chapter chats
+ios: tablet: turn landscape
 open
 see Trip to Lisbon
 shot chats
@@ -34,10 +35,10 @@ tablet: drag up Fix the nightly build
 tap Sort photos by month
 see Nothing is overwritten
 shot chat-code
-turn landscape
-see Nothing is overwritten
-shot chat-code-landscape
-turn portrait
+phone: turn landscape
+phone: see Nothing is overwritten
+phone: shot chat-code-landscape
+phone: turn portrait
 
 chapter permission
 open
@@ -114,7 +115,7 @@ tap Agents
 see Nova
 shot agents
 tap Nova
-see Personality
+see Looks things up
 shot agent
 
 chapter machines
@@ -132,7 +133,7 @@ tap Machines
 see Home server
 shot machines
 tap Studio Mac
-see Remove machine
+see What agents can use
 shot machine
 tap Remove machine
 see Remove Studio Mac?

@@ -44,8 +44,8 @@ final class Walker {
     case "back": try goBack()
     case "drag":
       let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
-      let start = try words.count > 1 ? find(words[1]).frame : nil
-      drag(words.first == "up" ? -0.3 : 0.3, from: start.map { CGPoint(x: $0.midX, y: $0.midY) })
+      let start = try words.count > 1 ? find(words[1]).middle : nil
+      drag(words.first == "up" ? -0.3 : 0.3, from: start)
     case "turn":
       XCUIDevice.shared.orientation = argument == "landscape" ? .landscapeLeft : .portrait
     case "leave":
@@ -69,6 +69,11 @@ final class Walker {
     let frame: CGRect
     let canBeTouched: Bool
     let said: String
+    /// Its place among all, and that of the last thing inside of it. Later ones are on top.
+    let places: ClosedRange<Int>
+    var isCovered = false
+
+    var middle: CGPoint { CGPoint(x: frame.midX, y: frame.midY) }
   }
 
   private func find(
@@ -88,8 +93,16 @@ final class Walker {
   private func look(for name: String, toTouch: Bool) -> Thing? {
     guard let root = try? app.snapshot() else { return nil }
     var found: [[Thing]] = [[], [], []]
+    var touchable: [(place: Int, frame: CGRect)] = []
+    var count = 0
     func visit(_ element: any XCUIElementSnapshot) {
       if element.elementType == .keyboard { return }
+      count += 1
+      let place = count
+      let canBeTouched = ![.staticText, .other, .image, .navigationBar, .tabBar, .window,
+        .scrollView, .application].contains(element.elementType)
+      if canBeTouched { touchable.append((place, element.frame)) }
+      element.children.forEach(visit)
       let said =
         [
           element.identifier, element.label, element.title, element.value as? String ?? "",
@@ -108,16 +121,19 @@ final class Walker {
       if let fit, !element.frame.isEmpty {
         found[fit].append(
           Thing(
-            frame: element.frame,
-            canBeTouched: ![.staticText, .other, .image, .navigationBar, .window]
-              .contains(element.elementType),
-            said: said.joined(separator: " ")))
+            frame: element.frame, canBeTouched: canBeTouched, said: said.joined(separator: " "),
+            places: place...count))
       }
-      element.children.forEach(visit)
     }
     visit(root)
-    guard let best = found.first(where: { !$0.isEmpty }) else { return nil }
-    return toTouch ? best.last(where: \.canBeTouched) ?? best.last : best.last
+    guard let best = found.first(where: { !$0.isEmpty })?.sorted(by: {
+      $0.places.lowerBound < $1.places.lowerBound
+    }) else { return nil }
+    var thing = (toTouch ? best.last(where: \.canBeTouched) : nil) ?? best.last!
+    thing.isCovered = touchable.contains {
+      $0.place > thing.places.upperBound && $0.frame.contains(thing.middle)
+    }
+    return thing
   }
 
   /// The middle of what is called `name`, which is moved into view first. A long list does not know
@@ -134,12 +150,12 @@ final class Walker {
     }
     var thing = try find(name, toTouch: true, patience: 1)
     tries = 0
-    while !free.contains(CGPoint(x: thing.frame.midX, y: thing.frame.midY)), tries < 8 {
-      drag(thing.frame.midY > window.midY ? -0.3 : 0.3)
+    while thing.isCovered || !free.contains(thing.middle), tries < 8 {
+      drag(thing.middle.y > window.midY ? -0.3 : 0.3)
       tries += 1
       thing = try find(name, toTouch: true)
     }
-    return point(thing.frame.midX, thing.frame.midY)
+    return point(thing.middle.x, thing.middle.y)
   }
 
   private func point(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
@@ -161,7 +177,7 @@ final class Walker {
   private func goBack() throws {
     for name in ["bar.fc.back", "Back", "Close", "Cancel"] {
       if let thing = look(for: name, toTouch: true) {
-        return point(thing.frame.midX, thing.frame.midY).tap()
+        return point(thing.middle.x, thing.middle.y).tap()
       }
     }
     throw Lost(description: "There is no way back")
