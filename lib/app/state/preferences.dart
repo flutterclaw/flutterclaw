@@ -14,20 +14,11 @@ final Logger _log = Logger('app.preferences');
 final class Preferences {
   Preferences._(this._file, this._values);
 
-  /// Reads [file]. A missing or damaged one counts as empty.
+  /// Reads [file]. A missing or damaged one counts as empty. One that cannot be
+  /// read now, see [readAgain], counts as empty until it can.
   factory Preferences.read(File file) {
-    var values = const <String, Object?>{};
-    try {
-      if (jsonDecode(file.readAsStringSync())
-          case final Map<String, Object?> v) {
-        values = v;
-      }
-    } on FileSystemException catch (error) {
-      if (file.existsSync()) _log.warning('Cannot read: ${error.message}');
-    } on FormatException catch (error) {
-      _log.warning('Damaged: ${error.message}');
-    }
-    return Preferences._(file, {...values});
+    final values = _valuesIn(file);
+    return Preferences._(file, {...?values}).._isUnread = values == null;
   }
 
   /// Without a file, for tests.
@@ -42,6 +33,12 @@ final class Preferences {
   final List<Preference<Object?>> _live = [];
   Future<void>? _writing;
   bool _isDirty = false;
+
+  /// The file is there and could not be read. It is never written over then.
+  bool _isUnread = false;
+
+  /// What has changed since the file could not be read.
+  final Set<String> _changed = {};
 
   late final Preference<FcAppearance> appearance = _choice(
     'appearance',
@@ -127,8 +124,28 @@ final class Preferences {
         (value) => value.name,
       );
 
+  /// Reads the file if that was not possible before, and returns whether there
+  /// is something new now. What was changed in the meantime stays.
+  bool readAgain() {
+    final file = _file;
+    if (!_isUnread || file == null) return false;
+    final values = _valuesIn(file);
+    if (values == null) return false;
+    _isUnread = false;
+    for (final MapEntry(key: name, :value) in values.entries) {
+      if (!_changed.contains(name)) _values[name] = value;
+    }
+    _changed.clear();
+    for (final preference in [..._live]) {
+      preference._readAgain();
+    }
+    return true;
+  }
+
   /// Forgets all of it. Everything is as in a new app.
   void reset() {
+    // Whatever is in the file is not wanted any more.
+    _isUnread = false;
     for (final preference in [..._live]) {
       preference._reset();
     }
@@ -136,7 +153,27 @@ final class Preferences {
     _save();
   }
 
+  /// Null when there is a file that cannot be read, which is so on an iPhone
+  /// that nobody has unlocked since it was turned on.
+  static Map<String, Object?>? _valuesIn(File file) {
+    try {
+      if (jsonDecode(utf8.decode(file.readAsBytesSync()))
+          case final Map<String, Object?> values) {
+        return values;
+      }
+    } on FileSystemException catch (error) {
+      if (file.existsSync()) {
+        _log.warning('Cannot read: ${error.message}');
+        return null;
+      }
+    } on FormatException catch (error) {
+      _log.warning('Damaged: ${error.message}');
+    }
+    return const {};
+  }
+
   void _set(String name, Object? value) {
+    if (_isUnread) _changed.add(name);
     if (value == null) {
       _values.remove(name);
     } else {
@@ -150,8 +187,12 @@ final class Preferences {
     _writing ??= _write().whenComplete(() => _writing = null);
   }
 
-  /// Completes when everything is on disk.
-  Future<void> flush() async => _writing;
+  /// Completes when everything is on disk, or cannot be written now. What could
+  /// not be written before is tried again.
+  Future<void> flush() async {
+    if (_isDirty) _save();
+    await _writing;
+  }
 
   Future<void> _write() async {
     final file = _file;
@@ -159,6 +200,8 @@ final class Preferences {
     while (_isDirty) {
       // Several changes in a row become one.
       await Future<void>.delayed(const Duration(milliseconds: 50));
+      readAgain();
+      if (_isUnread) return;
       _isDirty = false;
       final next = File('${file.path}.new');
       try {
@@ -167,6 +210,9 @@ final class Preferences {
         await next.rename(file.path);
       } on FileSystemException catch (error) {
         _log.warning('Cannot save: ${error.message}');
+        // Goes along with the next change.
+        _isDirty = true;
+        return;
       }
     }
   }
@@ -174,19 +220,15 @@ final class Preferences {
 
 /// One setting. Widgets show it with `watch`.
 final class Preference<T> implements Live<T> {
-  Preference._(
-    this._all,
-    this._name,
-    this._or,
-    T? Function(Object?) read,
-    this._write,
-  ) : _live = LiveValue(read(_all._values[_name]) ?? _or) {
+  Preference._(this._all, this._name, this._or, this._read, this._write)
+    : _live = LiveValue(_read(_all._values[_name]) ?? _or) {
     _all._live.add(this);
   }
 
   final Preferences _all;
   final String _name;
   final T _or;
+  final T? Function(Object? value) _read;
   final Object? Function(T value) _write;
   final LiveValue<T> _live;
 
@@ -199,6 +241,7 @@ final class Preference<T> implements Live<T> {
   }
 
   void _reset() => _live.value = _or;
+  void _readAgain() => _live.value = _read(_all._values[_name]) ?? _or;
 
   @override
   Stream<T> get changes => _live.changes;

@@ -5,6 +5,10 @@ import 'package:timezone/timezone.dart' as tz;
 abstract class RoutineZone {
   const RoutineZone();
 
+  /// A clock that is ahead of UTC by [offset] all year. For one whose place is
+  /// not known.
+  const factory RoutineZone.fixed(Duration offset) = _FixedZone;
+
   /// The clock of this phone.
   static const RoutineZone phone = _PhoneZone();
 
@@ -14,10 +18,6 @@ abstract class RoutineZone {
     final location = findZone(name);
     return location == null ? null : _NamedZone(location);
   }
-
-  /// A clock that is ahead of UTC by [offset] all year. For one whose place is
-  /// not known.
-  const factory RoutineZone.fixed(Duration offset) = _FixedZone;
 
   /// How far the clocks there are ahead of UTC at [instant].
   Duration offsetAt(DateTime instant);

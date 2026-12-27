@@ -22,6 +22,27 @@
   "askAllowedElsewhere": "Allowed on another device",
   "askDeniedElsewhere": "Not allowed on another device",
   "askSettledElsewhere": "Answered on another device",
+  "askSettled": "Answered",
+  "@askSettled": {
+    "description": "A request of an agent, when nobody knows what the answer was"
+  },
+  "askSettledQuestion": "Answered or skipped",
+  "@askSettledQuestion": {
+    "description": "A question of an agent that is closed, when nobody knows what became of it"
+  },
+  "askAnsweredBy": "{who} answered",
+  "@askAnsweredBy": {
+    "description": "A question of an agent, answered by somebody else",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "askRecommended": "Recommended",
+  "@askRecommended": {
+    "description": "On an answer that the agent suggests, before what it means"
+  },
   "askExpired": "Not done. Nobody answered in time.",
   "askWithdrawn": "Not needed any more",
   "askTooLate": "It has already been answered, or is not needed any more.",
@@ -35,16 +56,28 @@
   },
   "askForChat": "Allow for this chat",
   "askAlways": "Always allow",
-  "askCoversAlways": "{what}. You can take this back on the page of the agent, under “When it asks”.",
+  "askCoversAlways": "From now on this is allowed: {what}. You can take it back on the page of the agent, under “When it asks”.",
   "@askCoversAlways": {
-    "description": "What the answer 'always' allows, and where to change it",
+    "description": "What the answer 'always' allows, such as 'adding events to your calendar', and where to change it",
     "placeholders": {
       "what": {
         "type": "String"
       }
     }
   },
-  "askCoversAnything": "Everything of this kind",
+  "askCoversChat": "In this chat this is allowed: {what}.",
+  "@askCoversChat": {
+    "description": "What the answer 'Allow for this chat' allows, such as 'commands that delete a branch'",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askCoversAnything": "everything of this kind",
+  "@askCoversAnything": {
+    "description": "In the place of {what}, when the agent does not say it"
+  },
   "askRunsOn": "Runs on {place}",
   "@askRunsOn": {
     "placeholders": {

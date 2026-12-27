@@ -3,7 +3,6 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../words/words.dart';
-import 'chat_scope.dart';
 
 /// Something that nobody said: a quiet line, or a card for what a command
 /// answered.
@@ -36,12 +35,7 @@ class NoticeView extends StatelessWidget {
         text: words.chatModelNow(text),
         time: time,
       ),
-      NoticeKind.commandOutput => FcCard(
-        child: FcMarkdown(
-          text: text,
-          onLink: ChatScope.of(context).acts.openLink,
-        ),
-      ),
+      NoticeKind.commandOutput => FcCard(child: FcMarkdown(text: text)),
       NoticeKind.message => _said(context, text, FcIcon.info, time),
       NoticeKind.warning => _said(context, text, FcIcon.warning, time),
     };
@@ -57,12 +51,7 @@ class NoticeView extends StatelessWidget {
             spacing: FcSpace.x3,
             children: [
               FcIconView(icon, size: 20, color: context.colors.textSecondary),
-              Expanded(
-                child: FcMarkdown(
-                  text: text,
-                  onLink: ChatScope.of(context).acts.openLink,
-                ),
-              ),
+              Expanded(child: FcMarkdown(text: text)),
             ],
           ),
         );

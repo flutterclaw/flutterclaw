@@ -14,6 +14,14 @@ final class Listening {
 
   /// Keys of the chats it shows.
   final Set<String> chats = {};
+
+  /// Those of [chats] in which it shows what the agent asks permission for.
+  final Set<String> approvals = {};
+
+  void leave(String key) {
+    chats.remove(key);
+    approvals.remove(key);
+  }
 }
 
 /// Tells operators about stored messages and changes in the list of sessions.
@@ -48,9 +56,14 @@ final class TranscriptFeed {
   bool _wantsMessages(Listening listening, String key) =>
       listening.toAll || listening.chats.contains(key);
 
-  /// Starts listening to the chat under [key].
-  void open(OpenClawConnection connection, SessionTarget target) {
-    of(connection).chats.add(target.key);
+  /// Starts listening to the chat of [target].
+  void open(
+    OpenClawConnection connection,
+    SessionTarget target, {
+    bool withApprovals = false,
+  }) {
+    final listening = of(connection)..chats.add(target.key);
+    if (withApprovals) listening.approvals.add(target.key);
     // What is there already is in the history the client loads next.
     if (target.record case final session?) {
       _tails.putIfAbsent(session.id, () => _lastIdOf(session.id));

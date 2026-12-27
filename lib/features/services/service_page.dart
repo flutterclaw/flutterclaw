@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -126,6 +125,23 @@ class _ServiceState extends ConsumerState<_Service> with Acting {
     );
   }
 
+  Future<void> _removeKey() async {
+    final words = context.words;
+    final sure = await showFcConfirm(
+      context,
+      title: words.servicesKeyRemoveTitle,
+      message: words.servicesKeyRemoveText,
+      confirm: words.appRemove,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
+    await act(
+      () => _services.removeCredential(widget.service.name),
+      key: 'key',
+      say: words.serviceTrouble,
+    );
+  }
+
   Future<void> _remove() async {
     final gone = await removeService(context, _services, widget.service);
     if (gone) widget.onRemoved();
@@ -153,9 +169,6 @@ class _ServiceState extends ConsumerState<_Service> with Acting {
     final allowed = service.agentIds;
     final isReady =
         service.isEnabled && service.state == McpConnectionState.ready;
-    final user = agents
-        .where((agent) => allowed?.contains(agent.id) ?? true)
-        .firstOrNull;
     return FcPage(
       title: title,
       grouped: true,
@@ -193,6 +206,13 @@ class _ServiceState extends ConsumerState<_Service> with Acting {
                     ? words.servicesKeySaved
                     : words.servicesKeyNone,
                 busy: isBusy('key'),
+                trailing: service.hasCredential
+                    ? FcIconButton(
+                        icon: FcIcon.delete,
+                        label: words.servicesKeyRemove,
+                        onPressed: () => unawaited(_removeKey()),
+                      )
+                    : null,
                 onTap: () => unawaited(_enterKey()),
               ),
             ],
@@ -227,17 +247,12 @@ class _ServiceState extends ConsumerState<_Service> with Acting {
             ],
           ),
         ),
-        if (isReady && user != null)
-          Loaded<AgentTools>.sliver(
-            about: (service.name, service.toolCount, user.id),
-            load: () => ref.read(thisPhoneProvider).agents.tools(user.id),
-            builder: (context, tools, _) => _Tools(
-              service: service,
-              tools: [
-                for (final view in tools.tools)
-                  if (view.descriptor.toolset == 'mcp-${service.name}') view,
-              ],
-            ),
+        if (isReady)
+          Loaded<List<ToolDescriptor>>.sliver(
+            about: (service.name, service.toolCount),
+            load: () => _services.toolsOf(service.name),
+            builder: (context, tools, _) =>
+                _Tools(service: service, tools: tools),
           ),
         SliverToBoxAdapter(
           child: FcSection(
@@ -311,7 +326,7 @@ class _Tools extends StatelessWidget {
   const _Tools({required this.service, required this.tools});
 
   final McpServer service;
-  final List<ToolView> tools;
+  final List<ToolDescriptor> tools;
 
   @override
   Widget build(BuildContext context) {
@@ -322,12 +337,12 @@ class _Tools extends StatelessWidget {
       footer: words.servicesToolsText,
       itemCount: tools.length,
       itemBuilder: (context, index) {
-        final descriptor = tools[index].descriptor;
+        final descriptor = tools[index];
         return FcRow(
           title: serviceToolTitle(descriptor.name, service.name),
           subtitle: descriptor.description.isEmpty
               ? null
-              : revealed(descriptor.description),
+              : words.revealed(descriptor.description),
           maxSubtitleLines: 3,
         );
       },

@@ -59,7 +59,13 @@ final class IncomingFile {
 
   /// Size as the channel reports it.
   final int? bytes;
+
+  /// Whether the sender spoke it. What is said then counts as their message.
   final bool isVoiceNote;
+
+  /// The same as a file that somebody else made.
+  IncomingFile asForwarded() =>
+      IncomingFile(name: name, mimeType: mimeType, open: open, bytes: bytes);
 
   /// Downloads the content. Called only once the sender was accepted, because
   /// it costs the owner's data.

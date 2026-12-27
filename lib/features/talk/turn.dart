@@ -81,6 +81,13 @@ final class Turn {
 
   bool get isNotSent => !_isSettled && _send is NotSent;
 
+  /// What the machine wants to know before it takes the message, for example
+  /// about a model that costs a lot. Sending again would agree to it.
+  String? get question => switch (_send) {
+    NotSent(:final trouble) when !_isSettled => trouble.question,
+    _ => null,
+  };
+
   /// The turn ended without an answer.
   bool get hasFailed {
     if (!_isSettled && _send is Uncertain) return true;

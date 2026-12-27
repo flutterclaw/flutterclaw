@@ -64,6 +64,7 @@ sealed class Spot {
         ('channel', [final channel]) => ChannelSpot(channel),
         ('services', []) => const ServicesSpot(),
         ('service', [final name]) => ServiceSpot(name),
+        ('web-search', []) => const WebSearchSpot(),
         ('linux', []) => const LinuxSpot(),
         ('lending', []) => const LendingSpot(),
         ('lending-to', [final machine, final agent]) => LendingToSpot(
@@ -367,6 +368,14 @@ final class ServiceSpot extends Spot {
 
   @override
   List<String> get arguments => [serviceName];
+}
+
+/// Who finds things on the web for the agents of this phone.
+final class WebSearchSpot extends Spot {
+  const WebSearchSpot();
+
+  @override
+  String get name => 'web-search';
 }
 
 /// The Linux environment in which agents run commands.

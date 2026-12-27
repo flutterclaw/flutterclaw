@@ -36,15 +36,14 @@ final class FileIntake {
         continue;
       }
       try {
-        attachments.add(
-          await cancel.race(
-            _runtime.media.import(
-              _within(limit, file.open(cancel), cancel),
-              name: file.name,
-              mimeType: file.mimeType,
-            ),
+        final stored = await cancel.race(
+          _runtime.media.import(
+            _within(limit, file.open(cancel), cancel),
+            name: file.name,
+            mimeType: file.mimeType,
           ),
         );
+        attachments.add(file.isVoiceNote ? stored.asVoiceNote() : stored);
       } on _TooLarge {
         missing.add(_describe(file, tooLarge));
       } on RuntimeRefusal catch (refusal) {

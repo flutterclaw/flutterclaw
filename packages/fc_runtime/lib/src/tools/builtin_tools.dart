@@ -5,6 +5,7 @@ import '../kernel/kernel.dart';
 import 'agent/clarify_tool.dart';
 import 'agent/cronjob_tool.dart';
 import 'agent/delegate_task_tool.dart';
+import 'agent/image_generate_tool.dart';
 import 'agent/memory_tool.dart';
 import 'agent/send_message_tool.dart';
 import 'agent/session_search_tool.dart';
@@ -54,6 +55,7 @@ List<Tool> builtInTools(
     CronjobTool(kernel),
     SendMessageTool(kernel),
     VisionTool(kernel, http),
+    ImageGenerateTool(kernel, http),
     TerminalTool(kernel, jobs, shaper),
     ProcessTool(kernel, jobs),
     ToolSearchTool(deferred),
@@ -72,6 +74,6 @@ List<Toolset> knownToolsets(Phrases say) => [
   Toolset('terminal', say('Run commands in the Linux sandbox')),
   Toolset('automation', say('Reminders and routines')),
   Toolset('messaging', say('Send messages in the connected messengers')),
-  Toolset('media', say('Look at pictures')),
+  Toolset('media', say('Look at pictures and make them')),
   Toolset('discovery', say('Find tools that are loaded when they are needed')),
 ];

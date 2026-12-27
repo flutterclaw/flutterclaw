@@ -9,12 +9,16 @@ import '../../app/look/machines.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/moved_in.dart';
+import '../../app/parts/restore_backup.dart';
+import '../../app/parts/without_old.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../app/state/preferences.dart';
+import '../../app/state/transfer_run.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'parts/account_sheet.dart';
 import 'parts/choose_home.dart';
 import 'parts/first_agent.dart';
 import 'parts/meet_agent.dart';
@@ -60,6 +64,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
 
   Preferences get _preferences => ref.read(preferencesProvider);
   ThisPhone get _phone => ref.read(thisPhoneProvider);
+  late final Transfers _transfers = ref.read(transfersProvider);
   Fleet get _fleet => ref.read(fleetProvider);
 
   List<ProviderView> get _accounts => [
@@ -77,6 +82,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       ..add(_fleet.machines.changes.listen((_) => _look()))
       ..add(_phone.accounts.all.changes.listen((_) => _look()))
       ..add(_phone.state.changes.listen((_) => _look()));
+    _transfers.restore.addListener(_showRestore);
     _patience = Timer(_untilSlow, () => setState(() => _isSlow = true));
     // The app was closed after a machine was connected and before its first
     // chat.
@@ -98,6 +104,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   @override
   void dispose() {
     _navigator?.removeListener(_look);
+    _transfers.restore.removeListener(_showRestore);
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -119,7 +126,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
         if (_isInFront) _goOnWith(added);
       }
     }
-    if (!_isInFront || isBusy()) return;
+    if (!_isInFront || isBusy() || isBusy('backup')) return;
     if (_arrived case final machine?) {
       final agents = machine.agents.all.value;
       if (agents.isNotEmpty || _hasWaited) _finishSoon(() => _usual(agents));
@@ -134,6 +141,8 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       }
     }
   }
+
+  void _showRestore() => setState(() {});
 
   /// [_look] may be called while the navigator tells its listeners. Whoever moved
   /// it may be about to open a chat, which must not be replaced.
@@ -230,6 +239,37 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     context.cover(const AddAccountCover());
   }
 
+  /// Replaces what is here, which is not much yet. A backup without a password
+  /// has no keys, so the account its agents use comes next.
+  Future<void> _bringBack() => act(key: 'backup', () async {
+    final isDone = await bringBackBackup(context, ref);
+    if (!isDone || !mounted || _isOver) return;
+    final navigator = AppNavigator.of(context);
+    final provider = _phone.accounts.models.value.model?.provider;
+    final isConnected = _accounts.isNotEmpty;
+    _finish(null);
+    if (!isConnected) navigator.cover(AddAccountCover(provider));
+  });
+
+  /// Which of the connected accounts the agent uses.
+  Future<void> _chooseAccount() async {
+    final choice = await showFcSheet<AccountChoice>(
+      context,
+      title: context.words.welcomeAccount,
+      initial: 0.5,
+      builder: (context) => const AccountSheet(),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case null:
+        break;
+      case UseAccount(:final account):
+        await _think(account);
+      case AddAnother():
+        _addAccount();
+    }
+  }
+
   void _addMachine() {
     _machinesBefore = {for (final machine in _others) machine.id};
     context.cover(const AddMachineCover());
@@ -252,6 +292,11 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     });
     // Unless they went back in the meantime.
     if (isSaved && _wantsPhone != false) _finish(_onPhone(agent));
+  }
+
+  Future<void> _startWithoutOld() async {
+    if (!await confirmWithoutOld(context) || !mounted) return;
+    await act(_phone.startWithoutOldVersion);
   }
 
   /// On the first page Back leaves the app, as on the first page of any app.
@@ -343,6 +388,8 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       onPhone: _choosePhone,
       onComputer: _addMachine,
       onLookAround: () => _finish(null),
+      onBringBack: () => unawaited(_bringBack()),
+      restore: _transfers.restore.value,
       onPrivacy: () => context.cover(const SettingsCover([PrivacySpot()])),
       connecting: _arrived?.nameWithin(context),
     ),
@@ -356,7 +403,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       character: _character,
       onCharacter: (character) => setState(() => _character = character),
       provider: providerInUse(context, _phone.accounts),
-      onProvider: _addAccount,
+      onProvider: () => unawaited(_chooseAccount()),
     ),
     MovingIn(:final done) => MovingInView(done),
     MovedIn(:final report) => MovedInView(
@@ -385,9 +432,12 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
         expand: true,
         onPressed: () => _finish(null),
       ),
-      CannotStart() => CannotStartActions(
+      CannotStart(:final reason) => CannotStartActions(
         isBusy: isBusy(),
         onRetry: () => act(_phone.restart),
+        onWithoutOld: reason.canStartWithoutOld
+            ? () => unawaited(_startWithoutOld())
+            : null,
         onOther: _addMachine,
         onHelp: () => context.cover(const SettingsCover([HelpSpot()])),
       ),

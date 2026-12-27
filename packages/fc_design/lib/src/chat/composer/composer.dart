@@ -27,24 +27,15 @@ import 'role.dart';
 import 'round_button.dart';
 import 'tray.dart';
 
-/// When a message reaches the agent.
-enum FcSendMode {
-  /// It starts to work on it.
-  now,
-
-  /// It works on something else and takes this into account at once.
-  steer,
-
-  /// After what it does now.
-  queue,
-}
+export 'role.dart' show FcSendMode;
 
 /// Where the user writes: one capsule with a plus, the text, and one round button that
 /// talks, sends or stops.
 ///
 /// Belongs into `FcPage.bottom`. At the end of a chat it floats over the messages, so it
 /// is as wide as their column. Enter sends on a hardware keyboard and Shift with Enter
-/// begins a line; with Control or Command it sends after the current work.
+/// begins a line; with Control or Command it sends after the current work. Escape
+/// stops the agent.
 class FcComposer extends StatefulWidget {
   const FcComposer({
     required this.controller,
@@ -207,6 +198,13 @@ class _FcComposerState extends State<FcComposer> {
     if (_completing.currentState?.handle(event) ?? false) {
       return KeyEventResult.handled;
     }
+    if (event.logicalKey == LogicalKeyboardKey.escape &&
+        event is KeyDownEvent &&
+        widget.working &&
+        widget.onStop != null) {
+      widget.onStop!();
+      return KeyEventResult.handled;
+    }
     final isEnter =
         event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.numpadEnter;
@@ -326,9 +324,7 @@ class _FcComposerState extends State<FcComposer> {
   );
 
   Widget _field() => Actions(
-    actions: {
-      if (widget.onPaste != null) PasteTextIntent: _PasteAction(_paste),
-    },
+    actions: {if (widget.onPaste != null) PasteTextIntent: PasteFirst(_paste)},
     child: ComposerField(
       controller: widget.controller,
       hint: widget.hint,
@@ -431,20 +427,5 @@ class _FcComposerState extends State<FcComposer> {
               ComposerRole.stop => widget.onStop,
             },
     );
-  }
-}
-
-/// Asks whether there is something else to paste before the field pastes text.
-class _PasteAction extends Action<PasteTextIntent> {
-  _PasteAction(this.paste);
-
-  final Future<void> Function(PasteTextIntent intent, VoidCallback asText)
-  paste;
-
-  @override
-  void invoke(PasteTextIntent intent) {
-    // What the field itself does. It is gone once this has returned.
-    final field = callingAction;
-    unawaited(paste(intent, () => field?.invoke(intent)));
   }
 }

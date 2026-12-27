@@ -179,6 +179,25 @@ final class ScriptedModel implements LlmBackend {
     return (_script.isEmpty ? otherwise : _script.removeAt(0))(request);
   }
 
+  /// What it can do with sound and pictures; see [FakeLlm.media].
+  FakeLlm get media => _base;
+
+  @override
+  List<MediaModel> mediaModels(String providerId, MediaTask task) =>
+      _base.mediaModels(providerId, task);
+
+  @override
+  MediaModel? mediaModel(ModelRef ref, MediaTask task) =>
+      _base.mediaModel(ref, task);
+
+  @override
+  Future<Transcription> transcribe(TranscriptionRequest request) =>
+      _base.transcribe(request);
+
+  @override
+  Future<MadeImages> makeImages(ImageRequest request) =>
+      _base.makeImages(request);
+
   /// One provider, `fake`, whose only model is `fake/fake-model`. It accepts
   /// every key but `wrong`.
   @override

@@ -131,4 +131,19 @@ void main() {
       ));
     }
   });
+
+  testWidgets('a machine that is removed meanwhile is an answer too', (
+    tester,
+  ) async {
+    final machine = FakeMachine(routines: const []);
+    machine.link.value = const LinkNoNetwork();
+    final siri = Siri(machines: [machine]);
+    final asking = siri.desk.take(routine('studio/news'));
+    await tester.pump(const Duration(seconds: 1));
+    machine.link.close();
+    await tester.pump(const Duration(seconds: 1));
+    await asking;
+    expect(siri.system.answers['r']?.$1, NativeRequestOutcome.failed);
+    expect(siri.system.leases, isEmpty);
+  });
 }

@@ -129,6 +129,26 @@ final class ClientStore {
     );
   });
 
+  /// Creates an access key with a [token] that programs know already. Returns the
+  /// client it belongs to, which is an earlier one when there is one, or null for
+  /// a token that is too short or too long to be accepted.
+  ClientRecord? importKey({required String label, required String token}) {
+    if (!TokenStore.isAcceptable(token)) return null;
+    if (_find(token, TokenPurpose.values.toSet()) case (final client, _)?) {
+      return client;
+    }
+    return _atomic(() {
+      final client = _insert(
+        kind: ClientKind.accessKey,
+        label: label,
+        canApprove: true,
+        canAdminister: false,
+      );
+      _tokens.adopt(token, client.id, TokenPurpose.key);
+      return client;
+    });
+  }
+
   /// Replaces the token of an access key. The old one stops working at once.
   String rotateKey(String clientId) {
     final client = _require(clientId);

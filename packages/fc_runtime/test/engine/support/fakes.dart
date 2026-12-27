@@ -29,6 +29,9 @@ final class FakeModels extends Fake implements ModelService {
   ModelRef? model = fakeModel;
 
   @override
+  List<ProviderView> providers = const [];
+
+  @override
   List<ModelRef> defaultFallbacks = [];
 
   @override
@@ -243,6 +246,13 @@ final class TestHost implements HostServices {
   DeviceStatus get status => _host.status;
 
   set status(DeviceStatus value) => _host.status = value;
+
+  @override
+  Future<String?> transcribe(
+    String path, {
+    required String mimeType,
+    String? language,
+  }) => _host.transcribe(path, mimeType: mimeType, language: language);
 
   @override
   Phrases get phrases => _host.phrases;

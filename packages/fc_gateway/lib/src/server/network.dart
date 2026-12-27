@@ -40,8 +40,12 @@ final class LocalAddress {
 final class SystemNetworks implements NetworkView {
   const SystemNetworks();
 
+  /// What the makers of modems call their interfaces: Qualcomm and Google rmnet,
+  /// MediaTek ccmni and its relatives, Unisoc seth and sipa, Apple pdp_ip.
   static final RegExp _cellular = RegExp(
-    '^(?:v4-)?(?:rmnet|ccmni|pdp_ip|wwan|clat|seth_|cdma|ppp)',
+    r'^(?:v4-)?(?:r_|rev_)?'
+    r'(?:rmnet|cc(?:e|\d)?mni|seth_|sipa_|pdp|wwan|clat|cdma|umts|svnet|vsnet|'
+    r'hso|ppp)',
   );
   static final RegExp _tunnel = RegExp('^(?:tun|utun|tailscale|wg|ipsec)');
 

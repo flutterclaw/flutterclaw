@@ -10,6 +10,8 @@ final class Attachment {
     required this.name,
     required this.mimeType,
     required this.blob,
+    this.isVoiceNote = false,
+    this.transcript,
   });
 
   /// Opaque reference handed to clients.
@@ -17,6 +19,23 @@ final class Attachment {
   final String name;
   final String mimeType;
   final BlobRef blob;
+
+  /// See [MediaPart.isVoiceNote]. Then what is said counts as the words of the
+  /// author, so set it only for what the author recorded, never for a file or
+  /// for something that was forwarded.
+  final bool isVoiceNote;
+
+  /// See [MediaPart.transcript].
+  final String? transcript;
+
+  Attachment asVoiceNote() => Attachment(
+    id: id,
+    name: name,
+    mimeType: mimeType,
+    blob: blob,
+    isVoiceNote: true,
+    transcript: transcript,
+  );
 }
 
 /// Text and files sent to an agent.

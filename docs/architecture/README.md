@@ -91,6 +91,15 @@ the activity attaches to it later. The daemon is never started twice.
 - Closing the UI does not stop a turn. What needs a visible app fails with a
   clear message instead of hanging.
 
+When the isolate of the agent ends by itself, everything that waits for it gets an error,
+its leases end, and it is started again once. If it ends again within ten minutes, or
+could not start, the service on Android ends, a notification says so, and the next look
+at the app tries again.
+
+*Delete everything* leaves a mark next to the data first. From then on there is no way
+back: the start that follows deletes what the agents and the app know, whoever ended the
+app in between, and removes the mark last.
+
 ## Rules
 
 1. **One writer.** Only `fc_runtime` writes `state.db`, the configuration and the

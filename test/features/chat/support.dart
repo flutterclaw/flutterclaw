@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,3 +70,30 @@ ChatFailure failure(
 );
 
 const lookOfTests = FcLook(DesignLanguage.material);
+
+/// Brings the account of [failure] into the state in which it fails.
+void breakAccount(TestApp app, FailureKind kind) {
+  final accounts = app.thisPhone.accounts.all;
+  accounts.value = [
+    for (final account in accounts.value)
+      if (account.id == 'anthropic')
+        accountNamed(
+          account.id,
+          account.name,
+          isConnected: kind != FailureKind.noAccount,
+          problem: switch (kind) {
+            FailureKind.accountRefused => const LlmException(
+              LlmFailure.auth,
+              'invalid key',
+            ),
+            FailureKind.noCredit => const LlmException(
+              LlmFailure.billing,
+              'no credit',
+            ),
+            _ => null,
+          },
+        )
+      else
+        account,
+  ];
+}

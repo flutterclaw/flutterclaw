@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -105,15 +104,15 @@ String needTitle(BuildContext context, WidgetRef ref, Need need) {
     case SignInNeed(:final request):
       return request.browser.isEmpty
           ? words.inboxSignInUnknown
-          : words.inboxSignIn(revealed(request.browser));
+          : words.inboxSignIn(words.revealed(request.browser));
     case PairingNeed(:final request):
       return request.role == 'node'
-          ? words.inboxPairingNode(revealed(request.label))
-          : words.inboxPairing(revealed(request.label));
+          ? words.inboxPairingNode(words.revealed(request.label))
+          : words.inboxPairing(words.revealed(request.label));
     case HelperNeed(:final helper):
       return helper.commands.isEmpty
-          ? words.inboxHelperAsks(revealed(helper.name))
-          : words.inboxHelperAsksMore(revealed(helper.name));
+          ? words.inboxHelperAsks(words.revealed(helper.name))
+          : words.inboxHelperAsksMore(words.revealed(helper.name));
     case SenderNeed(:final request):
       return senderTitle(words, request);
   }

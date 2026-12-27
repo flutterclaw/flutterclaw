@@ -69,6 +69,10 @@ final class RequestDesk {
       answer = (NativeRequestOutcome.failed, _words().bootNotReached);
     } on TimeoutException {
       answer = (NativeRequestOutcome.failed, _words().bootNotReached);
+    } on Object catch (error, stack) {
+      // Somebody waits for an answer, whatever happened.
+      _log.severe('A request failed: ${error.runtimeType}', null, stack);
+      answer = (NativeRequestOutcome.failed, _words().bootNotReached);
     }
     try {
       final (outcome, text) = answer;

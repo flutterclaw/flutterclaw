@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -122,7 +121,7 @@ class UpdateRow extends ConsumerWidget {
         ),
         HelperUpdate(:final helper) => row(
           leading: const NeedSign(FcIcon.connection, tone: FcTone.neutral),
-          title: words.inboxHelper(revealed(helper.name)),
+          title: words.inboxHelper(words.revealed(helper.name)),
           text: offersOf(words, helper.commands).join(', '),
           onTap: () => context.cover(const SettingsCover([ConnectionsSpot()])),
         ),

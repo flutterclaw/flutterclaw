@@ -17,8 +17,7 @@ export class Page {
       headless: true,
       viewport: { width: 1280, height: 860 },
       env: cleanEnvironment(),
-      // Nothing but this computer is reached.
-      args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--no-proxy-server'],
+      args: ['--no-proxy-server'],
     });
     self.page = self.context.pages()[0] ?? (await self.context.newPage());
     self.page.on('pageerror', (error) => self.problems.push(`${error}`));

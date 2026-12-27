@@ -344,13 +344,13 @@ final class ToolPolicy {
     return null;
   }
 
-  /// Whether [toolsets], if there are any, include the tool. The tools that
-  /// find others are always there; they only show what is allowed.
+  /// Whether [toolsets], unless they are null, include the tool. The tools that
+  /// find others come with any toolset; they only show what is allowed.
   static bool _isNamed(Tool tool, Set<String>? toolsets) {
     final toolset = tool.descriptor.toolset;
     return toolsets == null ||
-        toolset == 'discovery' ||
-        toolsets.contains(toolset);
+        toolsets.contains(toolset) ||
+        (toolset == 'discovery' && toolsets.isNotEmpty);
   }
 
   static String _notFromHere(String tool, Surface surface) =>

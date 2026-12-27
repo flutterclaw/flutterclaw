@@ -18,11 +18,7 @@ class AnswerView extends StatelessWidget {
     final ChatScope(:acts, :agent, :texts) = ChatScope.of(context);
     final reply = line.reply;
     if (reply.live case final live?) {
-      return FcReply.live(
-        stream: texts.of(live),
-        agent: agent.name,
-        onLink: acts.openLink,
-      );
+      return FcReply.live(stream: texts.of(live), agent: agent.name);
     }
     final text = ValueListenableBuilder(
       valueListenable: acts.reading,
@@ -65,7 +61,6 @@ class AnswerView extends StatelessWidget {
       note: note,
       noteAction: canContinue ? words.chatContinue : null,
       onNoteAction: canContinue ? acts.askToContinue : null,
-      onLink: acts.openLink,
       actions: [
         if (reply.text.isNotEmpty)
           FcAction(

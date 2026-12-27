@@ -12,6 +12,23 @@ export 'src/router/seams.dart';
 /// What the scripted model does with one request.
 typedef ScriptedReply = Stream<LlmEvent> Function(LlmRequest request);
 
+/// The media work of a fake whose test is about something else.
+base mixin WithoutMedia implements MediaClient {
+  @override
+  List<MediaModel> mediaModels(String providerId, MediaTask task) => const [];
+
+  @override
+  MediaModel? mediaModel(ModelRef ref, MediaTask task) => null;
+
+  @override
+  Future<Transcription> transcribe(TranscriptionRequest request) =>
+      throw const LlmException(LlmFailure.notConfigured, 'No media here');
+
+  @override
+  Future<MadeImages> makeImages(ImageRequest request) =>
+      throw const LlmException(LlmFailure.notConfigured, 'No media here');
+}
+
 /// An [LlmBackend] that never opens a connection.
 ///
 /// Replies are taken from [replies] in order. When there is none left,
@@ -113,6 +130,44 @@ final class FakeLlm implements LlmBackend {
     return reply(request);
   }
 
+  /// Models for media work that a provider is said to have, by task.
+  Map<MediaTask, List<MediaModel>> media = {};
+
+  /// Answers a transcription or fails it.
+  Future<Transcription> Function(TranscriptionRequest request) onTranscribe = (
+    _,
+  ) async => const Transcription('Spoken words.');
+
+  Future<MadeImages> Function(ImageRequest request) onMakeImages = (request) =>
+      throw const LlmException(LlmFailure.contentPolicy, 'Scripted refusal');
+
+  final List<TranscriptionRequest> transcriptions = [];
+  final List<ImageRequest> imageRequests = [];
+
+  @override
+  List<MediaModel> mediaModels(String providerId, MediaTask task) => [
+    for (final model in media[task] ?? const <MediaModel>[])
+      if (model.ref.provider == providerId) model,
+  ];
+
+  @override
+  MediaModel? mediaModel(ModelRef ref, MediaTask task) => mediaModels(
+    ref.provider,
+    task,
+  ).where((model) => model.ref == ref).firstOrNull;
+
+  @override
+  Future<Transcription> transcribe(TranscriptionRequest request) {
+    transcriptions.add(request);
+    return onTranscribe(request);
+  }
+
+  @override
+  Future<MadeImages> makeImages(ImageRequest request) async {
+    imageRequests.add(request);
+    return onMakeImages(request);
+  }
+
   @override
   List<ProviderInfo> get knownProviders => [
     ProviderInfo(
@@ -186,9 +241,13 @@ final class FakeLlm implements LlmBackend {
 
 /// Knows one model, `fake/fake-model`, and guesses the rest.
 final class FakeCatalog implements ModelCatalog {
-  const FakeCatalog({this.contextWindow = 128000});
+  const FakeCatalog({
+    this.contextWindow = 128000,
+    this.inputs = const {'text', 'image'},
+  });
 
   final int contextWindow;
+  final Set<String> inputs;
 
   @override
   ModelInfo info(ModelRef ref) => ModelInfo(
@@ -201,7 +260,7 @@ final class FakeCatalog implements ModelCatalog {
       ReasoningEffort.medium,
       ReasoningEffort.high,
     ],
-    inputs: const {'text', 'image'},
+    inputs: inputs,
     price: const ModelPrice(input: 1, output: 2),
     isEstimate: ref.model != 'fake-model',
   );

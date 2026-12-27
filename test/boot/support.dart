@@ -100,17 +100,29 @@ final class AppPhone {
       },
     );
     await app.start();
+    if (app.core == null) return app;
     if (waitsForAgents) await until(core.phone.state, (s) => s is PhoneReady);
     return app;
   }
 
-  Future<PhoneParts> _makePhone(PhoneSetting setting) async => PhoneParts(
-    phone: phone,
-    speech: speech,
-    outside: outside,
-    files: TemporaryFiles(base: () async => Directory(paths.temporary)),
-    isInTalk: isInTalk,
-  );
+  /// Thrown once, when the app puts its parts together, after [beforeObstacle].
+  Exception? obstacle;
+  void Function()? beforeObstacle;
+
+  Future<PhoneParts> _makePhone(PhoneSetting setting) async {
+    if (obstacle case final obstacle?) {
+      this.obstacle = null;
+      beforeObstacle?.call();
+      throw obstacle;
+    }
+    return PhoneParts(
+      phone: phone,
+      speech: speech,
+      outside: outside,
+      files: TemporaryFiles(base: () async => Directory(paths.temporary)),
+      isInTalk: isInTalk,
+    );
+  }
 
   /// The ports of a gateway on the same machine are somebody else's.
   Future<void> _writeConfig() async {

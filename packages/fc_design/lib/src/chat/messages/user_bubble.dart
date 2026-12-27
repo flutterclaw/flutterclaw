@@ -48,6 +48,7 @@ class FcUserBubble extends StatefulWidget {
     this.actions = const [],
     this.onRetry,
     this.retryLabel,
+    this.problem,
     this.onEdit,
     this.onDiscard,
     this.id,
@@ -78,6 +79,10 @@ class FcUserBubble extends StatefulWidget {
   final String? retryLabel;
   final VoidCallback? onEdit;
   final VoidCallback? onDiscard;
+
+  /// Why it has not arrived, or what the machine wants to know first. Stands
+  /// before the buttons that answer it.
+  final String? problem;
 
   /// Remembers inside of a transcript whether a long text is shown in full.
   final Object? id;
@@ -167,6 +172,12 @@ class _FcUserBubbleState extends State<FcUserBubble> {
       ),
     );
 
+    final files = FcAttachmentGrid(
+      attachments: widget.attachments,
+      onOpen: widget.onOpen,
+      alignment: AlignmentDirectional.centerEnd,
+    );
+
     return FractionallySizedBox(
       widthFactor: 0.78,
       alignment: AlignmentDirectional.centerEnd,
@@ -175,34 +186,32 @@ class _FcUserBubbleState extends State<FcUserBubble> {
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          if (widget.attachments.isNotEmpty)
-            FcAttachmentGrid(
-              attachments: widget.attachments,
-              onOpen: widget.onOpen,
-              alignment: AlignmentDirectional.centerEnd,
-            ),
-          if (hasText)
+          if (hasText && widget.attachments.isNotEmpty) files,
+          if (hasText || widget.attachments.isNotEmpty)
             MessageFrame(
               atEnd: true,
               radius: fc.shape.bubble,
               time: widget.time,
               menu: !_selecting,
               actions: [
-                copyAction(context, () => widget.text),
+                if (hasText) copyAction(context, () => widget.text),
                 ...widget.actions,
-                FcAction(
-                  label: words.selectText,
-                  icon: FcIcon.selectText,
-                  section: 1,
-                  onSelected: () => setState(() => _selecting = true),
-                ),
+                if (hasText)
+                  FcAction(
+                    label: words.selectText,
+                    icon: FcIcon.selectText,
+                    section: 1,
+                    onSelected: () => setState(() => _selecting = true),
+                  ),
               ],
               below: _status(context),
-              child: FcSelectable(
-                selecting: _selecting,
-                onDone: () => setState(() => _selecting = false),
-                child: bubble,
-              ),
+              child: hasText
+                  ? FcSelectable(
+                      selecting: _selecting,
+                      onDone: () => setState(() => _selecting = false),
+                      child: bubble,
+                    )
+                  : files,
             )
           else
             ?_status(context),
@@ -225,12 +234,14 @@ class _FcUserBubbleState extends State<FcUserBubble> {
         icon: FcIcon.failed,
         failed: true,
         text: words.notSent,
+        reason: widget.problem,
         actions: _repairs(words, retry: widget.retryLabel ?? words.retry),
       ),
       FcSendState.unsure => _Problem(
         icon: FcIcon.question,
         text: words.maybeSent,
-        actions: _repairs(words, retry: words.sendAgain),
+        reason: widget.problem,
+        actions: _repairs(words, retry: widget.retryLabel ?? words.sendAgain),
       ),
     };
   }
@@ -328,11 +339,13 @@ class _Problem extends StatelessWidget {
     required this.icon,
     required this.text,
     required this.actions,
+    this.reason,
     this.failed = false,
   });
 
   final FcIcon icon;
   final String text;
+  final String? reason;
   final List<(String, VoidCallback)> actions;
   final bool failed;
 
@@ -341,43 +354,60 @@ class _Problem extends StatelessWidget {
     final colors = context.colors;
     final ink = failed ? colors.tone(FcTone.danger).ink : colors.textSecondary;
     final style = context.type.footnote.copyWith(color: ink);
+    final buttons = Wrap(
+      alignment: WrapAlignment.end,
+      children: [
+        for (final (label, onPressed) in actions)
+          FcButton(
+            label: label,
+            kind: FcButtonKind.plain,
+            size: FcButtonSize.small,
+            tint: AgentTint.of(context),
+            onPressed: onPressed,
+          ),
+      ],
+    );
+    final says = Wrap(
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: FcSpace.x1,
+            children: [
+              FcIconView(
+                icon,
+                size: MediaQuery.textScalerOf(context).scale(15),
+                color: ink,
+              ),
+              Flexible(child: Text(text, style: style)),
+            ],
+          ),
+        ),
+        if (reason == null) buttons,
+      ],
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: FcSpace.x1,
-              children: [
-                FcIconView(
-                  icon,
-                  size: MediaQuery.textScalerOf(context).scale(15),
-                  color: ink,
-                ),
-                Flexible(child: Text(text, style: style)),
-              ],
+      child: switch (reason) {
+        null => says,
+        final reason => Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            says,
+            Text(
+              reason,
+              textAlign: TextAlign.end,
+              style: style.copyWith(color: colors.text),
             ),
-          ),
-          Wrap(
-            alignment: WrapAlignment.end,
-            children: [
-              for (final (label, onPressed) in actions)
-                FcButton(
-                  label: label,
-                  kind: FcButtonKind.plain,
-                  size: FcButtonSize.small,
-                  tint: AgentTint.of(context),
-                  onPressed: onPressed,
-                ),
-            ],
-          ),
-        ],
-      ),
+            buttons,
+          ],
+        ),
+      },
     );
   }
 }

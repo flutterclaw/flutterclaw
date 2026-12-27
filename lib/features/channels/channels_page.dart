@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -50,7 +49,9 @@ class _Channels extends ConsumerWidget {
             itemCount: requests.length,
             itemBuilder: (context, index) {
               final request = requests[index];
-              final name = revealed(request.senderName ?? request.senderId);
+              final name = words.revealed(
+                request.senderName ?? request.senderId,
+              );
               return FcRow(
                 leading: Mark.channel(
                   request.channel,
@@ -110,7 +111,7 @@ class _ConnectedRow extends StatelessWidget {
       // Where all is well, whom one writes to says more than that it is so.
       subtitle:
           account != null && channel.isEnabled && channel.state == 'connected'
-          ? revealed(account)
+          ? words.revealed(account)
           : state,
       subtitleTone: channelTone(channel),
       // With large text the line below the name needs the room.

@@ -1548,6 +1548,84 @@ abstract class Words {
   /// **'This address belongs to another sign-in. Copy the one your browser shows now.'**
   String get accountsPasteForeign;
 
+  /// Below the field where a key is pasted, for an account that has one already
+  ///
+  /// In en, this message translates to:
+  /// **'It takes the place of what is stored now, which is then deleted from this phone. If a key has leaked, delete it at {company} too.'**
+  String accountsReplaces(String company);
+
+  /// No description provided for @accountsKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get accountsKeys;
+
+  /// No description provided for @accountsKeysOne.
+  ///
+  /// In en, this message translates to:
+  /// **'With another key, your agents keep answering while the first one is refused, at its limit or out of credit.'**
+  String get accountsKeysOne;
+
+  /// No description provided for @accountsKeysText.
+  ///
+  /// In en, this message translates to:
+  /// **'They are used from top to bottom. The next one takes over while the one above is refused, at its limit or out of credit.'**
+  String get accountsKeysText;
+
+  /// In a list of keys, for one that is too short to show its end
+  ///
+  /// In en, this message translates to:
+  /// **'A short key'**
+  String get accountsKeyShort;
+
+  /// No description provided for @accountsKeyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Used first'**
+  String get accountsKeyFirst;
+
+  /// No description provided for @accountsKeyReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes over when needed'**
+  String get accountsKeyReserve;
+
+  /// No description provided for @accountsKeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another key'**
+  String get accountsKeyAdd;
+
+  /// No description provided for @accountsKeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Key added'**
+  String get accountsKeyAdded;
+
+  /// Label of a button. key is such as “Key ending in 3fA9”.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {key}'**
+  String accountsKeyRemove(String key);
+
+  /// No description provided for @accountsKeyRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this key?'**
+  String get accountsKeyRemoveTitle;
+
+  /// key is such as “Key ending in 3fA9”
+  ///
+  /// In en, this message translates to:
+  /// **'{key} is deleted from this phone. If it has leaked, delete it at {company} too.'**
+  String accountsKeyRemoveText(String key, String company);
+
+  /// No description provided for @accountsKeyThere.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is here already.'**
+  String get accountsKeyThere;
+
   /// No description provided for @agentsNew.
   ///
   /// In en, this message translates to:
@@ -3408,6 +3486,30 @@ abstract class Words {
   /// **'Answered on another device'**
   String get askSettledElsewhere;
 
+  /// A request of an agent, when nobody knows what the answer was
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get askSettled;
+
+  /// A question of an agent that is closed, when nobody knows what became of it
+  ///
+  /// In en, this message translates to:
+  /// **'Answered or skipped'**
+  String get askSettledQuestion;
+
+  /// A question of an agent, answered by somebody else
+  ///
+  /// In en, this message translates to:
+  /// **'{who} answered'**
+  String askAnsweredBy(String who);
+
+  /// On an answer that the agent suggests, before what it means
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get askRecommended;
+
   /// No description provided for @askExpired.
   ///
   /// In en, this message translates to:
@@ -3444,16 +3546,22 @@ abstract class Words {
   /// **'Always allow'**
   String get askAlways;
 
-  /// What the answer 'always' allows, and where to change it
+  /// What the answer 'always' allows, such as 'adding events to your calendar', and where to change it
   ///
   /// In en, this message translates to:
-  /// **'{what}. You can take this back on the page of the agent, under “When it asks”.'**
+  /// **'From now on this is allowed: {what}. You can take it back on the page of the agent, under “When it asks”.'**
   String askCoversAlways(String what);
 
-  /// No description provided for @askCoversAnything.
+  /// What the answer 'Allow for this chat' allows, such as 'commands that delete a branch'
   ///
   /// In en, this message translates to:
-  /// **'Everything of this kind'**
+  /// **'In this chat this is allowed: {what}.'**
+  String askCoversChat(String what);
+
+  /// In the place of {what}, when the agent does not say it
+  ///
+  /// In en, this message translates to:
+  /// **'everything of this kind'**
   String get askCoversAnything;
 
   /// No description provided for @askRunsOn.
@@ -4419,7 +4527,7 @@ abstract class Words {
   /// No description provided for @channelsRefusedElsewhere.
   ///
   /// In en, this message translates to:
-  /// **'Another program is using this bot right now. Stop it there, or create a new bot for this phone.'**
+  /// **'Another program is getting the messages right now. Stop it there, or create a new bot for this phone. If you have just moved it here, try again in a minute.'**
   String get channelsRefusedElsewhere;
 
   /// No description provided for @channelsRefusedDiscordToken.
@@ -4431,7 +4539,7 @@ abstract class Words {
   /// No description provided for @channelsRefusedIntent.
   ///
   /// In en, this message translates to:
-  /// **'The bot may not read messages yet. Under Bot, turn on Message Content Intent and save.'**
+  /// **'The bot may not read messages yet. In the developer portal, under Bot, turn on Message Content Intent and save. Then try again.'**
   String get channelsRefusedIntent;
 
   /// No description provided for @channelsRefusedSlackToken.
@@ -4443,13 +4551,13 @@ abstract class Words {
   /// No description provided for @channelsRefusedScopes.
   ///
   /// In en, this message translates to:
-  /// **'The Slack app is missing permissions. Create it again with the manifest, then install it.'**
+  /// **'The Slack app is missing permissions. Create it again with the manifest from the settings here, then install it.'**
   String get channelsRefusedScopes;
 
   /// No description provided for @channelsRefusedSocket.
   ///
   /// In en, this message translates to:
-  /// **'Socket Mode is off. Turn it on in the settings of your Slack app.'**
+  /// **'Socket Mode is off. Open your app at Slack and turn it on under Socket Mode. Then try again.'**
   String get channelsRefusedSocket;
 
   /// No description provided for @channelsRefusedNumber.
@@ -4559,6 +4667,108 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'BotFather answers with a token. You can copy its whole message. Treat the token like a password: whoever has it controls the bot.'**
   String get channelsTelegramPasteText;
+
+  /// No description provided for @channelsFaultEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} is not set up completely. Fill in what is missing in its settings.'**
+  String channelsFaultEmpty(String messenger);
+
+  /// field is the label of an input, such as “Bot token”
+  ///
+  /// In en, this message translates to:
+  /// **'Something is missing in the settings: {field}. Fill it in there.'**
+  String channelsFaultIncomplete(String field);
+
+  /// field is the label of an input, such as “Bot token”
+  ///
+  /// In en, this message translates to:
+  /// **'What is in the settings under “{field}” can’t be right. Copy it again.'**
+  String channelsFaultMalformed(String field);
+
+  /// No description provided for @channelsFaultToken.
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} does not know this token. Create a new one there and paste it here.'**
+  String channelsFaultToken(String messenger);
+
+  /// scopes are technical names such as chat:write. OAuth & Permissions is a page of Slack.
+  ///
+  /// In en, this message translates to:
+  /// **'The Slack app is missing permissions: {scopes}. Add them at Slack under OAuth & Permissions, install the app again, then try again here.'**
+  String channelsFaultScopes(String scopes);
+
+  /// No description provided for @channelsFaultServers.
+  ///
+  /// In en, this message translates to:
+  /// **'The bot is in more servers than one phone can look after. Remove it from some in Discord, or create another bot for this phone.'**
+  String get channelsFaultServers;
+
+  /// No description provided for @channelsFaultOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} no longer talks to this version of FlutterClaw. Update the app.'**
+  String channelsFaultOutdated(String messenger);
+
+  /// No description provided for @channelsFaultRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} does not let the bot in. Check there whether it was blocked or deleted.'**
+  String channelsFaultRefused(String messenger);
+
+  /// No description provided for @channelsFaultLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone was restarted, and its secure storage is still locked. {messenger} connects once you have unlocked the phone.'**
+  String channelsFaultLocked(String messenger);
+
+  /// No description provided for @channelsFaultNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not store the token securely. Nothing has changed. Restart the phone, then try again.'**
+  String get channelsFaultNotSaved;
+
+  /// No description provided for @channelsFaultAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent that answered in {messenger} was deleted. Until you choose another one, nobody gets an answer.'**
+  String channelsFaultAgent(String messenger);
+
+  /// No description provided for @channelsFaultServerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your server can’t be reached. Is it on, and in the same network as this phone?'**
+  String get channelsFaultServerOff;
+
+  /// No description provided for @channelsFaultNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} did not answer in time. Try again.'**
+  String channelsFaultNoAnswer(String messenger);
+
+  /// No description provided for @channelsFaultOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} did not say why. Try again, or look at its settings.'**
+  String channelsFaultOther(String messenger);
+
+  /// Button that opens the page of a messenger where something has to be changed
+  ///
+  /// In en, this message translates to:
+  /// **'Open {messenger}'**
+  String channelsOpenPage(String messenger);
+
+  /// Somebody with the name they gave themselves and the id that is really theirs
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({id})'**
+  String channelsNamed(String name, String id);
+
+  /// No description provided for @channelsGroupSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Only owners may write} one{Only owners and 1 person may write} other{Only owners and {count} people may write}}'**
+  String channelsGroupSome(int count);
 
   /// Said by a screen reader before what the user wrote
   ///
@@ -5105,6 +5315,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Copy link'**
   String get chatCopyLink;
+
+  /// Asks before a link is opened whose words name another place. {place} is a site, a mail address or a phone number
+  ///
+  /// In en, this message translates to:
+  /// **'This link leads to {place}'**
+  String chatLinkLeadsTo(String place);
+
+  /// Button on a picture from the internet, which is only loaded when the user wants it
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get chatLoadImage;
 
   /// No description provided for @chatMissingImage.
   ///
@@ -5711,12 +5933,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{what} · {hint}'**
   String chatCommandDetail(String what, String hint);
-
-  /// A model and how hard it thinks
-  ///
-  /// In en, this message translates to:
-  /// **'{model} · {effort}'**
-  String chatModelEffort(String model, String effort);
 
   /// No description provided for @chatModelUsual.
   ///
@@ -9246,6 +9462,54 @@ abstract class Words {
   /// **'The agents of this phone can’t start.'**
   String get linkPhoneBroken;
 
+  /// No description provided for @linkPhoneCannotStore.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no space left, so its agents can’t store anything and don’t answer.'**
+  String get linkPhoneCannotStore;
+
+  /// No description provided for @linkPhoneFreeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete some photos, videos or apps, then look again.'**
+  String get linkPhoneFreeUp;
+
+  /// Button that checks whether the phone has space again
+  ///
+  /// In en, this message translates to:
+  /// **'Look again'**
+  String get linkLookAgain;
+
+  /// No description provided for @linkPhoneStillFull.
+  ///
+  /// In en, this message translates to:
+  /// **'There is still no space.'**
+  String get linkPhoneStillFull;
+
+  /// No description provided for @linkPhoneHasSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is space again. Your agents can go on.'**
+  String get linkPhoneHasSpace;
+
+  /// No description provided for @linkDamagedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats could not be read'**
+  String get linkDamagedTitle;
+
+  /// No description provided for @linkDamagedText.
+  ///
+  /// In en, this message translates to:
+  /// **'The file with the chats and routines of this phone was damaged. Your agents and their files are still here, but they began with empty chats. The damaged file was kept, and a backup can bring the chats back.'**
+  String get linkDamagedText;
+
+  /// Button that opens the page with the damaged file and the backups
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get linkDamagedShow;
+
   /// No description provided for @linkPhoneFull.
   ///
   /// In en, this message translates to:
@@ -10014,6 +10278,18 @@ abstract class Words {
   /// **'less than {amount}'**
   String measureLessThan(String amount);
 
+  /// Shown in brackets in the place of a gap that could hide something in a text. Always more than one
+  ///
+  /// In en, this message translates to:
+  /// **'{count} empty lines'**
+  String measureEmptyLines(String count);
+
+  /// Like measureEmptyLines, inside a line
+  ///
+  /// In en, this message translates to:
+  /// **'{count} spaces'**
+  String measureSpaces(String count);
+
   /// Name of a switch in the settings of Android
   ///
   /// In en, this message translates to:
@@ -10140,6 +10416,18 @@ abstract class Words {
   /// **'The microphone is on.'**
   String get noticeServiceTalkingText;
 
+  /// The agents of this phone cannot work until the user opens the app
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents have stopped'**
+  String get noticeStopped;
+
+  /// No description provided for @noticeStoppedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on this phone. Open the app to start them again.'**
+  String get noticeStoppedText;
+
   /// Android refused to start the app by itself
   ///
   /// In en, this message translates to:
@@ -10193,6 +10481,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone has no space left. Free some, and try again. Your chats and files are untouched.'**
   String get phoneFullWhy;
+
+  /// Button shown when the data of version 1 of the app cannot be brought over
+  ///
+  /// In en, this message translates to:
+  /// **'Start without the old data'**
+  String get phoneWithoutOld;
+
+  /// No description provided for @phoneWithoutOldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with new agents?'**
+  String get phoneWithoutOldTitle;
+
+  /// No description provided for @phoneWithoutOldText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents and chats from version 1 stay on this phone. Try to bring them over again later, in Settings under Storage.'**
+  String get phoneWithoutOldText;
+
+  /// No description provided for @phoneWithoutOldGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get phoneWithoutOldGo;
 
   /// No description provided for @phoneAndroid.
   ///
@@ -10289,6 +10601,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Services'**
   String get phoneServices;
+
+  /// No description provided for @phoneFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No space left'**
+  String get phoneFull;
+
+  /// No description provided for @phoneSearchCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up completely'**
+  String get phoneSearchCannot;
 
   /// MCP is the name of a protocol
   ///
@@ -12501,7 +12825,7 @@ abstract class Words {
   /// Shows more things that can be allowed
   ///
   /// In en, this message translates to:
-  /// **'Show everything'**
+  /// **'More that can be allowed'**
   String get routinesMayMore;
 
   /// No description provided for @routinesMayNothing.
@@ -12881,6 +13205,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'MCP, tools, plugins, connectors, extensions, server'**
   String get searchWordsServices;
+
+  /// No description provided for @searchWordsWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key'**
+  String get searchWordsWebSearch;
 
   /// No description provided for @searchWordsLinux.
   ///
@@ -13265,6 +13595,216 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'That did not work with this service.'**
   String get servicesNotTaken;
+
+  /// No description provided for @servicesKeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the sign-in key'**
+  String get servicesKeyRemove;
+
+  /// No description provided for @servicesKeyRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the key?'**
+  String get servicesKeyRemoveTitle;
+
+  /// No description provided for @servicesKeyRemoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted from this phone. The service may turn your agents away without it.'**
+  String get servicesKeyRemoveText;
+
+  /// No description provided for @servicesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get servicesSearch;
+
+  /// No description provided for @servicesSearchWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who searches'**
+  String get servicesSearchWho;
+
+  /// No description provided for @servicesSearchWhoText.
+  ///
+  /// In en, this message translates to:
+  /// **'What your agents search for goes to this service.'**
+  String get servicesSearchWhoText;
+
+  /// Choice of a search service: the phone takes the first one that is set up
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get servicesSearchAuto;
+
+  /// No description provided for @servicesSearchAutoText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own server, Brave or Tavily once one is set up, otherwise DuckDuckGo'**
+  String get servicesSearchAutoText;
+
+  /// No description provided for @servicesSearchFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs no key. Turns agents away at times when they search a lot'**
+  String get servicesSearchFree;
+
+  /// No description provided for @servicesSearchHasKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The key is saved'**
+  String get servicesSearchHasKey;
+
+  /// No description provided for @servicesSearchWantsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a key from {company}'**
+  String servicesSearchWantsKey(String company);
+
+  /// No description provided for @servicesSearchOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own server'**
+  String get servicesSearchOwn;
+
+  /// No description provided for @servicesSearchOwnText.
+  ///
+  /// In en, this message translates to:
+  /// **'SearXNG, on a computer of yours'**
+  String get servicesSearchOwnText;
+
+  /// Header above the keys and the address that are stored for searching the web
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get servicesSearchStored;
+
+  /// No description provided for @servicesSearchKeyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Key for {company}'**
+  String servicesSearchKeyOf(String company);
+
+  /// No description provided for @servicesSearchKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get servicesSearchKey;
+
+  /// No description provided for @servicesSearchGetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a key'**
+  String get servicesSearchGetKey;
+
+  /// No description provided for @servicesSearchGetKeyText.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an account at {company}. How many searches are free, and what more of them cost, is said there.'**
+  String servicesSearchGetKeyText(String company);
+
+  /// No description provided for @servicesSearchKeyText.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays in this phone’s secure storage and is only sent to {company}.'**
+  String servicesSearchKeyText(String company);
+
+  /// No description provided for @servicesSearchNotKey.
+  ///
+  /// In en, this message translates to:
+  /// **'A key has no spaces. Copy it again.'**
+  String get servicesSearchNotKey;
+
+  /// No description provided for @servicesSearchServerText.
+  ///
+  /// In en, this message translates to:
+  /// **'The address of a SearXNG that this phone can reach. Its settings have to allow the JSON format.'**
+  String get servicesSearchServerText;
+
+  /// No description provided for @servicesSearchOnlyServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter only the address of the server, without what comes after “?” or “#”.'**
+  String get servicesSearchOnlyServer;
+
+  /// No description provided for @servicesSearchRemoveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the key for {company}'**
+  String servicesSearchRemoveKey(String company);
+
+  /// No description provided for @servicesSearchRemoveOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your own server'**
+  String get servicesSearchRemoveOwn;
+
+  /// No description provided for @servicesSearchRemoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can still search the web, with another service.'**
+  String get servicesSearchRemoveText;
+
+  /// No description provided for @servicesSearchTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get servicesSearchTry;
+
+  /// No description provided for @servicesSearchTryText.
+  ///
+  /// In en, this message translates to:
+  /// **'Searches once for the word “weather”, just as an agent would.'**
+  String get servicesSearchTryText;
+
+  /// Says which search service is used at the moment
+  ///
+  /// In en, this message translates to:
+  /// **'{service} searches now'**
+  String servicesSearchNow(String service);
+
+  /// No description provided for @servicesSearchFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{{service} answered, but found nothing} one{{service} works: 1 result} other{{service} works: {count} results}}'**
+  String servicesSearchFound(int count, String service);
+
+  /// No description provided for @servicesSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The search did not work. Try again, or choose another service.'**
+  String get servicesSearchFailed;
+
+  /// No description provided for @servicesSearchNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can’t search the web: the key for {company} is missing.'**
+  String servicesSearchNoKey(String company);
+
+  /// No description provided for @servicesSearchNoOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can’t search the web: the address of your server is missing.'**
+  String get servicesSearchNoOwn;
+
+  /// No description provided for @servicesSearchEnterOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address'**
+  String get servicesSearchEnterOwn;
+
+  /// No description provided for @servicesSearchUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can’t search the web: the settings name a service this app does not know.'**
+  String get servicesSearchUnknown;
+
+  /// No description provided for @servicesSearchAutoUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose automatically'**
+  String get servicesSearchAutoUse;
 
   /// Title of the page with all settings
   ///
@@ -14058,11 +14598,107 @@ abstract class Words {
   /// **'Delete the data of version 1?'**
   String get settingsStorageOldTitle;
 
+  /// No description provided for @settingsStorageOldWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents and chats from version 1 are still on this phone, but could not be brought over.'**
+  String get settingsStorageOldWaiting;
+
+  /// No description provided for @settingsStorageOldMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring them over'**
+  String get settingsStorageOldMove;
+
+  /// No description provided for @settingsStorageOldMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Bringing them over · {percent}'**
+  String settingsStorageOldMoving(String percent);
+
+  /// No description provided for @settingsStorageOldMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'They are here'**
+  String get settingsStorageOldMoved;
+
+  /// No description provided for @settingsStorageOldMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring over the data of version 1?'**
+  String get settingsStorageOldMoveTitle;
+
+  /// No description provided for @settingsStorageOldMoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces the agents, chats, keys and settings that are here now. Make a backup first if you want to keep those.'**
+  String get settingsStorageOldMoveText;
+
+  /// No description provided for @settingsStorageOldLoseText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents and chats from version 1 have not been brought over. They are lost for good after this.'**
+  String get settingsStorageOldLoseText;
+
   /// size such as 42 MB
   ///
   /// In en, this message translates to:
   /// **'{size} is freed. The old version of the app can’t read your data after this.'**
   String settingsStorageOldText(String size);
+
+  /// No description provided for @settingsStorageDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged chats'**
+  String get settingsStorageDamaged;
+
+  /// No description provided for @settingsStorageDamagedText.
+  ///
+  /// In en, this message translates to:
+  /// **'The file with your chats and routines could not be read, so the agents began with an empty one. If you have a backup, bring it back. Otherwise, somebody who knows databases may get chats out of this file. Delete it when you don’t need it any more.'**
+  String get settingsStorageDamagedText;
+
+  /// No description provided for @settingsStorageDamagedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File that was set aside'**
+  String get settingsStorageDamagedFile;
+
+  /// No description provided for @settingsStorageDamagedShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the damaged file?'**
+  String get settingsStorageDamagedShareTitle;
+
+  /// No description provided for @settingsStorageDamagedShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'It holds your chats, and everybody who gets it can read them. Give it only to somebody you trust.'**
+  String get settingsStorageDamagedShareText;
+
+  /// No description provided for @settingsStorageDamagedDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the damaged file'**
+  String get settingsStorageDamagedDelete;
+
+  /// No description provided for @settingsStorageDamagedDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the damaged file?'**
+  String get settingsStorageDamagedDeleteTitle;
+
+  /// No description provided for @settingsStorageDamagedDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'The chats in it can’t be brought back after this.'**
+  String get settingsStorageDamagedDeleteText;
+
+  /// No description provided for @settingsFullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is full'**
+  String get settingsFullTitle;
 
   /// No description provided for @settingsStoragePassword.
   ///
@@ -14850,23 +15486,11 @@ abstract class Words {
   /// **'Needs more battery'**
   String get settingsSetReachAlwaysMore;
 
-  /// No description provided for @settingsSetSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Web search'**
-  String get settingsSetSearch;
-
   /// No description provided for @settingsSetSearchText.
   ///
   /// In en, this message translates to:
-  /// **'Where agents search the web.'**
+  /// **'Who finds things on the web for your agents.'**
   String get settingsSetSearchText;
-
-  /// No description provided for @settingsSetSearchOwn.
-  ///
-  /// In en, this message translates to:
-  /// **'Your own server. Enter its address as well'**
-  String get settingsSetSearchOwn;
 
   /// No description provided for @settingsSetSearxng.
   ///

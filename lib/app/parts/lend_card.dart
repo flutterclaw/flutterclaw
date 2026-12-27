@@ -35,14 +35,19 @@ class LendCard extends ConsumerWidget {
         .find(request.borrower.machineId)
         ?.nameWithin(context);
     void answer(LendingAnswer answer) {
-      FcHaptics.answered();
+      if (!ref.read(answerGuardProvider).accepts(lending.id)) return;
       const Answering(isSent: true).dispatch(context);
       lending.answer(answer);
     }
 
     final to = machine ?? request.borrower.machineId;
     // Commands and files are read line by line, and they can be long.
-    final lines = ability == PhoneAbility.shell ? request.detail : null;
+    final lines = switch (request.detail) {
+      final detail? when ability == PhoneAbility.shell => words.revealed(
+        detail,
+      ),
+      _ => null,
+    };
     return StreamBuilder(
       stream: phone.changes,
       builder: (context, _) => FcDeviceRequestCard(
@@ -98,7 +103,7 @@ String borrowerName(BuildContext context, WidgetRef ref, Borrower borrower) {
       .watch(context)
       .where((agent) => agent.id == agentId)
       .firstOrNull;
-  return words.lendAgentOn(agent?.name ?? agentId, machineName);
+  return words.lendAgentOn(words.revealed(agent?.name ?? agentId), machineName);
 }
 
 /// "New event: Dentist · Tomorrow, 9:00". In the card and in the history.
@@ -108,7 +113,7 @@ String lentWhat(BuildContext context, LendingRequest request) {
   final detail = request.detail;
   final what = detail == null || detail.isEmpty
       ? words.lent(request.action)
-      : words.lendWhat(words.lent(request.action), detail);
+      : words.lendWhat(words.lent(request.action), words.revealed(detail));
   return switch ((request.from, request.to)) {
     (null, null) => what,
     (final from?, null) => words.lendWhen(what, when.full(from)),

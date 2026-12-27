@@ -52,6 +52,10 @@ abstract interface class ThisPhone {
 
   /// Tries again after [PhoneBroken].
   Future<void> restart();
+
+  /// Starts with new agents after a [PhoneBroken.canStartWithoutOld]. The data
+  /// of version 1 stays where it is, see [Storage.moveInOldVersion].
+  Future<void> startWithoutOldVersion();
 }
 
 sealed class PhoneState {
@@ -80,9 +84,16 @@ final class PhoneReady extends PhoneState {
 
 /// The agents of this phone cannot be used. Other machines can.
 final class PhoneBroken extends PhoneState {
-  const PhoneBroken(this.detail, {this.isStorageFull = false});
+  const PhoneBroken(
+    this.detail, {
+    this.isStorageFull = false,
+    this.canStartWithoutOld = false,
+  });
 
   /// For the technically minded, in English.
   final String detail;
   final bool isStorageFull;
+
+  /// Only the data of version 1 is in the way, which cannot be moved in now.
+  final bool canStartWithoutOld;
 }

@@ -206,7 +206,7 @@ void main() {
             book.nextTrouble = const Trouble(TroubleKind.timeout),
       );
       expect(
-        find.text('The routines of This phone couldn’t be loaded.'),
+        find.text('The routines of this phone couldn’t be loaded.'),
         findsOneWidget,
       );
       expect(find.byType(FcEmpty), findsNothing);

@@ -63,9 +63,6 @@ final class PhoneSpeech implements Speech {
   /// While the microphone goes from one [Hearing] to the next.
   bool _isTurning = false;
 
-  /// The network was missing at this time.
-  Duration? _offlineAt;
-
   /// Other sounds would jump up and down between two sentences.
   static const Duration _between = Duration(milliseconds: 400);
 
@@ -89,7 +86,7 @@ final class PhoneSpeech implements Speech {
       await _hearing?.finish();
       await _hearing?.released;
       await _box.stop();
-      final obstacle = await _recognizer.prepare() ?? _recentObstacle();
+      final obstacle = await _recognizer.prepare();
       if (obstacle != null) throw SpeechUnavailable(obstacle);
       if (await _sound.isInCall()) {
         throw const SpeechUnavailable(SpeechObstacle.busy);
@@ -119,24 +116,10 @@ final class PhoneSpeech implements Speech {
   });
 
   void _onReleased(Hearing hearing) {
-    if (hearing.obstacle == SpeechObstacle.offline) {
-      _offlineAt = _clock.elapsed();
-    }
     if (_hearing != hearing) return;
     _hearing = null;
     unawaited(_sound.release(SoundUse.hearing));
     if (!_isTurning) _box.isHeld = false;
-  }
-
-  /// The network turns out to be missing only when the user already speaks.
-  /// Whoever tries again at once learns why there were no words.
-  SpeechObstacle? _recentObstacle() {
-    final at = _offlineAt;
-    _offlineAt = null;
-    if (at == null || _clock.elapsed() - at > const Duration(seconds: 3)) {
-      return null;
-    }
-    return SpeechObstacle.offline;
   }
 
   @override

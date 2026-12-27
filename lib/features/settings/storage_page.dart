@@ -1,20 +1,23 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart' show ChatFile, LocalFile;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
+import '../../app/parts/full_phone.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/moved_in.dart';
+import '../../app/parts/restore_backup.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
+import '../../app/state/transfer_run.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'backup_sheets.dart';
+import 'damaged_copy_section.dart';
+import 'old_version_section.dart';
 import 'storage_bar.dart';
-import 'transfer_run.dart';
 
 typedef _Figures = ({StorageFacts facts, List<TrashItem> trash});
 
@@ -43,34 +46,9 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
     _transfers.backup.reset();
   }
 
-  /// Shows the restore that goes on or has ended, or begins one.
   Future<void> _bringBack(Future<void> Function() reload) async {
-    final run = _transfers.restore;
-    if (run.value is TransferIdle && !await _chooseBackup()) return;
-    final file = _transfers.restored;
-    if (file == null || !mounted) return;
-    await showRestoreSheet(context, storage: _storage, file: file, run: run);
-    run.reset();
+    await bringBackBackup(context, ref);
     if (mounted) await reload();
-  }
-
-  Future<bool> _chooseBackup() async {
-    final outside = ref.read(outsideProvider);
-    var chosen = const <ChatFile>[];
-    if (!await attempt(
-      context,
-      () async => chosen = await outside.pickFiles(several: false),
-    )) {
-      return false;
-    }
-    if (chosen.isEmpty || !mounted) return false;
-    final file = chosen.first;
-    if (file is! LocalFile) {
-      showFcNotice(context, context.words.settingsStorageUnreadable);
-      return false;
-    }
-    _transfers.restored = file;
-    return true;
   }
 
   Future<void> _restoreItem(TrashItem item, Future<void> Function() reload) {
@@ -101,22 +79,6 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
     }, key: 'empty');
   }
 
-  Future<void> _deleteOld(int bytes, Future<void> Function() reload) async {
-    final words = context.words;
-    final sure = await showFcConfirm(
-      context,
-      title: words.settingsStorageOldTitle,
-      message: words.settingsStorageOldText(words.bytes(bytes)),
-      confirm: words.settingsStorageOldDelete,
-      destructive: true,
-    );
-    if (!sure || !mounted) return;
-    await act(() async {
-      await _storage.deleteOldVersion();
-      await reload();
-    }, key: 'old');
-  }
-
   @override
   Widget build(BuildContext context) {
     final words = context.words;
@@ -124,6 +86,7 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
       title: words.settingsStorage,
       grouped: true,
       slivers: [
+        const SliverToBoxAdapter(child: FullPhoneBanner()),
         Loaded.sliver(
           load: _load,
           builder: (context, figures, reload) => SliverMainAxisGroup(
@@ -143,24 +106,15 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
                     ],
                   ),
                 ),
+              if (_storage.data.watch(context).damagedCopy case final copy?)
+                SliverToBoxAdapter(child: DamagedCopySection(copy)),
               ..._trash(context, figures, reload),
               if (figures.facts.oldVersion case final bytes?)
                 SliverToBoxAdapter(
-                  child: FcSection(
-                    footer: words.settingsStorageOldNote,
-                    children: [
-                      FcRow(
-                        icon: FcIcon.history,
-                        title: words.settingsStorageOld,
-                        value: words.bytes(bytes),
-                      ),
-                      FcButtonRow(
-                        label: words.settingsStorageOldDelete,
-                        destructive: true,
-                        busy: isBusy('old'),
-                        onPressed: () => unawaited(_deleteOld(bytes, reload)),
-                      ),
-                    ],
+                  child: OldVersionSection(
+                    bytes: bytes,
+                    isWaiting: figures.facts.isOldVersionWaiting,
+                    onChanged: reload,
                   ),
                 ),
               const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),

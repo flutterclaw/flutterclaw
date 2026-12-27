@@ -145,6 +145,36 @@ void main() {
       await tester.shoot('accounts/connected ${look.name}');
     });
 
+    testWidgets('several keys, ${look.name}', (tester) async {
+      final app = accountsApp();
+      putAccount(
+        app,
+        accountNamed(
+          'anthropic',
+          'Anthropic',
+          isConnected: true,
+          keyEnd: '3fA9',
+          modelCount: 3,
+          keys: [
+            keyNamed('a', keyEnd: '3fA9'),
+            keyNamed('b', keyEnd: 'x7Kq', hasProblem: true),
+          ],
+        ),
+      );
+      await _show(tester, app, _account('anthropic'), look, 'keys top');
+      await tester.scrollUntilVisible(
+        find.text(words.accountsKeyAdd),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.shoot('accounts/keys ${look.name}');
+      await tester.tap(find.text(words.accountsKeyAdd));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('accounts/keys add ${look.name}');
+    });
+
     testWidgets('no credit and signed out, ${look.name}', (tester) async {
       for (final (name, failure, auth, keyEnd) in [
         ('no credit', LlmFailure.billing, ProviderAuth.apiKey, '3fA9'),

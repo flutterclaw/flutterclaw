@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/parts/attempt.dart';
 import '../../../app/parts/page_head.dart';
+import '../../../app/parts/without_old.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
@@ -14,10 +17,14 @@ final class PhoneLook {
   const PhoneLook(this.tone, this.label, {this.isReady = false});
 
   /// Only for use while building.
-  factory PhoneLook.watch(BuildContext context, WidgetRef ref) => PhoneLook.of(
-    context.words,
-    ref.watch(thisPhoneProvider).state.watch(context),
-  );
+  factory PhoneLook.watch(BuildContext context, WidgetRef ref) {
+    final phone = ref.watch(thisPhoneProvider);
+    final state = phone.state.watch(context);
+    final isFull = phone.storage.data.watch(context).isFull;
+    return state is PhoneReady && isFull
+        ? PhoneLook(FcTone.danger, context.words.phoneFull, isReady: true)
+        : PhoneLook.of(context.words, state);
+  }
 
   factory PhoneLook.of(Words words, PhoneState state) => switch (state) {
     PhoneReady() => PhoneLook(FcTone.success, words.phoneReady, isReady: true),
@@ -42,6 +49,11 @@ class PhoneObstacle extends ConsumerStatefulWidget {
 
 class _PhoneObstacleState extends ConsumerState<PhoneObstacle>
     with Acting<PhoneObstacle> {
+  Future<void> _startWithoutOld(ThisPhone phone) async {
+    if (!await confirmWithoutOld(context) || !mounted) return;
+    await act(phone.startWithoutOldVersion);
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
@@ -68,25 +80,38 @@ class _PhoneObstacleState extends ConsumerState<PhoneObstacle>
           ],
         ),
       ),
-      PhoneBroken(:final isStorageFull, :final detail) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FcBanner(
-            tone: FcTone.danger,
-            text: isStorageFull ? words.phoneFullWhy : words.phoneBrokenWhy,
-            action: isBusy() ? words.phoneStarting : words.appTryAgain,
-            onAction: isBusy() ? null : () => act(phone.restart),
-          ),
-          const SizedBox(height: FcSpace.x2),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-            child: Text(
-              words.machinesDetail(detail),
-              style: type.footnote.copyWith(color: colors.textSecondary),
+      PhoneBroken(
+        :final isStorageFull,
+        :final canStartWithoutOld,
+        :final detail,
+      ) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FcBanner(
+              tone: FcTone.danger,
+              text: isStorageFull ? words.phoneFullWhy : words.phoneBrokenWhy,
+              action: isBusy() ? words.phoneStarting : words.appTryAgain,
+              onAction: isBusy() ? null : () => act(phone.restart),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(height: FcSpace.x2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
+              child: Text(
+                words.machinesDetail(detail),
+                style: type.footnote.copyWith(color: colors.textSecondary),
+              ),
+            ),
+            if (canStartWithoutOld)
+              FcButton(
+                label: words.phoneWithoutOld,
+                kind: FcButtonKind.plain,
+                onPressed: isBusy()
+                    ? null
+                    : () => unawaited(_startWithoutOld(phone)),
+              ),
+          ],
+        ),
     };
     return card == null
         ? const SizedBox.shrink()

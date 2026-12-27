@@ -83,3 +83,21 @@ Every step says what must happen.
 35. Let an agent read a PDF with text, one with a password (without it, with a wrong one and with the right one), a scan, and one
     with pages that are turned to the side. Pictures of pages stand upright on white. On Android 8 to 11 the agent says that it
     can only look at the pages; on 12 to 14 that depends on the system updates of Google Play; from 15 on it reads the text.
+
+## Starting, ending and deleting
+
+36. Android: restart the phone with *Always available* on and do not unlock it. After unlocking, without opening the app, the
+    notice "Your agents can be reached" appears and a messenger is answered.
+37. iPhone: restart it, leave it locked, and wait for a routine or a background refresh. After unlocking, all settings of the
+    app and all accounts are as before.
+38. Android: press *Stop* in the notice of the service, then connect and disconnect the charger. The service stays off until the
+    app is opened.
+39. *Delete everything* while an agent works and Linux is installed. Welcome appears, and the app can be set up again without
+    closing it. Repeat it and end the app in the middle. The next start finishes and shows Welcome.
+40. Update from version 1 with a full phone. *Start without the old data* works, the page about storage offers the old data, and
+    with enough space it comes over.
+41. Bring a backup of the system (Google or iCloud) to another phone. The app starts and asks for the accounts again; it does not
+    end or wait.
+42. With *In the local network* on, mobile data on and Wi-Fi off, look at the addresses on the page about connections. None
+    belongs to the mobile network. Turn on Wi-Fi: its address appears, and a client connects.
+43. Android: dictate without a network on a phone without offline dictation. The app says that dictation needs the internet.

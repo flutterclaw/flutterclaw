@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show readMigrationReport;
 import 'package:path/path.dart' as p;
 
 import '../old_version.dart';
@@ -21,7 +22,7 @@ final class Replacing {
     required this.files,
     required this.secrets,
     required this.oldVersion,
-    this._removeLinux,
+    this._forgetRest,
   });
 
   final PhoneFiles files;
@@ -29,9 +30,9 @@ final class Replacing {
 
   final OldVersion oldVersion;
 
-  /// Deletes the Linux environment, which somebody else keeps. It has files of
-  /// the agents too.
-  final Future<void> Function()? _removeLinux;
+  /// Deletes what others keep of the agents: the Linux environment with their
+  /// files, and all the app remembers.
+  final Future<void> Function()? _forgetRest;
 
   /// Decides that everything is deleted. From here on there is no way back.
   Future<void> beginErasing() async {
@@ -42,13 +43,27 @@ final class Replacing {
   Future<void> deleteOldVersion() async {
     await _delete(oldVersion.directory);
     await oldVersion.deleteSecrets();
+    await _delete(files.withoutOld);
   }
+
+  /// From now on the agents start without the data of version 1, which stays
+  /// where it is.
+  Future<void> beginWithoutOldVersion() =>
+      File(files.withoutOld).create(recursive: true);
+
+  /// Whether there is data of version 1 that has not been moved in.
+  bool get hasOldVersionWaiting =>
+      File(files.withoutOld).existsSync() &&
+      Directory(oldVersion.directory).existsSync();
 
   Future<void> finish() async {
     if (File(files.erasing).existsSync()) await _erase();
     await _delete(files.incoming);
     await _delete(files.snapshot);
     await _delete(files.exports);
+    for (final path in files.unfinishedMoves) {
+      await _delete(path);
+    }
     if (Directory(files.restored).existsSync()) await _bringIn();
     if (Directory(files.replaced).existsSync()) {
       if (Directory(files.home).existsSync()) {
@@ -56,6 +71,10 @@ final class Replacing {
       } else {
         await Directory(files.replaced).rename(files.home);
       }
+    }
+    // It was moved in after all.
+    if (hasOldVersionWaiting && readMigrationReport(files.home) != null) {
+      await _delete(files.withoutOld);
     }
     if ((await secrets.names).contains(waitingSecrets)) {
       await secrets.delete(waitingSecrets);
@@ -67,7 +86,7 @@ final class Replacing {
       await secrets.delete(name);
     }
     await deleteOldVersion();
-    await _removeLinux?.call();
+    await _forgetRest?.call();
     for (final path in [
       files.restored,
       files.incoming,
@@ -76,6 +95,8 @@ final class Replacing {
       files.exports,
       files.cache,
       files.home,
+      ...files.unfinishedMoves,
+      files.withoutOld,
       files.secretNames,
       // Last, because it says that something is left to do.
       files.erasing,

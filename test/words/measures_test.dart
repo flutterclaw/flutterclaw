@@ -10,4 +10,12 @@ void main() {
     expect(words.bytes(438305000), '438 MB');
     expect(words.bytes(3000000000), '3 GB');
   });
+
+  test('what somebody else wrote hides nothing', () {
+    final words = lookupWords(const Locale('en'));
+    final text = words.revealed('Safe\u202e${'\n' * 12}rm -rf /');
+    expect(text, contains('⟨U+202E⟩'));
+    expect(text, contains(words.measureEmptyLines('11')));
+    expect(text, endsWith('rm -rf /'));
+  });
 }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' show Locale;
 
 import 'package:fc_design/fc_design.dart' show FcAppearance;
@@ -81,6 +82,54 @@ void main() {
     expect(Preferences.read(file).appearance.value, FcAppearance.system);
   });
 
+  test('bytes that are no text count as damaged', () async {
+    file
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([0xff, 0xfe, 0x00]);
+    final preferences = Preferences.read(file);
+    preferences.haptics.value = false;
+    await preferences.flush();
+    expect(Preferences.read(file).haptics.value, isFalse);
+  });
+
+  test('a file that is locked is never written over', () async {
+    final before = Preferences.read(file);
+    before
+      ..isWelcomed.value = true
+      ..language.value = const Locale('ar')
+      ..appearance.value = FcAppearance.dark;
+    await before.flush();
+
+    final locked = _LockedFile(file);
+    final preferences = Preferences.read(locked);
+    expect(preferences.isWelcomed.value, isFalse);
+    preferences.appearance.value = FcAppearance.light;
+    await preferences.flush();
+    expect(Preferences.read(file).isWelcomed.value, isTrue);
+    expect(preferences.readAgain(), isFalse);
+
+    locked.isLocked = false;
+    expect(preferences.readAgain(), isTrue);
+    expect(preferences.isWelcomed.value, isTrue);
+    expect(preferences.language.value, const Locale('ar'));
+    expect(preferences.appearance.value, FcAppearance.light);
+    await preferences.flush();
+    final after = Preferences.read(file);
+    expect(after.appearance.value, FcAppearance.light);
+    expect(after.isWelcomed.value, isTrue);
+  });
+
+  test('what could not be saved is saved later', () async {
+    // A file is in the way of the directory.
+    final obstacle = File(file.parent.path)..createSync();
+    final preferences = Preferences.read(file);
+    preferences.haptics.value = false;
+    await preferences.flush();
+    obstacle.deleteSync();
+    await preferences.flush();
+    expect(Preferences.read(file).haptics.value, isFalse);
+  });
+
   test('the same setting is one object', () {
     final preferences = Preferences.inMemory();
     expect(
@@ -88,4 +137,29 @@ void main() {
       same(preferences.flag('a', or: false)),
     );
   });
+}
+
+/// As on an iPhone before it is unlocked for the first time.
+final class _LockedFile implements File {
+  _LockedFile(this._file);
+
+  final File _file;
+  bool isLocked = true;
+
+  @override
+  String get path => _file.path;
+
+  @override
+  Directory get parent => _file.parent;
+
+  @override
+  bool existsSync() => _file.existsSync();
+
+  @override
+  Uint8List readAsBytesSync() => isLocked
+      ? throw FileSystemException('Cannot open file', path)
+      : _file.readAsBytesSync();
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

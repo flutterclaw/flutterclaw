@@ -56,6 +56,10 @@ final class TokenStore {
   /// Grants whose use was noted, to do it once per process.
   final Set<String> _confirmed = {};
 
+  /// Whether [token] is one that [find] would ever accept.
+  static bool isAcceptable(String token) =>
+      token.length >= 16 && token.length <= 512;
+
   /// OpenClaw expects tokens of exactly 43 characters, so those have no prefix.
   String issue(
     String clientId,
@@ -66,6 +70,26 @@ final class TokenStore {
     DateTime? expiresAt,
   }) {
     final token = '$prefix${randomToken()}';
+    adopt(
+      token,
+      clientId,
+      purpose,
+      grant: grant,
+      parent: parent,
+      expiresAt: expiresAt,
+    );
+    return token;
+  }
+
+  /// Like [issue], for a [token] that was made elsewhere.
+  void adopt(
+    String token,
+    String clientId,
+    TokenPurpose purpose, {
+    String? grant,
+    String? parent,
+    DateTime? expiresAt,
+  }) {
     _db.run(
       'INSERT INTO tokens(hash, client_id, purpose, grant_id, parent_grant, '
       'created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -79,11 +103,10 @@ final class TokenStore {
         expiresAt?.millisecondsSinceEpoch,
       ],
     );
-    return token;
   }
 
   StoredToken? find(String token) {
-    if (token.length < 16 || token.length > 512) return null;
+    if (!isAcceptable(token)) return null;
     final row = _db.selectOne('SELECT * FROM tokens WHERE hash = ?', [
       _hash(token),
     ]);

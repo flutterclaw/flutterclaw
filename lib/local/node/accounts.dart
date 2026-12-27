@@ -65,6 +65,7 @@ final class NodeAccounts implements Accounts {
           a.isConfigured != b.isConfigured ||
           a.accountLabel != b.accountLabel ||
           a.isSignedIn != b.isSignedIn ||
+          _idsOf(a.keys) != _idsOf(b.keys) ||
           a.modelCount != b.modelCount ||
           a.auth.length != b.auth.length ||
           a.problem?.failure != b.problem?.failure ||
@@ -74,6 +75,9 @@ final class NodeAccounts implements Accounts {
     }
     return false;
   }
+
+  static String _idsOf(List<ProviderKey> keys) =>
+      keys.map((key) => key.id).join(' ');
 
   @override
   Live<List<ProviderView>> get all => _all.live;
@@ -94,8 +98,24 @@ final class NodeAccounts implements Accounts {
       );
 
   @override
-  Future<ProviderView> connect(String providerId, {String? key}) =>
-      _link.change((node) => connectWithKey(node.runtime, providerId, key));
+  Future<ProviderView> connect(
+    String providerId, {
+    String? key,
+    bool reserve = false,
+  }) => _link.change(
+    _keyed(providerId, key, reserve ? KeyPlace.reserve : KeyPlace.only),
+  );
+
+  static Future<ProviderView> Function(LocalNode node) _keyed(
+    String providerId,
+    String? key,
+    KeyPlace place,
+  ) =>
+      (node) => connectWithKey(node.runtime, providerId, key, place);
+
+  @override
+  Future<ProviderView> removeKey(String providerId, String keyId) =>
+      _link.change((node) => node.runtime.models.removeKey(providerId, keyId));
 
   @override
   Future<ProviderView> connectOwn({

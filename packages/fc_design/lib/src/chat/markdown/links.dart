@@ -11,6 +11,7 @@ import '../../controls/overlays/dialogs.dart';
 import '../../controls/overlays/notice.dart';
 import '../../foundation/icons.dart';
 import '../strings.dart';
+import 'address.dart';
 import 'scope.dart';
 
 /// Tap and long press on a link inside of a paragraph.
@@ -40,8 +41,23 @@ final class LinkRecognizer extends TapGestureRecognizer {
   }
 }
 
-void openLink(BuildContext context, Uri address) =>
-    MarkdownScope.read(context)?.onLink?.call(address);
+/// Follows a link whose words are [text]. When they name another place than
+/// [address], the user sees first where it really leads.
+Future<void> openLink(BuildContext context, Uri address, String text) async {
+  final onLink = MarkdownScope.read(context)?.onLink;
+  if (onLink == null) return;
+  if (leadsElsewhere(text, address)) {
+    final words = context.chatStrings;
+    final isAgreed = await showFcConfirm(
+      context,
+      title: words.linkLeadsTo(placeOf(address)),
+      message: wholeAddress(address),
+      confirm: words.openLink,
+    );
+    if (!isAgreed) return;
+  }
+  onLink(address);
+}
 
 /// The menu behind a long press on a link.
 Future<void> showLinkMenu(BuildContext context, Uri address) async {
@@ -67,20 +83,6 @@ Future<void> showLinkMenu(BuildContext context, Uri address) async {
           if (context.mounted) showFcNotice(context, copied);
         },
       ),
-      ...?scope?.linkActions?.call(address),
     ],
   );
-}
-
-/// An address as a person would write it.
-String linkLabel(Uri address) {
-  final text = address.toString();
-  final short = text
-      .replaceFirst(RegExp('^(?:https?://(?:www\\.)?|mailto:)'), '')
-      .replaceFirst(RegExp(r'/$'), '');
-  try {
-    return Uri.decodeFull(short);
-  } on ArgumentError {
-    return short;
-  }
 }

@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -39,7 +38,7 @@ class TroubleHelp extends StatelessWidget {
     final (String? action, VoidCallback? onAction) = switch (remedy) {
       TryAgain() => (words.appTryAgain, onRetry),
       UseInstead(:final address) => (
-        words.machinesUseAddress(revealed(address)),
+        words.machinesUseAddress(words.revealed(address)),
         onUse == null ? null : () => onUse!(address),
       ),
       RunThere() => (words.appTryAgain, onRetry),
@@ -69,7 +68,7 @@ class TroubleHelp extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
             child: Text(
               // Said by the machine, not by the app.
-              words.machinesDetail(revealed(detail)),
+              words.machinesDetail(words.revealed(detail)),
               style: context.type.footnote.copyWith(
                 color: context.colors.textSecondary,
               ),

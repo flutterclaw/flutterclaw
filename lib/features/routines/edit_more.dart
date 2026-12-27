@@ -164,7 +164,7 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
               confirm: words.routinesElsewhereUse,
             );
             if (written != null && written.trim().isNotEmpty && mounted) {
-              widget.onChanged(_form.copyWith(deliverTo: () => written.trim()));
+              widget.onChanged(_form.copyWith(deliverTo: written.trim));
             }
           },
         ),

@@ -293,6 +293,19 @@
   },
   "chatOpenLink": "Open link",
   "chatCopyLink": "Copy link",
+  "chatLinkLeadsTo": "This link leads to {place}",
+  "@chatLinkLeadsTo": {
+    "description": "Asks before a link is opened whose words name another place. {place} is a site, a mail address or a phone number",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLoadImage": "Load",
+  "@chatLoadImage": {
+    "description": "Button on a picture from the internet, which is only loaded when the user wants it"
+  },
   "chatMissingImage": "This image can’t be shown",
   "chatFormula": "Formula",
   "chatNote": "Note",
@@ -670,18 +683,6 @@
         "type": "String"
       },
       "hint": {
-        "type": "String"
-      }
-    }
-  },
-  "chatModelEffort": "{model} · {effort}",
-  "@chatModelEffort": {
-    "description": "A model and how hard it thinks",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      },
-      "effort": {
         "type": "String"
       }
     }

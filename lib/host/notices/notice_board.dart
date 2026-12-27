@@ -45,6 +45,9 @@ final class NoticeBoard {
     _send(() => _native.dismissThread(thread));
   }
 
+  /// Removes everything this process has shown.
+  void clear() => _shown.keys.toList().forEach(dismiss);
+
   /// The user used it, and the system has removed it.
   void forget(String id) => _shown.remove(id);
 

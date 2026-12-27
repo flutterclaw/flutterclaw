@@ -25,6 +25,13 @@
   },
   "phoneBrokenWhy": "The agents of this phone can’t start. Your chats and files are untouched.",
   "phoneFullWhy": "This phone has no space left. Free some, and try again. Your chats and files are untouched.",
+  "phoneWithoutOld": "Start without the old data",
+  "@phoneWithoutOld": {
+    "description": "Button shown when the data of version 1 of the app cannot be brought over"
+  },
+  "phoneWithoutOldTitle": "Start with new agents?",
+  "phoneWithoutOldText": "Your agents and chats from version 1 stay on this phone. Try to bring them over again later, in Settings under Storage.",
+  "phoneWithoutOldGo": "Start",
   "phoneAndroid": "Android {version}",
   "@phoneAndroid": {
     "placeholders": {
@@ -103,6 +110,8 @@
   "@phoneServices": {
     "description": "Services on the internet whose tools agents use: MCP servers"
   },
+  "phoneFull": "No space left",
+  "phoneSearchCannot": "Not set up completely",
   "phoneServicesNone": "Notion, GitHub and others that speak MCP",
   "@phoneServicesNone": {
     "description": "MCP is the name of a protocol"

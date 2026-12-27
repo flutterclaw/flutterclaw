@@ -273,6 +273,83 @@ void main() {
     );
   });
 
+  test('a service keeps its key, and shows its tools to nobody in '
+      'particular', () async {
+    final test = await TestPhone.start();
+    final services = test.now.services;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    String? key;
+    server.listen((request) async {
+      key = request.headers.value('authorization');
+      final body = await utf8.decoder.bind(request).join();
+      final call = body.isEmpty ? const <String, Object?>{} : jsonDecode(body);
+      final result = switch (call) {
+        {
+          'method': 'initialize',
+          'params': {'protocolVersion': final version},
+        } =>
+          {
+            'protocolVersion': version,
+            'capabilities': {'tools': <String, Object?>{}},
+            'serverInfo': {'name': 'notes', 'version': '1'},
+          },
+        {'method': 'tools/list'} => {
+          'tools': [
+            {
+              'name': 'find',
+              'description': 'Finds a note.',
+              'inputSchema': {'type': 'object'},
+            },
+          ],
+        },
+        _ => null,
+      };
+      final response = request.response;
+      if (result == null) {
+        response.statusCode = call is Map && call['id'] == null ? 202 : 404;
+      } else {
+        response
+          ..headers.contentType = ContentType.json
+          ..write(
+            jsonEncode({
+              'jsonrpc': '2.0',
+              'id': (call as Map)['id'],
+              'result': result,
+            }),
+          );
+      }
+      await response.close();
+    });
+    final service = McpServer(
+      name: 'notes',
+      url: Uri.parse('http://127.0.0.1:${server.port}/mcp'),
+      agentIds: const {},
+    );
+    await services.save(service, credential: 'secret-token');
+    expect(services.all.value.single.agentIds, isEmpty);
+    final tools = await services.toolsOf('notes');
+    expect(tools.single.description, contains('Finds a note.'));
+
+    // Without a credential, the stored one stays.
+    final saved = await services.save(service);
+    expect(saved.hasCredential, isTrue);
+    expect(key, 'Bearer secret-token');
+    final bare = await services.removeCredential('notes');
+    expect(bare.hasCredential, isFalse);
+    expect(key, isNull);
+    expect(
+      File('${test.root.path}/keychain').readAsStringSync(),
+      isNot(contains('secret-token')),
+    );
+  });
+
+  test('the texts of the settings come in the language of the app', () async {
+    final test = await TestPhone.start();
+    final schema = await test.now.settings.schema();
+    expect((schema['properties']! as Map)['gateway'], contains('title'));
+  });
+
   test('channels', () async {
     final test = await TestPhone.start();
     var phone = test.now;

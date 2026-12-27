@@ -96,6 +96,13 @@ final class HostWithSecrets implements HostServices {
   DeviceStatus get status => _host.status;
 
   @override
+  Future<String?> transcribe(
+    String path, {
+    required String mimeType,
+    String? language,
+  }) => _host.transcribe(path, mimeType: mimeType, language: language);
+
+  @override
   Phrases get phrases => _host.phrases;
 
   @override

@@ -126,6 +126,17 @@ void main() {
   }
 
   for (final look in _small) {
+    testWidgets('accounts, ${_nameOf(look)}', (tester) async {
+      await _newApp(hasAccount: true)
+          .pump(tester, at: _welcome, look: look, picture: true);
+      final row = find.text('AI provider');
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      await shoot(tester, 'accounts', look);
+    });
+
     testWidgets('moved in, ${_nameOf(look)}', (tester) async {
       await _newApp(state: PhoneReady(movedIn: _report))
           .pump(tester, at: _welcome, look: look, picture: true);

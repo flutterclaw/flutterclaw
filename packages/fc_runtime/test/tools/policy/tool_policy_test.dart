@@ -365,6 +365,10 @@ void main() {
         'do_write', 'tool_call', 'tool_describe', 'tool_search',
       ]);
     });
+
+    test('of a session set up with none leave no tool at all', () {
+      expect(fixture.offered(owner, toolsets: {}), isEmpty);
+    });
   });
 
   group('smart approval', () {

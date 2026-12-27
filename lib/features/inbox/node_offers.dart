@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 
 import '../../app/look/abilities.dart';
@@ -33,7 +32,7 @@ List<String> offersOf(Words words, Iterable<String> commands) => {
       'talk' || 'voice' => words.inboxCanVoice,
       'system' when command == 'system.notify' => words.inboxCanNotices,
       'system' => words.inboxCanCommands,
-      _ => revealed(command),
+      _ => words.revealed(command),
     },
 }.toList();
 

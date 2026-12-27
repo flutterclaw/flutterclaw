@@ -55,6 +55,11 @@ final class NodeSettings implements PhoneSettings {
   Future<void> set(String path, Object? value) =>
       _link.change((node) => _set(node.runtime.config, path, value));
 
+  @override
+  Future<JsonMap> schema() => _link.read(_schemaOf);
+
+  static JsonMap _schemaOf(LocalNode node) => node.runtime.config.schema;
+
   static Future<void> _set(
     ConfigService config,
     String path,

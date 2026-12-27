@@ -53,8 +53,9 @@ JsonMap _list(HermesCall call) {
           if (withSessions) ..._sessions(runtime, agent),
         },
     ],
-    // The phone adds no rules about talking to other bots to its prompts.
-    'bot_mode_protocol': false,
+    // Desktop writes rules for a computer into the soul of every agent unless
+    // the server says that it teaches its agents itself.
+    'bot_mode_protocol': true,
     'install_id': runtime.identity.installId,
   };
 }

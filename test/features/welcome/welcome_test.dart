@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show SizedBox;
+import 'package:flutter/widgets.dart' show Navigator, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/welcome/parts/winged_orb.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -175,6 +175,8 @@ void main() {
       expect(find.text('Anthropic'), findsOneWidget);
       await tester.tap(find.text('AI provider'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Add an account'));
+      await tester.pumpAndSettle();
       await app.thisPhone.accounts.connect('openai');
       app.navigator.uncover();
       await tester.pumpAndSettle();
@@ -183,6 +185,28 @@ void main() {
         const ModelRef('openai', 'gpt-best'),
       );
       expect(find.text('OpenAI'), findsOneWidget);
+    });
+
+    testWidgets('of several accounts, another one is used with a tap', (
+      tester,
+    ) async {
+      final app = _newApp(accounts: ['anthropic', 'openai']);
+      final accounts = app.thisPhone.accounts;
+      accounts.models.value = const DefaultModels(
+        model: ModelRef('anthropic', 'claude-sonnet-5-6'),
+      );
+      accounts.modelsBy['openai'] = const [
+        ModelInfo(ref: ModelRef('openai', 'gpt-best'), contextWindow: 100000),
+      ];
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('AI provider'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OpenAI'));
+      await tester.pumpAndSettle();
+      expect(accounts.models.value.model, const ModelRef('openai', 'gpt-best'));
+      expect(app.navigator.place, _welcome);
+      expect(find.text('OpenAI'), findsOneWidget);
+      expect(find.text('Anthropic'), findsNothing);
     });
 
     testWidgets('the page of the account shows the new model at once, and a '
@@ -195,6 +219,8 @@ void main() {
       ];
       await app.pump(tester, at: _welcome);
       await tester.tap(find.text('AI provider'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add an account'));
       await tester.pumpAndSettle();
       await accounts.connect('openai');
       await tester.pumpAndSettle();
@@ -526,6 +552,89 @@ void main() {
     });
   });
 
+  group('a backup', () {
+    LocalFile file() => LocalFile(
+      id: 'b',
+      name: 'flutterclaw.tar.gz',
+      mimeType: 'application/octet-stream',
+      path: '/tmp/flutterclaw.tar.gz',
+      size: 4096,
+      read: (_) => const Stream.empty(),
+    );
+
+    Future<void> tap(WidgetTester tester, String text) async {
+      final found = find.text(text);
+      await tester.ensureVisible(found);
+      await tester.pumpAndSettle();
+      await tester.tap(found);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('without keys brings the chats, then asks for the account its '
+        'agents use', (tester) async {
+      final app = _newApp()..outside.chosen = [file()];
+      app.thisPhone.accounts.models.value = const DefaultModels(
+        model: ModelRef('anthropic', 'claude-sonnet-5-6'),
+      );
+      await app.pump(tester, at: _welcome);
+      await tap(tester, 'Bring back a backup');
+      await tap(tester, 'Replace everything');
+      expect(find.text('Backup brought back'), findsOneWidget);
+      expect(app.navigator.place, _welcome, reason: 'it can still be read');
+      Navigator.pop(tester.element(find.text('Backup brought back')));
+      await tester.pumpAndSettle();
+      expect(app.services.preferences.isWelcomed.value, isTrue);
+      expect(app.navigator.place.covers, const [AddAccountCover('anthropic')]);
+      expect(app.navigator.place.destination, Destination.chats);
+    });
+
+    testWidgets('with keys is all there is to do', (tester) async {
+      final app = _newApp()..outside.chosen = [file()];
+      await app.pump(tester, at: _welcome);
+      await tap(tester, 'Bring back a backup');
+      await app.thisPhone.accounts.connect('anthropic');
+      await tap(tester, 'Replace everything');
+      Navigator.pop(tester.element(find.text('Backup brought back')));
+      await tester.pumpAndSettle();
+      expect(app.navigator.place, const Place());
+    });
+
+    testWidgets('that does not open leaves everything as it was', (
+      tester,
+    ) async {
+      final app = _newApp()..outside.chosen = [file()];
+      await app.pump(tester, at: _welcome);
+      await tap(tester, 'Bring back a backup');
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.rejected);
+      await tap(tester, 'Replace everything');
+      expect(
+        find.text('That password doesn’t open this backup.'),
+        findsOneWidget,
+      );
+      Navigator.pop(tester.element(find.text('Replace everything')));
+      await tester.pumpAndSettle();
+      expect(app.navigator.place, _welcome);
+      expect(app.services.preferences.isWelcomed.value, isFalse);
+      expect(find.text('Bring back a backup'), findsOneWidget);
+    });
+
+    testWidgets('goes on when its sheet is closed', (tester) async {
+      final app = _newApp()..outside.chosen = [file()];
+      await app.pump(tester, at: _welcome);
+      await tap(tester, 'Bring back a backup');
+      final gate = Completer<void>();
+      app.thisPhone.delay = gate.future;
+      await tap(tester, 'Replace everything');
+      Navigator.pop(tester.element(find.textContaining('Bringing back').last));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bringing back'), findsOneWidget);
+      expect(app.navigator.place, _welcome);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(app.navigator.place.covers, const [AddAccountCover()]);
+    });
+  });
+
   testWidgets('what is different now leads to its settings', (tester) async {
     final app = _newApp(
       state: PhoneReady(
@@ -562,10 +671,25 @@ void main() {
       );
     });
 
+    testWidgets('by the old data: one can begin without it', (tester) async {
+      final app = _newApp(
+        state: const PhoneBroken('locked', canStartWithoutOld: true),
+      );
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Start without the old data'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls, isEmpty);
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls, ['start without the old version']);
+      expect(find.text('Look around first'), findsOneWidget);
+    });
+
     testWidgets('can be tried again', (tester) async {
       final app = _newApp(state: const PhoneBroken('disk image is malformed'));
       await app.pump(tester, at: _welcome);
       expect(find.text('disk image is malformed'), findsOneWidget);
+      expect(find.text('Start without the old data'), findsNothing);
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(app.thisPhone.calls, ['restart']);

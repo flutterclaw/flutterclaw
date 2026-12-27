@@ -16,16 +16,18 @@ double? costOf(ModelInfo model, LlmUsage usage) {
 
 /// Books a model call on its session and on the day. [contextTokens] is how full
 /// the context window is afterwards; null leaves it, for calls beside the
-/// conversation such as a title.
+/// conversation such as a title. [costUsd] is for work that is not paid by
+/// tokens alone.
 void bookUsage(
   Kernel kernel, {
   required String sessionId,
   required ModelRef model,
   required LlmUsage usage,
   int? contextTokens,
+  double? costUsd,
 }) {
   final session = kernel.store.sessions.require(sessionId);
-  final cost = costOf(kernel.models.info(model), usage);
+  final cost = costUsd ?? costOf(kernel.models.info(model), usage);
   kernel.store.sessions.addUsage(
     sessionId,
     usage,

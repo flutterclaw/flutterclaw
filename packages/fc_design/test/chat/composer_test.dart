@@ -1,7 +1,8 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/src/chat/composer/pill.dart';
 import 'package:fc_design/src/chat/composer/role.dart';
 import 'package:fc_design/testing.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +101,19 @@ void main() {
   });
 
   for (final look in _looks) {
+    testWidgets('no frame of a new symbol fails, ${look.name}', (tester) async {
+      await tester.pumpChat(
+        _Host(controller: controller),
+        look: FcLook(look.language, reduceMotion: false),
+        settle: false,
+      );
+      await tester.enterText(field, 'Hello');
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 8));
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     group(look.name, () {
       testWidgets('talks, sends and stops, but not with a double tap', (
         tester,
@@ -127,15 +141,46 @@ void main() {
         expect(tester.binding.hasScheduledFrame, isFalse);
       });
 
-      testWidgets('changes its symbol without an error in any frame', (
+      testWidgets('Escape stops the agent, whatever is written', (
         tester,
       ) async {
-        await tester.pumpChat(_Host(controller: controller), look: look);
-        await tester.enterText(field, 'Hello');
-        for (var i = 0; i < 40; i++) {
-          await tester.pump(const Duration(milliseconds: 8));
-          expect(tester.takeException(), isNull);
-        }
+        await tester.pumpChat(
+          _Host(controller: controller, working: true),
+          look: look,
+        );
+        await tester.enterText(field, 'Also buy milk');
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump();
+        expect(host(tester).stops, 1);
+        expect(controller.text.text, 'Also buy milk');
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        expect(host(tester).stops, 1);
+      });
+
+      testWidgets('large words cut the model and never the effort', (
+        tester,
+      ) async {
+        await tester.pumpChat(
+          Center(
+            child: SizedBox(
+              width: 220,
+              child: ComposerPill(
+                FcComposerPill(
+                  label: 'A model with a very long name',
+                  detail: 'High',
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+          look: FcLook(look.language, textScale: 2),
+        );
+        expect(tester.takeException(), isNull);
+        final effort = tester.renderObject<RenderParagraph>(
+          find.text('High', findRichText: true).last,
+        );
+        expect(effort.didExceedMaxLines, isFalse);
+        expect(button('A model with a very long name · High'), findsOneWidget);
       });
 
       testWidgets('steers with a tap and queues with a long press', (

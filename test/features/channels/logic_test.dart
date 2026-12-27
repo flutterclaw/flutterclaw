@@ -1,20 +1,14 @@
 import 'dart:convert';
 
 import 'package:fc_channels/fc_channels.dart';
-// The texts the screens recognize have to be the real ones.
-// ignore: implementation_imports
-import 'package:fc_channels/src/discord/discord_api.dart'
-    show discordIntentProblem, discordTokenProblem;
-// ignore: implementation_imports
-import 'package:fc_channels/src/signal/signal_api.dart' show SignalApi;
-// ignore: implementation_imports
-import 'package:fc_channels/src/slack/slack_api.dart' show SlackError;
-// ignore: implementation_imports
-import 'package:fc_channels/src/telegram/telegram_api.dart' show TelegramError;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/channels/channel_logic.dart';
 import 'package:flutterclaw/features/channels/channel_refusal.dart';
-import 'package:flutterclaw/local/this_phone.dart' show ChannelView;
+import 'package:flutterclaw/features/channels/channel_words.dart';
+import 'package:flutterclaw/local/this_phone.dart'
+    show ChannelFault, ChannelView;
+
+import 'channels_world.dart' show words;
 
 // Built here, so that no file holds something that looks like a real secret.
 final _telegram = '${'1' * 9}:${'A' * 35}';
@@ -71,18 +65,11 @@ void main() {
     expect(isFilled('signal', signal.first, ''), isFalse);
   });
 
-  test('fields that want yes are switches', () {
-    expect(
-      [
-        for (final field in const TelegramChannel().fields)
-          if (isSwitch(field)) field.key,
-      ],
-      ['remove_webhook', 'link_previews'],
-    );
-    expect(const SlackChannel().fields.where(isSwitch), isEmpty);
+  test('a switch is on also when a file says it as a word', () {
     expect(isOn('yes'), isTrue);
     expect(isOn(true), isTrue);
     expect(isOn(null), isFalse);
+    expect(isOn('no'), isFalse);
   });
 
   test('the invite link of a Discord bot comes from its token', () {
@@ -136,34 +123,81 @@ void main() {
     });
   });
 
-  test('the texts of the messengers are recognized', () {
-    expect(
-      refusalOf('telegram', TelegramError(401, 'x').problem.message),
-      RefusalKind.telegramToken,
-    );
-    expect(
-      refusalOf('telegram', TelegramError(409, 'webhook').problem.message),
-      RefusalKind.telegramWebhook,
-    );
-    expect(refusalOf('discord', discordTokenProblem), RefusalKind.discordToken);
-    expect(
-      refusalOf('discord', discordIntentProblem('1')),
-      RefusalKind.discordIntent,
-    );
-    expect(
-      refusalOf('slack', const SlackError('invalid_auth').message),
-      RefusalKind.slackToken,
-    );
-    expect(
-      refusalOf('slack', const SlackError('missing_scope').message),
-      RefusalKind.slackScopes,
-    );
-    expect(
-      refusalOf('signal', SignalApi.problemOf(401, '').message),
-      RefusalKind.signalSignIn,
-    );
-    expect(refusalOf('slack', 'anything else'), RefusalKind.other);
-    expect(refusalOf('slack', null), RefusalKind.other);
+  group('every fault', () {
+    ChannelView of(String id, ChannelFault fault, List<String> details) =>
+        ChannelView(
+          id: id,
+          name: id.toUpperCase(),
+          isConfigured: true,
+          isEnabled: true,
+          state: 'needs_attention',
+          detail: 'A sentence for the log.',
+          fault: fault,
+          faultDetails: details,
+        );
+
+    test('has its own words, and they are not those of the log', () {
+      for (final id in [...guidedChannels, 'matrix']) {
+        final texts = <String, ChannelFault>{};
+        for (final fault in ChannelFault.values) {
+          final text = words.channelAttention(of(id, fault, const []));
+          expect(texts[text], isNull, reason: '$id ${fault.name}: $text');
+          texts[text] = fault;
+          final quotes = const {ChannelFault.other, ChannelFault.refused};
+          expect(
+            text.contains('A sentence for the log.'),
+            quotes.contains(fault),
+            reason: '$id ${fault.name}',
+          );
+        }
+      }
+    });
+
+    test('has something to do that is there', () {
+      for (final fault in ChannelFault.values) {
+        final remedy = remedyFor(fault);
+        for (final id in ['discord', 'slack']) {
+          expect(
+            faultPage(id, fault, const []) != null,
+            remedy == ChannelRemedy.openPage,
+            reason: fault.name,
+          );
+        }
+      }
+      expect(remedyFor(ChannelFault.agentMissing), ChannelRemedy.chooseAgent);
+    });
+
+    test('names the field, the rights and the page it is about', () {
+      expect(
+        words.channelAttention(
+          of('signal', ChannelFault.incomplete, ['number']),
+        ),
+        words.channelsFaultIncomplete(words.channelsNumber),
+      );
+      expect(
+        words.channelAttention(
+          of('slack', ChannelFault.malformed, ['app_token']),
+        ),
+        words.channelsNotAppToken,
+      );
+      expect(
+        words.channelAttention(
+          of('slack', ChannelFault.scopesMissing, ['chat:write', 'users:read']),
+        ),
+        contains('chat:write, users:read'),
+      );
+      const page = 'https://discord.com/developers/applications/1/bot';
+      const intent = ChannelFault.messageContentIntent;
+      expect('${faultPage('discord', intent, [page])}', page);
+      expect(faultPage('discord', intent, ['javascript:1'])?.scheme, 'https');
+    });
+  });
+
+  test('a name never stands alone', () {
+    expect(words.channelPerson('Ben', '42'), 'Ben (42)');
+    expect(words.channelPerson(null, '42'), '42');
+    expect(words.channelPerson(' ', '42'), '42');
+    expect(words.channelPerson('42', '42'), '42');
   });
 
   test('the chat with a Telegram bot is made of its name only', () {

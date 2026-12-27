@@ -10,6 +10,7 @@ export 'src/model/client.dart';
 export 'src/model/content.dart';
 export 'src/model/error.dart';
 export 'src/model/event.dart';
+export 'src/model/media_work.dart';
 export 'src/model/model_info.dart';
 export 'src/model/request.dart';
 export 'src/model/usage.dart';

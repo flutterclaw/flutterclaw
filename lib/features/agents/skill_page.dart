@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -314,7 +313,7 @@ class _About extends StatelessWidget {
                 FcRow(
                   icon: FcIcon.warning,
                   iconTone: FcTone.danger,
-                  title: revealed(warning),
+                  title: words.revealed(warning),
                 ),
             ],
           ),

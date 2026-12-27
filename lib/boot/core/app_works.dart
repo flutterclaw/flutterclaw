@@ -8,6 +8,8 @@ import 'package:logging/logging.dart';
 
 import '../../app/navigation/place.dart' show ChatSpot;
 import '../../host/kept_events.dart';
+import '../../host/notices/notice_center.dart' show AppNews;
+import '../../local/this_phone.dart' show PhoneBroken;
 import '../errors/start_guard.dart';
 import '../launch/agent_finder.dart';
 import '../launch/launch_desk.dart';
@@ -85,6 +87,7 @@ final class AppWorks {
     language: _core.preferences.language,
     setAvailability: (availability) => _core.host.availability = availability,
     setText: (text) => _core.host.reachableText = text,
+    onStopped: _tellStopped,
   );
 
   late final Surfaces _surfaces = Surfaces(
@@ -164,7 +167,7 @@ final class AppWorks {
     if (_guard.isPaused) {
       final words = _core.host.words;
       _core.host.notifier.tell(
-        'paused',
+        AppNews.paused,
         title: words.bootPausedTitle,
         text: words.bootPausedText,
       );
@@ -223,7 +226,21 @@ final class AppWorks {
       }),
     );
     _surfaces.isAttentive = isAttentive;
-    if (isAttentive) _core.lookAgain();
+    if (!isAttentive) return;
+    _core.lookAgain();
+    // The user may have made space, or unlocked the phone.
+    if (_core.phone.state.value is PhoneBroken) unawaited(_resume());
+  }
+
+  void _tellStopped() {
+    // That has a notification of its own.
+    if (_guard.isPaused) return;
+    final words = _core.host.words;
+    _core.host.notifier.tell(
+      AppNews.stopped,
+      title: words.noticeStopped,
+      text: words.noticeStoppedText,
+    );
   }
 
   Future<void> _suspend() async {

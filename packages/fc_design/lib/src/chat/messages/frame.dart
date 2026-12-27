@@ -66,6 +66,8 @@ class _MessageFrameState extends State<MessageFrame> {
     final hasMore = widget.actions.isNotEmpty || widget.time != null;
     final tappable = hasMore && !widget.alwaysOpen && widget.menu;
     final open = hasMore && (widget.alwaysOpen || _open);
+    // A long press is hard to find without sight, so there is a button for it.
+    final byReader = MediaQuery.accessibleNavigationOf(context);
     final side = widget.atEnd
         ? CrossAxisAlignment.end
         : CrossAxisAlignment.stretch;
@@ -90,39 +92,22 @@ class _MessageFrameState extends State<MessageFrame> {
                 : AlignmentDirectional.topStart,
             child: open
                 ? _Tools(widget)
-                : _ActionsForReaders(actions: widget.actions),
+                : byReader && widget.actions.isNotEmpty
+                ? _Tools(widget, folded: true)
+                : const SizedBox.shrink(),
           ),
       ],
     );
   }
 }
 
-/// The equivalent of the long press for screen readers. It has no room of its
-/// own that anybody would see.
-class _ActionsForReaders extends StatelessWidget {
-  const _ActionsForReaders({required this.actions});
-
-  final List<FcAction> actions;
-
-  @override
-  Widget build(BuildContext context) => actions.isEmpty
-      ? const SizedBox.shrink()
-      : FcMenu(
-          actions: actions,
-          builder: (context, open) => Semantics(
-            container: true,
-            button: true,
-            label: context.chatStrings.messageActions,
-            onTap: open,
-            child: const SizedBox(width: 44, height: 4),
-          ),
-        );
-}
-
 class _Tools extends StatelessWidget {
-  const _Tools(this.frame);
+  const _Tools(this.frame, {this.folded = false});
 
   final MessageFrame frame;
+
+  /// Only one button, whose menu has everything.
+  final bool folded;
 
   /// More than this go into a menu.
   static const _most = 4;
@@ -139,8 +124,9 @@ class _Tools extends StatelessWidget {
             action.enabled)
           action,
     ];
-    final shown =
-        direct.length == frame.actions.length && direct.length <= _most
+    final shown = folded
+        ? const <FcAction>[]
+        : direct.length == frame.actions.length && direct.length <= _most
         ? direct
         : direct.take(_most - 1).toList();
     final rest = [
@@ -181,7 +167,9 @@ class _Tools extends StatelessWidget {
           if (rest.isNotEmpty)
             FcIconButton(
               icon: FcIcon.more,
-              label: context.strings.more,
+              label: folded
+                  ? context.chatStrings.messageActions
+                  : context.strings.more,
               size: FcButtonSize.small,
               tint: tint,
               onPressed: null,

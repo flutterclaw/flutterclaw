@@ -48,7 +48,7 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
       ref.watch(thisPhoneProvider).channels.all.watch(context),
       request.channel,
     );
-    final preview = revealed(request.preview.trim());
+    final preview = words.revealed(request.preview.trim());
     return CardFrame(
       id: 'sender ${request.id}',
       symbol: isGroup ? FcIcon.agents : FcIcon.message,
@@ -60,9 +60,9 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
             (words.inboxSenderVia, channel),
             (
               isGroup ? words.inboxGroupId : words.inboxSenderId,
-              revealed(request.senderId),
+              words.revealed(request.senderId),
             ),
-            (words.inboxSenderCode, revealed(request.code)),
+            (words.inboxSenderCode, words.revealed(request.code)),
           ]),
         ),
         if (preview.isNotEmpty) _Wrote(preview),

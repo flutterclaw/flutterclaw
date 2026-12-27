@@ -452,6 +452,31 @@ ORDER BY $_order''',
   void setModelText(int id, String text) =>
       _db.run('UPDATE messages SET api_content = ? WHERE id = ?', [text, id]);
 
+  /// Remembers what is said in the recordings among the files of a message.
+  void setMedia(int id, List<MediaPart> media) => _db.run(
+    'UPDATE messages SET media = ? WHERE id = ?',
+    [_codec.encodeMedia(media), id],
+  );
+
+  /// Adds [words], which the author spoke, to what people see and find of a
+  /// message.
+  void addSpoken(int id, String words) => _db.transaction(() {
+    final row = _db.selectOne(
+      'SELECT session_id, content, display_text FROM messages WHERE id = ?',
+      [id],
+    );
+    if (row == null) return;
+    String joined(String text) =>
+        text.trim().isEmpty ? words : '$text\n\n$words';
+    final shown = row.strOrNull('display_text');
+    _db.run('UPDATE messages SET content = ?, display_text = ? WHERE id = ?', [
+      joined(row.str('content')),
+      shown == null ? null : joined(shown),
+      id,
+    ]);
+    _recount(row.str('session_id'));
+  });
+
   /// Stops sending the state of its provider with an answer.
   void forgetReplay(int id) =>
       _db.run('UPDATE messages SET replay = NULL WHERE id = ?', [id]);

@@ -102,6 +102,7 @@ final class LocalConfig implements ConfigService {
     'agent': {Catalog.agents},
     'approvals': {Catalog.agents, Catalog.tools},
     'web': {Catalog.tools},
+    'image_gen': {Catalog.tools},
     'mcp_servers': {Catalog.tools},
     'channels': {Catalog.channels},
     'cron': {Catalog.cron},

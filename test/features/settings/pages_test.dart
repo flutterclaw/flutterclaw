@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -232,6 +233,110 @@ void main() {
     expect(app.navigator.place.covers.last, const AddAccountCover('openai'));
   });
 
+  testWidgets('what could not be brought over gets another chance', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      const StorageSpot(),
+      arrange: (app) => app.thisPhone.storage.sizes = const StorageFacts(
+        chats: 0,
+        files: 0,
+        media: 0,
+        linux: 0,
+        trash: 0,
+        oldVersion: 4 << 20,
+        isOldVersionWaiting: true,
+      ),
+    );
+    await _tap(tester, 'Bring them over');
+    expect(find.textContaining('Make a backup first'), findsOneWidget);
+    await _tap(tester, 'Replace everything');
+    expect(app.thisPhone.calls, ['move in the old version']);
+    expect(find.text('They are here'), findsOneWidget);
+
+    await _tap(tester, 'Delete old data');
+    expect(find.textContaining('lost for good'), findsOneWidget);
+  });
+
+  group('a full phone', () {
+    testWidgets('is told in the settings, and looked at again', (tester) async {
+      final app = await _open(tester, const StorageSpot());
+      final storage = app.thisPhone.storage;
+      storage.data.value = const DataState(isFull: true);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('no space left'), findsOneWidget);
+      await _tap(tester, 'Look again');
+      expect(find.text('There is still no space.'), findsOneWidget);
+      storage.hasSpaceAgain = true;
+      await _tap(tester, 'Look again');
+      expect(find.textContaining('no space left'), findsNothing);
+      expect(find.textContaining('There is space again'), findsOneWidget);
+    });
+
+    testWidgets('leads from the settings to the storage', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      app.thisPhone.storage.data.value = const DataState(isFull: true);
+      await app.pump(tester, at: const Place(covers: [SettingsCover()]));
+      await _tap(tester, 'This phone is full');
+      expect((app.navigator.place.covers.single as SettingsCover).trail, const [
+        StorageSpot(),
+      ]);
+    });
+  });
+
+  group('damaged chats', () {
+    late File file;
+
+    setUp(() {
+      final folder = Directory.systemTemp.createTempSync('damaged_');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      file = File('${folder.path}/state.db.damaged')..writeAsStringSync('x');
+    });
+
+    DataState state() => DataState(
+      damagedCopy: DamagedCopy(path: file.path, at: DateTime(2026, 3, 18)),
+    );
+
+    testWidgets('are told once, with the way to their file', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester);
+      app.thisPhone.storage.data.value = state();
+      await tester.pumpAndSettle();
+      expect(find.text('Your chats could not be read'), findsOneWidget);
+      await _tap(tester, 'What to do');
+      expect(app.navigator.place.covers, const [
+        SettingsCover([StorageSpot()]),
+      ]);
+      app.navigator.place = const Place();
+      app.thisPhone.storage.data.value = DataState(
+        isFull: true,
+        damagedCopy: state().damagedCopy,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Your chats could not be read'), findsNothing);
+    });
+
+    testWidgets('can be given to somebody, and deleted', (tester) async {
+      final app = await _open(tester, const StorageSpot());
+      File('${file.path}-wal').writeAsStringSync('y');
+      app.services.preferences.text('damaged_told').value = file.path;
+      app.thisPhone.storage.data.value = state();
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Share');
+      expect(app.outside.calls, isEmpty);
+      await _tap(tester, 'Share');
+      expect(app.outside.calls, [
+        'share state.db.damaged, state.db.damaged-wal',
+      ]);
+      await _tap(tester, 'Delete the damaged file');
+      expect(app.thisPhone.calls, isEmpty);
+      await _tap(tester, 'Delete');
+      expect(app.thisPhone.calls, ['delete damaged copy']);
+      expect(find.text('Damaged chats'), findsNothing);
+    });
+  });
+
   group('a backup', () {
     testWidgets('is still being brought back when the page was left', (
       tester,
@@ -304,6 +409,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('gateway.port'), findsWidgets);
       expect(find.text('model.default'), findsNothing);
+    });
+
+    testWidgets('are in the language of the app', (tester) async {
+      await _open(
+        tester,
+        const AdvancedSpot(),
+        arrange: (app) => app.thisPhone.settings.say = const Phrases(
+          language: 'es',
+          translations: {'Skill hub': 'Tienda de habilidades'},
+        ),
+      );
+      await tester.enterText(find.byType(EditableText).first, 'habilidades');
+      await tester.pumpAndSettle();
+      expect(find.text('Tienda de habilidades'), findsOneWidget);
+      expect(find.text('Skill hub'), findsNothing);
+    });
+
+    testWidgets('about searching the web lead to its page', (tester) async {
+      final app = await _open(tester, const AdvancedSpot());
+      app.thisPhone.settings['web.search_backend'] = 'brave';
+      app.thisPhone.settings.all.value = const ConfigSnapshot(
+        values: {},
+        hash: '1',
+      );
+      await tester.enterText(find.byType(EditableText).first, 'search_backend');
+      await tester.pumpAndSettle();
+      expect(find.text('Brave'), findsOneWidget);
+      await _tap(tester, 'Web search');
+      expect((app.navigator.place.covers.single as SettingsCover).trail, const [
+        AdvancedSpot(),
+        WebSearchSpot(),
+      ]);
     });
 
     testWidgets('never asking needs a confirmation', (tester) async {

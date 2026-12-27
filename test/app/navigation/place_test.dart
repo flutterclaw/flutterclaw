@@ -54,6 +54,7 @@ void main() {
       ChannelSpot('telegram'),
       ServicesSpot(),
       ServiceSpot('github'),
+      WebSearchSpot(),
       LinuxSpot(),
       LendingSpot(),
       LendingToSpot('studio', 'main'),

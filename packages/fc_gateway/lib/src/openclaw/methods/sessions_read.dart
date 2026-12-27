@@ -355,15 +355,15 @@ final class _SessionReads {
   JsonMap open(MethodCall call) {
     final params = call.params;
     final target = _target(params);
-    _relay.transcripts.open(call.from, target);
+    final withApprovals =
+        params.flag('includeApprovals') && call.scopes.allows(Scope.approvals);
+    _relay.transcripts.open(call.from, target, withApprovals: withApprovals);
     final history = params.object('initialHistory');
     return {
       'subscribed': true,
       'key': target.key,
       'agentId': target.agentId,
-      if (params.flag('includeApprovals') &&
-          call.scopes.allows(Scope.approvals))
-        'approvalReplay': _approvals(target),
+      if (withApprovals) 'approvalReplay': _approvals(target),
       if (history != null)
         'initialHistory': {
           'ok': true,
@@ -392,7 +392,7 @@ final class _SessionReads {
 
   JsonMap leave(MethodCall call) {
     final target = _target(call.params);
-    _relay.transcripts.of(call.from).chats.remove(target.key);
+    _relay.transcripts.of(call.from).leave(target.key);
     return {'subscribed': false, 'key': target.key};
   }
 }

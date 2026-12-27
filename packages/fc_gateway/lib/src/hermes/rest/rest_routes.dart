@@ -3,6 +3,7 @@ import '../../context.dart';
 import '../../server/request.dart';
 import '../../server/route_table.dart';
 import 'config_routes.dart';
+import 'credential_routes.dart';
 import 'cron_routes.dart';
 import 'files_routes.dart';
 import 'fs_routes.dart';
@@ -37,6 +38,7 @@ void addHermesRestRoutes(
   addSystemRoutes(rest);
   addConfigRoutes(rest);
   addModelRoutes(rest);
+  addCredentialRoutes(rest);
   addProfileRoutes(rest);
   addCronRoutes(rest);
   addSkillRoutes(rest);

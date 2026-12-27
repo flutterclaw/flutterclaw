@@ -1,6 +1,12 @@
 import '../api/timeline.dart';
 
 extension ToolStepChange on ToolStep {
+  /// Whether the machine said how it ended. Otherwise its state only follows
+  /// from what came after it.
+  bool get isEndKnown =>
+      (state == StepState.done || state == StepState.failed) &&
+      (duration != null || output != null);
+
   /// The same use, of which [other] tells how it ended.
   ToolStep withResultOf(ToolStep other) => ToolStep(
     id: id,

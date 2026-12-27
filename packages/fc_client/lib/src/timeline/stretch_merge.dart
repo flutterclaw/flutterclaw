@@ -1,5 +1,6 @@
 import '../api/timeline.dart';
 import 'same_item.dart';
+import 'step_changes.dart';
 import 'stretch.dart';
 
 /// Gives [stored], which was read from the rows of the machine, what only the
@@ -175,10 +176,7 @@ void _mergeStep(Stretch into, Step stored, Step shown) {
 }
 
 ToolStep _tool(ToolStep stored, ToolStep shown) {
-  // Without a duration, its end was not seen.
-  final hadResult =
-      (shown.state == StepState.done || shown.state == StepState.failed) &&
-      (shown.duration != null || shown.output != null);
+  final hadResult = shown.isEndKnown;
   final hasMore = stored.isOutputCut && !shown.isOutputCut && hadResult;
   return ToolStep(
     id: stored.id,

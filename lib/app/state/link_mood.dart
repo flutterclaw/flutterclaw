@@ -74,8 +74,15 @@ final linkMoodProvider = Provider.autoDispose.family<Live<LinkMood>, String>((
     }
   }
 
+  final data = ref.watch(thisPhoneProvider).storage.data;
+  bool isFull() => data.value.isFull;
+
   void lookAtPhone(PhoneState state) {
     switch (state) {
+      // Whatever is asked would be refused.
+      case PhoneReady() when isFull():
+        stopWaiting();
+        mood.value = LinkMood.blocked;
       case PhoneReady():
         look(machine.link.value);
       case PhoneStarting():
@@ -95,6 +102,7 @@ final linkMoodProvider = Provider.autoDispose.family<Live<LinkMood>, String>((
     lookAtPhone(state.value);
     subscriptions
       ..add(state.changes.listen(lookAtPhone))
+      ..add(data.changes.listen((_) => lookAtPhone(state.value)))
       ..add(machine.link.changes.listen((_) => lookAtPhone(state.value)));
   } else {
     look(machine.link.value);

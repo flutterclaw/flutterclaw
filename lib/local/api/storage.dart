@@ -32,7 +32,12 @@ abstract interface class Storage {
   /// the stream ends.
   Stream<StorageProgress> bringBack(String path, {String? password});
 
-  /// Deletes what version 1 has left behind. Nothing uses it any more.
+  /// Replaces everything with the data of version 1, which could not be moved in
+  /// before. The agents start again with it before the stream ends. When it fails
+  /// again, nothing has changed.
+  Stream<StorageProgress> moveInOldVersion();
+
+  /// Deletes what version 1 has left behind.
   Future<void> deleteOldVersion();
 
   /// Deletes all agents, chats, keys and settings of this phone.
@@ -50,6 +55,7 @@ final class StorageFacts {
     required this.linux,
     required this.trash,
     this.oldVersion,
+    this.isOldVersionWaiting = false,
   });
 
   /// All in bytes.
@@ -61,6 +67,9 @@ final class StorageFacts {
 
   /// What version 1 has left behind, or null.
   final int? oldVersion;
+
+  /// It has not been moved in, see [Storage.moveInOldVersion].
+  final bool isOldVersionWaiting;
 
   int get total => chats + files + media + linux + trash + (oldVersion ?? 0);
 }

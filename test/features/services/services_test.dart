@@ -128,6 +128,38 @@ void main() {
     expect(find.text(words.servicesRefused), findsNothing);
   });
 
+  testWidgets('its tools are listed also when no agent may use it', (
+    tester,
+  ) async {
+    final app = _app();
+    final services = app.thisPhone.services;
+    services.all.value = [
+      McpServer(
+        name: 'notion',
+        url: Uri.https('mcp.notion.example', '/mcp'),
+        state: McpConnectionState.ready,
+        toolCount: 1,
+        agentIds: const {},
+      ),
+    ];
+    await app.pump(tester, at: _one('notion'), look: tall);
+    expect(find.text(words.servicesWhoNone), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('Search all pages.'), findsOneWidget);
+    // There is no key to take away.
+    expect(find.bySemanticsLabel(words.servicesKeyRemove), findsNothing);
+  });
+
+  testWidgets('its key is taken away after asking', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _one('notion'), look: tall);
+    await _tap(tester, find.bySemanticsLabel(words.servicesKeyRemove));
+    expect(app.thisPhone.calls, isEmpty);
+    await _tap(tester, find.text(words.appRemove));
+    expect(app.thisPhone.calls, ['remove credential notion']);
+    expect(find.text(words.servicesKeyNone), findsOneWidget);
+  });
+
   testWidgets('who may use it is chosen agent by agent', (tester) async {
     final app = _app();
     await app.pump(tester, at: _one('notion'), look: tall);

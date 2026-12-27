@@ -240,6 +240,15 @@ final class SamplePhone {
           createdAt: now.subtract(const Duration(minutes: 41)),
         ),
       ];
+    phone.services.tools['notion'] = const [
+      ToolDescriptor(
+        name: 'mcp_notion_search',
+        description: 'Search all pages.',
+        parameters: {'type': 'object'},
+        toolset: 'mcp-notion',
+        risk: ToolRisk.readPrivate,
+      ),
+    ];
     phone.services.all.value = [
       McpServer(
         name: 'notion',

@@ -99,7 +99,9 @@ final class FcChatStrings {
     this.checked = 'Done',
     this.unchecked = 'Not done',
     this.openLink = 'Open link',
+    this.linkLeadsTo = _linkLeadsTo,
     this.copyLink = 'Copy link',
+    this.loadImage = 'Load',
     this.missingImage = "This image can't be shown",
     this.formula = 'Formula',
     this.note = 'Note',
@@ -108,6 +110,8 @@ final class FcChatStrings {
     this.warning = 'Warning',
     this.caution = 'Caution',
   });
+
+  static String _linkLeadsTo(String place) => 'This link leads to $place';
 
   static String _replied(String agent) => '$agent replied';
 
@@ -303,7 +307,13 @@ final class FcChatStrings {
   final String checked;
   final String unchecked;
   final String openLink;
+
+  /// Asks when the words of a link name another place than it leads to.
+  final String Function(String place) linkLeadsTo;
   final String copyLink;
+
+  /// On a picture from the internet, which is not loaded without a tap.
+  final String loadImage;
   final String missingImage;
 
   /// What a screen reader says for a formula that has no spoken form.

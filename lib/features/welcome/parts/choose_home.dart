@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/state/transfer_run.dart';
 import '../../../words/words.dart';
 import 'balanced_text.dart';
 import 'stage.dart';
@@ -11,19 +12,27 @@ class ChooseHomeView extends StatelessWidget {
     required this.onPhone,
     required this.onComputer,
     required this.onLookAround,
+    required this.onBringBack,
     required this.onPrivacy,
     this.connecting,
+    this.restore = const TransferIdle(),
     super.key,
   });
 
   final VoidCallback onPhone;
   final VoidCallback onComputer;
   final VoidCallback onLookAround;
+
+  /// A backup of another phone, or of this one before it was erased.
+  final VoidCallback onBringBack;
   final VoidCallback onPrivacy;
 
   /// Name of the machine that was just connected and has not yet said which
   /// agents it has.
   final String? connecting;
+
+  /// How far the backup is.
+  final TransferState restore;
 
   @override
   Widget build(BuildContext context) {
@@ -101,8 +110,22 @@ class ChooseHomeView extends StatelessWidget {
               ),
             ),
           ),
+          Appearing(
+            index: 7,
+            child: Center(
+              child: FcButton(
+                label: switch (restore) {
+                  TransferRunning(:final done) =>
+                    words.settingsStorageRestoring(words.percent(done)),
+                  _ => words.settingsStorageBringBack,
+                },
+                kind: FcButtonKind.plain,
+                onPressed: restore is TransferRunning ? null : onBringBack,
+              ),
+            ),
+          ),
           const SizedBox(height: FcSpace.x2),
-          Appearing(index: 7, child: _Privacy(onTap: onPrivacy)),
+          Appearing(index: 8, child: _Privacy(onTap: onPrivacy)),
         ],
       ],
     );

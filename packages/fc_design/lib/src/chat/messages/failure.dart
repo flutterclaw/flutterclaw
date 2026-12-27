@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../controls/button.dart';
 import '../../controls/feedback/surfaces.dart';
+import '../../controls/overlays/menu.dart';
+import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
@@ -9,7 +11,9 @@ import '../../foundation/theme.dart';
 import '../cards/button_row.dart';
 import '../quiet.dart';
 import '../strings.dart';
+import '../work/foldable.dart';
 import '../work/seconds.dart';
+import 'copy.dart';
 
 /// The agent could not go on. Says what happened and what is safe, and offers the
 /// one thing that repairs it.
@@ -17,6 +21,8 @@ class FcFailure extends StatelessWidget {
   const FcFailure({
     required this.title,
     this.text,
+    this.detail,
+    this.id,
     this.icon = FcIcon.failed,
     this.tone = FcTone.danger,
     this.action,
@@ -32,6 +38,12 @@ class FcFailure extends StatelessWidget {
   /// "The key for Anthropic is no longer valid".
   final String title;
   final String? text;
+
+  /// The words of the machine, for those who want to look closer. Folded away.
+  final String? detail;
+
+  /// Remembers inside of a transcript whether [detail] is open.
+  final Object? id;
   final FcIcon icon;
 
   /// [FcTone.neutral] for something that repairs itself.
@@ -119,6 +131,7 @@ class FcFailure extends StatelessWidget {
                 ),
               ],
             ),
+            if (detail case final detail?) _Detail(detail, id: id),
             if (action != null || other != null)
               Padding(
                 padding: const EdgeInsets.only(top: FcSpace.x3),
@@ -145,6 +158,53 @@ class FcFailure extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail(this.text, {required this.id});
+
+  final String text;
+  final Object? id;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final words = context.chatStrings;
+    final quiet = fc.type.footnote.copyWith(color: fc.colors.textSecondary);
+    return Padding(
+      // Below the title, which begins after the symbol.
+      padding: EdgeInsetsDirectional.only(
+        start: symbolSize(context, 22) + FcSpace.x3,
+      ),
+      child: Foldable(
+        id: id,
+        header: (context, open, toggle) => Semantics(
+          container: true,
+          button: true,
+          expanded: open,
+          onTap: toggle,
+          child: MinTarget(
+            child: TappableSurface(
+              color: fc.colors.raised.withValues(alpha: 0),
+              radius: FcSpace.x2,
+              onTap: toggle,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(words.details, style: quiet),
+                  FoldArrow(open: open, size: 16),
+                ],
+              ),
+            ),
+          ),
+        ),
+        body: (context) => FcContextMenu(
+          actions: [copyAction(context, () => text)],
+          child: Text(text, style: quiet, maxLines: 30),
         ),
       ),
     );

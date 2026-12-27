@@ -64,9 +64,13 @@ class KeySteps extends ConsumerWidget {
           number: 2,
           title: words.accountsPasteKey,
           text: words.accountsPasteKeyText,
-          footer: companyOf(company.id).isAws
-              ? words.accountsKeyAws
-              : words.accountsKeyStays(company.name),
+          footer: [
+            if (companyOf(company.id).isAws)
+              words.accountsKeyAws
+            else
+              words.accountsKeyStays(company.name),
+            if (company.isConfigured) words.accountsReplaces(company.name),
+          ].join('\n'),
           children: [
             FcFieldRow(
               label: words.accountsKeyLabel,

@@ -133,6 +133,7 @@ class CannotStartActions extends StatelessWidget {
     required this.onRetry,
     required this.onOther,
     required this.onHelp,
+    this.onWithoutOld,
     super.key,
   });
 
@@ -140,6 +141,9 @@ class CannotStartActions extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onOther;
   final VoidCallback onHelp;
+
+  /// When only the data of version 1 is in the way.
+  final VoidCallback? onWithoutOld;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +159,12 @@ class CannotStartActions extends StatelessWidget {
           onPressed: onRetry,
         ),
         const SizedBox(height: FcSpace.x2),
+        if (onWithoutOld case final onWithoutOld?)
+          FcButton(
+            label: words.phoneWithoutOld,
+            kind: FcButtonKind.plain,
+            onPressed: isBusy ? null : onWithoutOld,
+          ),
         FcButton(
           label: words.welcomeBrokenOther,
           kind: FcButtonKind.plain,

@@ -9,6 +9,7 @@ import 'session_lists.dart';
 import 'session_mutate.dart';
 import 'session_open.dart';
 import 'session_reads.dart';
+import 'side_tasks.dart';
 import 'slash.dart';
 import 'subagents.dart';
 import 'turn_controls.dart';
@@ -31,4 +32,5 @@ void addSessionMethods(
   addAttachmentMethods(table);
   addSlashMethods(table);
   addSubagentMethods(table);
+  addSideTaskMethods(table);
 }

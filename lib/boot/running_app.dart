@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show File;
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
 import 'package:fc_native/fc_native.dart'
@@ -36,9 +37,7 @@ final class RunningApp {
   late final Preferences preferences = Preferences.read(
     _around.paths.preferences,
   );
-  late final AppNavigator navigator = createNavigator(
-    firstPlace(preferences, now: _around.now()),
-  );
+  late final AppNavigator navigator = createNavigator(_firstPlace());
 
   /// While it is open.
   AppCore? core;
@@ -68,9 +67,17 @@ final class RunningApp {
     }
   }
 
+  Place _firstPlace() => firstPlace(
+    preferences,
+    now: _around.now(),
+    isErasing: File(_around.paths.phone.erasing).existsSync(),
+  );
+
   void _openWindow() {
     if (_hasWindow || _isClosed) return;
     _hasWindow = true;
+    // The process may have started before the phone was unlocked.
+    if (preferences.readAgain()) navigator.place = _firstPlace();
     _show(
       AppWindow(
         opening: opening,
@@ -78,6 +85,8 @@ final class RunningApp {
         onRetry: () => unawaited(_open()),
       ),
     );
+    // What was in the way may be gone, now that somebody holds the phone.
+    if (opening.value is OpeningFailed) unawaited(_open());
     _greet();
   }
 
@@ -111,6 +120,8 @@ final class RunningApp {
       // Nobody else listens now, and a window has to say what is wrong.
       _windows = _around.native.system.events.listen(_hear);
       opening.value = const OpeningFailed();
+      // One that came in the meantime was told to parts that are closed now.
+      if (!_hasWindow && await _hasUi()) _openWindow();
     }
   }
 

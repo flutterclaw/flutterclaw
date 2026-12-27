@@ -56,6 +56,14 @@ final class FileReader {
     } on FileSystemException {
       return '$line It is no longer on this phone.';
     }
+    if (file.transcript case final said?) {
+      if (said.trim().isEmpty) return '$line Nobody speaks in it.';
+      if (file.isVoiceNote) {
+        return '$line It is a voice note. What the author says in it is part of '
+            'the message below.';
+      }
+      return _withText(line, file, said, false, tokens, isSpoken: true);
+    }
     if (isPdf(head)) {
       return '$line\n${fileContent(file, 'What its pages say belongs in here as well.')}';
     }
@@ -91,24 +99,30 @@ final class FileReader {
     MediaPart file,
     String source,
     bool isCut,
-    int tokens,
-  ) {
+    int tokens, {
+    bool isSpoken = false,
+  }) {
+    String howToRead(int line) => isSpoken ? '' : _howToRead(file, line);
+    final what = isSpoken ? 'What is said in it' : 'Its whole text';
     final text = source.replaceAll('\r\n', '\n').trimRight();
     if (text.trim().isEmpty) return '$line It has no text.';
     if (tokens < _minTokens) {
-      return '$line Its text is not shown here${_howToRead(file, 1)}.';
+      return '$line Its text is not shown here${howToRead(1)}.';
     }
     final shown = _headWithin(text, tokens);
     _tokensLeft -= estimateTokens(shown);
     if (shown.length == text.length && !isCut) {
-      return '$line Its whole text:\n${fileContent(file, shown)}';
+      return '$line $what:\n${fileContent(file, shown)}';
     }
     // `read_file` counts the same lines.
     final next = '\n'.allMatches(shown).length + 1;
     final endsWithLine =
         shown.length < text.length && text[shown.length] == '\n';
-    return '$line Its beginning; there is more'
-        '${_howToRead(file, endsWithLine ? next + 1 : next)}:\n'
+    final start = isSpoken
+        ? 'The beginning of what is said in it'
+        : 'Its beginning';
+    return '$line $start; there is more'
+        '${howToRead(endsWithLine ? next + 1 : next)}:\n'
         '${fileContent(file, shown)}';
   }
 

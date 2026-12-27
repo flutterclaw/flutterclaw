@@ -229,7 +229,7 @@ final class StepWriter extends TextWriter {
     );
   });
 
-  /// Returns what the result says, or null when the tool had ended before.
+  /// Returns what the result says, or null when that was known.
   ToolResultFacts? toolDone(ToolCompleteEvent event, {DateTime? at}) {
     if (_useOf(event.callId) == null) {
       final (:name, :arguments) = unwrapCall(event.name, event.arguments);
@@ -246,7 +246,7 @@ final class StepWriter extends TextWriter {
       );
     }
     final use = _useOf(event.callId)!;
-    if (use.state != StepState.running) return null;
+    if (use.isEndKnown) return null;
     final tool = event.name == 'tool_call' ? use.tool : event.name;
     var facts = readToolResult(
       tool,
@@ -273,17 +273,6 @@ final class StepWriter extends TextWriter {
       diff: event.inlineDiff == null ? null : withoutColors(event.inlineDiff!),
     );
     return facts;
-  }
-
-  /// The machine was started again, and says what became of a call that was cut
-  /// off. Returns whether that was not known.
-  bool toolSettled(ToolCompleteEvent event) {
-    final (at, index) = stretch.calls[event.callId]!;
-    final use = at.uses[index] as ToolStep;
-    if (use.state != StepState.skipped) return false;
-    at.uses[index] = use.copyWith(state: StepState.running);
-    toolDone(event);
-    return true;
   }
 
   bool helperChanged(SubagentEvent event) =>

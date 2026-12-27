@@ -209,12 +209,16 @@ final class StoreCodec {
     'sha256': part.blob.sha256,
     'bytes': part.blob.bytes,
     'name': part.name,
+    'voice': part.isVoiceNote ? true : null,
+    'transcript': part.transcript,
   });
 
   MediaPart mediaFromJson(JsonMap json) => MediaPart(
     mimeType: json.requireStr('mime'),
     name: json.str('name'),
     blob: _blob(json),
+    isVoiceNote: json.flag('voice'),
+    transcript: json.str('transcript'),
   );
 
   String? encodeMedia(List<MediaPart> media) => media.isEmpty
@@ -234,6 +238,8 @@ final class StoreCodec {
     'mime': attachment.mimeType,
     'sha256': attachment.blob.sha256,
     'bytes': attachment.blob.bytes,
+    if (attachment.isVoiceNote) 'voice': true,
+    'transcript': ?attachment.transcript,
   };
 
   Attachment attachmentFromJson(JsonMap json) => Attachment(
@@ -241,6 +247,8 @@ final class StoreCodec {
     name: json.requireStr('name'),
     mimeType: json.requireStr('mime'),
     blob: _blob(json),
+    isVoiceNote: json.flag('voice'),
+    transcript: json.str('transcript'),
   );
 
   JsonMap submissionToJson(PromptSubmission prompt) => withoutNulls({

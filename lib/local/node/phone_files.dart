@@ -35,6 +35,16 @@ final class PhoneFiles {
   /// The database, copied for a backup.
   String get snapshot => '$home.snapshot';
 
+  /// Exists when the user has begun without the data of version 1, because it
+  /// could not be moved in.
+  String get withoutOld => '$home.without-version-1';
+
+  /// Where the data of version 1 is put together, for [home] and for [incoming].
+  /// Something is left there only when the app ended meanwhile.
+  List<String> get unfinishedMoves => [
+    for (final target in [home, incoming]) '$target.from-version-1',
+  ];
+
   /// Names of the secrets, without the secrets.
   String get secretNames => '$home.secret-names.json';
 }

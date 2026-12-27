@@ -9,6 +9,7 @@ import '../../app/services/linux_home.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import '../services/web_search_words.dart';
 import 'parts/background_row.dart';
 import 'parts/phone_state.dart';
 
@@ -131,6 +132,7 @@ class _ForAgents extends ConsumerWidget {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
     final services = phone.services.all.watch(context).length;
+    final search = phone.webSearch.state.watch(context).answering;
     final linux = ref.watch(linuxProvider).state.watch(context);
     return FcSection(
       header: words.phoneForAgents,
@@ -152,6 +154,17 @@ class _ForAgents extends ConsumerWidget {
               : words.phoneServicesOn(services),
           selected: context.showsBeside(const ServicesSpot()),
           onTap: () => context.open(const ServicesSpot()),
+        ),
+        FcRow(
+          icon: FcIcon.search,
+          iconTone: FcTone.neutral,
+          title: words.servicesSearch,
+          subtitle: search == null
+              ? words.phoneSearchCannot
+              : words.servicesSearchNow(words.searchService(search)),
+          subtitleTone: search == null ? FcTone.danger : null,
+          selected: context.showsBeside(const WebSearchSpot()),
+          onTap: () => context.open(const WebSearchSpot()),
         ),
         // iOS lets no app run programs of its own.
         if (ref.watch(factsProvider).isAndroid)

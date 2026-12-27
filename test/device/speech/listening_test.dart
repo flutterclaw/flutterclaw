@@ -114,15 +114,16 @@ void main() {
       expect(await listening.done, 'Yes');
     });
 
-    test('a missing network is told to whoever tries again', () async {
+    test('a missing network is told with the end', () async {
       final listening = await speech.listen(
         endsAfterPause: const Duration(seconds: 1),
       );
       await timers.elapse(const Duration(seconds: 1));
       recognizer.listener!.onEnd(StretchFault.offline);
       expect(await listening.done, '');
+      expect(listening.obstacle, SpeechObstacle.offline);
       await pumpEventQueue();
-      await expectLater(speech.listen(), unavailable(SpeechObstacle.offline));
+      // It may be back at once.
       await (await speech.listen()).cancel();
     });
 

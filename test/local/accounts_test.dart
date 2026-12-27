@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_llm/fc_llm.dart';
-import 'package:fc_llm/testing.dart' show FakeLlm;
+import 'package:fc_llm/testing.dart' show FakeLlm, WithoutMedia;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -11,7 +11,7 @@ import 'support.dart';
 
 /// Signs in with a code that the user types in the browser. The user never does
 /// it for the second one.
-final class _SigningModel implements LlmBackend {
+final class _SigningModel with WithoutMedia implements LlmBackend {
   final FakeLlm _base = FakeLlm();
   int _signIns = 0;
   final Map<String, Completer<Credential>> _waiting = {};
@@ -187,6 +187,31 @@ void main() {
     expect(
       File('${test.root.path}/keychain').readAsStringSync(),
       isNot(contains('sk-right')),
+    );
+  });
+
+  test('a new key replaces the old one, a reserve joins it', () async {
+    final test = await TestPhone.start();
+    final accounts = test.now.accounts;
+    String keychain() => File('${test.root.path}/keychain').readAsStringSync();
+    await accounts.connect('fake', key: 'sk-leaked-0123456789');
+    await accounts.connect('fake', key: 'sk-new-0123456789abcd');
+    expect(accounts.all.value.single.keys.single.keyEnd, 'abcd');
+    expect(keychain(), isNot(contains('sk-leaked')));
+
+    await accounts.connect(
+      'fake',
+      key: 'sk-other-0123456789efgh',
+      reserve: true,
+    );
+    final keys = accounts.all.value.single.keys;
+    expect(keys.map((key) => key.keyEnd), ['abcd', 'efgh']);
+    await accounts.removeKey('fake', keys.first.id);
+    expect(accounts.all.value.single.keyEnd, 'efgh');
+    expect(keychain(), isNot(contains('sk-new')));
+    await expectLater(
+      accounts.removeKey('fake', keys.last.id),
+      throwsA(isA<Trouble>()),
     );
   });
 
@@ -381,6 +406,45 @@ void main() {
         accounts.all.value.firstWhere((a) => a.id == 'mine').isConfigured,
         isTrue,
       );
+    });
+
+    test('gets its new key only when that one works', () async {
+      final test = await TestPhone.start(llm: null);
+      final accounts = test.now.accounts;
+      final (address, _) = await _serve('/v1/models', key: 'sk-');
+      final view = await accounts.connectOwn(
+        name: 'Mine',
+        address: address,
+        key: 'sk-old-0123456789',
+      );
+      Future<List<String?>> ends() async => [
+        for (final key
+            in accounts.all.value.firstWhere((a) => a.id == view.id).keys)
+          key.keyEnd,
+      ];
+      // The key is fine there, but nothing has a list of models.
+      final (nothing, _) = await _serve('/elsewhere');
+      await expectLater(
+        accounts.connectOwn(
+          id: view.id,
+          name: 'Mine',
+          address: nothing,
+          key: 'sk-new-01234567abcd',
+        ),
+        throwsTrouble(TroubleKind.notFound),
+      );
+      expect(await ends(), ['6789']);
+      final secrets = File('${test.root.path}/keychain');
+      expect(secrets.readAsStringSync(), isNot(contains('sk-new')));
+
+      await accounts.connectOwn(
+        id: view.id,
+        name: 'Mine',
+        address: address,
+        key: 'sk-new-01234567abcd',
+      );
+      expect(await ends(), ['abcd']);
+      expect(secrets.readAsStringSync(), isNot(contains('sk-old')));
     });
 
     test('that has no models is not kept', () async {

@@ -22,6 +22,20 @@ void main() {
     app = TestApp(others: [mac]);
   });
 
+  testWidgets('a full phone answers nobody until there is space', (
+    tester,
+  ) async {
+    follow(tester, 'phone');
+    final data = app.thisPhone.storage.data;
+    expect(mood.value, LinkMood.fine);
+    data.value = const DataState(isFull: true);
+    await tester.pump();
+    expect(mood.value, LinkMood.blocked);
+    data.value = const DataState();
+    await tester.pump();
+    expect(mood.value, LinkMood.fine);
+  });
+
   testWidgets('a short interruption is not mentioned', (tester) async {
     follow(tester, 'mac');
     expect(mood.value, LinkMood.fine);

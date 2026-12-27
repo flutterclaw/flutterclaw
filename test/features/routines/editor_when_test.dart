@@ -59,8 +59,8 @@ void main() {
     final app = await editor(tester);
     await repeat(tester, 'Every month');
     await tapOn(tester, rowNamed('Days of the month'));
-    await tapOn(tester, find.widgetWithText(FcChip, '15'));
-    await tapOn(tester, find.widgetWithText(FcChip, '31'));
+    await tapOn(tester, dayNamed('15'));
+    await tapOn(tester, dayNamed('31'));
     await tester.tapAt(const Offset(200, 20));
     await tester.pumpAndSettle();
     expect(find.text('1, 15 and 31'), findsOneWidget);
@@ -72,11 +72,32 @@ void main() {
     expect(expressionOf(app), '0 9 1,15,31 * *');
   });
 
+  testWidgets('days keep their places, and months can be left out', (
+    tester,
+  ) async {
+    final app = await editor(tester);
+    await repeat(tester, 'Every month');
+    await tapOn(tester, rowNamed('Days of the month'));
+    final before = tester.getCenter(dayNamed('31'));
+    await tapOn(tester, dayNamed('2'));
+    expect(tester.getCenter(dayNamed('31')), before);
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    await tapOn(tester, rowNamed('Months'));
+    for (final month in ['February', 'August']) {
+      await tapOn(tester, find.widgetWithText(FcCheckRow, month));
+    }
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    await tapOn(tester, buttonNamed('Add'));
+    expect(expressionOf(app), '0 9 1,2 1,3-7,9-12 *');
+  });
+
   testWidgets('no day of the month is a problem that is said', (tester) async {
     final app = await editor(tester);
     await repeat(tester, 'Every month');
     await tapOn(tester, rowNamed('Days of the month'));
-    await tapOn(tester, find.widgetWithText(FcChip, '1'));
+    await tapOn(tester, dayNamed('1'));
     await tester.tapAt(const Offset(200, 20));
     await tester.pumpAndSettle();
     expect(find.text('Choose at least one day.'), findsOneWidget);

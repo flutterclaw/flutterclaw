@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/speech.dart' show SpeechObstacle;
 
 import 'support.dart';
 
@@ -153,6 +154,18 @@ void main() {
       await listening.finish();
       await tester.pumpAndSettle();
       expect(tester.written, 'Buy milk');
+    });
+
+    testWidgets('says why it ended by itself, and keeps the words', (
+      tester,
+    ) async {
+      await app.pump(tester, at: chatAt(chat.ref));
+      final listening = await dictate(tester);
+      listening.fail(SpeechObstacle.offline);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Dictation needs the internet.'), findsOneWidget);
+      expect(tester.written, 'Buy milk');
+      await tester.pumpAndSettle(const Duration(seconds: 1));
     });
 
     testWidgets('ends when the user looks at something else', (tester) async {

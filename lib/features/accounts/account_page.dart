@@ -13,6 +13,7 @@ import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'account_facts.dart';
+import 'account_keys.dart';
 import 'account_models.dart';
 import 'account_problem.dart';
 import 'check_now.dart';
@@ -193,6 +194,8 @@ class _AccountState extends ConsumerState<_Account> with Acting {
             child: AccountProblem(account: account, health: health),
           ),
         SliverToBoxAdapter(child: CheckNow(account: account)),
+        if (account.keys.any((key) => !key.isSignedIn))
+          SliverToBoxAdapter(child: AccountKeys(account: account)),
         SliverToBoxAdapter(
           child: FcSection(
             footer: account.isCustom ? '${account.baseUrl}' : null,

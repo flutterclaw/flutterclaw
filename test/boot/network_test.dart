@@ -139,6 +139,7 @@ void main() {
       phone.connections.status.value = const GatewayStatus();
       final modes = <Availability>[];
       final texts = <String>[];
+      var stopped = 0;
       final words = lookupWords(const Locale('en'));
       final reachability = Reachability(
         phone,
@@ -147,6 +148,7 @@ void main() {
         language: LiveValue(null),
         setAvailability: modes.add,
         setText: texts.add,
+        onStopped: () => stopped++,
       )..start();
       addTearDown(reachability.close);
       // Whatever the system has started is left alone until that is known.
@@ -171,6 +173,39 @@ void main() {
       ];
       expect(connected, isNotEmpty);
       expect(connected.every(texts.last.contains), isTrue);
+
+      // They are gone for good, so nothing says that they are there.
+      expect(stopped, 0);
+      phone.state.value = const PhoneStarting();
+      phone.state.value = const PhoneBroken('It has ended.');
+      phone.connections.online.value = const {};
+      await pumpEventQueue();
+      expect(modes.last, Availability.whenOpen);
+      expect(stopped, 1);
+      phone.state.value = const PhoneReady();
+      await pumpEventQueue();
+      expect(modes.last, Availability.always);
     });
+
+    for (final (isAndroid, times) in [(true, 1), (false, 0)]) {
+      test('agents that never started are told on '
+          '${isAndroid ? 'Android' : 'iOS: no'}', () async {
+        final phone = FakeThisPhone(state: const PhoneStarting());
+        var stopped = 0;
+        final reachability = Reachability(
+          phone,
+          isAndroid: isAndroid,
+          words: () => lookupWords(const Locale('en')),
+          language: LiveValue(null),
+          setAvailability: (_) {},
+          setText: (_) {},
+          onStopped: () => stopped++,
+        )..start();
+        addTearDown(reachability.close);
+        phone.state.value = const PhoneBroken('The phone is locked.');
+        await pumpEventQueue();
+        expect(stopped, times);
+      });
+    }
   });
 }

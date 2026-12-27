@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -203,7 +202,7 @@ class _ConnectionViewState extends ConsumerState<_ConnectionView>
             footer: client.app == null ? null : words.phoneFactsNote,
             children: [
               if (client.app case final app?)
-                FcRow(title: words.phoneFactApp, value: revealed(app)),
+                FcRow(title: words.phoneFactApp, value: words.revealed(app)),
               if (client.address case final address?)
                 FcRow(title: words.phoneFactAddress, value: address),
               FcRow(

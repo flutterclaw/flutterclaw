@@ -268,6 +268,20 @@
   "settingsStorageOldNote": "Nothing uses it any more. Keep it only if you may go back to the old version.",
   "settingsStorageOldDelete": "Delete old data",
   "settingsStorageOldTitle": "Delete the data of version 1?",
+  "settingsStorageOldWaiting": "Your agents and chats from version 1 are still on this phone, but could not be brought over.",
+  "settingsStorageOldMove": "Bring them over",
+  "settingsStorageOldMoving": "Bringing them over · {percent}",
+  "@settingsStorageOldMoving": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageOldMoved": "They are here",
+  "settingsStorageOldMoveTitle": "Bring over the data of version 1?",
+  "settingsStorageOldMoveText": "It replaces the agents, chats, keys and settings that are here now. Make a backup first if you want to keep those.",
+  "settingsStorageOldLoseText": "Your agents and chats from version 1 have not been brought over. They are lost for good after this.",
   "settingsStorageOldText": "{size} is freed. The old version of the app can’t read your data after this.",
   "@settingsStorageOldText": {
     "description": "size such as 42 MB",
@@ -277,6 +291,15 @@
       }
     }
   },
+  "settingsStorageDamaged": "Damaged chats",
+  "settingsStorageDamagedText": "The file with your chats and routines could not be read, so the agents began with an empty one. If you have a backup, bring it back. Otherwise, somebody who knows databases may get chats out of this file. Delete it when you don’t need it any more.",
+  "settingsStorageDamagedFile": "File that was set aside",
+  "settingsStorageDamagedShareTitle": "Share the damaged file?",
+  "settingsStorageDamagedShareText": "It holds your chats, and everybody who gets it can read them. Give it only to somebody you trust.",
+  "settingsStorageDamagedDelete": "Delete the damaged file",
+  "settingsStorageDamagedDeleteTitle": "Delete the damaged file?",
+  "settingsStorageDamagedDeleteText": "The chats in it can’t be brought back after this.",
+  "settingsFullTitle": "This phone is full",
   "settingsStoragePassword": "Password (optional)",
   "settingsStorageRepeatPassword": "Repeat password",
   "settingsStoragePasswordMismatch": "The two don’t match.",
@@ -549,9 +572,7 @@
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
-  "settingsSetSearch": "Web search",
-  "settingsSetSearchText": "Where agents search the web.",
-  "settingsSetSearchOwn": "Your own server. Enter its address as well",
+  "settingsSetSearchText": "Who finds things on the web for your agents.",
   "settingsSetSearxng": "Address of SearXNG",
   "settingsSetSearxngText": "A search server of your own."
 }

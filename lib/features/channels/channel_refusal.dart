@@ -1,82 +1,124 @@
 import '../../app/parts/said.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'channel_words.dart';
 
-/// What usually keeps a messenger from being connected. Everything else is said
-/// with the details alone.
-enum RefusalKind {
-  telegramToken,
-  telegramWebhook,
-  telegramElsewhere,
-  discordToken,
-  discordIntent,
-  slackToken,
-  slackScopes,
-  slackSocket,
-  signalNumber,
-  signalSignIn,
-  signalAddress,
-  other,
+/// The one thing that helps against what is wrong with a messenger.
+enum ChannelRemedy {
+  /// It may work the next time.
+  retry,
+
+  /// Something in its form here has to be another.
+  change,
+
+  /// Somebody else has to answer.
+  chooseAgent,
+
+  /// Something has to be done on a page of the messenger, see [faultPage].
+  openPage,
 }
 
-/// Recognizes [detail], which is a sentence in English without a code.
-RefusalKind refusalOf(String channelId, String? detail) {
-  final text = detail ?? '';
-  return switch (channelId) {
-    'telegram' when text.contains('rejected the bot token') =>
-      RefusalKind.telegramToken,
-    'telegram' when text.contains('webhook is set') =>
-      RefusalKind.telegramWebhook,
-    'telegram' when text.contains('Another program') =>
-      RefusalKind.telegramElsewhere,
-    'discord' when text.contains('Message Content Intent') =>
-      RefusalKind.discordIntent,
-    'discord' when text.contains('rejected the bot token') =>
-      RefusalKind.discordToken,
-    'slack' when text.contains('rejected a token') => RefusalKind.slackToken,
-    'slack'
-        when text.contains('lacks the scopes') ||
-            text.contains('lacks a permission') =>
-      RefusalKind.slackScopes,
-    'slack' when text.contains('Socket Mode is off') => RefusalKind.slackSocket,
-    'signal' when text.contains('has no account for this number') =>
-      RefusalKind.signalNumber,
-    'signal' when text.contains('Check the proxy sign-in') =>
-      RefusalKind.signalSignIn,
-    'signal' when text.contains('no signal-cli-rest-api at this address') =>
-      RefusalKind.signalAddress,
-    _ => RefusalKind.other,
-  };
-}
+ChannelRemedy remedyFor(ChannelFault fault) => switch (fault) {
+  ChannelFault.incomplete ||
+  ChannelFault.malformed ||
+  ChannelFault.tokenRejected ||
+  ChannelFault.webhookSet ||
+  ChannelFault.accountMissing ||
+  ChannelFault.addressWrong ||
+  ChannelFault.signInRefused => ChannelRemedy.change,
+  ChannelFault.messageContentIntent ||
+  ChannelFault.scopesMissing ||
+  ChannelFault.socketModeOff => ChannelRemedy.openPage,
+  ChannelFault.agentMissing => ChannelRemedy.chooseAgent,
+  ChannelFault.usedElsewhere ||
+  ChannelFault.tooManyServers ||
+  ChannelFault.appOutdated ||
+  ChannelFault.refused ||
+  ChannelFault.phoneLocked ||
+  ChannelFault.notSaved ||
+  ChannelFault.unreachable ||
+  ChannelFault.noAnswer ||
+  ChannelFault.rateLimited ||
+  ChannelFault.other => ChannelRemedy.retry,
+};
+
+/// Where the messenger [channelId] has the setting that [fault] is about.
+Uri? faultPage(String channelId, ChannelFault fault, List<String> details) =>
+    remedyFor(fault) != ChannelRemedy.openPage
+    ? null
+    : switch (channelId) {
+        // Of this very bot, when it is known.
+        'discord' => switch (Uri.tryParse(details.firstOrNull ?? '')) {
+          final page? when page.scheme == 'https' => page,
+          _ => Uri.https('discord.com', '/developers/applications'),
+        },
+        'slack' => Uri.https('api.slack.com', '/apps'),
+        _ => null,
+      };
 
 extension ChannelRefusals on Words {
-  /// What is wrong and what helps. Null when only the details are known.
-  String? channelRefusal(RefusalKind kind) => switch (kind) {
-    RefusalKind.telegramToken => channelsRefusedTelegramToken,
-    RefusalKind.telegramWebhook => channelsRefusedWebhook,
-    RefusalKind.telegramElsewhere => channelsRefusedElsewhere,
-    RefusalKind.discordToken => channelsRefusedDiscordToken,
-    RefusalKind.discordIntent => channelsRefusedIntent,
-    RefusalKind.slackToken => channelsRefusedSlackToken,
-    RefusalKind.slackScopes => channelsRefusedScopes,
-    RefusalKind.slackSocket => channelsRefusedSocket,
-    RefusalKind.signalNumber => channelsRefusedNumber,
-    RefusalKind.signalSignIn => channelsRefusedSignIn,
-    RefusalKind.signalAddress => channelsRefusedAddress,
-    RefusalKind.other => null,
-  };
+  /// What is wrong and what helps. Null for [ChannelFault.other], of which only
+  /// a technical sentence is known.
+  String? channelFault(
+    ChannelView channel,
+    ChannelFault fault,
+    List<String> details,
+  ) {
+    final name = channel.name;
+    final id = channel.id;
+    final about = details.firstOrNull;
+    return switch (fault) {
+      ChannelFault.incomplete =>
+        about == null
+            ? channelsFaultEmpty(name)
+            : channelsFaultIncomplete(channelField(id, about) ?? about),
+      ChannelFault.malformed => switch ((id, about)) {
+        ('telegram', 'token') => channelsNotTelegramToken,
+        ('slack', 'bot_token') => channelsNotBotToken,
+        ('slack', 'app_token') => channelsNotAppToken,
+        ('signal', 'url') => channelsNotAddress,
+        ('signal', 'number') => channelsNotNumber,
+        (_, final key?) => channelsFaultMalformed(channelField(id, key) ?? key),
+        (_, null) => channelsNotTaken(name),
+      },
+      ChannelFault.tokenRejected => switch (id) {
+        'telegram' => channelsRefusedTelegramToken,
+        'discord' => channelsRefusedDiscordToken,
+        'slack' => channelsRefusedSlackToken,
+        _ => channelsFaultToken(name),
+      },
+      ChannelFault.webhookSet => channelsRefusedWebhook,
+      ChannelFault.usedElsewhere => channelsRefusedElsewhere,
+      ChannelFault.messageContentIntent => channelsRefusedIntent,
+      ChannelFault.scopesMissing =>
+        details.isEmpty
+            ? channelsRefusedScopes
+            : channelsFaultScopes(details.join(', ')),
+      ChannelFault.socketModeOff => channelsRefusedSocket,
+      ChannelFault.accountMissing => channelsRefusedNumber,
+      ChannelFault.addressWrong => channelsRefusedAddress,
+      ChannelFault.signInRefused => channelsRefusedSignIn,
+      ChannelFault.tooManyServers => channelsFaultServers,
+      ChannelFault.appOutdated => channelsFaultOutdated(name),
+      ChannelFault.refused => channelsFaultRefused(name),
+      ChannelFault.phoneLocked => channelsFaultLocked(name),
+      ChannelFault.notSaved => channelsFaultNotSaved,
+      ChannelFault.agentMissing => channelsFaultAgent(name),
+      ChannelFault.unreachable when id == 'signal' => channelsFaultServerOff,
+      ChannelFault.unreachable => channelsCantReach(name),
+      ChannelFault.noAnswer => channelsFaultNoAnswer(name),
+      ChannelFault.rateLimited => channelsBusy(name),
+      ChannelFault.other => null,
+    };
+  }
 
-  /// What is wrong with a messenger, from [detail].
-  String? channelDetail(
-    String channelId,
-    String? detail, {
-    Iterable<String> secrets = const [],
-  }) =>
-      channelRefusal(refusalOf(channelId, detail)) ??
-      switch (said(detail, secrets: secrets)) {
-        final details? => channelsDetails(details),
-        null => null,
-      };
+  /// What is wrong with [channel], which needs attention.
+  String channelAttention(ChannelView channel) {
+    final fault = channel.fault ?? ChannelFault.other;
+    final text = channelFault(channel, fault, channel.faultDetails);
+    return _withQuote(text, fault, channel.detail) ??
+        channelsFaultOther(channel.name);
+  }
 
   /// Why connecting did not work. [secrets] are what was typed.
   String channelTrouble(
@@ -84,21 +126,33 @@ extension ChannelRefusals on Words {
     ChannelView channel, {
     Iterable<String> secrets = const [],
   }) {
-    final detail = channelDetail(channel.id, trouble.detail, secrets: secrets);
-    final reason = switch (trouble.kind) {
-      TroubleKind.rejected || TroubleKind.refusedByMachine => null,
-      TroubleKind.notReady ||
-      TroubleKind.unreachable ||
-      TroubleKind.refused ||
-      TroubleKind.unknownHost ||
-      TroubleKind.timeout => channelsCantReach(channel.name),
-      TroubleKind.busy => channelsBusy(channel.name),
-      _ => this.trouble(trouble),
-    };
-    return switch ((reason, detail)) {
-      (final reason?, _) => reason,
-      (null, final detail?) => detail,
-      (null, null) => channelsNotTaken(channel.name),
-    };
+    final fault = trouble.channelFault ?? ChannelFault.other;
+    final reason =
+        channelFault(channel, fault, trouble.reasonDetails) ??
+        switch (trouble.kind) {
+          TroubleKind.rejected || TroubleKind.refusedByMachine => null,
+          TroubleKind.notReady ||
+          TroubleKind.unreachable ||
+          TroubleKind.refused ||
+          TroubleKind.unknownHost ||
+          TroubleKind.timeout => channelsCantReach(channel.name),
+          TroubleKind.busy => channelsBusy(channel.name),
+          _ => this.trouble(trouble),
+        };
+    return _withQuote(reason, fault, trouble.detail, secrets: secrets) ??
+        channelsNotTaken(channel.name);
+  }
+
+  /// Adds what the messenger said where [text] alone does not say what is wrong.
+  String? _withQuote(
+    String? text,
+    ChannelFault fault,
+    String? detail, {
+    Iterable<String> secrets = const [],
+  }) {
+    if (text != null && fault != ChannelFault.refused) return text;
+    final quote = said(detail, secrets: secrets);
+    if (quote == null) return text;
+    return [?text, channelsDetails(quote)].join('\n');
   }
 }

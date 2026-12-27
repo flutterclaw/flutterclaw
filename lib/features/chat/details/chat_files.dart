@@ -9,9 +9,12 @@ import '../views/file_viewer.dart';
 
 /// Pictures and files that were sent or made in a chat, the newest first.
 class ChatFiles extends ConsumerStatefulWidget {
-  const ChatFiles({required this.timeline, super.key});
+  const ChatFiles({required this.timeline, required this.onLink, super.key});
 
   final Timeline timeline;
+
+  /// Follows a link in one of the files.
+  final ValueChanged<Uri> onLink;
 
   @override
   ConsumerState<ChatFiles> createState() => _ChatFilesState();
@@ -41,6 +44,7 @@ List<ChatFile> filesOf(Timeline timeline) {
 
 class _ChatFilesState extends ConsumerState<ChatFiles> {
   static const _few = 4;
+  static const double _side = 32;
 
   var _showsAll = false;
 
@@ -71,11 +75,15 @@ class _ChatFilesState extends ConsumerState<ChatFiles> {
     );
   }
 
+  /// Enough for a picture that is twice as wide as it is high.
+  static int _sharp(BuildContext context) =>
+      (2 * _side * MediaQuery.devicePixelRatioOf(context)).ceil();
+
   Widget _row(Words words, ChatFile file, List<ChatFile> all) {
     final look = attachmentOf(words, file);
     final image = look.image;
     return FcRow(
-      title: file.name,
+      title: look.name,
       subtitle: look.detail,
       icon: image == null ? look.kind.icon : null,
       leading: image == null
@@ -85,9 +93,14 @@ class _ChatFilesState extends ConsumerState<ChatFiles> {
                 shape: context.fc.shape.rounded(FcSpace.x2),
               ),
               child: SizedBox.square(
-                dimension: 32,
+                dimension: _side,
                 child: Image(
-                  image: image,
+                  image: ResizeImage(
+                    image,
+                    width: _sharp(context),
+                    height: _sharp(context),
+                    policy: ResizeImagePolicy.fit,
+                  ),
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => ColoredBox(
                     color: context.colors.fill,
@@ -104,7 +117,8 @@ class _ChatFilesState extends ConsumerState<ChatFiles> {
             ),
       disclosure: false,
       menu: fileActions(context, ref, file),
-      onTap: () => openFile(context, ref, file, among: all),
+      onTap: () =>
+          openFile(context, ref, file, among: all, onLink: widget.onLink),
     );
   }
 }

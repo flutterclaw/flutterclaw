@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_daemon/fc_daemon.dart' show LocalNode;
+// The limit of the database is nobody's business but that of a test.
+// ignore: implementation_imports
+import 'package:fc_runtime/src/local_runtime.dart' show kernelOf;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/node/storage/tar.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -45,6 +49,25 @@ Future<int> _chats(TestPhone test) => test.now.there(
 
 Directory _beside(TestPhone test, String suffix) =>
     Directory('${test.files.home}.$suffix');
+
+void _leavingNoSpace(LocalNode node) {
+  // SQLite never lets the limit fall below what is in use.
+  kernelOf(node.runtime).store.execute('PRAGMA max_page_count = 1');
+  // Small ones as well, or something small would find a gap and make the phone
+  // look as if it had space again.
+  for (final size in const [200000, 2000, 200, 1]) {
+    for (var i = 0; i < 1000; i++) {
+      try {
+        node.runtime.storage.write('large $size $i', 'x' * size);
+      } on Exception {
+        break;
+      }
+    }
+  }
+}
+
+void _leavingSpace(LocalNode node) =>
+    kernelOf(node.runtime).store.execute('PRAGMA max_page_count = 100000');
 
 void main() {
   test('tells what takes space, and what was used', () async {
@@ -272,6 +295,66 @@ void main() {
         FileSystemEntityType.notFound,
       );
     });
+  });
+
+  test('a backup of an earlier version, with a log beside the database, is '
+      'brought back', () async {
+    final test = await _usedPhone();
+    final home = test.files.home;
+    // What was stored last is only in the log while the database is open.
+    expect(File('$home/state.db-wal').lengthSync(), greaterThan(0));
+    final path = '${test.root.path}/earlier.tar.gz';
+    final tar = await writeTar([
+      TarSource.bytes(
+        'backup.json',
+        utf8.encode('{"format": 1, "app": "2.0.0"}'),
+      ),
+      for (final name in ['state.db', 'state.db-wal'])
+        TarSource.bytes('home/$name', File('$home/$name').readAsBytesSync()),
+    ]).expand((chunk) => chunk).toList();
+    File(path).writeAsBytesSync(gzip.encode(tar));
+
+    final other = await TestPhone.start();
+    expect(await _chats(other), 0);
+    await other.now.storage.bringBack(path).drain<void>();
+    expect(await _chats(other), 1);
+  });
+
+  test('a damaged database is set aside, told and can be deleted', () async {
+    final test = await _usedPhone();
+    expect(test.now.storage.data.value, const DataState());
+    await test.close();
+    final database = File('${test.files.home}/state.db');
+    for (final log in ['-wal', '-shm']) {
+      final file = File('${database.path}$log');
+      if (file.existsSync()) file.deleteSync();
+    }
+    database.writeAsStringSync('no database at all ' * 1000);
+    await test.open();
+    final storage = test.now.storage;
+    final state = await next(
+      storage.data,
+      (state) => state.damagedCopy != null,
+    );
+    expect(await _chats(test), 0);
+    final path = state.damagedCopy!.path;
+    expect(File(path).existsSync(), isTrue);
+    final isGone = next(storage.data, (state) => state.damagedCopy == null);
+    await storage.deleteDamagedCopy();
+    await isGone;
+    expect(File(path).existsSync(), isFalse);
+  });
+
+  test('a full phone is told, and that there is space again', () async {
+    final test = await _usedPhone();
+    final storage = test.now.storage;
+    final isFull = next(storage.data, (state) => state.isFull);
+    await test.now.there(_leavingNoSpace);
+    await isFull;
+    expect((await storage.lookForSpace()).isFull, isTrue);
+    await test.now.there(_leavingSpace);
+    expect((await storage.lookForSpace()).isFull, isFalse);
+    await next(storage.data, (state) => !state.isFull);
   });
 
   test('a restore that is interrupted is finished', () async {

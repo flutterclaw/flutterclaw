@@ -8,6 +8,7 @@ import 'package:markdown/markdown.dart' as md;
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../strings.dart';
+import 'address.dart';
 import 'direction.dart';
 import 'inline.dart';
 import 'links.dart';
@@ -75,7 +76,7 @@ class _MarkdownTextState extends State<MarkdownText> {
       styles,
       linkSpan: (index, address, children) {
         final recognizer = LinkRecognizer(
-          onOpen: () => openLink(context, address),
+          onOpen: () => _open(index),
           onMenu: () => unawaited(showLinkMenu(context, address)),
         );
         _recognizers.add(recognizer);
@@ -107,12 +108,17 @@ class _MarkdownTextState extends State<MarkdownText> {
     }
   }
 
+  void _open(int index) {
+    final link = _content.links[index];
+    unawaited(openLink(context, link.address, link.text));
+  }
+
   KeyEventResult _onKey(int index, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final address = _content.links[index].address;
     if (event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.numpadEnter) {
-      openLink(context, address);
+      _open(index);
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.contextMenu ||

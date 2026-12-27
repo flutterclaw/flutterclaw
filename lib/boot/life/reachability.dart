@@ -31,6 +31,7 @@ final class Reachability {
     required this._language,
     required this._setAvailability,
     required this._setText,
+    required this._onStopped,
   });
 
   final ThisPhone _phone;
@@ -39,6 +40,9 @@ final class Reachability {
   final Live<Object?> _language;
   final void Function(Availability availability) _setAvailability;
   final void Function(String text) _setText;
+
+  /// The agents do not work, and will not before the user opens the app.
+  final void Function() _onStopped;
   final List<StreamSubscription<Object?>> _listening = [];
 
   void start() {
@@ -56,10 +60,31 @@ final class Reachability {
     _review();
   }
 
+  /// Whether that was told already.
+  bool _isStopped = false;
+
+  /// iOS starts the app now and then with nobody looking, also while the phone
+  /// is locked and nothing can be read. That is no reason to tell the user.
+  late bool _isMissed = _isAndroid;
+
   void _review() {
-    // Before that the lists are empty, and a service that the system has
-    // started is left alone.
-    if (_phone.state.value is! PhoneReady) return;
+    switch (_phone.state.value) {
+      case PhoneReady():
+        _isStopped = false;
+        _isMissed = true;
+      case PhoneBroken():
+        // Nobody can be reached, so nothing may say so or keep the phone awake.
+        if (!_isStopped) {
+          _isStopped = true;
+          _setAvailability(Availability.whenOpen);
+          if (_isMissed) _onStopped();
+        }
+        return;
+      case PhoneStarting() || PhoneMovingIn():
+        // The lists are empty, and a service that the system has started is
+        // left alone.
+        return;
+    }
     final channels = _phone.channels.all.value;
     _setText(_textOf(channels));
     _setAvailability(

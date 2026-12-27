@@ -57,6 +57,16 @@ final class FakeHost implements HostServices {
     _changes.add(value);
   }
 
+  /// What the phone hears in every recording. Null when it cannot listen.
+  String? hears;
+
+  @override
+  Future<String?> transcribe(
+    String path, {
+    required String mimeType,
+    String? language,
+  }) async => hears;
+
   @override
   Phrases phrases = const Phrases();
 

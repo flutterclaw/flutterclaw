@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -49,7 +48,10 @@ class SkillInstructions extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: FcSpace.x2),
                     child: isDoubtful
-                        ? NaturalText(revealed(text), style: context.type.code)
+                        ? NaturalText(
+                            context.words.revealed(text),
+                            style: context.type.code,
+                          )
                         : FcMarkdown(
                             text: text,
                             onLink: (address) => _open(context, ref, address),
@@ -142,7 +144,7 @@ class _SkillFilesState extends State<SkillFiles> {
             )
           : FcRow(
               icon: FileKind.of(nameOf(files[index])).icon,
-              title: revealed(files[index]),
+              title: words.revealed(files[index]),
               onTap: () => _show(files[index]),
             ),
     );

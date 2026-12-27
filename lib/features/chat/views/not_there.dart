@@ -102,7 +102,7 @@ class ChatGone extends StatelessWidget {
     return FcEmpty(
       icon: FcIcon.message,
       title: words.chatGone,
-      text: words.chatGoneMore(machine.nameIn(context)),
+      text: words.chatGoneMore(machine.nameWithin(context)),
       action: onNew == null ? null : words.chatNewInstead,
       onAction: onNew,
     );

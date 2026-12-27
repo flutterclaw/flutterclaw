@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_client/fc_client.dart';
 
 import '../../app/services/speech.dart';
+import '../../app/state/joined_drafts.dart';
 import 'answer_reader.dart';
 import 'hearer.dart';
 import 'talk_state.dart';
@@ -86,6 +87,14 @@ final class Talk {
     _look();
   }
 
+  /// The user has read [TalkState.question] and wants the message sent.
+  void agree() {
+    if (_isClosed || _turn.question == null) return;
+    _turn.resend();
+    _become(const Starting());
+    unawaited(_speech.hush().whenComplete(_goOn));
+  }
+
   /// A tap on the orb: interrupts the agent, says that the user has finished, or
   /// goes on after a rest.
   void tap() {
@@ -106,7 +115,8 @@ final class Talk {
         switch (reason) {
           case TalkRest.notSent:
             _turn.resend();
-          case TalkRest.unreachable || TalkRest.failed:
+          // A tap goes on without the message. Only [agree] says yes.
+          case TalkRest.unreachable || TalkRest.failed || TalkRest.question:
             _turn.settle();
           case TalkRest.quiet ||
               TalkRest.interrupted ||
@@ -167,15 +177,8 @@ final class Talk {
     }
     final heard = _hearer.text;
     if (heard.isNotEmpty || _files.isNotEmpty) {
-      final written = _chat.draft.value;
       _chat.saveDraft(
-        ChatMessage(
-          text: [
-            written.text,
-            heard,
-          ].where((text) => text.trim().isNotEmpty).join('\n\n'),
-          files: [...written.files, ..._files],
-        ),
+        _chat.draft.value.followedBy(ChatMessage(text: heard, files: _files)),
       );
     }
     if (!_isSending) _chat.close();
@@ -290,6 +293,7 @@ final class Talk {
       return _voice.open();
     }
     if (_turn.isWaiting) return _rest(TalkRest.unreachable);
+    if (_turn.question != null) return _rest(TalkRest.question);
     if (_turn.isNotSent) return _rest(TalkRest.notSent);
     if (_turn.hasFailed) return _rest(TalkRest.failed);
     final ask = _turn.ask;
@@ -316,7 +320,10 @@ final class Talk {
     unawaited(_voice.pause());
     _phase = Resting(reason);
     switch (reason) {
-      case TalkRest.unreachable || TalkRest.notSent || TalkRest.failed:
+      case TalkRest.unreachable ||
+          TalkRest.notSent ||
+          TalkRest.question ||
+          TalkRest.failed:
         unawaited(_tell(_words.rest(reason)));
       case TalkRest.quiet || TalkRest.interrupted || TalkRest.headphonesGone:
     }
@@ -354,6 +361,7 @@ final class Talk {
       lines: [..._lines, if (heard.isNotEmpty) TalkLine(heard, isUser: true)],
       isMuted: _isMuted,
       ask: _turn.ask,
+      question: _turn.question,
       fileCount: _files.length,
     );
   }

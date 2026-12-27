@@ -50,7 +50,15 @@ void main() {
         'signal',
         settings: {'url': '$address', 'number': '+4999999999'},
       ),
-      throwsTrouble(TroubleKind.rejected),
+      throwsA(
+        isA<Trouble>()
+            .having((t) => t.kind, 'kind', TroubleKind.rejected)
+            .having(
+              (t) => t.channelFault,
+              'fault',
+              ChannelFault.accountMissing,
+            ),
+      ),
     );
     expect(signal(channels).isConfigured, isFalse, reason: 'nothing is kept');
 
@@ -97,6 +105,25 @@ void main() {
     await test.reopen();
     expect(signal(test.now.channels).isConfigured, isFalse);
     expect(test.now.channels.requests.value, isEmpty);
+  });
+
+  test('a messenger whose agent is deleted says so', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    final agent = await phone.agents.create(const AgentDraft(name: 'Ada'));
+    final address = await _signal();
+    await phone.channels.save(
+      'signal',
+      settings: {'url': '$address', 'number': _number, 'agent': agent.id},
+    );
+    final change = next(
+      phone.channels.all,
+      (all) =>
+          all.firstWhere((c) => c.id == 'signal').fault ==
+          ChannelFault.agentMissing,
+    );
+    await phone.agents.delete(agent.id);
+    await change;
   });
 
   test('a channel that somebody else changes', () async {

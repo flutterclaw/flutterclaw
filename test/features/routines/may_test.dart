@@ -181,7 +181,7 @@ void main() {
       samples: false,
       prepare: (app) => app.thisPhone.agents.toolsOfAll = _tools,
     );
-    await tapOn(tester, rowNamed('Show everything'));
+    await tapOn(tester, rowNamed('Choose what it may do'));
     expect(find.textContaining('writes to others'), findsOneWidget);
     expect(find.textContaining('in a chat first'), findsOneWidget);
     expect(mayRow('Notion: search'), findsOneWidget);
@@ -201,7 +201,7 @@ void main() {
       prepare: (app) => app.thisPhone.agents.toolsOfAll = _tools,
     );
     await typeInto(tester, 'What should it do?', 'Say hello');
-    await tapOn(tester, rowNamed('Show everything'));
+    await tapOn(tester, rowNamed('Choose what it may do'));
     await tapOn(tester, mayRow('Calendar'));
     app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
     await tapOn(tester, buttonNamed('Add'));

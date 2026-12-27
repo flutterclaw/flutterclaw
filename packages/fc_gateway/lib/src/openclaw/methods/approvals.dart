@@ -35,6 +35,7 @@ void registerPrompts(MethodTable table, OpenClawHub hub) {
       'exec.approval.resolved',
       'plugin.approval.requested',
       'plugin.approval.resolved',
+      'session.approval',
       'question.requested',
       'question.resolved',
     ]);

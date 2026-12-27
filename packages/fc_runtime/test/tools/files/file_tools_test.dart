@@ -75,7 +75,7 @@ void main() {
       fixture.file('x.bin').writeAsBytesSync([0, 1, 2, 3, 0, 255]);
       await fails('read_file', {'path': 'x.bin'}, 'not a text file');
       fixture.file('x.pdf').writeAsStringSync('%PDF-1.7 text');
-      await fails('read_file', {'path': 'x.pdf'}, 'not a text file');
+      await fails('read_file', {'path': 'x.pdf'}, 'the tool `pdf`');
       fixture.file('huge').openSync(mode: FileMode.write)
         ..truncateSync(30 * 1024 * 1024)
         ..closeSync();

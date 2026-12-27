@@ -14,6 +14,9 @@ mixin Dictating<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   FcComposerController get composer;
   ValueListenable<bool> get isLookedAt;
 
+  /// Told whether the composer shows [dictation] in place of its buttons.
+  set isDictating(bool value);
+
   /// Takes what was said when the composer is not there any more.
   void keepSaid(String text);
 
@@ -56,11 +59,15 @@ mixin Dictating<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       final listening = await speech.listen();
       if (!mounted) return unawaited(listening.cancel());
       setState(() => _listening = listening);
+      isDictating = true;
       _hearing = listening.text.changes.listen((_) => setState(() {}));
       // The user may have gone elsewhere before it was on.
       _checking = Timer(_return, _onLook);
       final said = (await listening.done).trim();
       if (said.isNotEmpty) mounted ? composer.insert(said) : keepSaid(said);
+      if (listening.obstacle case final obstacle? when mounted) {
+        _explain(obstacle);
+      }
     } on SpeechUnavailable catch (error) {
       if (mounted) _explain(error.obstacle);
     } on Trouble catch (trouble) {
@@ -70,7 +77,10 @@ mixin Dictating<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       _checking?.cancel();
       unawaited(_hearing?.cancel());
       _hearing = null;
-      if (mounted) setState(() => _listening = null);
+      if (mounted) {
+        setState(() => _listening = null);
+        isDictating = false;
+      }
     }
   }
 

@@ -32,7 +32,7 @@ Future<(PhoneLoans, LendingStore)> _lend() async {
 void main() {
   test('nothing is lent until it is known what there is', () async {
     final (loans, store) = await _lend();
-    store.book.lend('studio');
+    await store.book.lend('studio');
     final late = LateLoans();
     addTearDown(late.close);
     final told = <String>[];
@@ -46,7 +46,7 @@ void main() {
     expect(late.toHermes('studio'), isNotNull);
     expect(late.toHermes('attic'), isNull);
 
-    store.book.lend('attic');
+    await store.book.lend('attic');
     await pumpEventQueue();
     expect(told, contains('attic'));
     expect(late.toHermes(phoneMachineId), isNull);
@@ -54,9 +54,8 @@ void main() {
 
   test('a machine that is removed gets nothing if it comes back', () async {
     final (loans, store) = await _lend();
-    store.book
-      ..lend('studio')
-      ..lend('attic');
+    await store.book.lend('studio');
+    await store.book.lend('attic');
     final fleet = FakeFleet([
       FakeMachine(id: phoneMachineId, kind: MachineKind.phone),
       FakeMachine(),

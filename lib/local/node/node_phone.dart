@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
 import 'package:fc_daemon/fc_daemon.dart';
-import 'package:fc_runtime/fc_runtime.dart' show WorkLeases;
+import 'package:fc_runtime/fc_runtime.dart' show MigrationPostponed, WorkLeases;
 import 'package:logging/logging.dart';
 
 import '../this_phone.dart';
@@ -33,7 +33,7 @@ typedef PhoneStart = Future<NodeIsolate> Function(
 final class NodePhone implements ThisPhone {
   NodePhone({
     required this._start,
-    required Replacing replacing,
+    required this._replacing,
     required String version,
     required WorkLeases leases,
     required Future<void> Function(Uri page) browse,
@@ -50,7 +50,7 @@ final class NodePhone implements ThisPhone {
     settings = NodeSettings(link);
     storage = NodeStorage(
       link,
-      replacing: replacing,
+      replacing: _replacing,
       version: version,
       leases: leases,
       startOver: _startOver,
@@ -59,6 +59,7 @@ final class NodePhone implements ThisPhone {
   }
 
   final PhoneStart _start;
+  final Replacing _replacing;
 
   @override
   late final NodeAgents agents;
@@ -127,13 +128,23 @@ final class NodePhone implements ThisPhone {
   Future<void> restart() =>
       _starting ??= _run().whenComplete(() => _starting = null);
 
+  @override
+  Future<void> startWithoutOldVersion() async {
+    await _replacing.beginWithoutOldVersion();
+    await _startAfresh();
+  }
+
   /// Like [restart], but never joins a start that has already gone past what is
   /// to be done.
-  Future<void> _startOver() async {
+  Future<void> _startAfresh() async {
     while (_starting != null) {
       await _starting;
     }
     await restart();
+  }
+
+  Future<void> _startOver() async {
+    await _startAfresh();
     if (_state.value case PhoneBroken(:final detail, :final isStorageFull)) {
       throw isStorageFull
           ? storageFull
@@ -165,7 +176,13 @@ final class NodePhone implements ThisPhone {
       _log.severe('The agent did not start: ${detailOf(error)}', null, stack);
       await _stopFollowing();
       await node?.close(grace: Duration.zero);
-      _break(detailOf(error), isStorageFull: isStorageFull(error));
+      _break(
+        PhoneBroken(
+          detailOf(error),
+          isStorageFull: isStorageFull(error),
+          canStartWithoutOld: error is MigrationPostponed,
+        ),
+      );
       return;
     }
     _node.value = node;
@@ -174,17 +191,17 @@ final class NodePhone implements ThisPhone {
     unawaited(node.ended.then((_) => _onEnd(node!)));
   }
 
-  void _break(String detail, {bool isStorageFull = false}) {
+  void _break(PhoneBroken broken) {
     _conclude(
       _Failed(
-        isStorageFull
+        broken.isStorageFull
             ? storageFull
-            : Trouble(TroubleKind.notReady, detail: detail),
+            : Trouble(TroubleKind.notReady, detail: broken.detail),
       ),
     );
-    if (!_isClosed) {
-      _state.value = PhoneBroken(detail, isStorageFull: isStorageFull);
-    }
+    if (_isClosed) return;
+    connections.agentGone();
+    _state.value = broken;
   }
 
   /// The isolate has ended. When nobody wanted that, such as when the system had
@@ -197,7 +214,7 @@ final class NodePhone implements ThisPhone {
     _node.value = null;
     if (_revived?.elapsed case final since? when since < trust) {
       unawaited(_stopFollowing());
-      return _break('The agent has ended.');
+      return _break(const PhoneBroken('The agent has ended.'));
     }
     _revived = Stopwatch()..start();
     unawaited(restart());

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -127,9 +126,9 @@ class _NeedsViewState extends ConsumerState<NeedsView> {
         by.isEmpty,
       )) {
         (true, true) => words.askDeniedElsewhere,
-        (true, false) => words.askDeniedBy(revealed(by)),
+        (true, false) => words.askDeniedBy(words.revealed(by)),
         (false, true) => words.askAllowedElsewhere,
-        (false, false) => words.askAllowedBy(revealed(by)),
+        (false, false) => words.askAllowedBy(words.revealed(by)),
       },
       AskAnswered() => words.askSettledElsewhere,
       AskOver(wasWithdrawn: true) => words.askWithdrawn,

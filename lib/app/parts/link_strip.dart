@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
@@ -9,6 +11,7 @@ import '../navigation/app_navigator.dart';
 import '../services/app_services.dart';
 import '../state/link_mood.dart';
 import '../state/live_watch.dart';
+import 'full_phone.dart';
 
 /// Above the message field when the machine cannot be reached: what that means,
 /// and one thing that helps. Takes no room when all is well.
@@ -92,6 +95,11 @@ class LinkStrip extends ConsumerWidget {
         text: isStorageFull ? words.linkPhoneFull : words.linkPhoneBroken,
         action: words.appTryAgain,
         onAction: phone.restart,
+      ),
+      PhoneReady() when phone.storage.data.watch(context).isFull => (
+        text: words.linkPhoneCannotStore,
+        action: words.linkLookAgain,
+        onAction: () => unawaited(lookForSpace(context, phone.storage)),
       ),
       PhoneStarting() || PhoneReady() => (
         text: words.linkPhoneStarting,

@@ -328,6 +328,29 @@ void main() {
       await until(() => rows().isEmpty);
     });
 
+    test('of its agents makes this phone new, and it stays first', () async {
+      await fleet.close();
+      open(hasPhone: true);
+      final other = await join();
+      final phone = made.first;
+      fill(phone);
+      final seen = <int>[];
+      fleet.machines.changes.listen((all) => seen.add(all.length));
+      await fleet.forgetPhone();
+      await pumpEventQueue();
+      expect(phone.calls, contains('close'));
+      expect(phone.calls, isNot(contains('signOut')));
+      expect(seen, [1, 2]);
+      final next = fleet.find(phoneMachineId)! as FakeMachine;
+      expect(next, isNot(same(phone)));
+      expect(fleet.machines.value, [next, other]);
+      expect(rows().keys, unorderedEquals(['machines']));
+      // What the new agents say is kept.
+      next.context.memory.setFact(next.id, 'info', {'name': 'x'});
+      fleet.isForeground = false;
+      expect(next.context.memory.fact(next.id, 'info'), {'name': 'x'});
+    });
+
     test(
       'is not possible for this phone, and nothing for a stranger',
       () async {

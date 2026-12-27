@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter/widgets.dart';
@@ -37,11 +36,11 @@ class HistoryRow extends ConsumerWidget {
     return FcRow(
       icon: entry.request.action.deed.icon,
       // The details are what the agent wrote, so nothing in them may hide.
-      title: revealed(lentWhat(context, entry.request)),
+      title: words.revealed(lentWhat(context, entry.request)),
       maxTitleLines: 3,
       subtitle: problem == null || problem.isEmpty
           ? line
-          : words.lendingHistoryProblem(line, revealed(problem)),
+          : words.lendingHistoryProblem(line, words.revealed(problem)),
       maxSubtitleLines: 4,
       // What was done is the usual case and goes without saying.
       value: switch (entry.outcome) {

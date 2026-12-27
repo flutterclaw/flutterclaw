@@ -5,6 +5,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../wire/method_table.dart';
 import '../wire/params.dart';
+import '../wire/refusals.dart';
 
 /// Features of Hermes the phone does not have, answered the way Hermes answers
 /// when they are off, and the few small ones it does have.
@@ -76,6 +77,36 @@ void _addAbsent(MethodTable table) {
     'toolsets': <Object?>[],
     'portable_mcp_servers': <Object?>[],
   });
+  // Desktop reports an error in every chat and on every page of an agent when
+  // it cannot ask for these.
+  _fixed(
+    table,
+    'connectors.list',
+    const {'available': false, 'connectors': <Object?>[]},
+    optional: {'owner': Param.object},
+  );
+  _fixed(table, 'vault.list', const {'items': <Object?>[]});
+  _fixed(table, 'vault.sources', const {'sources': <Object?>[]});
+  table
+    ..add(
+      'plugins.manage',
+      family: MethodFamily.shared,
+      optional: {
+        'action': Param.text,
+        for (final name in _pluginParams) name: Param.any,
+      },
+      handler: _plugins,
+    )
+    ..add(
+      'rollback.list',
+      family: MethodFamily.shared,
+      required: {'session_id': Param.text},
+      optional: {'undo_since': Param.any, 'undo_message_id': Param.any},
+      handler: (call) {
+        call.session();
+        return const {'enabled': false, 'checkpoints': <Object?>[]};
+      },
+    );
   _fixed(
     table,
     'pet.info',
@@ -143,6 +174,21 @@ void _addAbsent(MethodTable table) {
     const {'ok': true},
     optional: {'command': Param.text, 'session_id': Param.text},
   );
+}
+
+/// What the other actions take, so that they are refused for what they are.
+const List<String> _pluginParams = [
+  'key', 'name', 'enable', 'identifier', 'repo', 'catalog_name', 'force', //
+  'ref', 'inspected_sha', 'capability_consent', 'accept_capabilities',
+  'values', 'names',
+];
+
+/// There are no plugins to list, and none can be installed.
+JsonMap _plugins(HermesCall call) {
+  if ((call.optText('action') ?? 'list') != 'list') {
+    throw unknownMethod(call.method);
+  }
+  return const {'plugins': <Object?>[], 'user_count': 0, 'bundled_count': 0};
 }
 
 JsonMap _battery(HermesCall call) {

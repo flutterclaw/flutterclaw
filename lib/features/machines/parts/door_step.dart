@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -180,7 +179,7 @@ class _Facts extends StatelessWidget {
             final version? => words.machinesProgram(program, version),
             null => program,
           },
-          subtitle: revealed(found.address),
+          subtitle: words.revealed(found.address),
         ),
         found.isEncrypted
             ? FcRow(

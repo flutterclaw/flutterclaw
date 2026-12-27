@@ -4,8 +4,8 @@ import 'package:fc_client/fc_client.dart' show LocalFile, Trouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider;
 
-import '../../app/parts/attempt.dart';
 import '../../local/this_phone.dart' show StorageProgress;
+import '../parts/attempt.dart';
 
 /// Where making or bringing back a backup stands.
 sealed class TransferState {
@@ -36,8 +36,8 @@ final class TransferFailed extends TransferState {
   final Trouble trouble;
 }
 
-/// The backup and the restore of this phone. They outlive the page, so that
-/// whoever comes back sees how far they are, or what came of them.
+/// Whatever copies all data of this phone. It outlives the page, so that
+/// whoever comes back sees how far it is, or what came of it.
 final transfersProvider = Provider<Transfers>((ref) {
   final transfers = Transfers();
   ref.onDispose(transfers.dispose);
@@ -48,12 +48,16 @@ final class Transfers {
   final TransferRun backup = TransferRun();
   final TransferRun restore = TransferRun();
 
+  /// Another try with the data of version 1.
+  final TransferRun oldVersion = TransferRun();
+
   /// What [restore] is about.
   LocalFile? restored;
 
   void dispose() {
     backup.dispose();
     restore.dispose();
+    oldVersion.dispose();
   }
 }
 
@@ -66,6 +70,19 @@ final class TransferRun extends ValueNotifier<TransferState> {
   bool _isGone = false;
 
   bool get isRunning => value is TransferRunning;
+
+  /// Completes when nothing runs any more.
+  Future<void> get ended async {
+    if (!isRunning) return;
+    final end = Completer<void>();
+    void look() {
+      if (!isRunning && !end.isCompleted) end.complete();
+    }
+
+    addListener(look);
+    await end.future;
+    if (!_isGone) removeListener(look);
+  }
 
   /// Does nothing while another one runs.
   Future<void> start(Stream<StorageProgress> Function() begin) async {

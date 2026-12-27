@@ -60,12 +60,22 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
     });
   }
 
-  void _begin(String text) => widget.acts.desk.controller
-    ..draft = FcDraft(
-      text: text,
-      attachments: widget.acts.desk.controller.attachments,
-    )
-    ..focus();
+  /// Puts [text] before what is written already, if it is the beginning of a
+  /// sentence. Nothing that was written gets lost.
+  void _begin(String text) {
+    final controller = widget.acts.desk.controller;
+    final written = controller.text.text;
+    controller
+      ..draft = FcDraft(
+        text: written.trim().isEmpty
+            ? text
+            : text.endsWith(' ') && !written.startsWith(text)
+            ? '$text$written'
+            : written,
+        attachments: controller.attachments,
+      )
+      ..focus();
+  }
 
   Future<void> _with(
     Future<List<ChatFile>> Function() pick, [
@@ -146,7 +156,7 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
           ? words.chatAnswersWith(agent.name, modelName)
           : words.chatAnswersWithOn(
               agent.name,
-              machine.nameIn(context),
+              machine.nameWithin(context),
               modelName,
             ),
       onDetail:

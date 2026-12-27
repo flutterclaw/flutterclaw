@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart' show TroubleKind;
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -278,5 +277,5 @@ FcFactsPreview whereFrom(
 ]) => FcFactsPreview([
   ...more,
   (words.inboxNetwork, NetworkWay.of(address).nameIn(words)),
-  (words.inboxAddress, revealed(address)),
+  (words.inboxAddress, words.revealed(address)),
 ]);

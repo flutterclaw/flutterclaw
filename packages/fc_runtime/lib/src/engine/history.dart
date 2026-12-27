@@ -120,7 +120,7 @@ String _userText(HistoryRow row, List<MediaPart> seen) {
       if (!seen.contains(part))
         if (!isDescribed)
           standaloneNote(part)
-        else if (isSentAsMedia(part))
+        else if (isSentAsMedia(part) && part.transcript == null)
           unseenNote(part),
   ].join('\n\n');
 }
@@ -130,7 +130,7 @@ String _userText(HistoryRow row, List<MediaPart> seen) {
 String describeUserRow(HistoryRow row) => _userText(row, const []);
 
 bool _canRead(ModelInfo model, MediaPart part) =>
-    isSentAsMedia(part) && model.reads(part);
+    isSentAsMedia(part) && part.transcript == null && model.reads(part);
 
 /// Replaces the pictures and files the model would get by a line about them.
 /// Returns whether there were any.

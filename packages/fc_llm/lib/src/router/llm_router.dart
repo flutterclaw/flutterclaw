@@ -13,8 +13,13 @@ import '../catalog/catalog_updater.dart';
 import '../catalog/discovery.dart';
 import '../catalog/model_registry.dart';
 import '../http/llm_http.dart';
+import '../media/image_maker.dart';
+import '../media/media_catalog.dart';
+import '../media/media_runner.dart';
+import '../media/transcriber.dart';
 import '../model/error.dart';
 import '../model/event.dart';
+import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
 import '../provider/backend.dart';
@@ -116,6 +121,104 @@ final class LlmRouter implements LlmBackend {
   @override
   Stream<LlmEvent> generate(LlmRequest request) =>
       answerStream(_core, request, _closed);
+
+  @override
+  List<MediaModel> mediaModels(String providerId, MediaTask task) {
+    final provider = _core.providers.provider(providerId);
+    return provider == null ? const [] : knownMediaModels(provider, task);
+  }
+
+  @override
+  MediaModel? mediaModel(ModelRef ref, MediaTask task) {
+    final provider = _core.providers.provider(ref.provider);
+    if (provider == null) return null;
+    final route = routeOf(provider, task, catalog.info(ref));
+    if (route == null) return null;
+    return knownMediaModels(
+          provider,
+          task,
+        ).where((model) => model.ref == ref).firstOrNull ??
+        MediaModel(ref: ref, task: task, inputs: assumedInputs(task, route));
+  }
+
+  @override
+  Future<Transcription> transcribe(TranscriptionRequest request) {
+    final (provider, model, route) = _mediaRoute(
+      request.model,
+      MediaTask.transcribe,
+    );
+    return _untilClosed(
+      request.cancel,
+      (cancel) => Transcriber(MediaRunner(_http, _core), this).run(
+        provider,
+        model,
+        route,
+        TranscriptionRequest(
+          model: request.model,
+          sound: request.sound,
+          language: request.language,
+          cancel: cancel,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<MadeImages> makeImages(ImageRequest request) {
+    final (provider, model, route) = _mediaRoute(
+      request.model,
+      MediaTask.makeImages,
+    );
+    return _untilClosed(
+      request.cancel,
+      (cancel) => ImageMaker(MediaRunner(_http, _core)).run(
+        provider,
+        model,
+        route,
+        ImageRequest(
+          model: request.model,
+          prompt: request.prompt,
+          shape: request.shape,
+          sources: request.sources,
+          count: request.count,
+          cancel: cancel,
+        ),
+      ),
+    );
+  }
+
+  (ProviderConfig, MediaModel, MediaRoute) _mediaRoute(
+    ModelRef ref,
+    MediaTask task,
+  ) {
+    final provider = _core.providers.provider(ref.provider);
+    final model = mediaModel(ref, task);
+    if (provider == null || model == null) {
+      throw LlmException(
+        LlmFailure.notConfigured,
+        'The provider "${ref.provider}" cannot do this.',
+        provider: ref.provider,
+      );
+    }
+    return (provider, model, routeOf(provider, task, catalog.info(ref))!);
+  }
+
+  /// Runs [work] until [cancel] or [close] ends it.
+  Future<T> _untilClosed<T>(
+    CancelToken cancel,
+    Future<T> Function(CancelToken cancel) work,
+  ) async {
+    final both = cancel.child();
+    final unlink = _closed.onCancel(both.cancel);
+    try {
+      return await work(both);
+    } on CancelledException catch (error) {
+      throw LlmException(LlmFailure.cancelled, error.reason ?? 'Cancelled.');
+    } finally {
+      unlink();
+      both.dispose();
+    }
+  }
 
   @override
   Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async {

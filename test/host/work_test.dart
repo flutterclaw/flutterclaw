@@ -354,6 +354,26 @@ void main() {
       expect(system.service, isNotNull);
     });
 
+    test('stop means this time, when it runs with the charger', () async {
+      service.mode = Availability.whileCharging;
+      isForeground = false;
+      isCharging = true;
+      service.chargingChanged();
+      await pumpEventQueue();
+      system.stopServiceAs(NativeServiceStop.user);
+      await pumpEventQueue();
+      service.review();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      isCharging = false;
+      service.chargingChanged();
+      await pumpEventQueue();
+      isCharging = true;
+      service.chargingChanged();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+    });
+
     test('is not asked for again and again when Android refuses', () async {
       service.mode = Availability.whenOpen;
       system.refusal = const NativeException(NativeErrorCode.background, 'No');

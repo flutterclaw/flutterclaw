@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
@@ -5,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/full_phone.dart';
 import '../../app/parts/machine_switch.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
@@ -28,7 +31,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
   /// Tells what each agent works on, also at a routine.
   late final ChatFeed _chats = ref
       .read(fleetProvider)
-      .chats(ChatFilter(origins: {...ChatOrigin.values}));
+      .chats(const ChatFilter(origins: {...ChatOrigin.values}));
 
   @override
   void dispose() {
@@ -191,6 +194,13 @@ class _AgentsOf extends ConsumerWidget {
     if (machine.kind == MachineKind.phone) {
       final phone = ref.watch(thisPhoneProvider);
       return switch (phone.state.watch(context)) {
+        PhoneReady() when phone.storage.data.watch(context).isFull => (
+          text: words.linkPhoneCannotStore,
+          button: button(
+            words.linkLookAgain,
+            () => unawaited(lookForSpace(context, phone.storage)),
+          ),
+        ),
         PhoneReady() => null,
         PhoneStarting() => (text: words.linkPhoneStarting, button: null),
         PhoneMovingIn() => (text: words.linkPhoneMovingIn, button: null),

@@ -201,6 +201,38 @@ void main() {
     expect(find.text('Long ago'), findsOneWidget);
   });
 
+  testWidgets('an idea does not take away what is written', (tester) async {
+    await app.pump(tester, at: chatAt(newChat()));
+    await tester.enterText(field(), 'an email to Ana');
+    await tester.pump();
+    await tester.tap(find.text('Write something'));
+    await tester.pumpAndSettle();
+    expect(tester.written, 'Help me write an email to Ana');
+    await tester.tap(find.text('Write something'));
+    await tester.pumpAndSettle();
+    expect(tester.written, 'Help me write an email to Ana');
+  });
+
+  testWidgets('links work in what is said between two steps', (tester) async {
+    final chat = app.chatNamed('Trip to Lisbon')
+      ..add(
+        const Work(
+          id: 'w',
+          duration: Duration(seconds: 3),
+          entries: [
+            Interim(id: 'i', text: '[tram](https://example.org/tram)'),
+            ToolStep(id: 's', tool: 'web_search'),
+          ],
+        ),
+      );
+    await app.pump(tester, at: chatAt(chat.ref));
+    await tester.tap(find.textContaining('Worked for').last);
+    await tester.pumpAndSettle();
+    await tester.tapOnText(find.textRange.ofSubstring('tram').last);
+    await tester.pumpAndSettle();
+    expect(app.outside.calls.last, contains('example.org/tram'));
+  });
+
   testWidgets('leaves apps alone that a link could set off', (tester) async {
     app
         .chatNamed('Trip to Lisbon')

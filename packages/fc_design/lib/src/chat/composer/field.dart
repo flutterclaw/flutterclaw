@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -66,5 +68,20 @@ class LongPaste extends TextInputFormatter {
           selected.textAfter(oldValue.text),
       selection: TextSelection.collapsed(offset: selected.start),
     );
+  }
+}
+
+/// Asks whether there is something else to paste before the field pastes text.
+class PasteFirst extends Action<PasteTextIntent> {
+  PasteFirst(this.paste);
+
+  final Future<void> Function(PasteTextIntent intent, VoidCallback asText)
+  paste;
+
+  @override
+  void invoke(PasteTextIntent intent) {
+    // What the field itself does. It is gone once this has returned.
+    final field = callingAction;
+    unawaited(paste(intent, () => field?.invoke(intent)));
   }
 }

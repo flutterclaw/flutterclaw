@@ -10,15 +10,11 @@ import '../../local/this_phone.dart';
 /// fields.
 const guidedChannels = {'telegram', 'discord', 'slack', 'signal'};
 
-/// Whether the messenger wants this field as `yes` or nothing.
-bool isSwitch(ChannelField field) =>
-    !field.isSecret &&
-    !field.isRequired &&
-    (const {'remove_webhook', 'link_previews'}.contains(field.key) ||
-        field.help.startsWith('Write yes'));
-
+/// Whether a stored value turns a [ChannelField.isSwitch] on. A file may say it as
+/// a word.
 bool isOn(Object? value) =>
-    value == true || const {'yes', 'true'}.contains('$value'.toLowerCase());
+    value == true ||
+    const {'yes', 'true', 'on'}.contains('$value'.toLowerCase());
 
 /// Why a typed value cannot be right.
 enum FieldProblem {

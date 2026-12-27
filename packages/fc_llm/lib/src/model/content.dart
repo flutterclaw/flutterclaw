@@ -23,13 +23,34 @@ final class TextPart extends ContentPart {
 /// History holds references, never base64: the bytes are read and encoded only
 /// while a request body is being built.
 final class MediaPart extends ContentPart {
-  const MediaPart({required this.mimeType, required this.blob, this.name});
+  const MediaPart({
+    required this.mimeType,
+    required this.blob,
+    this.name,
+    this.isVoiceNote = false,
+    this.transcript,
+  });
 
   final String mimeType;
   final BlobRef blob;
 
   /// File name to show to the user and to the model.
   final String? name;
+
+  /// Whether the author of the message spoke it, rather than attached it.
+  final bool isVoiceNote;
+
+  /// What is said in a recording, once it was written down. Empty when nobody
+  /// speaks.
+  final String? transcript;
+
+  MediaPart withTranscript(String text) => MediaPart(
+    mimeType: mimeType,
+    blob: blob,
+    name: name,
+    isVoiceNote: isVoiceNote,
+    transcript: text,
+  );
 
   bool get isImage => mimeType.startsWith('image/');
   bool get isAudio => mimeType.startsWith('audio/');

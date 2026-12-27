@@ -26,6 +26,19 @@ import 'run_step.dart';
 
 final Logger _log = Logger('host.notices');
 
+/// What the app itself has to say.
+enum AppNews {
+  /// The agents of this phone wait for the user, because the app has ended right
+  /// after its start several times.
+  paused,
+
+  /// They do not work any more, or could not start.
+  stopped,
+
+  /// Android does not let them be reached before the app was opened.
+  unreachable,
+}
+
 /// Every notification of the app comes from here: those of the agents of this
 /// phone, those about other machines, and those that show work in progress.
 ///
@@ -111,6 +124,10 @@ final class NoticeCenter implements HostNotifier {
   final List<StreamSubscription<Object?>> _listening = [];
   Fleet? _fleet;
 
+  /// What the user has not seen in the app yet. An earlier process may have
+  /// left any of them.
+  final Set<AppNews> _told = {...AppNews.values};
+
   /// For the settings and the first start.
   late final PhoneNotices permission;
 
@@ -155,7 +172,9 @@ final class NoticeCenter implements HostNotifier {
 
   @override
   void show(HostNotice notice) {
-    if (notice.promptId != null) return _needs.show(notice);
+    if (notice.promptId != null || _isOfSender(notice.id)) {
+      return _needs.show(notice);
+    }
     if (_isForeground()) return;
     _board.show(_maker.ofHost(notice));
   }
@@ -166,20 +185,32 @@ final class NoticeCenter implements HostNotifier {
   /// The user is reading [chat], so there is nothing to tell about it.
   void chatOpened(ChatRef chat) => _board.dismissThread('$chat');
 
+  /// Nothing the notifications tell about exists any more.
+  void clear() => _board.clear();
+
   /// The app itself has something to say. Nothing appears while the user is
   /// looking at the app.
-  void tell(String id, {required String title, required String text}) {
-    if (!_isForeground()) _board.show(_maker.ofApp(id, title, text));
+  void tell(AppNews news, {required String title, required String text}) {
+    if (_isForeground()) return;
+    _told.add(news);
+    _board.show(_maker.ofApp(news.name, title, text));
   }
 
   @override
-  void dismiss(String id) =>
-      id.startsWith('prompt:') ? _needs.dismiss(id) : _board.dismiss(id);
+  void dismiss(String id) => id.startsWith('prompt:') || _isOfSender(id)
+      ? _needs.dismiss(id)
+      : _board.dismiss(id);
+
+  static bool _isOfSender(String id) => id.startsWith(NoticeMaker.senderNotice);
 
   /// The user came or went.
   void foregroundChanged() {
     if (_isForeground()) {
       _answers.userCame();
+      for (final news in _told) {
+        _board.dismiss(NoticeMaker.idOfApp(news.name));
+      }
+      _told.clear();
       unawaited(permission.refresh());
     }
     _needs.review();

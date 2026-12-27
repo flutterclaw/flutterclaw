@@ -14,10 +14,12 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import '../chats/chat_deeds.dart';
+import 'change_model.dart';
 import 'chat_facts.dart';
 import 'composer/strips.dart' show modelNameOf;
 import 'details/chat_files.dart';
 import 'details/room.dart';
+import 'views/links.dart';
 import 'views/not_there.dart';
 import 'views/origin_words.dart';
 
@@ -106,7 +108,16 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
                         )
                       : null,
                 ),
-              ChatFiles(timeline: timeline),
+              ChatFiles(
+                timeline: timeline,
+                onLink: (address) => followLink(
+                  context,
+                  ref,
+                  address,
+                  machine: machine,
+                  agentId: _chat.agentId,
+                ),
+              ),
               _facts(summary),
               _deeds(machine, summary, info),
             ],
@@ -168,7 +179,8 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
         agentId: _chat.agentId,
         modelId: details.modelId,
         effort: effort,
-        onModel: (model) => act(() => handle.setModel(model), key: 'model'),
+        onModel: (model) =>
+            act(() => changeModel(context, handle, model), key: 'model'),
         onEffort: info.can(Ability.chooseEffort)
             ? (effort) => act(() => handle.setEffort(effort), key: 'model')
             : null,

@@ -100,6 +100,7 @@ final class AppCore {
   late final AppWorks works;
 
   late final LendingStore _store;
+  late final DeletedAgents _deleted;
 
   /// Completes when this phone can be lent, or cannot be.
   late final Future<void> lending;
@@ -196,6 +197,7 @@ final class AppCore {
       host: host,
       version: version,
       guard: _guard,
+      forgetRest: _forgetEverything,
     );
     phone = NodePhone(
       start: start.call,
@@ -270,12 +272,12 @@ final class AppCore {
       needs: needs,
       lending: services.lending,
     );
-    final deleted = DeletedAgents(
+    _deleted = DeletedAgents(
       phone,
       forget: _forget,
       notes: preferences.text(DeletedAgents.setting),
     )..start();
-    _closers.add(deleted.close);
+    _closers.add(_deleted.close);
     works = AppWorks(this, _around, _guard)..start();
     _closers.add(works.close);
   }
@@ -286,6 +288,38 @@ final class AppCore {
       _around.native.sandbox.stopCommandsIn(agent.workspace),
     ?parts.phone.webViews?.forget(agent.id),
   ]);
+
+  /// The user deletes everything, or the last process did not get to the end of
+  /// it. The other machines are gone already.
+  Future<void> _forgetEverything() async {
+    final steps = <String, Future<void> Function()>{
+      'agents': _deleted.forgetAll,
+      'chats': fleet.forgetPhone,
+      'lending': _store.history.clear,
+      'notifications': () async => host.notifier.clear(),
+      'temporary files': parts.files.clear,
+      'borrowed files': _deleteBorrowed,
+    };
+    for (final MapEntry(key: name, value: forget) in steps.entries) {
+      try {
+        await forget();
+      } on Exception catch (error, stack) {
+        // The rest still has to go.
+        _logger.severe('Not deleted: $name, ${error.runtimeType}', null, stack);
+      }
+    }
+    // Last, so that whoever comes back in the middle of it begins with Welcome.
+    preferences.reset();
+    await preferences.flush();
+  }
+
+  Future<void> _deleteBorrowed() async {
+    final directory = Directory(_around.paths.borrowed);
+    if (!directory.existsSync()) return;
+    await for (final entry in directory.list(followLinks: false)) {
+      await entry.delete(recursive: true);
+    }
+  }
 
   /// Reads the calendars first, which nobody has to wait for.
   Future<void> _startLending() async {

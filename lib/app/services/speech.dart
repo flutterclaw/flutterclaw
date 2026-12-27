@@ -44,6 +44,10 @@ abstract interface class Listening {
   /// Completes with everything that was said, when the user has finished.
   Future<String> get done;
 
+  /// Why it ended before the user had finished, once [done] has completed. Null
+  /// when nothing was in the way.
+  SpeechObstacle? get obstacle;
+
   /// Finishes now, and [done] completes.
   Future<void> finish();
 

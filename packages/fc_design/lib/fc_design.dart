@@ -42,7 +42,6 @@ export 'src/chat/composer/queue_strip.dart';
 export 'src/chat/empty/chat_empty.dart';
 export 'src/chat/empty/suggestions.dart';
 export 'src/chat/markdown/markdown.dart';
-export 'src/chat/markdown/scope.dart' show FcImageBuilder;
 export 'src/chat/messages/failure.dart';
 export 'src/chat/messages/marks.dart';
 export 'src/chat/messages/reply.dart';

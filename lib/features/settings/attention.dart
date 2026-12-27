@@ -28,6 +28,11 @@ final class PhoneNotWorking extends Attention {
   final bool isStorageFull;
 }
 
+/// The agents of this phone cannot store anything, and answer nobody.
+final class PhoneIsFull extends Attention {
+  const PhoneIsFull();
+}
+
 /// A machine waits for the user, to sign in again if [signIn] is set.
 final class MachineNeedsUser extends Attention {
   const MachineNeedsUser(this.machine, {required this.signIn});
@@ -48,6 +53,7 @@ List<Attention> attentionFor({
   required List<({Machine machine, MachineLink link})> machines,
   required NoticePermission notices,
   required bool hasRoutines,
+  bool isFull = false,
 }) {
   final problem = accounts.where(
     (account) => account.isConfigured && account.problem != null,
@@ -55,6 +61,7 @@ List<Attention> attentionFor({
   return [
     if (phone case PhoneBroken(:final isStorageFull))
       PhoneNotWorking(isStorageFull: isStorageFull),
+    if (phone is PhoneReady && isFull) const PhoneIsFull(),
     // While the phone starts, its accounts are not known yet.
     if (phone is PhoneReady && !accounts.any((account) => account.isConfigured))
       const NoAccount(),

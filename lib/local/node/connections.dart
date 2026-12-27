@@ -44,6 +44,14 @@ final class NodeConnections implements Connections {
     _helpers,
   ];
 
+  /// The agent has ended and does not come back by itself: nobody listens, and
+  /// whoever was at the door is gone.
+  void agentGone() {
+    for (final mirror in [_status, _online, _signIns, _pairings]) {
+      mirror.forget();
+    }
+  }
+
   static Stream<GatewayStatus> _statusOf(LocalNode node) =>
       mirrored(() => node.gateway.status, [node.gateway.changes]);
 

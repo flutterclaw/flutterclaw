@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart' show Ask, ChatRef, QuestionAsk;
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_native/fc_native.dart'
     show NoticeAgent, NoticeButton, NoticeSpec, NoticeTopic;
 import 'package:fc_runtime/fc_runtime.dart' show HostNotice, NoticeKind;
@@ -65,7 +64,7 @@ final class NoticeMaker {
           null || '' => words.lent(request.action),
           final detail => words.lendWhat(
             words.lent(request.action),
-            shortened(revealed(detail)),
+            shortened(words.revealed(detail)),
           ),
         },
         // It cannot be allowed here: the phone may have to ask the user for a
@@ -79,7 +78,7 @@ final class NoticeMaker {
       need,
       title: switch (request.browser) {
         '' => words.inboxSignInUnknown,
-        final browser => words.inboxSignIn(shortened(revealed(browser))),
+        final browser => words.inboxSignIn(shortened(words.revealed(browser))),
       },
       body: words.inboxSignInWho,
       isSilent: isSilent,
@@ -87,23 +86,27 @@ final class NoticeMaker {
     PairingNeed(:final request) => _ofOther(
       need,
       title: request.role == 'node'
-          ? words.inboxPairingNode(shortened(revealed(request.label)))
-          : words.inboxPairing(shortened(revealed(request.label))),
+          ? words.inboxPairingNode(shortened(words.revealed(request.label)))
+          : words.inboxPairing(shortened(words.revealed(request.label))),
       body: words.inboxPairingWho,
       isSilent: isSilent,
     ),
     HelperNeed(:final helper) => _ofOther(
       need,
-      title: words.inboxHelperAsks(shortened(revealed(helper.name))),
+      title: words.inboxHelperAsks(shortened(words.revealed(helper.name))),
       body: words.inboxHelperWho,
       isSilent: isSilent,
     ),
     SenderNeed(:final request) => _ofOther(
       need,
       title: switch (request.senderName) {
-        final name? when request.isGroup => words.inboxGroup(revealed(name)),
+        final name? when request.isGroup => words.inboxGroup(
+          words.revealed(name),
+        ),
         null when request.isGroup => words.inboxGroupUnnamed,
-        final name => words.inboxSender(revealed(name ?? request.senderId)),
+        final name => words.inboxSender(
+          words.revealed(name ?? request.senderId),
+        ),
       },
       body: request.isGroup ? words.inboxGroupWho : words.inboxSenderWho,
       isSilent: isSilent,
@@ -210,10 +213,17 @@ final class NoticeMaker {
     );
   }
 
-  String idOfHost(HostNotice notice) => switch (notice.promptId) {
-    final prompt? => idOfAskHere(prompt),
-    null => notice.id,
+  /// The same as [idOf] for what the inbox shows as well.
+  String idOfHost(HostNotice notice) => switch (notice) {
+    HostNotice(promptId: final prompt?) => idOfAskHere(prompt),
+    HostNotice(kind: NoticeKind.sender, :final id) =>
+      'need:$_run:sender ${id.substring(senderNotice.length)}',
+    _ => notice.id,
   };
+
+  /// How the agents of this phone call a notice about somebody who wrote to
+  /// them for the first time, followed by the id of the request.
+  static const String senderNotice = 'sender:';
 
   Place _placeOf(HostNotice notice, ChatRef? chat) => switch (notice.kind) {
     // The result of a routine is in its chat, and why it has failed is where it
@@ -266,9 +276,11 @@ final class NoticeMaker {
     isSilent: isSilent,
   );
 
+  static String idOfApp(String id) => 'app:$id';
+
   /// The app speaks for itself. A tap only opens it.
   NoticeSpec ofApp(String id, String title, String text) => _spec(
-    id: 'app:$id',
+    id: idOfApp(id),
     topic: NoticeTopic.status,
     title: title,
     body: text,

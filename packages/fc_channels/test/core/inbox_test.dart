@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/testing.dart' show FakeLlm;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -36,7 +37,8 @@ void main() {
       'is on disk when receive completes, and is answered after a crash',
       () async {
         final bench = await Bench.open();
-        bench.phone.model.hangs();
+        // Whether or not the model is asked before the crash.
+        bench.phone.model.otherwise = FakeLlm.hang();
         await bench.channel.receive('Hi', id: 'e1');
         bench.phone.model.otherwise = ScriptedModel.saying('Back again.');
         await bench.crash();

@@ -37,9 +37,7 @@ class CodeToScan extends StatelessWidget {
 
 class _Modules extends CustomPainter {
   _Modules(this.data)
-    : _code = QrImage(
-        QrCode(payload: QrPayload.fromString(data)),
-      );
+    : _code = QrImage(QrCode(payload: QrPayload.fromString(data)));
 
   final String data;
   final QrImage _code;

@@ -121,36 +121,40 @@ class _ConversationState extends ConsumerState<Conversation> {
       modelName: details.modelName,
       teller: _tellerFor(context),
       texts: widget.texts,
-      child: NotificationListener<LoadOlderNotification>(
-        onNotification: (_) {
-          unawaited(_loadOlder());
-          return true;
-        },
-        child: FcTranscript(
-          ids: ids,
-          itemBuilder: (context, id) => _viewOf(id),
-          controller: widget.acts.scroll,
-          gap: (above, below) => switch (widget.lines.gapOf(above, below)) {
-            LineGap.small => FcSpace.x2,
-            LineGap.medium => FcSpace.x4,
-            LineGap.usual => FcSpace.x6,
+      child: FcLinks(
+        onLink: widget.acts.openLink,
+        child: NotificationListener<LoadOlderNotification>(
+          onNotification: (_) {
+            unawaited(_loadOlder());
+            return true;
           },
-          countsAsNew: (id) => widget.lines[id].isNews,
-          hasOlder: timeline.hasOlder && !_couldNotLoadOlder,
-          onLoadOlder: () => unawaited(_loadOlder()),
-          empty: widget.empty,
+          child: FcTranscript(
+            ids: ids,
+            itemBuilder: (context, id) => _viewOf(id),
+            controller: widget.acts.scroll,
+            gap: (above, below) => switch (widget.lines.gapOf(above, below)) {
+              LineGap.small => FcSpace.x2,
+              LineGap.medium => FcSpace.x4,
+              LineGap.usual => FcSpace.x6,
+            },
+            countsAsNew: (id) => widget.lines[id].isNews,
+            hasOlder: timeline.hasOlder && !_couldNotLoadOlder,
+            onLoadOlder: () => unawaited(_loadOlder()),
+            empty: widget.empty,
+          ),
         ),
       ),
     );
   }
 
+  /// Texts that can still grow, and those that have just ended.
   static Iterable<LiveText> _liveTextsOf(Timeline timeline) sync* {
-    // Only what is new can still grow.
-    for (final item in timeline.items.reversed.take(20)) {
+    for (final (index, item) in timeline.items.reversed.indexed) {
+      final isNew = index < 20;
       switch (item) {
-        case AgentReply(:final live?):
+        case AgentReply(:final live?) when isNew || !live.isDone:
           yield live;
-        case Work(:final entries):
+        case Work(:final entries) when isNew || item.isRunning:
           for (final entry in entries) {
             if (entry case Thought(:final live?)) yield live;
           }

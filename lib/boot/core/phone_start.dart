@@ -23,6 +23,7 @@ final class PhoneStarter {
     required this._host,
     required String version,
     required this._guard,
+    required this._forgetRest,
   }) {
     final files = _around.paths.phone;
     replacing = Replacing(
@@ -32,15 +33,15 @@ final class PhoneStarter {
         directory: _around.paths.oldVersion,
         readSecret: _around.secrets.read,
         deleteSecrets: _around.deleteOldSecrets,
+        readFreeSpace: _readFreeSpace,
       ),
-      removeLinux: _removeLinux,
+      forgetRest: _forget,
     );
     _starting = Starting(
       files: files,
       version: version,
       host: _host,
       replacing: replacing,
-      readFreeSpace: _readFreeSpace,
       llm: _around.llm,
     );
   }
@@ -48,6 +49,9 @@ final class PhoneStarter {
   final Surroundings _around;
   final PhoneHost _host;
   final StartGuard _guard;
+
+  /// Everything else is deleted, so the app must not know anything either.
+  final Future<void> Function() _forgetRest;
   late final Replacing replacing;
   late final Starting _starting;
 
@@ -75,6 +79,11 @@ final class PhoneStarter {
       _log.info('Free space unknown: ${error.code.name}');
       return null;
     }
+  }
+
+  Future<void> _forget() async {
+    await _removeLinux();
+    await _forgetRest();
   }
 
   /// Everything else is deleted even if this one thing cannot be.

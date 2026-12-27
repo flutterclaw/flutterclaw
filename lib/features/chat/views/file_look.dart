@@ -10,29 +10,31 @@ import 'package:flutter/widgets.dart';
 
 import '../../../words/words.dart';
 
-/// A file as the components show it. [isWhole] gives a picture in its full
-/// size; in the conversation a smaller one saves memory.
+/// A file as the components show it. The conversation loads a picture as large as
+/// it is shown there; [isLarge] is for a whole screen, on which one can look
+/// closer.
 FcAttachment attachmentOf(
   Words words,
   ChatFile file, {
   double? progress,
   String? failure,
-  bool isWhole = false,
+  bool isLarge = false,
 }) {
   final (width, height) = (file.width, file.height);
   final kind = attachmentKindOf(file);
   return FcAttachment(
     id: file.id,
-    name: file.name,
+    // An ending that is written backward would hide what it is.
+    name: words.revealed(file.name),
     kind: kind,
     image: kind != FcAttachmentKind.image
         ? null
-        : isWhole
+        : !isLarge
         ? ChatFileImage(file)
         : ResizeImage(
             ChatFileImage(file),
-            width: _previewSize,
-            height: _previewSize,
+            width: _largest,
+            height: _largest,
             policy: ResizeImagePolicy.fit,
           ),
     size: width == null || height == null || width <= 0 || height <= 0
@@ -49,8 +51,8 @@ FcAttachment attachmentOf(
   );
 }
 
-/// In pixels: as wide as the text of a chat on a phone with a fine screen.
-const _previewSize = 1200;
+/// In pixels. The photo of a new phone would take 200 MB of memory without it.
+const _largest = 4096;
 
 FcAttachmentKind attachmentKindOf(ChatFile file) {
   if (file is PastedText) return FcAttachmentKind.text;

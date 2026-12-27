@@ -148,6 +148,15 @@ final class ReachableService {
     review();
   }
 
+  /// The phone was plugged in or not any more. Whoever has pressed *Stop* means
+  /// this time and not every later one.
+  void chargingChanged() {
+    if (_mode == Availability.whileCharging && _isCharging()) {
+      _waitsForUser = false;
+    }
+    review();
+  }
+
   /// Work began or ended.
   void busyChanged() {
     _lingering?.cancel();

@@ -3,9 +3,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../../words/words.dart';
 import '../schedule_words.dart';
+import 'round_button.dart';
 
 /// The seven days of the week as round buttons in one row, as in the clocks of
-/// both platforms. A chosen day is filled and bold, another one is a ring.
+/// both platforms.
 class DayButtons extends StatelessWidget {
   const DayButtons({
     required this.label,
@@ -62,8 +63,8 @@ class DayButtons extends StatelessWidget {
                   children: [
                     for (final day in words.week)
                       Expanded(
-                        child: _DayButton(
-                          letter: words.weekdayLetter(day),
+                        child: RoundButton(
+                          label: words.weekdayLetter(day),
                           name: words.weekdayName(day),
                           isChosen: chosen.contains(day),
                           onTap: () {
@@ -81,67 +82,6 @@ class DayButtons extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DayButton extends StatelessWidget {
-  const _DayButton({
-    required this.letter,
-    required this.name,
-    required this.isChosen,
-    required this.onTap,
-  });
-
-  final String letter;
-  final String name;
-  final bool isChosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Semantics(
-      container: true,
-      button: true,
-      selected: isChosen,
-      label: name,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        // The whole cell takes the tap, not only the circle.
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: onTap,
-        child: SizedBox(
-          height: FcSpace.x12,
-          child: Center(
-            child: SizedBox.square(
-              dimension: FcSpace.x8 + FcSpace.x2,
-              child: TappableSurface(
-                color: isChosen ? colors.accent : const Color(0x00000000),
-                radius: FcSpace.x5,
-                side: isChosen
-                    ? BorderSide.none
-                    : BorderSide(color: colors.textSecondary),
-                onTap: onTap,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      letter,
-                      style: context.type.callout.copyWith(
-                        color: isChosen ? colors.onAccent : colors.text,
-                        fontWeight: isChosen ? FontWeight.w700 : null,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );

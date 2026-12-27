@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 
@@ -96,6 +97,99 @@ void main() {
     expect(chat.calls, contains('resend lost'));
   });
 
+  testWidgets('a message that may have arrived is not called unsent', (
+    tester,
+  ) async {
+    final chat = app.chatNamed('Trip to Lisbon')
+      ..add(
+        const UserMessage(
+          id: 'lost',
+          text: 'Lost words',
+          send: NotSent(Trouble(TroubleKind.unreachable), mayHaveArrived: true),
+        ),
+      );
+    await app.pump(tester, at: chatAt(chat.ref));
+    expect(find.text('Not sent'), findsNothing);
+    expect(find.text('May not have arrived'), findsOneWidget);
+    await tester.tap(find.text('Send again'));
+    await tester.pumpAndSettle();
+    expect(chat.calls, contains('resend lost'));
+  });
+
+  group('while the agent works', () {
+    final stop = find.bySemanticsLabel('Stop');
+
+    Future<FakeChat> work(
+      WidgetTester tester, {
+      bool isReadOnly = false,
+    }) async {
+      final chat = app.chatNamed('Trip to Lisbon')
+        ..update(
+          isRunning: true,
+          runningSince: DateTime.now(),
+          isReadOnly: isReadOnly,
+        )
+        ..add(
+          Work(
+            id: 'w',
+            at: DateTime.now(),
+            isRunning: true,
+            entries: const [
+              ToolStep(id: 's', tool: 'web_search', state: StepState.running),
+            ],
+          ),
+        );
+      await app.pump(tester, at: chatAt(chat.ref), settle: false);
+      await tester.play(const Duration(seconds: 1));
+      return chat;
+    }
+
+    Finder inComposer() =>
+        find.descendant(of: find.byType(FcComposer), matching: stop);
+
+    testWidgets('there is one button that stops it, at the thumb', (
+      tester,
+    ) async {
+      final chat = await work(tester);
+      expect(stop, findsOneWidget);
+      expect(inComposer(), findsOneWidget);
+      await tester.enterText(field(), 'And the tram?');
+      await tester.play(const Duration(seconds: 1));
+      expect(find.bySemanticsLabel('Send'), findsOneWidget);
+      expect(stop, findsOneWidget);
+      expect(inComposer(), findsNothing);
+      await tester.tap(stop);
+      await tester.pumpAndSettle();
+      expect(chat.calls, contains('stop'));
+      expect(stop, findsNothing);
+      expect(tester.written, 'And the tram?');
+    });
+
+    testWidgets('dictation covers the button, so the line has it', (
+      tester,
+    ) async {
+      final chat = await work(tester);
+      await tester.tap(field());
+      await tester.play(const Duration(seconds: 1));
+      await tester.tap(find.bySemanticsLabel('Dictate'));
+      await tester.play(const Duration(seconds: 1));
+      expect(stop, findsOneWidget);
+      expect(inComposer(), findsNothing);
+      await app.speech.listening!.finish();
+      await tester.play(const Duration(seconds: 1));
+      expect(inComposer(), findsOneWidget);
+      chat.update(isRunning: false);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a chat that is only read has it in the line', (tester) async {
+      final chat = await work(tester, isReadOnly: true);
+      expect(stop, findsOneWidget);
+      chat.update(isRunning: false);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
   testWidgets('says what the machine asks before it sends', (tester) async {
     final chat = app.chatNamed('Trip to Lisbon')
       ..add(
@@ -111,7 +205,11 @@ void main() {
         ),
       );
     await app.pump(tester, at: chatAt(chat.ref));
-    expect(find.textContaining('five times as much'), findsOneWidget);
+    final question = find.textContaining('five times as much');
+    expect(
+      tester.getBottomLeft(question).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text('Send anyway')).dy),
+    );
     expect(find.text('Try again'), findsNothing);
     await tester.tap(find.text('Send anyway'));
     await tester.pumpAndSettle();

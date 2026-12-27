@@ -2,12 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:markdown/markdown.dart' as md;
 
 import '../../foundation/theme.dart';
+import 'address.dart';
 import 'heal.dart';
 import 'math.dart';
 import 'parser.dart';
 
-/// A link inside of a paragraph.
-typedef InlineLink = ({Uri address, TextRange range});
+/// A link inside of a paragraph, with the words that stand for it.
+typedef InlineLink = ({Uri address, String text, TextRange range});
 
 /// What [buildInline] made: the text, and where in it things are that the
 /// paragraph draws or handles itself.
@@ -170,11 +171,15 @@ final class _InlineBuilder {
     final start = _offset;
     final address = switch (node.attributes['href']) {
       null || '' || pendingLink => null,
-      final href => Uri.tryParse(href),
+      final href => addressOf(href),
     };
     final spans = build(children, inner);
     if (address == null) return TextSpan(style: inner, children: spans);
-    links.add((address: address, range: TextRange(start: start, end: _offset)));
+    links.add((
+      address: address,
+      text: node.textContent,
+      range: TextRange(start: start, end: _offset),
+    ));
     return linkSpan(links.length - 1, address, spans);
   }
 

@@ -82,7 +82,7 @@ final class TurnTracker {
     if (_ownerOf(event, live) case final owner?) {
       final hasChanged =
           event is ToolCompleteEvent &&
-          StepWriter(owner, _file).toolSettled(event);
+          StepWriter(owner, _file).toolDone(event) != null;
       if (hasChanged) _stretches.touch(owner);
       return hasChanged;
     }
@@ -93,7 +93,8 @@ final class TurnTracker {
   }
 
   /// Where the call that [event] is about was made, if not in the stretch of
-  /// [live].
+  /// [live]. A machine that was started again says what became of the calls it
+  /// had made before.
   Stretch? _ownerOf(HermesEvent event, LiveTurn live) {
     final callId = switch (event) {
       ToolStartEvent(:final callId) => callId,
@@ -319,6 +320,8 @@ final class TurnTracker {
     if (row == null || extra.head != null || extra.rows.isNotEmpty) {
       return false;
     }
+    // Tools that the rows had were found there.
+    if (extra.steps.any((step) => step.uses.isNotEmpty)) return false;
     final place = _stretches.placeOf(row);
     if (place == null || identical(_stretches[place.$1], extra)) return false;
     final index = _stretches.indexOf(extra);

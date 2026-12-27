@@ -315,9 +315,9 @@ void main() {
       expect((set.lacks.single as LacksService).name, 'notion');
     });
 
-    test('the runtime explains the rest', () {
+    test('the rest has no explanation for people', () {
       final set = of(['media'], [tool('image', 'media', lacks: 'No model')]);
-      expect((set.single.lacks.single as LacksOther).reason, 'No model');
+      expect(set.single.lacks.single, isA<LacksOther>());
     });
   });
 

@@ -84,6 +84,10 @@ final class Hearer {
         forget();
         return onSaid(said);
       }
+      if (listening.obstacle case final obstacle?) {
+        stop();
+        return onObstacle(obstacle);
+      }
     }
     stop();
     onSilence();

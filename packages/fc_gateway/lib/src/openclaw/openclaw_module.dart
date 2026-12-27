@@ -7,6 +7,7 @@ import '../server/module.dart';
 import '../server/request.dart';
 import 'encode/hello.dart';
 import 'http.dart';
+import 'media_route.dart';
 import 'wire/connection.dart';
 import 'wire/hub.dart';
 
@@ -19,7 +20,10 @@ final class OpenClawModule implements GatewayModule {
 
   @override
   FutureOr<HttpReply?> handle(GatewayRequest request) =>
-      openClawHttp(hub.context, request);
+      request.path == mediaPath &&
+          (request.method == 'GET' || request.method == 'HEAD')
+      ? mediaReply(hub, request)
+      : openClawHttp(hub.context, request);
 
   /// Clients connect to whatever path the user typed, mostly `/`.
   @override

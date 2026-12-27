@@ -513,6 +513,22 @@ void main() {
       });
     }
 
+    test('with the network, while it listens', () async {
+      final world = _World();
+      await world.start();
+      world.speech.listening!.fail(SpeechObstacle.offline);
+      await world.settle();
+      expect(
+        world.phase,
+        isA<Blocked>().having(
+          (phase) => phase.obstacle,
+          'obstacle',
+          SpeechObstacle.offline,
+        ),
+      );
+      expect(world.speech.listenings, 1);
+    });
+
     test('back from the settings it tries again by itself', () async {
       final world = _World()..speech.obstacle = SpeechObstacle.notAllowed;
       await world.start();
@@ -571,6 +587,52 @@ void main() {
       expect(world.phase, _rests(TalkRest.notSent));
       await world.tap();
       expect(world.chat.calls.last, 'resend $id');
+      expect(world.phase, isA<Thinking>());
+    });
+
+    test('a question about the cost is never answered with a tap', () async {
+      final world = _World(isUp: false);
+      await world.start();
+      await world.say('Hello?');
+      final id = world.chat.items.last.id;
+      Future<void> ask() async {
+        world.chat.put(
+          UserMessage(
+            id: id,
+            text: 'Hello?',
+            send: const NotSent(
+              Trouble(
+                TroubleKind.refusedByMachine,
+                question: 'This costs 4 dollars. Send it?',
+              ),
+            ),
+          ),
+        );
+        await world.settle();
+      }
+
+      await ask();
+      expect(world.phase, _rests(TalkRest.question));
+      expect(world.talk.state.value.question, 'This costs 4 dollars. Send it?');
+      await world.tap();
+      expect(world.chat.calls, isNot(contains('resend $id')));
+      expect(world.phase, isA<Hearing>());
+
+      await world.say('Do it all the same');
+      final next = world.chat.items.last.id;
+      world.chat.put(
+        UserMessage(
+          id: next,
+          text: 'Do it all the same',
+          send: const NotSent(
+            Trouble(TroubleKind.refusedByMachine, question: 'Sure?'),
+          ),
+        ),
+      );
+      await world.settle();
+      world.talk.agree();
+      await world.settle();
+      expect(world.chat.calls.last, 'resend $next');
       expect(world.phase, isA<Thinking>());
     });
 

@@ -20,7 +20,8 @@ import 'package:flutterclaw/features/machines/notify.dart';
 import 'package:flutterclaw/host/notices/notice_center.dart';
 import 'package:flutterclaw/host/notices/notice_load.dart';
 import 'package:flutterclaw/host/work/lease_pool.dart';
-import 'package:flutterclaw/local/this_phone.dart' show AgentProfile;
+import 'package:flutterclaw/local/this_phone.dart'
+    show AgentProfile, SenderRequest;
 import 'package:flutterclaw/words/words.dart';
 
 /// The app in the background, with this phone and a computer.
@@ -655,6 +656,56 @@ void main() {
         const RoutineSpot(phoneMachineId, '42'),
       ]);
     });
+
+    test('about somebody new is one, however often it is told', () async {
+      office.attach();
+      final request = SenderRequest(
+        id: 'r7',
+        channel: 'telegram',
+        senderId: '42',
+        senderName: 'Ada',
+        isGroup: false,
+        code: 'ABCD',
+        createdAt: DateTime(2026),
+      );
+      office.center.show(
+        const HostNotice(
+          kind: NoticeKind.sender,
+          id: 'sender:r7',
+          agentId: '',
+          title: 'Ada',
+          body: 'Somebody new wrote to the agent on Telegram.',
+        ),
+      );
+      office.needs.value = [SenderNeed(request)];
+      await pumpEventQueue();
+      expect(office.shown, hasLength(1));
+      office.center.dismiss('sender:r7');
+      office.needs.value = const [];
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+
+    test(
+      'of the app itself goes when the user comes, and can return',
+      () async {
+        void tell() => office.center.tell(
+          AppNews.stopped,
+          title: 'Your agents have stopped',
+          text: 'Open the app.',
+        );
+        tell();
+        await pumpEventQueue();
+        expect(office.shown, hasLength(1));
+        office.isOpen = true;
+        await pumpEventQueue();
+        expect(office.shown, isEmpty);
+        office.isOpen = false;
+        tell();
+        await pumpEventQueue();
+        expect(office.shown, hasLength(1));
+      },
+    );
 
     test('of another machine comes when the user was waiting', () async {
       final waited = office.studio.addChat(chatId: 'a')

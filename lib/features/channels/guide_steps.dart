@@ -1,9 +1,6 @@
 import 'dart:async';
 
-// The manifest is part of how Slack is connected, but not exported.
-// ignore: implementation_imports
-import 'package:fc_channels/src/slack/slack_manifest.dart'
-    show slackAppManifest;
+import 'package:fc_channels/fc_channels.dart' show slackAppManifest;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -144,7 +141,7 @@ List<Widget> guideSteps(
   }
   final switches = [
     for (final found in fields)
-      if (isSwitch(found)) found.key,
+      if (found.isSwitch) found.key,
   ];
   final optional = rows(switches);
   final rest = rows([for (final found in fields) found.key]);

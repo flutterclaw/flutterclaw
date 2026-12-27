@@ -20,6 +20,7 @@ TalkWords talkWords(
     TalkRest.unreachable when isPhone => words.linkPhoneStarting,
     TalkRest.unreachable => words.linkGone(machine),
     TalkRest.notSent => words.talkNotSentAloud,
+    TalkRest.question => words.talkNeedsYou,
     TalkRest.failed => words.talkFailedAloud,
     TalkRest.quiet ||
     TalkRest.interrupted ||
@@ -83,6 +84,7 @@ final class TalkLook {
         words.talkUnreachableHint,
       ),
       TalkRest.notSent => (words.talkNotSent, words.talkNotSentHint),
+      TalkRest.question => (words.talkWaits, null),
       TalkRest.failed => (words.talkNoAnswer, words.talkNoAnswerHint),
     };
     return TalkLook(FcVoiceState.paused, status: status, hint: hint);

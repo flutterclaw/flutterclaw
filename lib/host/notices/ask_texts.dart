@@ -1,6 +1,5 @@
 import 'package:fc_client/fc_client.dart'
     show ApprovalAsk, ApprovalChoice, Ask, QuestionAsk;
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_native/fc_native.dart' show NoticeButton;
 import 'package:flutter/widgets.dart' show StringCharacters;
 
@@ -39,7 +38,7 @@ final class AskTexts {
     QuestionAsk(:final questions) => (
       title: _words.askQuestions(agent, questions.length),
       body: shortened(
-        questions.map((question) => revealed(question.text)).join('\n'),
+        questions.map((question) => _words.revealed(question.text)).join('\n'),
       ),
     ),
   };
@@ -71,7 +70,7 @@ final class AskTexts {
               for (final (index, choice) in question.choices.indexed)
                 noticeButton(
                   '${NoticeButtons.choice}$index',
-                  revealed(choice.value),
+                  _words.revealed(choice.value),
                   needsUnlock: true,
                 ),
             if (question.allowsOther || question.choices.isEmpty)
@@ -102,6 +101,7 @@ final class AskTexts {
       ask.action,
       ...ask.recipients,
       ?ask.path,
+      ?ask.site,
       ?ask.runsOn,
       ?ask.reason,
       if (ask.action.trim().isEmpty) ?ask.explanation,
@@ -109,7 +109,7 @@ final class AskTexts {
     ];
     return {
       for (final part in parts)
-        if (part.trim().isNotEmpty) revealed(part.trim()),
+        if (part.trim().isNotEmpty) _words.revealed(part.trim()),
     }.join('\n');
   }
 }

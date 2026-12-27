@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
+import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_llm/fc_llm.dart'
     show LlmException, LlmFailure, LlmUsage, knownProviderInfos;
+import 'package:fc_runtime/fc_runtime.dart' show configSchemaIn;
 import 'package:flutterclaw/local/this_phone.dart';
 
 /// What the screens asked the phone for. Shared by all parts of [FakeThisPhone].
@@ -92,6 +94,12 @@ final class FakeThisPhone implements ThisPhone {
     await _calls.check('restart');
     state.value = const PhoneReady();
   }
+
+  @override
+  Future<void> startWithoutOldVersion() async {
+    await _calls.check('start without the old version');
+    state.value = const PhoneReady();
+  }
 }
 
 AgentProfile agentNamed(
@@ -129,6 +137,7 @@ ProviderView accountNamed(
   bool isCustom = false,
   Uri? baseUrl,
   LlmException? problem,
+  List<ProviderKey>? keys,
 }) {
   final known = knownProviderInfos.where((info) => info.id == id).firstOrNull;
   return ProviderView(
@@ -156,8 +165,28 @@ ProviderView accountNamed(
     keyHint: known?.keyHint,
     isFreeToTry: known?.isFreeToTry ?? false,
     isLocal: known?.isLocal ?? isCustom,
+    keys:
+        keys ??
+        [
+          if (keyEnd != null || signedInAs != null)
+            ProviderKey(
+              id: 'key-1',
+              label: signedInAs ?? 'sk-…$keyEnd',
+              isSignedIn: signedInAs != null,
+              keyEnd: keyEnd == null || keyEnd.isEmpty ? null : keyEnd,
+            ),
+        ],
   );
 }
+
+/// One of the keys of an account.
+ProviderKey keyNamed(String id, {String? keyEnd, bool hasProblem = false}) =>
+    ProviderKey(
+      id: id,
+      label: keyEnd == null ? '••••' : 'sk-…$keyEnd',
+      keyEnd: keyEnd,
+      hasProblem: hasProblem,
+    );
 
 final List<ProviderView> sampleAccounts = [
   accountNamed(
@@ -582,6 +611,7 @@ final class FakeAccounts implements Accounts {
     String? name,
     Uri? baseUrl,
     LlmException? problem,
+    List<ProviderKey>? keys,
   }) {
     final old = _of(id);
     return _put(
@@ -604,27 +634,47 @@ final class FakeAccounts implements Accounts {
         isFreeToTry: old.isFreeToTry,
         modelCount: isConnected ? 5 : 0,
         problem: problem,
+        keys: isConnected ? keys ?? old.keys : const [],
       ),
     );
   }
 
+  int _keys = 1;
+
+  /// With a key, as the only one or after the others.
   @override
-  Future<ProviderView> connect(String providerId, {String? key}) async {
-    await _calls.check('connect $providerId');
+  Future<ProviderView> connect(
+    String providerId, {
+    String? key,
+    bool reserve = false,
+  }) async {
+    await _calls.check('connect $providerId${reserve ? ' in reserve' : ''}');
     final old = _of(providerId);
-    return key == null
-        ? _set(
-            providerId,
-            isConnected: true,
-            keyEnd: old.keyEnd,
-            signedInAs: old.signedInAs,
-          )
-        : _set(
-            providerId,
-            isConnected: true,
-            keyEnd: key.length < 12 ? null : key.substring(key.length - 4),
-          );
+    if (key == null) return _withKeys(old, old.keys);
+    final added = keyNamed(
+      'key-${++_keys}',
+      keyEnd: key.length < 12 ? null : key.substring(key.length - 4),
+    );
+    return _withKeys(old, [if (reserve) ...old.keys, added]);
   }
+
+  @override
+  Future<ProviderView> removeKey(String providerId, String keyId) async {
+    await _calls.check('remove $keyId of $providerId');
+    final old = _of(providerId);
+    return _withKeys(old, [
+      for (final key in old.keys)
+        if (key.id != keyId) key,
+    ]);
+  }
+
+  ProviderView _withKeys(ProviderView old, List<ProviderKey> keys) => _set(
+    old.id,
+    isConnected: true,
+    keyEnd: keys.firstOrNull?.keyEnd,
+    signedInAs: keys.isEmpty || keys.first.isSignedIn ? old.signedInAs : null,
+    keys: keys,
+  );
 
   @override
   Future<ProviderView> connectOwn({
@@ -1134,6 +1184,12 @@ final class FakePhoneSettings implements PhoneSettings {
 
   void operator []=(String path, Object? value) => _values[path] = value;
 
+  /// As the runtime has it in the language of the app.
+  Phrases say = const Phrases();
+
+  @override
+  Future<Map<String, Object?>> schema() async => configSchemaIn(say);
+
   @override
   Future<void> set(String path, Object? value) async {
     await _calls.check('set $path $value');
@@ -1243,6 +1299,13 @@ final class FakeStorage implements Storage {
   @override
   Stream<StorageProgress> bringBack(String path, {String? password}) async* {
     await _calls.check('bring back $path');
+    yield const StorageProgress(0.4);
+    yield const StorageProgress(1);
+  }
+
+  @override
+  Stream<StorageProgress> moveInOldVersion() async* {
+    await _calls.check('move in the old version');
     yield const StorageProgress(0.4);
     yield const StorageProgress(1);
   }

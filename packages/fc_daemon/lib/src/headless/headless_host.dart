@@ -39,6 +39,13 @@ final class HeadlessHost implements HostServices {
   final DeviceStatus status;
 
   @override
+  Future<String?> transcribe(
+    String path, {
+    required String mimeType,
+    String? language,
+  }) async => null;
+
+  @override
   Phrases get phrases => const Phrases();
 
   @override

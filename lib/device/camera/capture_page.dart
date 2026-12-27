@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -36,7 +35,7 @@ class CapturePage extends StatelessWidget {
   );
 
   String _title(Words words) {
-    final agent = revealed(show.askedBy ?? '').trim();
+    final agent = words.revealed(show.askedBy ?? '').trim();
     return switch (show.kind) {
       CaptureKind.picture => words.cameraTakingPicture(agent),
       CaptureKind.video => words.cameraFilming(agent),

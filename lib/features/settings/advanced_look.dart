@@ -1,5 +1,7 @@
-import '../../local/this_phone.dart' show AgentProfile;
+import '../../app/navigation/spot.dart';
+import '../../local/this_phone.dart' show AgentProfile, SearchService;
 import '../../words/words.dart';
+import '../services/web_search_words.dart';
 import 'advanced_fields.dart';
 
 /// One value of a setting that has only a few.
@@ -19,6 +21,7 @@ final class SettingLook {
     this.options = const [],
     this.example,
     this.unit,
+    this.page,
   });
 
   /// [agents] are those of this phone.
@@ -113,25 +116,26 @@ final class SettingLook {
         ),
       ],
     ),
+    // Both belong to a page that also has the keys of the services.
     'web.search_backend' => SettingLook(
       place: SettingPlace.phone,
-      title: words.settingsSetSearch,
+      title: words.servicesSearch,
       description: words.settingsSetSearchText,
+      page: const WebSearchSpot(),
       options: [
-        (value: 'auto', title: words.settingsSystemDefault, subtitle: null),
-        (value: 'duckduckgo', title: 'DuckDuckGo', subtitle: null),
-        (
-          value: 'searxng',
-          title: 'SearXNG',
-          subtitle: words.settingsSetSearchOwn,
-        ),
+        for (final service in SearchService.values)
+          (
+            value: service.id,
+            title: words.searchService(service),
+            subtitle: null,
+          ),
       ],
     ),
     'web.searxng_url' => SettingLook(
       place: SettingPlace.phone,
       title: words.settingsSetSearxng,
       description: words.settingsSetSearxngText,
-      example: 'https://search.example.com',
+      page: const WebSearchSpot(),
     ),
     _ => SettingLook(
       title: field.title,
@@ -157,6 +161,9 @@ final class SettingLook {
 
   /// A number with what it counts.
   final String Function(int count)? unit;
+
+  /// Where it is changed, in place of the sheet for one value.
+  final Spot? page;
 
   /// [value] as a row shows it.
   String valueText(Words words, Object? value) => switch (value) {

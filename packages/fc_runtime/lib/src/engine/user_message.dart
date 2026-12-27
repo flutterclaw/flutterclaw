@@ -51,7 +51,13 @@ MessageDraft userMessage(
     ].where((part) => part.isNotEmpty).join('\n\n'),
     media: [
       for (final file in prompt.attachments)
-        MediaPart(mimeType: file.mimeType, blob: file.blob, name: file.name),
+        MediaPart(
+          mimeType: file.mimeType,
+          blob: file.blob,
+          name: file.name,
+          isVoiceNote: file.isVoiceNote,
+          transcript: file.transcript,
+        ),
     ],
     displayText: prompt.displayText,
     displayKind: prompt.isHidden ? DisplayKind.hidden : null,

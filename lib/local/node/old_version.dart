@@ -9,6 +9,7 @@ final class OldVersion {
     required this.directory,
     required this.readSecret,
     required this.deleteSecrets,
+    this.readFreeSpace,
   });
 
   /// `<documents>/flutterclaw`. It need not exist.
@@ -21,4 +22,7 @@ final class OldVersion {
 
   /// Deletes everything it has in the keychain.
   final Future<void> Function() deleteSecrets;
+
+  /// Bytes that are free for a second copy. Null when the system does not tell.
+  final Future<int?> Function()? readFreeSpace;
 }

@@ -33,10 +33,11 @@ void main() {
         for (var i = 0; i < 4; i++) {
           tape.turn();
         }
-        final reader = _Reader(tape, Random(seed));
+        final reader = _Reader(tape, Random(seed), readsAll: true);
         while (!reader.isAtEnd) {
           reader.watch();
         }
+        reader.findNotes();
         expect(
           _neutral(described(reader.book.items)),
           _neutral(_loaded(tape)),
@@ -112,10 +113,13 @@ TimelineBook _bookOf(Tape tape, {KeyBook? keys}) =>
 
 /// Somebody who looks at a chat while the network and the app come and go.
 final class _Reader {
-  _Reader(this.tape, this.random);
+  _Reader(this.tape, this.random, {this.readsAll = false});
 
   final Tape tape;
   final Random random;
+
+  /// Every page has all rows, and nothing happens while it is read.
+  final bool readsAll;
   late TimelineBook book = _bookOf(tape);
   int at = 0;
   String _pending = '[]';
@@ -128,6 +132,7 @@ final class _Reader {
   bool get isAtEnd => at >= tape.entries.length;
 
   void watch() {
+    if (readsAll) findNotes();
     final entry = tape.entries[at++];
     _setPending();
     if (entry is Restart) catchUp();
@@ -138,6 +143,12 @@ final class _Reader {
         ..setOutgoing(const [])
         ..markSteering(entry.id);
     }
+  }
+
+  /// No event tells what became of a note that the agent did not read before
+  /// the turn was over. The chat reads the rows after each turn.
+  void findNotes() {
+    if (!book.isRunning && book.waiting.unreadNotes.isNotEmpty) refresh();
   }
 
   void _apply(HermesFrame frame) => book.apply(
@@ -185,6 +196,7 @@ final class _Reader {
   /// The last rows, as many as a page has.
   List<HermesMessage> _page() {
     final rows = tape.rowsAt(at);
+    if (readsAll) return rows;
     final size = 1 + random.nextInt(12);
     return rows.sublist(max(0, rows.length - size));
   }
@@ -194,6 +206,7 @@ final class _Reader {
   /// The first page goes back to a message of the user at least.
   List<HermesMessage> _firstPage(int at) {
     final rows = tape.rowsAt(at);
+    if (readsAll) return rows;
     var start = max(0, rows.length - 1 - random.nextInt(12));
     while (start > 0 && !rows.skip(start).any((row) => row.role == 'user')) {
       start--;
@@ -287,6 +300,7 @@ final class _Reader {
 
   /// The place [count] entries later. The machine does not end before that.
   int _later(int count) {
+    if (readsAll) return at;
     final end = tape.entries.indexWhere((entry) => entry is Restart, at);
     return min(end < 0 ? tape.entries.length : end, at + count);
   }

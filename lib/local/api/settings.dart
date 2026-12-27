@@ -12,4 +12,8 @@ abstract interface class PhoneSettings {
   Object? operator [](String path);
 
   Future<void> set(String path, Object? value);
+
+  /// The JSON schema of all settings, with titles and descriptions in the
+  /// language of the app.
+  Future<Map<String, Object?>> schema();
 }

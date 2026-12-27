@@ -36,6 +36,7 @@ import '../features/routines/routines_page.dart';
 import '../features/search/search_page.dart';
 import '../features/services/service_page.dart';
 import '../features/services/services_page.dart';
+import '../features/services/web_search_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/advanced_page.dart';
 import '../features/settings/appearance_page.dart';
@@ -126,6 +127,7 @@ Widget pageOf(Spot spot) => switch (spot) {
   ChannelSpot(:final channelId) => ChannelPage(channelId: channelId),
   ServicesSpot() => const ServicesPage(),
   ServiceSpot(:final serviceName) => ServicePage(serviceName: serviceName),
+  WebSearchSpot() => const WebSearchPage(),
   LinuxSpot() => const LinuxPage(),
   LendingSpot() => const LendingPage(),
   LendingToSpot(:final machineId, :final agentId) => LendingToPage(

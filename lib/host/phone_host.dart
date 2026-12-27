@@ -88,7 +88,7 @@ final class PhoneHost implements HostServices {
       stopWork: leases.expireAll,
       onRunning: ({required isRunning}) => _isServed.value = isRunning,
       onRefused: () => notifier.tell(
-        'unreachable',
+        AppNews.unreachable,
         title: words.noticeUnreachable,
         text: words.noticeUnreachableText,
       ),
@@ -166,7 +166,7 @@ final class PhoneHost implements HostServices {
     ).wait;
     final host = PhoneHost._(
       native,
-      secrets: secrets ?? PhoneSecrets(PluginVault()),
+      secrets: secrets ?? PhoneSecrets(const PluginVault()),
       tools: tools,
       closeTools: closeTools,
       preferences: preferences,
@@ -244,6 +244,13 @@ final class PhoneHost implements HostServices {
   final KeptEvents<SystemEvent> _others = KeptEvents();
   bool _hasNews = false;
   Future<void>? _closing;
+
+  @override
+  Future<String?> transcribe(
+    String path, {
+    required String mimeType,
+    String? language,
+  }) async => null;
 
   @override
   Phrases get phrases => _phrases.value;
@@ -360,7 +367,7 @@ final class PhoneHost implements HostServices {
       _service.foregroundChanged();
       notifier.foregroundChanged();
     } else if (now.isCharging != before.isCharging) {
-      _service.review();
+      _service.chargingChanged();
     }
     if (now.locale != before.locale && before.locale != null) _reword();
   }

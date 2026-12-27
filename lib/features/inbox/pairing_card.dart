@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -25,7 +24,7 @@ class _PairingCardState extends ConsumerState<PairingCard> with Outlives {
     final words = context.words;
     final page = this.page;
     final request = widget.request;
-    final name = revealed(request.label);
+    final name = words.revealed(request.label);
     final worked = await answer(
       FcDecision.allow,
       () => ref
@@ -47,13 +46,13 @@ class _PairingCardState extends ConsumerState<PairingCard> with Outlives {
   Widget build(BuildContext context) {
     final words = context.words;
     final request = widget.request;
-    final name = revealed(request.label);
+    final name = words.revealed(request.label);
     final device = request.device;
     final isNode = request.role == 'node';
     final kind = [
       ?(device.model ?? device.family),
       ?device.platform,
-    ].map(revealed).join(' · ');
+    ].map(words.revealed).join(' · ');
     return CardFrame(
       id: 'pairing ${request.id}',
       symbol: FcIcon.phone,
@@ -64,7 +63,7 @@ class _PairingCardState extends ConsumerState<PairingCard> with Outlives {
         PreviewView(
           whereFrom(words, request.address, [
             if (kind.isNotEmpty) (words.inboxDevice, kind),
-            (words.inboxRequestCode, revealed(request.id)),
+            (words.inboxRequestCode, words.revealed(request.id)),
           ]),
         ),
         CardText(switch (request.reason) {

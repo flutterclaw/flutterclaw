@@ -113,16 +113,14 @@ void main() {
       expect(find.text(words.channelsWho), findsOneWidget);
     });
 
-    testWidgets('a switch is saved as the word the messenger wants', (
-      tester,
-    ) async {
+    testWidgets('a switch is saved as on or off', (tester) async {
       final app = fresh();
       await _open(tester, app, at('telegram'));
       await tester.enterText(find.byType(EditableText), _telegram);
       await _tap(tester, find.text(words.channelsRemoveWebhook));
       await _tap(tester, _connect);
       expect(app.thisPhone.channels.settings['telegram'], {
-        'remove_webhook': 'yes',
+        'remove_webhook': true,
       });
     });
 
@@ -135,7 +133,8 @@ void main() {
       await tester.pumpAndSettle();
       app.thisPhone.nextTrouble = const Trouble(
         TroubleKind.rejected,
-        detail: 'Telegram rejected the bot token. Copy it again.',
+        detail: 'A sentence for the log.',
+        reason: 'tokenRejected',
       );
       await _tap(tester, _connect);
       expect(find.text(words.channelsRefusedTelegramToken), findsOneWidget);
@@ -280,6 +279,92 @@ void main() {
       await _tap(tester, find.text(words.appTryAgain));
       expect(app.thisPhone.calls, ['slack true']);
       expect(find.text(words.channelsBroken('Slack')), findsNothing);
+    });
+
+    testWidgets('whose agent was deleted asks for another one', (tester) async {
+      final app = channelsApp();
+      app.thisPhone.channels
+        ..settings['telegram'] = {'agent': 'gone'}
+        ..put(
+          const ChannelView(
+            id: 'telegram',
+            name: 'Telegram',
+            isConfigured: true,
+            isEnabled: true,
+            state: 'needs_attention',
+            fault: ChannelFault.agentMissing,
+            faultDetails: ['gone'],
+          ),
+        );
+      await _open(tester, app, channelsList);
+      expect(find.textContaining(words.channelsNoAgent), findsOneWidget);
+      await _open(tester, app, channelPlace('telegram'));
+      expect(find.text(words.channelsFaultAgent('Telegram')), findsOneWidget);
+      await _tap(tester, find.widgetWithText(FcButton, words.channelsNoAgent));
+      await _tap(tester, find.text('Nova'));
+      expect(app.thisPhone.channels.settings['telegram']!['agent'], 'nova');
+    });
+
+    testWidgets('leads to the page where Discord has the switch', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      const page = 'https://discord.com/developers/applications/1/bot';
+      app.thisPhone.channels.put(
+        const ChannelView(
+          id: 'discord',
+          name: 'Discord',
+          isConfigured: true,
+          isEnabled: true,
+          state: 'needs_attention',
+          fault: ChannelFault.messageContentIntent,
+          faultDetails: [page],
+        ),
+      );
+      await _open(tester, app, channelPlace('discord'));
+      expect(find.text(words.channelsRefusedIntent), findsOneWidget);
+      await _tap(tester, find.text(words.channelsOpenPage('Discord')));
+      expect(app.outside.calls, ['open $page']);
+    });
+
+    testWidgets('people have their name and their id', (tester) async {
+      final app = channelsApp();
+      app.thisPhone.channels
+        ..requests.value = const []
+        ..settings['telegram'] = {
+          'allow_from': ['2', '3'],
+          'groups': {
+            '-100': {'allow_from': <String>[]},
+          },
+        }
+        ..put(
+          const ChannelView(
+            id: 'telegram',
+            name: 'Telegram',
+            isConfigured: true,
+            isEnabled: true,
+            state: 'connected',
+            names: {'2': 'Ana', '-100': 'Family'},
+          ),
+        );
+      await _open(tester, app, channelPlace('telegram'));
+      final ana = find.ancestor(
+        of: find.textContaining('Ana'),
+        matching: find.byType(FcRow),
+      );
+      expect(
+        find.descendant(of: ana, matching: find.textContaining('2')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Family'), findsOneWidget);
+      expect(find.textContaining(words.channelsGroupSome(0)), findsOneWidget);
+      expect(find.textContaining(words.channelsGroupsText), findsNothing);
+      await _tap(tester, find.bySemanticsLabel(RegExp('Ana')).last);
+      await _tap(tester, find.text(words.channelsMe));
+      expect(
+        find.text(words.channelsMeText('Ana (2)', 'Telegram')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('“This is me” lets in and makes an owner', (tester) async {
@@ -442,7 +527,7 @@ void main() {
       await _tap(tester, find.text(words.channelsLinkPreviews));
       await _tap(tester, find.widgetWithText(FcButton, words.appSave));
       expect(app.thisPhone.channels.settings['telegram'], {
-        'link_previews': 'yes',
+        'link_previews': true,
       });
       expect(find.text(words.channelsWho), findsOneWidget);
     });
@@ -531,7 +616,7 @@ void main() {
     await tester.pumpAndSettle();
     app.thisPhone.nextTrouble = const Trouble(
       TroubleKind.rejected,
-      detail: 'A webhook is set for this bot.',
+      reason: 'webhookSet',
     );
     await tester.tap(_connect);
     await tester.pumpAndSettle();

@@ -127,15 +127,20 @@ void main() {
     await failure;
     // What is asked meanwhile waits for the next one, and what is known stays
     // on the screen.
-    expect(phone.state.value, isA<PhoneStarting>());
+    await next(phone.state, (state) => state is PhoneStarting);
     expect(phone.agents.all.value, hasLength(2));
     expect(await phone.agents.skills('default'), isNotEmpty);
     expect(phone.state.value, isA<PhoneReady>());
     expect(phone.node.value, isNot(same(first)));
 
+    final connections = phone.connections;
+    await connections.setReach(GatewayReach.loopback);
+    expect(connections.status.value.reach, GatewayReach.loopback);
     end();
     final broken = await next(phone.state, (state) => state is PhoneBroken);
     expect((broken as PhoneBroken).isStorageFull, isFalse);
+    // Nobody listens any more, and nobody may be told so.
+    expect(connections.status.value.reach, GatewayReach.off);
     await expectLater(
       phone.agents.skills('default'),
       throwsTrouble(TroubleKind.notReady),

@@ -7,7 +7,6 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../markdown/markdown.dart';
-import '../markdown/scope.dart';
 import '../reply_stream.dart';
 import '../selection.dart';
 import '../strings.dart';
@@ -29,8 +28,6 @@ class FcReply extends StatefulWidget {
     this.noteAction,
     this.onNoteAction,
     this.onLink,
-    this.linkActions,
-    this.image,
     super.key,
   }) : stream = null;
 
@@ -40,8 +37,6 @@ class FcReply extends StatefulWidget {
     required FcReplyStream this.stream,
     required this.agent,
     this.onLink,
-    this.linkActions,
-    this.image,
     super.key,
   }) : text = null,
        actions = const [],
@@ -77,9 +72,6 @@ class FcReply extends StatefulWidget {
 
   /// See [FcMarkdown].
   final ValueChanged<Uri>? onLink;
-  final List<FcAction> Function(Uri address)? linkActions;
-  final FcImageBuilder? image;
-
   @override
   State<FcReply> createState() => _FcReplyState();
 }
@@ -138,18 +130,8 @@ class _FcReplyState extends State<FcReply> {
     final stream = widget.stream;
     final done = stream == null || stream.done;
     final content = stream != null
-        ? FcMarkdown.live(
-            stream: stream,
-            onLink: widget.onLink,
-            linkActions: widget.linkActions,
-            image: widget.image,
-          )
-        : FcMarkdown(
-            text: widget.text!,
-            onLink: widget.onLink,
-            linkActions: widget.linkActions,
-            image: widget.image,
-          );
+        ? FcMarkdown.live(stream: stream, onLink: widget.onLink)
+        : FcMarkdown(text: widget.text!, onLink: widget.onLink);
     return Stack(
       children: [
         MessageFrame(

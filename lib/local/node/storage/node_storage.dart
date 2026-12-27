@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 
 import '../../api/storage.dart';
 import '../../this_phone.dart' show Live;
+import '../moving_in.dart';
 import '../node_link.dart';
 import '../phone_files.dart';
 import '../trouble_of.dart';
@@ -80,6 +81,7 @@ final class NodeStorage implements Storage {
       _files,
       old: _replacing.oldVersion.directory,
       linux: await _readLinuxBytes?.call() ?? 0,
+      isOldWaiting: _replacing.hasOldVersionWaiting,
     ),
   );
 
@@ -180,16 +182,7 @@ final class NodeStorage implements Storage {
               case UnpackingGoesOn(:final done):
                 yield StorageProgress(done);
               case Unpacked(:final secrets):
-                // An earlier backup that still waits goes first, so that it is
-                // never left with the secrets of this one.
-                await _deleteIfThere(Directory(_files.restored));
-                await _replacing.keepSecrets(secrets);
-                if (cancel.isCancelled) {
-                  await _replacing.keepSecrets(null);
-                  return;
-                }
-                // From here on the next start uses it.
-                await Directory(_files.incoming).rename(_files.restored);
+                await _useIncoming(secrets, cancel);
             }
           }
           if (cancel.isCancelled) return;
@@ -199,6 +192,49 @@ final class NodeStorage implements Storage {
           await _deleteIfThere(Directory(_files.incoming));
         }
       });
+
+  @override
+  Stream<StorageProgress> moveInOldVersion() => _copy((cancel) async* {
+    await _deleteIfThere(Directory(_files.incoming));
+    final secrets = _CollectedSecrets();
+    final steps = StreamController<StorageProgress>();
+    final moving = moveIn(
+      _replacing.oldVersion,
+      home: _files.incoming,
+      secrets: secrets,
+      onProgress: (done) => steps.add(StorageProgress(done)),
+    );
+    unawaited(
+      moving
+          .onError<Object>(steps.addError)
+          .whenComplete(() => unawaited(steps.close())),
+    );
+    try {
+      yield* steps.stream;
+      await _useIncoming(secrets.all, cancel);
+      if (cancel.isCancelled) return;
+      await _startOver();
+      yield const StorageProgress(1);
+    } finally {
+      // It cannot be stopped, and writes there until it is done.
+      await moving.onError<Object>((_, _) {});
+      await _deleteIfThere(Directory(_files.incoming));
+    }
+  });
+
+  /// Decides that the next start uses what is in [PhoneFiles.incoming], unless
+  /// the user does not want it any more.
+  Future<void> _useIncoming(
+    Map<String, String>? secrets,
+    CancelToken cancel,
+  ) async {
+    // An earlier one that still waits goes first, so that it is never left with
+    // the secrets of this one.
+    await _deleteIfThere(Directory(_files.restored));
+    await _replacing.keepSecrets(secrets);
+    if (cancel.isCancelled) return _replacing.keepSecrets(null);
+    await Directory(_files.incoming).rename(_files.restored);
+  }
 
   /// Runs [work] when no other copy is made, and keeps the phone from stopping
   /// it. Cancelling the stream ends it at once and leaves nothing behind.
@@ -264,4 +300,18 @@ final class NodeStorage implements Storage {
   static Future<void> _deleteIfThere(FileSystemEntity entity) async {
     if (entity.existsSync()) await entity.delete(recursive: true);
   }
+}
+
+/// Keys that go into the keychain together with what they belong to.
+final class _CollectedSecrets implements SecretStore {
+  final Map<String, String> all = {};
+
+  @override
+  Future<String?> read(String name) async => all[name];
+
+  @override
+  Future<void> write(String name, String value) async => all[name] = value;
+
+  @override
+  Future<void> delete(String name) async => all.remove(name);
 }

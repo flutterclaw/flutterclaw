@@ -4,6 +4,8 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../app/state/joined_drafts.dart';
+
 /// What the user writes in one chat: brings back what was not sent, keeps what is
 /// written, and takes messages back to change them.
 final class DraftDesk {
@@ -164,21 +166,5 @@ final class DraftDesk {
       ..removeListener(_onChange)
       ..dispose();
     editing.dispose();
-  }
-}
-
-extension FollowedBy on ChatMessage {
-  /// This and [next] in one message.
-  ChatMessage followedBy(ChatMessage next) {
-    final texts = [text, next.text].where((text) => text.trim().isNotEmpty);
-    final ids = {for (final file in files) file.id};
-    return ChatMessage(
-      text: texts.join('\n\n'),
-      files: [
-        ...files,
-        for (final file in next.files)
-          if (!ids.contains(file.id)) file,
-      ],
-    );
   }
 }

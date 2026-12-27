@@ -20,6 +20,7 @@ class AttentionSection extends ConsumerWidget {
     final attention = attentionFor(
       phone: thisPhone.state.watch(context),
       accounts: thisPhone.accounts.all.watch(context),
+      isFull: thisPhone.storage.data.watch(context).isFull,
       machines: [
         for (final machine in machines)
           (machine: machine, link: machine.link.watch(context)),
@@ -63,6 +64,13 @@ class AttentionSection extends ConsumerWidget {
         open: () => context.open(
           isStorageFull ? const StorageSpot() : const ThisPhoneSpot(),
         ),
+      ),
+      PhoneIsFull() => (
+        title: words.settingsFullTitle,
+        text: words.linkPhoneCannotStore,
+        icon: FcIcon.warning,
+        tone: FcTone.danger,
+        open: () => context.open(const StorageSpot()),
       ),
       MachineNeedsUser(:final machine, :final signIn) => (
         title: signIn

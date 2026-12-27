@@ -10,6 +10,7 @@ import 'generated/words.dart';
 
 export 'generated/words.dart';
 export 'measures.dart';
+export 'revealed_words.dart';
 export 'trouble_words.dart';
 export 'when.dart';
 

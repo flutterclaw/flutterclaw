@@ -32,7 +32,13 @@ class JumpButton extends StatelessWidget {
         : context.strings.toLatest;
     final tint = AgentTint.of(context);
     final waiting = unseen > 0;
-    final ink = waiting ? tint.onSolid : colors.text;
+    // On Android a raised surface cannot be told from a card below it.
+    final (ground, ink) = waiting
+        ? (tint.solid, tint.onSolid)
+        : fc.isApple
+        ? (colors.raised, colors.text)
+        : (tint.container, tint.onContainer);
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
     final button = Semantics(
       container: true,
       button: true,
@@ -52,7 +58,7 @@ class JumpButton extends StatelessWidget {
             ],
           ),
           child: TappableSurface(
-            color: waiting ? tint.solid : colors.raised,
+            color: ground,
             radius: _size / 2,
             side: fc.isApple && !waiting ? hairline(context) : BorderSide.none,
             onTap: onPressed,
@@ -73,7 +79,8 @@ class JumpButton extends StatelessWidget {
                     FcIconView(FcIcon.toLatest, size: 20, color: ink),
                     if (waiting)
                       Text(
-                        label,
+                        // Many large words would cover what is being read.
+                        large ? '$unseen' : label,
                         style: context.type.footnote.copyWith(
                           color: ink,
                           fontWeight: context.type.headline.fontWeight,

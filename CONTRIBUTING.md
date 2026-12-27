@@ -51,7 +51,7 @@ OpenClaw](docs/architecture/upstream.md) says how to catch up.
 - Test locally with your FlutterClaw build (device or emulator)
 - Run: `flutter pub get && flutter analyze && flutter test`
 - Changed a package? Run `dart run tool/check_packages.dart <package>` (format, analyze, test)
-- Changed a text of the app? Run `dart run tool/words.dart`, then `dart run tool/words.dart --check`
+- Changed a text of the app, or a sentence in `say(…)` of a package? Run `dart run tool/words.dart`, then `dart run tool/words.dart --check`
 - Changed a setting or a tool? Run `dart run tool/reference.dart --write`
 - Keep PRs focused (one thing per PR; do not mix unrelated concerns)
 - Describe what & why in the PR

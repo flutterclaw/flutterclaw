@@ -1,12 +1,21 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_runtime/fc_runtime.dart' show ProviderView;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/navigation/app_navigator.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import 'chat_acts.dart';
 import 'lines/remedy.dart';
+
+/// Failures after which the user has changed something, so that the agent may be
+/// able to answer now. Known until the app ends, whichever chats are closed.
+final _repairedProvider = Provider<ValueNotifier<Set<(String, String)>>>((ref) {
+  final repaired = ValueNotifier(const <(String, String)>{});
+  ref.onDispose(repaired.dispose);
+  return repaired;
+});
 
 /// Brings the agent of one open chat back to work after a [ChatFailure].
 final class Repairs {
@@ -18,9 +27,12 @@ final class Repairs {
   final BuildContext _page;
   final WidgetRef _ref;
 
-  /// Failures after which the user has changed something, so that the agent may
-  /// be able to answer now.
-  final ValueNotifier<Set<String>> made = ValueNotifier(const {});
+  late final ValueNotifier<Set<(String, String)>> _made = _ref.read(
+    _repairedProvider,
+  );
+
+  /// Tells when something was repaired.
+  Listenable get made => _made;
 
   /// The user went elsewhere to repair these and is not back yet.
   final Set<String> _begun = {};
@@ -29,7 +41,6 @@ final class Repairs {
   void close() {
     _isClosed = true;
     _acts.isLookedAt.removeListener(_onLook);
-    made.dispose();
   }
 
   void _onLook() {
@@ -39,7 +50,9 @@ final class Repairs {
   }
 
   void _note(String failure) {
-    if (!_isClosed) made.value = {...made.value, failure};
+    if (!_isClosed) {
+      _made.value = {..._made.value, (_acts.machine.id, failure)};
+    }
   }
 
   WayOut wayOutOf(ChatFailure failure, MachineInfo info) => WayOut.of(
@@ -48,8 +61,25 @@ final class Repairs {
     isPhone: _isPhone,
     hasBilling: accountOf(failure)?.billingUrl != null,
     now: _ref.read(nowProvider)(),
-    isRepaired: made.value.contains(failure.id),
+    isRepaired: _isRepaired(failure),
   );
+
+  /// Whatever the user has changed here, or in the settings.
+  bool _isRepaired(ChatFailure failure) {
+    if (_made.value.contains((_acts.machine.id, failure.id))) return true;
+    if (!_isPhone) return false;
+    bool works(ProviderView account) =>
+        account.isConfigured && account.problem == null;
+    final account = accountOf(failure);
+    return switch (failure.kind) {
+      FailureKind.noAccount when failure.provider == null =>
+        _ref.read(thisPhoneProvider).accounts.all.value.any(works),
+      FailureKind.noAccount ||
+      FailureKind.accountRefused ||
+      FailureKind.noCredit => account != null && works(account),
+      _ => false,
+    };
+  }
 
   bool get _isPhone => _acts.machine.kind == MachineKind.phone;
 

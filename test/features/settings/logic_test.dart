@@ -1,9 +1,9 @@
 import 'package:fc_llm/fc_llm.dart' show LlmUsage, ModelRef;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/notices.dart';
+import 'package:flutterclaw/app/state/transfer_run.dart';
 import 'package:flutterclaw/features/settings/advanced_fields.dart';
 import 'package:flutterclaw/features/settings/attention.dart';
-import 'package:flutterclaw/features/settings/transfer_run.dart';
 import 'package:flutterclaw/features/settings/usage_summary.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 

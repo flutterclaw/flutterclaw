@@ -36,6 +36,19 @@ void main() {
       store.verify(token, purposes: purposes)?.client.id;
 
   group('access keys', () {
+    test('of another gateway can be taken over, once', () {
+      const token = 'token-of-the-old-gateway';
+      final client = store.importKey(label: 'Version 1', token: token)!;
+      expect(owner(token), client.id);
+      expect(client.canApprove, isTrue);
+      expect(client.canAdminister, isFalse);
+      expect(store.importKey(label: 'Again', token: token)?.id, client.id);
+      expect(store.clients, hasLength(1));
+      expect(store.importKey(label: 'Short', token: 'fifteen letters'), isNull);
+      expect(store.importKey(label: 'Long', token: 'x' * 513), isNull);
+      expect(store.clients, hasLength(1));
+    });
+
     test('work until they are deleted', () async {
       final key = store.createKey(label: 'Terminal');
       expect(key.token, matches(RegExp(r'^fcgw_[A-Za-z0-9_-]{43}$')));

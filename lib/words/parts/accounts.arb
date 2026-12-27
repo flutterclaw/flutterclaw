@@ -271,5 +271,22 @@
   "accountsPasteTitle": "The browser doesn’t come back?",
   "accountsPasteText": "After you signed in, it may show a page that can’t be opened. Copy the address of that page and paste it here.",
   "accountsPasteOther": "This is not the address of that page. It contains “code=”.",
-  "accountsPasteForeign": "This address belongs to another sign-in. Copy the one your browser shows now."
+  "accountsPasteForeign": "This address belongs to another sign-in. Copy the one your browser shows now.",
+  "accountsReplaces": "It takes the place of what is stored now, which is then deleted from this phone. If a key has leaked, delete it at {company} too.",
+  "@accountsReplaces": {"description": "Below the field where a key is pasted, for an account that has one already", "placeholders": {"company": {"type": "String"}}},
+  "accountsKeys": "Keys",
+  "accountsKeysOne": "With another key, your agents keep answering while the first one is refused, at its limit or out of credit.",
+  "accountsKeysText": "They are used from top to bottom. The next one takes over while the one above is refused, at its limit or out of credit.",
+  "accountsKeyShort": "A short key",
+  "@accountsKeyShort": {"description": "In a list of keys, for one that is too short to show its end"},
+  "accountsKeyFirst": "Used first",
+  "accountsKeyReserve": "Takes over when needed",
+  "accountsKeyAdd": "Add another key",
+  "accountsKeyAdded": "Key added",
+  "accountsKeyRemove": "Remove {key}",
+  "@accountsKeyRemove": {"description": "Label of a button. key is such as “Key ending in 3fA9”.", "placeholders": {"key": {"type": "String"}}},
+  "accountsKeyRemoveTitle": "Remove this key?",
+  "accountsKeyRemoveText": "{key} is deleted from this phone. If it has leaked, delete it at {company} too.",
+  "@accountsKeyRemoveText": {"description": "key is such as “Key ending in 3fA9”", "placeholders": {"key": {"type": "String"}, "company": {"type": "String"}}},
+  "accountsKeyThere": "This key is here already."
 }

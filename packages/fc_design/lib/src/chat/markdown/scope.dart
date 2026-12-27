@@ -1,32 +1,17 @@
 import 'package:flutter/widgets.dart';
 
-import '../../controls/action.dart';
-
-/// Shows the picture at an address. Null shows its description as a link.
-typedef FcImageBuilder = Widget? Function(
-  BuildContext context,
-  Uri address,
-  String description,
-);
-
 /// What the parts of a Markdown text need to know about it.
 class MarkdownScope extends InheritedWidget {
   const MarkdownScope({
     required this.style,
     required super.child,
     this.onLink,
-    this.linkActions,
-    this.image,
     super.key,
   });
 
   /// Of running text, with its color.
   final TextStyle style;
   final ValueChanged<Uri>? onLink;
-
-  /// Entries of the menu of a link, after "Open" and "Copy".
-  final List<FcAction> Function(Uri address)? linkActions;
-  final FcImageBuilder? image;
 
   static MarkdownScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<MarkdownScope>()!;
@@ -38,4 +23,19 @@ class MarkdownScope extends InheritedWidget {
 
   static MarkdownScope? read(BuildContext context) =>
       context.getInheritedWidgetOfExactType<MarkdownScope>();
+}
+
+/// Follows the links of every Markdown text below it that has nothing else for
+/// them, such as what an agent says between two steps.
+class FcLinks extends InheritedWidget {
+  const FcLinks({required this.onLink, required super.child, super.key});
+
+  final ValueChanged<Uri> onLink;
+
+  /// The callback is looked up when it is needed.
+  @override
+  bool updateShouldNotify(FcLinks oldWidget) => false;
+
+  static ValueChanged<Uri>? read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FcLinks>()?.onLink;
 }

@@ -119,18 +119,21 @@ class SideScroll extends StatelessWidget {
   const SideScroll({
     required this.child,
     this.padding = EdgeInsets.zero,
+    this.direction = TextDirection.ltr,
     super.key,
   });
 
   final Widget child;
   final EdgeInsets padding;
 
+  /// On which side it begins. Code begins at the left in every language.
+  final TextDirection direction;
+
   @override
   Widget build(BuildContext context) => Directionality(
-    // Code begins at the left in every language.
-    textDirection: TextDirection.ltr,
+    textDirection: direction,
     child: Align(
-      alignment: Alignment.topLeft,
+      alignment: AlignmentDirectional.topStart,
       heightFactor: 1,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

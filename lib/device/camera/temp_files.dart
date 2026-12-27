@@ -61,15 +61,28 @@ final class TemporaryFiles {
     await _cleaning;
   }
 
+  /// Removes all of them, whoever may still want them.
+  Future<void> clear() async {
+    final base = await _base();
+    await _clean(_ours(base), (_) => true, keep: null);
+    await _clean(base, _ofPlugins.hasMatch, keep: null);
+  }
+
   static Directory _ours(Directory base) => Directory('${base.path}/phone');
 
-  Future<void> _clean(Directory from, bool Function(String name) isOurs) async {
+  Future<void> _clean(
+    Directory from,
+    bool Function(String name) isOurs, {
+    Duration? keep = _keep,
+  }) async {
     try {
       if (!from.existsSync()) return;
-      final limit = _clock.now().subtract(_keep);
+      final limit = keep == null ? null : _clock.now().subtract(keep);
       await for (final entry in from.list(followLinks: false)) {
         if (!isOurs(p.basename(entry.path))) continue;
-        if (!entry.statSync().modified.isBefore(limit)) continue;
+        if (limit != null && entry.statSync().modified.isAfter(limit)) {
+          continue;
+        }
         try {
           await entry.delete(recursive: true);
         } on FileSystemException catch (error) {

@@ -39,6 +39,31 @@ void main() {
   }
 
   for (final look in _small) {
+    testWidgets('faults ${look.name}', (tester) async {
+      for (final (id, name, fault, details) in [
+        ('telegram', 'Telegram', ChannelFault.agentMissing, ['gone']),
+        ('slack', 'Slack', ChannelFault.scopesMissing, ['chat:write']),
+        ('discord', 'Discord', ChannelFault.messageContentIntent, <String>[]),
+      ]) {
+        final app = channelsApp();
+        app.thisPhone.channels.put(
+          ChannelView(
+            id: id,
+            name: name,
+            isConfigured: true,
+            isEnabled: true,
+            state: 'needs_attention',
+            fault: fault,
+            faultDetails: details,
+          ),
+        );
+        await app.pump(tester, at: channelPlace(id), look: look, picture: true);
+        expect(tester.takeException(), isNull);
+        await tester.shoot('channels/fault ${fault.name} ${look.name}');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('slack guide ${look.name}', (tester) async {
       final app = channelsApp();
       app.thisPhone.channels.all.value = [];
@@ -99,6 +124,20 @@ void main() {
           '-1002233': {'require_mention': false},
         },
       };
+      final telegram = settled.thisPhone.channels.all.value.firstWhere(
+        (channel) => channel.id == 'telegram',
+      );
+      settled.thisPhone.channels.put(
+        ChannelView(
+          id: telegram.id,
+          name: telegram.name,
+          isConfigured: true,
+          isEnabled: true,
+          state: telegram.state,
+          accountName: telegram.accountName,
+          names: const {'8812345': 'Ben', '-1002233': 'Climbing on Sunday'},
+        ),
+      );
       await settled.pump(
         tester,
         at: channelPlace('telegram'),
@@ -144,7 +183,7 @@ void main() {
       await tester.pumpAndSettle();
       app.thisPhone.nextTrouble = const Trouble(
         TroubleKind.rejected,
-        detail: 'A webhook is set for this bot.',
+        reason: 'webhookSet',
       );
       await tester.tap(find.text(words.channelsConnect).last);
       await tester.pumpAndSettle();

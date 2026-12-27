@@ -64,6 +64,10 @@ enum TalkRest {
   /// The message did not arrive.
   notSent,
 
+  /// The machine asks something before it takes the message, which only the user
+  /// can answer: [TalkState.question].
+  question,
+
   /// There was no answer. The chat tells more.
   failed,
 }
@@ -84,6 +88,7 @@ final class TalkState {
     this.lines = const [],
     this.isMuted = false,
     this.ask,
+    this.question,
     this.fileCount = 0,
   });
 
@@ -95,6 +100,9 @@ final class TalkState {
 
   /// What the agent needs from the user before it can go on.
   final AskItem? ask;
+
+  /// What the machine wants to know while it rests for [TalkRest.question].
+  final String? question;
 
   /// How many pictures go along with what is said next.
   final int fileCount;

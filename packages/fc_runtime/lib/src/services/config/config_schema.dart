@@ -314,6 +314,83 @@ JsonMap configSchemaIn(Phrases say) => {
         },
       },
     },
+    'stt': {
+      'type': 'object',
+      'title': say('Voice notes'),
+      'description': say(
+        'How recordings become text for models that cannot hear.',
+      ),
+      'properties': {
+        'enabled': {
+          'type': 'boolean',
+          'title': say('Write down voice notes'),
+          'description': say(
+            'When this is off, agents are told that there is a voice note they '
+            'cannot hear.',
+          ),
+          'default': true,
+        },
+        'provider': {
+          'type': 'string',
+          'title': say('Who writes them down'),
+          'description': say(
+            'Id of an AI provider, such as openai, groq, mistral, gemini or '
+            'openrouter. local uses only the recognition of the phone. auto '
+            'takes the first connected account that can, and the phone after '
+            'that.',
+          ),
+          'default': 'auto',
+        },
+        'language': {
+          'type': 'string',
+          'title': say('Language you speak'),
+          'description': say(
+            'Two letters, such as de. Empty finds out by itself.',
+          ),
+          'pattern': r'^([A-Za-z]{2,3})?$',
+          'patternDescription': 'must be a language code such as en, or empty',
+          'default': '',
+        },
+      },
+      'additionalProperties': {
+        'type': 'object',
+        'title': say('A provider'),
+        'properties': {
+          'model': {
+            'type': 'string',
+            'title': say('Model'),
+            'description': say(
+              'Which model of this provider writes down recordings. Without '
+              'it, a good one is chosen.',
+            ),
+          },
+        },
+      },
+    },
+    'image_gen': {
+      'type': 'object',
+      'title': say('Making pictures'),
+      'properties': {
+        'provider': {
+          'type': 'string',
+          'title': say('Who makes them'),
+          'description': say(
+            'Id of an AI provider: openai, gemini, openrouter or xai. auto '
+            'takes the first connected account that can. off never makes '
+            'pictures.',
+          ),
+          'default': 'auto',
+        },
+        'model': {
+          'type': 'string',
+          'title': say('Model'),
+          'description': say(
+            'Which model of this provider makes pictures. Without it, a good '
+            'one is chosen.',
+          ),
+        },
+      },
+    },
     'skills': {
       'type': 'object',
       'title': say('Skills'),

@@ -764,7 +764,7 @@
   },
   "routinesMaySends": "After reading web pages or messages of others, it sends nothing in that run, whatever is on here.",
   "routinesMayWasRefused": "Refused in a recent run",
-  "routinesMayMore": "Show everything",
+  "routinesMayMore": "More that can be allowed",
   "@routinesMayMore": {
     "description": "Shows more things that can be allowed"
   },

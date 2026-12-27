@@ -34,11 +34,9 @@ final class LacksPermission extends Lack {
   final PhoneAbility ability;
 }
 
-/// Something only the runtime knows. [reason] is its explanation, if any.
+/// Something only the runtime knows. What it says about that is for models.
 final class LacksOther extends Lack {
-  const LacksOther(this.reason);
-
-  final String? reason;
+  const LacksOther();
 }
 
 /// Where a set is shown.
@@ -146,8 +144,5 @@ List<Lack> _lacks(
   if (denied.isNotEmpty) {
     return [for (final ability in denied) LacksPermission(ability)];
   }
-  return [
-    for (final reason in {for (final tool in broken) tool.unavailableReason})
-      LacksOther(reason),
-  ];
+  return const [LacksOther()];
 }

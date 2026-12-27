@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/navigation/app_navigator.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
@@ -21,6 +22,26 @@ class AdvancedPage extends ConsumerStatefulWidget {
 
 class _AdvancedPageState extends ConsumerState<AdvancedPage> {
   final _search = TextEditingController();
+
+  /// With texts in the language of the app. The English ones until they come.
+  List<SettingField> _fields = settingFields;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The texts are others when the language changes.
+    context.words;
+    unawaited(_translate());
+  }
+
+  Future<void> _translate() async {
+    try {
+      final schema = await ref.read(thisPhoneProvider).settings.schema();
+      if (mounted) setState(() => _fields = settingFieldsIn(schema));
+    } on Trouble {
+      // While the phone does not work, the settings can be read all the same.
+    }
+  }
 
   @override
   void dispose() {
@@ -41,7 +62,10 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
     final groups = <String, List<SettingField>>{};
     final looks = <SettingField, SettingLook>{};
     final isAndroid = ref.watch(factsProvider).isAndroid;
-    for (final field in settingFieldsFor(isAndroid: isAndroid)) {
+    for (final field in settingFieldsFor(
+      isAndroid: isAndroid,
+      fields: _fields,
+    )) {
       final look = SettingLook.of(field, words, agents: agents);
       if (!field.matches(terms, '${look.title} ${look.description}')) continue;
       looks[field] = look;
@@ -164,9 +188,16 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
                 unawaited(changeSetting(context, settings, field, null)),
           ),
       ],
-      onTap: () => unawaited(
-        showSettingSheet(context, field: field, look: look, settings: settings),
-      ),
+      onTap: () => look.page == null
+          ? unawaited(
+              showSettingSheet(
+                context,
+                field: field,
+                look: look,
+                settings: settings,
+              ),
+            )
+          : context.open(look.page!),
     );
   }
 }

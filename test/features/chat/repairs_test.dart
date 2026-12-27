@@ -12,6 +12,7 @@ void main() {
   });
 
   Future<void> open(WidgetTester tester, ChatFailure failure) async {
+    breakAccount(app, failure.kind);
     chat.add(failure);
     await app.pump(tester, at: chatAt(chat.ref));
     await tester.pumpAndSettle();
@@ -39,6 +40,43 @@ void main() {
     expect(app.outside.calls, ['browse https://anthropic.com/billing']);
     await tap(tester, 'Try again');
     expect(chat.calls, contains('regenerate'));
+  });
+
+  testWidgets('what was repaired is known when the chat is opened again', (
+    tester,
+  ) async {
+    await open(tester, failure(FailureKind.noCredit));
+    await tap(tester, 'Open billing');
+    app.navigator.go(Destination.chats, const []);
+    await tester.pumpAndSettle();
+    app.navigator.go(Destination.chats, [ChatSpot(chat.ref)]);
+    await tester.pumpAndSettle();
+    final again = tester.getCenter(find.text('Try again'));
+    final billing = tester.getCenter(find.text('Open billing'));
+    // The first thing to do is the last button.
+    expect((again - billing).direction.abs(), lessThan(3));
+    await tap(tester, 'Try again');
+    expect(chat.calls, contains('regenerate'));
+  });
+
+  testWidgets('an account that was repaired in the settings is enough', (
+    tester,
+  ) async {
+    await open(tester, failure(FailureKind.accountRefused));
+    expect(find.text('Try again'), findsNothing);
+    app.thisPhone.accounts.all.value = [
+      accountNamed('anthropic', 'Anthropic', isConnected: true, keyEnd: '1234'),
+    ];
+    await tester.pumpAndSettle();
+    await tap(tester, 'Try again');
+    expect(chat.calls, contains('regenerate'));
+  });
+
+  testWidgets('says in the words of the machine what it was', (tester) async {
+    await open(tester, failure(FailureKind.timeout));
+    expect(find.textContaining('HTTP 500'), findsNothing);
+    await tap(tester, 'Details');
+    expect(find.text('HTTP 500: internal error'), findsOneWidget);
   });
 
   testWidgets('another model can answer at once', (tester) async {

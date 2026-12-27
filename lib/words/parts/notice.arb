@@ -69,6 +69,11 @@
   "noticeServiceWorkingText": "This goes away when the work is done.",
   "noticeServiceTalking": "You are talking to an agent",
   "noticeServiceTalkingText": "The microphone is on.",
+  "noticeStopped": "Your agents have stopped",
+  "@noticeStopped": {
+    "description": "The agents of this phone cannot work until the user opens the app"
+  },
+  "noticeStoppedText": "Something went wrong on this phone. Open the app to start them again.",
   "noticeUnreachable": "Your agents can’t be reached",
   "@noticeUnreachable": {
     "description": "Android refused to start the app by itself"

@@ -95,6 +95,7 @@ class FcTableView extends StatelessWidget {
         ),
         child: LayoutBuilder(
           builder: (context, constraints) => SideScroll(
+            direction: Directionality.of(context),
             child: Table(
               defaultColumnWidth: const FlexColumnWidth(),
               columnWidths: {

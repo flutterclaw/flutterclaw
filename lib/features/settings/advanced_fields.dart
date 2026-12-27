@@ -1,11 +1,6 @@
 import 'dart:convert';
 
-// The schema is where the runtime keeps the meaning of every setting, and its
-// library does not export it.
-// ignore: implementation_imports
-import 'package:fc_runtime/src/services/config/config_schema.dart';
-// ignore: implementation_imports
-import 'package:fc_runtime/src/services/config/schema_check.dart';
+import 'package:fc_runtime/fc_runtime.dart' show checkSchema, configSchema;
 
 import '../../local/this_phone.dart' show PhoneSettings;
 
@@ -159,17 +154,23 @@ final class SettingField {
   };
 }
 
-/// All settings, in the order of the schema. Those whose entries have names of
-/// their own, such as channels and services, are edited as a whole.
-final List<SettingField> settingFields = List.unmodifiable(
-  _fieldsOf(configSchema),
-);
+/// All settings, in the order of the schema, with its English texts.
+final List<SettingField> settingFields = settingFieldsIn(configSchema);
+
+/// The settings of [schema]. Those whose entries have names of their own, such
+/// as channels and services, are edited as a whole.
+List<SettingField> settingFieldsIn(Map<String, Object?> schema) =>
+    List.unmodifiable(_fieldsOf(schema));
 
 /// Those that do something on this phone: iOS lets no app decide when it can be
 /// reached.
-Iterable<SettingField> settingFieldsFor({required bool isAndroid}) => isAndroid
-    ? settingFields
-    : settingFields.where((field) => field.path != 'energy.mode');
+Iterable<SettingField> settingFieldsFor({
+  required bool isAndroid,
+  List<SettingField>? fields,
+}) {
+  final all = fields ?? settingFields;
+  return isAndroid ? all : all.where((field) => field.path != 'energy.mode');
+}
 
 /// How many settings differ from the standard.
 int changedCount(PhoneSettings settings, {required bool isAndroid}) =>

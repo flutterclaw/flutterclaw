@@ -19,7 +19,11 @@ old one. An update that goes wrong therefore loses nothing.
 
 A damaged line, file or setting costs only itself and is named in the report. When the
 phone is locked, its storage is full or the keychain does not answer, nothing has
-changed and the app tries again later.
+changed and the app tries again later. The user need not wait for that: they can start
+without the old data. The mark `flutterclaw.without-version-1` next to the new directory
+remembers it. The page about storage says that the old data is still there, and tries
+again when the user asks. What it builds then takes the place of the data by the same
+steps as a backup that is brought back, and an attempt that fails changes nothing.
 
 `migrateFromVersion1` in `fc_runtime` does all of this. Call it before
 `LocalRuntime.open`, from one isolate of one process only: two migrations at the same

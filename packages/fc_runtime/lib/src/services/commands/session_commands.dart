@@ -148,6 +148,9 @@ Future<CommandOutcome> _retry(CommandCall call) async {
           name: file.name ?? 'file',
           mimeType: file.mimeType,
           blob: file.blob,
+          isVoiceNote: file.isVoiceNote,
+          // It is in the text already.
+          transcript: file.transcript,
         ),
     ],
   );

@@ -242,7 +242,7 @@ void main() {
     expect(page.action, contains('https://example.org/menu'));
     expect(
       page.reason,
-      endsWith('"Always" would cover: opening pages of example.org'),
+      endsWith('“Always” also allows: opening pages of example.org'),
     );
 
     final command = await asked(machine, 'terminal', {

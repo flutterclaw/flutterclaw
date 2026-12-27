@@ -925,6 +925,53 @@ class WordsEn extends Words {
       'This address belongs to another sign-in. Copy the one your browser shows now.';
 
   @override
+  String accountsReplaces(String company) {
+    return 'It takes the place of what is stored now, which is then deleted from this phone. If a key has leaked, delete it at $company too.';
+  }
+
+  @override
+  String get accountsKeys => 'Keys';
+
+  @override
+  String get accountsKeysOne =>
+      'With another key, your agents keep answering while the first one is refused, at its limit or out of credit.';
+
+  @override
+  String get accountsKeysText =>
+      'They are used from top to bottom. The next one takes over while the one above is refused, at its limit or out of credit.';
+
+  @override
+  String get accountsKeyShort => 'A short key';
+
+  @override
+  String get accountsKeyFirst => 'Used first';
+
+  @override
+  String get accountsKeyReserve => 'Takes over when needed';
+
+  @override
+  String get accountsKeyAdd => 'Add another key';
+
+  @override
+  String get accountsKeyAdded => 'Key added';
+
+  @override
+  String accountsKeyRemove(String key) {
+    return 'Remove $key';
+  }
+
+  @override
+  String get accountsKeyRemoveTitle => 'Remove this key?';
+
+  @override
+  String accountsKeyRemoveText(String key, String company) {
+    return '$key is deleted from this phone. If it has leaked, delete it at $company too.';
+  }
+
+  @override
+  String get accountsKeyThere => 'This key is here already.';
+
+  @override
   String get agentsNew => 'New agent';
 
   @override
@@ -2080,6 +2127,20 @@ class WordsEn extends Words {
   String get askSettledElsewhere => 'Answered on another device';
 
   @override
+  String get askSettled => 'Answered';
+
+  @override
+  String get askSettledQuestion => 'Answered or skipped';
+
+  @override
+  String askAnsweredBy(String who) {
+    return '$who answered';
+  }
+
+  @override
+  String get askRecommended => 'Recommended';
+
+  @override
   String get askExpired => 'Not done. Nobody answered in time.';
 
   @override
@@ -2102,11 +2163,16 @@ class WordsEn extends Words {
 
   @override
   String askCoversAlways(String what) {
-    return '$what. You can take this back on the page of the agent, under “When it asks”.';
+    return 'From now on this is allowed: $what. You can take it back on the page of the agent, under “When it asks”.';
   }
 
   @override
-  String get askCoversAnything => 'Everything of this kind';
+  String askCoversChat(String what) {
+    return 'In this chat this is allowed: $what.';
+  }
+
+  @override
+  String get askCoversAnything => 'everything of this kind';
 
   @override
   String askRunsOn(String place) {
@@ -2691,7 +2757,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsRefusedElsewhere =>
-      'Another program is using this bot right now. Stop it there, or create a new bot for this phone.';
+      'Another program is getting the messages right now. Stop it there, or create a new bot for this phone. If you have just moved it here, try again in a minute.';
 
   @override
   String get channelsRefusedDiscordToken =>
@@ -2699,7 +2765,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsRefusedIntent =>
-      'The bot may not read messages yet. Under Bot, turn on Message Content Intent and save.';
+      'The bot may not read messages yet. In the developer portal, under Bot, turn on Message Content Intent and save. Then try again.';
 
   @override
   String get channelsRefusedSlackToken =>
@@ -2707,11 +2773,11 @@ class WordsEn extends Words {
 
   @override
   String get channelsRefusedScopes =>
-      'The Slack app is missing permissions. Create it again with the manifest, then install it.';
+      'The Slack app is missing permissions. Create it again with the manifest from the settings here, then install it.';
 
   @override
   String get channelsRefusedSocket =>
-      'Socket Mode is off. Turn it on in the settings of your Slack app.';
+      'Socket Mode is off. Open your app at Slack and turn it on under Socket Mode. Then try again.';
 
   @override
   String get channelsRefusedNumber =>
@@ -2784,6 +2850,95 @@ class WordsEn extends Words {
   @override
   String get channelsTelegramPasteText =>
       'BotFather answers with a token. You can copy its whole message. Treat the token like a password: whoever has it controls the bot.';
+
+  @override
+  String channelsFaultEmpty(String messenger) {
+    return '$messenger is not set up completely. Fill in what is missing in its settings.';
+  }
+
+  @override
+  String channelsFaultIncomplete(String field) {
+    return 'Something is missing in the settings: $field. Fill it in there.';
+  }
+
+  @override
+  String channelsFaultMalformed(String field) {
+    return 'What is in the settings under “$field” can’t be right. Copy it again.';
+  }
+
+  @override
+  String channelsFaultToken(String messenger) {
+    return '$messenger does not know this token. Create a new one there and paste it here.';
+  }
+
+  @override
+  String channelsFaultScopes(String scopes) {
+    return 'The Slack app is missing permissions: $scopes. Add them at Slack under OAuth & Permissions, install the app again, then try again here.';
+  }
+
+  @override
+  String get channelsFaultServers =>
+      'The bot is in more servers than one phone can look after. Remove it from some in Discord, or create another bot for this phone.';
+
+  @override
+  String channelsFaultOutdated(String messenger) {
+    return '$messenger no longer talks to this version of FlutterClaw. Update the app.';
+  }
+
+  @override
+  String channelsFaultRefused(String messenger) {
+    return '$messenger does not let the bot in. Check there whether it was blocked or deleted.';
+  }
+
+  @override
+  String channelsFaultLocked(String messenger) {
+    return 'The phone was restarted, and its secure storage is still locked. $messenger connects once you have unlocked the phone.';
+  }
+
+  @override
+  String get channelsFaultNotSaved =>
+      'This phone could not store the token securely. Nothing has changed. Restart the phone, then try again.';
+
+  @override
+  String channelsFaultAgent(String messenger) {
+    return 'The agent that answered in $messenger was deleted. Until you choose another one, nobody gets an answer.';
+  }
+
+  @override
+  String get channelsFaultServerOff =>
+      'Your server can’t be reached. Is it on, and in the same network as this phone?';
+
+  @override
+  String channelsFaultNoAnswer(String messenger) {
+    return '$messenger did not answer in time. Try again.';
+  }
+
+  @override
+  String channelsFaultOther(String messenger) {
+    return '$messenger did not say why. Try again, or look at its settings.';
+  }
+
+  @override
+  String channelsOpenPage(String messenger) {
+    return 'Open $messenger';
+  }
+
+  @override
+  String channelsNamed(String name, String id) {
+    return '$name ($id)';
+  }
+
+  @override
+  String channelsGroupSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only owners and $count people may write',
+      one: 'Only owners and 1 person may write',
+      zero: 'Only owners may write',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatYou => 'You';
@@ -3124,6 +3279,14 @@ class WordsEn extends Words {
 
   @override
   String get chatCopyLink => 'Copy link';
+
+  @override
+  String chatLinkLeadsTo(String place) {
+    return 'This link leads to $place';
+  }
+
+  @override
+  String get chatLoadImage => 'Load';
 
   @override
   String get chatMissingImage => 'This image can’t be shown';
@@ -3521,11 +3684,6 @@ class WordsEn extends Words {
   @override
   String chatCommandDetail(String what, String hint) {
     return '$what · $hint';
-  }
-
-  @override
-  String chatModelEffort(String model, String effort) {
-    return '$model · $effort';
   }
 
   @override
@@ -5719,6 +5877,34 @@ class WordsEn extends Words {
   String get linkPhoneBroken => 'The agents of this phone can’t start.';
 
   @override
+  String get linkPhoneCannotStore =>
+      'This phone has no space left, so its agents can’t store anything and don’t answer.';
+
+  @override
+  String get linkPhoneFreeUp =>
+      'Delete some photos, videos or apps, then look again.';
+
+  @override
+  String get linkLookAgain => 'Look again';
+
+  @override
+  String get linkPhoneStillFull => 'There is still no space.';
+
+  @override
+  String get linkPhoneHasSpace =>
+      'There is space again. Your agents can go on.';
+
+  @override
+  String get linkDamagedTitle => 'Your chats could not be read';
+
+  @override
+  String get linkDamagedText =>
+      'The file with the chats and routines of this phone was damaged. Your agents and their files are still here, but they began with empty chats. The damaged file was kept, and a backup can bring the chats back.';
+
+  @override
+  String get linkDamagedShow => 'What to do';
+
+  @override
   String get linkPhoneFull => 'This phone has no space left.';
 
   @override
@@ -6215,6 +6401,16 @@ class WordsEn extends Words {
   }
 
   @override
+  String measureEmptyLines(String count) {
+    return '$count empty lines';
+  }
+
+  @override
+  String measureSpaces(String count) {
+    return '$count spaces';
+  }
+
+  @override
   String get noticeQuestions => 'Questions';
 
   @override
@@ -6294,6 +6490,13 @@ class WordsEn extends Words {
   String get noticeServiceTalkingText => 'The microphone is on.';
 
   @override
+  String get noticeStopped => 'Your agents have stopped';
+
+  @override
+  String get noticeStoppedText =>
+      'Something went wrong on this phone. Open the app to start them again.';
+
+  @override
   String get noticeUnreachable => 'Your agents can’t be reached';
 
   @override
@@ -6324,6 +6527,19 @@ class WordsEn extends Words {
   @override
   String get phoneFullWhy =>
       'This phone has no space left. Free some, and try again. Your chats and files are untouched.';
+
+  @override
+  String get phoneWithoutOld => 'Start without the old data';
+
+  @override
+  String get phoneWithoutOldTitle => 'Start with new agents?';
+
+  @override
+  String get phoneWithoutOldText =>
+      'Your agents and chats from version 1 stay on this phone. Try to bring them over again later, in Settings under Storage.';
+
+  @override
+  String get phoneWithoutOldGo => 'Start';
 
   @override
   String phoneAndroid(String version) {
@@ -6404,6 +6620,12 @@ class WordsEn extends Words {
 
   @override
   String get phoneServices => 'Services';
+
+  @override
+  String get phoneFull => 'No space left';
+
+  @override
+  String get phoneSearchCannot => 'Not set up completely';
 
   @override
   String get phoneServicesNone => 'Notion, GitHub and others that speak MCP';
@@ -7785,7 +8007,7 @@ class WordsEn extends Words {
   String get routinesMayWasRefused => 'Refused in a recent run';
 
   @override
-  String get routinesMayMore => 'Show everything';
+  String get routinesMayMore => 'More that can be allowed';
 
   @override
   String get routinesMayNothing =>
@@ -8044,6 +8266,10 @@ class WordsEn extends Words {
       'MCP, tools, plugins, connectors, extensions, server';
 
   @override
+  String get searchWordsWebSearch =>
+      'internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key';
+
+  @override
   String get searchWordsLinux =>
       'terminal, shell, command line, sandbox, packages, Alpine';
 
@@ -8271,6 +8497,145 @@ class WordsEn extends Words {
 
   @override
   String get servicesNotTaken => 'That did not work with this service.';
+
+  @override
+  String get servicesKeyRemove => 'Remove the sign-in key';
+
+  @override
+  String get servicesKeyRemoveTitle => 'Remove the key?';
+
+  @override
+  String get servicesKeyRemoveText =>
+      'It is deleted from this phone. The service may turn your agents away without it.';
+
+  @override
+  String get servicesSearch => 'Web search';
+
+  @override
+  String get servicesSearchWho => 'Who searches';
+
+  @override
+  String get servicesSearchWhoText =>
+      'What your agents search for goes to this service.';
+
+  @override
+  String get servicesSearchAuto => 'Automatic';
+
+  @override
+  String get servicesSearchAutoText =>
+      'Your own server, Brave or Tavily once one is set up, otherwise DuckDuckGo';
+
+  @override
+  String get servicesSearchFree =>
+      'Needs no key. Turns agents away at times when they search a lot';
+
+  @override
+  String get servicesSearchHasKey => 'The key is saved';
+
+  @override
+  String servicesSearchWantsKey(String company) {
+    return 'Needs a key from $company';
+  }
+
+  @override
+  String get servicesSearchOwn => 'Your own server';
+
+  @override
+  String get servicesSearchOwnText => 'SearXNG, on a computer of yours';
+
+  @override
+  String get servicesSearchStored => 'Set up';
+
+  @override
+  String servicesSearchKeyOf(String company) {
+    return 'Key for $company';
+  }
+
+  @override
+  String get servicesSearchKey => 'Key';
+
+  @override
+  String get servicesSearchGetKey => 'Get a key';
+
+  @override
+  String servicesSearchGetKeyText(String company) {
+    return 'You need an account at $company. How many searches are free, and what more of them cost, is said there.';
+  }
+
+  @override
+  String servicesSearchKeyText(String company) {
+    return 'It stays in this phone’s secure storage and is only sent to $company.';
+  }
+
+  @override
+  String get servicesSearchNotKey => 'A key has no spaces. Copy it again.';
+
+  @override
+  String get servicesSearchServerText =>
+      'The address of a SearXNG that this phone can reach. Its settings have to allow the JSON format.';
+
+  @override
+  String get servicesSearchOnlyServer =>
+      'Enter only the address of the server, without what comes after “?” or “#”.';
+
+  @override
+  String servicesSearchRemoveKey(String company) {
+    return 'Remove the key for $company';
+  }
+
+  @override
+  String get servicesSearchRemoveOwn => 'Remove your own server';
+
+  @override
+  String get servicesSearchRemoveText =>
+      'Your agents can still search the web, with another service.';
+
+  @override
+  String get servicesSearchTry => 'Try it';
+
+  @override
+  String get servicesSearchTryText =>
+      'Searches once for the word “weather”, just as an agent would.';
+
+  @override
+  String servicesSearchNow(String service) {
+    return '$service searches now';
+  }
+
+  @override
+  String servicesSearchFound(int count, String service) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$service works: $count results',
+      one: '$service works: 1 result',
+      zero: '$service answered, but found nothing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servicesSearchFailed =>
+      'The search did not work. Try again, or choose another service.';
+
+  @override
+  String servicesSearchNoKey(String company) {
+    return 'Your agents can’t search the web: the key for $company is missing.';
+  }
+
+  @override
+  String get servicesSearchNoOwn =>
+      'Your agents can’t search the web: the address of your server is missing.';
+
+  @override
+  String get servicesSearchEnterOwn => 'Enter the address';
+
+  @override
+  String get servicesSearchUnknown =>
+      'Your agents can’t search the web: the settings name a service this app does not know.';
+
+  @override
+  String get servicesSearchAutoUse => 'Choose automatically';
 
   @override
   String get settingsTitle => 'Settings';
@@ -8744,9 +9109,65 @@ class WordsEn extends Words {
   String get settingsStorageOldTitle => 'Delete the data of version 1?';
 
   @override
+  String get settingsStorageOldWaiting =>
+      'Your agents and chats from version 1 are still on this phone, but could not be brought over.';
+
+  @override
+  String get settingsStorageOldMove => 'Bring them over';
+
+  @override
+  String settingsStorageOldMoving(String percent) {
+    return 'Bringing them over · $percent';
+  }
+
+  @override
+  String get settingsStorageOldMoved => 'They are here';
+
+  @override
+  String get settingsStorageOldMoveTitle => 'Bring over the data of version 1?';
+
+  @override
+  String get settingsStorageOldMoveText =>
+      'It replaces the agents, chats, keys and settings that are here now. Make a backup first if you want to keep those.';
+
+  @override
+  String get settingsStorageOldLoseText =>
+      'Your agents and chats from version 1 have not been brought over. They are lost for good after this.';
+
+  @override
   String settingsStorageOldText(String size) {
     return '$size is freed. The old version of the app can’t read your data after this.';
   }
+
+  @override
+  String get settingsStorageDamaged => 'Damaged chats';
+
+  @override
+  String get settingsStorageDamagedText =>
+      'The file with your chats and routines could not be read, so the agents began with an empty one. If you have a backup, bring it back. Otherwise, somebody who knows databases may get chats out of this file. Delete it when you don’t need it any more.';
+
+  @override
+  String get settingsStorageDamagedFile => 'File that was set aside';
+
+  @override
+  String get settingsStorageDamagedShareTitle => 'Share the damaged file?';
+
+  @override
+  String get settingsStorageDamagedShareText =>
+      'It holds your chats, and everybody who gets it can read them. Give it only to somebody you trust.';
+
+  @override
+  String get settingsStorageDamagedDelete => 'Delete the damaged file';
+
+  @override
+  String get settingsStorageDamagedDeleteTitle => 'Delete the damaged file?';
+
+  @override
+  String get settingsStorageDamagedDeleteText =>
+      'The chats in it can’t be brought back after this.';
+
+  @override
+  String get settingsFullTitle => 'This phone is full';
 
   @override
   String get settingsStoragePassword => 'Password (optional)';
@@ -9221,14 +9642,8 @@ class WordsEn extends Words {
   String get settingsSetReachAlwaysMore => 'Needs more battery';
 
   @override
-  String get settingsSetSearch => 'Web search';
-
-  @override
-  String get settingsSetSearchText => 'Where agents search the web.';
-
-  @override
-  String get settingsSetSearchOwn =>
-      'Your own server. Enter its address as well';
+  String get settingsSetSearchText =>
+      'Who finds things on the web for your agents.';
 
   @override
   String get settingsSetSearxng => 'Address of SearXNG';

@@ -29,13 +29,16 @@ class WorkView extends StatelessWidget {
       );
     }
     final now = teller.now(work);
-    return FcLiveWork(
-      id: 'work ${work.id}',
-      label: now.label,
-      startedAt: now.since,
-      place: teller.placeOf(work),
-      entries: teller.entriesOf(work),
-      onStop: acts.stop,
+    return ValueListenableBuilder(
+      valueListenable: acts.stopsBelow,
+      builder: (context, stopsBelow, _) => FcLiveWork(
+        id: 'work ${work.id}',
+        label: now.label,
+        startedAt: now.since,
+        place: teller.placeOf(work),
+        entries: teller.entriesOf(work),
+        onStop: stopsBelow ? null : acts.stop,
+      ),
     );
   }
 }
@@ -47,10 +50,16 @@ class StartView extends StatelessWidget {
   final DateTime? since;
 
   @override
-  Widget build(BuildContext context) => FcLiveWork(
-    label: context.words.chatThinking,
-    startedAt: since,
-    entries: const [],
-    onStop: ChatScope.of(context).acts.stop,
-  );
+  Widget build(BuildContext context) {
+    final acts = ChatScope.of(context).acts;
+    return ValueListenableBuilder(
+      valueListenable: acts.stopsBelow,
+      builder: (context, stopsBelow, _) => FcLiveWork(
+        label: context.words.chatThinking,
+        startedAt: since,
+        entries: const [],
+        onStop: stopsBelow ? null : acts.stop,
+      ),
+    );
+  }
 }

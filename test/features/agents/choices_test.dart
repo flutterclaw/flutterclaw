@@ -127,14 +127,14 @@ void main() {
 
     testWidgets('a permission of the system', (tester) async {
       app.phone.setPermission(PhoneAbility.calendar, PermissionState.denied);
-      app.thisPhone.agents.toolsOfAll = AgentTools(
-        sets: const [Toolset('personal', '')],
+      app.thisPhone.agents.toolsOfAll = const AgentTools(
+        sets: [Toolset('personal', '')],
         tools: [
           ToolView(
             descriptor: ToolDescriptor(
               name: 'calendar',
               description: '',
-              parameters: const {},
+              parameters: {},
               toolset: 'personal',
               risk: ToolRisk.readPrivate,
             ),

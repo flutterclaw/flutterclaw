@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -24,7 +23,7 @@ class _HelperCardState extends ConsumerState<HelperCard> with Outlives {
     if (requestId == null) return;
     final words = context.words;
     final page = this.page;
-    final name = revealed(widget.helper.name);
+    final name = words.revealed(widget.helper.name);
     final worked = await answer(
       allow ? FcDecision.allow : FcDecision.deny,
       () => ref
@@ -41,8 +40,8 @@ class _HelperCardState extends ConsumerState<HelperCard> with Outlives {
   Widget build(BuildContext context) {
     final words = context.words;
     final helper = widget.helper;
-    final name = revealed(helper.name);
-    final platform = revealed(helper.platform ?? '');
+    final name = words.revealed(helper.name);
+    final platform = words.revealed(helper.platform ?? '');
     return CardFrame(
       id: 'helper ${helper.nodeId}',
       symbol: FcIcon.connection,

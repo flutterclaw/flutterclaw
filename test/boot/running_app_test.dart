@@ -4,6 +4,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/navigation/place.dart';
+import 'package:flutterclaw/boot/window/app_window.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../local/support.dart' show obedientModel;
@@ -27,6 +28,31 @@ void main() {
     phone.native.system.emit(UiAttached(isAttached: true));
     await pumpEventQueue();
     expect(phone.windows, 1);
+  });
+
+  test('what could not open in the background opens for a window', () async {
+    final phone = AppPhone(llm: obedientModel)..obstacle = Exception('Locked');
+    phone.native.system
+      ..isUiAttached = false
+      ..state.isForeground = false;
+    final app = await phone.open();
+    expect(app.opening.value, isA<OpeningFailed>());
+    expect(phone.windows, 0);
+    phone.native.system.emit(UiAttached(isAttached: true));
+    final opened = await until(app.opening, (state) => state is Opened);
+    expect(opened, isA<Opened>());
+    expect(phone.windows, 1);
+  });
+
+  test('a window that comes while the opening fails is shown', () async {
+    final phone = AppPhone(llm: obedientModel)..obstacle = Exception('Locked');
+    final system = phone.native.system
+      ..isUiAttached = false
+      ..state.isForeground = false;
+    phone.beforeObstacle = () => system.isUiAttached = true;
+    final app = await phone.open();
+    expect(phone.windows, 1);
+    expect(await until(app.opening, (state) => state is Opened), isA<Opened>());
   });
 
   test('Siri gets an answer, and the chat stays', () async {

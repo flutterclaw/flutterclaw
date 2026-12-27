@@ -111,6 +111,14 @@ final class ClientSessions {
     return true;
   }
 
+  /// Tells everybody who has the session open something that is not part of a
+  /// turn.
+  void publish(String sessionId, String type, JsonMap payload) {
+    for (final feed in _publisher.feeds.of(sessionId).toList()) {
+      feed.publish(type, payload);
+    }
+  }
+
   /// The open questions of a session that the client answers with a call.
   List<JsonMap> questionRows(String sessionId) =>
       _publisher.questions.rowsFor(_viewer, sessionId);

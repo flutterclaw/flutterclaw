@@ -29,6 +29,12 @@ class _FailureViewState extends ConsumerState<FailureView> {
     // After a start they are known later than the chat.
     if (isPhone) ref.watch(thisPhoneProvider).accounts.all.watch(context);
     final (title, text) = _said(words, agent.name, failure, isPhone: isPhone);
+    // It is the only thing to say about an unknown failure, when it is short.
+    final detail = switch (failure.detail?.trim()) {
+      null || '' => null,
+      final detail when words.revealed(detail) == text => null,
+      final detail => words.revealed(detail),
+    };
     if (!widget.line.isLast) {
       return FcReceipt(text: title, icon: FcIcon.failed);
     }
@@ -42,6 +48,8 @@ class _FailureViewState extends ConsumerState<FailureView> {
         return FcFailure(
           title: title,
           text: text,
+          detail: detail,
+          id: failure.id,
           tone: _isNobodysFault(failure.kind) ? FcTone.neutral : FcTone.danger,
           icon: switch (failure.kind) {
             FailureKind.stepLimit => FcIcon.pause,
@@ -171,7 +179,11 @@ class _FailureViewState extends ConsumerState<FailureView> {
       ),
       FailureKind.other => (
         words.chatFailOther(agent),
-        detail == null || detail.isEmpty ? words.chatFailSafe : detail,
+        switch (detail) {
+          final detail? when detail.isNotEmpty && detail.length <= 160 =>
+            words.revealed(detail),
+          _ => words.chatFailSafe,
+        },
       ),
     };
   }

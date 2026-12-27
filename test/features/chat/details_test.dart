@@ -31,6 +31,24 @@ void main() {
     expect(chat.calls, contains('compact'));
   });
 
+  testWidgets('asks before a model about which the machine asks', (
+    tester,
+  ) async {
+    await open(tester);
+    chat.nextTrouble = const Trouble(
+      TroubleKind.refusedByMachine,
+      question: 'This model costs five times as much.',
+    );
+    await tester.tap(find.text('Model'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Claude Haiku 5.5').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('five times as much'), findsOneWidget);
+    await tester.tap(find.text('Use this model'));
+    await tester.pumpAndSettle();
+    expect(chat.details.value.modelName, 'Claude Haiku 5.5');
+  });
+
   testWidgets('lists the files of the chat and shares one', (tester) async {
     await open(tester);
     await reach(tester, find.text('Lisbon budget.xlsx'));

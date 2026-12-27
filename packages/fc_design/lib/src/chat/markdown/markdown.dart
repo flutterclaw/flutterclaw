@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 
-import '../../controls/action.dart';
 import '../../foundation/theme.dart';
 import '../reply_stream.dart';
 import 'parser.dart';
 import 'scope.dart';
 import 'view.dart';
+
+export 'scope.dart' show FcLinks;
 
 /// Shows Markdown as a page of text: CommonMark with the tables, task lists,
 /// strikethrough and plain links of GitHub, and formulas in TeX.
@@ -18,8 +19,6 @@ class FcMarkdown extends StatefulWidget {
     required String this.text,
     this.streaming = false,
     this.onLink,
-    this.linkActions,
-    this.image,
     this.style,
     super.key,
   }) : stream = null;
@@ -28,8 +27,6 @@ class FcMarkdown extends StatefulWidget {
   const FcMarkdown.live({
     required FcReplyStream this.stream,
     this.onLink,
-    this.linkActions,
-    this.image,
     this.style,
     super.key,
   }) : text = null,
@@ -41,15 +38,8 @@ class FcMarkdown extends StatefulWidget {
   /// More text will follow.
   final bool streaming;
 
-  /// A tap on a link. Without it links are only text.
+  /// A tap on a link. Defaults to what the [FcLinks] around it do.
   final ValueChanged<Uri>? onLink;
-
-  /// What the menu of a link offers next to opening and copying it.
-  final List<FcAction> Function(Uri address)? linkActions;
-
-  /// Shows a picture. Without it, or if it returns null, the description of the
-  /// picture is shown as a link: a text may not load anything by itself.
-  final FcImageBuilder? image;
 
   /// Merged into the style of running text.
   final TextStyle? style;
@@ -153,9 +143,7 @@ class _FcMarkdownState extends State<FcMarkdown> {
     }
     return MarkdownScope(
       style: style,
-      onLink: widget.onLink,
-      linkActions: widget.linkActions,
-      image: widget.image,
+      onLink: widget.onLink ?? FcLinks.read(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

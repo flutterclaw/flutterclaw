@@ -30,6 +30,25 @@ void main() {
     expect(pauses, isEmpty);
   });
 
+  testWidgets('one that never answers holds nobody up for ever', (
+    tester,
+  ) async {
+    vault.gate = Completer();
+    Object? trouble;
+    unawaited(
+      secrets
+          .read('a')
+          .then<void>((_) {}, onError: (Object error) => trouble = error),
+    );
+    await tester.pump();
+    await tester.pump(PhoneSecrets.limit);
+    await tester.pump();
+    expect(trouble, isA<SecretsUnavailable>());
+    vault.gate = null;
+    await secrets.write('a', 'value');
+    expect(vault.values, {'a': 'value'});
+  });
+
   test('a hiccup is waited for', () async {
     vault
       ..values['a'] = 'value'
@@ -219,7 +238,11 @@ final class FakeVault implements SecretVault {
   /// How often everything was deleted.
   int fresh = 0;
 
+  /// Calls wait for it.
+  Completer<void>? gate;
+
   Future<void> _check({bool startsOver = false}) async {
+    await gate?.future;
     await Future<void>.value();
     if (faults.isNotEmpty) throw faults.removeAt(0);
     if (lasting == null) return;

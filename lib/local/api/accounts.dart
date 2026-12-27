@@ -3,7 +3,8 @@ import 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
 import 'package:fc_runtime/fc_runtime.dart' show ProviderView;
 
 export 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
-export 'package:fc_runtime/fc_runtime.dart' show ProviderAuth, ProviderView;
+export 'package:fc_runtime/fc_runtime.dart'
+    show ProviderAuth, ProviderKey, ProviderView;
 
 /// The companies whose models the agents of this phone use, and the models.
 abstract interface class Accounts {
@@ -22,7 +23,19 @@ abstract interface class Accounts {
   /// Checks [key] with the company and keeps it. Without one, what is stored is
   /// checked and stays. Throws `TroubleKind.rejected` when the company does not
   /// take it.
-  Future<ProviderView> connect(String providerId, {String? key});
+  ///
+  /// The [key] takes the place of every other one, so that one that leaked is
+  /// out of use. As a [reserve] it joins them instead, and is used while they
+  /// are refused, at their limit or out of credit.
+  Future<ProviderView> connect(
+    String providerId, {
+    String? key,
+    bool reserve = false,
+  });
+
+  /// Deletes one of `ProviderView.keys`, but not the last one an account needs:
+  /// that is what [disconnect] is for.
+  Future<ProviderView> removeKey(String providerId, String keyId);
 
   /// Connects a server that speaks the protocol of OpenAI or Anthropic, such as
   /// Ollama at home.

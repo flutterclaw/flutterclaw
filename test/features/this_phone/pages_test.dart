@@ -27,6 +27,7 @@ void main() {
         ('Messengers', isA<ChannelsSpot>()),
         ('What agents can use', isA<LendingSpot>()),
         ('Services', isA<ServicesSpot>()),
+        ('Web search', isA<WebSearchSpot>()),
         ('Linux', isA<LinuxSpot>()),
       ]) {
         await tapOn(tester, find.text(title));

@@ -93,7 +93,9 @@ class _MaySectionState extends ConsumerState<MaySection> {
           for (final tool in rest) _row(context, tool)
         else if (rest.isNotEmpty)
           FcRow(
-            title: words.routinesMayMore,
+            title: urgent.isEmpty && allowed.isEmpty
+                ? words.routinesRefusedAllow
+                : words.routinesMayMore,
             // What a new switch has turned on is not hidden again.
             value: words.number(rest.length),
             trailing: FcIconView(

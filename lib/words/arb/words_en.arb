@@ -707,6 +707,49 @@
   "accountsPasteText": "After you signed in, it may show a page that can’t be opened. Copy the address of that page and paste it here.",
   "accountsPasteOther": "This is not the address of that page. It contains “code=”.",
   "accountsPasteForeign": "This address belongs to another sign-in. Copy the one your browser shows now.",
+  "accountsReplaces": "It takes the place of what is stored now, which is then deleted from this phone. If a key has leaked, delete it at {company} too.",
+  "@accountsReplaces": {
+    "description": "Below the field where a key is pasted, for an account that has one already",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsKeys": "Keys",
+  "accountsKeysOne": "With another key, your agents keep answering while the first one is refused, at its limit or out of credit.",
+  "accountsKeysText": "They are used from top to bottom. The next one takes over while the one above is refused, at its limit or out of credit.",
+  "accountsKeyShort": "A short key",
+  "@accountsKeyShort": {
+    "description": "In a list of keys, for one that is too short to show its end"
+  },
+  "accountsKeyFirst": "Used first",
+  "accountsKeyReserve": "Takes over when needed",
+  "accountsKeyAdd": "Add another key",
+  "accountsKeyAdded": "Key added",
+  "accountsKeyRemove": "Remove {key}",
+  "@accountsKeyRemove": {
+    "description": "Label of a button. key is such as “Key ending in 3fA9”.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsKeyRemoveTitle": "Remove this key?",
+  "accountsKeyRemoveText": "{key} is deleted from this phone. If it has leaked, delete it at {company} too.",
+  "@accountsKeyRemoveText": {
+    "description": "key is such as “Key ending in 3fA9”",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsKeyThere": "This key is here already.",
   "agentsNew": "New agent",
   "agentsFirst": "Create your first agent",
   "agentsFirstMore": "It lives on this phone and works for you",
@@ -1783,6 +1826,27 @@
   "askAllowedElsewhere": "Allowed on another device",
   "askDeniedElsewhere": "Not allowed on another device",
   "askSettledElsewhere": "Answered on another device",
+  "askSettled": "Answered",
+  "@askSettled": {
+    "description": "A request of an agent, when nobody knows what the answer was"
+  },
+  "askSettledQuestion": "Answered or skipped",
+  "@askSettledQuestion": {
+    "description": "A question of an agent that is closed, when nobody knows what became of it"
+  },
+  "askAnsweredBy": "{who} answered",
+  "@askAnsweredBy": {
+    "description": "A question of an agent, answered by somebody else",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "askRecommended": "Recommended",
+  "@askRecommended": {
+    "description": "On an answer that the agent suggests, before what it means"
+  },
   "askExpired": "Not done. Nobody answered in time.",
   "askWithdrawn": "Not needed any more",
   "askTooLate": "It has already been answered, or is not needed any more.",
@@ -1796,16 +1860,28 @@
   },
   "askForChat": "Allow for this chat",
   "askAlways": "Always allow",
-  "askCoversAlways": "{what}. You can take this back on the page of the agent, under “When it asks”.",
+  "askCoversAlways": "From now on this is allowed: {what}. You can take it back on the page of the agent, under “When it asks”.",
   "@askCoversAlways": {
-    "description": "What the answer 'always' allows, and where to change it",
+    "description": "What the answer 'always' allows, such as 'adding events to your calendar', and where to change it",
     "placeholders": {
       "what": {
         "type": "String"
       }
     }
   },
-  "askCoversAnything": "Everything of this kind",
+  "askCoversChat": "In this chat this is allowed: {what}.",
+  "@askCoversChat": {
+    "description": "What the answer 'Allow for this chat' allows, such as 'commands that delete a branch'",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askCoversAnything": "everything of this kind",
+  "@askCoversAnything": {
+    "description": "In the place of {what}, when the agent does not say it"
+  },
   "askRunsOn": "Runs on {place}",
   "@askRunsOn": {
     "placeholders": {
@@ -2179,12 +2255,12 @@
   },
   "channelsRefusedTelegramToken": "Telegram does not know this token. Copy it again from @BotFather. An older one stops working when a new one is made.",
   "channelsRefusedWebhook": "Another service gets the messages of this bot. Turn on “Take the bot over”, or create a new bot for this phone.",
-  "channelsRefusedElsewhere": "Another program is using this bot right now. Stop it there, or create a new bot for this phone.",
+  "channelsRefusedElsewhere": "Another program is getting the messages right now. Stop it there, or create a new bot for this phone. If you have just moved it here, try again in a minute.",
   "channelsRefusedDiscordToken": "Discord does not know this token. Under Bot, press Reset Token and paste the new one.",
-  "channelsRefusedIntent": "The bot may not read messages yet. Under Bot, turn on Message Content Intent and save.",
+  "channelsRefusedIntent": "The bot may not read messages yet. In the developer portal, under Bot, turn on Message Content Intent and save. Then try again.",
   "channelsRefusedSlackToken": "Slack does not know one of the tokens. Copy both again.",
-  "channelsRefusedScopes": "The Slack app is missing permissions. Create it again with the manifest, then install it.",
-  "channelsRefusedSocket": "Socket Mode is off. Turn it on in the settings of your Slack app.",
+  "channelsRefusedScopes": "The Slack app is missing permissions. Create it again with the manifest from the settings here, then install it.",
+  "channelsRefusedSocket": "Socket Mode is off. Open your app at Slack and turn it on under Socket Mode. Then try again.",
   "channelsRefusedNumber": "The server has no account for this number. Register or link the number there first.",
   "channelsRefusedSignIn": "The server refused the sign-in. Check the user and the password.",
   "channelsRefusedAddress": "There is no signal-cli-rest-api at this address. Check the port.",
@@ -2231,6 +2307,129 @@
   "channelsAnswerMentioned": "Answer only when mentioned",
   "channelsTelegramPrivacy": "Telegram shows a bot only messages that mention it. To change that, send /setprivacy to @BotFather and choose Disable. Then remove the bot from the group and add it again.",
   "channelsTelegramPasteText": "BotFather answers with a token. You can copy its whole message. Treat the token like a password: whoever has it controls the bot.",
+  "channelsFaultEmpty": "{messenger} is not set up completely. Fill in what is missing in its settings.",
+  "@channelsFaultEmpty": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultIncomplete": "Something is missing in the settings: {field}. Fill it in there.",
+  "@channelsFaultIncomplete": {
+    "description": "field is the label of an input, such as “Bot token”",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultMalformed": "What is in the settings under “{field}” can’t be right. Copy it again.",
+  "@channelsFaultMalformed": {
+    "description": "field is the label of an input, such as “Bot token”",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultToken": "{messenger} does not know this token. Create a new one there and paste it here.",
+  "@channelsFaultToken": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultScopes": "The Slack app is missing permissions: {scopes}. Add them at Slack under OAuth & Permissions, install the app again, then try again here.",
+  "@channelsFaultScopes": {
+    "description": "scopes are technical names such as chat:write. OAuth & Permissions is a page of Slack.",
+    "placeholders": {
+      "scopes": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultServers": "The bot is in more servers than one phone can look after. Remove it from some in Discord, or create another bot for this phone.",
+  "channelsFaultOutdated": "{messenger} no longer talks to this version of FlutterClaw. Update the app.",
+  "@channelsFaultOutdated": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultRefused": "{messenger} does not let the bot in. Check there whether it was blocked or deleted.",
+  "@channelsFaultRefused": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultLocked": "The phone was restarted, and its secure storage is still locked. {messenger} connects once you have unlocked the phone.",
+  "@channelsFaultLocked": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultNotSaved": "This phone could not store the token securely. Nothing has changed. Restart the phone, then try again.",
+  "channelsFaultAgent": "The agent that answered in {messenger} was deleted. Until you choose another one, nobody gets an answer.",
+  "@channelsFaultAgent": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultServerOff": "Your server can’t be reached. Is it on, and in the same network as this phone?",
+  "channelsFaultNoAnswer": "{messenger} did not answer in time. Try again.",
+  "@channelsFaultNoAnswer": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultOther": "{messenger} did not say why. Try again, or look at its settings.",
+  "@channelsFaultOther": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsOpenPage": "Open {messenger}",
+  "@channelsOpenPage": {
+    "description": "Button that opens the page of a messenger where something has to be changed",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsNamed": "{name} ({id})",
+  "@channelsNamed": {
+    "description": "Somebody with the name they gave themselves and the id that is really theirs",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsGroupSome": "{count, plural, =0{Only owners may write} one{Only owners and 1 person may write} other{Only owners and {count} people may write}}",
+  "@channelsGroupSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatYou": "You",
   "@chatYou": {
     "description": "Said by a screen reader before what the user wrote"
@@ -2525,6 +2724,19 @@
   },
   "chatOpenLink": "Open link",
   "chatCopyLink": "Copy link",
+  "chatLinkLeadsTo": "This link leads to {place}",
+  "@chatLinkLeadsTo": {
+    "description": "Asks before a link is opened whose words name another place. {place} is a site, a mail address or a phone number",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLoadImage": "Load",
+  "@chatLoadImage": {
+    "description": "Button on a picture from the internet, which is only loaded when the user wants it"
+  },
   "chatMissingImage": "This image can’t be shown",
   "chatFormula": "Formula",
   "chatNote": "Note",
@@ -2902,18 +3114,6 @@
         "type": "String"
       },
       "hint": {
-        "type": "String"
-      }
-    }
-  },
-  "chatModelEffort": "{model} · {effort}",
-  "@chatModelEffort": {
-    "description": "A model and how hard it thinks",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      },
-      "effort": {
         "type": "String"
       }
     }
@@ -4911,6 +5111,20 @@
   "linkPhoneStarting": "The agents of this phone are starting.",
   "linkPhoneMovingIn": "Your chats are being moved to the new version.",
   "linkPhoneBroken": "The agents of this phone can’t start.",
+  "linkPhoneCannotStore": "This phone has no space left, so its agents can’t store anything and don’t answer.",
+  "linkPhoneFreeUp": "Delete some photos, videos or apps, then look again.",
+  "linkLookAgain": "Look again",
+  "@linkLookAgain": {
+    "description": "Button that checks whether the phone has space again"
+  },
+  "linkPhoneStillFull": "There is still no space.",
+  "linkPhoneHasSpace": "There is space again. Your agents can go on.",
+  "linkDamagedTitle": "Your chats could not be read",
+  "linkDamagedText": "The file with the chats and routines of this phone was damaged. Your agents and their files are still here, but they began with empty chats. The damaged file was kept, and a backup can bring the chats back.",
+  "linkDamagedShow": "What to do",
+  "@linkDamagedShow": {
+    "description": "Button that opens the page with the damaged file and the backups"
+  },
   "linkPhoneFull": "This phone has no space left.",
   "linkAllMachines": "All machines",
   "@linkAllMachines": {
@@ -5315,6 +5529,24 @@
     }
   },
   "measureLessThan": "less than {amount}",
+  "measureEmptyLines": "{count} empty lines",
+  "@measureEmptyLines": {
+    "description": "Shown in brackets in the place of a gap that could hide something in a text. Always more than one",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "measureSpaces": "{count} spaces",
+  "@measureSpaces": {
+    "description": "Like measureEmptyLines, inside a line",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "@measureLessThan": {
     "description": "A small amount of money",
     "placeholders": {
@@ -5393,6 +5625,11 @@
   "noticeServiceWorkingText": "This goes away when the work is done.",
   "noticeServiceTalking": "You are talking to an agent",
   "noticeServiceTalkingText": "The microphone is on.",
+  "noticeStopped": "Your agents have stopped",
+  "@noticeStopped": {
+    "description": "The agents of this phone cannot work until the user opens the app"
+  },
+  "noticeStoppedText": "Something went wrong on this phone. Open the app to start them again.",
   "noticeUnreachable": "Your agents can’t be reached",
   "@noticeUnreachable": {
     "description": "Android refused to start the app by itself"
@@ -5424,6 +5661,13 @@
   },
   "phoneBrokenWhy": "The agents of this phone can’t start. Your chats and files are untouched.",
   "phoneFullWhy": "This phone has no space left. Free some, and try again. Your chats and files are untouched.",
+  "phoneWithoutOld": "Start without the old data",
+  "@phoneWithoutOld": {
+    "description": "Button shown when the data of version 1 of the app cannot be brought over"
+  },
+  "phoneWithoutOldTitle": "Start with new agents?",
+  "phoneWithoutOldText": "Your agents and chats from version 1 stay on this phone. Try to bring them over again later, in Settings under Storage.",
+  "phoneWithoutOldGo": "Start",
   "phoneAndroid": "Android {version}",
   "@phoneAndroid": {
     "placeholders": {
@@ -5502,6 +5746,8 @@
   "@phoneServices": {
     "description": "Services on the internet whose tools agents use: MCP servers"
   },
+  "phoneFull": "No space left",
+  "phoneSearchCannot": "Not set up completely",
   "phoneServicesNone": "Notion, GitHub and others that speak MCP",
   "@phoneServicesNone": {
     "description": "MCP is the name of a protocol"
@@ -6697,7 +6943,7 @@
   },
   "routinesMaySends": "After reading web pages or messages of others, it sends nothing in that run, whatever is on here.",
   "routinesMayWasRefused": "Refused in a recent run",
-  "routinesMayMore": "Show everything",
+  "routinesMayMore": "More that can be allowed",
   "@routinesMayMore": {
     "description": "Shows more things that can be allowed"
   },
@@ -6884,6 +7130,7 @@
   "searchWordsConnections": "devices, access, access key, pair, pairing, browser, remote, Wi-Fi, VPN, Tailscale, port, reach",
   "searchWordsChannels": "channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders",
   "searchWordsServices": "MCP, tools, plugins, connectors, extensions, server",
+  "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",
   "searchWordsLending": "permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard",
   "searchWordsLendingHistory": "log, what agents did, protocol, who used the camera, who used the location",
@@ -6976,6 +7223,107 @@
   "servicesBusy": "The service asks you to wait. Try again in a moment.",
   "servicesNotThere": "The service is not at this address.",
   "servicesNotTaken": "That did not work with this service.",
+  "servicesKeyRemove": "Remove the sign-in key",
+  "servicesKeyRemoveTitle": "Remove the key?",
+  "servicesKeyRemoveText": "It is deleted from this phone. The service may turn your agents away without it.",
+  "servicesSearch": "Web search",
+  "servicesSearchWho": "Who searches",
+  "servicesSearchWhoText": "What your agents search for goes to this service.",
+  "servicesSearchAuto": "Automatic",
+  "@servicesSearchAuto": {
+    "description": "Choice of a search service: the phone takes the first one that is set up"
+  },
+  "servicesSearchAutoText": "Your own server, Brave or Tavily once one is set up, otherwise DuckDuckGo",
+  "servicesSearchFree": "Needs no key. Turns agents away at times when they search a lot",
+  "servicesSearchHasKey": "The key is saved",
+  "servicesSearchWantsKey": "Needs a key from {company}",
+  "@servicesSearchWantsKey": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchOwn": "Your own server",
+  "servicesSearchOwnText": "SearXNG, on a computer of yours",
+  "servicesSearchStored": "Set up",
+  "@servicesSearchStored": {
+    "description": "Header above the keys and the address that are stored for searching the web"
+  },
+  "servicesSearchKeyOf": "Key for {company}",
+  "@servicesSearchKeyOf": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchKey": "Key",
+  "servicesSearchGetKey": "Get a key",
+  "servicesSearchGetKeyText": "You need an account at {company}. How many searches are free, and what more of them cost, is said there.",
+  "@servicesSearchGetKeyText": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchKeyText": "It stays in this phone’s secure storage and is only sent to {company}.",
+  "@servicesSearchKeyText": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchNotKey": "A key has no spaces. Copy it again.",
+  "servicesSearchServerText": "The address of a SearXNG that this phone can reach. Its settings have to allow the JSON format.",
+  "servicesSearchOnlyServer": "Enter only the address of the server, without what comes after “?” or “#”.",
+  "servicesSearchRemoveKey": "Remove the key for {company}",
+  "@servicesSearchRemoveKey": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchRemoveOwn": "Remove your own server",
+  "servicesSearchRemoveText": "Your agents can still search the web, with another service.",
+  "servicesSearchTry": "Try it",
+  "servicesSearchTryText": "Searches once for the word “weather”, just as an agent would.",
+  "servicesSearchNow": "{service} searches now",
+  "@servicesSearchNow": {
+    "description": "Says which search service is used at the moment",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchFound": "{count, plural, =0{{service} answered, but found nothing} one{{service} works: 1 result} other{{service} works: {count} results}}",
+  "@servicesSearchFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchFailed": "The search did not work. Try again, or choose another service.",
+  "servicesSearchNoKey": "Your agents can’t search the web: the key for {company} is missing.",
+  "@servicesSearchNoKey": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesSearchNoOwn": "Your agents can’t search the web: the address of your server is missing.",
+  "servicesSearchEnterOwn": "Enter the address",
+  "servicesSearchUnknown": "Your agents can’t search the web: the settings name a service this app does not know.",
+  "servicesSearchAutoUse": "Choose automatically",
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "Title of the page with all settings"
@@ -7245,6 +7593,20 @@
   "settingsStorageOldNote": "Nothing uses it any more. Keep it only if you may go back to the old version.",
   "settingsStorageOldDelete": "Delete old data",
   "settingsStorageOldTitle": "Delete the data of version 1?",
+  "settingsStorageOldWaiting": "Your agents and chats from version 1 are still on this phone, but could not be brought over.",
+  "settingsStorageOldMove": "Bring them over",
+  "settingsStorageOldMoving": "Bringing them over · {percent}",
+  "@settingsStorageOldMoving": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageOldMoved": "They are here",
+  "settingsStorageOldMoveTitle": "Bring over the data of version 1?",
+  "settingsStorageOldMoveText": "It replaces the agents, chats, keys and settings that are here now. Make a backup first if you want to keep those.",
+  "settingsStorageOldLoseText": "Your agents and chats from version 1 have not been brought over. They are lost for good after this.",
   "settingsStorageOldText": "{size} is freed. The old version of the app can’t read your data after this.",
   "@settingsStorageOldText": {
     "description": "size such as 42 MB",
@@ -7254,6 +7616,15 @@
       }
     }
   },
+  "settingsStorageDamaged": "Damaged chats",
+  "settingsStorageDamagedText": "The file with your chats and routines could not be read, so the agents began with an empty one. If you have a backup, bring it back. Otherwise, somebody who knows databases may get chats out of this file. Delete it when you don’t need it any more.",
+  "settingsStorageDamagedFile": "File that was set aside",
+  "settingsStorageDamagedShareTitle": "Share the damaged file?",
+  "settingsStorageDamagedShareText": "It holds your chats, and everybody who gets it can read them. Give it only to somebody you trust.",
+  "settingsStorageDamagedDelete": "Delete the damaged file",
+  "settingsStorageDamagedDeleteTitle": "Delete the damaged file?",
+  "settingsStorageDamagedDeleteText": "The chats in it can’t be brought back after this.",
+  "settingsFullTitle": "This phone is full",
   "settingsStoragePassword": "Password (optional)",
   "settingsStorageRepeatPassword": "Repeat password",
   "settingsStoragePasswordMismatch": "The two don’t match.",
@@ -7545,9 +7916,7 @@
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
-  "settingsSetSearch": "Web search",
-  "settingsSetSearchText": "Where agents search the web.",
-  "settingsSetSearchOwn": "Your own server. Enter its address as well",
+  "settingsSetSearchText": "Who finds things on the web for your agents.",
   "settingsSetSearxng": "Address of SearXNG",
   "settingsSetSearxngText": "A search server of your own.",
   "speechVoice": "Voice {number}",

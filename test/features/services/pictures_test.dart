@@ -37,6 +37,53 @@ void main() {
     }
   }
 
+  for (final look in AppLooks.all) {
+    testWidgets('web search ${look.name}', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      app.thisPhone.webSearch.state.value = WebSearchState(
+        chosen: SearchService.brave,
+        withKey: const {SearchService.brave},
+        server: Uri.http('192.168.1.20:8888'),
+      );
+      await app.pump(
+        tester,
+        at: const Place(
+          covers: [
+            SettingsCover([WebSearchSpot()]),
+          ],
+        ),
+        look: look,
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.shoot('services/web search ${look.name}');
+    });
+  }
+
+  for (final look in _small) {
+    testWidgets('search without a key ${look.name}', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      app.thisPhone.webSearch.state.value = const WebSearchState(
+        chosen: SearchService.brave,
+      );
+      await app.pump(
+        tester,
+        at: const Place(
+          covers: [
+            SettingsCover([WebSearchSpot()]),
+          ],
+        ),
+        look: look,
+        picture: true,
+      );
+      await tester.shoot('services/search lost its key ${look.name}');
+      await tester.tap(find.text(words.servicesEnterKey));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('services/search key ${look.name}');
+    });
+  }
+
   for (final look in _small) {
     testWidgets('empty and add ${look.name}', (tester) async {
       final app = TestApp();

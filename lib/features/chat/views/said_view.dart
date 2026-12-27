@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -25,11 +24,19 @@ class SaidView extends StatelessWidget {
       Sent() || Queued() => (FcSendState.sent, null),
       Sending(:final progress) => (FcSendState.sending, progress),
       WaitingForMachine() => (FcSendState.waiting, null),
+      NotSent(mayHaveArrived: true) => (FcSendState.unsure, null),
       NotSent() => (FcSendState.failed, null),
       Uncertain() => (FcSendState.unsure, null),
     };
     final question = switch (message.send) {
       NotSent(:final trouble) => trouble.question,
+      _ => null,
+    };
+    final problem = switch (message.send) {
+      _ when question != null && question.trim().isNotEmpty => words.revealed(
+        question,
+      ),
+      NotSent(:final trouble) => words.trouble(trouble),
       _ => null,
     };
     final canTakeBack =
@@ -70,20 +77,16 @@ class SaidView extends StatelessWidget {
           : null,
       // The same once more means yes.
       retryLabel: question == null ? null : words.chatSendAnyway,
+      problem: problem,
       onEdit: canTakeBack ? () => acts.takeBack(id) : null,
       onDiscard: canTakeBack ? () => acts.discard(id) : null,
     );
     final author = line.showsAuthor
         ? authorOf(words, message, acts.machineName)
         : null;
-    final below = switch (message.send) {
-      _ when question != null && question.trim().isNotEmpty => revealed(
-        question,
-      ),
-      NotSent(:final trouble) => words.trouble(trouble),
-      _ when message.wasSteering => words.chatSteered,
-      _ => null,
-    };
+    final below = problem == null && message.wasSteering
+        ? words.chatSteered
+        : null;
     if (author == null && below == null) return bubble;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,

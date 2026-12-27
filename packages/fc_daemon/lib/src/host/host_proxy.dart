@@ -102,6 +102,15 @@ final class HostProxy implements HostServices {
   DeviceStatus get status => _state.status;
 
   @override
+  Future<String?> transcribe(
+    String path, {
+    required String mimeType,
+    String? language,
+  }) => _host.run(
+    (host) => host.transcribe(path, mimeType: mimeType, language: language),
+  );
+
+  @override
   Phrases get phrases => _phrases;
   Phrases _phrases = const Phrases();
 

@@ -8,6 +8,7 @@ import '../../app/look/machines.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/agent_sheet.dart';
 import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import '../chats/chat_deeds.dart';
 import 'chat_acts.dart';
@@ -23,14 +24,16 @@ final class ChatMenus {
   /// More than this are easier to find in a list with a search.
   static const _most = 7;
 
-  /// Who answers, while nobody has written anything.
+  /// Who answers, while nobody has written anything. Only for a build: agents
+  /// come and go.
   List<FcAction> agents(ValueChanged<AgentSummary> onAgent) {
     final words = _context.words;
     final chosen = _acts.handle.details.value.agent;
-    final machines = _ref.read(fleetProvider).machines.value;
+    final machines = _ref.watch(fleetProvider).machines.watch(_context);
     final all = [
       for (final machine in machines)
-        for (final agent in machine.agents.all.value) (machine, agent),
+        for (final agent in machine.agents.all.watch(_context))
+          (machine, agent),
     ];
     if (all.length < 2) return const [];
     bool isChosen(AgentSummary agent) =>

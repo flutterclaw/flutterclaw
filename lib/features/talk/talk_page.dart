@@ -175,6 +175,8 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
                   ? talk.tap
                   : null,
             Thinking() => state.ask == null ? talk.tap : null,
+            // It must not look as if a tap were a yes.
+            Resting(reason: TalkRest.question) => null,
             Speaking() || Resting() => talk.tap,
           },
           card: switch (phase) {
@@ -182,6 +184,11 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
               obstacle,
               onRetry: talk.tap,
               onWrite: _write,
+            ),
+            Resting(reason: TalkRest.question) => _Question(
+              state.question ?? '',
+              onAgree: talk.agree,
+              onSkip: talk.tap,
             ),
             _ => switch (state.ask) {
               final item? => AskCard(item.ask, state: item.state),
@@ -193,6 +200,29 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
       ),
     );
   }
+}
+
+/// What the machine wants to know before it takes the message.
+class _Question extends StatelessWidget {
+  const _Question(this.text, {required this.onAgree, required this.onSkip});
+
+  final String text;
+  final VoidCallback onAgree;
+
+  /// The message stays in the chat, and the conversation goes on.
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) => FcFailure(
+    title: context.words.talkNotSent,
+    text: text.trim().isEmpty ? null : context.words.revealed(text),
+    icon: FcIcon.question,
+    tone: FcTone.needsYou,
+    action: context.words.chatSendAnyway,
+    onAction: onAgree,
+    other: context.words.appCancel,
+    onOther: onSkip,
+  );
 }
 
 /// What can be done when the microphone cannot be used.

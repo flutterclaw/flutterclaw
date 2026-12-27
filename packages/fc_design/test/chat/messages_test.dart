@@ -28,6 +28,91 @@ void main() {
     expect(calls, ['retry']);
   });
 
+  testWidgets('the question is read before the buttons that answer it', (
+    tester,
+  ) async {
+    await tester.pumpChat(
+      page(
+        FcUserBubble(
+          text: 'Plan the trip',
+          state: FcSendState.failed,
+          problem: 'This costs 4 dollars. Send it?',
+          onRetry: () {},
+          retryLabel: 'Send anyway',
+          onDiscard: () {},
+        ),
+      ),
+    );
+    final read = tester.semantics
+        .simulatedAccessibilityTraversal()
+        .map((node) => node.label)
+        .toList();
+    expect(
+      read.indexWhere((label) => label.contains('4 dollars')),
+      lessThan(read.indexWhere((label) => label.contains('Send anyway'))),
+    );
+    expect(
+      tester.getBottomLeft(find.textContaining('4 dollars')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text('Send anyway')).dy),
+    );
+  });
+
+  testWidgets('screen readers have a button for the actions of a message', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    Future<void> show({required bool byReader}) => tester.pumpChat(
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(accessibleNavigation: byReader),
+          child: page(const FcUserBubble(text: 'Plan the trip', time: '9:41')),
+        ),
+      ),
+    );
+    await show(byReader: false);
+    expect(find.bySemanticsLabel('Message actions'), findsNothing);
+    await show(byReader: true);
+    final button = find.bySemanticsLabel('Message actions');
+    final size = tester.getSemantics(button).rect.size;
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Select text'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('a message of files has its time and its menu', (tester) async {
+    await tester.pumpChat(
+      page(
+        FcUserBubble(
+          text: '',
+          time: '9:41',
+          attachments: [
+            const PaintedImage(AgentHue.wing).attachment('beach.jpg'),
+          ],
+          actions: [FcAction(label: 'New chat from here', onSelected: () {})],
+        ),
+      ),
+    );
+    await tester.longPress(find.byType(FcAttachmentGrid));
+    await tester.pumpAndSettle();
+    expect(find.text('New chat from here'), findsOneWidget);
+    expect(find.text('Copy'), findsNothing);
+  });
+
+  testWidgets('what the machine said about a failure can be unfolded', (
+    tester,
+  ) async {
+    await tester.pumpChat(
+      page(const FcFailure(title: 'No credit', detail: 'HTTP 402: pay first')),
+    );
+    expect(find.text('HTTP 402: pay first'), findsNothing);
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('HTTP 402: pay first'), findsOneWidget);
+  });
+
   testWidgets('what can be done goes below the words together', (tester) async {
     Future<Set<double>> buttons(String retryLabel) async {
       await tester.pumpChat(

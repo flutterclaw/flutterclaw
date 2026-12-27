@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../../words/words.dart';
 import '../schedule/draft.dart';
 import '../schedule_words.dart';
+import 'round_button.dart';
 import 'value_sheet.dart';
 
 /// The one day, or the day of every year.
@@ -60,12 +61,11 @@ List<Widget> monthRows(
       title: words.routinesMonthDays,
       value: words.list([for (final day in days) words.number(day)]),
       subtitle: days.any((day) => day > 28) ? words.routinesShortMonths : null,
-      onTap: () => chooseValues(
+      onTap: () => chooseSeveral(
         context,
         title: words.routinesMonthDays,
-        values: [for (var day = 1; day <= 31; day++) day],
-        label: words.number,
         chosen: draft.monthDays,
+        builder: _monthGrid,
         onChanged: (days) => onChanged(latest().copyWith(monthDays: days)),
       ),
     ),
@@ -76,14 +76,59 @@ List<Widget> monthRows(
           : words.list([
               for (final month in months) words.monthName(month, short: true),
             ]),
-      onTap: () => chooseValues(
+      onTap: () => chooseSeveral(
         context,
         title: words.routinesMonths,
-        values: ScheduleDraft.everyMonth,
-        label: words.monthName,
         chosen: draft.months,
+        builder: _monthList,
         onChanged: (months) => onChanged(latest().copyWith(months: months)),
       ),
     ),
   ];
 }
+
+/// The 31 days a month can have, seven in a row. They keep their places while
+/// the user taps through them.
+Widget _monthGrid(
+  BuildContext context,
+  Set<int> chosen,
+  ValueChanged<int> onTap,
+) {
+  final words = context.words;
+  return Column(
+    children: [
+      for (var first = 1; first <= 31; first += 7)
+        Row(
+          children: [
+            for (var day = first; day < first + 7; day++)
+              Expanded(
+                child: day > 31
+                    ? const SizedBox.shrink()
+                    : RoundButton(
+                        label: words.number(day),
+                        name: words.number(day),
+                        isChosen: chosen.contains(day),
+                        onTap: () => onTap(day),
+                      ),
+              ),
+          ],
+        ),
+    ],
+  );
+}
+
+Widget _monthList(
+  BuildContext context,
+  Set<int> chosen,
+  ValueChanged<int> onTap,
+) => FcSection(
+  margin: EdgeInsets.zero,
+  children: [
+    for (final month in ScheduleDraft.everyMonth)
+      FcCheckRow.multiple(
+        title: context.words.monthName(month),
+        selected: chosen.contains(month),
+        onTap: () => onTap(month),
+      ),
+  ],
+);

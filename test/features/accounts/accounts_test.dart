@@ -254,6 +254,66 @@ void main() {
       expect(_found(words.accountsCheckKey('Anthropic')), findsNothing);
     });
 
+    testWidgets('all keys are there, and each one can go', (tester) async {
+      final app = accountsApp();
+      putAccount(
+        app,
+        accountNamed(
+          'openai',
+          'OpenAI',
+          isConnected: true,
+          keyEnd: '9xQ2',
+          keys: [
+            keyNamed('a', keyEnd: '9xQ2'),
+            keyNamed('b', keyEnd: 'zz81'),
+          ],
+        ),
+      );
+      await app.pump(tester, at: _one('openai'), look: tall);
+      final second = words.accountsProofKey('zz81');
+      expect(find.text(second), findsOneWidget);
+      expect(find.text(words.accountsKeyFirst), findsOneWidget);
+      await _tap(
+        tester,
+        find.bySemanticsLabel(words.accountsKeyRemove(second)),
+      );
+      expect(
+        find.text(words.accountsKeyRemoveText(second, 'OpenAI')),
+        findsOneWidget,
+      );
+      await _tap(tester, find.text(words.appRemove));
+      expect(app.thisPhone.calls, contains('remove b of openai'));
+      expect(find.text(second), findsNothing);
+      // The last one goes only with the account.
+      expect(
+        find.bySemanticsLabel(
+          words.accountsKeyRemove(words.accountsProofKey('9xQ2')),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('another key joins as a reserve', (tester) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.accountsKeyAdd));
+      final add = find.widgetWithText(FcButton, words.accountsKeyAdd);
+      expect(tester.widget<FcButton>(add).onPressed, isNull);
+      await tester.enterText(
+        find.byType(EditableText).last,
+        'sk-ant-api03-abcdWXYZ',
+      );
+      await tester.pumpAndSettle();
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.rejected);
+      await _tap(tester, add);
+      expect(find.text(words.accountsKeyNotTaken('Anthropic')), findsOneWidget);
+      await _tap(tester, add);
+      expect(app.thisPhone.calls.last, 'connect anthropic in reserve');
+      expect(find.text(words.accountsProofKey('WXYZ')), findsOneWidget);
+      // Of the header and of the list.
+      expect(find.text(words.accountsProofKey('3fA9')), findsNWidgets(2));
+    });
+
     testWidgets('a company that has to answer shows more', (tester) async {
       final app = accountsApp();
       app.thisPhone.accounts.all.value = [
@@ -262,10 +322,7 @@ void main() {
       await app.pump(tester, at: _one('nous'), look: tall);
       expect(find.text(words.accountsCheckAsks), findsOneWidget);
       await _tap(tester, find.text(words.accountsCheck));
-      expect(
-        _found(words.accountsCheckAnswers('Nous Portal')),
-        findsOneWidget,
-      );
+      expect(_found(words.accountsCheckAnswers('Nous Portal')), findsOneWidget);
     });
 
     testWidgets('the bill is one tap away', (tester) async {

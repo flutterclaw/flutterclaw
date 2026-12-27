@@ -43,4 +43,21 @@ void main() {
     expect(File('${folder.path}/WebView/x').existsSync(), isTrue);
     expect(File('${folder.path}/a.txt/x').existsSync(), isTrue);
   });
+
+  test('all of them can go at once, also new ones', () async {
+    final folder = Directory.systemTemp.createTempSync('temp');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    for (final name in ['scaled_beach.jpg', 'WebView']) {
+      File('${folder.path}/$name/x').createSync(recursive: true);
+    }
+    // The clock was set back since they were written.
+    final clock = ManualClock(DateTime.now().subtract(const Duration(days: 1)));
+    final files = TemporaryFiles(base: () async => folder, clock: clock);
+    final reserved = await files.reserve('a.txt');
+    File(reserved).writeAsStringSync('x');
+    await files.clear();
+    expect(File(reserved).existsSync(), isFalse);
+    expect(Directory('${folder.path}/scaled_beach.jpg').existsSync(), isFalse);
+    expect(File('${folder.path}/WebView/x').existsSync(), isTrue);
+  });
 }

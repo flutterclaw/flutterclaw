@@ -54,6 +54,17 @@ final class DeletedAgents {
     }
   }
 
+  /// All of them are deleted, and none may be seen again. What does not work is
+  /// tried again as well.
+  Future<void> forgetAll() {
+    _owed.addAll(_known);
+    _known = {};
+    return Future.wait([
+      for (final MapEntry(key: id, value: workspace) in _owed.entries.toList())
+        _settle((id: id, workspace: workspace)),
+    ]);
+  }
+
   Future<void> _settle(AgentTrace gone) async {
     try {
       await _forget(gone);

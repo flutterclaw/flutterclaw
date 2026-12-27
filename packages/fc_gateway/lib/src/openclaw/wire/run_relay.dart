@@ -338,12 +338,37 @@ final class RunRelay implements RunOutlet {
           ),
           where: wantsPluginApprovals,
         );
+        _tellChat(prompt, place, 'pending');
         run?.approvalOpened(prompt);
       case ClarifyPrompt():
         run?.flush();
         _hub.broadcast('question.requested', questionRow(prompt, place: place));
     }
   }
+
+  /// `session.approval`, for those who show the approvals of a chat in it. The
+  /// Control UI waits for this one and does not use the general events there.
+  void _tellChat(
+    ApprovalPrompt prompt,
+    PromptPlace place,
+    String phase, {
+    SettledPrompt? settled,
+  }) => _hub.broadcast(
+    'session.approval',
+    {
+      'sessionKey': place.sessionKey,
+      'updatedAtMs': _hub.nowMs,
+      'phase': phase,
+      'approval': approvalSnapshot(
+        prompt,
+        scrub: scrub,
+        say: _runtime.say,
+        settled: settled,
+      ),
+    },
+    where: (connection) =>
+        transcripts.of(connection).approvals.contains(place.sessionKey),
+  );
 
   void _onPromptSettled(PromptSettled event) {
     final settled = prompts.settled(event);
@@ -371,6 +396,7 @@ final class RunRelay implements RunOutlet {
           ),
           where: wantsPluginApprovals,
         );
+        _tellChat(prompt, placeOf(prompt), 'terminal', settled: settled);
         _live[prompt.sessionId]?.approvalSettled(prompt);
       case ClarifyPrompt():
         _hub.broadcast('question.resolved', questionOutcome(settled));

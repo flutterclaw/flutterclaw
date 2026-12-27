@@ -86,4 +86,17 @@ void main() {
     await pumpEventQueue();
     expect(forgotten, isEmpty);
   });
+
+  test('all of them are forgotten together, and what failed again', () async {
+    final deleted = start([molty, ada]);
+    trouble = Exception('The browser does not answer');
+    await deleted.forgetAll();
+    expect(forgotten, unorderedEquals([molty.id, ada.id]));
+    forgotten.clear();
+    trouble = null;
+    phone.agents.all.value = [agentNamed('Nova', id: 'nova')];
+    await pumpEventQueue();
+    expect(forgotten, unorderedEquals([molty.id, ada.id]));
+    await deleted.close();
+  });
 }

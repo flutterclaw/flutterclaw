@@ -10,7 +10,6 @@ import 'package:fc_client/fc_client.dart'
         ToolStep,
         UserMessage,
         Work;
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_native/fc_native.dart' show RunPhase;
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -42,7 +41,7 @@ final class RunStep {
     for (final item in timeline.items.reversed) {
       switch (item) {
         case UserMessage(:final text) when text.trim().isNotEmpty:
-          asked = revealed(text).trim();
+          asked = words.revealed(text).trim();
         case TodoList():
           list ??= item;
         case Work():
@@ -70,7 +69,7 @@ final class RunStep {
         final tool? => words.doing(
           DeedOfTool(tool.tool, tool.arguments, target: tool.target),
         ),
-        null when current != null => _line(revealed(current.text)),
+        null when current != null => _line(words.revealed(current.text)),
         null => words.chatThinking,
       },
       phase: switch (null) {

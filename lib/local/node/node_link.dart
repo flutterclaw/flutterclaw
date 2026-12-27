@@ -78,9 +78,10 @@ final class NodeLink {
 /// It keeps the last value while the agent does not run.
 final class Mirror<T> {
   /// [source] is one made with [mirrored].
-  Mirror(T empty, this._source, {this.isWorthTelling})
-    : live = LiveValue(empty);
+  Mirror(this._empty, this._source, {this.isWorthTelling})
+    : live = LiveValue(_empty);
 
+  final T _empty;
   final Stream<T> Function(LocalNode node) _source;
 
   /// Whether a new value differs from the one before, for sources that emit
@@ -121,6 +122,9 @@ final class Mirror<T> {
     _subscription = null;
     await subscription?.cancel();
   }
+
+  /// For what exists only while the agent runs, when it does not come back.
+  void forget() => live.value = _empty;
 
   void close() {
     unawaited(stop());

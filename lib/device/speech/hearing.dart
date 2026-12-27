@@ -65,7 +65,7 @@ final class Hearing implements Listening {
   /// Completes when the microphone is off and may be used by others.
   Future<void> get released => _released.future;
 
-  /// Why nothing was heard, if there is a reason.
+  @override
   SpeechObstacle? get obstacle => _fault?.obstacle;
 
   @override

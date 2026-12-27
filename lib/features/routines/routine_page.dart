@@ -73,10 +73,10 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
       return ListenableBuilder(
         listenable: _loads,
         builder: (context, _) => _loads.isPending(machine.id)
-            ? FcPage(
+            ? const FcPage(
                 title: '',
                 grouped: true,
-                child: const AfterAMoment(child: FcSkeleton.rows(5)),
+                child: AfterAMoment(child: FcSkeleton.rows(5)),
               )
             : _gone(context),
       );

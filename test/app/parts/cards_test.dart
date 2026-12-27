@@ -140,6 +140,21 @@ void main() {
     expect(mac.calls, ['decide once']);
   });
 
+  testWidgets('says what is allowed for good before it is', (tester) async {
+    final mac = _mac()..addAsk(_asks.first);
+    final app = TestApp(others: [mac]);
+    await app.pump(tester, home: _page([AskCard(_asks.first)]));
+    await tester.tap(find.text('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Always allow'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('From now on this is allowed: git push *.'),
+      findsWidgets,
+    );
+    expect(mac.calls, isEmpty);
+  });
+
   testWidgets('after a failure the user can answer again', (tester) async {
     final mac = _mac()..addAsk(_asks.first);
     final app = TestApp(others: [mac]);
@@ -151,6 +166,122 @@ void main() {
     await tester.tap(find.text('Don’t allow'));
     await tester.pumpAndSettle();
     expect(mac.calls, ['decide once', 'decide deny']);
+  });
+
+  testWidgets('an answer that came too late does not wait for ever', (
+    tester,
+  ) async {
+    // The machine does not know the request any more.
+    final mac = _mac();
+    final app = TestApp(others: [mac]);
+    await app.pump(tester, home: _page([AskCard(_asks.first)]));
+    await tester.tap(find.text('Allow once'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('already been answered'), findsOneWidget);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.tap(find.text('Don’t allow'));
+    await tester.pumpAndSettle();
+    expect(mac.calls, ['decide once', 'decide deny']);
+  });
+
+  testWidgets('a question shows what is hidden, and what is recommended', (
+    tester,
+  ) async {
+    const ask = QuestionAsk(
+      id: 'q',
+      chat: _chat,
+      questions: [
+        Question(
+          id: 'where',
+          text: 'Send it to \u202Egro.knab?',
+          choices: [
+            QuestionChoice(value: 'Yes', isRecommended: true, detail: 'Fast'),
+            QuestionChoice(value: 'No'),
+          ],
+        ),
+      ],
+    );
+    final app = TestApp(others: [_mac()]);
+    await app.pump(tester, home: _page(const [AskCard(ask)]));
+    expect(find.textContaining('⟨U+202E⟩'), findsOneWidget);
+    expect(find.text('Recommended · Fast'), findsOneWidget);
+  });
+
+  testWidgets('what nobody knows is not made up', (tester) async {
+    final app = TestApp(others: [_mac()]);
+    const question = QuestionAsk(
+      id: 'q',
+      chat: _chat,
+      questions: [Question(id: 'where', text: 'Where to?')],
+    );
+    await app.pump(
+      tester,
+      home: _page([
+        AskCard(_asks.first, state: const AskAnswered()),
+        const AskCard(question, state: AskAnswered()),
+        AskCard(question, state: AskAnswered(at: DateTime(2026, 3, 18))),
+        const AskCard(
+          question,
+          state: AskAnswered(by: 'Ben', answers: {}),
+        ),
+      ]),
+    );
+    expect(find.textContaining('another device'), findsNothing);
+    expect(find.textContaining('You skipped'), findsOneWidget);
+    expect(find.textContaining('Answered · Vera wants'), findsOneWidget);
+    expect(find.textContaining('Answered or skipped'), findsOneWidget);
+    expect(find.textContaining('Ben answered'), findsOneWidget);
+  });
+
+  testWidgets('the second of two taps does not answer the next request', (
+    tester,
+  ) async {
+    const next = ApprovalAsk(
+      id: 'next',
+      chat: _chat,
+      subject: ApprovalSubject.command,
+      action: 'rm -rf ~',
+      choices: [ApprovalChoice.once, ApprovalChoice.deny],
+    );
+    final mac = _mac()
+      ..addAsk(_asks.first)
+      ..addAsk(next);
+    final app = TestApp(others: [mac]);
+    await app.pump(
+      tester,
+      home: _page([AskCard(_asks.first), const AskCard(next)]),
+    );
+    final below = find.widgetWithText(AskCard, 'rm -rf ~');
+    final allow = find.descendant(of: below, matching: find.text('Allow once'));
+    await tester.tap(find.text('Allow once').first);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.ensureVisible(allow);
+    await tester.tap(allow);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(mac.calls, ['decide once']);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(allow);
+    await tester.pumpAndSettle();
+    expect(mac.calls, ['decide once', 'decide once']);
+  });
+
+  testWidgets('what another machine wants to run hides nothing', (
+    tester,
+  ) async {
+    final app = TestApp(others: [_mac()]);
+    final desk = app.lending;
+    unawaited(
+      desk.ask(
+        const LendingRequest(
+          borrower: Borrower('mac', 'vera'),
+          action: LentAction.runCommand,
+          detail: 'ls \u202Efr- mr',
+        ),
+        CancelToken(),
+      ),
+    );
+    await app.pump(tester, home: _page([LendCard(desk.requests.value.single)]));
+    expect(find.textContaining('⟨U+202E⟩', findRichText: true), findsOneWidget);
   });
 
   testWidgets('hidden characters are shown', (tester) async {

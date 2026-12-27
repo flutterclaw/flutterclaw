@@ -283,4 +283,40 @@ void main() {
       });
     }
   }
+
+  for (final look in [
+    AppLooks.glass,
+    AppLooks.materialDark,
+    AppLooks.materialLargeText,
+  ]) {
+    testWidgets('full and damaged, ${look.name}', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      app.thisPhone.storage.data.value = DataState(
+        isFull: true,
+        damagedCopy: DamagedCopy(path: '/none', at: DateTime(2026, 3, 17)),
+      );
+      await app.pump(
+        tester,
+        at: _at(const StorageSpot()),
+        look: look,
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.shoot('settings/damaged news ${look.name}');
+      await tester.tap(find.text('Close').last);
+      await tester.pumpAndSettle();
+      await tester.shoot('settings/storage full ${look.name}');
+      await tester.scrollUntilVisible(
+        find.text('Delete the damaged file'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('settings/storage damaged ${look.name}');
+      app.navigator.place = const Place(covers: [SettingsCover()]);
+      await tester.pumpAndSettle();
+      await tester.shoot('settings/attention full ${look.name}');
+    });
+  }
 }

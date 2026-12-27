@@ -122,6 +122,23 @@ void main() {
     );
   });
 
+  testWidgets('a new key takes the place of the old one, and says so', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add('anthropic'), look: tall);
+    expect(
+      find.textContaining(words.accountsReplaces('Anthropic')),
+      findsOneWidget,
+    );
+    await _type(tester, 'sk-ant-api03-abcdWXYZ');
+    await _tap(tester, _connect);
+    final account = app.thisPhone.accounts.all.value.firstWhere(
+      (view) => view.id == 'anthropic',
+    );
+    expect(account.keys.map((key) => key.keyEnd), ['WXYZ']);
+  });
+
   testWidgets('the page where keys are made opens', (tester) async {
     final app = _app();
     await app.pump(tester, at: _add('anthropic'), look: tall);

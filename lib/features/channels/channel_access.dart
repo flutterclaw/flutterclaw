@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart' show MachineKind;
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,6 +12,7 @@ import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'channel_logic.dart';
+import 'channel_words.dart';
 
 /// What to change in the settings, made from who may write at that moment.
 typedef AccessChange = Map<String, Object?> Function(Access now);
@@ -120,7 +122,7 @@ class ChannelAccess extends ConsumerWidget {
                     subtitle: words.channelsLinkPreviewsText,
                     value: isOn(settings[field.key]),
                     onChanged: (value) =>
-                        onChange((_) => {field.key: value ? 'yes' : null}),
+                        onChange((_) => {field.key: value ? true : null}),
                   ),
             ],
           ),
@@ -131,7 +133,8 @@ class ChannelAccess extends ConsumerWidget {
 
   /// Telegram itself keeps messages without a mention from a bot at first.
   String _groupsText(Words words, Access access) => [
-    words.channelsGroupsText,
+    if (access.groups.values.every((rules) => rules['allow_from'] == null))
+      words.channelsGroupsText,
     if (channel.id == 'telegram' &&
         access.groups.values.any((rules) => rules['require_mention'] == false))
       words.channelsTelegramPrivacy,
@@ -156,10 +159,13 @@ class ChannelAccess extends ConsumerWidget {
         (now) => now.withPerson(id, isOwner: isOwner, isAllowed: isAllowed),
       ),
     );
+    final name = _nameOf(words, id);
     return _Row(
       key: ValueKey(id),
       icon: FcIcon.profile,
-      title: revealed(id),
+      about: words.channelPerson(channel.names[id], id),
+      title: name ?? _idOf(words, id),
+      subtitle: name == null ? null : _idOf(words, id),
       actions: [
         if (!isOwner)
           FcAction(
@@ -172,16 +178,37 @@ class ChannelAccess extends ConsumerWidget {
     );
   }
 
+  /// What somebody calls themselves, or a group, as far as it is known. Each name
+  /// keeps its own direction.
+  String? _nameOf(Words words, String id) {
+    final name = words.revealed(channel.names[id]?.trim() ?? '');
+    return name.isEmpty || name == words.revealed(id)
+        ? null
+        : '\u2068$name\u2069';
+  }
+
+  /// An id such as -100 stays in its order where text runs from the right.
+  String _idOf(Words words, String id) =>
+      '\u2068\u200e${words.revealed(id)}\u2069';
+
   Widget _group(BuildContext context, String id, Map<String, Object?> rules) {
     final words = context.words;
     final needsMention = rules['require_mention'] != false;
+    final name = _nameOf(words, id);
     return _Row(
       key: ValueKey(id),
       icon: FcIcon.message,
-      title: revealed(id),
-      subtitle: needsMention
-          ? words.channelsOnlyMentioned
-          : words.channelsEveryMessage,
+      about: words.channelPerson(channel.names[id], id),
+      title: name ?? _idOf(words, id),
+      subtitle: [
+        if (name != null) _idOf(words, id),
+        if (needsMention)
+          words.channelsOnlyMentioned
+        else
+          words.channelsEveryMessage,
+        if (rules['allow_from'] case final List<Object?> people)
+          words.channelsGroupSome(people.length),
+      ].join('\n'),
       actions: [
         FcAction(
           label: needsMention
@@ -213,6 +240,7 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.icon,
     required this.title,
+    required this.about,
     required this.actions,
     this.subtitle,
     super.key,
@@ -220,6 +248,9 @@ class _Row extends StatelessWidget {
 
   final FcIcon icon;
   final String title;
+
+  /// Who it is, as a screen reader says it.
+  final String about;
   final String? subtitle;
   final List<FcAction> actions;
 
@@ -228,18 +259,34 @@ class _Row extends StatelessWidget {
     trailing: [actions.last],
     child: FcRow(
       icon: icon,
-      // An id such as -100 stays in its order where text runs from the right.
-      title: '\u2068\u200e$title\u2069',
+      title: title,
       subtitle: subtitle,
       menu: actions,
       trailing: FcIconButton(
         icon: FcIcon.more,
-        label: context.words.channelsMoreOf(title),
+        label: context.words.channelsMoreOf(about),
         menu: actions,
         onPressed: null,
       ),
     ),
   );
+}
+
+/// Asks for the agent that gets the messages and hands on the change.
+Future<void> chooseWhoAnswers(
+  BuildContext context,
+  WidgetRef ref,
+  ValueChanged<AccessChange> onChange,
+) async {
+  final agents = ref.read(thisPhoneProvider).agents.all;
+  final picked = await showAgentSheet(
+    context,
+    title: context.words.channelsAnswers,
+    where: (machine) => machine.kind == MachineKind.phone,
+  );
+  if (picked == null) return;
+  final isUsual = agents.value.firstOrNull?.id == picked.id;
+  onChange((_) => {'agent': isUsual ? null : picked.id});
 }
 
 /// The agent that gets the messages.
@@ -274,16 +321,7 @@ class _Answers extends ConsumerWidget {
                   size: FcSpace.x8,
                   emoji: agent.emoji.isEmpty ? null : agent.emoji,
                 ),
-          onTap: () async {
-            final picked = await showAgentSheet(
-              context,
-              title: words.channelsAnswers,
-              where: (machine) => machine.kind == MachineKind.phone,
-            );
-            if (picked == null) return;
-            final isUsual = agents.firstOrNull?.id == picked.id;
-            onChange((_) => {'agent': isUsual ? null : picked.id});
-          },
+          onTap: () => unawaited(chooseWhoAnswers(context, ref, onChange)),
         ),
       ],
     );

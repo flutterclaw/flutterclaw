@@ -190,7 +190,7 @@ class _LackRow extends ConsumerWidget {
           attempt(context, ref.read(outsideProvider).openSystemSettings),
         ),
       ),
-      LacksOther(:final reason) => (reason ?? words.agentsLacksOther, null),
+      LacksOther() => (words.agentsLacksOther, null),
     };
     return FcRow(
       icon: switch (lack) {

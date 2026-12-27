@@ -9,9 +9,14 @@ import '../../app/state/preferences.dart';
 const Duration _stillThere = Duration(hours: 1);
 
 /// What the app opens with. A user who was here a moment ago, when the system
-/// ended the app behind their back, finds it as they left it.
-Place firstPlace(Preferences preferences, {required DateTime now}) {
-  if (!preferences.isWelcomed.value) {
+/// ended the app behind their back, finds it as they left it. One who has deleted
+/// everything begins as in a new app, also if the app has not finished it.
+Place firstPlace(
+  Preferences preferences, {
+  required DateTime now,
+  bool isErasing = false,
+}) {
+  if (isErasing || !preferences.isWelcomed.value) {
     return const Place(covers: [WelcomeCover()]);
   }
   final last = Uri.tryParse(preferences.lastPlace.value ?? '');

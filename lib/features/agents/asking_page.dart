@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -144,7 +143,7 @@ class _Rule extends StatelessWidget {
     final when = When.of(context);
     return FcRow(
       // Made from what the agent asked for, so it may contain anything.
-      title: revealed(rule.label),
+      title: _asTitle(words.revealed(rule.label)),
       subtitle: switch (rule.lastUsedAt) {
         final at? => words.agentsRuleUsed(when.full(at)),
         null => words.agentsRuleSince(when.day(rule.createdAt)),
@@ -158,4 +157,8 @@ class _Rule extends StatelessWidget {
       ),
     );
   }
+
+  /// What is allowed is named inside of sentences elsewhere: "adding contacts".
+  static String _asTitle(String label) =>
+      label.isEmpty ? label : label.replaceRange(0, 1, label[0].toUpperCase());
 }

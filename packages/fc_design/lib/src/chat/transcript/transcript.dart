@@ -6,9 +6,10 @@ import '../../controls/feedback/spinner.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import 'controller.dart';
-import 'entrance.dart';
 import 'jump_button.dart';
 import 'position.dart';
+import 'row.dart';
+import 'scroll.dart';
 import 'viewport.dart';
 
 export 'controller.dart' show FcReadingPlace, FcTranscriptController;
@@ -80,7 +81,7 @@ class FcTranscript extends StatefulWidget {
 
 class _FcTranscriptState extends State<FcTranscript>
     implements TranscriptActions {
-  late final _scroll = _Scroll(_onSettled);
+  late final _scroll = TranscriptScroll(_onSettled);
   final _memory = <Object, Object>{};
 
   /// Where each message is in the list.
@@ -215,43 +216,12 @@ class _FcTranscriptState extends State<FcTranscript>
       key: ValueKey(id),
       id: id,
       position: _position!,
-      child: Builder(
-        builder: (context) {
-          final margin = FcWidth.of(context).margin;
-          final insets = MediaQuery.paddingOf(context);
-          return Padding(
-            // The gap belongs to the message above it: then the first message
-            // does not change when an older one comes before it.
-            padding: EdgeInsets.only(
-              left: margin + insets.left,
-              right: margin + insets.right,
-              bottom: next == null
-                  ? 0
-                  : widget.gap?.call(id, next) ?? FcSpace.x6,
-            ),
-            child: Align(
-              alignment: Alignment.topCenter,
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: FcSpace.column),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Entrance(
-                    play: () => _entering.remove(id),
-                    child: MediaQuery.removePadding(
-                      context: context,
-                      removeLeft: true,
-                      removeTop: true,
-                      removeRight: true,
-                      removeBottom: true,
-                      child: widget.itemBuilder(context, id),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+      child: TranscriptRow(
+        // The gap belongs to the message above it: then the first message does
+        // not change when an older one comes before it.
+        below: next == null ? 0 : widget.gap?.call(id, next) ?? FcSpace.x6,
+        onEntrance: () => _entering.remove(id),
+        child: widget.itemBuilder(context, id),
       ),
     );
   }
@@ -394,7 +364,11 @@ class _FcTranscriptState extends State<FcTranscript>
             left: insets.left,
             right: insets.right,
             bottom: insets.bottom + FcSpace.x2,
-            child: Center(
+            // Large text fills the width, but its lines seldom reach the end.
+            child: Align(
+              alignment: MediaQuery.textScalerOf(context).scale(10) > 13
+                  ? AlignmentDirectional.bottomEnd
+                  : Alignment.bottomCenter,
               heightFactor: 1,
               child: JumpButton(
                 shown: _away || _unseen > 0,
@@ -416,32 +390,4 @@ class _TranscriptScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_TranscriptScope oldWidget) => false;
-}
-
-final class _Scroll extends ScrollController {
-  _Scroll(this.onSettled);
-
-  final VoidCallback onSettled;
-  FcReadingPlace? opening;
-  double topInset = 0;
-
-  double pixelsFor(FcReadingPlace place) => -topInset - place.offset;
-
-  @override
-  ScrollPosition createScrollPosition(
-    ScrollPhysics physics,
-    ScrollContext context,
-    ScrollPosition? oldPosition,
-  ) {
-    final position = TranscriptPosition(
-      physics: physics,
-      context: context,
-      onSettled: onSettled,
-      oldPosition: oldPosition,
-    )..topInset = topInset;
-    if (oldPosition == null && opening != null) {
-      position.open(pixelsFor(opening!));
-    }
-    return position;
-  }
 }

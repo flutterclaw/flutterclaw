@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../controls/button.dart';
+import '../../controls/feedback/spinner.dart';
 import '../../controls/overlays/overlay.dart';
 import '../../foundation/colors.dart';
 import '../../foundation/icons.dart';
@@ -109,6 +110,8 @@ class _ViewerState extends State<_Viewer> {
 
   @override
   Widget build(BuildContext context) {
+    // The next picture is where the pages come from.
+    final right = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
     final colors = context.colors;
     final insets = MediaQuery.paddingOf(context);
     final words = context.chatStrings;
@@ -116,8 +119,8 @@ class _ViewerState extends State<_Viewer> {
     final share = widget.onShare;
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-1),
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(1),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-right),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(right),
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.maybePop(context),
       },
@@ -315,6 +318,8 @@ class _ZoomState extends State<_Zoom> with SingleTickerProviderStateMixin {
           image: widget.picture.image!,
           semanticLabel: widget.picture.name,
           fit: BoxFit.contain,
+          frameBuilder: (context, child, frame, wasSynchronous) =>
+              frame == null && !wasSynchronous ? const FcSpinner() : child,
           errorBuilder: (context, _, _) => Text(
             context.chatStrings.missingImage,
             style: context.type.body.copyWith(color: context.colors.text),

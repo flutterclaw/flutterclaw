@@ -10,5 +10,9 @@
   "measureTokens": "{count, plural, one{1 token} other{{formatted} tokens}}",
   "@measureTokens": {"description": "Units in which models count text", "placeholders": {"count": {"type": "int"}, "formatted": {"type": "String"}}},
   "measureLessThan": "less than {amount}",
+  "measureEmptyLines": "{count} empty lines",
+  "@measureEmptyLines": {"description": "Shown in brackets in the place of a gap that could hide something in a text. Always more than one", "placeholders": {"count": {"type": "String"}}},
+  "measureSpaces": "{count} spaces",
+  "@measureSpaces": {"description": "Like measureEmptyLines, inside a line", "placeholders": {"count": {"type": "String"}}},
   "@measureLessThan": {"description": "A small amount of money", "placeholders": {"amount": {"type": "String"}}}
 }

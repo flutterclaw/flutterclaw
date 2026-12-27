@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,9 +10,12 @@ import '../../app/parts/attempt.dart';
 import '../../app/parts/model_sheet.dart';
 import '../../app/services/app_services.dart';
 import '../../app/services/speech.dart';
+import '../../app/state/joined_drafts.dart';
 import '../../words/words.dart';
 import '../chats/chat_deeds.dart' show ExportedChat;
+import 'change_model.dart';
 import 'composer/draft_desk.dart';
+import 'lines/stop_place.dart';
 import 'repairs.dart';
 import 'views/file_viewer.dart';
 import 'views/links.dart';
@@ -29,7 +31,7 @@ final class ChatActs {
     required this._chat,
     required this._page,
     required this._ref,
-  });
+  }) : stopsBelow = StopPlace(handle, desk);
 
   final Machine machine;
   final ChatHandle handle;
@@ -50,6 +52,9 @@ final class ChatActs {
 
   /// Things that take a moment, by what they are about. A second tap does nothing.
   final ValueNotifier<Set<Object>> busy = ValueNotifier(const {});
+
+  /// Whether the composer has the button that stops the agent.
+  final StopPlace stopsBelow;
 
   late final Repairs repairs = Repairs(this, _page, _ref);
 
@@ -84,6 +89,7 @@ final class ChatActs {
   void close() {
     _isClosed = true;
     repairs.close();
+    stopsBelow.dispose();
     if (_speech case final speech? when reading.value != null) {
       unawaited(speech.hush());
     }
@@ -237,27 +243,9 @@ final class ChatActs {
     );
   }
 
-  /// Some machines ask first, for example about a model that costs a lot.
   Future<void> _setModel(ModelOption model, VoidCallback? onChosen) =>
       perform(() async {
-        try {
-          await handle.setModel(model);
-        } on Trouble catch (trouble) {
-          final question = trouble.question;
-          if (question == null) rethrow;
-          final isAgreed =
-              _page.mounted &&
-              await showFcConfirm(
-                _page,
-                title: _words.chatModelAsk(model.name),
-                message: question.trim().isEmpty ? null : revealed(question),
-                confirm: _words.chatModelUse,
-              );
-          if (!isAgreed) return;
-          // The same once more means yes.
-          await handle.setModel(model);
-        }
-        onChosen?.call();
+        if (await changeModel(_page, handle, model)) onChosen?.call();
       });
 
   // What is in a message.
@@ -285,7 +273,7 @@ final class ChatActs {
   );
 
   void open(ChatFile file, {List<ChatFile> among = const []}) =>
-      openFile(_page, _ref, file, among: among);
+      openFile(_page, _ref, file, among: among, onLink: openLink);
 
   List<FcAction> actionsOf(ChatFile file) => fileActions(_page, _ref, file);
 

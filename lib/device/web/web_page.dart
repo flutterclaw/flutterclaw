@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -48,7 +47,7 @@ class _WebPageState extends State<WebPage> {
   Widget build(BuildContext context) {
     final words = context.words;
     final page = widget.page;
-    final agent = revealed(page.askedBy);
+    final agent = words.revealed(page.askedBy);
     return FcPage(
       title: words.webAskedBy(agent),
       leading: FcBarItem(
@@ -91,7 +90,7 @@ class _Head extends StatelessWidget {
     final words = context.words;
     final type = context.type;
     final colors = context.colors;
-    final reason = revealed(page.reason).trim();
+    final reason = words.revealed(page.reason).trim();
     // Large text would push the page itself out of the window.
     return ConstrainedBox(
       constraints: BoxConstraints(

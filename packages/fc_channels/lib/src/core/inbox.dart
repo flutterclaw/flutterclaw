@@ -256,7 +256,11 @@ final class Inbox {
         final rules = _rules();
         final agent = _agentFor(chat, rules);
         if (agent == null) return;
-        final files = [for (final message in left) ...message.files];
+        final files = [
+          for (final message in left)
+            for (final file in message.files)
+              message.forwarded.isEmpty ? file : file.asForwarded(),
+        ];
         final downloads = _downloads[key] = connection.child();
         try {
           final fetched = files.isEmpty

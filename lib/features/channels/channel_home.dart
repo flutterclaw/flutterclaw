@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -16,6 +15,7 @@ import 'channel_access.dart';
 import 'channel_logic.dart';
 import 'channel_refusal.dart';
 import 'channel_status.dart';
+import 'channel_words.dart';
 
 /// A connected messenger: how it is doing, who may write and who answers.
 class ChannelHome extends ConsumerStatefulWidget {
@@ -101,7 +101,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
     if (!await _change(remove) || !mounted) return;
     showFcNotice(
       context,
-      words.channelsRemoved(revealed(id)),
+      words.channelsRemoved(words.channelPerson(_channel.names[id], id)),
       icon: FcIcon.done,
       action: words.appUndo,
       onAction: () {
@@ -136,16 +136,19 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
     }, key: 'remove');
   }
 
-  Future<bool> _isMe(String name) => showFcConfirm(
+  Future<bool> _isMe(String? name, String id) => showFcConfirm(
     context,
     title: context.words.channelsMeTitle,
-    message: context.words.channelsMeText(revealed(name), _channel.name),
+    message: context.words.channelsMeText(
+      context.words.channelPerson(name, id),
+      _channel.name,
+    ),
     confirm: context.words.channelsMe,
   );
 
   /// Makes the sender of [request] an owner.
   Future<void> _thisIsMe(SenderRequest request) async {
-    if (!await _isMe(request.senderName ?? request.senderId) || !mounted) {
+    if (!await _isMe(request.senderName, request.senderId) || !mounted) {
       return;
     }
     await act(() async {
@@ -155,7 +158,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
   }
 
   Future<void> _makeOwner(String id) async {
-    if (!await _isMe(id) || !mounted) return;
+    if (!await _isMe(_channel.names[id], id) || !mounted) return;
     await _change((now) => now.withOwner(id));
   }
 
@@ -182,6 +185,13 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
               isBusy: isBusy('retry'),
               onRetry: () => unawaited(_retry()),
               onChange: widget.onChange,
+              onChooseAgent: () => unawaited(
+                chooseWhoAnswers(
+                  context,
+                  ref,
+                  (change) => unawaited(_change(change)),
+                ),
+              ),
             ),
           ),
         if (invite != null)

@@ -188,6 +188,32 @@ void main() {
       expect(tool.calls, hasLength(1));
     });
 
+    test('are told to those who show them in the chat', () async {
+      final page = await lab.operator(seed: 2);
+      await page.call('sessions.messages.subscribe', {
+        'key': 'main',
+        'includeApprovals': true,
+      });
+      askTwice();
+      await send('send it');
+      final open = await page.event('session.approval');
+      expect(open['phase'], 'pending');
+      expect(open['sessionKey'], 'agent:default:main');
+      final approval = open['approval']! as JsonMap;
+      expect(approval['status'], 'pending');
+      expect(wire.eventsOf('session.approval'), isEmpty);
+      await wire.call('exec.approval.resolve', {
+        'id': approval['id'],
+        'decision': 'deny',
+      });
+      final over = await page.event(
+        'session.approval',
+        (p) => p['phase'] == 'terminal',
+      );
+      expect(over['approval'], containsPair('status', 'denied'));
+      expect(over['approval'], containsPair('id', approval['id']));
+    });
+
     test('are not decided with a key that may not', () async {
       final weak = await lab.operator(
         seed: 2,

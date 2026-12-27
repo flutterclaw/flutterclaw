@@ -107,6 +107,13 @@ List<SettingsEntry> settingsIndex(Words words, {required bool isAndroid}) {
       words.servicesTitle,
       words.searchWordsServices,
     ),
+    entry(
+      const WebSearchSpot(),
+      FcIcon.search,
+      words.servicesSearch,
+      words.searchWordsWebSearch,
+      within: words.appThisPhone,
+    ),
     if (isAndroid)
       entry(
         const LinuxSpot(),

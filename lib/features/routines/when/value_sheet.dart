@@ -25,15 +25,19 @@ Future<int?> chooseValue(
   ),
 );
 
-/// Lets the user choose any number of [values], such as days of the month. Every
-/// tap is told at once.
-Future<void> chooseValues(
+/// Lets the user choose any number of values, such as days of the month. Every
+/// tap is told at once. [builder] shows what is chosen now.
+Future<void> chooseSeveral(
   BuildContext context, {
   required String title,
-  required Iterable<int> values,
-  required String Function(int value) label,
   required Set<int> chosen,
   required ValueChanged<Set<int>> onChanged,
+  required Widget Function(
+    BuildContext context,
+    Set<int> chosen,
+    ValueChanged<int> onTap,
+  )
+  builder,
 }) {
   var now = chosen;
   return showFcSheet<void>(
@@ -41,24 +45,19 @@ Future<void> chooseValues(
     title: title,
     scrolls: false,
     builder: (context) => StatefulBuilder(
-      builder: (context, setState) => _Values(
-        children: [
-          for (final value in values)
-            FcChip(
-              label: label(value),
-              // Not only another color.
-              icon: now.contains(value) ? FcIcon.check : null,
-              selected: now.contains(value),
-              onTap: () {
-                setState(
-                  () => now = now.contains(value)
-                      ? now.difference({value})
-                      : now.union({value}),
-                );
-                onChanged(now);
-              },
-            ),
-        ],
+      builder: (context, setState) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(FcSpace.x4),
+          child: builder(context, now, (value) {
+            setState(
+              () => now = now.contains(value)
+                  ? now.difference({value})
+                  : now.union({value}),
+            );
+            onChanged(now);
+          }),
+        ),
       ),
     ),
   );

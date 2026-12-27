@@ -1,5 +1,5 @@
 /// Every method of the reference gateway (2026.12), by the scope it needs.
-/// Generated from the audit of the reference; `node` marks what nodes call and
+/// Taken from its source; `node` marks what nodes call and
 /// `dynamic` what depends on the parameters.
 const Map<String, String> referenceMethods = {
   'dynamic':

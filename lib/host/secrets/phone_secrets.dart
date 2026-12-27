@@ -42,6 +42,10 @@ final class PhoneSecrets implements SecretStore, KeyStore {
     Duration(milliseconds: 400),
   ];
 
+  /// A Keystore that does not answer at all must not keep the agents from
+  /// starting, or hold up everybody else who needs a secret.
+  static const Duration limit = Duration(seconds: 15);
+
   final SecretVault _vault;
   final Future<void> Function(Duration duration) _pause;
   final Mutex _oneByOne = Mutex();
@@ -95,7 +99,7 @@ final class PhoneSecrets implements SecretStore, KeyStore {
       if (error.fault == VaultFault.unavailable) throw _unavailable(error);
       _warnOnce(error);
       try {
-        await change(startsOver: true);
+        await _limited(() => change(startsOver: true));
       } on VaultException catch (error) {
         throw _unavailable(error);
       }
@@ -106,13 +110,18 @@ final class PhoneSecrets implements SecretStore, KeyStore {
   Future<T> _persistently<T>(Future<T> Function() call) async {
     for (final pause in _pauses) {
       try {
-        return await call();
+        return await _limited(call);
       } on VaultException {
         await _pause(pause);
       }
     }
-    return call();
+    return _limited(call);
   }
+
+  Future<T> _limited<T>(Future<T> Function() call) => call().timeout(
+    limit,
+    onTimeout: () => throw const SecretsUnavailable('No answer'),
+  );
 
   SecretsUnavailable _unavailable(VaultException error) {
     _log.warning('The secrets are not available: $error');

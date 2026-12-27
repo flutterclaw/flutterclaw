@@ -1,4 +1,3 @@
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -24,7 +23,7 @@ class _SignInCardState extends ConsumerState<SignInCard> with Outlives {
   Future<void> _pick(String number) async {
     final words = context.words;
     final page = this.page;
-    final browser = revealed(widget.request.browser);
+    final browser = words.revealed(widget.request.browser);
     var isIn = false;
     final worked = await answer(number, () async {
       isIn = await ref
@@ -60,7 +59,7 @@ class _SignInCardState extends ConsumerState<SignInCard> with Outlives {
   Widget build(BuildContext context) {
     final words = context.words;
     final request = widget.request;
-    final browser = revealed(request.browser);
+    final browser = words.revealed(request.browser);
     return CardFrame(
       id: 'sign-in ${request.id}',
       symbol: FcIcon.computer,

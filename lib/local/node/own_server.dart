@@ -10,9 +10,10 @@ Future<ProviderView> connectWithKey(
   ClawRuntime runtime,
   String providerId,
   String? key,
+  KeyPlace place,
 ) async {
   try {
-    return await runtime.models.connect(providerId, apiKey: key);
+    return await runtime.models.connect(providerId, apiKey: key, place: place);
   } on RuntimeRefusal catch (refusal) {
     if (refusal.field != 'api_key') rethrow;
     throw Trouble(TroubleKind.rejected, detail: refusal.detail);
@@ -49,6 +50,23 @@ Future<ProviderView> connectOwnServer(
   }
   final server = known?.id ?? _newId(runtime, name, bare.host);
   final before = _stored(runtime, server);
+  final keysBefore = {
+    for (final key in known?.keys ?? const <ProviderKey>[]) key.id,
+  };
+  Future<ProviderView> connect(_Place place, KeyPlace keyPlace) =>
+      models.connect(
+        server,
+        apiKey: key,
+        baseUrl: place.url,
+        name: name.trim().isEmpty ? bare.host : name,
+        place: keyPlace,
+      );
+  // The old key goes only once the new one has turned out to work here.
+  Future<ProviderView> settle(_Place place) async {
+    if (key != null) await connect(place, KeyPlace.only);
+    return _viewOf(models, server)!;
+  }
+
   try {
     for (final place in [
       // Where it answered until now comes first, unless it has moved away.
@@ -61,18 +79,12 @@ Future<ProviderView> connectOwnServer(
           server: {'wire': place.wire},
         },
       });
-      final view = await models.connect(
-        server,
-        apiKey: key,
-        baseUrl: place.url,
-        name: name.trim().isEmpty ? bare.host : name,
-      );
-      if (await _hasModels(models, server)) {
-        return _viewOf(models, server) ?? view;
-      }
+      await connect(place, KeyPlace.first);
       // Somebody who gives a whole path knows what is there. Such a server need
       // not have a list.
-      if (bare.path.isNotEmpty) return view;
+      if (await _hasModels(models, server) || bare.path.isNotEmpty) {
+        return await settle(place);
+      }
     }
     throw const Trouble(
       TroubleKind.notFound,
@@ -84,6 +96,12 @@ Future<ProviderView> connectOwnServer(
     if (known == null) {
       await _forget(runtime, server);
     } else {
+      for (final key
+          in _viewOf(models, server)?.keys ?? const <ProviderKey>[]) {
+        if (!keysBefore.contains(key.id)) {
+          await models.removeKey(server, key.id);
+        }
+      }
       await runtime.config.patch({
         'providers': {
           server: {

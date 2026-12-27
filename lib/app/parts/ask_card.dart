@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -53,13 +52,15 @@ class _AskCardState extends ConsumerState<AskCard> {
     Future<AskOutcome> Function() answer,
   ) async {
     if (_sent != null) return;
+    if (!ref.read(answerGuardProvider).accepts(widget.ask.id)) return;
     setState(() => _sent = choice);
     const Answering(isSent: true).dispatch(context);
-    FcHaptics.answered();
     final words = context.words;
     final arrived = await attempt(context, () async {
       if (await answer() == AskOutcome.tooLate && mounted) {
         showFcNotice(context, words.askTooLate);
+        // It was not this answer. What became of the request comes by itself.
+        setState(() => _sent = null);
       }
     });
     if (arrived || !mounted) return;
@@ -124,7 +125,7 @@ class _AskCardState extends ConsumerState<AskCard> {
       },
       reason: switch ([?ask.explanation, ?ask.reason]) {
         [] => null,
-        final said => said.join('\n'),
+        final said => words.revealed(said.join('\n')),
       },
       state: _state(machine),
       expiresAt: ask.expiresAt,
@@ -140,20 +141,27 @@ class _AskCardState extends ConsumerState<AskCard> {
             FcApprovalOption(
               id: _idOf(choice),
               label: words.askForChat,
-              covers: ask.alwaysCovers,
+              covers: words.askCoversChat(_covers(ask)),
             )
           else if (choice == ApprovalChoice.always)
             FcApprovalOption(
               id: _idOf(choice),
               label: words.askAlways,
-              covers: words.askCoversAlways(
-                ask.alwaysCovers ?? words.askCoversAnything,
-              ),
+              covers: words.askCoversAlways(_covers(ask)),
               confirm: true,
             ),
       ],
       onOption: (id) => decide(ApprovalChoice.values.byName(id)),
     );
+  }
+
+  /// What is allowed besides this one time.
+  String _covers(ApprovalAsk ask) {
+    final words = context.words;
+    return switch (ask.alwaysCovers) {
+      final covers? => words.revealed(covers),
+      null => words.askCoversAnything,
+    };
   }
 
   static String _idOf(ApprovalChoice choice) => switch (choice) {
@@ -167,7 +175,7 @@ class _AskCardState extends ConsumerState<AskCard> {
     if (ask.runsOn case final place?) {
       return place == 'sandbox'
           ? words.askRunsInSandbox
-          : words.askRunsOn(revealed(place));
+          : words.askRunsOn(words.revealed(place));
     }
     final machines = ref.watch(fleetProvider).machines.watch(context);
     return machines.length < 2
@@ -177,28 +185,32 @@ class _AskCardState extends ConsumerState<AskCard> {
 
   /// What the agent wrote can try to deceive, so nothing in it stays hidden.
   FcPreview _preview(ApprovalAsk ask, Deed? deed) {
+    final words = context.words;
     // Without the title to say the rest, only the whole text is complete.
     final details = deed?.saysAll ?? false ? ask.content : null;
-    final whole = revealed(ask.action);
+    final whole = words.revealed(ask.action);
     final path = switch (ask.path) {
-      final path? when path != ask.action => revealed(path),
+      final path? when path != ask.action => words.revealed(path),
       _ => null,
     };
     final about = [?path, ?_siteOf(ask, details ?? ask.action)].join('\n');
     final title = about.isEmpty ? null : about;
     if (ask.diff case final diff?) {
-      return FcChangePreview(revealed(diff, keepsGaps: true), title: path);
+      return FcChangePreview(
+        words.revealed(diff, keepsGaps: true),
+        title: path,
+      );
     }
     if (ask.items.isNotEmpty) {
       return FcFactsPreview([
         for (final item in ask.items)
-          (revealed(item.name), revealed(item.summary)),
+          (words.revealed(item.name), words.revealed(item.summary)),
       ], title: whole.isEmpty ? null : whole);
     }
     if (ask.recipients.isNotEmpty) {
       return FcMessagePreview(
-        to: revealed(ask.recipients.join(', ')),
-        text: [?title, revealed(details ?? ask.action)].join('\n'),
+        to: words.revealed(ask.recipients.join(', ')),
+        text: [?title, words.revealed(details ?? ask.action)].join('\n'),
       );
     }
     // The words of our own tools are written for people. What an unknown tool
@@ -212,7 +224,7 @@ class _AskCardState extends ConsumerState<AskCard> {
     if (isInWords) {
       return switch (details) {
         final details? when details.trim().isNotEmpty => FcTextPreview(
-          revealed(details),
+          words.revealed(details),
           title: title,
         ),
         _? when title != null => FcTextPreview(title),
@@ -220,21 +232,23 @@ class _AskCardState extends ConsumerState<AskCard> {
       };
     }
     return FcCommandPreview(
-      details == null || details.isEmpty ? whole : revealed(details),
+      details == null || details.isEmpty ? whole : words.revealed(details),
       folder: title,
       language: deed == Deed.runCommand ? 'bash' : '',
     );
   }
 
   /// The site, unless [shown] names it already.
-  static String? _siteOf(ApprovalAsk ask, String shown) => switch (ask.site) {
-    final site? when !shown.contains(site) => revealed(site),
+  String? _siteOf(ApprovalAsk ask, String shown) => switch (ask.site) {
+    final site? when !shown.contains(site) => context.words.revealed(site),
     _ => null,
   };
 
   String _settled(ApprovalChoice? choice, String? by) {
     final words = context.words;
-    if (choice == null) return words.askSettledElsewhere;
+    if (choice == null) {
+      return by == null ? words.askSettled : words.askSettledElsewhere;
+    }
     final denied = choice == ApprovalChoice.deny;
     return switch (by) {
       null => switch (choice) {
@@ -244,7 +258,10 @@ class _AskCardState extends ConsumerState<AskCard> {
         ApprovalChoice.deny => words.askDenied,
       },
       '' => denied ? words.askDeniedElsewhere : words.askAllowedElsewhere,
-      final who => denied ? words.askDeniedBy(who) : words.askAllowedBy(who),
+      final who =>
+        denied
+            ? words.askDeniedBy(words.revealed(who))
+            : words.askAllowedBy(words.revealed(who)),
     };
   }
 
@@ -275,11 +292,14 @@ class _AskCardState extends ConsumerState<AskCard> {
   ) {
     final words = context.words;
     final (state, answers) = switch (widget.state) {
-      AskAnswered(:final answers, :final by) => (
+      AskAnswered(:final answers, :final by, :final at) => (
         FcDecision.answered(switch (by) {
-          null when answers == null => words.askSkipped,
+          // Only an answer that was given here has a time without a name.
+          null when answers == null =>
+            at == null ? words.askSettledQuestion : words.askSkipped,
           null => words.askYourAnswer,
-          _ => words.askSettledElsewhere,
+          '' => words.askSettledElsewhere,
+          final who => words.askAnsweredBy(words.revealed(who)),
         }, positive: answers != null),
         {
           for (final question in ask.questions)
@@ -297,7 +317,7 @@ class _AskCardState extends ConsumerState<AskCard> {
         for (final question in ask.questions)
           FcQuestion(
             id: question.id,
-            text: question.text,
+            text: words.revealed(question.text),
             multiple: question.allowsSeveral,
             allowsOther: question.allowsOther,
             secret: question.isSecret,
@@ -305,8 +325,8 @@ class _AskCardState extends ConsumerState<AskCard> {
               for (final choice in question.choices)
                 FcQuestionOption(
                   id: choice.value,
-                  label: choice.value,
-                  detail: choice.detail,
+                  label: words.revealed(choice.value),
+                  detail: _detailOf(choice),
                 ),
             ],
           ),
@@ -331,6 +351,15 @@ class _AskCardState extends ConsumerState<AskCard> {
       ),
       onSkip: () => _answer(FcDecision.deny, () => machine.answer(ask, null)),
     );
+  }
+
+  String? _detailOf(QuestionChoice choice) {
+    final parts = [
+      if (choice.isRecommended) context.words.askRecommended,
+      if (choice.detail case final detail? when detail.trim().isNotEmpty)
+        context.words.revealed(detail),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   static FcAnswer _said(Question question, List<String> values) {

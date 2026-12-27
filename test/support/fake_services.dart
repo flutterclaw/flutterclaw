@@ -155,6 +155,15 @@ final class FakeListening implements Listening {
   Future<String> get done => _done.future;
 
   @override
+  SpeechObstacle? obstacle;
+
+  /// The system ends it, such as when the network is gone.
+  void fail(SpeechObstacle reason) {
+    obstacle = reason;
+    _done.complete(text.value);
+  }
+
+  @override
   Future<void> finish() async {
     if (!_done.isCompleted) _done.complete(text.value);
   }

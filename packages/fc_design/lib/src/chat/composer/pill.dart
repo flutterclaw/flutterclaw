@@ -14,11 +14,16 @@ final class FcComposerPill {
   const FcComposerPill({
     required this.label,
     required this.onTap,
+    this.detail,
     this.hint,
     this.tone,
   });
 
+  /// The model. Cut when there is no room for all of it.
   final String label;
+
+  /// The effort. It is short, and never cut.
+  final String? detail;
   final VoidCallback? onTap;
 
   /// What it is about, for screen readers: "Model and effort".
@@ -38,12 +43,24 @@ class ComposerPill extends StatelessWidget {
     final fc = context.fc;
     final colors = fc.colors;
     final tone = pill.tone == null ? null : colors.tone(pill.tone!);
-    final ink = tone?.onContainer ?? colors.textSecondary;
+    final style = fc.type.callout.copyWith(
+      color: tone?.onContainer ?? colors.textSecondary,
+      fontWeight: FontWeight.w500,
+    );
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final label = Text(
+      pill.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    final detail = pill.detail;
+    final ink = style.color!;
     return Semantics(
       container: true,
       button: true,
       enabled: pill.onTap != null,
-      label: pill.label,
+      label: [pill.label, ?detail].join(' · '),
       hint: pill.hint,
       onTap: pill.onTap,
       excludeSemantics: true,
@@ -67,18 +84,19 @@ class ComposerPill extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Text(
-                      pill.label,
-                      maxLines: MediaQuery.textScalerOf(context).scale(10) > 13
-                          ? 2
-                          : 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: fc.type.callout.copyWith(
-                        color: ink,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    child: large && detail != null
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              label,
+                              Text(detail, maxLines: 1, style: style),
+                            ],
+                          )
+                        : label,
                   ),
+                  if (!large && detail != null)
+                    Text(' · $detail', maxLines: 1, style: style),
                   FcIconView(
                     FcIcon.down,
                     size: symbolSize(context, 18),

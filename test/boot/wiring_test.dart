@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show CancelToken;
+import 'package:fc_phone/fc_phone.dart' show PhoneApp;
 import 'package:fc_runtime/fc_runtime.dart'
     show HostToolCall, Principal, ToolContext, ToolResult;
-import 'package:fc_phone/fc_phone.dart' show PhoneApp;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/boot/core/old_keychain.dart';

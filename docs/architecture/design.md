@@ -42,6 +42,17 @@ ICU messages with real plurals; sentences are never glued together. The technica
 word of Hermes or OpenClaw appears once, as a subtitle, where a person following
 their manuals would look for it ("Device Access", "Setup code").
 
+The packages below the app speak to people too: a card says what a tool will do, a messenger
+answers a command. They keep whole English sentences in the code, `say('Allowed: {action}',
+{'action': action})`, where `say` is the present `Phrases` of `fc_core`. `dart run
+tool/words.dart` collects them for translators in `lib/words/phrases/en.json`, with a note
+where the place is not obvious; a translation is `<language>.json` next to it. `PhonePhrases`
+in `lib/host` loads the one of the app's language, with its days, times and numbers, and
+`HostServices` carries it to the isolate of the agent whenever it changes. What only a model
+or a log reads stays English, and so do the texts the protocols of Hermes and OpenClaw give.
+A value inside of a sentence often comes from outside. In languages written from right to left
+`Phrases` keeps its direction apart from that of the sentence.
+
 ## Structure
 
 ```

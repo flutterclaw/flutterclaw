@@ -106,14 +106,15 @@ final class RowMatching {
     Stretch? before,
   }) {
     var previous = before;
+    var end = before?.lastRow;
     final groups = _reader.groupsOf(rows, isStart: false);
     for (final stretch in shown) {
-      if (!_link(stretch, groups) &&
-          stretch.head == null &&
-          stretch.rows.isEmpty) {
-        _linkByPlace(previous, stretch, rows);
+      final last = _link(stretch, groups);
+      if (last == null && stretch.head == null && stretch.rows.isEmpty) {
+        _linkByPlace(previous, stretch, rows, end: end);
       }
       previous = stretch;
+      end = last ?? stretch.lastRow;
     }
   }
 
@@ -141,11 +142,12 @@ final class RowMatching {
   }
 
   /// Leads rows in [groups] to the ids that [stretch] has. Not every end of a
-  /// turn can be seen, so it can be more than one of them. Returns whether any
-  /// was found.
-  bool _link(Stretch stretch, List<RowGroup> groups) {
+  /// turn can be seen, so it can be more than one of them. Returns the number of
+  /// their last row, or null when none was found.
+  int? _link(Stretch stretch, List<RowGroup> groups) {
     final linked = <String>{};
     var isFound = false;
+    int? last;
     for (final (:rows, :isCutOff, goesOn: _) in groups) {
       if (isFound && _beginsAnew(rows.first)) break;
       final owner = _keys.stretchOf(rows.first.rowId);
@@ -164,11 +166,13 @@ final class RowMatching {
           _keys.setStretch((isStart ? rows.first : row).rowId!, stretch.key);
         }
         isFound = true;
+        last = rows.last.rowId;
         if (known == null && step.isNotEmpty) _keys.setStep(row.rowId!, step);
         break;
       }
+      if (key == stretch.key) last = rows.last.rowId;
     }
-    return isFound;
+    return last;
   }
 
   /// Whether nothing before [row] can be of the same turn.
@@ -178,20 +182,20 @@ final class RowMatching {
   };
 
   /// What was seen of [stretch] says too little, but it began right after
-  /// [previous].
+  /// [previous], whose last row is [end].
   void _linkByPlace(
     Stretch? previous,
     Stretch stretch,
-    List<HermesMessage> rows,
-  ) {
+    List<HermesMessage> rows, {
+    required int? end,
+  }) {
     if (previous == null) return;
-    final last = previous.lastRow;
     var isBehind = false;
     for (final row in rows) {
       final id = row.rowId;
       final key = _keyOf(row);
       if (id == null || key == null) continue;
-      if (last == null ? isBehind : id > last) {
+      if (end == null ? isBehind : id > end) {
         if (row.part == RowRole.hiddenPrompt) {
           _keys.setStretch(id, stretch.key);
         }

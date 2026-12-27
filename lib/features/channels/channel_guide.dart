@@ -76,7 +76,7 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
     setState(() {
       _before = settings;
       for (final field in _fields) {
-        if (isSwitch(field)) {
+        if (field.isSwitch) {
           // Not over what was chosen while this was on its way.
           _switches.putIfAbsent(field.key, () => isOn(settings[field.key]));
         } else if (!field.isSecret &&
@@ -122,7 +122,7 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
 
   bool get _isReady => _fields.every(
     (field) =>
-        isSwitch(field) ||
+        field.isSwitch ||
         (_textOf(field.key).text.trim().isEmpty && _isKept(field)) ||
         isFilled(_id, field, _textOf(field.key).text),
   );
@@ -132,10 +132,10 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
     final settings = <String, Object?>{};
     final secrets = <String, String?>{};
     for (final field in _fields) {
-      if (isSwitch(field)) {
+      if (field.isSwitch) {
         final on = _switches[field.key] ?? false;
         if (on) {
-          settings[field.key] = 'yes';
+          settings[field.key] = true;
         } else if (_before.containsKey(field.key)) {
           settings[field.key] = null;
         }
@@ -176,7 +176,7 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
   /// A field of the form, ready to be put into a step.
   Widget _field(ChannelField field) {
     final words = context.words;
-    if (isSwitch(field)) {
+    if (field.isSwitch) {
       final (title, subtitle) = switch (field.key) {
         'remove_webhook' => (
           words.channelsRemoveWebhook,
@@ -195,19 +195,19 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
         onChanged: (value) => setState(() => _switches[field.key] = value),
       );
     }
-    final (label, hint) = switch ((_id, field.key)) {
-      ('telegram', 'token') => (words.channelsToken, '123456789:AAE…'),
-      ('discord', 'token') => (words.channelsToken, ''),
-      ('slack', 'bot_token') => (words.channelsBotToken, 'xoxb-…'),
-      ('slack', 'app_token') => (words.channelsAppToken, 'xapp-…'),
-      ('signal', 'url') => (words.channelsServer, 'http://192.168.1.10:8080'),
-      ('signal', 'number') => (words.channelsNumber, '+34600000000'),
-      ('signal', 'login') => (words.channelsProxy, words.channelsProxyHint),
-      _ => (field.label, field.example ?? ''),
+    final hint = switch ((_id, field.key)) {
+      ('telegram', 'token') => '123456789:AAE…',
+      ('discord', 'token') => '',
+      ('slack', 'bot_token') => 'xoxb-…',
+      ('slack', 'app_token') => 'xapp-…',
+      ('signal', 'url') => 'http://192.168.1.10:8080',
+      ('signal', 'number') => '+34600000000',
+      ('signal', 'login') => words.channelsProxyHint,
+      _ => field.example ?? '',
     };
     final text = _textOf(field.key);
     return FcFieldRow(
-      label: label,
+      label: words.channelField(_id, field.key) ?? field.label,
       controller: text,
       hint: _isKept(field) ? words.channelsKept : hint,
       secret: field.isSecret,

@@ -49,6 +49,9 @@ class ChatComposerState extends ConsumerState<ChatComposer>
   ValueListenable<bool> get isLookedAt => _acts.isLookedAt;
 
   @override
+  set isDictating(bool value) => _acts.stopsBelow.isDictating = value;
+
+  @override
   void keepSaid(String text) => _acts.giveBack(ChatMessage(text: text));
 
   @override
@@ -334,12 +337,10 @@ class ChatComposerState extends ConsumerState<ChatComposer>
         modelNameOf(_acts.machine.models.menu.watch(context), details) ??
         words.chatModelUsual;
     return FcComposerPill(
-      label: switch (details.effort) {
-        final effort? when effort.isNotEmpty => words.chatModelEffort(
-          model,
-          words.effort(effort),
-        ),
-        _ => model,
+      label: model,
+      detail: switch (details.effort) {
+        final effort? when effort.isNotEmpty => words.effort(effort),
+        _ => null,
       },
       hint: words.chatModelHint,
       onTap: _acts.chooseModel,

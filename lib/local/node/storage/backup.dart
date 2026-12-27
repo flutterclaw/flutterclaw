@@ -26,6 +26,9 @@ const String _secrets = 'secrets.json';
 const Set<String> _kept = {'config.json', 'agents', 'media'};
 const String _database = 'state.db';
 
+/// Earlier backups have it beside the database, with what was stored last.
+const String _databaseLog = 'state.db-wal';
+
 /// Writes the backup. [PhoneFiles.snapshot] has a complete copy of the database.
 ///
 /// The file gets its name when it is complete.
@@ -252,7 +255,7 @@ String? _placeOf(String name) {
   }
   final top = parts[1];
   final isOurs = parts.length == 2
-      ? top == _database || top == 'config.json'
+      ? top == _database || top == _databaseLog || top == 'config.json'
       : _kept.contains(top) && top != 'config.json';
   return isOurs ? p.joinAll(parts.skip(1)) : null;
 }

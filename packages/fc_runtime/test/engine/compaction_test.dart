@@ -361,7 +361,7 @@ void main() {
     final summary = engine.lastMessages.first;
     expect(summary, contains('Read all of these'));
     expect(summary, contains('Ana had written: the blue one'));
-    expect(summary, contains('media:${photo.blob.sha256}'));
+    expect(summary, contains('attachments/photo-${photo.blob.sha256}.jpg'));
   });
 
   test('Stop works while the summary is made', () async {

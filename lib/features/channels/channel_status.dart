@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show revealed;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +42,7 @@ class ChannelHeader extends StatelessWidget {
             // The bar above says the messenger; this says who one writes to.
             if (account != null) ...[
               Text(
-                revealed(account),
+                words.revealed(account),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.ltr,
                 style: type.title.copyWith(color: colors.text),
@@ -118,12 +117,13 @@ class _Card extends StatelessWidget {
 }
 
 /// What is wrong, and what can be done.
-class ChannelAttention extends StatelessWidget {
+class ChannelAttention extends ConsumerWidget {
   const ChannelAttention({
     required this.channel,
     required this.isBusy,
     required this.onRetry,
     required this.onChange,
+    required this.onChooseAgent,
     super.key,
   });
 
@@ -131,22 +131,51 @@ class ChannelAttention extends StatelessWidget {
   final bool isBusy;
   final VoidCallback onRetry;
   final VoidCallback onChange;
+  final VoidCallback onChooseAgent;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
+    final fault = channel.fault ?? ChannelFault.other;
+    final remedy = remedyFor(fault);
+    final page = faultPage(channel.id, fault, channel.faultDetails);
+    FcButtonKind kindOf(ChannelRemedy other) =>
+        remedy == other ? FcButtonKind.primary : FcButtonKind.plain;
+    final retry = FcButton(
+      label: words.appTryAgain,
+      kind: kindOf(ChannelRemedy.retry),
+      busy: isBusy,
+      onPressed: onRetry,
+    );
+    final change = FcButton(
+      label: words.channelsChange,
+      kind: kindOf(ChannelRemedy.change),
+      onPressed: onChange,
+    );
     return _Card(
       title: words.channelsBroken(channel.name),
-      text: words.channelDetail(channel.id, channel.detail),
+      text: words.channelAttention(channel),
       tone: FcTone.danger,
-      actions: [
-        FcButton(label: words.appTryAgain, busy: isBusy, onPressed: onRetry),
-        FcButton(
-          label: words.channelsChange,
-          kind: FcButtonKind.plain,
-          onPressed: onChange,
-        ),
-      ],
+      actions: switch (remedy) {
+        ChannelRemedy.chooseAgent => [
+          FcButton(label: words.channelsNoAgent, onPressed: onChooseAgent),
+        ],
+        ChannelRemedy.change => [change, retry],
+        ChannelRemedy.retry => [retry, change],
+        ChannelRemedy.openPage => [
+          if (page != null)
+            FcButton(
+              label: words.channelsOpenPage(channel.name),
+              onPressed: () => unawaited(
+                attempt(context, () async {
+                  await ref.read(outsideProvider).open(page);
+                }),
+              ),
+            ),
+          retry,
+          change,
+        ],
+      },
     );
   }
 }

@@ -143,9 +143,12 @@ JsonMap? _usage(LlmUsage? usage) => usage == null
         'totalTokens': usage.total,
       };
 
-/// A file of a message. The address names it; the bytes stay on the phone.
+/// The name of a file of a message, which says nothing about this phone.
+String mediaUrl(MediaPart part) => 'media://inbound/${part.blob.sha256}';
+
+/// A file of a message, without its bytes.
 JsonMap mediaRow(MediaPart part) => {
-  'url': 'media://inbound/${part.blob.sha256}',
+  'url': mediaUrl(part),
   'contentType': part.mimeType,
   'kind': switch (part.mimeType.split('/').first) {
     final kind && ('image' || 'audio' || 'video') => kind,

@@ -51,6 +51,14 @@ void _withResult(TestApp app) => app.fleet
       ],
     );
 
+/// Brings [finder] to the middle of the screen, away from the bars, and taps it.
+Future<void> _tapOn(WidgetTester tester, Finder finder) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 /// Every way to look at the editor that its texts and buttons have to stand.
 const _hard = [
   AppLooks.glass,
@@ -126,8 +134,8 @@ void main() {
 
   for (final look in _hard) {
     Future<void> kind(WidgetTester tester, String name) async {
-      await tapOn(tester, find.text('Repeat'));
-      await tapOn(tester, find.text(name).last);
+      await _tapOn(tester, find.text('Repeat'));
+      await _tapOn(tester, find.text(name).last);
     }
 
     testWidgets('result, ${look.name}', (tester) async {
@@ -149,7 +157,7 @@ void main() {
     testWidgets('interval, ${look.name}', (tester) async {
       await show(tester, _editor(), look);
       await kind(tester, 'At intervals');
-      await tapOn(tester, find.text('Only between certain hours'));
+      await _tapOn(tester, find.text('Only between certain hours'));
       await tester.shoot('routines/interval ${look.name}');
     });
 
@@ -160,15 +168,15 @@ void main() {
         look,
         prepare: _withResult,
       );
-      await tapOn(tester, find.text('Show everything'));
+      await _tapOn(tester, find.text('More that can be allowed'));
       await tester.shoot('routines/may ${look.name}');
     });
 
     testWidgets('days of the month, ${look.name}', (tester) async {
       await show(tester, _editor(), look);
       await kind(tester, 'Every month');
-      await tapOn(tester, find.text('Days of the month'));
-      await tapOn(tester, find.text('15').last);
+      await _tapOn(tester, find.text('Days of the month'));
+      await _tapOn(tester, find.text('15').last);
       await tester.shoot('routines/month ${look.name}');
     });
   }
@@ -226,12 +234,8 @@ void main() {
 
     testWidgets('cron, ${look.name}', (tester) async {
       await show(tester, _editor('studio', 'backup'), look);
-      await tester.ensureVisible(find.text('Every day'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Every day'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cron expression').last);
-      await tester.pumpAndSettle();
+      await _tapOn(tester, find.text('Every day'));
+      await _tapOn(tester, find.text('Cron expression').last);
       await tester.enterText(
         find.byType(EditableText).at(1),
         '*/15 9-17 * * 1-5',

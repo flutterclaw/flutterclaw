@@ -13,11 +13,13 @@ import 'file_look.dart';
 
 /// Shows [file]: a picture on the whole screen together with the others in
 /// [among], a text in a sheet, and for everything else what can be done with it.
+/// [onLink] follows the links of a text.
 void openFile(
   BuildContext context,
   WidgetRef ref,
   ChatFile file, {
   List<ChatFile> among = const [],
+  ValueChanged<Uri>? onLink,
 }) {
   if (attachmentKindOf(file) == FcAttachmentKind.image) {
     final pictures = [
@@ -32,7 +34,7 @@ void openFile(
         context,
         pictures: [
           for (final picture in shown)
-            attachmentOf(context.words, picture, isWhole: true),
+            attachmentOf(context.words, picture, isLarge: true),
         ],
         initial: shown.indexWhere((other) => other.id == file.id),
         onShare: (picture) => shareFile(
@@ -43,7 +45,7 @@ void openFile(
       ),
     );
   } else if (isReadable(file)) {
-    unawaited(_showText(context, ref, file));
+    unawaited(_showText(context, ref, file, onLink));
   } else {
     unawaited(
       showFcActions<void>(
@@ -89,51 +91,55 @@ Future<void> _save(BuildContext context, WidgetRef ref, ChatFile file) async {
   }
 }
 
-Future<void> _showText(BuildContext context, WidgetRef ref, ChatFile file) =>
-    showFcSheet<void>(
-      context,
-      title: file.name,
-      initial: 0.7,
-      items: [
-        FcBarItem(
-          id: 'share',
-          label: context.words.appShare,
-          icon: FcIcon.share,
-          onPressed: () => shareFile(context, ref, file),
-        ),
-      ],
-      builder: (context) => SingleChildScrollView(
-        padding: const EdgeInsets.all(FcSpace.x4),
-        child: Loaded<_Read>(
-          load: () => _read(file),
-          about: file.id,
-          waiting: const FcSkeleton.text(8),
-          builder: (context, read, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (read.isCut)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: FcSpace.x3),
-                  child: Text(
-                    context.words.chatFileCut,
-                    style: context.type.footnote.copyWith(
-                      color: context.colors.textSecondary,
-                    ),
-                  ),
+Future<void> _showText(
+  BuildContext context,
+  WidgetRef ref,
+  ChatFile file,
+  ValueChanged<Uri>? onLink,
+) => showFcSheet<void>(
+  context,
+  title: file.name,
+  initial: 0.7,
+  items: [
+    FcBarItem(
+      id: 'share',
+      label: context.words.appShare,
+      icon: FcIcon.share,
+      onPressed: () => shareFile(context, ref, file),
+    ),
+  ],
+  builder: (context) => SingleChildScrollView(
+    padding: const EdgeInsets.all(FcSpace.x4),
+    child: Loaded<_Read>(
+      load: () => _read(file),
+      about: file.id,
+      waiting: const FcSkeleton.text(8),
+      builder: (context, read, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (read.isCut)
+            Padding(
+              padding: const EdgeInsets.only(bottom: FcSpace.x3),
+              child: Text(
+                context.words.chatFileCut,
+                style: context.type.footnote.copyWith(
+                  color: context.colors.textSecondary,
                 ),
-              if (file.name.toLowerCase().endsWith('.md'))
-                FcMarkdown(text: read.text)
-              else
-                FcCodeBlock(
-                  code: read.text,
-                  language: languageOf(file),
-                  preview: _atOnce,
-                ),
-            ],
-          ),
-        ),
+              ),
+            ),
+          if (file.name.toLowerCase().endsWith('.md'))
+            FcMarkdown(text: read.text, onLink: onLink)
+          else
+            FcCodeBlock(
+              code: read.text,
+              language: languageOf(file),
+              preview: _atOnce,
+            ),
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 /// Lines that appear without a delay. "Show all" opens the others.
 const _atOnce = 300;
