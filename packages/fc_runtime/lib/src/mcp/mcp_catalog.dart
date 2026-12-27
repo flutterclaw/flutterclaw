@@ -1,0 +1,98 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../kernel/kernel.dart';
+import 'mcp_tool.dart';
+
+/// The tools of a server as they were last listed.
+///
+/// They are stored, so that a frozen conversation finds its tools after a
+/// restart without waiting for the network.
+final class StoredTools {
+  const StoredTools({
+    required this.url,
+    required this.tools,
+    required this.listedAt,
+    required this.ttl,
+  });
+
+  final String url;
+  final List<McpToolDefinition> tools;
+  final DateTime listedAt;
+
+  /// How long the list counts as fresh.
+  final Duration ttl;
+
+  bool isStale(DateTime now) =>
+      now.difference(listedAt) > ttl || now.isBefore(listedAt);
+}
+
+final class McpCatalog {
+  McpCatalog(this._kernel);
+
+  static const String _prefix = 'mcp.tools.';
+
+  final Kernel _kernel;
+  final Map<String, StoredTools> _cache = {};
+
+  /// The known tools of [server] at [url]; null when they were never listed.
+  /// Those of another address are not used.
+  StoredTools? of(String server, Uri url) {
+    final known = _cache[server] ?? _read(server);
+    if (known == null || known.url != '$url') return null;
+    return _cache[server] = known;
+  }
+
+  /// Returns whether the list differs from the one before.
+  bool save(String server, StoredTools tools) {
+    final before = of(server, Uri.parse(tools.url));
+    _cache[server] = tools;
+    final definitions = [for (final tool in tools.tools) tool.json];
+    _kernel.storage.write(
+      '$_prefix$server',
+      jsonEncode({
+        'url': tools.url,
+        'listed_at': tools.listedAt.toIso8601String(),
+        'ttl_ms': tools.ttl.inMilliseconds,
+        'tools': definitions,
+      }),
+    );
+    return before == null ||
+        canonicalJson([for (final tool in before.tools) tool.json]) !=
+            canonicalJson(definitions);
+  }
+
+  /// Makes the next look at [server] list its tools again.
+  void expire(String server) {
+    final known = _cache[server];
+    if (known == null) return;
+    _cache[server] = StoredTools(
+      url: known.url,
+      tools: known.tools,
+      listedAt: known.listedAt,
+      ttl: const Duration(microseconds: -1),
+    );
+  }
+
+  void forget(String server) {
+    _cache.remove(server);
+    _kernel.storage.write('$_prefix$server', null);
+  }
+
+  StoredTools? _read(String server) {
+    final json = tryDecodeJsonObject(
+      _kernel.storage.read('$_prefix$server') ?? '',
+    );
+    final listedAt = DateTime.tryParse(json?.str('listed_at') ?? '');
+    if (json == null || listedAt == null) return null;
+    return StoredTools(
+      url: json.str('url') ?? '',
+      tools: [
+        for (final tool in json.objects('tools')) McpToolDefinition(tool),
+      ],
+      listedAt: listedAt,
+      ttl: Duration(milliseconds: json.integer('ttl_ms') ?? 0),
+    );
+  }
+}

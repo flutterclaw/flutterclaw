@@ -1,0 +1,233 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:logging/logging.dart';
+
+import '../../api/refusal.dart';
+import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
+import '../../kernel/ports.dart';
+import '../discovery/batch_tool.dart';
+import '../net/safe_http.dart';
+import '../policy/session_state.dart';
+import '../policy/tool_policy.dart';
+import '../tool_failure.dart';
+import '../tool_traits.dart';
+import 'approver.dart';
+import 'result_shaper.dart';
+
+final Logger _log = Logger('fc_runtime.tools');
+
+/// Runs one call through every step, from the policy to the final text.
+final class ToolExecutor {
+  ToolExecutor(this._kernel, this._states, this._policy, this._shaper)
+    : _approver = Approver(_kernel);
+
+  final Kernel _kernel;
+  final ToolSessionStates _states;
+  final ToolPolicy _policy;
+  final ResultShaper _shaper;
+  final Approver _approver;
+
+  Future<ToolResult> execute(
+    ToolMatch match,
+    ToolContext context, {
+    void Function()? onStart,
+  }) async {
+    try {
+      context.cancel.throwIfCancelled();
+      final tool = match.tool;
+      return tool is BatchTool
+          ? await _runBatch(tool, context, onStart)
+          : await _run(match, context, onStart);
+    } on CancelledException {
+      if (context.cancel.isCancelled) rethrow;
+      return const ToolResult.error('The tool stopped by itself.');
+    } on Object catch (error, stack) {
+      _log.severe('${match.tool.name} could not be run', error, stack);
+      return ToolResult.error(
+        '${match.tool.name} failed because of an internal error.',
+      );
+    }
+  }
+
+  Future<ToolResult> _run(
+    ToolMatch match,
+    ToolContext context,
+    void Function()? onStart,
+  ) async {
+    final ToolMatch(:tool, :arguments) = match;
+    final descriptor = tool.descriptor;
+    final agent = _kernel.agents.find(context.agentId);
+    if (agent == null) return _refused('This agent no longer exists.');
+    if (!tool.isAvailable(context.principal)) {
+      final reason = tool is ExplainsAbsence
+          ? (tool as ExplainsAbsence).absenceReason
+          : null;
+      return _refused(
+        '${tool.name} is not available right now.'
+        '${reason == null ? '' : ' $reason'}',
+      );
+    }
+    if (descriptor.needsForeground && !_kernel.host.status.isForeground) {
+      return _refused(
+        '${tool.name} only works while the app is open on the screen of the '
+        'phone. Ask the user to open it.',
+      );
+    }
+
+    final decision = _policy.decide(tool, arguments, context, agent: agent);
+    if (decision case CallRefused(:final reason)) {
+      return _refused('$reason Do not try it again.');
+    }
+    final guard = _states.of(context.sessionId).guard;
+    final repetition = guard.refusal(
+      tool.name,
+      arguments,
+      turnId: context.turnId,
+      isUnattended: !_kernel.interactions.canAsk(context.principal),
+    );
+    if (repetition != null) return _refused(repetition);
+
+    final risk = switch (decision) {
+      CallAllowed(:final risk) || CallNeedsApproval(:final risk) => risk,
+      CallRefused() => descriptor.risk,
+    };
+    if (decision is CallNeedsApproval) {
+      final refusal = await _approver.settle(decision, tool, context, _policy);
+      if (refusal != null) return refusal;
+      context.cancel.throwIfCancelled();
+    }
+
+    onStart?.call();
+    final result = await _runTool(tool, arguments, context);
+    context.cancel.throwIfCancelled();
+
+    final isUntrusted =
+        result.wasExecuted &&
+        (descriptor.hasUntrustedOutput ||
+            (tool is HasVariableTrust &&
+                (tool as HasVariableTrust).returnsUntrustedText(arguments)));
+    if (isUntrusted && (result.text.isNotEmpty || result.media.isNotEmpty)) {
+      _states.of(context.sessionId).markUntrusted(context.turnId);
+    }
+    final (:note, :isRepetition) = guard.record(
+      tool.name,
+      arguments,
+      result,
+      risk: risk,
+      turnId: context.turnId,
+    );
+    return _shaper.shape(
+      result,
+      tool: tool,
+      context: context,
+      isUntrusted: isUntrusted,
+      pagesItself: tool is PagesItsResults,
+      note: note,
+      isRepetition: isRepetition,
+    );
+  }
+
+  /// The tool itself, with its time limit. Whatever it throws becomes a result.
+  Future<ToolResult> _runTool(
+    Tool tool,
+    JsonMap arguments,
+    ToolContext context,
+  ) async {
+    final token = context.cancel.child();
+    var isLate = false;
+    final timer = Timer(tool.descriptor.timeout, () {
+      isLate = true;
+      token.cancel('timeout');
+    });
+    try {
+      return await token.race(
+        tool.run(
+          arguments,
+          ToolContext(
+            agentId: context.agentId,
+            sessionId: context.sessionId,
+            callId: context.callId,
+            turnId: context.turnId,
+            principal: context.principal,
+            workspace: context.workspace,
+            cancel: token,
+            onProgress: context.onProgress,
+          ),
+        ),
+      );
+    } on CancelledException {
+      if (!isLate) rethrow;
+      final limit = tool.descriptor.timeout;
+      final text = limit.inSeconds < 1
+          ? '${limit.inMilliseconds} ms'
+          : '${limit.inSeconds} seconds';
+      return ToolResult.error(
+        '${tool.name} did not finish within $text and was stopped. It may have '
+        'done part of its work.',
+      );
+    } on ToolFailure catch (failure) {
+      return ToolResult.error(
+        failure.message,
+        wasExecuted: failure.wasExecuted,
+      );
+    } on SafeHttpException catch (error) {
+      return ToolResult.error(error.message, wasExecuted: error.wasSent);
+    } on RuntimeRefusal catch (refusal) {
+      return ToolResult.error(
+        refusal.detail ?? 'Refused: ${refusal.reason.token}.',
+        wasExecuted: false,
+      );
+    } on JsonShapeError catch (error) {
+      return ToolResult.error('$error', wasExecuted: false);
+    } on Exception catch (error, stack) {
+      _log.warning('${tool.name} failed', error, stack);
+      return ToolResult.error(
+        '${tool.name} failed: ${redactSecrets('$error')}',
+      );
+    } finally {
+      timer.cancel();
+      token.dispose();
+    }
+  }
+
+  /// Several calls the model sent as one. Each is judged and run by itself, in
+  /// order, and a failure does not stop the others.
+  Future<ToolResult> _runBatch(
+    BatchTool batch,
+    ToolContext context,
+    void Function()? onStart,
+  ) async {
+    var isStarted = false;
+    void start() {
+      if (isStarted) return;
+      isStarted = true;
+      onStart?.call();
+    }
+
+    final results = <ToolResult>[];
+    for (final (index, match) in batch.matches.indexed) {
+      results.add(
+        await execute(
+          match,
+          ToolContext(
+            agentId: context.agentId,
+            sessionId: context.sessionId,
+            callId: '${context.callId ?? 'call'}-${index + 1}',
+            turnId: context.turnId,
+            principal: context.principal,
+            workspace: context.workspace,
+            cancel: context.cancel,
+            onProgress: context.onProgress,
+          ),
+          onStart: start,
+        ),
+      );
+    }
+    return batch.combine(results);
+  }
+
+  static ToolResult _refused(String text) =>
+      ToolResult.error(text, wasExecuted: false);
+}

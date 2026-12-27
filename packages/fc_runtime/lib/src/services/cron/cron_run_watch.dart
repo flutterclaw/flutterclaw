@@ -1,0 +1,188 @@
+import 'dart:async';
+
+import 'package:fc_llm/fc_llm.dart';
+import 'package:meta/meta.dart';
+
+import '../../api/event.dart';
+import '../../api/principal.dart';
+import '../../api/prompt.dart';
+import '../../api/session.dart';
+import '../../kernel/kernel.dart';
+
+/// How a run ended.
+@immutable
+final class CronResult {
+  const CronResult(
+    this.status, {
+    this.text = '',
+    this.error,
+    this.canRetry = false,
+  });
+
+  /// Reads the end of a turn.
+  factory CronResult.ofTurn(TurnCompleted turn) => switch (turn.status) {
+    TurnStatus.complete when turn.text.trimLeft().startsWith(failureToken) =>
+      CronResult(
+        failed,
+        error: turn.text.trimLeft().substring(failureToken.length).trim(),
+      ),
+    TurnStatus.complete when turn.isSilent => const CronResult(silent),
+    TurnStatus.complete => CronResult(ok, text: turn.text),
+    TurnStatus.interrupted => const CronResult(
+      interrupted,
+      error: 'The run was stopped.',
+    ),
+    TurnStatus.error => CronResult(
+      failed,
+      error: turn.failure?.message ?? 'The run failed.',
+      canRetry: !_needsUser.contains(turn.failure?.failure),
+    ),
+  };
+
+  static const String ok = 'ok';
+  static const String silent = 'silent';
+  static const String failed = 'error';
+  static const String interrupted = 'interrupted';
+  static const String missed = 'missed';
+
+  /// Hermes' sign that a run which produced an answer still failed.
+  static const String failureToken = '[CRON_FAILURE]';
+
+  /// Failures that trying again a minute later cannot fix.
+  static const Set<LlmFailure?> _needsUser = {
+    LlmFailure.auth,
+    LlmFailure.authPermanent,
+    LlmFailure.billing,
+    LlmFailure.regionBlocked,
+    LlmFailure.modelNotFound,
+    LlmFailure.modelEntitlement,
+    LlmFailure.dataPolicy,
+    LlmFailure.contentPolicy,
+    LlmFailure.notConfigured,
+  };
+
+  /// `ok`, `silent`, `error`, `interrupted` or `missed`.
+  final String status;
+  final String text;
+  final String? error;
+  final bool canRetry;
+
+  bool get isFailure => status == failed;
+  bool get isSuccess => status == ok || status == silent;
+}
+
+/// Waits for the turn of one run.
+///
+/// Listening starts with the constructor, before the prompt is submitted: a
+/// short turn may be over before `submit` returns.
+final class CronRunWatch {
+  CronRunWatch(this._kernel, {required this.sessionId, required this.runId}) {
+    _subscription = _kernel.events.stream.listen(_onEvent);
+  }
+
+  final Kernel _kernel;
+  final String sessionId;
+
+  /// Also the submission id of the prompt.
+  final String runId;
+
+  final Completer<CronResult> _result = Completer();
+  late final StreamSubscription<RuntimeEvent> _subscription;
+  bool _isAdmitted = false;
+
+  /// Never completes when [close] is called first.
+  Future<CronResult> get result => _result.future;
+
+  /// Call when the prompt was admitted. Ends the wait if it is already over.
+  void admitted() {
+    _isAdmitted = true;
+    _check();
+  }
+
+  void _onEvent(RuntimeEvent event) {
+    if (event.sessionId != sessionId) return;
+    switch (event) {
+      case TurnCompleted(:final submissionId) when submissionId == runId:
+        _complete(CronResult.ofTurn(event));
+      case SessionMutated(session: null):
+        _complete(
+          const CronResult(
+            CronResult.interrupted,
+            error: 'The conversation was deleted.',
+          ),
+        );
+      case SessionStateChanged() when _isAdmitted:
+        _check();
+      default:
+        break;
+    }
+  }
+
+  /// Notices prompts that ended without a turn, because somebody took them out
+  /// of the queue.
+  void _check() {
+    if (_result.isCompleted) return;
+    final settled = settledResult(_kernel, sessionId: sessionId, runId: runId);
+    if (settled != null) _complete(settled);
+  }
+
+  void _complete(CronResult result) {
+    if (_result.isCompleted) return;
+    _result.complete(result);
+    close();
+  }
+
+  void close() => unawaited(_subscription.cancel());
+
+  /// What the store says about the prompt of a run; null while it is waiting
+  /// or running.
+  static CronResult? settledResult(
+    Kernel kernel, {
+    required String sessionId,
+    required String runId,
+  }) {
+    final admission = kernel.prompts.findSubmission(
+      sessionId: sessionId,
+      submissionId: runId,
+      by: Principal.system,
+    );
+    return switch (admission) {
+      null => const CronResult(
+        CronResult.interrupted,
+        error: 'The run was stopped.',
+      ),
+      Admission(status: AdmissionStatus.queued || AdmissionStatus.started) =>
+        null,
+      Admission(status: AdmissionStatus.unknown) => const CronResult(
+        CronResult.interrupted,
+        error: 'The app was closed while a tool was working.',
+      ),
+      Admission(outcome: AdmissionOutcome.completed) => _stored(
+        kernel,
+        sessionId,
+      ),
+      Admission(outcome: AdmissionOutcome.failed) => const CronResult(
+        CronResult.failed,
+        error: 'The run failed.',
+        canRetry: true,
+      ),
+      _ => const CronResult(
+        CronResult.interrupted,
+        error: 'The run was stopped.',
+      ),
+    };
+  }
+
+  static CronResult _stored(Kernel kernel, String sessionId) {
+    final messages = kernel.sessions
+        .messages(kernel.sessions.resolve(sessionId), const MessageQuery())
+        .messages;
+    final reply = messages
+        .where((message) => message.role == 'assistant')
+        .lastOrNull;
+    final text = reply?.text ?? '';
+    return const {'', '[SILENT]'}.contains(text.trim())
+        ? const CronResult(CronResult.silent)
+        : CronResult(CronResult.ok, text: text);
+  }
+}

@@ -1,0 +1,388 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/cron.dart';
+import '../../api/event.dart';
+import '../../api/host.dart';
+import '../../api/principal.dart';
+import '../../api/refusal.dart';
+import '../../api/runtime.dart';
+import '../../kernel/kernel.dart';
+import '../shared/refuse.dart';
+import '../shared/text.dart';
+import 'cron_alarm.dart';
+import 'cron_edit.dart';
+import 'cron_launcher.dart';
+import 'cron_notices.dart';
+import 'cron_outcome.dart';
+import 'cron_run_watch.dart';
+import 'cron_zone.dart';
+import 'schedule_times.dart';
+
+/// Runs jobs when they are due.
+///
+/// The next time of a job is stored before a run starts, so a crash can lose a
+/// run but never repeats one. Between runs there is one timer for the whole
+/// service, and one request to the OS for when the process sleeps.
+final class LocalCron implements CronService {
+  LocalCron(this._kernel) : _launcher = CronLauncher(_kernel);
+
+  static const int maxJobs = 100;
+
+  final Kernel _kernel;
+  final CronLauncher _launcher;
+  late final CronAlarm _alarm = CronAlarm(_kernel, _tick);
+
+  /// Runs in progress by job.
+  final Map<String, CronRunWatch?> _running = {};
+  final List<StreamSubscription<void>> _subscriptions = [];
+  bool _isStarted = false;
+
+  String? get _zone => _kernel.host.status.timeZone;
+  ScheduleTimes get _times => ScheduleTimes(phoneZone: _zone);
+  bool get _isEnabled => _kernel.setting('cron.enabled', true);
+
+  /// Takes up runs of the previous process and begins to watch the time. Call
+  /// it after the prompt service has recovered its own.
+  void start() {
+    if (_isStarted) return;
+    _isStarted = true;
+    _subscriptions
+      ..add(_kernel.host.wakes.wakes.listen((_) => _tick()))
+      ..add(_kernel.host.statusChanges.listen((_) => _followZone()))
+      ..add(
+        _kernel.events.stream.listen((event) {
+          if (event case CatalogChanged(catalog: Catalog.config)) _tick();
+        }),
+      );
+    for (final run in _kernel.store.cron.unfinishedRuns) {
+      _takeUp(run);
+    }
+    _followZone();
+    _tick();
+  }
+
+  /// Stops watching. Runs in progress belong to the prompt service, which ends
+  /// them; the next [start] finds out how.
+  Future<void> stop() async {
+    _isStarted = false;
+    _alarm.cancel();
+    for (final watch in _running.values) {
+      watch?.close();
+    }
+    _running.clear();
+    await Future.wait([
+      for (final subscription in _subscriptions) subscription.cancel(),
+    ]);
+    _subscriptions.clear();
+  }
+
+  @override
+  List<CronJob> jobs({String? agentId}) =>
+      _kernel.store.cron.jobs(agentId: agentId);
+
+  @override
+  CronJob? find(String id) => _kernel.store.cron.find(id);
+
+  CronJob _require(String id) =>
+      find(id) ?? (throw notFound('id', 'No job "$id".'));
+
+  @override
+  Future<CronJob> create(CronDraft draft, {required Principal by}) async {
+    checkMayManageJobs(by);
+    final agent = requireAgent(_kernel, draft.agentId);
+    if (jobs().length >= maxJobs) {
+      throw invalid('schedule', 'There are already $maxJobs jobs.');
+    }
+    final job = _kernel.store.cron.save(
+      jobOfDraft(
+        draft,
+        id: randomHex(6),
+        agentId: agent.id,
+        now: _kernel.now,
+        times: _times,
+      ),
+    );
+    _changed(job);
+    _arm();
+    return job;
+  }
+
+  @override
+  Future<CronJob> save(CronJob job) async {
+    final edit = editJob(
+      _require(job.id),
+      job,
+      now: _kernel.now,
+      times: _times,
+    );
+    final saved = _kernel.store.transaction(() {
+      if (edit.startsOver) _kernel.store.cron.setFailureStreak(job.id, 0);
+      return _kernel.store.cron.save(edit.job);
+    });
+    _changed(saved);
+    _arm();
+    return saved;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final job = _require(id);
+    final watch = _running.remove(id);
+    _kernel.store.cron.delete(id);
+    _changed(job);
+    _arm();
+    if (watch != null) {
+      watch.close();
+      await _kernel.prompts.interrupt(watch.sessionId);
+    }
+  }
+
+  @override
+  Future<CronRun> trigger(
+    String id, {
+    required String requestId,
+    String? extraPrompt,
+    required Principal by,
+  }) async {
+    checkMayManageJobs(by);
+    final job = _require(id);
+    final key = 'manual:$requestId';
+    final earlier = _kernel.store.cron.findRequest(id, key);
+    if (earlier != null) return earlier;
+    if (_running.containsKey(id)) {
+      throw const RuntimeRefusal(
+        RefusalReason.sessionBusy,
+        detail: 'This job is already running.',
+      );
+    }
+    final now = _kernel.now;
+    final run = _kernel.store.cron.beginRun(
+      id: randomHex(8),
+      jobId: id,
+      requestId: key,
+      scheduledFor: now,
+      now: now,
+      isManual: true,
+    )!;
+    unawaited(_run(job, run, extraPrompt: extraPrompt));
+    return run;
+  }
+
+  @override
+  List<CronRun> runs(String jobId, {int limit = 20}) =>
+      _kernel.store.cron.runs(jobId, limit: limit);
+
+  @override
+  List<DateTime> preview(CronSchedule schedule, {int count = 3}) =>
+      _times.upcoming(schedule, now: _kernel.now, count: count);
+
+  DateTime? _next(CronJob job, {required DateTime after}) =>
+      _times.next(job.schedule, after: after, anchor: job.createdAt);
+
+  /// Starts everything that is due and arms the timer for the rest.
+  void _tick() {
+    if (!_isStarted || _isEnding) return;
+    if (_isEnabled) {
+      for (final job in _kernel.store.cron.due(_kernel.now)) {
+        try {
+          _startDue(job);
+        } on FormatException catch (error) {
+          _pause(job, 'The schedule is not valid: ${error.message}');
+        }
+      }
+    }
+    _arm();
+  }
+
+  bool get _isEnding =>
+      _kernel.phase == RuntimePhase.draining ||
+      _kernel.phase == RuntimePhase.stopped;
+
+  void _startDue(CronJob job) {
+    final now = _kernel.now;
+    final due = job.nextRunAt!;
+    final next = _next(job, after: now);
+    final isBusy = _running.containsKey(job.id);
+    if (isBusy && next == null) {
+      // The only date of this job. It waits for the run somebody started.
+      _kernel.store.cron.save(
+        job.copyWith(nextRunAt: now.add(const Duration(minutes: 1))),
+      );
+      return;
+    }
+    final comesSoon = next != null && _comesSoon(job, due, now, next);
+    final cron = _kernel.store.cron;
+    final run = _kernel.store.transaction(() {
+      cron.save(job.copyWith(nextRunAt: next));
+      final run = cron.beginRun(
+        id: randomHex(8),
+        jobId: job.id,
+        requestId: 'at:${due.millisecondsSinceEpoch}',
+        scheduledFor: due,
+        now: now,
+      );
+      if (run != null && (isBusy || comesSoon)) {
+        cron.endRun(
+          run.id,
+          status: CronResult.missed,
+          now: now,
+          error: isBusy
+              ? 'The run before was still going.'
+              : 'The phone was off. The next run follows in a moment.',
+        );
+        return null;
+      }
+      return run;
+    });
+    _changed(job);
+    if (run != null) unawaited(_run(job, run));
+  }
+
+  /// Whether catching up would only double the run that is about to come: a
+  /// phone that is turned on at 8:55 should not send the 9:00 report twice.
+  bool _comesSoon(CronJob job, DateTime due, DateTime now, DateTime next) {
+    final wait = next.difference(now);
+    if (wait > const Duration(minutes: 15) || now.difference(due) <= wait) {
+      return false;
+    }
+    final following = _next(job, after: next);
+    return following != null && wait * 4 <= following.difference(next);
+  }
+
+  Future<void> _run(CronJob job, CronRun run, {String? extraPrompt}) async {
+    _running[job.id] = null;
+    final result = await _launcher.launch(
+      job,
+      run,
+      extraPrompt: extraPrompt,
+      onWatch: (watch) {
+        if (!_isCurrent(job.id)) return false;
+        _running[job.id] = watch;
+        return true;
+      },
+    );
+    if (result != null) _finish(job.id, run.id, result);
+  }
+
+  /// False when the job was deleted or the service was stopped meanwhile.
+  bool _isCurrent(String jobId) => _isStarted && _running.containsKey(jobId);
+
+  /// Settles a run of the previous process.
+  void _takeUp(CronRun run) {
+    final job = find(run.jobId);
+    if (job == null) return;
+    final sessionId = run.sessionId;
+    final hasPrompt =
+        sessionId != null &&
+        _kernel.sessions.find(sessionId) != null &&
+        _kernel.prompts.findSubmission(
+              sessionId: sessionId,
+              submissionId: run.id,
+              by: Principal.system,
+            ) !=
+            null;
+    if (!hasPrompt) {
+      // It ended before the prompt was stored, so nothing has happened yet.
+      final now = _kernel.now;
+      _kernel.store.transaction(() {
+        _kernel.store.cron.endRun(
+          run.id,
+          status: CronResult.missed,
+          now: now,
+          error: 'The app was closed before the run began.',
+        );
+        if (!run.isManual && job.state == CronJobState.active) {
+          _kernel.store.cron.save(job.copyWith(nextRunAt: now));
+        }
+      });
+      return;
+    }
+    final settled = CronRunWatch.settledResult(
+      _kernel,
+      sessionId: sessionId,
+      runId: run.id,
+    );
+    _running[job.id] = null;
+    if (settled != null) {
+      _finish(job.id, run.id, settled);
+      return;
+    }
+    final watch = _running[job.id] = CronRunWatch(
+      _kernel,
+      sessionId: sessionId,
+      runId: run.id,
+    )..admitted();
+    unawaited(watch.result.then((result) => _finish(job.id, run.id, result)));
+  }
+
+  /// Records the end of a run. The job is read again: the user may have edited
+  /// it meanwhile.
+  void _finish(String jobId, String runId, CronResult result) {
+    // While closing, every turn is interrupted. The next start knows better
+    // whether the run continues.
+    if (!_isCurrent(jobId) || _isEnding) return;
+    _running.remove(jobId);
+    final job = find(jobId);
+    final cron = _kernel.store.cron;
+    final run = cron.findRun(runId);
+    if (job == null || run == null) return;
+    final now = _kernel.now;
+    final settled = settleJob(
+      job,
+      run,
+      result,
+      streak: cron.failureStreak(jobId),
+      now: now,
+    );
+    final summary = shorten(result.text.trim(), 500);
+    final saved = _kernel.store.transaction(() {
+      cron
+        ..endRun(
+          runId,
+          status: result.status,
+          now: now,
+          summary: summary.isEmpty ? null : summary,
+          error: result.error,
+        )
+        ..setFailureStreak(jobId, settled.streak);
+      return cron.save(settled.job);
+    });
+    _changed(saved);
+    _arm();
+    if (settled.pauseReason case final reason?) {
+      tellCronFailure(_kernel, saved, '$reason ${result.error ?? ''}'.trim());
+    } else if (result.status == CronResult.ok && job.deliver == null) {
+      showCronNotice(_kernel, NoticeKind.routine, saved, summary);
+    }
+  }
+
+  void _pause(CronJob job, String reason) {
+    final saved = _kernel.store.cron.save(
+      job.copyWith(
+        state: CronJobState.paused,
+        nextRunAt: null,
+        lastStatus: CronResult.failed,
+        lastError: reason,
+      ),
+    );
+    _changed(saved);
+    tellCronFailure(_kernel, saved, reason);
+  }
+
+  void _followZone() {
+    if (!rescheduleForZone(_kernel)) return;
+    _kernel.changed(Catalog.cron, agentId: _kernel.agents.defaultAgent.id);
+    _arm();
+  }
+
+  void _arm() {
+    if (_isStarted) {
+      _alarm.set(_isEnabled ? _kernel.store.cron.nextRunAt : null);
+    }
+  }
+
+  void _changed(CronJob job) =>
+      _kernel.changed(Catalog.cron, agentId: job.agentId);
+}

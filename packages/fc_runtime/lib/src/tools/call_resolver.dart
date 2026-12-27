@@ -1,0 +1,168 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show ToolCallPart;
+
+import '../api/tool.dart';
+import '../kernel/ports.dart';
+import 'discovery/batch_tool.dart';
+import 'discovery/tool_index.dart';
+import 'pipeline/arguments.dart';
+
+typedef ResolvedCall = ({ToolMatch? match, ToolMiss? miss, String message});
+
+/// Finds the tool a model means and checks its arguments.
+///
+/// [usable] lists the tools to name when the model asked for one that does not
+/// exist. Whether a tool may run is decided later, with a reason.
+ResolvedCall resolveCall(
+  ToolCallPart call, {
+  required Map<String, Tool> tools,
+  required List<ToolDescriptor> Function() usable,
+}) {
+  final tool = _find(call.name, tools);
+  if (tool == null) return _unknown(call.name, usable());
+  final decoded = decodeArguments(call.argumentsJson);
+  final arguments = decoded.arguments;
+  if (arguments == null) return _invalid(tool.name, decoded.problem!);
+  if (tool.name == 'tool_call') {
+    return _unwrap(call, tool, arguments, tools: tools, usable: usable);
+  }
+  return _check(call, tool, arguments);
+}
+
+ResolvedCall _check(ToolCallPart call, Tool tool, JsonMap arguments) {
+  final checked = checkArguments(arguments, tool.descriptor.parameters);
+  return checked.arguments == null
+      ? _invalid(tool.name, checked.problem!)
+      : (
+          match: ToolMatch(
+            call: call,
+            tool: tool,
+            arguments: checked.arguments!,
+          ),
+          miss: null,
+          message: '',
+        );
+}
+
+/// Replaces `tool_call` by what it calls, so that rules, approvals and the
+/// transcript see the real tool.
+ResolvedCall _unwrap(
+  ToolCallPart whole,
+  Tool wrapper,
+  JsonMap arguments, {
+  required Map<String, Tool> tools,
+  required List<ToolDescriptor> Function() usable,
+}) {
+  final calls = arguments['calls'] == null && arguments['name'] is String
+      // Models often leave the list out when there is one call.
+      ? [arguments]
+      : _callsIn(arguments['calls']);
+  if (calls.isEmpty) {
+    return _invalid(wrapper.name, '"calls" needs at least one entry.');
+  }
+  if (calls.length > BatchTool.maxCalls) {
+    return _invalid(
+      wrapper.name,
+      'At most ${BatchTool.maxCalls} calls at a time.',
+    );
+  }
+  final matches = <ToolMatch>[];
+  for (final call in calls) {
+    final name = call.str('name') ?? '';
+    final tool = _find(name, tools);
+    if (tool == null) return _unknown(name, usable());
+    if (tool.name == wrapper.name) {
+      return _invalid(wrapper.name, 'tool_call cannot call itself.');
+    }
+    final given = switch (call['arguments']) {
+      null => (arguments: <String, Object?>{}, problem: null),
+      final String text => decodeArguments(text),
+      final other => (
+        arguments: asJsonMap(other),
+        problem: 'The arguments must be a JSON object.',
+      ),
+    };
+    if (given.arguments == null) return _invalid(tool.name, given.problem!);
+    final checked = _check(
+      ToolCallPart(
+        id: calls.length == 1 ? whole.id : '${whole.id}-${matches.length + 1}',
+        name: tool.name,
+        argumentsJson: canonicalJson(given.arguments),
+      ),
+      tool,
+      given.arguments!,
+    );
+    final match = checked.match;
+    if (match == null) return checked;
+    matches.add(match);
+  }
+  return (
+    match: matches.length == 1
+        ? matches.single
+        : ToolMatch(
+            call: whole,
+            tool: BatchTool(wrapper.descriptor, matches),
+            arguments: arguments,
+          ),
+    miss: null,
+    message: '',
+  );
+}
+
+List<JsonMap> _callsIn(Object? value) => switch (value) {
+  final List<Object?> list => [for (final item in list) ?asJsonMap(item)],
+  final Map<Object?, Object?> one => [?asJsonMap(one)],
+  final String text => _callsIn(
+    decodeArguments('{"calls": $text}').arguments?['calls'],
+  ),
+  _ => const [],
+};
+
+/// Models misspell names in a few typical ways: another case, other
+/// separators, a namespace in front. A repair must be unambiguous.
+Tool? _find(String name, Map<String, Tool> tools) {
+  final exact = tools[name];
+  if (exact != null) return exact;
+  final wanted = _plain(
+    name.trim().replaceFirst(
+      RegExp(r'^(?:functions|tools|default_api)[.:]'),
+      '',
+    ),
+  );
+  if (wanted.isEmpty) return null;
+  final found = [
+    for (final tool in tools.values)
+      if (_plain(tool.name) == wanted) tool,
+  ];
+  return found.length == 1 ? found.single : null;
+}
+
+String _plain(String name) =>
+    name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
+
+ResolvedCall _unknown(String name, List<ToolDescriptor> usable) {
+  final shown = name.length > 80 ? '${name.substring(0, 80)}…' : name;
+  final similar = rankTools(usable, name.replaceAll('_', ' '), limit: 3);
+  final eager = [
+    for (final tool in usable)
+      if (tool.isEager) tool.name,
+  ]..sort();
+  final hasSearch = eager.contains('tool_search');
+  return (
+    match: null,
+    miss: ToolMiss.unknownTool,
+    message: [
+      'There is no tool "$shown".',
+      if (similar.isNotEmpty)
+        'Similar: ${similar.map((tool) => tool.name).join(', ')}.',
+      if (eager.isNotEmpty) 'Your tools: ${eager.join(', ')}.',
+      if (hasSearch) 'Find others with tool_search.',
+    ].join(' '),
+  );
+}
+
+ResolvedCall _invalid(String tool, String problem) => (
+  match: null,
+  miss: ToolMiss.invalidArguments,
+  message: '$tool was not run. $problem',
+);

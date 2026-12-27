@@ -1,0 +1,257 @@
+import 'dart:math';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:meta/meta.dart';
+
+import 'channel_event.dart';
+import 'service_client.dart';
+
+/// Why a channel does not work.
+///
+/// [message] is shown to the owner: an English sentence without secrets that
+/// says what is wrong and, if [needsOwner], what to do about it.
+final class ChannelProblem implements Exception {
+  /// It may work the next time: no network, the service is down or asks to
+  /// wait.
+  const ChannelProblem.passing(this.message, {this.retryAfter})
+    : needsOwner = false;
+
+  /// Trying again is useless until the owner does something: the token was
+  /// revoked, a permission is missing, another program uses the same bot.
+  const ChannelProblem.needsOwner(this.message)
+    : needsOwner = true,
+      retryAfter = null;
+
+  final String message;
+  final bool needsOwner;
+
+  /// How long the service asked to wait.
+  final Duration? retryAfter;
+
+  @override
+  String toString() => 'ChannelProblem: $message';
+}
+
+/// The bot or number a channel uses.
+@immutable
+final class ChannelAccount {
+  const ChannelAccount({required this.id, required this.name});
+
+  final String id;
+
+  /// Such as `@my_bot` or `+34 600 000 000`.
+  final String name;
+}
+
+/// How an answer can be shown while it is being written.
+enum PreviewSupport {
+  none,
+
+  /// A draft that disappears by itself. The answer is then sent as a new
+  /// message.
+  draft,
+
+  /// A message that is edited until it holds the answer.
+  message,
+}
+
+/// What a channel can do.
+@immutable
+final class ChannelTraits {
+  const ChannelTraits({
+    this.directPreview = PreviewSupport.none,
+    this.groupPreview = PreviewSupport.none,
+    this.previewInterval = const Duration(seconds: 1),
+    this.typingInterval,
+    this.hasButtons = false,
+    this.canSync = false,
+  });
+
+  final PreviewSupport directPreview;
+  final PreviewSupport groupPreview;
+
+  /// Shortest time between two updates of a preview.
+  final Duration previewInterval;
+
+  /// How often "typing…" has to be repeated to stay visible. Null when the
+  /// channel has no such sign.
+  final Duration? typingInterval;
+  final bool hasButtons;
+
+  /// Whether [ChannelAdapter.sync] works.
+  final bool canSync;
+}
+
+/// Something the owner fills in to connect a channel.
+@immutable
+final class ChannelField {
+  const ChannelField({
+    required this.key,
+    required this.label,
+    this.help = '',
+    this.isSecret = false,
+    this.isRequired = true,
+    this.example,
+  });
+
+  /// Key in the settings of the channel, or name of the secret.
+  final String key;
+  final String label;
+
+  /// Where to find it.
+  final String help;
+
+  /// Secrets go to the keychain, the rest to the configuration.
+  final bool isSecret;
+  final bool isRequired;
+  final String? example;
+}
+
+/// Everything an adapter works with.
+final class ChannelSetup {
+  ChannelSetup({
+    required this.settings,
+    required this.secrets,
+    required this.http,
+    this.clock = const SystemClock(),
+    Random? random,
+  }) : random = random ?? Random();
+
+  /// The `channels.<id>` section of the configuration.
+  final JsonMap settings;
+
+  /// By [ChannelField.key].
+  final Map<String, String> secrets;
+  final ServiceClient http;
+  final Clock clock;
+  final Random random;
+
+  /// A setting or secret as text; empty when it is missing.
+  String field(String key) => (secrets[key] ?? settings.str(key) ?? '').trim();
+}
+
+/// A kind of channel, such as Telegram.
+abstract interface class ChannelKind {
+  /// Lowercase and permanent: `telegram`.
+  String get id;
+  String get name;
+  ChannelTraits get traits;
+  List<ChannelField> get fields;
+
+  /// Asks the service whether the settings are right, without connecting.
+  /// Throws a [ChannelProblem] when they are not.
+  Future<ChannelAccount> verify(ChannelSetup setup, CancelToken cancel);
+
+  ChannelAdapter open(ChannelSetup setup);
+}
+
+/// What an adapter can ask of the core while it runs.
+abstract interface class ChannelLink {
+  /// The connection works. The waiting time after the next failure starts over
+  /// once it has worked for a while.
+  void connected(ChannelAccount account);
+
+  /// Hands over an event. When this completes, the event is either on disk or
+  /// certainly not wanted, and only then may it be acknowledged to the service.
+  /// It does not wait for the agent.
+  ///
+  /// Hand events over in their order, without waiting for the one before: parts
+  /// that belong together are stored together. An error means that the event was
+  /// not stored: do not acknowledge it, and end [ChannelAdapter.run] with it.
+  Future<void> receive(ChannelEvent event);
+
+  /// Small values that survive a restart, such as the last update seen. Null
+  /// deletes one. On disk when [remember] returns.
+  String? recall(String key);
+  void remember(String key, String? value);
+
+  /// Commands to offer in the menu of the channel.
+  List<CommandInfo> get commands;
+}
+
+@immutable
+final class ChannelButton {
+  const ChannelButton({
+    required this.label,
+    required this.value,
+    this.style = ButtonStyle.plain,
+  });
+
+  final String label;
+
+  /// Comes back in `ButtonPressed.value`. At most 60 ASCII characters.
+  final String value;
+  final ButtonStyle style;
+}
+
+enum ButtonStyle { plain, positive, destructive }
+
+/// The connection to one account of a service.
+///
+/// An adapter translates and nothing else. It does not decide who may write to
+/// the agent, does not keep messages, and does not try again by itself: the core
+/// does that the same way for every channel. All its methods may be called at the
+/// same time, and the sending ones also work while [run] is not running.
+abstract interface class ChannelAdapter {
+  /// Connects, then receives until the connection is lost or [cancel] fires.
+  ///
+  /// Completes when [cancel] fired and nothing is left behind: no socket, no
+  /// request, no timer. Otherwise ends with a [ChannelProblem]. Calling it again
+  /// connects anew and continues where it left off, if the service allows it.
+  Future<void> run(ChannelLink link, CancelToken cancel);
+
+  /// Fetches what is waiting and returns without keeping a connection, for the
+  /// few seconds the system grants an app in the background. Only when
+  /// [ChannelTraits.canSync].
+  Future<void> sync(ChannelLink link, CancelToken cancel);
+
+  /// Sends [message], converted from Markdown and split as the service needs.
+  ///
+  /// Does not throw. When some parts of a long text went out and a later one
+  /// failed, the outcome is [SendUncertain]: sending all of it again would
+  /// repeat the first parts. [preview] is a message made by [showPreview], which
+  /// becomes the first part.
+  Future<SendOutcome> send(
+    OutgoingMessage message, {
+    String? preview,
+    required CancelToken cancel,
+  });
+
+  /// Shows [text], the answer so far, and returns what identifies the preview.
+  /// [current] is the result of the previous call. Throws a [ChannelProblem]
+  /// when it does not work, and the core then goes on without a preview.
+  Future<String?> showPreview(
+    DeliveryTarget target,
+    String text, {
+    String? current,
+    required CancelToken cancel,
+  });
+
+  /// Removes a preview that will not become an answer.
+  Future<void> dropPreview(
+    DeliveryTarget target,
+    String preview, {
+    required CancelToken cancel,
+  });
+
+  /// Shows "typing…" for a moment.
+  Future<void> showTyping(DeliveryTarget target, {required CancelToken cancel});
+
+  /// Asks something with buttons below and returns the id of the message. Only
+  /// when [ChannelTraits.hasButtons].
+  Future<String> ask(
+    DeliveryTarget target,
+    String text,
+    List<ChannelButton> buttons, {
+    required CancelToken cancel,
+  });
+
+  /// Replaces a question by its outcome, without buttons.
+  Future<void> closeQuestion(
+    DeliveryTarget target,
+    String messageId,
+    String text, {
+    required CancelToken cancel,
+  });
+}

@@ -1,0 +1,168 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:meta/meta.dart';
+
+enum ChatKind { direct, group }
+
+/// A conversation on a channel.
+@immutable
+final class ChatRef {
+  const ChatRef({
+    required this.id,
+    required this.kind,
+    this.threadId,
+    this.title,
+  });
+
+  /// What the channel needs to send something there. Opaque to everybody else.
+  final String id;
+  final ChatKind kind;
+
+  /// Topic or thread, when it is a conversation of its own.
+  final String? threadId;
+  final String? title;
+}
+
+/// Somebody on a channel.
+@immutable
+final class SenderRef {
+  const SenderRef({
+    required this.id,
+    this.name,
+    this.handle,
+    this.aliases = const {},
+    this.isBot = false,
+  });
+
+  /// Never changes, unlike a name or a handle. The owner's rules refer to it.
+  final String id;
+  final String? name;
+  final String? handle;
+
+  /// Other ids of the same person, such as the two addresses WhatsApp uses.
+  final Set<String> aliases;
+  final bool isBot;
+}
+
+/// A file that came with a message and has not been downloaded.
+@immutable
+final class IncomingFile {
+  const IncomingFile({
+    required this.name,
+    required this.mimeType,
+    required this.open,
+    this.bytes,
+    this.isVoiceNote = false,
+  });
+
+  final String name;
+  final String mimeType;
+
+  /// Size as the channel reports it.
+  final int? bytes;
+  final bool isVoiceNote;
+
+  /// Downloads the content. Called only once the sender was accepted, because
+  /// it costs the owner's data.
+  final Stream<List<int>> Function(CancelToken cancel) open;
+}
+
+/// The message somebody replies to.
+@immutable
+final class QuotedMessage {
+  const QuotedMessage({
+    required this.id,
+    this.text = '',
+    this.authorName,
+    this.isOurs = false,
+  });
+
+  final String id;
+  final String text;
+  final String? authorName;
+
+  /// Whether the agent wrote it.
+  final bool isOurs;
+}
+
+/// Something that arrived on a channel.
+///
+/// Strangers can write to a bot, so nothing in here is trusted. Adapters report
+/// every event they understand and leave it to the core to decide what may
+/// reach the agent.
+@immutable
+sealed class ChannelEvent {
+  const ChannelEvent({
+    required this.id,
+    required this.chat,
+    required this.sender,
+    required this.at,
+  });
+
+  /// Unique within the channel account and the same when the service repeats the
+  /// event.
+  final String id;
+  final ChatRef chat;
+  final SenderRef sender;
+
+  /// When it happened, according to the service.
+  final DateTime at;
+}
+
+final class MessageReceived extends ChannelEvent {
+  const MessageReceived({
+    required super.id,
+    required super.chat,
+    required super.sender,
+    required super.at,
+    this.messageId,
+    this.text = '',
+    this.files = const [],
+    this.quoted,
+    this.isForUs = true,
+    this.albumId,
+  });
+
+  /// To reply to it, when that differs from [id].
+  final String? messageId;
+
+  /// Plain text or Markdown, without the mention of the bot that made
+  /// [isForUs] true. A command starts with a slash, also when the channel has a
+  /// form of its own for them.
+  final String text;
+  final List<IncomingFile> files;
+  final QuotedMessage? quoted;
+
+  /// Whether the message addresses the bot: a direct chat, a mention, a reply to
+  /// one of its messages, or a command.
+  final bool isForUs;
+
+  /// Messages with the same id belong together, such as several photos sent at
+  /// once.
+  final String? albumId;
+}
+
+/// The user tapped a button of an earlier question.
+final class ButtonPressed extends ChannelEvent {
+  const ButtonPressed({
+    required super.id,
+    required super.chat,
+    required super.sender,
+    required super.at,
+    required this.value,
+    this.messageId,
+  });
+
+  /// `ChannelButton.value` of the button. Can be forged on some channels.
+  final String value;
+  final String? messageId;
+}
+
+/// The user stopped the answer in progress with a control of the channel.
+final class StopRequested extends ChannelEvent {
+  const StopRequested({
+    required super.id,
+    required super.chat,
+    required super.sender,
+    required super.at,
+  });
+}

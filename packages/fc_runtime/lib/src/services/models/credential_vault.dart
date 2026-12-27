@@ -1,0 +1,203 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
+
+import '../../kernel/kernel.dart';
+
+final Logger _log = Logger('fc.credentials');
+
+/// What may be known about a stored credential without opening the keychain.
+@immutable
+final class CredentialHint {
+  const CredentialHint({
+    required this.id,
+    required this.host,
+    required this.label,
+  });
+
+  final String id;
+  final String host;
+  final String label;
+}
+
+/// Credentials of model providers in the keychain, one entry per provider that
+/// holds all of its accounts.
+///
+/// Hints about them are kept in `state.db`, because the keychain answers only
+/// asynchronously and may ask the user. They are corrected whenever the
+/// keychain is read.
+final class CredentialVault {
+  CredentialVault(this._kernel);
+
+  final Kernel _kernel;
+  final Map<String, Mutex> _locks = {};
+
+  static String _secretName(String providerId) => 'provider.$providerId';
+  static String _hintName(String providerId) => 'credentials.$providerId';
+
+  List<CredentialHint> hints(String providerId) {
+    final text = _kernel.store.meta.read(_hintName(providerId));
+    return [
+      for (final json
+          in tryDecodeJsonObject(text)?.objects('accounts') ??
+              const <JsonMap>[])
+        CredentialHint(
+          id: json.str('id') ?? '',
+          host: json.str('host') ?? '',
+          label: json.str('label') ?? '',
+        ),
+    ];
+  }
+
+  /// Everything stored for [providerId], whatever its host.
+  Future<List<Credential>> read(String providerId) =>
+      _locked(providerId, () => _read(providerId));
+
+  /// Adds or replaces a credential. A key that is already there keeps its
+  /// place. [first] puts it before the others.
+  ///
+  /// When the keychain cannot be read, the error goes to the caller and nothing
+  /// is written: the entry may hold accounts that would be lost.
+  Future<Credential> save(
+    Credential credential, {
+    bool first = false,
+  }) => _locked(credential.providerId, () async {
+    final all = await _read(credential.providerId);
+    final index = all.indexWhere(
+      (other) =>
+          other.id == credential.id ||
+          other.host == credential.host && other.secret == credential.secret,
+    );
+    final saved = index < 0 ? credential : _withId(credential, all[index].id);
+    if (index >= 0) all.removeAt(index);
+    all.insert(first ? 0 : (index < 0 ? all.length : index), saved);
+    await _write(credential.providerId, all);
+    return saved;
+  });
+
+  Future<void> remove(String providerId, String credentialId) =>
+      _locked(providerId, () async {
+        final all = await _read(providerId);
+        final left = [
+          for (final credential in all)
+            if (credential.id != credentialId) credential,
+        ];
+        if (left.length != all.length) await _write(providerId, left);
+      });
+
+  Future<void> removeAll(String providerId) => _locked(providerId, () async {
+    await _kernel.host.secrets.delete(_secretName(providerId));
+    _kernel.store.meta.write(_hintName(providerId), null);
+  });
+
+  Future<T> _locked<T>(String providerId, Future<T> Function() body) =>
+      _locks.putIfAbsent(providerId, Mutex.new).run(body);
+
+  Future<List<Credential>> _read(String providerId) async {
+    final text = await _kernel.host.secrets.read(_secretName(providerId));
+    final json = tryDecodeJsonObject(text);
+    if (text != null && json == null) {
+      _log.severe('The stored credentials of $providerId are damaged.');
+    }
+    final credentials = [
+      for (final item in json?.objects('credentials') ?? const <JsonMap>[])
+        ?_decode(item, providerId),
+    ];
+    _saveHints(providerId, credentials);
+    return credentials;
+  }
+
+  Future<void> _write(String providerId, List<Credential> credentials) async {
+    if (credentials.isEmpty) {
+      await _kernel.host.secrets.delete(_secretName(providerId));
+    } else {
+      await _kernel.host.secrets.write(
+        _secretName(providerId),
+        jsonEncode({
+          'credentials': [for (final item in credentials) _encode(item)],
+        }),
+      );
+    }
+    _saveHints(providerId, credentials);
+  }
+
+  void _saveHints(String providerId, List<Credential> credentials) {
+    final text = credentials.isEmpty
+        ? null
+        : jsonEncode({
+            'accounts': [
+              for (final credential in credentials)
+                {
+                  'id': credential.id,
+                  'host': credential.host,
+                  'label': labelOf(credential),
+                },
+            ],
+          });
+    final meta = _kernel.store.meta;
+    if (meta.read(_hintName(providerId)) != text) {
+      meta.write(_hintName(providerId), text);
+    }
+  }
+
+  /// Name of the account, or the key with its middle hidden.
+  static String labelOf(Credential credential) {
+    if (credential.label case final label? when label.isNotEmpty) return label;
+    if (credential.kind == CredentialKind.oauth) return 'Signed in';
+    // Of AWS keys only the first part, which is an identifier and no secret.
+    final key = credential.secret.split(':').first;
+    if (key.length < 16) return '••••';
+    final prefix = RegExp('^[A-Za-z]{2,4}-').stringMatch(key) ?? '';
+    return '$prefix…${key.substring(key.length - 4)}';
+  }
+
+  static Credential _withId(Credential credential, String id) => Credential(
+    id: id,
+    providerId: credential.providerId,
+    host: credential.host,
+    kind: credential.kind,
+    secret: credential.secret,
+    refreshToken: credential.refreshToken,
+    expiresAt: credential.expiresAt,
+    accountId: credential.accountId,
+    label: credential.label,
+  );
+
+  static JsonMap _encode(Credential credential) => withoutNulls({
+    'id': credential.id,
+    'host': credential.host,
+    'kind': credential.kind.name,
+    'secret': credential.secret,
+    'refresh_token': credential.refreshToken,
+    'expires_at': credential.expiresAt?.epochSeconds,
+    'account_id': credential.accountId,
+    'label': credential.label,
+  });
+
+  static Credential? _decode(JsonMap json, String providerId) {
+    final id = json.text('id');
+    final host = json.text('host');
+    final secret = json.text('secret');
+    final kind = CredentialKind.values.asNameMap()[json.str('kind')];
+    if (id == null || host == null || secret == null || kind == null) {
+      return null;
+    }
+    return Credential(
+      id: id,
+      providerId: providerId,
+      host: host,
+      kind: kind,
+      secret: secret,
+      refreshToken: json.str('refresh_token'),
+      expiresAt: switch (json.number('expires_at')) {
+        final at? => dateTimeFromEpochSeconds(at),
+        null => null,
+      },
+      accountId: json.str('account_id'),
+      label: json.str('label'),
+    );
+  }
+}

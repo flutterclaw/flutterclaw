@@ -1,0 +1,143 @@
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+
+/// Versions without sessions, newest first: every request carries its version.
+const List<String> modernVersions = ['2026-07-28'];
+
+/// Versions that begin with an `initialize` handshake, newest first.
+const List<String> handshakeVersions = [
+  '2025-11-25', '2025-06-18', '2025-03-26', //
+];
+
+const int unsupportedVersionCode = -32022;
+
+/// A failure while talking to a server, with a sentence for the model and the
+/// user.
+sealed class McpException implements Exception {
+  const McpException(this.message, {this.wasExecuted = true});
+
+  final String message;
+
+  /// False when the server cannot have done anything.
+  final bool wasExecuted;
+
+  @override
+  String toString() => 'McpException: $message';
+}
+
+/// The server answered a request with a JSON-RPC error. The connection is fine.
+final class McpServerError extends McpException {
+  McpServerError(this.code, String message, {this.data = const {}})
+    : super(
+        'The server refused the request: $message ($code)',
+        wasExecuted: !const {-32700, -32600, -32601, -32602}.contains(code),
+      );
+
+  final int code;
+  final JsonMap data;
+
+  /// Protocol versions the server named when it refused ours.
+  List<String> get supportedVersions => data.strings('supported');
+}
+
+/// The server wants a valid token.
+final class McpLoginRequired extends McpException {
+  const McpLoginRequired()
+    : super(
+        'The server wants a login. The user can add an access token for it in '
+        'the settings.',
+        wasExecuted: false,
+      );
+}
+
+/// The server does not speak the protocol, or broke off.
+final class McpTransportError extends McpException {
+  const McpTransportError(super.message, {this.status, super.wasExecuted});
+
+  /// The HTTP status that caused it.
+  final int? status;
+}
+
+/// The server no longer knows the session. The request was not handled.
+final class McpSessionExpired extends McpException {
+  const McpSessionExpired()
+    : super('The session has expired.', wasExecuted: false);
+}
+
+/// What was agreed on with a server.
+sealed class McpEra {
+  const McpEra(this.version);
+
+  final String version;
+}
+
+final class ModernEra extends McpEra {
+  const ModernEra(super.version);
+}
+
+final class HandshakeEra extends McpEra {
+  const HandshakeEra(super.version, {this.sessionId});
+
+  /// Null when the server keeps no sessions.
+  final String? sessionId;
+}
+
+/// Makes [value] fit into an HTTP header, encoding what would not survive.
+String encodeHeaderValue(String value) {
+  final isPlain =
+      RegExp(r'^[\x20-\x7e]*$').hasMatch(value) &&
+      value == value.trim() &&
+      !(value.startsWith('=?base64?') && value.endsWith('?='));
+  return isPlain ? value : '=?base64?${base64.encode(utf8.encode(value))}?=';
+}
+
+/// The arguments a tool wants repeated in headers: path of property names to
+/// the name behind `Mcp-Param-`. Null when the annotations are invalid, in
+/// which case the tool must not be used.
+Map<List<String>, String>? headerParameters(JsonMap schema) {
+  final found = <List<String>, String>{};
+  final names = <String>{};
+  bool visit(JsonMap node, List<String> path, int depth) {
+    if (depth > 16) return true;
+    for (final MapEntry(:key, :value)
+        in (node.object('properties') ?? const <String, Object?>{}).entries) {
+      final property = asJsonMap(value);
+      if (property == null) continue;
+      final here = [...path, key];
+      final header = property['x-mcp-header'];
+      if (header != null) {
+        if (header is! String ||
+            !_token.hasMatch(header) ||
+            !const {
+              'string', 'integer', 'boolean', //
+            }.contains(property['type']) ||
+            !names.add(header.toLowerCase())) {
+          return false;
+        }
+        found[here] = header;
+      }
+      if (!visit(property, here, depth + 1)) return false;
+    }
+    return true;
+  }
+
+  return visit(schema, const [], 0) ? found : null;
+}
+
+final RegExp _token = RegExp(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$");
+
+/// The `Mcp-Param-` headers for a call with [arguments].
+Map<String, String> parameterHeaders(JsonMap schema, JsonMap arguments) {
+  final headers = <String, String>{};
+  (headerParameters(schema) ?? const {}).forEach((path, name) {
+    Object? value = arguments;
+    for (final key in path) {
+      value = asJsonMap(value)?[key];
+    }
+    if (value is String || value is int || value is bool) {
+      headers['Mcp-Param-$name'] = encodeHeaderValue('$value');
+    }
+  });
+  return headers;
+}

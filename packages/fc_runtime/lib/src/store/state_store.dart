@@ -4,6 +4,7 @@ import 'ledger_store.dart';
 import 'message_store.dart';
 import 'session_store.dart';
 import 'state_db.dart';
+import 'subagent_store.dart';
 
 /// Everything the runtime keeps in `state.db`, one object per concern.
 ///
@@ -15,6 +16,7 @@ final class StateStore {
       messages = MessageStore(_db, codec),
       admissions = AdmissionStore(_db, codec),
       receipts = ReceiptStore(_db),
+      subagents = SubagentStore(_db),
       deliveries = DeliveryStore(_db, codec),
       cron = CronStore(_db),
       rules = RuleStore(_db),
@@ -36,6 +38,7 @@ final class StateStore {
   final MessageStore messages;
   final AdmissionStore admissions;
   final ReceiptStore receipts;
+  final SubagentStore subagents;
   final DeliveryStore deliveries;
   final CronStore cron;
   final RuleStore rules;

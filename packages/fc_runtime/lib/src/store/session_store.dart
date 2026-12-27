@@ -17,6 +17,8 @@ final class SessionFrame {
     required this.options,
     this.system,
     this.toolNames,
+    this.agentDigest,
+    this.memoryDigest,
     this.todos = const [],
     this.queueHeld = false,
   });
@@ -29,6 +31,12 @@ final class SessionFrame {
 
   /// Names of the tools offered from the start, in order.
   final List<String>? toolNames;
+
+  /// Digest of what the user had set for the agent when the prompt was frozen.
+  final String? agentDigest;
+
+  /// Digest of the memory the model of this session was last told about.
+  final String? memoryDigest;
   final List<TodoItem> todos;
   final bool queueHeld;
 }
@@ -124,6 +132,19 @@ INSERT INTO sessions (
     }),
   );
 
+  /// Whether this request created session [id].
+  bool wasCreatedBy(
+    String id, {
+    required String principalId,
+    required String requestId,
+  }) =>
+      _db.selectOne(
+        'SELECT 1 FROM sessions WHERE id = ? AND created_by = ? '
+        'AND create_request_id = ?',
+        [id, principalId, requestId],
+      ) !=
+      null;
+
   SessionRecord? find(String id) {
     final row = _db.selectOne('SELECT * FROM sessions WHERE id = ?', [id]);
     return row == null ? null : _codec.sessionFromRow(row);
@@ -162,14 +183,18 @@ INSERT INTO sessions (
   }
 
   /// Sets columns and, unless [bump] is false, increases the revision.
+  /// [rewritesHistory] starts a new generation, which makes older controls
+  /// stale.
   SessionRecord update(
     String id,
     Map<String, Object?> columns, {
     bool bump = true,
+    bool rewritesHistory = false,
   }) {
     final sets = [
       for (final column in columns.keys) '$column = ?',
       if (bump) 'runtime_revision = runtime_revision + 1',
+      if (rewritesHistory) 'runtime_generation = runtime_generation + 1',
     ];
     if (sets.isNotEmpty) {
       _db.run('UPDATE sessions SET ${sets.join(', ')} WHERE id = ?', [
@@ -180,10 +205,15 @@ INSERT INTO sessions (
     return require(id);
   }
 
+  /// Changes the working directory of file tools.
+  SessionRecord setWorkspace(String id, String path) =>
+      update(id, {'cwd': _codec.encodePath(path)});
+
   SessionFrame frame(String id) {
     final row = _db.selectOne(
       '''
-SELECT s.options, s.tool_names, s.todos, s.queue_held, p.stable, p.context
+SELECT s.options, s.tool_names, s.agent_digest, s.memory_digest, s.todos,
+  s.queue_held, p.stable, p.context
 FROM sessions s LEFT JOIN system_prompts p ON p.hash = s.system_prompt_hash
 WHERE s.id = ?''',
       [id],
@@ -197,6 +227,8 @@ WHERE s.id = ?''',
           ? null
           : SystemPrompt(stable: stable, context: row.str('context')),
       toolNames: names == null ? null : stringsFromJson(names),
+      agentDigest: row.strOrNull('agent_digest'),
+      memoryDigest: row.strOrNull('memory_digest'),
       todos: _todosFrom(row.strOrNull('todos')),
       queueHeld: row.flag('queue_held'),
     );
@@ -208,6 +240,8 @@ WHERE s.id = ?''',
     required SystemPrompt system,
     required List<String> toolNames,
     required String hash,
+    String? agentDigest,
+    String? memoryDigest,
   }) => _db.transaction(() {
     _db
       ..run(
@@ -216,17 +250,23 @@ WHERE s.id = ?''',
         [hash, system.stable, system.context],
       )
       ..run(
-        'UPDATE sessions SET system_prompt_hash = ?, tool_names = ? '
-        'WHERE id = ?',
-        [hash, jsonEncode(toolNames), id],
+        'UPDATE sessions SET system_prompt_hash = ?, tool_names = ?, '
+        'agent_digest = ?, memory_digest = ? WHERE id = ?',
+        [hash, jsonEncode(toolNames), agentDigest, memoryDigest, id],
       );
   });
 
-  /// Makes the next turn build the system prompt and tool list again.
+  /// Makes the next model call build the system prompt and tool list again.
   void unfreeze(String id) => _db.run(
-    'UPDATE sessions SET system_prompt_hash = NULL, tool_names = NULL '
-    'WHERE id = ?',
+    'UPDATE sessions SET system_prompt_hash = NULL, tool_names = NULL, '
+    'agent_digest = NULL, memory_digest = NULL WHERE id = ?',
     [id],
+  );
+
+  /// Remembers which memory the model of a session knows by now.
+  void setMemoryDigest(String id, String digest) => _db.run(
+    'UPDATE sessions SET memory_digest = ? WHERE id = ?',
+    [digest, id],
   );
 
   void saveTodos(String id, List<TodoItem> todos) =>
@@ -463,12 +503,13 @@ FROM sessions WHERE id = ?''',
       '''
 INSERT INTO sessions (
   id, profile_name, source, title, title_source, model, reasoning_effort,
-  options, system_prompt_hash, tool_names, cwd, project_id,
-  parent_session_id, root_session_id, started_at, last_activity_at,
-  created_by, create_request_id, create_digest
+  options, system_prompt_hash, tool_names, agent_digest, memory_digest, cwd,
+  project_id, parent_session_id, root_session_id, started_at,
+  last_activity_at, created_by, create_request_id, create_digest
 )
 SELECT ?, profile_name, source, ?, 'user', model, reasoning_effort, options,
-  system_prompt_hash, tool_names, cwd, project_id, id,
+  system_prompt_hash, tool_names, agent_digest, memory_digest, cwd,
+  project_id, id,
   COALESCE(root_session_id, id), ?, ?, 'system', 'branch:' || ?, ''
 FROM sessions WHERE id = ?''',
       [

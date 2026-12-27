@@ -1,0 +1,141 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
+import '../net/safe_http.dart';
+import '../schema.dart';
+import '../text_window.dart';
+import '../tool_failure.dart';
+import 'search_backends.dart';
+
+/// Names under which the keys of search services are kept in the keychain.
+abstract final class WebSecrets {
+  static const String brave = 'web_brave';
+  static const String tavily = 'web_tavily';
+}
+
+/// `web_search`.
+final class WebSearchTool extends Tool {
+  WebSearchTool(this._kernel, this._http, {this.backend});
+
+  final Kernel _kernel;
+  final SafeHttp _http;
+
+  /// Used instead of the one from the settings.
+  final SearchBackend? backend;
+
+  @override
+  final ToolDescriptor descriptor = ToolDescriptor(
+    name: 'web_search',
+    description:
+        'Search the web. Returns titles, addresses and short excerpts; read '
+        'pages with web_extract. Operators such as site:example.com, -word or '
+        '"exact words" usually work.',
+    parameters: schema(
+      {
+        'query': text('What to search for.'),
+        'limit': integer('Most results.', min: 1, max: 20, fallback: 5),
+      },
+      required: ['query'],
+    ),
+    toolset: 'web',
+    isEager: true,
+    isParallelSafe: true,
+    hasUntrustedOutput: true,
+    timeout: const Duration(seconds: 60),
+  );
+
+  @override
+  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
+    action: arguments.str('query') ?? '',
+    explanation: 'Searches the web.',
+  );
+
+  @override
+  Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    final query = arguments.requireStr('query').trim();
+    if (query.isEmpty) throw const ToolFailure('The query is empty.');
+    if (query.length > 1000) throw const ToolFailure('The query is too long.');
+    final limit = (arguments.integer('limit') ?? 5).clamp(1, 20);
+    final backend = this.backend ?? await _configuredBackend();
+    final hits = [
+      for (final hit in await backend.search(
+        query,
+        limit: limit,
+        http: _http,
+        cancel: context.cancel,
+      ))
+        if (hit.url.startsWith('http')) hit,
+    ].take(limit).toList();
+    if (hits.isEmpty) {
+      return ToolResult(
+        text: 'No results for "$query" from ${backend.name}.',
+        summary: 'No results',
+      );
+    }
+    return ToolResult(
+      text: [
+        for (final (index, hit) in hits.indexed)
+          '${index + 1}. ${oneLine(hit.title, 200)}\n   ${hit.url}'
+              '${hit.snippet.isEmpty ? '' : '\n   ${oneLine(hit.snippet, 500)}'}',
+      ].join('\n\n'),
+      summary: '${hits.length} results from ${backend.name}',
+      data: {
+        'results': [
+          for (final hit in hits)
+            {'title': hit.title, 'url': hit.url, 'snippet': hit.snippet},
+        ],
+      },
+    );
+  }
+
+  Future<SearchBackend> _configuredBackend() async {
+    final secrets = _kernel.host.secrets;
+    Future<String?> key(String name) async {
+      final value = (await secrets.read(name))?.trim() ?? '';
+      return value.isEmpty ? null : value;
+    }
+
+    final server = Uri.tryParse(_kernel.setting('web.searxng_url', '').trim());
+    final hasServer =
+        server != null &&
+        server.host.isNotEmpty &&
+        (server.isScheme('http') || server.isScheme('https'));
+    final wanted = _kernel
+        .setting('web.search_backend', 'auto')
+        .trim()
+        .toLowerCase();
+    ToolFailure missing(String what) => ToolFailure(
+      'The chosen search service needs $what. The user can enter it in the web '
+      'search settings.',
+    );
+    switch (wanted) {
+      case 'brave' || 'brave-free':
+        final brave = await key(WebSecrets.brave);
+        return brave == null ? throw missing('a key') : BraveSearch(brave);
+      case 'tavily':
+        final tavily = await key(WebSecrets.tavily);
+        return tavily == null ? throw missing('a key') : TavilySearch(tavily);
+      case 'searxng':
+        return hasServer
+            ? SearxngSearch(server)
+            : throw missing('the address of the server');
+      case 'duckduckgo' || 'ddgs':
+        return DuckDuckGoSearch();
+      case 'auto' || '':
+        if (hasServer) return SearxngSearch(server);
+        if (await key(WebSecrets.brave) case final brave?) {
+          return BraveSearch(brave);
+        }
+        if (await key(WebSecrets.tavily) case final tavily?) {
+          return TavilySearch(tavily);
+        }
+        return DuckDuckGoSearch();
+      default:
+        throw ToolFailure(
+          'The search service "$wanted" in the settings is not known. Use '
+          'auto, brave, tavily, searxng or duckduckgo.',
+        );
+    }
+  }
+}

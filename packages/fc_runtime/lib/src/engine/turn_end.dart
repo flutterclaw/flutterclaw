@@ -1,0 +1,285 @@
+import 'package:fc_llm/fc_llm.dart';
+import 'package:logging/logging.dart';
+
+import '../api/channel.dart';
+import '../api/event.dart';
+import '../api/principal.dart';
+import '../api/prompt.dart';
+import '../kernel/kernel.dart';
+import '../store/message_store.dart';
+import 'model_step.dart';
+import 'parts.dart';
+import 'texts.dart';
+import 'turn.dart';
+
+final Logger _log = Logger('fc.engine.turn');
+
+/// Why a turn stopped, for the results of the tools that were cut short.
+String describeStop(StopReason reason) => switch (reason) {
+  StopReason.user => 'The user stopped it.',
+  StopReason.newMessage => 'The user sent a new message.',
+  StopReason.shutdown => 'The app was closed.',
+  StopReason.thermal => 'The phone was too hot.',
+  StopReason.sessionDeleted => 'The conversation was deleted.',
+};
+
+/// The row that tells the user why a turn has no answer, with what the app needs
+/// for its "Continue" action. The model never reads it.
+MessageDraft failureNote(
+  Kernel kernel, {
+  required String failure,
+  required String text,
+  required String turnId,
+  LlmException? error,
+}) => MessageDraft(
+  role: 'assistant',
+  at: kernel.now,
+  text: text,
+  displayKind: DisplayKind.failedTurn,
+  displayData: {
+    'failure': failure,
+    'can_continue': true,
+    'provider': ?error?.provider,
+    'model': ?error?.model,
+    'status': ?error?.status,
+    'code': ?error?.code,
+  },
+  turnId: turnId,
+);
+
+/// Makes a partial answer visible. Returns its row, or null when there was none.
+int? storePartial(
+  Kernel kernel, {
+  required String sessionId,
+  required String turnId,
+  required String shown,
+  required String partial,
+  required String reasoning,
+  required int? fragmentId,
+  required String fragmentText,
+  required String finish,
+  ModelRef? model,
+}) {
+  final messages = kernel.store.messages;
+  final text = shown + partial;
+  if (text.trim().isEmpty) return null;
+  if (partial.trim().isEmpty && fragmentId != null) {
+    messages.reveal(
+      fragmentId,
+      text: shown,
+      apiText: fragmentText,
+      finish: finish,
+    );
+    return fragmentId;
+  }
+  return messages.append(
+    sessionId,
+    MessageDraft(
+      role: 'assistant',
+      at: kernel.now,
+      text: text,
+      apiText: shown.isEmpty ? null : partial,
+      reasoning: reasoning.isEmpty ? null : reasoning,
+      finish: finish,
+      model: model,
+      turnId: turnId,
+    ),
+  );
+}
+
+/// Ends a turn: stores how, and then tells everybody.
+final class TurnEnd {
+  TurnEnd(this._turn);
+
+  static const String _apology =
+      'Something went wrong and I could not answer. Please try again in a '
+      'moment.';
+
+  final Turn _turn;
+
+  Kernel get _kernel => _turn.kernel;
+
+  /// The reply, the end of the prompt and the message to the channel are stored
+  /// together, so none of them can exist without the others.
+  void completed(StepFinal step) {
+    // In case the reply cannot be stored: the end then still carries it.
+    final turn = _turn
+      ..partialText = step.text
+      ..partialReasoning = step.reasoning;
+    final whole = turn.shown + step.text;
+    final isSilent = whole.trim() == silentReply;
+    final answer = step.answer;
+    final reasoning = turn.shownReasoning + step.reasoning;
+    final ownMedia =
+        answer?.message.parts.whereType<MediaPart>().toList() ?? const [];
+    final media = [...ownMedia, ...turn.deliverables];
+    late final int replyId;
+    _kernel.store.transaction(() {
+      replyId =
+          step.storedRowId ??
+          turn.append(
+            MessageDraft(
+              role: 'assistant',
+              at: _kernel.now,
+              text: whole,
+              apiText: turn.shown.isEmpty ? null : step.text,
+              media: ownMedia,
+              reasoning: reasoning.isEmpty ? null : reasoning,
+              replay: answer?.message.replay,
+              finish: answer?.finish.name,
+              model: answer?.model,
+              usage: answer?.usage,
+              displayKind: isSilent ? DisplayKind.hidden : null,
+              turnId: turn.turnId,
+            ),
+          );
+      if (answer != null) turn.book(answer);
+      _returnNotes();
+      _settle(AdmissionOutcome.completed);
+      if (!isSilent) _deliver(whole, media);
+    });
+    turn.isOver = true;
+    if (answer != null) turn.announceUsage(answer, isStored: true);
+    turn.complete(
+      TurnStatus.complete,
+      text: isSilent ? '' : whole,
+      reasoning: reasoning,
+      media: isSilent ? const [] : media,
+      replyMessageId: replyId,
+      isSilent: isSilent,
+    );
+    _finish();
+  }
+
+  /// After Stop, or because the process is about to end.
+  void interrupted() {
+    final turn = _turn;
+    final reason = turn.stopReason ?? StopReason.shutdown;
+    int? replyId;
+    _tryStore(() {
+      replyId = _storePartial('interrupted');
+      turn.storeNotes();
+      if (reason == StopReason.shutdown || reason == StopReason.thermal) {
+        turn.append(
+          failureNote(
+            _kernel,
+            failure: 'interrupted',
+            text: describeStop(reason),
+            turnId: turn.turnId,
+          ),
+        );
+      }
+      _settle(AdmissionOutcome.interrupted);
+    });
+    turn.complete(
+      TurnStatus.interrupted,
+      text: turn.shown + turn.partialText,
+      reasoning: turn.shownReasoning + turn.partialReasoning,
+      replyMessageId: replyId,
+    );
+    _finish();
+  }
+
+  void failed(LlmException error) {
+    final turn = _turn;
+    int? replyId;
+    _tryStore(() {
+      replyId = _storePartial('error');
+      turn
+        ..storeNotes()
+        ..append(
+          failureNote(
+            _kernel,
+            failure: error.failure.name,
+            text: error.message,
+            turnId: turn.turnId,
+            error: error,
+          ),
+        );
+      _settle(AdmissionOutcome.failed);
+      // A person who wrote on a channel would otherwise wait for ever. The
+      // reason is only for the owner, who finds it in the app.
+      if (turn.by.surface == Surface.directMessage && !turn.prompt.isHidden) {
+        _deliver(_apology, const []);
+      }
+    });
+    turn.complete(
+      TurnStatus.error,
+      text: turn.shown + turn.partialText,
+      reasoning: turn.shownReasoning + turn.partialReasoning,
+      replyMessageId: replyId,
+      failure: error,
+    );
+    _finish();
+  }
+
+  /// A full disk must not keep the clients waiting for the end of the turn. The
+  /// scheduler settles the prompt later.
+  void _tryStore(void Function() body) {
+    _turn.isOver = true;
+    try {
+      _kernel.store.transaction(body);
+    } on Object catch (error, stack) {
+      _log.severe('The end of a turn could not be stored', error, stack);
+    }
+  }
+
+  int? _storePartial(String finish) => storePartial(
+    _kernel,
+    sessionId: _turn.sessionId,
+    turnId: _turn.turnId,
+    shown: _turn.shown,
+    partial: _turn.partialText,
+    reasoning: _turn.shownReasoning + _turn.partialReasoning,
+    fragmentId: _turn.fragmentId,
+    fragmentText: _turn.fragmentText,
+    finish: finish,
+    model: _turn.lastModel,
+  );
+
+  void _settle(AdmissionOutcome outcome) => _kernel.store.admissions.settle(
+    _turn.admissionId,
+    outcome,
+    now: _kernel.now,
+  );
+
+  void _deliver(String text, List<MediaPart> media) {
+    final target = _turn.prompt.deliver;
+    if (target == null || (text.trim().isEmpty && media.isEmpty)) return;
+    _kernel.deliveries.enqueueNow(
+      OutgoingMessage(target: target, text: text, media: media),
+      sessionId: _turn.sessionId,
+      admissionId: _turn.admissionId,
+    );
+  }
+
+  /// Notes that came too late to be read become the next prompts.
+  void _returnNotes() {
+    final admissions = _kernel.store.admissions;
+    for (final (index, note)
+        in admissions.takeNotes(_turn.admissionId).indexed) {
+      admissions.admit(
+        PromptSubmission(
+          sessionId: _turn.sessionId,
+          submissionId: 'steer:${_turn.turnId}:$index',
+          text: note.text,
+          authorName: note.by.id == _turn.by.id
+              ? _turn.prompt.authorName
+              : null,
+          deliver: _turn.prompt.deliver,
+        ),
+        id: _kernel.randomId(),
+        agentId: _turn.agent.id,
+        by: note.by,
+        epoch: _kernel.identity.authorityEpoch,
+        now: _kernel.now,
+        priority: PromptPriority.returnedNote,
+      );
+    }
+  }
+
+  void _finish() {
+    _kernel.turns.announce(_turn.sessionId);
+    if (_turn.prompt.deliver != null) _kernel.deliveries.flush();
+  }
+}

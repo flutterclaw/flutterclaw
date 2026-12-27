@@ -46,6 +46,8 @@ CREATE TABLE sessions (
   options TEXT NOT NULL DEFAULT '{}',
   system_prompt_hash TEXT REFERENCES system_prompts(hash),
   tool_names TEXT,
+  agent_digest TEXT,
+  memory_digest TEXT,
   todos TEXT,
   cwd TEXT,
   project_id TEXT,
@@ -96,6 +98,7 @@ CREATE TABLE messages (
   role TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'tool', 'system')),
   content TEXT NOT NULL DEFAULT '',
   api_content TEXT,
+  api_media INTEGER NOT NULL DEFAULT 1,
   media TEXT,
   tool_calls TEXT,
   tool_call_id TEXT,
@@ -132,6 +135,7 @@ CREATE TABLE session_admissions (
   admission_id TEXT NOT NULL UNIQUE,
   request_id TEXT NOT NULL,
   principal_id TEXT NOT NULL,
+  principal_json TEXT NOT NULL,
   target_session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
   profile_name TEXT NOT NULL,
   payload_json TEXT NOT NULL,
@@ -145,6 +149,8 @@ CREATE TABLE session_admissions (
   priority INTEGER NOT NULL DEFAULT 0,
   attempts INTEGER NOT NULL DEFAULT 0,
   resumes INTEGER NOT NULL DEFAULT 0,
+  suspended INTEGER NOT NULL DEFAULT 0,
+  notes TEXT,
   created_at REAL NOT NULL,
   started_at REAL,
   finished_at REAL,
@@ -153,6 +159,33 @@ CREATE TABLE session_admissions (
   'CREATE INDEX admissions_open '
       'ON session_admissions(target_session_id, priority DESC, seq) '
       "WHERE status IN ('queued', 'started', 'unknown')",
+  // A row exists while a tool runs. After a crash it tells calls that may have
+  // had effects from calls that never began.
+  '''
+CREATE TABLE tool_starts (
+  admission_id TEXT NOT NULL
+    REFERENCES session_admissions(admission_id) ON DELETE CASCADE,
+  call_id TEXT NOT NULL,
+  tool_name TEXT NOT NULL,
+  has_effects INTEGER NOT NULL,
+  started_at REAL NOT NULL,
+  PRIMARY KEY (admission_id, call_id)
+) WITHOUT ROWID''',
+  '''
+CREATE TABLE subagents (
+  id TEXT PRIMARY KEY,
+  parent_session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  parent_turn_id TEXT,
+  parent_principal TEXT NOT NULL,
+  deliver TEXT,
+  session_id TEXT NOT NULL UNIQUE REFERENCES sessions(id) ON DELETE CASCADE,
+  goal TEXT NOT NULL,
+  status TEXT NOT NULL,
+  result TEXT NOT NULL DEFAULT '',
+  reported INTEGER NOT NULL DEFAULT 0,
+  created_at REAL NOT NULL
+)''',
+  'CREATE INDEX subagents_parent ON subagents(parent_session_id)',
   '''
 CREATE TABLE mutation_receipts (
   principal_id TEXT NOT NULL,
@@ -173,6 +206,8 @@ CREATE TABLE attachments (
   bytes INTEGER NOT NULL,
   created_at REAL NOT NULL
 ) WITHOUT ROWID''',
+  // With a row id: messages stored in the same instant are sent in the order
+  // in which they were stored.
   '''
 CREATE TABLE deliveries (
   id TEXT PRIMARY KEY,
@@ -188,7 +223,7 @@ CREATE TABLE deliveries (
   error TEXT,
   created_at REAL NOT NULL,
   updated_at REAL NOT NULL
-) WITHOUT ROWID''',
+)''',
   'CREATE INDEX deliveries_due ON deliveries(next_attempt_at) '
       "WHERE status IN ('pending', 'sending')",
   '''

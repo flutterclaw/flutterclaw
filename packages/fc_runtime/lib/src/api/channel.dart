@@ -106,22 +106,32 @@ final class Delivery {
   final DateTime updatedAt;
 }
 
-/// Somebody unknown who wrote to the agent and waits for the owner's decision.
+/// Somebody unknown who wrote to the agent, or a group it was added to, waiting
+/// for the owner's decision.
 @immutable
 final class SenderRequest {
   const SenderRequest({
     required this.id,
     required this.channel,
     required this.senderId,
+    required this.code,
     required this.createdAt,
     this.senderName,
+    this.isGroup = false,
     this.preview = '',
   });
 
   final String id;
   final String channel;
+
+  /// The sender, or the chat when [isGroup].
   final String senderId;
+
+  /// Also shown to the sender, so that the owner can tell two people with the
+  /// same name apart.
+  final String code;
   final String? senderName;
+  final bool isGroup;
 
   /// Start of what they wrote. Untrusted.
   final String preview;

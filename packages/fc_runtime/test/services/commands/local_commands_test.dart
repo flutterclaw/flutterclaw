@@ -1,0 +1,475 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/services/commands/slash_command.dart';
+import 'package:fc_runtime/src/store/message_store.dart';
+import 'package:test/test.dart';
+
+import '../support/fixture.dart';
+import '../support/zip.dart';
+
+const Principal _contact = Principal(
+  id: 'telegram:7',
+  surface: Surface.directMessage,
+);
+const Principal _group = Principal(id: 'telegram:9', surface: Surface.group);
+
+void main() {
+  late Fixture f;
+  late SessionRecord session;
+  setUp(() async {
+    f = Fixture.create();
+    await f.models.connect('fake', apiKey: 'key');
+    session = await f.sessions.create(
+      const NewSession(requestId: 's', title: 'Chat'),
+      by: Principal.owner,
+    );
+  });
+
+  Future<CommandOutcome> run(String line, {Principal by = Principal.owner}) =>
+      f.commands.run(session.id, line, by: by);
+
+  Future<String> reply(String line, {Principal by = Principal.owner}) async {
+    final outcome = await run(line, by: by);
+    expect(outcome, isA<CommandReply>());
+    expect((outcome as CommandReply).isError, isFalse, reason: outcome.text);
+    return outcome.text;
+  }
+
+  Future<String> error(String line, {Principal by = Principal.owner}) async {
+    final outcome = await run(line, by: by) as CommandReply;
+    expect(outcome.isError, isTrue, reason: outcome.text);
+    return outcome.text;
+  }
+
+  int say(String role, String text, {List<MediaPart> media = const []}) =>
+      f.kernel.store.messages.append(
+        session.id,
+        MessageDraft(role: role, text: text, media: media, at: f.clock.now()),
+      );
+
+  group('lines', () {
+    test('are split like in every chat app', () {
+      expect(parseCommandLine('/new'), (name: 'new', arguments: ''));
+      expect(parseCommandLine(' /Model@my_bot  a b '), (
+        name: 'model',
+        arguments: 'a b',
+      ));
+      expect(parseCommandLine('/daily_brief x\ny'), (
+        name: 'daily-brief',
+        arguments: 'x\ny',
+      ));
+      for (final line in ['/etc/hosts', '/', '// x', 'new', '/ new', '']) {
+        expect(parseCommandLine(line), isNull, reason: line);
+      }
+    });
+
+    test('that are no command are never swallowed', () async {
+      for (final line in ['/frobnicate', '/etc/hosts is broken', '/']) {
+        expect(await run(line), isA<CommandUnknown>(), reason: line);
+      }
+    });
+  });
+
+  test('has the commands Hermes users type', () {
+    final infos = f.commands.commandsFor(Principal.owner);
+    final names = {
+      for (final info in infos) ...[info.name, ...info.aliases],
+    };
+    expect(
+      names,
+      containsAll([
+        ...['new', 'reset', 'retry', 'undo', 'title', 'branch', 'compress'],
+        ...['compact', 'goal', 'loop', 'steer', 'queue', 'stop', 'model'],
+        ...['reasoning', 'memory', 'skills', 'handoff', 'yolo', 'help'],
+        ...['usage', 'status', 'tools', 'resume', 'cron', 'approve', 'deny'],
+      ]),
+    );
+    expect(names, contains('daily-brief'));
+    expect(
+      [
+        for (final info in infos) ...[info.name, ...info.aliases],
+      ],
+      hasLength(names.length),
+      reason: 'no name twice',
+    );
+  });
+
+  group('rights', () {
+    test('a contact sees and runs only what is harmless', () async {
+      final names = {
+        for (final info in f.commands.commandsFor(_contact)) info.name,
+      };
+      expect(names, containsAll(['new', 'stop', 'status', 'help']));
+      for (final name in ['yolo', 'approvals', 'cron', 'loop', 'memory']) {
+        expect(names, isNot(contains(name)));
+        expect(await error('/$name', by: _contact), contains('owner'));
+      }
+      expect(
+        await error('/skills disable daily-brief', by: _contact),
+        isNotEmpty,
+      );
+      expect(
+        await error('/model fake/fake-model --global', by: _contact),
+        isNotEmpty,
+      );
+      expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+    });
+
+    test('nothing works in a group', () async {
+      expect(f.commands.commandsFor(_group), isEmpty);
+      expect(await error('/new', by: _group), contains('does not work here'));
+      expect(await run('/daily-brief', by: _group), isA<CommandUnknown>());
+    });
+  });
+
+  group('/model', () {
+    test('changes the model of the session', () async {
+      expect(await reply('/model'), contains('fake/fake-model'));
+      await reply('/model fake/fake-model');
+      final change = f.sessions.changes.single as ChangeModel;
+      expect(change.model, const ModelRef('fake', 'fake-model'));
+      await reply('/model fake-model');
+      await reply('/model reset');
+      expect((f.sessions.changes.last as ChangeModel).model, isNull);
+    });
+
+    test('a typo changes nothing', () async {
+      for (final name in ['fake/fake-modle', 'gpt', 'x/y', 'a b']) {
+        await error('/model $name');
+      }
+      expect(f.sessions.changes, isEmpty);
+    });
+
+    test('--global sets the default', () async {
+      await f.config.patch({
+        'model': {'default': null},
+      });
+      await reply('/model fake-model --global');
+      expect(f.models.defaultModel, const ModelRef('fake', 'fake-model'));
+    });
+  });
+
+  test('/reasoning', () async {
+    expect(await reply('/reasoning'), contains('default'));
+    expect(await reply('/reasoning high'), contains('high'));
+    expect(
+      (f.sessions.changes.last as ChangeEffort).effort,
+      ReasoningEffort.high,
+    );
+    expect(await reply('/reasoning xhigh'), contains('nearest'));
+    await reply('/reasoning off');
+    expect(
+      (f.sessions.changes.last as ChangeEffort).effort,
+      ReasoningEffort.none,
+    );
+    await error('/reasoning lots');
+  });
+
+  test('/yolo goes back to what it was, never to off', () async {
+    await f.config.patch({
+      'approvals': {'mode': 'smart'},
+    });
+    await reply('/yolo');
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.off);
+    await reply('/yolo');
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.smart);
+    await reply('/approvals manual');
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+    await error('/approvals never');
+  });
+
+  group('/retry and /undo', () {
+    test('go back to a message of the user', () async {
+      final first = say('user', 'One');
+      say('assistant', 'Yes');
+      final second = say('user', 'Two');
+      say('assistant', 'No');
+      final outcome = await run('/retry') as CommandPrompt;
+      expect(outcome.text, 'Two');
+      expect((f.sessions.changes.last as RewindSession).messageId, second);
+
+      expect(await reply('/undo'), contains('One'));
+      expect((f.sessions.changes.last as RewindSession).messageId, first);
+      await error('/undo');
+      await error('/undo -1');
+      await error('/retry');
+    });
+
+    test('several at once', () async {
+      final first = say('user', 'One');
+      say('user', 'Two');
+      await error('/undo 3');
+      await reply('/undo 2');
+      expect((f.sessions.changes.last as RewindSession).messageId, first);
+    });
+
+    test('attachments are not lost silently', () async {
+      say(
+        'user',
+        'Look',
+        media: [
+          MediaPart(
+            mimeType: 'image/png',
+            blob: BlobRef(path: '/x', sha256: 'a' * 64, bytes: 1),
+          ),
+        ],
+      );
+      await error('/retry');
+      expect(f.sessions.changes, isEmpty);
+    });
+  });
+
+  group('/new', () {
+    test('leaves a conversation of the app as it is', () async {
+      final outcome = await run('/new Trip') as CommandSession;
+      expect(outcome.sessionId, isNot(session.id));
+      expect(f.sessions.find(outcome.sessionId)!.title, 'Trip');
+      expect(f.sessions.find(session.id)!.endedAt, isNull);
+    });
+
+    test('starts a chat over under its key', () async {
+      session = await f.sessions.create(
+        const NewSession(
+          requestId: 'k',
+          key: 'telegram:7',
+          source: 'telegram',
+          chatId: '7',
+          chatType: 'dm',
+        ),
+        by: _contact,
+      );
+      final outcome = await run('/new', by: _contact) as CommandSession;
+      expect(f.sessions.findByKey('telegram:7')!.id, outcome.sessionId);
+      expect(f.sessions.find(session.id)!.endReason, 'reset');
+    });
+
+    test('explains why it cannot', () async {
+      f.sessions.refusal = const RuntimeRefusal(RefusalReason.sessionBusy);
+      session = await f.sessions.create(
+        const NewSession(requestId: 'k', key: 'x:1'),
+        by: Principal.owner,
+      );
+      expect(await error('/new'), contains('/stop'));
+    });
+  });
+
+  test('/branch, /title, /compress', () async {
+    final branch = await run('/branch Other') as CommandSession;
+    expect(f.sessions.find(branch.sessionId)!.title, 'Other');
+    expect(await reply('/title'), 'Chat');
+    await reply('/title  New\nname ');
+    expect(f.sessions.find(session.id)!.title, 'New name');
+    expect(await reply('/compact the budget'), contains('7'));
+    expect((f.sessions.changes.last as CompactSession).focus, 'the budget');
+    await reply('/compress --preview');
+    expect((f.sessions.changes.last as CompactSession).previewOnly, isTrue);
+  });
+
+  group('the running turn', () {
+    Future<void> queue(String text) => f.prompts.submit(
+      PromptSubmission(sessionId: session.id, submissionId: text, text: text),
+      by: Principal.owner,
+    );
+
+    test('/stop says when nothing runs', () async {
+      expect(await reply('/stop'), 'Nothing is running.');
+      await queue('a');
+      await queue('b');
+      f.kernel.store.admissions.claimNext(
+        session.id,
+        epoch: 1,
+        turnId: 't',
+        now: f.clock.now(),
+      );
+      expect(await reply('/stop'), contains('1 queued'));
+      expect(f.prompts.interrupted, [session.id]);
+    });
+
+    test('/steer becomes a message when nothing takes it', () async {
+      expect((await run('/steer Hurry') as CommandPrompt).text, 'Hurry');
+      f.prompts.acceptsSteering = true;
+      await reply('/s Hurry');
+      expect(f.prompts.steered, ['Hurry']);
+      await error('/steer');
+    });
+
+    test('/queue manages what waits', () async {
+      await queue('first');
+      await queue('second');
+      expect(await reply('/queue'), '1. first\n2. second');
+      await reply('/q rm 1');
+      expect(await reply('/queue list'), '1. second');
+      await error('/queue rm 5');
+      await reply('/queue clear');
+      expect(await reply('/queue'), 'The queue is empty.');
+      await reply('/queue resume');
+      expect(f.prompts.resumed, [session.id]);
+      expect(
+        (await run('/queue list the files') as CommandPrompt).text,
+        'list the files',
+      );
+    });
+  });
+
+  test('/approve and /deny answer the open question', () async {
+    await error('/approve');
+    ApprovalPrompt prompt(String id) => ApprovalPrompt(
+      id: id,
+      sessionId: session.id,
+      agentId: 'main',
+      generation: 1,
+      createdAt: f.clock.now(),
+      toolName: 'shell',
+      action: 'Delete $id',
+      explanation: '',
+      risk: ToolRisk.sandbox,
+      choices: const [ApprovalChoice.once, ApprovalChoice.deny],
+    );
+    f.interactions.prompts.add(prompt('a'));
+    await error('/approve always');
+    expect(await reply('/approve'), contains('Delete a'));
+    f.interactions.prompts.addAll([prompt('b'), prompt('c')]);
+    await error('/approve');
+    await reply('/deny');
+    expect(f.interactions.answers, {
+      'a': ApprovalChoice.once,
+      'b': ApprovalChoice.deny,
+      'c': ApprovalChoice.deny,
+    });
+  });
+
+  group('skills', () {
+    test('become prompts with their instructions', () async {
+      await f.skills.write('main', 'tea', skillText('tea'));
+      final outcome = await run('/tea for two') as CommandPrompt;
+      expect(outcome.text, startsWith('[IMPORTANT: The user has invoked'));
+      expect(outcome.text, contains('Do it.'));
+      expect(outcome.text, endsWith('for two'));
+      expect(outcome.display, '/tea for two');
+      expect(await run('/daily_brief'), isA<CommandPrompt>());
+    });
+
+    test('that are off or shadowed do not run', () async {
+      await f.skills.write('main', 'status', skillText('status'));
+      expect(await reply('/status'), contains('Agent:'));
+      await reply('/skills disable daily-brief');
+      expect(await error('/daily-brief'), contains('turned off'));
+      expect(await reply('/skills'), isNot(contains('daily-brief')));
+      await reply('/skills enable daily-brief');
+      await error('/skills enable ../..');
+      await error('/skills frob x');
+    });
+  });
+
+  test('/cron and /loop', () async {
+    expect(await reply('/cron'), contains('no scheduled'));
+    await reply('/loop 30m Check the mail --times 3');
+    final job = f.cron.jobs().single;
+    expect((job.schedule as RunEvery).interval, const Duration(minutes: 30));
+    expect(job.prompt, 'Check the mail');
+    expect(job.repeatLimit, 3);
+    expect(job.originSessionId, session.id);
+    expect(await reply('/cron list'), contains('every 30m'));
+    await reply('/cron pause ${job.id}');
+    expect(f.cron.find(job.id)!.state, CronJobState.paused);
+    await reply('/cron resume ${job.id}');
+    await reply('/cron remove ${job.id}');
+    expect(f.cron.jobs(), isEmpty);
+    await error('/cron remove nope');
+    await error('/loop soon x');
+  });
+
+  test('/bg works in a conversation of its own', () async {
+    await reply('/bg Count the files');
+    final prompt = f.prompts.submitted.single;
+    expect(prompt.sessionId, isNot(session.id));
+    expect(prompt.text, 'Count the files');
+  });
+
+  test('/resume finds conversations', () async {
+    say('user', 'x');
+    final other = await f.sessions.create(
+      const NewSession(requestId: 'o', title: 'Holiday in Rome'),
+      by: Principal.owner,
+    );
+    f.kernel.store.messages.append(
+      other.id,
+      MessageDraft(role: 'user', text: 'Rome', at: f.clock.now()),
+    );
+    expect(await reply('/resume'), contains('1. Holiday in Rome'));
+    expect((await run('/resume 1') as CommandSession).sessionId, other.id);
+    expect((await run('/resume rome') as CommandSession).sessionId, other.id);
+    await error('/resume Mars');
+  });
+
+  test('/handoff continues in the direct chat', () async {
+    say('user', 'Plan a trip');
+    say('assistant', 'To Rome?');
+    await error('/handoff');
+    await error('/handoff telegram');
+    f.kernel.channels = _Hub();
+    expect(await error('/handoff telegram'), contains('no direct chat'));
+    final chat = await f.sessions.create(
+      const NewSession(
+        requestId: 'k',
+        key: 'telegram:7',
+        source: 'telegram',
+        chatId: '7',
+        chatType: 'dm',
+      ),
+      by: _contact,
+    );
+    await reply('/handoff telegram');
+    expect(
+      f.sessions
+          .messages(chat.id, const MessageQuery())
+          .messages
+          .map((message) => message.text),
+      ['Plan a trip', 'To Rome?'],
+    );
+    final delivery = f.deliveries.open.single;
+    expect(delivery.message.target.chatId, '7');
+    expect(delivery.message.text, contains('To Rome?'));
+  });
+
+  test('information', () async {
+    expect(await reply('/status'), contains('Model: fake/fake-model'));
+    expect(await reply('/context'), contains('0 of 128,000 (0%)'));
+    expect(await reply('/usage'), contains('Last 30 days'));
+    expect(await reply('/usage', by: _contact), isNot(contains('30 days')));
+    expect(await reply('/tools'), contains('files: read_file, write_file'));
+    expect(await reply('/version'), 'FlutterClaw 2.0.0');
+    expect(await reply('/profile'), contains('main'));
+    expect(await reply('/whoami', by: _contact), contains('contact'));
+    expect(await reply('/agents'), 'Nothing is running.');
+    await f.memory.replaceAll('main', AgentDocument.user, ['Is called Ana']);
+    expect(await reply('/memory'), contains('- Is called Ana'));
+    expect(await reply('/help'), contains('/daily-brief'));
+    expect(await reply('/help compact'), startsWith('/compress'));
+    await error('/help nope');
+  });
+
+  test('/goal is a prompt that shows as typed', () async {
+    final outcome = await run('/goal Tidy up') as CommandPrompt;
+    expect(outcome.text, startsWith('Goal: Tidy up'));
+    expect(outcome.display, '/goal Tidy up');
+  });
+}
+
+final class _Hub implements ChannelHub {
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  bool canSend(String channel) => channel == 'telegram';
+
+  @override
+  Future<SendOutcome> send(OutgoingMessage message, {CancelToken? cancel}) =>
+      Completer<SendOutcome>().future;
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

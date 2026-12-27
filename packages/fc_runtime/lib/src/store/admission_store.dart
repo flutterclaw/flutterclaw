@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
@@ -13,17 +15,45 @@ final class ClaimedPrompt {
   const ClaimedPrompt({
     required this.admission,
     required this.prompt,
+    required this.by,
     required this.turnId,
     required this.isResume,
   });
 
   final Admission admission;
   final PromptSubmission prompt;
+
+  /// Who sent the prompt, as it was when they did.
+  final Principal by;
   final String turnId;
 
   /// True when an earlier process stored part of this turn. The turn goes on
   /// from what is stored instead of adding the user message again.
   final bool isResume;
+}
+
+/// Something the user said to a running turn that the model has not read yet.
+@immutable
+final class TurnNote {
+  const TurnNote({required this.text, required this.by, required this.at});
+
+  final String text;
+  final Principal by;
+  final DateTime at;
+}
+
+/// A tool call that began.
+@immutable
+final class StartedCall {
+  const StartedCall({
+    required this.callId,
+    required this.toolName,
+    required this.hasEffects,
+  });
+
+  final String callId;
+  final String toolName;
+  final bool hasEffects;
 }
 
 /// The queue of prompts. An admission moves from `queued` to `started` to
@@ -65,13 +95,15 @@ final class AdmissionStore {
     _db.insert(
       '''
 INSERT INTO session_admissions (
-  admission_id, request_id, principal_id, target_session_id, profile_name,
-  payload_json, payload_digest, status, owner_epoch, priority, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)''',
+  admission_id, request_id, principal_id, principal_json, target_session_id,
+  profile_name, payload_json, payload_digest, status, owner_epoch, priority,
+  created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)''',
       [
         id,
         prompt.submissionId,
         by.id,
+        jsonEncode(principalToJson(by)),
         prompt.sessionId,
         agentId,
         payload,
@@ -126,6 +158,19 @@ INSERT INTO session_admissions (
     );
   }
 
+  /// Who sent a prompt, with the rights they had then.
+  Principal principalOf(String id) => principalFromJson(
+    tryDecodeJsonObject(
+      _db
+          .selectOne(
+            'SELECT principal_json FROM session_admissions '
+            'WHERE admission_id = ?',
+            [id],
+          )!
+          .str('principal_json'),
+    )!,
+  );
+
   /// Queued, running and undecided prompts of a session, in running order.
   List<Admission> open(String sessionId) => [
     for (final row in _db.select(
@@ -137,6 +182,16 @@ ORDER BY status = 'started' DESC, priority DESC, seq''',
     ))
       admissionFromRow(row),
   ];
+
+  /// How the latest finished prompt of a session ended.
+  AdmissionOutcome? lastOutcomeOf(String sessionId) {
+    final row = _db.selectOne(
+      'SELECT * FROM session_admissions WHERE target_session_id = ? '
+      "AND status = 'terminal' ORDER BY finished_at DESC, seq DESC LIMIT 1",
+      [sessionId],
+    );
+    return row == null ? null : admissionFromRow(row).outcome;
+  }
 
   /// Sessions with something to run now, in the order in which they should get
   /// a turn.
@@ -190,13 +245,14 @@ ORDER BY a.priority DESC, a.seq LIMIT 1''',
         '''
 UPDATE session_admissions SET status = 'started', owner_epoch = ?,
   generation = (SELECT runtime_generation FROM sessions WHERE id = ?),
-  turn_id = ?, attempts = attempts + 1, started_at = ?
+  turn_id = ?, attempts = attempts + 1, suspended = 0, started_at = ?
 WHERE admission_id = ?''',
         [epoch, sessionId, turn, now.epochSeconds, id],
       );
     return ClaimedPrompt(
       admission: find(id)!,
       prompt: promptOf(id),
+      by: principalOf(id),
       turnId: turn,
       isResume: previousTurn != null,
     );
@@ -254,21 +310,129 @@ WHERE admission_id = ?''',
       ?.strOrNull('turn_id');
 
   /// Puts an orphan or an undecided prompt back in front of the queue, to go on
-  /// from what its turn has stored.
-  Admission requeue(String id) => _db.transaction(() {
-    final admission = require(id);
-    _db
-      ..run(
-        "UPDATE session_admissions SET status = 'queued', generation = NULL, "
-        'started_at = NULL, resumes = resumes + 1, priority = 100 '
-        'WHERE admission_id = ?',
+  /// from what its turn has stored. [countsAsCrash] is false for a turn the
+  /// system had put to sleep before it ended the process.
+  Admission requeue(String id, {bool countsAsCrash = true}) => _db.transaction(
+    () {
+      final admission = require(id);
+      _db
+        ..run(
+          "UPDATE session_admissions SET status = 'queued', generation = NULL, "
+          'started_at = NULL, resumes = resumes + ?, priority = 100 '
+          'WHERE admission_id = ?',
+          [if (countsAsCrash) 1 else 0, id],
+        )
+        ..run('UPDATE sessions SET turn_started_at = NULL WHERE id = ?', [
+          admission.sessionId,
+        ]);
+      return find(id)!;
+    },
+  );
+
+  /// Remembers whether the system has put a running turn to sleep. A process
+  /// that ends then has not crashed.
+  void setSuspended(String id, {required bool suspended}) => _db.run(
+    'UPDATE session_admissions SET suspended = ? WHERE admission_id = ?',
+    [if (suspended) 1 else 0, id],
+  );
+
+  bool isSuspended(String id) => _db
+      .selectOne(
+        'SELECT suspended FROM session_admissions WHERE admission_id = ?',
         [id],
-      )
-      ..run('UPDATE sessions SET turn_started_at = NULL WHERE id = ?', [
-        admission.sessionId,
-      ]);
-    return find(id)!;
+      )!
+      .flag('suspended');
+
+  /// Records that a tool is about to run.
+  void markToolStarted(
+    String id, {
+    required String callId,
+    required String toolName,
+    required bool hasEffects,
+    required DateTime now,
+  }) => _db.run(
+    'INSERT OR REPLACE INTO tool_starts '
+    '(admission_id, call_id, tool_name, has_effects, started_at) '
+    'VALUES (?, ?, ?, ?, ?)',
+    [id, callId, toolName, if (hasEffects) 1 else 0, now.epochSeconds],
+  );
+
+  /// Forgets a call, in the transaction that stores its result.
+  void markToolFinished(String id, String callId) => _db.run(
+    'DELETE FROM tool_starts WHERE admission_id = ? AND call_id = ?',
+    [id, callId],
+  );
+
+  /// Calls that began in the turn of [id] and have no stored result.
+  List<StartedCall> unfinishedCalls(String id) => [
+    for (final row in _db.select(
+      'SELECT * FROM tool_starts WHERE admission_id = ? '
+      'ORDER BY started_at, call_id',
+      [id],
+    ))
+      StartedCall(
+        callId: row.str('call_id'),
+        toolName: row.str('tool_name'),
+        hasEffects: row.flag('has_effects'),
+      ),
+  ];
+
+  /// Notes for the turn of [id] that were not handed to the model yet.
+  List<TurnNote> notesOf(String id) {
+    final text = _db
+        .selectOne(
+          'SELECT notes FROM session_admissions WHERE admission_id = ?',
+          [id],
+        )
+        ?.strOrNull('notes');
+    return [
+      if (text != null)
+        for (final item in jsonDecode(text) as List<Object?>)
+          if (asJsonMap(item) case final json?)
+            TurnNote(
+              text: json.requireStr('text'),
+              by: principalFromJson(json.requireObject('by')),
+              at: dateTimeFromEpochSeconds(json.number('at') ?? 0),
+            ),
+    ];
+  }
+
+  void addNote(String id, TurnNote note) => _db.transaction(
+    () => _db.run(
+      'UPDATE session_admissions SET notes = ? WHERE admission_id = ?',
+      [
+        jsonEncode([
+          for (final each in [...notesOf(id), note])
+            {
+              'text': each.text,
+              'by': principalToJson(each.by),
+              'at': each.at.epochSeconds,
+            },
+        ]),
+        id,
+      ],
+    ),
+  );
+
+  /// Returns the unread notes and forgets them. Store them elsewhere in the same
+  /// transaction.
+  List<TurnNote> takeNotes(String id) => _db.transaction(() {
+    final notes = notesOf(id);
+    if (notes.isNotEmpty) {
+      _db.run(
+        'UPDATE session_admissions SET notes = NULL WHERE admission_id = ?',
+        [id],
+      );
+    }
+    return notes;
   });
+
+  /// Hands the waiting prompts of a session over to another one.
+  int moveQueued(String fromSessionId, String toSessionId) => _db.run(
+    'UPDATE session_admissions SET target_session_id = ? '
+    "WHERE target_session_id = ? AND status = 'queued'",
+    [toSessionId, fromSessionId],
+  );
 
   /// Leaves the decision about an orphan to the user.
   Admission markUnknown(String id) => _db.transaction(() {

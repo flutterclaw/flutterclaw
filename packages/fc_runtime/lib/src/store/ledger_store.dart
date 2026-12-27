@@ -160,7 +160,7 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
   List<Delivery> get open => [
     for (final row in _db.select(
       "SELECT * FROM deliveries WHERE status IN ('pending', 'sending', "
-      "'failed', 'unknown') ORDER BY created_at, id",
+      "'failed', 'unknown') ORDER BY created_at, rowid",
     ))
       _codec.deliveryFromRow(row),
   ];
@@ -169,8 +169,17 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
   List<Delivery> due(DateTime now, {int limit = 20}) => [
     for (final row in _db.select(
       "SELECT * FROM deliveries WHERE status = 'pending' "
-      'AND next_attempt_at <= ? ORDER BY created_at, id LIMIT ?',
+      'AND next_attempt_at <= ? ORDER BY created_at, rowid LIMIT ?',
       [now.epochSeconds, limit],
+    ))
+      _codec.deliveryFromRow(row),
+  ];
+
+  /// Everything that waits to be sent, also what is not due yet, oldest first.
+  List<Delivery> get pending => [
+    for (final row in _db.select(
+      "SELECT * FROM deliveries WHERE status = 'pending' "
+      'ORDER BY created_at, rowid',
     ))
       _codec.deliveryFromRow(row),
   ];
@@ -206,15 +215,31 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
     ],
   );
 
+  /// Puts a message back until [until]. [countsAttempt] is false when the
+  /// attempt says nothing about the message, such as a rate limit.
   void postpone(
     String id, {
     required DateTime until,
     required DateTime now,
     String? error,
+    bool countsAttempt = true,
   }) => _db.run(
     "UPDATE deliveries SET status = 'pending', next_attempt_at = ?, "
-    'error = ?, updated_at = ? WHERE id = ?',
-    [until.epochSeconds, error, now.epochSeconds, id],
+    'error = ?, updated_at = ?, attempts = attempts - ? WHERE id = ?',
+    [
+      until.epochSeconds,
+      error,
+      now.epochSeconds,
+      if (countsAttempt) 0 else 1,
+      id,
+    ],
+  );
+
+  /// Lets a message start over as if it was new, at the end of its queue.
+  void restart(String id, {required DateTime now}) => _db.run(
+    "UPDATE deliveries SET status = 'pending', attempts = 0, error = NULL, "
+    'next_attempt_at = ?, created_at = ?, updated_at = ? WHERE id = ?',
+    [now.epochSeconds, now.epochSeconds, now.epochSeconds, id],
   );
 
   /// Messages that were on their way when an earlier process ended. They may
@@ -536,6 +561,33 @@ ON CONFLICT (day, profile_name, model, source) DO UPDATE SET
 
 final class AttachmentStore {
   AttachmentStore(this._db, this._codec);
+
+  /// Hashes of all content that a message, a waiting prompt or an unsent
+  /// delivery needs. Attachments of prompts that were never sent do not count.
+  Set<String> get referencedHashes {
+    final hash = RegExp(r'"sha256":"([0-9a-f]{64})"');
+    return {
+      for (final row in _db.select('''
+SELECT media AS json FROM messages WHERE media IS NOT NULL
+UNION ALL SELECT payload_json FROM session_admissions
+  WHERE status <> 'terminal'
+UNION ALL SELECT message_json FROM deliveries WHERE status <> 'sent'
+'''))
+        for (final match in hash.allMatches(row.str('json'))) match[1]!,
+    };
+  }
+
+  /// Forgets the attachments with this content. Returns how many there were.
+  int forget(String sha256) =>
+      _db.run('DELETE FROM attachments WHERE sha256 = ?', [sha256]);
+
+  /// When content with this hash was last imported.
+  DateTime? lastImportOf(String sha256) => _db
+      .selectOne(
+        'SELECT MAX(created_at) AS at FROM attachments WHERE sha256 = ?',
+        [sha256],
+      )
+      ?.timeOrNull('at');
 
   final StateDb _db;
   final StoreCodec _codec;

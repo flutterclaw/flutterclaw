@@ -1,0 +1,129 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/agent.dart';
+import '../../api/principal.dart';
+import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
+import '../../services/memory/memory_editor.dart';
+import '../schema.dart';
+import '../tool_failure.dart';
+import '../tool_traits.dart';
+
+/// `memory`: keeps the notes that are part of every conversation.
+final class MemoryTool extends Tool implements OwnerOnly {
+  MemoryTool(this._kernel);
+
+  final Kernel _kernel;
+
+  @override
+  final ToolDescriptor descriptor = ToolDescriptor(
+    name: 'memory',
+    description:
+        'Keep lasting facts that every future conversation will see. Memory is '
+        'small, so keep entries short.\n'
+        'Put all changes to one target into one call; they are made together, '
+        'and the size limit counts for the result only, so one call can remove '
+        'old entries and add new ones.\n'
+        "Targets: 'user' is who the user is (name, preferences, style); "
+        "'memory' is your notes (environment, conventions, lessons).\n"
+        'Save only what matters in every session. How to do a kind of task '
+        'belongs in a skill. Do not save task progress, raw data, passwords or '
+        'what is easy to find again; session_search finds old conversations.',
+    parameters: schema(
+      {
+        'target': oneOf(const ['memory', 'user'], 'What to change.'),
+        'operations': list(
+          object(
+            {
+              'action': oneOf(
+                const ['add', 'patch', 'remove'],
+                'patch replaces old_text inside an entry, remove deletes the '
+                'whole entry that contains it.',
+              ),
+              'content': text(
+                'The new entry, or the text that replaces '
+                'old_text.',
+              ),
+              'old_text': text(
+                'For patch and remove: exact text from one '
+                'entry.',
+              ),
+            },
+            required: ['action'],
+          ),
+          'The changes, in order.',
+        ),
+      },
+      required: ['target', 'operations'],
+    ),
+    toolset: 'memory',
+    risk: ToolRisk.write,
+    isEager: true,
+    surfaces: const {
+      Surface.app,
+      Surface.client,
+      Surface.directMessage,
+      Surface.scheduled,
+    },
+  );
+
+  bool _isOn(String target) => _kernel.setting(
+    target == 'user' ? 'memory.user_profile_enabled' : 'memory.memory_enabled',
+    true,
+  );
+
+  @override
+  bool isAvailable(Principal principal) => _isOn('memory') || _isOn('user');
+
+  @override
+  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
+    action: [
+      for (final item in arguments.objects('operations'))
+        '${item.str('action')}: ${item.str('content') ?? item.str('old_text') ?? ''}',
+    ].join('\n'),
+    explanation: arguments.str('target') == 'user'
+        ? 'Changes what the agent knows about you.'
+        : 'Changes the notes of the agent.',
+    scope: 'memory',
+    scopeLabel: 'changing its memory',
+  );
+
+  @override
+  Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    final target = arguments.requireStr('target');
+    if (!_isOn(target)) {
+      throw ToolFailure('The user turned the $target store off.');
+    }
+    final operations = [
+      for (final item in arguments.objects('operations'))
+        switch (item.str('action')) {
+          'add' => MemoryOperation.add(item.str('content') ?? ''),
+          'patch' || 'replace' => MemoryOperation.patch(
+            oldText: item.str('old_text') ?? '',
+            content: item.str('content') ?? '',
+          ),
+          'remove' => MemoryOperation.remove(item.str('old_text') ?? ''),
+          final other => throw ToolFailure(
+            'The action "$other" is not known. Use add, patch or remove.',
+          ),
+        },
+    ];
+    final editor = switch (_kernel.memory) {
+      final MemoryEditor editor => editor,
+      _ => throw const ToolFailure('Memory cannot be changed here.'),
+    };
+    final edit = await editor.apply(
+      context.agentId,
+      target == 'user' ? AgentDocument.user : AgentDocument.memory,
+      operations,
+    );
+    final json = edit.toJson(target: target);
+    return ToolResult(
+      text: canonicalJson(json),
+      isError: !edit.isSaved,
+      summary: edit.isSaved ? 'Memory updated (${edit.usage})' : null,
+      data: json,
+      wasExecuted: edit.isSaved,
+    );
+  }
+}

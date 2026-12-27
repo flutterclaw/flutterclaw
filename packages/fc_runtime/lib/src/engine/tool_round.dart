@@ -1,0 +1,343 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:logging/logging.dart';
+
+import '../api/session.dart';
+import '../api/tool.dart';
+import '../kernel/ports.dart';
+import '../store/message_store.dart';
+import 'compaction_plan.dart' show cutBefore;
+import 'system_prompt.dart';
+import 'texts.dart';
+import 'turn.dart';
+
+final Logger _log = Logger('fc.engine.tools');
+
+/// Runs the calls of one answer and stores each result as it arrives.
+final class ToolRound {
+  ToolRound(this._turn);
+
+  static const int _maxParallel = 3;
+
+  /// Tools whose media are made for the user rather than for the model.
+  static const Set<String> _makers = {'image_generate', 'text_to_speech'};
+
+  final Turn _turn;
+  int _roundsWithUnknownTools = 0;
+
+  /// Runs [calls], which are stored in the latest assistant message. Throws a
+  /// [CancelledException] when the turn was stopped, after storing what became
+  /// of every call.
+  Future<void> run(List<ToolCallPart> calls) async {
+    final turn = _turn;
+    final plans = [for (final call in calls) _plan(call)];
+    final waiting = [...plans];
+    final running = <_Plan, Future<void>>{};
+    final token = turn.cancel.child();
+    try {
+      while (waiting.isNotEmpty || running.isNotEmpty) {
+        while (waiting.isNotEmpty &&
+            !turn.cancel.isCancelled &&
+            _canStart(waiting.first, running.keys)) {
+          final plan = waiting.removeAt(0);
+          running[plan] = _run(plan, token).whenComplete(() {
+            // Not as an arrow: the future would wait for itself.
+            running.remove(plan);
+          });
+        }
+        if (running.isEmpty) break;
+        await Future.any(running.values);
+      }
+    } on Object {
+      // A result could not be stored. Nothing else may run in this turn.
+      for (final other in running.values) {
+        other.ignore();
+      }
+      token.cancel('The app could not store a result.');
+      rethrow;
+    } finally {
+      token.dispose();
+    }
+    if (waiting.isNotEmpty) _skip(waiting);
+    turn.cancel.throwIfCancelled();
+
+    final isLost = plans.any((plan) => plan.miss == ToolMiss.unknownTool);
+    _roundsWithUnknownTools = isLost ? _roundsWithUnknownTools + 1 : 0;
+    if (_roundsWithUnknownTools > 3) {
+      throw const TurnFailure(
+        LlmException(
+          LlmFailure.incompleteResponse,
+          'The model kept calling tools that do not exist.',
+        ),
+      );
+    }
+  }
+
+  /// Reports the calls that did not get their turn because of Stop.
+  void _skip(List<_Plan> plans) {
+    final turn = _turn;
+    final why = turn.cancel.reason ?? '';
+    final skipped = <(_Plan, ToolResult, int)>[];
+    turn.kernel.store.transaction(() {
+      for (final plan in plans) {
+        final result = ToolResult.error(
+          ToolNote.skipped(plan.toolName, why),
+          wasExecuted: false,
+        );
+        skipped.add((plan, result, _store(plan, result)));
+      }
+    });
+    for (final (plan, result, messageId) in skipped) {
+      turn.feed.toolSkipped(
+        callId: plan.call.id,
+        toolName: plan.toolName,
+        summary: _summaryOf(plan),
+        result: result,
+        messageId: messageId,
+      );
+    }
+  }
+
+  _Plan _plan(ToolCallPart call) {
+    final turn = _turn;
+    final toolBox = turn.kernel.toolBox;
+    for (final by in [turn.by, ?turn.parentPrincipal]) {
+      final found = toolBox.match(call, agent: turn.agent, by: by);
+      if (found.match == null) {
+        return _Plan(call, miss: found.miss, message: found.message);
+      }
+    }
+    return _Plan(
+      call,
+      match: toolBox.match(call, agent: turn.agent, by: turn.by).match,
+    );
+  }
+
+  bool _canStart(_Plan next, Iterable<_Plan> running) {
+    if (running.isEmpty) return true;
+    if (running.length >= _maxParallel) return false;
+    final match = next.match;
+    if (match == null) return true;
+    return _turn.kernel.toolBox.canJoin(match, [
+      for (final plan in running) ?plan.match,
+    ], _workspace);
+  }
+
+  String get _workspace =>
+      _turn.kernel.store.sessions.require(_turn.sessionId).workspace ??
+      _turn.agent.workspace;
+
+  Future<void> _run(_Plan plan, CancelToken round) async {
+    final turn = _turn;
+    final match = plan.match;
+    final arguments = match?.arguments ?? const <String, Object?>{};
+    turn.feed.toolStarted(
+      callId: plan.call.id,
+      toolName: plan.toolName,
+      arguments: arguments,
+      summary: _summaryOf(plan),
+    );
+    final start = turn.kernel.clock.elapsed();
+    final result = match == null
+        ? ToolResult.error(plan.message, wasExecuted: false)
+        : await _execute(plan, match, round);
+    late final int messageId;
+    turn.kernel.store.transaction(() => messageId = _store(plan, result));
+    if (match != null && !result.isError && _makers.contains(plan.toolName)) {
+      turn.deliverables.addAll(result.media);
+    }
+    turn.feed.toolCompleted(
+      callId: plan.call.id,
+      toolName: plan.toolName,
+      arguments: arguments,
+      result: result,
+      duration: turn.kernel.clock.elapsed() - start,
+      messageId: messageId,
+    );
+    if (match?.tool.descriptor.toolset == 'planning') {
+      _announceTodos(messageId);
+    }
+  }
+
+  Future<ToolResult> _execute(
+    _Plan plan,
+    ToolMatch match,
+    CancelToken round,
+  ) async {
+    final turn = _turn;
+    final hasEffects = _hasEffects(match);
+    final token = round.child();
+    var isStarted = false;
+    try {
+      // The race ends the wait even if the tool does not notice the
+      // cancellation. The tool gets the same token.
+      return await token.race(
+        turn.kernel.toolBox.execute(
+          match,
+          ToolContext(
+            agentId: turn.agent.id,
+            sessionId: turn.sessionId,
+            turnId: turn.turnId,
+            callId: plan.call.id,
+            principal: turn.by,
+            workspace: _workspace,
+            cancel: token,
+            onProgress: (progress) {
+              if (token.isCancelled || plan.isOver) return;
+              turn.feed.toolProgressed(
+                callId: plan.call.id,
+                toolName: match.tool.name,
+                progress: progress,
+              );
+            },
+          ),
+          onStart: () {
+            isStarted = true;
+            turn.kernel.store.admissions.markToolStarted(
+              turn.admissionId,
+              callId: plan.call.id,
+              toolName: match.tool.name,
+              hasEffects: hasEffects,
+              now: turn.kernel.now,
+            );
+          },
+        ),
+      );
+    } on CancelledException catch (error) {
+      final why = error.reason ?? 'It was cancelled.';
+      plan.wasInterrupted = isStarted;
+      return ToolResult.error(
+        isStarted
+            ? ToolNote.interrupted(match.tool.name, why)
+            : ToolNote.skipped(match.tool.name, why),
+        wasExecuted: isStarted,
+      );
+    } on Object catch (error, stack) {
+      // The tool box turns failures into results, so this is a bug in it. The
+      // turn can still go on.
+      _log.severe('Running ${match.tool.name} failed', error, stack);
+      return ToolResult.error(
+        'The tool failed because of an error in the app.',
+        wasExecuted: isStarted,
+      );
+    } finally {
+      plan.isOver = true;
+      token.dispose();
+    }
+  }
+
+  int _store(_Plan plan, ToolResult result) {
+    final turn = _turn;
+    final id = turn.append(
+      MessageDraft(
+        role: 'tool',
+        at: turn.kernel.now,
+        text: result.text,
+        media: result.media,
+        toolCallId: plan.call.id,
+        toolName: plan.toolName,
+        isError: result.isError,
+        effect: plan.wasInterrupted
+            ? ToolEffect.unknown
+            : result.wasExecuted
+            ? ToolEffect.executed
+            : ToolEffect.notExecuted,
+        displayText: result.summary,
+        displayData: _detailsOf(result),
+        turnId: turn.turnId,
+      ),
+    );
+    turn.kernel.store.admissions.markToolFinished(
+      turn.admissionId,
+      plan.call.id,
+    );
+    if (plan.toolName == 'memory' && !result.isError) _rememberMemory();
+    return id;
+  }
+
+  /// Details for the UI, unless they only repeat the text or are huge.
+  static JsonMap _detailsOf(ToolResult result) {
+    if (result.data.isEmpty) return const {};
+    final encoded = canonicalJson(result.data);
+    return encoded == result.text || encoded.length > 32000
+        ? const {}
+        : result.data;
+  }
+
+  /// The model knows what it wrote itself, so the next message need not
+  /// announce it.
+  void _rememberMemory() {
+    final turn = _turn;
+    final sessions = turn.kernel.store.sessions;
+    if (sessions.frame(turn.sessionId).memoryDigest == null) return;
+    sessions.setMemoryDigest(
+      turn.sessionId,
+      digestOf(
+        turn.kernel.promptSources.memoryOf(
+          turn.agent,
+          audienceOf(turn.session, turn.by),
+        ),
+      ),
+    );
+  }
+
+  List<TodoItem>? _knownTodos;
+
+  void _announceTodos(int messageId) {
+    final todos = _turn.kernel.store.sessions.frame(_turn.sessionId).todos;
+    final known = _knownTodos ?? _turn.todosAtStart;
+    if (_isSame(known, todos)) return;
+    _knownTodos = todos;
+    // Row ids grow within a session, across turns and restarts.
+    _turn.feed.todos(todos, revision: messageId);
+  }
+
+  static bool _isSame(List<TodoItem> a, List<TodoItem> b) =>
+      a.length == b.length &&
+      a.indexed.every(
+        (entry) =>
+            entry.$2.id == b[entry.$1].id &&
+            entry.$2.text == b[entry.$1].text &&
+            entry.$2.status == b[entry.$1].status,
+      );
+
+  static bool _hasEffects(ToolMatch match) {
+    try {
+      return match.tool.riskOf(match.arguments).index >= ToolRisk.write.index;
+    } on Object catch (error, stack) {
+      _log.warning('No risk for ${match.tool.name}', error, stack);
+      return true;
+    }
+  }
+
+  static String _summaryOf(_Plan plan) {
+    final match = plan.match;
+    if (match == null) return plan.toolName;
+    String action;
+    try {
+      action = match.tool.describe(match.arguments).action;
+    } on Object catch (error, stack) {
+      _log.warning('${match.tool.name} cannot describe a call', error, stack);
+      action = match.tool.name;
+    }
+    final line = redactSecrets(action).replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (line.isEmpty) return match.tool.name;
+    return line.length <= 80 ? line : '${cutBefore(line, 79)}…';
+  }
+}
+
+final class _Plan {
+  _Plan(this.call, {this.match, this.miss, this.message = ''});
+
+  final ToolCallPart call;
+  final ToolMatch? match;
+  final ToolMiss? miss;
+  final String message;
+  bool isOver = false;
+  bool wasInterrupted = false;
+
+  /// The tool that runs, which `tool_call` only names.
+  String get toolName => match?.tool.name ?? call.name;
+}

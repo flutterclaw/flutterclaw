@@ -1,0 +1,75 @@
+import '../api/tool.dart';
+import '../kernel/kernel.dart';
+import 'agent/clarify_tool.dart';
+import 'agent/cronjob_tool.dart';
+import 'agent/delegate_task_tool.dart';
+import 'agent/memory_tool.dart';
+import 'agent/send_message_tool.dart';
+import 'agent/session_search_tool.dart';
+import 'agent/skill_tools.dart';
+import 'agent/todo_list_tool.dart';
+import 'agent/vision_tool.dart';
+import 'discovery/discovery_tools.dart';
+import 'files/patch_tool.dart';
+import 'files/read_file_tool.dart';
+import 'files/search_files_tool.dart';
+import 'files/write_file_tool.dart';
+import 'net/safe_http.dart';
+import 'pipeline/result_shaper.dart';
+import 'policy/session_state.dart';
+import 'terminal/background_jobs.dart';
+import 'terminal/process_tool.dart';
+import 'terminal/terminal_tool.dart';
+import 'web/http_request_tool.dart';
+import 'web/web_extract_tool.dart';
+import 'web/web_search_tool.dart';
+
+/// The tools that come with the runtime.
+List<Tool> builtInTools(
+  Kernel kernel, {
+  required ToolSessionStates states,
+  required ResultShaper shaper,
+  required SafeHttp http,
+  required DeferredTools deferred,
+}) {
+  final jobs = BackgroundJobs(kernel);
+  return [
+    ReadFileTool(kernel, states, shaper),
+    WriteFileTool(states),
+    PatchTool(kernel, states),
+    SearchFilesTool(shaper),
+    WebSearchTool(kernel, http),
+    WebExtractTool(http, shaper),
+    HttpRequestTool(http),
+    MemoryTool(kernel),
+    SessionSearchTool(kernel),
+    SkillViewTool(kernel, states),
+    SkillsListTool(kernel),
+    SkillManageTool(kernel, states),
+    ClarifyTool(kernel),
+    TodoListTool(kernel),
+    DelegateTaskTool(kernel, http),
+    CronjobTool(kernel),
+    SendMessageTool(kernel),
+    VisionTool(kernel, http),
+    TerminalTool(kernel, jobs, shaper),
+    ProcessTool(kernel, jobs),
+    ToolSearchTool(deferred),
+    ToolDescribeTool(deferred),
+    const ToolCallTool(),
+  ];
+}
+
+/// The toolsets of the runtime and those the phone usually adds.
+const List<Toolset> knownToolsets = [
+  Toolset('files', 'Read, write and search the files of the workspace'),
+  Toolset('web', 'Search the web, read pages and send HTTP requests'),
+  Toolset('memory', 'Remember facts and search past conversations'),
+  Toolset('skills', 'Read, list and write instructions for kinds of tasks'),
+  Toolset('planning', 'Todo lists, questions to the user and subagents'),
+  Toolset('terminal', 'Run commands in the Linux sandbox'),
+  Toolset('automation', 'Reminders and routines'),
+  Toolset('messaging', 'Send messages through the connected channels'),
+  Toolset('media', 'Look at images'),
+  Toolset('discovery', 'Find tools that are loaded on demand'),
+];

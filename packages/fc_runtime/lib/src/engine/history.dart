@@ -1,0 +1,153 @@
+import 'package:fc_llm/fc_llm.dart';
+
+import '../store/message_store.dart';
+import '../store/state_store.dart';
+import 'texts.dart';
+
+/// Turns stored rows into the messages of a request.
+///
+/// The result only depends on the rows and on what [model] can read, and rows
+/// that are added later only add messages at the end. That is what keeps the
+/// prompt caches of providers valid from one request to the next.
+///
+/// Whatever the rows look like, the result is well formed: every tool call is
+/// followed by its result, in the order of the calls, no message is empty, and
+/// the first one is the user's.
+List<LlmMessage> buildMessages(List<HistoryRow> rows, ModelInfo model) {
+  final results = _ToolResults(rows);
+  final messages = <LlmMessage>[];
+  for (final (index, row) in rows.indexed) {
+    final message = row.message;
+    if (DisplayKind.notForModel.contains(message.displayKind)) continue;
+    switch (message.role) {
+      case 'user':
+        final parts = _userParts(row, model);
+        if (parts.isNotEmpty) messages.add(LlmMessage(LlmRole.user, parts));
+      case 'assistant':
+        final text = row.modelText;
+        final parts = <ContentPart>[
+          if (text.trim().isNotEmpty) TextPart(text),
+          ...message.toolCalls,
+        ];
+        if (parts.isEmpty) continue;
+        messages.add(LlmMessage(LlmRole.assistant, parts, replay: row.replay));
+        for (final call in message.toolCalls) {
+          messages.add(_resultOf(call, results.take(call.id, index), model));
+        }
+      default:
+      // Results were placed next to their calls. System rows are for people.
+    }
+  }
+  if (messages.isNotEmpty && messages.first.role != LlmRole.user) {
+    messages.insert(
+      0,
+      LlmMessage.user('[The assistant opened this conversation.]'),
+    );
+  }
+  return messages;
+}
+
+/// Finds the result of a call among the rows after it. Ids can repeat in
+/// imported conversations, so each result is used once.
+final class _ToolResults {
+  _ToolResults(this._rows) {
+    for (final (index, row) in _rows.indexed) {
+      if (row.message.role != 'tool') continue;
+      if (row.message.toolCallId case final id?) {
+        (_byId[id] ??= []).add(index);
+      }
+    }
+  }
+
+  final List<HistoryRow> _rows;
+  final Map<String, List<int>> _byId = {};
+
+  HistoryRow? take(String callId, int after) {
+    final indexes = _byId[callId];
+    if (indexes == null) return null;
+    final at = indexes.indexWhere((index) => index > after);
+    return at < 0 ? null : _rows[indexes.removeAt(at)];
+  }
+}
+
+LlmMessage _resultOf(ToolCallPart call, HistoryRow? row, ModelInfo model) {
+  final text = row?.modelText ?? ToolNote.lost(call.name);
+  final media = row == null || !row.sendsMedia
+      ? const <MediaPart>[]
+      : row.message.media;
+  return LlmMessage(LlmRole.tool, [
+    ToolResultPart(
+      callId: call.id,
+      toolName: call.name,
+      isError: row?.message.isError ?? true,
+      parts: [
+        TextPart(
+          [
+            if (text.trim().isEmpty) '(no output)' else text,
+            for (final part in media)
+              if (!_canRead(model, part)) _fileNote(part),
+          ].join('\n\n'),
+        ),
+        for (final part in media)
+          if (_canRead(model, part)) part,
+      ],
+    ),
+  ]);
+}
+
+List<ContentPart> _userParts(HistoryRow row, ModelInfo model) {
+  final media = row.message.media;
+  final seen = [
+    if (row.sendsMedia)
+      for (final part in media)
+        if (_canRead(model, part)) part,
+  ];
+  final text = [
+    if (row.modelText.trim().isNotEmpty) row.modelText,
+    for (final part in media)
+      if (!seen.contains(part)) _fileNote(part),
+  ].join('\n\n');
+  return [...seen, if (text.isNotEmpty) TextPart(text)];
+}
+
+bool _canRead(ModelInfo model, MediaPart part) {
+  final slash = part.mimeType.indexOf('/');
+  final kind = part.isPdf
+      ? 'pdf'
+      : slash < 0
+      ? part.mimeType
+      : part.mimeType.substring(0, slash);
+  return kind != 'text' && model.inputs.contains(kind);
+}
+
+String _fileNote(MediaPart part) =>
+    '[Attached file ${part.name == null ? '' : '"${part.name}" '}'
+    '(${part.mimeType}, ${(part.blob.bytes / 1024).ceil()} KB), reference '
+    'media:${part.blob.sha256}. Its content is not shown here; open it with a '
+    'tool that reads this kind of file.]';
+
+/// Replaces the pictures and files the model would get by a line about them.
+/// Returns whether there were any.
+bool omitMedia(StateStore store, String sessionId) {
+  final rows = [
+    for (final row in store.messages.history(sessionId))
+      if (row.sendsMedia && row.message.media.isNotEmpty) row.message.id,
+  ];
+  store.transaction(() => rows.forEach(store.messages.omitMedia));
+  return rows.isNotEmpty;
+}
+
+/// Forgets the provider's own data about earlier answers, for a provider that
+/// does not accept it any more. Returns whether there was any.
+bool dropReplay(StateStore store, String sessionId) {
+  final rows = [
+    for (final row in store.messages.history(sessionId))
+      if (row.replay != null) row.message.id,
+  ];
+  store.transaction(() {
+    for (final id in rows) {
+      store.messages.setReplay(id, null);
+    }
+  });
+  return rows.isNotEmpty;
+}

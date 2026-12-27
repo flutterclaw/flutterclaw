@@ -1,0 +1,112 @@
+import 'package:logging/logging.dart';
+
+import '../../api/cron.dart';
+import '../../api/principal.dart';
+import '../../api/prompt.dart';
+import '../../api/refusal.dart';
+import '../../api/session.dart';
+import '../../kernel/kernel.dart';
+import '../shared/refuse.dart';
+import 'cron_prompt.dart';
+import 'cron_run_watch.dart';
+
+final Logger _log = Logger('fc.cron');
+
+/// Creates the session of a run and submits the prompt of its job.
+final class CronLauncher {
+  const CronLauncher(this._kernel);
+
+  final Kernel _kernel;
+
+  /// Completes when the run is over, or with null when the runtime is closing:
+  /// the run is then taken up by the next process. [onWatch] is called before
+  /// the prompt is submitted; returning false gives the run up.
+  Future<CronResult?> launch(
+    CronJob job,
+    CronRun run, {
+    required bool Function(CronRunWatch watch) onWatch,
+    String? extraPrompt,
+  }) async {
+    CronRunWatch? watch;
+    try {
+      final session = await _createSession(job, run);
+      watch = CronRunWatch(_kernel, sessionId: session.id, runId: run.id);
+      if (!onWatch(watch)) {
+        watch.close();
+        return null;
+      }
+      _kernel.store.cron.setRunSession(run.id, session.id);
+      await _submit(job, run, session, extraPrompt: extraPrompt);
+      watch.admitted();
+      return await watch.result;
+    } on RuntimeRefusal catch (refusal) {
+      watch?.close();
+      if (refusal.reason == RefusalReason.runtimeDraining) return null;
+      return CronResult(
+        CronResult.failed,
+        error: refusal.detail ?? refusal.reason.token,
+        canRetry: refusal.reason != RefusalReason.notFound,
+      );
+    } on Exception catch (error, stack) {
+      watch?.close();
+      _log.severe('A run could not be started', error.runtimeType, stack);
+      return const CronResult(
+        CronResult.failed,
+        error: 'The run could not be started.',
+        canRetry: true,
+      );
+    }
+  }
+
+  Future<SessionRecord> _createSession(CronJob job, CronRun run) =>
+      _kernel.sessions.create(
+        NewSession(
+          requestId: 'cron-${run.id}',
+          agentId: requireAgent(_kernel, job.agentId).id,
+          source: SessionSource.cron,
+          title: job.name,
+          model: job.model,
+          effort: job.effort,
+          maxTurns: _kernel.setting('agent.unattended_max_turns', 30),
+          toolsets: job.toolsets,
+          skills: job.skills,
+        ),
+        by: Principal.system,
+      );
+
+  Future<void> _submit(
+    CronJob job,
+    CronRun run,
+    SessionRecord session, {
+    String? extraPrompt,
+  }) async {
+    final known = {
+      for (final skill in _kernel.skills.installed(job.agentId)) skill.name,
+    };
+    final extra = extraPrompt?.trim() ?? '';
+    await _kernel.prompts.submit(
+      PromptSubmission(
+        sessionId: session.id,
+        submissionId: run.id,
+        text: extra.isEmpty ? job.prompt : '${job.prompt}\n\n$extra',
+        context: cronContext(
+          jobName: job.name,
+          now: _kernel.now,
+          scheduledFor: run.scheduledFor,
+          isDelivered: job.deliver != null,
+          isManual: run.isManual,
+          missingSkills: [
+            for (final name in job.skills)
+              if (!known.contains(name)) name,
+          ],
+          timeZone: switch (job.schedule) {
+            RunOnCron(:final timeZone?) => timeZone,
+            _ => _kernel.host.status.timeZone,
+          },
+        ),
+        deliver: job.deliver,
+      ),
+      by: Principal.system,
+    );
+  }
+}

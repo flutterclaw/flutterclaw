@@ -1,0 +1,212 @@
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/kernel/kernel.dart';
+import 'package:fc_runtime/src/kernel/ports.dart';
+
+final class FakeAgents implements AgentService {
+  FakeAgents(List<AgentProfile> agents)
+    : profiles = {for (final agent in agents) agent.id: agent};
+
+  final Map<String, AgentProfile> profiles;
+
+  @override
+  List<AgentProfile> get all => profiles.values.toList();
+
+  @override
+  AgentProfile get defaultAgent => profiles.values.first;
+
+  @override
+  AgentProfile? find(String id) =>
+      id == 'default' ? defaultAgent : profiles[id];
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// One model with adjustable abilities.
+final class FakeModels implements ModelService {
+  FakeModels({this.window = 200000, this.inputs = const {'text'}});
+
+  static const ModelRef model = ModelRef('test', 'big');
+
+  /// Null means that no model is set up.
+  ModelRef? ref = model;
+  int window;
+  Set<String> inputs;
+
+  /// Abilities of models other than [model].
+  final Map<ModelRef, Set<String>> others = {};
+
+  @override
+  ModelRef? modelOf(AgentProfile agent) => ref;
+
+  @override
+  ModelInfo info(ModelRef ref) => ModelInfo(
+    ref: ref,
+    contextWindow: window,
+    inputs: ref == model ? inputs : others[ref] ?? const {'text'},
+  );
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Sessions as far as the store has them.
+final class StoreSessions implements SessionService {
+  StoreSessions(this._kernel);
+
+  final Kernel _kernel;
+
+  @override
+  SessionRecord? find(String id) => _kernel.store.sessions.find(id);
+
+  @override
+  SessionPage list(SessionQuery query) => _kernel.store.sessions.list(query);
+
+  @override
+  MessagePage messages(String id, MessageQuery query) =>
+      _kernel.store.messages.page(id, query);
+
+  @override
+  MessageRecord? message(String sessionId, int messageId) =>
+      _kernel.store.messages.find(sessionId, messageId);
+
+  @override
+  List<SearchHit> search(
+    String text, {
+    String? agentId,
+    Set<String>? sources,
+    int limit = 20,
+    int offset = 0,
+  }) {
+    final seen = <String>{};
+    return [
+      for (final hit in _kernel.store.messages.search(
+        text,
+        agentId: agentId,
+        sources: sources,
+        limit: limit,
+        offset: offset,
+      ))
+        if (seen.add(hit.session.id)) hit,
+    ];
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Who can be asked, as the engine decides it.
+final class FakeInteractions implements InteractionService {
+  FakeInteractions(this._kernel);
+
+  final Kernel _kernel;
+
+  @override
+  bool canAsk(Principal by) => switch (by.surface) {
+    Surface.group || Surface.scheduled => false,
+    Surface.subagent => switch (_kernel.store.subagents
+        .ofSession(by.id.replaceFirst('subagent:', ''))
+        ?.parentPrincipal) {
+      final parent? => canAsk(parent),
+      null => false,
+    },
+    _ => true,
+  };
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Answers prompts at once and remembers what was asked.
+final class FakeGate implements PromptGate {
+  final List<ApprovalRequest> requests = [];
+  final List<List<ClarifyQuestion>> questions = [];
+
+  ApprovalDecision decision = const ApprovalDecision(
+    ApprovalChoice.once,
+    PromptSettledBy.answer,
+  );
+  Map<String, String>? answers = {};
+
+  /// Replaces [decision] when set.
+  Future<ApprovalDecision> Function()? onAsk;
+
+  void answer(ApprovalChoice choice) =>
+      decision = ApprovalDecision(choice, PromptSettledBy.answer);
+
+  @override
+  Future<ApprovalDecision> askApproval(
+    ToolContext context, {
+    required ToolDescriptor tool,
+    required ToolActionSummary action,
+    required ToolRisk risk,
+    required List<ApprovalChoice> choices,
+  }) async {
+    requests.add(ApprovalRequest(tool, action, risk, choices));
+    return await onAsk?.call() ?? decision;
+  }
+
+  @override
+  Future<Map<String, String>?> askQuestions(
+    ToolContext context,
+    List<ClarifyQuestion> questions,
+  ) async {
+    this.questions.add(questions);
+    return answers;
+  }
+}
+
+final class ApprovalRequest {
+  const ApprovalRequest(this.tool, this.action, this.risk, this.choices);
+
+  final ToolDescriptor tool;
+  final ToolActionSummary action;
+  final ToolRisk risk;
+  final List<ApprovalChoice> choices;
+}
+
+final class FakeSubagents implements SubagentRunner {
+  /// By parent session.
+  final Map<String, List<SubagentHandle>> handles = {};
+  final List<SubagentTask> spawned = [];
+  final List<String> steered = [];
+  final List<String> stopped = [];
+
+  @override
+  Future<List<SubagentHandle>> spawn(
+    List<SubagentTask> tasks,
+    ToolContext context,
+  ) async {
+    final started = [
+      for (final task in tasks)
+        SubagentHandle(
+          id: 'sub-${spawned.length + tasks.indexOf(task)}',
+          sessionId: 'child-${tasks.indexOf(task)}',
+          goal: task.goal,
+          status: 'queued',
+        ),
+    ];
+    spawned.addAll(tasks);
+    (handles[context.sessionId!] ??= []).addAll(started);
+    return started;
+  }
+
+  @override
+  List<SubagentHandle> of(String sessionId) => handles[sessionId] ?? const [];
+
+  @override
+  Future<bool> steer(String id, String text, ToolContext context) async {
+    steered.add('$id: $text');
+    return true;
+  }
+
+  @override
+  Future<bool> stop(String id, ToolContext context) async {
+    stopped.add(id);
+    return true;
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

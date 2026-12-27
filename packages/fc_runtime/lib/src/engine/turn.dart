@@ -1,0 +1,274 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:logging/logging.dart';
+
+import '../api/agent.dart';
+import '../api/event.dart';
+import '../api/principal.dart';
+import '../api/prompt.dart';
+import '../api/session.dart';
+import '../kernel/kernel.dart';
+import '../store/admission_store.dart';
+import '../store/message_store.dart';
+import 'accounting.dart';
+import 'feed.dart';
+import 'lease_keeper.dart';
+import 'system_prompt.dart';
+import 'texts.dart';
+
+/// A turn that cannot go on. The reason is for the user, never for the model.
+final class TurnFailure implements Exception {
+  const TurnFailure(this.error);
+
+  final LlmException error;
+
+  @override
+  String toString() => 'TurnFailure(${error.failure.name})';
+}
+
+final Logger _log = Logger('fc.engine.turn');
+
+/// The model a session uses, then the fallbacks the user chose for it.
+List<ModelRef> modelsFor(
+  Kernel kernel,
+  SessionRecord session,
+  AgentProfile agent, {
+  ModelRef? override,
+}) => {
+  ?override ?? session.model ?? kernel.models.modelOf(agent),
+  ...agent.fallbacks,
+  if (agent.model == null && agent.fallbacks.isEmpty)
+    ...kernel.models.defaultFallbacks,
+}.toList();
+
+/// The state of one running turn.
+///
+/// Whatever must survive the process is in the store; this holds the rest.
+final class Turn {
+  Turn(
+    this.kernel, {
+    required this.claim,
+    required this.session,
+    required this.agent,
+    required this.lease,
+    required this.cancel,
+    required this.feed,
+    required this.userMessageId,
+    this.parentPrincipal,
+  }) : _startedAt = kernel.clock.elapsed(),
+       todosAtStart = kernel.store.sessions.frame(session.id).todos,
+       models = modelsFor(kernel, session, agent, override: claim.prompt.model),
+       maxCalls = _maxCallsFor(kernel, claim, session, agent);
+
+  final Kernel kernel;
+  final ClaimedPrompt claim;
+
+  /// As it was when the turn started. Read the store for what changes.
+  final SessionRecord session;
+  final AgentProfile agent;
+  final LeaseKeeper lease;
+  final CancelToken cancel;
+  final TurnFeed feed;
+  final int? userMessageId;
+
+  /// For subagents, the principal the parent turn worked for. A call must be
+  /// allowed for both.
+  final Principal? parentPrincipal;
+  final Duration _startedAt;
+  final List<TodoItem> todosAtStart;
+
+  /// The model to use and the fallbacks the user chose. Shrinks when a model
+  /// turns out to answer nothing.
+  final List<ModelRef> models;
+
+  /// Model calls this turn may make.
+  final int maxCalls;
+
+  StopReason? stopReason;
+  LlmUsage usage = LlmUsage.zero;
+  ModelRef? lastModel;
+  int modelCalls = 0;
+  int compactions = 0;
+
+  /// Whether the token count of the last call no longer describes the history.
+  bool isCountStale = false;
+
+  /// The text of the current segment that is stored in hidden rows, because the
+  /// answer arrives in pieces.
+  String shown = '';
+  String shownReasoning = '';
+
+  /// The last of those pieces.
+  int? fragmentId;
+  String fragmentText = '';
+
+  /// What the call that was cut short by Stop, or that failed, had written.
+  String partialText = '';
+  String partialReasoning = '';
+
+  /// Set while a model call can be given up in favor of a note.
+  CancelToken? interruptibleCall;
+  bool isRedirected = false;
+
+  /// True from the moment the end is stored. No note can be read after that.
+  bool isOver = false;
+
+  /// Media that tools made to be handed to the user.
+  final List<MediaPart> deliverables = [];
+
+  FrozenPrompt? _frozen;
+
+  String get sessionId => claim.admission.sessionId;
+  String get admissionId => claim.admission.id;
+  String get turnId => claim.turnId;
+  Principal get by => claim.by;
+  PromptSubmission get prompt => claim.prompt;
+
+  Duration get duration => kernel.clock.elapsed() - _startedAt;
+
+  ReasoningEffort? get effort =>
+      prompt.effort ?? session.effort ?? agent.effort;
+
+  /// A person answers after minutes, a program after seconds.
+  CachePacing get pacing => switch (by.surface) {
+    Surface.app || Surface.client || Surface.directMessage => CachePacing.human,
+    _ => CachePacing.machine,
+  };
+
+  FrozenPrompt get frozen => _frozen ??= freezePrompt(
+    kernel,
+    session: session,
+    agent: agent,
+    by: by,
+    model: models.first,
+  );
+
+  /// Builds the system prompt again before the next call.
+  void thaw() => _frozen = null;
+
+  int append(MessageDraft draft) =>
+      kernel.store.messages.append(sessionId, draft);
+
+  /// Stores a reminder for the model that people do not see.
+  int appendNudge(String text) => append(
+    MessageDraft(
+      role: 'user',
+      at: kernel.now,
+      text: text,
+      displayKind: DisplayKind.hidden,
+      turnId: turnId,
+    ),
+  );
+
+  /// Books a finished call. Belongs in the transaction that stores its answer.
+  void book(LlmCompleted answer) => bookUsage(
+    kernel,
+    sessionId: sessionId,
+    model: answer.model,
+    usage: answer.usage,
+    contextTokens: answer.usage.contextTokens,
+  );
+
+  /// Tells the clients about a finished call, after the transaction.
+  void announceUsage(LlmCompleted answer, {required bool isStored}) {
+    usage += answer.usage;
+    lastModel = answer.model;
+    isCountStale = false;
+    feed.usage(
+      model: answer.model,
+      turnUsage: usage,
+      contextTokens: answer.usage.contextTokens,
+      contextWindow: kernel.models.info(answer.model).contextWindow,
+      isStored: isStored,
+    );
+  }
+
+  /// The current segment went to the store as a visible row.
+  void segmentStored() {
+    shown = '';
+    shownReasoning = '';
+    fragmentId = null;
+    fragmentText = '';
+  }
+
+  /// Hands the notes of the user to the model. Notes are read between two model
+  /// calls, never inside a round of tools.
+  void readNotes() {
+    if (kernel.store.admissions.notesOf(admissionId).isEmpty) return;
+    kernel.store.transaction(storeNotes);
+  }
+
+  /// Moves the unread notes into the conversation.
+  void storeNotes() {
+    for (final note in kernel.store.admissions.takeNotes(admissionId)) {
+      append(
+        MessageDraft(
+          role: 'user',
+          at: note.at,
+          text: note.text,
+          apiText: steerEnvelope(note.text),
+          displayKind: DisplayKind.steer,
+          turnId: turnId,
+        ),
+      );
+    }
+  }
+
+  /// Ends with the only [TurnCompleted] of the turn.
+  void complete(
+    TurnStatus status, {
+    required String text,
+    String reasoning = '',
+    int? replyMessageId,
+    LlmException? failure,
+    List<MediaPart> media = const [],
+    bool isSilent = false,
+  }) => feed.completed(
+    status: status,
+    text: text,
+    reasoning: reasoning,
+    media: media,
+    model: lastModel,
+    usage: usage,
+    messageIds: _messageIds(),
+    userMessageId: userMessageId,
+    replyMessageId: replyMessageId,
+    duration: duration,
+    failure: failure,
+    isSilent: isSilent,
+  );
+
+  /// Everybody waits for the end of the turn, so nothing may prevent it.
+  List<int> _messageIds() {
+    try {
+      return [
+        for (final row in kernel.store.messages.ofTurn(sessionId, turnId))
+          row.message.id,
+      ];
+    } on Object catch (error, stack) {
+      _log.severe('The rows of a turn cannot be read', error, stack);
+      return const [];
+    }
+  }
+
+  static int _maxCallsFor(
+    Kernel kernel,
+    ClaimedPrompt claim,
+    SessionRecord session,
+    AgentProfile agent,
+  ) {
+    final own =
+        claim.prompt.maxTurns ??
+        kernel.store.sessions.frame(session.id).options.integer('max_turns');
+    final isUnattended = switch (claim.by.surface) {
+      Surface.scheduled || Surface.subagent => true,
+      _ => false,
+    };
+    final limit =
+        own ??
+        (isUnattended
+            ? kernel.setting<int>('agent.unattended_max_turns', 30)
+            : agent.maxTurns);
+    return limit < 1 ? 1 : limit;
+  }
+}

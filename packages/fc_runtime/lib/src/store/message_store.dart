@@ -90,6 +90,7 @@ final class HistoryRow {
     this.effect,
     this.turnId,
     this.authorName,
+    this.sendsMedia = true,
   });
 
   final MessageRecord message;
@@ -98,6 +99,9 @@ final class HistoryRow {
   final String? effect;
   final String? turnId;
   final String? authorName;
+
+  /// Whether the model still gets the media, or only the text.
+  final bool sendsMedia;
 
   /// Text for the model.
   String get modelText => apiText ?? message.text;
@@ -282,6 +286,7 @@ INSERT INTO messages (
     effect: row.strOrNull('effect_disposition'),
     turnId: row.strOrNull('turn_id'),
     authorName: row.strOrNull('author_name'),
+    sendsMedia: row.flag('api_media'),
   );
 
   /// Takes the messages from [messageId] on out of the conversation. They stay
@@ -337,13 +342,14 @@ INSERT INTO messages (
         final copied = _db.run(
           '''
 INSERT INTO messages (
-  session_id, role, content, api_content, media, tool_calls, tool_call_id,
-  tool_name, is_error, effect_disposition, reasoning, replay, finish_reason,
-  model, usage, timestamp, position, active, compacted, display_kind,
+  session_id, role, content, api_content, api_media, media, tool_calls,
+  tool_call_id, tool_name, is_error, effect_disposition, reasoning, replay,
+  finish_reason, model, usage, timestamp, position, active, compacted,
+  display_kind,
   display_text, display_metadata, submission_id, platform_message_id,
   author_name, turn_id
 )
-SELECT ?, role, content, api_content, media, tool_calls, tool_call_id,
+SELECT ?, role, content, api_content, api_media, media, tool_calls, tool_call_id,
   tool_name, is_error, effect_disposition, reasoning, replay, finish_reason,
   model, usage, timestamp, NULL, active, compacted, display_kind,
   display_text, display_metadata, submission_id, platform_message_id,
@@ -367,6 +373,29 @@ ORDER BY $_order''',
     [text, finish, id],
   );
 
+  /// Shows a hidden message, with [text] for people and [apiText] for the model.
+  /// Used when a reply that was sent in pieces ends with the piece [id].
+  void reveal(
+    int id, {
+    required String text,
+    required String apiText,
+    String? finish,
+  }) => _db.transaction(() {
+    _db.run(
+      'UPDATE messages SET content = ?, api_content = ?, display_kind = NULL, '
+      'finish_reason = COALESCE(?, finish_reason) WHERE id = ?',
+      [text, apiText, finish, id],
+    );
+    final row = _db.selectOne('SELECT session_id FROM messages WHERE id = ?', [
+      id,
+    ]);
+    if (row != null) _recount(row.str('session_id'));
+  });
+
+  /// Stops sending the media of a message to the model.
+  void omitMedia(int id) =>
+      _db.run('UPDATE messages SET api_media = 0 WHERE id = ?', [id]);
+
   /// Changes what the model reads for a message, without touching what people
   /// see. Used to shorten old tool results.
   void setModelText(int id, String text) =>
@@ -382,7 +411,8 @@ ORDER BY $_order''',
     final last = _db.selectOne(
       'SELECT * FROM messages WHERE session_id = ? '
       "AND role IN ('user', 'assistant') AND (active = 1 OR compacted = 1) "
-      "AND COALESCE(display_kind, '') <> 'hidden' AND content <> '' "
+      "AND COALESCE(display_kind, '') NOT IN ('hidden', 'compaction') "
+      "AND content <> '' "
       'ORDER BY $_order DESC LIMIT 1',
       [sessionId],
     );
@@ -404,7 +434,7 @@ UPDATE sessions SET
     SELECT count(*) FROM messages m WHERE m.session_id = sessions.id
       AND m.role IN ('user', 'assistant')
       AND (m.active = 1 OR m.compacted = 1)
-      AND COALESCE(m.display_kind, '') <> 'hidden'
+      AND COALESCE(m.display_kind, '') NOT IN ('hidden', 'compaction')
   ),
   last_reply_at = (
     SELECT max(m.timestamp) FROM messages m WHERE m.session_id = sessions.id

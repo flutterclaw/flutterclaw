@@ -1,0 +1,146 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/tool.dart';
+import '../net/safe_http.dart';
+import '../pipeline/result_shaper.dart';
+import '../schema.dart';
+import '../text_window.dart';
+import '../tool_failure.dart';
+import 'web_page.dart';
+
+/// `web_extract`: the readable text of web pages.
+final class WebExtractTool extends Tool {
+  WebExtractTool(this._http, this._shaper);
+
+  static const int _maxUrls = 5;
+  static const int _defaultChars = 15000;
+
+  final SafeHttp _http;
+  final ResultShaper _shaper;
+
+  @override
+  final ToolDescriptor descriptor = ToolDescriptor(
+    name: 'web_extract',
+    description:
+        'Read web pages as Markdown. Of a long page you get the beginning and '
+        'the end, and a path to read the rest with read_file. Cannot open PDF '
+        'files, or pages that need a login or scripts.',
+    parameters: schema(
+      {
+        'urls': list(text(), 'Up to 5 addresses.', max: _maxUrls),
+        'char_limit': integer(
+          'Most characters per page (default 15000).',
+          min: 2000,
+        ),
+      },
+      required: ['urls'],
+    ),
+    toolset: 'web',
+    isEager: true,
+    isParallelSafe: true,
+    hasUntrustedOutput: true,
+    timeout: const Duration(seconds: 90),
+  );
+
+  @override
+  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
+    action: arguments.strings('urls').join('\n'),
+    explanation: 'Reads web pages.',
+  );
+
+  @override
+  Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    final urls = arguments
+        .strings('urls')
+        .map((url) => url.trim())
+        .where((url) => url.isNotEmpty)
+        .toSet()
+        .toList();
+    if (urls.isEmpty) throw const ToolFailure('Give at least one address.');
+    if (urls.length > _maxUrls) {
+      throw const ToolFailure('At most 5 addresses at a time.');
+    }
+    final budget = _shaper.budgetFor(context.agentId);
+    // A little less than the result may have, for the lines around the pages.
+    final most = (budget - 1000) ~/ urls.length - 400;
+    final limit = (arguments.integer('char_limit') ?? _defaultChars).clamp(
+      1000,
+      most < 1000 ? 1000 : most,
+    );
+    final pages = await Future.wait([
+      for (final (index, url) in urls.indexed)
+        _extract(url, index, limit, context),
+    ]);
+    return ToolResult(
+      text: pages.map((page) => page.text).join('\n\n---\n\n'),
+      isError: pages.every((page) => page.isError),
+      summary: urls.length == 1
+          ? pages.single.summary
+          : '${pages.where((page) => !page.isError).length} of ${urls.length} '
+                'pages',
+      wasExecuted: pages.any((page) => page.wasExecuted),
+    );
+  }
+
+  Future<ToolResult> _extract(
+    String url,
+    int index,
+    int limit,
+    ToolContext context,
+  ) async {
+    try {
+      final page = await fetchPage(
+        _http,
+        parseWebUrl(url),
+        cancel: context.cancel,
+      );
+      final heading = [
+        'URL: ${page.url}',
+        if (page.title.isNotEmpty) 'Title: ${oneLine(page.title, 300)}',
+      ].join('\n');
+      if (page.text.isEmpty) {
+        return ToolResult.error(
+          '$heading\n\nThe page has no readable text. It probably needs '
+          'scripts.',
+        );
+      }
+      return ToolResult(
+        text: '$heading\n\n${_shortened(page, index, limit, context)}',
+        summary: page.title.isEmpty ? '${page.url}' : oneLine(page.title, 80),
+      );
+    } on ToolFailure catch (failure) {
+      return ToolResult.error(
+        'URL: $url\n\n${failure.message}',
+        wasExecuted: failure.wasExecuted,
+      );
+    } on SafeHttpException catch (error) {
+      return ToolResult.error(
+        'URL: $url\n\n${error.message}',
+        wasExecuted: error.wasSent,
+      );
+    }
+  }
+
+  String _shortened(
+    FetchedPage page,
+    int index,
+    int limit,
+    ToolContext context,
+  ) {
+    final text = page.text;
+    final cut = page.wasCut ? '\n\n[The page is longer than 5 MB.]' : '';
+    if (text.length <= limit) return '$text$cut';
+    final sessionId = context.sessionId;
+    final path = sessionId == null
+        ? null
+        : _shaper.spill.save(
+            text,
+            sessionId: sessionId,
+            name: '${context.callId ?? 'page'}-page${index + 1}',
+            isUntrusted: true,
+          );
+    return '${middleCut(text, limit)}$cut\n\n'
+        '[${text.length} characters in all.'
+        '${path == null ? '' : ' Read the rest with read_file on $path.'}]';
+  }
+}

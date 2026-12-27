@@ -1,0 +1,167 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
+
+import '../../api/catalog.dart';
+import '../../api/event.dart';
+import '../../api/refusal.dart';
+import '../../api/runtime.dart';
+import '../../kernel/kernel.dart';
+import '../shared/atomic_file.dart';
+import '../shared/refuse.dart';
+import 'config_schema.dart';
+import 'json_tree.dart';
+import 'schema_check.dart';
+
+final Logger _log = Logger('fc.config');
+
+/// `config.json`, which holds only what differs from the defaults.
+///
+/// The previous version is kept as `config.json.bak`. A file that cannot be
+/// read is renamed, never overwritten, and the backup takes its place, or the
+/// defaults when that is damaged as well.
+final class LocalConfig implements ConfigService {
+  LocalConfig(this._kernel) {
+    _adopt(_load());
+  }
+
+  final Kernel _kernel;
+  late ConfigSnapshot _snapshot;
+  late JsonMap _effective;
+
+  String get _path => p.join(_kernel.home, 'config.json');
+  String get _backupPath => '$_path.bak';
+
+  static final JsonMap _defaults = frozen(defaultsOf(configSchema))! as JsonMap;
+
+  @override
+  ConfigSnapshot get snapshot => _snapshot;
+
+  @override
+  JsonMap get schema => configSchema;
+
+  @override
+  JsonMap get defaults => _defaults;
+
+  @override
+  Object? value(String path) => valueAt(_effective, path);
+
+  @override
+  Future<ConfigSnapshot> patch(JsonMap patch, {String? baseHash}) async {
+    if (baseHash != null && baseHash != _snapshot.hash) {
+      throw RuntimeRefusal(
+        RefusalReason.revisionConflict,
+        detail: 'The configuration was changed by somebody else.',
+        data: {'hash': _snapshot.hash},
+      );
+    }
+    _refuseSecrets(patch, const []);
+    final next = mergePatch(_snapshot.values, patch);
+    // Only what the caller sends is judged. A value from a newer version that
+    // this one does not understand must not block other settings.
+    final issues = checkSchema(
+      configSchema,
+      next,
+    ).where((issue) => _touches(patch, issue.path)).toList();
+    if (issues.isNotEmpty) {
+      throw RuntimeRefusal(
+        RefusalReason.invalidParams,
+        field: issues.first.dottedPath,
+        fields: [for (final issue in issues) issue.dottedPath],
+        detail: [
+          for (final issue in issues) '${issue.dottedPath} ${issue.message}.',
+        ].join(' '),
+      );
+    }
+    if (_hash(next) == _snapshot.hash) return _snapshot;
+
+    final previous = readRegularText(_path);
+    if (previous != null && tryDecodeJsonObject(previous) != null) {
+      writeTextAtomically(_backupPath, previous);
+    }
+    writeJsonAtomically(_path, next);
+    _adopt(next);
+    _kernel.changed(
+      Catalog.config,
+      agentId: switch (value('agent.default')) {
+        final String id => id,
+        _ => 'main',
+      },
+    );
+    return _snapshot;
+  }
+
+  JsonMap _load() {
+    final text = readRegularText(_path);
+    if (text == null) return const {};
+    final values = tryDecodeJsonObject(text);
+    if (values != null) return values;
+    final aside = setAside(_path, _kernel.now);
+    final backup = tryDecodeJsonObject(readRegularText(_backupPath));
+    _log.severe(
+      'config.json is damaged and was moved to ${p.basename(aside)}. '
+      '${backup == null ? 'Using the defaults.' : 'Using the backup.'}',
+    );
+    if (backup != null) writeJsonAtomically(_path, backup);
+    return backup ?? const {};
+  }
+
+  void _adopt(JsonMap values) {
+    for (final issue in checkSchema(configSchema, values)) {
+      _log.warning(
+        'Ignoring ${issue.dottedPath} in config.json: it ${issue.message}.',
+      );
+    }
+    _snapshot = ConfigSnapshot(
+      values: frozen(values)! as JsonMap,
+      hash: _hash(values),
+    );
+    _effective = frozen(effectiveValues(configSchema, values))! as JsonMap;
+  }
+
+  static String _hash(JsonMap values) =>
+      sha256.convert(utf8.encode(canonicalJson(values))).toString();
+
+  /// Whether the merge patch [patch] says something about [path].
+  static bool _touches(JsonMap patch, List<String> path) {
+    Object? node = patch;
+    for (final key in path) {
+      final map = asJsonMap(node);
+      if (map == null) return true;
+      if (!map.containsKey(key)) return false;
+      node = map[key];
+    }
+    return true;
+  }
+
+  static final RegExp _secretName = RegExp(
+    r'^(?:.*[_-])?(?:api_?key|token|secret|password|passphrase|private_key)$',
+    caseSensitive: false,
+  );
+
+  /// Keeps secrets out of a file that is backed up, exported and shown.
+  static void _refuseSecrets(Object? value, List<String> path) {
+    switch (value) {
+      case final Map<Object?, Object?> map:
+        for (final entry in map.entries) {
+          _refuseSecrets(entry.value, [...path, '${entry.key}']);
+        }
+      case final List<Object?> list:
+        for (final item in list) {
+          _refuseSecrets(item, path);
+        }
+      case final String text
+          when text.isNotEmpty &&
+              (path.isNotEmpty && _secretName.hasMatch(path.last) ||
+                  redactSecrets(text) != text):
+        throw invalid(
+          path.join('.'),
+          '${path.join('.')} looks like a secret. Secrets belong in the '
+          'keychain and are never part of the configuration.',
+        );
+    }
+  }
+}

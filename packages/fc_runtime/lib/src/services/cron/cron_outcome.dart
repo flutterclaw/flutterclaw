@@ -1,0 +1,95 @@
+import '../../api/cron.dart';
+import 'cron_run_watch.dart';
+
+/// Failures in a row after which a job is paused.
+const int maxCronFailures = 5;
+
+/// Waiting times after the first, second and third failure in a row. After
+/// that the job waits for its next regular time.
+const List<Duration> cronRetryDelays = [
+  Duration(minutes: 1),
+  Duration(minutes: 5),
+  Duration(minutes: 30),
+];
+
+/// What the end of a run means for its job. [streak] counts failures in a row
+/// before this run.
+///
+/// [CronJob.nextRunAt] of [job] is the next regular time, which was stored when
+/// the run began.
+({CronJob job, int streak, String? pauseReason}) settleJob(
+  CronJob job,
+  CronRun run,
+  CronResult result, {
+  required int streak,
+  required DateTime now,
+}) {
+  final summary = job.copyWith(
+    lastRunAt: run.startedAt ?? run.scheduledFor,
+    lastStatus: result.status,
+    lastError: result.error,
+    lastSessionId: run.sessionId ?? job.lastSessionId,
+  );
+  final failures = result.isSuccess ? 0 : streak;
+  // A run the user started by hand says something about the job, but does not
+  // change its schedule.
+  if (run.isManual) return (job: summary, streak: failures, pauseReason: null);
+
+  if (result.isSuccess) {
+    final count = job.runCount + 1;
+    final hasEnded =
+        job.repeatLimit != null && count >= job.repeatLimit! ||
+        job.nextRunAt == null;
+    return (
+      job: hasEnded && job.state == CronJobState.active
+          ? summary.copyWith(
+              runCount: count,
+              state: CronJobState.completed,
+              nextRunAt: null,
+            )
+          : summary.copyWith(runCount: count),
+      streak: failures,
+      pauseReason: null,
+    );
+  }
+
+  if (!result.isFailure) {
+    // It was stopped, so nobody knows whether the task is done.
+    final isLost = job.nextRunAt == null && job.state == CronJobState.active;
+    return (
+      job: isLost ? summary.copyWith(state: CronJobState.paused) : summary,
+      streak: failures,
+      pauseReason: isLost
+          ? 'Paused, because it was interrupted and has no other date.'
+          : null,
+    );
+  }
+
+  final count = streak + 1;
+  if (job.state != CronJobState.active) {
+    return (job: summary, streak: count, pauseReason: null);
+  }
+  final retryAt = result.canRetry && count <= cronRetryDelays.length
+      ? now.add(cronRetryDelays[count - 1])
+      : null;
+  final pauseReason = count >= maxCronFailures
+      ? 'Paused after $maxCronFailures failures in a row.'
+      : retryAt == null && job.nextRunAt == null
+      ? 'Paused, because it failed and has no other date.'
+      : null;
+  if (pauseReason != null) {
+    return (
+      job: summary.copyWith(state: CronJobState.paused, nextRunAt: null),
+      streak: count,
+      pauseReason: pauseReason,
+    );
+  }
+  final isRetryFirst =
+      retryAt != null &&
+      (job.nextRunAt == null || retryAt.isBefore(job.nextRunAt!));
+  return (
+    job: isRetryFirst ? summary.copyWith(nextRunAt: retryAt) : summary,
+    streak: count,
+    pauseReason: null,
+  );
+}

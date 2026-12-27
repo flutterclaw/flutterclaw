@@ -1,0 +1,108 @@
+import 'package:meta/meta.dart';
+
+import '../api/principal.dart';
+import '../api/refusal.dart';
+import '../api/runtime.dart';
+import '../api/session.dart';
+import '../kernel/kernel.dart';
+
+/// How long the engine waits for things. Tests make them short.
+@immutable
+final class EngineTimings {
+  const EngineTimings({
+    this.emptyAnswerRetries = const [
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+    ],
+    this.leaseRetry = const Duration(seconds: 2),
+    this.summarySilence = const Duration(seconds: 120),
+    this.summaryTotal = const Duration(minutes: 10),
+    this.titleTotal = const Duration(seconds: 30),
+  });
+
+  /// Pauses before a call is repeated because the model answered nothing.
+  final List<Duration> emptyAnswerRetries;
+
+  /// Pause after the system refused a work lease although the app is open.
+  final Duration leaseRetry;
+
+  /// How long a summary may produce nothing, and how long it may take.
+  final Duration summarySilence;
+  final Duration summaryTotal;
+  final Duration titleTotal;
+}
+
+/// Who goes first among the prompts of a session, and among sessions.
+abstract final class PromptPriority {
+  /// Work of subagents, which may wait for the user's.
+  static const int subagent = -10;
+  static const int normal = 0;
+
+  /// "Send now".
+  static const int urgent = 10;
+
+  /// A note for a turn that ended before it could read it.
+  static const int returnedNote = 20;
+}
+
+/// The turns, as the other parts of the engine see them. Implemented by the
+/// scheduler, which is the kernel's prompt service.
+abstract interface class TurnHost implements PromptService {
+  EngineTimings get timings;
+
+  /// What the running turn of a session has shown but not stored.
+  LiveTurn? liveOf(String sessionId);
+
+  /// Whether a turn runs in the session.
+  bool isRunning(String sessionId);
+
+  /// Runs [body] while no turn of the session can start. Refused with
+  /// `session_busy` when one runs or somebody else holds the session.
+  Future<T> holding<T>(String sessionId, Future<T> Function() body);
+
+  /// Whether somebody rewrites the history of the session right now.
+  bool isHeld(String sessionId);
+
+  /// Replaces the older messages of an idle session by a summary. [onCommit]
+  /// runs in the transaction that makes the change.
+  Future<MutationReceipt> compactNow(
+    String sessionId,
+    CompactSession change, {
+    void Function(MutationReceipt receipt)? onCommit,
+  });
+
+  /// Hands a note to the running turn, without asking who sent it. False when
+  /// no turn can take it.
+  bool addNote(String sessionId, String text, {required Principal by});
+
+  /// Announces the queue and the state of a session.
+  void announce(String sessionId);
+
+  /// Starts what can start. Call it after changing the queue.
+  void poke();
+}
+
+extension EngineParts on Kernel {
+  TurnHost get turns => prompts as TurnHost;
+
+  /// `YYYYMMDD_HHMMSS_<8 hex>`, as in Hermes.
+  String newSessionId() {
+    String two(int value) => value.toString().padLeft(2, '0');
+    final at = now;
+    return '${at.year}${two(at.month)}${two(at.day)}_'
+        '${two(at.hour)}${two(at.minute)}${two(at.second)}_${randomId(8)}';
+  }
+
+  /// [length] random hexadecimal digits.
+  String randomId([int length = 32]) =>
+      [for (var i = 0; i < length; i++) random.nextInt(16).toRadixString(16)]
+          .join();
+}
+
+RuntimeRefusal invalidParam(String field, String detail) => RuntimeRefusal(
+  RefusalReason.invalidParams,
+  field: field,
+  fields: [field],
+  detail: detail,
+);

@@ -1,0 +1,363 @@
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:path/path.dart' as p;
+
+import '../../api/agent.dart';
+import '../../api/catalog.dart';
+import '../../api/event.dart';
+import '../../api/refusal.dart';
+import '../../api/runtime.dart';
+import '../../kernel/kernel.dart';
+import '../shared/atomic_file.dart';
+import '../shared/names.dart';
+import '../shared/refuse.dart';
+import '../shared/threat_scan.dart';
+import '../shared/trash.dart';
+import 'bundled/bundled_skills.dart';
+import 'skill_document.dart';
+import 'skill_downloads.dart';
+import 'skill_editor.dart';
+import 'skill_files.dart';
+import 'skill_fit.dart';
+import 'skill_library.dart';
+import 'skill_package.dart';
+import 'skill_scan.dart';
+import 'skill_state.dart';
+
+/// Skills as directories below `skills/` of each agent, plus the bundled ones.
+final class LocalSkills implements SkillService, SkillEditor {
+  LocalSkills(this._kernel) : _downloads = SkillDownloads(_kernel);
+
+  final Kernel _kernel;
+  final SkillDownloads _downloads;
+  final SkillLibrary _library = SkillLibrary();
+
+  String _root(String agentId) =>
+      p.join(requireAgent(_kernel, agentId).home, 'skills');
+
+  @override
+  List<SkillInfo> installed(String agentId) {
+    final agent = requireAgent(_kernel, agentId);
+    final reach = toolsWithin(_kernel, agent.id);
+    return [
+      for (final skill in _library.all(p.join(agent.home, 'skills')))
+        _info(skill, reach),
+    ];
+  }
+
+  @override
+  SkillInfo? find(String agentId, String name) {
+    final agent = requireAgent(_kernel, agentId);
+    final skill = _find(agent, name);
+    return skill == null ? null : _info(skill, toolsWithin(_kernel, agent.id));
+  }
+
+  SkillInfo _info(StoredSkill skill, ToolReach reach) => SkillInfo(
+    name: skill.name,
+    description: skill.document.description,
+    origin: skill.origin,
+    category: skill.category,
+    version: skill.document.version.isEmpty
+        ? skill.record.revision ?? ''
+        : skill.document.version,
+    isEnabled: skill.record.isEnabled,
+    isPinned: skill.record.isPinned,
+    unavailableReason: whyUnfit(_kernel, skill, reach),
+    sourceUrl: skill.record.sourceUrl,
+    path: skill.directory ?? '',
+    files: switch (skill.directory) {
+      final directory? => SkillLibrary.filesOf(directory),
+      null => const [],
+    },
+    useCount: skill.record.uses,
+    lastUsedAt: skill.record.lastUsedAt,
+  );
+
+  StoredSkill? _find(AgentProfile agent, String name) => _library
+      .all(p.join(agent.home, 'skills'))
+      .where((skill) => skill.name == name)
+      .firstOrNull;
+
+  StoredSkill _require(AgentProfile agent, String name) =>
+      _find(agent, name) ?? (throw notFound('name', 'No skill "$name".'));
+
+  @override
+  Future<String> read(String agentId, String name, {String? file}) async =>
+      readSkillText(_require(requireAgent(_kernel, agentId), name), file);
+
+  @override
+  String view(String agentId, String name, {String? file}) {
+    final agent = requireAgent(_kernel, agentId);
+    final skill = _require(agent, name);
+    final text = readSkillText(skill, file);
+    SkillStateFile(p.join(agent.home, 'skills')).update(
+      name,
+      (record) =>
+          record.copyWith(uses: record.uses + 1, lastUsedAt: _kernel.now),
+    );
+    return text;
+  }
+
+  @override
+  Future<SkillInfo> write(String agentId, String name, String text) =>
+      save(agentId, name, text, by: SkillAuthor.user);
+
+  @override
+  Future<SkillInfo> save(
+    String agentId,
+    String name,
+    String text, {
+    required SkillAuthor by,
+    String? category,
+  }) async {
+    final agent = requireAgent(_kernel, agentId);
+    if (!validId.hasMatch(name)) {
+      throw invalid(
+        'name',
+        'A skill name has up to 64 lowercase letters, digits, - and _.',
+      );
+    }
+    if (category != null &&
+        category.isNotEmpty &&
+        !validId.hasMatch(category)) {
+      throw invalid('category', 'A category is a single lowercase word.');
+    }
+    final document = checkedSkill(name, text, by: by);
+    final current = _find(agent, name);
+    if (current != null) _checkPinned(current, by);
+
+    final root = p.join(agent.home, 'skills');
+    final folder = switch (category) {
+      null || '' => document.category.isEmpty ? 'custom' : document.category,
+      _ => category,
+    };
+    final directory = current?.directory ?? p.join(root, folder, name);
+    writeTextAtomically(p.join(directory, 'SKILL.md'), text);
+    _library.forget(directory);
+    SkillStateFile(root).update(name, (record) {
+      // An edited skill of a hub is still that skill; its hash tells that it
+      // was changed.
+      final origin = current == null || current.isBundled
+          ? by.name
+          : current.origin;
+      return record.copyWith(origin: origin, isRemoved: false);
+    });
+    return _changed(agent, name);
+  }
+
+  static void _checkPinned(StoredSkill skill, SkillAuthor by) {
+    if (by == SkillAuthor.agent && skill.record.isPinned) {
+      throw RuntimeRefusal(
+        RefusalReason.permissionDenied,
+        detail:
+            'The user pinned the skill "${skill.name}". It cannot be changed '
+            'or deleted by the agent.',
+      );
+    }
+  }
+
+  @override
+  Future<SkillInfo> saveFile(
+    String agentId,
+    String name,
+    String file,
+    String? text, {
+    required SkillAuthor by,
+  }) async {
+    final agent = requireAgent(_kernel, agentId);
+    var skill = _require(agent, name);
+    _checkPinned(skill, by);
+    if (!RegExp(r'^(?:references|templates|scripts|assets)/[^\\]+$')
+        .hasMatch(file)) {
+      throw invalid(
+        'file',
+        'Supporting files go to references/, templates/, scripts/ or assets/.',
+      );
+    }
+    if (text != null && text.length > SkillPackage.maxFileBytes) {
+      throw invalid('text', 'The file is larger than 1 MB.');
+    }
+    if (skill.isBundled) {
+      await save(agent.id, name, bundledSkills[name]!.text, by: by);
+      skill = _require(agent, name);
+    }
+    final path = skillFilePath(skill.directory!, file);
+    if (text != null) {
+      if (by == SkillAuthor.agent &&
+          scanForThreats(text, scope: ThreatScope.basic).isNotEmpty) {
+        throw invalid('text', 'Blocked: the text looks like an attack.');
+      }
+      writeTextAtomically(path, text);
+    } else if (FileSystemEntity.typeSync(path, followLinks: false) ==
+        FileSystemEntityType.file) {
+      File(path).deleteSync();
+    } else {
+      throw notFound('file', 'The skill "$name" has no file "$file".');
+    }
+    return _changed(agent, name);
+  }
+
+  @override
+  Future<void> setEnabled(
+    String agentId,
+    String name, {
+    required bool enabled,
+  }) async {
+    final agent = requireAgent(_kernel, agentId);
+    _require(agent, name);
+    SkillStateFile(p.join(agent.home, 'skills'))
+        .update(name, (record) => record.copyWith(isEnabled: enabled));
+    _changed(agent, name);
+  }
+
+  @override
+  Future<void> setPinned(
+    String agentId,
+    String name, {
+    required bool pinned,
+  }) async {
+    final agent = requireAgent(_kernel, agentId);
+    _require(agent, name);
+    SkillStateFile(p.join(agent.home, 'skills'))
+        .update(name, (record) => record.copyWith(isPinned: pinned));
+    _changed(agent, name);
+  }
+
+  @override
+  Future<void> remove(String agentId, String name) =>
+      removeBy(agentId, name, by: SkillAuthor.user);
+
+  @override
+  Future<void> removeBy(
+    String agentId,
+    String name, {
+    required SkillAuthor by,
+  }) async {
+    final agent = requireAgent(_kernel, agentId);
+    final skill = _require(agent, name);
+    _checkPinned(skill, by);
+    final root = p.join(agent.home, 'skills');
+    final directory = skill.directory;
+    if (directory == null) {
+      SkillStateFile(root)
+          .update(name, (_) => const SkillRecord(isRemoved: true));
+    } else {
+      Trash(p.join(root, '.trash')).add(Directory(directory), now: _kernel.now);
+      SkillStateFile(root).update(name, (_) => null);
+    }
+    _kernel.changed(Catalog.skills, agentId: agent.id);
+  }
+
+  @override
+  Future<List<SkillListing>> search(String query, {int limit = 20}) =>
+      _downloads.search(query, limit: limit);
+
+  /// Installs or updates. A skill whose check finds something is installed
+  /// turned off, so that nothing in it takes effect before the user has read
+  /// the warnings.
+  @override
+  Future<SkillInfo> install(String agentId, String reference) async {
+    final agent = requireAgent(_kernel, agentId);
+    final SkillDownload download;
+    final SkillDocument document;
+    try {
+      download = await _downloads.fetch(reference);
+      document = SkillDocument.parse(
+        download.package.skillText,
+        fallbackName: idFromName(download.fallbackName, fallback: 'skill'),
+      );
+    } on SkillFormatException catch (error) {
+      throw invalid('reference', error.message);
+    }
+    final name = document.name;
+    final current = _find(agent, name);
+    if (current != null && current.origin != 'hub') {
+      throw invalid(
+        'reference',
+        'There is already a skill "$name" that did not come from there. '
+            'Delete it first.',
+      );
+    }
+
+    final root = _root(agent.id);
+    final directory =
+        current?.directory ??
+        p.join(
+          root,
+          document.category.isEmpty ? 'installed' : document.category,
+          name,
+        );
+    final incoming = p.join(root, '.incoming-${randomHex(4)}');
+    try {
+      for (final MapEntry(key: file, value: bytes)
+          in download.package.files.entries) {
+        writeFileAtomically(p.join(incoming, file), bytes);
+      }
+      if (Directory(directory).existsSync()) {
+        Trash(p.join(root, '.trash'))
+            .add(Directory(directory), now: _kernel.now);
+      }
+      Directory(p.dirname(directory)).createSync(recursive: true);
+      Directory(incoming).renameSync(directory);
+    } finally {
+      final left = Directory(incoming);
+      if (left.existsSync()) left.deleteSync(recursive: true);
+    }
+    _library.forget(directory);
+    final warnings = scanSkill(download.package.files);
+    SkillStateFile(root).update(
+      name,
+      (record) => SkillRecord(
+        origin: 'hub',
+        isEnabled: warnings.isEmpty && record.isEnabled,
+        isPinned: record.isPinned,
+        uses: record.uses,
+        lastUsedAt: record.lastUsedAt,
+        sourceUrl: download.sourceUrl,
+        reference: download.reference,
+        revision: download.revision,
+        hash: download.package.hash,
+        warnings: warnings,
+      ),
+    );
+    return _changed(agent, name);
+  }
+
+  @override
+  List<String> warningsOf(String agentId, String name) =>
+      _require(requireAgent(_kernel, agentId), name).record.warnings;
+
+  /// Whether a downloaded skill was edited since it was installed.
+  bool isModified(String agentId, String name) {
+    final skill = _require(requireAgent(_kernel, agentId), name);
+    final hash = skill.record.hash;
+    final directory = skill.directory;
+    return hash != null &&
+        directory != null &&
+        SkillPackage.hashOf(SkillLibrary.contentsOf(directory)) != hash;
+  }
+
+  /// Deletes skills for good that were deleted 30 days ago, and leftovers of
+  /// downloads that a crash interrupted. Called by the housekeeping.
+  void purgeTrash() {
+    for (final agent in _kernel.agents.all) {
+      final root = Directory(p.join(agent.home, 'skills'));
+      Trash(p.join(root.path, '.trash')).purge(now: _kernel.now);
+      if (!root.existsSync()) continue;
+      for (final entry in root.listSync(followLinks: false)) {
+        if (entry is Directory &&
+            p.basename(entry.path).startsWith('.incoming-') &&
+            _kernel.now.difference(entry.statSync().modified) >
+                const Duration(days: 1)) {
+          entry.deleteSync(recursive: true);
+        }
+      }
+    }
+  }
+
+  SkillInfo _changed(AgentProfile agent, String name) {
+    _kernel.changed(Catalog.skills, agentId: agent.id);
+    return find(agent.id, name)!;
+  }
+}

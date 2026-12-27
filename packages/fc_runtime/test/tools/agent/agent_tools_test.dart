@@ -1,0 +1,609 @@
+import 'dart:convert';
+
+import 'package:fc_runtime/src/store/message_store.dart' show MessageDraft;
+
+import '../support/tool_fixture.dart';
+import '../support/web_server.dart';
+
+final class FakeChannels implements ChannelHub {
+  @override
+  List<ChannelView> channels = const [
+    ChannelView(
+      id: 'telegram',
+      name: 'Telegram',
+      isConfigured: true,
+      isEnabled: true,
+      state: 'connected',
+    ),
+  ];
+
+  @override
+  bool canSend(String channel) => false;
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final List<int> _png = base64.decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWj'
+  'R9awAAAABJRU5ErkJggg==',
+);
+
+void main() {
+  late ToolFixture fixture;
+  late CallOptions here;
+
+  setUp(() {
+    fixture = ToolFixture.create();
+    here = CallOptions(sessionId: fixture.session());
+  });
+
+  Future<ToolResult> call(String name, JsonMap arguments) =>
+      fixture.call(name, arguments, here);
+
+  group('memory', () {
+    test('saves, changes and removes entries', () async {
+      final added = await call('memory', {
+        'target': 'user',
+        'operations': [
+          {'action': 'add', 'content': 'Likes tea'},
+          {'action': 'add', 'content': 'Lives in Madrid'},
+        ],
+      });
+      expect(added.isError, isFalse, reason: added.text);
+      final changed = await call('memory', {
+        'target': 'user',
+        'operations': [
+          {'action': 'patch', 'old_text': 'tea', 'content': 'coffee'},
+          {'action': 'remove', 'old_text': 'Madrid'},
+        ],
+      });
+      expect(changed.isError, isFalse, reason: changed.text);
+      final text = fixture.kernel.memory
+          .entries('main', AgentDocument.user)
+          .join('\n');
+      expect(text, contains('Likes coffee'));
+      expect(text, isNot(contains('Madrid')));
+    });
+
+    test('changes nothing when one operation cannot be done', () async {
+      final result = await call('memory', {
+        'target': 'memory',
+        'operations': [
+          {'action': 'add', 'content': 'New'},
+          {'action': 'remove', 'old_text': 'not there'},
+        ],
+      });
+      expect(result.isError, isTrue);
+      expect(result.wasExecuted, isFalse);
+      final text = fixture.kernel.memory
+          .entries('main', AgentDocument.memory)
+          .join('\n');
+      expect(text, isNot(contains('New')));
+    });
+
+    test('is not offered when the user turned it off', () async {
+      await fixture.configure({
+        'memory': {'memory_enabled': false, 'user_profile_enabled': false},
+      });
+      expect(fixture.offered(owner), isNot(contains('memory')));
+    });
+
+    test('belongs to the owner', () async {
+      expect(fixture.offered(friendDm), isNot(contains('memory')));
+      final result = await fixture.call('memory', {
+        'target': 'memory',
+        'operations': [
+          {'action': 'add', 'content': 'x'},
+        ],
+      }, CallOptions(by: friendDm, sessionId: fixture.session()));
+      expect(result.wasExecuted, isFalse);
+    });
+  });
+
+  group('skills', () {
+    const tea =
+        '---\nname: tea\ndescription: Use when tea is wanted.\n---\n'
+        'Boil water.\nWait three minutes.\n';
+
+    Future<ToolResult> manage(List<JsonMap> operations) =>
+        call('skill_manage', {'operations': operations});
+
+    test('can be written, found, read and changed', () async {
+      final created = await manage([
+        {'action': 'create', 'name': 'tea', 'content': tea},
+        {
+          'action': 'write_file',
+          'name': 'tea',
+          'file_path': 'references/kinds.md',
+          'file_content': 'Green, black',
+        },
+      ]);
+      expect(created.isError, isFalse, reason: created.text);
+      expect((await call('skills_list', {})).text, contains('tea'));
+      final view = await call('skill_view', {'name': 'tea'});
+      expect(view.text, mentions(['Boil water.', 'references/kinds.md']));
+      final file = await call('skill_view', {
+        'name': 'tea',
+        'file_path': 'references/kinds.md',
+      });
+      expect(file.text, contains('Green'));
+      final changed = await manage([
+        {
+          'action': 'patch',
+          'name': 'tea',
+          'old_string': 'three minutes',
+          'new_string': 'five minutes',
+        },
+      ]);
+      expect(changed.isError, isFalse, reason: changed.text);
+      expect(
+        (await call('skill_view', {'name': 'tea'})).text,
+        contains('five minutes'),
+      );
+    });
+
+    test('a mistake in one operation changes nothing', () async {
+      await manage([
+        {'action': 'create', 'name': 'tea', 'content': tea},
+      ]);
+      final result = await manage([
+        {
+          'action': 'patch',
+          'name': 'tea',
+          'old_string': 'Boil water.',
+          'new_string': 'Freeze water.',
+        },
+        {
+          'action': 'patch',
+          'name': 'tea',
+          'old_string': 'Something entirely different here',
+          'new_string': 'y',
+        },
+      ]);
+      expect(result.wasExecuted, isFalse);
+      final view = await call('skill_view', {'name': 'tea'});
+      expect(view.text, contains('Boil water.'));
+    });
+
+    test('must be read before they are changed', () async {
+      await manage([
+        {'action': 'create', 'name': 'tea', 'content': tea},
+      ]);
+      final result = await fixture.call('skill_manage', {
+        'operations': [
+          {'action': 'delete', 'name': 'tea'},
+        ],
+      }, CallOptions(sessionId: fixture.session()));
+      expect(result.text, contains('skill_view before'));
+    });
+
+    test('cannot reach outside their directory', () async {
+      await manage([
+        {'action': 'create', 'name': 'tea', 'content': tea},
+      ]);
+      for (final path in ['../../SOUL.md', '/etc/passwd', 'a/../../../x']) {
+        final read = await call('skill_view', {
+          'name': 'tea',
+          'file_path': path,
+        });
+        expect(read.isError, isTrue, reason: path);
+        final write = await manage([
+          {
+            'action': 'write_file',
+            'name': 'tea',
+            'file_path': path,
+            'file_content': 'x',
+          },
+        ]);
+        expect(write.isError, isTrue, reason: path);
+      }
+    });
+
+    test('cannot have a name that is a path', () async {
+      for (final name in ['..', '.', 'a/b', '../../x', '/etc']) {
+        final result = await manage([
+          {'action': 'create', 'name': name, 'content': tea},
+        ]);
+        expect(result.isError, isTrue, reason: name);
+        final gone = await manage([
+          {'action': 'delete', 'name': name},
+        ]);
+        expect(gone.isError, isTrue, reason: name);
+      }
+    });
+
+    test('that are missing are answered with those that exist', () async {
+      final result = await call('skill_view', {'name': 'coffee'});
+      expect(result.text, contains('There is no skill "coffee"'));
+    });
+  });
+
+  group('session_search', () {
+    late String old;
+
+    int say(String session, String role, String text) =>
+        fixture.kernel.store.messages.append(
+          session,
+          MessageDraft(role: role, at: fixture.clock.now(), text: text),
+        );
+
+    setUp(() {
+      old = fixture.session();
+      say(old, 'user', 'What did we decide about the garden fence?');
+      say(old, 'assistant', 'The fence gets painted green.');
+      say(old, 'tool', 'fence weather report');
+    });
+
+    test('finds, opens and searches a conversation', () async {
+      final found = await call('session_search', {'query': 'fence'});
+      expect(found.text, mentions([old, 'painted green']));
+      expect(found.text, isNot(contains('weather')));
+      final id = RegExp(r'match #(\d+)').firstMatch(found.text)![1]!;
+      final around = await call('session_search', {
+        'session_id': old,
+        'around_message_id': int.parse(id),
+      });
+      expect(around.text, contains('garden fence'));
+      final inside = await call('session_search', {
+        'session_id': old,
+        'query': 'green',
+      });
+      expect(inside.text, contains('assistant'));
+      final whole = await call('session_search', {'session_id': old});
+      expect(whole.text, mentions(['garden fence', 'painted green']));
+    });
+
+    test('says so when there is nothing', () async {
+      final none = await call('session_search', {'query': 'submarine'});
+      expect(none.text, contains('No earlier conversation'));
+      final missing = await call('session_search', {'session_id': 'nope'});
+      expect(missing.isError, isTrue);
+      final early = await call('session_search', {
+        'query': 'fence',
+        'before': '2020-01-01',
+      });
+      expect(early.text, contains('No earlier conversation'));
+      final odd = await call('session_search', {
+        'query': 'fence',
+        'after': 'whenever',
+      });
+      expect(odd.text, contains('neither a date'));
+    });
+
+    test('marks the output of tools as untrusted', () async {
+      final result = await call('session_search', {
+        'query': 'fence',
+        'role_filter': 'user,assistant,tool',
+      });
+      expect(result.text, contains('<untrusted_tool_result'));
+    });
+
+    test('is not for other people', () async {
+      final result = await fixture.call('session_search', {
+        'query': 'fence',
+      }, CallOptions(by: friendDm, sessionId: fixture.session()));
+      expect(result.wasExecuted, isFalse);
+    });
+  });
+
+  group('clarify', () {
+    Future<JsonMap> ask() async => tryDecodeJsonObject(
+      (await call('clarify', {
+        'questions': [
+          {
+            'question': 'Which one?',
+            'choices': ['a', 'b', 'a', ''],
+          },
+          {'question': 'When?'},
+        ],
+      })).text,
+    )!;
+
+    test('returns the answers by question', () async {
+      fixture.gate.answers = {'q1': 'a'};
+      final result = await ask();
+      expect(result['outcome'], 'submitted');
+      expect(
+        result.objects('responses').map((response) => response['status']),
+        ['answered', 'skipped'],
+      );
+      expect(fixture.gate.questions.single.first.choices, ['a', 'b']);
+    });
+
+    test('tells no answer from a refusal to answer', () async {
+      fixture.gate.answers = null;
+      expect((await ask())['outcome'], 'timed_out');
+      fixture.gate.answers = {};
+      final cancelled = CallOptions(
+        sessionId: here.sessionId,
+        turnId: 'another',
+      );
+      final result = await fixture.call('clarify', {
+        'questions': [
+          {'question': 'Really?'},
+        ],
+      }, cancelled);
+      expect(tryDecodeJsonObject(result.text)!['outcome'], 'cancelled');
+    });
+
+    test('is not there when nobody is watching', () async {
+      expect(fixture.offered(routine), isNot(contains('clarify')));
+      final result = await fixture.call('clarify', {
+        'questions': [
+          {'question': 'x'},
+        ],
+      }, CallOptions(by: routine, sessionId: fixture.session()));
+      expect(result.wasExecuted, isFalse);
+      expect(
+        (await call('clarify', {'questions': <Object?>[]})).isError,
+        isTrue,
+      );
+    });
+  });
+
+  group('todo_list', () {
+    test('is kept in the session', () async {
+      await call('todo_list', {
+        'todos': [
+          {'id': '1', 'content': 'Look', 'status': 'in_progress'},
+          {'id': '2', 'content': 'Write', 'status': 'pending'},
+        ],
+      });
+      final merged = await call('todo_list', {
+        'merge': true,
+        'todos': [
+          {'id': '1', 'content': 'Look', 'status': 'completed'},
+          {'id': '3', 'content': 'Send', 'status': 'pending'},
+        ],
+      });
+      expect(merged.summary, '1 of 3 done');
+      final stored = fixture.kernel.store.sessions.frame(here.sessionId!).todos;
+      expect(stored.map((item) => item.id), ['1', '2', '3']);
+      expect(stored.first.status, 'completed');
+    });
+
+    test('refuses what it does not know', () async {
+      final result = await call('todo_list', {
+        'todos': [
+          {'id': '1', 'content': 'x', 'status': 'someday'},
+        ],
+      });
+      expect(result.isError, isTrue);
+      expect(result.text, contains('someday'));
+    });
+  });
+
+  group('delegate_task', () {
+    test('starts, lists, notes and stops subagents', () async {
+      final started = await call('delegate_task', {
+        'tasks': [
+          {'goal': 'Read the docs', 'context': 'In docs/'},
+          {'goal': 'Write tests'},
+        ],
+      });
+      expect(started.isError, isFalse, reason: started.text);
+      expect(fixture.subagents.spawned.first.context, 'In docs/');
+      final id = started.data.objects('subagents').first.requireStr('id');
+      expect(
+        (await call('delegate_task', {'action': 'list'})).text,
+        contains(id),
+      );
+      await call('delegate_task', {
+        'action': 'steer',
+        'subagent_id': id,
+        'message': 'Hurry',
+      });
+      expect(fixture.subagents.steered, ['$id: Hurry']);
+      await call('delegate_task', {'action': 'stop', 'subagent_id': id});
+      expect(fixture.subagents.stopped, [id]);
+    });
+
+    test('cannot touch the subagents of another conversation', () async {
+      final started = await call('delegate_task', {
+        'tasks': [
+          {'goal': 'x'},
+        ],
+      });
+      final id = started.data.objects('subagents').first.requireStr('id');
+      final result = await fixture.call('delegate_task', {
+        'action': 'stop',
+        'subagent_id': id,
+      }, CallOptions(sessionId: fixture.session()));
+      expect(result.isError, isTrue);
+      expect(fixture.subagents.stopped, isEmpty);
+    });
+
+    test('cannot be used by a subagent', () async {
+      final child = fixture.subagentOf(here.sessionId!, by: owner);
+      final result = await fixture.call('delegate_task', {
+        'tasks': [
+          {'goal': 'x'},
+        ],
+      }, CallOptions(by: child.by, sessionId: child.sessionId));
+      expect(result.wasExecuted, isFalse);
+    });
+  });
+
+  group('cronjob_manage', () {
+    Future<ToolResult> cron(JsonMap arguments) =>
+        call('cronjob_manage', arguments);
+
+    test('creates, changes, pauses and deletes a routine', () async {
+      final created = await cron({
+        'action': 'create',
+        'schedule': '0 9 * * *',
+        'timezone': 'Europe/Madrid',
+        'prompt': 'Say good morning.',
+        'name': 'Morning',
+      });
+      expect(created.isError, isFalse, reason: created.text);
+      final id = created.data.requireStr('job_id');
+      final job = fixture.kernel.cron.find(id)!;
+      expect(job.toolsets, isNull);
+      expect((await cron({'action': 'list'})).text, contains('Morning'));
+      await cron({'action': 'update', 'job_id': id, 'name': 'Dawn'});
+      expect(fixture.kernel.cron.find(id)!.name, 'Dawn');
+      expect(fixture.kernel.cron.find(id)!.prompt, 'Say good morning.');
+      await cron({'action': 'pause', 'job_id': id});
+      expect(fixture.kernel.cron.find(id)!.state, CronJobState.paused);
+      await cron({'action': 'resume', 'job_id': id});
+      expect(fixture.kernel.cron.find(id)!.state, CronJobState.active);
+      expect(fixture.gate.requests, isEmpty);
+      await cron({'action': 'remove', 'job_id': id});
+      expect(fixture.gate.requests, hasLength(1));
+      expect(fixture.kernel.cron.find(id), isNull);
+    });
+
+    test('asks before a routine may do more than usual', () async {
+      final created = await cron({
+        'action': 'create',
+        'schedule': 'in 2h',
+        'prompt': 'Write to Ana.',
+        'enabled_toolsets': ['messaging'],
+      });
+      expect(created.isError, isFalse, reason: created.text);
+      final request = fixture.gate.requests.single;
+      expect(request.risk, ToolRisk.control);
+      expect(request.action.action, contains('without asking: messaging'));
+      final job = fixture.kernel.cron.find(created.data.requireStr('job_id'))!;
+      expect(job.toolsets, containsAll(['messaging', 'files']));
+      expect(job.toolsets, isNot(contains('web')));
+    });
+
+    test('explains a schedule it cannot read', () async {
+      final result = await cron({
+        'action': 'create',
+        'schedule': 'when the moon is blue',
+        'prompt': 'x',
+      });
+      expect(result.isError, isTrue);
+      expect(result.wasExecuted, isFalse);
+      expect(fixture.kernel.cron.jobs(), isEmpty);
+      final none = await cron({'action': 'run', 'job_id': 'nope'});
+      expect(none.text, contains('There is no routine'));
+    });
+  });
+
+  group('send_message', () {
+    setUp(() => fixture.kernel.channels = FakeChannels());
+
+    test('is not offered without a channel', () async {
+      fixture.kernel.channels = null;
+      final result = await call('send_message', {
+        'target': 'telegram:1',
+        'message': 'x',
+      });
+      expect(result.wasExecuted, isFalse);
+      expect(result.text, contains('No messaging channel'));
+    });
+
+    test(
+      'stores the message after an approval that names the person',
+      () async {
+        fixture.session(source: 'telegram', chatId: '42', contact: 'Ana');
+        fixture.put('notes.txt', 'hello');
+        final result = await call('send_message', {
+          'target': 'telegram:ana',
+          'message': 'Hi!',
+          'files': ['notes.txt'],
+        });
+        expect(result.isError, isFalse, reason: result.text);
+        expect(
+          fixture.gate.requests.single.action.action,
+          mentions(['Ana (telegram:42)', 'Hi!', 'notes.txt']),
+        );
+        final delivery = fixture.kernel.deliveries.open.single;
+        expect(delivery.message.target.chatId, '42');
+        expect(delivery.message.media.single.name, 'notes.txt');
+      },
+    );
+
+    test('does not guess who is meant', () async {
+      fixture
+        ..session(source: 'telegram', chatId: '1', contact: 'Ana')
+        ..session(source: 'telegram', chatId: '2', contact: 'Ana');
+      for (final (target, text) in [
+        ('telegram:Ana', 'Several chats'),
+        ('telegram:Bob', 'Nobody on telegram'),
+        ('telegram', 'Say to whom'),
+        ('pigeon:1', 'pigeon'),
+      ]) {
+        final result = await call('send_message', {
+          'target': target,
+          'message': 'x',
+        });
+        expect(result.text, contains(text), reason: target);
+        expect(result.isError, isTrue);
+      }
+      expect(fixture.kernel.deliveries.open, isEmpty);
+    });
+
+    test('attaches files of the workspace only', () async {
+      final result = await call('send_message', {
+        'target': 'telegram:42',
+        'message': 'x',
+        'files': ['../home/state.db'],
+      });
+      expect(result.isError, isTrue);
+      expect(fixture.kernel.deliveries.open, isEmpty);
+    });
+  });
+
+  group('vision_analyze', () {
+    setUp(() => fixture.file('a.png').writeAsBytesSync(_png));
+
+    test('shows the image to a model that can see', () async {
+      fixture.models.inputs = {'text', 'image'};
+      final result = await call('vision_analyze', {'image_url': 'a.png'});
+      expect(result.media.single.mimeType, 'image/png');
+      expect(fixture.llm.requests, isEmpty);
+    });
+
+    test('asks another model when the own one cannot', () async {
+      await fixture.configure({
+        'auxiliary': {'model': 'test/eyes'},
+      });
+      fixture.models.others[const ModelRef('test', 'eyes')] = {
+        'text', 'image', //
+      };
+      fixture.llm.replies.add(FakeLlm.say('A single pixel.'));
+      final result = await call('vision_analyze', {'image_url': 'a.png'});
+      expect(result.text, contains('A single pixel.'));
+      final request = fixture.llm.requests.single;
+      expect(request.models.single.model, 'eyes');
+      expect(
+        request.messages.single.parts.whereType<MediaPart>(),
+        hasLength(1),
+      );
+    });
+
+    test('says so when no model can see', () async {
+      final result = await call('vision_analyze', {'image_url': 'a.png'});
+      expect(result.text, contains('No model that can see images'));
+    });
+
+    test('takes images from the web, and nothing else', () async {
+      fixture.models.inputs = {'text', 'image'};
+      final server = await TestServer.start();
+      server
+        ..bytes('/a.png', _png, type: 'image/png')
+        ..text('/fake.png', '<html>', type: 'image/png');
+      final image = await call('vision_analyze', {
+        'image_url': '${server.url('/a.png')}',
+      });
+      expect(image.media, hasLength(1));
+      expect(image.text, contains('<untrusted_tool_result'));
+      final fake = await call('vision_analyze', {
+        'image_url': '${server.url('/fake.png')}',
+      });
+      expect(fake.text, contains('is not an image'));
+      final inside = await call('vision_analyze', {
+        'image_url': 'http://127.0.0.2:${server.port}/a.png',
+      });
+      expect(inside.isError, isTrue);
+      final missing = await call('vision_analyze', {'image_url': 'b.png'});
+      expect(missing.text, contains('does not exist'));
+    });
+  });
+}

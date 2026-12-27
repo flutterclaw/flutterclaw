@@ -1,0 +1,237 @@
+import 'dart:convert';
+import 'dart:io';
+
+import '../support/tool_fixture.dart';
+
+/// A shell that runs scripts on this machine, in a directory of its own. The
+/// job directory is moved there too, so that tests do not meet.
+final class RealShell implements ShellExecutor {
+  RealShell(this.root);
+
+  final Directory root;
+
+  @override
+  bool get isReady => true;
+
+  @override
+  Future<ShellResult> run(
+    ShellCommand command, {
+    required CancelToken cancel,
+    void Function(List<int> chunk)? onOutput,
+  }) async {
+    final process = await Process.start('bash', [
+      '-c',
+      command.command.replaceAll('/tmp/fc-jobs', '${root.path}/jobs'),
+    ], workingDirectory: root.path);
+    process.stdin.add(command.stdin ?? const []);
+    await process.stdin.close();
+    final output = <int>[];
+    await Future.wait([
+      process.stdout.forEach(output.addAll),
+      process.stderr.forEach(output.addAll),
+    ]);
+    return ShellResult(output: output, exitCode: await process.exitCode);
+  }
+}
+
+void main() {
+  late ToolFixture fixture;
+  late FakeShell shell;
+  late CallOptions here;
+
+  setUp(() {
+    shell = FakeShell();
+    fixture = ToolFixture.create(host: FakeHost(shell: shell));
+    here = CallOptions(sessionId: fixture.session());
+  });
+
+  void answer(String output, {int code = 0}) =>
+      shell.handler = (_, _) async =>
+          ShellResult(output: utf8.encode(output), exitCode: code);
+
+  Future<ToolResult> terminal(String command, [JsonMap more = const {}]) =>
+      fixture.call('terminal', {'command': command, ...more}, here);
+
+  test('is not there without a sandbox', () async {
+    shell.isReady = false;
+    final result = await terminal('ls');
+    expect(result.wasExecuted, isFalse);
+    expect(result.text, contains('not installed'));
+    fixture.host.shell = null;
+    expect((await terminal('ls')).wasExecuted, isFalse);
+    expect(shell.commands, isEmpty);
+    final search = await fixture.call('tool_search', {
+      'queries': ['run a shell command'],
+    }, here);
+    expect(search.text, isNot(contains('- terminal')));
+  });
+
+  test('runs a command and returns its output', () async {
+    answer('hello\n');
+    final result = await terminal('echo hello', {'workdir': '/root/x'});
+    expect(result.text, 'hello');
+    expect(result.isError, isFalse);
+    expect(shell.commands.single.workingDirectory, '/root/x');
+    expect(shell.commands.single.timeout, const Duration(minutes: 3));
+    expect(fixture.gate.requests, isEmpty);
+  });
+
+  test('explains exit codes', () async {
+    answer('oops', code: 2);
+    final failed = await terminal('make');
+    expect(failed.isError, isTrue);
+    expect(failed.text, 'oops\n[Exit code 2]');
+    answer('', code: 1);
+    final none = await terminal('grep x file');
+    expect(none.isError, isFalse);
+    expect(none.text, contains('nothing was found'));
+    answer('part', code: 124);
+    final late = await terminal('sleep 9', {'timeout': 5});
+    expect(late.text, contains('Stopped after 5 seconds'));
+  });
+
+  test('cleans output that was meant for a screen', () async {
+    answer('\u001b[31mred\u001b[0m\n10%\r50%\r100%\ndone\u0007\r\n');
+    expect((await terminal('x')).text, 'red\n100%\ndone');
+    answer('token ghp_abcdefghijklmnopqrstuvwxyz0123456789');
+    expect((await terminal('y')).text, isNot(contains('ghp_abcdefghijkl')));
+  });
+
+  test('keeps the full output of a long run in a file', () async {
+    answer([for (var i = 0; i < 9000; i++) 'line $i'].join('\n'));
+    final result = await terminal('build');
+    expect(result.text.length, lessThan(50500));
+    expect(
+      result.text,
+      stringContainsInOrder(['line 0', 'left out', 'line 8999']),
+    );
+    final path = RegExp(r'\.spill/\S+?\.txt').firstMatch(result.text)![0]!;
+    final read = await fixture.call('read_file', {
+      'path': path,
+      'offset': 4000,
+      'limit': 1,
+    }, here);
+    expect(read.text, contains('4000|line 3999'));
+  });
+
+  test('marks what was downloaded as untrusted', () async {
+    answer('page');
+    final page = await terminal('curl -s https://example.com');
+    expect(page.text, contains('<untrusted_tool_result'));
+    expect((await terminal('ls')).text, 'page');
+  });
+
+  group('commands', () {
+    test('that destroy everything never run, whatever the mode', () async {
+      fixture.agent = AgentProfile(
+        id: 'main',
+        name: 'Main',
+        home: fixture.agent.home,
+        workspace: fixture.workspace,
+        createdAt: fixture.agent.createdAt,
+        approvalMode: ApprovalMode.off,
+      );
+      for (final command in [
+        'rm -rf /',
+        'echo ok && rm -rf ~',
+        ':(){ :|:& };:',
+        'mkfs.ext4 /dev/sda1',
+        r'$(echo rm) -rf /',
+        'bash -c "rm -rf /"',
+        "echo 'unclosed",
+      ]) {
+        final result = await terminal(command);
+        expect(result.wasExecuted, isFalse, reason: command);
+        expect(result.text, contains('blocked'), reason: command);
+      }
+      expect(shell.commands, isEmpty);
+      await terminal('rm -rf build');
+      expect(shell.commands, hasLength(1));
+      expect(fixture.gate.requests, isEmpty);
+    });
+
+    test('that are risky are asked about, with the reason', () async {
+      fixture.gate.answer(ApprovalChoice.session);
+      await terminal('git reset --hard HEAD~3');
+      final request = fixture.gate.requests.single;
+      expect(request.action.action, contains('git reset --hard'));
+      expect(request.action.explanation, startsWith('This command '));
+      // The answer covers this kind of command only.
+      await terminal('git reset --hard');
+      expect(fixture.gate.requests, hasLength(1));
+      await terminal('git push --force');
+      expect(fixture.gate.requests, hasLength(2));
+    });
+
+    test('the user forbade do not run, also inside a longer one', () async {
+      await fixture.configure({
+        'approvals': {
+          'deny': ['git push*'],
+        },
+      });
+      for (final command in ['git push', 'cd x && git push origin main']) {
+        final result = await terminal(command);
+        expect(result.text, contains('does not allow this command'));
+      }
+      expect(shell.commands, isEmpty);
+    });
+  });
+
+  group('in the background', () {
+    late Directory root;
+
+    setUp(() {
+      root = Directory('${fixture.directory.path}/sandbox')..createSync();
+      fixture.host.shell = RealShell(root);
+    });
+
+    Future<ToolResult> process(String action, [JsonMap more = const {}]) =>
+        fixture.call('process', {'action': action, ...more}, here);
+
+    Future<String> start(String command) async {
+      final result = await terminal(command, {'background': true});
+      expect(result.isError, isFalse, reason: result.text);
+      return result.data.requireStr('process_id');
+    }
+
+    test('a command goes on, and its output and exit code are kept', () async {
+      final id = await start(
+        'echo "it\'s here"; read x || echo no input; '
+        'exit 3',
+      );
+      final done = await process('wait', {'session_id': id, 'timeout': 5});
+      expect(done.text, mentions(['ended with exit code 3', "it's here"]));
+      expect(done.text, contains('no input'));
+      final again = await process('poll', {'session_id': id});
+      expect(again.text, contains('(no new output)'));
+      final log = await process('log', {'session_id': id.substring(5, 12)});
+      expect(log.text, contains("it's here"));
+      expect((await process('list')).text, contains('"exit_code":3'));
+    });
+
+    test('it can be stopped with everything it started', () async {
+      final id = await start('sleep 300 & sleep 300');
+      expect(
+        (await process('poll', {'session_id': id})).text,
+        contains('running'),
+      );
+      final group = File('${root.path}/jobs/$id/pid').readAsStringSync().trim();
+      await process('kill', {'session_id': id});
+      final alive = Process.runSync('pgrep', ['-g', group]);
+      expect('${alive.stdout}'.trim(), isEmpty);
+      expect(
+        (await process('poll', {'session_id': id})).text,
+        contains('ended with exit code'),
+      );
+    });
+
+    test('unknown ids and missing arguments are explained', () async {
+      expect((await process('poll')).text, contains('needs a session_id'));
+      final result = await process('poll', {'session_id': 'proc_000000000000'});
+      expect(result.text, contains('There is no process'));
+      expect((await process('list')).text, contains('no background processes'));
+    });
+  }, testOn: 'linux');
+}
+
+Matcher mentions(List<String> parts) => allOf(parts.map(contains).toList());

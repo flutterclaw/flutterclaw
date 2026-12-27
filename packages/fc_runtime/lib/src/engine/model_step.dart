@@ -1,0 +1,393 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+
+import 'answer_rows.dart';
+import 'compactor.dart';
+import 'history.dart';
+import 'model_call.dart';
+import 'parts.dart';
+import 'texts.dart';
+import 'turn.dart';
+
+/// What the turn does after a model call.
+sealed class Step {
+  const Step();
+}
+
+/// Call the model again; the history says why.
+final class StepAgain extends Step {
+  const StepAgain();
+}
+
+/// The answer is stored and asks for tools.
+final class StepTools extends Step {
+  const StepTools(this.calls);
+
+  final List<ToolCallPart> calls;
+}
+
+/// The model is done.
+final class StepFinal extends Step {
+  const StepFinal({
+    required this.text,
+    this.reasoning = '',
+    this.answer,
+    this.storedRowId,
+  });
+
+  /// Text of this call. What was shown before it is in [Turn.shown].
+  final String text;
+  final String reasoning;
+
+  /// Null when an earlier row turned out to be the answer.
+  final LlmCompleted? answer;
+  final int? storedRowId;
+}
+
+/// Calls the model and decides what its answer, or its failure, means.
+final class ModelStep {
+  ModelStep(this._turn, this._compactor);
+
+  static const int _maxContinuations = 4;
+  static const int _maxCompactions = 3;
+
+  final Turn _turn;
+  final Compactor _compactor;
+  late final AnswerRows _rows = AnswerRows(_turn);
+
+  int _continuations = 0;
+  int _unreadableAnswers = 0;
+  int _unreadableRounds = 0;
+  int _thinkingNudges = 0;
+  int _emptyAnswers = 0;
+  bool _isNudgedAfterTools = false;
+  bool _isNudgedForCall = false;
+  bool _hasOmittedMedia = false;
+  bool _hasDroppedReplay = false;
+  bool _isLastCall = false;
+
+  /// The latest answer with both text and calls. When only housekeeping followed
+  /// it and the model has nothing to add, it was the reply.
+  ({int rowId, String text})? _spokenWithChores;
+
+  static const Set<String> _chores = {
+    'memory',
+    'todo_list',
+    'skill_manage',
+    'session_search',
+  };
+
+  Future<Step> run() async {
+    final turn = _turn;
+    if (turn.models.isEmpty) {
+      throw const TurnFailure(
+        LlmException(LlmFailure.notConfigured, 'No model is set up yet.'),
+      );
+    }
+    if (turn.modelCalls >= turn.maxCalls && !_isLastCall) {
+      _isLastCall = true;
+      // The tools stay in the request: without them the prompt cache would be
+      // lost, and some providers refuse a history with calls but no tools.
+      turn.appendNudge(Nudge.callLimit);
+    }
+    final kernel = turn.kernel;
+    final info = kernel.models.info(turn.models.first);
+    final token = turn.lease.guard(turn.cancel);
+    turn.interruptibleCall = token;
+    final CallResult result;
+    try {
+      result =
+          await ModelCall(
+            kernel,
+            turn.feed,
+            isContinuation: turn.shown.isNotEmpty,
+          ).run(
+            LlmRequest(
+              models: [...turn.models],
+              system: turn.frozen.system,
+              tools: turn.frozen.tools,
+              messages: buildMessages(
+                kernel.store.messages.history(turn.sessionId),
+                info,
+              ),
+              cancel: token,
+              sessionId: turn.sessionId,
+              effort: turn.effort,
+              pacing: turn.pacing,
+            ),
+          );
+    } finally {
+      turn.interruptibleCall = null;
+      turn.lease.unguard(token);
+    }
+    if (result is! CallCut) turn.isRedirected = false; // It came too late.
+    return switch (result) {
+      CallCut() => _cut(result),
+      CallFailed() => _failed(result),
+      CallDone() => _done(result),
+    };
+  }
+
+  Step _cut(CallCut result) {
+    if (_turn.cancel.isCancelled) {
+      _keepPartial(result);
+      _turn.cancel.throwIfCancelled();
+    }
+    if (_turn.isRedirected) {
+      _turn.isRedirected = false;
+      _rows.redirect(result);
+    } else if (result.text.isNotEmpty) {
+      // The system put us to sleep. That is nobody's fault, so it does not
+      // count towards the continuations.
+      _rows.addPiece(result, Nudge.networkCut);
+    }
+    return const StepAgain();
+  }
+
+  void _keepPartial(CallResult result) {
+    _turn
+      ..partialText = result.text
+      ..partialReasoning = result.reasoning;
+  }
+
+  Future<Step> _failed(CallFailed result) async {
+    final turn = _turn;
+    turn.modelCalls++;
+    final failure = result.error.failure;
+    if (result.text.isNotEmpty) {
+      if (_isTransient(failure) && _continuations < _maxContinuations) {
+        _continuations++;
+        turn.lease.madeProgress();
+        _rows.addPiece(result, Nudge.networkCut);
+        return const StepAgain();
+      }
+      _keepPartial(result);
+      throw TurnFailure(result.error);
+    }
+    switch (failure) {
+      case LlmFailure.payloadTooLarge ||
+              LlmFailure.imageTooLarge ||
+              LlmFailure.imageCorrupt
+          when _omitMedia():
+      case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
+          when turn.compactions < _maxCompactions &&
+              await _compactor.shrink(turn, isForced: true):
+      case LlmFailure.replayInvalid when _dropReplay():
+        turn.modelCalls--;
+        return const StepAgain();
+      default:
+        throw TurnFailure(result.error);
+    }
+  }
+
+  static bool _isTransient(LlmFailure failure) => switch (failure) {
+    LlmFailure.network ||
+    LlmFailure.timeout ||
+    LlmFailure.tls ||
+    LlmFailure.serverError ||
+    LlmFailure.overloaded ||
+    LlmFailure.rateLimit ||
+    LlmFailure.upstreamRateLimit ||
+    LlmFailure.incompleteResponse => true,
+    _ => false,
+  };
+
+  bool _omitMedia() {
+    if (_hasOmittedMedia) return false;
+    _hasOmittedMedia = true;
+    return omitMedia(_turn.kernel.store, _turn.sessionId);
+  }
+
+  bool _dropReplay() {
+    if (_hasDroppedReplay) return false;
+    _hasDroppedReplay = true;
+    return dropReplay(_turn.kernel.store, _turn.sessionId);
+  }
+
+  Future<Step> _done(CallDone result) async {
+    final turn = _turn;
+    turn.modelCalls++;
+    turn.lease.madeProgress();
+    final answer = result.answer;
+    final calls = answer.message.toolCalls.toList();
+    if (answer.finish == LlmFinish.contentFilter) {
+      return _refused(result);
+    }
+    if (_isLastCall) return _lastAnswer(result);
+    if (answer.finish == LlmFinish.length) {
+      if (calls.isNotEmpty) return _cutCalls(result, calls);
+      if (result.text.trim().isNotEmpty) return _cutText(result);
+    }
+    if (calls.isNotEmpty) {
+      return calls.every(_isReadable)
+          ? _runCalls(result, calls)
+          : _unreadableCalls(result, calls);
+    }
+    if (result.text.trim().isEmpty) return _empty(result);
+    if (answer.finish == LlmFinish.toolCalls && !_isNudgedForCall) {
+      _isNudgedForCall = true;
+      _rows.closeAndAsk(result, Nudge.missingToolCall);
+      return const StepAgain();
+    }
+    return _final(result);
+  }
+
+  StepFinal _final(CallDone result) => StepFinal(
+    text: result.text,
+    reasoning: result.reasoning,
+    answer: result.answer,
+  );
+
+  /// The provider stopped the answer because of its content.
+  Never _refused(CallDone result) {
+    final turn = _turn;
+    turn.kernel.store.transaction(() => turn.book(result.answer));
+    turn.announceUsage(result.answer, isStored: false);
+    _keepPartial(result);
+    throw TurnFailure(
+      LlmException(
+        LlmFailure.contentPolicy,
+        'The provider stopped the answer because of its content rules.',
+        provider: result.answer.model.provider,
+        model: result.answer.model.model,
+      ),
+    );
+  }
+
+  /// After the limit of calls was reached, only text counts.
+  Step _lastAnswer(CallDone result) {
+    if (result.text.trim().isNotEmpty || _turn.shown.trim().isNotEmpty) {
+      return _final(result);
+    }
+    _rows.bookOnly(result);
+    throw TurnFailure(
+      LlmException(
+        LlmFailure.incompleteResponse,
+        'The agent used all ${_turn.maxCalls} steps of this turn without '
+        'giving an answer.',
+      ),
+    );
+  }
+
+  Step _cutText(CallDone result) {
+    if (_continuations >= _maxContinuations) return _final(result);
+    _continuations++;
+    _rows.addPiece(result, Nudge.outputLimit);
+    return const StepAgain();
+  }
+
+  /// A call that was cut off never runs, not even when its arguments happen to
+  /// be readable.
+  Step _cutCalls(CallDone result, List<ToolCallPart> calls) {
+    if (_continuations >= _maxContinuations) {
+      _rows.bookOnly(result);
+      throw const TurnFailure(
+        LlmException(
+          LlmFailure.incompleteResponse,
+          'The model kept writing tool calls that are longer than its output '
+          'limit.',
+        ),
+      );
+    }
+    _continuations++;
+    _rows.closeAndAsk(
+      result,
+      Nudge.cutToolCall([for (final call in calls) call.name]),
+    );
+    return const StepAgain();
+  }
+
+  static bool _isReadable(ToolCallPart call) =>
+      call.argumentsJson.trim().isEmpty ||
+      tryDecodeJsonObject(call.argumentsJson) != null;
+
+  Step _unreadableCalls(CallDone result, List<ToolCallPart> calls) {
+    if (_unreadableAnswers < 3) {
+      _unreadableAnswers++;
+      if (AnswerRows.visibleTextOf(result).trim().isNotEmpty) {
+        _rows.closeAndAsk(result, Nudge.invalidArguments);
+        return const StepAgain();
+      }
+      _rows.bookOnly(result);
+      return const StepAgain();
+    }
+    _unreadableAnswers = 0;
+    _unreadableRounds++;
+    _rows.addUnreadableCalls(result, calls, isReadable: _isReadable);
+    if (_unreadableRounds >= 2) {
+      throw const TurnFailure(
+        LlmException(
+          LlmFailure.incompleteResponse,
+          'The model kept writing tool calls that cannot be read.',
+        ),
+      );
+    }
+    return const StepAgain();
+  }
+
+  Step _runCalls(CallDone result, List<ToolCallPart> original) {
+    final text = _turn.shown + AnswerRows.visibleTextOf(result);
+    final (:rowId, :calls) = _rows.addCalls(result, original);
+    if (text.trim().isNotEmpty) {
+      _spokenWithChores = (rowId: rowId, text: text);
+    }
+    if (!calls.every((call) => _chores.contains(call.name))) {
+      _spokenWithChores = null;
+    }
+    _continuations = 0;
+    _unreadableAnswers = 0;
+    _thinkingNudges = 0;
+    _emptyAnswers = 0;
+    _isNudgedAfterTools = false;
+    _isNudgedForCall = false;
+    return StepTools(calls);
+  }
+
+  Future<Step> _empty(CallDone result) async {
+    final turn = _turn;
+    if (turn.shown.trim().isNotEmpty) return _final(result);
+    final rows = turn.kernel.store.messages.ofTurn(turn.sessionId, turn.turnId);
+    final afterTools = rows.lastOrNull?.message.role == 'tool';
+    if (turn.prompt.isHidden && !rows.any((r) => r.message.role == 'tool')) {
+      // Nobody asked anything, and the agent has nothing to add.
+      return StepFinal(
+        text: silentReply,
+        reasoning: result.reasoning,
+        answer: result.answer,
+      );
+    }
+    _rows.bookOnly(result);
+    if (_spokenWithChores case final spoken? when afterTools) {
+      return StepFinal(text: spoken.text, storedRowId: spoken.rowId);
+    }
+    if (afterTools && !_isNudgedAfterTools) {
+      _isNudgedAfterTools = true;
+      turn.appendNudge(Nudge.emptyAfterTools);
+      return const StepAgain();
+    }
+    if (result.reasoning.trim().isNotEmpty && _thinkingNudges < 2) {
+      _thinkingNudges++;
+      turn.appendNudge(Nudge.thinkingOnly);
+      return const StepAgain();
+    }
+    final pauses = turn.kernel.turns.timings.emptyAnswerRetries;
+    if (_emptyAnswers < pauses.length) {
+      turn.feed.status('retrying', 'The model answered nothing, trying again');
+      await turn.cancel.delay(pauses[_emptyAnswers++]);
+      return const StepAgain();
+    }
+    if (turn.models.length > 1) {
+      turn.models.removeAt(0);
+      turn.feed.status('fallback', 'Switched to ${turn.models.first.model}');
+      return const StepAgain();
+    }
+    throw TurnFailure(
+      LlmException(
+        LlmFailure.incompleteResponse,
+        'The model answered nothing, several times.',
+        provider: result.answer.model.provider,
+        model: result.answer.model.model,
+      ),
+    );
+  }
+}

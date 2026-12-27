@@ -1,0 +1,41 @@
+import '../../api/cron.dart';
+import '../../kernel/kernel.dart';
+import 'schedule_times.dart';
+
+const String _zoneKey = 'cron.time_zone';
+
+/// Moves jobs without a zone of their own when the phone is in another one, so
+/// that they keep their time on the clock. Also notices a journey that
+/// happened while the app was closed. Returns whether the zone was new.
+bool rescheduleForZone(Kernel kernel) {
+  final zone = kernel.host.status.timeZone;
+  final meta = kernel.store.meta;
+  final known = meta.read(_zoneKey);
+  if (zone == null || known == zone) return false;
+  final now = kernel.now;
+  final times = ScheduleTimes(phoneZone: zone);
+  final cron = kernel.store.cron;
+  kernel.store.transaction(() {
+    meta.write(_zoneKey, zone);
+    if (known == null) return;
+    for (final job in cron.jobs()) {
+      final next = job.nextRunAt;
+      // What is due already stays due.
+      if (job.schedule case RunOnCron(timeZone: null)
+          when job.state == CronJobState.active &&
+              next != null &&
+              next.isAfter(now)) {
+        cron.save(
+          job.copyWith(
+            nextRunAt: times.next(
+              job.schedule,
+              after: now,
+              anchor: job.createdAt,
+            ),
+          ),
+        );
+      }
+    }
+  });
+  return known != null;
+}

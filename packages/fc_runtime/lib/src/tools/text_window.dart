@@ -1,0 +1,34 @@
+/// Shortens text without cutting a character in two. A lone half of a surrogate
+/// pair makes some providers reject the whole request.
+String safeHead(String text, int maxLength) {
+  if (text.length <= maxLength) return text;
+  var end = maxLength;
+  if (end > 0 && _isHighSurrogate(text.codeUnitAt(end - 1))) end--;
+  return text.substring(0, end);
+}
+
+String safeTail(String text, int maxLength) {
+  if (text.length <= maxLength) return text;
+  var start = text.length - maxLength;
+  if (_isLowSurrogate(text.codeUnitAt(start))) start++;
+  return text.substring(start);
+}
+
+/// Keeps the beginning and the end, and says how much is missing.
+String middleCut(String text, int maxLength, {double headShare = 0.7}) {
+  if (text.length <= maxLength) return text;
+  final head = safeHead(text, (maxLength * headShare).round());
+  final tail = safeTail(text, maxLength - head.length);
+  final missing = text.length - head.length - tail.length;
+  return '$head\n\n[… $missing characters left out …]\n\n$tail';
+}
+
+/// [text] on one line and at most [maxLength] characters long.
+String oneLine(String text, int maxLength) {
+  final flat = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return flat.length <= maxLength ? flat : '${safeHead(flat, maxLength - 1)}…';
+}
+
+bool _isHighSurrogate(int unit) => unit >= 0xd800 && unit < 0xdc00;
+
+bool _isLowSurrogate(int unit) => unit >= 0xdc00 && unit < 0xe000;

@@ -1,0 +1,163 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:test/test.dart';
+
+import '../support/fixture.dart';
+
+void main() {
+  late Fixture f;
+  setUp(() => f = Fixture.create());
+
+  test('there is always a first agent', () {
+    expect(f.agents.all.map((agent) => agent.id), ['main']);
+    expect(f.agents.defaultAgent.id, 'main');
+    expect(f.agents.defaultAgent.isDefault, isTrue);
+    expect(File('${f.home}/agents/main/agent.json').existsSync(), isTrue);
+    expect(Directory(f.agents.defaultAgent.workspace).existsSync(), isTrue);
+  });
+
+  group('ids', () {
+    test('come from the name and stay unique', () async {
+      final a = await f.agents.create(const AgentDraft(name: 'Café Bot 2'));
+      final b = await f.agents.create(const AgentDraft(name: 'Café Bot 2'));
+      expect(a.id, matches(r'^[a-z0-9][a-z0-9_-]*$'));
+      expect(b.id, isNot(a.id));
+      final c = await f.agents.create(const AgentDraft(name: '日本'));
+      expect(c.id, isNotEmpty);
+    });
+
+    test('are checked', () {
+      for (final id in ['default', '../x', 'A', '', '-a', 'main', 'a' * 65]) {
+        expect(
+          () => f.agents.create(AgentDraft(name: 'X', id: id)),
+          refusedWith(RefusalReason.invalidParams),
+          reason: id,
+        );
+      }
+    });
+  });
+
+  test('saving is for the latest revision only', () async {
+    final agent = f.agents.defaultAgent;
+    final saved = await f.agents.save(
+      agent.copyWith(name: 'Ada', model: const ModelRef('fake', 'm')),
+    );
+    expect(saved.revision, agent.revision + 1);
+    expect(
+      () => f.agents.save(agent.copyWith(name: 'Old')),
+      refusedWith(RefusalReason.revisionConflict),
+    );
+    await f.restart();
+    expect(f.agents.defaultAgent.name, 'Ada');
+    expect(f.agents.defaultAgent.model, const ModelRef('fake', 'm'));
+  });
+
+  test('follows the global default until it has a mode of its own', () async {
+    await f.config.patch({
+      'approvals': {'mode': 'smart'},
+    });
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.smart);
+    await f.agents.save(
+      f.agents.defaultAgent.copyWith(approvalMode: ApprovalMode.off),
+    );
+    await f.config.patch({
+      'approvals': {'mode': 'manual'},
+    });
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.off);
+  });
+
+  test('keeps settings it does not know', () async {
+    final file = File('${f.home}/agents/main/agent.json');
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    file.writeAsStringSync(jsonEncode({...json, 'from_the_future': 7}));
+    await f.restart();
+    await f.agents.save(f.agents.defaultAgent.copyWith(name: 'Ada'));
+    expect(
+      jsonDecode(file.readAsStringSync()),
+      containsPair('from_the_future', 7),
+    );
+  });
+
+  test('a damaged agent.json does not lose the agent', () async {
+    await f.agents.writeDocument('main', AgentDocument.soul, 'Be kind');
+    File('${f.home}/agents/main/agent.json').writeAsStringSync('{');
+    await f.restart();
+    expect(f.agents.find('main'), isNotNull);
+    expect(await f.agents.readDocument('main', AgentDocument.soul), 'Be kind');
+  });
+
+  test('copies the personality and the skills, not the memory', () async {
+    await f.agents.writeDocument('main', AgentDocument.soul, 'Be kind');
+    await f.memory.replaceAll('main', AgentDocument.memory, ['Has a dog']);
+    await f.skills.setEnabled('main', 'daily-brief', enabled: false);
+    final copy = await f.agents.create(
+      const AgentDraft(name: 'Copy', copyFrom: 'main'),
+    );
+    expect(f.memory.entries(copy.id, AgentDocument.memory), isEmpty);
+    expect(f.skills.find(copy.id, 'daily-brief')!.isEnabled, isFalse);
+    expect(await f.agents.readDocument(copy.id, AgentDocument.soul), 'Be kind');
+  });
+
+  group('deleting', () {
+    test('moves everything to the trash for 30 days', () async {
+      final agent = await f.agents.create(
+        const AgentDraft(name: 'Temp', soul: 'Text'),
+      );
+      final session = await f.sessions.create(
+        NewSession(requestId: 'x', agentId: agent.id),
+        by: Principal.owner,
+      );
+      final job = await f.cron.create(
+        CronDraft(
+          agentId: agent.id,
+          prompt: 'x',
+          schedule: const RunEvery(Duration(hours: 1)),
+        ),
+        by: Principal.owner,
+      );
+      await f.agents.delete(agent.id);
+      expect(f.agents.find(agent.id), isNull);
+      expect(Directory(agent.home).existsSync(), isFalse);
+      expect(f.sessions.find(session.id), isNull);
+      expect(f.cron.find(job.id), isNull);
+
+      List<File> souls() =>
+          Directory('${f.home}/agents/.trash')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('SOUL.md'))
+              .toList();
+      expect(souls(), hasLength(1));
+      f.clock.advance(const Duration(days: 29));
+      f.agents.purgeTrash();
+      expect(souls(), hasLength(1));
+      f.clock.advance(const Duration(days: 2));
+      f.agents.purgeTrash();
+      expect(souls(), isEmpty);
+      await f.restart();
+      expect(f.agents.all, hasLength(1));
+    });
+
+    test('is not possible for the default agent', () async {
+      expect(
+        () => f.agents.delete('main'),
+        refusedWith(RefusalReason.permissionDenied),
+      );
+      expect(
+        () => f.agents.delete('nobody'),
+        refusedWith(RefusalReason.notFound),
+      );
+      final other = await f.agents.create(const AgentDraft(name: 'Other'));
+      await f.config.patch({
+        'agent': {'default': other.id},
+      });
+      expect(f.agents.defaultAgent.id, other.id);
+      await f.agents.delete('main');
+      await f.restart();
+      expect(f.agents.all.map((agent) => agent.id), [other.id]);
+    });
+  });
+}

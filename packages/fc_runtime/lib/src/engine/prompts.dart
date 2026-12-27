@@ -1,0 +1,348 @@
+import 'dart:async';
+
+import 'package:logging/logging.dart';
+
+import '../api/principal.dart';
+import '../api/prompt.dart';
+import '../api/refusal.dart';
+import '../api/runtime.dart';
+import '../api/session.dart';
+import '../kernel/kernel.dart';
+import '../store/admission_store.dart';
+import 'interactions.dart';
+import 'parts.dart';
+import 'recovery.dart';
+import 'scheduler.dart';
+import 'subagents.dart';
+
+final Logger _log = Logger('fc.engine.prompts');
+
+/// Takes prompts, keeps them on disk and has them answered in order.
+final class LocalPrompts implements PromptService, TurnHost {
+  LocalPrompts(this._kernel);
+
+  final Kernel _kernel;
+  late final Scheduler _scheduler = Scheduler(_kernel);
+
+  @override
+  EngineTimings timings = const EngineTimings();
+
+  /// Takes care of the turns the last process left behind, then runs what is
+  /// queued.
+  void start() {
+    Recovery(_kernel).run();
+    if (_kernel.subagents case final LocalSubagents subagents) {
+      subagents.start();
+    }
+    _scheduler.start();
+  }
+
+  /// Lets the running turns finish for up to [grace] and stops the rest. New
+  /// prompts are stored for the next start.
+  Future<void> stop(Duration grace) async {
+    await _scheduler.stop(grace);
+    if (_kernel.subagents case final LocalSubagents subagents) {
+      subagents.close();
+    }
+    if (_kernel.interactions case final LocalInteractions interactions) {
+      interactions.close();
+    }
+  }
+
+  @override
+  Future<Admission> submit(
+    PromptSubmission prompt, {
+    required Principal by,
+  }) async {
+    if (_kernel.phase == RuntimePhase.stopped) {
+      throw const RuntimeRefusal(RefusalReason.runtimeDraining);
+    }
+    if (prompt.text.trim().isEmpty && prompt.attachments.isEmpty) {
+      throw invalidParam('text', 'The prompt is empty.');
+    }
+    if (prompt.submissionId.isEmpty) {
+      throw invalidParam('submission_id', 'It must not be empty.');
+    }
+    final store = _kernel.store;
+    // A repeated submission is answered for the session it was sent to, even if
+    // that was reset since.
+    final isKnown =
+        findSubmission(
+          sessionId: prompt.sessionId,
+          submissionId: prompt.submissionId,
+          by: by,
+        ) !=
+        null;
+    final session = store.sessions.require(
+      isKnown ? prompt.sessionId : store.sessions.resolve(prompt.sessionId),
+    );
+    if (_kernel.agents.find(session.agentId) == null) {
+      throw RuntimeRefusal(
+        RefusalReason.notFound,
+        field: 'agent',
+        detail: 'The agent "${session.agentId}" of this session is gone.',
+      );
+    }
+    final admission = store.transaction(() {
+      final admission = store.admissions.admit(
+        prompt.sessionId == session.id ? prompt : _moved(prompt, session.id),
+        id: _kernel.randomId(),
+        agentId: session.agentId,
+        by: by,
+        epoch: _kernel.identity.authorityEpoch,
+        now: _kernel.now,
+        priority: prompt.interruptAdmissionId == null
+            ? session.source == SessionSource.subagent
+                  ? PromptPriority.subagent
+                  : PromptPriority.normal
+            : PromptPriority.urgent,
+      );
+      // Somebody who writes again wants the conversation to go on.
+      if (!admission.wasDuplicate &&
+          !prompt.isHidden &&
+          store.sessions.frame(session.id).queueHeld) {
+        store.sessions.update(session.id, {'queue_held': 0});
+      }
+      return admission;
+    });
+    if (admission.wasDuplicate) return admission;
+    _scheduler
+      ..unstick(session.id)
+      ..announce(session.id);
+    final running = _scheduler.turnOf(session.id);
+    if (running != null && running.admissionId == prompt.interruptAdmissionId) {
+      _scheduler.slotOf(session.id)?.stop(StopReason.newMessage);
+    }
+    _scheduler.poke();
+    return admission;
+  }
+
+  static PromptSubmission _moved(PromptSubmission prompt, String sessionId) =>
+      PromptSubmission(
+        sessionId: sessionId,
+        submissionId: prompt.submissionId,
+        text: prompt.text,
+        attachments: prompt.attachments,
+        context: prompt.context,
+        model: prompt.model,
+        effort: prompt.effort,
+        isHidden: prompt.isHidden,
+        interruptAdmissionId: prompt.interruptAdmissionId,
+        externalId: prompt.externalId,
+        authorName: prompt.authorName,
+        maxTurns: prompt.maxTurns,
+        deliver: prompt.deliver,
+      );
+
+  @override
+  Admission? find(String admissionId) =>
+      _kernel.store.admissions.find(admissionId);
+
+  @override
+  Admission? findSubmission({
+    required String sessionId,
+    required String submissionId,
+    required Principal by,
+  }) => _kernel.store.admissions.findSubmission(
+    sessionId: sessionId,
+    submissionId: submissionId,
+    principalId: by.id,
+  );
+
+  @override
+  Future<Admission> cancel(String admissionId) async {
+    final store = _kernel.store;
+    final admission = store.admissions.require(admissionId);
+    if (admission.outcome == AdmissionOutcome.cancelled) return admission;
+    if (admission.status != AdmissionStatus.queued) {
+      throw RuntimeRefusal(
+        RefusalReason.admissionStarted,
+        detail: 'The prompt has started already.',
+        generation: admission.generation,
+      );
+    }
+    final cancelled = store.transaction(
+      () => store.admissions.turnIdOf(admissionId) == null
+          ? store.admissions.settle(
+              admissionId,
+              AdmissionOutcome.cancelled,
+              now: _kernel.now,
+            )
+          // It had begun before the app was closed, and waited to go on.
+          : Recovery(_kernel).end(admission, isExplained: false),
+    );
+    final sessionId = admission.sessionId;
+    if (store.sessions.frame(sessionId).queueHeld &&
+        !store.admissions.open(sessionId).any(_isQueued)) {
+      store.sessions.update(sessionId, {'queue_held': 0});
+    }
+    announce(sessionId);
+    return cancelled;
+  }
+
+  static bool _isQueued(Admission admission) =>
+      admission.status == AdmissionStatus.queued;
+
+  @override
+  Future<void> interrupt(
+    String sessionId, {
+    int? generation,
+    bool holdQueue = true,
+    StopReason reason = StopReason.user,
+  }) async {
+    final slot = _scheduler.slotOf(sessionId);
+    final turn = slot?.turn;
+    if (slot == null || (turn?.isOver ?? false)) return;
+    _checkGeneration(sessionId, generation, turn?.claim.admission.generation);
+    if (holdQueue) {
+      if (turn == null) {
+        slot.holdsQueue = true;
+      } else {
+        _scheduler.holdQueue(sessionId);
+      }
+    }
+    if (reason == StopReason.user && turn != null) {
+      if (_kernel.subagents case final LocalSubagents subagents) {
+        subagents.stopAllOf(turn.turnId);
+      }
+    }
+    slot.stop(reason);
+    await slot.done;
+  }
+
+  void _checkGeneration(String sessionId, int? expected, int? running) {
+    if (expected == null || expected == running) return;
+    throw RuntimeRefusal(
+      RefusalReason.staleGeneration,
+      detail: 'Another turn runs by now.',
+      generation: running ?? _kernel.store.sessions.find(sessionId)?.generation,
+    );
+  }
+
+  @override
+  Future<void> resumeQueue(String sessionId) async {
+    final sessions = _kernel.store.sessions..require(sessionId);
+    if (sessions.frame(sessionId).queueHeld) {
+      sessions.update(sessionId, {'queue_held': 0});
+      announce(sessionId);
+    }
+    _scheduler
+      ..unstick(sessionId)
+      ..poke();
+  }
+
+  @override
+  Future<SteerReceipt> steer(
+    String sessionId,
+    String text, {
+    required Principal by,
+    int? generation,
+  }) async => _note(sessionId, text, by: by, generation: generation);
+
+  @override
+  Future<SteerReceipt> redirect(
+    String sessionId,
+    String text, {
+    required Principal by,
+    int? generation,
+  }) async {
+    final receipt = _note(sessionId, text, by: by, generation: generation);
+    final turn = _scheduler.turnOf(sessionId);
+    if (receipt.accepted && turn != null) {
+      // While tools run there is no answer to drop: the note waits for them.
+      if (turn.interruptibleCall case final call?) {
+        turn.isRedirected = true;
+        call.cancel('redirected');
+      }
+    }
+    return receipt;
+  }
+
+  SteerReceipt _note(
+    String sessionId,
+    String text, {
+    required Principal by,
+    required int? generation,
+  }) {
+    _kernel.store.sessions.require(sessionId);
+    if (text.trim().isEmpty) throw invalidParam('text', 'The note is empty.');
+    final turn = _scheduler.turnOf(sessionId);
+    final current = turn?.claim.admission.generation;
+    final refusal = turn == null
+        ? 'not_running'
+        : generation != null && generation != current
+        ? RefusalReason.staleGeneration.token
+        : !_maySteer(by, turn.by)
+        ? RefusalReason.permissionDenied.token
+        : null;
+    if (refusal == null) addNote(sessionId, text, by: by);
+    return SteerReceipt(
+      accepted: refusal == null,
+      text: text,
+      generation: current,
+      detail: refusal,
+    );
+  }
+
+  /// A note acts with the rights of the running turn. Somebody else in a group
+  /// must not borrow those of the owner.
+  static bool _maySteer(Principal by, Principal running) =>
+      by.id == running.id ||
+      by.surface == Surface.app ||
+      by.surface == Surface.client;
+
+  @override
+  Future<Admission> resolveUnknown(
+    String admissionId, {
+    required bool retry,
+  }) async {
+    final admission = _kernel.store.admissions.require(admissionId);
+    // A second answer finds the prompt decided and gets its state.
+    if (admission.status != AdmissionStatus.unknown) return admission;
+    final decided = Recovery(_kernel).resolve(admission, retry: retry);
+    _log.info('A cut-off turn was ${retry ? 'continued' : 'ended'}');
+    announce(admission.sessionId);
+    _scheduler
+      ..unstick(admission.sessionId)
+      ..poke();
+    return decided;
+  }
+
+  @override
+  LiveTurn? liveOf(String sessionId) =>
+      _scheduler.slotOf(sessionId)?.turn?.feed.live;
+
+  @override
+  bool isRunning(String sessionId) => _scheduler.turnOf(sessionId) != null;
+
+  @override
+  Future<T> holding<T>(String sessionId, Future<T> Function() body) =>
+      _scheduler.holding(sessionId, body);
+
+  @override
+  bool isHeld(String sessionId) => _scheduler.isHeld(sessionId);
+
+  @override
+  Future<MutationReceipt> compactNow(
+    String sessionId,
+    CompactSession change, {
+    void Function(MutationReceipt receipt)? onCommit,
+  }) => _scheduler.compactNow(sessionId, change, onCommit: onCommit);
+
+  @override
+  bool addNote(String sessionId, String text, {required Principal by}) {
+    final turn = _scheduler.turnOf(sessionId);
+    if (turn == null) return false;
+    _kernel.store.admissions.addNote(
+      turn.admissionId,
+      TurnNote(text: text, by: by, at: _kernel.now),
+    );
+    return true;
+  }
+
+  @override
+  void announce(String sessionId) => _scheduler.announce(sessionId);
+
+  @override
+  void poke() => _scheduler.poke();
+}

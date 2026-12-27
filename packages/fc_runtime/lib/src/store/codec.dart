@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../api/channel.dart';
 import '../api/cron.dart';
+import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../api/session.dart';
 
@@ -74,6 +75,23 @@ ReplayState? decodeReplay(String? text) {
     items: json.objects('items'),
   );
 }
+
+JsonMap principalToJson(Principal principal) => {
+  'id': principal.id,
+  'surface': principal.surface.name,
+  'label': principal.label,
+  'can_approve': principal.canApprove,
+  'can_administer': principal.canAdminister,
+};
+
+/// An unknown surface reads as a group, which may do the least.
+Principal principalFromJson(JsonMap json) => Principal(
+  id: json.requireStr('id'),
+  surface: Surface.values.asNameMap()[json.str('surface')] ?? Surface.group,
+  label: json.str('label') ?? '',
+  canApprove: json.flag('can_approve'),
+  canAdminister: json.flag('can_administer'),
+);
 
 LlmUsage usageFromRow(Row row) => LlmUsage(
   input: row.integer('input_tokens'),

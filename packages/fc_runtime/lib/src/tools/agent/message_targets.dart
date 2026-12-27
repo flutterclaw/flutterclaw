@@ -1,0 +1,116 @@
+import '../../api/catalog.dart';
+import '../../api/prompt.dart';
+import '../../api/session.dart';
+import '../../kernel/kernel.dart';
+import '../tool_failure.dart';
+
+/// A chat the agent has been in, and what it is called.
+final class KnownChat {
+  const KnownChat(this.target, this.name);
+
+  final DeliveryTarget target;
+  final String name;
+
+  String get address => addressOf(target);
+}
+
+/// `telegram:12345`, or `telegram:12345:7` for a thread.
+String addressOf(DeliveryTarget target) =>
+    [target.channel, target.chatId, ?target.threadId].join(':');
+
+/// The chats of all channels, most recent first.
+List<KnownChat> knownChats(Kernel kernel, {String? agentId}) {
+  final channels = {
+    for (final channel in kernel.channels?.channels ?? const <ChannelView>[])
+      channel.id,
+  };
+  if (channels.isEmpty) return const [];
+  final page = kernel.sessions.list(
+    SessionQuery(
+      agentId: agentId,
+      sources: channels,
+      archived: null,
+      limit: 200,
+    ),
+  );
+  final seen = <String>{};
+  return [
+    for (final session in page.sessions)
+      if (session.chatId case final chatId?)
+        if (seen.add('${session.source}:$chatId:${session.threadId ?? ''}'))
+          KnownChat(
+            DeliveryTarget(
+              channel: session.source,
+              chatId: chatId,
+              threadId: session.threadId,
+            ),
+            session.contactName ?? session.title ?? chatId,
+          ),
+  ];
+}
+
+/// Reads a target such as `telegram:12345`, `telegram:Ana` or `telegram`, which
+/// is enough when there is only one chat. Throws a [ToolFailure] when it is not
+/// clear who is meant.
+KnownChat resolveTarget(Kernel kernel, String text, {String? agentId}) {
+  final trimmed = text.trim();
+  final colon = trimmed.indexOf(':');
+  final channel = (colon < 0 ? trimmed : trimmed.substring(0, colon))
+      .trim()
+      .toLowerCase();
+  final rest = colon < 0 ? '' : trimmed.substring(colon + 1).trim();
+  final channels = kernel.channels?.channels ?? const <ChannelView>[];
+  if (!channels.any((view) => view.id == channel)) {
+    throw ToolFailure(
+      channels.isEmpty
+          ? 'No messaging channel is set up.'
+          : 'There is no channel "$channel". Channels: '
+                '${channels.map((view) => view.id).join(', ')}.',
+    );
+  }
+  final chats = [
+    for (final chat in knownChats(kernel, agentId: agentId))
+      if (chat.target.channel == channel) chat,
+  ];
+  if (rest.isEmpty) {
+    if (chats.length == 1) return chats.single;
+    throw ToolFailure(
+      chats.isEmpty
+          ? 'Nobody has written on $channel yet, so say to whom: '
+                '$channel:<chat id>.'
+          : 'Say to whom. Chats on $channel: '
+                '${chats.take(20).map((chat) => '${chat.address} (${chat.name})').join(', ')}.',
+    );
+  }
+  for (final chat in chats) {
+    if (chat.address == '$channel:$rest') return chat;
+  }
+  final named = [
+    for (final chat in chats)
+      if (chat.name.toLowerCase() == rest.toLowerCase()) chat,
+  ];
+  if (named.length == 1) return named.single;
+  if (named.length > 1) {
+    throw ToolFailure(
+      'Several chats are called "$rest": '
+      '${named.map((chat) => chat.address).join(', ')}.',
+    );
+  }
+  // An id looks like one; a name that nobody has is a mistake, not an address.
+  if (!RegExp(r'^[@+#]?[\w.@+=:-]*\d[\w.@+=:-]*$').hasMatch(rest) &&
+      !rest.startsWith('@') &&
+      !rest.startsWith('#')) {
+    throw ToolFailure(
+      'Nobody on $channel is called "$rest". Use action "list" to see the '
+      'chats.',
+    );
+  }
+  final parts = rest.split(':');
+  final hasThread = parts.length == 2;
+  final target = DeliveryTarget(
+    channel: channel,
+    chatId: hasThread ? parts.first : rest,
+    threadId: hasThread ? parts.last : null,
+  );
+  return KnownChat(target, target.chatId);
+}

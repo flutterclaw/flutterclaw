@@ -1,0 +1,236 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+
+import '../api/tool.dart';
+import '../kernel/kernel.dart';
+import '../tools/files/content_type.dart';
+import '../tools/pipeline/untrusted.dart';
+import '../tools/text_window.dart';
+import '../tools/tool_failure.dart';
+import 'mcp_protocol.dart';
+
+/// Calls a tool of a server by the name the server gave it.
+typedef McpCall = Future<JsonMap> Function(
+  JsonMap arguments, {
+  required CancelToken cancel,
+  void Function(JsonMap progress)? onProgress,
+});
+
+/// What a server says about one of its tools.
+final class McpToolDefinition {
+  const McpToolDefinition(this.json);
+
+  final JsonMap json;
+
+  String get name => json.str('name') ?? '';
+
+  JsonMap get schema => json.object('inputSchema') ?? const {};
+
+  /// Changes whenever the server describes the tool differently, so that an old
+  /// permission does not cover what the tool has become.
+  String get fingerprint => sha256
+      .convert(utf8.encode(canonicalJson(json)))
+      .toString()
+      .substring(0, 12);
+}
+
+/// Makes a tool of a server available to the agent.
+final class McpTool extends Tool {
+  McpTool({
+    required String name,
+    required this.server,
+    required this.definition,
+    required this._kernel,
+    required this._call,
+  }) : descriptor = _describeTool(name, server, definition);
+
+  static const Duration _timeout = Duration(minutes: 5);
+  static const int _maxDescription = 2000;
+  static const int _maxMediaBytes = 15 * 1024 * 1024;
+
+  final String server;
+  final McpToolDefinition definition;
+  final Kernel _kernel;
+  final McpCall _call;
+
+  @override
+  final ToolDescriptor descriptor;
+
+  static ToolDescriptor _describeTool(
+    String name,
+    String server,
+    McpToolDefinition definition,
+  ) {
+    final hints = definition.json.object('annotations') ?? const {};
+    final title = definition.json.str('title') ?? hints.str('title');
+    final description = neutralizeMarkers(
+      definition.json.str('description') ?? '',
+    ).trim();
+    return ToolDescriptor(
+      name: name,
+      description: safeHead(
+        [
+          if (title != null) neutralizeMarkers(oneLine(title, 100)),
+          description.isEmpty ? 'A tool of the server $server.' : description,
+        ].join(': '),
+        _maxDescription,
+      ),
+      parameters: _cleanSchema(definition.schema),
+      toolset: 'mcp-$server',
+      // The user added the server, so its hints are believed, but without one
+      // the careful answer is right.
+      risk: hints['readOnlyHint'] == true
+          ? ToolRisk.read
+          : hints['destructiveHint'] == true
+          ? ToolRisk.control
+          : ToolRisk.outbound,
+      hasUntrustedOutput: true,
+      isParallelSafe: hints['readOnlyHint'] == true,
+      timeout: _timeout,
+    );
+  }
+
+  static JsonMap _cleanSchema(JsonMap schema) => {
+    ...asJsonMap(_cleaned(schema, 0)) ?? const {},
+    'type': 'object',
+    if (schema.object('properties') == null)
+      'properties': const <String, Object?>{},
+  };
+
+  /// Descriptions inside a schema reach the model too.
+  static Object? _cleaned(Object? node, int depth) {
+    if (depth > 32) return null;
+    return switch (node) {
+      final String text => safeHead(neutralizeMarkers(text), _maxDescription),
+      final List<Object?> list => [
+        for (final item in list) _cleaned(item, depth + 1),
+      ],
+      final Map<Object?, Object?> map => <String, Object?>{
+        for (final MapEntry(:key, :value) in map.entries)
+          '$key': _cleaned(value, depth + 1),
+      },
+      _ => node,
+    };
+  }
+
+  @override
+  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
+    action:
+        '${definition.name}\n'
+        '${middleCut(const JsonEncoder.withIndent('  ').convert(arguments), 6000)}',
+    explanation: 'Uses a tool of the server $server.',
+    scope: 'mcp:$server:${definition.name}:${definition.fingerprint}',
+    scopeLabel: '${definition.name} on $server',
+  );
+
+  @override
+  Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    final JsonMap result;
+    try {
+      result = await _call(
+        arguments,
+        cancel: context.cancel,
+        onProgress: context.onProgress == null
+            ? null
+            : (progress) => context.onProgress!(_progressOf(progress)),
+      );
+    } on McpException catch (error) {
+      throw ToolFailure(
+        neutralizeMarkers(error.message),
+        wasExecuted: error.wasExecuted,
+      );
+    }
+    return _convert(result);
+  }
+
+  static ToolProgress _progressOf(JsonMap progress) {
+    final done = progress.number('progress');
+    final total = progress.number('total');
+    return ToolProgress(
+      message: progress.str('message'),
+      fraction: done == null || total == null || total <= 0
+          ? null
+          : (done / total).clamp(0, 1).toDouble(),
+    );
+  }
+
+  Future<ToolResult> _convert(JsonMap result) async {
+    final texts = <String>[];
+    final media = <MediaPart>[];
+    for (final block in result.objects('content')) {
+      final kind = block.str('type');
+      final resource = block.object('resource');
+      switch (kind) {
+        case 'text':
+          texts.add(block.str('text') ?? '');
+        case 'image' || 'audio':
+          final part = await _store(
+            block.str('data') ?? '',
+            block.str('mimeType') ?? '',
+            isImage: kind == 'image',
+          );
+          if (part == null) {
+            texts.add('[The server sent $kind data that cannot be read.]');
+          } else {
+            media.add(part);
+          }
+        case 'resource' when resource != null:
+          texts.add(
+            resource.str('text') ??
+                '[A file: ${resource.str('uri') ?? 'unnamed'}, '
+                    '${resource.str('mimeType') ?? 'unknown type'}]',
+          );
+        case 'resource_link':
+          texts.add(
+            '[A file on the server: ${block.str('name') ?? ''} '
+            '${block.str('uri') ?? ''}]',
+          );
+        default:
+          texts.add(
+            '[The server sent "$kind" content, which is not supported.]',
+          );
+      }
+    }
+    final structured = result['structuredContent'];
+    final text = texts.join('\n\n').trim();
+    return ToolResult(
+      text: text.isEmpty && structured != null ? jsonEncode(structured) : text,
+      isError: result.flag('isError'),
+      media: media,
+      summary: result.flag('isError') ? 'Failed' : null,
+      data: asJsonMap(structured) ?? const {},
+    );
+  }
+
+  Future<MediaPart?> _store(
+    String data,
+    String mimeType, {
+    required bool isImage,
+  }) async {
+    if (data.length > _maxMediaBytes * 4 ~/ 3) return null;
+    final List<int> bytes;
+    try {
+      bytes = base64.decode(
+        base64.normalize(data.replaceAll(RegExp(r'\s'), '')),
+      );
+    } on FormatException {
+      return null;
+    }
+    // What the bytes are counts, not what the server calls them.
+    final type = isImage ? sniffImage(bytes) : mimeType;
+    if (type == null || (!isImage && !type.startsWith('audio/'))) return null;
+    final attachment = await _kernel.media.import(
+      Stream.value(bytes),
+      name: '$server ${isImage ? 'image' : 'audio'}',
+      mimeType: type,
+    );
+    return MediaPart(
+      mimeType: type,
+      blob: attachment.blob,
+      name: attachment.name,
+    );
+  }
+}

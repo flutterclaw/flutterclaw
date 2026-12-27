@@ -1,0 +1,127 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/interaction.dart';
+import '../../api/principal.dart';
+import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
+import '../schema.dart';
+import '../tool_failure.dart';
+
+/// `clarify`: questions to the user.
+final class ClarifyTool extends Tool {
+  ClarifyTool(this._kernel);
+
+  static const int _maxQuestions = 5;
+  static const int _maxChoices = 4;
+
+  final Kernel _kernel;
+
+  @override
+  final ToolDescriptor descriptor = ToolDescriptor(
+    name: 'clarify',
+    description:
+        'Ask the user when you need a decision. Put independent questions into '
+        'one call. Give choices where you can, the one you recommend first, '
+        'and never repeat them in the text of the question; the user can '
+        'always write something else. Do not ask what you can find out '
+        'yourself.',
+    parameters: schema(
+      {
+        'questions': list(
+          object(
+            {
+              'question': text(),
+              'choices': list(text(), null, max: _maxChoices),
+              'multi_select': flag('Whether several choices may be picked.'),
+            },
+            required: ['question'],
+          ),
+          'The questions, in order.',
+          min: 1,
+          max: _maxQuestions,
+        ),
+      },
+      required: ['questions'],
+    ),
+    toolset: 'planning',
+    isEager: true,
+    // The prompt has a deadline of its own, which the user can change.
+    timeout: const Duration(days: 2),
+    surfaces: const {
+      Surface.app,
+      Surface.client,
+      Surface.directMessage,
+      Surface.group,
+    },
+  );
+
+  @override
+  ToolActionSummary describe(JsonMap arguments) => ToolActionSummary(
+    action: [
+      for (final item in arguments.objects('questions'))
+        item.str('question') ?? '',
+    ].join('\n'),
+    explanation: 'Asks you something.',
+  );
+
+  @override
+  Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    final questions = <ClarifyQuestion>[];
+    for (final item in arguments.objects('questions')) {
+      final question = item.text('question')?.trim();
+      if (question == null) continue;
+      questions.add(
+        ClarifyQuestion(
+          id: 'q${questions.length + 1}',
+          text: question,
+          choices: item
+              .strings('choices')
+              .map((choice) => choice.trim())
+              .where((choice) => choice.isNotEmpty)
+              .toSet()
+              .take(_maxChoices)
+              .toList(),
+          allowsSeveral: item.flag('multi_select'),
+        ),
+      );
+    }
+    if (questions.isEmpty) throw const ToolFailure('There is no question.');
+    if (questions.length > _maxQuestions) {
+      throw const ToolFailure('At most 5 questions at a time.');
+    }
+    final answers = await _kernel.gate.askQuestions(context, questions);
+    final outcome = answers == null
+        ? 'timed_out'
+        : answers.isEmpty
+        ? 'cancelled'
+        : 'submitted';
+    return ToolResult(
+      text: canonicalJson({
+        'outcome': outcome,
+        'responses': [
+          for (final question in questions)
+            {
+              'question': question.text,
+              'status': answers == null
+                  ? 'unanswered'
+                  : answers.containsKey(question.id)
+                  ? 'answered'
+                  : 'skipped',
+              'user_response': answers?[question.id],
+            },
+        ],
+        if (answers == null)
+          'note':
+              'Nobody answered. Go on with a sensible choice that is easy to '
+              'change, and say which one, or stop and say what you need.',
+        if (answers != null && answers.isEmpty)
+          'note': 'The user will write something else. End your turn.',
+      }),
+      summary: switch (outcome) {
+        'submitted' => 'Answered',
+        'cancelled' => 'Skipped',
+        _ => 'No answer',
+      },
+    );
+  }
+}

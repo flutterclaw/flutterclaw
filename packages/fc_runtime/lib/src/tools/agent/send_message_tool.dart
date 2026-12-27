@@ -1,0 +1,177 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+
+import '../../api/catalog.dart';
+import '../../api/channel.dart';
+import '../../api/principal.dart';
+import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
+import '../files/content_type.dart';
+import '../files/workspace_files.dart';
+import '../schema.dart';
+import '../text_window.dart';
+import '../tool_failure.dart';
+import '../tool_traits.dart';
+import 'message_targets.dart';
+
+/// `send_message`: writes to people through the messaging channels.
+final class SendMessageTool extends Tool implements OwnerOnly, ExplainsAbsence {
+  SendMessageTool(this._kernel);
+
+  static const int _maxFiles = 10;
+  static const int _maxFileBytes = 50 * 1024 * 1024;
+
+  final Kernel _kernel;
+
+  @override
+  final ToolDescriptor descriptor = ToolDescriptor(
+    name: 'send_message',
+    description:
+        'Send a message to somebody on a connected channel such as Telegram or '
+        "WhatsApp. Do not use it to answer in the current conversation. 'list' "
+        'shows the channels and chats.',
+    parameters: schema({
+      'action': oneOf(const ['send', 'list'], 'What to do.', fallback: 'send'),
+      'target': text(
+        "Who gets it: 'telegram:12345', 'telegram:Ana', or only the channel "
+        'when it has one chat.',
+      ),
+      'message': text('The text, as Markdown.'),
+      'files': list(
+        text(),
+        'Files of the workspace to attach.',
+        max: _maxFiles,
+      ),
+    }),
+    toolset: 'messaging',
+    risk: ToolRisk.outbound,
+    surfaces: const {
+      Surface.app,
+      Surface.client,
+      Surface.directMessage,
+      Surface.scheduled,
+    },
+  );
+
+  @override
+  bool isAvailable(Principal principal) => absenceReason == null;
+
+  @override
+  String? get absenceReason {
+    final channels = _kernel.channels?.channels ?? const <ChannelView>[];
+    return channels.any((channel) => channel.isConfigured && channel.isEnabled)
+        ? null
+        : 'No messaging channel is set up.';
+  }
+
+  @override
+  ToolRisk riskOf(JsonMap arguments) =>
+      arguments.str('action') == 'list' ? ToolRisk.read : ToolRisk.outbound;
+
+  @override
+  ToolActionSummary describe(JsonMap arguments) {
+    final target = arguments.str('target') ?? '';
+    KnownChat? chat;
+    try {
+      chat = resolveTarget(_kernel, target);
+    } on ToolFailure {
+      // Running the tool explains what is wrong with it.
+    }
+    final files = arguments.strings('files');
+    final name = chat == null
+        ? target
+        : chat.name == chat.target.chatId
+        ? chat.address
+        : '${chat.name} (${chat.address})';
+    return ToolActionSummary(
+      action: [
+        'To: $name',
+        middleCut(arguments.str('message') ?? '', 6000),
+        if (files.isNotEmpty) 'Files: ${files.join(', ')}',
+      ].join('\n'),
+      explanation: 'Sends a message to somebody.',
+      scope: chat?.address,
+      scopeLabel: chat == null ? null : 'messages to $name',
+    );
+  }
+
+  @override
+  Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    if (arguments.str('action') == 'list') return _list(context);
+    final target = arguments.text('target');
+    if (target == null) throw const ToolFailure('A target is missing.');
+    final message = arguments.str('message')?.trim() ?? '';
+    final files = arguments.strings('files');
+    if (message.isEmpty && files.isEmpty) {
+      throw const ToolFailure('The message is empty.');
+    }
+    if (files.length > _maxFiles) {
+      throw const ToolFailure('At most 10 files at a time.');
+    }
+    // Without the agent, exactly as in [describe]: what the user approved and
+    // what is sent must be the same.
+    final chat = resolveTarget(_kernel, target);
+    final media = <MediaPart>[
+      for (final path in files) await _attach(path, context),
+    ];
+    context.cancel.throwIfCancelled();
+    final delivery = await _kernel.deliveries.enqueue(
+      OutgoingMessage(target: chat.target, text: message, media: media),
+      sessionId: context.sessionId,
+    );
+    final isWaiting =
+        !(_kernel.channels?.canSend(chat.target.channel) ?? false);
+    return ToolResult(
+      text: switch (delivery.status) {
+        DeliveryStatus.failed || DeliveryStatus.unknown =>
+          'The message to ${chat.name} was not confirmed: '
+              '${delivery.error ?? 'unknown error'}.',
+        _ when isWaiting =>
+          'The message to ${chat.name} is stored and goes out as soon as '
+              '${chat.target.channel} is connected. Do not send it again.',
+        _ => 'The message to ${chat.name} is on its way. Do not send it again.',
+      },
+      isError: delivery.status == DeliveryStatus.failed,
+      summary: 'Message to ${chat.name}',
+      data: {'delivery_id': delivery.id, 'target': chat.address},
+    );
+  }
+
+  ToolResult _list(ToolContext context) {
+    final channels = _kernel.channels?.channels ?? const <ChannelView>[];
+    final chats = knownChats(_kernel).take(50);
+    return ToolResult(
+      text: [
+        'Channels: ${channels.where((channel) => channel.isEnabled).map((channel) => '${channel.id} (${channel.state})').join(', ')}',
+        if (chats.isEmpty) 'No chats yet.' else 'Chats:',
+        for (final chat in chats)
+          '- ${chat.address}: ${oneLine(chat.name, 80)}',
+      ].join('\n'),
+      summary: 'Chats',
+    );
+  }
+
+  Future<MediaPart> _attach(String path, ToolContext context) async {
+    final files = WorkspaceFiles(context);
+    final resolved = files.resolve(path);
+    if (!files.exists(resolved)) throw ToolFailure('$path does not exist.');
+    final bytes = files.read(resolved, maxBytes: _maxFileBytes);
+    final name = files.relative(resolved).split('/').last;
+    final attachment = await _kernel.media.import(
+      Stream.value(bytes),
+      name: name,
+      mimeType:
+          sniffImage(bytes) ??
+          (isPdf(bytes)
+              ? 'application/pdf'
+              : looksBinary(bytes)
+              ? 'application/octet-stream'
+              : 'text/plain'),
+    );
+    return MediaPart(
+      mimeType: attachment.mimeType,
+      blob: attachment.blob,
+      name: name,
+    );
+  }
+}

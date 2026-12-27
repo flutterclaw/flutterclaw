@@ -1,0 +1,91 @@
+import 'package:fc_llm/fc_llm.dart';
+
+import '../api/agent.dart';
+import '../api/principal.dart';
+import '../api/prompt.dart';
+import '../api/session.dart';
+import '../kernel/kernel.dart';
+import '../store/message_store.dart';
+import 'local_time.dart';
+import 'system_prompt.dart';
+import 'texts.dart';
+
+/// The row for a prompt: clean text for people and, apart from it, what the
+/// model reads, with the facts of the moment.
+///
+/// When the memory changed since the system prompt was frozen, the new one is
+/// announced here, once. Call this in the transaction that stores the row.
+MessageDraft userMessage(
+  Kernel kernel, {
+  required SessionRecord session,
+  required AgentProfile agent,
+  required PromptSubmission prompt,
+  required Principal by,
+  required String turnId,
+}) {
+  final isGroup = isGroupChat(session);
+  final hasStrangers = isGroup || by.surface == Surface.group;
+  final author = _authorOf(prompt.authorName);
+  return MessageDraft(
+    role: 'user',
+    at: kernel.now,
+    text: prompt.text,
+    apiText: [
+      _facts(kernel),
+      if (prompt.context?.trim() case final context? when context.isNotEmpty)
+        // It can hold text of others, such as the message being quoted.
+        defangMarkers(context),
+      ?_memoryNews(kernel, session, agent, by),
+      [
+        if (hasStrangers && author.isNotEmpty) '[$author] ',
+        if (hasStrangers) defangMarkers(prompt.text) else prompt.text,
+      ].join(),
+    ].where((part) => part.isNotEmpty).join('\n\n'),
+    media: [
+      for (final file in prompt.attachments)
+        MediaPart(mimeType: file.mimeType, blob: file.blob, name: file.name),
+    ],
+    displayKind: prompt.isHidden ? DisplayKind.hidden : null,
+    submissionId: prompt.submissionId,
+    externalId: prompt.externalId,
+    authorName: prompt.authorName,
+    turnId: turnId,
+  );
+}
+
+/// A name chosen by a stranger, made harmless enough to stand in brackets.
+String _authorOf(String? name) {
+  final clean = (name ?? '').replaceAll(RegExp(r'[\[\]\s]+'), ' ').trim();
+  return String.fromCharCodes(clean.runes.take(60));
+}
+
+String _facts(Kernel kernel) {
+  final status = kernel.host.status;
+  return [
+    '[Facts for this message, added by the app',
+    'Time: ${timeLine(kernel, kernel.now)}',
+    if (status.batteryPercent case final percent?)
+      'Battery: $percent%${status.isCharging ?? false ? ', charging' : ''}',
+    ']',
+  ].join('\n');
+}
+
+String? _memoryNews(
+  Kernel kernel,
+  SessionRecord session,
+  AgentProfile agent,
+  Principal by,
+) {
+  final known = kernel.store.sessions.frame(session.id).memoryDigest;
+  if (known == null) return null; // The system prompt is about to be built.
+  final memory = kernel.promptSources.memoryOf(agent, audienceOf(session, by));
+  final digest = digestOf(memory);
+  if (digest == known) return null;
+  kernel.store.sessions.setMemoryDigest(session.id, digest);
+  return memory.trim().isEmpty
+      ? '[System note: Your persistent memory was emptied. Forget the copy in '
+            'the system prompt.]'
+      : '[System note: Your persistent memory changed since this conversation '
+            'began. This is the current version; it replaces the one in the '
+            'system prompt.]\n${memory.trim()}';
+}

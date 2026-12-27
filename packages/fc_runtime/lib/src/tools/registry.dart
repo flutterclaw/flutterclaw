@@ -1,0 +1,318 @@
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show ToolCallPart;
+import 'package:logging/logging.dart';
+
+import '../api/agent.dart';
+import '../api/catalog.dart';
+import '../api/event.dart';
+import '../api/host.dart';
+import '../api/principal.dart';
+import '../api/runtime.dart';
+import '../api/tool.dart';
+import '../kernel/kernel.dart';
+import '../kernel/ports.dart';
+import '../mcp/mcp.dart' show McpToolSource;
+import 'builtin_tools.dart';
+import 'call_resolver.dart';
+import 'host_tool.dart';
+import 'net/safe_http.dart';
+import 'pipeline/arguments.dart';
+import 'pipeline/parallel.dart';
+import 'pipeline/result_shaper.dart';
+import 'pipeline/tool_executor.dart';
+import 'policy/session_state.dart';
+import 'policy/tool_policy.dart';
+import 'tool_traits.dart';
+
+final Logger _log = Logger('fc_runtime.tools');
+
+/// Every tool there is, and the only way to run one.
+///
+/// Tools come from the runtime itself, from other parts of the app, from the
+/// phone and from MCP servers. When two have the same name, the first of these
+/// wins, so nothing from outside can take the place of a built-in tool.
+final class LocalTools implements ToolService, ToolBox {
+  LocalTools(this._kernel, {this._givenHttp});
+
+  final Kernel _kernel;
+  final SafeHttp? _givenHttp;
+
+  late final SafeHttp _http = _givenHttp ?? SafeHttp();
+  final ToolSessionStates _states = ToolSessionStates();
+  late final ResultShaper _shaper = ResultShaper(_kernel);
+  late final ToolPolicy _policy = ToolPolicy(_kernel, _states);
+  late final ToolExecutor _executor = ToolExecutor(
+    _kernel,
+    _states,
+    _policy,
+    _shaper,
+  );
+  late final Map<String, Tool> _builtIn = {
+    for (final tool in builtInTools(
+      _kernel,
+      states: _states,
+      shaper: _shaper,
+      http: _http,
+      deferred: _deferredFor,
+    ))
+      tool.name: tool,
+  };
+  final Map<String, Tool> _registered = {};
+  final Map<String, HostToolAdapter> _hostTools = {};
+  StreamSubscription<void>? _hostChanges;
+
+  /// Tells clients when the tools of the phone change. Everything else works
+  /// without it.
+  void start() {
+    _hostChanges ??= _kernel.host.tools.changes.listen((_) => _announce());
+  }
+
+  /// Ends network requests that are under way. No tool can use the network
+  /// afterwards.
+  Future<void> close() async {
+    await _hostChanges?.cancel();
+    _hostChanges = null;
+    _http.close();
+  }
+
+  // Catalog
+
+  /// All tools of an agent by name. A null [agentId] means those of any agent.
+  Map<String, Tool> _toolsFor(String? agentId) {
+    final tools = <String, Tool>{};
+    void add(Iterable<Tool> more) {
+      for (final tool in more) {
+        tools.putIfAbsent(tool.name, () => tool);
+      }
+    }
+
+    add(_builtIn.values);
+    add(_registered.values);
+    add(_kernel.host.tools.tools.map(_adapterOf));
+    if (_kernel.mcp case final McpToolSource mcp) {
+      final agents = agentId == null
+          ? [for (final agent in _kernel.agents.all) agent.id]
+          : [agentId];
+      for (final id in agents) {
+        add(mcp.toolsOf(id));
+      }
+    }
+    return tools;
+  }
+
+  HostToolAdapter _adapterOf(HostTool tool) {
+    final name = tool.descriptor.name;
+    final known = _hostTools[name];
+    if (known != null && identical(known.tool, tool)) return known;
+    return _hostTools[name] = HostToolAdapter(tool, _kernel.host.tools);
+  }
+
+  @override
+  List<Toolset> get toolsets {
+    final known = {for (final toolset in knownToolsets) toolset.id: toolset};
+    for (final tool in _toolsFor(null).values) {
+      final id = tool.descriptor.toolset;
+      known.putIfAbsent(
+        id,
+        () => Toolset(
+          id,
+          id.startsWith('mcp-')
+              ? 'Tools of the server ${id.substring(4)}'
+              : 'Functions of this phone: ${id.replaceAll('_', ' ')}',
+        ),
+      );
+    }
+    return known.values.toList();
+  }
+
+  @override
+  List<ToolView> toolsOf(String agentId, {Principal by = Principal.owner}) {
+    final agent = _kernel.agents.find(agentId);
+    if (agent == null) return const [];
+    return [
+      for (final tool in _toolsFor(agent.id).values)
+        ToolView(
+          descriptor: tool.descriptor,
+          isEnabled: _policy.mayOffer(tool, agent, by),
+          isAvailable: tool.isAvailable(by),
+          unavailableReason: tool is ExplainsAbsence
+              ? (tool as ExplainsAbsence).absenceReason
+              : null,
+        ),
+    ];
+  }
+
+  @override
+  void register(Tool tool) {
+    final name = tool.name;
+    if (!RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(name)) {
+      throw ArgumentError.value(name, 'tool', 'Not a valid tool name');
+    }
+    if (_builtIn.containsKey(name) || _registered.containsKey(name)) {
+      throw ArgumentError.value(name, 'tool', 'There is a tool of this name');
+    }
+    _registered[name] = tool;
+    if (_kernel.phase != RuntimePhase.starting) _announce();
+  }
+
+  void _announce() {
+    for (final agent in _kernel.agents.all) {
+      _kernel.changed(Catalog.tools, agentId: agent.id);
+    }
+  }
+
+  @override
+  List<ApprovalRule> rules({String? agentId}) =>
+      _kernel.store.rules.all(agentId: agentId);
+
+  @override
+  Future<void> removeRule(String id) async {
+    final rule = rules().where((rule) => rule.id == id).firstOrNull;
+    if (rule == null) return;
+    _kernel.store.rules.remove(id);
+    _kernel.changed(Catalog.tools, agentId: rule.agentId);
+  }
+
+  // For the engine
+
+  @override
+  List<ToolDescriptor> offer(
+    AgentProfile agent, {
+    required Principal by,
+    Set<String>? toolsets,
+  }) => [
+    for (final tool in _toolsFor(agent.id).values)
+      if (tool.descriptor.isEager &&
+          tool.isAvailable(by) &&
+          _policy.mayOffer(tool, agent, by, toolsets: toolsets))
+        tool.descriptor,
+  ]..sort((a, b) => a.name.compareTo(b.name));
+
+  @override
+  List<ToolDescriptor> described(List<String> names) {
+    final tools = _toolsFor(null);
+    return [for (final name in names) ?tools[name]?.descriptor];
+  }
+
+  /// What `tool_search` may show: everything that is not offered from the start
+  /// and that this conversation could use.
+  Future<List<ToolDescriptor>> _deferredFor(ToolContext context) async {
+    final agent = _kernel.agents.find(context.agentId);
+    if (agent == null) return const [];
+    if (_kernel.mcp case final McpToolSource mcp) {
+      await mcp.prepare(agent.id, context.cancel);
+    }
+    return [
+      for (final tool in _toolsFor(agent.id).values)
+        if (!tool.descriptor.isEager &&
+            tool.isAvailable(context.principal) &&
+            _policy.mayOffer(
+              tool,
+              agent,
+              context.principal,
+              sessionId: context.sessionId,
+            ))
+          tool.descriptor,
+    ];
+  }
+
+  @override
+  ({ToolMatch? match, ToolMiss? miss, String message}) match(
+    ToolCallPart call, {
+    required AgentProfile agent,
+    required Principal by,
+  }) {
+    final tools = _toolsFor(agent.id);
+    return resolveCall(
+      call,
+      tools: tools,
+      usable: () => [
+        for (final tool in tools.values)
+          if (tool.isAvailable(by) && _policy.mayOffer(tool, agent, by))
+            tool.descriptor,
+      ],
+    );
+  }
+
+  @override
+  bool canJoin(ToolMatch next, List<ToolMatch> running, String workspace) =>
+      canRunTogether(next, running, workspace);
+
+  @override
+  Future<ToolResult> execute(
+    ToolMatch match,
+    ToolContext context, {
+    void Function()? onStart,
+  }) => _executor.execute(match, context, onStart: onStart);
+
+  @override
+  void forgetSession(String sessionId) {
+    _states.forget(sessionId);
+    // A conversation that only starts over may still refer to its files.
+    if (_kernel.store.sessions.find(sessionId) == null) {
+      _shaper.spill.forget(sessionId);
+    }
+  }
+
+  // For clients
+
+  @override
+  Future<ToolResult> invoke(
+    String name,
+    JsonMap arguments, {
+    required String agentId,
+    required Principal by,
+    CancelToken? cancel,
+  }) async {
+    final agent = _kernel.agents.find(agentId);
+    if (agent == null) {
+      return ToolResult.error('No agent "$agentId".', wasExecuted: false);
+    }
+    final tool = _toolsFor(agent.id)[name];
+    if (tool == null) {
+      return ToolResult.error('No tool "$name".', wasExecuted: false);
+    }
+    final checked = checkArguments(arguments, tool.descriptor.parameters);
+    if (checked.arguments == null) {
+      return ToolResult.error(checked.problem!, wasExecuted: false);
+    }
+    final token = (cancel ?? CancelToken.never).child();
+    final lease = await _kernel.host.leases.acquire(WorkKind.toolProcess);
+    unawaited(
+      lease.expired.then((_) => token.cancel('The system stopped the work.')),
+    );
+    final callId = 'invoke-${randomHex(6)}';
+    try {
+      return await _executor.execute(
+        ToolMatch(
+          call: ToolCallPart(
+            id: callId,
+            name: tool.name,
+            argumentsJson: canonicalJson(checked.arguments),
+          ),
+          tool: tool,
+          arguments: checked.arguments!,
+        ),
+        ToolContext(
+          agentId: agent.id,
+          principal: by,
+          workspace: agent.workspace,
+          cancel: token,
+          callId: callId,
+        ),
+      );
+    } on CancelledException catch (error) {
+      cancel?.throwIfCancelled();
+      return ToolResult.error(error.reason ?? 'It was cancelled.');
+    } finally {
+      token.dispose();
+      try {
+        await lease.release();
+      } on Exception catch (error, stack) {
+        _log.warning('A work lease could not be released', error, stack);
+      }
+    }
+  }
+}

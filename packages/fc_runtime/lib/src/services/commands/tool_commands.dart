@@ -1,0 +1,237 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/agent.dart';
+import '../../api/catalog.dart';
+import '../../api/cron.dart';
+import '../cron/schedule_text.dart';
+import '../shared/text.dart';
+import '../shared/zones.dart';
+import 'conversation_commands.dart';
+import 'slash_command.dart';
+
+/// Commands about tools, skills, memory and scheduled jobs.
+const List<SlashCommand> toolCommands = [
+  SlashCommand(
+    CommandInfo(
+      name: 'tools',
+      description: 'Show the tools of this agent',
+      category: 'Tools & Skills',
+      aliases: ['toolsets'],
+    ),
+    _tools,
+  ),
+  SlashCommand(
+    CommandInfo(
+      name: 'skills',
+      description: 'Show, search or manage skills',
+      arguments:
+          '[search <text> | install <name> | enable <name> | disable <name> | '
+          'remove <name>]',
+      category: 'Tools & Skills',
+    ),
+    _skills,
+  ),
+  SlashCommand(
+    CommandInfo(
+      name: 'memory',
+      description: 'Show what the agent remembers',
+      category: 'Tools & Skills',
+      needsOwner: true,
+    ),
+    _memory,
+  ),
+  SlashCommand(
+    CommandInfo(
+      name: 'cron',
+      description: 'Show or manage scheduled jobs',
+      arguments: '[list | pause <id> | resume <id> | run <id> | remove <id>]',
+      category: 'Tools & Skills',
+      needsOwner: true,
+    ),
+    _cron,
+  ),
+  SlashCommand(
+    CommandInfo(
+      name: 'loop',
+      description: 'Run a prompt again and again',
+      arguments: '<interval> <prompt> [--times <n>]',
+      category: 'Tools & Skills',
+      needsOwner: true,
+    ),
+    _loop,
+  ),
+];
+
+Future<CommandOutcome> _tools(CommandCall call) async {
+  final tools = call.kernel.tools.toolsOf(call.agent.id, by: call.by);
+  final lines = <String>[];
+  for (final toolset in call.kernel.tools.toolsets) {
+    final own = [
+      for (final tool in tools)
+        if (tool.descriptor.toolset == toolset.id) tool,
+    ];
+    if (own.isEmpty) continue;
+    final usable = own.where((tool) => tool.isEnabled && tool.isAvailable);
+    lines.add(
+      '${toolset.id}: ${usable.isEmpty ? (own.any((tool) => tool.isEnabled) ? 'not available' : 'off') : usable.map((tool) => tool.descriptor.name).join(', ')}',
+    );
+  }
+  return CommandReply(lines.isEmpty ? 'No tools.' : lines.join('\n'));
+}
+
+Future<CommandOutcome> _skills(CommandCall call) async {
+  final skills = call.kernel.skills;
+  final agentId = call.agent.id;
+  final name = call.rest;
+  if (call.verb.isEmpty || call.verb == 'list') {
+    final lines = [
+      for (final skill in skills.installed(agentId))
+        if (skill.isEnabled && skill.unavailableReason == null)
+          '/${skill.name}: ${shorten(oneLine(skill.description), 100)}',
+    ];
+    return CommandReply(
+      lines.isEmpty ? 'No skills are turned on.' : lines.join('\n'),
+    );
+  }
+  if (name.isEmpty ||
+      !const {
+        'search',
+        'install',
+        'enable',
+        'disable',
+        'remove',
+      }.contains(call.verb)) {
+    return commandError(
+      'Use /skills, /skills search <text>, or install, enable, disable or '
+      'remove with a name.',
+    );
+  }
+  if (call.refusalUnlessOwner case final refusal?) return refusal;
+  switch (call.verb) {
+    case 'search':
+      final found = await skills.search(name, limit: 10);
+      return CommandReply(
+        found.isEmpty
+            ? 'Nothing found.'
+            : [
+                for (final skill in found)
+                  '${skill.reference}: '
+                      '${shorten(oneLine(skill.description), 100)}',
+                '',
+                'Install one with /skills install <name>.',
+              ].join('\n'),
+      );
+    case 'install':
+      final skill = await skills.install(agentId, name);
+      return CommandReply(
+        skill.isEnabled
+            ? 'Installed ${skill.name}.'
+            : 'Installed ${skill.name}, but it is turned off: the check found '
+                  'something you should look at in the app.',
+      );
+    case 'remove':
+      await skills.remove(agentId, name);
+      return CommandReply('Removed $name.');
+    case final verb:
+      await skills.setEnabled(agentId, name, enabled: verb == 'enable');
+      return CommandReply('$name is ${verb == 'enable' ? 'on' : 'off'}.');
+  }
+}
+
+Future<CommandOutcome> _memory(CommandCall call) async {
+  final memory = call.kernel.memory;
+  String block(String title, AgentDocument document) {
+    final entries = memory.entries(call.agent.id, document);
+    final used = charCount(entries.join('\n§\n'));
+    return [
+      '$title (${grouped(used)} of ${grouped(memory.limitOf(document))} '
+          'characters)',
+      if (entries.isEmpty) 'Empty',
+      for (final entry in entries) '- $entry',
+    ].join('\n');
+  }
+
+  return CommandReply(
+    [
+      block('Notes', AgentDocument.memory),
+      block('About you', AgentDocument.user),
+    ].join('\n\n'),
+  );
+}
+
+Future<CommandOutcome> _cron(CommandCall call) async {
+  final cron = call.kernel.cron;
+  final jobs = cron.jobs(agentId: call.agent.id);
+  if (call.verb.isEmpty || call.verb == 'list') {
+    return CommandReply(
+      jobs.isEmpty
+          ? 'There are no scheduled jobs.'
+          : [for (final job in jobs) _describe(call, job)].join('\n'),
+    );
+  }
+  if (!const {'pause', 'resume', 'run', 'remove'}.contains(call.verb)) {
+    return commandError(
+      'Use /cron, or pause, resume, run or remove with an id.',
+    );
+  }
+  final job = jobs
+      .where((job) => job.id == call.rest || job.name == call.rest)
+      .firstOrNull;
+  if (job == null) return commandError('There is no job "${call.rest}".');
+  switch (call.verb) {
+    case 'run':
+      await cron.trigger(job.id, requestId: randomHex(8), by: call.by);
+      return CommandReply('Started "${job.name}".');
+    case 'remove':
+      await cron.delete(job.id);
+      return CommandReply('Removed "${job.name}".');
+    case final verb:
+      final saved = await cron.save(
+        job.copyWith(
+          state: verb == 'pause' ? CronJobState.paused : CronJobState.active,
+        ),
+      );
+      return CommandReply(_describe(call, saved));
+  }
+}
+
+String _describe(CommandCall call, CronJob job) {
+  final zone = call.kernel.host.status.timeZone;
+  final next = job.nextRunAt;
+  return [
+    '${job.id}  ${job.name}',
+    describeSchedule(job.schedule, phoneZone: zone),
+    if (job.state != CronJobState.active) job.state.name,
+    if (next != null)
+      'next ${wallClock(next, zoneOrUtc(zone)).toIso8601String().substring(0, 16).replaceFirst('T', ' ')}',
+    if (job.lastStatus case final status?) 'last: $status',
+  ].join(', ');
+}
+
+Future<CommandOutcome> _loop(CommandCall call) async {
+  var text = call.arguments;
+  final times = RegExp(r'\s--times\s+(\d{1,4})\b').firstMatch(text);
+  if (times != null) text = text.replaceFirst(times[0]!, '').trim();
+  final match = RegExp(
+    r'^(?:every\s+)?(\d+\s?[a-z]+)\s+([\s\S]+)$',
+    caseSensitive: false,
+  ).firstMatch(text);
+  final interval = match == null ? null : parseDuration(match[1]!);
+  if (interval == null) {
+    return commandError('Use /loop <interval> <prompt>, such as /loop 30m …');
+  }
+  final job = await call.kernel.cron.create(
+    CronDraft(
+      agentId: call.agent.id,
+      prompt: match![2]!,
+      schedule: RunEvery(interval),
+      repeatLimit: times == null ? null : int.parse(times[1]!),
+      deliver: chatOf(call.session),
+      originSessionId: call.session.id,
+    ),
+    by: call.by,
+  );
+  return CommandReply(
+    'Runs every ${match[1]}. Stop it with /cron remove ${job.id}.',
+  );
+}

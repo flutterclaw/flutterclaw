@@ -1,0 +1,672 @@
+import 'package:fc_runtime/src/engine/texts.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+import 'support/engine.dart';
+
+/// Answers that ask for a tool with arguments nobody can read.
+ScriptedReply _badCall({String name = 'read'}) => FakeLlm.callTools([
+  ToolCallPart(id: 'bad', name: name, argumentsJson: '{"path": '),
+]);
+
+ScriptedReply _cutText(String text) => (request) async* {
+  yield TextDelta(text);
+  yield LlmCompleted(
+    message: LlmMessage.assistant(text),
+    finish: LlmFinish.length,
+    usage: const LlmUsage(input: 1, output: 1, calls: 1),
+    model: request.models.first,
+  );
+};
+
+ScriptedReply _thinkOnly() => FakeLlm.say('', reasoning: 'Hmm.');
+
+void main() {
+  test('a prompt is answered, and the events come in order', () async {
+    final engine = TestEngine(llm: FakeLlm(replies: [FakeLlm.say('Hello!')]));
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Hi');
+
+    expect(end.status, TurnStatus.complete);
+    expect(end.text, 'Hello!');
+    expect(engine.transcript(session.id), ['user: Hi', 'assistant: Hello!']);
+    expect(
+      [for (final event in engine.events) event.runtimeType],
+      [
+        SessionCreated,
+        SessionStateChanged, // queued
+        SessionStateChanged, // started
+        TurnStarted,
+        TextStreamed,
+        UsageChanged,
+        TurnCompleted,
+        SessionStateChanged, // idle
+      ],
+    );
+    expect(end.replyMessageId, isNotNull);
+    expect(end.messageIds, [end.userMessageId, end.replyMessageId]);
+    final states = engine.events.whereType<SessionStateChanged>().toList();
+    expect(states[0].pending.single.status, AdmissionStatus.queued);
+    expect(states[1].pending.single.status, AdmissionStatus.started);
+    expect(states[2].pending, isEmpty);
+    expect(engine.host.leases.held, isEmpty);
+    expect(
+      engine.prompts.find(end.admissionId)!.outcome,
+      AdmissionOutcome.completed,
+    );
+  });
+
+  test('usage and cost are stored with the answer', () async {
+    final engine = TestEngine();
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'Hi');
+    final stored = engine.sessions.find(session.id)!;
+    expect(stored.usage.input, 10);
+    expect(stored.usage.output, 5);
+    expect(stored.usage.calls, 1);
+    expect(stored.contextTokens, greaterThan(0));
+  });
+
+  test('tools run after the answer that asks for them is stored', () async {
+    late final TestEngine engine;
+    late final String sessionId;
+    final tool = FakeTool(
+      'read',
+      handler: (arguments, context) async {
+        final rows = engine.store.messages.history(sessionId);
+        expect(rows.last.message.toolCalls.single.name, 'read');
+        return const ToolResult(text: 'The file says 42.');
+      },
+    );
+    engine = TestEngine(
+      tools: [tool],
+      llm: FakeLlm(
+        replies: [
+          FakeLlm.callTool('read', {'path': 'a.txt'}, text: 'I look it up.'),
+          FakeLlm.say('It is 42.'),
+        ],
+      ),
+    );
+    final session = await engine.newSession();
+    sessionId = session.id;
+    final end = await engine.ask(session.id, 'What is in a.txt?');
+
+    expect(end.text, 'It is 42.');
+    expect(tool.calls, [
+      {'path': 'a.txt'},
+    ]);
+    expect(engine.transcript(session.id), [
+      'user: What is in a.txt?',
+      'assistant: I look it up.',
+      'tool: The file says 42.',
+      'assistant: It is 42.',
+    ]);
+    expect(
+      [for (final event in engine.events.skip(4)) event.runtimeType],
+      [
+        TextStreamed,
+        ToolCallDrafted,
+        SegmentSealed,
+        UsageChanged,
+        ToolStarted,
+        ToolCompleted,
+        TextStreamed,
+        TextStreamed,
+        UsageChanged,
+        TurnCompleted,
+        SessionStateChanged,
+      ],
+    );
+    expect(engine.lastMessages.skip(1), [
+      'assistant: I look it up.|<read {"path":"a.txt"}>',
+      'tool: The file says 42.',
+    ]);
+  });
+
+  test('nothing is done without the permission of the system', () async {
+    late final TestEngine engine;
+    void check() {
+      expect(engine.host.leases.held.single.kind, WorkKind.turn);
+    }
+
+    engine = TestEngine(
+      tools: [
+        FakeTool(
+          'read',
+          handler: (_, _) async {
+            check();
+            return const ToolResult(text: 'done');
+          },
+        ),
+      ],
+      llm: FakeLlm(
+        fallback: (request) {
+          check();
+          return request.messages.length == 1
+              ? FakeLlm.callTool('read', {})(request)
+              : FakeLlm.say('ok')(request);
+        },
+      ),
+    );
+    final session = await engine.newSession(title: null);
+    final end = await engine.ask(session.id, 'Go');
+    await engine.settled();
+    expect(end.status, TurnStatus.complete);
+    // One for the turn, one for the title.
+    expect(engine.host.leases.all, hasLength(2));
+    expect(engine.host.leases.held, isEmpty);
+  });
+
+  test('nothing runs when the answer cannot be stored', () async {
+    final tool = FakeTool('read');
+    final home = newHome();
+    final engine = TestEngine(
+      home: home,
+      tools: [tool],
+      llm: FakeLlm(replies: [FakeLlm.callTool('read', {})]),
+    );
+    final session = await engine.newSession();
+    final disk = sqlite3.open('$home/state.db')
+      ..execute(
+        'CREATE TRIGGER full BEFORE INSERT ON messages '
+        "WHEN NEW.role = 'assistant' "
+        "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+      );
+    addTearDown(disk.close);
+    final failed = await engine.ask(session.id, 'Hi');
+    expect(failed.status, TurnStatus.error);
+    expect(tool.calls, isEmpty);
+    expect(engine.host.leases.held, isEmpty);
+
+    // With room again, the prompt ends and the session goes on.
+    disk.execute('DROP TRIGGER full');
+    final end = await engine.ask(session.id, 'Again');
+    expect(end.status, TurnStatus.complete);
+    expect(
+      engine.prompts.find(failed.admissionId)!.outcome,
+      AdmissionOutcome.failed,
+    );
+  });
+
+  group('unreadable arguments', () {
+    test('are asked for again three times without a trace', () async {
+      final tool = FakeTool('read');
+      final engine = TestEngine(
+        tools: [tool],
+        llm: FakeLlm(
+          replies: [
+            _badCall(),
+            _badCall(),
+            _badCall(),
+            FakeLlm.callTool('read', {'path': 'b'}),
+            FakeLlm.say('Done.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.status, TurnStatus.complete);
+      expect(tool.calls, hasLength(1));
+      expect(engine.transcript(session.id), [
+        'user: Go',
+        'assistant: ',
+        'tool: done',
+        'assistant: Done.',
+      ]);
+    });
+
+    test('are explained to the model after that', () async {
+      final engine = TestEngine(
+        tools: [FakeTool('read')],
+        llm: FakeLlm(
+          replies: [
+            for (var i = 0; i < 4; i++) _badCall(),
+            FakeLlm.say('I give up.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.text, 'I give up.');
+      expect(engine.lastMessages.skip(1), [
+        // The broken text would be refused by the provider for ever.
+        'assistant: <read {}>',
+        'tool: ${ToolNote.invalidArguments}',
+      ]);
+    });
+
+    test('end the turn after two such rounds', () async {
+      final engine = TestEngine(
+        tools: [FakeTool('read')],
+        llm: FakeLlm(fallback: _badCall()),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.status, TurnStatus.error);
+      expect(end.failure!.failure, LlmFailure.incompleteResponse);
+      expect(engine.llm.requests, hasLength(8));
+    });
+
+    test('of one call keep its neighbour from running', () async {
+      final read = FakeTool('read');
+      final engine = TestEngine(
+        tools: [read],
+        llm: FakeLlm(
+          replies: [
+            for (var i = 0; i < 4; i++)
+              FakeLlm.callTools(const [
+                ToolCallPart(id: 'a', name: 'read', argumentsJson: '{}'),
+                ToolCallPart(id: 'b', name: 'read', argumentsJson: '{"x'),
+              ]),
+            FakeLlm.say('ok'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      await engine.ask(session.id, 'Go');
+      expect(read.calls, isEmpty);
+      final results = [
+        for (final row in engine.store.messages.history(session.id))
+          if (row.message.role == 'tool') row.message.text,
+      ];
+      expect(results.first, contains(ToolNote.badNeighbour));
+      expect(results.last, ToolNote.invalidArguments);
+    });
+  });
+
+  test('an unknown tool is reported three times, then the turn ends', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(fallback: FakeLlm.callTool('nope', {})),
+    );
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Go');
+    expect(end.status, TurnStatus.error);
+    expect(engine.llm.requests, hasLength(4));
+    expect(
+      engine.transcript(session.id).where((line) => line.contains('no tool')),
+      hasLength(4),
+    );
+  });
+
+  group('the output limit', () {
+    test('is continued without a seam', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [_cutText('One '), _cutText('two '), FakeLlm.say('three.')],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Count');
+      expect(end.text, 'One two three.');
+      expect(engine.transcript(session.id), [
+        'user: Count',
+        'assistant: One two three.',
+      ]);
+      // The model reads its own pieces, each once.
+      expect(engine.lastMessages.skip(1), [
+        'assistant: One ',
+        'user: ${Nudge.outputLimit}',
+        'assistant: two ',
+        'user: ${Nudge.outputLimit}',
+      ]);
+      final text = engine.events.whereType<TextStreamed>().toList();
+      expect(text.map((event) => event.text).join(), 'One two three.');
+      expect({for (final event in text) event.segment}, {0});
+      for (var i = 1; i < text.length; i++) {
+        expect(text[i].offset, text[i - 1].offset + text[i - 1].text.length);
+      }
+      // The next turn goes on from there.
+      await engine.ask(session.id, 'Again');
+      expect(engine.lastMessages.sublist(5), [
+        'assistant: three.',
+        startsWith('user: '),
+      ]);
+    });
+
+    test('stops after four continuations', () async {
+      final engine = TestEngine(llm: FakeLlm(fallback: _cutText('x')));
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, 'xxxxx');
+      expect(engine.llm.requests, hasLength(5));
+    });
+
+    test('never runs a call that was cut off', () async {
+      final tool = FakeTool('read');
+      final engine = TestEngine(
+        tools: [tool],
+        llm: FakeLlm(
+          replies: [
+            (request) async* {
+              yield LlmCompleted(
+                message: const LlmMessage(LlmRole.assistant, [
+                  ToolCallPart(id: 'a', name: 'read', argumentsJson: '{}'),
+                ]),
+                finish: LlmFinish.length,
+                usage: const LlmUsage(),
+                model: request.models.first,
+              );
+            },
+            FakeLlm.say('Shorter now.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.text, 'Shorter now.');
+      expect(tool.calls, isEmpty);
+      expect(engine.lastMessages.last, 'user: ${Nudge.cutToolCall(['read'])}');
+    });
+  });
+
+  group('an empty answer', () {
+    test('after a tool gets one reminder', () async {
+      final engine = TestEngine(
+        tools: [FakeTool('read')],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.callTool('read', {}),
+            FakeLlm.say(''),
+            FakeLlm.say('Here it is.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.text, 'Here it is.');
+      expect(engine.lastMessages.last, 'user: ${Nudge.emptyAfterTools}');
+    });
+
+    test('after thinking gets two reminders, then retries', () async {
+      final engine = TestEngine(llm: FakeLlm(fallback: _thinkOnly()));
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.status, TurnStatus.error);
+      // Two reminders, three retries and the first call.
+      expect(engine.llm.requests, hasLength(6));
+      expect(
+        engine.lastMessages.where((m) => m == 'user: ${Nudge.thinkingOnly}'),
+        hasLength(2),
+      );
+    });
+
+    test('goes to a fallback only when the user chose one', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [
+            for (var i = 0; i < 4; i++) FakeLlm.say(''),
+            FakeLlm.say('From the other one.'),
+          ],
+        ),
+      );
+      engine.models.defaultFallbacks = const [ModelRef('other', 'model')];
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.text, 'From the other one.');
+      expect(engine.llm.requests.last.models, const [
+        ModelRef('other', 'model'),
+      ]);
+    });
+
+    test('after housekeeping uses what was said before it', () async {
+      final engine = TestEngine(
+        tools: [FakeTool('memory', toolset: 'memory')],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.callTool('memory', {}, text: 'Noted, see you at eight.'),
+            FakeLlm.say(''),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Dinner at eight');
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, 'Noted, see you at eight.');
+      expect(
+        engine.sessions.message(session.id, end.replyMessageId!)!.text,
+        end.text,
+      );
+    });
+  });
+
+  test('announced but missing tool calls are asked for once', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(
+        replies: [
+          (request) async* {
+            yield const TextDelta('I will search.');
+            yield LlmCompleted(
+              message: LlmMessage.assistant('I will search.'),
+              finish: LlmFinish.toolCalls,
+              usage: const LlmUsage(),
+              model: request.models.first,
+            );
+          },
+          FakeLlm.say('Found it.'),
+        ],
+      ),
+    );
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Go');
+    expect(end.text, 'Found it.');
+    expect(engine.lastMessages.last, 'user: ${Nudge.missingToolCall}');
+  });
+
+  test('the limit of calls asks for a summary, and tools stop', () async {
+    final tool = FakeTool('read');
+    var calls = 0;
+    final engine = TestEngine(
+      tools: [tool],
+      llm: FakeLlm(
+        fallback: (request) => ++calls <= 3
+            ? FakeLlm.callTool('read', {'n': calls}, id: 'c$calls')(request)
+            : FakeLlm.say('That is how far I got.')(request),
+      ),
+    );
+    engine.config.values['agent.max_turns'] = 3;
+    final session = await engine.newSession(maxTurns: 3);
+    final end = await engine.ask(session.id, 'Go');
+    expect(end.text, 'That is how far I got.');
+    expect(tool.calls, hasLength(3));
+    expect(engine.llm.requests, hasLength(4));
+    expect(engine.lastMessages.last, 'user: ${Nudge.callLimit}');
+  });
+
+  group('a failure', () {
+    test('leaves a note that the model never reads', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [FakeLlm.fail(LlmFailure.billing), FakeLlm.say('Back.')],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.status, TurnStatus.error);
+      expect(end.failure!.failure, LlmFailure.billing);
+      final note = engine.sessions
+          .messages(session.id, const MessageQuery())
+          .messages
+          .last;
+      expect(note.displayKind, DisplayKind.failedTurn);
+      expect(note.displayData['can_continue'], true);
+      expect(note.displayData['failure'], 'billing');
+      expect(
+        engine.prompts.find(end.admissionId)!.outcome,
+        AdmissionOutcome.failed,
+      );
+
+      await engine.ask(session.id, 'Again');
+      expect(engine.lastMessages.join(), isNot(contains('Scripted')));
+      expect(engine.lastMessages, hasLength(2));
+    });
+
+    test('of the connection after text goes on with the rest', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.fail(LlmFailure.network, partial: 'The answer '),
+            FakeLlm.say('is 42.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.text, 'The answer is 42.');
+      expect(engine.lastMessages.skip(1), [
+        'assistant: The answer ',
+        'user: ${Nudge.networkCut}',
+      ]);
+      expect(engine.transcript(session.id), [
+        'user: Go',
+        'assistant: The answer is 42.',
+      ]);
+    });
+
+    test('of the connection gives up after four pieces', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(fallback: FakeLlm.fail(LlmFailure.network, partial: 'x')),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.status, TurnStatus.error);
+      expect(end.text, 'xxxxx');
+      expect(engine.llm.requests, hasLength(5));
+      expect(engine.transcript(session.id), [
+        'user: Go',
+        'assistant: xxxxx',
+        'failed_turn: Scripted network',
+      ]);
+    });
+
+    test('of a final kind after text keeps the text', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [FakeLlm.fail(LlmFailure.auth, partial: 'So far')],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.status, TurnStatus.error);
+      expect(engine.llm.requests, hasLength(1));
+      expect(engine.transcript(session.id)[1], 'assistant: So far');
+    });
+
+    test('because of a picture leaves the pictures out once', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.fail(LlmFailure.imageTooLarge),
+            FakeLlm.say('Without it, then.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(
+        session.id,
+        'What is this?',
+        attachments: [photo],
+      );
+      expect(end.text, 'Without it, then.');
+      expect(messagesOf(engine.llm.requests.first).first, contains('<media>'));
+      expect(engine.lastMessages.join(), isNot(contains('<media>')));
+    });
+
+    test('without a model says so', () async {
+      final engine = TestEngine();
+      engine.models.model = null;
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.failure!.failure, LlmFailure.notConfigured);
+      expect(engine.llm.requests, isEmpty);
+    });
+
+    test('inside the app ends the turn, not the queue', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [
+            (_) => throw StateError('A bug'),
+            FakeLlm.say('Still here.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final first = await engine.submit(session.id, 'One');
+      final second = await engine.submit(session.id, 'Two');
+      expect((await engine.turnEnd(first.id)).status, TurnStatus.error);
+      expect((await engine.turnEnd(second.id)).text, 'Still here.');
+    });
+  });
+
+  group('the word for silence', () {
+    test('is not shown, not delivered, and marks the turn', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(replies: [FakeLlm.say(' [SILENT]\n', chunk: 3)]),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(
+        session.id,
+        'Anything?',
+        deliver: const DeliveryTarget(channel: 'telegram', chatId: '7'),
+      );
+      expect(end.isSilent, isTrue);
+      expect(end.text, isEmpty);
+      expect(engine.count<TextStreamed>(), 0);
+      expect(engine.store.deliveries.due(engine.kernel.now), isEmpty);
+      expect(engine.transcript(session.id), ['user: Anything?']);
+    });
+
+    test('inside a longer answer is just text', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(replies: [FakeLlm.say('[SILENT] is a word.', chunk: 2)]),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Go');
+      expect(end.isSilent, isFalse);
+      expect(end.text, '[SILENT] is a word.');
+    });
+  });
+
+  test('a reply and its delivery are stored together', () async {
+    final engine = TestEngine();
+    final session = await engine.newSession();
+    const target = DeliveryTarget(channel: 'telegram', chatId: '7');
+    engine.kernel.events.stream.where((event) => event is TurnCompleted).listen(
+      (_) {
+        final due = engine.store.deliveries.due(engine.kernel.now);
+        expect(due.single.message.text, 'ok');
+      },
+    );
+    final end = await engine.ask(session.id, 'Hi', deliver: target);
+    final delivery = engine.store.deliveries.due(engine.kernel.now).single;
+    expect(delivery.admissionId, end.admissionId);
+    expect(delivery.sessionId, session.id);
+    expect(engine.ledger.flushes, 1);
+  });
+
+  test(
+    'somebody on a channel hears about a failure, without details',
+    () async {
+      final engine = TestEngine(
+        llm: FakeLlm(fallback: FakeLlm.fail(LlmFailure.billing)),
+      );
+      final session = await engine.newSession(source: 'telegram');
+      await engine.ask(
+        session.id,
+        'Hi',
+        by: const Principal(
+          id: 'telegram:7',
+          surface: Surface.directMessage,
+          label: 'Ana',
+        ),
+        deliver: const DeliveryTarget(channel: 'telegram', chatId: '7'),
+      );
+      final text = engine.store.deliveries
+          .due(engine.kernel.now)
+          .single
+          .message
+          .text;
+      expect(text, isNot(contains('billing')));
+      expect(text, contains('try again'));
+    },
+  );
+}
