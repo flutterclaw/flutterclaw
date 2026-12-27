@@ -1,7 +1,7 @@
 // The phone: our headless program, and its owner at the console.
 import fs from 'node:fs';
 import { createInterface } from 'node:readline';
-import { cleanEnvironment, daemonBundle, freePort, start, until, work } from './lab.mjs';
+import { address, cleanEnvironment, daemonBundle, freePort, start, until, work } from './lab.mjs';
 
 export class Phone {
   static async start({ model, name = 'phone', settings } = {}) {
@@ -16,6 +16,7 @@ export class Phone {
       `--openclaw-port=${phone.port}`,
       `--provider-url=${model.url}`,
       '--model=mock-1',
+      '--lan',
       '--shell',
       '--verbose',
     ];
@@ -29,7 +30,7 @@ export class Phone {
   }
 
   get url() {
-    return `ws://127.0.0.1:${this.port}`;
+    return `ws://${address}:${this.port}`;
   }
 
   async run() {
@@ -70,6 +71,17 @@ export class Phone {
       this.events.slice(from).some((event) => event.event === 'notice' && event.prompt_id),
     );
     return this.say(`approve ${choice}`, 'approved');
+  }
+
+  /** Waits until a device asks to be let in, and answers as the owner. */
+  async pair({ accepts = true } = {}) {
+    const known = (request) =>
+      this.events.some((event) => event.event === 'paired' && event.id === request.id);
+    const request = await until('a device asks to be let in', () =>
+      this.events.findLast((event) => event.event === 'pairing' && !known(event)),
+    );
+    await this.say(accepts ? 'pair' : 'pair no', 'paired');
+    return request;
   }
 
   async restart(pause = 0) {

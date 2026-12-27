@@ -91,7 +91,7 @@ final class TelegramChannel implements ChannelKind {
     );
     return TelegramAdapter(
       api: api,
-      outbound: TelegramOutbound(requests: requests),
+      outbound: TelegramOutbound(requests: requests, phrases: setup.phrases),
       live: TelegramLive(
         requests: requests,
         clock: setup.clock,

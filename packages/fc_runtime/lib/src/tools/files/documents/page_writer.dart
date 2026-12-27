@@ -1,3 +1,5 @@
+import '../../text_window.dart';
+
 /// Collects the text of a document up to a limit.
 final class PageWriter {
   PageWriter(this.maxChars);
@@ -14,7 +16,7 @@ final class PageWriter {
     if (isFull) return;
     final clean = text.replaceAll(_controls, '').trimRight();
     if (clean.trim().isEmpty) return gap();
-    _out.writeln(clean);
+    _out.writeln(safeHead(clean, maxChars - _out.length));
     _blankLines = 0;
   }
 

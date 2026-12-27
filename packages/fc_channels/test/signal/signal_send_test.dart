@@ -116,7 +116,7 @@ void main() {
           isA<SendUncertain>().having(
             (it) => it.reason,
             'reason',
-            startsWith('Failed to send message'),
+            contains('Details: Failed to send message'),
           ),
         ),
         (

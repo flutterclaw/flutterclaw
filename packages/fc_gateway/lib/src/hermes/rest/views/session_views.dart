@@ -19,7 +19,7 @@ JsonMap searchRow(ClawRuntime runtime, SearchHit hit) {
   final row = sessionRow(runtime, session);
   return {
     'session_id': session.id,
-    'lineage_root': session.rootId ?? session.id,
+    'lineage_root': session.id,
     for (final key in const [
       'profile',
       'is_default_profile',

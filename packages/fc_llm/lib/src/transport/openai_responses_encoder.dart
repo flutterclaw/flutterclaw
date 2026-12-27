@@ -9,6 +9,7 @@ import '../provider/profile.dart';
 import 'assistant_draft.dart';
 import 'effort.dart';
 import 'media.dart';
+import 'media_rules.dart';
 import 'openai_chat.dart';
 import 'openai_responses.dart';
 import 'route_call.dart';
@@ -25,8 +26,7 @@ final class OpenAiResponsesEncoder {
         model: call.model,
         text: _text,
         media: _media,
-        accepts: (part) =>
-            commonImageTypes.contains(part.mimeType) || part.isPdf,
+        rules: MediaRules.of(call.provider.wire, call.profile),
       );
 
   /// The ChatGPT plan accepts functions only inside a namespace.

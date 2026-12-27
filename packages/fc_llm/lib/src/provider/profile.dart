@@ -27,6 +27,43 @@ enum ReasoningReplay { none, content, details }
 /// prompt cache.
 enum CacheAffinity { none, promptCacheKey, sessionId, grokHeader }
 
+/// How a chat-completions server wants to be sent a PDF file.
+enum DocumentStyle {
+  /// It has no part for them.
+  none,
+
+  /// `{type: file, file: {filename, file_data}}`.
+  file,
+
+  /// Mistral's `{type: document_url, document_url, document_name}`.
+  url,
+}
+
+/// How a chat-completions server wants to be sent sound.
+enum AudioStyle {
+  /// `input_audio: {data, format}`.
+  format,
+
+  /// Mistral's `input_audio`, which is the base64 text itself.
+  plain,
+}
+
+/// Sound OpenAI's own chat completions take, and so most that imitate them.
+const Set<String> _basicAudio = {'audio/wav', 'audio/mpeg', 'audio/mp3'};
+
+const Set<String> _allAudio = {
+  ..._basicAudio,
+  'audio/ogg',
+  'audio/opus',
+  'audio/flac',
+  'audio/aac',
+  'audio/aiff',
+  'audio/mp4',
+  'audio/m4a',
+  'audio/x-m4a',
+  'audio/webm',
+};
+
 /// How to check a key without paying for an answer.
 enum KeyCheck {
   /// `GET /models`, which needs a key.
@@ -56,7 +93,9 @@ final class ProviderProfile {
     this.keepsQwenHourCache = false,
     this.takesMediaInToolResults = false,
     this.shortToolIds = false,
-    this.takesFiles = false,
+    this.documents = DocumentStyle.none,
+    this.audioStyle = AudioStyle.format,
+    this.audio = _basicAudio,
     this.reservedToolNames = const {},
   });
 
@@ -90,8 +129,12 @@ final class ProviderProfile {
   /// Tool call ids must be exactly nine letters or digits.
   final bool shortToolIds;
 
-  /// Accepts `file` parts with documents.
-  final bool takesFiles;
+  final DocumentStyle documents;
+  final AudioStyle audioStyle;
+
+  /// MIME types of sound that chat completions of this provider take, for models
+  /// that hear.
+  final Set<String> audio;
 
   /// Names the provider keeps for its own tools; ours are renamed on the wire.
   final Set<String> reservedToolNames;
@@ -114,7 +157,8 @@ const List<ProviderProfile> _profiles = [
       'X-Title': 'FlutterClaw',
     },
     marksCache: true,
-    takesFiles: true,
+    documents: DocumentStyle.file,
+    audio: _allAudio,
   ),
   ProviderProfile(
     id: 'nous',
@@ -125,7 +169,8 @@ const List<ProviderProfile> _profiles = [
     keyCheck: KeyCheck.generate,
     marksCache: true,
     keepsQwenHourCache: true,
-    takesFiles: true,
+    documents: DocumentStyle.file,
+    audio: _allAudio,
   ),
   ProviderProfile(id: 'anthropic', hosts: ['anthropic.com']),
   ProviderProfile(
@@ -133,7 +178,7 @@ const List<ProviderProfile> _profiles = [
     hosts: ['api.openai.com'],
     affinity: CacheAffinity.promptCacheKey,
     maxTokensField: 'max_completion_tokens',
-    takesFiles: true,
+    documents: DocumentStyle.file,
     reservedToolNames: {'tool_search'},
   ),
   ProviderProfile(
@@ -161,6 +206,9 @@ const List<ProviderProfile> _profiles = [
     sendsStreamOptions: false,
     takesMediaInToolResults: true,
     shortToolIds: true,
+    documents: DocumentStyle.url,
+    audioStyle: AudioStyle.plain,
+    audio: _allAudio,
   ),
   ProviderProfile(
     id: 'ollama-cloud',
@@ -170,7 +218,11 @@ const List<ProviderProfile> _profiles = [
   ProviderProfile(id: 'ollama'),
 ];
 
-const ProviderProfile _custom = ProviderProfile(id: 'custom', takesFiles: true);
+const ProviderProfile _custom = ProviderProfile(
+  id: 'custom',
+  documents: DocumentStyle.file,
+  audio: _allAudio,
+);
 
 /// Finds the habits of [provider] by the host it talks to. The id decides only
 /// when the host says nothing, as with a proxy or a server at home.

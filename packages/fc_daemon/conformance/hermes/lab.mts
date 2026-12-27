@@ -3,12 +3,13 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createConnection } from 'node:net'
+import { basename } from 'node:path'
 import { createInterface } from 'node:readline'
 
 const need = (name: string) => process.env[name] || (console.error(`${name} is not set; use run.sh`), process.exit(64))
 /** A built checkout of Hermes, its Python environment, and where this run writes. */
 export const HERMES = need('HERMES_SRC'), VENV = need('HERMES_VENV'), OUT = need('OUT'), DAEMON = need('DAEMON')
-export const HERE = import.meta.dirname
+export const HERE = import.meta.dirname, SCRIPT = basename(process.argv[1], '.mts')
 export const sleep = (ms: number) => new Promise<void>(done => setTimeout(done, ms))
 
 const running = new Set<ChildProcess>()
@@ -69,7 +70,9 @@ export class Phone {
   key = ''; lines: Line[] = []; work: string
   protected child!: ChildProcess
   private proxy?: ChildProcess
-  constructor(readonly name = 'phone', readonly port = 9120, readonly apiPort = 8642) {
+  /** With empty data, in a folder named after the script. */
+  constructor(readonly name = SCRIPT, readonly port = 9120, readonly apiPort = 8642) {
+    rmSync(`${OUT}/${name}`, { recursive: true, force: true })
     this.work = `${OUT}/${name}/data/agents/default/workspace`
   }
   /** Through the proxy, which writes the log. */

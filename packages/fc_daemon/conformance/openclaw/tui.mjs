@@ -13,7 +13,11 @@ const open = async (name = 'tui', ...args) => {
     ...['--url', recorder.url, '--token', phone.token],
     ...args,
   ]);
-  await client.waitFor('connected', { timeout: 90_000 });
+  await client.waitFor(/\n connected|pairing required/i, { timeout: 90_000 });
+  if (/pairing required/i.test(client.text)) {
+    await phone.pair();
+    await client.waitFor(/\n connected/, { timeout: 90_000 });
+  }
   return client;
 };
 const asks = (method) => recorder.calls().filter((call) => call.method === method).length;

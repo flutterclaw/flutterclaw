@@ -7,6 +7,7 @@ import '../../api/agent.dart';
 import '../../api/host.dart';
 import '../../api/refusal.dart';
 import '../../api/tool.dart';
+import '../../attachments/attachment_shelf.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../discovery/batch_tool.dart';
@@ -26,13 +27,15 @@ final Logger _log = Logger('fc.tools');
 /// Runs one call through every step, from the policy to the final text.
 final class ToolExecutor {
   ToolExecutor(this._kernel, this._states, this._policy, this._shaper)
-    : _approver = Approver(_kernel);
+    : _approver = Approver(_kernel),
+      _shelf = AttachmentShelf(_kernel);
 
   final Kernel _kernel;
   final ToolSessionStates _states;
   final ToolPolicy _policy;
   final ResultShaper _shaper;
   final Approver _approver;
+  final AttachmentShelf _shelf;
 
   Future<ToolResult> execute(
     ToolMatch match,
@@ -125,6 +128,13 @@ final class ToolExecutor {
       // Not before the user allowed it.
       _kernel.gate.screenTaken(context.turnId ?? context.callId ?? tool.name);
     }
+    await _shelf.restoreNamed(
+      arguments,
+      agentId: context.agentId,
+      workspace: context.workspace,
+      cancel: context.cancel,
+    );
+    context.cancel.throwIfCancelled();
     onStart?.call();
     final result = await _runGuarded(
       tool,

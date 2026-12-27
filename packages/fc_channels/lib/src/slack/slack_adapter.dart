@@ -18,7 +18,7 @@ final class SlackAdapter implements ChannelAdapter {
   factory SlackAdapter(ChannelSetup setup, {required String apiUrl}) {
     final api = SlackApi(setup, baseUrl: apiUrl);
     final replies = SlackReplies(setup.clock);
-    final writes = SlackWrites(api, setup.http, replies);
+    final writes = SlackWrites(api, setup.http, replies, setup.phrases);
     return SlackAdapter._(
       SlackContext(
         setup: setup,
@@ -30,7 +30,7 @@ final class SlackAdapter implements ChannelAdapter {
         ),
         replies: replies,
       ),
-      SlackSender(api, setup.http, writes),
+      SlackSender(api, setup.http, writes, setup.phrases),
       SlackLive(writes),
     );
   }

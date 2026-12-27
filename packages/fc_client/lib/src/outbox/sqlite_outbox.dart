@@ -368,6 +368,9 @@ final class SqliteOutbox implements Outbox {
     unawaited(_files.discard(gone, const []));
   }
 
+  /// Ends what [forgetMachine] began, for another machine with the same id.
+  void meet(String machineId) => _forgotten.remove(machineId);
+
   void close() {
     _isClosed = true;
     for (final courier in _couriers.values) {

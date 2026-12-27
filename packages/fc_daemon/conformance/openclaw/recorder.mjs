@@ -1,7 +1,7 @@
 // Stands between a client and a gateway and keeps every frame, so that a
 // scenario can ask what was refused.
 import fs from 'node:fs';
-import { requirePackage, work } from './lab.mjs';
+import { address, requirePackage, work } from './lab.mjs';
 
 const { WebSocket, WebSocketServer } = requirePackage('ws');
 const sendable = (code) => (code >= 1000 && ![1005, 1006, 1015].includes(code) ? code : 1000);
@@ -40,7 +40,7 @@ export async function startRecorder(upstream, name) {
   const file = fs.createWriteStream(`${work}/${name}.frames.jsonl`);
   const sockets = new Set();
   let count = 0;
-  const server = new WebSocketServer({ port: 0, host: '127.0.0.1', maxPayload: 64 << 20 });
+  const server = new WebSocketServer({ port: 0, host: address, maxPayload: 64 << 20 });
   server.on('connection', (client, request) => {
     const connection = ++count;
     const { origin, 'user-agent': agent } = request.headers;
@@ -80,7 +80,7 @@ export async function startRecorder(upstream, name) {
   await new Promise((done) => server.once('listening', done));
   return {
     frames,
-    url: `ws://127.0.0.1:${server.address().port}`,
+    url: `ws://${address}:${server.address().port}`,
     calls: () => callsIn(frames),
     refusals: () => refusalsIn(frames),
     close() {

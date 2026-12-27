@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
+import '../../attachments/attachment_place.dart';
 import '../pipeline/result_shaper.dart';
 import '../pipeline/spill_store.dart';
 import '../schema.dart';
@@ -61,7 +62,8 @@ final class SearchFilesTool extends Tool implements HasVariableTrust {
 
   @override
   bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
-      SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '');
+      SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '') ||
+      result.text.contains('$attachmentsFolder/');
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>

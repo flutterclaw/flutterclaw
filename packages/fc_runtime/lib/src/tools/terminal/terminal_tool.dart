@@ -3,6 +3,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/host.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
+import '../../attachments/attachment_place.dart';
 import '../../kernel/kernel.dart';
 import '../pipeline/result_shaper.dart';
 import '../policy/shell_command.dart';
@@ -82,7 +83,9 @@ final class TerminalTool extends Tool
 
   @override
   bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
-      readsFromNetwork(arguments.str('command') ?? '');
+      readsTextOfOthers(arguments.str('command') ?? '') ||
+      isInAttachments(arguments.str('workdir') ?? '') ||
+      result.text.contains('$attachmentsFolder/');
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>
@@ -146,7 +149,7 @@ final class TerminalTool extends Tool
             output,
             sessionId: sessionId,
             name: context.callId ?? 'terminal',
-            isUntrusted: readsFromNetwork(command),
+            isUntrusted: readsTextOfOthers(command),
           )
         : null;
     final code = result.exitCode;

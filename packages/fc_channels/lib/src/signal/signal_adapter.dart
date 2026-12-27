@@ -17,9 +17,15 @@ final class SignalAdapter implements ChannelAdapter {
     required this._api,
     required this._http,
     required this._clock,
+    PhrasesNow phrases = inEnglish,
     SignalMemory? memory,
   }) : _memory = memory ?? SignalMemory() {
-    _outbound = SignalOutbound(api: _api, memory: _memory, clock: _clock);
+    _outbound = SignalOutbound(
+      api: _api,
+      memory: _memory,
+      clock: _clock,
+      phrases: phrases,
+    );
   }
 
   final SignalApi _api;

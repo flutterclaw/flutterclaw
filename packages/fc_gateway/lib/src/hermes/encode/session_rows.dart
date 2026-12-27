@@ -46,7 +46,9 @@ JsonMap sessionListRow(
 /// A session in the answers of `GET /api/sessions` and the other REST lists.
 ///
 /// The bookkeeping of Hermes' own database that a phone has no use for keeps the
-/// value it has in an untouched row, because clients read some of it.
+/// value it has in an untouched row, because clients read some of it. There is
+/// no `_lineage_root_id`: it joins the parts of one long chat, which are never
+/// apart here, and clients hide a branch that has one.
 JsonMap sessionRow(ClawRuntime runtime, SessionRecord session) {
   final agent = runtime.agents.find(session.agentId);
   final profile = session.agentId;
@@ -103,8 +105,6 @@ JsonMap sessionRow(ClawRuntime runtime, SessionRecord session) {
     'is_active': session.isRunning,
     'profile': profile,
     'is_default_profile': isRootProfile(runtime, profile),
-    if (session.rootId case final root? when root != session.id)
-      '_lineage_root_id': root,
   };
 }
 

@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_gateway/src/hermes/encode/session_rows.dart';
 import 'package:test/test.dart';
 
 import '../support/hermes_lab.dart';
@@ -115,6 +116,12 @@ void main() {
     );
     expect(lab.phone.transcript(id), hasLength(4));
     expect(lab.phone.transcript(branch), hasLength(6));
+
+    // With one, clients take the two chats for parts of the same.
+    final runtime = lab.phone.runtime;
+    final row = sessionRow(runtime, runtime.sessions.find(branch)!);
+    expect(row['parent_session_id'], id);
+    expect(row, isNot(contains('_lineage_root_id')));
   });
 
   test('going back to a question', () async {

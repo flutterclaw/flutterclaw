@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../shared/send_trouble.dart';
+
 /// Bots may upload this much.
 const maxUploadBytes = 50 << 20;
 
@@ -26,7 +28,7 @@ final class TelegramUpload {
 }
 
 /// Reads the file at [path], or returns why it cannot be sent.
-Future<(TelegramUpload?, String?)> readUpload(
+Future<(TelegramUpload?, SendTrouble?)> readUpload(
   String path, {
   required String mimeType,
   String? name,
@@ -35,13 +37,13 @@ Future<(TelegramUpload?, String?)> readUpload(
   try {
     final file = File(path);
     if (await file.length() > maxUploadBytes) {
-      return (null, 'The file is larger than the 50 MB a bot may send');
+      return (null, SendTrouble.tooLarge);
     }
     bytes = await file.readAsBytes();
   } on FileSystemException {
-    return (null, 'A file to send is no longer on the device');
+    return (null, SendTrouble.fileGone);
   }
-  if (bytes.isEmpty) return (null, 'A file to send is empty');
+  if (bytes.isEmpty) return (null, SendTrouble.fileEmpty);
   final type = mimeType.toLowerCase();
   final fileName = name ?? 'file.${_extension(type)}';
   final (method, field) = switch (type) {

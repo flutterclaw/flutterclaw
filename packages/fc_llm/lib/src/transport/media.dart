@@ -6,17 +6,9 @@ import 'package:logging/logging.dart';
 
 import '../model/content.dart';
 import '../model/model_info.dart';
+import 'media_rules.dart';
 
 final Logger _log = Logger('fc.llm.media');
-
-/// Images every vision model takes. Phones also produce HEIC, which only
-/// Gemini reads; the runtime converts it before it gets here.
-const Set<String> commonImageTypes = {
-  'image/jpeg',
-  'image/png',
-  'image/gif',
-  'image/webp',
-};
 
 /// Converts text and media into the blocks of one wire format.
 final class ContentEncoder {
@@ -24,7 +16,7 @@ final class ContentEncoder {
     required this.model,
     required this.text,
     required this.media,
-    required this.accepts,
+    required this.rules,
   });
 
   final ModelInfo model;
@@ -33,8 +25,7 @@ final class ContentEncoder {
   /// Builds the block for a file, given its base64.
   final JsonMap Function(MediaPart part, String base64) media;
 
-  /// Whether the format has a block for this kind of file.
-  final bool Function(MediaPart part) accepts;
+  final MediaRules rules;
 
   /// Encodes the text and media of [parts]; other parts are skipped, and so is
   /// blank text, which several providers refuse.
@@ -58,7 +49,7 @@ final class ContentEncoder {
 
   Future<JsonMap> _file(MediaPart part) async {
     final label = part.name ?? part.mimeType;
-    if (!_modelReads(part) || !accepts(part)) {
+    if (!_modelReads(part) || !rules.accepts(part)) {
       return text('[Attachment "$label" left out: this model cannot read it.]');
     }
     try {
@@ -70,11 +61,9 @@ final class ContentEncoder {
     }
   }
 
-  bool _modelReads(MediaPart part) {
-    if (model.isEstimate) return true;
-    final kind = part.isPdf ? 'pdf' : part.mimeType.split('/').first;
-    return model.inputs.contains(kind);
-  }
+  /// What a model is guessed to read is no reason to keep a file from it.
+  bool _modelReads(MediaPart part) =>
+      model.isEstimate || model.inputs.contains(part.kind);
 }
 
 /// A `data:` URL.

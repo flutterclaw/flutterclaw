@@ -144,6 +144,15 @@ void main() {
         ((reply['payload']! as JsonMap)['auth']! as JsonMap)['scopes'],
         isEmpty,
       );
+      final refused = await wire.refusal('health');
+      expect(
+        refused['message'],
+        allOf(
+          startsWith('missing scope: operator.read ('),
+          contains('openclaw tui'),
+          contains('on the phone'),
+        ),
+      );
     });
 
     test('rights the key lacks are left out', () async {

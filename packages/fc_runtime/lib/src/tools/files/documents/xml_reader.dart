@@ -5,7 +5,7 @@ sealed class XmlEvent {
 
 /// The start of an element. [name] has no namespace prefix.
 final class XmlOpen extends XmlEvent {
-  const XmlOpen(this.name, this._attributes, {required this.isEmpty});
+  XmlOpen(this.name, this._attributes, {required this.isEmpty});
 
   final String name;
   final String _attributes;
@@ -13,23 +13,53 @@ final class XmlOpen extends XmlEvent {
   /// Written as `<name/>`. No [XmlClose] follows.
   final bool isEmpty;
 
-  /// The value of the attribute [name], without its namespace prefix.
+  /// Raw values by full name, in order.
   ///
-  /// Read on demand: most elements of a sheet are opened without anybody asking
-  /// for them.
-  String? operator [](String name) {
-    for (final match in _attribute.allMatches(_attributes)) {
-      final full = match[1]!;
-      if (full == name || full.endsWith(':$name')) {
-        return decodeEntities(match[2] ?? match[3] ?? '');
-      }
+  /// Read on demand: most elements are opened without anybody asking for them.
+  late final List<(String, String)> _pairs = _read(_attributes);
+
+  /// The value of the attribute [name], with or without a namespace prefix.
+  String? operator [](String name) => _find(
+    (full) => full == name || full.endsWith(name) && _hasPrefix(full, name),
+  );
+
+  /// The value of the attribute that has the name [name] behind some prefix, for
+  /// elements that also have one without.
+  String? prefixed(String name) => _find((full) => _hasPrefix(full, name));
+
+  String? _find(bool Function(String full) isWanted) {
+    for (final (full, value) in _pairs) {
+      if (isWanted(full)) return decodeEntities(value);
     }
     return null;
   }
 
-  static final RegExp _attribute = RegExp(
-    r'''([^\s=/"'<>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')''',
-  );
+  static bool _hasPrefix(String full, String name) =>
+      full.length > name.length &&
+      full.codeUnitAt(full.length - name.length - 1) == 0x3a &&
+      full.endsWith(name);
+
+  static List<(String, String)> _read(String source) {
+    final pairs = <(String, String)>[];
+    var at = 0;
+    while (true) {
+      final equals = source.indexOf('=', at);
+      if (equals < 0) return pairs;
+      var open = equals + 1;
+      while (open < source.length && source.codeUnitAt(open) <= 0x20) {
+        open++;
+      }
+      if (open >= source.length) return pairs;
+      final quote = source[open];
+      final close = source.indexOf(quote, open + 1);
+      if (quote != '"' && quote != "'" || close < 0) return pairs;
+      pairs.add((
+        source.substring(at, equals).trim(),
+        source.substring(open + 1, close),
+      ));
+      at = close + 1;
+    }
+  }
 }
 
 final class XmlClose extends XmlEvent {
@@ -49,39 +79,60 @@ final class XmlText extends XmlEvent {
 ///
 /// Forgiving on purpose, because the source may have been cut off. Entities a
 /// document declares itself are not expanded, so a small one cannot grow.
-Iterable<XmlEvent> readXml(String source) sync* {
-  var at = 0;
-  while (at < source.length) {
-    final tag = source.indexOf('<', at);
-    if (tag < 0) {
-      yield XmlText(decodeEntities(source.substring(at)));
-      return;
-    }
-    if (tag > at) yield XmlText(decodeEntities(source.substring(at, tag)));
-    if (source.startsWith('<!--', tag)) {
-      at = _after(source, '-->', tag + 4);
-    } else if (source.startsWith('<![CDATA[', tag)) {
-      final end = source.indexOf(']]>', tag + 9);
-      yield XmlText(source.substring(tag + 9, end < 0 ? source.length : end));
-      at = end < 0 ? source.length : end + 3;
-    } else if (source.startsWith('<?', tag)) {
-      at = _after(source, '?>', tag + 2);
-    } else if (source.startsWith('<!', tag)) {
-      at = _afterDeclaration(source, tag + 2);
-    } else {
-      final end = _endOfTag(source, tag + 1);
-      if (end < 0) return;
-      yield _tag(source.substring(tag + 1, end));
-      at = end + 1;
-    }
-  }
+Iterable<XmlEvent> readXml(String source) => _Events(source);
+
+final class _Events extends Iterable<XmlEvent> {
+  _Events(this._source);
+
+  final String _source;
+
+  @override
+  Iterator<XmlEvent> get iterator => _Reader(_source);
 }
 
-/// The text of [source] without its tags.
-String textOfXml(String source) => [
-  for (final event in readXml(source))
-    if (event is XmlText) event.text,
-].join();
+final class _Reader implements Iterator<XmlEvent> {
+  _Reader(this._source);
+
+  final String _source;
+  int _at = 0;
+
+  @override
+  late XmlEvent current;
+
+  @override
+  bool moveNext() {
+    while (_at < _source.length) {
+      if (_source.codeUnitAt(_at) != 0x3c) {
+        final tag = _source.indexOf('<', _at);
+        final end = tag < 0 ? _source.length : tag;
+        current = XmlText(decodeEntities(_source.substring(_at, end)));
+        _at = end;
+        return true;
+      }
+      if (_source.startsWith('<!--', _at)) {
+        _at = _after(_source, '-->', _at + 4);
+      } else if (_source.startsWith('<![CDATA[', _at)) {
+        final end = _source.indexOf(']]>', _at + 9);
+        current = XmlText(
+          _source.substring(_at + 9, end < 0 ? _source.length : end),
+        );
+        _at = end < 0 ? _source.length : end + 3;
+        return true;
+      } else if (_source.startsWith('<?', _at)) {
+        _at = _after(_source, '?>', _at + 2);
+      } else if (_source.startsWith('<!', _at)) {
+        _at = _afterDeclaration(_source, _at + 2);
+      } else {
+        final end = _endOfTag(_source, _at + 1);
+        if (end < 0) return false;
+        current = _tag(_source.substring(_at + 1, end));
+        _at = end + 1;
+        return true;
+      }
+    }
+    return false;
+  }
+}
 
 XmlEvent _tag(String inside) {
   if (inside.startsWith('/')) return XmlClose(_local(inside.substring(1)));
@@ -105,14 +156,14 @@ String _local(String name) {
 
 /// The `>` that ends a tag, which can also stand inside an attribute.
 int _endOfTag(String source, int from) {
-  String? quote;
+  var quote = 0;
   for (var i = from; i < source.length; i++) {
-    final char = source[i];
-    if (quote != null) {
-      if (char == quote) quote = null;
-    } else if (char == '"' || char == "'") {
+    final char = source.codeUnitAt(i);
+    if (quote != 0) {
+      if (char == quote) quote = 0;
+    } else if (char == 0x22 || char == 0x27) {
       quote = char;
-    } else if (char == '>') {
+    } else if (char == 0x3e) {
       return i;
     }
   }
@@ -140,7 +191,9 @@ int _afterDeclaration(String source, int from) {
   return source.length;
 }
 
-final RegExp _entity = RegExp(r'&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|[a-z]{2,4});');
+final RegExp _entity = RegExp(
+  r'&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|[a-zA-Z]{2,8});',
+);
 
 String decodeEntities(String text) => !text.contains('&')
     ? text
@@ -150,13 +203,7 @@ String decodeEntities(String text) => !text.contains('&')
             ? int.parse(body.substring(2), radix: 16)
             : body.startsWith('#')
             ? int.parse(body.substring(1))
-            : const {
-                'lt': 0x3c,
-                'gt': 0x3e,
-                'amp': 0x26,
-                'quot': 0x22,
-                'apos': 0x27,
-              }[body];
+            : _named[body];
         final isCharacter =
             code != null &&
             code > 0 &&
@@ -164,3 +211,24 @@ String decodeEntities(String text) => !text.contains('&')
             (code < 0xd800 || code > 0xdfff);
         return isCharacter ? String.fromCharCode(code) : match[0]!;
       });
+
+/// Those of XML, and the ones that books use most.
+const Map<String, int> _named = {
+  'lt': 0x3c,
+  'gt': 0x3e,
+  'amp': 0x26,
+  'quot': 0x22,
+  'apos': 0x27,
+  'nbsp': 0xa0,
+  'copy': 0xa9,
+  'laquo': 0xab,
+  'raquo': 0xbb,
+  'ndash': 0x2013,
+  'mdash': 0x2014,
+  'lsquo': 0x2018,
+  'rsquo': 0x2019,
+  'ldquo': 0x201c,
+  'rdquo': 0x201d,
+  'bull': 0x2022,
+  'hellip': 0x2026,
+};

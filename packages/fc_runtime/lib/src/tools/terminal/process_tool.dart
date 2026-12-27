@@ -72,7 +72,7 @@ final class ProcessTool extends Tool
         .entries
         .where((entry) => entry.key.contains(id))
         .map((entry) => tryDecodeJsonObject(entry.value)?.str('command') ?? '')
-        .any(readsFromNetwork);
+        .any(readsTextOfOthers);
   }
 
   @override

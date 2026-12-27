@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
+import '../attachments/attachment_shelf.dart';
 import '../engine/interactions.dart';
 import '../engine/prompts.dart';
 import '../engine/sessions.dart';
@@ -72,6 +73,7 @@ final class RuntimeParts {
       'deleted skills': _skills.purgeTrash,
       'deleted files': _files.purgeTrash,
       'unused media': _media.removeUnused,
+      'copies of attachments': AttachmentShelf(kernel).cleanUp,
       'model catalog': _models.refreshCatalog,
       'write-ahead log': kernel.store.checkpoint,
     });

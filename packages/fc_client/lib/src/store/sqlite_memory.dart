@@ -264,6 +264,9 @@ final class SqliteMemory implements ClientMemory {
     });
   }
 
+  /// Ends what [forgetMachine] began, for another machine with the same id.
+  void meet(String machineId) => _forgottenMachines.remove(machineId);
+
   void _schedule() {
     if (_isFlushing) return;
     _timer ??= Timer(_delay, () => unawaited(_flushInSlices()));

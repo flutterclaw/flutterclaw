@@ -41,10 +41,15 @@ final class AskedPrompt {
   bool isNewerThan(ChannelEvent event) =>
       prompt.createdAt.difference(event.at) > const Duration(minutes: 2);
 
-  String textFor({required bool hasButtons}) => switch (prompt) {
-    final ApprovalPrompt prompt => approvalText(prompt, hasButtons: hasButtons),
+  String textFor(Phrases say, {required bool hasButtons}) => switch (prompt) {
+    final ApprovalPrompt prompt => approvalText(
+      prompt,
+      say,
+      hasButtons: hasButtons,
+    ),
     ClarifyPrompt(:final questions) => questionText(
       questions[index],
+      say,
       number: index + 1,
       total: questions.length,
       hasButtons: hasButtons,
@@ -53,7 +58,7 @@ final class AskedPrompt {
 
   /// Buttons for what is [shown], which learns what they stand for. None when
   /// it cannot be answered with one tap.
-  List<ChannelButton> makeButtons() {
+  List<ChannelButton> makeButtons(Phrases say) {
     ChannelButton button(
       String label,
       Object answer, [
@@ -69,10 +74,18 @@ final class AskedPrompt {
       case ApprovalPrompt(:final choices, :final isOnlyForApp):
         return [
           if (!isOnlyForApp)
-            button('Allow once', ApprovalChoice.once, ButtonStyle.positive),
+            button(
+              say('Allow once'),
+              ApprovalChoice.once,
+              ButtonStyle.positive,
+            ),
           if (!isOnlyForApp && choices.contains(ApprovalChoice.always))
-            button('Always', ApprovalChoice.always),
-          button('Deny', ApprovalChoice.deny, ButtonStyle.destructive),
+            button(say('Always'), ApprovalChoice.always),
+          button(
+            say("Don't allow"),
+            ApprovalChoice.deny,
+            ButtonStyle.destructive,
+          ),
         ];
       case ClarifyPrompt():
         final ClarifyQuestion(:choices, :allowsSeveral) = question!;

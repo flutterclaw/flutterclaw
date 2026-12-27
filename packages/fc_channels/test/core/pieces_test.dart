@@ -7,6 +7,7 @@ import 'package:fc_channels/src/core/keyed_mutex.dart';
 import 'package:fc_channels/src/core/prompt_facts.dart';
 import 'package:fc_channels/src/core/question_texts.dart';
 import 'package:fc_channels/testing.dart';
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -271,6 +272,7 @@ void main() {
         risk: ToolRisk.control,
         choices: const [ApprovalChoice.once, ApprovalChoice.deny],
       ),
+      const Phrases(),
       hasButtons: true,
     );
     expect(text, contains('rm [U+202E]txt.a [U+E0041]👨\u200d👩'));
@@ -290,6 +292,7 @@ void main() {
         risk: ToolRisk.control,
         choices: const [ApprovalChoice.once, ApprovalChoice.deny],
       ),
+      const Phrases(),
       hasButtons: false,
     );
     expect(text, contains('\n`````\necho ````\n`````\n'.trim()));

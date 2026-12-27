@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/service_client.dart';
+import '../shared/send_trouble.dart';
 import 'discord_api.dart';
 import 'discord_nonces.dart';
 import 'discord_replies.dart';
@@ -28,7 +29,7 @@ final class DiscordWriteFailed implements Exception {
 
 /// The requests that create, change and delete messages of the bot.
 final class DiscordWrites {
-  DiscordWrites(this._api, this._replies, this._nonces);
+  DiscordWrites(this._api, this._replies, this._nonces, this._phrases);
 
   /// An embed makes Discord fetch an address the model wrote, which can carry
   /// private data out without anybody opening it.
@@ -46,6 +47,7 @@ final class DiscordWrites {
   final DiscordApi _api;
   final DiscordReplies _replies;
   final DiscordNonces _nonces;
+  final PhrasesNow _phrases;
 
   /// Creates a message and returns its id.
   ///
@@ -68,10 +70,7 @@ final class DiscordWrites {
     ]);
     final nonce = _nonces.take(key);
     if (nonce == null) {
-      throw _failed(
-        'Discord did not confirm an earlier attempt',
-        SendUncertain.new,
-      );
+      throw _failed(SendTrouble.unconfirmed, SendUncertain.new);
     }
     try {
       return _idOf(
@@ -256,7 +255,7 @@ final class DiscordWrites {
     final id = reply.json.str('id');
     if (id == null) {
       throw _failed(
-        'Discord answered something unexpected',
+        SendTrouble.unconfirmed,
         SendDeferred.new,
         mayHaveArrived: true,
       );
@@ -264,56 +263,65 @@ final class DiscordWrites {
     return id;
   }
 
-  static Future<ServiceReply> _guard(
+  Future<ServiceReply> _guard(
     CancelToken cancel,
     Future<ServiceReply> Function() request,
   ) async {
     if (cancel.isCancelled) {
-      throw _failed('Sending was interrupted', SendDeferred.new);
+      throw _failed(SendTrouble.interrupted, SendDeferred.new);
     }
     try {
       return await request();
     } on ServiceUnreachable catch (error) {
       throw _failed(
-        error.reason,
+        SendTrouble.unreachable,
         SendDeferred.new,
+        details: error.reason,
         mayHaveArrived: error.mayHaveArrived,
       );
     } on CancelledException {
       throw _failed(
-        'Sending was interrupted',
+        SendTrouble.interrupted,
         SendDeferred.new,
         mayHaveArrived: true,
       );
     } on DiscordRateLimited catch (error) {
       throw DiscordWriteFailed(
         '$error',
-        SendDeferred('$error', retryAfter: error.retryAfter),
+        SendDeferred(
+          SendTrouble.mustWait.words(_phrases()),
+          retryAfter: error.retryAfter,
+        ),
       );
     }
   }
 
-  static DiscordWriteFailed _rejected(ServiceReply reply) {
-    final detail = reply.json.str('message') ?? 'HTTP ${reply.status}';
-    final reason = 'Discord refused: $detail';
+  DiscordWriteFailed _rejected(ServiceReply reply) {
+    final details = reply.json.str('message') ?? 'HTTP ${reply.status}';
     return switch (reply.status) {
-      400 || 403 || 404 || 413 => _failed(reason, SendRefused.new),
-      401 => _failed(discordTokenProblem, SendDeferred.new),
+      400 ||
+      403 ||
+      404 ||
+      413 => _failed(SendTrouble.refused, SendRefused.new, details: details),
+      401 => _failed(SendTrouble.signInRefused, SendDeferred.new),
       _ => _failed(
-        reason,
+        SendTrouble.refused,
         SendDeferred.new,
+        details: details,
         mayHaveArrived: reply.status >= 500,
       ),
     };
   }
 
-  static DiscordWriteFailed _failed(
-    String reason,
+  DiscordWriteFailed _failed(
+    SendTrouble trouble,
     SendOutcome Function(String reason) outcome, {
+    String details = '',
     bool mayHaveArrived = false,
   }) => DiscordWriteFailed(
-    reason,
-    outcome(reason),
+    // The log is in English.
+    [trouble.name, if (details.isNotEmpty) details].join(': '),
+    outcome(trouble.words(_phrases(), details: details)),
     mayHaveArrived: mayHaveArrived,
   );
 }

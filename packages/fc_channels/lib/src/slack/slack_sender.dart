@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import '../adapter/service_client.dart';
 import '../shared/later_part.dart';
 import '../shared/markdown_split.dart';
+import '../shared/send_trouble.dart';
 import 'slack_api.dart';
 import 'slack_text.dart';
 import 'slack_writes.dart';
@@ -19,7 +20,7 @@ const slackMarkdownLimit = 12000;
 
 /// Turns an answer into messages and uploads its files.
 final class SlackSender {
-  SlackSender(this._api, this._http, this._writes);
+  SlackSender(this._api, this._http, this._writes, this._phrases);
 
   /// Slack takes more, but a file is held in memory while it is sent.
   static const _maxFileBytes = 100 << 20;
@@ -27,6 +28,7 @@ final class SlackSender {
   final SlackApi _api;
   final ServiceClient _http;
   final SlackWrites _writes;
+  final PhrasesNow _phrases;
 
   Future<SendOutcome> send(
     OutgoingMessage message, {
@@ -38,7 +40,7 @@ final class SlackSender {
     final (files, notes) = await _load(message);
     if (message.text.trim().isEmpty && files.isEmpty) {
       return SendRefused(
-        notes.isEmpty ? 'There is nothing to send' : notes.join(' '),
+        notes.isEmpty ? SendTrouble.empty.words(_phrases()) : notes.join('\n'),
       );
     }
     final chunks = splitMarkdown(
@@ -89,7 +91,8 @@ final class SlackSender {
         final failure = await attempt();
         if (failure != null) return failure;
       } else if (await sendLaterPart(attempt, cancel: cancel) != null) {
-        return SendUncertain('Only part of the message was sent. $why');
+        _log.info('A later part was not sent: $why');
+        return SendUncertain(SendTrouble.onlyPart.words(_phrases()));
       }
     }
     if (preview != null && ids.firstOrNull != preview) {
@@ -165,27 +168,28 @@ final class SlackSender {
     return [for (final file in uploaded) '${file['id']}'];
   }
 
-  static Future<(List<({String name, Uint8List bytes})>, List<String>)> _load(
+  Future<(List<({String name, Uint8List bytes})>, List<String>)> _load(
     OutgoingMessage message,
   ) async {
     final files = <({String name, Uint8List bytes})>[];
     final notes = <String>[];
+    final say = _phrases();
     for (final part in message.media) {
       final name = part.name ?? part.blob.path.split('/').last;
       try {
         final file = File(part.blob.path);
         if (await file.length() > _maxFileBytes) {
-          notes.add('[$name is too large to send]');
+          notes.add(say('[{name} is too large to send]', {'name': name}));
           continue;
         }
         final bytes = await file.readAsBytes();
         if (bytes.isEmpty) {
-          notes.add('[$name is empty]');
+          notes.add(say('[{name} is empty]', {'name': name}));
         } else {
           files.add((name: name, bytes: bytes));
         }
       } on FileSystemException {
-        notes.add('[$name could not be read]');
+        notes.add(say('[{name} could not be read]', {'name': name}));
       }
     }
     return (files, notes);

@@ -21,15 +21,17 @@ void main() {
   late ChatHandle chat;
   late ToldAsk told;
 
-  JsonMap times({Duration life = const Duration(minutes: 5)}) {
+  JsonMap times(Duration life) {
     final now = rig.gateway.nowMs;
     return {'createdAtMs': now, 'expiresAtMs': now + life.inMilliseconds};
   }
 
-  Future<ApprovalAsk> request() async {
+  Future<ApprovalAsk> request({
+    Duration life = const Duration(minutes: 5),
+  }) async {
     await rig.event('exec.approval.requested', {
       'id': 'a1',
-      ...times(),
+      ...times(life),
       'request': {
         'command': 'rm -rf build',
         'host': 'gateway',
@@ -46,7 +48,7 @@ void main() {
   Future<QuestionAsk> question() async {
     await rig.event('question.requested', {
       'id': 'q1',
-      ...times(),
+      ...times(const Duration(minutes: 5)),
       'sessionKey': key,
       'agentId': 'main',
       'questions': [
@@ -201,8 +203,8 @@ void main() {
   });
 
   test('nobody answers in time', () async {
-    await request();
-    rig.time.advance(const Duration(minutes: 6));
+    await request(life: const Duration(seconds: 30));
+    await rig.time.advance(const Duration(seconds: 31));
     await settle();
     expect(told.states, ['open', 'expired']);
   });
@@ -211,7 +213,7 @@ void main() {
     await request();
     await rig.operator.close(1006);
     await settle();
-    rig.time.advance(const Duration(seconds: 30));
+    await rig.time.advance(const Duration(seconds: 30));
     await rig.until(() => rig.machine.asks.value.isEmpty);
     await settle();
     expect(told.states, ['open', 'not needed']);

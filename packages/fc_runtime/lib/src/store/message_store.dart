@@ -267,6 +267,22 @@ INSERT INTO messages (
     );
   }
 
+  /// Files of conversations with [agentId] whose hash begins with
+  /// [hashPrefix], also of messages the model no longer sees.
+  List<MediaPart> mediaOfAgent(String agentId, {required String hashPrefix}) {
+    final wanted = '"sha256":"$hashPrefix';
+    return [
+      for (final row in _db.select(
+        'SELECT DISTINCT media FROM messages WHERE media IS NOT NULL '
+        'AND instr(media, ?) > 0 AND session_id IN '
+        '(SELECT id FROM sessions WHERE profile_name = ?)',
+        [wanted, agentId],
+      ))
+        for (final part in _codec.decodeMedia(row.str('media')))
+          if (part.blob.sha256.startsWith(hashPrefix)) part,
+    ];
+  }
+
   /// The messages the model still sees, oldest first.
   ///
   /// Before every request it is asked for twice, to measure and to send. The

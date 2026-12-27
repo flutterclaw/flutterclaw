@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import '../adapter/service_client.dart';
 import '../shared/markdown.dart';
 import '../shared/rich_text.dart';
+import '../shared/send_trouble.dart';
 import '../shared/split.dart';
 import 'signal_api.dart';
 import 'signal_memory.dart';
@@ -27,11 +28,13 @@ final class SignalOutbound {
     required this._api,
     required this._memory,
     required this._clock,
+    required this._phrases,
   });
 
   final SignalApi _api;
   final SignalMemory _memory;
   final Clock _clock;
+  final PhrasesNow _phrases;
 
   Future<SendOutcome> send(
     OutgoingMessage message, {
@@ -45,13 +48,13 @@ final class SignalOutbound {
         final file = File(part.blob.path);
         bytes += await file.length();
         if (bytes > _maxAttachmentBytes) {
-          return const SendRefused('The files are too large for Signal');
+          return SendRefused(_why(SendTrouble.tooLarge));
         }
         attachments.add(
           _dataUri(part.mimeType, part.name, await file.readAsBytes()),
         );
       } on FileSystemException {
-        return const SendRefused('A file to send is no longer on the device');
+        return SendRefused(_why(SendTrouble.fileGone));
       }
     }
     final parts = splitRichText(
@@ -60,7 +63,7 @@ final class SignalOutbound {
     );
     if (parts.isEmpty) {
       if (attachments.isEmpty) {
-        return const SendRefused('There is nothing to send');
+        return SendRefused(_why(SendTrouble.empty));
       }
       parts.add(const RichText(''));
     }
@@ -76,9 +79,7 @@ final class SignalOutbound {
       );
       if (failed == null) continue;
       // Sending everything again would repeat what already arrived.
-      return sent.isEmpty
-          ? failed
-          : const SendUncertain('Only part of the message was sent');
+      return sent.isEmpty ? failed : SendUncertain(_why(SendTrouble.onlyPart));
     }
     return SendSucceeded(sent);
   }
@@ -117,7 +118,7 @@ final class SignalOutbound {
     required CancelToken cancel,
   }) async {
     if (cancel.isCancelled) {
-      return const SendDeferred('Sending was cancelled');
+      return SendDeferred(_why(SendTrouble.interrupted));
     }
     final ServiceReply reply;
     try {
@@ -140,10 +141,10 @@ final class SignalOutbound {
       );
     } on ServiceUnreachable catch (error) {
       return error.mayHaveArrived
-          ? SendUncertain(error.reason)
-          : SendDeferred(error.reason);
+          ? SendUncertain(_why(SendTrouble.unconfirmed))
+          : SendDeferred(_why(SendTrouble.unreachable));
     } on CancelledException {
-      return const SendUncertain('Sending was cancelled');
+      return SendUncertain(_why(SendTrouble.interrupted));
     }
     if (!reply.isOk) return _refusal(reply);
     final isGroup = message.target.chatId.startsWith('group.');
@@ -162,7 +163,7 @@ final class SignalOutbound {
     try {
       body = jsonDecode(reply.text);
     } on FormatException {
-      return const SendUncertain('The server did not confirm the message');
+      return SendUncertain(_why(SendTrouble.unconfirmed));
     }
     final results = [
       for (final item in body is List<Object?> ? body : [body])
@@ -170,7 +171,7 @@ final class SignalOutbound {
     ];
     final timestamp = results.firstOrNull?.integer('timestamp');
     if (timestamp == null) {
-      return const SendUncertain('The server did not confirm the message');
+      return SendUncertain(_why(SendTrouble.unconfirmed));
     }
     final failures = [
       for (final result in results)
@@ -188,18 +189,19 @@ final class SignalOutbound {
     return null;
   }
 
+  String _why(SendTrouble trouble, [String details = '']) =>
+      trouble.words(_phrases(), details: details);
+
   SendOutcome _recipientFailure(String reason) {
     if (reason.contains('UNREGISTERED')) {
-      return const SendRefused('The recipient does not use Signal');
+      return SendRefused(_why(SendTrouble.notOnSignal));
     }
     if (reason.contains('IDENTITY')) {
-      return const SendRefused(
-        'The safety number of the recipient changed; trust it in signal-cli',
-      );
+      return SendRefused(_why(SendTrouble.safetyNumberChanged));
     }
     return reason.contains('NETWORK')
-        ? const SendUncertain('Signal did not confirm the message')
-        : SendDeferred('Signal did not deliver the message ($reason)');
+        ? SendUncertain(_why(SendTrouble.unconfirmed))
+        : SendDeferred(_why(SendTrouble.refused, reason));
   }
 
   SendOutcome _refusal(ServiceReply reply) {
@@ -207,7 +209,7 @@ final class SignalOutbound {
     final said = output.toLowerCase();
     bool says(List<String> words) => words.any(said.contains);
     if (reply.status == 429 || says(const ['rate limit', 'ratelimit'])) {
-      return const SendDeferred('Signal asks to wait');
+      return SendDeferred(_why(SendTrouble.mustWait));
     }
     final problem = SignalApi.problemOf(reply.status, output);
     if (reply.status == 401 ||
@@ -215,7 +217,7 @@ final class SignalOutbound {
         reply.status == 404 ||
         // The same words are used for a recipient without Signal.
         problem.needsOwner && output.contains(_api.number)) {
-      return SendDeferred(problem.message);
+      return SendDeferred(_why(SendTrouble.signInRefused));
     }
     final error = SignalApi.errorOf(output);
     // Errors of the network between signal-cli and Signal come as status 400,
@@ -223,8 +225,8 @@ final class SignalOutbound {
     return reply.status >= 500 ||
             says(const ['timeout', 'timed out', 'connection', 'exception']) &&
                 !said.contains('attachmentinvalid')
-        ? SendUncertain(error)
-        : SendRefused(error);
+        ? SendUncertain(_why(SendTrouble.unconfirmed, error))
+        : SendRefused(_why(SendTrouble.refused, error));
   }
 
   JsonMap _quote(String? replyTo) {

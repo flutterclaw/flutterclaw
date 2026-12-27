@@ -96,8 +96,9 @@ final class ChatCommands {
           message,
           _isSessionOfChat(session, sessionId)
               ? text
-              : 'The new conversation is in the app. This chat goes on as '
-                    'before.',
+              : _runtime.say(
+                  'The new chat is in the app. This one goes on as before.',
+                ),
         );
       case CommandUnknown():
         return false;
@@ -126,11 +127,14 @@ final class ChatCommands {
       // In a direct chat the runtime answers, and says what waits.
       case 'stop' when by.surface == Surface.group:
         return await stop(message.chat, agent: agent)
-            ? 'Stopped.'
-            : 'Nothing is running.';
+            ? _runtime.say('Stopped.')
+            : _runtime.say('Nothing is running.');
       case 'start':
-        return 'Hello, I am ${agent.name}. Write to me here and I will answer. '
-            '/help shows what else I can do.';
+        return _runtime.say(
+          'Hello, I am {name}. Write to me here and I will answer. '
+          '/help shows what else I can do.',
+          {'name': agent.name},
+        );
       case 'approve':
         final word = message.text
             .trim()

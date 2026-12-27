@@ -29,6 +29,8 @@ String sniffMimeType(
   // The content has no known signature, so it is not what these claim.
   bool isPossible(String type) =>
       !_signed.contains(type) &&
+      // Some systems take the source code of TypeScript for a video.
+      !(_isMedia.hasMatch(type) && type != _svg && _isText(head)) &&
       (type.startsWith('text/') || _textTypes.contains(type)
           ? _isText(head)
           : true);
@@ -86,6 +88,9 @@ String _extensionOf(String name) {
 
 bool _isText(Uint8List head) =>
     !head.any((byte) => byte < 0x20 && byte != 9 && byte != 10 && byte != 13);
+
+final RegExp _isMedia = RegExp('^(?:image|audio|video)/');
+const String _svg = 'image/svg+xml';
 
 final RegExp _isMimeType = RegExp(r'^[a-z]+/[a-z0-9][a-z0-9.+-]*$');
 

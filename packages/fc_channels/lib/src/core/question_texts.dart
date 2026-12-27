@@ -1,10 +1,15 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import 'text.dart';
 
 /// What the owner reads before allowing something: exactly what will happen, in
 /// a code block so that nothing in it is taken for formatting.
-String approvalText(ApprovalPrompt prompt, {required bool hasButtons}) {
+String approvalText(
+  ApprovalPrompt prompt,
+  Phrases say, {
+  required bool hasButtons,
+}) {
   // Reordered or invisible characters would show something else than what is
   // going to happen.
   final action = prompt.action.trim().replaceAllMapped(
@@ -16,25 +21,28 @@ String approvalText(ApprovalPrompt prompt, {required bool hasButtons}) {
   final offersAlways =
       !prompt.isOnlyForApp && prompt.choices.contains(ApprovalChoice.always);
   return [
-    'May I do this?',
+    say('May I do this?'),
     '$fence\n$action\n$fence',
     if (prompt.explanation.trim().isNotEmpty) prompt.explanation.trim(),
-    if (offersAlways && (prompt.scopeLabel?.isNotEmpty ?? false))
-      '"Always" covers: ${prompt.scopeLabel}.',
-    if (prompt.isOnlyForApp)
-      hasButtons ? onlyForApp : '$onlyForApp To refuse, answer with /deny.'
-    else if (!hasButtons)
+    if (prompt.scopeLabel case final label?
+        when offersAlways && label.isNotEmpty)
+      say('“Always” also allows: {label}', {'label': label}),
+    if (prompt.isOnlyForApp) ...[
+      onlyForApp(say),
+      if (!hasButtons) say('To refuse, answer with /deny.'),
+    ] else if (!hasButtons)
       offersAlways
-          ? 'Answer with /approve, /approve always or /deny.'
-          : 'Answer with /approve or /deny.',
+          ? say('Answer with /approve, /approve always or /deny.')
+          : say('Answer with /approve or /deny.'),
   ].join('\n\n');
 }
 
 /// Why a chat cannot allow anything while an agent could be the one who taps
 /// there.
-const String onlyForApp =
-    'An agent uses the screen of the phone at the moment, so this can only be '
-    'allowed in the FlutterClaw app.';
+String onlyForApp(Phrases say) => say(
+  'An agent uses the screen of the phone at the moment, so this can only be '
+  'allowed in the FlutterClaw app.',
+);
 
 /// Longer than any run of backticks inside [text].
 String _fenceFor(String text) {
@@ -45,22 +53,23 @@ String _fenceFor(String text) {
   return '`' * (longest + 1);
 }
 
-String approvalOutcome(PromptSettled event) => switch (event.by) {
-  PromptSettledBy.timeout => 'Not allowed: nobody answered in time.',
-  PromptSettledBy.stop => 'Not needed any more.',
-  PromptSettledBy.policy => 'Not allowed.',
+String approvalOutcome(PromptSettled event, Phrases say) => switch (event.by) {
+  PromptSettledBy.timeout => say('Not allowed: nobody answered in time.'),
+  PromptSettledBy.stop => say('Not needed any more.'),
+  PromptSettledBy.policy => say('Not allowed.'),
   PromptSettledBy.answer => switch (event.choice) {
-    ApprovalChoice.once => 'Allowed once.',
-    ApprovalChoice.session => 'Allowed for this conversation.',
-    ApprovalChoice.always => 'Always allowed.',
-    ApprovalChoice.deny || null => 'Not allowed.',
+    ApprovalChoice.once => say('Allowed once.'),
+    ApprovalChoice.session => say('Allowed for this chat.'),
+    ApprovalChoice.always => say('Always allowed.'),
+    ApprovalChoice.deny || null => say('Not allowed.'),
   },
 };
 
 /// A question of the agent. The choices are listed when there are no buttons or
 /// when they are too long for one.
 String questionText(
-  ClarifyQuestion question, {
+  ClarifyQuestion question,
+  Phrases say, {
   required int number,
   required int total,
   required bool hasButtons,
@@ -68,14 +77,20 @@ String questionText(
   final ClarifyQuestion(:text, :choices) = question;
   final isListed = !hasButtons || !fitButtons(choices);
   return [
-    total > 1 ? '$text ($number/$total)' : text,
+    total > 1
+        ? say('{question} ({number}/{total})', {
+            'question': text,
+            'number': number,
+            'total': total,
+          })
+        : text,
     if (choices.isNotEmpty && isListed)
       [for (final (index, choice) in choices.indexed) '${index + 1}. $choice']
           .join('\n'),
     if (choices.isNotEmpty && !hasButtons)
       question.allowsSeveral
-          ? 'Answer with one or more numbers, or in your own words.'
-          : 'Answer with a number, or in your own words.',
+          ? say('Answer with one or more numbers, or in your own words.')
+          : say('Answer with a number, or in your own words.'),
   ].join('\n\n');
 }
 

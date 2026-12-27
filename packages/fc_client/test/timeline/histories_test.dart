@@ -328,7 +328,14 @@ final class _Reader {
     final shown = idsOf(items);
     expect(shown.toSet(), hasLength(shown.length), reason: 'ids are unique');
     for (final MapEntry(key: word, value: id) in _named(items).entries) {
-      expect(ids.putIfAbsent(word, () => id), id, reason: word);
+      final known = ids.putIfAbsent(word, () => id);
+      // What looked like one turn turned out to be two. Each of their replies
+      // was the reply of that one for a time, and only one can stay it.
+      if (word.startsWith('reply ') && shown.contains(known)) {
+        ids[word] = id;
+      } else {
+        expect(id, known, reason: word);
+      }
     }
     for (final work in items.whereType<Work>()) {
       expect(work.isRunning && !book.isRunning, isFalse);

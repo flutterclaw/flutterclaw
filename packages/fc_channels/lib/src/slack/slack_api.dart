@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
+import '../shared/send_trouble.dart';
 
 /// The production Web API.
 const slackApiUrl = 'https://slack.com/api';
@@ -51,7 +52,17 @@ final class SlackError implements Exception {
       // No answer of Slack, whatever the status says.
       (code.startsWith('http_') && (status >= 500 || status < 400));
 
-  /// For the owner.
+  /// Why a message was not sent.
+  SendTrouble get trouble => switch (code) {
+    'missing_scope' || 'no_permission' => SendTrouble.permissionMissing,
+    'not_in_channel' || 'channel_not_found' => SendTrouble.notInChat,
+    _ when needsOwner => SendTrouble.signInRefused,
+    _ when isRateLimited => SendTrouble.mustWait,
+    _ when mayHaveArrived => SendTrouble.unconfirmed,
+    _ => SendTrouble.refused,
+  };
+
+  /// For the log.
   String get message => switch (code) {
     'invalid_auth' ||
     'not_authed' ||

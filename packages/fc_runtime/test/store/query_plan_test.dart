@@ -61,6 +61,7 @@ void main() {
       ..page('a', MessageQuery(beforeId: second))
       ..page('a', MessageQuery(afterId: second))
       ..page('a', const MessageQuery(includeInactive: true))
+      ..mediaOfAgent('default', hashPrefix: 'abcdef01')
       ..omitMedia(second)
       ..setModelText(second, 'two')
       ..reveal(second, text: 'three', apiText: 'three');
@@ -77,6 +78,7 @@ void main() {
       ..settle('p1', AdmissionOutcome.completed, now: now)
       ..lastOutcomeOf('a');
     store.sessions
+      ..workspacesOf('default')
       ..withOpenAdmissions()
       ..childrenOf('a')
       ..findByKey('key-a');

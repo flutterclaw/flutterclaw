@@ -118,6 +118,16 @@ INSERT INTO sessions (
     return (session: require(id), wasCreated: true);
   });
 
+  /// Every directory the sessions of [agentId] work in.
+  Set<String> workspacesOf(String agentId) => {
+    for (final row in _db.select(
+      'SELECT DISTINCT cwd FROM sessions '
+      'WHERE profile_name = ? AND cwd IS NOT NULL',
+      [agentId],
+    ))
+      ?_codec.decodePath(row.strOrNull('cwd')),
+  };
+
   static String _digest(NewSession session, String agentId) => canonicalJson(
     withoutNulls({
       'agent': agentId,

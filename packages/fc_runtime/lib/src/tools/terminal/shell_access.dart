@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/host.dart';
+import '../../attachments/attachment_place.dart';
 import '../../kernel/kernel.dart';
 import '../policy/shell_command.dart';
 import '../policy/shell_parser.dart';
@@ -39,6 +40,11 @@ String? sandboxDirectory(String? path) => switch (path?.trim()) {
   final path when path.startsWith('/') || path.startsWith('~') => path,
   final path => '${ShellExecutor.workspacePath}/$path',
 };
+
+/// Whether what [command] prints may be text of others: something it fetches, or
+/// a file somebody sent.
+bool readsTextOfOthers(String command) =>
+    command.contains(attachmentsFolder) || readsFromNetwork(command);
 
 /// Whether [command] fetches something, so that its output may hold text of
 /// strangers.

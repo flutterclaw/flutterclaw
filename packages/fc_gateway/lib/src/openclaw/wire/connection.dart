@@ -391,7 +391,12 @@ final class OpenClawConnection implements LiveConnection {
 
   Future<void> _answer(String id, String method, Object? raw) async {
     try {
-      final entry = hub.table.authorize(method, isNode: isNode, scopes: scopes);
+      final entry = hub.table.authorize(
+        method,
+        isNode: isNode,
+        scopes: scopes,
+        isUnknownDevice: deviceId == null && scopes.names.isEmpty,
+      );
       final now = hub.context.auth.refreshed(caller);
       if (now == null) return signOut();
       final call = MethodCall(

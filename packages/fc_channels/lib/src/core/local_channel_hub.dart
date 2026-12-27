@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
+import '../shared/send_trouble.dart';
 import 'channel_environment.dart';
 import 'chat_origin.dart';
 import 'managed_channel.dart';
@@ -222,6 +223,8 @@ final class LocalChannelHub implements ChannelHub {
   @override
   bool canSend(String channel) => !_isClosed && _outlets.canSend(channel);
 
+  String _why(SendTrouble trouble) => trouble.words(_runtime.say);
+
   @override
   Future<SendOutcome> send(
     OutgoingMessage message, {
@@ -230,7 +233,7 @@ final class LocalChannelHub implements ChannelHub {
     final target = message.target;
     final channel = _channels[target.channel];
     if (channel == null) {
-      return const SendRefused('There is no such channel');
+      return SendRefused(_why(SendTrouble.noChannel));
     }
     try {
       final outcome = await _outlets.run(target, (adapter, cancel) async {
@@ -247,16 +250,16 @@ final class LocalChannelHub implements ChannelHub {
             error.runtimeType,
             stack,
           );
-          return const SendUncertain('The channel had an unexpected problem');
+          return SendUncertain(_why(SendTrouble.unexpected));
         }
       }, cancel: cancel);
       _presenter.sent(message, outcome);
       if (outcome is SendSucceeded) channel.noteSent();
       return outcome;
-    } on ChannelProblem catch (problem) {
-      return SendDeferred(problem.message);
+    } on ChannelProblem {
+      return SendDeferred(_why(SendTrouble.unreachable));
     } on CancelledException {
-      return const SendDeferred('It was called off');
+      return SendDeferred(_why(SendTrouble.interrupted));
     }
   }
 

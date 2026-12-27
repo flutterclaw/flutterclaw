@@ -17,6 +17,7 @@ void main() {
   SenderDesk open() => SenderDesk(
     phone.runtime,
     channel: 'telegram',
+    name: 'Telegram',
     clock: clock,
     random: Random(1),
     onChanged: () {},
@@ -40,7 +41,7 @@ void main() {
       knock('eve', text: 'Buy now');
       final notice = notices().single;
       expect(notice.kind, NoticeKind.sender);
-      expect(notice.body, 'Somebody new wrote to the agent on telegram.');
+      expect(notice.body, 'Somebody new wrote to the agent on Telegram.');
       expect('${notice.title} ${notice.body}', isNot(contains('Buy')));
       expect(phone.host.notifier.history, hasLength(1));
       await desk.decide(desk.requests.single.id, allow: false);

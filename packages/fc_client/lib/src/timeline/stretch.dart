@@ -215,15 +215,17 @@ final class Stretch {
       ..isAtBoundary = isAtBoundary
       ..asks.addAll(asks.where((item) => item.state is AskOpen))
       ..pause = pause
-      ..failure = failure
       ..isRunning = isRunning
       ..changedAt = changedAt
       ..goesOn = goesOn;
     names = StepNames.after(stored.names);
     asks.removeWhere((item) => item.state is AskOpen);
+    if (stored.failure == null) {
+      next.failure = failure;
+      failure = null;
+    }
     drafts.clear();
     pause = null;
-    failure = null;
     isRunning = false;
     goesOn = stored.goesOn;
     touch();

@@ -1,5 +1,6 @@
 import 'package:fc_llm/fc_llm.dart';
 
+import '../attachments/file_notes.dart';
 import '../store/message_store.dart';
 import '../store/state_store.dart';
 import 'texts.dart';
@@ -90,7 +91,7 @@ LlmMessage _resultOf(ToolCallPart call, HistoryRow? row, ModelInfo model) {
           [
             if (text.trim().isEmpty) '(no output)' else text,
             for (final part in media)
-              if (!_canRead(model, part)) _fileNote(part),
+              if (!_canRead(model, part)) standaloneNote(part),
           ].join('\n\n'),
         ),
         for (final part in media)
@@ -107,43 +108,37 @@ List<ContentPart> _userParts(HistoryRow row, ModelInfo model) {
       for (final part in media)
         if (_canRead(model, part)) part,
   ];
-  final text = [
-    if (row.modelText.trim().isNotEmpty) row.modelText,
-    for (final part in media)
-      if (!seen.contains(part)) _fileNote(part),
-  ].join('\n\n');
+  final text = _userText(row, seen);
   return [...seen, if (text.isNotEmpty) TextPart(text)];
+}
+
+String _userText(HistoryRow row, List<MediaPart> seen) {
+  final isDescribed = describesFiles(row.modelText);
+  return [
+    if (row.modelText.trim().isNotEmpty) row.modelText,
+    for (final part in row.message.media)
+      if (!seen.contains(part))
+        if (!isDescribed)
+          standaloneNote(part)
+        else if (isSentAsMedia(part))
+          unseenNote(part),
+  ].join('\n\n');
 }
 
 /// What the model reads for a message of the user, with a line about each file
 /// in place of its content.
-String describeUserRow(HistoryRow row) => [
-  if (row.modelText.trim().isNotEmpty) row.modelText,
-  for (final part in row.message.media) _fileNote(part),
-].join('\n\n');
+String describeUserRow(HistoryRow row) => _userText(row, const []);
 
-bool _canRead(ModelInfo model, MediaPart part) {
-  final slash = part.mimeType.indexOf('/');
-  final kind = part.isPdf
-      ? 'pdf'
-      : slash < 0
-      ? part.mimeType
-      : part.mimeType.substring(0, slash);
-  return kind != 'text' && model.inputs.contains(kind);
-}
-
-String _fileNote(MediaPart part) =>
-    '[Attached file ${part.name == null ? '' : '"${part.name}" '}'
-    '(${part.mimeType}, ${(part.blob.bytes / 1024).ceil()} KB), reference '
-    'media:${part.blob.sha256}. Its content is not shown here; open it with a '
-    'tool that reads this kind of file.]';
+bool _canRead(ModelInfo model, MediaPart part) =>
+    isSentAsMedia(part) && model.reads(part);
 
 /// Replaces the pictures and files the model would get by a line about them.
 /// Returns whether there were any.
 bool omitMedia(StateStore store, String sessionId) {
   final rows = [
     for (final row in store.messages.history(sessionId))
-      if (row.sendsMedia && row.message.media.isNotEmpty) row.message.id,
+      if (row.sendsMedia && row.message.media.any(isSentAsMedia))
+        row.message.id,
   ];
   store.transaction(() => rows.forEach(store.messages.omitMedia));
   return rows.isNotEmpty;

@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import '../adapter/service_client.dart';
 import '../shared/later_part.dart';
 import '../shared/markdown_split.dart';
+import '../shared/send_trouble.dart';
 import 'discord_writes.dart';
 
 final _log = Logger('fc.channels.discord');
@@ -17,13 +18,14 @@ const discordMessageLimit = 2000;
 /// Turns an answer into messages: splits the text, attaches the files and
 /// reports what became of it.
 final class DiscordSender {
-  DiscordSender(this._writes);
+  DiscordSender(this._writes, this._phrases);
 
   static const _maxFiles = 10;
   static const _maxFileBytes = 20 << 20;
   static const _maxRequestBytes = 24 << 20;
 
   final DiscordWrites _writes;
+  final PhrasesNow _phrases;
 
   Future<SendOutcome> send(
     OutgoingMessage message, {
@@ -35,7 +37,7 @@ final class DiscordSender {
     final (files, notes) = await _load(message);
     if (message.text.trim().isEmpty && files.isEmpty) {
       return SendRefused(
-        notes.isEmpty ? 'There is nothing to send' : notes.join(' '),
+        notes.isEmpty ? SendTrouble.empty.words(_phrases()) : notes.join('\n'),
       );
     }
     final chunks = splitMarkdown(
@@ -100,7 +102,8 @@ final class DiscordSender {
         final failure = await attempt();
         if (failure != null) return failure;
       } else if (await sendLaterPart(attempt, cancel: cancel) != null) {
-        return SendUncertain('Only part of the message was sent. $why');
+        _log.info('A later part was not sent: $why');
+        return SendUncertain(SendTrouble.onlyPart.words(_phrases()));
       }
     }
     if (preview != null && ids.firstOrNull != preview) {
@@ -124,17 +127,18 @@ final class DiscordSender {
   }
 
   /// The files that can be sent, and a line for each one that cannot.
-  static Future<(List<ServiceFile>, List<String>)> _load(
+  Future<(List<ServiceFile>, List<String>)> _load(
     OutgoingMessage message,
   ) async {
     final files = <ServiceFile>[];
     final notes = <String>[];
+    final say = _phrases();
     for (final part in message.media) {
       final name = part.name ?? part.blob.path.split('/').last;
       try {
         final file = File(part.blob.path);
         if (await file.length() > _maxFileBytes) {
-          notes.add('[$name is too large for Discord]');
+          notes.add(say('[{name} is too large for Discord]', {'name': name}));
           continue;
         }
         files.add(
@@ -146,7 +150,7 @@ final class DiscordSender {
           ),
         );
       } on FileSystemException {
-        notes.add('[$name could not be read]');
+        notes.add(say('[{name} could not be read]', {'name': name}));
       }
     }
     return (files, notes);

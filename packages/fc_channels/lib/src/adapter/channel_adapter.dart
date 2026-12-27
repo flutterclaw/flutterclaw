@@ -144,6 +144,7 @@ final class ChannelSetup {
     required this.secrets,
     required this.http,
     this.clock = const SystemClock(),
+    this.phrases = inEnglish,
     Random? random,
   }) : random = random ?? Random();
 
@@ -154,6 +155,9 @@ final class ChannelSetup {
   final Map<String, String> secrets;
   final ServiceClient http;
   final Clock clock;
+
+  /// For what the owner reads, such as why a message was not sent.
+  final PhrasesNow phrases;
   final Random random;
 
   /// Whether the switch [key] is on, also when a form or a file wrote it as a

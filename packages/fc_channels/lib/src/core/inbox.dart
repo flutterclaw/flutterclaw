@@ -217,7 +217,10 @@ final class Inbox {
       _desk.markHandled(message);
       _inOrder(message.chat, 'A command failed', () async {
         if (!await _commands.run(message, agent: agent, by: by)) {
-          await _desk.reply(message, 'This command does not exist any more.');
+          await _desk.reply(
+            message,
+            _runtime.say('This command does not exist any more.'),
+          );
         }
       }, stopsDownloads: ChatCommands.nameIn(message.text) == 'stop');
       return;
@@ -295,7 +298,10 @@ final class Inbox {
   /// Trying again would fail again, and hold up everything behind [messages].
   Future<void> _giveUp(List<MessageReceived> messages) async {
     messages.forEach(_desk.markHandled);
-    await _desk.reply(messages.last, 'Sorry, I cannot read this message.');
+    await _desk.reply(
+      messages.last,
+      _runtime.say('I cannot read this message.'),
+    );
   }
 
   static bool _isPassing(RefusalReason reason) =>

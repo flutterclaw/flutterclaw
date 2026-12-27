@@ -29,7 +29,29 @@ await scenario(
       await sleep(4000);
       await ui.shot('pairing');
       const text = await ui.text();
-      return text.slice(0, 900);
+      await phone.pair();
+      await ui.composer.waitFor({ timeout: 40_000 });
+      await sleep(2500);
+      await ui.shot('empty');
+      return text.slice(0, 300);
+    },
+    async explore() {
+      const names = () =>
+        ui.page.evaluate(() =>
+          [...document.querySelectorAll('button,a,[role=button],[role=tab],select,input,textarea')]
+            .filter((e) => e.checkVisibility())
+            .map((e) => `${e.tagName}|${e.getAttribute('aria-label') ?? ''}|${e.innerText?.slice(0, 40) ?? ''}|${e.className?.toString().slice(0, 50)}`),
+        );
+      console.log(await ui.text(), (await names()).join('\n'));
+      await ui.send('hello');
+      await ui.waitFor('Mock reply to: hello');
+      await sleep(1500);
+      await ui.shot('reply');
+      console.log(await ui.text());
+      await ui.send('[[tool terminal {"command":"rm -r one"}]]');
+      await sleep(4000);
+      await ui.shot('approval');
+      console.log(await ui.text(), (await names()).join('\n'));
     },
   },
   {

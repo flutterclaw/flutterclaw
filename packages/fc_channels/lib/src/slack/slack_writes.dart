@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/service_client.dart';
+import '../shared/send_trouble.dart';
 import 'slack_api.dart';
 import 'slack_replies.dart';
 
@@ -21,7 +22,7 @@ final class SlackWriteFailed implements Exception {
 
 /// The requests that create, change and delete messages of the bot.
 final class SlackWrites {
-  SlackWrites(this._api, this._http, this._replies);
+  SlackWrites(this._api, this._http, this._replies, this._phrases);
 
   /// Error codes that come with a state that ends by itself.
   static const _passingErrors = {
@@ -37,6 +38,7 @@ final class SlackWrites {
   final SlackApi _api;
   final ServiceClient _http;
   final SlackReplies _replies;
+  final PhrasesNow _phrases;
 
   /// Posts Markdown, or [blocks] with [text] as what notifications show, and
   /// returns the time of the message, which is its id.
@@ -74,8 +76,7 @@ final class SlackWrites {
       );
       final ts = reply.json.str('ts');
       if (ts == null) {
-        const reason = 'Slack answered something unexpected';
-        throw const SlackWriteFailed(reason, SendUncertain(reason));
+        throw _failed(SendTrouble.unconfirmed, SendUncertain.new);
       }
       return ts;
     } on SlackWriteFailed catch (failure) {
@@ -152,21 +153,22 @@ final class SlackWrites {
     bool mayDuplicate = false,
     required CancelToken cancel,
   }) async {
-    SlackWriteFailed lost(String reason) => SlackWriteFailed(
-      reason,
-      mayDuplicate ? SendUncertain(reason) : SendDeferred(reason),
-    );
+    final lost = mayDuplicate ? SendUncertain.new : SendDeferred.new;
     if (cancel.isCancelled) {
-      const reason = 'Sending was interrupted';
-      throw const SlackWriteFailed(reason, SendDeferred(reason));
+      throw _failed(SendTrouble.interrupted, SendDeferred.new);
     }
     try {
       return await request();
     } on CancelledException {
-      throw lost('Sending was interrupted');
+      throw _failed(SendTrouble.interrupted, lost);
     } on ServiceUnreachable catch (error) {
-      if (error.mayHaveArrived) throw lost(error.reason);
-      throw SlackWriteFailed(error.reason, SendDeferred(error.reason));
+      throw error.mayHaveArrived
+          ? _failed(SendTrouble.unconfirmed, lost, log: error.reason)
+          : _failed(
+              SendTrouble.unreachable,
+              SendDeferred.new,
+              log: error.reason,
+            );
     } on SlackError catch (error) {
       throw SlackWriteFailed(
         error.message,
@@ -176,8 +178,18 @@ final class SlackWrites {
     }
   }
 
-  static SendOutcome _outcome(SlackError error, {required bool mayDuplicate}) {
-    final reason = error.message;
+  SlackWriteFailed _failed(
+    SendTrouble trouble,
+    SendOutcome Function(String reason) outcome, {
+    String log = '',
+  }) => SlackWriteFailed(
+    // The log is in English.
+    [trouble.name, if (log.isNotEmpty) log].join(': '),
+    outcome(trouble.words(_phrases())),
+  );
+
+  SendOutcome _outcome(SlackError error, {required bool mayDuplicate}) {
+    final reason = error.trouble.words(_phrases(), details: error.code);
     if (error.isRateLimited) {
       return SendDeferred(reason, retryAfter: error.retryAfter);
     }

@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +50,5 @@ void main() {
 }
 
 /// The pictures have two pixels for each point.
-int _red(ByteData light, int width, Offset at) => light.getUint8(
-  ((at.dy * 2).round() * width + (at.dx * 2).round()) * 4,
-);
+int _red(ByteData light, int width, Offset at) =>
+    light.getUint8(((at.dy * 2).round() * width + (at.dx * 2).round()) * 4);

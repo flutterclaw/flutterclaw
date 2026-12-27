@@ -99,8 +99,7 @@ final class PageMerger {
     final next = _reader.read(
       [if (place != null) ...shown.first.rows.take(place.$2), ...rows],
       isStart: place == null ? isStart : !shown.first.isCutOff,
-      others: _stretches.oldestFirst.take(from).toList(),
-      before: from == 0 ? null : _stretches[from - 1],
+      before: _stretches.oldestFirst.take(from).toList(),
     );
     _replace(from, shown, next, asOf: asOf);
   }
@@ -115,7 +114,7 @@ final class PageMerger {
     final next = _reader.read(
       [...rows, ...?shown.firstOrNull?.rows],
       isStart: isStart,
-      others: _stretches.oldestFirst.skip(1).toList(),
+      behind: _stretches.oldestFirst.skip(1).toList(),
     );
     // What was seen after the last rows is not in the older ones.
     _replace(0, shown, next, asOf: -1);

@@ -15,6 +15,7 @@ final class SenderDesk {
   SenderDesk(
     this._runtime, {
     required this.channel,
+    required this._name,
     required this._clock,
     required this._random,
     required this._onChanged,
@@ -39,6 +40,9 @@ final class SenderDesk {
 
   final ClawRuntime _runtime;
   final String channel;
+
+  /// What people call the messenger.
+  final String _name;
   final Clock _clock;
   final Random _random;
   final void Function() _onChanged;
@@ -100,9 +104,12 @@ final class SenderDesk {
     _save();
     return isGroup
         ? null
-        : 'Hello. I only answer people my owner knows, and I have asked about '
-              'you. Your code is ${stranger.code}. Once you are accepted, I '
-              'will tell you here.';
+        : _runtime.say(
+            'Hello. I only answer people my owner knows, and I have asked about '
+            'you. Your code is {code}. Once you are accepted, I '
+            'will tell you here.',
+            {'code': stranger.code},
+          );
   }
 
   /// Says that somebody waits. What they wrote is left for the app, where it is
@@ -114,8 +121,13 @@ final class SenderDesk {
       agentId: '',
       title: stranger.name ?? stranger.senderId,
       body: stranger.isGroup
-          ? 'The agent was mentioned in a new group on $channel.'
-          : 'Somebody new wrote to the agent on $channel.',
+          ? _runtime.say(
+              'The agent was mentioned in a new group on {messenger}.',
+              {'messenger': _name},
+            )
+          : _runtime.say('Somebody new wrote to the agent on {messenger}.', {
+              'messenger': _name,
+            }),
     ),
   );
 
@@ -176,8 +188,10 @@ final class SenderDesk {
           threadId: stranger.threadId,
         ),
         text: stranger.isGroup
-            ? 'I can answer in this group now. Mention me when you need me.'
-            : 'You can write to me now.',
+            ? _runtime.say(
+                'I can answer in this group now. Mention me when you need me.',
+              )
+            : _runtime.say('You can write to me now.'),
       ),
     );
   }

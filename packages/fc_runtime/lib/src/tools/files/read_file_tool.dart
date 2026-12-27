@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:path/path.dart' as p;
 
 import '../../api/tool.dart';
+import '../../attachments/attachment_place.dart';
 import '../../kernel/kernel.dart';
 import '../pipeline/result_shaper.dart';
 import '../pipeline/spill_store.dart';
@@ -17,9 +17,13 @@ import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'content_type.dart';
+import 'documents/document_problem.dart';
+import 'documents/document_text.dart';
+import 'text_decoding.dart';
 import 'workspace_files.dart';
 
-/// `read_file`: text with line numbers, directories, and images as pictures.
+/// `read_file`: text with line numbers, also that of Office documents,
+/// directories, and images as pictures.
 final class ReadFileTool extends Tool
     implements PagesItsResults, HasVariableTrust {
   ReadFileTool(this._kernel, this._states, this._shaper);
@@ -37,7 +41,8 @@ final class ReadFileTool extends Tool
   final ToolDescriptor descriptor = ToolDescriptor(
     name: 'read_file',
     description:
-        'Read a text file with line numbers, look at an image, or list a '
+        'Read a text file with line numbers, the text of an Office document '
+        '(docx, xlsx, pptx, odt, ods, epub, rtf), look at an image, or list a '
         'directory. Use this instead of cat, head, tail or ls. Lines are '
         "'NUMBER|TEXT'. Long files come in pages; go on with offset.",
     parameters: schema(
@@ -59,7 +64,9 @@ final class ReadFileTool extends Tool
 
   @override
   bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
-      SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '');
+      switch (arguments.str('path')?.trim() ?? '') {
+        final path => SpillStore.isUntrustedPath(path) || isInAttachments(path),
+      };
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>
@@ -78,7 +85,12 @@ final class ReadFileTool extends Tool
           'This saved result does not exist or was deleted after a day.',
         );
       }
-      return _page(path, bytes, arguments, context);
+      return _page(
+        path,
+        utf8.decode(bytes, allowMalformed: true),
+        arguments,
+        context,
+      );
     }
     final files = WorkspaceFiles(context);
     final resolved = files.resolve(path);
@@ -93,17 +105,40 @@ final class ReadFileTool extends Tool
     final bytes = files.read(resolved);
     final image = sniffImage(bytes);
     if (image != null) return _image(shown, bytes, image);
-    if (isPdf(bytes) || looksBinary(bytes)) {
+    if (isPdf(bytes)) {
+      throw ToolFailure('$shown is a PDF file. Open it with the tool `pdf`.');
+    }
+    final document = mayBeDocument(bytes)
+        ? await _documentAt(resolved, shown, context)
+        : null;
+    if (document != null) {
+      return _page(
+        shown,
+        document.text,
+        arguments,
+        context,
+        note: document.isCut
+            ? 'The document has more text than can be read here.'
+            : null,
+      );
+    }
+    final decoded = decodeText(bytes);
+    if (decoded == null) {
       throw ToolFailure(
         '$shown is not a text file (${formatBytes(bytes.length)}) and cannot '
         'be read.',
       );
     }
+    final isUtf8 = decoded.encoding == 'UTF-8';
     return _page(
       shown,
-      bytes,
+      decoded.text,
       arguments,
       context,
+      note: isUtf8
+          ? null
+          : 'This file is stored as ${decoded.encoding}, so it cannot be '
+                'edited with patch. Write a new one instead.',
       onShown: (first, last, count) => _states
           .of(context.sessionId)
           .files
@@ -117,19 +152,32 @@ final class ReadFileTool extends Tool
     );
   }
 
+  /// The text of an Office document; null for everything else.
+  Future<DocumentText?> _documentAt(
+    String resolved,
+    String shown,
+    ToolContext context,
+  ) async {
+    try {
+      return await readDocument(resolved, cancel: context.cancel);
+    } on DocumentProblem catch (problem) {
+      throw ToolFailure('$shown cannot be read. ${problem.message}');
+    }
+  }
+
   ToolResult _page(
     String path,
-    Uint8List bytes,
+    String text,
     JsonMap arguments,
     ToolContext context, {
+    String? note,
     void Function(int first, int last, int count)? onShown,
   }) {
-    if (bytes.isEmpty) {
+    if (text.trim().isEmpty) {
       onShown?.call(1, 0, 0);
       return ToolResult(text: '$path is empty.', summary: path);
     }
-    final decoded = utf8.decode(bytes, allowMalformed: true);
-    final lines = decoded.replaceAll('\r\n', '\n').split('\n');
+    final lines = text.replaceAll('\r\n', '\n').split('\n');
     if (lines.last.isEmpty) lines.removeLast();
     final count = lines.length;
     final limit = (arguments.integer('limit') ?? _maxLines).clamp(1, _maxLines);
@@ -162,9 +210,7 @@ final class ReadFileTool extends Tool
     } else if (first > 1) {
       out.write('\n[Lines $first to $last of $count.]');
     }
-    if (decoded.contains('\ufffd')) {
-      out.write('\n[Some bytes are not UTF-8 text and are shown as \ufffd.]');
-    }
+    if (note != null) out.write('\n[$note]');
     return ToolResult(
       text: out.toString().trimRight(),
       summary: first == 1 && last == count

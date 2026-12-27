@@ -6,6 +6,7 @@ import '../model/request.dart';
 import '../provider/known_providers.dart';
 import '../provider/profile.dart';
 import '../provider/provider.dart';
+import '../transport/media_rules.dart';
 import 'discovery_parser.dart';
 import 'estimates.dart';
 import 'kept_models.dart';
@@ -83,7 +84,7 @@ final class ModelRegistry implements ModelCatalog {
     final info =
         _listOf(config)?[ref.model] ??
         _described(kind, ref, isLocal: config?.isLocal ?? false);
-    return _withUserWindow(info, config);
+    return _fitted(info, config);
   }
 
   @override
@@ -98,7 +99,7 @@ final class ModelRegistry implements ModelCatalog {
         ];
     return [
       for (final model in models)
-        if (model.supportsTools) _withUserWindow(model, config),
+        if (model.supportsTools) _fitted(model, config),
     ];
   }
 
@@ -172,11 +173,19 @@ final class ModelRegistry implements ModelCatalog {
       .toLowerCase()
       .replaceAll(RegExp('[.:]'), '-');
 
-  ModelInfo _withUserWindow(ModelInfo model, ProviderConfig? config) {
-    final window = config?.contextWindow;
-    return window == null || window <= 0
-        ? model
-        : _as(model, model.ref, contextWindow: window);
+  /// [model] as it can be used through [config]: with the window the user chose,
+  /// and without files that its provider has no way to be sent.
+  ModelInfo _fitted(ModelInfo model, ProviderConfig? config) {
+    if (config == null) return model;
+    final window = config.contextWindow;
+    final rules = MediaRules.of(config.wire, profileOf(config));
+    return _as(
+      model,
+      model.ref,
+      contextWindow: window == null || window <= 0 ? null : window,
+      inputs: rules.narrow(model.inputs),
+      fileTypes: rules.types,
+    );
   }
 
   ModelInfo _as(
@@ -184,6 +193,8 @@ final class ModelRegistry implements ModelCatalog {
     ModelRef ref, {
     bool? isEstimate,
     int? contextWindow,
+    Set<String>? inputs,
+    Set<String>? fileTypes,
   }) => ModelInfo(
     ref: ref,
     name: model.name,
@@ -192,7 +203,8 @@ final class ModelRegistry implements ModelCatalog {
     efforts: model.efforts,
     supportsTools: model.supportsTools,
     supportsTemperature: model.supportsTemperature,
-    inputs: model.inputs,
+    inputs: inputs ?? model.inputs,
+    fileTypes: fileTypes ?? model.fileTypes,
     price: isEstimate ?? false ? null : model.price,
     isEstimate: isEstimate ?? model.isEstimate,
   );

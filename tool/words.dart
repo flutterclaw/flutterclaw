@@ -9,10 +9,16 @@
 /// same files, `lib/words/parts/<language>/<feature>.arb`, without descriptions.
 /// A text that is missing there is shown in English, and `--check` tells. The
 /// brace of a plural form or a case follows its name directly: `one{a day}`.
+///
+/// What the packages say is collected in `lib/words/phrases/en.json`, each
+/// sentence with a note for translators, which may be empty. A translation is
+/// `lib/words/phrases/<language>.json`, from the English sentence to its own.
 library;
 
 import 'dart:convert';
 import 'dart:io';
+
+import 'phrases.dart';
 
 const _parts = 'lib/words/parts';
 const _arb = 'lib/words/arb';
@@ -38,12 +44,20 @@ Future<void> main(List<String> arguments) async {
       if (only.isEmpty || only.contains(language))
         language: _translation(language, directory, english, problems, gaps),
   };
+  final sentences = updatePhrases(
+    isCheck: isCheck,
+    only: only,
+    problems: problems,
+    gaps: gaps,
+  );
   problems.forEach(stderr.writeln);
   if (isCheck) gaps.forEach(stderr.writeln);
   if (problems.isNotEmpty || isCheck && gaps.isNotEmpty) exit(1);
   final count = english.keys.where((key) => key[0] != '@').length;
   if (isCheck) {
-    stdout.writeln('$count texts, ${translations.length} translations');
+    stdout.writeln(
+      '$count texts, $sentences phrases, ${translations.length} translations',
+    );
     return;
   }
 
@@ -65,7 +79,7 @@ Future<void> main(List<String> arguments) async {
   } finally {
     guard.closeSync();
   }
-  stdout.writeln('$count texts');
+  stdout.writeln('$count texts, $sentences phrases');
 }
 
 /// The texts of the files in [directory], which all begin with their file's

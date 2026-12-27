@@ -13,6 +13,8 @@ export const packageRoot = `${lab}/prefix/lib/node_modules/openclaw`;
 export const work =
   process.env.CONFORMANCE_WORK ?? fs.mkdtempSync(path.join(os.tmpdir(), 'claw-conformance-'));
 export const daemonBundle = process.env.FLUTTERCLAW_BUNDLE ?? `${work}/build/bundle`;
+/** Where the phone listens: an address of a home network under `lan.py`. */
+export const address = process.env.CONFORMANCE_ADDRESS ?? '127.0.0.1';
 export const shots = `${work}/shots`;
 export const resultsFile = `${work}/results.jsonl`;
 export const requirePackage = createRequire(`${packageRoot}/package.json`);

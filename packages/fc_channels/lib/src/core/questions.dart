@@ -80,8 +80,10 @@ final class Questions {
     final shown = asked.shown = ShownQuestion();
     final target = asked.origin.target;
     final hasButtons = _outlets.traitsOf(target.channel).hasButtons;
-    final buttons = hasButtons ? asked.makeButtons() : const <ChannelButton>[];
-    shown.text = asked.textFor(hasButtons: buttons.isNotEmpty);
+    final buttons = hasButtons
+        ? asked.makeButtons(_runtime.say)
+        : const <ChannelButton>[];
+    shown.text = asked.textFor(_runtime.say, hasButtons: buttons.isNotEmpty);
     try {
       if (buttons.isNotEmpty) {
         try {
@@ -96,7 +98,7 @@ final class Questions {
         } on ChannelProblem catch (problem) {
           if (!_outlets.canSend(target.channel)) rethrow;
           _log.info('No buttons on ${target.channel}: ${problem.runtimeType}');
-          shown.text = asked.textFor(hasButtons: false);
+          shown.text = asked.textFor(_runtime.say, hasButtons: false);
         }
       }
       // The buttons stay valid: they may have arrived in spite of the problem.
@@ -148,7 +150,7 @@ final class Questions {
     switch (asked.shown!.buttons[event.value]) {
       case final ApprovalChoice choice:
         if (await _approve(asked, choice) == _Reply.onlyForApp) {
-          await _tell(asked.origin.target, onlyForApp);
+          await _tell(asked.origin.target, onlyForApp(_runtime.say));
         }
       case final String answer:
         await _answer(asked, answer);
@@ -172,7 +174,7 @@ final class Questions {
         (adapter, cancel) => adapter.closeQuestion(
           target,
           messageId,
-          'This question is over.',
+          _runtime.say('This question is over.'),
           cancel: cancel,
         ),
       );
@@ -240,24 +242,26 @@ final class Questions {
               !asked.isNewerThan(message),
         )
         .firstOrNull;
-    if (asked == null) return 'Nothing waits for your approval.';
+    if (asked == null) return _runtime.say('Nothing waits for your approval.');
     final prompt = asked.prompt as ApprovalPrompt;
     if (!prompt.choices.contains(choice)) {
-      return 'This can only be allowed once. Answer with /approve or /deny.';
+      return _runtime.say(
+        'This can only be allowed once. Answer with /approve or /deny.',
+      );
     }
     switch (await _approve(asked, choice)) {
       case _Reply.tooLate:
-        return 'It is too late for that.';
+        return _runtime.say('It is too late for that.');
       case _Reply.onlyForApp:
-        return onlyForApp;
+        return onlyForApp(_runtime.say);
       case _Reply.taken:
         break;
     }
     // Several can wait, so say which one it was.
     final action = label(prompt.action, 100);
     return choice == ApprovalChoice.deny
-        ? 'Not allowed: $action'
-        : 'Allowed: $action';
+        ? _runtime.say('Not allowed: {action}', {'action': action})
+        : _runtime.say('Allowed: {action}', {'action': action});
   }
 
   Future<_Reply> _approve(AskedPrompt asked, ApprovalChoice choice) async {
@@ -308,13 +312,13 @@ final class Questions {
     final shown = asked?.shown;
     if (asked == null || shown == null) return;
     final outcome = switch (event.prompt) {
-      ApprovalPrompt() => approvalOutcome(event),
+      ApprovalPrompt() => approvalOutcome(event, _runtime.say),
       ClarifyPrompt() => switch (event.by) {
         PromptSettledBy.answer =>
-          asked.answers[asked.question!.id] ?? 'Answered.',
-        PromptSettledBy.timeout => 'Nobody answered in time.',
+          asked.answers[asked.question!.id] ?? _runtime.say('Answered.'),
+        PromptSettledBy.timeout => _runtime.say('Nobody answered in time.'),
         PromptSettledBy.stop ||
-        PromptSettledBy.policy => 'Not needed any more.',
+        PromptSettledBy.policy => _runtime.say('Not needed any more.'),
       },
     };
     _finish(asked.origin.target, shown, outcome);
@@ -322,7 +326,12 @@ final class Questions {
     // an answer must know that it is over.
     if (shown.isText &&
         !(asked.isAnsweredHere && event.by == PromptSettledBy.answer)) {
-      unawaited(_tell(asked.origin.target, 'The question is over. $outcome'));
+      unawaited(
+        _tell(
+          asked.origin.target,
+          '${_runtime.say('The question is over.')}\n$outcome',
+        ),
+      );
     }
   }
 

@@ -157,10 +157,14 @@ final class MethodTable {
   /// The entry for a request, or the error of the reference when [role] or
   /// [scopes] do not allow it. Scopes are checked before the method is looked
   /// up, as there.
+  ///
+  /// The command line client may come with a key but without its identity, which
+  /// gives it no scopes. [isUnknownDevice] then says how to get some.
   MethodEntry authorize(
     String name, {
     required bool isNode,
     required ScopeSet scopes,
+    bool isUnknownDevice = false,
   }) {
     final entry = _entries[name];
     if (isNode) {
@@ -179,10 +183,14 @@ final class MethodTable {
         Scope.sessionsRead => Scope.read,
         Scope.sessionsWrite => Scope.write,
         _ => scope,
-      });
+      }, hint: isUnknownDevice ? _pairFirst : null);
     }
     return entry ?? (throw OpenClawError.unknownMethod(name));
   }
+
+  static const String _pairFirst =
+      'this computer is not known yet: run openclaw tui once, choose Allow on '
+      'the phone, and try again';
 
   void _put(MethodEntry entry) {
     if (_entries.containsKey(entry.name)) {

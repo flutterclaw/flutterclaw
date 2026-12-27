@@ -300,7 +300,7 @@ void main() {
     test('says whose account it is, if the provider told it', () async {
       final login = await f.models.startLogin('fake');
       await f.models.finishLogin(login.id);
-      await f.models.save(
+      await CredentialVault(f.kernel).save(
         const Credential(
           id: 'plan',
           providerId: 'fake',
@@ -309,9 +309,8 @@ void main() {
           secret: 'another-token',
           label: 'someone@example.com',
         ),
+        place: KeyPlace.only,
       );
-      final key = (await CredentialVault(f.kernel).read('fake')).first;
-      await CredentialVault(f.kernel).remove('fake', key.id);
       final view = f.models.providers.first;
       expect(view.signedInAs, 'someone@example.com');
       expect(view.isSignedIn, isTrue);

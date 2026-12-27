@@ -7,6 +7,7 @@ import 'model_step.dart';
 import 'tool_round.dart';
 import 'turn.dart';
 import 'turn_end.dart';
+import 'turn_files.dart';
 
 final Logger _log = Logger('fc.engine.turn');
 
@@ -48,6 +49,7 @@ final class TurnRunner {
 
   Future<StepFinal> _loop(List<ToolCallPart> openCalls) async {
     final turn = _turn;
+    await readFiles(turn);
     if (openCalls.isNotEmpty) await _tools.run(openCalls);
     while (true) {
       turn.cancel.throwIfCancelled();

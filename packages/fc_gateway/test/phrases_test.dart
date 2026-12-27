@@ -12,7 +12,6 @@ import 'package:fc_gateway/src/openclaw/methods/catalog_config_view.dart';
 import 'package:fc_gateway/src/openclaw/methods/catalog_tools.dart';
 import 'package:fc_gateway/src/openclaw/node/tool.dart';
 import 'package:fc_runtime/fc_runtime.dart';
-import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import 'support/hermes_lab.dart';
@@ -57,7 +56,7 @@ void main() {
       landingPage(say: say, deviceName: 'Τηλέφωνο', text: say('Connect it.')),
     ];
     for (final page in pages) {
-      final html = page.body as String;
+      final html = utf8.decode(page.body);
       final read = html
           .replaceAll(RegExp(r'<(style|script)\b.*?</\1>', dotAll: true), ' ')
           .replaceAll(RegExp('<[^>]*>'), ' ')
@@ -114,7 +113,11 @@ void main() {
 
   test('settings', () {
     expectSaid(configSchemaView(say));
-    expectSaid(configViewSchema(configSchemaIn(say), say));
+    expectSaid(
+      configViewSchema(configSchemaIn(say), say),
+      // The title of the whole file.
+      values: ['FlutterClaw'],
+    );
     for (final values in <JsonMap>[
       {'command': 'npx'},
       {'colour': 'x'},
@@ -134,11 +137,10 @@ void main() {
     }
   });
 
-  test('what a phone says that has no model, tools or Linux', () async {
+  test('what a phone says that has no Linux', () async {
     final lab = await Lab.open();
     lab.phone.host.phrases = say;
     final runtime = lab.phone.runtime;
-    expectSaid(configIssues(runtime));
     expectSaid(terminalBackends(runtime.host));
     final groups =
         effectiveTools(

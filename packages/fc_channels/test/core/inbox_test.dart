@@ -173,7 +173,7 @@ void main() {
       );
       await bench.channel.receive('Hi', id: 'e1');
       await bench.sent(1);
-      expect(bench.texts, ['Sorry, I cannot read this message.']);
+      expect(bench.texts, ['I cannot read this message.']);
       prompts.problem = null;
       await bench.channel.receive('Hi', id: 'e1');
       await bench.channel.receive('Hello', id: 'e2');

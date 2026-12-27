@@ -8,6 +8,7 @@ import 'bedrock.dart';
 import 'cache_plan.dart';
 import 'claude_models.dart';
 import 'media.dart';
+import 'media_rules.dart';
 import 'route_call.dart';
 import 'tool_names.dart';
 import 'turns.dart';
@@ -26,8 +27,7 @@ final class BedrockEncoder {
         model: call.model,
         text: _text,
         media: _media,
-        accepts: (part) =>
-            commonImageTypes.contains(part.mimeType) || part.isPdf,
+        rules: MediaRules.of(call.provider.wire, call.profile),
       );
 
   final RouteCall call;

@@ -57,7 +57,7 @@ const List<Setting> settings = [
 String describedSetting(String key, Phrases say) => switch (key) {
   'model' => say('Default model'),
   'model_context_length' => say(
-    'How many tokens the model can read at once. 0 for what it says itself',
+    'How many tokens the model can read at once. 0 means what its provider says',
   ),
   'fallback_providers' => say('Models tried when the default model fails'),
   'agent.max_turns' => say('Steps an agent may take for one answer'),

@@ -9,6 +9,7 @@ import 'cache_plan.dart';
 import 'claude_models.dart';
 import 'effort.dart';
 import 'media.dart';
+import 'media_rules.dart';
 import 'openai_chat.dart';
 import 'route_call.dart';
 import 'tool_names.dart';
@@ -23,11 +24,8 @@ final class OpenAiChatEncoder {
       _content = ContentEncoder(
         model: call.model,
         text: _text,
-        media: _media,
-        accepts: (part) =>
-            commonImageTypes.contains(part.mimeType) ||
-            part.isAudio ||
-            part.isPdf && call.profile.takesFiles,
+        media: (part, base64) => _media(call.profile, part, base64),
+        rules: MediaRules.of(call.provider.wire, call.profile),
       ),
       _plan = _cachePlan(call);
 
@@ -282,7 +280,7 @@ CachePlan _cachePlan(RouteCall call) {
 
 JsonMap _text(String text) => {'type': 'text', 'text': text};
 
-JsonMap _media(MediaPart part, String base64) {
+JsonMap _media(ProviderProfile profile, MediaPart part, String base64) {
   if (part.isImage) {
     return {
       'type': 'image_url',
@@ -292,7 +290,20 @@ JsonMap _media(MediaPart part, String base64) {
   if (part.isAudio) {
     return {
       'type': 'input_audio',
-      'input_audio': {'data': base64, 'format': audioFormat(part.mimeType)},
+      'input_audio': switch (profile.audioStyle) {
+        AudioStyle.format => {
+          'data': base64,
+          'format': audioFormat(part.mimeType),
+        },
+        AudioStyle.plain => base64,
+      },
+    };
+  }
+  if (profile.documents == DocumentStyle.url) {
+    return {
+      'type': 'document_url',
+      'document_url': dataUrl(part, base64),
+      'document_name': ?part.name,
     };
   }
   return {

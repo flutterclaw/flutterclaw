@@ -29,6 +29,7 @@ final class ManagedChannel implements SupervisorListener {
       strangers = SenderDesk(
         _env.runtime,
         channel: kind.id,
+        name: kind.name,
         clock: _env.clock,
         random: _env.random,
         onChanged: _env.onChanged,
@@ -215,6 +216,7 @@ final class ManagedChannel implements SupervisorListener {
         secrets: secrets,
         http: _env.http,
         clock: _env.clock,
+        phrases: () => _env.runtime.say,
         random: _env.random,
       );
 

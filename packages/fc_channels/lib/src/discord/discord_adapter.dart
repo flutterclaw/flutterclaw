@@ -27,7 +27,12 @@ final class DiscordAdapter implements ChannelAdapter {
     final api = DiscordApi(setup, baseUrl: apiUrl);
     final replies = DiscordReplies(setup.clock);
     final directory = DiscordDirectory(api);
-    final writes = DiscordWrites(api, replies, DiscordNonces(setup.clock));
+    final writes = DiscordWrites(
+      api,
+      replies,
+      DiscordNonces(setup.clock),
+      setup.phrases,
+    );
     return DiscordAdapter._(
       DiscordContext(
         setup: setup,
@@ -41,7 +46,7 @@ final class DiscordAdapter implements ChannelAdapter {
         budget: DiscordIdentifyBudget(setup.clock),
         stepTimeout: stepTimeout,
       ),
-      DiscordSender(writes),
+      DiscordSender(writes, setup.phrases),
       DiscordLive(api, writes),
       identifySpacing,
     );

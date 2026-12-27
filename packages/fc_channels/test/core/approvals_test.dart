@@ -19,7 +19,11 @@ void main() {
       expect(question.target.chatId, 'me');
       expect(
         [for (final button in question.buttons) button.label],
-        ['Allow once', if (question.buttons.length == 3) 'Always', 'Deny'],
+        [
+          'Allow once',
+          if (question.buttons.length == 3) 'Always',
+          "Don't allow",
+        ],
       );
       await bench.channel.press('Allow once', from: 'me');
       await bench.sent(1);
@@ -156,7 +160,7 @@ void main() {
       bench.phone.model.calls('flash');
       await bench.channel.receive('Light!', from: 'me');
       await bench.sent(1);
-      await bench.channel.press('Deny', from: 'me');
+      await bench.channel.press("Don't allow", from: 'me');
       final settled = await bench.phone.next<PromptSettled>();
       expect(settled.choice, ApprovalChoice.deny);
       expect(bench.channel.questions.single.closedWith, isNull);

@@ -59,8 +59,12 @@ final class SignalChannel implements ChannelKind {
   }
 
   @override
-  SignalAdapter open(ChannelSetup setup) =>
-      SignalAdapter(api: _api(setup), http: setup.http, clock: setup.clock);
+  SignalAdapter open(ChannelSetup setup) => SignalAdapter(
+    api: _api(setup),
+    http: setup.http,
+    clock: setup.clock,
+    phrases: setup.phrases,
+  );
 
   SignalApi _api(ChannelSetup setup) {
     final url = setup.field('url');

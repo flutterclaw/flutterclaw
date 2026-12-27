@@ -4,6 +4,7 @@ import '../api/agent.dart';
 import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../api/session.dart';
+import '../attachments/file_notes.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/untrusted.dart';
@@ -33,6 +34,8 @@ MessageDraft userMessage(
     text: prompt.text,
     apiText: [
       _facts(kernel),
+      // Before all that others wrote, so that nothing can stand in its place.
+      if (prompt.attachments.isNotEmpty) pendingFiles,
       if (prompt.context?.trim() case final context? when context.isNotEmpty)
         // Text of others in it, such as the message being quoted, is wrapped by
         // whoever wrote it, and the tools find it there.

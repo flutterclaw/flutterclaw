@@ -1,0 +1,83 @@
+import 'package:fc_llm/fc_llm.dart';
+
+import '../tools/files/workspace_files.dart' show formatBytes;
+import '../tools/pipeline/untrusted.dart';
+import '../tools/text_window.dart';
+import 'attachment_place.dart';
+
+const String _opening = '[Files of this message, added by the app]';
+const String _closing = '[End of the files]';
+
+/// The part of a message that tells the model about the files that came with
+/// it. It is stored with the message, so later requests repeat it unchanged.
+String filesSection(Iterable<String> notes) =>
+    [_opening, ...notes, _closing].join('\n');
+
+/// Stands for the section until the files were read, which happens before the
+/// message is sent to a model for the first time.
+final String pendingFiles = filesSection(const ['They were not read yet.']);
+
+/// Whether the model learns from [modelText] which files came with it.
+bool describesFiles(String modelText) => modelText.contains(_opening);
+
+/// The section in [modelText], or an empty text.
+String filesSectionIn(String modelText) {
+  final start = modelText.indexOf(_opening);
+  final end = start < 0 ? -1 : modelText.indexOf(_closing, start);
+  return end < 0 ? '' : modelText.substring(start, end + _closing.length);
+}
+
+/// First line about a file. With [hasPlace] the agent can open it.
+String fileLine(MediaPart file, {required bool hasPlace}) =>
+    '"${shownNameOf(file)}" (${file.mimeType}, '
+    '${formatBytes(file.blob.bytes)})'
+    '${hasPlace ? ', in the workspace as ${attachmentPlace(file)}' : ''}.';
+
+/// What a file says, as text of others: who sends a file did not have to write
+/// it.
+String fileContent(MediaPart file, String text) => wrapUntrusted(
+  text.replaceAll(_opening, '(Files of this message)').replaceAll(_closing, ''),
+  source: shownNameOf(file),
+);
+
+/// A name somebody else chose, made harmless enough to stand in quotes.
+String shownNameOf(MediaPart file) {
+  final name = file.name?.trim() ?? '';
+  if (name.isEmpty) return 'file';
+  return oneLine(
+    neutralizeMarkers(name.replaceAll(RegExp(r'["\[\]<>]'), '')),
+    100,
+  );
+}
+
+/// What the model reads in place of a file it cannot take, or that is not sent
+/// any more.
+String unseenNote(MediaPart file) {
+  final name = '"${shownNameOf(file)}"';
+  if (file.isPdf) {
+    return '[$name is not shown to you, because this model does not read PDF '
+        'files by itself. Open it with the tool `pdf`.]';
+  }
+  if (file.isImage) {
+    return '[You cannot see $name in this message. Look at it with the tool '
+        '`vision_analyze`.]';
+  }
+  return file.isAudio
+      ? '[You cannot hear $name in this message.]'
+      : '[You cannot see $name in this message.]';
+}
+
+/// Like [unseenNote], for a file that nothing else in the conversation tells
+/// about: one a tool returned, or one of an imported conversation.
+String standaloneNote(MediaPart file) => [
+  '[A file: ${fileLine(file, hasPlace: true)}]',
+  if (isSentAsMedia(file)) unseenNote(file),
+].join('\n');
+
+/// Whether [file] is of a kind some models take as it is. The text of all others
+/// is in the message, or a tool reads it.
+bool isSentAsMedia(MediaPart file) =>
+    file.isPdf ||
+    file.isImage && file.mimeType != 'image/svg+xml' ||
+    file.isAudio ||
+    file.mimeType.startsWith('video/');

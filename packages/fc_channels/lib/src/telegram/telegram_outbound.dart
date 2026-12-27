@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../adapter/service_client.dart';
 import '../shared/later_part.dart';
 import '../shared/rich_text.dart';
+import '../shared/send_trouble.dart';
 import 'telegram_api.dart';
 import 'telegram_entities.dart';
 import 'telegram_media.dart';
@@ -13,9 +14,10 @@ const _maxCaption = 1024;
 
 /// Sends answers, one message after the other.
 final class TelegramOutbound {
-  TelegramOutbound({required this._requests});
+  TelegramOutbound({required this._requests, this._phrases = inEnglish});
 
   final TelegramRequests _requests;
+  final PhrasesNow _phrases;
 
   Future<SendOutcome> send(
     OutgoingMessage message, {
@@ -29,7 +31,7 @@ final class TelegramOutbound {
         mimeType: part.mimeType,
         name: part.name,
       );
-      if (upload == null) return SendRefused(reason!);
+      if (upload == null) return SendRefused(reason!.words(_phrases()));
       uploads.add(upload);
     }
     final parts = _requests.split(message.text);
@@ -44,10 +46,10 @@ final class TelegramOutbound {
         ? parts.single
         : null;
     if (parts.isEmpty && uploads.isEmpty) {
-      return const SendRefused('There is nothing to send');
+      return SendRefused(SendTrouble.empty.words(_phrases()));
     }
 
-    final delivery = _Delivery(message, cancel);
+    final delivery = _Delivery(message, cancel, _phrases);
     for (var i = 0; caption == null && i < parts.length; i++) {
       final failed = i == 0 && edited != null
           ? await _finishPreview(delivery, edited, parts[i])
@@ -204,10 +206,11 @@ final class TelegramOutbound {
 
 /// One [TelegramOutbound.send] in progress.
 final class _Delivery {
-  _Delivery(this.message, this.cancel);
+  _Delivery(this.message, this.cancel, this._phrases);
 
   final OutgoingMessage message;
   final CancelToken cancel;
+  final PhrasesNow _phrases;
   final List<String> sent = [];
 
   DeliveryTarget get target => message.target;
@@ -233,16 +236,14 @@ final class _Delivery {
       () => _attempt(request, lost),
       cancel: cancel,
     );
-    return failure == null
-        ? null
-        : const SendUncertain('Only part of the message was sent');
+    return failure == null ? null : SendUncertain(_why(SendTrouble.onlyPart));
   }
 
   Future<SendOutcome?> _attempt(
     Future<TelegramReply?> Function() request,
     SendOutcome Function(String reason) lost,
   ) async {
-    if (cancel.isCancelled) return const SendDeferred('Sending was cancelled');
+    if (cancel.isCancelled) return SendDeferred(_why(SendTrouble.interrupted));
     try {
       switch (await request()) {
         case null:
@@ -255,27 +256,30 @@ final class _Delivery {
       }
     } on ServiceUnreachable catch (error) {
       return error.mayHaveArrived
-          ? lost(error.reason)
-          : SendDeferred(error.reason);
+          ? lost(_why(SendTrouble.unconfirmed))
+          : SendDeferred(_why(SendTrouble.unreachable));
     } on CancelledException {
-      return lost('Sending was cancelled');
+      return lost(_why(SendTrouble.interrupted));
     }
   }
 
-  static SendOutcome _outcome(
+  String _why(SendTrouble trouble, [String details = '']) =>
+      trouble.words(_phrases(), details: details);
+
+  SendOutcome _outcome(
     TelegramError error,
     SendOutcome Function(String reason) lost,
   ) {
     final why = error.description;
     return switch (error.status) {
       _ when error.status == 429 || error.retryAfter != null => SendDeferred(
-        'Telegram asks to wait',
+        _why(SendTrouble.mustWait),
         retryAfter: error.retryAfter,
       ),
-      401 || 404 => const SendDeferred('Telegram rejected the bot token'),
-      409 => SendDeferred(why),
-      >= 500 => lost(why),
-      _ => SendRefused(why),
+      401 || 404 => SendDeferred(_why(SendTrouble.signInRefused)),
+      409 => SendDeferred(_why(SendTrouble.refused, why)),
+      >= 500 => lost(_why(SendTrouble.unconfirmed, why)),
+      _ => SendRefused(_why(SendTrouble.refused, why)),
     };
   }
 }

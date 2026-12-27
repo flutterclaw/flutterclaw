@@ -8,6 +8,7 @@ import 'assistant_draft.dart';
 import 'effort.dart';
 import 'gemini.dart';
 import 'media.dart';
+import 'media_rules.dart';
 import 'route_call.dart';
 import 'tool_names.dart';
 import 'turns.dart';
@@ -21,7 +22,7 @@ final class GeminiEncoder {
         model: call.model,
         text: _text,
         media: _media,
-        accepts: (_) => true,
+        rules: MediaRules.of(call.provider.wire, call.profile),
       );
 
   final RouteCall call;
@@ -198,5 +199,11 @@ final class GeminiEncoder {
 JsonMap _text(String text) => {'text': text};
 
 JsonMap _media(MediaPart part, String base64) => {
-  'inlineData': {'mimeType': part.mimeType, 'data': base64},
+  'inlineData': {'mimeType': _typeOf(part), 'data': base64},
+};
+
+/// Gemini has its own name for the format of voice notes on Apple devices.
+String _typeOf(MediaPart part) => switch (part.mimeType) {
+  'audio/mp4' || 'audio/x-m4a' => 'audio/m4a',
+  final other => other,
 };

@@ -34,9 +34,11 @@ final class OpenClawError implements Exception {
   const OpenClawError.unknownMethod(String method)
     : this.invalid('unknown method: $method');
 
-  OpenClawError.missingScope(String scope, {List<String>? anyOf})
+  /// [hint] says what to do about it. Clients that read the scope out of the
+  /// message stop at the space.
+  OpenClawError.missingScope(String scope, {List<String>? anyOf, String? hint})
     : this.forbidden(
-        'missing scope: $scope',
+        'missing scope: $scope${hint == null ? '' : ' ($hint)'}',
         details: {
           'code': 'MISSING_SCOPE',
           'missingScope': scope,

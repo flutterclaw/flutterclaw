@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/src/core/question_texts.dart';
 import 'package:fc_channels/testing.dart';
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -55,11 +56,14 @@ void main() {
     await bench.channel.press('Allow once', from: 'me');
 
     await bench.until(() => bench.channel.questions.length == 2);
-    expect(labels(bench), ['Deny']);
-    expect(bench.channel.questions.last.text, endsWith(onlyForApp));
+    expect(labels(bench), ["Don't allow"]);
+    expect(
+      bench.channel.questions.last.text,
+      endsWith(onlyForApp(const Phrases())),
+    );
     await bench.channel.receive('/approve', from: 'me');
     await bench.sent(1);
-    expect(bench.texts, [onlyForApp]);
+    expect(bench.texts, [onlyForApp(const Phrases())]);
     expect(bench.phone.host.tools.calls, hasLength(1));
 
     await allowInApp(bench);
@@ -84,7 +88,7 @@ void main() {
     String? question() =>
         bench.texts.where((text) => text.contains('flash')).firstOrNull;
     await bench.until(() => question() != null);
-    expect(question(), contains(onlyForApp));
+    expect(question(), contains(onlyForApp(const Phrases())));
     expect(question(), isNot(contains('/approve')));
     await bench.channel.receive('/deny', from: 'me');
     await bench.until(() => bench.texts.contains('Then not.'));
@@ -120,7 +124,7 @@ void main() {
 
     await bench.channel.press('Allow once', from: 'me');
     await bench.sent(1);
-    expect(bench.texts, [onlyForApp]);
+    expect(bench.texts, [onlyForApp(const Phrases())]);
     expect(runtime.interactions.open(), hasLength(1));
     await allowInApp(bench);
     await bench.until(() => bench.phone.host.tools.calls.length == 2);

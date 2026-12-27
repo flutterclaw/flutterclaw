@@ -320,6 +320,36 @@ final class LocalFleet implements Fleet {
     await farewell;
   }
 
+  /// This phone gets agents that are all new. Forgets everything about those it
+  /// had: chats, drafts and messages that were not sent.
+  Future<void> forgetPhone() async {
+    final old = _members.remove(phoneMachineId);
+    if (old == null) return;
+    _keeper.remove(phoneMachineId);
+    _publish();
+    await old.close();
+    if (_isClosed) return;
+    _outbox
+      ..forgetMachine(phoneMachineId)
+      ..meet(phoneMachineId);
+    _memory
+      ..forgetMachine(phoneMachineId)
+      ..meet(phoneMachineId);
+    final record = MachineRecord(
+      id: phoneMachineId,
+      kind: MachineKind.phone,
+      address: '',
+      addedAt: _clock.now(),
+    );
+    _book.delete(phoneMachineId);
+    // This phone comes first.
+    final others = {..._members};
+    _members.clear();
+    _join(_make(record));
+    _members.addAll(others);
+    _publish();
+  }
+
   /// Ends what [member] does, on the machine as well if it can be reached.
   Future<void> _part(Member member) async {
     await member.signOut();

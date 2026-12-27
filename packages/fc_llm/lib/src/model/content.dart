@@ -34,6 +34,10 @@ final class MediaPart extends ContentPart {
   bool get isImage => mimeType.startsWith('image/');
   bool get isAudio => mimeType.startsWith('audio/');
   bool get isPdf => mimeType == 'application/pdf';
+
+  /// The name `ModelInfo.inputs` has for files like this one: `image`, `audio`,
+  /// `video`, `pdf`, or something no model takes.
+  String get kind => isPdf ? 'pdf' : mimeType.split('/').first;
 }
 
 /// The model asks to run a tool.

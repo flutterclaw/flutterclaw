@@ -29,7 +29,6 @@ JsonMap sessionRow(SessionRecord session, PathScrubber scrub) => {
   'parent_session_id': session.parentId,
   'last_active': unixSeconds(session.lastActivityAt),
   'preview': scrub.text(session.preview),
-  '_lineage_root_id': ?session.rootId,
   'pinned': session.isPinned,
   'archived': session.isArchived,
   'hidden': session.isHidden,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fc_llm/fc_llm.dart';
 
+import '../attachments/file_notes.dart';
 import '../store/message_store.dart';
 import 'texts.dart';
 
@@ -18,8 +19,13 @@ int estimateTokens(String text) {
 }
 
 /// What a provider charges for a picture or a document of ordinary size. The
-/// number of bytes says nothing about it.
-int _mediaTokens(MediaPart part) => part.isPdf ? 6000 : 1500;
+/// number of bytes says nothing about it. The text of other files is part of the
+/// message.
+int _mediaTokens(MediaPart part) => part.isPdf
+    ? 6000
+    : isSentAsMedia(part)
+    ? 1500
+    : 0;
 
 /// Tokens a stored message adds to a request.
 int estimateRow(HistoryRow row) {

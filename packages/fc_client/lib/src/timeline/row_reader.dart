@@ -29,20 +29,21 @@ final class RowReader {
   final KeyBook _keys;
   final FileMaker _file;
 
-  /// Reads [rows], from old to new. [isStart] says that nothing is before them,
-  /// and [others] are the stretches that are not made of them, of which [before]
-  /// is the last one before them.
+  /// Reads [rows], from old to new. [isStart] says that nothing is before them.
+  /// The stretches [before] and [behind] them are not made of them.
   List<Stretch> read(
     List<HermesMessage> rows, {
     bool isStart = true,
-    List<Stretch> others = const [],
-    Stretch? before,
+    List<Stretch> before = const [],
+    List<Stretch> behind = const [],
   }) {
     final groups = groupsOf(rows, isStart: isStart);
-    final names = _namesOf(groups, {for (final other in others) other.key});
-    final turns = _turnsOf(groups, names, others, before);
+    final names = _namesOf(groups, {
+      for (final other in before.followedBy(behind)) other.key,
+    });
+    final turns = _turnsOf(groups, names, before, behind);
     final result = <Stretch>[];
-    var last = before;
+    var last = before.lastOrNull;
     for (final (index, group) in groups.indexed) {
       final isNote = _isNote(group);
       final stretch = _stretch(
@@ -101,27 +102,35 @@ final class RowReader {
   List<String> _turnsOf(
     List<RowGroup> groups,
     List<String> keys,
-    List<Stretch> others,
-    Stretch? before,
+    List<Stretch> before,
+    List<Stretch> behind,
   ) {
+    if (groups.isEmpty) return const [];
     final starts = <int>[];
     for (final (index, group) in groups.indexed) {
       starts.add(_isNote(group) && index > 0 ? starts.last : index);
     }
     final names = <int, String>{};
-    if (groups.isNotEmpty && _isNote(groups.first) && before != null) {
-      names[0] = before.turn;
+    void claim(int start, String name) {
+      if (!names.containsValue(name)) names.putIfAbsent(start, () => name);
     }
-    // More than one row was the reply of a turn while that went on. The last one
-    // was seen as that for longer.
+
+    if (behind.isNotEmpty && behind.first.isNote) {
+      claim(starts.last, behind.first.turn);
+    }
+    // More than one row was the reply of a turn while that went on. When they
+    // turn out to be of two turns, the last one was that for longer.
     for (final (index, group) in groups.indexed.toList().reversed) {
       for (final row in group.rows.reversed) {
         final known = _keys.replyOf(row.rowId);
-        if (known == null || names.containsValue(known)) continue;
-        names.putIfAbsent(starts[index], () => known);
+        if (known != null) claim(starts[index], known);
       }
     }
-    final taken = {for (final other in others) other.turn, ...names.values};
+    if (_isNote(groups.first) && before.isNotEmpty) claim(0, before.last.turn);
+    final taken = {
+      for (final other in before.followedBy(behind)) other.turn,
+      ...names.values,
+    };
     for (final start in {...starts}) {
       if (names.containsKey(start)) continue;
       final own = _keys.turnOf(keys[start]) ?? keys[start];

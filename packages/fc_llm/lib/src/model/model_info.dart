@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import 'content.dart';
 import 'request.dart';
 
 /// Prices in US dollars per million tokens. Estimates, never invoices.
@@ -32,6 +33,7 @@ final class ModelInfo {
     this.inputs = const {'text'},
     this.price,
     this.isEstimate = false,
+    this.fileTypes,
   });
 
   final ModelRef ref;
@@ -54,6 +56,18 @@ final class ModelInfo {
 
   /// True when the model is not in the catalog and the values are guesses.
   final bool isEstimate;
+
+  /// MIME types that reach the model, with `video/*` for all of a kind. Null when
+  /// nothing is known about its provider.
+  final Set<String>? fileTypes;
+
+  /// Whether the model can be sent [file] as it is.
+  bool reads(MediaPart file) =>
+      file.kind != 'text' &&
+      inputs.contains(file.kind) &&
+      (fileTypes == null ||
+          fileTypes!.contains(file.mimeType) ||
+          fileTypes!.contains('${file.kind}/*'));
 
   bool get supportsImages => inputs.contains('image');
 }

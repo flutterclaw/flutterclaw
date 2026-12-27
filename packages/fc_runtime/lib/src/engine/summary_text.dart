@@ -4,6 +4,8 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
 import '../api/session.dart';
+import '../attachments/attachment_place.dart';
+import '../attachments/file_notes.dart';
 import '../store/message_store.dart';
 import 'compaction_plan.dart';
 import 'texts.dart';
@@ -95,8 +97,11 @@ String transcriptOf(List<HistoryRow> rows, {required int maxChars}) {
 
 String _textOf(HistoryRow row) => [
   row.message.text,
-  for (final part in row.message.media)
-    '(attached: ${part.name ?? part.mimeType})',
+  if (filesSectionIn(row.modelText) case final files when files.isNotEmpty)
+    files
+  else
+    for (final part in row.message.media)
+      '(attached: ${part.name ?? part.mimeType}, ${attachmentPlace(part)})',
 ].where((text) => text.isNotEmpty).join(' ');
 
 /// Whether [answer] is a summary, not a refusal or a chat reply.
