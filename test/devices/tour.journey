@@ -14,7 +14,8 @@ open
 tap Trip to Lisbon
 see 9:30 on Sunday
 shot chat
-burst chat-to-list back
+back
+see Dentist on Friday
 
 chapter table
 open
@@ -61,7 +62,7 @@ chapter composer
 open
 tap Trip to Lisbon
 see 9:30 on Sunday
-tap Message
+tap Ask Molty anything
 write What about a day at the beach instead? Ben has not decided yet, and the children would love it.
 shot composer-keyboard
 tap Send
@@ -80,19 +81,21 @@ chapter model
 open
 tap Trip to Lisbon
 see 9:30 on Sunday
+tap Ask Molty anything
 tap Model and thinking
 see Medium
 shot chat-model
 
 chapter new chat
 open
-tap New chat
+tap Ask Molty anything
+see Plan my day
 shot chat-new
 
 chapter inbox
 open
 tap Inbox
-see Needs you
+see Ben wants to write
 shot inbox
 
 chapter routines
@@ -100,7 +103,7 @@ open
 tap Routines
 see New routine
 shot routines
-tap Morning briefing
+tap Weekdays at 7:30
 see Next runs
 shot routine
 

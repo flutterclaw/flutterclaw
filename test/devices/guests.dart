@@ -110,27 +110,43 @@ final class OpenClawGuest {
   OpenClawConnection? _connection;
   OpenClawOperator? _operator;
 
-  /// Connects with the setup code that the phone shows.
+  /// Connects with the setup code that the phone shows. Like the apps of
+  /// OpenClaw, it joins as a device first and gets its access to the chats with
+  /// that.
   Future<String> connect(String code) async {
     final secrets = MemorySecretStore();
-    final connection = _connection = OpenClawConnection(
-      target: GatewayTarget(
-        id: 'phone',
-        // The addresses in the code are those of the network of a simulator.
-        addresses: [openclaw.GatewayAddress.parse('ws://127.0.0.1:18789')],
-      ),
-      identity: await DeviceIdentity.load(secrets),
-      client: ClientIdentity.android(
-        appVersion: '2026.12.21',
-        deviceName: 'Kitchen tablet',
-      ),
-      profile: const OperatorProfile(),
-      tokens: DeviceTokenStore(secrets),
-      credential: BootstrapToken(SetupCode.parse(code).bootstrapToken),
+    final identity = await DeviceIdentity.load(secrets);
+    Future<OpenClawConnection> join(
+      ConnectProfile profile, [
+      GatewayCredential? credential,
+    ]) async {
+      final connection = OpenClawConnection(
+        target: GatewayTarget(
+          id: 'phone',
+          // The addresses in the code are those of the network of a simulator.
+          addresses: [openclaw.GatewayAddress.parse('ws://127.0.0.1:18789')],
+        ),
+        identity: identity,
+        client: ClientIdentity.android(
+          appVersion: '2026.12.21',
+          deviceName: 'Kitchen tablet',
+        ),
+        profile: profile,
+        tokens: DeviceTokenStore(secrets),
+        credential: credential,
+      );
+      if (profile is OperatorProfile) _operator = OpenClawOperator(connection);
+      connection.start();
+      await connection.whenReady().timeout(_patience);
+      return connection;
+    }
+
+    final device = await join(
+      const NodeProfile(caps: [], commands: []),
+      BootstrapToken(SetupCode.parse(code).bootstrapToken),
     );
-    _operator = OpenClawOperator(connection);
-    connection.start();
-    await connection.whenReady().timeout(_patience);
+    await device.close();
+    _connection = await join(const OperatorProfile());
     return 'connected';
   }
 
@@ -146,6 +162,7 @@ final class OpenClawGuest {
     await chat.send(text);
     final run = (await answer.timeout(_patience)).run;
     await chat.close();
+    if (run.text.isEmpty) throw StateError('No answer: ${run.outcome}');
     return run.text;
   }
 }

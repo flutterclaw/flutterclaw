@@ -42,7 +42,8 @@ dart run tool/reference.dart --check  # tables in docs/
 scripts/ci/sandbox-conformance.sh     # Linux on x86_64 only
 ```
 
-CI also builds the Android app and runs the iOS tests on a Mac.
+CI also builds the Android app and runs the iOS tests on a Mac. The workflow `devices` walks through the app on simulators and
+emulators; look at the pictures of its last run, see [device-tests.md](device-tests.md).
 
 The rules of time zones come with the package `timezone`. Update it with
 `flutter pub upgrade timezone` when its changelog names a newer IANA release, and change `bundledZones` in

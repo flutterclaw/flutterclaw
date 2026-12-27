@@ -53,21 +53,15 @@ final class _Walker {
         );
         await app.pump(tester, at: place, look: look, settle: false);
       case 'tap':
-        await tester.tapAt(_find(step.argument, toTap: true));
+        await tester.tapAt(await _reach(step.argument));
       case 'see':
         _find(step.argument);
       case 'write':
         tester.testTextInput.enterText(step.argument);
       case 'back':
         await _goBack();
-      case 'burst':
-        await _goBack();
       case 'drag':
-        final height = look.size.height / 3;
-        await tester.dragFrom(
-          look.size.center(Offset.zero),
-          Offset(0, step.argument == 'up' ? -height : height),
-        );
+        await _drag(step.argument == 'up' ? -1 : 1);
       case 'shot' || 'turn':
         break;
       default:
@@ -77,8 +71,33 @@ final class _Walker {
   }
 
   Future<void> _goBack() => traits.contains('ios')
-      ? tester.tapAt(_find('Back', toTap: true))
+      ? tester.tapAt(_middleOf(_find('Back', toTap: true)))
       : tester.binding.handlePopRoute();
+
+  Future<void> _drag(int direction) => tester.dragFrom(
+    look.size.center(Offset.zero),
+    Offset(0, direction * look.size.height / 3),
+  );
+
+  /// Where to touch [name], which is moved into view first.
+  Future<Offset> _reach(String name) async {
+    for (var tries = 0; ; tries++) {
+      final node = _find(name, toTap: true);
+      final middle = _middleOf(node);
+      final isOnTop = tester
+          .hitTestOnBinding(middle)
+          .path
+          .any(
+            (entry) => switch (entry.target) {
+              final RenderObject object => object.debugSemantics == node,
+              _ => false,
+            },
+          );
+      if (isOnTop || tries == 6) return middle;
+      await _drag(-1);
+      await _rest();
+    }
+  }
 
   /// Long enough for a page to arrive. Orbs never come to rest.
   Future<void> _rest() async {
@@ -87,9 +106,9 @@ final class _Walker {
     }
   }
 
-  /// The middle of what a screen reader calls [name]: exactly, or at the
-  /// beginning, or somewhere.
-  Offset _find(String name, {bool toTap = false}) {
+  /// What a screen reader calls [name]: exactly, or at the beginning, or
+  /// somewhere.
+  SemanticsNode _find(String name, {bool toTap = false}) {
     final all = find.semantics
         .byPredicate((node) => _said(node).isNotEmpty)
         .evaluate()
@@ -104,7 +123,7 @@ final class _Walker {
     ]) {
       final found = all.where((node) => _said(node).any(fits)).toList();
       final best = toTap ? found.where(canTap).lastOrNull : null;
-      if (best ?? found.lastOrNull case final node?) return _middleOf(node);
+      if (best ?? found.lastOrNull case final node?) return node;
     }
     fail('“$name” is not there. There are: ${all.map(_said).toList()}');
   }
@@ -112,7 +131,7 @@ final class _Walker {
   static List<String> _said(SemanticsNode node) {
     final data = node.getSemanticsData();
     return [
-      for (final text in [data.label, data.value, data.hint])
+      for (final text in [data.label, data.value, data.hint, data.tooltip])
         if (text.isNotEmpty) text,
     ];
   }

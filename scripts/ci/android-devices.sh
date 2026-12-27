@@ -14,6 +14,8 @@ out=$PWD/build/devices
 mkdir -p "$out"
 app=ai.flutterclaw.flutterclaw
 tests=ai.flutterclaw.journeys.test
+# The tools do not agree on this by themselves when XDG_CONFIG_HOME is set.
+export ANDROID_AVD_HOME=$HOME/.android/avd
 PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
 
 build() {
@@ -27,11 +29,16 @@ start() {
   sudo chmod 666 /dev/kvm
   local image="system-images;android-$1;google_apis;x86_64"
   (yes 2> /dev/null || true) | sdkmanager --install "$image" emulator platform-tools > /dev/null
+  mkdir -p "$ANDROID_AVD_HOME"
   echo no | avdmanager create avd --force --name "api$1" --package "$image" --device pixel_7
   nohup emulator -avd "api$1" -no-window -no-audio -no-boot-anim -no-snapshot \
     -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.log" 2>&1 &
-  timeout 300 adb wait-for-device shell \
-    'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+  local emulator=$!
+  until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
+    kill -0 $emulator 2> /dev/null || { cat "$out/emulator.log"; return 1; }
+    [ $SECONDS -lt 600 ] || { echo "The emulator does not start"; return 1; }
+    sleep 1
+  done
   # The same time and a full battery in all pictures.
   adb shell settings put global sysui_demo_allowed 1
   demo enter
