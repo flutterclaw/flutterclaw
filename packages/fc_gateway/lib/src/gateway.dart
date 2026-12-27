@@ -280,6 +280,11 @@ final class ClawGateway {
     final ports = <PortStatus>[];
     for (final MapEntry(key: use, value: listener) in _listeners.entries) {
       final failures = await listener.listenOn(wanted);
+      // With only some of the addresses, a client on this phone would reach us
+      // or the other app by chance.
+      if (failures.containsKey(InternetAddress.loopbackIPv4)) {
+        await listener.listenOn(const []);
+      }
       // Many phones have no IPv6 loopback; nobody misses it.
       failures.removeWhere(
         (address, _) =>

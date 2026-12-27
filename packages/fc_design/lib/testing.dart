@@ -89,8 +89,8 @@ Future<void> _load(String family, Iterable<String> paths) async {
   await loader.load();
 }
 
-/// Loads the fonts once per test process. Families that are not installed on
-/// this machine keep the boxes.
+/// Loads the fonts once per test process. The emoji of this machine are only
+/// for pictures; without them there are boxes.
 Future<void> loadFcFonts() async {
   if (_hasFonts) return;
   _hasFonts = true;
@@ -102,15 +102,17 @@ Future<void> loadFcFonts() async {
       '$material/Roboto-$weight.ttf',
   ]);
   await _load('MaterialIcons', ['$material/MaterialIcons-Regular.otf']);
+  // Not from the system: text would have other sizes on other computers.
+  final own = '${_packageRoot('fc_design')}/test/fonts';
   final inter = [
     for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'Italic'])
-      '/usr/share/fonts/opentype/inter/Inter-$weight.otf',
+      '$own/Inter-$weight.otf',
   ];
   await _load('CupertinoSystemText', inter);
   await _load('CupertinoSystemDisplay', inter);
-  const mono = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf';
-  await _load('Menlo', const [mono]);
-  await _load('monospace', const [mono]);
+  final mono = ['$own/DejaVuSansMono.ttf'];
+  await _load('Menlo', mono);
+  await _load('monospace', mono);
   await _load('Noto Color Emoji', const [
     '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',
   ]);

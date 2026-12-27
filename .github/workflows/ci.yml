@@ -9,13 +9,16 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+env:
+  # Maven Central sometimes refuses the machines of GitHub for a moment. Gradle tries again for two minutes.
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
 
 jobs:
   packages:
     name: "Packages: ${{ matrix.group.name }}"
+    concurrency:
+      group: ci-${{ matrix.group.name }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -39,19 +42,31 @@ jobs:
 
   app:
     name: App
+    concurrency:
+      group: ci-app-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
+        id: setup
+      # Every step runs, so that one push tells everything that is wrong.
       - run: dart format --output=none --set-exit-if-changed lib test tool
       - run: flutter analyze --no-pub --fatal-infos lib test tool
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
       - run: dart run tool/words.dart --check
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
       - run: dart run tool/reference.dart --check
-      - run: flutter test --no-pub
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+      - run: flutter test --no-pub -r failures-only
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
 
   android:
     name: "Android: ${{ matrix.flavor }}"
+    concurrency:
+      group: ci-${{ matrix.flavor }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -82,6 +97,9 @@ jobs:
 
   android-tests:
     name: "Android: Kotlin tests, lint and sandbox"
+    concurrency:
+      group: ci-android-tests-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -120,6 +138,10 @@ jobs:
 
   ios:
     name: iOS build and tests
+    # It takes long, so on a branch the one that has begun may end. Of those that wait, only the newest stays.
+    concurrency:
+      group: ci-ios-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: macos-26
     timeout-minutes: 75
     steps:

@@ -53,7 +53,7 @@ void main() {
     await open();
     for (final argv in [
       ['X=1', 'echo', 'hidden'],
-      ['time', 'echo', 'hidden'],
+      ['!', 'echo', 'hidden'],
       ["it's", 'here'],
     ]) {
       final result = await node.data('system.run', {'command': argv});

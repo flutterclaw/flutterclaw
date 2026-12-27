@@ -164,8 +164,10 @@ void main() {
       'site': 'a.test',
       'steps': steps,
     };
-    String card(List<Object?> steps) =>
-        HostToolAdapter(act, kit.tools).describe(call(steps), const Phrases()).action;
+    String card(List<Object?> steps) => HostToolAdapter(
+      act,
+      kit.tools,
+    ).describe(call(steps), const Phrases()).action;
     Map<String, Object?> step(int number, String text) => {
       'ref': 'e$number',
       'name': 'Field $number',

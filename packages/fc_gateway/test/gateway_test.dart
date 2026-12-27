@@ -139,6 +139,24 @@ void main() {
       expect(port(GatewayPort.hermes).problem, isNull);
       expect(port(GatewayPort.hermes).isListening, isTrue);
     });
+
+    test('a port that is taken is not used by halves', () async {
+      final taken = await ServerSocket.bind('127.0.0.1', 0);
+      await start({'port': taken.port});
+      network.now = [
+        LocalAddress(address: InternetAddress('127.0.0.2'), interface: 'wlan0'),
+      ];
+      runtime.config.set('lan', true);
+      await gateway.changes.first;
+      expect(gateway.status.reach, GatewayReach.network);
+      expect(port(GatewayPort.hermes).addresses, isEmpty);
+      expect(
+        port(GatewayPort.hermes).problem,
+        'Another app already uses this port',
+      );
+      expect(port(GatewayPort.openClaw).addresses, contains('127.0.0.2'));
+      await taken.close();
+    });
   });
 
   group('signing in', () {
