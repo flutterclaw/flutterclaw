@@ -5,6 +5,7 @@
 #   scripts/ci/android-devices.sh build <play|full> <entry point>
 #   scripts/ci/android-devices.sh start <version of the API>
 #   scripts/ci/android-devices.sh tour <phone|tablet>
+#   scripts/ci/android-devices.sh app <play|full>
 #
 # Everything it finds goes to build/devices.
 set -euo pipefail
@@ -25,7 +26,7 @@ start() {
   # The machine has hardware for this, but does not let everybody use it.
   sudo chmod 666 /dev/kvm
   local image="system-images;android-$1;google_apis;x86_64"
-  yes 2> /dev/null | sdkmanager --install "$image" emulator platform-tools > /dev/null
+  (yes 2> /dev/null || true) | sdkmanager --install "$image" emulator platform-tools > /dev/null
   echo no | avdmanager create avd --force --name "api$1" --package "$image" --device pixel_7
   nohup emulator -avd "api$1" -no-window -no-audio -no-boot-anim -no-snapshot \
     -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.log" 2>&1 &
@@ -93,6 +94,26 @@ tour() {
       adb shell wm density reset
       ;;
   esac
+  return $failed
+}
+
+# The app as it is, with everything around it played by the companion.
+app() {
+  local failed=0 log=$out/app-$1/logcat.txt
+  dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
+  install "$1"
+  # A guest at a computer reaches the phone here.
+  adb forward tcp:9120 tcp:9120
+  adb forward tcp:18789 tcp:18789
+  COMPANION=http://10.0.2.2:8812/ walk app "app-$1" android,phone || failed=1
+  kill %1 || true
+  adb shell dumpsys activity services "$app" > "$out/app-$1/services.txt"
+  adb shell dumpsys notification --noredact | grep -A60 "pkg=$app" > "$out/app-$1/notifications.txt" || true
+  if grep -n "test-key" "$log"; then
+    echo "The key of the account is in the log of the system"
+    failed=1
+  fi
+  if grep -nE "Unhandled|FATAL EXCEPTION|ANR in $app" "$log" | head -20 | grep .; then failed=1; fi
   return $failed
 }
 

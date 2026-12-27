@@ -35,6 +35,7 @@ final class Walker {
     case "tap": try reach(argument).tap()
     case "hold": try reach(argument).press(forDuration: 1)
     case "see": _ = try find(argument)
+    case "read": answer = try find(argument).said
     case "gone":
       try wait(for: "“\(argument)” is still there") { look(for: argument, toTouch: false) == nil }
     case "write": app.typeText(argument)
@@ -62,6 +63,7 @@ final class Walker {
   private struct Thing {
     let frame: CGRect
     let canBeTouched: Bool
+    let said: String
   }
 
   private func find(_ name: String, toTouch: Bool = false) throws -> Thing {
@@ -101,7 +103,8 @@ final class Walker {
           Thing(
             frame: element.frame,
             canBeTouched: ![.staticText, .other, .image, .navigationBar, .window]
-              .contains(element.elementType)))
+              .contains(element.elementType),
+            said: said.joined(separator: " ")))
       }
       element.children.forEach(visit)
     }
@@ -165,6 +168,7 @@ final class Walker {
   }
 
   private func ask(_ path: String) throws -> String {
+    let path = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
     guard let url = companion.flatMap({ URL(string: path, relativeTo: $0) }) else {
       throw Lost(description: "There is no companion")
     }

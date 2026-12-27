@@ -25,6 +25,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     final model = await ModelServer.start();
+    addTearDown(model.close);
     final phone = AppPhone();
     await phone.open();
     await tester.show(phone);

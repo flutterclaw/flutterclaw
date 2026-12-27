@@ -4,6 +4,7 @@
 #
 #   scripts/ci/ios-devices.sh build <entry point>
 #   scripts/ci/ios-devices.sh tour <iphone|ipad>
+#   scripts/ci/ios-devices.sh app
 #
 # Everything it finds goes to build/devices.
 set -euo pipefail
@@ -55,6 +56,7 @@ walk() {
     export TEST_RUNNER_JOURNEY=$PWD/test/devices/$2.journey
     export TEST_RUNNER_JOURNEY_OUTPUT=$pictures
     export TEST_RUNNER_JOURNEY_TRAITS=$4
+    export TEST_RUNNER_JOURNEY_COMPANION=http://127.0.0.1:8812/
     [ -z "${5:-}" ] || export TEST_RUNNER_JOURNEY_CHAPTERS=$5
     xcode test-without-building -destination "id=$1" \
       -only-testing:RunnerUITests/JourneyUITests
@@ -84,6 +86,24 @@ tour() {
       walk "$id" tour ipad "ios tablet" || failed=1
       ;;
   esac
+  return $failed
+}
+
+# The app as it is, with everything around it played by the companion.
+app() {
+  local id failed=0
+  dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
+  id=$(device "iPhone 17 (")
+  xcrun simctl spawn "$id" log stream --style compact \
+    --predicate 'process == "Runner" OR eventMessage CONTAINS "ai.flutterclaw"' \
+    > "$out/system.log" 2> /dev/null &
+  walk "$id" app app "ios phone" || failed=1
+  kill %1 %2 || true
+  if grep -n "test-key" "$out/system.log"; then
+    echo "The key of the account is in the log of the system"
+    failed=1
+  fi
+  if grep -nE "Unhandled|Fatal error|Terminating app" "$out/system.log" | head -20 | grep .; then failed=1; fi
   return $failed
 }
 

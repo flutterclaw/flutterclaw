@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
-
 /// What the model does with one question.
 typedef Turn = Future<void> Function(ModelReply reply);
 
@@ -12,11 +10,11 @@ typedef Turn = Future<void> Function(ModelReply reply);
 final class ModelServer {
   ModelServer._(this._server) {
     _server.listen((request) => unawaited(_answer(request)));
-    addTearDown(() => _server.close(force: true));
   }
 
-  static Future<ModelServer> start() async =>
-      ModelServer._(await HttpServer.bind(InternetAddress.loopbackIPv4, 0));
+  /// On a free port, unless it has to be [port].
+  static Future<ModelServer> start({int port = 0}) async =>
+      ModelServer._(await HttpServer.bind(InternetAddress.loopbackIPv4, port));
 
   static const model = 'test-model';
   static const key = 'test-key';
@@ -31,6 +29,8 @@ final class ModelServer {
   int refused = 0;
 
   String get address => 'http://127.0.0.1:${_server.port}/v1';
+
+  Future<void> close() => _server.close(force: true);
 
   Future<void> _answer(HttpRequest request) async {
     final response = request.response;

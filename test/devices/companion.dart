@@ -1,0 +1,108 @@
+/// Everything around the phone while a journey uses the real app: a model that
+/// knows what it is going to say, and people at computers that connect to the
+/// agents of the phone.
+///
+///     dart run test/devices/companion.dart
+///
+/// The journey asks for something with `ask /…`, and the answer is one line.
+/// Android reaches this computer as 10.0.2.2.
+library;
+
+import 'dart:async';
+import 'dart:io';
+
+import '../boot/model_server.dart';
+import 'guests.dart';
+
+const _modelPort = 8811;
+const _port = 8812;
+final _space = RegExp(r'[\s,]+');
+
+Future<void> main() async {
+  final model = await ModelServer.start(port: _modelPort);
+  final companion = _Companion(model)..prepare();
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, _port);
+  stdout.writeln('The companion listens at port $_port');
+  await for (final request in server) {
+    unawaited(companion.answer(request));
+  }
+}
+
+final class _Companion {
+  _Companion(this.model);
+
+  final ModelServer model;
+  final HermesGuest hermes = HermesGuest();
+  final OpenClawGuest openClaw = OpenClawGuest();
+
+  /// The second half of an answer waits for this.
+  Completer<void> _half = Completer();
+
+  void prepare() {
+    model.turns.addAll({
+      'capital of France': (reply) async {
+        await reply.say('It is **Par');
+        await _half.future;
+        await reply.say('is**, on the Seine.');
+      },
+      // Long enough to be stopped, or for the app to be ended in the middle.
+      'Count slowly': (reply) async {
+        for (var i = 1; i <= 600; i++) {
+          await reply.say('number $i, ');
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        }
+      },
+      'Show me the train': (reply) => reply.call('open', {
+        'action': 'url',
+        'target': 'https://example.com/tickets',
+      }),
+      'example.com/tickets': (reply) => reply.say('There are the tickets.'),
+      'Which Linux': (reply) =>
+          reply.call('terminal', {'command': 'echo hello from \$(uname -m)'}),
+      'hello from': (reply) => reply.say('Linux says hello.'),
+      'from the computer': (reply) => reply.say('Hello, computer.'),
+      'from the other phone': (reply) => reply.say('Hello, other phone.'),
+      'water the plants': (reply) => reply.say('The plants need water.'),
+    });
+  }
+
+  Future<void> answer(HttpRequest request) async {
+    final response = request.response;
+    try {
+      response.write(await _do(request.uri.pathSegments.join('/')));
+    } on Object catch (problem) {
+      response
+        ..statusCode = HttpStatus.internalServerError
+        ..write(problem);
+    }
+    await response.close();
+  }
+
+  Future<String> _do(String what) async {
+    switch (what) {
+      case 'go-on':
+        _half.complete();
+        _half = Completer();
+        return 'ok';
+      case 'questions':
+        return '${model.asked.length}';
+      case 'refused':
+        return '${model.refused}';
+      case 'hermes/status':
+        return hermes.status();
+      case 'hermes/sign-in':
+        return hermes.signIn();
+      case 'hermes/say':
+        return hermes.say('Hello from the computer');
+      case 'openclaw/say':
+        return openClaw.say('Hello from the other phone');
+    }
+    if (what.startsWith('openclaw/connect/')) {
+      // Whatever a screen reader says around it, the code is the longest word.
+      final words = what.substring('openclaw/connect/'.length).split(_space);
+      words.sort((a, b) => a.length - b.length);
+      return openClaw.connect(words.last);
+    }
+    throw StateError('Nobody knows how to do $what');
+  }
+}

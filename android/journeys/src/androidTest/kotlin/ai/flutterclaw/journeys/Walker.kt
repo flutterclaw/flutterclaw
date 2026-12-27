@@ -3,6 +3,7 @@ package ai.flutterclaw.journeys
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.graphics.Rect
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -62,6 +63,7 @@ class Walker(private val companion: String?) {
             "tap" -> reach(argument).let { device.click(it.x, it.y) }
             "hold" -> reach(argument).let { device.swipe(it.x, it.y, it.x, it.y, 200) }
             "see" -> find(argument)
+            "read" -> answer = find(argument).said
             "gone" -> waitFor("“$argument” is still there") { look(argument) == null }
             "write" -> write(argument)
             "back" -> device.pressBack()
@@ -83,7 +85,7 @@ class Walker(private val companion: String?) {
 
     // Looking
 
-    private class Thing(val middle: Point, val canBeTouched: Boolean)
+    private class Thing(val middle: Point, val canBeTouched: Boolean, val said: String)
 
     private fun find(name: String): Thing {
         waitFor("“$name” is not there") { look(name) != null }
@@ -104,7 +106,8 @@ class Walker(private val companion: String?) {
                 }
             val frame = Rect().also(node::getBoundsInScreen)
             if (fit != null && !frame.isEmpty) {
-                found[fit] += Thing(Point(frame.centerX(), frame.centerY()), node.isClickable)
+                val middle = Point(frame.centerX(), frame.centerY())
+                found[fit] += Thing(middle, node.isClickable, said.joinToString(" "))
             }
         }
         val best = found.firstOrNull { it.isNotEmpty() } ?: return null
@@ -181,8 +184,8 @@ class Walker(private val companion: String?) {
     }
 
     private fun ask(path: String): String {
-        val connection = URL("${companion ?: throw Lost("There is no companion")}$path")
-            .openConnection() as HttpURLConnection
+        val address = companion ?: throw Lost("There is no companion")
+        val connection = URL(address + Uri.encode(path, "/")).openConnection() as HttpURLConnection
         connection.readTimeout = PATIENCE.toInt()
         val isFine = connection.responseCode == 200
         val stream = if (isFine) connection.inputStream else connection.errorStream
