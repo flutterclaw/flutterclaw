@@ -1,0 +1,235 @@
+package ai.flutterclaw.journeys
+
+import android.graphics.Bitmap
+import android.graphics.Point
+import android.graphics.Rect
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.UiDevice
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.math.abs
+
+private const val APP = "ai.flutterclaw.flutterclaw"
+
+/** Long, because the machines of a build server are slow and shared. */
+private const val PATIENCE = 30_000L
+
+/** Why a step could not be taken. */
+class Lost(message: String) : Exception(message) {
+    override fun toString() = message.orEmpty()
+}
+
+/**
+ * Uses the phone the way a person does who hears its screen: by the names of what is on it.
+ * [companion] is the address of the program that plays everything around the phone. It runs on the
+ * computer.
+ */
+class Walker(private val companion: String?) {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val automation
+        get() = instrumentation.uiAutomation
+    private val device: UiDevice
+
+    /** The directory for pictures. */
+    val output: File = instrumentation.targetContext.getExternalFilesDir(null)!!
+
+    /** What the companion said last. */
+    private var answer = ""
+
+    init {
+        // An orb that breathes never lets the screen come to rest.
+        Configurator.getInstance().waitForIdleTimeout = 0
+        device = UiDevice.getInstance(instrumentation)
+    }
+
+    fun shell(command: String): String = device.executeShellCommand(command)
+
+    fun take(step: Step) {
+        val argument = step.argument.replace("\$answer", answer)
+        when (step.verb) {
+            "open" -> {
+                shell("am force-stop $APP")
+                shell("setprop debug.flutterclaw.tour ${argument.ifEmpty { "samples" }}")
+                shell("am start -W -n $APP/.MainActivity")
+            }
+            "tap" -> reach(argument).let { device.click(it.x, it.y) }
+            "hold" -> reach(argument).let { device.swipe(it.x, it.y, it.x, it.y, 200) }
+            "see" -> find(argument)
+            "gone" -> waitFor("“$argument” is still there") { look(argument) == null }
+            "write" -> write(argument)
+            "back" -> device.pressBack()
+            "drag" -> drag(if (argument == "up") -0.3 else 0.3)
+            "turn" ->
+                if (argument == "landscape") device.setOrientationLandscape()
+                else device.setOrientationPortrait()
+            "leave" -> device.pressHome()
+            "return" -> shell("am start -n $APP/.MainActivity")
+            "kill" -> shell("run-as $APP kill -9 ${shell("pidof $APP").trim()}")
+            "link" -> shell("am start -a android.intent.action.VIEW -d $argument")
+            "allow" -> reach(argument).let { device.click(it.x, it.y) }
+            "shell" -> answer = shell(argument).trim()
+            "ask" -> answer = ask(argument)
+            "shot" -> shoot(argument)
+            else -> throw Lost("Nobody knows how to do this")
+        }
+    }
+
+    // Looking
+
+    private class Thing(val middle: Point, val canBeTouched: Boolean)
+
+    private fun find(name: String): Thing {
+        waitFor("“$name” is not there") { look(name) != null }
+        return look(name) ?: throw Lost("“$name” did not stay")
+    }
+
+    /** What is called [name]: exactly, or at the beginning, or somewhere. Of several the one on top. */
+    private fun look(name: String): Thing? {
+        val found = List(3) { mutableListOf<Thing>() }
+        everything { node, _ ->
+            val said = node.said()
+            val fit =
+                when {
+                    name in said -> 0
+                    said.any { it.startsWith(name) } -> 1
+                    said.any { it.contains(name) } -> 2
+                    else -> null
+                }
+            val frame = Rect().also(node::getBoundsInScreen)
+            if (fit != null && !frame.isEmpty) {
+                found[fit] += Thing(Point(frame.centerX(), frame.centerY()), node.isClickable)
+            }
+        }
+        val best = found.firstOrNull { it.isNotEmpty() } ?: return null
+        return best.lastOrNull { it.canBeTouched } ?: best.last()
+    }
+
+    /** Calls [visit] with every node a screen reader finds, from the lowest window to the one on top. */
+    private fun everything(visit: (AccessibilityNodeInfo, Int) -> Unit) {
+        if (Build.VERSION.SDK_INT >= 34) automation.clearCache()
+        fun walk(node: AccessibilityNodeInfo, depth: Int) {
+            if (!node.isVisibleToUser) return
+            visit(node, depth)
+            for (index in 0 until node.childCount) node.getChild(index)?.let { walk(it, depth + 1) }
+        }
+        automation.windows
+            .filter { it.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            .sortedBy { it.layer }
+            .forEach { window -> window.root?.let { walk(it, 0) } }
+    }
+
+    private fun AccessibilityNodeInfo.said() =
+        listOfNotNull(
+                text,
+                contentDescription,
+                hintText,
+                if (Build.VERSION.SDK_INT >= 30) stateDescription else null,
+                if (Build.VERSION.SDK_INT >= 28) tooltipText else null,
+            )
+            .map { it.toString() }
+            .filter { it.isNotEmpty() }
+
+    /** The middle of what is called [name]. What is not on the screen may be further down. */
+    private fun reach(name: String): Point {
+        repeat(8) {
+            val end = SystemClock.uptimeMillis() + if (it == 0) PATIENCE / 3 else 1_000
+            while (SystemClock.uptimeMillis() < end) {
+                look(name)?.let { thing -> return thing.middle }
+                SystemClock.sleep(200)
+            }
+            drag(-0.3)
+        }
+        throw Lost("“$name” is not there")
+    }
+
+    private fun waitFor(problem: String, isDone: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + PATIENCE
+        while (!isDone()) {
+            if (SystemClock.uptimeMillis() > end) throw Lost(problem)
+            SystemClock.sleep(200)
+        }
+    }
+
+    // Doing
+
+    private fun write(text: String) {
+        var field: AccessibilityNodeInfo? = null
+        waitFor("Nothing takes text") {
+            field = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            field != null
+        }
+        val arguments = Bundle()
+        arguments.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+        if (!field!!.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)) {
+            throw Lost("The field does not take text")
+        }
+    }
+
+    /** Moves the finger by a part of the height of the screen. */
+    private fun drag(part: Double) {
+        val x = device.displayWidth / 2
+        val from = device.displayHeight * (0.5 - part / 2)
+        val to = device.displayHeight * (0.5 + part / 2)
+        device.swipe(x, from.toInt(), x, to.toInt(), 30)
+    }
+
+    private fun ask(path: String): String {
+        val connection = URL("${companion ?: throw Lost("There is no companion")}$path")
+            .openConnection() as HttpURLConnection
+        connection.readTimeout = PATIENCE.toInt()
+        val isFine = connection.responseCode == 200
+        val stream = if (isFine) connection.inputStream else connection.errorStream
+        val text = stream?.bufferedReader()?.readText().orEmpty()
+        if (!isFine) throw Lost("The companion: $text")
+        return text
+    }
+
+    // Pictures
+
+    /** Takes a picture once the screen has come to rest, and writes down what a screen reader finds. */
+    fun shoot(name: String) {
+        var last = automation.takeScreenshot()
+        val end = SystemClock.uptimeMillis() + 4_000
+        while (SystemClock.uptimeMillis() < end) {
+            SystemClock.sleep(200)
+            val next = automation.takeScreenshot()
+            val isStill = looksSame(last, next)
+            last = next
+            if (isStill) break
+        }
+        output.resolve("$name.png").outputStream().use {
+            last.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        output.resolve("$name.txt").bufferedWriter().use { file ->
+            everything { node, depth ->
+                val said = node.said()
+                if (said.isNotEmpty() || node.isClickable) {
+                    val frame = Rect().also(node::getBoundsInScreen).toShortString()
+                    val kind = node.className?.toString()?.substringAfterLast('.')
+                    file.appendLine("${"  ".repeat(depth)}$kind $frame $said")
+                }
+            }
+        }
+    }
+
+    /** An orb that breathes changes a few points, a page that moves changes most of them. */
+    private fun looksSame(a: Bitmap, b: Bitmap): Boolean {
+        if (a.width != b.width || a.height != b.height) return false
+        val (before, after) = listOf(a, b).map { picture ->
+            val small = Bitmap.createScaledBitmap(picture.copy(Bitmap.Config.ARGB_8888, false), 60, 120, true)
+            IntArray(60 * 120).also { small.getPixels(it, 0, 60, 0, 0, 60, 120) }
+        }
+        val changed = before.indices.count { index ->
+            // Green is the channel that is closest to brightness.
+            abs((before[index] shr 8 and 0xff) - (after[index] shr 8 and 0xff)) > 12
+        }
+        return changed * 100 < before.size
+    }
+}
