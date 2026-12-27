@@ -1,0 +1,227 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+/// Stands in for the phone when the agent runs on a computer: no sensors, no
+/// battery and nothing that keeps it awake.
+final class HeadlessHost implements HostServices {
+  HeadlessHost({
+    required String secretsFile,
+    required String version,
+    required void Function(HostNotice notice) onNotice,
+    bool hasShell = false,
+  }) : secrets = FileSecrets(secretsFile),
+       shell = hasShell ? const ProcessShell() : null,
+       notifier = _Notifier(onNotice),
+       status = DeviceStatus(
+         deviceName: Platform.localHostname,
+         platform: Platform.operatingSystem,
+         osVersion: Platform.operatingSystemVersion,
+         appVersion: version,
+         locale: Platform.localeName.split('.').first.replaceAll('_', '-'),
+         isForeground: false,
+       );
+
+  @override
+  final SecretStore secrets;
+
+  @override
+  final ShellExecutor? shell;
+
+  @override
+  final HostNotifier notifier;
+
+  @override
+  final DeviceStatus status;
+
+  @override
+  Stream<DeviceStatus> get statusChanges => const Stream.empty();
+
+  @override
+  final HostToolProvider tools = const _NoTools();
+
+  @override
+  final WorkLeases leases = const _FreeLeases();
+
+  @override
+  final TimerWakes wakes = TimerWakes();
+
+  void close() => wakes.close();
+}
+
+/// Secrets in a file that only its owner can read. A phone has a keychain
+/// instead.
+final class FileSecrets implements SecretStore {
+  FileSecrets(String path) : _file = File(path);
+
+  final File _file;
+  final Mutex _writing = Mutex();
+
+  @override
+  Future<String?> read(String name) async => _load()[name];
+
+  @override
+  Future<void> write(String name, String value) =>
+      _change((all) => all[name] = value);
+
+  @override
+  Future<void> delete(String name) => _change((all) => all.remove(name));
+
+  Map<String, String> _load() {
+    if (!_file.existsSync()) return {};
+    return (jsonDecode(_file.readAsStringSync()) as Map).cast<String, String>();
+  }
+
+  Future<void> _change(void Function(Map<String, String> all) change) =>
+      _writing.run(() async {
+        final all = _load();
+        change(all);
+        final next = File('${_file.path}.new');
+        next.parent.createSync(recursive: true);
+        next.writeAsStringSync('');
+        // Before the secrets are in it.
+        if (!Platform.isWindows) {
+          await Process.run('chmod', ['600', next.path]);
+        }
+        next
+          ..writeAsStringSync(jsonEncode(all), flush: true)
+          ..renameSync(_file.path);
+      });
+}
+
+/// Runs commands on this computer, without a sandbox.
+final class ProcessShell implements ShellExecutor {
+  const ProcessShell();
+
+  @override
+  bool get isReady => true;
+
+  @override
+  Future<ShellResult> run(
+    ShellCommand command, {
+    required CancelToken cancel,
+    void Function(List<int> chunk)? onOutput,
+  }) async {
+    final workspace = command.workspace;
+    final script = workspace == null
+        ? command.command
+        : command.command.replaceAll(ShellExecutor.workspacePath, workspace);
+    // In a session of its own, so that everything it starts can be ended.
+    final process = await Process.start(
+      'setsid',
+      ['bash', if (command.isLoginShell) '-l', '-c', script],
+      workingDirectory:
+          command.workingDirectory?.replaceFirst(
+            ShellExecutor.workspacePath,
+            workspace ?? '',
+          ) ??
+          workspace,
+      environment: command.environment,
+    );
+    final output = BytesBuilder(copy: false);
+    void add(List<int> chunk) {
+      output.add(chunk);
+      onOutput?.call(chunk);
+    }
+
+    final streams = [process.stdout.listen(add), process.stderr.listen(add)];
+    if (command.stdin case final input?) process.stdin.add(input);
+    unawaited(process.stdin.close().catchError((_) {}));
+
+    int? endedAs;
+    void end(int code) {
+      endedAs ??= code;
+      Process.killPid(-process.pid, ProcessSignal.sigkill);
+    }
+
+    final timer = Timer(command.timeout, () => end(124));
+    final detach = cancel.onCancel((_) => end(130));
+    final code = await process.exitCode;
+    timer.cancel();
+    detach();
+    // What a background process still holds open is not waited for.
+    await [for (final stream in streams) stream.asFuture<void>()].wait
+        .timeout(const Duration(milliseconds: 200), onTimeout: () => const []);
+    for (final stream in streams) {
+      await stream.cancel();
+    }
+    final bytes = output.takeBytes();
+    final excess = bytes.length - command.maxOutputBytes;
+    return ShellResult(
+      output: excess > 0 ? bytes.sublist(excess) : bytes,
+      exitCode: endedAs ?? code,
+      wasTruncated: excess > 0,
+    );
+  }
+}
+
+/// Alarms that work as long as the process runs.
+final class TimerWakes implements WakeScheduler {
+  final StreamController<void> _wakes = StreamController.broadcast();
+  Timer? _timer;
+
+  @override
+  Stream<void> get wakes => _wakes.stream;
+
+  @override
+  Future<void> schedule(DateTime? at, {required bool exact}) async {
+    _timer?.cancel();
+    if (at == null) return;
+    final delay = at.difference(DateTime.now());
+    _timer = Timer(delay.isNegative ? Duration.zero : delay, () {
+      if (!_wakes.isClosed) _wakes.add(null);
+    });
+  }
+
+  void close() {
+    _timer?.cancel();
+    unawaited(_wakes.close());
+  }
+}
+
+final class _NoTools implements HostToolProvider {
+  const _NoTools();
+
+  @override
+  List<HostTool> get tools => const [];
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  Future<ToolResult> run(HostToolCall call) =>
+      throw StateError('There is no tool ${call.name} here');
+}
+
+final class _FreeLeases implements WorkLeases {
+  const _FreeLeases();
+
+  @override
+  Future<WorkLease> acquire(WorkKind kind) async => const _FreeLease();
+}
+
+final class _FreeLease implements WorkLease {
+  const _FreeLease();
+
+  @override
+  Future<void> get expired => Completer<void>().future;
+
+  @override
+  Future<void> release() async {}
+}
+
+final class _Notifier implements HostNotifier {
+  const _Notifier(this._onNotice);
+
+  final void Function(HostNotice notice) _onNotice;
+
+  @override
+  void show(HostNotice notice) => _onNotice(notice);
+
+  @override
+  void dismiss(String id) {}
+}

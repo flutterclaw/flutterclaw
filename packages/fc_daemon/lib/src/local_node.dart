@@ -1,0 +1,179 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:fc_channels/fc_channels.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_gateway/fc_gateway.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
+import 'package:meta/meta.dart';
+
+/// Where a node keeps its data and what it calls itself.
+@immutable
+final class NodeOptions {
+  const NodeOptions({
+    required this.home,
+    required this.version,
+    this.cacheDirectory,
+  });
+
+  /// Data directory. Created if needed.
+  final String home;
+
+  /// Version of the app.
+  final String version;
+
+  /// For things that can be downloaded again. Null keeps them in [home].
+  final String? cacheDirectory;
+}
+
+/// Everything that makes a phone an agent others can talk to, in one isolate.
+final class LocalNode {
+  LocalNode._({
+    required this.runtime,
+    required this.gateway,
+    required this.channels,
+    required this._http,
+    required this._services,
+  });
+
+  /// Opens the data in [NodeOptions.home] and starts to work.
+  ///
+  /// [configure] is merged into the configuration before the gateway opens its
+  /// ports. [llm], [clock] and [channelKinds] are for tests.
+  static Future<LocalNode> start(
+    NodeOptions options, {
+    required HostServices host,
+    JsonMap configure = const {},
+    LlmBackendFactory? llm,
+    Clock clock = const SystemClock(),
+    List<ChannelKind> channelKinds = const [
+      TelegramChannel(),
+      SignalChannel(),
+      DiscordChannel(),
+      SlackChannel(),
+    ],
+  }) async {
+    final client = IOClient(
+      HttpClient()
+        ..connectionTimeout = const Duration(seconds: 20)
+        // Reused within a turn, closed soon after it: an open connection wakes
+        // the radio when the other side closes it.
+        ..idleTimeout = const Duration(seconds: 15),
+    );
+    final services = ServiceClient();
+    LocalRuntime? runtime;
+    ClawGateway? gateway;
+    LocalChannelHub? channels;
+    try {
+      runtime = await LocalRuntime.open(
+        home: options.home,
+        host: host,
+        version: options.version,
+        httpClient: client,
+        clock: clock,
+        llm:
+            llm ??
+            ({
+              required providers,
+              required credentials,
+              required environment,
+            }) => LlmRouter(
+              providers: providers,
+              credentials: credentials,
+              environment: environment,
+              http: client,
+              clock: clock,
+              cacheDirectory: options.cacheDirectory ?? '${options.home}/cache',
+            ),
+      );
+      if (configure.isNotEmpty) await runtime.config.patch(configure);
+      gateway = ClawGateway(
+        runtime: runtime,
+        clients: ClientStore(
+          GatewayDb.open('${options.home}/gateway.db'),
+          clock: clock,
+        ),
+        clock: clock,
+      );
+      channels = LocalChannelHub(
+        runtime,
+        kinds: channelKinds,
+        http: services,
+        clock: clock,
+      );
+      runtime.attachChannels(channels);
+      await gateway.start();
+      await channels.start();
+      return LocalNode._(
+        runtime: runtime,
+        gateway: gateway,
+        channels: channels,
+        http: client,
+        services: services,
+      );
+    } on Object {
+      await channels?.close();
+      await gateway?.close();
+      await runtime?.close(grace: Duration.zero);
+      services.close();
+      client.close();
+      rethrow;
+    }
+  }
+
+  final LocalRuntime runtime;
+  final ClawGateway gateway;
+  final LocalChannelHub channels;
+  final http.Client _http;
+  final ServiceClient _services;
+  Future<void>? _closing;
+
+  /// The app leaves the screen on a platform that is about to freeze it. Says
+  /// goodbye to those connected, who would otherwise wait for an answer, and
+  /// completes when it has.
+  Future<void> suspend() =>
+      Future.wait([gateway.suspend(), channels.suspend()]);
+
+  /// The app runs again.
+  Future<void> resume() => Future.wait([gateway.resumed(), channels.resume()]);
+
+  /// The phone joined or left a network.
+  Future<void> networkChanged() => gateway.networkChanged();
+
+  /// Finishes what runs, for at most [grace], and closes everything.
+  Future<void> close({Duration grace = const Duration(seconds: 3)}) =>
+      _closing ??= _close(grace);
+
+  Future<void> _close(Duration grace) async {
+    // From the outside in, so that nobody asks a runtime that is gone.
+    await gateway.close();
+    await channels.close();
+    await runtime.close(grace: grace);
+    _services.close();
+    _http.close();
+  }
+}
+
+/// A value that changes: what [read] gives now, and again after every event of
+/// [changes].
+Stream<R> following<R>(R Function() read, Stream<Object?> changes) async* {
+  // Listening first, so that a change while the first value is on its way is
+  // not missed.
+  final later = StreamController<void>();
+  final subscription = changes.listen(
+    later.add,
+    onError: later.addError,
+    onDone: later.close,
+  );
+  try {
+    yield read();
+    await for (final _ in later.stream) {
+      yield read();
+    }
+  } finally {
+    await subscription.cancel();
+  }
+}
