@@ -1,0 +1,10 @@
+/* What people can say to Siri. The keys are the phrases of AgentShortcuts.swift. */
+"Ask ${applicationName}" = "Zapytaj ${applicationName}";
+"Ask ${agent} in ${applicationName}" = "Zapytaj ${agent} w ${applicationName}";
+"New chat in ${applicationName}" = "Nowy czat w ${applicationName}";
+"Start a new ${applicationName} chat" = "Rozpocznij nowy czat w ${applicationName}";
+"Run ${routine} in ${applicationName}" = "Uruchom ${routine} w ${applicationName}";
+"Run a routine in ${applicationName}" = "Uruchom rutynę w ${applicationName}";
+"Talk to ${applicationName}" = "Porozmawiaj z ${applicationName}";
+"Talk to ${agent} in ${applicationName}" = "Porozmawiaj z ${agent} w ${applicationName}";
+"Start a voice conversation in ${applicationName}" = "Rozpocznij rozmowę głosową w ${applicationName}";
