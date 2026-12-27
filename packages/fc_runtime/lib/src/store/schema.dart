@@ -1,0 +1,351 @@
+/// Statements that bring a database from one version to the next. Entry `n`
+/// upgrades version `n` to `n + 1`. Never edit an entry that was released: add
+/// another one.
+///
+/// Where a column means the same as in the `state.db` of Hermes, it has the
+/// same name.
+const List<List<String>> migrations = [_v1];
+
+const List<String> _v1 = [
+  '''
+CREATE TABLE state_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+) WITHOUT ROWID''',
+  '''
+CREATE TABLE runtime_epoch (
+  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+  epoch INTEGER NOT NULL,
+  instance_id TEXT NOT NULL,
+  started_at REAL NOT NULL,
+  clean_shutdown INTEGER NOT NULL DEFAULT 0
+)''',
+  // System prompts are frozen per session; most sessions of an agent share one.
+  '''
+CREATE TABLE system_prompts (
+  hash TEXT PRIMARY KEY,
+  stable TEXT NOT NULL,
+  context TEXT NOT NULL
+) WITHOUT ROWID''',
+  '''
+CREATE TABLE sessions (
+  row INTEGER PRIMARY KEY,
+  id TEXT NOT NULL UNIQUE,
+  profile_name TEXT NOT NULL,
+  source TEXT NOT NULL,
+  session_key TEXT,
+  chat_id TEXT,
+  chat_type TEXT,
+  thread_id TEXT,
+  display_name TEXT,
+  title TEXT,
+  title_source TEXT,
+  preview TEXT NOT NULL DEFAULT '',
+  model TEXT,
+  reasoning_effort TEXT,
+  options TEXT NOT NULL DEFAULT '{}',
+  system_prompt_hash TEXT REFERENCES system_prompts(hash),
+  tool_names TEXT,
+  todos TEXT,
+  cwd TEXT,
+  project_id TEXT,
+  parent_session_id TEXT,
+  root_session_id TEXT,
+  next_session_id TEXT,
+  started_at REAL NOT NULL,
+  last_activity_at REAL NOT NULL,
+  last_reply_at REAL,
+  last_read_at REAL,
+  marked_unread INTEGER NOT NULL DEFAULT 0,
+  ended_at REAL,
+  end_reason TEXT,
+  turn_started_at REAL,
+  queue_held INTEGER NOT NULL DEFAULT 0,
+  message_count INTEGER NOT NULL DEFAULT 0,
+  tool_call_count INTEGER NOT NULL DEFAULT 0,
+  api_call_count INTEGER NOT NULL DEFAULT 0,
+  input_tokens INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
+  cache_read_tokens INTEGER NOT NULL DEFAULT 0,
+  cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+  reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+  context_tokens INTEGER NOT NULL DEFAULT 0,
+  estimated_cost_usd REAL,
+  rewind_count INTEGER NOT NULL DEFAULT 0,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  archived INTEGER NOT NULL DEFAULT 0,
+  hidden INTEGER NOT NULL DEFAULT 0,
+  runtime_revision INTEGER NOT NULL DEFAULT 1,
+  runtime_generation INTEGER NOT NULL DEFAULT 0,
+  created_by TEXT NOT NULL,
+  create_request_id TEXT NOT NULL,
+  create_digest TEXT NOT NULL,
+  UNIQUE (created_by, create_request_id)
+)''',
+  'CREATE INDEX sessions_activity ON sessions(last_activity_at DESC, id)',
+  'CREATE INDEX sessions_started ON sessions(started_at DESC, id)',
+  'CREATE INDEX sessions_parent ON sessions(parent_session_id) '
+      'WHERE parent_session_id IS NOT NULL',
+  // A key routes to one live session. A reset ends it and starts another.
+  'CREATE UNIQUE INDEX sessions_live_key ON sessions(session_key) '
+      'WHERE session_key IS NOT NULL AND ended_at IS NULL',
+  '''
+CREATE TABLE messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'tool', 'system')),
+  content TEXT NOT NULL DEFAULT '',
+  api_content TEXT,
+  media TEXT,
+  tool_calls TEXT,
+  tool_call_id TEXT,
+  tool_name TEXT,
+  is_error INTEGER NOT NULL DEFAULT 0,
+  effect_disposition TEXT,
+  reasoning TEXT,
+  replay TEXT,
+  finish_reason TEXT,
+  model TEXT,
+  usage TEXT,
+  timestamp REAL NOT NULL,
+  position REAL,
+  active INTEGER NOT NULL DEFAULT 1,
+  compacted INTEGER NOT NULL DEFAULT 0,
+  display_kind TEXT,
+  display_text TEXT,
+  display_metadata TEXT,
+  submission_id TEXT,
+  platform_message_id TEXT,
+  author_name TEXT,
+  turn_id TEXT
+)''',
+  // Messages are ordered by id, except for summaries, which take the place of
+  // the messages they replace.
+  'CREATE INDEX messages_order '
+      'ON messages(session_id, COALESCE(position, id))',
+  'CREATE INDEX messages_platform_id '
+      'ON messages(session_id, platform_message_id) '
+      'WHERE platform_message_id IS NOT NULL',
+  '''
+CREATE TABLE session_admissions (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  admission_id TEXT NOT NULL UNIQUE,
+  request_id TEXT NOT NULL,
+  principal_id TEXT NOT NULL,
+  target_session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  profile_name TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  payload_digest TEXT NOT NULL,
+  status TEXT NOT NULL
+    CHECK (status IN ('queued', 'started', 'unknown', 'terminal')),
+  outcome TEXT,
+  owner_epoch INTEGER NOT NULL,
+  generation INTEGER,
+  turn_id TEXT,
+  priority INTEGER NOT NULL DEFAULT 0,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  resumes INTEGER NOT NULL DEFAULT 0,
+  created_at REAL NOT NULL,
+  started_at REAL,
+  finished_at REAL,
+  UNIQUE (principal_id, target_session_id, request_id)
+)''',
+  'CREATE INDEX admissions_open '
+      'ON session_admissions(target_session_id, priority DESC, seq) '
+      "WHERE status IN ('queued', 'started', 'unknown')",
+  '''
+CREATE TABLE mutation_receipts (
+  principal_id TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  request_id TEXT NOT NULL,
+  digest TEXT NOT NULL,
+  receipt_json TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  PRIMARY KEY (principal_id, session_id, request_id)
+) WITHOUT ROWID''',
+  '''
+CREATE TABLE attachments (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  path TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  created_at REAL NOT NULL
+) WITHOUT ROWID''',
+  '''
+CREATE TABLE deliveries (
+  id TEXT PRIMARY KEY,
+  session_id TEXT,
+  admission_id TEXT,
+  channel TEXT NOT NULL,
+  message_json TEXT NOT NULL,
+  status TEXT NOT NULL
+    CHECK (status IN ('pending', 'sending', 'sent', 'failed', 'unknown')),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at REAL,
+  external_ids TEXT,
+  error TEXT,
+  created_at REAL NOT NULL,
+  updated_at REAL NOT NULL
+) WITHOUT ROWID''',
+  'CREATE INDEX deliveries_due ON deliveries(next_attempt_at) '
+      "WHERE status IN ('pending', 'sending')",
+  '''
+CREATE TABLE cron_jobs (
+  id TEXT PRIMARY KEY,
+  profile_name TEXT NOT NULL,
+  name TEXT NOT NULL,
+  prompt TEXT NOT NULL,
+  schedule TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'active',
+  deliver TEXT,
+  model TEXT,
+  reasoning_effort TEXT,
+  toolsets TEXT,
+  skills TEXT NOT NULL DEFAULT '[]',
+  repeat_limit INTEGER,
+  run_count INTEGER NOT NULL DEFAULT 0,
+  failure_streak INTEGER NOT NULL DEFAULT 0,
+  next_run_at REAL,
+  last_run_at REAL,
+  last_status TEXT,
+  last_error TEXT,
+  last_session_id TEXT,
+  origin_session_id TEXT,
+  created_at REAL NOT NULL,
+  revision INTEGER NOT NULL DEFAULT 1
+) WITHOUT ROWID''',
+  '''
+CREATE TABLE cron_runs (
+  id TEXT PRIMARY KEY,
+  job_id TEXT NOT NULL REFERENCES cron_jobs(id) ON DELETE CASCADE,
+  request_id TEXT NOT NULL,
+  scheduled_for REAL NOT NULL,
+  is_manual INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL,
+  started_at REAL,
+  ended_at REAL,
+  session_id TEXT,
+  summary TEXT,
+  error TEXT,
+  UNIQUE (job_id, request_id)
+) WITHOUT ROWID''',
+  'CREATE INDEX cron_runs_recent ON cron_runs(job_id, scheduled_for DESC)',
+  '''
+CREATE TABLE approval_rules (
+  id TEXT PRIMARY KEY,
+  profile_name TEXT NOT NULL,
+  tool_name TEXT NOT NULL,
+  scope TEXT NOT NULL,
+  label TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  last_used_at REAL,
+  UNIQUE (profile_name, tool_name, scope)
+) WITHOUT ROWID''',
+  '''
+CREATE TABLE usage_daily (
+  day TEXT NOT NULL,
+  profile_name TEXT NOT NULL,
+  model TEXT NOT NULL,
+  source TEXT NOT NULL,
+  api_call_count INTEGER NOT NULL DEFAULT 0,
+  input_tokens INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
+  cache_read_tokens INTEGER NOT NULL DEFAULT 0,
+  cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+  reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+  estimated_cost_usd REAL,
+  PRIMARY KEY (day, profile_name, model, source)
+) WITHOUT ROWID''',
+  ..._search,
+];
+
+/// Two indexes over the messages: words, and trigrams for languages written
+/// without spaces. Both read their text through a view, so that what a trigger
+/// deletes is always exactly what was inserted.
+const List<String> _search = [
+  '''
+CREATE VIEW messages_words AS
+  SELECT id,
+    CASE
+      WHEN display_kind = 'hidden' OR role = 'system' THEN ''
+      WHEN role = 'tool' THEN substr(content, 1, 8192)
+      ELSE content
+    END AS content
+  FROM messages''',
+  '''
+CREATE VIEW messages_trigrams AS
+  SELECT id,
+    CASE
+      WHEN display_kind = 'hidden' OR role NOT IN ('user', 'assistant') THEN ''
+      ELSE content
+    END AS content
+  FROM messages''',
+  '''
+CREATE VIRTUAL TABLE messages_fts USING fts5(
+  content,
+  content = 'messages_words',
+  content_rowid = 'id',
+  tokenize = 'unicode61 remove_diacritics 2'
+)''',
+  '''
+CREATE VIRTUAL TABLE messages_fts_trigram USING fts5(
+  content,
+  content = 'messages_trigrams',
+  content_rowid = 'id',
+  tokenize = 'trigram'
+)''',
+  '''
+CREATE TRIGGER messages_fts_insert AFTER INSERT ON messages BEGIN
+  INSERT INTO messages_fts(rowid, content)
+    SELECT id, content FROM messages_words WHERE id = new.id;
+  INSERT INTO messages_fts_trigram(rowid, content)
+    SELECT id, content FROM messages_trigrams WHERE id = new.id;
+END''',
+  '''
+CREATE TRIGGER messages_fts_before_update
+BEFORE UPDATE OF role, content, display_kind ON messages BEGIN
+  INSERT INTO messages_fts(messages_fts, rowid, content)
+    SELECT 'delete', id, content FROM messages_words WHERE id = old.id;
+  INSERT INTO messages_fts_trigram(messages_fts_trigram, rowid, content)
+    SELECT 'delete', id, content FROM messages_trigrams WHERE id = old.id;
+END''',
+  '''
+CREATE TRIGGER messages_fts_after_update
+AFTER UPDATE OF role, content, display_kind ON messages BEGIN
+  INSERT INTO messages_fts(rowid, content)
+    SELECT id, content FROM messages_words WHERE id = new.id;
+  INSERT INTO messages_fts_trigram(rowid, content)
+    SELECT id, content FROM messages_trigrams WHERE id = new.id;
+END''',
+  '''
+CREATE TRIGGER messages_fts_delete BEFORE DELETE ON messages BEGIN
+  INSERT INTO messages_fts(messages_fts, rowid, content)
+    SELECT 'delete', id, content FROM messages_words WHERE id = old.id;
+  INSERT INTO messages_fts_trigram(messages_fts_trigram, rowid, content)
+    SELECT 'delete', id, content FROM messages_trigrams WHERE id = old.id;
+END''',
+  '''
+CREATE VIRTUAL TABLE sessions_fts USING fts5(
+  title,
+  content = 'sessions',
+  content_rowid = 'row',
+  tokenize = 'unicode61 remove_diacritics 2'
+)''',
+  '''
+CREATE TRIGGER sessions_fts_insert AFTER INSERT ON sessions BEGIN
+  INSERT INTO sessions_fts(rowid, title) VALUES (new.row, new.title);
+END''',
+  '''
+CREATE TRIGGER sessions_fts_update AFTER UPDATE OF title ON sessions BEGIN
+  INSERT INTO sessions_fts(sessions_fts, rowid, title)
+    VALUES ('delete', old.row, old.title);
+  INSERT INTO sessions_fts(rowid, title) VALUES (new.row, new.title);
+END''',
+  '''
+CREATE TRIGGER sessions_fts_delete AFTER DELETE ON sessions BEGIN
+  INSERT INTO sessions_fts(sessions_fts, rowid, title)
+    VALUES ('delete', old.row, old.title);
+END''',
+];

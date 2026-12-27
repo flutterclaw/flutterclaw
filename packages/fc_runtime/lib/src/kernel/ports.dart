@@ -1,0 +1,202 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:meta/meta.dart';
+
+import '../api/agent.dart';
+import '../api/channel.dart';
+import '../api/interaction.dart';
+import '../api/principal.dart';
+import '../api/runtime.dart';
+import '../api/tool.dart';
+
+/// A call of the model that belongs to a tool and has usable arguments.
+@immutable
+final class ToolMatch {
+  const ToolMatch({
+    required this.call,
+    required this.tool,
+    required this.arguments,
+  });
+
+  final ToolCallPart call;
+
+  /// The tool that runs. For `tool_call` this is the tool it names.
+  final Tool tool;
+  final JsonMap arguments;
+}
+
+/// Why a call cannot run.
+enum ToolMiss {
+  /// No tool with this name, or not for this agent or principal.
+  unknownTool,
+
+  /// The arguments are not a JSON object, or do not fit the schema.
+  invalidArguments,
+}
+
+/// The tools, as the turn engine sees them. Implemented by the tool registry.
+abstract interface class ToolBox {
+  /// The tools a new session offers from the start, sorted by name. The engine
+  /// freezes their names with the session, because a changed list would void the
+  /// provider's prompt cache.
+  List<ToolDescriptor> offer(
+    AgentProfile agent, {
+    required Principal by,
+    Set<String>? toolsets,
+  });
+
+  /// Descriptors for names frozen earlier. A tool that is gone is left out.
+  List<ToolDescriptor> described(List<String> names);
+
+  /// Finds the tool of [call] and reads its arguments. Blank arguments count as
+  /// an empty object. Unwraps `tool_call`.
+  ({ToolMatch? match, ToolMiss? miss, String message}) match(
+    ToolCallPart call, {
+    required AgentProfile agent,
+    required Principal by,
+  });
+
+  /// Whether [next] may run at the same time as [running].
+  bool canJoin(ToolMatch next, List<ToolMatch> running, String workspace);
+
+  /// Runs one call from beginning to end: policy, approval, time limit, the
+  /// tool itself, and the shaping of its result: size limit, wrapping of
+  /// untrusted text. Never throws, except for a `CancelledException` when
+  /// [ToolContext.cancel] fires.
+  ///
+  /// [onStart] is called when the tool is about to run, after any approval.
+  Future<ToolResult> execute(
+    ToolMatch match,
+    ToolContext context, {
+    void Function()? onStart,
+  });
+
+  /// Forgets what the tools remember of a session, such as "allowed for this
+  /// session" and files already read.
+  void forgetSession(String sessionId);
+}
+
+/// How an approval request ended.
+@immutable
+final class ApprovalDecision {
+  const ApprovalDecision(this.choice, this.settledBy);
+
+  final ApprovalChoice choice;
+  final PromptSettledBy settledBy;
+
+  bool get isAllowed => choice != ApprovalChoice.deny;
+}
+
+/// Asks the user on behalf of a tool. Implemented by the turn engine, which owns
+/// the open prompts.
+abstract interface class PromptGate {
+  /// Opens an approval prompt and waits for the answer. Denied at once when
+  /// nobody can answer, and at the deadline.
+  Future<ApprovalDecision> askApproval(
+    ToolContext context, {
+    required ToolDescriptor tool,
+    required ToolActionSummary action,
+    required ToolRisk risk,
+    required List<ApprovalChoice> choices,
+  });
+
+  /// Opens a question and waits. Null when it was not answered in time or
+  /// nobody can answer.
+  Future<Map<String, String>?> askQuestions(
+    ToolContext context,
+    List<ClarifyQuestion> questions,
+  );
+}
+
+@immutable
+final class SubagentTask {
+  const SubagentTask({
+    required this.goal,
+    this.context = '',
+    this.images = const [],
+    this.toolsets,
+    this.maxTurns = 30,
+  });
+
+  final String goal;
+  final String context;
+  final List<MediaPart> images;
+  final Set<String>? toolsets;
+  final int maxTurns;
+}
+
+@immutable
+final class SubagentHandle {
+  const SubagentHandle({
+    required this.id,
+    required this.sessionId,
+    required this.goal,
+    required this.status,
+    this.text = '',
+  });
+
+  final String id;
+  final String sessionId;
+  final String goal;
+
+  /// `queued`, `running`, `completed`, `failed`, `interrupted`.
+  final String status;
+
+  /// The final answer, once there is one.
+  final String text;
+}
+
+/// Runs tasks in sessions of their own. Implemented by the turn engine.
+///
+/// A subagent works in the background; its result comes back to the parent
+/// session as a hidden prompt, which starts a new turn there.
+abstract interface class SubagentRunner {
+  /// Starts [tasks]. Those beyond the limit of parallel subagents wait.
+  Future<List<SubagentHandle>> spawn(
+    List<SubagentTask> tasks,
+    ToolContext context,
+  );
+
+  /// Subagents of a session, newest first.
+  List<SubagentHandle> of(String sessionId);
+
+  /// Hands a note to a running subagent. False when it no longer runs.
+  Future<bool> steer(String id, String text, ToolContext context);
+
+  Future<bool> stop(String id, ToolContext context);
+}
+
+/// The part of the delivery ledger the turn engine needs.
+abstract interface class DeliveryLedger implements DeliveryService {
+  /// Stores a message inside the caller's transaction. It is sent after
+  /// [flush].
+  Delivery enqueueNow(
+    OutgoingMessage message, {
+    String? sessionId,
+    String? admissionId,
+  });
+
+  /// Sends what is due. Returns at once.
+  void flush();
+}
+
+/// Text the system prompt is made of besides the engine's own. Implemented by
+/// the agent, memory and skill services; every call reads the current state.
+abstract interface class PromptSources {
+  /// `SOUL.md`, or the standard identity.
+  String identityOf(AgentProfile agent);
+
+  /// The context file of the workspace (`AGENTS.md`), checked for injection and
+  /// shortened to [maxChars]. Empty when there is none.
+  String contextOf(AgentProfile agent, {required int maxChars});
+
+  /// Rendered memory blocks. They are left out for strangers: a group
+  /// conversation never sees what the agent knows about its owner.
+  String memoryOf(AgentProfile agent, Principal by);
+
+  /// Rendered index of the skills this agent can use with [toolNames].
+  String skillsOf(AgentProfile agent, {required Set<String> toolNames});
+
+  /// Full text of a skill for a prompt, or null when there is no such skill.
+  String? skillText(AgentProfile agent, String name);
+}

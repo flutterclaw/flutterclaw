@@ -1,0 +1,65 @@
+# Hermes compatibility
+
+FlutterClaw plays two parts in a Hermes setup, and both work without changes to
+Hermes.
+
+1. **The phone is a gateway.** Hermes Desktop, the web app, the TUI, the CLI and
+   other agents connect to it as they connect to any Hermes server.
+2. **The phone is a client and a device.** The app connects to a Hermes server,
+   shows its chats, answers its approvals, and lends it the phone.
+
+The reference is Hermes Agent `main` as of December 2026 (1.0.6, commit
+`03c5a0cd`). The contract is `hermes-gateway-v1`: JSON-RPC 2.0 over a WebSocket at
+`/api/ws`, with a REST surface on the same origin. Hermes publishes it as an
+OpenRPC document, against which our messages are validated in tests.
+
+## Hermes has no nodes
+
+"Node" is an OpenClaw word. Hermes knows two ways to use a phone, and we implement
+both:
+
+| Mechanism | Transport | What it offers | Needs on the server |
+|---|---|---|---|
+| **Device access** | REST, polled when a `mobile_*` tool starts | Calendar, reminders, contacts, location, health, alarms | The `hermes-mobile-app-connector` plugin |
+| **Device bridge** | `device.*` requests on the WebSocket | A shell: files and commands run on the phone | Nothing |
+
+Device access is what most people want and is offered first. The bridge is off
+until the user turns it on for a machine and an agent, exists only on Android,
+where there is a Linux sandbox, and asks before it runs a command unless told
+otherwise.
+
+## How our words map
+
+| FlutterClaw | Hermes |
+|---|---|
+| Agent `main` (the default one) | Profile `default` |
+| Agent `<id>` | Profile `<id>` |
+| Chat | Session |
+| Routine | Cron job |
+| Machine | Gateway connection |
+| Principal | Login or access key |
+
+## Decisions
+
+- **Session authority.** We advertise `session_authority`, `replay_paging` and
+  `reply_surface` together, as current clients expect, and implement what they
+  promise: durable admissions, revisions, generations and replay.
+- **Truthful identity.** The phone reports the version and name of FlutterClaw. We
+  do not pretend to be Hermes and never use the client names of its apps.
+- **Unknown is refused.** A method we do not implement is answered with `-32601`,
+  an unknown path with 404, in the exact form Hermes uses, so clients hide what is
+  not there.
+- **Sign-in is on by default**, also on loopback. See
+  [security.md](security.md#the-gateway).
+- **The official Hermes mobile app is closed source.** We never tested against it
+  and do not claim that it works.
+
+## Conformance
+
+`packages/fc_gateway/test/hermes` replays recorded sessions of a real Hermes
+server against ours and compares the messages. `packages/fc_daemon/conformance`
+starts the headless daemon and drives it with the real Hermes Desktop, web app,
+TUI and CLI. The tables below are kept up to date with the results.
+
+<!-- conformance:begin -->
+<!-- conformance:end -->

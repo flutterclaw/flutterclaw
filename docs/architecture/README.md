@@ -1,0 +1,99 @@
+# Architecture
+
+FlutterClaw runs an AI agent on a phone. The same phone can be reached by the
+clients people already use for [Hermes Agent](https://github.com/NousResearch/hermes-agent)
+and [OpenClaw](https://github.com/openclaw/openclaw), and it can lend its
+sensors, data and Linux sandbox to an agent that runs on another machine.
+
+Version 2 rests on one idea:
+
+> **The phone is a Hermes gateway, and the app is one of its clients.**
+
+The app has no private way into the agent. It speaks `hermes-gateway-v1` to the
+runtime on the phone, the same protocol it speaks to a Hermes server at home. If
+a screen works, an existing Hermes client can do the same thing, and a chat with
+a remote agent looks and behaves like a chat with the local one.
+
+| Document | Content |
+|---|---|
+| [runtime.md](runtime.md) | Sessions, turns, tools, approvals, memory, cron, configuration and recovery |
+| [hermes.md](hermes.md) | What we implement of the Hermes protocols, in both directions, and how it is tested |
+| [openclaw.md](openclaw.md) | The same for OpenClaw's protocol v4 and its node role |
+| [security.md](security.md) | Who may do what, sign-in, network exposure, secrets, untrusted text |
+| [energy.md](energy.md) | Staying available without draining the battery |
+| [design.md](design.md) | Information architecture, design system and interaction rules |
+| [migration.md](migration.md) | From the version 1 data to version 2 |
+
+## Packages
+
+The repository is a Dart workspace. Everything below the app is plain Dart, so
+it is tested without a device and can run headless against real clients.
+
+```
+              ┌─────────────────────── app (Flutter) ────────────────────────┐
+              │ lib/features   lib/device (phone capabilities)   lib/shell    │
+              └──┬───────────────┬──────────────────────┬────────────────────┘
+          fc_design          fc_client               fc_native (Kotlin, Swift)
+                                 │
+                       fc_hermes · fc_openclaw            wire models and clients
+                                 │
+        ─ ─ ─ ─ ─ ─ ─ ─ isolate boundary: sockets and host services ─ ─ ─ ─ ─ ─
+                                 │
+                             fc_daemon                     composition, headless binary
+              ┌──────────────────┼──────────────────┐
+          fc_gateway        fc_channels         fc_llm
+              └──────────────────┤                  │
+                             fc_runtime ────────────┘
+                                 │
+                              fc_core
+```
+
+| Package | Responsibility | Must not |
+|---|---|---|
+| `fc_core` | Cancellation, clock, JSON readers, sockets, JSON-RPC, SSE | know about agents or protocols |
+| `fc_llm` | Providers, streaming, retries, credentials, model catalog | know about sessions or tools |
+| `fc_runtime` | The agent: the only code that writes its data | open a listening socket, import a protocol |
+| `fc_gateway` | Serves Hermes and OpenClaw clients | keep agent state of its own |
+| `fc_channels` | Telegram, Discord, Slack, Signal | decide what an agent may do |
+| `fc_daemon` | Puts the above together in one isolate | contain logic |
+| `fc_hermes`, `fc_openclaw` | Clients for remote machines, and this phone as their device | depend on the runtime |
+| `fc_client` | Machines, chats, timelines, outbox: what the UI shows | import Flutter |
+| `fc_design` | Tokens and components for both platforms | know about agents |
+| `fc_native` | Sandbox, foreground service, Live Activity, system chrome | contain product decisions |
+
+The encoders in `fc_gateway` and the decoders in `fc_hermes` are written
+separately on purpose. If one side misreads the protocol, their tests against
+each other fail instead of agreeing on the same mistake.
+
+## Processes and isolates
+
+There is one process. The runtime, the gateway and the channels share one
+long-lived isolate, the **daemon isolate**. The UI isolate starts it, or
+the Android foreground service does when the app is not open; it is never
+started twice.
+
+- Reads of runtime state are synchronous and consistent, because everything that
+  can change it runs on the same isolate. Nothing can happen between taking a
+  snapshot and subscribing to what follows.
+- The UI isolate talks to it over in-memory sockets that carry the same frames
+  as a network connection.
+- Flutter plugins are only usable where the engine is. The runtime reaches them
+  through `HostServices`: secrets, platform tools, the shell, wake locks, alarms
+  and notifications.
+- Closing the UI does not stop a turn. What needs a visible app fails with a
+  clear message instead of hanging.
+
+## Rules
+
+1. **One writer.** Only `fc_runtime` writes `state.db`, the configuration and the
+   agents' files.
+2. **Durable first.** A prompt is on disk before anyone is told that it was
+   accepted. A tool call is on disk before the tool runs. A reply and its
+   delivery are stored in one transaction.
+3. **Never repeat an effect.** Whatever may have had an effect when the process
+   died is reported as unknown, and a person decides.
+4. **No idle work.** Nothing polls. There is one alarm for the next thing to do.
+5. **Refuse honestly.** What a phone cannot do is answered with the error the
+   protocol defines for it, never with an invented success.
+6. **Nothing leaves the phone unasked.** No analytics, no telemetry, no server of
+   ours in between.

@@ -1,0 +1,194 @@
+/// A scripted model, for tests of everything above this package.
+library;
+
+import 'dart:async';
+
+import 'package:fc_core/fc_core.dart';
+
+import 'fc_llm.dart';
+
+/// What the scripted model does with one request.
+typedef ScriptedReply = Stream<LlmEvent> Function(LlmRequest request);
+
+/// An [LlmBackend] that never opens a connection.
+///
+/// Replies are taken from [replies] in order. When there is none left,
+/// [fallback] answers. Every request is kept in [requests].
+final class FakeLlm implements LlmBackend {
+  FakeLlm({List<ScriptedReply>? replies, ScriptedReply? fallback})
+    : replies = [...?replies],
+      fallback = fallback ?? say('ok');
+
+  final List<ScriptedReply> replies;
+  ScriptedReply fallback;
+  final List<LlmRequest> requests = [];
+
+  /// Answers with [text], in pieces of [chunk] characters.
+  static ScriptedReply say(
+    String text, {
+    String reasoning = '',
+    int chunk = 8,
+    Duration pause = Duration.zero,
+    LlmUsage usage = const LlmUsage(input: 10, output: 5, calls: 1),
+  }) => (request) async* {
+    yield LlmStarted(request.models.first);
+    if (reasoning.isNotEmpty) yield ReasoningDelta(reasoning);
+    for (var i = 0; i < text.length; i += chunk) {
+      if (pause > Duration.zero) await Future<void>.delayed(pause);
+      final end = i + chunk < text.length ? i + chunk : text.length;
+      yield TextDelta(text.substring(i, end));
+    }
+    yield LlmCompleted(
+      message: LlmMessage.assistant(text),
+      finish: LlmFinish.stop,
+      usage: usage,
+      model: request.models.first,
+      reasoning: reasoning,
+    );
+  };
+
+  /// Calls one or more tools, after saying [text].
+  static ScriptedReply callTools(
+    List<ToolCallPart> calls, {
+    String text = '',
+    LlmUsage usage = const LlmUsage(input: 10, output: 5, calls: 1),
+  }) => (request) async* {
+    yield LlmStarted(request.models.first);
+    if (text.isNotEmpty) yield TextDelta(text);
+    for (final (index, call) in calls.indexed) {
+      yield ToolCallStarted(index, call.name);
+    }
+    yield LlmCompleted(
+      message: LlmMessage(LlmRole.assistant, [
+        if (text.isNotEmpty) TextPart(text),
+        ...calls,
+      ]),
+      finish: LlmFinish.toolCalls,
+      usage: usage,
+      model: request.models.first,
+    );
+  };
+
+  /// Calls one tool with [arguments].
+  static ScriptedReply callTool(
+    String name,
+    JsonMap arguments, {
+    String id = 'call_1',
+    String text = '',
+  }) => callTools([
+    ToolCallPart(id: id, name: name, argumentsJson: canonicalJson(arguments)),
+  ], text: text);
+
+  /// Fails, after streaming [partial].
+  static ScriptedReply fail(LlmFailure failure, {String partial = ''}) =>
+      (request) async* {
+        yield LlmStarted(request.models.first);
+        if (partial.isNotEmpty) yield TextDelta(partial);
+        throw LlmException(failure, 'Scripted ${failure.name}');
+      };
+
+  /// Streams [partial] and then waits until the request is cancelled.
+  static ScriptedReply hang({String partial = ''}) => (request) async* {
+    yield LlmStarted(request.models.first);
+    if (partial.isNotEmpty) yield TextDelta(partial);
+    await request.cancel.whenCancelled;
+    throw LlmException(LlmFailure.cancelled, 'Cancelled', partialText: partial);
+  };
+
+  @override
+  Stream<LlmEvent> generate(LlmRequest request) {
+    requests.add(request);
+    final reply = replies.isEmpty ? fallback : replies.removeAt(0);
+    return reply(request);
+  }
+
+  @override
+  List<ProviderInfo> get knownProviders => [
+    ProviderInfo(
+      id: 'fake',
+      name: 'Fake',
+      baseUrl: Uri.parse('https://llm.test/v1'),
+      wire: WireFormat.openAiChat,
+      auth: const [AuthMethod.apiKey],
+      defaultModel: 'fake-model',
+    ),
+  ];
+
+  @override
+  final ModelCatalog catalog = const FakeCatalog();
+
+  @override
+  Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async =>
+      catalog.modelsOf(provider.id);
+
+  @override
+  Future<void> refreshCatalog() async {}
+
+  /// Accepts every secret but `wrong`.
+  @override
+  Future<Credential> verify(
+    ProviderConfig provider,
+    Credential credential,
+  ) async => credential.secret == 'wrong'
+      ? throw const LlmException(LlmFailure.auth, 'The key was rejected')
+      : credential;
+
+  @override
+  Future<SignIn> startSignIn(ProviderConfig provider) async => SignIn(
+    id: 'signin-1',
+    providerId: provider.id,
+    url: Uri.parse('https://llm.test/login'),
+    expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    redirectScheme: 'flutterclaw',
+  );
+
+  @override
+  Future<Credential> finishSignIn(String id, {Uri? redirect}) async =>
+      const Credential(
+        id: 'fake-oauth',
+        providerId: 'fake',
+        host: 'llm.test',
+        kind: CredentialKind.oauth,
+        secret: 'token',
+      );
+
+  @override
+  void cancelSignIn(String id) {}
+
+  @override
+  LlmProblem? problemOf(String providerId) => null;
+
+  @override
+  void resetHealth(String providerId) {}
+
+  @override
+  void close() {}
+}
+
+/// Knows one model, `fake/fake-model`, and guesses the rest.
+final class FakeCatalog implements ModelCatalog {
+  const FakeCatalog({this.contextWindow = 128000});
+
+  final int contextWindow;
+
+  @override
+  ModelInfo info(ModelRef ref) => ModelInfo(
+    ref: ref,
+    name: ref.model,
+    contextWindow: contextWindow,
+    maxOutput: 8192,
+    efforts: const [
+      ReasoningEffort.low,
+      ReasoningEffort.medium,
+      ReasoningEffort.high,
+    ],
+    inputs: const {'text', 'image'},
+    price: const ModelPrice(input: 1, output: 2),
+    isEstimate: ref.model != 'fake-model',
+  );
+
+  @override
+  List<ModelInfo> modelsOf(String provider) => [
+    info(ModelRef(provider, 'fake-model')),
+  ];
+}

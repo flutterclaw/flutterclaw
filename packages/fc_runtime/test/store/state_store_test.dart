@@ -1,0 +1,756 @@
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/store/message_store.dart';
+import 'package:fc_runtime/src/store/state_store.dart';
+import 'package:test/test.dart';
+
+final DateTime _t0 = DateTime.utc(2027, 1, 4, 9);
+
+DateTime _at(int seconds) => _t0.add(Duration(seconds: seconds));
+
+void main() {
+  late StateStore store;
+  setUp(() => store = StateStore.memory());
+  tearDown(() => store.close());
+
+  SessionRecord newSession(
+    String id, {
+    String? requestId,
+    String source = SessionSource.app,
+    String? key,
+    String? title,
+    String? parentId,
+    int at = 0,
+    bool isHidden = false,
+  }) => store.sessions
+      .create(
+        NewSession(
+          requestId: requestId ?? id,
+          source: source,
+          key: key,
+          title: title,
+          parentId: parentId,
+          isHidden: isHidden,
+        ),
+        id: id,
+        agentId: 'main',
+        workspace: '/data/agents/main/workspace',
+        principalId: 'owner',
+        now: _at(at),
+      )
+      .session;
+
+  int say(String session, String role, String text, {int at = 0}) => store
+      .messages
+      .append(session, MessageDraft(role: role, text: text, at: _at(at)));
+
+  Admission admit(
+    String session,
+    String submission, {
+    String text = 'hi',
+    Principal by = Principal.owner,
+    int priority = 0,
+  }) => store.admissions.admit(
+    PromptSubmission(sessionId: session, submissionId: submission, text: text),
+    id: 'adm-$session-${by.id}-$submission',
+    agentId: 'main',
+    by: by,
+    epoch: 1,
+    now: _t0,
+    priority: priority,
+  );
+
+  Matcher refuses(RefusalReason reason) =>
+      throwsA(isA<RuntimeRefusal>().having((e) => e.reason, 'reason', reason));
+
+  group('sessions', () {
+    test('a repeated request returns the first session', () {
+      newSession('a', requestId: 'r1', title: 'Trip');
+      final again = store.sessions.create(
+        const NewSession(requestId: 'r1', title: 'Trip'),
+        id: 'b',
+        agentId: 'main',
+        workspace: '/data/agents/main/workspace',
+        principalId: 'owner',
+        now: _at(9),
+      );
+      expect(again.wasCreated, isFalse);
+      expect(again.session.id, 'a');
+      expect(
+        () => newSession('c', requestId: 'r1', title: 'Another'),
+        refuses(RefusalReason.admissionConflict),
+      );
+    });
+
+    test('directories in the data directory survive a move of the app', () {
+      final session = newSession('a');
+      expect(session.workspace, '/data/agents/main/workspace');
+      final raw = store.sessions.update('a', {'title': 'x'});
+      expect(raw.revision, session.revision + 1);
+    });
+
+    test('pages by cursor without gaps when activity changes order', () {
+      for (var i = 0; i < 5; i++) {
+        newSession('s$i', at: i);
+      }
+      final first = store.sessions.list(const SessionQuery(limit: 2));
+      expect([for (final s in first.sessions) s.id], ['s4', 's3']);
+      expect(first.total, 5);
+      // A chat that was already listed moves to the top meanwhile.
+      say('s3', 'user', 'hello', at: 100);
+      final second = store.sessions.list(
+        SessionQuery(limit: 2, cursor: first.nextCursor),
+      );
+      expect([for (final s in second.sessions) s.id], ['s2', 's1']);
+      final third = store.sessions.list(
+        SessionQuery(limit: 2, cursor: second.nextCursor),
+      );
+      expect([for (final s in third.sessions) s.id], ['s0']);
+      expect(third.nextCursor, isNull);
+      expect(
+        () => store.sessions.list(const SessionQuery(cursor: 'garbage')),
+        refuses(RefusalReason.invalidParams),
+      );
+    });
+
+    test('filters by source, archive, hidden and children', () {
+      newSession('app');
+      newSession('cron', source: SessionSource.cron);
+      newSession('hidden', isHidden: true);
+      newSession('child', source: SessionSource.subagent, parentId: 'app');
+      store.sessions.update('cron', {'archived': 1});
+      List<String> ids(SessionQuery query) =>
+          [for (final s in store.sessions.list(query).sessions) s.id]..sort();
+      expect(ids(const SessionQuery()), ['app']);
+      expect(ids(const SessionQuery(archived: null)), ['app', 'cron']);
+      expect(ids(const SessionQuery(archived: true)), ['cron']);
+      expect(ids(const SessionQuery(includeHidden: true)), ['app', 'hidden']);
+      expect(ids(const SessionQuery(includeChildren: true)), ['app', 'child']);
+      expect(
+        ids(const SessionQuery(archived: null, excludeSources: {'cron'})),
+        ['app'],
+      );
+      expect(ids(const SessionQuery(archived: null, sources: {'cron'})), [
+        'cron',
+      ]);
+    });
+
+    test('a reset gives the key to a new session and links the old one', () {
+      newSession('old', key: 'agent:main:telegram:direct:1', title: 'Chat');
+      say('old', 'user', 'hello');
+      final fresh = store.sessions.reset('old', newId: 'new', now: _at(5));
+      expect(fresh.key, 'agent:main:telegram:direct:1');
+      expect(fresh.messageCount, 0);
+      expect(fresh.generation, 0);
+      expect(
+        store.sessions.findByKey('agent:main:telegram:direct:1')!.id,
+        'new',
+      );
+      expect(store.sessions.resolve('old'), 'new');
+      expect(store.sessions.find('old')!.endReason, 'reset');
+      expect(
+        [
+          for (final s in store.sessions.list(const SessionQuery()).sessions)
+            s.id,
+        ],
+        ['new'],
+      );
+    });
+
+    test('deleting takes subagent sessions along, but not branches', () {
+      newSession('a');
+      newSession('sub', source: SessionSource.subagent, parentId: 'a');
+      store.sessions.fork('a', newId: 'branch', now: _at(1));
+      say('a', 'user', 'forget me');
+      say('sub', 'user', 'forget me');
+      expect(store.sessions.delete('a'), ['a', 'sub']);
+      expect(store.sessions.find('branch')!.parentId, isNull);
+      expect(store.messages.search('forget'), isEmpty);
+    });
+
+    test('keeps the frozen prompt until it is unfrozen', () {
+      newSession('a');
+      expect(store.sessions.frame('a').system, isNull);
+      store.sessions.freeze(
+        'a',
+        system: const SystemPrompt(stable: 'You are', context: 'today'),
+        toolNames: ['read_file', 'patch'],
+        hash: 'h',
+      );
+      final frame = store.sessions.frame('a');
+      expect(frame.system!.full, 'You are\n\ntoday');
+      expect(frame.toolNames, ['read_file', 'patch']);
+      store.sessions.unfreeze('a');
+      expect(store.sessions.frame('a').system, isNull);
+    });
+  });
+
+  group('messages', () {
+    test('keep counters, preview and unread state of the session', () {
+      newSession('a');
+      say('a', 'user', 'What is\n  the   plan?', at: 1);
+      expect(store.sessions.find('a')!.isUnread, isFalse);
+      say('a', 'assistant', 'We go north.', at: 2);
+      store.messages.append(
+        'a',
+        MessageDraft(
+          role: 'user',
+          text: 'machinery',
+          displayKind: 'hidden',
+          at: _at(3),
+        ),
+      );
+      final session = store.sessions.find('a')!;
+      expect(session.messageCount, 2);
+      expect(session.preview, 'We go north.');
+      expect(session.isUnread, isTrue);
+      store.sessions.update('a', {
+        'last_read_at': _at(4).epochSeconds,
+      }, bump: false);
+      expect(store.sessions.find('a')!.isUnread, isFalse);
+    });
+
+    test('a preview is never cut inside an emoji', () {
+      newSession('a');
+      say('a', 'user', '👩🏽‍🚀' * 100);
+      final preview = store.sessions.find('a')!.preview;
+      expect(preview.runes.length, 160);
+      expect(preview.runes.every((r) => r < 0xD800 || r > 0xDFFF), isTrue);
+    });
+
+    test('round-trips calls, media, reasoning state and model text', () {
+      newSession('a');
+      const media = MediaPart(
+        mimeType: 'image/jpeg',
+        name: 'cat.jpg',
+        blob: BlobRef(path: '/data/media/ab/abcd', sha256: 'abcd', bytes: 7),
+      );
+      store.messages.append(
+        'a',
+        MessageDraft(
+          role: 'assistant',
+          text: 'Looking',
+          apiText: 'Looking.',
+          at: _t0,
+          media: const [media],
+          toolCalls: const [
+            ToolCallPart(id: 'c1', name: 'camera', argumentsJson: '{"a": 1 }'),
+          ],
+          reasoning: 'hm',
+          replay: const ReplayState(
+            format: 'anthropic_messages',
+            host: 'api.anthropic.com',
+            model: 'm',
+            items: [
+              {'type': 'thinking', 'signature': 's'},
+            ],
+          ),
+          usage: const LlmUsage(input: 3, output: 4, calls: 1),
+          turnId: 't1',
+        ),
+      );
+      final row = store.messages.history('a').single;
+      expect(row.message.media.single.blob.path, '/data/media/ab/abcd');
+      expect(row.message.toolCalls.single.argumentsJson, '{"a": 1 }');
+      expect(row.message.usage!.output, 4);
+      expect(row.replay!.items.single['signature'], 's');
+      expect(row.modelText, 'Looking.');
+      expect(row.turnId, 't1');
+    });
+
+    test('pages backwards and forwards in chronological order', () {
+      newSession('a');
+      final ids = [for (var i = 0; i < 7; i++) say('a', 'user', 'm$i', at: i)];
+      final last = store.messages.page('a', const MessageQuery(limit: 3));
+      expect([for (final m in last.messages) m.text], ['m4', 'm5', 'm6']);
+      expect(last.hasMore, isTrue);
+      expect(last.total, 7);
+      final before = store.messages.page(
+        'a',
+        MessageQuery(limit: 10, beforeId: ids[4]),
+      );
+      expect(
+        [for (final m in before.messages) m.text],
+        ['m0', 'm1', 'm2', 'm3'],
+      );
+      expect(before.hasMore, isFalse);
+      final after = store.messages.page(
+        'a',
+        MessageQuery(limit: 1, afterId: ids[4]),
+      );
+      expect(after.messages.single.text, 'm5');
+      expect(after.hasMore, isTrue);
+    });
+
+    test('a summary takes the place of what it replaces', () {
+      newSession('a');
+      final ids = [for (var i = 0; i < 6; i++) say('a', 'user', 'm$i', at: i)];
+      final summary = store.messages.compact(
+        'a',
+        firstKeptId: ids[4],
+        summary: MessageDraft(
+          role: 'user',
+          text: 'summary',
+          displayKind: 'compaction',
+          at: _at(9),
+        ),
+      );
+      expect(
+        [for (final r in store.messages.history('a')) r.message.text],
+        ['summary', 'm4', 'm5'],
+      );
+      // The reader still sees everything, with the summary in between.
+      final page = store.messages.page('a', const MessageQuery());
+      expect(
+        [for (final m in page.messages) m.text],
+        ['m0', 'm1', 'm2', 'm3', 'summary', 'm4', 'm5'],
+      );
+      // A second compaction keeps the order.
+      store.messages.compact(
+        'a',
+        firstKeptId: ids[5],
+        summary: MessageDraft(
+          role: 'user',
+          text: 'summary 2',
+          displayKind: 'compaction',
+          at: _at(10),
+        ),
+      );
+      expect(
+        [for (final r in store.messages.history('a')) r.message.text],
+        ['summary 2', 'm5'],
+      );
+      expect(summary, greaterThan(ids.last));
+    });
+
+    test('rewinding past a summary brings the originals back', () {
+      newSession('a');
+      final ids = [for (var i = 0; i < 6; i++) say('a', 'user', 'm$i', at: i)];
+      store.messages.compact(
+        'a',
+        firstKeptId: ids[4],
+        summary: MessageDraft(
+          role: 'user',
+          text: 'summary',
+          displayKind: 'compaction',
+          at: _at(9),
+        ),
+      );
+      store.messages.rewind('a', ids[2]);
+      expect(
+        [for (final r in store.messages.history('a')) r.message.text],
+        ['m0', 'm1'],
+      );
+      expect(store.sessions.find('a')!.messageCount, 2);
+      expect(store.sessions.find('a')!.preview, 'm1');
+      expect(store.messages.search('m4'), isEmpty);
+    });
+
+    test('a branch copies up to a message and nothing after it', () {
+      newSession('a');
+      final ids = [for (var i = 0; i < 4; i++) say('a', 'user', 'm$i', at: i)];
+      store.sessions.fork('a', newId: 'b', now: _at(9), title: 'Branch');
+      expect(store.messages.copy('a', 'b', throughId: ids[1]), 2);
+      say('b', 'user', 'other', at: 10);
+      expect(
+        [for (final r in store.messages.history('b')) r.message.text],
+        ['m0', 'm1', 'other'],
+      );
+      expect(store.messages.history('a'), hasLength(4));
+      expect(store.sessions.find('b')!.rootId, 'a');
+    });
+  });
+
+  group('search', () {
+    test('ignores accents and case, and completes the last word', () {
+      newSession('a', title: 'Vacaciones');
+      say('a', 'user', 'Reservé el camión a Mendoza');
+      String only(String q) => store.messages.search(q).single.snippet;
+      expect(only('CAMION'), 'Reservé el >>>camión<<< a Mendoza');
+      expect(only('mendo'), contains('>>>Mendoza<<<'));
+      expect(only('reserve mendoza'), contains('>>>Reservé<<<'));
+      expect(store.messages.search('camion bariloche'), isEmpty);
+      expect(store.sessions.searchTitles('vacac').single.id, 'a');
+      expect(store.sessions.list(const SessionQuery(text: 'vacac')).total, 1);
+    });
+
+    test('finds text written without spaces', () {
+      newSession('zh');
+      say('zh', 'user', '明天下午三点提醒我开会');
+      expect(
+        store.messages.search('提醒我').single.snippet,
+        contains('>>>提醒我<<<'),
+      );
+    });
+
+    test('never fails on what people type', () {
+      newSession('a');
+      say('a', 'user', 'C++ and "quotes" AND (parentheses) * 100%');
+      for (final query in ['"', '*', 'AND', '(', 'c++', '100%', "'; --", ' ']) {
+        expect(() => store.messages.search(query), returnsNormally);
+        expect(
+          () => store.sessions.list(SessionQuery(text: query)),
+          returnsNormally,
+        );
+      }
+      expect(store.messages.search('c++'), hasLength(1));
+    });
+
+    test('hides machinery and gives one hit per session', () {
+      newSession('a');
+      say('a', 'user', 'needle one', at: 1);
+      say('a', 'user', 'needle two', at: 2);
+      store.messages.append(
+        'a',
+        MessageDraft(
+          role: 'user',
+          text: 'secret needle',
+          displayKind: 'hidden',
+          at: _at(3),
+        ),
+      );
+      expect(store.messages.search('needle'), hasLength(1));
+      expect(store.messages.search('needle', sessionId: 'a'), hasLength(2));
+      expect(store.messages.search('secret'), isEmpty);
+    });
+
+    test('follows edits', () {
+      newSession('a');
+      final id = say('a', 'assistant', 'the first draft');
+      store.messages.rewrite(id, text: 'the final version');
+      expect(store.messages.search('draft'), isEmpty);
+      expect(store.messages.search('final'), hasLength(1));
+    });
+  });
+
+  group('admissions', () {
+    test('recognise a retry and refuse a reused id', () {
+      newSession('a');
+      final first = admit('a', 'p1');
+      expect(first.wasDuplicate, isFalse);
+      final retry = admit('a', 'p1');
+      expect(retry.id, first.id);
+      expect(retry.wasDuplicate, isTrue);
+      expect(
+        () => admit('a', 'p1', text: 'something else'),
+        refuses(RefusalReason.admissionConflict),
+      );
+      const other = Principal(id: 'desktop', surface: Surface.client);
+      expect(admit('a', 'p1', by: other).id, isNot(first.id));
+    });
+
+    test('run one at a time, in order, with a generation each', () {
+      newSession('a');
+      admit('a', 'p1');
+      admit('a', 'p2');
+      final first = store.admissions.claimNext(
+        'a',
+        epoch: 1,
+        turnId: 't1',
+        now: _at(1),
+      )!;
+      expect(first.prompt.submissionId, 'p1');
+      expect(first.admission.generation, 1);
+      expect(first.isResume, isFalse);
+      expect(store.sessions.find('a')!.isRunning, isTrue);
+      expect(store.admissions.runnableSessions(), isEmpty);
+      expect(
+        store.admissions.claimNext('a', epoch: 1, turnId: 't2', now: _at(2)),
+        isNull,
+      );
+      final before = store.sessions.find('a')!.revision;
+      store.admissions.settle(
+        first.admission.id,
+        AdmissionOutcome.completed,
+        now: _at(3),
+      );
+      final session = store.sessions.find('a')!;
+      expect(session.isRunning, isFalse);
+      expect(session.revision, before + 1);
+      expect(store.admissions.runnableSessions(), ['a']);
+      final second = store.admissions.claimNext(
+        'a',
+        epoch: 1,
+        turnId: 't2',
+        now: _at(4),
+      )!;
+      expect(second.prompt.submissionId, 'p2');
+      expect(second.admission.generation, 2);
+    });
+
+    test('a held queue starts nothing, and priority jumps it', () {
+      newSession('a');
+      admit('a', 'p1');
+      final urgent = admit('a', 'p2');
+      store.sessions.update('a', {'queue_held': 1});
+      expect(store.admissions.runnableSessions(), isEmpty);
+      expect(
+        store.admissions.claimNext('a', epoch: 1, turnId: 't', now: _t0),
+        isNull,
+      );
+      store.sessions.update('a', {'queue_held': 0});
+      store.admissions.prioritize(urgent.id, 10);
+      expect(
+        store.admissions
+            .claimNext('a', epoch: 1, turnId: 't', now: _t0)!
+            .prompt
+            .submissionId,
+        'p2',
+      );
+    });
+
+    test('an orphan continues its own turn', () {
+      newSession('a');
+      admit('a', 'p1');
+      final claimed = store.admissions.claimNext(
+        'a',
+        epoch: 1,
+        turnId: 't1',
+        now: _at(1),
+      )!;
+      expect(store.admissions.orphans(epoch: 1), isEmpty);
+      final orphan = store.admissions.orphans(epoch: 2).single;
+      expect(orphan.id, claimed.admission.id);
+      store.admissions.requeue(orphan.id);
+      final again = store.admissions.claimNext(
+        'a',
+        epoch: 2,
+        turnId: 't2',
+        now: _at(9),
+      )!;
+      expect(again.isResume, isTrue);
+      expect(again.turnId, 't1');
+      expect(again.admission.authorityEpoch, 2);
+      expect(again.admission.generation, 2);
+      expect(store.admissions.resumesOf(orphan.id), 1);
+    });
+
+    test('an undecided prompt blocks nothing and is listed', () {
+      newSession('a');
+      admit('a', 'p1');
+      final claimed = store.admissions.claimNext(
+        'a',
+        epoch: 1,
+        turnId: 't1',
+        now: _at(1),
+      )!;
+      store.admissions.markUnknown(claimed.admission.id);
+      admit('a', 'p2');
+      expect(
+        [for (final a in store.admissions.open('a')) a.status.name],
+        ['unknown', 'queued'],
+      );
+      expect(store.admissions.runnableSessions(), ['a']);
+    });
+  });
+
+  group('ledgers', () {
+    test('a delivery is due until it is finished', () {
+      final delivery = store.deliveries.enqueue(
+        const OutgoingMessage(
+          target: DeliveryTarget(channel: 'telegram', chatId: '42'),
+          text: 'hi',
+        ),
+        id: 'd1',
+        now: _t0,
+      );
+      expect(delivery.message.target.chatId, '42');
+      expect(store.deliveries.due(_t0).single.id, 'd1');
+      store.deliveries.markSending('d1', now: _t0);
+      expect(store.deliveries.due(_at(99)), isEmpty);
+      store.deliveries.postpone('d1', until: _at(30), now: _t0, error: '429');
+      expect(store.deliveries.due(_at(29)), isEmpty);
+      expect(store.deliveries.nextAttemptAt, _at(30));
+      store.deliveries.markSending('d1', now: _at(30));
+      expect(store.deliveries.markInterrupted(now: _at(31)), 1);
+      expect(store.deliveries.open.single.status, DeliveryStatus.unknown);
+      expect(store.deliveries.due(_at(999)), isEmpty);
+    });
+
+    test('an occurrence of a job runs once', () {
+      store.cron.save(
+        CronJob(
+          id: 'j',
+          agentId: 'main',
+          name: 'Brief',
+          prompt: 'Summarise',
+          schedule: const RunOnCron('0 9 * * 1-5', timeZone: 'UTC'),
+          createdAt: _t0,
+          nextRunAt: _at(60),
+          toolsets: const ['web'],
+          deliver: const DeliveryTarget(channel: 'telegram', chatId: '1'),
+        ),
+      );
+      expect(store.cron.due(_at(59)), isEmpty);
+      expect(store.cron.nextRunAt, _at(60));
+      final job = store.cron.due(_at(60)).single;
+      expect((job.schedule as RunOnCron).timeZone, 'UTC');
+      expect(job.toolsets, ['web']);
+      CronRun? begin(String id) => store.cron.beginRun(
+        id: id,
+        jobId: 'j',
+        requestId: 'slot-60',
+        scheduledFor: _at(60),
+        now: _at(61),
+      );
+      expect(begin('r1')!.status, 'running');
+      expect(begin('r2'), isNull);
+      expect(store.cron.unfinishedRuns.single.id, 'r1');
+      store.cron.endRun('r1', status: 'ok', now: _at(62), summary: 'done');
+      expect(store.cron.runs('j').single.summary, 'done');
+      store.cron.delete('j');
+      expect(store.cron.findRun('r1'), isNull);
+    });
+
+    test('usage adds up per day, model and source', () {
+      for (var i = 0; i < 2; i++) {
+        store.usage.add(
+          day: '2027-01-04',
+          agentId: 'main',
+          model: const ModelRef('openrouter', 'anthropic/claude'),
+          source: 'gui',
+          usage: const LlmUsage(input: 10, output: 5, calls: 1),
+          costUsd: i == 0 ? null : 0.5,
+        );
+      }
+      final row = store.usage.daily(sinceDay: '2027-01-01').single;
+      expect(row.usage.input, 20);
+      expect(row.usage.calls, 2);
+      expect(row.costUsd, 0.5);
+      expect(row.model.model, 'anthropic/claude');
+    });
+
+    test('a request id cannot be used for two changes', () {
+      void save() => store.receipts.save(
+        principalId: 'p',
+        sessionId: 's',
+        requestId: 'r',
+        digest: 'x',
+        receipt: {'ok': true},
+        now: _t0,
+      );
+      JsonMap? find(String digest) => store.receipts.find(
+        principalId: 'p',
+        sessionId: 's',
+        requestId: 'r',
+        digest: digest,
+      );
+      expect(find('x'), isNull);
+      save();
+      expect(find('x'), {'ok': true});
+      expect(() => find('y'), refuses(RefusalReason.admissionConflict));
+    });
+
+    test('meta values and prefixes', () {
+      store.meta
+        ..write('telegram.offset', '7')
+        ..write('telegram_x', 'no')
+        ..write('discord.seq', '1');
+      expect(store.meta.readAll('telegram.'), {'telegram.offset': '7'});
+      store.meta.write('telegram.offset', null);
+      expect(store.meta.read('telegram.offset'), isNull);
+    });
+  });
+
+  group('file', () {
+    late Directory home;
+    setUp(() => home = Directory.systemTemp.createTempSync('fc_store'));
+    tearDown(() => home.deleteSync(recursive: true));
+
+    test('counts starts and knows whether the last one ended well', () {
+      final first = StateStore.open(home.path);
+      expect(first.meta.beginEpoch(instanceId: 'a', now: _t0), (
+        epoch: 1,
+        wasClean: true,
+      ));
+      first.close();
+      final second = StateStore.open(home.path);
+      expect(second.meta.beginEpoch(instanceId: 'b', now: _t0), (
+        epoch: 2,
+        wasClean: false,
+      ));
+      second.meta.endEpoch();
+      second.close();
+      final third = StateStore.open(home.path);
+      expect(third.meta.beginEpoch(instanceId: 'c', now: _t0), (
+        epoch: 3,
+        wasClean: true,
+      ));
+      third.close();
+    });
+
+    test('sets a damaged database aside instead of deleting it', () {
+      File('${home.path}/state.db').writeAsStringSync('not a database' * 99);
+      final opened = StateStore.open(home.path);
+      expect(File(opened.quarantinedPath!).existsSync(), isTrue);
+      expect(opened.sessions.list(const SessionQuery()).total, 0);
+      opened.close();
+    });
+
+    test('a failed transaction leaves nothing behind', () {
+      final opened = StateStore.open(home.path);
+      expect(
+        () => opened.transaction(() {
+          opened.meta.write('a', '1');
+          opened.transaction(() => opened.meta.write('b', '2'));
+          throw StateError('boom');
+        }),
+        throwsStateError,
+      );
+      expect(opened.meta.read('a'), isNull);
+      expect(opened.meta.read('b'), isNull);
+      opened.meta.write('c', '3');
+      expect(opened.meta.read('c'), '3');
+      opened.close();
+    });
+
+    test('stays fast with a long history', () {
+      final opened = StateStore.open(home.path);
+      opened.transaction(() {
+        for (var s = 0; s < 200; s++) {
+          opened.sessions.create(
+            NewSession(requestId: 's$s', title: 'Chat $s'),
+            id: 's$s',
+            agentId: 'main',
+            workspace: '/w',
+            principalId: 'owner',
+            now: _at(s),
+          );
+          for (var m = 0; m < 100; m++) {
+            opened.messages.append(
+              's$s',
+              MessageDraft(
+                role: m.isEven ? 'user' : 'assistant',
+                text: 'message $m of chat $s about topic ${m * s % 97}',
+                at: _at(s * 100 + m),
+              ),
+            );
+          }
+        }
+      });
+      Duration time(void Function() body) {
+        body(); // Prepares the statements.
+        final watch = Stopwatch()..start();
+        for (var i = 0; i < 20; i++) {
+          body();
+        }
+        return watch.elapsed ~/ 20;
+      }
+
+      final list = time(() => opened.sessions.list(const SessionQuery()));
+      final page = time(
+        () => opened.messages.page('s7', const MessageQuery(limit: 50)),
+      );
+      final search = time(() => opened.messages.search('topic 41'));
+      // Generous limits: they catch a missing index, not a slow machine.
+      expect(list, lessThan(const Duration(milliseconds: 15)));
+      expect(page, lessThan(const Duration(milliseconds: 15)));
+      expect(search, lessThan(const Duration(milliseconds: 60)));
+      printOnFailure('list $list, page $page, search $search');
+      opened.close();
+    });
+  });
+}

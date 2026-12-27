@@ -1,0 +1,24 @@
+name: fc_daemon
+description: >-
+  Puts the runtime, the gateway and the channels together in one isolate, and runs them headless for conformance tests.
+publish_to: none
+version: 2.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  args: ^2.7.0
+  fc_channels:
+  fc_core:
+  fc_gateway:
+  fc_llm:
+  fc_runtime:
+  http: ^1.7.0
+  logging: ^1.3.0
+  meta: ^1.16.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.31.0
