@@ -631,7 +631,7 @@ void main() {
       expect(app.navigator.place, _welcome);
       gate.complete();
       await tester.pumpAndSettle();
-      expect(app.navigator.place.covers, const [AddAccountCover()]);
+      expect(app.navigator.place.covers, const [AddAccountCover('anthropic')]);
     });
   });
 

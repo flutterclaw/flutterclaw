@@ -17,6 +17,10 @@ import ai.flutterclaw.fc_native.engine.OpenIntents
 import ai.flutterclaw.fc_native.engine.ShareReader
 import ai.flutterclaw.fc_native.engine.UiState
 import ai.flutterclaw.fc_native.engine.WindowFlags
+import ai.flutterclaw.fc_native.lock.Absences
+import ai.flutterclaw.fc_native.lock.LockApi
+import ai.flutterclaw.fc_native.lock.Owner
+import ai.flutterclaw.fc_native.lock.WindowCover
 import ai.flutterclaw.fc_native.network.Discovery
 import ai.flutterclaw.fc_native.notices.Channels
 import ai.flutterclaw.fc_native.notices.Conversations
@@ -35,6 +39,8 @@ import ai.flutterclaw.fc_native.status.PhoneInfo
 import ai.flutterclaw.fc_native.status.StatusMonitor
 import ai.flutterclaw.fc_native.surfaces.HomeWidget
 import ai.flutterclaw.fc_native.surfaces.Shortcuts
+import ai.flutterclaw.fc_native.voice.Speaker
+import ai.flutterclaw.fc_native.voice.SystemVoiceMachine
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -82,6 +88,8 @@ internal class FcNative private constructor(private val context: Context) {
         Dispatchers.IO,
     )
     val windowFlags = WindowFlags(ui)
+    val absences = Absences()
+    private val cover = WindowCover(ui, windowFlags)
 
     private val channels = Channels(context)
     private val serviceNotice = ServiceNotice(context, settings, openIntents, channels)
@@ -124,6 +132,8 @@ internal class FcNative private constructor(private val context: Context) {
         leases.onIdleChanged = wakeWindow::leasesChanged
         ui.listen(calls)
         ui.listen(windowFlags)
+        ui.listen(absences)
+        ui.listen(cover)
         ui.listen(steps)
         ui.listen(
             object : UiState.Listener {
@@ -139,6 +149,9 @@ internal class FcNative private constructor(private val context: Context) {
         DeviceHostApi.setUp(messenger, deviceApi)
         PostedHostApi.setUp(messenger, posted)
         PapersHostApi.setUp(messenger, papers)
+        LockHostApi.setUp(messenger, lockApi)
+        HearingHostApi.setUp(messenger, hearing)
+        VoiceHostApi.setUp(messenger, speaker)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen ?: NoScreenControl)
     }
@@ -149,7 +162,11 @@ internal class FcNative private constructor(private val context: Context) {
         DeviceHostApi.setUp(messenger, null)
         PostedHostApi.setUp(messenger, null)
         PapersHostApi.setUp(messenger, null)
+        LockHostApi.setUp(messenger, null)
         papers.closeAll()
+        HearingHostApi.setUp(messenger, null)
+        VoiceHostApi.setUp(messenger, null)
+        speaker.end()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
     }
@@ -171,6 +188,9 @@ internal class FcNative private constructor(private val context: Context) {
         NoticesApi(noticeEvents, channels, notices, runs, permissions, calls)
     }
     private val papers = Papers()
+    private val lockApi by lazy { LockApi(Owner(context, ui, calls), absences, cover) }
+    private val hearing by lazy { Hearing(context, permissions) }
+    private val speaker = Speaker(main) { SystemVoiceMachine.open(context, it) }
     private val deviceApi by lazy { DeviceApi(context, ui, calls, permissions, steps) }
 
     /** Something happened that Dart should know of and may have to work for. */

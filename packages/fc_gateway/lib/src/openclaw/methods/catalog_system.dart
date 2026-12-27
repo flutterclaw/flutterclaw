@@ -81,6 +81,18 @@ const Map<String, ({String scope, String why})> _missing = {
     scope: Scope.read,
     why: 'there is no memory index to examine',
   ),
+  'exec.approvals.get': (
+    scope: Scope.admin,
+    why: 'what agents may do is set in FlutterClaw on the phone',
+  ),
+  'exec.approval.grants.list': (
+    scope: Scope.approvals,
+    why: 'what is always allowed is listed in FlutterClaw on the phone',
+  ),
+  'approval.history': (
+    scope: Scope.approvals,
+    why: 'the phone does not hand out what was allowed before',
+  ),
   'sessions.usage': (
     scope: Scope.read,
     why:

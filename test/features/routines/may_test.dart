@@ -181,6 +181,13 @@ void main() {
       samples: false,
       prepare: (app) => app.thisPhone.agents.toolsOfAll = _tools,
     );
+    expect(
+      find.descendant(
+        of: rowNamed('Choose what it may do'),
+        matching: find.text('Nothing'),
+      ),
+      findsOneWidget,
+    );
     await tapOn(tester, rowNamed('Choose what it may do'));
     expect(find.textContaining('writes to others'), findsOneWidget);
     expect(find.textContaining('in a chat first'), findsOneWidget);

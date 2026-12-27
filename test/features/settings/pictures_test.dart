@@ -302,9 +302,6 @@ void main() {
         picture: true,
       );
       expect(tester.takeException(), isNull);
-      await tester.shoot('settings/damaged news ${look.name}');
-      await tester.tap(find.text('Close').last);
-      await tester.pumpAndSettle();
       await tester.shoot('settings/storage full ${look.name}');
       await tester.scrollUntilVisible(
         find.text('Delete the damaged file'),

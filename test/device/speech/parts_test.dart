@@ -1,26 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/app/services/speech.dart';
 import 'package:flutterclaw/device/speech/recognizer.dart';
 import 'package:flutterclaw/device/speech/spoken_text.dart';
-import 'package:flutterclaw/device/speech/system_voice.dart';
 import 'package:flutterclaw/device/speech/voice_engine.dart';
 import 'package:flutterclaw/device/speech/voice_pulse.dart';
 
 import '../manual_timers.dart';
-
-final class _Voices implements VoiceListener {
-  final List<String> calls = [];
-
-  @override
-  void onStart() => calls.add('start');
-  @override
-  void onWord(int length) => calls.add('word $length');
-  @override
-  void onEnd() => calls.add('end');
-  @override
-  void onFail() => calls.add('fail');
-}
 
 final class _Stretch implements StretchListener {
   final List<Object?> calls = [];
@@ -121,125 +106,6 @@ snake_case 5 * 3 🎉
     pulse.stop();
     expect(pulse.value, 0);
     pulse.dispose();
-  });
-
-  group('The voice of the system', () {
-    late List<MethodCall> calls;
-    late Object? Function(MethodCall) answer;
-
-    setUp(() {
-      calls = [];
-      answer = (call) => switch (call.method) {
-        'getVoices' => [
-          {
-            'name': 'es-b',
-            'locale': 'es-ES',
-            'identifier': 'i.b',
-            'features': '',
-          },
-          {
-            'name': 'es-a',
-            'locale': 'es-ES',
-            'identifier': 'i.a',
-            'features': 'x\tnotInstalled',
-          },
-        ],
-        _ => 1,
-      };
-      messenger.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (
-        call,
-      ) async {
-        calls.add(call);
-        return answer(call);
-      });
-    });
-    tearDown(
-      () => messenger.setMockMethodCallHandler(
-        const MethodChannel('flutter_tts'),
-        null,
-      ),
-    );
-
-    List<String> said() => [
-      for (final call in calls) '${call.method} ${call.arguments}',
-    ];
-
-    test('of Android', () async {
-      final voice = SystemVoice(isAndroid: true, nameOf: (n) => 'Voice $n');
-      expect(
-        [
-          for (final Voice(:id, :name, :language) in await voice.voices())
-            (id, name, language),
-        ],
-        [('es-b', 'Voice 1', 'es-ES')],
-      );
-      await voice.add(
-        'Hola',
-        const VoiceChoice(language: 'es-AR', voiceId: 'es-b', speed: 2),
-      );
-      await voice.add('Uno', const VoiceChoice(language: 'es-AR'));
-      expect(said(), [
-        'getVoices null',
-        'setQueueMode 1',
-        'setVoice {name: es-b, locale: es-ES}',
-        'setSpeechRate 1.0',
-        'speak Hola',
-        'setLanguage es-ES',
-        'setSpeechRate 0.5',
-        'speak Uno',
-      ]);
-      final heard = _Voices();
-      voice.listener = heard;
-      await tell('flutter_tts', 'speak.onStart');
-      await tell('flutter_tts', 'speak.onProgress', {
-        'text': 'Hola',
-        'start': '0',
-        'end': '4',
-        'word': 'Hola',
-      });
-      await tell('flutter_tts', 'speak.onComplete');
-      await tell('flutter_tts', 'speak.onError', 'x');
-      expect(heard.calls, ['start', 'word 4', 'end', 'fail']);
-    });
-
-    test('of iOS', () async {
-      final voice = SystemVoice(isAndroid: false, nameOf: (n) => '$n');
-      expect((await voice.voices()).map((v) => v.id), ['i.b', 'i.a']);
-      await voice.add('A', const VoiceChoice(language: 'es', voiceId: 'i.a'));
-      expect(said().skip(1).take(2), [
-        'autoStopSharedSession false',
-        'setVoice {identifier: i.a, name: es-a, locale: es-ES}',
-      ]);
-    });
-
-    test('is missing, or not in this language', () async {
-      final voice = SystemVoice(isAndroid: true, nameOf: (n) => '$n');
-      await expectLater(
-        voice.add('A', const VoiceChoice(language: 'de-DE')),
-        throwsA(isA<SpeechUnavailable>()),
-      );
-      final other = SystemVoice(isAndroid: true, nameOf: (n) => '$n');
-      answer = (call) => null;
-      await expectLater(other.voices(), throwsA(isA<SpeechUnavailable>()));
-      answer = (call) => throw PlatformException(code: 'x');
-      await expectLater(other.voices(), throwsA(isA<SpeechUnavailable>()));
-    });
-
-    test('says nothing that was stopped before it began', () async {
-      final voice = SystemVoice(isAndroid: true, nameOf: (n) => '$n');
-      await voice.voices();
-      final adding = voice.add('A', const VoiceChoice(language: 'es'));
-      await voice.stop();
-      await adding;
-      expect(calls.map((call) => call.method), isNot(contains('speak')));
-    });
-
-    test('has a speed', () {
-      expect(rateOf(1, isAndroid: true), rateOf(1, isAndroid: false));
-      expect(rateOf(2, isAndroid: true), 1);
-      expect(rateOf(2, isAndroid: false), inInclusiveRange(0.55, 0.7));
-      expect(rateOf(100, isAndroid: true), 1.5);
-    });
   });
 
   test('the recognition of the system', () async {

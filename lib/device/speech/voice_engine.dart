@@ -36,14 +36,15 @@ abstract interface class VoiceEngine {
   Future<List<Voice>> voices();
 }
 
-/// What happens to the texts of a [VoiceEngine], in their order.
+/// What happens to the texts of a [VoiceEngine], in their order: each one starts
+/// and then ends or fails, or fails before it starts.
 abstract interface class VoiceListener {
   void onStart();
 
   /// A word of [length] letters is said now. Not every voice tells.
   void onWord(int length);
   void onEnd();
-  void onFail();
+  void onFail(SpeechObstacle obstacle);
 }
 
 /// The one of [offered] that comes closest to [wanted], or null when none is in

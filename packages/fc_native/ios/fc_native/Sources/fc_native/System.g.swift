@@ -525,6 +525,8 @@ enum NativeSettingsPage: Int, CaseIterable {
   case location = 7
   case display = 8
   case sound = 9
+  /// Where a screen lock is set up.
+  case screenLock = 10
 }
 
 enum NativeLaunchKind: Int, CaseIterable {

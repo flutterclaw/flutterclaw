@@ -60,9 +60,9 @@ final class CatchUp {
       asOf: asOf,
       isRunning: running != null,
     );
+    final start = running == null || isOver ? null : _startIn(frames);
     HermesFrame? restarted;
     if (running != null && !isOver) {
-      final start = _startIn(frames);
       final isWhole =
           start != null && _hasFirstStep(frames.skip(frames.indexOf(start)));
       // The words of the user find the turn that they started by themselves,
@@ -90,7 +90,10 @@ final class CatchUp {
               ? first == restarted &&
                     book.storedPart(isHidden: true).length ==
                         book.storedPart().length
-              : !book.isOvertaken(first.event as MessageStartEvent));
+              : !book.isOvertaken(
+                  first.event as MessageStartEvent,
+                  startedAt: first == start ? running?.startedAt : null,
+                ));
       if (isRetold) book.restartTurn();
       apply(first);
       (isRetold ? rest : _unstored(rest, book, isHidden: isHidden)).forEach(

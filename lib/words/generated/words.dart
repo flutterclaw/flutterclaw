@@ -9492,24 +9492,6 @@ abstract class Words {
   /// **'There is space again. Your agents can go on.'**
   String get linkPhoneHasSpace;
 
-  /// No description provided for @linkDamagedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your chats could not be read'**
-  String get linkDamagedTitle;
-
-  /// No description provided for @linkDamagedText.
-  ///
-  /// In en, this message translates to:
-  /// **'The file with the chats and routines of this phone was damaged. Your agents and their files are still here, but they began with empty chats. The damaged file was kept, and a backup can bring the chats back.'**
-  String get linkDamagedText;
-
-  /// Button that opens the page with the damaged file and the backups
-  ///
-  /// In en, this message translates to:
-  /// **'What to do'**
-  String get linkDamagedShow;
-
   /// No description provided for @linkPhoneFull.
   ///
   /// In en, this message translates to:

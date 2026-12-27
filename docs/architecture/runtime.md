@@ -150,7 +150,8 @@ file is text of others and is marked as such, because the user may only have pas
 on. A messenger says what is a voice note; one that was forwarded does not count.
 
 Recordings are written down by the first connected account that can (`stt.*`), then
-by the recognition of the phone. When neither can, the agent is told that it cannot
+by the recognition of the phone (`HostServices.transcribe`; Android 13 and later, and
+never over the network). When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it.
 
 `image_generate` uses the first account that makes pictures (`image_gen.*`) and is not

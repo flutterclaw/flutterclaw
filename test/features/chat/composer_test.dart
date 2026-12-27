@@ -117,7 +117,8 @@ void main() {
   });
 
   group('while the agent works', () {
-    Finder stop() => find.bySemanticsLabel('Stop');
+    // Below the dictation there is still the button of the message field.
+    Finder stop() => find.bySemanticsLabel('Stop').hitTestable();
 
     Future<FakeChat> work(
       WidgetTester tester, {
@@ -144,8 +145,12 @@ void main() {
       return chat;
     }
 
-    Finder inComposer() =>
-        find.descendant(of: find.byType(FcComposer), matching: stop());
+    Finder inComposer() => find
+        .descendant(
+          of: find.byType(FcComposer),
+          matching: find.bySemanticsLabel('Stop'),
+        )
+        .hitTestable();
 
     testWidgets('there is one button that stops it, at the thumb', (
       tester,

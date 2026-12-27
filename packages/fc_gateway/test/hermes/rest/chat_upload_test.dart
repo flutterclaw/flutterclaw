@@ -61,13 +61,41 @@ void main() {
     expect(utf8.decode(await stored(answer)), 'Milk\r\n\r\nBread');
   });
 
+  test('a picture can come as a form, and clients can ask for that', () async {
+    const form = {'content-type': 'multipart/form-data; boundary="xx"'};
+    const path = '/api/chat/image-upload';
+    final empty = await rest.send(
+      'POST',
+      path,
+      bytes: latin1.encode('--xx--\r\n'),
+      headers: form,
+    );
+    expect(empty.status, 400);
+    expect(Rest.text(empty), '{"detail":"Upload needs one file part"}');
+    final reply = await rest.send(
+      'POST',
+      path,
+      bytes: [
+        ...latin1.encode(
+          '--xx\r\nContent-Disposition: form-data; name="file"; '
+          'filename="me.png"\r\nContent-Type: image/png\r\n\r\n',
+        ),
+        ...base64Decode(_pixel),
+        ...latin1.encode('\r\n--xx--\r\n'),
+      ],
+      headers: form,
+    );
+    final answer = jsonDecode(Rest.text(reply)) as JsonMap;
+    expect(await stored(answer), base64Decode(_pixel));
+  });
+
   test('what is no file is refused', () async {
     final wrong = <(String, Object?, int)>[
       ('image', {'data_url': 'data:image/png;base64,AAAA'}, 400),
       ('image', {'data_url': '***'}, 400),
       ('image', <String, Object?>{}, 422),
       ('media', {'data_url': 'data:x/y;base64,AAAA', 'filename': 'a.exe'}, 400),
-      ('file', {'data_url': 'x'}, 422),
+      ('file', {'data_url': 'x'}, 400),
     ];
     for (final (kind, body, status) in wrong) {
       final path = '/api/chat/$kind-upload';

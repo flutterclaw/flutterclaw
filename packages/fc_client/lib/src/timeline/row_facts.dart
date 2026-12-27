@@ -35,7 +35,10 @@ enum RowRole {
   summary,
 
   /// Nothing to show and nothing to take notice of.
-  nothing,
+  nothing;
+
+  /// Whether a turn made it.
+  bool get isWork => this == agent || this == toolResult || this == failure;
 }
 
 /// Prompts of older servers that carry no mark.

@@ -80,22 +80,24 @@ class _VoicePageState extends ConsumerState<VoicePage> {
   }
 
   /// A phone has voices for dozens of languages. Those for the language of the
-  /// user come first.
+  /// user come first. Within one the phone tells the best first.
   List<Voice> _sorted(List<Voice> voices) {
     String base(String tag) => tag.split(RegExp('[-_]')).first.toLowerCase();
-    final own = {
-      base(
-        _choices.language.value ?? Localizations.localeOf(context).languageCode,
-      ),
-    };
-    int rank(Voice voice) => own.contains(base(voice.language)) ? 0 : 1;
-    return [...voices]..sort((a, b) {
-      final byRank = rank(a).compareTo(rank(b));
-      if (byRank != 0) return byRank;
-      final byLanguage = languageName(a.language)
-          .compareTo(languageName(b.language));
-      return byLanguage != 0 ? byLanguage : a.name.compareTo(b.name);
-    });
+    final own = base(
+      _choices.language.value ?? Localizations.localeOf(context).languageCode,
+    );
+    int rank(Voice voice) => own == base(voice.language) ? 0 : 1;
+    return [
+      for (final (_, voice)
+          in [...voices.indexed]..sort((a, b) {
+            final byRank = rank(a.$2).compareTo(rank(b.$2));
+            if (byRank != 0) return byRank;
+            final byLanguage = languageName(a.$2.language)
+                .compareTo(languageName(b.$2.language));
+            return byLanguage != 0 ? byLanguage : a.$1.compareTo(b.$1);
+          }))
+        voice,
+    ];
   }
 
   Future<void> _chooseLanguage() async {

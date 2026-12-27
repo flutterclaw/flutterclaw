@@ -1,6 +1,7 @@
 package ai.flutterclaw.fc_native
 
 import ai.flutterclaw.fc_native.core.Failures
+import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -23,6 +24,7 @@ internal class SettingsPages(private val context: Context) {
             NativeSettingsPage.LOCATION -> Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
             NativeSettingsPage.DISPLAY -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
             NativeSettingsPage.SOUND -> Intent(Settings.ACTION_SOUND_SETTINGS)
+            NativeSettingsPage.SCREEN_LOCK -> Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD)
             NativeSettingsPage.LIVE_UPDATES ->
                 if (Build.VERSION.SDK_INT >= 36) {
                     notifications(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
@@ -57,6 +59,7 @@ internal class SettingsPages(private val context: Context) {
             NativeSettingsPage.LOCATION,
             NativeSettingsPage.DISPLAY,
             NativeSettingsPage.SOUND,
+            NativeSettingsPage.SCREEN_LOCK,
         )
     }
 }

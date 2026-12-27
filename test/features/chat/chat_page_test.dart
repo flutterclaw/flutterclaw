@@ -203,14 +203,14 @@ void main() {
 
   testWidgets('an idea does not take away what is written', (tester) async {
     await app.pump(tester, at: chatAt(newChat()));
-    await tester.enterText(field(), 'an email to Ana');
+    await tester.enterText(field(), 'to water the plants');
     await tester.pump();
-    await tester.tap(find.text('Write something'));
+    await tester.tap(find.text('Remind me'));
     await tester.pumpAndSettle();
-    expect(tester.written, 'Help me write an email to Ana');
-    await tester.tap(find.text('Write something'));
+    expect(tester.written, 'Remind me to water the plants');
+    await tester.tap(find.text('Remind me'));
     await tester.pumpAndSettle();
-    expect(tester.written, 'Help me write an email to Ana');
+    expect(tester.written, 'Remind me to water the plants');
   });
 
   testWidgets('links work in what is said between two steps', (tester) async {

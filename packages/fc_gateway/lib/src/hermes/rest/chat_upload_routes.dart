@@ -15,14 +15,12 @@ import 'views/file_types.dart';
 const int _maxBytes = 25 << 20;
 
 /// Files on their way into a prompt, sent before it. The answer holds the path
-/// the prompt names them by.
-///
-/// Pictures and clips come as JSON, because clients ask with an empty form
-/// whether a server takes the file itself, and fall back to this.
+/// the prompt names them by. All of them take a form; pictures and clips also
+/// come as JSON.
 void addChatUploadRoutes(RestContext rest) {
   rest
     ..on('POST', '/api/chat/image-upload', (request, _) async {
-      final (bytes, name) = await _fromJson(request);
+      final (bytes, name, _) = await _received(request);
       final mimeType =
           imageTypeOf(bytes) ??
           (throw const RestError.badRequest('Unsupported image type'));
@@ -34,30 +32,49 @@ void addChatUploadRoutes(RestContext rest) {
       );
     })
     ..on('POST', '/api/chat/media-upload', (request, _) async {
-      final (bytes, name) = await _fromJson(request);
+      final (bytes, name, _) = await _received(request);
       final mimeType =
           clipTypes[endingOf(name ?? '')] ??
           (throw const RestError.badRequest('Unsupported audio or video type'));
       return _stored(rest, bytes, name: name!, mimeType: mimeType);
     })
     ..on('POST', '/api/chat/file-upload', (request, _) async {
-      final body = await request.readBody(limit: _maxBytes + (64 << 10));
-      final file = formFile(body, request.header('content-type'));
-      if (file == null) {
-        throw invalidInput('missing', ['body', 'file'], 'Field required');
-      }
-      final name = _baseName(file.name) ?? 'attachment';
+      final (bytes, name, declared) = await _fromForm(request);
+      const unknown = 'application/octet-stream';
       return _stored(
         rest,
-        file.bytes,
-        name: name,
-        mimeType: mimeTypeOf(name),
+        bytes,
+        name: name ?? 'attachment',
+        mimeType: declared == null || declared == unknown
+            ? mimeTypeOf(name ?? '')
+            : declared,
         sizeKey: 'size',
       );
     });
 }
 
-Future<(Uint8List, String?)> _fromJson(GatewayRequest request) async {
+/// The bytes, the name and the type of a file, as far as the client says them.
+typedef _Received = (Uint8List bytes, String? name, String? mimeType);
+
+Future<_Received> _received(GatewayRequest request) =>
+    (request.header('content-type') ?? '').toLowerCase().startsWith(
+      'multipart/form-data',
+    )
+    ? _fromForm(request)
+    : _fromJson(request);
+
+/// Clients ask with an empty form whether a server takes forms, and know it by
+/// the words of this refusal.
+Future<_Received> _fromForm(GatewayRequest request) async {
+  final body = await request.readBody(limit: _maxBytes + (64 << 10));
+  final file = formFile(body, request.header('content-type'));
+  if (file == null) {
+    throw const RestError.badRequest('Upload needs one file part');
+  }
+  return (file.bytes, _baseName(file.name), file.mimeType);
+}
+
+Future<_Received> _fromJson(GatewayRequest request) async {
   final body = await RestBody.read(
     request,
     limit: 4 * ((_maxBytes + 2) ~/ 3) + (64 << 10),
@@ -69,7 +86,8 @@ Future<(Uint8List, String?)> _fromJson(GatewayRequest request) async {
   if (upload == null) {
     throw const RestError.badRequest('Upload payload must be a data URL');
   }
-  return (upload.bytes, _baseName(body.string('filename') ?? ''));
+  final name = _baseName(body.string('filename') ?? '');
+  return (upload.bytes, name, upload.mimeType);
 }
 
 /// Clients also send whole paths of their own machine.

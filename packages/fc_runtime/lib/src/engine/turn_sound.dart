@@ -15,8 +15,24 @@ final class TurnSound {
 
   final Turn _turn;
 
-  /// Whether any recording stayed unheard because nothing can write it down.
-  bool lacksHelp = false;
+  /// What the agent is to tell the user when a recording stayed unheard for a
+  /// reason that the user can change. Every one contains [asksToTell].
+  String? hint;
+
+  static const String asksToTell =
+      'Tell the user so, and in one sentence what helps:';
+  static const String _nothingSetUp =
+      '[System note: Nothing is set up that can write down recordings, so you '
+      'cannot hear this one. $asksToTell an account in the AI providers of the '
+      'app that can, such as OpenAI, Groq, Mistral or Google Gemini.]';
+  static const String _isOff =
+      '[System note: Writing down recordings is turned off, so you cannot hear '
+      'this one. $asksToTell turning it on in the settings of the app.]';
+
+  static String _isUnfit(MediaPart file) =>
+      '[System note: The connected accounts do not take a recording of this '
+      'kind or size (${file.mimeType}). $asksToTell an account of Google '
+      'Gemini, which takes most kinds, or a shorter recording.]';
 
   /// [files] with the text of the recordings among them. [onHeard] gets the
   /// files after each one, so that nothing is paid twice when the turn ends
@@ -48,7 +64,7 @@ final class TurnSound {
   Future<String?> _write(MediaPart file) async {
     final kernel = _turn.kernel;
     if (!kernel.setting('stt.enabled', true)) {
-      lacksHelp = true;
+      hint ??= _isOff;
       return null;
     }
     final language = kernel.setting('stt.language', '').trim().toLowerCase();
@@ -87,7 +103,13 @@ final class TurnSound {
         language: language.isEmpty ? null : language,
       ),
     );
-    lacksHelp |= onPhone == null && models.isEmpty;
+    if (onPhone == null) {
+      if (models.isEmpty) {
+        hint ??= _nothingSetUp;
+      } else if (!models.any((model) => model.reads(file))) {
+        hint ??= _isUnfit(file);
+      }
+    }
     return onPhone?.trim();
   }
 

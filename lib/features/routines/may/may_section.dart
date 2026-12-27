@@ -75,6 +75,7 @@ class _MaySectionState extends ConsumerState<MaySection> {
       for (final tool in tools)
         if (!isUrgent(tool) && !_first.contains(tool.name)) tool,
     ];
+    final isBare = urgent.isEmpty && allowed.isEmpty;
     final sends = [
       ...tools,
       ...gone,
@@ -93,11 +94,8 @@ class _MaySectionState extends ConsumerState<MaySection> {
           for (final tool in rest) _row(context, tool)
         else if (rest.isNotEmpty)
           FcRow(
-            title: urgent.isEmpty && allowed.isEmpty
-                ? words.routinesRefusedAllow
-                : words.routinesMayMore,
-            // What a new switch has turned on is not hidden again.
-            value: words.number(rest.length),
+            title: isBare ? words.routinesRefusedAllow : words.routinesMayMore,
+            value: isBare ? words.routinesMayNone : null,
             trailing: FcIconView(
               FcIcon.down,
               color: context.colors.textSecondary,

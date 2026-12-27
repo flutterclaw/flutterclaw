@@ -2,6 +2,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/chat/output/ansi.dart';
 import 'package:fc_design/src/chat/output/diff_lines.dart';
 import 'package:fc_design/src/chat/work/detail_view.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,10 +97,17 @@ void main() {
         .textDirection;
     expect(of('In Arabic'), TextDirection.ltr);
     expect(of('مرحبا'), TextDirection.rtl);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.textContaining('مرحبا', findRichText: true),
+    );
+    final first = paragraph.getBoxesForSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 1),
+    );
     expect(
-      tester.getTopRight(find.textContaining('مرحبا', findRichText: true)).dx,
-      greaterThan(700),
+      first.single.right,
+      moreOrLessEquals(paragraph.size.width, epsilon: 2),
       reason: 'it begins at the right edge',
     );
+    expect(paragraph.size.width, greaterThan(300));
   });
 }

@@ -76,7 +76,10 @@ void main() {
     final size = tester.getSemantics(button).rect.size;
     expect(size.width, greaterThanOrEqualTo(48));
     expect(size.height, greaterThanOrEqualTo(48));
-    await tester.tap(button);
+    // A finger at the edge of it counts as well.
+    await tester.tapAt(
+      tester.getTopRight(find.byType(FcIconButton)) + const Offset(-4, 24),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Select text'), findsOneWidget);
     handle.dispose();

@@ -330,6 +330,9 @@ enum NativeSettingsPage {
   location,
   display,
   sound,
+
+  /// Where a screen lock is set up.
+  screenLock,
 }
 
 enum NativeLaunchKind { link, share, ask, talk, chat, inbox, routine }

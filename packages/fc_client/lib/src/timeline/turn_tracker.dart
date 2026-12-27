@@ -343,6 +343,9 @@ final class TurnTracker {
   /// The row of the message the turn in [stretch] began with is known now.
   void _nameRow(Stretch stretch, int row, String? submissionId) {
     if (!stretch.isTurnStart) return;
+    // The machine can go on with an older message behind this one.
+    final first = stretch.firstRow;
+    if (first != null && first != row) return;
     final place = _stretches.placeOf(row);
     if (place != null && _stretches[place.$1] != stretch) return;
     final head = stretch.head;

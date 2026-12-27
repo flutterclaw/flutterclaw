@@ -43,6 +43,7 @@ void main() {
         DevicePermission.unsupported,
       );
       expect(await native.notices.permission(), NoticePermission.denied);
+      expect(await native.hearing.transcribe('/a.ogg'), isNull);
       expect(await native.system.takeLaunch(), isNull);
       expect(await native.system.isServiceRunning(), isFalse);
     });

@@ -142,8 +142,9 @@ class _Tools extends StatelessWidget {
               style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
             ),
           );
-    // The symbols line up with the text, their targets reach beyond it.
-    final outset = shown.isEmpty && rest.isEmpty
+    // The symbols line up with the text, their targets reach beyond it. There a
+    // finger does not find them, so the only button stays inside.
+    final outset = folded || shown.isEmpty && rest.isEmpty
         ? 0.0
         : fc.isApple
         ? -13.0

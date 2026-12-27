@@ -32,7 +32,10 @@ public final class FcNative {
   let discovery = Discovery()
   let announcer = Announcer()
   let privacyCover = PrivacyCover()
+  let windowCover = WindowCover()
+  let absences = Absences()
   let papers = PaperShelf()
+  let speaker = Speaker()
   let noticeCenter: NoticeCenter
   let runs: (any RunDisplay)?
 
@@ -112,6 +115,8 @@ public final class FcNative {
     guard dart.didStop(plugin) else { return }
     systemEvents.disconnect()
     noticeEvents.hub.disconnect()
+    speaker.stop()
+    speaker.events.disconnect()
     Task { await papers.closeAll() }
   }
 
@@ -168,7 +173,10 @@ public final class FcNative {
     discovery.onDenied = { events.send(DiscoveryDenied(type: $0)) }
     events.onListening = { [weak self] in self?.listening($0) }
 
-    observe(UIApplication.didEnterBackgroundNotification) { $0.leases.didEnterBackground() }
+    observe(UIApplication.didEnterBackgroundNotification) {
+      $0.absences.didEnterBackground()
+      $0.leases.didEnterBackground()
+    }
     observe(UIApplication.willEnterForegroundNotification) { $0.leases.willEnterForeground() }
     observe(UIApplication.didBecomeActiveNotification) {
       // The first window after a start in the background may come without the notification above.

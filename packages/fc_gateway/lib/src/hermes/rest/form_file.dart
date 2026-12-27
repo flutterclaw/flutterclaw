@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 /// The field `file` of a `multipart/form-data` body, which is all that clients
 /// send this way. Null when there is none.
-({Uint8List bytes, String name})? formFile(
+({Uint8List bytes, String name, String? mimeType})? formFile(
   Uint8List body,
   String? contentType,
 ) {
@@ -29,6 +29,7 @@ import 'dart:typed_data';
       return (
         bytes: Uint8List.sublistView(body, from, end - 2),
         name: _fileName.firstMatch(lines)?[1] ?? '',
+        mimeType: _fileType.firstMatch(lines)?[1]?.toLowerCase(),
       );
     }
     at = end;
@@ -41,6 +42,11 @@ final RegExp _fileField = RegExp(
   caseSensitive: false,
 );
 final RegExp _fileName = RegExp('filename="([^"]*)"', caseSensitive: false);
+final RegExp _fileType = RegExp(
+  r'^content-type: *([^\s;]+)',
+  caseSensitive: false,
+  multiLine: true,
+);
 
 int _find(Uint8List bytes, List<int> what, int from) {
   final last = bytes.length - what.length;

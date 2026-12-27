@@ -221,8 +221,10 @@ final class RowMatching {
         for (final (index, call) in row.toolCalls.indexed) {
           final place = stretch.calls[call.id];
           if (place == null || !_isSameUse(place, call)) continue;
-          // Without its first call, the step got another name here.
-          return index == 0 ? place.$1.id : '';
+          // Without its first call, the step got another name here. A result
+          // alone says nothing about the step.
+          final isWhole = index == 0 && !stretch.strays.contains(call.id);
+          return isWhole ? place.$1.id : '';
         }
         final last = stretch.steps.lastOrNull;
         if (last?.text?.rowId == id) return last!.id;

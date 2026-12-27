@@ -39,20 +39,8 @@ final class PrivacyCover {
   private func cover(_ scene: UIScene) {
     guard covers.isEmpty, let scene = scene as? UIWindowScene else { return }
     for window in scene.windows where !window.isHidden {
-      let cover = UIView(frame: window.bounds)
-      cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-      cover.backgroundColor = .systemBackground
-      let symbol = UIImageView(image: UIImage(systemName: "lock.fill"))
-      symbol.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .largeTitle)
-      symbol.tintColor = .secondaryLabel
-      symbol.translatesAutoresizingMaskIntoConstraints = false
-      cover.addSubview(symbol)
-      NSLayoutConstraint.activate([
-        symbol.centerXAnchor.constraint(equalTo: cover.centerXAnchor),
-        symbol.centerYAnchor.constraint(equalTo: cover.centerYAnchor),
-      ])
-      window.addSubview(cover)
-      covers.append(cover)
+      covers.append(
+        LockSign.lay(over: window, color: .systemBackground, symbolColor: .secondaryLabel))
     }
   }
 

@@ -26,6 +26,8 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- An agent that wants to be noticed. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Asks for the fingerprint, the face or the screen lock before the app opens. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Reads the step counter, after the user allowed it. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
@@ -36,6 +38,10 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.SET_TIMER" />
+        </intent>
+        <!-- The voices of the phone. Without it Android 11 and later hide every engine. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
 

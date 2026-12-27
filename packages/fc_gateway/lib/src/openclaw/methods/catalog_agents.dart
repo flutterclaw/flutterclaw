@@ -16,11 +16,15 @@ import 'method_table.dart';
 const String _workspace = 'workspace';
 
 /// The answer of `agents.list`.
-JsonMap agentList(ClawRuntime runtime) => {
+///
+/// With [withPlacement] it says that chats run here, on no rented machine. The
+/// Control UI begins no chat before it knows.
+JsonMap agentList(ClawRuntime runtime, {bool withPlacement = false}) => {
   'defaultId': runtime.agents.defaultAgent.id,
   'mainKey': SessionKeys.mainKey,
   'scope': 'per-sender',
   'agents': [for (final agent in runtime.agents.all) agentRow(runtime, agent)],
+  if (withPlacement) 'sessionPlacement': const <String, Object?>{},
 };
 
 JsonMap agentRow(ClawRuntime runtime, AgentProfile agent) {
@@ -167,7 +171,14 @@ JsonMap _fileReply(AgentProfile agent, JsonMap file) => {
 /// Adds `agents.*` and `agent.identity.get`.
 void registerAgents(MethodTable table) {
   table
-    ..add('agents.list', (call) => agentList(call.runtime), scope: Scope.read)
+    ..add(
+      'agents.list',
+      (call) => agentList(
+        call.runtime,
+        withPlacement: call.params.flag('includeSessionPlacement'),
+      ),
+      scope: Scope.read,
+    )
     ..add('agents.create', _create, scope: Scope.admin)
     ..add('agents.update', _update, scope: Scope.admin)
     ..add('agents.delete', _delete, scope: Scope.admin)

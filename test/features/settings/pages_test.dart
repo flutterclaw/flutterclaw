@@ -298,36 +298,16 @@ void main() {
       damagedCopy: DamagedCopy(path: file.path, at: DateTime(2026, 3, 18)),
     );
 
-    testWidgets('are told once, with the way to their file', (tester) async {
-      final app = TestApp()..fillWithSamples();
-      await app.pump(tester);
-      app.thisPhone.storage.data.value = state();
-      await tester.pumpAndSettle();
-      expect(find.text('Your chats could not be read'), findsOneWidget);
-      await _tap(tester, 'What to do');
-      expect(app.navigator.place.covers, const [
-        SettingsCover([StorageSpot()]),
-      ]);
-      app.navigator.place = const Place();
-      app.thisPhone.storage.data.value = DataState(
-        isFull: true,
-        damagedCopy: state().damagedCopy,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Your chats could not be read'), findsNothing);
-    });
-
     testWidgets('can be given to somebody, and deleted', (tester) async {
       final app = await _open(tester, const StorageSpot());
       File('${file.path}-wal').writeAsStringSync('y');
-      app.services.preferences.text('damaged_told').value = file.path;
       app.thisPhone.storage.data.value = state();
       await tester.pumpAndSettle();
       await _tap(tester, 'Share');
       expect(app.outside.calls, isEmpty);
       await _tap(tester, 'Share');
       expect(app.outside.calls, [
-        'share state.db.damaged, state.db.damaged-wal',
+        'share state.db.damaged state.db.damaged-wal',
       ]);
       await _tap(tester, 'Delete the damaged file');
       expect(app.thisPhone.calls, isEmpty);

@@ -167,7 +167,12 @@ export async function serveControlUi() {
     }
     const type = types[path.extname(file)] ?? 'application/octet-stream';
     response.writeHead(200, { 'content-type': type });
-    fs.createReadStream(file).pipe(response);
+    // Pages below the first level need absolute addresses, as the gateway writes them.
+    const absolute = (html) =>
+      html
+        .replaceAll('"./', '"/')
+        .replace('<html', '<html data-openclaw-control-ui-base-path=""');
+    response.end(type === 'text/html' ? absolute(fs.readFileSync(file, 'utf8')) : fs.readFileSync(file));
   });
   const { WebSocketServer } = requirePackage('ws');
   new WebSocketServer({ server }).on('connection', (socket) => {

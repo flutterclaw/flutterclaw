@@ -176,9 +176,13 @@ void main() {
 
     Future<void> load(WidgetTester tester) async {
       await tester.tap(find.text('Load'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      // The answer comes in the time of the test, and the decoder has its own.
+      for (var i = 0; i < 100 && find.text('Load').evaluate().isNotEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+      }
       await tester.pumpAndSettle();
       debugNetworkImageHttpClientProvider = null;
     }

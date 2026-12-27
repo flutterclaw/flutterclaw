@@ -298,7 +298,8 @@ void main() {
         );
       await _open(tester, app, channelsList);
       expect(find.textContaining(words.channelsNoAgent), findsOneWidget);
-      await _open(tester, app, channelPlace('telegram'));
+      app.navigator.place = channelPlace('telegram');
+      await tester.pumpAndSettle();
       expect(find.text(words.channelsFaultAgent('Telegram')), findsOneWidget);
       await _tap(tester, find.widgetWithText(FcButton, words.channelsNoAgent));
       await _tap(tester, find.text('Nova'));

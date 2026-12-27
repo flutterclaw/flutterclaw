@@ -61,12 +61,9 @@
         android:required="false" />
 
     <queries>
-        <!-- Speech recognition and speech output of the phone. -->
+        <!-- Speech recognition of the phone. -->
         <intent>
             <action android:name="android.speech.RecognitionService" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
         <!-- Whether a link, a number or a mail address can be opened. -->
         <intent>

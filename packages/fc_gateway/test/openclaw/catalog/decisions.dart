@@ -52,6 +52,7 @@ tts.status tts.providers talk.config talk.catalog
 const String _refused = '''
 logs.tail update.run doctor.memory.status
 sessions.usage skills.search skills.library.list
+exec.approvals.get exec.approval.grants.list approval.history
 tts.enable tts.disable tts.setProvider tts.speak tts.convert
 talk.speak talk.mode
 channels.start channels.stop channels.logout web.login.start web.login.wait
@@ -136,7 +137,7 @@ users.prefs.get
 /// environments. None of them is asked again and again.
 const String leftOutByClients = '''
 board.get controlUi.sessionPullRequests.subscribe
-environments.list exec.approvals.get mcp.app.discover mentions.list
+environments.list mcp.app.discover mentions.list
 plugin.surface.refresh plugins.controlUi.list plugins.controlUi.report
 plugins.list session.discussion.info session.members.listEvidence
 session.reactions.list sessions.catalog.list sessions.diff

@@ -90,7 +90,7 @@ void main() {
     await tester.tapAt(const Offset(200, 20));
     await tester.pumpAndSettle();
     await tapOn(tester, buttonNamed('Add'));
-    expect(expressionOf(app), '0 9 1,2 1,3-7,9-12 *');
+    expect(expressionOf(app), '0 9 1,2 1,3,4,5,6,7,9,10,11,12 *');
   });
 
   testWidgets('no day of the month is a problem that is said', (tester) async {

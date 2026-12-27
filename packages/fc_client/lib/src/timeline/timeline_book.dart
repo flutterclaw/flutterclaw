@@ -194,12 +194,22 @@ final class TimelineBook {
   };
 
   /// Whether others had their say since the machine began with what [start]
-  /// tells of.
-  bool isOvertaken(MessageStartEvent start) {
+  /// tells of. When the turn began at [startedAt], everything that was done
+  /// before is not its work.
+  bool isOvertaken(MessageStartEvent start, {DateTime? startedAt}) {
     final sent = start.submissionId;
     if (sent == null) return false;
-    final last = stretches.turnOf(keys.nameOf(sent)).lastOrNull;
-    return last != null && !identical(last, stretches.last);
+    final parts = stretches.turnOf(keys.nameOf(sent)).toList();
+    if (parts.isEmpty) return false;
+    if (!identical(parts.last, stretches.last)) return true;
+    return startedAt != null &&
+        parts.any(
+          (part) => part.rows.any(
+            (row) =>
+                row.part.isWork &&
+                (row.timestamp?.isBefore(startedAt) ?? false),
+          ),
+        );
   }
 
   /// The next events tell a turn from its start, whatever is known of it. What

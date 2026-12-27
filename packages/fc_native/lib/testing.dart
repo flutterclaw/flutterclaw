@@ -4,37 +4,49 @@ library;
 
 import 'fc_native.dart';
 import 'src/testing/fake_device.dart';
+import 'src/testing/fake_hearing.dart';
+import 'src/testing/fake_lock.dart';
 import 'src/testing/fake_notices.dart';
 import 'src/testing/fake_papers.dart';
 import 'src/testing/fake_posted.dart';
 import 'src/testing/fake_sandbox.dart';
 import 'src/testing/fake_screen.dart';
 import 'src/testing/fake_system.dart';
+import 'src/testing/fake_voice.dart';
 
 export 'src/testing/fake_device.dart';
+export 'src/testing/fake_hearing.dart';
+export 'src/testing/fake_lock.dart';
 export 'src/testing/fake_notices.dart';
 export 'src/testing/fake_papers.dart';
 export 'src/testing/fake_posted.dart';
 export 'src/testing/fake_sandbox.dart';
 export 'src/testing/fake_screen.dart';
 export 'src/testing/fake_system.dart';
+export 'src/testing/fake_voice.dart';
 
 /// All fakes together, and [native] made of them.
 final class FakeNative {
   final system = FakeSystem();
+  final lock = FakeLock();
   final notices = FakeNotices();
   final device = FakeDevice();
   final posted = FakePosted();
   final papers = FakePapers();
+  final hearing = FakeHearing();
+  final voice = FakeSpeaker();
   final sandbox = FakeSandbox();
   final screen = FakeScreen();
 
   late final native = Native(
     system: system,
+    lock: lock,
     notices: notices,
     device: device,
     posted: posted,
     papers: papers,
+    hearing: hearing,
+    voice: voice,
     sandbox: sandbox,
     screen: screen,
   );

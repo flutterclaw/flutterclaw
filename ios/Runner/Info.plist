@@ -70,6 +70,8 @@
 	<string>Lets you take photos for your agent and scan the code of a machine you want to connect.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Lets your agent find the people you mention.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Makes sure that it is you before the app opens, if you turn that on.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Lets your agent answer questions about your activity, sleep and other health data.</string>
 	<key>NSHealthUpdateUsageDescription</key>

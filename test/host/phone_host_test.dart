@@ -31,9 +31,12 @@ void main() {
             : Native(
                 system: system,
                 notices: phone.notices,
+                lock: phone.lock,
                 device: phone.device,
                 posted: phone.posted,
                 papers: phone.papers,
+                hearing: phone.hearing,
+                voice: phone.voice,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
               ),
@@ -99,6 +102,18 @@ void main() {
         await proxy.secrets.read('nothing');
       }
     }
+
+    test('the phone writes down a recording, or says that it cannot', () async {
+      expect(await proxy.transcribe('/a', mimeType: 'audio/ogg'), isNull);
+      phone.hearing.hears = 'Hello.';
+      final said = await proxy.transcribe(
+        '/a',
+        mimeType: 'audio/ogg',
+        language: 'de',
+      );
+      expect(said, 'Hello.');
+      expect(phone.hearing.asked.last, (path: '/a', language: 'de'));
+    });
 
     test('the phone and its state are known', () async {
       expect(proxy.status.model, 'Pixel 9');

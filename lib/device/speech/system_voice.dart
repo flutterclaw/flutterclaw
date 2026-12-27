@@ -1,7 +1,7 @@
 import 'dart:async';
+import 'dart:collection';
 
-import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:fc_native/fc_native.dart';
 import 'package:logging/logging.dart';
 
 import '../../app/services/speech.dart';
@@ -9,34 +9,31 @@ import 'voice_engine.dart';
 
 final _log = Logger('phone.voice');
 
-/// The voice of the system through the plugin flutter_tts. There may only be
-/// one: the plugin tells only the last one what happens.
+/// The voices of the phone over fc_native. Listens to them only while something
+/// is read.
 final class SystemVoice implements VoiceEngine {
-  SystemVoice({
-    required this._isAndroid,
-    required this._nameOf,
-    FlutterTts? tts,
-  }) : _tts = tts ?? FlutterTts() {
-    _tts
-      ..setStartHandler(() => _listener?.onStart())
-      ..setCompletionHandler(() => _listener?.onEnd())
-      ..setErrorHandler((_) => _listener?.onFail())
-      ..setProgressHandler((_, _, _, word) => _listener?.onWord(word.length));
-  }
+  SystemVoice(this._native, {required this._nameOf});
 
-  final FlutterTts _tts;
-  final bool _isAndroid;
+  final NativeSpeaker _native;
 
   /// Names the voices of a language that have none, by their number. The names
   /// on Android are technical, such as `en-us-x-sfg-local`.
   final String Function(int number) _nameOf;
 
-  /// Where there is no voice at all the plugin never answers.
-  static const Duration _patience = Duration(seconds: 10);
+  /// The slowest answer comes from Android: 10 seconds for an engine that never
+  /// answers, after one that crashed.
+  static const Duration _patience = Duration(seconds: 15);
 
+  /// Names a sentence for the whole life of the app, so that nothing about one
+  /// that was stopped can be taken for another.
+  static int _count = 0;
+
+  final Queue<_Sentence> _given = Queue();
+  StreamSubscription<VoiceEvent>? _events;
   VoiceListener? _listener;
-  Future<List<Voice>>? _voices;
-  VoiceChoice? _applied;
+
+  /// The languages of the voices, as long as nothing says that they changed.
+  Future<List<String>>? _languages;
   int _run = 0;
 
   @override
@@ -44,129 +41,152 @@ final class SystemVoice implements VoiceEngine {
 
   @override
   Future<List<Voice>> voices() async {
-    final asking = _voices ??= _prepare();
-    try {
-      return await asking;
-    } on Object {
-      // The user may install a voice and try again.
-      if (_voices == asking) _voices = null;
-      rethrow;
-    }
+    final found = await _guard(_native.voices);
+    _languages = Future.value([for (final voice in found) voice.language]);
+    final numbers = <String, int>{};
+    return [
+      for (final NativeVoice(:id, :name, :language) in found)
+        Voice(
+          id: id,
+          name:
+              name ?? _nameOf(numbers[language] = (numbers[language] ?? 0) + 1),
+          language: language,
+        ),
+    ];
   }
 
   @override
   Future<void> add(String text, VoiceChoice choice) async {
     final run = _run;
-    final voices = await this.voices();
+    final languages = await (_languages ??= _askLanguages());
     if (run != _run) return;
-    await _guard(() => _choose(choice, voices));
-    if (run != _run) return;
-    final isTaken = await _guard(() => _tts.speak(text));
-    if (isTaken != 1) throw _unsupported;
+    final language = closestLanguage(choice.language, languages);
+    if (language == null) throw _unsupported;
+    final sentence = _Sentence('sentence-${_count++}');
+    _given.add(sentence);
+    _events ??= _native.events.listen(_onEvent, onError: _onError);
+    try {
+      await _guard(
+        () => _native.speak(
+          NativeSentence(
+            id: sentence.id,
+            text: text,
+            voiceId: choice.voiceId,
+            language: language,
+            speed: choice.speed,
+          ),
+        ),
+      );
+    } on SpeechUnavailable {
+      // The user may install a voice or choose another engine, and try again.
+      _languages = null;
+      if (run != _run) return;
+      _given.remove(sentence);
+      _listenLess();
+      rethrow;
+    }
   }
 
   @override
   Future<void> stop() async {
     _run++;
-    if (_voices == null) return;
-    await _guard(_tts.stop);
+    _given.clear();
+    _listenLess();
+    await _guard(_native.stop);
   }
 
-  Future<List<Voice>> _prepare() => _guard(() async {
-    final found = await _tts.getVoices;
-    if (found is! List || found.isEmpty) throw _unsupported;
-    if (_isAndroid) {
-      // Adds what comes next to the queue of the system.
-      await _tts.setQueueMode(1);
-    } else {
-      // Or every sentence gives the sound back when it ends.
-      await _tts.autoStopSharedSession(false);
-    }
-    final voices = _isAndroid ? _onAndroid(found) : _onIos(found);
-    if (voices.isEmpty) throw _unsupported;
-    return voices;
-  });
-
-  Future<void> _choose(VoiceChoice choice, List<Voice> voices) async {
-    if (_applied != choice) {
-      _applied = null;
-      if (!await _setVoice(choice, voices)) {
-        final language = closestLanguage(
-          choice.language,
-          voices.map((voice) => voice.language),
-        );
-        if (language == null) throw _unsupported;
-        if (await _tts.setLanguage(language) != 1) throw _unsupported;
-      }
-      await _tts.setSpeechRate(rateOf(choice.speed, isAndroid: _isAndroid));
-      _applied = choice;
+  Future<List<String>> _askLanguages() async {
+    try {
+      final voices = await _guard(_native.voices);
+      return [for (final voice in voices) voice.language];
+    } on SpeechUnavailable {
+      _languages = null;
+      rethrow;
     }
   }
 
-  /// False when none is chosen, or it was removed from the phone.
-  Future<bool> _setVoice(VoiceChoice choice, List<Voice> voices) async {
-    final voice = voices.where((voice) => voice.id == choice.voiceId);
-    if (voice.isEmpty) return false;
-    final Voice(:id, :name, :language) = voice.first;
-    final isSet = await _tts.setVoice(
-      _isAndroid
-          ? {'name': id, 'locale': language}
-          : {'identifier': id, 'name': name, 'locale': language},
-    );
-    return isSet == 1;
+  void _onEvent(VoiceEvent event) {
+    final sentence = switch (event) {
+      VoiceStarted(:final id) ||
+      VoiceReached(:final id) ||
+      VoiceEnded(:final id) ||
+      VoiceFailed(:final id) => _find(id),
+    };
+    // One that was stopped.
+    if (sentence == null) return;
+    switch (event) {
+      case VoiceStarted():
+        _start(sentence);
+      case VoiceReached(:final from, :final to):
+        _listener?.onWord(to - from);
+      case VoiceEnded():
+        // An engine that finds nothing to say in a text only tells the end.
+        _start(sentence);
+        _given.remove(sentence);
+        _listener?.onEnd();
+        _tellFailure();
+      case VoiceFailed(:final fault):
+        sentence.fault = fault;
+        _tellFailure();
+    }
+    _listenLess();
   }
 
-  List<Voice> _onAndroid(List<Object?> found) {
-    final voices = [
-      for (final voice in found.whereType<Map<Object?, Object?>>())
-        if (voice
-            case {'name': final String name, 'locale': final String locale}
-            when !'${voice['features']}'.split('\t').contains('notInstalled'))
-          (name: name, locale: locale),
-    ]..sort((a, b) => a.name.compareTo(b.name));
-    final numbers = <String, int>{};
-    return [
-      for (final (:name, :locale) in voices)
-        Voice(
-          id: name,
-          name: _nameOf(numbers[locale] = (numbers[locale] ?? 0) + 1),
-          language: locale,
-        ),
-    ];
+  void _start(_Sentence sentence) {
+    if (sentence.hasStarted) return;
+    sentence.hasStarted = true;
+    _listener?.onStart();
   }
 
-  static List<Voice> _onIos(List<Object?> found) => [
-    for (final voice in found.whereType<Map<Object?, Object?>>())
-      if (voice case {
-        'identifier': final String id,
-        'name': final String name,
-        'locale': final String locale,
-      })
-        Voice(id: id, name: name, language: locale),
-  ];
+  /// Android fetches a sentence while it reads the one before, and may tell that
+  /// this failed before the other has ended.
+  void _tellFailure() {
+    final fault = _given.firstOrNull?.fault;
+    if (fault == null) return;
+    _given.removeFirst();
+    _listener?.onFail(switch (fault) {
+      VoiceFault.offline => SpeechObstacle.offline,
+      VoiceFault.failed => SpeechObstacle.unsupported,
+    });
+  }
+
+  void _onError(Object error) {
+    _log.warning('the voice is not heard any more: ${error.runtimeType}');
+  }
+
+  _Sentence? _find(String id) {
+    for (final sentence in _given) {
+      if (sentence.id == id) return sentence;
+    }
+    return null;
+  }
+
+  void _listenLess() {
+    if (_given.isNotEmpty) return;
+    unawaited(_events?.cancel());
+    _events = null;
+  }
 
   static const _unsupported = SpeechUnavailable(SpeechObstacle.unsupported);
 
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call().timeout(_patience);
-    } on SpeechUnavailable {
-      rethrow;
     } on TimeoutException {
       _log.warning('the voice does not answer');
-    } on PlatformException catch (error) {
-      _log.warning('the voice failed: ${error.code}');
-    } on MissingPluginException {
-      _log.warning('there is no voice here');
+    } on NativeException catch (error) {
+      _log.warning('the voice failed: $error');
     }
     throw _unsupported;
   }
 }
 
-/// The plugin counts from 0 to 1 with the normal speed at 0.5. Android takes
-/// that as a factor. The scale of iOS is much steeper above the middle.
-double rateOf(double speed, {required bool isAndroid}) {
-  final factor = speed.clamp(0.25, 3).toDouble();
-  if (isAndroid || factor <= 1) return factor / 2;
-  return 0.5 + (factor - 1) * 0.12;
+final class _Sentence {
+  _Sentence(this.id);
+
+  final String id;
+  bool hasStarted = false;
+
+  /// Why it will not be read, once that is known.
+  VoiceFault? fault;
 }

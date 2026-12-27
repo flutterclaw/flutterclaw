@@ -345,7 +345,10 @@ final class _Reader {
       final known = ids.putIfAbsent(word, () => id);
       // What looked like one turn turned out to be two. Each of their replies
       // was the reply of that one for a time, and only one can stay it.
-      if (word.startsWith('reply ') && shown.contains(known)) {
+      final isShared = word.startsWith('reply ') && shown.contains(known);
+      // What became of a call is shown by itself while the call is not here.
+      final isMoved = known.endsWith(':result') || id.endsWith(':result');
+      if (isShared || isMoved) {
         ids[word] = id;
       } else {
         expect(id, known, reason: word);

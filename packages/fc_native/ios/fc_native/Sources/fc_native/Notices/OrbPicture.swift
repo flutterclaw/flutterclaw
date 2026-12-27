@@ -17,13 +17,8 @@ enum OrbPicture {
     format.scale = 1
     let bounds = CGRect(x: 0, y: 0, width: side, height: side)
     return UIGraphicsImageRenderer(bounds: bounds, format: format).pngData { renderer in
-      paint(renderer.cgContext, in: bounds, colors: colors.map(color))
+      paint(renderer.cgContext, in: bounds, colors: colors.map(UIColor.init(argb:)))
     }
-  }
-
-  private static func color(_ argb: UInt32) -> UIColor {
-    func part(_ shift: UInt32) -> CGFloat { CGFloat((argb >> shift) & 0xff) / 255 }
-    return UIColor(red: part(16), green: part(8), blue: part(0), alpha: 1)
   }
 
   private static func paint(_ context: CGContext, in bounds: CGRect, colors: [UIColor]) {

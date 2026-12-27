@@ -89,9 +89,9 @@ void main() {
       note('a', speech.say('One.'));
       note('b', speech.say('Two.'));
       await pumpEventQueue();
-      voice.listener!.onFail();
+      voice.listener!.onFail(SpeechObstacle.offline);
       await pumpEventQueue();
-      expect(events, ['a SpeechUnavailable: unsupported']);
+      expect(events, ['a SpeechUnavailable: offline']);
       await timers.elapse(const Duration(seconds: 16));
       expect(events.last, 'b SpeechUnavailable: unsupported');
       expect(speech.isSpeaking.value, isFalse);

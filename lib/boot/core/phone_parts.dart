@@ -100,7 +100,7 @@ PhoneMaker realPhone({
   );
   final speech = PhoneSpeech(
     voice: SystemVoice(
-      isAndroid: isAndroid,
+      native.voice,
       nameOf: (number) => setting.words().bootVoice(number),
     ),
     recognizer: SystemRecognizer(isAndroid: isAndroid),

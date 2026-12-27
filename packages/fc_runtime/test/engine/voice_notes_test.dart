@@ -32,7 +32,7 @@ void main() {
     String type = 'audio/ogg',
   }) async {
     final file = await phone.runtime.media.import(
-      Stream.value(utf8.encode(said)),
+      Stream.value(latin1.encode(said)),
       name: 'voice.ogg',
       mimeType: type,
     );
@@ -139,9 +139,15 @@ void main() {
     expect(phone.model.media.transcriptions, hasLength(1));
     await phone.ask(
       '',
-      attachments: [await sound(said: 'raw', type: 'audio/aac')],
+      attachments: [await sound(said: '\xff\xf1\x50\x80', type: 'audio/aac')],
     );
     expect(phone.model.media.transcriptions, hasLength(1));
+    phone.host.hears = null;
+    await phone.ask(
+      '',
+      attachments: [await sound(said: '\xff\xf1\x50\x81', type: 'audio/aac')],
+    );
+    expect(told(), contains('do not take a recording of this kind'));
   });
 
   test('settings choose the model and the language, or turn it off', () async {

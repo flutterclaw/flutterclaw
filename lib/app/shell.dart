@@ -5,7 +5,6 @@ import '../words/words.dart';
 import 'navigation/app_navigator.dart';
 import 'needs_you.dart';
 import 'pages.dart';
-import 'parts/damaged_news.dart';
 import 'services/app_services.dart';
 import 'start_chat.dart';
 import 'state/live_watch.dart';
@@ -37,74 +36,72 @@ class _AppShellState extends ConsumerState<AppShell> {
       for (final destination in Destination.values)
         if (hasSearch || destination != Destination.search) destination,
     ];
-    return DamagedNews(
-      child: FcShell(
-        destinations: [
+    return FcShell(
+      destinations: [
+        for (final destination in destinations)
+          switch (destination) {
+            Destination.chats => FcDestination(
+              id: destination.name,
+              label: words.appChats,
+              icon: FcIcon.chats,
+            ),
+            Destination.inbox => FcDestination(
+              id: destination.name,
+              label: words.appInbox,
+              icon: FcIcon.inbox,
+              badge: waiting,
+              badgeLabel: words.appInboxBadge(waiting),
+            ),
+            Destination.routines => FcDestination(
+              id: destination.name,
+              label: words.appRoutines,
+              icon: FcIcon.routines,
+            ),
+            Destination.agents => FcDestination(
+              id: destination.name,
+              label: words.appAgents,
+              icon: FcIcon.agents,
+            ),
+            Destination.search => FcDestination(
+              id: destination.name,
+              label: words.appSearch,
+              icon: FcIcon.search,
+              isSearch: true,
+            ),
+          },
+      ],
+      selected: here.name,
+      onSelect: (id) => navigator.select(Destination.values.byName(id)),
+      onReselect: (_) {
+        // Next to the list, what is open stays.
+        if (!FcPanes.isSplit(context)) {
+          navigator.place = navigator.place.at(here, const []);
+        }
+      },
+      sidebarHeader: FcBarItem(
+        id: 'new-chat',
+        label: words.appNewChat,
+        icon: FcIcon.newChat,
+        onPressed: () => startChat(context, ref),
+      ),
+      sidebarFooter: FcBarItem(
+        id: 'settings',
+        label: words.appSettings,
+        icon: FcIcon.settings,
+        onPressed: () => navigator.cover(const SettingsCover()),
+      ),
+      body: IndexedStack(
+        index: destinations.indexOf(here),
+        children: [
           for (final destination in destinations)
-            switch (destination) {
-              Destination.chats => FcDestination(
-                id: destination.name,
-                label: words.appChats,
-                icon: FcIcon.chats,
-              ),
-              Destination.inbox => FcDestination(
-                id: destination.name,
-                label: words.appInbox,
-                icon: FcIcon.inbox,
-                badge: waiting,
-                badgeLabel: words.appInboxBadge(waiting),
-              ),
-              Destination.routines => FcDestination(
-                id: destination.name,
-                label: words.appRoutines,
-                icon: FcIcon.routines,
-              ),
-              Destination.agents => FcDestination(
-                id: destination.name,
-                label: words.appAgents,
-                icon: FcIcon.agents,
-              ),
-              Destination.search => FcDestination(
-                id: destination.name,
-                label: words.appSearch,
-                icon: FcIcon.search,
-                isSearch: true,
-              ),
-            },
+            // What is not on the screen does not move.
+            TickerMode(
+              enabled: destination == here,
+              child: _visited.contains(destination)
+                  ? _DestinationView(destination)
+                  : const SizedBox.shrink(),
+            ),
         ],
-        selected: here.name,
-        onSelect: (id) => navigator.select(Destination.values.byName(id)),
-        onReselect: (_) {
-          // Next to the list, what is open stays.
-          if (!FcPanes.isSplit(context)) {
-            navigator.place = navigator.place.at(here, const []);
-          }
-        },
-        sidebarHeader: FcBarItem(
-          id: 'new-chat',
-          label: words.appNewChat,
-          icon: FcIcon.newChat,
-          onPressed: () => startChat(context, ref),
-        ),
-        sidebarFooter: FcBarItem(
-          id: 'settings',
-          label: words.appSettings,
-          icon: FcIcon.settings,
-          onPressed: () => navigator.cover(const SettingsCover()),
-        ),
-        body: IndexedStack(
-          index: destinations.indexOf(here),
-          children: [
-            for (final destination in destinations)
-              // What is not on the screen does not move.
-              TickerMode(
-                enabled: destination == here,
-                child: _visited.contains(destination)
-                    ? _DestinationView(destination)
-                    : const SizedBox.shrink(),
-              ),
-          ],
-        ),
       ),
     );
   }

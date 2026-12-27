@@ -227,7 +227,8 @@ void main() {
       expect(phone.accounts.models.value.model, _gpt);
       expect(phone.accounts.models.value.fallbacks, [llama]);
       final [_, nova, otto] = phone.agents.all.value;
-      expect((nova.model, nova.fallbacks), (llama, [_gpt]));
+      expect(nova.model, llama);
+      expect(nova.fallbacks, [_gpt]);
       expect(otto.model, _sonnet);
       expect(phone.calls.where((call) => call.startsWith('save')), [
         'save nova',

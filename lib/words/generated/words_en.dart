@@ -5895,16 +5895,6 @@ class WordsEn extends Words {
       'There is space again. Your agents can go on.';
 
   @override
-  String get linkDamagedTitle => 'Your chats could not be read';
-
-  @override
-  String get linkDamagedText =>
-      'The file with the chats and routines of this phone was damaged. Your agents and their files are still here, but they began with empty chats. The damaged file was kept, and a backup can bring the chats back.';
-
-  @override
-  String get linkDamagedShow => 'What to do';
-
-  @override
   String get linkPhoneFull => 'This phone has no space left.';
 
   @override

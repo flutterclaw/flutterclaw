@@ -219,17 +219,11 @@ final class VoiceBox implements VoiceListener {
   }
 
   @override
-  void onFail() {
-    if (_given.isEmpty) return;
-    unawaited(_giveUp());
-  }
+  void onFail(SpeechObstacle obstacle) => unawaited(_giveUp(obstacle));
 
-  Future<void> _giveUp() async {
+  Future<void> _giveUp(SpeechObstacle obstacle) async {
     if (_given.isEmpty) return;
-    await _give(
-      _given.first.job,
-      const SpeechUnavailable(SpeechObstacle.unsupported),
-    );
+    await _give(_given.first.job, SpeechUnavailable(obstacle));
     await _feed();
   }
 
@@ -253,7 +247,7 @@ final class VoiceBox implements VoiceListener {
     final longest = _patience + Duration(milliseconds: part.text.length * 250);
     _watch = _timers(
       _hasStarted ? longest : _patience,
-      () => unawaited(_giveUp()),
+      () => unawaited(_giveUp(SpeechObstacle.unsupported)),
     );
   }
 

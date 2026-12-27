@@ -250,7 +250,14 @@ final class PhoneHost implements HostServices {
     String path, {
     required String mimeType,
     String? language,
-  }) async => null;
+  }) async {
+    try {
+      return await _native.hearing.transcribe(path, language: language);
+    } on NativeException catch (error) {
+      _log.info('The phone did not write down a recording: $error');
+      return null;
+    }
+  }
 
   @override
   Phrases get phrases => _phrases.value;

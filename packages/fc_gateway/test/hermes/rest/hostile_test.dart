@@ -43,12 +43,16 @@ const List<String> _bodies = [
 
 /// Writes every signed-in client may ask for: they act on the conversations and
 /// on the files of the workspace, which the client can also ask the agent for.
+/// The files for a chat go nowhere but into a message of the client.
 const List<String> _openToAll = [
   'POST /api/fs/write-text',
   'POST /api/fs/rename',
   'POST /api/files/upload',
   'POST /api/files/mkdir',
   'DELETE /api/files',
+  'POST /api/chat/image-upload',
+  'POST /api/chat/media-upload',
+  'POST /api/chat/file-upload',
   'POST /api/sessions/owner-backfill',
   'PATCH /api/sessions/{id}',
   'DELETE /api/sessions/{id}',

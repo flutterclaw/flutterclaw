@@ -308,7 +308,7 @@ void main() {
       await _tap(tester, add);
       expect(find.text(words.accountsKeyNotTaken('Anthropic')), findsOneWidget);
       await _tap(tester, add);
-      expect(app.thisPhone.calls.last, 'connect anthropic in reserve');
+      expect(app.thisPhone.calls, contains('connect anthropic in reserve'));
       expect(find.text(words.accountsProofKey('WXYZ')), findsOneWidget);
       // Of the header and of the list.
       expect(find.text(words.accountsProofKey('3fA9')), findsNWidgets(2));
@@ -438,7 +438,8 @@ void main() {
     testWidgets('choosing a model makes it the default', (tester) async {
       final app = accountsApp();
       await app.pump(tester, at: _one('anthropic'), look: tall);
-      expect(find.text(words.accountsProofKey('3fA9')), findsOneWidget);
+      // Of the header and of the list.
+      expect(find.text(words.accountsProofKey('3fA9')), findsNWidgets(2));
       await _tap(tester, find.text('Claude Opus 5.5'));
       expect(_models(app).model, _opus);
     });

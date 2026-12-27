@@ -44,6 +44,14 @@ open class FcActivity : FlutterFragmentActivity() {
         native.ui.stop(this)
     }
 
+    /** Every window that the app or a plugin opens from here passes through this. */
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        native.absences.openedWindow()
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         native.ui.detach(this)

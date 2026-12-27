@@ -19,6 +19,8 @@ A backup that you make in FlutterClaw is a file, which goes where you put it. It
 | What | To whom | When |
 |---|---|---|
 | Your messages, pictures and files, and what an agent reads or finds out while it works for you | The company of the model you chose, or your own model server | Each time an agent works |
+| Voice notes and recordings | The first company you connected that can write them down, or the one you set in `stt.provider` | When one comes with a message and the model cannot hear |
+| The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you set in `image_gen.provider` | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
 | The address of your connection, as with any browser | Web pages an agent opens | When an agent reads the web |
 | Messages of an agent | Telegram, Signal, Discord or Slack | If you connect one of them |

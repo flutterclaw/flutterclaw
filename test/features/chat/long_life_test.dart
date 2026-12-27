@@ -54,13 +54,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  /// A line in the middle of the screen, and where it is.
+  /// The first line below the bar, and where it is.
   (String, double) beingRead(WidgetTester tester) {
-    final line = find.byType(LineView).evaluate().map((element) {
-      final view = element.widget as LineView;
-      return (view.line.id, tester.getTopLeft(find.byWidget(view)).dy);
-    });
-    return line.firstWhere((one) => one.$2 > 200 && one.$2 < 600);
+    final lines = [
+      for (final element in find.byType(LineView).evaluate())
+        if (element.widget case final LineView view)
+          (view.line.id, tester.getTopLeft(find.byWidget(view)).dy),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
+    return lines.firstWhere((one) => one.$2 > 80);
   }
 
   double placeOf(WidgetTester tester, String id) => tester
@@ -98,7 +99,7 @@ void main() {
     var moves = 0;
     for (var i = 0; i < 40 && chat.items.length < 200; i++) {
       final before = beingRead(tester);
-      await tester.drag(find.byType(FcTranscript), const Offset(0, 300));
+      await tester.drag(find.byType(FcTranscript), const Offset(0, 200));
       await tester.pump();
       final now = placeOf(tester, before.$1);
       await tester.pump(const Duration(milliseconds: 300));

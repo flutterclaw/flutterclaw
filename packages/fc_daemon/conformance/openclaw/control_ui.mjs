@@ -151,7 +151,9 @@ await scenario(
       await sleep(1000);
       await ui.shot('models');
       await ui.page.getByText('mock-2').last().click();
-      await until('the change', () => calls('sessions.patch').some((call) => call.ok));
+      await until('the change', () =>
+        calls('sessions.patch').some((call) => call.ok && call.params?.model),
+      );
       await ui.page.keyboard.press('Escape');
       await ui.send('other model');
       await ui.waitFor('Mock reply to: other model');

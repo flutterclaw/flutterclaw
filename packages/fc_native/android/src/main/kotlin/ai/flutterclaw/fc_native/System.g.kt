@@ -492,7 +492,9 @@ enum class NativeSettingsPage(val raw: Int) {
   BLUETOOTH(6),
   LOCATION(7),
   DISPLAY(8),
-  SOUND(9);
+  SOUND(9),
+  /** Where a screen lock is set up. */
+  SCREEN_LOCK(10);
 
   companion object {
     private val pigeonValues = values()

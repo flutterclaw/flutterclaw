@@ -19,7 +19,7 @@ const List<(String, Object?, List<String>)> _recorded = [
     {'includeChannelSummary': false, 'includeCliProjection': true},
     ['queuedSystemEvents', 'runtimeVersion'],
   ),
-  ('agents.list', {'includeSessionPlacement': true}, ['defaultId', 'agents']),
+  ('agents.list', {'includeSessionPlacement': true}, ['sessionPlacement']),
   ('agents.list', {'nope': 1}, ['mainKey', 'scope']),
   ('agents.files.list', {'agentId': 'default'}, ['agentId', 'files']),
   ('agent.identity.get', {'agentId': 'default'}, ['name', 'avatar']),

@@ -105,9 +105,9 @@ final class LiveTurn {
   }
 
   bool _apply(HermesEvent event) {
+    if (_isOfModel(event)) _tellsOldCalls = false;
     switch (event) {
       case AgentStepEvent():
-        _tellsOldCalls = false;
         stretch.isAtBoundary = true;
         return false;
       case final MessageDeltaEvent delta:
@@ -162,6 +162,16 @@ final class LiveTurn {
         return false;
     }
   }
+
+  static bool _isOfModel(HermesEvent event) => switch (event) {
+    AgentStepEvent() ||
+    MessageDeltaEvent() ||
+    MessageInterimEvent() ||
+    ReasoningDeltaEvent() ||
+    ReasoningAvailableEvent() ||
+    ToolGeneratingEvent() => true,
+    _ => false,
+  };
 
   bool _unpause() {
     if (stretch.pause == null) return false;

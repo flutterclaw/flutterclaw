@@ -63,6 +63,12 @@ void main() {
     expect(changes, [12]);
   });
 
+  test('lets the phone listen to a recording', () async {
+    expect(await proxy.transcribe('/a', mimeType: 'audio/ogg'), isNull);
+    phone.hears = 'Hello.';
+    expect(await proxy.transcribe('/a', mimeType: 'audio/ogg'), 'Hello.');
+  });
+
   test('follows the language of the phone', () async {
     expect(proxy.phrases('Allow once'), 'Allow once');
     final said = <String>[];

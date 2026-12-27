@@ -57,23 +57,26 @@ void main() {
     }
   });
 
-  testWidgets('a name from right to left ends where it is cut', (tester) async {
-    final app = TestApp()..fillWithSamples();
-    _giveLongNames(app);
-    for (final place in [
-      const Place(destination: Destination.agents),
-      at(const [AgentSpot('phone', 'nova')]),
-      at(const [SkillsSpot('phone', 'default')]),
-      at(const [MemorySpot('phone', 'default')]),
+  group('a name from right to left ends where it is cut', () {
+    for (final (page, place) in [
+      ('list', const Place(destination: Destination.agents)),
+      ('agent', at(const [AgentSpot('phone', 'nova')])),
+      ('skills', at(const [SkillsSpot('phone', 'default')])),
+      ('memory', at(const [MemorySpot('phone', 'default')])),
     ]) {
-      await app.pump(tester, at: place, look: AppLooks.smallest);
-      final names = find.byWidgetPredicate(
-        (widget) => widget is RichText && widget.text.toPlainText() == _arabic,
-      );
-      expect(names, findsWidgets);
-      for (final name in tester.widgetList<RichText>(names)) {
-        expect(name.textDirection, TextDirection.rtl);
-      }
+      testWidgets(page, (tester) async {
+        final app = TestApp()..fillWithSamples();
+        _giveLongNames(app);
+        await app.pump(tester, at: place, look: AppLooks.smallest);
+        final names = find.byWidgetPredicate(
+          (widget) =>
+              widget is RichText && widget.text.toPlainText() == _arabic,
+        );
+        expect(names, findsWidgets);
+        for (final name in tester.widgetList<RichText>(names)) {
+          expect(name.textDirection, TextDirection.rtl);
+        }
+      });
     }
   });
 

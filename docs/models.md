@@ -62,7 +62,11 @@ with.
 
 A ChatGPT plan pays for chats only and can do neither. To choose the account yourself, set `stt.provider` or
 `image_gen.provider` under **Advanced**. `stt.provider` can also be a server of your own that has
-`/audio/transcriptions`. If recordings must not go to a company, set it to `local`.
+`/audio/transcriptions`.
+
+Set it to `local` if recordings must not go to a company. The phone then writes them down itself, as it also does when no
+account can. That takes Android 13 or later, speech recognition that works offline in your language, and the permission
+for the microphone. An iPhone cannot do it yet.
 
 Both cost extra: a minute of speech well below one cent, a picture a few cents.
 

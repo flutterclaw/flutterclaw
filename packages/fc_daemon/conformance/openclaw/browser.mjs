@@ -65,6 +65,8 @@ export class Page {
     await this.composer.fill(text);
     await this.page.keyboard.press('Enter');
     await sleep(200);
+    // The first one only picks the command from the menu.
+    if (/^\/\w+$/.test(text)) await this.page.keyboard.press('Enter');
   }
 
   async go(path) {

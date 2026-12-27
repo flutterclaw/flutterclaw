@@ -2,12 +2,15 @@ import 'package:meta/meta.dart';
 
 import 'native_device.dart';
 import 'native_exception.dart';
+import 'native_hearing.dart';
+import 'native_lock.dart';
 import 'native_notices.dart';
 import 'native_papers.dart';
 import 'native_posted.dart';
 import 'native_sandbox.dart';
 import 'native_screen.dart';
 import 'native_system.dart';
+import 'native_voice.dart';
 
 /// Everything the phone offers. Make one for the whole app: the native side
 /// gives its events to one listener.
@@ -19,29 +22,38 @@ import 'native_system.dart';
 final class Native {
   const Native({
     required this.system,
+    required this.lock,
     required this.notices,
     required this.device,
     required this.posted,
     required this.papers,
+    required this.hearing,
+    required this.voice,
     required this.sandbox,
     required this.screen,
   });
 
   factory Native.platform() => Native(
     system: PlatformSystem(),
+    lock: PlatformLock(),
     notices: PlatformNotices(),
     device: PlatformDevice(),
     posted: PlatformPosted(),
     papers: PlatformPapers(),
+    hearing: PlatformHearing(),
+    voice: PlatformSpeaker(),
     sandbox: PlatformSandbox(),
     screen: PlatformScreen(),
   );
 
   final NativeSystem system;
+  final NativeLock lock;
   final NativeNotices notices;
   final NativeDevice device;
   final NativePosted posted;
   final NativePapers papers;
+  final NativeHearing hearing;
+  final NativeSpeaker voice;
   final NativeSandbox sandbox;
   final NativeScreen screen;
 }

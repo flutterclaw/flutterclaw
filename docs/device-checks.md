@@ -84,6 +84,11 @@ Every step says what must happen.
     with pages that are turned to the side. Pictures of pages stand upright on white. On Android 8 to 11 the agent says that it
     can only look at the pages; on 12 to 14 that depends on the system updates of Google Play; from 15 on it reads the text.
 
+- Voice notes: send one from Telegram and one from Signal with an account of OpenAI, Groq or Gemini connected. The agent answers
+  what was said, and the words stand in the chat. Then set `stt.provider` to `local` on Android 13 or later: the same happens
+  without a network. Send a long one and write `/stop` at once: it stops.
+- Pictures: ask for one in the app and in a messenger, then ask to change it. Both arrive as pictures.
+
 ## Starting, ending and deleting
 
 36. Android: restart the phone with *Always available* on and do not unlock it. After unlocking, without opening the app, the
