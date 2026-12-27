@@ -100,6 +100,20 @@ void main() {
       expect(status({'outcome': 'failed'}), TurnStatus.error);
     });
 
+    test('tells whether its text was shown before', () {
+      final repeated = decode('message.complete', {
+        'text': 'Done.',
+        'response_previewed': true,
+        'response_reused': true,
+      }) as MessageCompleteEvent;
+      expect(repeated.wasPreviewed, isTrue);
+      expect(repeated.wasReused, isTrue);
+      final other =
+          decode('message.complete', {'text': 'Done.'}) as MessageCompleteEvent;
+      expect(other.wasPreviewed, isNull);
+      expect(other.wasReused, isNull);
+    });
+
     test('is a failure if only an error tells', () {
       expect(status({'error': 'no credit'}), TurnStatus.error);
       expect(status({}), TurnStatus.complete);

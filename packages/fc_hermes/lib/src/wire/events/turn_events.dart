@@ -84,6 +84,8 @@ final class MessageCompleteEvent extends HermesEvent {
       },
       isPartial = json.flag('partial'),
       isPaused = json.flag('paused'),
+      wasPreviewed = json.boolean('response_previewed'),
+      wasReused = json.boolean('response_reused'),
       userRowId = json.object('persisted_turn')?.integer('user_row_id'),
       assistantRowId = json
           .object('persisted_turn')
@@ -103,6 +105,14 @@ final class MessageCompleteEvent extends HermesEvent {
   final HermesErrorSurface? errorSurface;
   final bool isPartial;
   final bool isPaused;
+
+  /// Whether [text] was shown already, as a message between two tools. Servers
+  /// leave it out when it was not, and older ones always do.
+  final bool? wasPreviewed;
+
+  /// Whether the model ended without an answer and [text] repeats what it had
+  /// said before. Left out like [wasPreviewed].
+  final bool? wasReused;
 
   /// Rows of the stored transcript, if the turn was saved.
   final int? userRowId;
