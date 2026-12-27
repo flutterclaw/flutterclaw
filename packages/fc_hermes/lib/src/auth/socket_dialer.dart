@@ -58,14 +58,14 @@ final class SocketDialer {
         case SignInCredentials():
           try {
             return await _dialWithTicket();
-          } on UpgradeRefused catch (refusal) {
+          } on SocketRefused catch (refusal) {
             if (refusal.status != 401 && refusal.status != 403) rethrow;
             // A ticket does not survive half a minute or a restart of the
             // server, so one refusal says nothing about the sign-in.
             return await _dialWithTicket();
           }
       }
-    } on UpgradeRefused catch (refusal) {
+    } on SocketRefused catch (refusal) {
       throw await _explain(
         refusal,
         usedKey: credentials is AccessKeyCredentials,
@@ -115,7 +115,7 @@ final class SocketDialer {
   /// A refused upgrade is an empty 403 whatever the reason, so ask the server
   /// what it thinks of us.
   Future<HermesFailure> _explain(
-    UpgradeRefused refusal, {
+    SocketRefused refusal, {
     required bool usedKey,
   }) async {
     final status = refusal.status;

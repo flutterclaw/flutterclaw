@@ -20,3 +20,4 @@ export 'src/text/revealed.dart';
 export 'src/wire/isolate_link.dart';
 export 'src/wire/json_rpc.dart';
 export 'src/wire/message_socket.dart';
+export 'src/wire/open_socket.dart';

@@ -167,6 +167,70 @@ void main() {
     );
   });
 
+  group('a socket that is refused', () {
+    late HttpServer server;
+    final asked = <String>[];
+
+    setUp(() async {
+      asked.clear();
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        asked.add(request.uri.path);
+        switch (request.uri.path) {
+          case '/moved':
+            request.response
+              ..statusCode = HttpStatus.found
+              ..headers.set('location', '/elsewhere?key=secret');
+          case '/busy':
+            request.response
+              ..statusCode = HttpStatus.serviceUnavailable
+              ..write('come back later');
+          case '/silent':
+            return;
+          default:
+            request.response.statusCode = HttpStatus.notFound;
+        }
+        await request.response.close();
+      });
+    });
+    tearDown(() => server.close(force: true));
+
+    Uri at(String path) => Uri.parse('ws://127.0.0.1:${server.port}$path');
+
+    test('is never followed to another address', () async {
+      await expectLater(
+        IoMessageSocket.connect(at('/moved')),
+        throwsA(
+          isA<SocketRefused>()
+              .having((e) => e.status, 'status', 302)
+              .having((e) => e.httpStatusCode, 'httpStatusCode', 302)
+              .having((e) => e.location, 'location', '/elsewhere?key=secret')
+              .having((e) => '$e', 'text', isNot(contains('secret'))),
+        ),
+      );
+      expect(asked, ['/moved']);
+    });
+
+    test('says why', () async {
+      await expectLater(
+        IoMessageSocket.connect(at('/busy')),
+        throwsA(
+          isA<SocketRefused>().having((e) => e.body, 'body', 'come back later'),
+        ),
+      );
+    });
+
+    test('gives up in time', () async {
+      await expectLater(
+        IoMessageSocket.connect(
+          at('/silent'),
+          timeout: const Duration(milliseconds: 40),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+    });
+  });
+
   test('IsolateLink carries several sockets between isolates', () async {
     final link = IsolateLink.listen();
     final early = link.open('early')..send('sent before the link was ready');

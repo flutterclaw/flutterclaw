@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'open_socket.dart';
+
 /// Why and how a [MessageSocket] ended.
 final class SocketClose {
   const SocketClose(this.code, [this.reason = '']);
@@ -60,31 +62,25 @@ final class IoMessageSocket implements MessageSocket {
     );
   }
 
-  /// Opens a client connection. [pingInterval] adds protocol-level pings; leave
-  /// it null when the application protocol has its own heartbeat.
+  /// Opens a client connection, see [openWebSocket]. [pingInterval] adds
+  /// protocol-level pings; leave it null when the application protocol has its
+  /// own heartbeat.
   static Future<IoMessageSocket> connect(
     Uri url, {
-    Iterable<String>? protocols,
-    Map<String, String>? headers,
+    Iterable<String> protocols = const [],
+    Map<String, String> headers = const {},
     Duration timeout = const Duration(seconds: 15),
     Duration? pingInterval,
     HttpClient? client,
   }) async {
-    final connecting = WebSocket.connect(
-      url.toString(),
+    // Closed by whoever gets the message socket.
+    // ignore: close_sinks
+    final socket = await openWebSocket(
+      url,
       protocols: protocols,
       headers: headers,
-      customClient: client,
-      // Both reference servers drop extensions; compression also costs CPU and
-      // memory per connection, which a phone does not have to spare.
-      compression: CompressionOptions.compressionOff,
-    );
-    final socket = await connecting.timeout(
-      timeout,
-      onTimeout: () {
-        connecting.then((s) => s.close(), onError: (Object _) {}).ignore();
-        throw TimeoutException('WebSocket connect timed out', timeout);
-      },
+      timeout: timeout,
+      client: client,
     );
     socket.pingInterval = pingInterval;
     return IoMessageSocket(socket);
