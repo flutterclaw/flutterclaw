@@ -29,13 +29,13 @@ build() {
 start() {
   # The machine has hardware for this, but does not let everybody use it.
   sudo chmod 666 /dev/kvm
-  local image="system-images;android-$1;google_apis;x86_64"
+  local image="system-images;android-$1;${IMAGE:-google_apis};x86_64"
   (yes 2> /dev/null || true) | sdkmanager --install "$image" emulator platform-tools > /dev/null
   mkdir -p "$ANDROID_AVD_HOME"
   echo no | avdmanager create avd --force --name "api$1" --package "$image" --device pixel_7
   # The emulator ends without a word when an app draws with Vulkan in software.
   nohup emulator -avd "api$1" -no-window -no-audio -no-boot-anim -no-snapshot \
-    -feature -Vulkan -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.log" 2>&1 &
+    -feature -Vulkan -gpu swiftshader_indirect -memory 4096 -cores "${CORES:-4}" ${EMULATOR:-} > "$out/emulator.log" 2>&1 &
   local emulator=$!
   until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
     kill -0 $emulator 2> /dev/null || { cat "$out/emulator.log"; return 1; }
@@ -74,7 +74,7 @@ walk() {
   demo battery -e level 100 -e plugged false
   demo network -e wifi show -e level 4
   demo notifications -e visible false
-  adb shell screenrecord --time-limit 0 --bit-rate 2000000 --size "${SIZE:-720x1600}" \
+  [ -n "${NOFILM:-}" ] || adb shell screenrecord --time-limit 0 --bit-rate 2000000 --size "${SIZE:-720x1600}" \
     /sdcard/film.mp4 &
   local film=$!
   adb shell am instrument -w -e journey "/data/local/tmp/$1.journey" -e traits "$3" \
@@ -82,8 +82,11 @@ walk() {
     "$tests/androidx.test.runner.AndroidJUnitRunner" > "$pictures/instrument.log"
   # Everything after this would wait forever for an emulator that has ended.
   if ! adb get-state > /dev/null; then
+    adb devices -l
+    pgrep -a qemu | cut -c1-200
+    free -m
     tail -20 "$out/emulator.log"
-    sudo dmesg | tail -20
+    sudo dmesg | tail -5
     return 1
   fi
   adb shell pkill -INT screenrecord || true

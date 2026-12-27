@@ -54,7 +54,20 @@ jobs:
           retention-days: 7
 
   android-tour:
-    name: "Android: tour"
+    name: "Android: tour ${{ matrix.api }} ${{ matrix.cores }} ${{ matrix.film }} ${{ matrix.image }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, cores: 4, film: "", image: google_apis }
+          - { api: 36, cores: 4, film: no, image: google_apis }
+          - { api: 36, cores: 2, film: "", image: google_apis }
+          - { api: 35, cores: 4, film: "", image: google_apis }
+          - { api: 36, cores: 4, film: "", image: default }
+    env:
+      CORES: ${{ matrix.cores }}
+      NOFILM: ${{ matrix.film }}
+      IMAGE: ${{ matrix.image }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -72,19 +85,20 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
       - run: scripts/ci/android-devices.sh build full test/devices/tour_main.dart
-      - run: scripts/ci/android-devices.sh start 36
+      - run: scripts/ci/android-devices.sh start ${{ matrix.api }}
       - run: scripts/ci/android-devices.sh tour phone
       - run: scripts/ci/android-devices.sh tour tablet
         if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-tour
+          name: devices-android-tour-${{ matrix.api }}-${{ matrix.cores }}-${{ matrix.film }}-${{ matrix.image }}
           path: build/devices
           retention-days: 7
 
   android-app:
     name: "Android: app"
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

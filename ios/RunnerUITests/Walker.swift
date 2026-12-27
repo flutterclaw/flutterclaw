@@ -120,13 +120,20 @@ final class Walker {
     return toTouch ? best.last(where: \.canBeTouched) ?? best.last : best.last
   }
 
-  /// The middle of what is called `name`, which is moved into view first.
+  /// The middle of what is called `name`, which is moved into view first. A long list does not know
+  /// yet what is further down.
   private func reach(_ name: String) throws -> XCUICoordinate {
     let window = app.windows.firstMatch.frame
     // Bars at both edges cover what is there.
     let free = window.insetBy(dx: 0, dy: window.height * 0.02)
-    var thing = try find(name, toTouch: true)
     var tries = 0
+    while look(for: name, toTouch: true) == nil, tries < 8 {
+      try? wait(for: "", patience: tries == 0 ? 8 : 1) { look(for: name, toTouch: true) != nil }
+      if look(for: name, toTouch: true) == nil { drag(-0.3) }
+      tries += 1
+    }
+    var thing = try find(name, toTouch: true, patience: 1)
+    tries = 0
     while !free.contains(CGPoint(x: thing.frame.midX, y: thing.frame.midY)), tries < 8 {
       drag(thing.frame.midY > window.midY ? -0.3 : 0.3)
       tries += 1
