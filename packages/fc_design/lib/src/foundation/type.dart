@@ -7,6 +7,40 @@ import 'package:material_ui/material_ui.dart' show TextTheme;
 /// Styles carry no color: text inherits it, or a widget sets it from the roles.
 @immutable
 final class FcType {
+  /// The Material type scale. [theme] must come from `Typography.material2025`,
+  /// which is what fills the emphasized styles.
+  factory FcType.material(TextTheme theme) {
+    // The theme carries colors; ours are set by the widgets.
+    TextStyle role(TextStyle? style) => TextStyle(
+      fontFamily: style!.fontFamily,
+      fontSize: style.fontSize,
+      height: style.height,
+      letterSpacing: style.letterSpacing,
+      fontWeight: style.fontWeight,
+      leadingDistribution: TextLeadingDistribution.even,
+    );
+    return FcType(
+      hero: role(theme.displaySmallEmphasized),
+      largeTitle: role(theme.displaySmall),
+      title: role(theme.titleLargeEmphasized),
+      heading: role(theme.titleLarge),
+      headline: role(theme.bodyLargeEmphasized),
+      body: role(theme.bodyLarge),
+      reading: role(theme.bodyLarge),
+      callout: role(theme.bodyMedium),
+      footnote: role(theme.bodySmall),
+      caption: role(theme.labelMedium),
+      micro: role(theme.labelSmall),
+      button: role(theme.labelLarge),
+      code: role(theme.bodyMedium).copyWith(
+        fontFamily: 'monospace',
+        fontSize: 13.5,
+        height: 20 / 13.5,
+        letterSpacing: 0,
+      ),
+    );
+  }
+
   const FcType({
     required this.hero,
     required this.largeTitle,
@@ -105,40 +139,6 @@ final class FcType {
       fontWeight: FontWeight.w400,
     ),
   );
-
-  /// The Material type scale. [theme] must come from `Typography.material2025`,
-  /// which is what fills the emphasized styles.
-  factory FcType.material(TextTheme theme) {
-    // The theme carries colors; ours are set by the widgets.
-    TextStyle role(TextStyle? style) => TextStyle(
-      fontFamily: style!.fontFamily,
-      fontSize: style.fontSize,
-      height: style.height,
-      letterSpacing: style.letterSpacing,
-      fontWeight: style.fontWeight,
-      leadingDistribution: TextLeadingDistribution.even,
-    );
-    return FcType(
-      hero: role(theme.displaySmallEmphasized),
-      largeTitle: role(theme.displaySmall),
-      title: role(theme.titleLargeEmphasized),
-      heading: role(theme.titleLarge),
-      headline: role(theme.bodyLargeEmphasized),
-      body: role(theme.bodyLarge),
-      reading: role(theme.bodyLarge),
-      callout: role(theme.bodyMedium),
-      footnote: role(theme.bodySmall),
-      caption: role(theme.labelMedium),
-      micro: role(theme.labelSmall),
-      button: role(theme.labelLarge),
-      code: role(theme.bodyMedium).copyWith(
-        fontFamily: 'monospace',
-        fontSize: 13.5,
-        height: 20 / 13.5,
-        letterSpacing: 0,
-      ),
-    );
-  }
 
   /// The greeting of an empty chat and the first page of the setup.
   final TextStyle hero;

@@ -27,6 +27,9 @@ enum FcNavigation {
 
   bool get atBottom => this == bar || this == wideBar;
 
+  /// Where there is room for more than destinations, such as the settings.
+  bool get isAtSide => this == rail || this == wideRail || this == sidebar;
+
   /// What it takes from the width of the window where we draw it.
   double get width => switch (this) {
     rail => 96,

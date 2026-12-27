@@ -33,13 +33,13 @@ class QuietLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final style = context.type.callout.copyWith(color: colors.textSecondary);
-    return Semantics(
-      container: true,
-      button: true,
-      expanded: open,
-      onTap: onTap,
-      onTapHint: open ? context.strings.collapse : context.strings.expand,
-      child: MergeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        container: true,
+        button: true,
+        expanded: open,
+        onTap: onTap,
+        onTapHint: open ? context.strings.collapse : context.strings.expand,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,

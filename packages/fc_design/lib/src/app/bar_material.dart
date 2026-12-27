@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controls/feedback/indicators.dart';
 import '../controls/overlays/menu.dart';
+import '../foundation/direction.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/theme.dart';
@@ -119,19 +120,17 @@ class _SmallTitle extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        NaturalText.label(
                           page.title,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: page.titleLeading == null
                               ? Theme.of(context).textTheme.titleLarge
                               : type.headline.copyWith(color: colors.text),
                         ),
                         if (page.subtitle case final subtitle?)
-                          Text(
+                          NaturalText.label(
                             subtitle,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: type.caption.copyWith(
                               color: colors.textSecondary,
                             ),
@@ -238,10 +237,9 @@ class _LargeTitle extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
-                            child: Text(
+                            child: NaturalText.label(
                               page.title,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: fc.type.largeTitle.copyWith(
                                 color: fc.colors.text,
                               ),
@@ -255,10 +253,9 @@ class _LargeTitle extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
-                              child: Text(
+                              child: NaturalText.label(
                                 subtitle,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: fc.type.callout.copyWith(
                                   color: fc.colors.textSecondary,
                                 ),

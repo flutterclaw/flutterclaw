@@ -50,15 +50,15 @@ class OptionRow extends StatelessWidget {
         : onTap == null
         ? colors.textTertiary
         : colors.text;
-    return Semantics(
-      container: true,
-      button: mark == OptionMark.none ? true : null,
-      inMutuallyExclusiveGroup: mark == OptionMark.dot,
-      checked: mark == OptionMark.none ? null : selected,
-      selected: mark == OptionMark.none && selected ? true : null,
-      enabled: onTap != null,
-      onTap: onTap,
-      child: MergeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        container: true,
+        button: mark == OptionMark.none ? true : null,
+        inMutuallyExclusiveGroup: mark == OptionMark.dot,
+        checked: mark == OptionMark.none ? null : selected,
+        selected: mark == OptionMark.none && selected ? true : null,
+        enabled: onTap != null,
+        onTap: onTap,
         child: TappableSurface(
           color: selected ? tint.container : colors.fill,
           radius: fc.shape.well,

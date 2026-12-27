@@ -168,6 +168,7 @@ class _FieldCoreState extends State<FieldCore> {
               icon: FcIcon.close,
               label: strings.clear,
               size: FcButtonSize.small,
+              quiet: true,
               onPressed: _clear,
             ),
         ],

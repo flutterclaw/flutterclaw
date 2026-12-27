@@ -165,11 +165,11 @@ class _Row extends StatelessWidget {
                   ),
               ],
             ),
-      child: Semantics(
-        container: true,
-        button: dock.onOpen == null ? null : true,
-        onTap: run(dock.onOpen),
-        child: MergeSemantics(
+      child: MergeSemantics(
+        child: Semantics(
+          container: true,
+          button: dock.onOpen == null ? null : true,
+          onTap: run(dock.onOpen),
           child: TappableSurface(
             color: colors.raised.withValues(alpha: 0),
             radius: FcSpace.x2,

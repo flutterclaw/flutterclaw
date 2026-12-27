@@ -28,21 +28,32 @@ class FcWorkStep extends StatelessWidget {
     connected: connected,
     symbol: _symbol(context),
     child: step.details.isEmpty
-        ? Semantics(
-            container: true,
-            child: MergeSemantics(child: _title(context, null)),
+        ? MergeSemantics(
+            child: Semantics(
+              container: true,
+              button: step.onOpen == null ? null : true,
+              onTap: step.onOpen,
+              child: step.onOpen == null
+                  ? _title(context, null)
+                  : TappableSurface(
+                      color: context.colors.page.withValues(alpha: 0),
+                      radius: FcSpace.x2,
+                      onTap: step.onOpen,
+                      child: _title(context, null),
+                    ),
+            ),
           )
         : Foldable(
             id: step.id,
-            header: (context, open, toggle) => Semantics(
-              container: true,
-              button: true,
-              expanded: open,
-              onTap: toggle,
-              onTapHint: open
-                  ? context.strings.collapse
-                  : context.strings.expand,
-              child: MergeSemantics(
+            header: (context, open, toggle) => MergeSemantics(
+              child: Semantics(
+                container: true,
+                button: true,
+                expanded: open,
+                onTap: toggle,
+                onTapHint: open
+                    ? context.strings.collapse
+                    : context.strings.expand,
                 child: TappableSurface(
                   color: context.colors.page.withValues(alpha: 0),
                   radius: FcSpace.x2,
@@ -171,7 +182,14 @@ class FcWorkStep extends StatelessWidget {
                     duration: step.duration,
                     style: quiet,
                   ),
-                  if (open != null) FoldArrow(open: open),
+                  if (open != null)
+                    FoldArrow(open: open)
+                  else if (step.onOpen != null)
+                    FcIconView(
+                      FcIcon.next,
+                      size: symbolSize(context, 16),
+                      color: colors.textSecondary,
+                    ),
                 ],
               ),
             ),

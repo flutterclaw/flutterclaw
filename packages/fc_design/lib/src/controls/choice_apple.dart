@@ -116,103 +116,109 @@ class _AppleSegmentsState extends State<AppleSegments> {
             : null,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: fc.target),
-          child: Center(
-            heightFactor: 1,
-            child: FocusRing(
-              visible: _focused,
-              radius: 100,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: fc.colors.fill,
-                  shape: const StadiumBorder(),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              FocusRing(
+                visible: _focused,
+                radius: 100,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: fc.colors.fill,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: SizedBox(
+                    height: height,
+                    width: double.infinity,
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: shown < 0 ? null : _thumb(context, shown),
+                    ),
+                  ),
                 ),
-                child: SizedBox(
-                  height: height,
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Stack(
-                      children: [
-                        if (shown >= 0)
-                          SpringBuilder(
-                            value: shown.toDouble(),
-                            move: FcMove.regular,
-                            builder: (context, at, child) => Align(
-                              alignment: AlignmentDirectional(
-                                at / (_count - 1) * 2 - 1,
-                                0,
-                              ),
-                              child: child,
-                            ),
-                            child: FractionallySizedBox(
-                              widthFactor: 1 / _count,
-                              heightFactor: 1,
-                              child: SpringBuilder(
-                                value: _dragged != null || _pressed == shown
-                                    ? 0.95
+              ),
+              // The words, and with them what screen readers can touch: as
+              // tall as the whole control, which is taller than what is drawn.
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, text) in widget.texts.indexed)
+                        Expanded(
+                          child: Semantics(
+                            container: true,
+                            button: true,
+                            inMutuallyExclusiveGroup: true,
+                            selected: index == widget.selected,
+                            enabled: enabled,
+                            onTap: enabled
+                                ? () => widget.onChoose!(index)
+                                : null,
+                            child: Center(
+                              child: Opacity(
+                                opacity: index == _pressed && index != shown
+                                    ? 0.4
                                     : 1,
-                                builder: (context, scale, child) =>
-                                    Transform.scale(scale: scale, child: child),
-                                child: DecoratedBox(
-                                  decoration: ShapeDecoration(
-                                    color: fc.colors.segment,
-                                    shape: const StadiumBorder(),
-                                    shadows: [
-                                      BoxShadow(
-                                        color: fc.colors.shadow.withValues(
-                                          alpha: fc.colors.shadow.a * 0.6,
-                                        ),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
+                                child: Text(
+                                  text,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: style.copyWith(
+                                    color: enabled
+                                        ? fc.colors.text
+                                        : fc.colors.textTertiary,
+                                    fontWeight: index == shown
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        Row(
-                          children: [
-                            for (final (index, text) in widget.texts.indexed)
-                              Expanded(
-                                child: Semantics(
-                                  container: true,
-                                  button: true,
-                                  inMutuallyExclusiveGroup: true,
-                                  selected: index == widget.selected,
-                                  enabled: enabled,
-                                  onTap: enabled
-                                      ? () => widget.onChoose!(index)
-                                      : null,
-                                  child: Center(
-                                    child: Opacity(
-                                      opacity:
-                                          index == _pressed && index != shown
-                                          ? 0.4
-                                          : 1,
-                                      child: Text(
-                                        text,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: style.copyWith(
-                                          color: enabled
-                                              ? fc.colors.text
-                                              : fc.colors.textTertiary,
-                                          fontWeight: index == shown
-                                              ? FontWeight.w600
-                                              : FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
                         ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The raised shape behind the chosen segment.
+  Widget _thumb(BuildContext context, int shown) {
+    final fc = context.fc;
+    return SpringBuilder(
+      value: shown.toDouble(),
+      move: FcMove.regular,
+      builder: (context, at, child) => Align(
+        alignment: AlignmentDirectional(at / (_count - 1) * 2 - 1, 0),
+        child: child,
+      ),
+      child: FractionallySizedBox(
+        widthFactor: 1 / _count,
+        heightFactor: 1,
+        child: SpringBuilder(
+          value: _dragged != null || _pressed == shown ? 0.95 : 1,
+          builder: (context, scale, child) =>
+              Transform.scale(scale: scale, child: child),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: fc.colors.segment,
+              shape: const StadiumBorder(),
+              shadows: [
+                BoxShadow(
+                  color: fc.colors.shadow.withValues(
+                    alpha: fc.colors.shadow.a * 0.6,
+                  ),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
           ),
         ),

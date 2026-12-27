@@ -170,7 +170,7 @@ void main() {
   for (final look in FcLook.basics) {
     if (look.brightness == Brightness.dark) continue;
     testWidgets('wide sheet ${look.name}', (tester) async {
-      await tester.pumpFc(_Page(_openModels), look: look.inWindow(wide));
+      await tester.pumpFc(const _Page(_openModels), look: look.inWindow(wide));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       await tester.shoot('controls/sheet_wide_${look.name}');

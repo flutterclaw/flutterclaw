@@ -52,6 +52,7 @@ class FcComposer extends StatefulWidget {
     required this.onSend,
     this.working = false,
     this.canSteer = true,
+    this.canQueue = true,
     this.onStop,
     this.onTalk,
     this.onDictate,
@@ -65,6 +66,7 @@ class FcComposer extends StatefulWidget {
     this.onOpenAttachment,
     this.above = const [],
     this.autofocus = false,
+    this.enterSends = true,
     super.key,
   });
 
@@ -83,6 +85,10 @@ class FcComposer extends StatefulWidget {
   /// Whether what is written now can reach the agent while it works. Otherwise it is
   /// queued.
   final bool canSteer;
+
+  /// Whether a message can wait until the agent has finished. Otherwise there is
+  /// only one way to send.
+  final bool canQueue;
 
   /// Null if the work cannot be stopped from here.
   final VoidCallback? onStop;
@@ -122,6 +128,10 @@ class FcComposer extends StatefulWidget {
   /// Lines above it, from the top: connection, queue, helpers.
   final List<Widget> above;
   final bool autofocus;
+
+  /// Whether Enter on a hardware keyboard sends. Otherwise it begins a line, and
+  /// Control or Command with Enter sends.
+  final bool enterSends;
 
   @override
   State<FcComposer> createState() => _FcComposerState();
@@ -204,9 +214,10 @@ class _FcComposerState extends State<FcComposer> {
     if (!isEnter || keyboard.isShiftPressed || keyboard.isAltPressed) {
       return KeyEventResult.ignored;
     }
+    final hasModifier = keyboard.isControlPressed || keyboard.isMetaPressed;
+    if (!widget.enterSends && !hasModifier) return KeyEventResult.ignored;
     if (event is KeyDownEvent) {
-      final later = keyboard.isControlPressed || keyboard.isMetaPressed;
-      _send(later ? FcSendMode.queue : null);
+      _send(widget.enterSends && hasModifier ? FcSendMode.queue : null);
     }
     return KeyEventResult.handled;
   }
@@ -334,7 +345,9 @@ class _FcComposerState extends State<FcComposer> {
   /// The other way to send, for the plus and for a long press on send.
   List<FcAction> _ways(BuildContext context, {int section = 0}) {
     final words = context.chatStrings;
-    if (!widget.working || !_canSend || !widget.canSteer) return const [];
+    if (!widget.working || !_canSend || !widget.canSteer || !widget.canQueue) {
+      return const [];
+    }
     return [
       FcAction(
         label: words.steerNow,

@@ -11,6 +11,49 @@ import 'support.dart';
 void main() {
   Widget page(Widget child) => SingleChildScrollView(child: child);
 
+  testWidgets('says what the user agrees to by sending again', (tester) async {
+    final calls = <String>[];
+    await tester.pumpChat(
+      page(
+        FcUserBubble(
+          text: 'Plan the trip',
+          state: FcSendState.failed,
+          onRetry: () => calls.add('retry'),
+          retryLabel: 'Send anyway',
+        ),
+      ),
+    );
+    expect(find.text('Try again'), findsNothing);
+    await tester.tap(find.text('Send anyway'));
+    expect(calls, ['retry']);
+  });
+
+  testWidgets('what can be done goes below the words together', (tester) async {
+    Future<Set<double>> buttons(String retryLabel) async {
+      await tester.pumpChat(
+        page(
+          FcUserBubble(
+            text: 'Plan the trip',
+            state: FcSendState.failed,
+            onRetry: () {},
+            retryLabel: retryLabel,
+            onEdit: () {},
+            onDiscard: () {},
+          ),
+        ),
+      );
+      return {
+        for (final label in [retryLabel, 'Edit', 'Discard'])
+          tester.getCenter(find.text(label)).dy,
+      };
+    }
+
+    double words() => tester.getCenter(find.text('Not sent')).dy;
+    expect((await buttons('Yes')).single, words());
+    final below = await buttons('Send it all the same');
+    expect(below.single, greaterThan(words()));
+  });
+
   group('a finished reply is announced once', () {
     testWidgets('on iOS', (tester) async {
       final said = <String>[];
@@ -244,5 +287,63 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Share'), findsNothing);
+  });
+
+  testWidgets('a reply goes on after its text was replaced', (tester) async {
+    final stream = FcReplyStream(text: 'Wrong');
+    addTearDown(stream.dispose);
+    await tester.pumpChat(page(FcReply.live(stream: stream, agent: 'Molty')));
+    stream.replace('Right');
+    stream.add(' and more');
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Right and more', findRichText: true), findsOneWidget);
+    expect(stream.done, isFalse);
+  });
+
+  testWidgets('a step leads to a page of its own', (tester) async {
+    var opened = 0;
+    await tester.pumpChat(
+      page(
+        FcWork(
+          id: 'work',
+          duration: const Duration(seconds: 9),
+          entries: [
+            FcStep(
+              id: 'helper',
+              label: 'Compare prices',
+              icon: FcIcon.helper,
+              onOpen: () => opened++,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.textContaining('Worked for'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compare prices'));
+    expect(opened, 1);
+  });
+
+  testWidgets('thoughts are shown while they arrive', (tester) async {
+    final stream = FcReplyStream();
+    addTearDown(stream.dispose);
+    await tester.pumpChat(
+      page(
+        FcLiveWork(
+          id: 'work',
+          label: 'Thinking',
+          entries: [FcThinking.live(id: 'thought', stream: stream)],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Thinking').first);
+    await tester.pump(const Duration(seconds: 1));
+    stream.add('They want to swim.');
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      find.textContaining('want to swim', findRichText: true),
+      findsWidgets,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 }

@@ -11,7 +11,15 @@ import '../strings.dart';
 import 'captions.dart';
 import 'voice_button.dart';
 
-enum FcVoiceState { connecting, listening, thinking, speaking }
+enum FcVoiceState {
+  connecting,
+  listening,
+  thinking,
+  speaking,
+
+  /// Nobody listens or speaks until the user taps the orb. Costs nothing.
+  paused,
+}
 
 /// A spoken conversation that fills the page.
 ///
@@ -20,6 +28,7 @@ class FcVoiceView extends StatelessWidget {
   const FcVoiceView({
     required this.state,
     required this.onEnd,
+    this.status,
     this.level,
     this.captions = const [],
     this.showCaptions = true,
@@ -28,6 +37,8 @@ class FcVoiceView extends StatelessWidget {
     this.onMute,
     this.speaker = false,
     this.onSpeaker,
+    this.onPicture,
+    this.pictureLabel = '',
     this.onKeyboard,
     this.onInterrupt,
     this.interruptHint,
@@ -39,6 +50,10 @@ class FcVoiceView extends StatelessWidget {
   });
 
   final FcVoiceState state;
+
+  /// In place of the usual word for [state], which [FcVoiceState.paused] does not
+  /// have.
+  final String? status;
 
   /// Loudness from 0 to 1 of whoever speaks now.
   final ValueListenable<double>? level;
@@ -56,11 +71,16 @@ class FcVoiceView extends StatelessWidget {
   final bool speaker;
   final ValueChanged<bool>? onSpeaker;
 
+  /// Adds a picture to what is said next. [pictureLabel] says so to screen readers.
+  final VoidCallback? onPicture;
+  final String pictureLabel;
+
   /// Goes on in writing.
   final VoidCallback? onKeyboard;
   final VoidCallback onEnd;
 
-  /// A tap on the orb: the agent stops to speak and listens.
+  /// A tap on the orb, in every state: the agent stops to speak and listens, the
+  /// user has finished, or it goes on after a pause. Null when it does nothing.
   final VoidCallback? onInterrupt;
 
   /// "Tap to interrupt", below the state while it speaks.
@@ -122,10 +142,17 @@ class FcVoiceView extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, double height, {required bool wide}) {
-    final room = wide ? height * 0.45 : height * 0.26;
+    // What needs an answer needs the room as well.
+    final share = card == null ? 0.26 : 0.16;
+    final room = height * (wide ? 0.45 : share);
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1) > 1.5;
     final orb = _Speaker(
       view: this,
-      size: room.clamp(72, card == null ? 208 : 120),
+      size: room.clamp(72, switch (card) {
+        null => 208,
+        _ when isLargeText => 72,
+        _ => 120,
+      }),
     );
     final margin = EdgeInsets.symmetric(
       horizontal: FcWidth.of(context).margin + FcSpace.x2,
@@ -140,7 +167,8 @@ class FcVoiceView extends StatelessWidget {
                   ),
                 )
               : const SizedBox.expand()
-        : Center(
+        : Align(
+            alignment: wide ? Alignment.center : Alignment.topCenter,
             child: SingleChildScrollView(
               padding: margin,
               child: ConstrainedBox(
@@ -161,7 +189,7 @@ class FcVoiceView extends StatelessWidget {
             ),
           )
         else ...[
-          SizedBox(height: height * 0.06),
+          if (card == null || !isLargeText) SizedBox(height: height * 0.06),
           orb,
           const SizedBox(height: FcSpace.x6),
           Expanded(child: text),
@@ -186,16 +214,17 @@ class _Speaker extends StatelessWidget {
     final hue =
         context.dependOnInheritedWidgetOfExactType<AgentTint>()?.hue ??
         AgentHue.wing;
-    final speaks = view.state == FcVoiceState.speaking;
     final mute = view.muted && view.state == FcVoiceState.listening;
     final text = switch (view.state) {
       _ when mute => words.muted,
+      _ when view.status != null => view.status!,
       FcVoiceState.connecting => words.connecting,
       FcVoiceState.listening => words.listening,
       FcVoiceState.thinking => words.thinking,
       FcVoiceState.speaking => words.speaking,
+      FcVoiceState.paused => '',
     };
-    final interrupt = speaks ? view.onInterrupt : null;
+    final interrupt = view.onInterrupt;
     final hint = view.note ?? (interrupt == null ? null : view.interruptHint);
     return Semantics(
       container: true,
@@ -217,6 +246,7 @@ class _Speaker extends StatelessWidget {
               level: view.level,
               state: switch (view.state) {
                 _ when mute => OrbState.idle,
+                FcVoiceState.paused => OrbState.idle,
                 FcVoiceState.connecting ||
                 FcVoiceState.thinking => OrbState.working,
                 _ => OrbState.listening,
@@ -225,10 +255,14 @@ class _Speaker extends StatelessWidget {
             const SizedBox(height: FcSpace.x5),
             AnimatedSwitcher(
               duration: fc.motion.duration(FcMove.fade),
-              child: Text(
-                text,
+              child: Padding(
                 key: ValueKey(text),
-                style: fc.type.headline.copyWith(color: fc.colors.text),
+                padding: const EdgeInsets.symmetric(horizontal: FcSpace.x6),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: fc.type.headline.copyWith(color: fc.colors.text),
+                ),
               ),
             ),
             if (hint != null)
@@ -289,6 +323,12 @@ class _Controls extends StatelessWidget {
               selected: view.showCaptions,
               isToggle: true,
               onPressed: () => onCaptions(!view.showCaptions),
+            ),
+          if (view.onPicture case final onPicture?)
+            VoiceButton(
+              icon: FcIcon.camera,
+              label: view.pictureLabel,
+              onPressed: onPicture,
             ),
           if (view.onKeyboard case final onKeyboard?)
             VoiceButton(

@@ -127,6 +127,17 @@ void main() {
         expect(tester.binding.hasScheduledFrame, isFalse);
       });
 
+      testWidgets('changes its symbol without an error in any frame', (
+        tester,
+      ) async {
+        await tester.pumpChat(_Host(controller: controller), look: look);
+        await tester.enterText(field, 'Hello');
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 8));
+          expect(tester.takeException(), isNull);
+        }
+      });
+
       testWidgets('steers with a tap and queues with a long press', (
         tester,
       ) async {
@@ -199,6 +210,43 @@ void main() {
     await tester.tap(button('Send'));
     await tester.pump(const Duration(seconds: 1));
     expect(host(tester).sent, [('Later', FcSendMode.queue)]);
+  });
+
+  testWidgets('Enter can begin a line, and Control sends then', (tester) async {
+    final sent = <String>[];
+    await tester.pumpChat(
+      FcComposer(
+        controller: controller,
+        hint: 'Ask',
+        enterSends: false,
+        onSend: (draft, _) => sent.add(draft.text),
+      ),
+    );
+    await tester.enterText(field, 'One');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(seconds: 1));
+    expect(sent, isEmpty);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pump(const Duration(seconds: 1));
+    expect(sent.single.trim(), 'One');
+  });
+
+  testWidgets('offers one way to send where nothing can wait', (tester) async {
+    controller.draft = const FcDraft(text: 'Now');
+    await tester.pumpChat(
+      FcComposer(
+        controller: controller,
+        hint: 'Ask',
+        working: true,
+        canQueue: false,
+        onSend: (_, _) {},
+      ),
+    );
+    await tester.longPress(button('Send'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Send after this'), findsNothing);
   });
 
   testWidgets('Enter ends the word of an input method first', (tester) async {

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../controls/feedback/indicators.dart';
 import '../controls/overlays/menu.dart';
 import '../controls/pressable.dart';
+import '../foundation/direction.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
@@ -117,10 +118,9 @@ class AppleBarTitle extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Text(
+                    child: NaturalText.label(
                       page.title,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: page.subtitle == null
                           ? fc.type.headline
                           : fc.type.callout.copyWith(
@@ -140,10 +140,9 @@ class AppleBarTitle extends StatelessWidget {
                 ],
               ),
               if (page.subtitle case final subtitle?)
-                Text(
+                NaturalText.label(
                   subtitle,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: fc.type.caption.copyWith(
                     color: fc.colors.textSecondary,
                   ),
@@ -238,6 +237,10 @@ class AppleLargeTitle extends StatelessWidget {
                             ],
                           ),
                           style: fc.type.largeTitle,
+                          // As far as iOS lets this style grow. Beyond that a
+                          // single word is wider than the phone.
+                          textScaler: MediaQuery.textScalerOf(context)
+                              .clamp(maxScaleFactor: 60 / 34),
                         ),
                         if (subtitle != null)
                           Text.rich(

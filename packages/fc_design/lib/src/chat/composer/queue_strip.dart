@@ -192,12 +192,12 @@ class _Row extends StatelessWidget {
             ),
         ],
       ),
-      child: Semantics(
-        container: true,
-        button: strip.onEdit == null ? null : true,
-        onTapHint: strip.onEdit == null ? null : words.edit,
-        onTap: run(strip.onEdit),
-        child: MergeSemantics(
+      child: MergeSemantics(
+        child: Semantics(
+          container: true,
+          button: strip.onEdit == null ? null : true,
+          onTapHint: strip.onEdit == null ? null : words.edit,
+          onTap: run(strip.onEdit),
           child: TappableSurface(
             color: colors.raised.withValues(alpha: 0),
             radius: FcSpace.x2,

@@ -163,7 +163,7 @@ class _FcAppState extends State<FcApp> {
       );
     }
     final media = MediaQuery.of(context);
-    Widget result = child ?? const SizedBox.shrink();
+    var result = child ?? const SizedBox.shrink();
     if (widget.builder case final builder?) {
       final pages = result;
       result = Builder(builder: (context) => builder(context, pages));

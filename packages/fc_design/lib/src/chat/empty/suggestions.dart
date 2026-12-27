@@ -85,11 +85,11 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final colors = fc.colors;
-    return Semantics(
-      container: true,
-      button: true,
-      onTap: suggestion.onTap,
-      child: MergeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        container: true,
+        button: true,
+        onTap: suggestion.onTap,
         child: TappableSurface(
           color: colors.well,
           radius: fc.shape.card,

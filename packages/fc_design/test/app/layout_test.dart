@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_design/src/app/layout.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

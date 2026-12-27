@@ -71,6 +71,10 @@ class _Field extends StatelessWidget {
       obscureText: parts.obscured,
       minLines: secret ? 1 : lines,
       maxLines: secret ? 1 : (maxLines ?? lines),
+      // In the middle, a hint that is longer than the field would start too low.
+      textAlignVertical: secret || (maxLines ?? lines) == 1
+          ? null
+          : TextAlignVertical.top,
       keyboardType: keyboardType,
       keyboardAppearance: fc.colors.brightness,
       textInputAction: textInputAction,

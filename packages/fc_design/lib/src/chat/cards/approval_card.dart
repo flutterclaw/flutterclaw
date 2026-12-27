@@ -313,12 +313,12 @@ class _Option extends StatelessWidget {
         : option.destructive
         ? colors.tone(FcTone.danger).ink
         : colors.text;
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: onTap != null,
-      onTap: onTap,
-      child: MergeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        container: true,
+        button: true,
+        enabled: onTap != null,
+        onTap: onTap,
         child: TappableSurface(
           color: colors.fill,
           radius: fc.shape.well,

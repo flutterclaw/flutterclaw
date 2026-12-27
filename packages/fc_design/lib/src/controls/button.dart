@@ -87,6 +87,7 @@ class FcIconButton extends StatelessWidget {
     this.menu = const [],
     this.size = FcButtonSize.regular,
     this.busy = false,
+    this.quiet = false,
     super.key,
   });
 
@@ -110,6 +111,9 @@ class FcIconButton extends StatelessWidget {
 
   /// Shows that it is at work and takes no taps.
   final bool busy;
+
+  /// In the color of supporting text, for a side matter like the x of a row.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {

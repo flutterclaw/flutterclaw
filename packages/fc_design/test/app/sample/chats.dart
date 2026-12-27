@@ -220,11 +220,11 @@ class _ChatsScreenState extends State<ChatsScreen> {
             )
           : null,
       items: [
-        FcBarItem(
+        const FcBarItem(
           id: 'filter',
           label: 'Filter',
           icon: FcIcon.filter,
-          menu: const [
+          menu: [
             FcAction(label: 'Unread', onSelected: _nothing),
             FcAction(label: 'Needs you', onSelected: _nothing),
           ],

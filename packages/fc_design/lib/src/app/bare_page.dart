@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../foundation/theme.dart';
 import 'layout.dart';
@@ -49,5 +50,8 @@ class _FcBarePageState extends State<FcBarePage> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => context.fc.isApple
+      ? widget.child
+      // Fields, chips and ink of Android need one above them.
+      : Material(type: MaterialType.transparency, child: widget.child);
 }

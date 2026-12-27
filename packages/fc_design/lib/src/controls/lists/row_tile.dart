@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/strings.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
@@ -117,10 +118,9 @@ class RowTile extends StatelessWidget {
       _ => colors.textSecondary,
     };
 
-    Widget title = Text(
+    Widget title = NaturalText.label(
       this.title,
       maxLines: maxTitleLines,
-      overflow: maxTitleLines == null ? null : TextOverflow.ellipsis,
       style: fc.type.body.copyWith(color: ink),
     );
     Widget? subtitle = switch (this.subtitle) {
@@ -133,7 +133,7 @@ class RowTile extends StatelessWidget {
       null => null,
     };
     Widget? value = switch (this.value) {
-      final text? => Text(
+      final text? => NaturalText.label(
         text,
         style: (fc.isApple ? fc.type.body : fc.type.callout).copyWith(
           color: quiet,
@@ -289,6 +289,7 @@ class ToneText extends StatelessWidget {
     this.text, {
     required this.style,
     this.tone,
+    this.icon,
     this.maxLines,
     super.key,
   });
@@ -296,18 +297,16 @@ class ToneText extends StatelessWidget {
   final String text;
   final TextStyle style;
   final FcTone? tone;
+
+  /// In place of the symbol of [tone].
+  final FcIcon? icon;
   final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
     final tone = this.tone;
     if (tone == null || tone == FcTone.neutral) {
-      return Text(
-        text,
-        maxLines: maxLines,
-        overflow: maxLines == null ? null : TextOverflow.ellipsis,
-        style: style,
-      );
+      return NaturalText.label(text, maxLines: maxLines, style: style);
     }
     final ink = context.colors.tone(tone).ink;
     return Text.rich(
@@ -319,7 +318,7 @@ class ToneText extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(end: 4),
               // Grows with the text, like everything inside of a paragraph.
               child: FcIconView(
-                iconOfTone(tone),
+                icon ?? iconOfTone(tone),
                 size: style.fontSize! * 1.05,
                 color: ink,
               ),

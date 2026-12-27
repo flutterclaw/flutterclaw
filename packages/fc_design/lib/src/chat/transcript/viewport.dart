@@ -93,11 +93,7 @@ class RenderTranscriptViewport extends RenderViewport
 
   @override
   Iterable<TranscriptItemBox> get items sync* {
-    for (
-      RenderSliver? sliver = firstChild;
-      sliver != null;
-      sliver = childAfter(sliver)
-    ) {
+    for (var sliver = firstChild; sliver != null; sliver = childAfter(sliver)) {
       if (sliver is! RenderSliverMultiBoxAdaptor) continue;
       final reverse =
           sliver.constraints.growthDirection == GrowthDirection.reverse;

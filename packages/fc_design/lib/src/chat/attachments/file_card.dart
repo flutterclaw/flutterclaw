@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 
+import '../../app/strings.dart';
 import '../../controls/action.dart';
 import '../../controls/button.dart';
 import '../../controls/feedback/surfaces.dart';
 import '../../controls/overlays/menu.dart';
-import '../../app/strings.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';

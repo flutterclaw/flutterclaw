@@ -13,7 +13,7 @@ class OwnLayer extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderOwnLayer(enabled);
+      RenderOwnLayer()..enabled = enabled;
 
   @override
   void updateRenderObject(BuildContext context, RenderOwnLayer renderObject) =>
@@ -21,9 +21,9 @@ class OwnLayer extends SingleChildRenderObjectWidget {
 }
 
 class RenderOwnLayer extends RenderProxyBox {
-  RenderOwnLayer(this._enabled);
-
-  bool _enabled;
+  /// Begins without a layer: what says at its birth that it has one must not
+  /// give it up before it was painted.
+  bool _enabled = false;
 
   set enabled(bool value) {
     if (value == _enabled) return;

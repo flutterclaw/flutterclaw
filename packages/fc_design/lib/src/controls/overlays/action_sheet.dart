@@ -52,7 +52,7 @@ Future<FcAction?> pickAction(
         fc: context.fc,
         closeLabel: context.strings.close,
         surroundings: Surroundings.of(context, navigator),
-        builder: (content) => AppleActionSheet(content),
+        builder: AppleActionSheet.new,
       ),
     );
     index = answer?.index;

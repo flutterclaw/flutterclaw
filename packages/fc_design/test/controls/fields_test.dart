@@ -122,6 +122,39 @@ void main() {
     expect(height(), closeTo(one * 4, one * 0.5));
   });
 
+  testWidgets('the name of a tall field is where its text begins', (
+    tester,
+  ) async {
+    await tester.pumpFc(
+      const Align(
+        alignment: Alignment.topCenter,
+        child: FcTextField(label: 'What to do', lines: 8),
+      ),
+      look: const FcLook(DesignLanguage.material),
+    );
+    final field = tester.getRect(find.byType(FcTextField));
+    expect(
+      tester.getCenter(find.text('What to do')).dy,
+      lessThan(field.top + field.height / 4),
+    );
+  });
+
+  onBoth('a hint that is longer than the field starts at its top', (
+    tester,
+    look,
+  ) async {
+    const hint = 'One\nTwo\nThree\nFour\nFive\nSix';
+    await tester.pumpFc(
+      const Align(
+        alignment: Alignment.topCenter,
+        child: FcTextField(hint: hint, lines: 2, maxLines: 9),
+      ),
+      look: look,
+    );
+    final field = tester.getRect(find.byType(FcTextField));
+    expect(tester.getRect(find.text(hint)).top - field.top, lessThan(24));
+  });
+
   onBoth('return submits, and autofill hints reach the system', (
     tester,
     look,

@@ -55,6 +55,17 @@ void main() {
         expect(calls, ['allow', 'deny']);
       });
 
+      testWidgets('long words are folded, and nothing is lost', (tester) async {
+        final text = [for (var i = 1; i <= 60; i++) 'Point $i'].join('\n');
+        await tester.pumpChat(
+          page(approval(preview: FcTextPreview(text, title: 'Dentist'))),
+          look: look,
+        );
+        expect(find.text('Dentist'), findsOneWidget);
+        expect(find.text(text), findsOneWidget);
+        expect(find.text('Allow once').hitTestable(), findsOneWidget);
+      });
+
       testWidgets('asks a second time before it always allows', (tester) async {
         await tester.pumpChat(page(approval()), look: look);
         expect(find.text('Always allow'), findsNothing);
@@ -291,7 +302,7 @@ void main() {
       ),
     );
     expect(find.text('Allow'), findsNothing);
-    await tester.tap(find.text('This time'));
+    await tester.tap(find.text('Allow once'));
     expect(calls, ['once']);
   });
 

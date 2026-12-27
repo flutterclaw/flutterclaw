@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 
+import '../app/strings.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../foundation/palette.dart';
 import '../foundation/theme.dart';
 import '../material/motion.dart';
-import '../app/strings.dart';
 import 'button.dart';
 import 'feedback/spinner.dart';
 import 'pressable.dart';
@@ -195,6 +195,9 @@ class AppleIconButton extends StatelessWidget {
       enabled: enabled,
       tint: button.tint,
     );
+    final ink = button.quiet && enabled && !selected
+        ? context.colors.textSecondary
+        : looks.ink;
     final diameter = switch (size) {
       FcButtonSize.small => 30.0,
       FcButtonSize.regular => 36.0,
@@ -233,12 +236,8 @@ class AppleIconButton extends StatelessWidget {
                     dimension: diameter,
                     child: Center(
                       child: busy
-                          ? FcSpinner(size: symbol, color: looks.ink)
-                          : FcIconView(
-                              button.icon,
-                              size: symbol,
-                              color: looks.ink,
-                            ),
+                          ? FcSpinner(size: symbol, color: ink)
+                          : FcIconView(button.icon, size: symbol, color: ink),
                     ),
                   ),
                 ),

@@ -160,7 +160,7 @@ class MaterialFcButton extends StatelessWidget {
       };
     }
 
-    Widget result = kind == FcButtonKind.primary
+    var result = kind == FcButtonKind.primary
         ? SpringShape(size: variant, builder: build)
         : build(context);
     if (button.expand) result = SizedBox(width: double.infinity, child: result);

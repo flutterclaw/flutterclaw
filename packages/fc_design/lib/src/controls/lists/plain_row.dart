@@ -1,17 +1,16 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show InkWell, Material;
 
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
-import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../action.dart';
 import '../feedback/indicators.dart';
 import '../overlays/menu_region.dart';
-import '../pressable.dart';
 import '../tappable.dart';
+import 'plain_surface.dart';
 import 'row_layout.dart';
 import 'row_scope.dart';
 import 'row_tile.dart';
@@ -23,6 +22,7 @@ class FcPlainRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.subtitleTone,
+    this.subtitleIcon,
     this.leading,
     this.meta,
     this.badge = 0,
@@ -32,6 +32,7 @@ class FcPlainRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.selected = false,
+    this.last = false,
     this.enabled = true,
     this.menu = const [],
     this.maxSubtitleLines = 2,
@@ -44,6 +45,9 @@ class FcPlainRow extends StatelessWidget {
 
   /// Colors the subtitle and puts the symbol of the tone in front of it.
   final FcTone? subtitleTone;
+
+  /// In place of the symbol of the tone.
+  final FcIcon? subtitleIcon;
 
   final Widget? leading;
 
@@ -69,6 +73,9 @@ class FcPlainRow extends StatelessWidget {
 
   /// The row whose page is shown next to the list.
   final bool selected;
+
+  /// Nothing of its kind follows, so that no line does either.
+  final bool last;
 
   final bool enabled;
 
@@ -99,7 +106,8 @@ class FcPlainRow extends StatelessWidget {
   ) {
     final fc = context.fc;
     final onTap = enabled ? this.onTap : null;
-    final last = RowScope.of(context)?.last ?? false;
+    final last = this.last || (RowScope.of(context)?.last ?? false);
+    final dot = fc.isApple && _hasDot ? leading : null;
     final content = _content(context);
     return Semantics(
       container: true,
@@ -115,7 +123,7 @@ class FcPlainRow extends StatelessWidget {
               for (final action in swipe)
                 CustomSemanticsAction(label: action.label): ?action.onSelected,
             },
-      child: _PlainSurface(
+      child: PlainSurface(
         selected: selected,
         onTap: onTap,
         builder: (context, {required quiet}) => RowLayout(
@@ -123,7 +131,7 @@ class FcPlainRow extends StatelessWidget {
           separator: !fc.isApple || quiet || last
               ? BorderSide.none
               : hairline(context),
-          leading: leading,
+          leading: dot == null ? leading : _withDot(context, dot),
           title: semanticLabel == null
               ? content
               : ExcludeSemantics(child: content),
@@ -131,6 +139,39 @@ class FcPlainRow extends StatelessWidget {
       ),
     );
   }
+
+  bool get _hasDot => unread && badge == 0 && trailing == null;
+
+  /// Where Mail and Messages have it: in the margin, before everything else.
+  Widget _withDot(BuildContext context, Widget leading) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      PositionedDirectional(
+        start: -(_ios.start + _dot) / 2,
+        top: 0,
+        bottom: 0,
+        child: Center(child: _dotOf(context)),
+      ),
+      leading,
+    ],
+  );
+
+  Widget _dotOf(BuildContext context) => Semantics(
+    label: badgeLabel,
+    child: SizedBox.square(
+      dimension: _dot,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected
+              ? context.colors.onAccentContainer
+              : context.colors.accent,
+          shape: BoxShape.circle,
+        ),
+      ),
+    ),
+  );
+
+  static const double _dot = 10;
 
   static const _ios = RowMetrics(
     start: 16,
@@ -171,10 +212,9 @@ class FcPlainRow extends StatelessWidget {
     // From here on a time next to the name would leave no room for the name.
     final large = MediaQuery.textScalerOf(context).scale(10) > 15;
 
-    final title = Text(
+    final title = NaturalText.label(
       this.title,
       maxLines: large ? 2 : 1,
-      overflow: TextOverflow.ellipsis,
       style: (fc.isApple || unread ? fc.type.headline : fc.type.body).copyWith(
         color: ink,
       ),
@@ -206,18 +246,7 @@ class FcPlainRow extends StatelessWidget {
     final mark = switch (null) {
       _ when trailing != null => trailing,
       _ when badge > 0 => FcBadge(count: badge, label: badgeLabel),
-      _ when unread => Semantics(
-        label: badgeLabel,
-        child: SizedBox.square(
-          dimension: 10,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: selected ? ink : colors.accent,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-      ),
+      _ when _hasDot && !(fc.isApple && leading != null) => _dotOf(context),
       _ => null,
     };
     final subtitle = this.subtitle == null
@@ -225,6 +254,7 @@ class FcPlainRow extends StatelessWidget {
         : ToneText(
             this.subtitle!,
             tone: enabled ? subtitleTone : null,
+            icon: subtitleIcon,
             maxLines: maxSubtitleLines,
             style: fc.type.callout.copyWith(color: quiet),
           );
@@ -276,106 +306,4 @@ class FcPlainRow extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Full width at rest; what is selected becomes a shape of its own.
-class _PlainSurface extends StatelessWidget {
-  const _PlainSurface({
-    required this.selected,
-    required this.onTap,
-    required this.builder,
-  });
-
-  final bool selected;
-  final VoidCallback? onTap;
-
-  /// Builds the row. It is `quiet` when no line should follow it.
-  final Widget Function(BuildContext context, {required bool quiet}) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final fc = context.fc;
-    final detached = RowScope.of(context)?.detached ?? false;
-    if (!fc.isApple) {
-      final shape = fc.shape.rounded(fc.shape.card);
-      return Material(
-        color: selected
-            ? fc.colors.accentContainer
-            : detached
-            ? fc.colors.page
-            : fc.colors.page.withValues(alpha: 0),
-        shape: shape,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: shape,
-          excludeFromSemantics: true,
-          child: builder(context, quiet: true),
-        ),
-      );
-    }
-    return Pressable(
-      onTap: onTap,
-      builder: (context, state) {
-        final lit = state.pressed || state.hovered;
-        final color = selected
-            ? fc.colors.accentContainer
-            : lit
-            ? fc.colors.pressed.withValues(
-                alpha: fc.colors.pressed.a * (state.pressed ? 1 : 0.5),
-              )
-            : detached
-            ? fc.colors.page
-            : null;
-        return FocusRing(
-          visible: state.focused,
-          radius: 0,
-          child: AnimatedContainer(
-            duration: lit ? Duration.zero : fc.motion.duration(FcMove.fade),
-            decoration: selected
-                ? ShapeDecoration(
-                    color: color,
-                    shape: _Inset(fc.shape.rounded(fc.shape.card), FcSpace.x2),
-                  )
-                : ShapeDecoration(
-                    color: color ?? fc.colors.page.withValues(alpha: 0),
-                    shape: const RoundedRectangleBorder(),
-                  ),
-            child: builder(context, quiet: selected || state.pressed),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// [shape], smaller at the sides.
-class _Inset extends ShapeBorder {
-  const _Inset(this.shape, this.inset);
-
-  final ShapeBorder shape;
-  final double inset;
-
-  Rect _inner(Rect rect) => Rect.fromLTRB(
-    rect.left + inset,
-    rect.top,
-    rect.right - inset,
-    rect.bottom,
-  );
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      shape.getInnerPath(_inner(rect), textDirection: textDirection);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      shape.getOuterPath(_inner(rect), textDirection: textDirection);
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-
-  @override
-  ShapeBorder scale(double t) => _Inset(shape.scale(t), inset * t);
 }

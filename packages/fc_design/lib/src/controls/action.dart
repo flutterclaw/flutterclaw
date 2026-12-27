@@ -9,6 +9,7 @@ final class FcAction {
   const FcAction({
     required this.label,
     required this.onSelected,
+    this.short,
     this.icon,
     this.subtitle,
     this.destructive = false,
@@ -20,6 +21,10 @@ final class FcAction {
   });
 
   final String label;
+
+  /// One word in place of [label] on the narrow buttons of a swipe. Screen
+  /// readers hear the whole label.
+  final String? short;
 
   /// Null shows the entry as unavailable. Runs after the menu has closed.
   final VoidCallback? onSelected;

@@ -183,4 +183,21 @@ void main() {
     await tester.pumpAndSettle();
     expect((taps, gone), (1, 1));
   });
+
+  onBoth('a quiet button does not stand out', (tester, look) async {
+    await tester.pumpFc(
+      Center(
+        child: FcIconButton(
+          icon: FcIcon.close,
+          label: 'Remove',
+          quiet: true,
+          onPressed: () {},
+        ),
+      ),
+      look: look,
+    );
+    final icon = tester.widget<FcIconView>(find.byType(FcIconView));
+    final colors = look.theme.colors;
+    expect(icon.color, look.theme.isApple ? colors.textSecondary : isNull);
+  });
 }

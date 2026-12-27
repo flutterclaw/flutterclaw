@@ -43,6 +43,9 @@ class _TitleArtState extends State<TitleArt> {
   final _boundary = GlobalKey();
   String? _shown;
 
+  /// The key of the last picture that was taken, or is about to be.
+  String? _taken;
+
   /// What makes one picture different from another.
   String _keyOf(BuildContext context, Widget child) {
     final fc = context.fc;
@@ -81,19 +84,27 @@ class _TitleArtState extends State<TitleArt> {
     widget.onPicture(key);
   }
 
+  /// A page below another one is built but not painted, and has no picture to
+  /// take. So this waits for the paint instead of the frame.
+  void _onPaint() {
+    final key = _shown;
+    if (key == null || key == _taken) return;
+    _taken = key;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_capture(key)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final key = _keyOf(context, widget.child);
     if (key != _shown) {
       _shown = key;
       if (widget.chrome.hasArt(key)) {
+        _taken = key;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _shown == key) widget.onPicture(key);
         });
-      } else {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => unawaited(_capture(key)),
-        );
       }
     }
     return ExcludeSemantics(
@@ -102,19 +113,22 @@ class _TitleArtState extends State<TitleArt> {
           enabled: false,
           child: RepaintBoundary(
             key: _boundary,
-            child: SizedBox.square(
-              dimension: TitleArt.size,
-              child: FittedBox(
-                child: switch (widget.child) {
-                  final AgentOrb orb => AgentOrb(
-                    hue: orb.hue,
-                    size: TitleArt.size,
-                    state: TitleArt.moves(orb) ? OrbState.idle : orb.state,
-                    emoji: orb.emoji,
-                    image: orb.image,
-                  ),
-                  final other => other,
-                },
+            child: CustomPaint(
+              painter: _PaintWatch(key, _onPaint),
+              child: SizedBox.square(
+                dimension: TitleArt.size,
+                child: FittedBox(
+                  child: switch (widget.child) {
+                    final AgentOrb orb => AgentOrb(
+                      hue: orb.hue,
+                      size: TitleArt.size,
+                      state: TitleArt.moves(orb) ? OrbState.idle : orb.state,
+                      emoji: orb.emoji,
+                      image: orb.image,
+                    ),
+                    final other => other,
+                  },
+                ),
               ),
             ),
           ),
@@ -122,4 +136,18 @@ class _TitleArtState extends State<TitleArt> {
       ),
     );
   }
+}
+
+/// Tells when the picture with [key] is painted for the first time.
+class _PaintWatch extends CustomPainter {
+  const _PaintWatch(this.key, this.onPaint);
+
+  final String key;
+  final VoidCallback onPaint;
+
+  @override
+  void paint(Canvas canvas, Size size) => onPaint();
+
+  @override
+  bool shouldRepaint(_PaintWatch oldDelegate) => oldDelegate.key != key;
 }

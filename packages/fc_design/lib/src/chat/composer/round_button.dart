@@ -124,13 +124,19 @@ class _Symbol extends StatelessWidget {
   final double size;
   final Color color;
 
+  /// Not an [Interval], which takes nothing above one: the symbol comes in with a
+  /// curve that swings over.
+  static final _fade = Animatable<double>.fromCallback(
+    (value) => ((value - 0.3) / 0.7).clamp(0, 1),
+  );
+
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: context.fc.motion.duration(FcMove.quick),
     switchInCurve: Curves.easeOutBack,
     switchOutCurve: Curves.easeIn,
     transitionBuilder: (child, animation) => FadeTransition(
-      opacity: animation.drive(CurveTween(curve: const Interval(0.3, 1))),
+      opacity: animation.drive(_fade),
       child: ScaleTransition(
         scale: animation.drive(Tween<double>(begin: 0.4, end: 1)),
         child: child,

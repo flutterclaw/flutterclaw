@@ -52,13 +52,17 @@ class MaterialFcChip extends StatelessWidget {
       deleteIconColor: ink,
       deleteButtonTooltipMessage: context.strings.remove,
     );
-    return still
-        ? Semantics(
-            label: chip.label,
-            container: true,
-            excludeSemantics: true,
-            child: ExcludeFocus(child: IgnorePointer(child: chipWidget)),
-          )
-        : chipWidget;
+    // Chips also stand on a page, where nothing else would show their ink.
+    return Material(
+      type: MaterialType.transparency,
+      child: still
+          ? Semantics(
+              label: chip.label,
+              container: true,
+              excludeSemantics: true,
+              child: ExcludeFocus(child: IgnorePointer(child: chipWidget)),
+            )
+          : chipWidget,
+    );
   }
 }

@@ -56,6 +56,8 @@ class MaterialFcTextField extends StatelessWidget {
             focusNode: parts.focusNode,
             decoration: InputDecoration(
               labelText: field.label,
+              // Where the text will begin, not in the middle of a tall field.
+              alignLabelWithHint: !field.secret && field.lines > 1,
               hintText: field.hint,
               filled: true,
               fillColor: fc.colors.fill,
@@ -204,6 +206,7 @@ class MaterialFieldRow extends StatelessWidget {
               focusNode: parts.focusNode,
               decoration: InputDecoration(
                 labelText: row.label,
+                alignLabelWithHint: !row.secret && row.lines > 1,
                 hintText: row.hint,
                 suffixIcon: _tools(parts),
                 floatingLabelStyle: TextStyle(

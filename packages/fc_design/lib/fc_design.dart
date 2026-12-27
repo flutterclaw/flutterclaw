@@ -5,19 +5,11 @@
 /// iOS, Material 3 Expressive on Android. See docs/architecture/design.md.
 library;
 
-export 'src/foundation/colors.dart';
-export 'src/foundation/icons.dart';
-export 'src/foundation/metrics.dart';
-export 'src/foundation/motion.dart';
-export 'src/foundation/palette.dart';
-export 'src/foundation/platform_themes.dart';
-export 'src/foundation/theme.dart';
-export 'src/foundation/type.dart';
-
 // App: root, navigation, pages, system dialogs.
 export 'src/app/app.dart';
 export 'src/app/bar_item.dart';
 export 'src/app/bare_page.dart';
+export 'src/app/layout.dart' show FcLayout, FcNavigation;
 export 'src/app/native/glass_surface.dart';
 export 'src/app/native/native_dialogs.dart';
 export 'src/app/page.dart';
@@ -25,39 +17,6 @@ export 'src/app/panes.dart';
 export 'src/app/route.dart';
 export 'src/app/shell.dart';
 export 'src/app/strings.dart';
-
-// Controls: buttons, fields, lists, overlays, feedback, the orb.
-export 'src/controls/action.dart';
-export 'src/controls/button.dart';
-export 'src/controls/chip.dart';
-export 'src/controls/choice.dart';
-export 'src/controls/feedback/indicators.dart';
-export 'src/controls/feedback/progress.dart';
-export 'src/controls/feedback/skeleton.dart';
-export 'src/controls/feedback/spinner.dart';
-export 'src/controls/feedback/surfaces.dart';
-export 'src/controls/fields/text_field.dart';
-export 'src/controls/haptics.dart';
-export 'src/controls/identity/agent_orb.dart';
-export 'src/controls/lists/plain_row.dart';
-export 'src/controls/lists/row.dart';
-export 'src/controls/lists/row_surface.dart';
-export 'src/controls/lists/rows.dart';
-export 'src/controls/lists/section.dart';
-export 'src/controls/lists/swipe.dart';
-export 'src/controls/overlays/dialogs.dart';
-export 'src/controls/overlays/menu.dart';
-export 'src/controls/overlays/notice.dart';
-export 'src/controls/overlays/pickers.dart';
-export 'src/controls/overlays/sheet.dart';
-export 'src/controls/toggles.dart';
-
-// Motion shared by the components.
-export 'src/material/motion.dart';
-export 'src/material/soft_size.dart';
-export 'src/material/spring_shape.dart';
-export 'src/material/states.dart';
-
 // Chat: Markdown, messages, work, cards, composer, transcript, voice.
 export 'src/chat/attachments/attachment.dart';
 export 'src/chat/attachments/chip.dart';
@@ -65,9 +24,11 @@ export 'src/chat/attachments/file_card.dart';
 export 'src/chat/attachments/grid.dart';
 export 'src/chat/attachments/viewer.dart';
 export 'src/chat/cards/approval_card.dart';
+export 'src/chat/cards/button_row.dart' show ButtonRow;
+export 'src/chat/cards/card_frame.dart' show CardFrame;
 export 'src/chat/cards/decision.dart';
 export 'src/chat/cards/device_request_card.dart';
-export 'src/chat/cards/preview.dart' hide PreviewView;
+export 'src/chat/cards/preview.dart';
 export 'src/chat/cards/question.dart';
 export 'src/chat/cards/question_card.dart';
 export 'src/chat/composer/completion.dart';
@@ -101,3 +62,43 @@ export 'src/chat/work/live_work.dart';
 export 'src/chat/work/step_view.dart' show FcWorkStep;
 export 'src/chat/work/thought.dart' show FcThought;
 export 'src/chat/work/work.dart' show FcWork;
+// Controls: buttons, fields, lists, overlays, feedback, the orb.
+export 'src/controls/action.dart';
+export 'src/controls/button.dart';
+export 'src/controls/chip.dart';
+export 'src/controls/choice.dart';
+export 'src/controls/feedback/indicators.dart';
+export 'src/controls/feedback/progress.dart';
+export 'src/controls/feedback/skeleton.dart';
+export 'src/controls/feedback/spinner.dart';
+export 'src/controls/feedback/surfaces.dart';
+export 'src/controls/fields/text_field.dart';
+export 'src/controls/haptics.dart';
+export 'src/controls/identity/agent_orb.dart';
+export 'src/controls/lists/plain_row.dart';
+export 'src/controls/lists/row.dart';
+export 'src/controls/lists/row_surface.dart';
+export 'src/controls/lists/rows.dart';
+export 'src/controls/lists/section.dart';
+export 'src/controls/lists/swipe.dart';
+export 'src/controls/overlays/dialogs.dart';
+export 'src/controls/overlays/menu.dart';
+export 'src/controls/overlays/notice.dart';
+export 'src/controls/overlays/pickers.dart';
+export 'src/controls/overlays/sheet.dart';
+export 'src/controls/tappable.dart' show TappableSurface;
+export 'src/controls/toggles.dart';
+export 'src/foundation/colors.dart';
+export 'src/foundation/direction.dart';
+export 'src/foundation/icons.dart';
+export 'src/foundation/metrics.dart';
+export 'src/foundation/motion.dart';
+export 'src/foundation/palette.dart';
+export 'src/foundation/platform_themes.dart';
+export 'src/foundation/theme.dart';
+export 'src/foundation/type.dart';
+// Motion shared by the components.
+export 'src/material/motion.dart';
+export 'src/material/soft_size.dart';
+export 'src/material/spring_shape.dart';
+export 'src/material/states.dart';

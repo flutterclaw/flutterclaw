@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../controls/action.dart';
 import '../foundation/icons.dart';
@@ -422,6 +423,11 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
         body: ColoredBox(color: color, child: content),
       ),
     );
+    // A page over the whole app has nothing above it that text fields and ink
+    // could draw on.
+    if (material) {
+      result = Material(type: MaterialType.transparency, child: result);
+    }
     if (_chrome case final chrome? when widget.titleLeading != null) {
       result = Stack(
         fit: StackFit.expand,

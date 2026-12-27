@@ -84,14 +84,15 @@ class WorkEntries extends StatelessWidget {
             // Steps that ran at once do not follow each other.
             connected: index + 1 < entries.length && !_parallel(index + 1),
           ),
-          FcThinking(:final id, :final text, :final duration) => WorkRail(
-            connected: index + 1 < entries.length,
-            top: duration == null ? 2 : _middle(context),
-            symbol: _symbol(context, FcIcon.memory),
-            child: duration == null
-                ? ThoughtText(text: text)
-                : FcThought(id: id, text: text, duration: duration),
-          ),
+          FcThinking(:final id, :final text, :final stream, :final duration) =>
+            WorkRail(
+              connected: index + 1 < entries.length,
+              top: duration == null ? 2 : _middle(context),
+              symbol: _symbol(context, FcIcon.memory),
+              child: duration == null
+                  ? ThoughtText(text: text, stream: stream)
+                  : FcThought(id: id, text: text!, duration: duration),
+            ),
           FcInterimText(:final text) => WorkRail(
             connected: index + 1 < entries.length,
             symbol: _symbol(context, FcIcon.message),

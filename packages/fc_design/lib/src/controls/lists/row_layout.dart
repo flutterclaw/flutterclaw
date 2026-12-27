@@ -8,6 +8,19 @@ enum RowSlot { leading, title, value, subtitle, trailing }
 /// The measures of a row, which differ between the platforms.
 @immutable
 final class RowMetrics {
+  /// A row of Material with a supporting text.
+  const RowMetrics.twoLines()
+    : this(
+        start: 16,
+        end: 16,
+        vertical: 10,
+        minHeight: 72,
+        gap: 16,
+        leadingWidth: 24,
+        lineGap: 0,
+        topAlignFrom: 72,
+      );
+
   const RowMetrics({
     required this.start,
     required this.end,
@@ -40,19 +53,6 @@ final class RowMetrics {
     lineGap: 0,
     topAlignFrom: 72,
   );
-
-  /// A row of Material with a supporting text.
-  const RowMetrics.twoLines()
-    : this(
-        start: 16,
-        end: 16,
-        vertical: 10,
-        minHeight: 72,
-        gap: 16,
-        leadingWidth: 24,
-        lineGap: 0,
-        topAlignFrom: 72,
-      );
 
   final double start;
   final double end;

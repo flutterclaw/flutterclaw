@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../../foundation/theme.dart';
-import '../../material/wavy_progress.dart';
 import '../../material/step_clock.dart';
+import '../../material/wavy_progress.dart';
 
 /// How far something is, as a bar over the available width.
 class FcProgress extends StatelessWidget {

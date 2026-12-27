@@ -45,6 +45,17 @@ final class FcReplyStream extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Puts [whole] in place of what arrived. The reply goes on.
+  void replace(String whole) {
+    assert(!_done, 'The reply has ended');
+    if (whole == text) return;
+    _timer?.cancel();
+    _timer = null;
+    _buffer.clear();
+    _text = whole;
+    notifyListeners();
+  }
+
   /// Puts the final text in place of what arrived, if it differs, and ends it.
   void finish([String? finalText]) {
     if (_done) return;

@@ -47,6 +47,7 @@ class FcUserBubble extends StatefulWidget {
     this.time,
     this.actions = const [],
     this.onRetry,
+    this.retryLabel,
     this.onEdit,
     this.onDiscard,
     this.id,
@@ -72,6 +73,9 @@ class FcUserBubble extends StatefulWidget {
 
   // What a message that has not arrived offers.
   final VoidCallback? onRetry;
+
+  /// Names [onRetry] where the user agrees to something with it.
+  final String? retryLabel;
   final VoidCallback? onEdit;
   final VoidCallback? onDiscard;
 
@@ -221,7 +225,7 @@ class _FcUserBubbleState extends State<FcUserBubble> {
         icon: FcIcon.failed,
         failed: true,
         text: words.notSent,
-        actions: _repairs(words, retry: words.retry),
+        actions: _repairs(words, retry: widget.retryLabel ?? words.retry),
       ),
       FcSendState.unsure => _Problem(
         icon: FcIcon.question,
@@ -318,7 +322,7 @@ class _SendingState extends State<_Sending> {
 }
 
 /// Why a message has not arrived, and what can be done. The buttons go below the
-/// words when there is no room.
+/// words together when there is no room.
 class _Problem extends StatelessWidget {
   const _Problem({
     required this.icon,
@@ -359,14 +363,19 @@ class _Problem extends StatelessWidget {
               ],
             ),
           ),
-          for (final (label, onPressed) in actions)
-            FcButton(
-              label: label,
-              kind: FcButtonKind.plain,
-              size: FcButtonSize.small,
-              tint: AgentTint.of(context),
-              onPressed: onPressed,
-            ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            children: [
+              for (final (label, onPressed) in actions)
+                FcButton(
+                  label: label,
+                  kind: FcButtonKind.plain,
+                  size: FcButtonSize.small,
+                  tint: AgentTint.of(context),
+                  onPressed: onPressed,
+                ),
+            ],
+          ),
         ],
       ),
     );

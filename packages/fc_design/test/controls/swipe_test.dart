@@ -187,4 +187,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(done, ['archive First', 'pin Second']);
   });
+
+  onBoth('a narrow button shows the short word, a reader hears the long one', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(
+      withKeyboard(
+        FcSwipe(
+          leading: [
+            FcAction(
+              label: 'Mark as unread',
+              short: 'Unread',
+              icon: FcIcon.check,
+              onSelected: () {},
+            ),
+          ],
+          child: FcPlainRow(title: 'First', onTap: () {}),
+        ),
+      ),
+      look: look,
+    );
+    final data = tester.getSemantics(find.text('First')).getSemanticsData();
+    expect([
+      for (final id in data.customSemanticsActionIds!)
+        CustomSemanticsAction.getAction(id)!.label,
+    ], contains('Mark as unread'));
+    await tester.drag(find.text('First'), const Offset(100, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Unread'), findsOne);
+    expect(find.text('Mark as unread'), findsNothing);
+  });
 }

@@ -79,23 +79,28 @@ class _ExtendedFab extends StatelessWidget {
                           color: scheme.onPrimaryContainer,
                         ),
                         if (open > 0.01)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: open.clamp(0, 1.2),
-                            heightFactor: 1,
-                            child: Opacity(
-                              opacity: open.clamp(0, 1),
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: FcSpace.x2,
-                                ),
-                                child: Text(
-                                  action.label,
-                                  maxLines: 1,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        color: scheme.onPrimaryContainer,
-                                      ),
+                          Flexible(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              widthFactor: open.clamp(0, 1.2),
+                              heightFactor: 1,
+                              child: Opacity(
+                                opacity: open.clamp(0, 1),
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: FcSpace.x2,
+                                  ),
+                                  child: Text(
+                                    action.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          color: scheme.onPrimaryContainer,
+                                        ),
+                                  ),
                                 ),
                               ),
                             ),

@@ -10,6 +10,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 void main() {
+  testWidgets('a large title stays in one line at the largest text', (
+    tester,
+  ) async {
+    await tester.pumpFcApp(
+      home: const FcPage(
+        title: 'Settings',
+        largeTitle: true,
+        slivers: [SliverToBoxAdapter()],
+      ),
+      look: const FcLook(
+        DesignLanguage.glass,
+        size: Size(375, 812),
+        padding: phonePadding,
+        textScale: 3.1,
+      ),
+    );
+    final title = tester.getSize(find.text('Settings').last);
+    expect(title.height, lessThan(90));
+  });
+
   for (final look in const [glass, cupertino, material]) {
     group(look.name, () {
       testWidgets('pulling down refreshes, also for a screen reader', (
@@ -145,6 +165,27 @@ void main() {
     expect(tester.getSize(button).width, lessThan(wide));
     await tester.tap(button);
     expect(taps, 1);
+  });
+
+  testWidgets('the button of Android fits with very large text', (
+    tester,
+  ) async {
+    await tester.pumpFcApp(
+      home: NumbersPage(
+        primaryAction: FcBarItem(
+          id: 'new',
+          label: 'Add a machine',
+          icon: FcIcon.add,
+          onPressed: () {},
+        ),
+      ),
+      look: FcLook(
+        material.language,
+        textScale: 3.1,
+        size: const Size(320, 568),
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a button with several choices opens them above itself', (

@@ -84,9 +84,7 @@ Future<void> _load(String family, Iterable<String> paths) async {
   if (files.isEmpty) return;
   final loader = FontLoader(family);
   for (final file in files) {
-    loader.addFont(
-      file.readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
-    );
+    loader.addFont(file.readAsBytes().then(ByteData.sublistView));
   }
   await loader.load();
 }
@@ -297,8 +295,6 @@ extension FcWidgetTester on WidgetTester {
   }) async {
     await runAsync(loadFcFonts);
     if (picture) await runAsync(loadFcScripts);
-    // A box keeps the shadows it was first painted with.
-    if (picture) debugDisableShadows = false;
     final padding = FakeViewPadding(
       left: look.padding.left * 2,
       top: look.padding.top * 2,
@@ -391,6 +387,13 @@ extension FcWidgetTester on WidgetTester {
 
   static void _repaint(RenderObject object) {
     object.markNeedsPaint();
+    // A box keeps the shadows it was first painted with, until it gets another
+    // decoration.
+    if (object case RenderDecoratedBox(:final decoration)) {
+      object
+        ..decoration = const BoxDecoration()
+        ..decoration = decoration;
+    }
     object.visitChildren(_repaint);
   }
 }

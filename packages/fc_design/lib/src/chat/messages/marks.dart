@@ -92,11 +92,11 @@ class FcReceipt extends StatelessWidget {
     final style = context.type.callout.copyWith(color: colors.textSecondary);
     final line = MediaQuery.textScalerOf(context)
         .scale(style.fontSize! * style.height!);
-    return Semantics(
-      container: true,
-      button: onTap != null ? true : null,
-      onTap: onTap,
-      child: MergeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        container: true,
+        button: onTap != null ? true : null,
+        onTap: onTap,
         child: TappableSurface(
           color: colors.page.withValues(alpha: 0),
           radius: FcSpace.x2,

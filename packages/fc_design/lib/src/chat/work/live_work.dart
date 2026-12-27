@@ -117,17 +117,17 @@ class _Line extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              container: true,
-              button: onTap != null ? true : null,
-              expanded: onTap == null ? null : open,
-              onTap: onTap,
-              onTapHint: onTap == null
-                  ? null
-                  : open
-                  ? context.strings.collapse
-                  : context.strings.expand,
-              child: MergeSemantics(
+            child: MergeSemantics(
+              child: Semantics(
+                container: true,
+                button: onTap != null ? true : null,
+                expanded: onTap == null ? null : open,
+                onTap: onTap,
+                onTapHint: onTap == null
+                    ? null
+                    : open
+                    ? context.strings.collapse
+                    : context.strings.expand,
                 child: TappableSurface(
                   color: colors.page.withValues(alpha: 0),
                   radius: FcSpace.x2,

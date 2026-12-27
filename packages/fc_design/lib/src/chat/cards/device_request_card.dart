@@ -169,7 +169,8 @@ class FcDeviceRequestCard extends StatelessWidget {
                 if (onOnce case final onOnce?)
                   button(
                     context,
-                    words.thisTime,
+                    // The short form is only clear next to "Allow".
+                    onAllow == null ? words.allowOnce : words.thisTime,
                     FcDecision.once,
                     onOnce,
                     enabled: enabled,

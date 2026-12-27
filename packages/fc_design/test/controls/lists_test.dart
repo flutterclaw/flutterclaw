@@ -1,6 +1,8 @@
 import 'dart:ui' show Tristate;
 
+import 'package:fc_design/src/controls/lists/row_layout.dart' show RowLayout;
 import 'package:fc_design/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -196,6 +198,48 @@ void main() {
     expect(label, isNot(contains('3\n')));
   });
 
+  testWidgets('no line follows the last row of a list', (tester) async {
+    for (final last in [false, true]) {
+      await pumpAgain(
+        tester,
+        FcPlainRow(title: 'Trip to Lisbon', last: last, onTap: () {}),
+        look: const FcLook(DesignLanguage.cupertino),
+      );
+      final line = tester.widget<RowLayout>(find.byType(RowLayout)).separator;
+      expect(line, last ? BorderSide.none : isNot(BorderSide.none));
+    }
+  });
+
+  onBoth('unread is said once, on iOS before the picture', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(
+      FcPlainRow(
+        title: 'Trip to Lisbon',
+        leading: const SizedBox.square(dimension: 40),
+        unread: true,
+        badgeLabel: 'Unread',
+        onTap: () {},
+      ),
+      look: look,
+    );
+    final label = tester.getSemantics(find.text('Trip to Lisbon')).label;
+    expect('Unread'.allMatches(label), hasLength(1));
+    final dot = tester.getRect(
+      find.byWidgetPredicate(
+        (widget) => widget is SizedBox && widget.width == 10,
+      ),
+    );
+    final title = tester.getRect(find.text('Trip to Lisbon'));
+    if (look.theme.isApple) {
+      expect(dot.left, greaterThanOrEqualTo(0));
+      expect(dot.right, lessThan(16));
+    } else {
+      expect(dot.left, greaterThan(title.left));
+    }
+  });
+
   testWidgets('arrows point along the text on iOS too', (tester) async {
     for (final direction in TextDirection.values) {
       await pumpAgain(
@@ -209,5 +253,36 @@ void main() {
       );
       expect(flipped, direction == TextDirection.rtl ? findsOne : findsNothing);
     }
+  });
+
+  onBoth('a name is in the order of its own language', (tester, look) async {
+    const arabic = 'مساعد البحث والترجمة للمكتب الكبير في وسط المدينة القديمة';
+    await tester.pumpFc(
+      const Column(
+        children: [
+          FcRow(title: 'Molty', maxTitleLines: 1),
+          FcRow(title: arabic, subtitle: arabic, maxTitleLines: 1),
+          FcRow(title: '$arabic uses it'),
+          FcPlainRow(title: arabic, subtitle: 'What now?'),
+        ],
+      ),
+      look: look,
+    );
+    Iterable<RenderParagraph> written(String text) => tester.renderObjectList(
+      find.descendant(
+        of: find.text(text),
+        matching: find.byType(RichText),
+        matchRoot: true,
+      ),
+    );
+    // So the dots of a name that is too long are where it is cut.
+    expect(written(arabic), hasLength(3));
+    for (final text in written(arabic)) {
+      expect(text.textDirection, TextDirection.rtl);
+      expect(text.textAlign, TextAlign.left);
+    }
+    expect(written('$arabic uses it').single.textDirection, TextDirection.ltr);
+    double startOf(String text) => tester.getTopLeft(find.text(text).first).dx;
+    expect(startOf(arabic), startOf('Molty'));
   });
 }

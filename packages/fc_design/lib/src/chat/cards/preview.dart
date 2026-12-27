@@ -39,6 +39,16 @@ final class FcMessagePreview extends FcPreview {
   final List<FcAttachment> attachments;
 }
 
+/// Something in plain words: an event, a place, a search.
+final class FcTextPreview extends FcPreview {
+  const FcTextPreview(this.text, {this.title});
+
+  final String text;
+
+  /// What it belongs to, in smaller letters above it.
+  final String? title;
+}
+
 /// A command in a shell.
 final class FcCommandPreview extends FcPreview {
   const FcCommandPreview(this.command, {this.folder, this.language = 'bash'});
@@ -114,17 +124,7 @@ class PreviewView extends StatelessWidget {
                   if (text.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: FcSpace.x1),
-                      child: Clamp(
-                        height: _height,
-                        child: Text(
-                          text,
-                          textDirection: textDirectionOf(
-                            text,
-                            Directionality.of(context),
-                          ),
-                          style: type.body.copyWith(color: colors.text),
-                        ),
-                      ),
+                      child: _words(context, text),
                     ),
                   if (attachments.isNotEmpty)
                     Padding(
@@ -140,6 +140,15 @@ class PreviewView extends StatelessWidget {
                     ),
                 ],
               ),
+            FcTextPreview(:final text, :final title) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: FcSpace.x1,
+              children: [
+                if (title != null) Text(title, style: quiet),
+                _words(context, text),
+              ],
+            ),
             FcCommandPreview(:final command, :final folder, :final language) =>
               Directionality(
                 textDirection: TextDirection.ltr,
@@ -179,6 +188,15 @@ class PreviewView extends StatelessWidget {
       ),
     );
   }
+
+  static Widget _words(BuildContext context, String text) => Clamp(
+    height: _height,
+    child: Text(
+      text,
+      textDirection: textDirectionOf(text, Directionality.of(context)),
+      style: context.type.body.copyWith(color: context.colors.text),
+    ),
+  );
 }
 
 class _Fact extends StatelessWidget {

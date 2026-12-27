@@ -3,15 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
-import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../../material/motion.dart';
 import '../action.dart';
 import '../haptics.dart';
 import 'row_scope.dart';
+import 'swipe_actions.dart';
 
 /// Actions behind a row, uncovered by swiping it.
 ///
@@ -56,14 +55,13 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
   var _moved = false;
   ValueNotifier<bool>? _scrolling;
 
-  static const double _button = 74;
-
   double get _gap => context.fc.isApple ? FcSpace.x2 : FcSpace.x1;
 
   List<FcAction> _side(double offset) =>
       offset > 0 ? widget.leading : widget.trailing;
 
-  double _reveal(List<FcAction> actions) => actions.length * (_button + _gap);
+  double _reveal(List<FcAction> actions) =>
+      actions.length * (SwipeActions.buttonWidth + _gap);
 
   double get _width => context.size!.width;
 
@@ -252,7 +250,7 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
                   ? ExcludeSemantics(
                       child: AnimatedBuilder(
                         animation: Listenable.merge([_offset, _armed]),
-                        builder: (context, _) => _Actions(
+                        builder: (context, _) => SwipeActions(
                           offset: _offset.value,
                           armed: _armed.value,
                           actions: _side(_offset.value),
@@ -296,166 +294,5 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
         ),
       ),
     );
-  }
-}
-
-/// The buttons in the space that the row has left.
-class _Actions extends StatelessWidget {
-  const _Actions({
-    required this.offset,
-    required this.armed,
-    required this.actions,
-    required this.gap,
-    required this.onTap,
-    required this.top,
-  });
-
-  final double offset;
-  final double armed;
-  final List<FcAction> actions;
-  final double gap;
-  final ValueChanged<FcAction> onTap;
-  final double top;
-
-  @override
-  Widget build(BuildContext context) {
-    if (actions.isEmpty) return const SizedBox.shrink();
-    final leading = offset > 0;
-    final space = offset.abs();
-    final count = actions.length;
-    // All of them share the space until the first one takes it over.
-    final share = math.max<double>(0, space / count - gap);
-    final all = math.max<double>(0, space - gap);
-    final first = share + (all - share) * armed.clamp(0.0, 1.0);
-    final others = count == 1
-        ? 0.0
-        : math.max<double>(0, (space - first - gap) / (count - 1) - gap);
-    final buttons = [
-      for (final (index, action) in actions.indexed)
-        SizedBox(
-          width: index == 0 ? first : others,
-          child: _ActionButton(
-            action: action,
-            index: index,
-            leading: leading,
-            onTap: () => onTap(action),
-          ),
-        ),
-    ];
-    return Padding(
-      padding: EdgeInsets.only(top: top),
-      child: Align(
-        alignment: leading
-            ? AlignmentDirectional.centerStart
-            : AlignmentDirectional.centerEnd,
-        child: SizedBox(
-          width: space,
-          child: OverflowBox(
-            alignment: leading
-                ? AlignmentDirectional.centerStart
-                : AlignmentDirectional.centerEnd,
-            maxWidth: double.infinity,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The first one is at the edge, on both sides.
-                for (final button in leading ? buttons : buttons.reversed) ...[
-                  if (!leading) SizedBox(width: gap),
-                  button,
-                  if (leading) SizedBox(width: gap),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.action,
-    required this.index,
-    required this.leading,
-    required this.onTap,
-  });
-
-  final FcAction action;
-  final int index;
-  final bool leading;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fc = context.fc;
-    final (fill, ink) = _colors(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: action.enabled ? onTap : null,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          if (width < 1) return const SizedBox.shrink();
-          final height = constraints.maxHeight;
-          final radius = math.min(
-            fc.isApple ? fc.shape.group : fc.shape.card,
-            math.min(width, height) / 2,
-          );
-          // Appears once there is room for it.
-          final shown = ((width - 24) / 36).clamp(0.0, 1.0);
-          final icon = action.icon;
-          final tall =
-              icon != null &&
-              height >= MediaQuery.textScalerOf(context).scale(34) + 22;
-          return DecoratedBox(
-            decoration: ShapeDecoration(
-              color: fill,
-              shape: fc.shape.rounded(radius),
-            ),
-            child: Opacity(
-              opacity: shown,
-              child: OverflowBox(
-                maxWidth: math.max(width, _FcSwipeState._button),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 2,
-                  children: [
-                    if (icon != null)
-                      FcIconView(icon, size: 22, color: ink, fill: 1),
-                    if (icon == null || tall)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(
-                          action.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: fc.type.caption.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  (Color, Color) _colors(BuildContext context) {
-    final colors = context.colors;
-    final tone = action.destructive ? FcTone.danger : action.tone;
-    if (tone != null && tone != FcTone.neutral) {
-      final set = colors.tone(tone);
-      return (set.solid, set.onSolid);
-    }
-    if (tone == null && index == 0) return (colors.accent, colors.onAccent);
-    return (colors.outline, colors.page);
   }
 }

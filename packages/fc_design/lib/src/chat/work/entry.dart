@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../foundation/icons.dart';
+import '../reply_stream.dart';
 
 /// Something that happened between a message of the user and the answer.
 @immutable
@@ -37,6 +38,7 @@ final class FcStep extends FcWorkEntry {
     this.result,
     this.details = const [],
     this.parallel = false,
+    this.onOpen,
   });
 
   /// "Checked your calendar", or "Checking your calendar" while it runs. Never the
@@ -66,13 +68,28 @@ final class FcStep extends FcWorkEntry {
 
   /// It ran at the same time as the step before it.
   final bool parallel;
+
+  /// Shows more about it on a page of its own, such as the chat of a helper. For
+  /// a step without [details].
+  final VoidCallback? onOpen;
 }
 
 /// What the agent thought before it went on.
 final class FcThinking extends FcWorkEntry {
-  const FcThinking({required super.id, required this.text, this.duration});
+  const FcThinking({
+    required super.id,
+    required String this.text,
+    this.duration,
+  }) : stream = null;
 
-  final String text;
+  /// Thinking that goes on.
+  const FcThinking.live({required super.id, required FcReplyStream this.stream})
+    : text = null,
+      duration = null;
+
+  /// Null while it goes on. The words are in [stream] then.
+  final String? text;
+  final FcReplyStream? stream;
   final Duration? duration;
 }
 

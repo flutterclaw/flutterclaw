@@ -168,17 +168,17 @@ class FoldingLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final open = this.open;
-    return Semantics(
-      container: true,
-      button: onTap == null ? null : true,
-      expanded: open,
-      onTap: onTap,
-      onTapHint: switch (open) {
-        null => null,
-        true => context.strings.collapse,
-        false => context.strings.expand,
-      },
-      child: MergeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        container: true,
+        button: onTap == null ? null : true,
+        expanded: open,
+        onTap: onTap,
+        onTapHint: switch (open) {
+          null => null,
+          true => context.strings.collapse,
+          false => context.strings.expand,
+        },
         child: TappableSurface(
           color: colors.raised.withValues(alpha: 0),
           radius: context.fc.shape.card,

@@ -1,11 +1,14 @@
 import 'package:flutter/widgets.dart';
 
 import '../../controls/identity/agent_orb.dart';
+import '../../controls/tappable.dart';
+import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../../material/motion.dart';
+import '../quiet.dart';
 import 'suggestions.dart';
 
 /// A chat before its first message: the agent, a greeting, and up to four things it can
@@ -14,6 +17,7 @@ class FcChatEmpty extends StatelessWidget {
   const FcChatEmpty({
     required this.greeting,
     this.detail,
+    this.onDetail,
     this.suggestions = const [],
     this.emoji,
     this.image,
@@ -26,6 +30,9 @@ class FcChatEmpty extends StatelessWidget {
 
   /// "Vera runs on Studio Mac".
   final String? detail;
+
+  /// Changes what [detail] tells. An arrow then follows it.
+  final VoidCallback? onDetail;
   final List<FcSuggestion> suggestions;
 
   /// Of the agent, on its orb.
@@ -91,16 +98,19 @@ class FcChatEmpty extends StatelessWidget {
                       ),
                     ),
                     if (detail case final detail?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: FcSpace.x1),
-                        child: Text(
-                          detail,
-                          textAlign: TextAlign.center,
-                          style: fc.type.callout.copyWith(
-                            color: fc.colors.textSecondary,
+                      if (onDetail case final onDetail?)
+                        Center(child: _Choice(detail, onTap: onDetail))
+                      else
+                        Padding(
+                          padding: const EdgeInsets.only(top: FcSpace.x1),
+                          child: Text(
+                            detail,
+                            textAlign: TextAlign.center,
+                            style: fc.type.callout.copyWith(
+                              color: fc.colors.textSecondary,
+                            ),
                           ),
                         ),
-                      ),
                     if (suggestions.isNotEmpty)
                       Padding(
                         padding: EdgeInsets.only(
@@ -116,6 +126,57 @@ class FcChatEmpty extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The line below the greeting when it can be changed.
+class _Choice extends StatelessWidget {
+  const _Choice(this.text, {required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final colors = fc.colors;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        onTap: onTap,
+        child: TappableSurface(
+          color: colors.raised.withValues(alpha: 0),
+          radius: fc.target / 2,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: fc.target),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: FcSpace.x3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: FcSpace.x1,
+                children: [
+                  Flexible(
+                    child: Text(
+                      text,
+                      textAlign: TextAlign.center,
+                      style: fc.type.callout.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  FcIconView(
+                    FcIcon.down,
+                    size: symbolSize(context, 16),
+                    color: colors.textTertiary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
