@@ -12,7 +12,7 @@ import Foundation
 #endif
 
 /// Error class for passing custom error details to Dart side.
-final class SystemError: Error {
+final class NativeError: Error {
   let code: String
   let message: String?
   let details: Sendable?
@@ -25,7 +25,7 @@ final class SystemError: Error {
 
   var localizedDescription: String {
     return
-      "SystemError(code: \(code), message: \(message ?? "<nil>"), details: \(details ?? "<nil>"))"
+      "NativeError(code: \(code), message: \(message ?? "<nil>"), details: \(details ?? "<nil>"))"
   }
 }
 
@@ -34,7 +34,7 @@ private func wrapResult(_ result: Any?) -> [Any?] {
 }
 
 private func wrapError(_ error: Any) -> [Any?] {
-  if let pigeonError = error as? SystemError {
+  if let pigeonError = error as? NativeError {
     return [
       pigeonError.code,
       pigeonError.message,
@@ -740,6 +740,64 @@ struct NativeStatus: Hashable, CustomStringConvertible {
 
   public var description: String {
     return "NativeStatus(batteryPercent: \(String(describing: batteryPercent)), isCharging: \(String(describing: isCharging)), isLowPowerMode: \(String(describing: isLowPowerMode)), thermal: \(String(describing: thermal)), transport: \(String(describing: transport)), isOnline: \(String(describing: isOnline)), isMetered: \(String(describing: isMetered)), isConstrained: \(String(describing: isConstrained)), hasVpn: \(String(describing: hasVpn)), localAddresses: \(String(describing: localAddresses)), timeZone: \(String(describing: timeZone)), locale: \(String(describing: locale)), isForeground: \(String(describing: isForeground)))"
+  }
+}
+
+/// Memory, storage and uptime. Read on demand, never watched.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeResources: Hashable, CustomStringConvertible {
+  /// Bytes, like the three below.
+  var totalMemory: Int64
+  var availableMemory: Int64
+  var totalStorage: Int64
+  var freeStorage: Int64
+  var uptimeSeconds: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeResources? {
+    let totalMemory = pigeonVar_list[0] as! Int64
+    let availableMemory = pigeonVar_list[1] as! Int64
+    let totalStorage = pigeonVar_list[2] as! Int64
+    let freeStorage = pigeonVar_list[3] as! Int64
+    let uptimeSeconds = pigeonVar_list[4] as! Int64
+
+    return NativeResources(
+      totalMemory: totalMemory,
+      availableMemory: availableMemory,
+      totalStorage: totalStorage,
+      freeStorage: freeStorage,
+      uptimeSeconds: uptimeSeconds
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      totalMemory,
+      availableMemory,
+      totalStorage,
+      freeStorage,
+      uptimeSeconds,
+    ]
+  }
+  static func == (lhs: NativeResources, rhs: NativeResources) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.totalMemory, rhs.totalMemory) && SystemPigeonInternal.deepEquals(lhs.availableMemory, rhs.availableMemory) && SystemPigeonInternal.deepEquals(lhs.totalStorage, rhs.totalStorage) && SystemPigeonInternal.deepEquals(lhs.freeStorage, rhs.freeStorage) && SystemPigeonInternal.deepEquals(lhs.uptimeSeconds, rhs.uptimeSeconds)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeResources")
+    SystemPigeonInternal.deepHash(value: totalMemory, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: availableMemory, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: totalStorage, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: freeStorage, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: uptimeSeconds, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeResources(totalMemory: \(String(describing: totalMemory)), availableMemory: \(String(describing: availableMemory)), totalStorage: \(String(describing: totalStorage)), freeStorage: \(String(describing: freeStorage)), uptimeSeconds: \(String(describing: uptimeSeconds)))"
   }
 }
 
@@ -1783,46 +1841,48 @@ private class SystemPigeonCodecReader: FlutterStandardReader {
     case 137:
       return NativeStatus.fromList(self.readValue() as! [Any?])
     case 138:
-      return NativeLease.fromList(self.readValue() as! [Any?])
+      return NativeResources.fromList(self.readValue() as! [Any?])
     case 139:
-      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
+      return NativeLease.fromList(self.readValue() as! [Any?])
     case 140:
-      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
+      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
     case 141:
-      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
+      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
     case 142:
-      return NativeExit.fromList(self.readValue() as! [Any?])
+      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
     case 143:
-      return NativeLaunch.fromList(self.readValue() as! [Any?])
+      return NativeExit.fromList(self.readValue() as! [Any?])
     case 144:
-      return NativeFile.fromList(self.readValue() as! [Any?])
+      return NativeLaunch.fromList(self.readValue() as! [Any?])
     case 145:
-      return NativeShortcut.fromList(self.readValue() as! [Any?])
+      return NativeFile.fromList(self.readValue() as! [Any?])
     case 146:
-      return NativeWidgetState.fromList(self.readValue() as! [Any?])
+      return NativeShortcut.fromList(self.readValue() as! [Any?])
     case 147:
-      return NativePeer.fromList(self.readValue() as! [Any?])
+      return NativeWidgetState.fromList(self.readValue() as! [Any?])
     case 148:
-      return NativeRegion.fromList(self.readValue() as! [Any?])
+      return NativePeer.fromList(self.readValue() as! [Any?])
     case 149:
-      return StatusChanged.fromList(self.readValue() as! [Any?])
+      return NativeRegion.fromList(self.readValue() as! [Any?])
     case 150:
-      return UiAttached.fromList(self.readValue() as! [Any?])
+      return StatusChanged.fromList(self.readValue() as! [Any?])
     case 151:
-      return LeaseExpired.fromList(self.readValue() as! [Any?])
+      return UiAttached.fromList(self.readValue() as! [Any?])
     case 152:
-      return Woken.fromList(self.readValue() as! [Any?])
+      return LeaseExpired.fromList(self.readValue() as! [Any?])
     case 153:
-      return ServiceStopped.fromList(self.readValue() as! [Any?])
+      return Woken.fromList(self.readValue() as! [Any?])
     case 154:
-      return Launched.fromList(self.readValue() as! [Any?])
+      return ServiceStopped.fromList(self.readValue() as! [Any?])
     case 155:
-      return MemoryLow.fromList(self.readValue() as! [Any?])
+      return Launched.fromList(self.readValue() as! [Any?])
     case 156:
-      return PeerFound.fromList(self.readValue() as! [Any?])
+      return MemoryLow.fromList(self.readValue() as! [Any?])
     case 157:
-      return PeerLost.fromList(self.readValue() as! [Any?])
+      return PeerFound.fromList(self.readValue() as! [Any?])
     case 158:
+      return PeerLost.fromList(self.readValue() as! [Any?])
+    case 159:
       return RegionCrossed.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1859,68 +1919,71 @@ private class SystemPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NativeStatus {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLease {
+    } else if let value = value as? NativeResources {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceNotice {
+    } else if let value = value as? NativeLease {
       super.writeByte(139)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceTriggers {
+    } else if let value = value as? NativeServiceNotice {
       super.writeByte(140)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeBackgroundLimits {
+    } else if let value = value as? NativeServiceTriggers {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeExit {
+    } else if let value = value as? NativeBackgroundLimits {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLaunch {
+    } else if let value = value as? NativeExit {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeFile {
+    } else if let value = value as? NativeLaunch {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeShortcut {
+    } else if let value = value as? NativeFile {
       super.writeByte(145)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeWidgetState {
+    } else if let value = value as? NativeShortcut {
       super.writeByte(146)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePeer {
+    } else if let value = value as? NativeWidgetState {
       super.writeByte(147)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeRegion {
+    } else if let value = value as? NativePeer {
       super.writeByte(148)
       super.writeValue(value.toList())
-    } else if let value = value as? StatusChanged {
+    } else if let value = value as? NativeRegion {
       super.writeByte(149)
       super.writeValue(value.toList())
-    } else if let value = value as? UiAttached {
+    } else if let value = value as? StatusChanged {
       super.writeByte(150)
       super.writeValue(value.toList())
-    } else if let value = value as? LeaseExpired {
+    } else if let value = value as? UiAttached {
       super.writeByte(151)
       super.writeValue(value.toList())
-    } else if let value = value as? Woken {
+    } else if let value = value as? LeaseExpired {
       super.writeByte(152)
       super.writeValue(value.toList())
-    } else if let value = value as? ServiceStopped {
+    } else if let value = value as? Woken {
       super.writeByte(153)
       super.writeValue(value.toList())
-    } else if let value = value as? Launched {
+    } else if let value = value as? ServiceStopped {
       super.writeByte(154)
       super.writeValue(value.toList())
-    } else if let value = value as? MemoryLow {
+    } else if let value = value as? Launched {
       super.writeByte(155)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerFound {
+    } else if let value = value as? MemoryLow {
       super.writeByte(156)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerLost {
+    } else if let value = value as? PeerFound {
       super.writeByte(157)
       super.writeValue(value.toList())
-    } else if let value = value as? RegionCrossed {
+    } else if let value = value as? PeerLost {
       super.writeByte(158)
+      super.writeValue(value.toList())
+    } else if let value = value as? RegionCrossed {
+      super.writeByte(159)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1949,6 +2012,7 @@ protocol SystemHostApi {
   func events() -> AsyncThrowingStream<SystemEvent, Error>
   func info() throws -> NativeInfo
   func status() throws -> NativeStatus
+  func resources() throws -> NativeResources
   /// Whether a window exists. False when the service or an alarm started the
   /// process; [UiAttached] follows when the user opens the app.
   func hasUi() throws -> Bool
@@ -1968,6 +2032,15 @@ protocol SystemHostApi {
   func backgroundLimits() throws -> NativeBackgroundLimits
   func recentExits(limit: Int64) throws -> [NativeExit]
   func openSettings(page: NativeSettingsPage) throws
+  /// Opens [url] in the browser sheet of the system, which shares the sign-ins
+  /// of the browser. Completes with the address that starts with
+  /// [callbackScheme], or null when the user closed the sheet.
+  func authenticate(url: String, callbackScheme: String) async throws -> String?
+  /// Keeps the screen on during a voice conversation or while a code is shown.
+  func setKeepAwake(on: Bool) throws
+  /// Hides the window from screenshots and from the list of recent apps while
+  /// it shows a secret. iOS only covers the picture in the app switcher.
+  func setPrivateScreen(on: Bool) throws
   func setShortcuts(shortcuts: [NativeShortcut]) throws
   func updateWidget(state: NativeWidgetState) throws
   /// Reports peers of [type], such as `_openclaw-gw._tcp`, as events.
@@ -2024,6 +2097,19 @@ class SystemHostApiSetup {
       }
     } else {
       statusChannel.setMessageHandler(nil)
+    }
+    let resourcesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.resources\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      resourcesChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.resources()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      resourcesChannel.setMessageHandler(nil)
     }
     /// Whether a window exists. False when the service or an alarm started the
     /// process; [UiAttached] follows when the user opens the app.
@@ -2237,6 +2323,60 @@ class SystemHostApiSetup {
       }
     } else {
       openSettingsChannel.setMessageHandler(nil)
+    }
+    /// Opens [url] in the browser sheet of the system, which shares the sign-ins
+    /// of the browser. Completes with the address that starts with
+    /// [callbackScheme], or null when the user closed the sheet.
+    let authenticateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.authenticate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      authenticateChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let urlArg = args[0] as! String
+        let callbackSchemeArg = args[1] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.authenticate(url: urlArg, callbackScheme: callbackSchemeArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      authenticateChannel.setMessageHandler(nil)
+    }
+    /// Keeps the screen on during a voice conversation or while a code is shown.
+    let setKeepAwakeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setKeepAwake\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setKeepAwakeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let onArg = args[0] as! Bool
+        do {
+          try api.setKeepAwake(on: onArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setKeepAwakeChannel.setMessageHandler(nil)
+    }
+    /// Hides the window from screenshots and from the list of recent apps while
+    /// it shows a secret. iOS only covers the picture in the app switcher.
+    let setPrivateScreenChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setPrivateScreen\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setPrivateScreenChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let onArg = args[0] as! Bool
+        do {
+          try api.setPrivateScreen(on: onArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setPrivateScreenChannel.setMessageHandler(nil)
     }
     let setShortcutsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setShortcuts\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

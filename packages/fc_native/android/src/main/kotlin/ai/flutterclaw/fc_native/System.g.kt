@@ -28,7 +28,7 @@ private object SystemPigeonUtils {
   }
 
   fun wrapError(exception: Throwable): List<Any?> {
-    return if (exception is SystemError) {
+    return if (exception is NativeError) {
       listOf(
         exception.code,
         exception.message,
@@ -194,7 +194,7 @@ private object SystemPigeonUtils {
  * @property message The error message.
  * @property details The error details. Must be a datatype supported by the api codec.
  */
-class SystemError (
+class NativeError (
   val code: String,
   override val message: String? = null,
   val details: Any? = null
@@ -333,7 +333,7 @@ private class SystemPigeonStreamRegistry {
       if (action != "listen") {
         reply.reply(
             SystemPigeonUtils.wrapError(
-                SystemError(
+                NativeError(
                     "invalid-action", "Unknown stream control action: $action", null)))
         return@setMessageHandler
       }
@@ -712,6 +712,64 @@ data class NativeStatus (
   }
   override fun toString(): String {
     return "NativeStatus(batteryPercent=$batteryPercent, isCharging=$isCharging, isLowPowerMode=$isLowPowerMode, thermal=$thermal, transport=$transport, isOnline=$isOnline, isMetered=$isMetered, isConstrained=$isConstrained, hasVpn=$hasVpn, localAddresses=$localAddresses, timeZone=$timeZone, locale=$locale, isForeground=$isForeground)"
+  }
+}
+
+/**
+ * Memory, storage and uptime. Read on demand, never watched.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class NativeResources (
+  /** Bytes, like the three below. */
+  val totalMemory: Long,
+  val availableMemory: Long,
+  val totalStorage: Long,
+  val freeStorage: Long,
+  val uptimeSeconds: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NativeResources {
+      val totalMemory = pigeonVar_list[0] as Long
+      val availableMemory = pigeonVar_list[1] as Long
+      val totalStorage = pigeonVar_list[2] as Long
+      val freeStorage = pigeonVar_list[3] as Long
+      val uptimeSeconds = pigeonVar_list[4] as Long
+      return NativeResources(totalMemory, availableMemory, totalStorage, freeStorage, uptimeSeconds)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      totalMemory,
+      availableMemory,
+      totalStorage,
+      freeStorage,
+      uptimeSeconds,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NativeResources
+    return SystemPigeonUtils.deepEquals(this.totalMemory, other.totalMemory) && SystemPigeonUtils.deepEquals(this.availableMemory, other.availableMemory) && SystemPigeonUtils.deepEquals(this.totalStorage, other.totalStorage) && SystemPigeonUtils.deepEquals(this.freeStorage, other.freeStorage) && SystemPigeonUtils.deepEquals(this.uptimeSeconds, other.uptimeSeconds)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + SystemPigeonUtils.deepHash(this.totalMemory)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.availableMemory)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.totalStorage)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.freeStorage)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.uptimeSeconds)
+    return result
+  }
+  override fun toString(): String {
+    return "NativeResources(totalMemory=$totalMemory, availableMemory=$availableMemory, totalStorage=$totalStorage, freeStorage=$freeStorage, uptimeSeconds=$uptimeSeconds)"
   }
 }
 
@@ -1776,105 +1834,110 @@ private open class SystemPigeonCodec : StandardMessageCodec() {
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeLease.fromList(it)
+          NativeResources.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceNotice.fromList(it)
+          NativeLease.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceTriggers.fromList(it)
+          NativeServiceNotice.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeBackgroundLimits.fromList(it)
+          NativeServiceTriggers.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeExit.fromList(it)
+          NativeBackgroundLimits.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeLaunch.fromList(it)
+          NativeExit.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeFile.fromList(it)
+          NativeLaunch.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeShortcut.fromList(it)
+          NativeFile.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeWidgetState.fromList(it)
+          NativeShortcut.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativePeer.fromList(it)
+          NativeWidgetState.fromList(it)
         }
       }
       148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeRegion.fromList(it)
+          NativePeer.fromList(it)
         }
       }
       149.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          StatusChanged.fromList(it)
+          NativeRegion.fromList(it)
         }
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          UiAttached.fromList(it)
+          StatusChanged.fromList(it)
         }
       }
       151.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          LeaseExpired.fromList(it)
+          UiAttached.fromList(it)
         }
       }
       152.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Woken.fromList(it)
+          LeaseExpired.fromList(it)
         }
       }
       153.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ServiceStopped.fromList(it)
+          Woken.fromList(it)
         }
       }
       154.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Launched.fromList(it)
+          ServiceStopped.fromList(it)
         }
       }
       155.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MemoryLow.fromList(it)
+          Launched.fromList(it)
         }
       }
       156.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PeerFound.fromList(it)
+          MemoryLow.fromList(it)
         }
       }
       157.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PeerLost.fromList(it)
+          PeerFound.fromList(it)
         }
       }
       158.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PeerLost.fromList(it)
+        }
+      }
+      159.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           RegionCrossed.fromList(it)
         }
@@ -1920,88 +1983,92 @@ private open class SystemPigeonCodec : StandardMessageCodec() {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is NativeLease -> {
+      is NativeResources -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is NativeServiceNotice -> {
+      is NativeLease -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is NativeServiceTriggers -> {
+      is NativeServiceNotice -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is NativeBackgroundLimits -> {
+      is NativeServiceTriggers -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is NativeExit -> {
+      is NativeBackgroundLimits -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is NativeLaunch -> {
+      is NativeExit -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is NativeFile -> {
+      is NativeLaunch -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is NativeShortcut -> {
+      is NativeFile -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is NativeWidgetState -> {
+      is NativeShortcut -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is NativePeer -> {
+      is NativeWidgetState -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is NativeRegion -> {
+      is NativePeer -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is StatusChanged -> {
+      is NativeRegion -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is UiAttached -> {
+      is StatusChanged -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is LeaseExpired -> {
+      is UiAttached -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is Woken -> {
+      is LeaseExpired -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is ServiceStopped -> {
+      is Woken -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is Launched -> {
+      is ServiceStopped -> {
         stream.write(154)
         writeValue(stream, value.toList())
       }
-      is MemoryLow -> {
+      is Launched -> {
         stream.write(155)
         writeValue(stream, value.toList())
       }
-      is PeerFound -> {
+      is MemoryLow -> {
         stream.write(156)
         writeValue(stream, value.toList())
       }
-      is PeerLost -> {
+      is PeerFound -> {
         stream.write(157)
         writeValue(stream, value.toList())
       }
-      is RegionCrossed -> {
+      is PeerLost -> {
         stream.write(158)
+        writeValue(stream, value.toList())
+      }
+      is RegionCrossed -> {
+        stream.write(159)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2016,6 +2083,7 @@ interface SystemHostApi {
   fun events(): Flow<SystemEvent>
   fun info(): NativeInfo
   fun status(): NativeStatus
+  fun resources(): NativeResources
   /**
    * Whether a window exists. False when the service or an alarm started the
    * process; [UiAttached] follows when the user opens the app.
@@ -2037,6 +2105,19 @@ interface SystemHostApi {
   fun backgroundLimits(): NativeBackgroundLimits
   fun recentExits(limit: Long): List<NativeExit>
   fun openSettings(page: NativeSettingsPage)
+  /**
+   * Opens [url] in the browser sheet of the system, which shares the sign-ins
+   * of the browser. Completes with the address that starts with
+   * [callbackScheme], or null when the user closed the sheet.
+   */
+  suspend fun authenticate(url: String, callbackScheme: String): String?
+  /** Keeps the screen on during a voice conversation or while a code is shown. */
+  fun setKeepAwake(on: Boolean)
+  /**
+   * Hides the window from screenshots and from the list of recent apps while
+   * it shows a secret. iOS only covers the picture in the app switcher.
+   */
+  fun setPrivateScreen(on: Boolean)
   fun setShortcuts(shortcuts: List<NativeShortcut>)
   fun updateWidget(state: NativeWidgetState)
   /** Reports peers of [type], such as `_openclaw-gw._tcp`, as events. */
@@ -2091,6 +2172,21 @@ interface SystemHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.status())
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.resources$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.resources())
             } catch (exception: Throwable) {
               SystemPigeonUtils.wrapError(exception)
             }
@@ -2335,6 +2431,62 @@ interface SystemHostApi {
             val pageArg = args[0] as NativeSettingsPage
             val wrapped: List<Any?> = try {
               api.openSettings(pageArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.authenticate$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val urlArg = args[0] as String
+            val callbackSchemeArg = args[1] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.authenticate(urlArg, callbackSchemeArg))
+              } catch (exception: Throwable) {
+                SystemPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.setKeepAwake$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val onArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setKeepAwake(onArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.setPrivateScreen$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val onArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setPrivateScreen(onArg)
               listOf(null)
             } catch (exception: Throwable) {
               SystemPigeonUtils.wrapError(exception)

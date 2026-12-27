@@ -584,6 +584,78 @@ class NativeStatus {
   }
 }
 
+/// Memory, storage and uptime. Read on demand, never watched.
+class NativeResources {
+  NativeResources({
+    required this.totalMemory,
+    required this.availableMemory,
+    required this.totalStorage,
+    required this.freeStorage,
+    required this.uptimeSeconds,
+  });
+
+  /// Bytes, like the three below.
+  int totalMemory;
+
+  int availableMemory;
+
+  int totalStorage;
+
+  int freeStorage;
+
+  int uptimeSeconds;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      totalMemory,
+      availableMemory,
+      totalStorage,
+      freeStorage,
+      uptimeSeconds,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeResources decode(Object result) {
+    result as List<Object?>;
+    return NativeResources(
+      totalMemory: result[0]! as int,
+      availableMemory: result[1]! as int,
+      totalStorage: result[2]! as int,
+      freeStorage: result[3]! as int,
+      uptimeSeconds: result[4]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeResources || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(totalMemory, other.totalMemory) &&
+        _deepEquals(availableMemory, other.availableMemory) &&
+        _deepEquals(totalStorage, other.totalStorage) &&
+        _deepEquals(freeStorage, other.freeStorage) &&
+        _deepEquals(uptimeSeconds, other.uptimeSeconds);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeResources(totalMemory: $totalMemory, availableMemory: $availableMemory, totalStorage: $totalStorage, freeStorage: $freeStorage, uptimeSeconds: $uptimeSeconds)';
+  }
+}
+
 /// A request to keep running while the app is not on screen.
 class NativeLease {
   NativeLease({
@@ -1753,68 +1825,71 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NativeStatus) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLease) {
+    } else if (value is NativeResources) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceNotice) {
+    } else if (value is NativeLease) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceTriggers) {
+    } else if (value is NativeServiceNotice) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is NativeBackgroundLimits) {
+    } else if (value is NativeServiceTriggers) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is NativeExit) {
+    } else if (value is NativeBackgroundLimits) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLaunch) {
+    } else if (value is NativeExit) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is NativeFile) {
+    } else if (value is NativeLaunch) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is NativeShortcut) {
+    } else if (value is NativeFile) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is NativeWidgetState) {
+    } else if (value is NativeShortcut) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is NativePeer) {
+    } else if (value is NativeWidgetState) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is NativeRegion) {
+    } else if (value is NativePeer) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is StatusChanged) {
+    } else if (value is NativeRegion) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is UiAttached) {
+    } else if (value is StatusChanged) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is LeaseExpired) {
+    } else if (value is UiAttached) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is Woken) {
+    } else if (value is LeaseExpired) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is ServiceStopped) {
+    } else if (value is Woken) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is Launched) {
+    } else if (value is ServiceStopped) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is MemoryLow) {
+    } else if (value is Launched) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    } else if (value is PeerFound) {
+    } else if (value is MemoryLow) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    } else if (value is PeerLost) {
+    } else if (value is PeerFound) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    } else if (value is RegionCrossed) {
+    } else if (value is PeerLost) {
       buffer.putUint8(158);
+      writeValue(buffer, value.encode());
+    } else if (value is RegionCrossed) {
+      buffer.putUint8(159);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1850,46 +1925,48 @@ class _PigeonCodec extends StandardMessageCodec {
       case 137:
         return NativeStatus.decode(readValue(buffer)!);
       case 138:
-        return NativeLease.decode(readValue(buffer)!);
+        return NativeResources.decode(readValue(buffer)!);
       case 139:
-        return NativeServiceNotice.decode(readValue(buffer)!);
+        return NativeLease.decode(readValue(buffer)!);
       case 140:
-        return NativeServiceTriggers.decode(readValue(buffer)!);
+        return NativeServiceNotice.decode(readValue(buffer)!);
       case 141:
-        return NativeBackgroundLimits.decode(readValue(buffer)!);
+        return NativeServiceTriggers.decode(readValue(buffer)!);
       case 142:
-        return NativeExit.decode(readValue(buffer)!);
+        return NativeBackgroundLimits.decode(readValue(buffer)!);
       case 143:
-        return NativeLaunch.decode(readValue(buffer)!);
+        return NativeExit.decode(readValue(buffer)!);
       case 144:
-        return NativeFile.decode(readValue(buffer)!);
+        return NativeLaunch.decode(readValue(buffer)!);
       case 145:
-        return NativeShortcut.decode(readValue(buffer)!);
+        return NativeFile.decode(readValue(buffer)!);
       case 146:
-        return NativeWidgetState.decode(readValue(buffer)!);
+        return NativeShortcut.decode(readValue(buffer)!);
       case 147:
-        return NativePeer.decode(readValue(buffer)!);
+        return NativeWidgetState.decode(readValue(buffer)!);
       case 148:
-        return NativeRegion.decode(readValue(buffer)!);
+        return NativePeer.decode(readValue(buffer)!);
       case 149:
-        return StatusChanged.decode(readValue(buffer)!);
+        return NativeRegion.decode(readValue(buffer)!);
       case 150:
-        return UiAttached.decode(readValue(buffer)!);
+        return StatusChanged.decode(readValue(buffer)!);
       case 151:
-        return LeaseExpired.decode(readValue(buffer)!);
+        return UiAttached.decode(readValue(buffer)!);
       case 152:
-        return Woken.decode(readValue(buffer)!);
+        return LeaseExpired.decode(readValue(buffer)!);
       case 153:
-        return ServiceStopped.decode(readValue(buffer)!);
+        return Woken.decode(readValue(buffer)!);
       case 154:
-        return Launched.decode(readValue(buffer)!);
+        return ServiceStopped.decode(readValue(buffer)!);
       case 155:
-        return MemoryLow.decode(readValue(buffer)!);
+        return Launched.decode(readValue(buffer)!);
       case 156:
-        return PeerFound.decode(readValue(buffer)!);
+        return MemoryLow.decode(readValue(buffer)!);
       case 157:
-        return PeerLost.decode(readValue(buffer)!);
+        return PeerFound.decode(readValue(buffer)!);
       case 158:
+        return PeerLost.decode(readValue(buffer)!);
+      case 159:
         return RegionCrossed.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1961,6 +2038,24 @@ class SystemHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as NativeStatus;
+  }
+
+  Future<NativeResources> resources() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.resources$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as NativeResources;
   }
 
   /// Whether a window exists. False when the service or an alarm started the
@@ -2225,6 +2320,70 @@ class SystemHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[page],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Opens [url] in the browser sheet of the system, which shares the sign-ins
+  /// of the browser. Completes with the address that starts with
+  /// [callbackScheme], or null when the user closed the sheet.
+  Future<String?> authenticate(String url, String callbackScheme) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.authenticate$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[url, callbackScheme],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
+  /// Keeps the screen on during a voice conversation or while a code is shown.
+  Future<void> setKeepAwake(bool on) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.setKeepAwake$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[on],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Hides the window from screenshots and from the list of recent apps while
+  /// it shows a secret. iOS only covers the picture in the app switcher.
+  Future<void> setPrivateScreen(bool on) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.setPrivateScreen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[on],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

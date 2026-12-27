@@ -28,7 +28,7 @@ private object NoticesPigeonUtils {
   }
 
   fun wrapError(exception: Throwable): List<Any?> {
-    return if (exception is NoticesError) {
+    return if (exception is NativeError) {
       listOf(
         exception.code,
         exception.message,
@@ -321,7 +321,7 @@ private class NoticesPigeonStreamRegistry {
       if (action != "listen") {
         reply.reply(
             NoticesPigeonUtils.wrapError(
-                NoticesError(
+                NativeError(
                     "invalid-action", "Unknown stream control action: $action", null)))
         return@setMessageHandler
       }

@@ -24,7 +24,7 @@ private object DevicePigeonUtils {
   }
 
   fun wrapError(exception: Throwable): List<Any?> {
-    return if (exception is DeviceError) {
+    return if (exception is NativeError) {
       listOf(
         exception.code,
         exception.message,
@@ -194,6 +194,39 @@ enum class DevicePermission(val raw: Int) {
     private val pigeonValues = values()
 
     fun ofRaw(raw: Int): DevicePermission? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class MotionKind(val raw: Int) {
+  WALKING(0),
+  RUNNING(1),
+  CYCLING(2),
+  DRIVING(3),
+  STILL(4);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): MotionKind? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class MediaKey(val raw: Int) {
+  PLAY_PAUSE(0),
+  PLAY(1),
+  PAUSE(2),
+  NEXT(3),
+  PREVIOUS(4),
+  STOP(5);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): MediaKey? {
       return pigeonValues.getOrNull(raw)
     }
   }
@@ -502,6 +535,159 @@ data class ReminderQuery (
     return "ReminderQuery(listIds=$listIds, text=$text, dueFromMillis=$dueFromMillis, dueToMillis=$dueToMillis, includeCompleted=$includeCompleted, limit=$limit)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class PhotoData (
+  val jpeg: ByteArray,
+  val width: Long,
+  val height: Long,
+  val takenMillis: Long? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PhotoData {
+      val jpeg = pigeonVar_list[0] as ByteArray
+      val width = pigeonVar_list[1] as Long
+      val height = pigeonVar_list[2] as Long
+      val takenMillis = pigeonVar_list[3] as Long?
+      return PhotoData(jpeg, width, height, takenMillis)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      jpeg,
+      width,
+      height,
+      takenMillis,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PhotoData
+    return DevicePigeonUtils.deepEquals(this.jpeg, other.jpeg) && DevicePigeonUtils.deepEquals(this.width, other.width) && DevicePigeonUtils.deepEquals(this.height, other.height) && DevicePigeonUtils.deepEquals(this.takenMillis, other.takenMillis)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + DevicePigeonUtils.deepHash(this.jpeg)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.width)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.height)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.takenMillis)
+    return result
+  }
+  override fun toString(): String {
+    return "PhotoData(jpeg=${jpeg.contentToString()}, width=$width, height=$height, takenMillis=$takenMillis)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class MotionPeriod (
+  val startMillis: Long,
+  val endMillis: Long,
+  /** Empty when the phone does not know. */
+  val kinds: List<MotionKind>,
+  /** 0 for low, 1 for medium, 2 for high. */
+  val confidence: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): MotionPeriod {
+      val startMillis = pigeonVar_list[0] as Long
+      val endMillis = pigeonVar_list[1] as Long
+      val kinds = pigeonVar_list[2] as List<MotionKind>
+      val confidence = pigeonVar_list[3] as Long
+      return MotionPeriod(startMillis, endMillis, kinds, confidence)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      startMillis,
+      endMillis,
+      kinds,
+      confidence,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as MotionPeriod
+    return DevicePigeonUtils.deepEquals(this.startMillis, other.startMillis) && DevicePigeonUtils.deepEquals(this.endMillis, other.endMillis) && DevicePigeonUtils.deepEquals(this.kinds, other.kinds) && DevicePigeonUtils.deepEquals(this.confidence, other.confidence)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + DevicePigeonUtils.deepHash(this.startMillis)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.endMillis)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.kinds)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.confidence)
+    return result
+  }
+  override fun toString(): String {
+    return "MotionPeriod(startMillis=$startMillis, endMillis=$endMillis, kinds=$kinds, confidence=$confidence)"
+  }
+}
+
+/**
+ * What the phone counted in a period. Null where it does not count.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class StepCount (
+  val steps: Long? = null,
+  val distanceMeters: Double? = null,
+  val floorsUp: Long? = null,
+  val floorsDown: Long? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): StepCount {
+      val steps = pigeonVar_list[0] as Long?
+      val distanceMeters = pigeonVar_list[1] as Double?
+      val floorsUp = pigeonVar_list[2] as Long?
+      val floorsDown = pigeonVar_list[3] as Long?
+      return StepCount(steps, distanceMeters, floorsUp, floorsDown)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      steps,
+      distanceMeters,
+      floorsUp,
+      floorsDown,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as StepCount
+    return DevicePigeonUtils.deepEquals(this.steps, other.steps) && DevicePigeonUtils.deepEquals(this.distanceMeters, other.distanceMeters) && DevicePigeonUtils.deepEquals(this.floorsUp, other.floorsUp) && DevicePigeonUtils.deepEquals(this.floorsDown, other.floorsDown)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + DevicePigeonUtils.deepHash(this.steps)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.distanceMeters)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.floorsUp)
+    result = 31 * result + DevicePigeonUtils.deepHash(this.floorsDown)
+    return result
+  }
+  override fun toString(): String {
+    return "StepCount(steps=$steps, distanceMeters=$distanceMeters, floorsUp=$floorsUp, floorsDown=$floorsDown)"
+  }
+}
 private open class DevicePigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -511,28 +697,53 @@ private open class DevicePigeonCodec : StandardMessageCodec() {
         }
       }
       130.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          ClockSupport.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          MotionKind.ofRaw(it.toInt())
         }
       }
       131.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          ClockAlarm.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          MediaKey.ofRaw(it.toInt())
         }
       }
       132.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ReminderList.fromList(it)
+          ClockSupport.fromList(it)
         }
       }
       133.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Reminder.fromList(it)
+          ClockAlarm.fromList(it)
         }
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          ReminderList.fromList(it)
+        }
+      }
+      135.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          Reminder.fromList(it)
+        }
+      }
+      136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           ReminderQuery.fromList(it)
+        }
+      }
+      137.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PhotoData.fromList(it)
+        }
+      }
+      138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MotionPeriod.fromList(it)
+        }
+      }
+      139.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          StepCount.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -544,24 +755,44 @@ private open class DevicePigeonCodec : StandardMessageCodec() {
         stream.write(129)
         writeValue(stream, value.raw.toLong())
       }
-      is ClockSupport -> {
+      is MotionKind -> {
         stream.write(130)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is ClockAlarm -> {
+      is MediaKey -> {
         stream.write(131)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is ReminderList -> {
+      is ClockSupport -> {
         stream.write(132)
         writeValue(stream, value.toList())
       }
-      is Reminder -> {
+      is ClockAlarm -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is ReminderQuery -> {
+      is ReminderList -> {
         stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      is Reminder -> {
+        stream.write(135)
+        writeValue(stream, value.toList())
+      }
+      is ReminderQuery -> {
+        stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is PhotoData -> {
+        stream.write(137)
+        writeValue(stream, value.toList())
+      }
+      is MotionPeriod -> {
+        stream.write(138)
+        writeValue(stream, value.toList())
+      }
+      is StepCount -> {
+        stream.write(139)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -590,6 +821,21 @@ interface DeviceHostApi {
   /** Creates or changes a reminder and returns how it was stored. */
   suspend fun saveReminder(reminder: Reminder): Reminder
   suspend fun deleteReminder(id: String)
+  suspend fun photosPermission(): DevicePermission
+  /**
+   * iOS and Android may give access to some photos only, which counts as
+   * granted.
+   */
+  suspend fun requestPhotos(): DevicePermission
+  /** The newest photos first, scaled down to [maxWidth]. */
+  suspend fun latestPhotos(limit: Long, maxWidth: Long, quality: Long): List<PhotoData>
+  suspend fun motionPermission(): DevicePermission
+  suspend fun requestMotion(): DevicePermission
+  /** How the user moved. `unsupported` on Android, which keeps no history. */
+  suspend fun motionHistory(fromMillis: Long, toMillis: Long, limit: Long): List<MotionPeriod>
+  suspend fun steps(fromMillis: Long, toMillis: Long): StepCount
+  /** Presses a media key for the app that plays now. Android only. */
+  suspend fun pressMediaKey(key: MediaKey)
   /** Opens the composer of the messages app. The user sends it. */
   suspend fun composeMessage(recipients: List<String>, text: String)
   /** Opens the phone app with a number. The user calls. */
@@ -813,6 +1059,156 @@ interface DeviceHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 api.deleteReminder(idArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.photosPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.photosPermission())
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.requestPhotos$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.requestPhotos())
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.latestPhotos$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val limitArg = args[0] as Long
+            val maxWidthArg = args[1] as Long
+            val qualityArg = args[2] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.latestPhotos(limitArg, maxWidthArg, qualityArg))
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.motionPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.motionPermission())
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.requestMotion$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.requestMotion())
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.motionHistory$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val fromMillisArg = args[0] as Long
+            val toMillisArg = args[1] as Long
+            val limitArg = args[2] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.motionHistory(fromMillisArg, toMillisArg, limitArg))
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.steps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val fromMillisArg = args[0] as Long
+            val toMillisArg = args[1] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.steps(fromMillisArg, toMillisArg))
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.pressMediaKey$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val keyArg = args[0] as MediaKey
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.pressMediaKey(keyArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 DevicePigeonUtils.wrapError(exception)

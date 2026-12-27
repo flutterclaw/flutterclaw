@@ -28,7 +28,7 @@ private object SandboxPigeonUtils {
   }
 
   fun wrapError(exception: Throwable): List<Any?> {
-    return if (exception is SandboxError) {
+    return if (exception is NativeError) {
       listOf(
         exception.code,
         exception.message,
@@ -321,7 +321,7 @@ private class SandboxPigeonStreamRegistry {
       if (action != "listen") {
         reply.reply(
             SandboxPigeonUtils.wrapError(
-                SandboxError(
+                NativeError(
                     "invalid-action", "Unknown stream control action: $action", null)))
         return@setMessageHandler
       }

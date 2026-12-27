@@ -16,7 +16,7 @@ private func wrapResult(_ result: Any?) -> [Any?] {
 }
 
 private func wrapError(_ error: Any) -> [Any?] {
-  if let pigeonError = error as? DeviceError {
+  if let pigeonError = error as? NativeError {
     return [
       pigeonError.code,
       pigeonError.message,
@@ -171,6 +171,23 @@ enum DevicePermission: Int, CaseIterable {
   case denied = 1
   case notDetermined = 2
   case unsupported = 3
+}
+
+enum MotionKind: Int, CaseIterable {
+  case walking = 0
+  case running = 1
+  case cycling = 2
+  case driving = 3
+  case still = 4
+}
+
+enum MediaKey: Int, CaseIterable {
+  case playPause = 0
+  case play = 1
+  case pause = 2
+  case next = 3
+  case previous = 4
+  case stop = 5
 }
 
 /// What the clock of this phone lets an app do.
@@ -492,6 +509,160 @@ struct ReminderQuery: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct PhotoData: Hashable, CustomStringConvertible {
+  var jpeg: FlutterStandardTypedData
+  var width: Int64
+  var height: Int64
+  var takenMillis: Int64? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PhotoData? {
+    let jpeg = pigeonVar_list[0] as! FlutterStandardTypedData
+    let width = pigeonVar_list[1] as! Int64
+    let height = pigeonVar_list[2] as! Int64
+    let takenMillis: Int64? = nilOrValue(pigeonVar_list[3])
+
+    return PhotoData(
+      jpeg: jpeg,
+      width: width,
+      height: height,
+      takenMillis: takenMillis
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      jpeg,
+      width,
+      height,
+      takenMillis,
+    ]
+  }
+  static func == (lhs: PhotoData, rhs: PhotoData) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return DevicePigeonInternal.deepEquals(lhs.jpeg, rhs.jpeg) && DevicePigeonInternal.deepEquals(lhs.width, rhs.width) && DevicePigeonInternal.deepEquals(lhs.height, rhs.height) && DevicePigeonInternal.deepEquals(lhs.takenMillis, rhs.takenMillis)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PhotoData")
+    DevicePigeonInternal.deepHash(value: jpeg, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: width, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: height, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: takenMillis, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PhotoData(jpeg: \(String(describing: jpeg)), width: \(String(describing: width)), height: \(String(describing: height)), takenMillis: \(String(describing: takenMillis)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct MotionPeriod: Hashable, CustomStringConvertible {
+  var startMillis: Int64
+  var endMillis: Int64
+  /// Empty when the phone does not know.
+  var kinds: [MotionKind]
+  /// 0 for low, 1 for medium, 2 for high.
+  var confidence: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> MotionPeriod? {
+    let startMillis = pigeonVar_list[0] as! Int64
+    let endMillis = pigeonVar_list[1] as! Int64
+    let kinds = pigeonVar_list[2] as! [MotionKind]
+    let confidence = pigeonVar_list[3] as! Int64
+
+    return MotionPeriod(
+      startMillis: startMillis,
+      endMillis: endMillis,
+      kinds: kinds,
+      confidence: confidence
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      startMillis,
+      endMillis,
+      kinds,
+      confidence,
+    ]
+  }
+  static func == (lhs: MotionPeriod, rhs: MotionPeriod) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return DevicePigeonInternal.deepEquals(lhs.startMillis, rhs.startMillis) && DevicePigeonInternal.deepEquals(lhs.endMillis, rhs.endMillis) && DevicePigeonInternal.deepEquals(lhs.kinds, rhs.kinds) && DevicePigeonInternal.deepEquals(lhs.confidence, rhs.confidence)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("MotionPeriod")
+    DevicePigeonInternal.deepHash(value: startMillis, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: endMillis, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: kinds, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: confidence, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "MotionPeriod(startMillis: \(String(describing: startMillis)), endMillis: \(String(describing: endMillis)), kinds: \(String(describing: kinds)), confidence: \(String(describing: confidence)))"
+  }
+}
+
+/// What the phone counted in a period. Null where it does not count.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct StepCount: Hashable, CustomStringConvertible {
+  var steps: Int64? = nil
+  var distanceMeters: Double? = nil
+  var floorsUp: Int64? = nil
+  var floorsDown: Int64? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> StepCount? {
+    let steps: Int64? = nilOrValue(pigeonVar_list[0])
+    let distanceMeters: Double? = nilOrValue(pigeonVar_list[1])
+    let floorsUp: Int64? = nilOrValue(pigeonVar_list[2])
+    let floorsDown: Int64? = nilOrValue(pigeonVar_list[3])
+
+    return StepCount(
+      steps: steps,
+      distanceMeters: distanceMeters,
+      floorsUp: floorsUp,
+      floorsDown: floorsDown
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      steps,
+      distanceMeters,
+      floorsUp,
+      floorsDown,
+    ]
+  }
+  static func == (lhs: StepCount, rhs: StepCount) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return DevicePigeonInternal.deepEquals(lhs.steps, rhs.steps) && DevicePigeonInternal.deepEquals(lhs.distanceMeters, rhs.distanceMeters) && DevicePigeonInternal.deepEquals(lhs.floorsUp, rhs.floorsUp) && DevicePigeonInternal.deepEquals(lhs.floorsDown, rhs.floorsDown)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("StepCount")
+    DevicePigeonInternal.deepHash(value: steps, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: distanceMeters, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: floorsUp, hasher: &hasher)
+    DevicePigeonInternal.deepHash(value: floorsDown, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "StepCount(steps: \(String(describing: steps)), distanceMeters: \(String(describing: distanceMeters)), floorsUp: \(String(describing: floorsUp)), floorsDown: \(String(describing: floorsDown)))"
+  }
+}
+
 private class DevicePigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -502,15 +673,33 @@ private class DevicePigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 130:
-      return ClockSupport.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return MotionKind(rawValue: enumResultAsInt)
+      }
+      return nil
     case 131:
-      return ClockAlarm.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return MediaKey(rawValue: enumResultAsInt)
+      }
+      return nil
     case 132:
-      return ReminderList.fromList(self.readValue() as! [Any?])
+      return ClockSupport.fromList(self.readValue() as! [Any?])
     case 133:
-      return Reminder.fromList(self.readValue() as! [Any?])
+      return ClockAlarm.fromList(self.readValue() as! [Any?])
     case 134:
+      return ReminderList.fromList(self.readValue() as! [Any?])
+    case 135:
+      return Reminder.fromList(self.readValue() as! [Any?])
+    case 136:
       return ReminderQuery.fromList(self.readValue() as! [Any?])
+    case 137:
+      return PhotoData.fromList(self.readValue() as! [Any?])
+    case 138:
+      return MotionPeriod.fromList(self.readValue() as! [Any?])
+    case 139:
+      return StepCount.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -522,20 +711,35 @@ private class DevicePigeonCodecWriter: FlutterStandardWriter {
     if let value = value as? DevicePermission {
       super.writeByte(129)
       super.writeValue(value.rawValue)
-    } else if let value = value as? ClockSupport {
+    } else if let value = value as? MotionKind {
       super.writeByte(130)
-      super.writeValue(value.toList())
-    } else if let value = value as? ClockAlarm {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? MediaKey {
       super.writeByte(131)
-      super.writeValue(value.toList())
-    } else if let value = value as? ReminderList {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? ClockSupport {
       super.writeByte(132)
       super.writeValue(value.toList())
-    } else if let value = value as? Reminder {
+    } else if let value = value as? ClockAlarm {
       super.writeByte(133)
       super.writeValue(value.toList())
-    } else if let value = value as? ReminderQuery {
+    } else if let value = value as? ReminderList {
       super.writeByte(134)
+      super.writeValue(value.toList())
+    } else if let value = value as? Reminder {
+      super.writeByte(135)
+      super.writeValue(value.toList())
+    } else if let value = value as? ReminderQuery {
+      super.writeByte(136)
+      super.writeValue(value.toList())
+    } else if let value = value as? PhotoData {
+      super.writeByte(137)
+      super.writeValue(value.toList())
+    } else if let value = value as? MotionPeriod {
+      super.writeByte(138)
+      super.writeValue(value.toList())
+    } else if let value = value as? StepCount {
+      super.writeByte(139)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -576,6 +780,19 @@ protocol DeviceHostApi {
   /// Creates or changes a reminder and returns how it was stored.
   func saveReminder(reminder: Reminder) async throws -> Reminder
   func deleteReminder(id: String) async throws
+  func photosPermission() async throws -> DevicePermission
+  /// iOS and Android may give access to some photos only, which counts as
+  /// granted.
+  func requestPhotos() async throws -> DevicePermission
+  /// The newest photos first, scaled down to [maxWidth].
+  func latestPhotos(limit: Int64, maxWidth: Int64, quality: Int64) async throws -> [PhotoData]
+  func motionPermission() async throws -> DevicePermission
+  func requestMotion() async throws -> DevicePermission
+  /// How the user moved. `unsupported` on Android, which keeps no history.
+  func motionHistory(fromMillis: Int64, toMillis: Int64, limit: Int64) async throws -> [MotionPeriod]
+  func steps(fromMillis: Int64, toMillis: Int64) async throws -> StepCount
+  /// Presses a media key for the app that plays now. Android only.
+  func pressMediaKey(key: MediaKey) async throws
   /// Opens the composer of the messages app. The user sends it.
   func composeMessage(recipients: [String], text: String) async throws
   /// Opens the phone app with a number. The user calls.
@@ -783,6 +1000,144 @@ class DeviceHostApiSetup {
       }
     } else {
       deleteReminderChannel.setMessageHandler(nil)
+    }
+    let photosPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.photosPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      photosPermissionChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.photosPermission()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      photosPermissionChannel.setMessageHandler(nil)
+    }
+    /// iOS and Android may give access to some photos only, which counts as
+    /// granted.
+    let requestPhotosChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.requestPhotos\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestPhotosChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.requestPhotos()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      requestPhotosChannel.setMessageHandler(nil)
+    }
+    /// The newest photos first, scaled down to [maxWidth].
+    let latestPhotosChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.latestPhotos\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      latestPhotosChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let limitArg = args[0] as! Int64
+        let maxWidthArg = args[1] as! Int64
+        let qualityArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.latestPhotos(limit: limitArg, maxWidth: maxWidthArg, quality: qualityArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      latestPhotosChannel.setMessageHandler(nil)
+    }
+    let motionPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.motionPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      motionPermissionChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.motionPermission()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      motionPermissionChannel.setMessageHandler(nil)
+    }
+    let requestMotionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.requestMotion\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestMotionChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.requestMotion()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      requestMotionChannel.setMessageHandler(nil)
+    }
+    /// How the user moved. `unsupported` on Android, which keeps no history.
+    let motionHistoryChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.motionHistory\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      motionHistoryChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let fromMillisArg = args[0] as! Int64
+        let toMillisArg = args[1] as! Int64
+        let limitArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.motionHistory(fromMillis: fromMillisArg, toMillis: toMillisArg, limit: limitArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      motionHistoryChannel.setMessageHandler(nil)
+    }
+    let stepsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.steps\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      stepsChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let fromMillisArg = args[0] as! Int64
+        let toMillisArg = args[1] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.steps(fromMillis: fromMillisArg, toMillis: toMillisArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      stepsChannel.setMessageHandler(nil)
+    }
+    /// Presses a media key for the app that plays now. Android only.
+    let pressMediaKeyChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.pressMediaKey\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      pressMediaKeyChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let keyArg = args[0] as! MediaKey
+        Task { @MainActor in
+          do {
+            try await api.pressMediaKey(key: keyArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      pressMediaKeyChannel.setMessageHandler(nil)
     }
     /// Opens the composer of the messages app. The user sends it.
     let composeMessageChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.composeMessage\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

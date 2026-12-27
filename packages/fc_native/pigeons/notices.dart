@@ -8,12 +8,12 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/Notices.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'ai.flutterclaw.fc_native',
-      errorClassName: 'NoticesError',
+      errorClassName: 'NativeError',
       includeErrorClass: false,
     ),
     swiftOut: 'ios/fc_native/Sources/fc_native/Notices.g.swift',
     swiftOptions: SwiftOptions(
-      errorClassName: 'NoticesError',
+      errorClassName: 'NativeError',
       includeErrorClass: false,
     ),
   ),

@@ -99,6 +99,10 @@ int _deepHash(Object? value) {
 
 enum DevicePermission { granted, denied, notDetermined, unsupported }
 
+enum MotionKind { walking, running, cycling, driving, still }
+
+enum MediaKey { playPause, play, pause, next, previous, stop }
+
 /// What the clock of this phone lets an app do.
 class ClockSupport {
   ClockSupport({
@@ -480,6 +484,181 @@ class ReminderQuery {
   }
 }
 
+class PhotoData {
+  PhotoData({
+    required this.jpeg,
+    required this.width,
+    required this.height,
+    this.takenMillis,
+  });
+
+  Uint8List jpeg;
+
+  int width;
+
+  int height;
+
+  int? takenMillis;
+
+  List<Object?> _toList() {
+    return <Object?>[jpeg, width, height, takenMillis];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PhotoData decode(Object result) {
+    result as List<Object?>;
+    return PhotoData(
+      jpeg: result[0]! as Uint8List,
+      width: result[1]! as int,
+      height: result[2]! as int,
+      takenMillis: result[3] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PhotoData || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(jpeg, other.jpeg) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height) &&
+        _deepEquals(takenMillis, other.takenMillis);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PhotoData(jpeg: $jpeg, width: $width, height: $height, takenMillis: $takenMillis)';
+  }
+}
+
+class MotionPeriod {
+  MotionPeriod({
+    required this.startMillis,
+    required this.endMillis,
+    required this.kinds,
+    required this.confidence,
+  });
+
+  int startMillis;
+
+  int endMillis;
+
+  /// Empty when the phone does not know.
+  List<MotionKind> kinds;
+
+  /// 0 for low, 1 for medium, 2 for high.
+  int confidence;
+
+  List<Object?> _toList() {
+    return <Object?>[startMillis, endMillis, kinds, confidence];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static MotionPeriod decode(Object result) {
+    result as List<Object?>;
+    return MotionPeriod(
+      startMillis: result[0]! as int,
+      endMillis: result[1]! as int,
+      kinds: (result[2]! as List<Object?>).cast<MotionKind>(),
+      confidence: result[3]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! MotionPeriod || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(startMillis, other.startMillis) &&
+        _deepEquals(endMillis, other.endMillis) &&
+        _deepEquals(kinds, other.kinds) &&
+        _deepEquals(confidence, other.confidence);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'MotionPeriod(startMillis: $startMillis, endMillis: $endMillis, kinds: $kinds, confidence: $confidence)';
+  }
+}
+
+/// What the phone counted in a period. Null where it does not count.
+class StepCount {
+  StepCount({this.steps, this.distanceMeters, this.floorsUp, this.floorsDown});
+
+  int? steps;
+
+  double? distanceMeters;
+
+  int? floorsUp;
+
+  int? floorsDown;
+
+  List<Object?> _toList() {
+    return <Object?>[steps, distanceMeters, floorsUp, floorsDown];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static StepCount decode(Object result) {
+    result as List<Object?>;
+    return StepCount(
+      steps: result[0] as int?,
+      distanceMeters: result[1] as double?,
+      floorsUp: result[2] as int?,
+      floorsDown: result[3] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! StepCount || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(steps, other.steps) &&
+        _deepEquals(distanceMeters, other.distanceMeters) &&
+        _deepEquals(floorsUp, other.floorsUp) &&
+        _deepEquals(floorsDown, other.floorsDown);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'StepCount(steps: $steps, distanceMeters: $distanceMeters, floorsUp: $floorsUp, floorsDown: $floorsDown)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -490,20 +669,35 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is DevicePermission) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is ClockSupport) {
+    } else if (value is MotionKind) {
       buffer.putUint8(130);
-      writeValue(buffer, value.encode());
-    } else if (value is ClockAlarm) {
+      writeValue(buffer, value.index);
+    } else if (value is MediaKey) {
       buffer.putUint8(131);
-      writeValue(buffer, value.encode());
-    } else if (value is ReminderList) {
+      writeValue(buffer, value.index);
+    } else if (value is ClockSupport) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    } else if (value is Reminder) {
+    } else if (value is ClockAlarm) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is ReminderQuery) {
+    } else if (value is ReminderList) {
       buffer.putUint8(134);
+      writeValue(buffer, value.encode());
+    } else if (value is Reminder) {
+      buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    } else if (value is ReminderQuery) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    } else if (value is PhotoData) {
+      buffer.putUint8(137);
+      writeValue(buffer, value.encode());
+    } else if (value is MotionPeriod) {
+      buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is StepCount) {
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -517,15 +711,27 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : DevicePermission.values[value];
       case 130:
-        return ClockSupport.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : MotionKind.values[value];
       case 131:
-        return ClockAlarm.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : MediaKey.values[value];
       case 132:
-        return ReminderList.decode(readValue(buffer)!);
+        return ClockSupport.decode(readValue(buffer)!);
       case 133:
-        return Reminder.decode(readValue(buffer)!);
+        return ClockAlarm.decode(readValue(buffer)!);
       case 134:
+        return ReminderList.decode(readValue(buffer)!);
+      case 135:
+        return Reminder.decode(readValue(buffer)!);
+      case 136:
         return ReminderQuery.decode(readValue(buffer)!);
+      case 137:
+        return PhotoData.decode(readValue(buffer)!);
+      case 138:
+        return MotionPeriod.decode(readValue(buffer)!);
+      case 139:
+        return StepCount.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -769,6 +975,170 @@ class DeviceHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[id],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<DevicePermission> photosPermission() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.photosPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as DevicePermission;
+  }
+
+  /// iOS and Android may give access to some photos only, which counts as
+  /// granted.
+  Future<DevicePermission> requestPhotos() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.requestPhotos$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as DevicePermission;
+  }
+
+  /// The newest photos first, scaled down to [maxWidth].
+  Future<List<PhotoData>> latestPhotos(
+    int limit,
+    int maxWidth,
+    int quality,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.latestPhotos$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[limit, maxWidth, quality],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<PhotoData>();
+  }
+
+  Future<DevicePermission> motionPermission() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.motionPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as DevicePermission;
+  }
+
+  Future<DevicePermission> requestMotion() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.requestMotion$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as DevicePermission;
+  }
+
+  /// How the user moved. `unsupported` on Android, which keeps no history.
+  Future<List<MotionPeriod>> motionHistory(
+    int fromMillis,
+    int toMillis,
+    int limit,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.motionHistory$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[fromMillis, toMillis, limit],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<MotionPeriod>();
+  }
+
+  Future<StepCount> steps(int fromMillis, int toMillis) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.steps$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[fromMillis, toMillis],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as StepCount;
+  }
+
+  /// Presses a media key for the app that plays now. Android only.
+  Future<void> pressMediaKey(MediaKey key) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.pressMediaKey$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[key],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

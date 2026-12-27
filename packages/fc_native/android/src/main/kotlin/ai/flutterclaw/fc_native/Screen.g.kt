@@ -28,7 +28,7 @@ private object ScreenPigeonUtils {
   }
 
   fun wrapError(exception: Throwable): List<Any?> {
-    return if (exception is ScreenError) {
+    return if (exception is NativeError) {
       listOf(
         exception.code,
         exception.message,
@@ -321,7 +321,7 @@ private class ScreenPigeonStreamRegistry {
       if (action != "listen") {
         reply.reply(
             ScreenPigeonUtils.wrapError(
-                ScreenError(
+                NativeError(
                     "invalid-action", "Unknown stream control action: $action", null)))
         return@setMessageHandler
       }

@@ -1,4 +1,4 @@
-// Alarms, timers and reminders, which no plugin covers on both systems. Generate
+// What an agent can use on the phone and no plugin covers on both systems. Generate
 // with tool/gen_pigeon.sh.
 import 'package:pigeon/pigeon.dart';
 
@@ -9,12 +9,12 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/Device.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'ai.flutterclaw.fc_native',
-      errorClassName: 'DeviceError',
+      errorClassName: 'NativeError',
       includeErrorClass: false,
     ),
     swiftOut: 'ios/fc_native/Sources/fc_native/Device.g.swift',
     swiftOptions: SwiftOptions(
-      errorClassName: 'DeviceError',
+      errorClassName: 'NativeError',
       includeErrorClass: false,
     ),
   ),
@@ -128,6 +128,57 @@ class ReminderQuery {
   int limit;
 }
 
+class PhotoData {
+  PhotoData({
+    required this.jpeg,
+    required this.width,
+    required this.height,
+    required this.takenMillis,
+  });
+
+  Uint8List jpeg;
+  int width;
+  int height;
+  int? takenMillis;
+}
+
+enum MotionKind { walking, running, cycling, driving, still }
+
+class MotionPeriod {
+  MotionPeriod({
+    required this.startMillis,
+    required this.endMillis,
+    required this.kinds,
+    required this.confidence,
+  });
+
+  int startMillis;
+  int endMillis;
+
+  /// Empty when the phone does not know.
+  List<MotionKind> kinds;
+
+  /// 0 for low, 1 for medium, 2 for high.
+  int confidence;
+}
+
+/// What the phone counted in a period. Null where it does not count.
+class StepCount {
+  StepCount({
+    required this.steps,
+    required this.distanceMeters,
+    required this.floorsUp,
+    required this.floorsDown,
+  });
+
+  int? steps;
+  double? distanceMeters;
+  int? floorsUp;
+  int? floorsDown;
+}
+
+enum MediaKey { playPause, play, pause, next, previous, stop }
+
 /// Calls fail with `permission`, `unsupported`, `notFound` or `failed`.
 @HostApi()
 abstract class DeviceHostApi {
@@ -168,6 +219,35 @@ abstract class DeviceHostApi {
 
   @async
   void deleteReminder(String id);
+
+  @async
+  DevicePermission photosPermission();
+
+  /// iOS and Android may give access to some photos only, which counts as
+  /// granted.
+  @async
+  DevicePermission requestPhotos();
+
+  /// The newest photos first, scaled down to [maxWidth].
+  @async
+  List<PhotoData> latestPhotos(int limit, int maxWidth, int quality);
+
+  @async
+  DevicePermission motionPermission();
+
+  @async
+  DevicePermission requestMotion();
+
+  /// How the user moved. `unsupported` on Android, which keeps no history.
+  @async
+  List<MotionPeriod> motionHistory(int fromMillis, int toMillis, int limit);
+
+  @async
+  StepCount steps(int fromMillis, int toMillis);
+
+  /// Presses a media key for the app that plays now. Android only.
+  @async
+  void pressMediaKey(MediaKey key);
 
   /// Opens the composer of the messages app. The user sends it.
   @async

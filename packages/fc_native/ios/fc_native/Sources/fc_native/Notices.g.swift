@@ -16,7 +16,7 @@ private func wrapResult(_ result: Any?) -> [Any?] {
 }
 
 private func wrapError(_ error: Any) -> [Any?] {
-  if let pigeonError = error as? NoticesError {
+  if let pigeonError = error as? NativeError {
     return [
       pigeonError.code,
       pigeonError.message,

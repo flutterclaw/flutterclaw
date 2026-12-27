@@ -8,7 +8,7 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/Sandbox.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'ai.flutterclaw.fc_native',
-      errorClassName: 'SandboxError',
+      errorClassName: 'NativeError',
       includeErrorClass: false,
     ),
   ),

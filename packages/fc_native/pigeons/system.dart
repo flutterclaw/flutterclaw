@@ -8,10 +8,10 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/System.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'ai.flutterclaw.fc_native',
-      errorClassName: 'SystemError',
+      errorClassName: 'NativeError',
     ),
     swiftOut: 'ios/fc_native/Sources/fc_native/System.g.swift',
-    swiftOptions: SwiftOptions(errorClassName: 'SystemError'),
+    swiftOptions: SwiftOptions(errorClassName: 'NativeError'),
   ),
 )
 /// Facts that do not change while the process lives.
@@ -111,6 +111,24 @@ class NativeStatus {
   /// BCP 47 tag.
   String locale;
   bool isForeground;
+}
+
+/// Memory, storage and uptime. Read on demand, never watched.
+class NativeResources {
+  NativeResources({
+    required this.totalMemory,
+    required this.availableMemory,
+    required this.totalStorage,
+    required this.freeStorage,
+    required this.uptimeSeconds,
+  });
+
+  /// Bytes, like the three below.
+  int totalMemory;
+  int availableMemory;
+  int totalStorage;
+  int freeStorage;
+  int uptimeSeconds;
 }
 
 enum NativeLeaseKind { turn, toolProcess, transfer }
@@ -336,6 +354,8 @@ abstract class SystemHostApi {
 
   NativeStatus status();
 
+  NativeResources resources();
+
   /// Whether a window exists. False when the service or an alarm started the
   /// process; [UiAttached] follows when the user opens the app.
   bool hasUi();
@@ -370,6 +390,19 @@ abstract class SystemHostApi {
   List<NativeExit> recentExits(int limit);
 
   void openSettings(NativeSettingsPage page);
+
+  /// Opens [url] in the browser sheet of the system, which shares the sign-ins
+  /// of the browser. Completes with the address that starts with
+  /// [callbackScheme], or null when the user closed the sheet.
+  @async
+  String? authenticate(String url, String callbackScheme);
+
+  /// Keeps the screen on during a voice conversation or while a code is shown.
+  void setKeepAwake(bool on);
+
+  /// Hides the window from screenshots and from the list of recent apps while
+  /// it shows a secret. iOS only covers the picture in the app switcher.
+  void setPrivateScreen(bool on);
 
   void setShortcuts(List<NativeShortcut> shortcuts);
 

@@ -9,7 +9,7 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/Screen.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'ai.flutterclaw.fc_native',
-      errorClassName: 'ScreenError',
+      errorClassName: 'NativeError',
       includeErrorClass: false,
     ),
   ),
