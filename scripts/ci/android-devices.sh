@@ -31,11 +31,17 @@ start() {
   sudo chmod 666 /dev/kvm
   local image="system-images;android-$1;${IMAGE:-google_apis};x86_64"
   (yes 2> /dev/null || true) | sdkmanager --install "$image" emulator platform-tools > /dev/null
+  if [ -n "${BUILD:-}" ]; then
+    curl -sSfo "$RUNNER_TEMP/emulator.zip" \
+      "https://dl.google.com/android/repository/emulator-linux_x64-$BUILD.zip"
+    rm -rf "$ANDROID_HOME/emulator"
+    unzip -q "$RUNNER_TEMP/emulator.zip" -d "$ANDROID_HOME"
+  fi
   mkdir -p "$ANDROID_AVD_HOME"
   echo no | avdmanager create avd --force --name "api$1" --package "$image" --device pixel_7
   # The emulator ends without a word when an app draws with Vulkan in software.
   nohup emulator -avd "api$1" -no-window -no-audio -no-boot-anim -no-snapshot \
-    -feature -Vulkan -gpu swiftshader_indirect -memory 4096 -cores "${CORES:-4}" ${EMULATOR:-} > "$out/emulator.log" 2>&1 &
+    -feature -Vulkan -gpu "${GPU:-swiftshader_indirect}" -memory 4096 -cores "${CORES:-4}" ${EMULATOR:-} > "$out/emulator.log" 2>&1 &
   local emulator=$!
   until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
     kill -0 $emulator 2> /dev/null || { cat "$out/emulator.log"; return 1; }
