@@ -1,0 +1,167 @@
+import 'package:fc_design/testing.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+void main() {
+  late BuildContext page;
+
+  Widget stage([Widget? bottom]) => Builder(
+    builder: (context) {
+      page = context;
+      return Column(
+        children: [
+          const Expanded(child: SizedBox.expand()),
+          ?bottom,
+        ],
+      );
+    },
+  );
+
+  onBoth('it goes away by itself and leaves nothing behind', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(stage(), look: look);
+    showFcNotice(page, 'Copied');
+    await tester.pumpAndSettle();
+    expect(find.text('Copied'), findsOne);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pump(const Duration(milliseconds: 3000));
+    expect(find.text('Copied'), findsOne);
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pumpAndSettle();
+    expect(find.text('Copied'), findsNothing);
+  });
+
+  onBoth('the next one takes its place', (tester, look) async {
+    await tester.pumpFc(stage(), look: look);
+    showFcNotice(page, 'First');
+    await tester.pumpAndSettle();
+    showFcNotice(page, 'Second');
+    await tester.pumpAndSettle();
+    expect(find.text('First'), findsNothing);
+    expect(find.text('Second'), findsOne);
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(find.text('Second'), findsNothing);
+  });
+
+  onBoth('its button runs once and closes it', (tester, look) async {
+    var undone = 0;
+    await tester.pumpFc(stage(), look: look);
+    showFcNotice(
+      page,
+      'Chat deleted',
+      action: 'Undo',
+      onAction: () => undone++,
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 7));
+    await tester.tap(find.text('Undo'));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.tap(find.text('Undo'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(undone, 1);
+    expect(find.text('Chat deleted'), findsNothing);
+  });
+
+  onBoth('it can be pulled away, by a finger and a screen reader', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(stage(), look: look);
+    showFcNotice(page, 'Copied');
+    await tester.pumpAndSettle();
+    final before = tester.getCenter(find.text('Copied'));
+    await tester.drag(find.text('Copied'), const Offset(0, -40));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('Copied')).dy, closeTo(before.dy, 1));
+    await tester.drag(find.text('Copied'), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(find.text('Copied'), findsNothing);
+
+    showFcNotice(page, 'Saved');
+    await tester.pumpAndSettle();
+    final node = find.semantics.byAction(SemanticsAction.dismiss);
+    expect(node, findsOne);
+    expect(node.evaluate().single, isSemantics(isLiveRegion: true));
+    tester.semantics.performAction(node, SemanticsAction.dismiss);
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
+
+  onBoth('it stands above what is at the bottom', (tester, look) async {
+    final height = ValueNotifier<double>(90);
+    addTearDown(height.dispose);
+    await tester.pumpFc(
+      stage(
+        FcNoticeInset(
+          child: ValueListenableBuilder(
+            valueListenable: height,
+            builder: (context, value, _) => SizedBox(height: value),
+          ),
+        ),
+      ),
+      look: look,
+    );
+    showFcNotice(page, 'Copied');
+    await tester.pumpAndSettle();
+    final first = tester.getRect(find.text('Copied')).bottom;
+    expect(first, lessThan(look.size.height - 90));
+    // A composer that grows takes it along.
+    height.value = 160;
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('Copied')).bottom, closeTo(first - 70, 1));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  onBoth('it stands above the keyboard', (tester, look) async {
+    await tester.pumpFcApp(home: stage(), look: look);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 640);
+    await tester.pumpAndSettle();
+    showFcNotice(page, 'Copied');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.text('Copied')).bottom,
+      lessThan(look.size.height - 320),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  onBoth('it outlives the page that showed it', (tester, look) async {
+    await tester.pumpFc(
+      Builder(
+        builder: (context) {
+          page = context;
+          return const SizedBox.expand();
+        },
+      ),
+      look: look,
+    );
+    final navigator = Navigator.of(page);
+    final gone = navigator.push(
+      PageRouteBuilder<void>(
+        pageBuilder: (context, _, _) => Builder(
+          builder: (context) {
+            page = context;
+            return const SizedBox.expand();
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    showFcNotice(page, 'Deleted');
+    navigator.pop();
+    await gone;
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted'), findsOne);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted'), findsNothing);
+  });
+}

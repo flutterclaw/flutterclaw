@@ -17,10 +17,79 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, Material, MaterialType, Theme;
 
+import 'src/app/app.dart';
+import 'src/app/testing/app_stage.dart';
+import 'src/app/testing/glass_bars_stand_in.dart';
 import 'src/foundation/platform_themes.dart';
 import 'src/foundation/theme.dart';
 
+export 'src/app/testing/app_stage.dart' show singlePageRouter;
+
 bool _hasFonts = false;
+bool _hasScripts = false;
+
+/// Finds emoji and other scripts, as the system does by itself.
+class _WithFallback extends StatelessWidget {
+  const _WithFallback({required this.family, required this.child});
+
+  final String family;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        textTheme: theme.textTheme.apply(fontFamilyFallback: _fallback),
+        primaryTextTheme: theme.primaryTextTheme.apply(
+          fontFamilyFallback: _fallback,
+        ),
+      ),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(fontFamily: family, fontFamilyFallback: _fallback),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Families for what Roboto and Inter do not contain.
+const List<String> _fallback = [
+  'Noto Color Emoji',
+  'Noto Sans Arabic',
+  'Noto Sans Devanagari',
+  'Noto Sans Thai',
+  'Noto Sans CJK JP',
+];
+
+/// Loads the fonts for other scripts, which are large. Only pictures need them.
+Future<void> loadFcScripts() async {
+  if (_hasScripts) return;
+  _hasScripts = true;
+  const noto = '/usr/share/fonts/truetype/noto/NotoSans';
+  for (final script in ['Arabic', 'Devanagari', 'Thai']) {
+    await _load('Noto Sans $script', [
+      '$noto$script-Regular.ttf',
+      '$noto$script-Bold.ttf',
+    ]);
+  }
+  await _load('Noto Sans CJK JP', const [
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',
+  ]);
+}
+
+Future<void> _load(String family, Iterable<String> paths) async {
+  final files = paths.map(File.new).where((file) => file.existsSync());
+  if (files.isEmpty) return;
+  final loader = FontLoader(family);
+  for (final file in files) {
+    loader.addFont(
+      file.readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+    );
+  }
+  await loader.load();
+}
 
 /// Loads the fonts once per test process. Families that are not installed on
 /// this machine keep the boxes.
@@ -28,41 +97,29 @@ Future<void> loadFcFonts() async {
   if (_hasFonts) return;
   _hasFonts = true;
 
-  Future<void> load(String family, Iterable<String> paths) async {
-    final files = paths.map(File.new).where((file) => file.existsSync());
-    if (files.isEmpty) return;
-    final loader = FontLoader(family);
-    for (final file in files) {
-      loader.addFont(
-        file.readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
-      );
-    }
-    await loader.load();
-  }
-
   final flutter = Platform.environment['FLUTTER_ROOT'] ?? _flutterRoot();
   final material = '$flutter/bin/cache/artifacts/material_fonts';
-  await load('Roboto', [
+  await _load('Roboto', [
     for (final weight in ['Regular', 'Medium', 'Bold', 'Italic'])
       '$material/Roboto-$weight.ttf',
   ]);
-  await load('MaterialIcons', ['$material/MaterialIcons-Regular.otf']);
+  await _load('MaterialIcons', ['$material/MaterialIcons-Regular.otf']);
   final inter = [
     for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'Italic'])
       '/usr/share/fonts/opentype/inter/Inter-$weight.otf',
   ];
-  await load('CupertinoSystemText', inter);
-  await load('CupertinoSystemDisplay', inter);
+  await _load('CupertinoSystemText', inter);
+  await _load('CupertinoSystemDisplay', inter);
   const mono = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf';
-  await load('Menlo', const [mono]);
-  await load('monospace', const [mono]);
-  await load('Noto Color Emoji', const [
+  await _load('Menlo', const [mono]);
+  await _load('monospace', const [mono]);
+  await _load('Noto Color Emoji', const [
     '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',
   ]);
-  await load('packages/fc_design/FcSymbols', [
+  await _load('packages/fc_design/FcSymbols', [
     '${_packageRoot('fc_design')}/assets/fonts/FcSymbols.ttf',
   ]);
-  await load('packages/cupertino_icons/CupertinoIcons', [
+  await _load('packages/cupertino_icons/CupertinoIcons', [
     '${_packageRoot('cupertino_icons')}/assets/CupertinoIcons.ttf',
   ]);
 }
@@ -144,6 +201,18 @@ final class FcLook {
     if (size.width >= 600) '${size.width.round()}',
   ].join('_');
 
+  /// The same look in another window.
+  FcLook inWindow(Size size, [EdgeInsets padding = EdgeInsets.zero]) => FcLook(
+    language,
+    brightness: brightness,
+    textScale: textScale,
+    direction: direction,
+    highContrast: highContrast,
+    reduceMotion: reduceMotion,
+    size: size,
+    padding: padding,
+  );
+
   /// Both platforms, light and dark.
   static const basics = [
     FcLook(DesignLanguage.cupertino),
@@ -168,6 +237,8 @@ final class FcLook {
 }
 
 extension FcWidgetTester on WidgetTester {
+  static const _pictureTime = Duration(milliseconds: 40);
+
   /// Shows [child] on a page with [look], inside of a navigator.
   ///
   /// Pumps once and settles only on [settle]: a component that never comes to
@@ -186,6 +257,115 @@ extension FcWidgetTester on WidgetTester {
     if (settle) await pumpAndSettle(const Duration(milliseconds: 50));
   }
 
+  /// Shows a whole screen inside of a real [FcApp], in a window of [FcLook.size]
+  /// with [FcLook.padding]. With [DesignLanguage.glass] the bars of the system are
+  /// drawn by a stand-in, see [glassSystem].
+  ///
+  /// Give it either the [home] page or a [router]. With [picture], call [shoot]
+  /// afterwards.
+  Future<void> pumpFcApp({
+    Widget? home,
+    RouterConfig<Object>? router,
+    FcLook look = const FcLook(DesignLanguage.material),
+    bool settle = true,
+    bool picture = false,
+  }) {
+    final config = router ?? singlePageRouter(home!);
+    return pumpFcWindow(
+      (stage) => FcApp(
+        routerConfig: config,
+        title: 'Test',
+        languageOverride: look.language,
+        builder: (context, child) => Directionality(
+          textDirection: look.direction,
+          child: stage(context, child),
+        ),
+      ),
+      look: look,
+      settle: settle,
+      picture: picture,
+    );
+  }
+
+  /// Shows an app that contains an [FcApp] of its own. The app puts the stage it
+  /// is given around all of its pages, below its own direction of text.
+  Future<void> pumpFcWindow(
+    Widget Function(TransitionBuilder stage) app, {
+    FcLook look = const FcLook(DesignLanguage.material),
+    bool settle = true,
+    bool picture = false,
+  }) async {
+    await runAsync(loadFcFonts);
+    if (picture) await runAsync(loadFcScripts);
+    // A box keeps the shadows it was first painted with.
+    if (picture) debugDisableShadows = false;
+    final padding = FakeViewPadding(
+      left: look.padding.left * 2,
+      top: look.padding.top * 2,
+      right: look.padding.right * 2,
+      bottom: look.padding.bottom * 2,
+    );
+    view
+      ..devicePixelRatio = 2
+      ..physicalSize = look.size * 2
+      ..padding = padding
+      ..viewPadding = padding;
+    platformDispatcher
+      ..platformBrightnessTestValue = look.brightness
+      ..textScaleFactorTestValue = look.textScale
+      ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+        disableAnimations: look.reduceMotion,
+        highContrast: look.highContrast,
+      );
+    addTearDown(view.reset);
+    addTearDown(platformDispatcher.clearAllTestValues);
+    glassSystem(nativeBars: look.language == DesignLanguage.glass);
+
+    await pumpWidget(
+      RepaintBoundary(
+        key: const ValueKey(#fcStage),
+        child: app(
+          (context, child) => _WithFallback(
+            family: look.language.isApple ? 'CupertinoSystemText' : 'Roboto',
+            child: SystemEdgesStandIn(child: GlassBarsStandIn(child: child!)),
+          ),
+        ),
+      ),
+    );
+    // The answer of the platform comes after the first build.
+    await pump();
+    if (settle) await pumpAndSettle(const Duration(milliseconds: 50));
+    if (look.language == DesignLanguage.glass) {
+      // The picture in a title is made outside of the fake time of the test.
+      await runAsync(() => Future<void>.delayed(_pictureTime));
+      await pump();
+      await pump();
+    }
+  }
+
+  /// Answers the design system like iOS 26 does, and returns what is sent to the
+  /// bars from then on.
+  List<MethodCall> glassSystem({bool nativeBars = true}) {
+    final calls = <MethodCall>[];
+    final messenger = binding.defaultBinaryMessenger;
+    const system = MethodChannel('ai.flutterclaw/design/system');
+    const chrome = MethodChannel('ai.flutterclaw/design/chrome');
+    messenger
+      ..setMockMethodCallHandler(system, (call) async {
+        return call.method == 'get' ? {'nativeBars': nativeBars} : null;
+      })
+      ..setMockMethodCallHandler(chrome, (call) async {
+        calls.add(call);
+        return null;
+      });
+    addTearDown(() {
+      messenger
+        ..setMockMethodCallHandler(system, null)
+        ..setMockMethodCallHandler(chrome, null);
+    });
+    return calls;
+  }
+
   /// Writes what is on the screen to `build/shots/[name].png` below the current
   /// package, for a person to look at.
   Future<File> shoot(String name) async {
@@ -193,6 +373,10 @@ extension FcWidgetTester on WidgetTester {
       find.byKey(const ValueKey(#fcStage)),
     );
     final file = File('build/shots/$name.png');
+    // Tests draw shadows as solid shapes unless they are told otherwise.
+    debugDisableShadows = false;
+    _repaint(boundary);
+    await pump();
     await runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 2);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -200,7 +384,14 @@ extension FcWidgetTester on WidgetTester {
       file.parent.createSync(recursive: true);
       file.writeAsBytesSync(data!.buffer.asUint8List());
     });
+    debugDisableShadows = true;
+    _repaint(boundary);
     return file;
+  }
+
+  static void _repaint(RenderObject object) {
+    object.markNeedsPaint();
+    object.visitChildren(_repaint);
   }
 }
 

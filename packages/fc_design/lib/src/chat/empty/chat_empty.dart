@@ -1,0 +1,121 @@
+import 'package:flutter/widgets.dart';
+
+import '../../controls/identity/agent_orb.dart';
+import '../../foundation/metrics.dart';
+import '../../foundation/motion.dart';
+import '../../foundation/palette.dart';
+import '../../foundation/theme.dart';
+import '../../material/motion.dart';
+import 'suggestions.dart';
+
+/// A chat before its first message: the agent, a greeting, and up to four things it can
+/// do. For `FcTranscript.empty`.
+class FcChatEmpty extends StatelessWidget {
+  const FcChatEmpty({
+    required this.greeting,
+    this.detail,
+    this.suggestions = const [],
+    this.emoji,
+    this.image,
+    this.state = OrbState.idle,
+    super.key,
+  });
+
+  /// "Good morning, Ana".
+  final String greeting;
+
+  /// "Vera runs on Studio Mac".
+  final String? detail;
+  final List<FcSuggestion> suggestions;
+
+  /// Of the agent, on its orb.
+  final String? emoji;
+  final ImageProvider? image;
+  final OrbState state;
+
+  static const double _orb = 112;
+
+  /// Below this there is no room for a large orb, as with the keyboard open.
+  static const double _low = 420;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final hue =
+        context.dependOnInheritedWidgetOfExactType<AgentTint>()?.hue ??
+        AgentHue.wing;
+    final covered = MediaQuery.paddingOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight - covered.vertical;
+        final low = height < _low;
+        return SingleChildScrollView(
+          padding: covered.add(
+            EdgeInsets.symmetric(horizontal: FcWidth.of(context).margin),
+          ) as EdgeInsets,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: height.isFinite && height > 0 ? height : 0,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: FcSpace.x4),
+                    Center(
+                      child: SpringBuilder(
+                        from: fc.motion.reduced ? null : 0.6,
+                        value: 1,
+                        move: FcMove.large,
+                        builder: (context, scale, child) =>
+                            Transform.scale(scale: scale, child: child),
+                        child: AgentOrb(
+                          hue: hue,
+                          size: low ? _orb / 2 : _orb,
+                          emoji: emoji,
+                          image: image,
+                          state: state,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: low ? FcSpace.x3 : FcSpace.x6),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        greeting,
+                        textAlign: TextAlign.center,
+                        style: fc.type.title.copyWith(color: fc.colors.text),
+                      ),
+                    ),
+                    if (detail case final detail?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: FcSpace.x1),
+                        child: Text(
+                          detail,
+                          textAlign: TextAlign.center,
+                          style: fc.type.callout.copyWith(
+                            color: fc.colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    if (suggestions.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: low ? FcSpace.x4 : FcSpace.x8,
+                        ),
+                        child: FcSuggestions(suggestions: suggestions),
+                      ),
+                    const SizedBox(height: FcSpace.x4),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

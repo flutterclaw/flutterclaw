@@ -42,10 +42,13 @@ Future<void> main(List<String> names) async {
     ];
     for (final step in steps) {
       final watch = Stopwatch()..start();
+      // Test runs at the same time would delete each other's copy of SQLite.
+      final temporary = Directory.systemTemp.createTempSync('fc_check');
       final process = await Process.start(
         step.first,
         step.sublist(1),
         workingDirectory: dir.path,
+        environment: {'TMPDIR': temporary.path},
       );
       final output = StringBuffer();
       await Future.wait([
@@ -53,6 +56,7 @@ Future<void> main(List<String> names) async {
         process.stderr.transform(utf8.decoder).forEach(output.write),
       ]);
       final code = await process.exitCode;
+      temporary.deleteSync(recursive: true);
       print(
         '${code == 0 ? 'ok  ' : 'FAIL'} ${dir.path}: ${step.take(2).join(' ')} '
         '(${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s)',

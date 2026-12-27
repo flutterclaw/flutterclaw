@@ -1,0 +1,70 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../foundation/theme.dart';
+import 'controller.dart';
+import 'field_apple.dart';
+import 'field_material.dart';
+
+/// The text of the composer: one to six lines, then it scrolls.
+class ComposerField extends StatelessWidget {
+  const ComposerField({
+    required this.controller,
+    required this.hint,
+    required this.formatters,
+    this.autofocus = false,
+    this.insertion,
+    super.key,
+  });
+
+  final FcComposerController controller;
+  final String hint;
+  final List<TextInputFormatter> formatters;
+  final bool autofocus;
+  final ContentInsertionConfiguration? insertion;
+
+  static const minLines = 1;
+  static const maxLines = 6;
+
+  @override
+  Widget build(BuildContext context) => context.fc.isApple
+      ? AppleComposerField(this)
+      : MaterialComposerField(this);
+}
+
+/// Hands a long paste to [take], which may turn it into a file. What it does not
+/// take is written.
+class LongPaste extends TextInputFormatter {
+  LongPaste(this.take);
+
+  final bool Function(String text) take;
+
+  /// More than this would push the chat out of the screen.
+  static const _characters = 2000;
+  static const _lines = 40;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final selected = oldValue.selection.isValid
+        ? oldValue.selection
+        : TextSelection.collapsed(offset: oldValue.text.length);
+    final rest = oldValue.text.length - (selected.end - selected.start);
+    final length = newValue.text.length - rest;
+    if (length < _lines) return newValue;
+    final end = selected.start + length;
+    if (end > newValue.text.length) return newValue;
+    final added = newValue.text.substring(selected.start, end);
+    final isLong =
+        length > _characters || '\n'.allMatches(added).length > _lines;
+    if (!isLong || !take(added)) return newValue;
+    return TextEditingValue(
+      text:
+          selected.textBefore(oldValue.text) +
+          selected.textAfter(oldValue.text),
+      selection: TextSelection.collapsed(offset: selected.start),
+    );
+  }
+}

@@ -1,0 +1,249 @@
+import 'dart:ui' show SemanticsValidationResult;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../foundation/icons.dart';
+import '../../foundation/metrics.dart';
+import '../../foundation/palette.dart';
+import '../../foundation/theme.dart';
+import '../lists/row_surface.dart';
+import '../lists/rows.dart';
+import 'field_core.dart';
+import 'support_text.dart';
+import 'text_field.dart';
+
+Widget? _tools(FieldParts parts) => parts.tools.isEmpty
+    ? null
+    : Padding(
+        padding: const EdgeInsetsDirectional.only(end: FcSpace.x1),
+        child: Row(mainAxisSize: MainAxisSize.min, children: parts.tools),
+      );
+
+/// The filled field of Material with rounded corners in place of its line, as in
+/// the settings of Android 16.
+class MaterialFcTextField extends StatelessWidget {
+  const MaterialFcTextField(this.field, this.parts, {super.key});
+
+  final FcTextField field;
+  final FieldParts parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final invalid = field.error != null;
+    final danger = fc.colors.tone(FcTone.danger);
+    OutlineInputBorder border(BorderSide side) => _FilledBorder(
+      borderRadius: BorderRadius.circular(fc.shape.field),
+      borderSide: side,
+    );
+    final rest = border(
+      invalid
+          ? BorderSide(color: danger.ink)
+          : fc.colors.highContrast
+          ? BorderSide(color: fc.colors.outline)
+          : BorderSide(color: fc.colors.fill.withValues(alpha: 0)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          validationResult: invalid
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
+          child: TextField(
+            controller: parts.controller,
+            focusNode: parts.focusNode,
+            decoration: InputDecoration(
+              labelText: field.label,
+              hintText: field.hint,
+              filled: true,
+              fillColor: fc.colors.fill,
+              prefixIcon: field.icon == null ? null : FcIconView(field.icon!),
+              suffixIcon: _tools(parts),
+              floatingLabelStyle: TextStyle(
+                color: invalid ? danger.ink : fc.colors.textSecondary,
+              ),
+              enabledBorder: rest,
+              disabledBorder: border(BorderSide.none),
+              focusedBorder: border(
+                BorderSide(
+                  color: invalid ? danger.ink : fc.colors.accent,
+                  width: 2,
+                ),
+              ),
+            ),
+            // Without this it hangs from the top next to a button.
+            textAlignVertical:
+                field.label == null && (field.secret || field.lines == 1)
+                ? TextAlignVertical.center
+                : null,
+            cursorColor: invalid ? danger.ink : null,
+            obscureText: parts.obscured,
+            minLines: field.secret ? 1 : field.lines,
+            maxLines: field.secret ? 1 : (field.maxLines ?? field.lines),
+            keyboardType: field.keyboardType,
+            textInputAction: field.textInputAction,
+            textCapitalization: field.textCapitalization,
+            autofillHints: field.enabled ? field.autofillHints : null,
+            autocorrect: field.autocorrect && !field.secret,
+            enableSuggestions: !field.secret,
+            enableIMEPersonalizedLearning: !field.secret,
+            inputFormatters: parts.formatters,
+            onChanged: field.onChanged,
+            onSubmitted: field.onSubmitted,
+            autofocus: field.autofocus,
+            enabled: field.enabled,
+          ),
+        ),
+        SupportText(
+          help: field.help,
+          error: field.error,
+          padding: const EdgeInsets.fromLTRB(
+            FcSpace.x4,
+            FcSpace.x1,
+            FcSpace.x4,
+            0,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// An outline that does not make the label float into its line: the field is
+/// filled, so the label stays inside.
+class _FilledBorder extends OutlineInputBorder {
+  const _FilledBorder({super.borderRadius, super.borderSide});
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0,
+    double gapPercentage = 0,
+    TextDirection? textDirection,
+  }) => super.paint(canvas, rect, textDirection: textDirection);
+
+  @override
+  OutlineInputBorder copyWith({
+    BorderSide? borderSide,
+    BorderRadius? borderRadius,
+    double? gapPadding,
+  }) => _FilledBorder(
+    borderRadius: borderRadius ?? this.borderRadius,
+    borderSide: borderSide ?? this.borderSide,
+  );
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is _FilledBorder
+      ? _FilledBorder(
+          borderRadius: BorderRadius.lerp(a.borderRadius, borderRadius, t)!,
+          borderSide: BorderSide.lerp(a.borderSide, borderSide, t),
+        )
+      : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
+      b is _FilledBorder ? b.lerpFrom(this, t) : super.lerpTo(b, t);
+}
+
+/// The search bar of Material.
+class MaterialFcSearchField extends StatelessWidget {
+  const MaterialFcSearchField(this.field, this.parts, {super.key});
+
+  final FcSearchField field;
+  final FieldParts parts;
+
+  @override
+  Widget build(BuildContext context) => SearchBar(
+    controller: parts.controller,
+    focusNode: parts.focusNode,
+    hintText: field.hint,
+    leading: const FcIconView(FcIcon.search),
+    trailing: parts.tools,
+    elevation: const WidgetStatePropertyAll(0),
+    backgroundColor: WidgetStatePropertyAll(context.colors.fill),
+    padding: const WidgetStatePropertyAll(
+      EdgeInsetsDirectional.only(start: FcSpace.x4, end: FcSpace.x1),
+    ),
+    constraints: const BoxConstraints(minHeight: 48),
+    onChanged: field.onChanged,
+    onSubmitted: field.onSubmitted,
+    autoFocus: field.autofocus,
+    textInputAction: TextInputAction.search,
+  );
+}
+
+/// A segment of a list whose name moves up when there is text.
+class MaterialFieldRow extends StatelessWidget {
+  const MaterialFieldRow(this.row, this.parts, {super.key});
+
+  final FcFieldRow row;
+  final FieldParts parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final invalid = row.error != null;
+    return FcRowSurface(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            validationResult: invalid
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
+            child: TextField(
+              controller: parts.controller,
+              focusNode: parts.focusNode,
+              decoration: InputDecoration(
+                labelText: row.label,
+                hintText: row.hint,
+                suffixIcon: _tools(parts),
+                floatingLabelStyle: TextStyle(
+                  color: invalid ? fc.colors.tone(FcTone.danger).ink : null,
+                ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: FcSpace.x4,
+                  vertical: FcSpace.x2,
+                ),
+              ),
+              obscureText: parts.obscured,
+              minLines: row.secret ? 1 : row.lines,
+              maxLines: row.secret ? 1 : (row.maxLines ?? row.lines),
+              keyboardType: row.keyboardType,
+              textInputAction: row.textInputAction,
+              textCapitalization: row.textCapitalization,
+              autofillHints: row.enabled ? row.autofillHints : null,
+              autocorrect: row.autocorrect && !row.secret,
+              enableSuggestions: !row.secret,
+              enableIMEPersonalizedLearning: !row.secret,
+              inputFormatters: parts.formatters,
+              onChanged: row.onChanged,
+              onSubmitted: row.onSubmitted,
+              autofocus: row.autofocus,
+              enabled: row.enabled,
+            ),
+          ),
+          SupportText(
+            help: null,
+            error: row.error,
+            padding: const EdgeInsets.fromLTRB(
+              FcSpace.x4,
+              0,
+              FcSpace.x4,
+              FcSpace.x3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

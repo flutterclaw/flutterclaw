@@ -88,7 +88,7 @@ offline          cloud_off            wifi_slash                        wifi.sla
 privacy          shield                shield                            shield
 lock             lock                  lock                              lock
 unlock           lock_open             lock_open                         lock.open
-key              key                   lock_rotation                     key
+key              key                   lock_circle                       key
 
 # Machines
 phone            mobile                device_phone_portrait             iphone
@@ -127,10 +127,17 @@ message          sms                   chat_bubble_text                  text.bu
 mail             mail                  envelope                          envelope
 payment          credit_card           creditcard                        creditcard
 helper           account_tree          arrow_merge                       arrow.triangle.branch
+apps             apps                  square_grid_2x2                   square.grid.2x2
+motion           directions_run        flame                             figure.run
+music            music_note            music_note                        music.note
+clipboard        content_paste         doc_on_clipboard                  doc.on.clipboard
 connection       hub                   circle_grid_hex                   point.3.connected.trianglepath.dotted
 tool             build                 wrench                            wrench.and.screwdriver
 
 # Settings
+emoji            mood                  smiley                            face.smiling
+torch            flashlight_on         bolt                              flashlight.on.fill
+book             menu_book             book                              book
 appearance       palette               paintbrush                        paintbrush
 language         translate             textformat                        character.bubble
 storage          hard_drive            rectangle_stack                   internaldrive

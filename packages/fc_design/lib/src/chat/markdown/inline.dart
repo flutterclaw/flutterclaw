@@ -1,0 +1,229 @@
+import 'package:flutter/widgets.dart';
+import 'package:markdown/markdown.dart' as md;
+
+import '../../foundation/theme.dart';
+import 'heal.dart';
+import 'math.dart';
+import 'parser.dart';
+
+/// A link inside of a paragraph.
+typedef InlineLink = ({Uri address, TextRange range});
+
+/// What [buildInline] made: the text, and where in it things are that the
+/// paragraph draws or handles itself.
+final class InlineContent {
+  const InlineContent({
+    required this.span,
+    required this.links,
+    required this.codes,
+    required this.blocks,
+  });
+
+  final TextSpan span;
+  final List<InlineLink> links;
+
+  /// Ranges that get a rounded background.
+  final List<TextRange> codes;
+
+  /// Pictures and large formulas, which stand below the text.
+  final List<md.Element> blocks;
+}
+
+/// The colors and weights of inline text, resolved once per paragraph.
+@immutable
+final class InlineStyles {
+  const InlineStyles({
+    required this.base,
+    required this.link,
+    required this.code,
+    required this.strong,
+  });
+
+  factory InlineStyles.of(BuildContext context, TextStyle base) {
+    final fc = context.fc;
+    final code = fc.type.code;
+    return InlineStyles(
+      base: base,
+      link: TextStyle(
+        color: AgentTint.of(context).solid,
+        decoration: TextDecoration.underline,
+        decorationColor: AgentTint.of(context).solid.withValues(alpha: 0.35),
+      ),
+      // The monospaced face is wider, so it is set a little smaller than the
+      // text around it.
+      code: TextStyle(
+        fontFamily: code.fontFamily,
+        fontFamilyFallback: code.fontFamilyFallback,
+        fontSize: base.fontSize! * 0.88,
+        letterSpacing: 0,
+      ),
+      strong: fc.isApple ? FontWeight.w600 : FontWeight.w700,
+    );
+  }
+
+  final TextStyle base;
+  final TextStyle link;
+  final TextStyle code;
+  final FontWeight strong;
+}
+
+/// Turns what the parser found into text.
+///
+/// [linkSpan] makes the text of a link that knows what to do on a tap.
+InlineContent buildInline(
+  List<md.Node> nodes,
+  InlineStyles styles, {
+  required InlineSpan Function(
+    int index,
+    Uri address,
+    List<InlineSpan> children,
+  )
+  linkSpan,
+}) {
+  final builder = _InlineBuilder(styles, linkSpan);
+  final children = builder.build(nodes, styles.base);
+  return InlineContent(
+    span: TextSpan(style: styles.base, children: children),
+    links: builder.links,
+    codes: builder.codes,
+    blocks: builder.blocks,
+  );
+}
+
+final class _InlineBuilder {
+  _InlineBuilder(this.styles, this.linkSpan);
+
+  final InlineStyles styles;
+  final InlineSpan Function(int, Uri, List<InlineSpan>) linkSpan;
+  final links = <InlineLink>[];
+  final codes = <TextRange>[];
+  final blocks = <md.Element>[];
+  var _offset = 0;
+
+  List<InlineSpan> build(List<md.Node> nodes, TextStyle style) {
+    final spans = <InlineSpan>[];
+    // HTML tags change the style until they are closed.
+    final open = <({String name, TextStyle before})>[];
+    var current = style;
+    for (var node in nodes) {
+      if (open.lastOrNull?.name case final name?
+          when node is md.Text && (name == 'sup' || name == 'sub')) {
+        node = md.Element.text(name, node.text);
+      }
+      if (node is md.Element && node.tag == MarkdownTag.html) {
+        final name = node.attributes['name']!;
+        if (!node.attributes.containsKey('close')) {
+          open.add((name: name, before: current));
+          current = _styleOf(name, current) ?? current;
+        } else {
+          final index = open.lastIndexWhere((tag) => tag.name == name);
+          if (index >= 0) {
+            current = open[index].before;
+            open.removeRange(index, open.length);
+          }
+        }
+        continue;
+      }
+      final span = _node(node, current);
+      if (span != null) spans.add(span);
+    }
+    return spans;
+  }
+
+  InlineSpan? _node(md.Node node, TextStyle style) {
+    if (node is! md.Element) return _text(node.textContent, style);
+    final children = node.children ?? const <md.Node>[];
+    switch (node.tag) {
+      case 'br':
+        return _text('\n', style);
+      case 'code':
+        final start = _offset;
+        final span = _text(node.textContent, _codeStyle(style));
+        codes.add(TextRange(start: start, end: _offset));
+        return span;
+      case 'a':
+        return _link(node, children, style);
+      case 'img':
+        blocks.add(node);
+        return null;
+      case MarkdownTag.mathBlock:
+        blocks.add(node);
+        return null;
+      case MarkdownTag.math:
+        _offset++;
+        return formulaSpan(node.textContent, style);
+      case 'input':
+        return null;
+      case 'sup' || 'sub':
+        final characters = _raised(node, style);
+        if (characters != null) return characters;
+        final inner = _styleOf(node.tag, style)!;
+        return TextSpan(style: inner, children: build(children, inner));
+      default:
+        final inner = _styleOf(node.tag, style) ?? style;
+        return TextSpan(style: inner, children: build(children, inner));
+    }
+  }
+
+  InlineSpan _link(md.Element node, List<md.Node> children, TextStyle style) {
+    final inner = style.merge(styles.link);
+    final start = _offset;
+    final address = switch (node.attributes['href']) {
+      null || '' || pendingLink => null,
+      final href => Uri.tryParse(href),
+    };
+    final spans = build(children, inner);
+    if (address == null) return TextSpan(style: inner, children: spans);
+    links.add((address: address, range: TextRange(start: start, end: _offset)));
+    return linkSpan(links.length - 1, address, spans);
+  }
+
+  /// Small raised and lowered letters. Many fonts have no such feature, but nearly
+  /// all have the characters.
+  InlineSpan? _raised(md.Element node, TextStyle style) {
+    final small = node.tag == 'sup' ? _superscripts : _subscripts;
+    final text = node.textContent;
+    if (text.split('').every(small.containsKey)) {
+      return _text(text.split('').map((char) => small[char]).join(), style);
+    }
+    return null;
+  }
+
+  static const _superscripts = {
+    '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', //
+    '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+    '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ', 'i': 'ⁱ',
+  };
+  static const _subscripts = {
+    '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', //
+    '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+    '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
+  };
+
+  TextSpan _text(String text, TextStyle style) {
+    _offset += text.length;
+    return TextSpan(text: text, style: style);
+  }
+
+  TextStyle _codeStyle(TextStyle style) => style.merge(
+    // Code inside of a heading grows with it.
+    styles.code.copyWith(
+      fontSize: styles.code.fontSize! * style.fontSize! / styles.base.fontSize!,
+    ),
+  );
+
+  TextStyle? _styleOf(String tag, TextStyle style) => switch (tag) {
+    'strong' || 'b' => style.copyWith(fontWeight: styles.strong),
+    'em' || 'i' => style.copyWith(fontStyle: FontStyle.italic),
+    'del' || 's' => style.copyWith(decoration: TextDecoration.lineThrough),
+    'u' || 'ins' => style.copyWith(decoration: TextDecoration.underline),
+    'sup' => style.copyWith(fontFeatures: const [FontFeature.superscripts()]),
+    'sub' => style.copyWith(fontFeatures: const [FontFeature.subscripts()]),
+    'code' || 'kbd' => _codeStyle(style),
+    'small' => style.copyWith(fontSize: style.fontSize! * 0.88),
+    'mark' => style.copyWith(
+      backgroundColor: styles.link.color?.withValues(alpha: 0.15),
+    ),
+    _ => null,
+  };
+}

@@ -1,0 +1,203 @@
+import 'dart:async';
+import 'dart:ui' show Tristate;
+
+import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+void main() {
+  for (final look in const [glass, cupertino, material]) {
+    group(look.name, () {
+      testWidgets('pulling down refreshes, also for a screen reader', (
+        tester,
+      ) async {
+        var refreshed = 0;
+        final done = Completer<void>();
+        await tester.pumpFcApp(
+          home: NumbersPage(
+            onRefresh: () {
+              refreshed++;
+              return done.future;
+            },
+          ),
+          look: look,
+        );
+        final list = find.byType(CustomScrollView);
+        final gesture = await tester.startGesture(tester.getCenter(list));
+        for (var i = 0; i < 30; i++) {
+          await gesture.moveBy(const Offset(0, 12));
+          await tester.pump(const Duration(milliseconds: 8));
+        }
+        await gesture.up();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(refreshed, 1);
+        done.complete();
+        await tester.pumpAndSettle();
+        expect(tester.binding.hasScheduledFrame, isFalse);
+
+        final node = tester.getSemantics(find.bySemanticsLabel('Row 0').first);
+        SemanticsNode? owner = node;
+        final id = CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: 'Refresh'),
+        );
+        while (owner != null &&
+            !(owner.getSemanticsData().customSemanticsActionIds ?? const [])
+                .contains(id)) {
+          owner = owner.parent;
+        }
+        expect(owner, isNotNull);
+      });
+
+      testWidgets('a bar item with a badge says what it is', (tester) async {
+        var taps = 0;
+        await tester.pumpFcApp(
+          home: NumbersPage(
+            items: [
+              FcBarItem(
+                id: 'work',
+                label: 'Running tasks',
+                icon: FcIcon.routines,
+                badge: 3,
+                onPressed: () => taps++,
+              ),
+              const FcBarItem(id: 'share', label: 'Share', icon: FcIcon.share),
+            ],
+          ),
+          look: look,
+        );
+        if (look == glass) return;
+        // Material announces the tooltip of a symbol as its name.
+        Finder named(String label) => look == material
+            ? find.byTooltip(label)
+            : find.bySemanticsLabel(label);
+        await tester.tap(named('Running tasks'));
+        expect(taps, 1);
+        final work = tester
+            .getSemantics(named('Running tasks'))
+            .getSemanticsData();
+        expect(work.value + work.label, contains('3'));
+        final share = tester.getSemantics(named('Share')).getSemanticsData();
+        expect(share.flagsCollection.isEnabled, Tristate.isFalse);
+        await expectLater(
+          tester,
+          meetsGuideline(
+            look == material
+                ? androidTapTargetGuideline
+                : iOSTapTargetGuideline,
+          ),
+        );
+      });
+
+      testWidgets('nothing overflows with very large text', (tester) async {
+        await tester.pumpFcApp(
+          home: FcPage(
+            title: 'A title that is far too long for the bar',
+            subtitle: 'And more about it that nobody can read at once',
+            titleLeading: const AgentOrb(hue: AgentHue.leaf, size: 32),
+            onTitleTap: () {},
+            items: [
+              FcBarItem(
+                id: 'edit',
+                label: 'Edit',
+                icon: FcIcon.edit,
+                showLabel: true,
+                onPressed: () {},
+              ),
+            ],
+            slivers: const [SliverToBoxAdapter(child: Text('Content'))],
+          ),
+          look: FcLook(
+            look.language,
+            textScale: 3.1,
+            size: const Size(320, 568),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+
+  testWidgets('the button of Android folds when the list moves', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpFcApp(
+      home: NumbersPage(
+        primaryAction: FcBarItem(
+          id: 'new',
+          label: 'New routine',
+          icon: FcIcon.add,
+          onPressed: () => taps++,
+        ),
+      ),
+      look: material,
+    );
+    final button = find.bySemanticsLabel('New routine');
+    final wide = tester.getSize(button).width;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('New routine'), findsNothing);
+    expect(tester.getSize(button).width, lessThan(wide));
+    await tester.tap(button);
+    expect(taps, 1);
+  });
+
+  testWidgets('a button with several choices opens them above itself', (
+    tester,
+  ) async {
+    final chosen = <String>[];
+    await tester.pumpFcApp(
+      home: NumbersPage(
+        primaryAction: FcBarItem(
+          id: 'add',
+          label: 'Add',
+          icon: FcIcon.add,
+          menu: [
+            for (final name in ['Agent', 'Routine'])
+              FcAction(label: name, onSelected: () => chosen.add(name)),
+          ],
+        ),
+      ),
+      look: material,
+    );
+    expect(find.text('Routine'), findsNothing);
+    await tester.tap(find.byTooltip('Add'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Routine'), findsNothing);
+    await tester.tap(find.byTooltip('Add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Routine'));
+    await tester.pumpAndSettle();
+    expect(chosen, ['Routine']);
+    expect(find.text('Agent'), findsNothing);
+  });
+
+  testWidgets('glass is only used where there is some, once', (tester) async {
+    var pieces = 0;
+    Widget page(String title) => NumbersPage(
+      title: title,
+      bottom: const FcGlassSurface(child: SizedBox(height: 56)),
+    );
+    await tester.pumpFcApp(home: page('First'), look: glass);
+    pieces = tester.elementList(find.byType(BackdropFilter)).length;
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    navigator.push(
+      fcPage<void>(child: page('Second')).createRoute(navigator.context),
+    );
+    await tester.pumpAndSettle();
+    // The one of the page below is gone. The back button is new.
+    expect(
+      tester
+          .elementList(find.byType(BackdropFilter, skipOffstage: false))
+          .length,
+      pieces + 1,
+    );
+  });
+}

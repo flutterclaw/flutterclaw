@@ -1,0 +1,95 @@
+import 'package:flutter/widgets.dart';
+
+import '../../controls/tappable.dart';
+import '../../foundation/icons.dart';
+import '../../foundation/metrics.dart';
+import '../../foundation/palette.dart';
+import '../../foundation/theme.dart';
+import '../quiet.dart';
+
+/// What the next message is sent with: "Sonnet · High". Opens the page where that is
+/// chosen.
+@immutable
+final class FcComposerPill {
+  const FcComposerPill({
+    required this.label,
+    required this.onTap,
+    this.hint,
+    this.tone,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+
+  /// What it is about, for screen readers: "Model and effort".
+  final String? hint;
+
+  /// Amber while the agent does not ask before it does something.
+  final FcTone? tone;
+}
+
+class ComposerPill extends StatelessWidget {
+  const ComposerPill(this.pill, {super.key});
+
+  final FcComposerPill pill;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final colors = fc.colors;
+    final tone = pill.tone == null ? null : colors.tone(pill.tone!);
+    final ink = tone?.onContainer ?? colors.textSecondary;
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: pill.onTap != null,
+      label: pill.label,
+      hint: pill.hint,
+      onTap: pill.onTap,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: fc.target),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: TappableSurface(
+            color: tone?.container ?? colors.raised.withValues(alpha: 0),
+            radius: 16,
+            onTap: pill.onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                10,
+                6,
+                FcSpace.x1,
+                6,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      pill.label,
+                      maxLines: MediaQuery.textScalerOf(context).scale(10) > 13
+                          ? 2
+                          : 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: fc.type.callout.copyWith(
+                        color: ink,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  FcIconView(
+                    FcIcon.down,
+                    size: symbolSize(context, 18),
+                    color: ink,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

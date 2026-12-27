@@ -62,4 +62,8 @@ kotlin {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.20.0")
+
+    testImplementation(kotlin("test-junit"))
+    testImplementation("androidx.test:core-ktx:1.7.0")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

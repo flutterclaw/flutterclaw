@@ -1,0 +1,248 @@
+import 'package:clock/clock.dart';
+import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/src/chat/work/seconds.dart';
+import 'package:fc_design/testing.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+void main() {
+  Widget page(Widget child) => SingleChildScrollView(child: child);
+
+  group('a finished reply is announced once', () {
+    testWidgets('on iOS', (tester) async {
+      final said = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler(
+        SystemChannels.accessibility,
+        (message) async {
+          final event = message! as Map;
+          if (event['type'] == 'announce') {
+            said.add((event['data'] as Map)['message'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler(SystemChannels.accessibility, null),
+      );
+      final stream = FcReplyStream();
+      addTearDown(stream.dispose);
+      await tester.pumpChat(
+        MediaQuery(
+          data: const MediaQueryData(supportsAnnounce: true),
+          child: page(FcReply.live(stream: stream, agent: 'Molty')),
+        ),
+        look: const FcLook(DesignLanguage.cupertino),
+      );
+      for (final word in ['One ', 'two ', 'three.']) {
+        stream.add(word);
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      expect(said, isEmpty);
+      stream.finish();
+      await tester.pumpAndSettle();
+      expect(said, hasLength(1));
+      expect(said.single, contains('Molty replied'));
+    });
+
+    testWidgets('on Android', (tester) async {
+      final handle = tester.ensureSemantics();
+      final live = find.semantics.byPredicate(
+        (node) => node.flagsCollection.isLiveRegion,
+      );
+      final stream = FcReplyStream();
+      addTearDown(stream.dispose);
+      await tester.pumpChat(page(FcReply.live(stream: stream, agent: 'Molty')));
+      stream.add('One two');
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(live, findsNothing);
+      stream.finish();
+      await tester.pumpAndSettle();
+      expect(live, findsOne);
+      handle.dispose();
+    });
+  });
+
+  testWidgets('a message that has not arrived offers what can be done', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await tester.pumpChat(
+      page(
+        FcUserBubble(
+          text: 'Hello',
+          state: FcSendState.failed,
+          onRetry: () => calls.add('retry'),
+          onEdit: () => calls.add('edit'),
+          onDiscard: () => calls.add('discard'),
+        ),
+      ),
+    );
+    expect(find.textContaining('Not sent'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(calls, ['retry']);
+  });
+
+  testWidgets('copies a message from its menu', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpChat(page(const FcUserBubble(text: 'Hello')));
+    await tester.longPress(find.text('Hello'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, 'Hello');
+  });
+
+  testWidgets('work opens to its steps, and the steps to their details', (
+    tester,
+  ) async {
+    await tester.pumpChat(
+      page(
+        const FcWork(
+          id: 'w',
+          duration: Duration(seconds: 18),
+          entries: [
+            FcStep(
+              id: '1',
+              label: 'Checked your calendar',
+              target: 'Tomorrow',
+              state: FcStepState.done,
+              result: '3 events',
+              details: [FcDetail.output('Output', 'Dentist')],
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('Checked your calendar'), findsNothing);
+    await tester.tap(find.text('Worked for 18 s · 1 step'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Checked your calendar'), findsOneWidget);
+    expect(find.textContaining('Dentist'), findsNothing);
+    await tester.tap(find.textContaining('Checked your calendar'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Dentist'), findsOneWidget);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('the time ticks once per second, and not while hidden', (
+    tester,
+  ) async {
+    var builds = 0;
+    final start = clock.now();
+    Widget counter({required bool visible}) => TickerMode(
+      enabled: visible,
+      child: SecondsBuilder.since(
+        start,
+        builder: (context, time) {
+          builds++;
+          return Text('${time.inSeconds}');
+        },
+      ),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: counter(visible: true),
+      ),
+    );
+    builds = 0;
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(builds, inInclusiveRange(3, 5));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: counter(visible: false),
+      ),
+    );
+    builds = 0;
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 5));
+    expect(builds, 0);
+  });
+
+  testWidgets('a voice conversation can do everything without sight', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final calls = <String>[];
+    await tester.pumpChat(
+      FcVoiceView(
+        state: FcVoiceState.listening,
+        muted: true,
+        captions: const [FcCaption('Hello', isUser: true)],
+        onMute: (value) => calls.add('mute $value'),
+        onSpeaker: (value) => calls.add('speaker $value'),
+        onCaptions: (value) => calls.add('captions $value'),
+        onKeyboard: () => calls.add('keyboard'),
+        onEnd: () => calls.add('end'),
+      ),
+      look: const FcLook(DesignLanguage.cupertino),
+    );
+    expect(find.semantics.byLabel('Muted'), findsOne);
+    for (final label in ['Unmute', 'Speaker', 'Captions', 'Keyboard', 'End']) {
+      tester.semantics.tap(find.semantics.byLabel(label));
+    }
+    expect(calls, [
+      'mute false',
+      'speaker true',
+      'captions false',
+      'keyboard',
+      'end',
+    ]);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    handle.dispose();
+  });
+
+  testWidgets('pictures open in the viewer and close with Escape', (
+    tester,
+  ) async {
+    final pictures = [
+      const PaintedImage(AgentHue.lagoon).attachment('one'),
+      const PaintedImage(AgentHue.orchid).attachment('two'),
+    ];
+    final shared = <String>[];
+    await tester.pumpChat(
+      Builder(
+        builder: (context) => FcAttachmentGrid(
+          attachments: pictures,
+          onOpen: (one) => showFcPictures(
+            context,
+            pictures: pictures,
+            initial: pictures.indexOf(one),
+            onShare: (one) => shared.add(one.name),
+          ),
+        ),
+      ),
+    );
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(FcAttachmentGrid)) + const Offset(40, 40),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Share'));
+    expect(shared, ['one']);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Share'), findsNothing);
+  });
+}

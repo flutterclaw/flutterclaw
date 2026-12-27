@@ -1,0 +1,186 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+/// Content that fills the whole area, with bars over its edges.
+///
+/// [body] finds the space they cover in `MediaQuery.paddingOf`, already in the
+/// frame in which a bar changes its height.
+class EdgeFrame extends StatelessWidget {
+  /// For a page. [bottom] rides on the keyboard, and [body] ends where the
+  /// keyboard begins, so that a field in it can scroll into view.
+  const EdgeFrame({
+    required this.body,
+    this.top,
+    this.bottom,
+    this.float,
+    super.key,
+  }) : _ridesKeyboard = true;
+
+  /// For the navigation of the app. [bottom] stays at the edge of the window, and
+  /// the keyboard covers it.
+  const EdgeFrame.fixed({required this.body, this.top, this.bottom, super.key})
+    : _ridesKeyboard = false,
+      float = null;
+
+  final bool _ridesKeyboard;
+
+  final Widget body;
+
+  /// Takes its own height, including the space below the status bar.
+  final Widget? top;
+
+  /// Takes its own height. On a page the space of the keyboard, or of what else
+  /// covers the bottom edge, is added below it. In [EdgeFrame.fixed] it contains
+  /// that space itself.
+  final Widget? bottom;
+
+  /// Stands above [bottom] at the end edge.
+  final Widget? float;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return CustomMultiChildLayout(
+      delegate: _Delegate(
+        rides: _ridesKeyboard,
+        keyboard: media.viewInsets.bottom,
+        padding: media.padding,
+        viewBottom: media.viewPadding.bottom,
+        direction: Directionality.of(context),
+      ),
+      children: [
+        LayoutId(
+          id: _Slot.body,
+          child: _Body(media: media, rides: _ridesKeyboard, child: body),
+        ),
+        if (bottom case final bottom?)
+          LayoutId(id: _Slot.bottom, child: bottom),
+        if (float case final float?) LayoutId(id: _Slot.float, child: float),
+        if (top case final top?) LayoutId(id: _Slot.top, child: top),
+      ],
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.media, required this.rides, required this.child});
+
+  final MediaQueryData media;
+  final bool rides;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final insets = constraints as _BodyConstraints;
+      final keyboard = media.viewInsets.bottom;
+      return MediaQuery(
+        data: media.copyWith(
+          padding: media.padding.copyWith(
+            top: insets.top,
+            bottom: rides
+                ? insets.bottom
+                : math.max(0, insets.bottom - keyboard),
+          ),
+          viewPadding: media.viewPadding.copyWith(
+            top: insets.top,
+            bottom: insets.bottom,
+          ),
+          viewInsets: rides ? media.viewInsets.copyWith(bottom: 0) : null,
+        ),
+        child: child,
+      );
+    },
+  );
+}
+
+enum _Slot { body, bottom, float, top }
+
+/// Hands the measured heights of the bars to the body within the same layout.
+class _BodyConstraints extends BoxConstraints {
+  _BodyConstraints(super.size, {required this.top, required this.bottom})
+    : super.tight();
+
+  final double top;
+  final double bottom;
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is _BodyConstraints &&
+      other.top == top &&
+      other.bottom == bottom;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, top, bottom);
+}
+
+class _Delegate extends MultiChildLayoutDelegate {
+  _Delegate({
+    required this.rides,
+    required this.keyboard,
+    required this.padding,
+    required this.viewBottom,
+    required this.direction,
+  });
+
+  final bool rides;
+  final double keyboard;
+  final EdgeInsets padding;
+  final double viewBottom;
+  final TextDirection direction;
+
+  @override
+  void performLayout(Size size) {
+    // What is below the bottom bar: the keyboard, or without it the home
+    // indicator or a tab bar. Flutter shrinks the padding while the keyboard
+    // comes up, so the sum moves without a jump.
+    final below = rides ? keyboard + padding.bottom : 0.0;
+    final loose = BoxConstraints(
+      minWidth: size.width,
+      maxWidth: size.width,
+      maxHeight: math.max(0, size.height - below),
+    );
+
+    var top = padding.top;
+    if (hasChild(_Slot.top)) {
+      top = layoutChild(_Slot.top, loose).height;
+      positionChild(_Slot.top, Offset.zero);
+    }
+    var bar = 0.0;
+    if (hasChild(_Slot.bottom)) {
+      bar = layoutChild(_Slot.bottom, loose).height;
+      positionChild(_Slot.bottom, Offset(0, size.height - below - bar));
+    }
+    if (hasChild(_Slot.float)) {
+      final float = layoutChild(_Slot.float, loose.loosen());
+      positionChild(
+        _Slot.float,
+        Offset(
+          direction == TextDirection.ltr
+              ? size.width - float.width - padding.right
+              : padding.left,
+          size.height - below - bar - float.height,
+        ),
+      );
+    }
+    layoutChild(
+      _Slot.body,
+      _BodyConstraints(
+        Size(size.width, math.max(0, size.height - (rides ? keyboard : 0))),
+        top: top,
+        bottom: rides ? bar + padding.bottom : (bar > 0 ? bar : viewBottom),
+      ),
+    );
+    positionChild(_Slot.body, Offset.zero);
+  }
+
+  @override
+  bool shouldRelayout(_Delegate oldDelegate) =>
+      rides != oldDelegate.rides ||
+      keyboard != oldDelegate.keyboard ||
+      padding != oldDelegate.padding ||
+      viewBottom != oldDelegate.viewBottom ||
+      direction != oldDelegate.direction;
+}

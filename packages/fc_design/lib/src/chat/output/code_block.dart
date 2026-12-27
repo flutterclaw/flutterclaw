@@ -1,0 +1,143 @@
+import 'package:flutter/widgets.dart';
+
+import '../../controls/feedback/surfaces.dart' show InCard;
+import '../../foundation/metrics.dart';
+import '../../foundation/theme.dart';
+import '../strings.dart';
+import 'code_text.dart';
+import 'excerpt.dart';
+import 'languages.dart';
+import 'well_header.dart';
+
+/// Code in a well, with its language and a button that copies it. Wide lines
+/// scroll sideways.
+class FcCodeBlock extends StatelessWidget {
+  const FcCodeBlock({
+    required this.code,
+    this.language = '',
+    this.title,
+    this.preview,
+    this.id,
+    super.key,
+  });
+
+  final String code;
+
+  /// The word after the fence, a file extension, or empty.
+  final String language;
+
+  /// The name of the file, in place of the language.
+  final String? title;
+
+  /// Lines that are shown before "Show all". Null shows them all.
+  final int? preview;
+
+  /// Remembers inside of a transcript whether everything is shown.
+  final Object? id;
+
+  Widget _code(String code) => SideScroll(
+    padding: const EdgeInsets.fromLTRB(FcSpace.x3, 0, FcSpace.x3, FcSpace.x3),
+    child: CodeText(code: code, language: language),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.chatStrings;
+    final label =
+        title ??
+        codeLanguage(language)?.label ??
+        (language.isEmpty ? words.code : language);
+    final lines = preview == null ? 0 : '\n'.allMatches(code).length + 1;
+    return Semantics(
+      container: true,
+      child: CodeWell(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            WellHeader(label: label, copy: () => code),
+            if (preview == null)
+              _code(code)
+            else
+              Excerpt(
+                id: id,
+                lines: lines,
+                preview: preview,
+                title: label,
+                text: () => code,
+                builder: (context, count) => _code(
+                  count == lines
+                      ? code
+                      : code.split('\n').take(count).join('\n'),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The inset ground of code, output and previews.
+class CodeWell extends StatelessWidget {
+  const CodeWell({required this.child, this.color, super.key});
+
+  final Widget child;
+  final Color? color;
+
+  /// Lower than what it stands on, also on a card.
+  static Color groundOf(BuildContext context) {
+    final fc = context.fc;
+    if (!InCard.of(context)) return fc.colors.well;
+    return switch ((fc.isApple, fc.colors.isDark)) {
+      (true, true) => fc.colors.fill,
+      (true, false) => fc.colors.well,
+      (false, _) => fc.colors.page,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: color ?? groundOf(context),
+        shape: fc.shape.rounded(
+          fc.shape.well,
+          side: fc.colors.highContrast
+              ? BorderSide(color: fc.colors.outline)
+              : BorderSide.none,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Scrolls [child] sideways when it is wider than there is room.
+class SideScroll extends StatelessWidget {
+  const SideScroll({
+    required this.child,
+    this.padding = EdgeInsets.zero,
+    super.key,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    // Code begins at the left in every language.
+    textDirection: TextDirection.ltr,
+    child: Align(
+      alignment: Alignment.topLeft,
+      heightFactor: 1,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        primary: false,
+        padding: padding,
+        child: child,
+      ),
+    ),
+  );
+}

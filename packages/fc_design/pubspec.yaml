@@ -10,6 +10,8 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  # The time that tests control. Only for counting seconds in a chat.
+  clock: ^1.1.2
   cupertino_icons: ^2.0.0
   cupertino_ui: ^1.1.8
   flutter:
@@ -17,8 +19,11 @@ dependencies:
   # Only for lib/testing.dart, which the tests of the app use as well.
   flutter_test:
     sdk: flutter
+  markdown: ^7.4.0
   material_ui: ^1.14.0
   meta: ^1.16.0
+  # Formulas in replies. Only chat/markdown/math.dart knows it.
+  val_latex_flutter: ^1.0.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

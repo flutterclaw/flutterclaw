@@ -1,0 +1,381 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+enum RowSlot { leading, title, value, subtitle, trailing }
+
+/// The measures of a row, which differ between the platforms.
+@immutable
+final class RowMetrics {
+  const RowMetrics({
+    required this.start,
+    required this.end,
+    required this.vertical,
+    required this.minHeight,
+    required this.gap,
+    required this.leadingWidth,
+    required this.lineGap,
+    required this.topAlignFrom,
+  });
+
+  static const ios = RowMetrics(
+    start: 16,
+    end: 16,
+    vertical: 9,
+    minHeight: 52,
+    gap: 12,
+    leadingWidth: 30,
+    lineGap: 1,
+    topAlignFrom: double.infinity,
+  );
+
+  static const material = RowMetrics(
+    start: 16,
+    end: 16,
+    vertical: 10,
+    minHeight: 56,
+    gap: 16,
+    leadingWidth: 24,
+    lineGap: 0,
+    topAlignFrom: 72,
+  );
+
+  /// A row of Material with a supporting text.
+  const RowMetrics.twoLines()
+    : this(
+        start: 16,
+        end: 16,
+        vertical: 10,
+        minHeight: 72,
+        gap: 16,
+        leadingWidth: 24,
+        lineGap: 0,
+        topAlignFrom: 72,
+      );
+
+  final double start;
+  final double end;
+
+  /// Above and below the text.
+  final double vertical;
+  final double minHeight;
+  final double gap;
+
+  /// Narrower things at the start are centered in this width, so that the texts
+  /// of a group line up.
+  final double leadingWidth;
+
+  /// Between title and subtitle.
+  final double lineGap;
+
+  /// From this height of the text on, the thing at the start stays at the top.
+  final double topAlignFrom;
+}
+
+/// Lays out a row in one pass.
+///
+/// The value stands at the end of the title's line if both fit there, and below
+/// the title if not, which is what happens with long values, long words and large
+/// text. No combination of rows and columns can decide that without building
+/// twice.
+class RowLayout
+    extends SlottedMultiChildRenderObjectWidget<RowSlot, RenderBox> {
+  const RowLayout({
+    required this.metrics,
+    required this.title,
+    this.leading,
+    this.value,
+    this.subtitle,
+    this.trailing,
+    this.separator = BorderSide.none,
+    super.key,
+  });
+
+  final RowMetrics metrics;
+  final Widget title;
+  final Widget? leading;
+  final Widget? value;
+  final Widget? subtitle;
+  final Widget? trailing;
+
+  /// Drawn at the bottom, from the start of the text.
+  final BorderSide separator;
+
+  @override
+  Iterable<RowSlot> get slots => RowSlot.values;
+
+  @override
+  Widget? childForSlot(RowSlot slot) => switch (slot) {
+    RowSlot.leading => leading,
+    RowSlot.title => title,
+    RowSlot.value => value,
+    RowSlot.subtitle => subtitle,
+    RowSlot.trailing => trailing,
+  };
+
+  @override
+  RenderRowLayout createRenderObject(BuildContext context) => RenderRowLayout(
+    metrics: metrics,
+    separator: separator,
+    textDirection: Directionality.of(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderRowLayout renderObject) =>
+      renderObject
+        ..metrics = metrics
+        ..separator = separator
+        ..textDirection = Directionality.of(context);
+}
+
+typedef _Placed = ({Size size, Map<RowSlot, Offset> at, double textStart});
+
+class RenderRowLayout extends RenderBox
+    with SlottedContainerRenderObjectMixin<RowSlot, RenderBox> {
+  RenderRowLayout({
+    required this._metrics,
+    required this._separator,
+    required this._textDirection,
+  });
+
+  RowMetrics _metrics;
+  set metrics(RowMetrics value) {
+    if (value == _metrics) return;
+    _metrics = value;
+    markNeedsLayout();
+  }
+
+  BorderSide _separator;
+  set separator(BorderSide value) {
+    if (value == _separator) return;
+    _separator = value;
+    markNeedsPaint();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  /// Where the text starts, from the edge at which lines start.
+  var _textStart = 0.0;
+
+  static const double _valueGap = 12;
+
+  _Placed _place(
+    BoxConstraints constraints,
+    ChildLayouter layout,
+    double? Function(RenderBox child, BoxConstraints constraints) baseline,
+  ) {
+    final m = _metrics;
+    final leading = childForSlot(RowSlot.leading);
+    final title = childForSlot(RowSlot.title)!;
+    final value = childForSlot(RowSlot.value);
+    final subtitle = childForSlot(RowSlot.subtitle);
+    final trailing = childForSlot(RowSlot.trailing);
+    final width = constraints.hasBoundedWidth
+        ? constraints.maxWidth
+        : computeMaxIntrinsicWidth(double.infinity);
+
+    var start = m.start;
+    var leadingSize = Size.zero;
+    var leadingAt = start;
+    if (leading != null) {
+      leadingSize = layout(leading, BoxConstraints(maxWidth: width / 2));
+      final slot = math.max(leadingSize.width, m.leadingWidth);
+      leadingAt = start + (slot - leadingSize.width) / 2;
+      start += slot + m.gap;
+    }
+    var end = width - m.end;
+    var trailingSize = Size.zero;
+    if (trailing != null) {
+      trailingSize = layout(trailing, BoxConstraints(maxWidth: width / 2));
+      end -= trailingSize.width;
+    }
+    final trailingAt = end;
+    if (trailingSize.width > 0) end -= _valueGap;
+    final room = math.max<double>(0, end - start);
+
+    // The title and the value.
+    var beside = false;
+    var valueSize = Size.zero;
+    var titleRoom = room;
+    if (value != null) {
+      final wanted = value.getMaxIntrinsicWidth(double.infinity);
+      beside =
+          title.getMaxIntrinsicWidth(double.infinity) + _valueGap + wanted <=
+          room;
+      final limit = BoxConstraints(maxWidth: beside ? wanted + 0.5 : room);
+      valueSize = layout(value, limit);
+      if (beside) titleRoom = room - valueSize.width - _valueGap;
+    }
+    final titleLimit = BoxConstraints(maxWidth: titleRoom);
+    final titleSize = layout(title, titleLimit);
+    var text = titleSize.height;
+    var valueY = 0.0;
+    if (value != null && !beside) {
+      valueY = text;
+      text += valueSize.height;
+    }
+    var subtitleY = 0.0;
+    var subtitleSize = Size.zero;
+    if (subtitle != null) {
+      subtitleY = text + m.lineGap;
+      subtitleSize = layout(subtitle, titleLimit);
+      text = subtitleY + subtitleSize.height;
+    }
+
+    final height = constraints.constrainHeight(
+      [
+        m.minHeight,
+        text + 2 * m.vertical,
+        leadingSize.height + 2 * 8,
+        trailingSize.height,
+      ].reduce(math.max),
+    );
+    final textTop = (height - text) / 2;
+    if (value != null && beside) {
+      if (subtitle == null) {
+        // On the same line as the title, whatever the sizes of the two are.
+        final a = baseline(title, titleLimit);
+        final b = baseline(
+          value,
+          BoxConstraints(maxWidth: valueSize.width + 0.5),
+        );
+        valueY = a == null || b == null ? (text - valueSize.height) / 2 : a - b;
+      } else {
+        valueY = (text - valueSize.height) / 2;
+      }
+    }
+    double middle(Size size) => (height - size.height) / 2;
+    var leadingY = middle(leadingSize);
+    if (leading != null && text > m.topAlignFrom) {
+      // In the middle of the first line, two thirds of the way to its baseline.
+      final line = (baseline(title, titleLimit) ?? 0) * 0.66;
+      leadingY = (textTop + line - leadingSize.height / 2).clamp(8.0, leadingY);
+    }
+
+    Offset at(double x, double y, Size size) => Offset(
+      _textDirection == TextDirection.ltr ? x : width - x - size.width,
+      y,
+    );
+    return (
+      size: Size(width, height),
+      textStart: start,
+      at: {
+        if (leading != null)
+          RowSlot.leading: at(leadingAt, leadingY, leadingSize),
+        RowSlot.title: at(start, textTop, titleSize),
+        if (value != null)
+          RowSlot.value: at(
+            beside ? end - valueSize.width : start,
+            textTop + valueY,
+            valueSize,
+          ),
+        if (subtitle != null)
+          RowSlot.subtitle: at(start, textTop + subtitleY, subtitleSize),
+        if (trailing != null)
+          RowSlot.trailing: at(trailingAt, middle(trailingSize), trailingSize),
+      },
+    );
+  }
+
+  @override
+  void performLayout() {
+    final placed = _place(
+      constraints,
+      ChildLayoutHelper.layoutChild,
+      (child, _) =>
+          child.getDistanceToBaseline(TextBaseline.alphabetic, onlyReal: true),
+    );
+    size = constraints.constrain(placed.size);
+    _textStart = placed.textStart;
+    for (final MapEntry(key: slot, value: offset) in placed.at.entries) {
+      (childForSlot(slot)!.parentData! as BoxParentData).offset = offset;
+    }
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
+    _place(
+      constraints,
+      ChildLayoutHelper.dryLayoutChild,
+      (child, limits) => child.getDryBaseline(limits, TextBaseline.alphabetic),
+    ).size,
+  );
+
+  double _sum(double Function(RenderBox child) of) {
+    final leading = childForSlot(RowSlot.leading);
+    final value = childForSlot(RowSlot.value);
+    final subtitle = childForSlot(RowSlot.subtitle);
+    final trailing = childForSlot(RowSlot.trailing);
+    final line =
+        of(childForSlot(RowSlot.title)!) +
+        (value == null ? 0 : _valueGap + of(value));
+    return _metrics.start +
+        _metrics.end +
+        (leading == null
+            ? 0
+            : math.max(of(leading), _metrics.leadingWidth) + _metrics.gap) +
+        math.max(line, subtitle == null ? 0 : of(subtitle)) +
+        (trailing == null ? 0 : of(trailing) + _valueGap);
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _sum((child) => child.getMinIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _sum((child) => child.getMaxIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+    if (_separator.style == BorderStyle.none || _separator.width == 0) return;
+    final y = size.height - _separator.width;
+    final to = size.width - _metrics.end;
+    context.canvas.drawRect(
+      (_textDirection == TextDirection.ltr
+              ? Rect.fromLTRB(_textStart, y, to, size.height)
+              : Rect.fromLTRB(
+                  _metrics.end,
+                  y,
+                  size.width - _textStart,
+                  size.height,
+                ))
+          .shift(offset),
+      Paint()..color = _separator.color,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children) {
+      final hit = result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, transformed) =>
+            child.hitTest(result, position: transformed),
+      );
+      if (hit) return true;
+    }
+    return false;
+  }
+}

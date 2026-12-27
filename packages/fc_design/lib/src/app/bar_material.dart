@@ -1,0 +1,447 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../controls/feedback/indicators.dart';
+import '../controls/overlays/menu.dart';
+import '../foundation/icons.dart';
+import '../foundation/metrics.dart';
+import '../foundation/theme.dart';
+import 'bar_apple.dart' show TitleTap;
+import 'bar_item.dart';
+import 'page.dart';
+import 'strings.dart';
+
+const double _barHeight = 64;
+
+/// The small app bar of Material 3 Expressive.
+class MaterialBar extends StatelessWidget {
+  const MaterialBar(this.parts, {super.key});
+
+  final PageParts parts;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: parts.scrolledUnder ? _scrolledColor(context, parts) : parts.color,
+    animationDuration: Durations.short4,
+    child: SafeArea(
+      bottom: false,
+      child: SizedBox(
+        height: _barHeight,
+        child: _BarRow(parts, title: _SmallTitle(parts)),
+      ),
+    ),
+  );
+}
+
+/// A page made of groups already has the color that others get when content is
+/// below the bar, so the bar takes the next one.
+Color _scrolledColor(BuildContext context, PageParts parts) {
+  final scheme = Theme.of(context).colorScheme;
+  return parts.page.grouped
+      ? scheme.surfaceContainerHigh
+      : scheme.surfaceContainer;
+}
+
+/// Back or menu, title, actions.
+class _BarRow extends StatelessWidget {
+  const _BarRow(this.parts, {this.title});
+
+  final PageParts parts;
+  final Widget? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final leading = parts.leading;
+    final back = parts.back;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: FcSpace.x1),
+      child: Row(
+        children: [
+          if (leading != null)
+            MaterialBarButton(leading)
+          else if (back != null)
+            IconButton(
+              onPressed: back,
+              tooltip: context.strings.back,
+              icon: const FcIconView(FcIcon.back),
+            ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: leading == null && back == null
+                    ? FcSpace.x3
+                    : FcSpace.x1,
+                end: FcSpace.x2,
+              ),
+              child: title,
+            ),
+          ),
+          for (final item in parts.page.items) MaterialBarButton(item),
+        ],
+      ),
+    );
+  }
+}
+
+class _SmallTitle extends StatelessWidget {
+  const _SmallTitle(this.parts);
+
+  final PageParts parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = parts.page;
+    final type = context.type;
+    final colors = context.colors;
+    final opens = page.onTitleTap != null || page.titleMenu.isNotEmpty;
+    // Two lines have to fit into the fixed height of the bar.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.4,
+      child: TitleTap(
+        page: page,
+        builder: (context, onTap) => Semantics(
+          header: true,
+          button: onTap != null,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: context.fc.shape.rounded(FcSpace.x3),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  if (page.titleLeading case final leading?) ...[
+                    leading,
+                    const SizedBox(width: FcSpace.x3),
+                  ],
+                  Flexible(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          page.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: page.titleLeading == null
+                              ? Theme.of(context).textTheme.titleLarge
+                              : type.headline.copyWith(color: colors.text),
+                        ),
+                        if (page.subtitle case final subtitle?)
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.caption.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (opens)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: FcSpace.x1,
+                      ),
+                      child: FcIconView(
+                        FcIcon.down,
+                        size: 20,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The large flexible app bar: the title is big and moves into the bar when the
+/// content scrolls.
+class FlexibleBar extends StatelessWidget {
+  const FlexibleBar(this.parts, {required this.top, super.key});
+
+  final PageParts parts;
+
+  /// Height of the status bar, which it covers.
+  final double top;
+
+  /// Height of the bar that stays, below the status bar.
+  static const double collapsed = _barHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = parts.page;
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6);
+    final base = page.subtitle == null ? 120.0 : 144.0;
+    // The heights of Material assume text of normal size.
+    final grow = (base - _barHeight) * (scaler.scale(16) / 16 - 1);
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: _FlexibleDelegate(
+        parts: parts,
+        top: top,
+        height: base + math.max(0, grow),
+        large: _LargeTitle(parts, scaler: scaler),
+        row: _BarRow(parts),
+        small: _SmallTitle(parts),
+        scrolled: _scrolledColor(context, parts),
+        theme: theme,
+        margin: parts.marginOf(context),
+      ),
+    );
+  }
+}
+
+class _LargeTitle extends StatelessWidget {
+  const _LargeTitle(this.parts, {required this.scaler});
+
+  final PageParts parts;
+  final TextScaler scaler;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = parts.page;
+    final fc = context.fc;
+    final subtitle = page.subtitle;
+    final opens = page.onTitleTap != null || page.titleMenu.isNotEmpty;
+    Widget arrow(double size) =>
+        FcIconView(FcIcon.down, size: size, color: fc.colors.textSecondary);
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: scaler),
+      child: TitleTap(
+        page: page,
+        builder: (context, onTap) => Semantics(
+          header: true,
+          button: onTap != null,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: fc.shape.rounded(FcSpace.x3),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (page.titleLeading case final leading?) ...[
+                  leading,
+                  const SizedBox(width: FcSpace.x3),
+                ],
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              page.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: fc.type.largeTitle.copyWith(
+                                color: fc.colors.text,
+                              ),
+                            ),
+                          ),
+                          if (opens && subtitle == null) arrow(28),
+                        ],
+                      ),
+                      if (subtitle != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: fc.type.callout.copyWith(
+                                  color: fc.colors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            if (opens) arrow(18),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FlexibleDelegate extends SliverPersistentHeaderDelegate {
+  _FlexibleDelegate({
+    required this.parts,
+    required this.top,
+    required this.height,
+    required this.large,
+    required this.row,
+    required this.small,
+    required this.scrolled,
+    required this.theme,
+    required this.margin,
+  });
+
+  final PageParts parts;
+  final double top;
+  final double height;
+  final Widget large;
+  final Widget row;
+  final Widget small;
+  final Color scrolled;
+  final ThemeData theme;
+  final double margin;
+
+  /// The small title only shows at the very end.
+  static const _late = Cubic(0.8, 0, 0.8, 0.15);
+
+  @override
+  double get maxExtent => top + height;
+
+  @override
+  double get minExtent => top + _barHeight;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    final done = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    return Material(
+      color: done >= 1 || overlaps ? scrolled : parts.color,
+      animationDuration: Durations.short4,
+      child: Padding(
+        padding: EdgeInsets.only(top: top),
+        child: ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (done < 1)
+                Positioned(
+                  left: margin,
+                  right: margin,
+                  bottom: FcSpace.x3 - FcSpace.x2 * done,
+                  child: ExcludeSemantics(
+                    excluding: done >= 0.5,
+                    child: Opacity(opacity: 1 - done, child: large),
+                  ),
+                ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: _barHeight,
+                child: _FlexibleRow(
+                  parts: parts,
+                  opacity: _late.transform(done),
+                  title: small,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_FlexibleDelegate oldDelegate) =>
+      parts != oldDelegate.parts ||
+      top != oldDelegate.top ||
+      height != oldDelegate.height ||
+      scrolled != oldDelegate.scrolled ||
+      theme != oldDelegate.theme ||
+      margin != oldDelegate.margin;
+}
+
+class _FlexibleRow extends StatelessWidget {
+  const _FlexibleRow({
+    required this.parts,
+    required this.opacity,
+    required this.title,
+  });
+
+  final PageParts parts;
+  final double opacity;
+  final Widget title;
+
+  @override
+  Widget build(BuildContext context) => _BarRow(
+    parts,
+    title: opacity <= 0
+        ? null
+        : IgnorePointer(
+            ignoring: opacity < 0.5,
+            child: ExcludeSemantics(
+              excluding: opacity < 0.5,
+              child: Opacity(opacity: opacity, child: title),
+            ),
+          ),
+  );
+}
+
+/// An icon button of an app bar, or a word.
+class MaterialBarButton extends StatelessWidget {
+  const MaterialBarButton(this.item, {super.key});
+
+  final FcBarItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(VoidCallback? onTap, [VoidCallback? onLongPress]) {
+      if (item.showLabel) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: FcSpace.x1),
+          child: item.prominent
+              ? FilledButton(onPressed: onTap, child: Text(item.label))
+              : TextButton(onPressed: onTap, child: Text(item.label)),
+        );
+      }
+      final icon = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          FcIconView(item.icon, fill: item.selected ? 1 : 0),
+          if (item.badge > 0)
+            PositionedDirectional(
+              start: 13,
+              top: -6,
+              child: MediaQuery.withNoTextScaling(
+                child: FcBadge(count: item.badge),
+              ),
+            ),
+        ],
+      );
+      return item.prominent
+          ? IconButton.filled(
+              onPressed: onTap,
+              onLongPress: onLongPress,
+              tooltip: item.label,
+              icon: icon,
+            )
+          : IconButton(
+              onPressed: onTap,
+              onLongPress: onLongPress,
+              tooltip: item.label,
+              isSelected: item.selected ? true : null,
+              icon: icon,
+            );
+    }
+
+    return item.menu.isEmpty
+        ? button(item.onPressed)
+        : FcMenu(
+            actions: item.menu,
+            builder: (context, open) => button(
+              item.onPressed ?? open,
+              item.onPressed == null ? null : open,
+            ),
+          );
+  }
+}

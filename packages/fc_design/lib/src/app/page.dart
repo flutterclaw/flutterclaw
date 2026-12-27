@@ -1,0 +1,535 @@
+import 'dart:math' as math;
+
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+
+import '../controls/action.dart';
+import '../foundation/icons.dart';
+import '../foundation/metrics.dart';
+import '../foundation/motion.dart';
+import '../foundation/theme.dart';
+import 'bar_apple.dart';
+import 'bar_item.dart';
+import 'bar_material.dart';
+import 'edge_frame.dart';
+import 'fab.dart';
+import 'layout.dart';
+import 'native/bar_payload.dart';
+import 'native/chrome_spec.dart';
+import 'native/native_chrome.dart';
+import 'native/title_art.dart';
+import 'page_scroll.dart';
+import 'shell_scope.dart';
+import 'strings.dart';
+
+/// The search field of a page.
+@immutable
+final class FcPageSearch {
+  const FcPageSearch({
+    required this.controller,
+    required this.hint,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+}
+
+/// One screen: bars, title, scrolling content, and something docked at the
+/// bottom.
+class FcPage extends StatefulWidget {
+  const FcPage({
+    required this.title,
+    this.subtitle,
+    this.titleLeading,
+    this.onTitleTap,
+    this.titleMenu = const [],
+    this.largeTitle = false,
+    this.grouped = false,
+    this.items = const [],
+    this.leading,
+    this.slivers,
+    this.child,
+    this.bottom,
+    this.onRefresh,
+    this.controller,
+    this.primaryAction,
+    this.search,
+    this.maxWidth,
+    this.coversTabs,
+    super.key,
+  }) : assert(
+         (slivers == null) != (child == null),
+         'A page has either slivers or a child',
+       ),
+       assert(
+         child == null || !largeTitle && search == null,
+         'A large title and a search field scroll with slivers',
+       );
+
+  final String title;
+  final String? subtitle;
+
+  /// A small widget before the title, such as an orb. The system's bars show a
+  /// picture of it.
+  final Widget? titleLeading;
+  final VoidCallback? onTitleTap;
+
+  /// Opened by a tap on the title, which then shows an arrow.
+  final List<FcAction> titleMenu;
+
+  /// Shows the title large at the top of the content; it moves into the bar when
+  /// the content scrolls. For the first page of a destination.
+  final bool largeTitle;
+
+  /// For pages made of groups of rows.
+  final bool grouped;
+
+  /// At the end of the bar, the most important last.
+  final List<FcBarItem> items;
+
+  /// Replaces the back button: Cancel, or the profile on a first page.
+  final FcBarItem? leading;
+
+  /// Content that scrolls below the bars.
+  final List<Widget>? slivers;
+
+  /// Content that takes care of scrolling and insets itself. The space covered
+  /// by bars is in `MediaQuery.paddingOf`.
+  final Widget? child;
+
+  /// A composer or a bar with actions. Rides above the keyboard; the page adds
+  /// the space below it, for the home indicator, the tab bar or the keyboard.
+  final Widget? bottom;
+  final Future<void> Function()? onRefresh;
+
+  /// Of the scroll view made from [slivers].
+  final ScrollController? controller;
+
+  /// The one main action: a floating button on Android, a filled button in the
+  /// bar on iOS.
+  final FcBarItem? primaryAction;
+  final FcPageSearch? search;
+
+  /// Of the content made from [slivers]. Defaults to a comfortable width for
+  /// [grouped] pages and to all there is for others.
+  final double? maxWidth;
+
+  /// Hides the tab bar while the page is open, like a chat does. Pages in the
+  /// detail of `FcPanes` do it by themselves.
+  final bool? coversTabs;
+
+  @override
+  State<FcPage> createState() => _FcPageState();
+}
+
+class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
+  final _titleKey = GlobalKey();
+  ScrollController? _ownScroll;
+
+  /// How much content is above the visible part.
+  double _above = 0;
+
+  /// Content is below the top bar.
+  bool _under = false;
+
+  /// The large title has left the content.
+  bool _titleGone = false;
+
+  /// The page is on the screen and nothing lies over it.
+  bool _active = false;
+  ShellController? _shell;
+  NativeChrome? _chrome;
+  ChromePageClaim? _claim;
+  String? _art;
+
+  /// What the bars of the system covered while the page was in front, and the
+  /// size of the window then. Below another page it keeps that room, or it would
+  /// jump while the other one moves over it and away again.
+  ({EdgeInsets insets, Size window})? _held;
+
+  /// In front again, but the bars are still those of the other page.
+  bool _returning = false;
+
+  ScrollController get _scroll =>
+      widget.controller ?? (_ownScroll ??= ScrollController());
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shell = ShellScope.maybeOf(context)?.controller;
+    if (shell != _shell) {
+      _shell?.reselected.removeListener(_onReselected);
+      _shell?.cover.remove(this);
+      _shell = shell?..reselected.addListener(_onReselected);
+    }
+    final chrome = context.fc.language == DesignLanguage.glass
+        ? NativeChromeScope.maybeOf(context)
+        : null;
+    if (chrome != _chrome) {
+      _claim?.release();
+      _chrome?.settled.removeListener(_onSettled);
+      _chrome = chrome?..settled.addListener(_onSettled);
+      _held = null;
+      _art = null;
+      _claim = chrome?.claimPage()
+        ?..onItem = _onNativeItem
+        ..onBack = _onBack
+        ..onTitle = _onNativeTitle;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _shell?.reselected.removeListener(_onReselected);
+    _shell?.cover.remove(this);
+    _claim?.release();
+    _chrome?.settled.removeListener(_onSettled);
+    _ownScroll?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void handleStatusBarTap() {
+    super.handleStatusBarTap();
+    if (_active) _scrollToTop();
+  }
+
+  void _onSettled() {
+    if (_returning) setState(() => _returning = false);
+  }
+
+  /// The insets of the window, or on a page that is not in front the ones it had.
+  MediaQueryData _hold(MediaQueryData media, {required bool wasActive}) {
+    if (_active && !wasActive) _returning = _held != null;
+    final held = _held;
+    if ((!_active || _returning) && held?.window == media.size) {
+      final insets = held!.insets;
+      return media.copyWith(
+        viewPadding: insets,
+        padding: insets.copyWith(
+          bottom: math.max(0, insets.bottom - media.viewInsets.bottom),
+        ),
+      );
+    }
+    if (_active) _held = (insets: media.viewPadding, window: media.size);
+    return media;
+  }
+
+  void _onReselected() {
+    // Next to a list, its detail stays where it is.
+    final pane = context.getInheritedWidgetOfExactType<FcPaneScope>();
+    if (_active && (pane == null || pane.index == 0)) _scrollToTop();
+  }
+
+  void _scrollToTop() {
+    if (!_scroll.hasClients) return;
+    for (final position in _scroll.positions.toList()) {
+      if (position.pixels <= position.minScrollExtent) continue;
+      final duration = context.fc.motion.duration(FcMove.large);
+      if (duration == Duration.zero) {
+        position.jumpTo(position.minScrollExtent);
+      } else {
+        position.animateTo(
+          position.minScrollExtent,
+          duration: duration,
+          curve: Curves.fastLinearToSlowEaseIn,
+        );
+      }
+    }
+  }
+
+  bool _onMetrics(ScrollMetrics metrics, int depth) {
+    if (depth != 0 || metrics.axis != Axis.vertical) return false;
+    // In a list that grows upward, what is after the visible part is on top.
+    _above = metrics.axisDirection == AxisDirection.up
+        ? metrics.extentAfter
+        : metrics.extentBefore;
+    // A list also reports while it is laid out, when nothing can be measured.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _updateBar());
+    } else {
+      _updateBar();
+    }
+    return false;
+  }
+
+  void _updateBar() {
+    if (!mounted) return;
+    final title = _titleKey.currentContext?.findRenderObject();
+    final titleHeight = title is RenderBox && title.hasSize
+        ? title.size.height
+        : 0.0;
+    final under = _above > 0.5;
+    final gone = _above > titleHeight - FcSpace.x2;
+    if (under == _under && gone == _titleGone) return;
+    setState(() {
+      _under = under;
+      _titleGone = gone;
+    });
+  }
+
+  void _onNativeItem(String id, List<int> path) {
+    final items = [_leading, widget.primaryAction, ...widget.items];
+    for (final item in items) {
+      if (item != null && item.id == id) return runBarItem(item, path);
+    }
+  }
+
+  void _onNativeTitle(List<int> path) =>
+      path.isEmpty ? widget.onTitleTap?.call() : widget.titleMenu.runAt(path);
+
+  /// Leaves the page: the route it is in, or the page around its pane.
+  void _onBack() => _back?.call();
+
+  VoidCallback? get _back {
+    final pane = context.getInheritedWidgetOfExactType<FcPaneScope>();
+    // The inspector stands beside a page and is none itself.
+    if (pane?.index == 2) return null;
+    if (ModalRoute.of(context)?.canPop ?? false) {
+      return () => Navigator.maybePop(context);
+    }
+    return pane?.onBack;
+  }
+
+  /// The button at the start of the bar that is not the back arrow.
+  FcBarItem? get _leading {
+    if (widget.leading case final leading?) return leading;
+    final route = ModalRoute.of(context);
+    if (route is! PageRoute<Object?> || !route.fullscreenDialog) return null;
+    return FcBarItem(
+      id: 'close',
+      label: context.strings.close,
+      icon: FcIcon.close,
+      onPressed: () => Navigator.maybePop(context),
+    );
+  }
+
+  void _updateClaim(FcPaneScope? pane) {
+    final claim = _claim;
+    if (claim == null) return;
+    if (!_active) return claim.update(null, pane: pane?.index ?? 0);
+    final leading = _leading;
+    claim.update(
+      pane: pane?.index ?? 0,
+      ChromeColumn(
+        page: claim.id,
+        start: pane?.start,
+        width: pane?.width,
+        title: widget.title,
+        subtitle: widget.subtitle,
+        titleVisible: !widget.largeTitle || _titleGone,
+        art: widget.titleLeading == null ? null : _art,
+        artMoves:
+            !context.fc.motion.reduced && TitleArt.moves(widget.titleLeading),
+        titleTappable: widget.onTitleTap != null,
+        titleMenu: widget.titleMenu.toChrome(),
+        back: leading == null && _back != null ? context.strings.back : null,
+        leading: leading?.toChrome(),
+        items: [
+          for (final item in widget.items) item.toChrome(),
+          ?widget.primaryAction?.toChrome(prominent: true),
+        ],
+        scrolledUnder: _under,
+      ),
+    );
+  }
+
+  /// Announces to the shell whether the tab bar has to go, and returns whether
+  /// this page covers it.
+  bool _updateCover(FcPaneScope? pane, FcLayout layout) {
+    final cover = _shell?.cover;
+    if (cover == null || !layout.navigation.atBottom) {
+      cover?.remove(this);
+      return false;
+    }
+    final covers = widget.coversTabs ?? pane?.covers ?? false;
+    if (covers && Visibility.of(context)) {
+      cover.add(
+        this,
+        ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation,
+      );
+    } else {
+      cover.remove(this);
+    }
+    return covers;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final layout = FcLayout.of(context);
+    final pane = FcPaneScope.maybeOf(context);
+    final wasActive = _active;
+    _active = FcActiveScope.of(context);
+    // A page can be popped from above it: then it has a way back to show.
+    ModalRoute.canPopOf(context);
+    _updateClaim(pane);
+    final covers = _updateCover(pane, layout);
+
+    final color = widget.grouped ? fc.colors.groupedPage : fc.colors.page;
+    final parts = PageParts(
+      page: widget,
+      leading: _leading,
+      back: _back,
+      scrolledUnder: _under,
+      titleGone: !widget.largeTitle || _titleGone,
+      titleKey: _titleKey,
+      color: color,
+    );
+    final material = fc.language == DesignLanguage.material;
+    final native = _claim != null;
+
+    var content = widget.child ?? PageScroll(parts, controller: _scroll);
+    content = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (note) => _onMetrics(note.metrics, note.depth),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (note) => _onMetrics(note.metrics, note.depth),
+        child: content,
+      ),
+    );
+    if (widget.bottom != null) {
+      content = _Shade(color: color, child: content);
+    }
+    Widget result = PrimaryScrollController(
+      controller: _scroll,
+      child: EdgeFrame(
+        top: switch (fc.language) {
+          DesignLanguage.material when !widget.largeTitle => MaterialBar(parts),
+          DesignLanguage.material => null,
+          _ when native => null,
+          _ => AppleBar(parts),
+        },
+        bottom: switch (widget.bottom) {
+          final bottom? => SafeArea(top: false, bottom: false, child: bottom),
+          null => null,
+        },
+        float: switch (widget.primaryAction) {
+          final action? when material => PageFab(action, extended: !_under),
+          _ => null,
+        },
+        body: ColoredBox(color: color, child: content),
+      ),
+    );
+    if (_chrome case final chrome? when widget.titleLeading != null) {
+      result = Stack(
+        fit: StackFit.expand,
+        children: [
+          // Painted where the page then covers it, because only what is painted
+          // can become a picture.
+          Align(
+            child: TitleArt(
+              chrome: chrome,
+              onPicture: (key) {
+                if (key != _art) setState(() => _art = key);
+              },
+              child: widget.titleLeading!,
+            ),
+          ),
+          result,
+        ],
+      );
+    }
+    if (native) {
+      return MediaQuery(
+        data: _hold(MediaQuery.of(context), wasActive: wasActive),
+        child: result,
+      );
+    }
+    if (covers) {
+      if (ShellScope.maybeOf(context) case final shell?) {
+        return MediaQuery(data: shell.outer, child: result);
+      }
+    }
+    return result;
+  }
+}
+
+/// What the bars of both platforms are built from.
+@immutable
+final class PageParts {
+  const PageParts({
+    required this.page,
+    required this.leading,
+    required this.back,
+    required this.scrolledUnder,
+    required this.titleGone,
+    required this.titleKey,
+    required this.color,
+  });
+
+  final FcPage page;
+  final FcBarItem? leading;
+
+  /// Null when there is nothing to go back to.
+  final VoidCallback? back;
+  final bool scrolledUnder;
+
+  /// Whether the bar shows the title.
+  final bool titleGone;
+
+  /// Of the large title in the content.
+  final GlobalKey titleKey;
+
+  /// Of the page.
+  final Color color;
+
+  /// Space between the edge and the large title, the same as that of the rows
+  /// below it.
+  double marginOf(BuildContext context) =>
+      page.grouped ? FcWidth.of(context).margin : FcSpace.x4;
+}
+
+/// Lets content fade out below what is docked at the bottom.
+class _Shade extends StatelessWidget {
+  const _Shade({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Glass needs something to show, an opaque surface does not.
+    final clear = context.fc.language == DesignLanguage.glass;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: IgnorePointer(
+            child: SizedBox(
+              height: MediaQuery.paddingOf(context).bottom + FcSpace.x3,
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      color.withValues(alpha: 0),
+                      color.withValues(alpha: clear ? 0.8 : 0.9),
+                      color.withValues(alpha: clear ? 0.92 : 1),
+                    ],
+                    stops: clear ? const [0, 0.45, 1] : const [0, 0.35, 0.6],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

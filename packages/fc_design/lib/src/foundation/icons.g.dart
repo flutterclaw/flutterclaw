@@ -571,6 +571,26 @@ abstract final class _Symbols {
     fontPackage: 'fc_design',
     matchTextDirection: true,
   );
+  static const apps = IconData(
+    0xe5c3,
+    fontFamily: 'FcSymbols',
+    fontPackage: 'fc_design',
+  );
+  static const motion = IconData(
+    0xe566,
+    fontFamily: 'FcSymbols',
+    fontPackage: 'fc_design',
+  );
+  static const music = IconData(
+    0xe3a1,
+    fontFamily: 'FcSymbols',
+    fontPackage: 'fc_design',
+  );
+  static const clipboard = IconData(
+    0xe14f,
+    fontFamily: 'FcSymbols',
+    fontPackage: 'fc_design',
+  );
   static const connection = IconData(
     0xe9f4,
     fontFamily: 'FcSymbols',
@@ -578,6 +598,21 @@ abstract final class _Symbols {
   );
   static const tool = IconData(
     0xe869,
+    fontFamily: 'FcSymbols',
+    fontPackage: 'fc_design',
+  );
+  static const emoji = IconData(
+    0xe24e,
+    fontFamily: 'FcSymbols',
+    fontPackage: 'fc_design',
+  );
+  static const torch = IconData(
+    0xf00b,
+    fontFamily: 'FcSymbols',
+    fontPackage: 'fc_design',
+  );
+  static const book = IconData(
+    0xea19,
     fontFamily: 'FcSymbols',
     fontPackage: 'fc_design',
   );
@@ -798,7 +833,7 @@ enum FcIcon {
   privacy(_Symbols.privacy, CupertinoIcons.shield, 'shield'),
   lock(_Symbols.lock, CupertinoIcons.lock, 'lock'),
   unlock(_Symbols.unlock, CupertinoIcons.lock_open, 'lock.open'),
-  key(_Symbols.key, CupertinoIcons.lock_rotation, 'key'),
+  key(_Symbols.key, CupertinoIcons.lock_circle, 'key'),
   phone(_Symbols.phone, CupertinoIcons.device_phone_portrait, 'iphone'),
   computer(_Symbols.computer, CupertinoIcons.device_laptop, 'laptopcomputer'),
   server(_Symbols.server, CupertinoIcons.square_stack_3d_up, 'server.rack'),
@@ -845,12 +880,23 @@ enum FcIcon {
   mail(_Symbols.mail, CupertinoIcons.envelope, 'envelope'),
   payment(_Symbols.payment, CupertinoIcons.creditcard, 'creditcard'),
   helper(_Symbols.helper, CupertinoIcons.arrow_merge, 'arrow.triangle.branch'),
+  apps(_Symbols.apps, CupertinoIcons.square_grid_2x2, 'square.grid.2x2'),
+  motion(_Symbols.motion, CupertinoIcons.flame, 'figure.run'),
+  music(_Symbols.music, CupertinoIcons.music_note, 'music.note'),
+  clipboard(
+    _Symbols.clipboard,
+    CupertinoIcons.doc_on_clipboard,
+    'doc.on.clipboard',
+  ),
   connection(
     _Symbols.connection,
     CupertinoIcons.circle_grid_hex,
     'point.3.connected.trianglepath.dotted',
   ),
   tool(_Symbols.tool, CupertinoIcons.wrench, 'wrench.and.screwdriver'),
+  emoji(_Symbols.emoji, CupertinoIcons.smiley, 'face.smiling'),
+  torch(_Symbols.torch, CupertinoIcons.bolt, 'flashlight.on.fill'),
+  book(_Symbols.book, CupertinoIcons.book, 'book'),
   appearance(_Symbols.appearance, CupertinoIcons.paintbrush, 'paintbrush'),
   language(_Symbols.language, CupertinoIcons.textformat, 'character.bubble'),
   storage(_Symbols.storage, CupertinoIcons.rectangle_stack, 'internaldrive'),

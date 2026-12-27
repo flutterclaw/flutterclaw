@@ -1,0 +1,347 @@
+import 'dart:ui' show SemanticsValidationResult;
+
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoTextField, OverlayVisibilityMode;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../foundation/icons.dart';
+import '../../foundation/metrics.dart';
+import '../../foundation/motion.dart';
+import '../../foundation/palette.dart';
+import '../../foundation/theme.dart';
+import '../lists/row_surface.dart';
+import '../lists/rows.dart';
+import 'field_core.dart';
+import 'support_text.dart';
+import 'text_field.dart';
+
+/// The bare field of iOS with the settings all of ours share.
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.parts,
+    required this.hint,
+    required this.secret,
+    required this.lines,
+    required this.maxLines,
+    required this.keyboardType,
+    required this.textInputAction,
+    required this.autofillHints,
+    required this.autocorrect,
+    required this.onChanged,
+    required this.onSubmitted,
+    required this.autofocus,
+    required this.enabled,
+    required this.textCapitalization,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final FieldParts parts;
+  final String? hint;
+  final bool secret;
+  final int lines;
+  final int? maxLines;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final bool autocorrect;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
+  final bool enabled;
+  final TextCapitalization textCapitalization;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    return CupertinoTextField(
+      controller: parts.controller,
+      focusNode: parts.focusNode,
+      decoration: null,
+      padding: padding,
+      placeholder: hint,
+      placeholderStyle: fc.type.body.copyWith(color: fc.colors.textTertiary),
+      style: DefaultTextStyle.of(context).style.merge(
+        fc.type.body.copyWith(
+          color: enabled ? fc.colors.text : fc.colors.textTertiary,
+        ),
+      ),
+      cursorColor: fc.colors.accent,
+      obscureText: parts.obscured,
+      minLines: secret ? 1 : lines,
+      maxLines: secret ? 1 : (maxLines ?? lines),
+      keyboardType: keyboardType,
+      keyboardAppearance: fc.colors.brightness,
+      textInputAction: textInputAction,
+      textCapitalization: textCapitalization,
+      autofillHints: enabled ? autofillHints : null,
+      autocorrect: autocorrect && !secret,
+      enableSuggestions: !secret,
+      enableIMEPersonalizedLearning: !secret,
+      smartDashesType: autocorrect && !secret ? null : SmartDashesType.disabled,
+      smartQuotesType: autocorrect && !secret ? null : SmartQuotesType.disabled,
+      inputFormatters: parts.formatters,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      autofocus: autofocus,
+      enabled: enabled,
+      clearButtonMode: OverlayVisibilityMode.never,
+    );
+  }
+}
+
+/// A name above a filled field.
+class AppleTextField extends StatelessWidget {
+  const AppleTextField(this.field, this.parts, {super.key});
+
+  final FcTextField field;
+  final FieldParts parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final invalid = field.error != null;
+    final danger = fc.colors.tone(FcTone.danger);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (field.label case final label?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(FcSpace.x4, 0, FcSpace.x4, 6),
+            // The field itself says its name to screen readers.
+            child: ExcludeSemantics(
+              child: Text(
+                label,
+                style: fc.type.callout.copyWith(
+                  color: fc.colors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        Semantics(
+          label: field.label,
+          validationResult: invalid
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
+          child: AnimatedContainer(
+            duration: fc.motion.duration(FcMove.fade),
+            // The border is always there, or the text would move when it comes.
+            decoration: ShapeDecoration(
+              color: fc.colors.fill,
+              shape: fc.shape.rounded(
+                fc.shape.field,
+                side: BorderSide(
+                  color: invalid
+                      ? danger.ink
+                      : fc.colors.highContrast
+                      ? fc.colors.outline
+                      : fc.colors.line.withValues(alpha: 0),
+                  width: 1.5,
+                ),
+              ),
+            ),
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                if (field.icon case final icon?)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: FcSpace.x4,
+                    ),
+                    child: FcIconView(
+                      icon,
+                      size: 20,
+                      color: fc.colors.textSecondary,
+                    ),
+                  ),
+                Expanded(
+                  child: _Field(
+                    parts: parts,
+                    hint: field.hint,
+                    secret: field.secret,
+                    lines: field.lines,
+                    maxLines: field.maxLines,
+                    keyboardType: field.keyboardType,
+                    textInputAction: field.textInputAction,
+                    autofillHints: field.autofillHints,
+                    autocorrect: field.autocorrect,
+                    onChanged: field.onChanged,
+                    onSubmitted: field.onSubmitted,
+                    autofocus: field.autofocus,
+                    enabled: field.enabled,
+                    textCapitalization: field.textCapitalization,
+                    // The whole height takes the tap.
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      field.icon == null ? FcSpace.x4 : FcSpace.x3,
+                      13,
+                      parts.tools.isEmpty ? FcSpace.x4 : FcSpace.x1,
+                      13,
+                    ),
+                  ),
+                ),
+                if (parts.tools.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: FcSpace.x1),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: parts.tools,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        SupportText(
+          help: field.help,
+          error: field.error,
+          padding: const EdgeInsets.fromLTRB(FcSpace.x4, 6, FcSpace.x4, 0),
+        ),
+      ],
+    );
+  }
+}
+
+/// A capsule with a magnifying glass.
+class AppleSearchField extends StatelessWidget {
+  const AppleSearchField(this.field, this.parts, {super.key});
+
+  final FcSearchField field;
+  final FieldParts parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: fc.colors.fill,
+        shape: const StadiumBorder(),
+      ),
+      child: Row(
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: FcSpace.x3),
+            child: FcIconView(
+              FcIcon.search,
+              size: 18,
+              color: fc.colors.textSecondary,
+            ),
+          ),
+          Expanded(
+            child: _Field(
+              parts: parts,
+              hint: field.hint,
+              secret: false,
+              lines: 1,
+              maxLines: 1,
+              keyboardType: null,
+              textInputAction: TextInputAction.search,
+              autofillHints: null,
+              autocorrect: false,
+              onChanged: field.onChanged,
+              onSubmitted: field.onSubmitted,
+              autofocus: field.autofocus,
+              enabled: true,
+              textCapitalization: TextCapitalization.none,
+              padding: const EdgeInsetsDirectional.fromSTEB(6, 11, 6, 11),
+            ),
+          ),
+          ...parts.tools,
+        ],
+      ),
+    );
+  }
+}
+
+/// A row of a form: the name in front, the text after it. Below each other with
+/// large text or a long name.
+class AppleFieldRow extends StatelessWidget {
+  const AppleFieldRow(this.row, this.parts, {super.key});
+
+  final FcFieldRow row;
+  final FieldParts parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final stacked = scale > 1.35 || row.label.length > 16 || row.lines > 1;
+    final label = ExcludeSemantics(
+      child: Text(
+        row.label,
+        style: (stacked ? fc.type.callout : fc.type.body).copyWith(
+          color: stacked ? fc.colors.textSecondary : fc.colors.text,
+        ),
+      ),
+    );
+    final field = _Field(
+      parts: parts,
+      hint: row.hint,
+      secret: row.secret,
+      lines: row.lines,
+      maxLines: row.maxLines,
+      keyboardType: row.keyboardType,
+      textInputAction: row.textInputAction,
+      autofillHints: row.autofillHints,
+      autocorrect: row.autocorrect,
+      onChanged: row.onChanged,
+      onSubmitted: row.onSubmitted,
+      autofocus: row.autofocus,
+      enabled: row.enabled,
+      textCapitalization: row.textCapitalization,
+      padding: stacked
+          ? const EdgeInsets.only(top: 2, bottom: 10)
+          : const EdgeInsets.symmetric(vertical: 15),
+    );
+    return FcRowSurface(
+      padding: EdgeInsetsDirectional.only(
+        start: FcSpace.x4,
+        end: parts.tools.isEmpty ? FcSpace.x4 : FcSpace.x1,
+      ),
+      child: Semantics(
+        label: row.label,
+        validationResult: row.error == null
+            ? SemanticsValidationResult.none
+            : SemanticsValidationResult.invalid,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              spacing: FcSpace.x3,
+              children: [
+                if (!stacked)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: 92 * scale),
+                    child: label,
+                  ),
+                Expanded(
+                  child: stacked
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 9),
+                              child: label,
+                            ),
+                            field,
+                          ],
+                        )
+                      : field,
+                ),
+                if (parts.tools.isNotEmpty)
+                  Row(mainAxisSize: MainAxisSize.min, children: parts.tools),
+              ],
+            ),
+            SupportText(
+              help: null,
+              error: row.error,
+              padding: const EdgeInsets.only(bottom: FcSpace.x3),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

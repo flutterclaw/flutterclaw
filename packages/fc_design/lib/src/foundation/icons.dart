@@ -36,12 +36,20 @@ class FcIconView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final apple = context.fc.isApple;
-    return Icon(
-      icon.data(apple: apple),
+    final data = icon.data(apple: apple);
+    final view = Icon(
+      data,
       size: size,
       color: color,
       fill: apple ? null : fill,
       semanticLabel: label,
     );
+    // The font of Material knows which symbols point along the text; that of
+    // Cupertino has the same symbols without this knowledge.
+    final mirrored =
+        !data.matchTextDirection &&
+        icon.data(apple: false).matchTextDirection &&
+        Directionality.of(context) == TextDirection.rtl;
+    return mirrored ? Transform.flip(flipX: true, child: view) : view;
   }
 }

@@ -1,0 +1,185 @@
+import 'package:fc_design/testing.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+void main() {
+  void clipboard(WidgetTester tester, String text) {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => switch (call.method) {
+        'Clipboard.getData' => {'text': text},
+        'Clipboard.hasStrings' => {'value': true},
+        _ => null,
+      },
+    );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+  }
+
+  EditableText editable(WidgetTester tester) =>
+      tester.widget(find.byType(EditableText));
+
+  onBoth('a secret is hidden, not learned, and shown on demand', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(
+      const FcTextField(label: 'Key', secret: true),
+      look: look,
+    );
+    await tester.enterText(find.byType(EditableText), 'sk-123');
+    await tester.pumpAndSettle();
+    var field = editable(tester);
+    expect(field.obscureText, isTrue);
+    expect(field.autocorrect, isFalse);
+    expect(field.enableSuggestions, isFalse);
+    expect(field.enableIMEPersonalizedLearning, isFalse);
+
+    await tester.tap(find.byType(FcIconButton));
+    await tester.pumpAndSettle();
+    field = editable(tester);
+    expect(field.obscureText, isFalse);
+    expect(field.controller.text, 'sk-123');
+    // Still a secret for the keyboard.
+    expect(field.enableSuggestions, isFalse);
+  });
+
+  onBoth('paste is offered while it is empty and trims a key', (
+    tester,
+    look,
+  ) async {
+    clipboard(tester, '  sk-456\n');
+    final changes = <String>[];
+    await tester.pumpFc(
+      FcTextField(secret: true, pasteButton: true, onChanged: changes.add),
+      look: look,
+    );
+    await tester.tap(find.text('Paste'));
+    await tester.pumpAndSettle();
+    expect(editable(tester).controller.text, 'sk-456');
+    expect(changes, ['sk-456']);
+    expect(editable(tester).focusNode.hasFocus, isTrue);
+    expect(find.text('Paste'), findsNothing);
+  });
+
+  onBoth('an error takes the place of the help and does not move the text', (
+    tester,
+    look,
+  ) async {
+    final error = ValueNotifier<String?>(null);
+    addTearDown(error.dispose);
+    await tester.pumpFc(
+      ValueListenableBuilder(
+        valueListenable: error,
+        builder: (context, value, _) => FcTextField(
+          label: 'Address',
+          help: 'Something like studio.local',
+          error: value,
+        ),
+      ),
+      look: look,
+    );
+    await tester.enterText(find.byType(EditableText), 'studio');
+    await tester.pumpAndSettle();
+    final before = tester.getRect(find.byType(EditableText));
+    final state = tester.state(find.byType(EditableText));
+    error.value = 'Nobody answers there.';
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(EditableText)), before);
+    expect(tester.state(find.byType(EditableText)), same(state));
+    expect(find.text('Something like studio.local'), findsNothing);
+    expect(find.textContaining('Nobody answers there.'), findsOne);
+    if (look.language == DesignLanguage.material) {
+      final node = find.semantics
+          .byLabel(RegExp('Nobody answers there.'))
+          .evaluate()
+          .first;
+      expect(node, isSemantics(isLiveRegion: true));
+    }
+  });
+
+  onBoth('it grows with its lines up to a limit', (tester, look) async {
+    await tester.pumpFc(
+      const Align(
+        alignment: Alignment.topCenter,
+        child: FcTextField(label: 'Personality', maxLines: 4),
+      ),
+      look: look,
+    );
+    double height() => tester.getSize(find.byType(EditableText)).height;
+    final one = height();
+    await tester.enterText(find.byType(EditableText), 'a\nb');
+    await tester.pumpAndSettle();
+    final two = height();
+    expect(two, greaterThan(one * 1.8));
+    await tester.enterText(find.byType(EditableText), 'a\nb\nc\nd\ne\nf\ng');
+    await tester.pumpAndSettle();
+    expect(height(), closeTo(one * 4, one * 0.5));
+  });
+
+  onBoth('return submits, and autofill hints reach the system', (
+    tester,
+    look,
+  ) async {
+    final submitted = <String>[];
+    await tester.pumpFc(
+      FcTextField(
+        autofillHints: const [AutofillHints.url],
+        textInputAction: TextInputAction.go,
+        onSubmitted: submitted.add,
+      ),
+      look: look,
+    );
+    await tester.enterText(find.byType(EditableText), 'studio.local');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pumpAndSettle();
+    expect(submitted, ['studio.local']);
+    final autofill = tester.testTextInput.setClientArgs!['autofill'] as Map;
+    expect(autofill['hints'], [AutofillHints.url]);
+  });
+
+  onBoth('a search can be emptied and keeps the focus', (tester, look) async {
+    final changes = <String>[];
+    await tester.pumpFc(
+      FcSearchField(hint: 'Search skills', onChanged: changes.add),
+      look: look,
+    );
+    await tester.enterText(find.byType(EditableText), 'mail');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FcIconButton));
+    await tester.pumpAndSettle();
+    expect(changes, ['mail', '']);
+    expect(editable(tester).focusNode.hasFocus, isTrue);
+    expect(find.byType(FcIconButton), findsNothing);
+  });
+
+  onBoth('a controller can come and go without losing the text', (
+    tester,
+    look,
+  ) async {
+    final own = TextEditingController(text: 'Molty');
+    addTearDown(own.dispose);
+    final controller = ValueNotifier<TextEditingController?>(own);
+    addTearDown(controller.dispose);
+    await tester.pumpFc(
+      ValueListenableBuilder(
+        valueListenable: controller,
+        builder: (context, value, _) => FcTextField(controller: value),
+      ),
+      look: look,
+    );
+    controller.value = null;
+    await tester.pumpAndSettle();
+    expect(editable(tester).controller.text, 'Molty');
+    await tester.enterText(find.byType(EditableText), 'Vera');
+    expect(own.text, 'Molty');
+    controller.value = own;
+    await tester.pumpAndSettle();
+    expect(editable(tester).controller, same(own));
+  });
+}

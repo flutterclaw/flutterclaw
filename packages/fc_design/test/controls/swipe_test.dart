@@ -1,0 +1,190 @@
+import 'dart:async';
+
+import 'package:fc_design/testing.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+void main() {
+  late List<String> done;
+  setUp(() => done = []);
+
+  Widget list({bool canDelete = true, VoidCallback? onTap}) => withKeyboard(
+    ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        for (final name in ['First', 'Second'])
+          FcSwipe(
+            leading: [
+              FcAction(label: 'Pin', onSelected: () => done.add('pin $name')),
+            ],
+            trailing: [
+              FcAction(
+                label: 'Delete',
+                destructive: true,
+                onSelected: canDelete ? () => done.add('delete $name') : null,
+              ),
+              FcAction(
+                label: 'Archive',
+                onSelected: () => done.add('archive $name'),
+              ),
+            ],
+            child: FcPlainRow(title: name, onTap: onTap ?? () {}),
+          ),
+        const SizedBox(height: 2000),
+      ],
+    ),
+  );
+
+  double left(WidgetTester tester, [String name = 'First']) =>
+      tester.getTopLeft(find.text(name)).dx;
+
+  onBoth('a short swipe leaves the buttons standing', (tester, look) async {
+    var taps = 0;
+    await tester.pumpFc(list(onTap: () => taps++), look: look);
+    final rest = left(tester);
+    await tester.drag(find.text('First'), const Offset(-130, 0));
+    await tester.pumpAndSettle();
+    expect(left(tester), lessThan(rest - 140));
+    expect(done, isEmpty);
+
+    // A tap next to it only closes it.
+    await tester.tap(find.text('Second'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(left(tester), closeTo(rest, 0.5));
+    expect(taps, 0);
+
+    await tester.drag(find.text('First'), const Offset(-130, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+    expect(done, ['archive First']);
+    expect(left(tester), closeTo(rest, 0.5));
+  });
+
+  onBoth('the row stays under the finger', (tester, look) async {
+    await tester.pumpFc(list(), look: look);
+    final rest = left(tester);
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('First')),
+    );
+    await finger.moveBy(const Offset(-30, 0));
+    await tester.pump();
+    final started = left(tester);
+    for (var i = 0; i < 5; i++) {
+      await finger.moveBy(const Offset(-10, 0));
+      await tester.pump();
+    }
+    expect(left(tester), closeTo(started - 50, 0.01));
+    // Taken back: nothing happens.
+    await finger.moveBy(const Offset(80, 0));
+    await tester.pump(const Duration(milliseconds: 100));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(left(tester), closeTo(rest, 0.5));
+    expect(done, isEmpty);
+  });
+
+  onBoth('a full swipe runs the first action, once and with a tap', (
+    tester,
+    look,
+  ) async {
+    final felt = feltHaptics(tester);
+    await tester.pumpFc(list(), look: look);
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('First')) + const Offset(150, 0),
+    );
+    for (var i = 0; i < 30; i++) {
+      await finger.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+    expect(felt, ['mediumImpact']);
+    expect(done, isEmpty);
+    // Back across the threshold and out again.
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(const Offset(10, 0));
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+    expect(felt.length, 2);
+    for (var i = 0; i < 12; i++) {
+      await finger.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(done, ['delete First']);
+  });
+
+  onBoth('an action that is not available cannot be reached by a full swipe', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(list(canDelete: false), look: look);
+    await tester.timedDrag(
+      find.text('First'),
+      const Offset(-380, 0),
+      const Duration(milliseconds: 300),
+    );
+    await tester.pumpAndSettle();
+    expect(done, isEmpty);
+  });
+
+  testWidgets('from right to left the sides are mirrored', (tester) async {
+    await tester.pumpFc(
+      list(),
+      look: const FcLook(
+        DesignLanguage.cupertino,
+        direction: TextDirection.rtl,
+        reduceMotion: false,
+      ),
+    );
+    await tester.drag(find.text('First'), const Offset(130, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Archive'), findsOne);
+  });
+
+  onBoth('a scroll closes an open row', (tester, look) async {
+    await tester.pumpFc(list(), look: look);
+    final rest = left(tester);
+    await tester.drag(find.text('First'), const Offset(-130, 0));
+    await tester.pumpAndSettle();
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    unawaited(
+      position.animateTo(
+        20,
+        duration: const Duration(milliseconds: 1),
+        curve: Curves.linear,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(left(tester), closeTo(rest, 0.5));
+  });
+
+  onBoth('screen readers and long presses reach the same actions', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(list(), look: look);
+    final node = tester.getSemantics(find.text('First'));
+    final actions = [
+      for (final id in node.getSemanticsData().customSemanticsActionIds!)
+        CustomSemanticsAction.getAction(id)!.label,
+    ];
+    expect(actions, containsAll(['Pin', 'Delete', 'Archive']));
+    tester.semantics.customAction(
+      find.semantics.byPredicate((candidate) => candidate.id == node.id),
+      const CustomSemanticsAction(label: 'Archive'),
+    );
+    expect(done, ['archive First']);
+
+    await tester.longPress(find.text('Second'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pin'));
+    await tester.pumpAndSettle();
+    expect(done, ['archive First', 'pin Second']);
+  });
+}
