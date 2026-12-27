@@ -41,8 +41,7 @@ void main() {
 
   SqliteOutbox open() => outbox = SqliteOutbox(
     ClientDb.open(p.join(directory.path, 'client.db')),
-    files: KeptFiles(kept.path),
-    passing: [passing.path],
+    files: KeptFiles(kept.path, passing: [passing.path]),
     clock: clock,
     onBorn: (temporary, real) => born.add((temporary, real)),
     backoff: RetryBackoff(
@@ -356,6 +355,74 @@ void main() {
       full.resend(sent.id);
       expect(full.of(ref('c')).value.single.state, isA<WaitingForMachine>());
       full.close();
+    });
+  });
+
+  group('a question of the machine', () {
+    NotSent refusal() => states(ref('c')).first as NotSent;
+    Future<void> asked() =>
+        until(() => outbox.of(ref('c')).value.firstOrNull?.state is NotSent);
+
+    test('is still there after a restart, and nothing answers it', () async {
+      server.question = 'This costs about 3 dollars. Go on?';
+      outbox
+        ..attach('m', server.connect())
+        ..add(ref('c'), say('dear'), mode: SendMode.now);
+      await asked();
+      server.cut();
+      outbox.close();
+
+      open().attach('m', server.connect());
+      await settle();
+      expect(refusal().trouble.question, 'This costs about 3 dollars. Go on?');
+      expect(server.received['c'], isNull);
+
+      outbox.resend(outbox.of(ref('c')).value.single.id);
+      await until(() => outbox.of(ref('c')).value.isEmpty);
+      expect(server.texts('c'), ['dear']);
+    });
+
+    test('is not answered by sending something else', () async {
+      server.question = 'Go on?';
+      outbox
+        ..attach('m', server.connect())
+        ..add(ref('c'), say('first'), mode: SendMode.now)
+        ..add(ref('c'), say('second'), mode: SendMode.now);
+      await asked();
+      await outbox.takeBack(outbox.of(ref('c')).value.first.id);
+      await asked();
+      expect(outbox.of(ref('c')).value.single.message.text, 'second');
+      expect(refusal().trouble.question, 'Go on?');
+      expect(server.received['c'], isNull);
+    });
+
+    test('that changed in the meantime is asked', () async {
+      server.question = 'It costs 3 dollars. Go on?';
+      outbox
+        ..attach('m', server.connect())
+        ..add(ref('c'), say('dear'), mode: SendMode.now);
+      await asked();
+      server.question = 'It costs 30 dollars. Go on?';
+      outbox.resend(outbox.of(ref('c')).value.single.id);
+      await asked();
+      expect(refusal().trouble.question, 'It costs 30 dollars. Go on?');
+      expect(server.received['c'], isNull);
+    });
+
+    test('that was answered is not asked again after a restart', () async {
+      server.question = 'Go on?';
+      outbox
+        ..attach('m', server.connect())
+        ..add(ref('c'), say('dear'), mode: SendMode.now);
+      await asked();
+      outbox
+        ..detach('m')
+        ..resend(outbox.of(ref('c')).value.single.id)
+        ..close();
+      server.cut();
+      open().attach('m', server.connect());
+      await until(() => outbox.of(ref('c')).value.isEmpty);
+      expect(server.texts('c'), ['dear']);
     });
   });
 

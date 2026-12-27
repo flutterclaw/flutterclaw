@@ -1,3 +1,4 @@
+import 'package:fc_client/fc_client.dart' show AgentSummary, Fleet, MachineKind;
 import 'package:fc_design/fc_design.dart';
 
 import '../../../local/this_phone.dart';
@@ -79,4 +80,27 @@ Future<AgentProfile> saveFirstAgent(
   return agents.save(
     blank.copyWith(name: name, emoji: firstEmoji, hue: hue.index),
   );
+}
+
+AgentSummary? usualOf(List<AgentSummary> agents) =>
+    agents.where((agent) => agent.isDefault).firstOrNull ?? agents.firstOrNull;
+
+/// The agent of this phone as the lists of the app know it: [saved], which they
+/// may not show yet, or the usual one.
+AgentSummary? agentOnPhone(Fleet fleet, [AgentProfile? saved]) {
+  final machine = fleet.machines.value
+      .where((machine) => machine.kind == MachineKind.phone)
+      .firstOrNull;
+  if (machine == null) return null;
+  final agents = machine.agents.all.value;
+  return agents.where((agent) => agent.id == saved?.id).firstOrNull ??
+      usualOf(agents) ??
+      (saved == null
+          ? null
+          : AgentSummary(
+              machineId: machine.id,
+              id: saved.id,
+              name: saved.name,
+              emoji: saved.emoji,
+            ));
 }

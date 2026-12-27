@@ -60,6 +60,7 @@ final class OutboxStore {
           files: _filesOf(row['id'] as String),
           mayHaveLeft: row['may_have_left'] == 1,
           trouble: _decodeTrouble(row['trouble'] as String?),
+          agreedTo: row['agreed_to'] as String?,
         ),
       ),
   ];
@@ -156,12 +157,13 @@ final class OutboxStore {
   /// Everything about [parcel] that changes, but its copies.
   void saveState(Parcel parcel) => _db.durable(() {
     _db.run(
-      'UPDATE outbox SET wanted_at = ?, may_have_left = ?, trouble = ? '
-      'WHERE id = ?',
+      'UPDATE outbox SET wanted_at = ?, may_have_left = ?, trouble = ?, '
+      'agreed_to = ? WHERE id = ?',
       [
         parcel.wantedAt.microsecondsSinceEpoch,
         parcel.mayHaveLeft ? 1 : 0,
         _encode(_encodeTrouble(parcel.trouble)),
+        parcel.agreedTo,
         parcel.id,
       ],
     );
@@ -220,6 +222,11 @@ final class OutboxStore {
           'detail': trouble.detail,
           'suggestion': trouble.suggestion,
           'request_id': trouble.requestId,
+          'question': trouble.question,
+          'missing': trouble.missing,
+          'reason': trouble.reason,
+          if (trouble.reasonDetails.isNotEmpty)
+            'reason_details': trouble.reasonDetails,
         });
 
   static Trouble? _decodeTrouble(String? text) {
@@ -230,6 +237,10 @@ final class OutboxStore {
       detail: json.str('detail'),
       suggestion: json.str('suggestion'),
       requestId: json.str('request_id'),
+      question: json.str('question'),
+      missing: json.str('missing'),
+      reason: json.str('reason'),
+      reasonDetails: json.strings('reason_details'),
     );
   }
 }

@@ -83,6 +83,7 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `delegation.max_concurrent_children` | `2` | Helpers an agent starts for parts of a task. Further ones wait for their turn. 1 to 8. |
 | `web.search_backend` | `auto` | auto, searxng, brave, tavily or duckduckgo. auto takes the first of them that is set up. Brave and Tavily need a key. |
 | `web.searxng_url` |  | Your own search server, if you have one. |
+| `web.local_hosts` | empty | Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. The browser of the agents opens pages there and downloads files from there. All others in your network stay closed to it. |
 | `stt.enabled` | `true` | When this is off, agents are told that there is a voice note they cannot hear. |
 | `stt.provider` | `auto` | Id of an AI provider, such as openai, groq, mistral, gemini or openrouter. local uses only the recognition of the phone. auto takes the first connected account that can, and the phone after that. |
 | `stt.language` | empty | Two letters, such as de. Empty finds out by itself. |

@@ -90,9 +90,12 @@ if $build_android; then
 fi
 
 if $build_ios; then
-  # For Swift packages. ios/Podfile says the same to CocoaPods, and why.
+  # The package of geolocator reads this and leaves out the call that asks for the location
+  # "always". Apple finds that call in the code and wants to know why, although this app only asks
+  # while it is used.
   BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release
   for ipa in build/ios/ipa/*.ipa; do
+    scripts/ci/check-ios-app.sh "$ipa"
     cp "$ipa" "$out/flutterclaw-$name-$number.ipa"
   done
 fi

@@ -72,7 +72,9 @@ otherwise.
 - **Ours.** `waiting_reason`, `waiting_kind`, `unread_count`, `changed_by` and `changed_at` of
   a job, and `unread` of a run without a chat. `inbox.read` takes the id of such a run
   too. Of a Hermes server the app takes what is unread, and what a run brought, from
-  `inbox.list`: the preview of a session is only what the agent was told.
+  `inbox.list`: the preview of a session is only what the agent was told. In the rows of
+  sessions `last_turn_failed_at` is ours. A Hermes server does not list which chats
+  failed; the app knows it of those it followed at that moment.
 - **Deleting** cannot be taken back in either protocol. The app hides a routine first and
   deletes it when the notice with "Undo" is gone.
 

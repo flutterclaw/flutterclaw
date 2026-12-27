@@ -103,6 +103,7 @@ ChatSummary summaryOf(
     isPinned: row.isPinned,
     isArchived: row.isArchived,
     isUnread: row.isUnread,
+    failedAt: row.failedAt,
   );
 }
 

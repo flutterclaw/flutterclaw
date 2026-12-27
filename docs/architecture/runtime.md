@@ -229,7 +229,9 @@ or that it can run next to other calls. The platform is told when a turn that us
 its tools has ended, so that it can close what it opened.
 
 Commands of the `terminal` tool start in the workspace of the agent, which they
-see at `/workspace`; nothing else of the app is visible to them.
+see at `/workspace`; nothing else of the app is shown to them. That holds for
+ordinary programs and is no wall against hostile ones, which run as the app itself:
+see *The sandbox* in [security.md](security.md).
 
 What other surfaces may do is in [security.md](security.md).
 
@@ -385,6 +387,7 @@ on iOS, and it offers to run the job on a connected machine instead.
 | `delegation.max_concurrent_children` | 2 | |
 | `web.search_backend` | `auto` | |
 | `web.searxng_url` | none | Address of a SearXNG server |
+| `web.local_hosts` | `[]` | Hosts of the home network, with or without a port, that the browser and downloads of the agents may reach. All other private addresses are refused |
 | `stt.enabled` | true | Whether recordings become text |
 | `stt.provider` | `auto` | Id of a provider, or `local` for the phone alone |
 | `stt.language` | empty | ISO 639-1; empty finds out |

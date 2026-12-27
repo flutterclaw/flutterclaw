@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent} está tomando una foto",
+  "cameraFilming": "{agent} está grabando video sin sonido",
+  "cameraFilmingSound": "{agent} está grabando video y sonido",
+  "cameraOpening": "Abriendo la cámara…",
+  "cameraCountdown": "Empieza en {seconds} s",
+  "cameraRecording": "Grabando, quedan {seconds} s",
+  "cameraSaving": "Guardando…",
+  "cameraStop": "Detener",
+  "cameraScanTitle": "Apunta la cámara a un código",
+  "cameraClose": "Cerrar",
+  "cameraNotAvailable": "No se puede usar la cámara. Comprueba en la configuración del teléfono que FlutterClaw tenga permiso para usarla."
+}

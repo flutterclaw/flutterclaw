@@ -164,6 +164,9 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: macos-26
     timeout-minutes: 75
+    env:
+      # As in scripts/build-release.sh, which says why.
+      BYPASS_PERMISSION_LOCATION_ALWAYS: 1
     steps:
       - uses: actions/checkout@v7
       - run: |
@@ -172,6 +175,7 @@ jobs:
           ls -d /Applications/Xcode*.app
       - uses: ./.github/actions/setup-flutter
       - run: flutter build ios --simulator --debug --no-codesign --no-pub
+      - run: scripts/ci/check-ios-app.sh build/ios/iphonesimulator/Runner.app
       - name: Pick an iPhone with the newest iOS
         run: |
           xcrun simctl list devices available iPhone --json | python3 -c '
@@ -200,8 +204,6 @@ jobs:
         if: always()
         with:
           name: ios-generated-files
-          path: |
-            ios/Podfile.lock
-            ios/Runner.xcodeproj/project.pbxproj
+          path: ios/Runner.xcodeproj/project.pbxproj
           if-no-files-found: ignore
           retention-days: 7

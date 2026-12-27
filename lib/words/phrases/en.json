@@ -642,6 +642,8 @@
   "auto, searxng, brave, tavily or duckduckgo. auto takes the first of them that is set up. Brave and Tavily need a key.": "",
   "Address of SearXNG": "Title in the advanced settings",
   "Your own search server, if you have one.": "",
+  "Devices at home that agents may open": "",
+  "Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. The browser of the agents opens pages there and downloads files from there. All others in your network stay closed to it.": "",
   "Voice notes": "Title in the advanced settings",
   "How recordings become text for models that cannot hear.": "",
   "Write down voice notes": "Title in the advanced settings",

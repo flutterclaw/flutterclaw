@@ -64,6 +64,14 @@ export function clientHome(name, { url, token } = {}) {
   });
 }
 
+/** Forgets the homes of earlier runs whose name begins with `name`. */
+export function forgetClients(name) {
+  const homes = `${work}/clients`;
+  for (const home of fs.existsSync(homes) ? fs.readdirSync(homes) : []) {
+    if (home.startsWith(name)) fs.rmSync(`${homes}/${home}`, { recursive: true, force: true });
+  }
+}
+
 export async function freePort() {
   const server = net.createServer().listen(0, '127.0.0.1');
   await new Promise((done) => server.once('listening', done));

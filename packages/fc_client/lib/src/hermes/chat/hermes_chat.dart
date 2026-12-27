@@ -500,12 +500,14 @@ final class HermesChat implements SyncedChat {
   /// The machine gave the message [id] to the turn with the number [generation],
   /// and stores it as [storedAs], if it says so.
   void noteSteering(String id, {int? generation, String? storedAs}) {
+    final isBehind = !(_sync?.isFollowing ?? false);
     book.markSteering(
       id,
       generation: generation,
       storedAs: storedAs,
-      isBehind: !(_sync?.isFollowing ?? false),
+      isBehind: isBehind,
     );
+    if (isBehind) _sync?.postpone(() => book.countCalls(id));
     show();
     // Nobody else tells of it until the agent has read it.
     _remember();

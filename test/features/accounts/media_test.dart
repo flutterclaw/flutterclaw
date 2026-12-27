@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/speech.dart';
 
 import 'accounts_world.dart';
 
@@ -31,6 +32,10 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// The page also asks for the models of every account.
+Iterable<String> _choices(TestApp app) =>
+    app.thisPhone.calls.where((call) => call.contains(' by '));
+
 Finder _says(String text) => find.textContaining(text, findRichText: true);
 
 void main() {
@@ -45,8 +50,8 @@ void main() {
     expect(find.text(words.accountsMediaPhone), findsNothing);
     expect(find.text(words.accountsVoiceWho), findsNothing);
     await _tap(tester, words.accountsVoiceNever);
-    expect(app.thisPhone.calls, ['transcribe by off']);
-    expect(find.text(words.accountsVoiceNever), findsOneWidget);
+    expect(_choices(app), ['transcribe by off']);
+    expect(_says(words.accountsVoiceNever), findsOneWidget);
     expect(_says(words.accountsVoiceTo('OpenAI')), findsNothing);
   });
 
@@ -56,14 +61,23 @@ void main() {
       sound: const MediaSetup(providers: ['openai'], hasPhone: true),
     );
     await _tap(tester, words.accountsVoiceNotes);
-    await _tap(tester, words.accountsMediaPhone);
-    expect(app.thisPhone.calls, ['transcribe by local']);
     expect(find.text(words.accountsMediaPhoneText), findsOneWidget);
+    // Without the permission nothing would be written down.
+    app.speech.obstacle = SpeechObstacle.notAllowed;
+    await _tap(tester, words.accountsMediaPhone);
+    expect(_choices(app), isEmpty);
+    expect(find.text(words.chatNoMic), findsOneWidget);
+    app.speech.obstacle = null;
+    await _tap(tester, words.accountsVoiceNotes);
+    await _tap(tester, words.accountsMediaPhone);
+    expect(app.speech.isListening, isFalse);
+    expect(_choices(app), ['transcribe by local']);
+    expect(_says(words.accountsMediaPhone), findsOneWidget);
   });
 
   testWidgets('without an account that can, one is added', (tester) async {
     final app = await _open(tester);
-    expect(find.text(words.accountsMediaNeeds), findsNWidgets(2));
+    expect(_says(words.accountsMediaNeeds), findsNWidgets(2));
     await _tap(tester, words.accountsPictures);
     expect(find.text(words.accountsPicturesWho), findsOneWidget);
     await tester.tap(
@@ -74,7 +88,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(app.navigator.place.covers.last, const AddAccountCover());
-    expect(app.thisPhone.calls, isEmpty);
+    expect(_choices(app), isEmpty);
   });
 
   testWidgets('a chosen company that is gone is noticed', (tester) async {
@@ -89,7 +103,7 @@ void main() {
         providers: ['openai'],
       ),
     );
-    expect(_says(words.accountsMediaGone('groq')), findsOneWidget);
+    expect(_says(words.accountsMediaGone('Groq')), findsOneWidget);
     expect(_says(words.accountsMediaGone('OpenAI')), findsNothing);
   });
 
@@ -107,6 +121,6 @@ void main() {
       app.thisPhone.mediaWork.of(_pictures).value.chosen,
       MediaChoice.automatic,
     );
-    expect(find.text(words.accountsPicturesNever), findsNothing);
+    expect(_says(words.accountsPicturesNever), findsNothing);
   });
 }

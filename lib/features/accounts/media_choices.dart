@@ -7,6 +7,7 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/mark.dart';
 import '../../app/services/app_services.dart';
+import '../../app/services/speech.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -53,10 +54,39 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
       case _Picked(choice: null):
         navigator.cover(const AddAccountCover());
       case _Picked(:final choice?):
+        if (choice == MediaChoice.thisPhone && !await _mayListen()) return;
+        if (!mounted) return;
         await act(
           () =>
               ref.read(thisPhoneProvider).mediaWork.choose(widget.task, choice),
         );
+    }
+  }
+
+  /// Nobody asks for the permission when a voice note arrives, and without it
+  /// nothing would be written down. So the phone listens for a moment now.
+  Future<bool> _mayListen() async {
+    try {
+      final listening = await ref.read(speechProvider).listen();
+      await listening.cancel();
+      return true;
+    } on SpeechUnavailable catch (error) {
+      // It is allowed already when something else has the microphone.
+      if (error.obstacle == SpeechObstacle.busy) return true;
+      if (!mounted) return false;
+      final words = context.words;
+      final outside = ref.read(outsideProvider);
+      final isForbidden = error.obstacle == SpeechObstacle.notAllowed;
+      showFcNotice(
+        context,
+        isForbidden ? words.chatNoMic : words.accountsMediaPhoneCannot,
+        icon: FcIcon.micOff,
+        action: isForbidden ? words.chatOpenSettings : null,
+        onAction: isForbidden
+            ? () => unawaited(outside.openSystemSettings())
+            : null,
+      );
+      return false;
     }
   }
 
@@ -74,12 +104,15 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
           (view) => view.id == chosen.id && view.isCustom && view.isConfigured,
         );
     final isVoice = widget.task == MediaTask.transcribe;
+    final choice = words.mediaChoice(
+      widget.task,
+      chosen,
+      companyName(context, ref, chosen.id),
+    );
     final (about, isMissing) = switch (chosen) {
-      MediaChoice.never => (null, false),
+      MediaChoice.never => (choice, false),
       MediaChoice.thisPhone => (
-        setup.hasPhone
-            ? words.accountsMediaPhoneText
-            : words.accountsMediaNeeds,
+        setup.hasPhone ? choice : words.accountsMediaNeeds,
         !setup.hasPhone,
       ),
       MediaChoice.automatic when first != null => (
@@ -93,7 +126,7 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
         false,
       ),
       MediaChoice.automatic => (words.accountsMediaNeeds, false),
-      _ when first != null || isOwn => (null, false),
+      _ when first != null || isOwn => (choice, false),
       _ => (
         words.accountsMediaGone(companyName(context, ref, chosen.id)),
         true,
@@ -102,11 +135,6 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
     return FcRow(
       icon: isVoice ? FcIcon.mic : FcIcon.image,
       title: words.mediaTitle(widget.task),
-      value: words.mediaChoice(
-        widget.task,
-        chosen,
-        companyName(context, ref, chosen.id),
-      ),
       subtitle: about,
       subtitleTone: isMissing ? FcTone.danger : null,
       busy: isBusy(),

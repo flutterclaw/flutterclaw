@@ -23,7 +23,7 @@ final class ChatShelf {
     final rows = _db.select(
       '''
       SELECT agent_id, chat_id, title, preview, origin, channel, active_at,
-        is_pinned, is_archived, is_unread
+        is_pinned, is_archived, is_unread, failed_at
       FROM chats
       WHERE machine_id = ? AND is_archived = ?
         AND origin IN (${List.filled(origins.length, '?').join(', ')})
@@ -56,6 +56,7 @@ final class ChatShelf {
           isPinned: row.columnAt(7) == 1,
           isArchived: row.columnAt(8) == 1,
           isUnread: row.columnAt(9) == 1,
+          failedAt: _time(row.columnAt(10) as int?),
         ),
     ];
   }
@@ -69,20 +70,24 @@ final class ChatShelf {
     final machines = <String>{};
     for (final chat in chats) {
       machines.add(chat.ref.machineId);
-      _db.run('INSERT OR REPLACE INTO chats VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', [
-        chat.ref.machineId,
-        chat.ref.agentId,
-        chat.ref.chatId,
-        chat.title,
-        chat.preview,
-        chat.origin.name,
-        chat.channel,
-        chat.lastActiveAt?.microsecondsSinceEpoch,
-        chat.isPinned ? 1 : 0,
-        chat.isArchived ? 1 : 0,
-        chat.isUnread ? 1 : 0,
-        foldForSearch('${chat.title ?? ''} ${chat.preview ?? ''}'),
-      ]);
+      _db.run(
+        'INSERT OR REPLACE INTO chats VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        [
+          chat.ref.machineId,
+          chat.ref.agentId,
+          chat.ref.chatId,
+          chat.title,
+          chat.preview,
+          chat.origin.name,
+          chat.channel,
+          chat.lastActiveAt?.microsecondsSinceEpoch,
+          chat.isPinned ? 1 : 0,
+          chat.isArchived ? 1 : 0,
+          chat.isUnread ? 1 : 0,
+          foldForSearch('${chat.title ?? ''} ${chat.preview ?? ''}'),
+          chat.failedAt?.microsecondsSinceEpoch,
+        ],
+      );
     }
     for (final machineId in machines) {
       _db.run(

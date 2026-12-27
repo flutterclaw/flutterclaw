@@ -40,6 +40,14 @@ void main() {
       })).toString(),
       contains('Only the owner'),
     );
+    // Before the hub is even asked.
+    expect(
+      (await here.call('slash.exec', {
+        'session_id': id,
+        'command': '/skills install no such skill',
+      })).toString(),
+      contains('Only the owner'),
+    );
     expect(runtime.interactions.mayAdminister(Principal.owner), isTrue);
     final desktop = owner(lab.context.clients, isOnThisPhone: false);
     expect(runtime.interactions.mayAdminister(desktop.principal), isTrue);

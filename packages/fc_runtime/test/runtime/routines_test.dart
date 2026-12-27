@@ -235,6 +235,49 @@ void main() {
       expect(await offeredIn(job), isNot(contains('post_note')));
     });
 
+    test('is there when it only reads, so that the user learns that it is '
+        'wanted', () async {
+      final read = FakeTool('whereabouts', risk: ToolRisk.readPrivate);
+      phone.runtime.tools.register(read);
+      final job = await create();
+      expect(await offeredIn(job), contains('whereabouts'));
+
+      phone.model
+        ..calls('whereabouts', {})
+        ..says('I may not know where you are.');
+      await run(job);
+      expect(read.calls, isEmpty);
+      final answer = phone.model.requests.last.messages.last.parts
+          .whereType<ToolResultPart>()
+          .single;
+      expect(
+        (answer.parts.single as TextPart).text,
+        contains('allow it for this routine'),
+      );
+
+      await phone.runtime.tools.allowInRoutine(job.id, 'whereabouts');
+      phone.model
+        ..calls('whereabouts', {})
+        ..says('You are at home.');
+      await run(job);
+      expect(read.calls, hasLength(1));
+    });
+
+    test('says that the routine has changed, also when it is taken '
+        'back', () async {
+      final job = await create();
+      final rule = await phone.runtime.tools.allowInRoutine(
+        job.id,
+        'post_note',
+      );
+      Iterable<CatalogChanged> news() => phone.events
+          .whereType<CatalogChanged>()
+          .where((event) => event.catalog == Catalog.cron);
+      final before = news().length;
+      await phone.runtime.tools.removeRule(rule.id);
+      expect(news().length, before + 1);
+    });
+
     test('is allowed once and forgotten with the routine', () async {
       final job = await create();
       final tools = phone.runtime.tools;

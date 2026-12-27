@@ -4,7 +4,7 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1, _v2, _v3];
+const List<List<String>> migrations = [_v1, _v2, _v3, _v4];
 
 const List<String> _v1 = [
   '''
@@ -437,3 +437,6 @@ UPDATE cron_jobs SET schedule = '{"kind":"manual"}', state = 'active',
   next_run_at = NULL
   WHERE schedule LIKE '%"59 23 29 2 *"%' AND state IN ('active', 'paused')''',
 ];
+
+/// Chats whose last turn failed, for lists that nobody watched at that moment.
+const List<String> _v4 = ['ALTER TABLE sessions ADD COLUMN failed_at REAL'];

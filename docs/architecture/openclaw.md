@@ -27,6 +27,18 @@ The reference is OpenClaw 2026.12.21, gateway protocol version 4.
 - **The Control UI is not bundled.** It is served by whoever runs it and can be
   pointed at the phone.
 
+## Routines
+
+Both directions use `cron.*`. What the protocol has no word for:
+
+| | Clients of the phone's gateway | The app with an OpenClaw gateway |
+|---|---|---|
+| Only when somebody starts it | See a disabled job with the cron expression `59 23 29 2 *`. A job that comes in like that becomes such a routine | Writes and reads the same |
+| A run is stopped | Not possible | Not possible: a run of a job cannot be aborted by what the gateway tells about it |
+| Results nobody has read | Not told | Not known |
+| Ends after a number of runs | Not told | Not offered |
+| A deleted routine is taken back | Not possible | The app hides the routine and sends `cron.remove` when its notice with "Undo" has gone |
+
 ## Conformance
 
 `packages/fc_daemon/conformance` drives the headless daemon with the real OpenClaw

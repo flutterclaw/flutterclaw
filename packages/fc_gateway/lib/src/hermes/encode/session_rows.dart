@@ -92,6 +92,7 @@ JsonMap sessionRow(ClawRuntime runtime, SessionRecord session) {
     'title_source': session.titleIsAutomatic ? 'llm' : 'user',
     'last_activity_at': session.lastActivityAt.epochSeconds,
     'turn_started_at': epochOrNull(session.turnStartedAt),
+    'last_turn_failed_at': epochOrNull(session.failedAt),
     'api_call_count': usage.calls,
     'profile_name': profile,
     'archived': session.isArchived,

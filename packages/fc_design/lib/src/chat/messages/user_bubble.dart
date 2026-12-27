@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../controls/action.dart';
-import '../../controls/button.dart';
 import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
-import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../attachments/attachment.dart';
 import '../attachments/grid.dart';
@@ -17,6 +15,7 @@ import '../strings.dart';
 import '../transcript/transcript.dart';
 import 'copy.dart';
 import 'frame.dart';
+import 'not_sent.dart';
 
 /// Where a message of the user is.
 enum FcSendState {
@@ -225,19 +224,19 @@ class _FcUserBubbleState extends State<FcUserBubble> {
     return switch (widget.state) {
       FcSendState.sent => widget.edited ? _Note(text: words.edited) : null,
       FcSendState.sending => _Sending(text: words.sending),
-      FcSendState.waiting => _Problem(
+      FcSendState.waiting => NotSent(
         icon: FcIcon.waiting,
         text: words.waiting,
         actions: _repairs(words, retry: null),
       ),
-      FcSendState.failed => _Problem(
+      FcSendState.failed => NotSent(
         icon: FcIcon.failed,
         failed: true,
         text: words.notSent,
         reason: widget.problem,
         actions: _repairs(words, retry: widget.retryLabel ?? words.retry),
       ),
-      FcSendState.unsure => _Problem(
+      FcSendState.unsure => NotSent(
         icon: FcIcon.question,
         text: words.maybeSent,
         reason: widget.problem,
@@ -330,84 +329,4 @@ class _SendingState extends State<_Sending> {
   @override
   Widget build(BuildContext context) =>
       _shown ? _Note(text: widget.text) : const SizedBox.shrink();
-}
-
-/// Why a message has not arrived, and what can be done. The buttons go below the
-/// words together when there is no room.
-class _Problem extends StatelessWidget {
-  const _Problem({
-    required this.icon,
-    required this.text,
-    required this.actions,
-    this.reason,
-    this.failed = false,
-  });
-
-  final FcIcon icon;
-  final String text;
-  final String? reason;
-  final List<(String, VoidCallback)> actions;
-  final bool failed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final ink = failed ? colors.tone(FcTone.danger).ink : colors.textSecondary;
-    final style = context.type.footnote.copyWith(color: ink);
-    final buttons = Wrap(
-      alignment: WrapAlignment.end,
-      children: [
-        for (final (label, onPressed) in actions)
-          FcButton(
-            label: label,
-            kind: FcButtonKind.plain,
-            size: FcButtonSize.small,
-            tint: AgentTint.of(context),
-            onPressed: onPressed,
-          ),
-      ],
-    );
-    final says = Wrap(
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: FcSpace.x1,
-            children: [
-              FcIconView(
-                icon,
-                size: MediaQuery.textScalerOf(context).scale(15),
-                color: ink,
-              ),
-              Flexible(child: Text(text, style: style)),
-            ],
-          ),
-        ),
-        if (reason == null) buttons,
-      ],
-    );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      child: switch (reason) {
-        null => says,
-        final reason => Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            says,
-            Text(
-              reason,
-              textAlign: TextAlign.end,
-              style: style.copyWith(color: colors.text),
-            ),
-            buttons,
-          ],
-        ),
-      },
-    );
-  }
 }

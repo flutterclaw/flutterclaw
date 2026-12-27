@@ -184,6 +184,30 @@ void main() {
       again.close();
     });
 
+    test('says which chats ended in a failure, and when', () async {
+      final feed = rig.machine.chats(const ChatFilter());
+      await loaded(() => !feed.state.value.isFromCache);
+      Future<DateTime?> after(JsonMap facts) async {
+        await rig.event('sessions.changed', {
+          'sessionKey': key,
+          'reason': 'patch',
+          'session': {...session(key, at: 3000, title: 'Main'), ...facts},
+        });
+        return feed.state.value.chats
+            .firstWhere((chat) => chat.ref.chatId == key)
+            .failedAt;
+      }
+
+      expect(
+        await after({'status': 'failed', 'endedAt': 2500}),
+        DateTime.fromMillisecondsSinceEpoch(2500, isUtc: true),
+      );
+      expect(await after({'status': 'failed', 'hasActiveRun': true}), isNull);
+      expect(await after({'status': 'timeout', 'endedAt': 2600}), isNotNull);
+      expect(await after({'status': 'killed', 'endedAt': 2700}), isNull);
+      expect(await after({'status': 'done', 'endedAt': 2800}), isNull);
+    });
+
     test('has the chats that only this phone knows', () async {
       rig.outbox.sender = null;
       final chat = rig.machine.newChat('main');
@@ -308,7 +332,10 @@ void main() {
         prompt: routine.prompt,
         timing: timing,
       );
-      expect(patchOf(routine, draft(const RunByHand()), isNote: false), isEmpty);
+      expect(
+        patchOf(routine, draft(const RunByHand()), isNote: false),
+        isEmpty,
+      );
       final hourly = patchOf(
         routine,
         draft(const RunEvery(Duration(hours: 1))),

@@ -250,19 +250,7 @@ final class HermesChatFeed implements ChatFeed {
   }
 
   ChatSummary _passageRow(ChatSummary row) =>
-      _withPassage[row.ref] ??= ChatSummary(
-        ref: row.ref,
-        title: row.title,
-        preview: _passages[row.ref] ?? row.preview,
-        origin: row.origin,
-        channel: row.channel,
-        lastActiveAt: row.lastActiveAt,
-        isRunning: row.isRunning,
-        needsAnswer: row.needsAnswer,
-        isPinned: row.isPinned,
-        isArchived: row.isArchived,
-        isUnread: row.isUnread,
-      );
+      _withPassage[row.ref] ??= row.copyWith(preview: _passages[row.ref]);
 
   @override
   void close() {

@@ -22,7 +22,31 @@ final class WebAddresses {
   final HostLookup _lookup;
   final Clock _clock;
 
+  /// For what the user can open. The agent passes it on.
+  static const String _closed =
+      '$localTargetMessage The user can allow a device at home in the settings '
+      'of the app, under Advanced.';
+
   static Set<String> _nothing() => const {};
+
+  /// What the user has written into the setting `web.local_hosts`, as
+  /// [_allowedHosts] wants it. People also paste a whole address, of which only
+  /// the host and the port count.
+  static Set<String> hostsOf(Object? setting) => {
+    if (setting is List<Object?>)
+      for (final entry in setting.whereType<String>()) ?_hostOf(entry.trim()),
+  };
+
+  static String? _hostOf(String entry) {
+    // An IPv6 address without a port needs no brackets.
+    if (InternetAddress.tryParse(entry) case final address?) {
+      return address.address.toLowerCase();
+    }
+    final url = Uri.tryParse(entry.contains('://') ? entry : 'http://$entry');
+    if (url == null || url.host.isEmpty) return null;
+    final host = url.host.toLowerCase();
+    return url.hasPort ? '$host:${url.port}' : host;
+  }
 
   /// A page has many parts from the same few hosts. The gate asks again when it
   /// connects, so an old answer is no way around it.
@@ -50,7 +74,9 @@ final class WebAddresses {
     );
     final isTrusted = isAllowedByUser(url.host, url.port);
     final refusal = refusalOfUrl(url, isTrusted: isTrusted);
-    if (refusal != null) return refusal;
+    if (refusal != null) {
+      return refusalOfUrl(url, isTrusted: true) == null ? _closed : refusal;
+    }
     final key = '${url.host.toLowerCase()} $isTrusted';
     final now = _clock.elapsed();
     if (_known[key] case (:final at, :final refusal) when now - at < _memory) {
@@ -96,7 +122,11 @@ final class WebAddresses {
     ];
     if (usable.isNotEmpty) return usable;
     throw WebAddressRefused(
-      found.isEmpty ? 'There is no server $host.' : localTargetMessage,
+      found.isEmpty
+          ? 'There is no server $host.'
+          : found.every(isMetadataAddress)
+          ? localTargetMessage
+          : _closed,
     );
   }
 }

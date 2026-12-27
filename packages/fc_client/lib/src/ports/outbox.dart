@@ -27,7 +27,8 @@ abstract interface class Outbox {
   /// Keeps [message] and sends it as soon as [chat]'s machine can be reached.
   Outgoing add(ChatRef chat, ChatMessage message, {required SendMode mode});
 
-  /// Tries again after [NotSent].
+  /// Tries again after [NotSent]. When its trouble has a question, this is the
+  /// answer yes to that question, and to no other.
   void resend(String id);
 
   /// Removes a message that has not left yet, or that is [NotSent]. Null while
@@ -95,12 +96,17 @@ abstract interface class ChatSender {
   });
 
   /// Completes when the machine has [message] for good, on its disk.
+  ///
+  /// When the machine wants the user to agree to something first, this throws a
+  /// `Trouble` with that question. [agreedTo] is a question the user said yes to
+  /// for this message. Anything else has to be asked.
   Future<void> submit(
     ChatRef chat, {
     required String id,
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    String? agreedTo,
     CancelToken? cancel,
   });
 }

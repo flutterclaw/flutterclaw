@@ -759,6 +759,7 @@
   "accountsPictures": "Making pictures",
   "accountsMediaAuto": "Choose for me",
   "accountsMediaPhone": "Only this phone",
+  "accountsMediaPhoneCannot": "This phone can’t write down recordings by itself.",
   "accountsMediaPhoneText": "Recordings stay on this phone.",
   "accountsVoiceNever": "Don’t write them down",
   "accountsPicturesNever": "Never",
@@ -8158,6 +8159,11 @@
   "settingsSetSearchText": "Who finds things on the web for your agents.",
   "settingsSetSearxng": "Address of SearXNG",
   "settingsSetSearxngText": "A search server of your own.",
+  "settingsSetHome": "Devices at home that agents may open",
+  "@settingsSetHome": {
+    "description": "A list of devices in the network of the user, such as a printer or a network drive"
+  },
+  "settingsSetHomeText": "Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. Agents open their pages and download their files. All other devices stay closed to them. A web page can talk an agent into going there, so add only what may be seen.",
   "speechVoice": "Voice {number}",
   "@speechVoice": {
     "description": "Names a voice of the phone that has only a technical name of its own, in the list to choose from. Voices are counted for each language.",

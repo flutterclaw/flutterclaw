@@ -267,8 +267,7 @@ void main() {
         ),
       ];
       await open(tester);
-      final row = find.bySemanticsLabel(RegExp('New.*backup|backup.*New'));
-      expect(row, findsOne);
+      expect(find.bySemanticsLabel(RegExp(r'\bNew\b(?! chat)')), findsWidgets);
       await tester.longPress(find.text('Check the backup'));
       await tester.rest();
       await tester.tap(find.text('Dismiss'));

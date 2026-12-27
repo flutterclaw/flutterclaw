@@ -238,7 +238,7 @@ class SandboxConformanceTest {
 
     @Test
     fun `resolvers come from the phone`() {
-        assertEquals("nameserver 192.0.2.53\nnameserver 2001:db8::53\n", run("cat /etc/resolv.conf").text)
+        assertEquals(SandboxLab.DNS.map { "nameserver $it" }, run("cat /etc/resolv.conf").text.lines().dropLast(1))
     }
 
     @Test

@@ -157,7 +157,8 @@ final class Routine {
   final DateTime? lastRunAt;
   final RoutineResult? lastResult;
 
-  /// Why the last run failed, as a sentence for people.
+  /// Why the last run failed. A sentence for people from this phone, and what the
+  /// program said from others: lists show the `readableError` of it.
   final String? lastError;
 
   /// What holds it back although it is due. Null when nothing does, or when the
@@ -205,7 +206,7 @@ final class RoutineRun {
   /// The result, or its beginning, in the words of the agent.
   final String? summary;
 
-  /// Why it failed or did not run, as a sentence for people.
+  /// Why it failed or did not run, in the words of [Routine.lastError].
   final String? error;
 
   /// Where the whole run can be read.

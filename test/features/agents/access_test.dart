@@ -83,7 +83,11 @@ void main() {
           final all = find.text(button, skipOffstage: false);
           final heard = {
             for (final one in all.evaluate())
-              tester.getSemantics(find.byWidget(one.widget)).label,
+              // With what is merged into it, which its own label leaves out.
+              tester
+                  .getSemantics(find.byWidget(one.widget))
+                  .getSemanticsData()
+                  .label,
           };
           expect(heard, hasLength(greaterThan(1)));
           expect(heard, hasLength(all.evaluate().length));

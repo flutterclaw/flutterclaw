@@ -126,6 +126,28 @@ void main() {
       );
     });
 
+    testWidgets('what only a developer understands is not in the list', (
+      tester,
+    ) async {
+      await showRoutines(
+        tester,
+        prepare: (app) => bookOf(app).all.value = [
+          Routine(
+            machineId: 'phone',
+            agentId: 'default',
+            id: 'news',
+            name: 'News',
+            timing: const RunByCron('0 9 * * *'),
+            lastRunAt: DateTime(2026, 3, 18, 9),
+            lastResult: RoutineResult.failed,
+            lastError: 'RuntimeError: Error code: 500 - {"a": 1}',
+          ),
+        ],
+      );
+      expect(find.textContaining('RuntimeError'), findsNothing);
+      expect(find.text('Last run failed'), findsOneWidget);
+    });
+
     testWidgets('new results are counted in the row', (tester) async {
       await showRoutines(
         tester,

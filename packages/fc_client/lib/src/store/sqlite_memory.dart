@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
@@ -13,6 +12,7 @@ import '../ports/memory.dart';
 import 'chat_shelf.dart';
 import 'client_db.dart';
 import 'client_schema.dart';
+import 'draft_shelf.dart';
 import 'kept_files.dart';
 import 'memory_tables.dart';
 import 'page_codec.dart';
@@ -28,12 +28,13 @@ final class SqliteMemory implements ClientMemory {
   /// [onChatForgotten] is told when a chat was deleted.
   SqliteMemory(
     this._db, {
-    required this._files,
+    required KeptFiles files,
     this._onChatForgotten,
     this._clock = const SystemClock(),
     this._delay = const Duration(milliseconds: 300),
   }) : _shelf = ChatShelf(_db),
-       _tables = MemoryTables(_db, _files) {
+       _tables = MemoryTables(_db, files) {
+    _drafts = DraftShelf(_db, files, realOf: _real, onWaiting: _schedule);
     final born = _db.select(
       'SELECT machine_id, agent_id, temporary_id, chat_id FROM births '
       'WHERE chat_id IS NOT NULL',
@@ -42,6 +43,10 @@ final class SqliteMemory implements ClientMemory {
       final temporary = _refOf(row, 'temporary_id');
       _realRefs[temporary] = _refOf(row, 'chat_id');
     }
+    // Not while the app starts.
+    Timer.run(() {
+      if (!_db.isClosed) _drafts.keepAll();
+    });
   }
 
   /// Pages that are kept, those that were looked at last.
@@ -51,19 +56,18 @@ final class SqliteMemory implements ClientMemory {
   static const Duration _slice = Duration(milliseconds: 2);
 
   final ClientDb _db;
-  final KeptFiles _files;
   final void Function(ChatRef chat)? _onChatForgotten;
   final Clock _clock;
   final Duration _delay;
   final ChatShelf _shelf;
   final MemoryTables _tables;
+  late final DraftShelf _drafts;
 
   /// As JSON.
   final Map<(String, String), String?> _facts = {};
   final Map<ChatRef, ChatSummary> _chats = {};
   final Map<ChatRef, RememberedPage> _pages = {};
   final Map<ChatRef, DateTime> _looks = {};
-  final Map<ChatRef, ChatMessage?> _drafts = {};
 
   /// Deleted before anything else is written.
   final Set<ChatRef> _deleted = {};
@@ -170,25 +174,7 @@ final class SqliteMemory implements ClientMemory {
   @override
   ChatMessage? draft(ChatRef chat) {
     final ref = _real(chat);
-    if (_drafts.containsKey(ref)) return _drafts[ref];
-    if (_isLost(ref.machineId) || _deleted.contains(ref)) return null;
-    final row = _db.selectOne(
-      'SELECT text, files FROM drafts WHERE $isRef',
-      refKey(ref),
-    );
-    if (row == null) return null;
-    final files = [
-      for (final json in jsonDecode(row.columnAt(1) as String) as List<Object?>)
-        if (asJsonMap(json) case final map?) _files.decode(map),
-    ];
-    final message = ChatMessage(
-      text: row.columnAt(0) as String,
-      files: [
-        for (final file in files)
-          if (File(file.path).existsSync()) file,
-      ],
-    );
-    return message.isEmpty ? null : message;
+    return _isLost(ref.machineId) ? null : _drafts.read(ref);
   }
 
   /// Only files on this phone survive the end of the app.
@@ -196,8 +182,7 @@ final class SqliteMemory implements ClientMemory {
   void saveDraft(ChatRef chat, ChatMessage? draft) {
     final ref = _real(chat);
     if (_isLost(ref.machineId)) return;
-    _drafts[ref] = draft == null || draft.isEmpty ? null : draft;
-    _schedule();
+    _drafts.save(ref, draft);
   }
 
   /// The chat that began as [temporary] now exists as [real]. Both names mean
@@ -212,7 +197,7 @@ final class SqliteMemory implements ClientMemory {
 
     rename(_pages);
     rename(_looks);
-    rename(_drafts);
+    _drafts.adopt(temporary, real);
     _db.transaction(() {
       for (final table in const ['drafts', 'pages']) {
         _db.run('UPDATE OR REPLACE $table SET chat_id = ? WHERE $isRef', [
@@ -236,9 +221,10 @@ final class SqliteMemory implements ClientMemory {
   void forgetChat(ChatRef ref) {
     final chat = _real(ref);
     if (_isLost(chat.machineId)) return;
-    for (final waiting in [_chats, _pages, _looks, _drafts]) {
+    for (final waiting in [_chats, _pages, _looks]) {
       waiting.remove(chat);
     }
+    _drafts.forget(chat);
     _deleted.add(chat);
     _schedule();
     _onChatForgotten?.call(chat);
@@ -254,14 +240,16 @@ final class SqliteMemory implements ClientMemory {
     for (final waiting in [_deleted, _unlisted]) {
       waiting.removeWhere((ref) => ref.machineId == machineId);
     }
-    for (final waiting in [_chats, _pages, _looks, _drafts, _realRefs]) {
+    for (final waiting in [_chats, _pages, _looks, _realRefs]) {
       waiting.removeWhere((ref, _) => ref.machineId == machineId);
     }
+    final forgetFiles = _drafts.forgetMachine(machineId);
     _db.erase(() {
       for (final table in rememberedTables) {
         _db.run('DELETE FROM $table WHERE machine_id = ?', [machineId]);
       }
     });
+    forgetFiles();
   }
 
   /// Ends what [forgetMachine] began, for another machine with the same id.
@@ -277,7 +265,7 @@ final class SqliteMemory implements ClientMemory {
       _chats.isNotEmpty ||
       _pages.isNotEmpty ||
       _looks.isNotEmpty ||
-      _drafts.isNotEmpty ||
+      _drafts.hasWaiting ||
       _deleted.isNotEmpty ||
       _unlisted.isNotEmpty;
 
@@ -333,14 +321,14 @@ final class SqliteMemory implements ClientMemory {
       _commit(() {
         _facts.forEach(_tables.writeFact);
         _shelf.write(_chats.values);
-        _drafts.forEach(_tables.writeDraft);
+        _drafts.write(_tables);
         encoded.forEach(
           (ref, page) => _tables.writePage(ref, page, _looks[ref]!),
         );
         _looks.forEach(_tables.writeLook);
         if (encoded.isNotEmpty) _tables.dropOldPages(keep: maxPages);
       });
-      _drafts.clear();
+      _drafts.written();
       _deleted.clear();
       _unlisted.clear();
     } on SqliteException catch (error) {

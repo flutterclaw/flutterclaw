@@ -19,6 +19,7 @@ final class Parcel {
     required this.files,
     this.mayHaveLeft = false,
     this.trouble,
+    this.agreedTo,
   });
 
   final String id;
@@ -35,6 +36,10 @@ final class Parcel {
 
   /// Why it is not sent any more. Null while it is.
   Trouble? trouble;
+
+  /// A question of the machine that the user answered with yes, by sending the
+  /// message once more.
+  String? agreedTo;
 
   /// It is on disk. Only false when the disk is full.
   bool isSaved = true;

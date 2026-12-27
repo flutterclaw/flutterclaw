@@ -216,10 +216,11 @@ final class LocalTools implements ToolService, ToolBox {
     final agent = requireAgent(_kernel, job.agentId);
     final tool = _toolsFor(agent.id)[toolName];
     if (tool == null) throw notFound('tool', 'No tool "$toolName".');
-    if (!by.canAdminister || !_policy.canAllowInRoutines(tool, agent)) {
+    final mayAllow = _kernel.interactions.mayAdminister(by);
+    if (!mayAllow || !_policy.canAllowInRoutines(tool, agent)) {
       throw RuntimeRefusal(
         RefusalReason.permissionDenied,
-        detail: by.canAdminister
+        detail: mayAllow
             ? 'No routine of this agent may use $toolName.'
             : 'Only the owner can give permissions.',
       );
@@ -257,6 +258,9 @@ final class LocalTools implements ToolService, ToolBox {
     if (rule == null) return;
     _kernel.store.rules.remove(id);
     _kernel.changed(Catalog.tools, agentId: rule.agentId);
+    if (rule.routineId != null) {
+      _kernel.changed(Catalog.cron, agentId: rule.agentId);
+    }
   }
 
   // For the engine

@@ -178,7 +178,7 @@ final class WaitingMessages {
   }
 
   /// The machine gave [id] to [turn], after [calls] calls of tools had come to
-  /// their end. Null if that is not known yet.
+  /// their end. Null if that is not known yet: then [countCalls] has to follow.
   void markSteering(
     String id, {
     required int mark,
@@ -192,10 +192,22 @@ final class WaitingMessages {
       ..isSteering = true
       ..turn = turn
       ..callsBefore = calls
+      ..isEarly = calls == null
       ..admission = null
       ..outgoing = null
       ..acceptedAt = mark;
     _publish();
+  }
+
+  /// Everything is shown that the turn had done when the machine gave it the note
+  /// [id]: [calls] calls of tools were over by then.
+  void countCalls(String id, int calls) {
+    final name = _keys.nameOf(id);
+    for (final entry in _entries.where((entry) => entry.id == name)) {
+      entry
+        ..isEarly = false
+        ..waitsFor(calls);
+    }
   }
 
   /// The notes that the agent reads before it goes on with [turn] after [calls]

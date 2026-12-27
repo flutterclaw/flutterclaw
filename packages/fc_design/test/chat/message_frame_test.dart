@@ -71,7 +71,8 @@ void main() {
     await tester.pumpChat(
       page(const FcUserBubble(text: 'Plan the trip', time: '9:41')),
     );
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    // The app has the Tab key, this stage does not.
+    primaryFocus!.nextFocus();
     await tester.pumpAndSettle();
     expect(find.text('9:41'), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

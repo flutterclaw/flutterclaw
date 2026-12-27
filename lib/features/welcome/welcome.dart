@@ -24,6 +24,7 @@ import 'parts/first_agent.dart';
 import 'parts/meet_agent.dart';
 import 'parts/moving.dart';
 import 'parts/stage.dart';
+import 'parts/step_look.dart';
 import 'parts/winged_orb.dart';
 import 'welcome_step.dart';
 
@@ -129,7 +130,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     if (!_isInFront || isBusy() || isBusy('backup')) return;
     if (_arrived case final machine?) {
       final agents = machine.agents.all.value;
-      if (agents.isNotEmpty || _hasWaited) _finishSoon(() => _usual(agents));
+      if (agents.isNotEmpty || _hasWaited) _finishSoon(() => usualOf(agents));
       return;
     }
     // The agent has a name already: from another day, or because the app was
@@ -137,7 +138,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     final wantsPhone = _wantsPhone ?? !_preferences.isWelcomed.value;
     if (wantsPhone && _accounts.isNotEmpty && _hasNamedAgent) {
       if (_phone.state.value case PhoneReady(movedIn: null)) {
-        _finishSoon(_onPhone);
+        _finishSoon(() => agentOnPhone(_fleet));
       }
     }
   }
@@ -149,10 +150,6 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   void _finishSoon(AgentSummary? Function() agent) => scheduleMicrotask(() {
     if (mounted && _isInFront) _finish(agent());
   });
-
-  static AgentSummary? _usual(List<AgentSummary> agents) =>
-      agents.where((agent) => agent.isDefault).firstOrNull ??
-      agents.firstOrNull;
 
   bool get _hasNamedAgent {
     final agents = _phone.agents.all.value;
@@ -196,25 +193,6 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       await _phone.accounts.setDefault(best.ref);
     }
   });
-
-  /// The agent of this phone, as the lists of the app know it.
-  AgentSummary? _onPhone([AgentProfile? saved]) {
-    final machine = _fleet.machines.value
-        .where((m) => m.kind == MachineKind.phone)
-        .firstOrNull;
-    if (machine == null) return null;
-    final agents = machine.agents.all.value;
-    return agents.where((a) => a.id == saved?.id).firstOrNull ??
-        _usual(agents) ??
-        (saved == null
-            ? null
-            : AgentSummary(
-                machineId: machine.id,
-                id: saved.id,
-                name: saved.name,
-                emoji: saved.emoji,
-              ));
-  }
 
   /// The end of the first start: a chat with [agent], or the empty app.
   void _finish(AgentSummary? agent) {
@@ -291,7 +269,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       );
     });
     // Unless they went back in the meantime.
-    if (isSaved && _wantsPhone != false) _finish(_onPhone(agent));
+    if (isSaved && _wantsPhone != false) _finish(agentOnPhone(_fleet, agent));
   }
 
   Future<void> _startWithoutOld() async {
@@ -332,29 +310,14 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       child: AgentTint(
         hue: isMeeting ? _hue : AgentHue.wing,
         child: Stage(
-          share: switch (step) {
-            Waking() => 0.6,
-            ChooseHome() => 0.38,
-            MovingIn() => 0.46,
-            CannotStart() => 0.36,
-            MeetAgent() || MovedIn() => 0.26,
-          },
-          light: switch (step) {
-            MeetAgent() => _hue,
-            CannotStart() => AgentHue.graphite,
-            _ => AgentHue.wing,
-          },
+          share: step.orbShare,
+          light: step.lightWith(_hue),
           orb: (size) => WingedOrb(
             size: size,
             hue: isMeeting ? _hue : AgentHue.coral,
             emoji: isMeeting ? firstEmoji : null,
             hasWings: !isMeeting && step is! CannotStart,
-            state: switch (step) {
-              MovingIn() => OrbState.working,
-              CannotStart() => OrbState.off,
-              _ when _arrived != null => OrbState.working,
-              _ => OrbState.idle,
-            },
+            state: step.orbState(isConnecting: _arrived != null),
           ),
           onBack: isMeeting
               ? () => _back(step)

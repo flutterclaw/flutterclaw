@@ -32,8 +32,9 @@ final class ToolPolicy {
   ToolRules get _rules =>
       ToolRules.parse(_kernel.config.value('approvals.tools'));
 
-  /// Whether a call of [tool] could ever run for [by]. Tools that would always
-  /// be refused are not shown to the model at all. [toolsets] are those named
+  /// Whether to show [tool] to the model when [by] asks. Tools that would always
+  /// be refused are not shown, except private ones that the user can still allow
+  /// for a routine. [toolsets] are those named
   /// for a job, which allows them.
   bool mayOffer(
     Tool tool,
@@ -66,7 +67,11 @@ final class ToolPolicy {
       case PolicyAnswer.deny:
         return false;
       case PolicyAnswer.onlyIfAllowed:
-        return rules.mayAllow(descriptor) ||
+        // Something private is there although the routine may not read it yet:
+        // from a call that was refused the user learns that it is wanted, and
+        // where to allow it.
+        return job != null && risk == ToolRisk.readPrivate ||
+            rules.mayAllow(descriptor) ||
             _hasStoredRule(agent.id, tool.name) ||
             _isAllowedIn(job, agent.id, tool) ||
             (toolsets?.contains(descriptor.toolset) ?? false) ||

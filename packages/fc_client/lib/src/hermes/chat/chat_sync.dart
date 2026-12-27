@@ -12,6 +12,7 @@ import '../line.dart';
 import '../session_leases.dart';
 import 'chat_facts.dart';
 import 'event_log.dart';
+import 'held_events.dart';
 import 'older_pages.dart';
 import 'transcript.dart';
 
@@ -65,9 +66,6 @@ final class ChatSync {
 
   static final Logger _logger = Logger('fc.client.hermes.chat');
 
-  /// More events do not wait for rows. The state is asked for again instead.
-  static const int _maxHeld = 10000;
-
   static const int _maxRetries = 6;
 
   /// The end of a turn is told in several events. Rows are read once for all of
@@ -90,10 +88,7 @@ final class ChatSync {
 
   /// Events that wait for the rows before them. Null while they are applied as
   /// they come.
-  List<HermesFrame>? _held = [];
-
-  /// The state after which [_held] begins. What comes before it is of no use.
-  HermesSnapshot? _from;
+  HeldEvents? _held = HeldEvents();
 
   /// The machine has rows that are not shown.
   bool _needsRows = false;
@@ -120,6 +115,10 @@ final class ChatSync {
 
   /// Events are shown as they come.
   bool get isFollowing => _held == null;
+
+  /// Calls [action] when everything is shown that the machine has told until
+  /// now, if it is not [isFollowing].
+  void postpone(void Function() action) => _held?.postpone(action);
 
   bool get _isConnected => _line.connection.state is HermesConnected;
 
@@ -177,21 +176,18 @@ final class ChatSync {
         _lease = null;
         _failed(RpcError(-32000, reason, data: {'reason': reason}));
       case SessionSnapshotEvent(:final snapshot):
-        if (_held == null) {
+        final held = _held;
+        if (held == null) {
           _takeSnapshot(snapshot);
         } else {
-          // Nothing was lost since an earlier one, and the events tell the rest.
-          _from ??= snapshot;
+          held.begin(snapshot);
           _work();
         }
       default:
         final held = _held;
-        if (held == null) {
-          _apply(frame);
-        } else if (_from != null) {
-          held.add(frame);
-          if (held.length > _maxHeld) _askAgain();
-        }
+        if (held == null) return _apply(frame);
+        held.add(frame);
+        if (held.isFull) _askAgain();
     }
   }
 
@@ -242,10 +238,7 @@ final class ChatSync {
 
   /// Events were lost. Those that come now have to wait for the next snapshot
   /// and for rows.
-  void _startOver() {
-    _held = [];
-    _from = null;
-  }
+  void _startOver() => _held = HeldEvents.after(_held);
 
   void _askAgain() {
     _logger.info('Too many events wait for the messages of a chat');
@@ -281,7 +274,7 @@ final class ChatSync {
   Future<void> _run() async {
     try {
       while (!_isClosed && _isConnected) {
-        if (_from != null) {
+        if (_held?.from != null) {
           await _reading.run(_catchUp);
         } else if (_needsRows && _held == null) {
           await _reading.run(_readEnd);
@@ -328,8 +321,9 @@ final class ChatSync {
 
   /// Shows everything up to now, and applies events as they come from then on.
   Future<void> _catchUp() async {
-    final from = _from;
-    if (from == null) return;
+    final held = _held;
+    final from = held?.from;
+    if (held == null || from == null) return;
     final book = _chat.book;
     final running = from.isRunning
         ? (generation: from.executionGeneration, startedAt: from.turnStartedAt)
@@ -339,10 +333,8 @@ final class ChatSync {
       (rows) => book.reaches(rows) && _hasStart(rows, from),
     );
     final repeated = await _repeat(from, page.rows, running);
-    final held = _held;
     // The connection broke, and events were lost.
-    if (_isClosed || held == null || !identical(from, _from)) return;
-    _from = null;
+    if (_isClosed || !identical(held, _held)) return;
     _held = null;
     _revision = _readRevision = from.revision;
 
@@ -357,8 +349,8 @@ final class ChatSync {
       rows: page.rows,
       frames: [
         ...?repeated?.frames,
-        for (final frame in held)
-          if (repeated == null || _isAfter(repeated.last, frame)) frame,
+        for (final frame in held.frames)
+          if (HeldEvents.isAfter(repeated?.last, frame)) frame,
       ],
       running: running,
       position: position,
@@ -367,7 +359,8 @@ final class ChatSync {
       isStart: page.isStart,
       asOf: mark,
       apply: (frame) {
-        final isNews = position == null || _isAfter(position, frame);
+        held.release(frame);
+        final isNews = HeldEvents.isAfter(position, frame);
         if (isNews && !isPast) {
           isPast = true;
           _chat.takeOpenAsks(from);
@@ -375,6 +368,7 @@ final class ChatSync {
         _apply(frame, isNews: isNews);
       },
     );
+    held.release();
     if (!isPast) _chat.takeOpenAsks(from);
     isCurrent = true;
     isGone = false;
@@ -385,9 +379,6 @@ final class ChatSync {
       ..endWasRead()
       ..syncChanged();
   }
-
-  static bool _isAfter(int sequence, HermesFrame frame) =>
-      (frame.sequence ?? sequence + 1) > sequence;
 
   /// Whether [rows] go back to the message that the machine works on.
   static bool _hasStart(List<HermesMessage> rows, HermesSnapshot state) {

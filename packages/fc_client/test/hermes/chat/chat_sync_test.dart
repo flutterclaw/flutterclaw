@@ -1,0 +1,309 @@
+/// How a chat stays the same as the one of a Hermes server, whatever happens
+/// between the two.
+library;
+
+import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/timeline.dart';
+import 'package:fc_client/src/api/trouble.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:test/test.dart';
+
+import '../../support/viewer.dart';
+import '../support/rig.dart' show settle, until;
+import 'support/chat_rig.dart';
+import 'support/chat_server.dart';
+
+void main() {
+  late ChatRig rig;
+  late ChatServer server;
+
+  setUp(() async {
+    rig = await ChatRig.open();
+    server = rig.server
+      ..store('user', 'Hello')
+      ..store('assistant', 'Hi');
+  });
+
+  List<String> idsOf(ChatHandle chat) => [
+    for (final item in chat.timeline.value.items) item.id,
+  ];
+
+  group('What is stored while nothing runs is shown', () {
+    late ChatHandle chat;
+    late Viewer viewer;
+
+    setUp(() async {
+      chat = await rig.chat();
+      viewer = Viewer(chat);
+      expect(viewer.said, ['me: Hello', 'agent: Hi']);
+      server
+        ..store('user', 'From somewhere else')
+        ..store('assistant', 'Seen');
+    });
+
+    const all = [
+      'me: Hello',
+      'agent: Hi',
+      'me: From somewhere else',
+      'agent: Seen',
+    ];
+
+    test('when the state has another revision', () async {
+      server.tell('session.info', {
+        'running': false,
+        'revision': server.revision,
+      });
+      await viewer.sees(all);
+    });
+
+    test('when somebody changed the chat', () async {
+      server.tell('session.updated', {
+        'session_id': ChatServer.id,
+        'operation': 'append',
+        'revision': server.revision,
+      });
+      await viewer.sees(all);
+    });
+
+    test('when the connection comes back', () async {
+      await rig.reconnect();
+      await viewer.sees(all);
+    });
+
+    test('once, and only when something was stored', () async {
+      server.tell('session.info', {
+        'running': false,
+        'revision': server.revision,
+      });
+      await viewer.sees(all);
+      final (pages, changes) = (server.pagesRead, viewer.changes);
+      server
+        ..tell('session.info', {'running': false, 'revision': server.revision})
+        ..tell('session.updated', {
+          'session_id': ChatServer.id,
+          'operation': 'rename',
+          'revision': ++server.revision,
+        });
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect((server.pagesRead, viewer.changes), (pages, changes));
+    });
+  });
+
+  group('A connection that breaks in the middle of a reply', () {
+    late ChatHandle chat;
+    late Viewer viewer;
+
+    setUp(() async {
+      chat = await rig.chat();
+      viewer = Viewer(chat);
+      chat.send(const ChatMessage(text: 'Count'));
+      await until(() => server.isRunning);
+      server.write('One, ');
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Count',
+        'agent: One, …',
+      ]);
+    });
+
+    const all = [
+      'me: Hello',
+      'agent: Hi',
+      'me: Count',
+      'agent: One, two, three.',
+    ];
+
+    test('goes on where it was', () async {
+      final ids = idsOf(chat);
+      server.isCut = true;
+      await server.drop();
+      server.write('two, ');
+      server.isCut = false;
+      await rig.reconnect();
+      await until(() => viewer.said.last == 'agent: One, two, …');
+      server
+        ..write('three.')
+        ..end('One, two, three.');
+      await viewer.sees(all);
+      expect(idsOf(chat), ids);
+    });
+
+    test('and lost events: the whole reply is there in the end', () async {
+      final ids = idsOf(chat);
+      server.isCut = true;
+      await server.drop();
+      server
+        ..write('two, ')
+        ..forgetEvents()
+        ..isCut = false;
+      await rig.reconnect();
+      server.write('three.');
+      await settle();
+      expect(chat.details.value.isRunning, isTrue);
+      expect(viewer.said, hasLength(4));
+      server.end('One, two, three.');
+      await viewer.sees(all);
+      expect(idsOf(chat), ids);
+    });
+
+    test('and the end of the turn: it is read from what is stored', () async {
+      final ids = idsOf(chat);
+      server.isCut = true;
+      await server.drop();
+      server
+        ..write('two, three.')
+        ..end('One, two, three.')
+        ..forgetEvents()
+        ..isCut = false;
+      await rig.reconnect();
+      await viewer.sees(all);
+      expect(chat.details.value.isRunning, isFalse);
+      expect(idsOf(chat), ids);
+    });
+
+    test('because the server crashed: nobody knows how far it got', () async {
+      server
+        ..isRunning = false
+        ..pending.single['status'] = 'unknown';
+      await server.restart();
+      rig.machine.retry();
+      await rig.app.connected();
+      await until(() => !chat.details.value.isRunning);
+      // Nothing of the reply was stored.
+      expect(viewer.said, ['me: Hello', 'agent: Hi', 'me: Count (uncertain)']);
+    });
+  });
+
+  group('What was seen the last time', () {
+    test('is shown at once, and stays when the machine answers', () async {
+      final chat = await rig.chat();
+      final ids = idsOf(chat);
+      final said = Viewer(chat).said;
+      chat.close();
+      server.isCut = true;
+      await rig.app.restart();
+
+      final again = rig.app.openChat(ChatRig.ref);
+      final viewer = Viewer(again);
+      expect(again.timeline.value.state, TimelineState.remembered);
+      expect(idsOf(again), ids);
+      expect(viewer.said, said);
+
+      server
+        ..store('user', 'And now?')
+        ..store('assistant', 'Now this')
+        ..isCut = false;
+      rig.machine.retry();
+      await viewer.sees([...said, 'me: And now?', 'agent: Now this']);
+      expect(again.timeline.value.state, TimelineState.current);
+      expect(idsOf(again).take(2), ids);
+    });
+
+    test('goes away when the machine does not have it any more', () async {
+      final chat = await rig.chat();
+      chat.close();
+      await rig.app.restart();
+      server.rows.clear();
+      server
+        ..revision += 1
+        ..store('user', 'A new beginning');
+      final viewer = Viewer(rig.app.openChat(ChatRig.ref));
+      expect(viewer.said, ['me: Hello', 'agent: Hi']);
+      await viewer.sees(['me: A new beginning']);
+    });
+  });
+
+  group('A chat that cannot be loaded', () {
+    RpcError refusal(String reason) =>
+        RpcError(4007, reason, data: {'reason': reason});
+
+    test('says that the machine does not have it', () async {
+      server.methods['session.resume'] = (_) => throw refusal('not_found');
+      final chat = rig.app.openChat(ChatRig.ref);
+      await until(() => chat.timeline.value.state == TimelineState.gone);
+      expect(chat.timeline.value.trouble?.kind, TroubleKind.notFound);
+    });
+
+    test('says why, and is loaded when the user tries again', () async {
+      server.methods['session.resume'] = (_) =>
+          throw refusal('permission_denied');
+      final chat = rig.app.openChat(ChatRig.ref);
+      await until(() => chat.timeline.value.state == TimelineState.failed);
+      expect(chat.timeline.value.trouble?.kind, TroubleKind.notAllowed);
+
+      server.methods.clear();
+      chat.retry();
+      await Viewer(chat).sees(['me: Hello', 'agent: Hi']);
+      expect(chat.timeline.value.state, TimelineState.current);
+      expect(chat.timeline.value.trouble, isNull);
+    });
+
+    test('says that it was deleted while it was open', () async {
+      final chat = await rig.chat();
+      server.tell('session.updated', {
+        'session_id': ChatServer.id,
+        'operation': 'delete',
+        'revision': ++server.revision,
+      });
+      await until(() => chat.timeline.value.state == TimelineState.gone);
+    });
+  });
+
+  group('Older messages', () {
+    setUp(() {
+      for (var i = 0; i < 250; i++) {
+        server
+          ..store('user', 'Question $i')
+          ..store('assistant', 'Answer $i');
+      }
+    });
+
+    test('come page by page, and nothing that is shown moves', () async {
+      final chat = await rig.chat();
+      final viewer = Viewer(chat);
+      while (chat.timeline.value.hasOlder) {
+        final before = [...viewer.items];
+        await chat.loadOlder();
+        final after = viewer.items;
+        expect(after.length, greaterThan(before.length));
+        // The first of a page can have been in the middle of a turn.
+        expect(
+          after.sublist(after.length - before.length + 1),
+          before.skip(1).map(same),
+        );
+      }
+      expect(viewer.said, [
+        'me: Hello',
+        'agent: Hi',
+        for (var i = 0; i < 250; i++) ...[
+          'me: Question $i',
+          'agent: Answer $i',
+        ],
+      ]);
+    });
+
+    test('are loaded once when they are asked for twice', () async {
+      final chat = await rig.chat();
+      final pages = server.pagesRead;
+      await Future.wait([chat.loadOlder(), chat.loadOlder()]);
+      expect(server.pagesRead, pages + 1);
+    });
+
+    test('fail while nobody answers, and can be asked for again', () async {
+      final chat = await rig.chat();
+      server.isCut = true;
+      await server.drop();
+      await until(() => chat.timeline.value.state == TimelineState.current);
+      await expectLater(chat.loadOlder(), throwsA(isA<Trouble>()));
+      expect(chat.timeline.value.isLoadingOlder, isFalse);
+
+      server.isCut = false;
+      rig.machine.retry();
+      await rig.app.connected();
+      final count = chat.timeline.value.items.length;
+      await chat.loadOlder();
+      expect(chat.timeline.value.items.length, greaterThan(count));
+    });
+  });
+}

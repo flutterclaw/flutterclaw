@@ -181,6 +181,62 @@ void main() {
   }
 
   for (final look in _small) {
+    testWidgets('a run that goes on, ${look.name}', (tester) async {
+      void prepare(TestApp app) => bookOf(app)
+        ..all.value = [
+          Routine(
+            machineId: 'phone',
+            agentId: 'default',
+            id: 'news',
+            name: 'Morning news',
+            prompt: 'What happened in the world?',
+            timing: const RunByCron('0 7 * * *'),
+            nextRunAt: DateTime(2026, 3, 19, 7),
+            lastRunAt: DateTime(2026, 3, 18, 9, 40),
+            lastResult: RoutineResult.running,
+            repeatLimit: 10,
+            runCount: 4,
+            unreadCount: 2,
+            lastChange: RoutineChange(
+              by: 'Studio Mac',
+              at: DateTime(2026, 3, 17, 8),
+            ),
+          ),
+        ]
+        ..history['news'] = [
+          RoutineRun(
+            id: 'one',
+            result: RoutineResult.running,
+            startedAt: DateTime(2026, 3, 18, 9, 40),
+          ),
+          RoutineRun(
+            id: 'two',
+            result: RoutineResult.ok,
+            startedAt: DateTime(2026, 3, 18, 7),
+            summary: 'Nothing that cannot wait.',
+            isUnread: true,
+          ),
+          RoutineRun(
+            id: 'three',
+            result: RoutineResult.stopped,
+            startedAt: DateTime(2026, 3, 17, 7),
+            isUnread: true,
+          ),
+        ];
+      await show(tester, _list, look, prepare: prepare);
+      await tester.shoot('routines/running list ${look.name}');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await show(tester, _routine('phone', 'news'), look, prepare: prepare);
+      await tester.shoot('routines/running ${look.name}');
+      await tester.scrollUntilVisible(
+        find.text('Studio Mac'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.shoot('routines/running end ${look.name}');
+    });
+
     testWidgets('waiting and by hand, ${look.name}', (tester) async {
       void prepare(TestApp app) => bookOf(app).all.value = [
         Routine(

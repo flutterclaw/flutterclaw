@@ -236,7 +236,7 @@ ORDER BY a.priority DESC, a.seq LIMIT 1''',
     _db
       ..run(
         'UPDATE sessions SET runtime_generation = runtime_generation + 1, '
-        'turn_started_at = ? WHERE id = ?',
+        'turn_started_at = ?, failed_at = NULL WHERE id = ?',
         [now.epochSeconds, sessionId],
       )
       ..run(
@@ -272,10 +272,13 @@ WHERE admission_id = ?''',
       )
       ..run(
         'UPDATE sessions SET runtime_revision = runtime_revision + 1, '
-        'turn_started_at = CASE WHEN ? THEN NULL ELSE turn_started_at END '
+        'turn_started_at = CASE WHEN ? THEN NULL ELSE turn_started_at END, '
+        'failed_at = CASE WHEN ? THEN ? ELSE failed_at END '
         'WHERE id = ?',
         [
           if (admission.status == AdmissionStatus.started) 1 else 0,
+          if (outcome == AdmissionOutcome.failed) 1 else 0,
+          now.epochSeconds,
           admission.sessionId,
         ],
       );

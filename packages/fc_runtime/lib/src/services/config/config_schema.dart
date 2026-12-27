@@ -312,6 +312,18 @@ JsonMap configSchemaIn(Phrases say) => {
           'patternDescription':
               'must be an http or https address without a password',
         },
+        'local_hosts': {
+          'type': 'array',
+          'title': say('Devices at home that agents may open'),
+          'description': say(
+            'Names or addresses in your own network, such as nas.local or '
+            '192.168.1.20:8080. The browser of the agents opens pages there '
+            'and downloads files from there. All others in your network stay '
+            'closed to it.',
+          ),
+          'items': {'type': 'string'},
+          'default': const <Object?>[],
+        },
       },
     },
     'stt': {

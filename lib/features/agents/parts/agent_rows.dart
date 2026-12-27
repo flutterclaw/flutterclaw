@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart' show Ability, MachineInfo;
+import 'package:fc_client/fc_client.dart' show Ability;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/machines.dart';
 import '../../../app/navigation/app_navigator.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
@@ -173,7 +174,7 @@ class OtherAgentRows extends StatelessWidget {
       children: [
         FcSection(
           header: words.agentsWho(agent.name),
-          footer: words.agentsElsewhereMore(_nameOf(info)),
+          footer: words.agentsElsewhereMore(machine.nameWithin(context)),
           children: [
             FcRow(
               icon: FcIcon.model,
@@ -207,8 +208,6 @@ class OtherAgentRows extends StatelessWidget {
       ],
     );
   }
-
-  static String _nameOf(MachineInfo info) => info.name;
 }
 
 extension _Let<T extends Object> on T {

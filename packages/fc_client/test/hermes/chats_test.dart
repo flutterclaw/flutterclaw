@@ -154,6 +154,69 @@ void main() {
     expect(feed.state.value.isFromCache, isTrue);
   });
 
+  test('a failed turn is known until the next message', () async {
+    final rig = Rig(server: server());
+    await rig.connect();
+    final (feed, _) = await open(rig);
+    DateTime? failedAt() => feed.state.value.chats
+        .firstWhere((chat) => chat.ref.chatId == 'old')
+        .failedAt;
+    Future<void> read(int at) async {
+      final before = rig.server.paths.length;
+      rig.server.sessions['old']!['last_active'] = at;
+      rig.server.sessionsChanged(ids: ['old']);
+      await until(() => rig.server.paths.length > before);
+      await settle();
+    }
+
+    expect(failedAt(), isNull);
+    rig.server.publish('old', 'message.complete', {
+      'text': '',
+      'status': 'error',
+    });
+    await settle();
+    final failure = failedAt();
+    expect(failure, isNotNull);
+    expect(rig.memory.rows[ref('old')]!.failedAt, failure);
+
+    // The server only now tells of the message that led to it.
+    await read(50);
+    expect(failedAt(), failure);
+    await read(60);
+    expect(failedAt(), isNull);
+
+    rig.server.publish('old', 'message.complete', {
+      'text': '',
+      'status': 'error',
+    });
+    await settle();
+    expect(failedAt(), isNotNull);
+    rig.server.publish('old', 'message.complete', {
+      'text': 'There you are',
+      'status': 'complete',
+    });
+    await settle();
+    expect(failedAt(), isNull);
+  });
+
+  test('a turn that failed before the chat was listed', () async {
+    final rig = Rig(server: server());
+    await rig.connect();
+    rig.server.publish('old', 'message.complete', {
+      'text': '',
+      'status': 'error',
+    });
+    await settle();
+    final (feed, _) = await open(rig);
+    expect(
+      [
+        for (final chat in feed.state.value.chats)
+          if (chat.failedAt != null) chat.ref.chatId,
+      ],
+      ['old'],
+    );
+  });
+
   test('a changed chat updates its row only', () async {
     final rig = Rig(server: server());
     await rig.connect();

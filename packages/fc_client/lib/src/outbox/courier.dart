@@ -156,6 +156,7 @@ final class Courier {
           text: parcel.text,
           files: [for (final file in parcel.files) file.receipt!],
           mode: parcel.mode,
+          agreedTo: parcel.agreedTo,
           cancel: work,
         ),
       );
@@ -246,7 +247,7 @@ final class Courier {
     }
     queue.publish();
     _onChange(queue);
-    unawaited(_files.discard([parcel], queue.parcels));
+    unawaited(_files.discard([parcel]));
   }
 
   /// Stops trying to send [parcel] until the user wants it again.

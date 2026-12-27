@@ -224,5 +224,21 @@ void main() {
     phone.change(isForeground: true);
     await pumpEventQueue();
     expect(notices.shown, isEmpty);
+    // The user stands in front of the locked app.
+    app.preferences.isLocked.value = true;
+    phone.native.lock
+      ..way = NativeLockKind.touch
+      ..away = const Duration(hours: 1);
+    app.lock.left();
+    await app.lock.returned();
+    await pumpEventQueue();
+    leave();
+    phone.change(isForeground: false);
+    phone.change(isForeground: true);
+    await pumpEventQueue();
+    expect(notices.shown, hasLength(1));
+    await app.lock.unlock('It is you');
+    await pumpEventQueue();
+    expect(notices.shown, isEmpty);
   });
 }

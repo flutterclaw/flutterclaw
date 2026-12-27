@@ -32,7 +32,6 @@ void main() {
       SqliteOutbox open() => SqliteOutbox(
         ClientDb.open(p.join(root, 'client.db')),
         files: KeptFiles(p.join(root, 'outbox')),
-        passing: const [],
         backoff: RetryBackoff(
           base: const Duration(milliseconds: 1),
           cap: const Duration(milliseconds: 1),

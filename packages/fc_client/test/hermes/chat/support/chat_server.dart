@@ -32,6 +32,12 @@ final class ChatServer implements HttpRequester {
   final Map<String, FutureOr<Object?> Function(JsonMap params)> methods = {};
   final List<(String, JsonMap)> calls = [];
 
+  /// How often a client has read messages.
+  int pagesRead = 0;
+
+  /// Messages that a client reads now are on their way until this completes.
+  Future<void>? slowness;
+
   /// Replaced when the server starts again.
   String epoch = 'epoch-1';
   int revision = 1;
@@ -47,7 +53,8 @@ final class ChatServer implements HttpRequester {
   int _sequence = 0;
   int _row = 100;
   int _seconds = 1798328508;
-  int _written = 0;
+  int _segment = 0;
+  String _written = '';
   MessageSocket? _socket;
   bool _isFollowed = false;
 
@@ -122,7 +129,8 @@ final class ChatServer implements HttpRequester {
     final next = pending.where((entry) => entry['status'] == 'queued').first;
     generation++;
     isRunning = true;
-    _written = 0;
+    _segment = 0;
+    _written = '';
     next
       ..['status'] = 'started'
       ..['execution_generation'] = generation;
@@ -137,14 +145,45 @@ final class ChatServer implements HttpRequester {
     });
   }
 
-  void write(String text) {
+  /// The agent writes [text], in its message number [segment] of the turn.
+  void write(String text, {int segment = 0}) {
+    if (segment != _segment) _written = '';
+    _segment = segment;
     tell('message.delta', {
       'turn_id': 'turn-$generation',
       'text': text,
-      'segment': 0,
-      'offset': _written,
+      'segment': segment,
+      'offset': _written.length,
     });
-    _written += text.length;
+    _written += text;
+  }
+
+  static String _callOf(String tool) => 'call_7f3a91c2$tool';
+
+  /// The agent calls [tool] after what it has written.
+  void call(String tool) {
+    store('assistant', _written, {
+      'finish_reason': 'tool_calls',
+      'tool_calls': [
+        {
+          'id': _callOf(tool),
+          'type': 'function',
+          'function': {'name': tool, 'arguments': '{}'},
+        },
+      ],
+    });
+    _written = '';
+    tell('tool.start', {'tool_id': _callOf(tool), 'name': tool});
+  }
+
+  /// [tool] comes to its end.
+  void answer(String tool) {
+    store('tool', 'ok', {'tool_call_id': _callOf(tool), 'tool_name': tool});
+    tell('tool.complete', {
+      'tool_id': _callOf(tool),
+      'name': tool,
+      'result': 'ok',
+    });
   }
 
   /// The turn ends with [text].
@@ -355,14 +394,20 @@ final class ChatServer implements HttpRequester {
           ],
           'total': 1,
         }),
-        ('GET', '/api/sessions/$id/messages') => _page(call.query),
+        ('GET', '/api/sessions/$id/messages') => _late(_page(call.query)),
         ('PATCH', '/api/sessions/$id') => HttpReply.json({'ok': true}),
         _ => HttpReply.json({
           'detail': 'No such API endpoint: ${call.path}',
         }, status: 404),
       };
 
+  Future<HttpReply> _late(HttpReply reply) async {
+    await slowness;
+    return reply;
+  }
+
   HttpReply _page(Map<String, String> query) {
+    pagesRead++;
     final end = int.parse(query['before_cursor'] ?? '${rows.length}');
     final start = end - int.parse(query['limit'] ?? '100');
     return HttpReply.json({

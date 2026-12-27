@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -45,6 +46,15 @@ void main() {
       Rest.text(await rest.send('GET', '/api/sessions')),
       isNot(contains(rest.phone.home)),
     );
+  });
+
+  test('say when the last turn failed', () async {
+    expect((await row())['last_turn_failed_at'], isNull);
+    rest.phone.model.fails(LlmFailure.auth);
+    await rest.phone.ask('And coffee?', sessionId: session.id);
+    final failedAt = rest.phone.runtime.sessions.find(session.id)!.failedAt;
+    expect(failedAt, isNotNull);
+    expect((await row())['last_turn_failed_at'], failedAt!.epochSeconds);
   });
 
   test('an unchanged list answers 304', () async {

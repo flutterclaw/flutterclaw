@@ -33,7 +33,7 @@ void main() {
       );
       expect(setup.first, 'fake');
       expect(setup.chosen, MediaChoice.automatic);
-      expect(setup.hasPhone, isFalse, reason: 'this is no Android');
+      expect(setup.hasPhone, isFalse, reason: 'a computer cannot');
     }
   });
 

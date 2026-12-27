@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'words_en.dart';
+import 'words_es.dart';
 
 // ignore_for_file: type=lint
 
@@ -88,7 +89,10 @@ abstract class Words {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
 
   /// Something agents can use on the phone. All keys without More are such names, and those with More say what that means
   ///
@@ -1661,6 +1665,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Only this phone'**
   String get accountsMediaPhone;
+
+  /// No description provided for @accountsMediaPhoneCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can’t write down recordings by itself.'**
+  String get accountsMediaPhoneCannot;
 
   /// No description provided for @accountsMediaPhoneText.
   ///
@@ -15966,6 +15976,18 @@ abstract class Words {
   /// **'A search server of your own.'**
   String get settingsSetSearxngText;
 
+  /// A list of devices in the network of the user, such as a printer or a network drive
+  ///
+  /// In en, this message translates to:
+  /// **'Devices at home that agents may open'**
+  String get settingsSetHome;
+
+  /// No description provided for @settingsSetHomeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. Agents open their pages and download their files. All other devices stay closed to them. A web page can talk an agent into going there, so add only what may be seen.'**
+  String get settingsSetHomeText;
+
   /// Names a voice of the phone that has only a technical name of its own, in the list to choose from. Voices are counted for each language.
   ///
   /// In en, this message translates to:
@@ -17273,7 +17295,7 @@ class _WordsDelegate extends LocalizationsDelegate<Words> {
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'es'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_WordsDelegate old) => false;
@@ -17284,6 +17306,8 @@ Words lookupWords(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return WordsEn();
+    case 'es':
+      return WordsEs();
   }
 
   throw FlutterError(

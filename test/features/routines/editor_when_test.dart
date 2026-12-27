@@ -162,7 +162,7 @@ void main() {
   ) async {
     final app = await editor(tester);
     await repeat(tester, 'Every day');
-    await tapOn(tester, rowNamed('More'));
+    await tapOn(tester, rowNamed('More options'));
     await tapOn(tester, rowNamed('Ends'));
     await tapOn(tester, buttonNamed('After a number of runs…'));
     await tapOn(tester, buttonNamed('10'));

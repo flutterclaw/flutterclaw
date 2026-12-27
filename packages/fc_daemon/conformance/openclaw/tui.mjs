@@ -84,8 +84,7 @@ await scenario(
       // It starts on "Deny", above which are the others.
       await choose('Allow once');
       await until('an answer', () => answered(from));
-      await tui.waitFor('allowed once');
-      await tui.waitFor('Tool said:', { times: 2 });
+      await tui.waitFor('cannot remove \'two\'');
       return screen.split('\n').slice(-22).join(' / ').replace(/\s+/g, ' ').slice(0, 700);
     },
     async 'permission: denied in the terminal'() {
@@ -99,8 +98,7 @@ await scenario(
       await askPermission('four');
       await tui.waitFor('plugin approval:');
       await choose('Always allow');
-      await tui.waitFor('always allowed');
-      await tui.waitFor('Tool said:', { times: 4 });
+      await tui.waitFor('cannot remove \'four\'');
       const before = tui.count('Tool said:');
       const from = phone.events.length;
       await tui.submit('[[tool terminal {"command":"rm -r four"}]]');

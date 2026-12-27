@@ -991,6 +991,10 @@ class WordsEn extends Words {
   String get accountsMediaPhone => 'Only this phone';
 
   @override
+  String get accountsMediaPhoneCannot =>
+      'This phone can’t write down recordings by itself.';
+
+  @override
   String get accountsMediaPhoneText => 'Recordings stay on this phone.';
 
   @override
@@ -9938,6 +9942,13 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetSearxngText => 'A search server of your own.';
+
+  @override
+  String get settingsSetHome => 'Devices at home that agents may open';
+
+  @override
+  String get settingsSetHomeText =>
+      'Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. Agents open their pages and download their files. All other devices stay closed to them. A web page can talk an agent into going there, so add only what may be seen.';
 
   @override
   String speechVoice(int number) {

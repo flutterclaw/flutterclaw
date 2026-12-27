@@ -187,8 +187,7 @@ void main() {
           agentId: 'default',
           id: 'hand',
           name: 'Tidy up',
-          timing: RunByCron('59 23 29 2 *'),
-          isEnabled: false,
+          timing: RunByHand(),
         ),
       ],
     );

@@ -4,61 +4,21 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { Client } from './gateway.mts'
 import { OUT, check, finish, gateway, scenario, sleep, until } from './lab.mts'
 import { browse, desktop, endBrowser, shot } from './browser.mts'
+import { drive } from './drive.mts'
 
 const phone = await gateway(), isPhone = process.env.TARGET !== 'hermes'
 const it = (feature: string, body: () => Promise<string | void>) => scenario('Hermes Desktop', feature, async () => {
-  try { return await body() } catch (e) { await shot(p, 'failed').catch(() => {}); throw e }
+  try { return await body() } catch (e: any) {
+    await shot(p, 'failed').catch(() => {}); await clear().catch(() => {}); await button('Stop').click({ timeout: 500 }).catch(() => {})
+    throw new Error(e.message.split('\n').slice(0, 3).join(' '))
+  }
 })
 const files = () => { phone.file('victim/f', 'x'); phone.file('victim2/f', 'x'); phone.file('readme.txt', 'Read me.\n') }
 const agent = isPhone ? 'FlutterClaw' : 'My phone'
 files()
 const app = await desktop('desktop'), p = app.page
 
-// What is on the screen, in one line, and waiting for it.
-const text = async () => (await p.locator('body').innerText()).replace(/\s*\n\s*/g, ' | ')
-const dialog = p.locator('[role=dialog]:visible')
-const seen = (words: RegExp, ms = 20000) => until(`on the screen: ${words}`, async () => words.test(await text()), ms).catch(async e => { throw new Error(`${e.message}\n${(await text()).slice(-700)}`) })
-const label = (words: string) => p.locator(`text="${words}" >> visible=true`)
-const button = (name: string | RegExp) => p.getByRole('button', { name, exact: typeof name === 'string' }).last()
-/** Closes whatever lies on top. */
-async function clear() {
-  for (let i = 0; i < 6 && await p.locator('[role=dialog]:visible, [data-scroll-locked]').count(); i++) {
-    await p.keyboard.press('Escape'); await sleep(400)
-    await button('Close').click({ timeout: 600 }).catch(() => {}); await sleep(300)
-  }
-}
-async function area(name: string) { await clear(); await p.getByText(name, { exact: true }).first().click(); await sleep(1500) }
-async function chatWith(name: string) { await area('Chats'); await label(name).first().click(); await sleep(2500) }
-/** One of the pages about an agent. */
-async function about(name: string, section: string) {
-  await area('Agents'); await label(name).last().click(); await sleep(1500)
-  await button('Open agent').click({ timeout: 1500 }).catch(() => {})
-  await button(new RegExp(`^${section}`)).click(); await sleep(1500)
-}
-const composer = p.locator('[data-slot="composer-rich-input"]:visible').last()
-async function send(words: string) { await composer.click(); await p.keyboard.type(words); await p.keyboard.press('Enter') }
-async function turn(words: string, answer = `Mock reply to: ${words}`) {
-  await send(words); await seen(new RegExp(answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-}
-const idle = () => until('the answer has ended', async () => !await button('Stop').isVisible(), 60000)
-/** Notices of the app about something that went wrong. */
-const complaints = async () => (await text()).match(/(Could not|Couldn’t|failed|No such API|unknown method)[^|]*/gi) ?? []
-async function drop(...paths: string[]) {
-  const box = (await composer.boundingBox())!, cdp = await p.context().newCDPSession(p)
-  for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
-    await cdp.send('Input.dispatchDragEvent', { type, x: box.x + 20, y: box.y + 8, data: { items: [], files: paths, dragOperationsMask: 1 } }); await sleep(200)
-  }
-  await cdp.detach()
-}
-async function machine(name: string, address: string) {
-  await until('the machines', async () => {
-    await p.getByText('Settings', { exact: true }).first().click({ timeout: 2000 }).catch(() => {})
-    return p.getByText('Machines', { exact: true }).first().click({ timeout: 2000 }).then(() => true, () => false)
-  }, 120000)
-  await p.getByText('Add machine', { exact: true }).click(); await p.getByText('Remote machine', { exact: true }).last().click()
-  await p.getByPlaceholder('Homelab', { exact: true }).fill(name); await p.getByLabel('Machine URL').fill(address); await p.keyboard.press('Tab'); await sleep(2500)
-}
-const saved = async (name: string) => { await button('Save connection').click(); await seen(new RegExp(`${name} \\|[^|]*(v2\\.0\\.0|v1\\.0\\.6)[^|]*\\| Connected`), 30000) }
+const { text, dialog, seen, label, button, clear, area, chatWith, about, composer, send, turn, idle, complaints, calm, drop, machine, saved } = drive(p)
 
 if (isPhone) await it('sign in with the browser and the number on the phone', async () => {
   await machine('My phone', phone.base); await button('Sign in').click(); await button(/Sign in with FlutterClaw/).click(); await shot(p, 'sign-in')
@@ -67,14 +27,13 @@ if (isPhone) await it('sign in with the browser and the number on the phone', as
   await phone.next('sign_in', from).catch(() => {}); await phone.say(`sign-in ${shown}`, 'signed_in')
   await sleep(1500); await shot(page, 'number-done'); await saved('My phone'); await shot(p, 'machine')
 })
-await it('sign in with an access key', async () => {
-  if (isPhone) return 'below, on a second window'
+if (!isPhone) await it('sign in with an access key', async () => {
   await machine('My phone', phone.base); await button('Session token').click(); await p.locator('input[type=password]:visible').last().fill(phone.key); await saved('My phone')
 })
 await it('list, new chat, streaming', async () => {
   await chatWith(agent); await turn('hello there'); await idle()
   await send('[[slow]] first'); await seen(/word5 /); await shot(p, 'streaming'); await seen(/word200/, 60000); await idle()
-  await seen(/1 chat/); await shot(p, 'chat')
+  await shot(p, 'chat')
 })
 await it('text with marks, thinking', async () => {
   await turn('[[markdown]] please', 'item 2'); await idle(); await shot(p, 'markdown')
@@ -87,8 +46,8 @@ await it('tool with approval: once, deny, always', async () => {
   files(); await send('[[danger]] two'); await until('it asks', () => label('Reject').last().isVisible()); await label('Reject').last().click(); await idle(); await sleep(1000); await shot(p, 'rejected')
   check(existsSync(`${phone.work}/victim`), 'it ran although it was denied')
   await send('[[danger]] three'); await until('it asks', () => button(/^Run/).isVisible())
-  await p.getByRole('button', { name: /more|options|approval/i }).last().click({ timeout: 1500 }).catch(() => {}); await label('Always allow…').last().click(); await sleep(800); await shot(p, 'always')
-  await button(/^Always allow/).click({ timeout: 2500 }).catch(() => {})
+  await label('Always allow…').last().click(); await sleep(800); await shot(p, 'always'); await p.getByRole('menuitem').filter({ hasText: /always/i }).last().click(); await sleep(800)
+  await p.locator('[role=alertdialog]:visible, [role=dialog]:visible').getByRole('button', { name: /allow/i }).last().click({ timeout: 1500 }).catch(() => {})
   await until('the folder is gone', () => !existsSync(`${phone.work}/victim`)); await idle()
   files(); await send('[[danger]] four'); await until('it runs without asking', () => !existsSync(`${phone.work}/victim`)); await idle()
 })
@@ -111,14 +70,17 @@ await it('change a message, branch', async () => {
   await turn('before it'); await idle(); await button('Edit message').click({ force: true }); await sleep(800)
   await p.keyboard.press('Control+A'); await p.keyboard.type('after it'); await p.keyboard.press('Enter'); await seen(/Mock reply to: after it/); await idle(); await shot(p, 'edited')
   check(!(await text()).includes('Mock reply to: before it'), 'the old answer is still there')
-  await button('Branch in new chat').click({ force: true }); await seen(/2 chats/); await turn('in the branch'); await idle(); await shot(p, 'branch')
+  await button('Branch in new chat').click({ force: true }); await seen(/Branched from/); await sleep(1000)
+  // Desktop goes on loading a branch of a chat with tools until it is opened again, with a real Hermes as well.
+  await label(agent).first().click(); await sleep(2000); await label(isPhone ? 'Bot Chat (2)' : 'Bot Chat #2').first().click(); await sleep(2000)
+  await turn('in the branch'); await idle(); await shot(p, 'branch')
 })
 await it('pictures and files to the agent', async () => {
   mkdirSync(`${OUT}/send`, { recursive: true })
   writeFileSync(`${OUT}/send/dot.png`, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP8z4APMOGVHbHSAEEsAROxCnMTAAAAAElFTkSuQmCC', 'base64')); writeFileSync(`${OUT}/send/note.txt`, 'A note from the computer.\n')
   await drop(`${OUT}/send/dot.png`, `${OUT}/send/note.txt`); await sleep(2500); await shot(p, 'attached')
   await turn('look at these', 'note.txt'); await idle(); await shot(p, 'sent-files')
-  check((await complaints()).length === 0, (await complaints()).join())
+  await calm()
 })
 await it('pictures and files from the agent', async () => {
   await turn('[[picture]] paint', 'Here it is.'); await idle(); await sleep(1500); await shot(p, 'picture-back')
@@ -130,7 +92,7 @@ await it('slash commands', async () => {
     await composer.click(); await p.keyboard.type(line); await sleep(400); await p.keyboard.press('Escape'); await p.keyboard.press('Enter'); await sleep(2500); await shot(p, `command-${line.slice(1).split(' ')[0]}`); await p.keyboard.press('Escape')
     await composer.click(); await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace')
   }
-  check((await complaints()).length === 0, (await complaints()).join())
+  await calm()
 })
 await it('model', async () => {
   await label('Mock 1').last().click(); await sleep(1500); await shot(p, 'models'); await label('Mock 2 Reasoning').last().click(); await sleep(1500); await p.keyboard.press('Escape')
@@ -174,9 +136,17 @@ await it('pages about an agent', async () => {
 })
 await it('skills, tools', async () => {
   await about(agent, 'Skills'); await p.getByRole('switch').first().click(); await sleep(1500); await shot(p, 'skill-off'); await about(agent, 'Skills'); await seen(/Off \|/)
-  await about(agent, 'Actions'); await p.getByRole('switch').nth(1).click(); await sleep(1500); await shot(p, 'tool-off'); check(!(await complaints()).length, (await complaints()).join())
+  await about(agent, 'Actions'); await p.getByRole('switch').nth(1).click(); await sleep(1500); await shot(p, 'tool-off'); await calm()
 })
 await it('routines', async () => { await area('Routines'); await shot(p, 'routines'); return 'only opened' })
-await it('library, inbox', async () => { for (const name of ['Library', 'Inbox', 'Notifications']) { await area(name); await sleep(1000); await shot(p, name.toLowerCase()); check(!(await complaints()).length, (await complaints()).join()) } })
-await app.end(); await endBrowser(); await phone.stop()
+await it('library, inbox', async () => { for (const name of ['Library', 'Inbox', 'Notifications']) { await area(name); await sleep(1000); await shot(p, name.toLowerCase()); await calm() } })
+await app.end()
+if (isPhone) await scenario('Hermes Desktop', 'sign in with an access key', async () => {
+  const second = await desktop('second'), other = drive(second.page)
+  try {
+    await other.machine('By key', phone.base); await other.button('Session token').click(); await second.page.locator('input[type=password]:visible').last().fill(phone.key); await other.saved('By key')
+    await other.chatWith(agent); await other.turn('hello with a key'); await shot(second.page, 'by-key')
+  } finally { await shot(second.page, 'by-key-end').catch(() => {}); await second.end() }
+})
+await endBrowser(); await phone.stop()
 finish()

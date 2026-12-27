@@ -137,6 +137,12 @@ final class SettingLook {
       description: words.settingsSetSearxngText,
       page: const WebSearchSpot(),
     ),
+    'web.local_hosts' => SettingLook(
+      place: SettingPlace.phone,
+      title: words.settingsSetHome,
+      description: words.settingsSetHomeText,
+      example: 'nas.local',
+    ),
     _ => SettingLook(
       title: field.title,
       description: field.description,

@@ -32,8 +32,9 @@ function without a timer. The state is computed when somebody asks, and
 | Paused | Below 5 %, or overheating | 1 | 2 | no | no |
 
 When several lines fit, the most careful one counts, except that a charger makes up
-for a low battery. The screen follows the level too: no haptics while an answer is
-written and no blur from the saver down.
+for a low battery. The screen follows the level too, from the saver down: no haptics but
+for a touch, such as while an answer is written, no motion that only pleases, and no blur
+of our own. The page **This phone** says that it saves, why, and what waits.
 
 A level that was entered because of the battery is left later than it began: the
 saver at 25 %, the pause at 8 %. A battery that goes back and forth around a limit

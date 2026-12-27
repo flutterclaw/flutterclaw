@@ -150,6 +150,7 @@ final class _TrackedSender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    String? agreedTo,
     CancelToken? cancel,
   }) => _turns._count(() async {
     await _inner.submit(
@@ -158,6 +159,7 @@ final class _TrackedSender implements ChatSender {
       text: text,
       files: files,
       mode: mode,
+      agreedTo: agreedTo,
       cancel: cancel,
     );
     _turns._await(chat);

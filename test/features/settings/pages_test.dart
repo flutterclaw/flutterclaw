@@ -522,6 +522,21 @@ void main() {
     expect(app.thisPhone.calls, ['set agent.default ${agents.last.id}']);
   });
 
+  testWidgets('devices at home are listed one by one', (tester) async {
+    final app = await _open(tester, const AdvancedSpot());
+    await tester.enterText(find.byType(EditableText).first, 'home');
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Devices at home that agents may open');
+    await tester.enterText(
+      find.byType(EditableText).last,
+      'nas.local\n192.168.1.20:8080',
+    );
+    await _tap(tester, 'Save');
+    expect(app.thisPhone.calls, [
+      'set web.local_hosts [nas.local, 192.168.1.20:8080]',
+    ]);
+  });
+
   testWidgets('settings with entries are edited as a whole', (tester) async {
     final app = await _open(tester, const AdvancedSpot());
     await tester.enterText(find.byType(EditableText).first, 'providers');

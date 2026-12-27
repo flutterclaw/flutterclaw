@@ -28,6 +28,7 @@ final class SessionInfo {
     this.isPinned = false,
     this.isArchived = false,
     this.isMain = false,
+    this.failedAt,
   });
 
   /// Throws [JsonShapeError] without a key.
@@ -53,7 +54,15 @@ final class SessionInfo {
     isPinned: json.flag('pinned'),
     isArchived: json.flag('archived'),
     isMain: json.flag('isMain'),
+    failedAt:
+        _failures.contains(json.str('status')) && !json.flag('hasActiveRun')
+        ? readMs(json, 'endedAt') ?? readMs(json, 'updatedAt')
+        : null,
   );
+
+  /// What the gateway calls a last run that brought no answer. One that somebody
+  /// stopped is `killed`.
+  static const Set<String> _failures = {'failed', 'timeout'};
 
   /// `agent:<agent id>:<rest>`; the stable name of the session.
   final String key;
@@ -93,6 +102,9 @@ final class SessionInfo {
   final bool isPinned;
   final bool isArchived;
   final bool isMain;
+
+  /// When the last run ended in a failure, if it did.
+  final DateTime? failedAt;
 
   String get displayName => label ?? title ?? key;
 }

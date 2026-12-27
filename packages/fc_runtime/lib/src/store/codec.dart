@@ -347,6 +347,7 @@ final class StoreCodec {
           (lastReplyAt != null &&
               (lastReadAt == null || lastReadAt < lastReplyAt)),
       turnStartedAt: row.timeOrNull('turn_started_at'),
+      failedAt: row.timeOrNull('failed_at'),
       revision: row.integer('runtime_revision'),
       generation: row.integer('runtime_generation'),
     );

@@ -63,7 +63,7 @@ final class CommandCall {
       );
 
   /// Null when [by] may administer, else the answer to give.
-  CommandReply? get refusalUnlessOwner => by.canAdminister
+  CommandReply? get refusalUnlessOwner => kernel.interactions.mayAdminister(by)
       ? null
       : commandError(say('Only the owner of this phone can do that.'));
 }

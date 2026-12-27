@@ -27,29 +27,30 @@ final Logger _log = Logger('fc.client.outbox');
 /// chats at the same time. When one cannot be sent, the later ones of its chat
 /// wait.
 final class SqliteOutbox implements Outbox {
-  /// [passing] are directories whose files the system may delete at any time.
   /// [onBorn] is told when a chat that began here got its real ref, [onWork]
   /// when the user wants something to be sent to a machine.
   SqliteOutbox(
     ClientDb db, {
     required KeptFiles files,
-    Iterable<String> passing = const [],
     this._clock = const SystemClock(),
     this._onBorn,
     this._onWork,
     RetryBackoff? backoff,
   }) : _store = OutboxStore(db, files),
-       _files = OutboxFiles(files, passing: passing),
+       _files = OutboxFiles(files),
+       _kept = files,
        _backoff =
            backoff ??
            RetryBackoff(
              base: const Duration(seconds: 1),
              cap: const Duration(minutes: 1),
            ) {
+    _kept.addOwner(_uses);
     _load();
   }
 
   final OutboxStore _store;
+  final KeptFiles _kept;
   final OutboxFiles _files;
   final Clock _clock;
   final RetryBackoff _backoff;
@@ -62,6 +63,9 @@ final class SqliteOutbox implements Outbox {
   late final OutboxOverview _overview = OutboxOverview(_queues);
   final Set<String> _forgotten = {};
   bool _isClosed = false;
+
+  /// Copies that drafts referred to when this began to tidy up.
+  Set<String> _drafts = const {};
 
   /// Machines with a message that does not wait for the user.
   Live<Set<String>> get machinesWithWork => _overview.machinesWithWork;
@@ -94,25 +98,24 @@ final class SqliteOutbox implements Outbox {
     // Not while the app starts.
     await Future<void>.delayed(Duration.zero);
     if (_isClosed) return;
-    final Set<String> drafts;
     try {
-      drafts = _store.copiesInDrafts();
+      _drafts = _store.copiesInDrafts();
     } on SqliteException catch (error) {
       _log.warning('Cannot tidy up (${error.extendedResultCode})');
       return;
     }
-    await _files.sweep(
-      (copy) =>
-          // The next outbox knows better then.
-          _isClosed ||
-          drafts.contains(copy) ||
-          _queues.values.any(
-            (queue) => queue.parcels.any(
-              (parcel) => parcel.files.any((file) => file.copy == copy),
-            ),
-          ),
-    );
+    // The next outbox knows better then.
+    await _kept.sweep(isOver: () => _isClosed);
+    _drafts = const {};
   }
+
+  bool _uses(String copy) =>
+      _drafts.contains(copy) ||
+      _queues.values.any(
+        (queue) => queue.parcels.any(
+          (parcel) => parcel.files.any((file) => file.copy == copy),
+        ),
+      );
 
   ChatQueue _queue(ChatRef chat) =>
       _queues.putIfAbsent(chat, () => ChatQueue(chat));
@@ -215,7 +218,11 @@ final class SqliteOutbox implements Outbox {
     final (queue, parcel) = _find(id) ?? (null, null);
     if (queue == null || parcel == null) return;
     if (parcel.trouble case final trouble?) {
-      parcel.wantedAt = _clock.now();
+      final agreed = parcel.agreedTo;
+      parcel
+        ..wantedAt = _clock.now()
+        // An answer is for one question. What was asked in between is a new one.
+        ..agreedTo = trouble.question ?? agreed;
       if (!parcel.isSaved) {
         _save(queue, parcel, null);
       } else {
@@ -224,7 +231,9 @@ final class SqliteOutbox implements Outbox {
           _store.saveState(parcel);
         } on SqliteException catch (error) {
           _log.warning('Cannot resend (${error.extendedResultCode})');
-          parcel.trouble = trouble;
+          parcel
+            ..trouble = trouble
+            ..agreedTo = agreed;
         }
       }
       _keep(queue, parcel);
@@ -344,7 +353,7 @@ final class SqliteOutbox implements Outbox {
     if (queue == null || queue.parcels.isEmpty) return;
     final gone = queue.parcels.toList();
     _drop(queue, gone);
-    unawaited(_files.discard(gone, const []));
+    unawaited(_files.discard(gone));
   }
 
   @override
@@ -365,7 +374,7 @@ final class SqliteOutbox implements Outbox {
     _queues.removeWhere((ref, _) => ref.machineId == machineId);
     _store.removeMachine(machineId);
     _overview.forgetMachine(machineId);
-    unawaited(_files.discard(gone, const []));
+    unawaited(_files.discard(gone));
   }
 
   /// Ends what [forgetMachine] began, for another machine with the same id.

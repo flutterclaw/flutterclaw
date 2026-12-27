@@ -1,0 +1,240 @@
+/// What the user does in a chat of a Hermes server that has changed in the
+/// meantime, or that wants to know something first.
+library;
+
+import 'dart:async';
+
+import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/models.dart';
+import 'package:fc_client/src/api/trouble.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:test/test.dart';
+
+import '../../support/viewer.dart';
+import '../support/rig.dart' show until;
+import 'support/chat_rig.dart';
+import 'support/chat_server.dart';
+
+void main() {
+  late ChatRig rig;
+  late ChatServer server;
+  late ChatHandle chat;
+  late Viewer viewer;
+
+  setUp(() async {
+    rig = await ChatRig.open();
+    server = rig.server
+      ..store('user', 'Hello')
+      ..store('assistant', 'Hi');
+    chat = await rig.chat();
+    viewer = Viewer(chat);
+  });
+
+  RpcError refusal(String reason, [JsonMap more = const {}]) =>
+      RpcError(4090, reason, data: {'reason': reason, ...more});
+
+  JsonMap changed(JsonMap params) => {
+    'session_id': ChatServer.id,
+    'operation': params.str('operation'),
+    'revision': ++server.revision,
+    'execution_generation': server.generation,
+  };
+
+  group('A model that the user has to agree to', () {
+    const expensive = ModelOption(id: 'big', name: 'Big', provider: 'acme');
+    const other = ModelOption(id: 'small', name: 'Small', provider: 'acme');
+    final question = throwsA(
+      isA<Trouble>().having(
+        (trouble) => trouble.question,
+        'question',
+        'Big is expensive. Use it?',
+      ),
+    );
+
+    setUp(() {
+      server.methods['session.mutate'] = (params) {
+        final change = params.object('payload')!;
+        if (change['model'] == 'small' || change['confirm'] == 'yes-1') {
+          return changed(params);
+        }
+        return {
+          ...changed(params),
+          'status': 'confirmation_required',
+          'confirm_message': 'Big is expensive. Use it?',
+          'confirm': 'yes-1',
+        };
+      };
+    });
+
+    List<Object?> consents() => [
+      for (final change in server.paramsOf('session.mutate'))
+        change.object('payload')!['confirm'],
+    ];
+
+    test('is set when they ask for it once more', () async {
+      await expectLater(chat.setModel(expensive), question);
+      await chat.setModel(expensive);
+      expect(consents(), [null, 'yes-1']);
+    });
+
+    test('is asked about again after another one was chosen', () async {
+      await expectLater(chat.setModel(expensive), question);
+      await chat.setModel(other);
+      await expectLater(chat.setModel(expensive), question);
+      expect(consents(), [null, null, null]);
+    });
+  });
+
+  group('A message while the agent works', () {
+    setUp(() async {
+      chat.send(const ChatMessage(text: 'Go'));
+      await until(() => server.isRunning);
+      server.write('On it');
+      await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go', 'agent: On it…']);
+      server
+        ..methods['prompt.steer_queued'] = ((_) =>
+            throw refusal('unsupported_control'))
+        ..methods['session.steer'] = (_) => {'status': 'queued'};
+    });
+
+    Future<void> handedOver() => until(
+      () =>
+          server.paramsOf('session.steer').isNotEmpty &&
+          rig.app.outbox.of(ChatRig.ref).value.isEmpty,
+    );
+
+    test('is a note, which the agent reads after its next tool', () async {
+      chat.send(const ChatMessage(text: 'Faster'));
+      await handedOver();
+      expect(server.paramsOf('prompt.submit'), hasLength(1));
+      expect(viewer.said.skip(3), ['agent: On it…', 'me: Faster']);
+
+      server
+        ..call('look')
+        ..answer('look')
+        ..write('I hurry', segment: 1);
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'work: "On it", look done',
+        'me: Faster',
+        'agent: I hurry…',
+      ]);
+    });
+
+    test('is a note, also before the chat shows how far the turn is', () async {
+      server.call('look');
+      chat.close();
+      final arrival = Completer<void>();
+      server.slowness = arrival.future;
+      final pages = server.pagesRead;
+      final again = rig.app.openChat(ChatRig.ref);
+      final viewer = Viewer(again);
+      await until(() => server.pagesRead > pages);
+      server
+        ..slowness = null
+        ..answer('look');
+      final id = again.send(const ChatMessage(text: 'Faster'));
+      await handedOver();
+      arrival.complete();
+      // It came after the tool, so that the agent does not know it yet.
+      server.write('It is there', segment: 1);
+      const known = ['me: Hello', 'agent: Hi', 'me: Go'];
+      await viewer.sees([
+        ...known,
+        'work: "On it", look done',
+        'agent: It is there…',
+        'me: Faster',
+      ]);
+
+      server
+        ..end('It is there')
+        ..submit({'submission_id': 'steer:turn-1:0', 'text': 'Faster'})
+        ..end('I hurry');
+      await viewer.sees([
+        ...known,
+        'work: "On it", look done',
+        'agent: It is there',
+        'me: Faster',
+        'agent: I hurry',
+      ]);
+      expect(viewer.items[5].id, id);
+    });
+
+    test('begins a turn of its own when the last one just ended', () async {
+      server.methods['session.steer'] = (_) {
+        server.end('Done');
+        throw refusal('stale_generation');
+      };
+      final id = chat.send(const ChatMessage(text: 'Faster'));
+      await until(() => server.paramsOf('prompt.submit').length == 2);
+      server.end('Faster, then');
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'agent: Done',
+        'me: Faster',
+        'agent: Faster, then',
+      ]);
+      expect(viewer.items[4].id, id);
+      expect(server.paramsOf('session.steer'), hasLength(1));
+      expect(
+        [for (final sent in server.paramsOf('prompt.submit')) sent['text']],
+        ['Go', 'Faster'],
+      );
+    });
+  });
+
+  group('Saying something differently', () {
+    /// Refuses the first time, after [before].
+    void refuseOnce({void Function()? before}) {
+      var isFirst = true;
+      server.methods['session.mutate'] = (params) {
+        if (isFirst) {
+          isFirst = false;
+          before?.call();
+          throw refusal('revision_conflict', {'revision': server.revision});
+        }
+        final row = params.object('payload')!.integer('target_message_id')!;
+        server.rows.removeWhere((other) => (other['id']! as int) >= row);
+        return changed(params);
+      };
+    }
+
+    test('is done once more when nothing else was said', () async {
+      refuseOnce(before: () => server.revision++);
+      await chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey'));
+      await until(() => server.isRunning);
+      server.end('Hey yourself');
+      await viewer.sees(['me: Hey', 'agent: Hey yourself']);
+    });
+
+    test(
+      'fails when that would remove something the user has not seen',
+      () async {
+        refuseOnce(
+          before: () => server
+            ..store('user', 'From somewhere else')
+            ..store('assistant', 'Seen'),
+        );
+        await expectLater(
+          chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
+          throwsA(
+            isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
+          ),
+        );
+        await viewer.sees([
+          'me: Hello',
+          'agent: Hi',
+          'me: From somewhere else',
+          'agent: Seen',
+        ]);
+        expect(server.paramsOf('session.mutate'), hasLength(1));
+        expect(server.paramsOf('prompt.submit'), isEmpty);
+        expect(chat.draft.value.text, 'Hey');
+      },
+    );
+  });
+}

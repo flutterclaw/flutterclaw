@@ -63,7 +63,7 @@ await scenario(
       check(operator.hello, `${operator.error}`);
       const { nodes } = await operator.client.request('node.list', {});
       const own = nodes.find((one) => one.nodeId === ios.identity.deviceId);
-      check(own.commands.includes('camera.snap'), JSON.stringify(own));
+      check(own.connected && own.commands.includes('camera.list'), JSON.stringify(own));
       // Another device cannot use the same code.
       const thief = await app('android').connect(url, 'node', {
         bootstrapToken: code.bootstrapToken,
@@ -82,6 +82,7 @@ await scenario(
       node.stderr.on('data', (data) => (said += data));
       try {
         const operator = apps[0].connections.at(-1).client;
+        await phone.pair();
         await until(
           `the laptop is there: ${said}`,
           async () => {
@@ -105,11 +106,14 @@ await scenario(
     },
     async 'setup code: made by the command line for another device'() {
       const env = clientHome('pair-cli', { url: recorder.url, token: phone.token });
-      const first = await openclaw(env, ['status']);
-      if (first.all.includes('pairing required')) await phone.pair();
-      const run = async () => openclaw(env, ['qr', '--remote', '--json']);
-      const { setupCode } = jsonIn((await run()).all) ?? {};
-      check(setupCode, 'no code');
+      const run = () => openclaw(env, ['qr', '--remote', '--json']);
+      let made = await run();
+      if (made.all.includes('pairing required')) {
+        await phone.pair();
+        made = await run();
+      }
+      const { setupCode } = jsonIn(made.all) ?? {};
+      check(setupCode, made.all);
       return Object.keys(readSetupCode(setupCode)).join();
     },
     async 'what the phone refused'() {

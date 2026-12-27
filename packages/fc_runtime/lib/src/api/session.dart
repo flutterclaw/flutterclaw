@@ -58,6 +58,7 @@ final class SessionRecord {
     this.lastReadAt,
     this.isUnread = false,
     this.turnStartedAt,
+    this.failedAt,
   });
 
   final String id;
@@ -120,6 +121,9 @@ final class SessionRecord {
 
   /// Set while a turn runs.
   final DateTime? turnStartedAt;
+
+  /// When the last turn ended in a failure. Null as soon as another one begins.
+  final DateTime? failedAt;
 
   /// Increases with every applied mutation. Compare-and-swap token.
   final int revision;

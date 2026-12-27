@@ -23,6 +23,7 @@ final class HermesSessionRow {
     this.isArchived = false,
     this.isHidden = false,
     this.isUnread = false,
+    this.failedAt,
     this.workspace,
     this.gitBranch,
     this.raw = const {},
@@ -50,6 +51,7 @@ final class HermesSessionRow {
     isArchived: _bit(json, 'archived'),
     isHidden: _bit(json, 'hidden'),
     isUnread: _bit(json, 'unread'),
+    failedAt: json.epoch('last_turn_failed_at'),
     workspace: json.text('workspace') ?? json.text('cwd'),
     gitBranch: json.text('git_branch'),
     raw: json,
@@ -71,6 +73,10 @@ final class HermesSessionRow {
   final bool isArchived;
   final bool isHidden;
   final bool isUnread;
+
+  /// When the last turn ended in a failure. Only the gateway of FlutterClaw
+  /// says this.
+  final DateTime? failedAt;
   final String? workspace;
   final String? gitBranch;
   final JsonMap raw;

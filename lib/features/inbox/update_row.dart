@@ -198,7 +198,10 @@ class _RoutineResultState extends ConsumerState<_RoutineResult> {
       ),
       title: hasFailed ? words.inboxRoutineFailed(routine.name) : routine.name,
       text: hasFailed
-          ? plainLine(_run?.error ?? routine.lastError) ??
+          ? plainLine(
+                  readableError(_run?.error) ??
+                      readableError(routine.lastError),
+                ) ??
                 words.inboxRoutineFailedText
           : plainLine(_run?.summary) ?? words.inboxRoutineOk,
       tone: hasFailed ? FcTone.danger : null,

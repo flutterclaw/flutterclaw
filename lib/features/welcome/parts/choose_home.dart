@@ -102,30 +102,30 @@ class ChooseHomeView extends StatelessWidget {
           const SizedBox(height: FcSpace.x3),
           Appearing(
             index: 6,
-            child: Center(
-              child: FcButton(
-                label: words.welcomeLookAround,
-                kind: FcButtonKind.plain,
-                onPressed: onLookAround,
-              ),
-            ),
-          ),
-          Appearing(
-            index: 7,
-            child: Center(
-              child: FcButton(
-                label: switch (restore) {
-                  TransferRunning(:final done) =>
-                    words.settingsStorageRestoring(words.percent(done)),
-                  _ => words.settingsStorageBringBack,
-                },
-                kind: FcButtonKind.plain,
-                onPressed: restore is TransferRunning ? null : onBringBack,
-              ),
+            // Next to each other where there is room, so that the line below them
+            // stays on the screen.
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                FcButton(
+                  label: words.welcomeLookAround,
+                  kind: FcButtonKind.plain,
+                  onPressed: onLookAround,
+                ),
+                FcButton(
+                  label: switch (restore) {
+                    TransferRunning(:final done) =>
+                      words.settingsStorageRestoring(words.percent(done)),
+                    _ => words.settingsStorageBringBack,
+                  },
+                  kind: FcButtonKind.plain,
+                  onPressed: restore is TransferRunning ? null : onBringBack,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: FcSpace.x2),
-          Appearing(index: 8, child: _Privacy(onTap: onPrivacy)),
+          Appearing(index: 7, child: _Privacy(onTap: onPrivacy)),
         ],
       ],
     );

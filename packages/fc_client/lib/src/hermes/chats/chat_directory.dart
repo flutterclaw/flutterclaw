@@ -9,6 +9,7 @@ import '../../api/plain_line.dart';
 import '../../api/trouble.dart';
 import '../../ports/memory.dart';
 import '../../ports/outbox.dart';
+import '../chat/own_gateway.dart';
 import '../line.dart';
 import 'chat_actions.dart';
 import 'chat_feed.dart';
@@ -36,6 +37,7 @@ final class ChatDirectory implements FeedHost {
     store = ChatStore(
       isRunning: (ref) => live.isRunning(ref.agentId, ref.chatId),
       needsAnswer: needsAnswer,
+      listsFailures: () => _line.connection.isOfThisApp,
     );
     live = LiveStates(
       line: _line,
@@ -134,8 +136,20 @@ final class ChatDirectory implements FeedHost {
         if (info.title case final title?) {
           store.retitle(frame.sessionId, title);
         }
+      case MessageCompleteEvent(:final status):
+        _ended(frame.sessionId, isFailure: status == TurnStatus.error);
+      case TurnErrorEvent():
+        _ended(frame.sessionId, isFailure: true);
       default:
     }
+  }
+
+  void _ended(String sessionId, {required bool isFailure}) {
+    final row = store.ended(
+      sessionId,
+      failedAt: isFailure ? _clock.now() : null,
+    );
+    if (row != null) _memory.saveChats(_machineId, [row]);
   }
 
   void _sessionsChanged(SessionsChangedEvent event) {

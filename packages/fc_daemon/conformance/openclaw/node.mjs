@@ -51,6 +51,7 @@ await scenario(
         ['node', 'run', '--pair', await setupCode(), '--display-name', 'Laptop'],
         { env: clientHome('node'), stdio: 'ignore' },
       );
+      await phone.pair();
       const known = await until(
         'the laptop',
         async () => jsonIn(await cli('nodes', 'status', '--json')).nodes.find((one) => one.connected),
@@ -151,12 +152,16 @@ await scenario(
   },
   {
     async before(context) {
-      await setStage(context, 'node');
+      // The camera needs a word of the owner first, here as in the reference.
+      const commands = { allow: ['camera.snap'] };
+      const settings = JSON.stringify({ gateway: { nodes: { commands } } });
+      await setStage(context, 'node', { settings });
       ({ phone, recorder } = context);
       env = clientHome('node-cli', { url: recorder.url, token: phone.token });
-      await openclaw(env, ['status']);
-      await phone.pair();
-      await openclaw(env, ['nodes', 'status']).then(async ({ code }) => code && phone.pair());
+      for (const args of [['nodes', 'status'], ['nodes', 'camera', 'list', '--node', 'none']]) {
+        const { all } = await openclaw(env, args);
+        if (/pairing required|pending approval/.test(all)) await phone.pair();
+      }
     },
     async after(context) {
       await laptop?.end();

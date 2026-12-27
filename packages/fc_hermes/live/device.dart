@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
@@ -190,9 +191,44 @@ Future<void> _withShell(
   }
 }
 
+/// Lets the scripted model call a tool on the device.
+String _order(String what) {
+  final notes = '${Lab.folder}/device/notes.txt';
+  final (tool, arguments) = switch (what) {
+    'write' => (
+      'write_file',
+      {'path': notes, 'content': 'line one\nline two\nline three\n'},
+    ),
+    'read' => ('read_file', {'path': notes}),
+    'patch' => (
+      'patch',
+      {
+        'mode': 'replace',
+        'path': notes,
+        'old_string': 'line two',
+        'new_string': 'line 2 (patched)',
+      },
+    ),
+    'search' => (
+      'search_files',
+      {'pattern': 'patched|three', 'path': '${Lab.folder}/device'},
+    ),
+    'find' => (
+      'search_files',
+      {'pattern': '*.txt', 'target': 'files', 'path': '${Lab.folder}/device'},
+    ),
+    'long' => (
+      'terminal',
+      {'command': 'for i in 1 2 3 4 5 6 7 8; do echo tick; sleep 2; done'},
+    ),
+    _ => ('terminal', {'command': 'echo device-says-hi; pwd; uname -s'}),
+  };
+  return '[[json:$tool ${jsonEncode({...arguments, 'device': 'user'})}]]';
+}
+
 Future<String> _useDevice(Chat chat, String what) async {
   final from = chat.log.length;
-  await chat.say('[[device:$what]] on my device');
+  await chat.say('${_order(what)} on my device');
   await chat.next<MessageCompleteEvent>(from: from);
   return [
     for (final tool in chat.events<ToolCompleteEvent>(from))
@@ -268,7 +304,7 @@ Future<void> _shellAsk() async {
 
 Future<void> _shellCancel() =>
     _withShell(DeviceAccess.allow, _never, (chat, bridge, shell) async {
-      await chat.say('[[device:long]]');
+      await chat.say(_order('long'));
       while (!bridge.running.any((run) => run.command.contains('tick'))) {
         await bridge.changes.first.timeout(const Duration(seconds: 20));
       }

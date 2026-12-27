@@ -122,22 +122,25 @@ export class Phone {
 }
 /** A real Hermes gateway in the place of the phone, to see what it does itself. */
 export class RealHermes extends Phone {
-  private env = hermesHome('gateway', `model: {provider: custom:mock, default: mock-1}
+  readonly env: Record<string, string>
+  constructor(port = 9120, apiPort = 8642) {
+    super('hermes', port, apiPort); this.work = `${OUT}/homes/work`; mkdirSync(this.work, { recursive: true })
+    this.env = hermesHome('gateway', `model: {provider: custom:mock, default: mock-1}
 providers: {mock: {name: Mock, base_url: "http://127.0.0.1:18999/v1", api_key: none, transport: chat_completions, default_model: mock-1, discover_models: false, models: {mock-1: {context_length: 200000}, mock-2-reasoning: {context_length: 200000}}}}
-webapp: {enabled: true, host: 127.0.0.1, port: 9120}
+webapp: {enabled: true, host: 127.0.0.1, port: ${port}}
 approvals: {mode: manual, timeout: 120}
 terminal: {backend: local, cwd: ${OUT}/homes/work}
 updates: {check: false}
 plugins: {enabled: [hermes-mobile-app-connector], disabled: [google, qqbot, weixin]}
 telemetry: {shared_metrics: {enabled: false, send: false, offer_version: 2}}
 `)
-  constructor() { super('hermes', 9120, 8642); this.work = `${OUT}/homes/work`; mkdirSync(this.work, { recursive: true }) }
+  }
   override get base() { return `http://127.0.0.1:${this.port + 100}` }
   override get direct() { return `http://127.0.0.1:${this.port}` }
   override get api() { return `http://127.0.0.1:${this.apiPort}` }
   override async start() {
     await startModel()
-    this.child = start(['hermes', 'gateway', 'run', '-v', '--no-supervise'], { log: 'hermes.log', env: { ...this.env, API_SERVER_KEY: 'lab-api-server-key-0123456789', API_SERVER_ENABLED: 'true' }, cwd: HERMES })
+    this.child = start(['hermes', 'gateway', 'run', '-v', '--no-supervise'], { log: 'hermes.log', env: { ...this.env, API_SERVER_KEY: 'lab-api-server-key-0123456789', API_SERVER_ENABLED: 'true', API_SERVER_PORT: `${this.apiPort}` }, cwd: HERMES })
     await until('Hermes starts', async () => (await fetch(`${this.direct}/api/status`).catch(() => null))?.ok, 90000)
     this.key = readFileSync(`${this.env.HERMES_HOME}/webapp/session-token`, 'utf8').trim()
     await this.record()

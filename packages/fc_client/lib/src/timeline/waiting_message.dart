@@ -70,6 +70,10 @@ final class WaitingMessage {
   /// agent reads it when more are. Null if nobody counted.
   int? callsBefore;
 
+  /// Some of what the turn did before that is not shown yet, so nobody can count
+  /// now.
+  bool isEarly = false;
+
   /// The turn is over, but nobody has seen this note in it.
   bool isLost = false;
   bool isGone = false;
@@ -82,7 +86,7 @@ final class WaitingMessage {
 
   /// Whether [turn] has read it when [calls] of its calls are over.
   bool isReadAfter(int calls, {String? turn}) => switch (callsBefore) {
-    final before? => isSteering && isFor(turn) && before < calls,
+    final before? => isSteering && !isEarly && isFor(turn) && before < calls,
     null => false,
   };
 

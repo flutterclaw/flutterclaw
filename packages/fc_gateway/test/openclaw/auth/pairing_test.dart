@@ -213,14 +213,27 @@ void main() {
 
   test('a setup code in another program ends up with the owner', () async {
     final code = lab.gateway.context.setupCodes.create();
-    final reply = await connect(
+    Future<JsonMap> show([int seed = 7]) => connect(
+      seed: seed,
       role: 'node',
       scopes: const [],
       client: {'id': 'node-host', 'mode': 'node'},
       auth: {'bootstrapToken': code.token},
     );
-    expect(detailsOf(reply)['reason'], 'not-paired');
+    expect(detailsOf(await show())['reason'], 'not-paired');
     expect(desk.waiting.single.role, 'node');
+    // It asks again until he agreed, and nobody else can with this code.
+    expect(detailsOf(await show())['reason'], 'not-paired');
+    expect(
+      ((await show(9))['error']! as JsonMap)['message'],
+      contains('setup code invalid'),
+    );
+    desk.approve(desk.waiting.single.id);
+    expect((await show())['ok'], isTrue);
+    expect(
+      ((await show())['error']! as JsonMap)['message'],
+      contains('setup code invalid'),
+    );
   });
 
   test('Control UI waits on the line', () async {

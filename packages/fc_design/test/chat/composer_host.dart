@@ -1,0 +1,60 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+
+/// A composer whose messages are collected.
+class ComposerHost extends StatefulWidget {
+  const ComposerHost({
+    required this.controller,
+    this.working = false,
+    this.canSteer = true,
+    this.complete,
+    this.onLongPaste,
+    this.onPaste,
+    this.dictation,
+    super.key,
+  });
+
+  final FcComposerController controller;
+  final bool working;
+  final bool canSteer;
+  final FcComplete? complete;
+  final FcAttachment? Function(String text)? onLongPaste;
+  final Future<bool> Function()? onPaste;
+  final FcDictation? dictation;
+
+  @override
+  State<ComposerHost> createState() => ComposerHostState();
+}
+
+class ComposerHostState extends State<ComposerHost> {
+  final sent = <(String, FcSendMode)>[];
+  late bool working = widget.working;
+  var stops = 0;
+  var talks = 0;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.bottomCenter,
+    child: FcComposer(
+      controller: widget.controller,
+      hint: 'Ask Molty anything',
+      onSend: (draft, mode) => setState(() {
+        sent.add((draft.text, mode));
+        working = true;
+      }),
+      working: working,
+      canSteer: widget.canSteer,
+      onStop: () => setState(() {
+        stops++;
+        working = false;
+      }),
+      onTalk: () => talks++,
+      onDictate: () {},
+      dictation: widget.dictation,
+      pill: FcComposerPill(label: 'Sonnet · High', onTap: () {}),
+      complete: widget.complete,
+      onLongPaste: widget.onLongPaste,
+      onPaste: widget.onPaste,
+    ),
+  );
+}

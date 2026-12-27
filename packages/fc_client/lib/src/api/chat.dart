@@ -79,6 +79,7 @@ final class ChatSummary {
     this.isPinned = false,
     this.isArchived = false,
     this.isUnread = false,
+    this.failedAt,
   });
 
   final ChatRef ref;
@@ -103,6 +104,38 @@ final class ChatSummary {
   final bool isArchived;
   final bool isUnread;
 
+  /// When the last turn ended in a failure. Null after a later message, and when
+  /// it ended well or was stopped. A Hermes server does not list this: the app
+  /// knows it of chats it followed at that moment.
+  final DateTime? failedAt;
+
+  /// The same chat with some things changed. [failedAt] returns the new value,
+  /// which can be null.
+  ChatSummary copyWith({
+    String? title,
+    String? preview,
+    DateTime? lastActiveAt,
+    bool? isRunning,
+    bool? needsAnswer,
+    bool? isPinned,
+    bool? isArchived,
+    bool? isUnread,
+    DateTime? Function()? failedAt,
+  }) => ChatSummary(
+    ref: ref,
+    title: title ?? this.title,
+    preview: preview ?? this.preview,
+    origin: origin,
+    channel: channel,
+    lastActiveAt: lastActiveAt ?? this.lastActiveAt,
+    isRunning: isRunning ?? this.isRunning,
+    needsAnswer: needsAnswer ?? this.needsAnswer,
+    isPinned: isPinned ?? this.isPinned,
+    isArchived: isArchived ?? this.isArchived,
+    isUnread: isUnread ?? this.isUnread,
+    failedAt: failedAt == null ? this.failedAt : failedAt(),
+  );
+
   @override
   bool operator ==(Object other) =>
       other is ChatSummary &&
@@ -116,7 +149,8 @@ final class ChatSummary {
       other.needsAnswer == needsAnswer &&
       other.isPinned == isPinned &&
       other.isArchived == isArchived &&
-      other.isUnread == isUnread;
+      other.isUnread == isUnread &&
+      other.failedAt == failedAt;
 
   @override
   int get hashCode => Object.hash(
@@ -131,6 +165,7 @@ final class ChatSummary {
     isPinned,
     isArchived,
     isUnread,
+    failedAt,
   );
 }
 

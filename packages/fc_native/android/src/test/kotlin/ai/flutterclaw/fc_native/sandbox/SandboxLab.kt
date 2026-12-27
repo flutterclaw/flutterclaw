@@ -27,7 +27,7 @@ internal class SandboxLab(name: String) {
     val host = SandboxHost(
         proot = File(PROOT!!).let { PRoot(File(it, "libproot.so"), File(it, "libproot-loader.so")) },
         image = SystemImage.forAbis(listOf("x86_64")),
-        dnsServers = { listOf("192.0.2.53", "2001:db8::53") },
+        dnsServers = { DNS },
         shared = SharedDirectories(listOf(File(data, "files"))),
         environment = InstallEnvironment(proxyVariables(), ::trustProxy),
     )
@@ -72,6 +72,11 @@ internal class SandboxLab(name: String) {
 
         private val DIRECTORY: String? = System.getProperty("fc.sandbox.directory")
         private val PROOT: String? = System.getProperty("fc.sandbox.proot")
+
+        /** The ones of this computer. Behind a proxy nobody is asked for a name, and any address will do. */
+        val DNS: List<String> = File("/etc/resolv.conf").takeIf { proxyVariables().isEmpty() && it.canRead() }
+            ?.readLines()?.filter { it.startsWith("nameserver ") }?.map { it.substringAfter(' ').trim() }
+            ?: listOf("192.0.2.53", "2001:db8::53")
 
         /** A computer behind a proxy needs it inside of the sandbox as well. A phone does not. */
         private fun proxyVariables() = listOf("http_proxy", "https_proxy", "HTTPS_PROXY", "NO_PROXY")

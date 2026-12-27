@@ -296,6 +296,7 @@
   "accountsPictures": "Making pictures",
   "accountsMediaAuto": "Choose for me",
   "accountsMediaPhone": "Only this phone",
+  "accountsMediaPhoneCannot": "This phone can’t write down recordings by itself.",
   "accountsMediaPhoneText": "Recordings stay on this phone.",
   "accountsVoiceNever": "Don’t write them down",
   "accountsPicturesNever": "Never",

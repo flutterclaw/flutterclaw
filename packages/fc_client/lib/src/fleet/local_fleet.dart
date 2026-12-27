@@ -55,7 +55,7 @@ final class LocalFleet implements Fleet {
        _finder =
            finder ??
            AddressFinder(userAgent: 'FlutterClaw/$_appVersion', clock: _clock) {
-    final files = KeptFiles(paths.outbox);
+    final files = KeptFiles(paths.outbox, passing: paths.passing);
     _book = MachineBook(_db);
     _memory = SqliteMemory(
       _db,
@@ -66,7 +66,6 @@ final class LocalFleet implements Fleet {
     _outbox = SqliteOutbox(
       _db,
       files: files,
-      passing: paths.passing,
       clock: _clock,
       onBorn: _adopt,
       onWork: (machineId) => _keeper.need(machineId),

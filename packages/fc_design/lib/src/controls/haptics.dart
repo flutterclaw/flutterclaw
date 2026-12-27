@@ -27,8 +27,7 @@ abstract final class FcHaptics {
   static void answered() => _play(HapticFeedback.mediumImpact);
 
   /// A long task or a routine is done while the app is in front.
-  static void finished() => 
-      _tell(HapticFeedback.successNotification);
+  static void finished() => _tell(HapticFeedback.successNotification);
 
   /// Something failed and needs action.
   static void failed() => _tell(HapticFeedback.errorNotification);

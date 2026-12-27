@@ -355,7 +355,8 @@ final class TimelineBook {
   /// The machine gave the message [id] to the turn with the number
   /// [generation], or to the one that runs. It stores the message under the name
   /// [storedAs], if that is another one. [isBehind] says that events wait to be
-  /// applied, so that the turn is further than here.
+  /// applied, so that the turn is further than here. Then [countCalls] has to
+  /// follow when these are applied.
   void markSteering(
     String id, {
     int? generation,
@@ -370,6 +371,10 @@ final class TimelineBook {
       turn: _turnOf(generation),
     );
   }
+
+  /// Everything is shown that the machine had told when it gave the message [id]
+  /// to the turn that ran.
+  void countCalls(String id) => waiting.countCalls(id, _tracker.endedCalls);
 
   /// The admission of the turn with the number [generation], as far as somebody
   /// said it.

@@ -97,6 +97,22 @@ void main() {
   }
 
   for (final look in _small) {
+    testWidgets('the sheet of the contacts, ${look.name}', (tester) async {
+      final app = TestApp();
+      await lendToStudio(app);
+      app.phone.setPermission(PhoneAbility.contacts, PermissionState.granted);
+      await app.pump(
+        tester,
+        at: _at(const LendingToSpot('studio', 'default')),
+        look: look,
+        picture: true,
+      );
+      await tester.tap(find.text('Contacts'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('lending/contacts ${look.name}');
+    });
+
     testWidgets('the sheet of the calendar, ${look.name}', (tester) async {
       final app = TestApp();
       await lendToStudio(app);

@@ -38,6 +38,7 @@ JsonMap searchRow(ClawRuntime runtime, SearchHit hit) {
       'preview',
       'parent_session_id',
       'archived',
+      'last_turn_failed_at',
     ])
       key: row[key],
     'snippet': hit.snippet,

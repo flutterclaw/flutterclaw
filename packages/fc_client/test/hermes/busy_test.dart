@@ -36,6 +36,7 @@ final class _Sender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    String? agreedTo,
     CancelToken? cancel,
   }) async {}
 }

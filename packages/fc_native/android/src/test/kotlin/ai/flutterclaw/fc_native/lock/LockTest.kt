@@ -32,8 +32,7 @@ import org.robolectric.annotation.Config
 
 /** The door of the app. */
 class LockTest : PhoneTest() {
-    private val calls = ActivityCalls(native.ui)
-    private val owner = Owner(application, native.ui, calls)
+    private val owner by lazy { Owner(application, native.ui, ActivityCalls(native.ui)) }
     private val keyguard = shadowOf(application.getSystemService(KeyguardManager::class.java))
 
     @Test

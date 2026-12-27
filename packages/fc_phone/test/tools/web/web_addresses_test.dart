@@ -117,6 +117,41 @@ void main() {
     expect(await allows('http://nas:5000/'), isFalse);
   });
 
+  test('says where the user can allow it, unless nobody can', () async {
+    Future<String?> refusal(String text) =>
+        addresses.refusalOf(Uri.parse(text));
+    expect(await refusal('http://192.168.1.4/'), contains('settings'));
+    expect(await refusal('http://nas:5000/'), contains('settings'));
+    expect(
+      await refusal('http://169.254.169.254/'),
+      isNot(contains('settings')),
+    );
+  });
+
+  test('reads the hosts of the setting however people write them', () {
+    expect(
+      WebAddresses.hostsOf([
+        ' NAS.local ',
+        'http://192.168.1.20:8080/films?x=1',
+        'https://printer.local/',
+        'fd00::1',
+        '[fd00::2]:81',
+        '',
+        '://',
+        7,
+      ]),
+      {
+        'nas.local',
+        '192.168.1.20:8080',
+        'printer.local',
+        'fd00::1',
+        'fd00::2:81',
+      },
+    );
+    expect(WebAddresses.hostsOf(null), isEmpty);
+    expect(WebAddresses.hostsOf('nas'), isEmpty);
+  });
+
   test('never allows a metadata server', () async {
     allowed = {'169.254.169.254', 'meta.test'};
     expect(await allows('http://169.254.169.254/'), isFalse);

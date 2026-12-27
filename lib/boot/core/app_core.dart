@@ -167,7 +167,11 @@ final class AppCore {
 
   Future<void> _openHost() async {
     // Everything that opens a page follows the same rules.
-    final addresses = WebAddresses(clock: _around.clock);
+    final addresses = WebAddresses(
+      allowedHosts: () =>
+          WebAddresses.hostsOf(phone.settings['web.local_hosts']),
+      clock: _around.clock,
+    );
     final tools = PhoneTools(
       parts.phone,
       tools: [

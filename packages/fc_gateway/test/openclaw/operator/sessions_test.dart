@@ -71,6 +71,26 @@ void main() {
     );
   });
 
+  test('a chat whose last run failed says so and when', () async {
+    await say('one', 'cats', id: 'r1');
+    Future<JsonMap> row() async =>
+        rows(await wire.call('sessions.list')).single;
+    expect(await row(), containsPair('status', 'done'));
+    model.fails(LlmFailure.auth);
+    await wire.call('chat.send', {
+      'sessionKey': 'one',
+      'message': 'dogs',
+      'idempotencyKey': 'r2',
+    });
+    await wire.event(
+      'chat',
+      (p) => p['runId'] == 'r2' && p['state'] == 'error',
+    );
+    final failed = await row();
+    expect(failed, containsPair('status', 'failed'));
+    expect(failed['endedAt'], isA<int>());
+  });
+
   test('sessions.list filters and pages', () async {
     await say('one', 'cats', id: 'r1');
     await say('two', 'dogs', id: 'r2');

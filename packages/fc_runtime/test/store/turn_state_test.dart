@@ -151,6 +151,24 @@ void main() {
     expect(store.admissions.lastOutcomeOf('s'), AdmissionOutcome.failed);
   });
 
+  test('a session knows when its last turn failed, until the next begins', () {
+    DateTime? failedAt() => store.sessions.require('s').failedAt;
+    newSession('s');
+    admit('s', 'p1');
+    claim('s');
+    store.admissions.settle('p1', AdmissionOutcome.failed, now: _t0);
+    expect(failedAt(), _t0);
+    admit('s', 'p2');
+    admit('s', 'p3');
+    // Taking a message out of the line says nothing about the turn before.
+    store.admissions.settle('p3', AdmissionOutcome.cancelled, now: _t0);
+    expect(failedAt(), _t0);
+    claim('s');
+    expect(failedAt(), isNull);
+    store.admissions.settle('p2', AdmissionOutcome.interrupted, now: _t0);
+    expect(failedAt(), isNull);
+  });
+
   test('a hidden piece becomes the visible answer, and the model still reads '
       'only the piece', () {
     newSession('s');

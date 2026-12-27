@@ -139,7 +139,12 @@ final class SessionRows {
       'hasMessages': session.messageCount > 0,
       'hasActiveRun': session.isRunning,
       'activeRunIds': running,
-      'status': session.isRunning ? 'running' : 'done',
+      'status': session.isRunning
+          ? 'running'
+          : session.failedAt != null
+          ? 'failed'
+          : 'done',
+      'endedAt': ?session.failedAt?.millisecondsSinceEpoch,
       'startedAt': ?session.turnStartedAt?.millisecondsSinceEpoch,
       'inputTokens': session.usage.contextTokens,
       'outputTokens': session.usage.output,

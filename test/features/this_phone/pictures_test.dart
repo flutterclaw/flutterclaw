@@ -51,6 +51,17 @@ void main() {
     await then?.call(tester);
   };
 
+  void empty(TestApp app) => app.thisPhone.energy.value = const PhoneEnergy(
+    EnergyLevel.paused,
+    EnergyReason.emptyBattery,
+  );
+  picture(
+    'saving',
+    const [AppLooks.glass, AppLooks.materialDark, AppLooks.materialLargeText],
+    const [ThisPhoneSpot()],
+    prepare: empty,
+  );
+
   picture('phone', AppLooks.all, const [ThisPhoneSpot()]);
   picture('phone moving in', _small, const [
     ThisPhoneSpot(),

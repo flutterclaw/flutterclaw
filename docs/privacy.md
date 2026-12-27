@@ -12,7 +12,8 @@ If you have turned on the backup of your phone, it contains the data of FlutterC
 only where the backup is encrypted with the lock of your phone, and without the pictures and files of chats. On iOS your settings for
 iCloud decide how it is protected. Keys are not in it.
 
-A backup that you make in FlutterClaw is a file, which goes where you put it. It holds keys only if you protect it with a password.
+A backup that you make in FlutterClaw is a file, which goes where you put it. Without a password, everybody who gets it can read your
+chats, and it holds no keys. With a password, all of it is encrypted, the keys too.
 
 ## What leaves your phone
 

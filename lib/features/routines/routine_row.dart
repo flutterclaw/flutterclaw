@@ -197,7 +197,8 @@ class AttentionSection extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text(
-                        routine.lastError ?? words.routinesLastFailed,
+                        readableError(routine.lastError) ??
+                            words.routinesLastFailed,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: context.type.callout.copyWith(color: danger.ink),

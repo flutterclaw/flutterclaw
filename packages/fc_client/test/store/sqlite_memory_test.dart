@@ -117,6 +117,7 @@ void main() {
         needsAnswer: true,
         isPinned: true,
         isUnread: true,
+        failedAt: DateTime.utc(2027, 1, 2, 3, 5),
       );
       memory.saveChats('m', [full]);
       restart();
@@ -130,6 +131,7 @@ void main() {
           lastActiveAt: full.lastActiveAt,
           isPinned: true,
           isUnread: true,
+          failedAt: full.failedAt,
         ),
       ]);
     });

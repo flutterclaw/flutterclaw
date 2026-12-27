@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/app_lock.dart' show NativeUnlock;
 import 'package:flutterclaw/app/services/speech.dart';
 
 import '../../support/app_harness.dart';
@@ -14,6 +15,7 @@ final class _Scene {
   }
 
   final TestApp app = TestApp();
+  bool hasDoor = false;
   late final FakeChat chat;
   FakeSpeech get speech => app.speech;
 
@@ -25,6 +27,7 @@ final class _Scene {
     tester,
     at: Place(trails: trails, covers: [TalkCover(chat.ref)]),
     look: look ?? AppLooks.material,
+    hasDoor: hasDoor,
     settle: false,
   );
 
@@ -273,6 +276,28 @@ void main() {
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
     ]);
+    await _pass(tester);
+    expect(scene.speech.isListening, isTrue);
+  });
+
+  testWidgets('in front of the locked app nobody hears', (tester) async {
+    final scene = _Scene()..hasDoor = true;
+    await scene.pump(tester);
+    await _pass(tester);
+    expect(scene.speech.isListening, isTrue);
+
+    scene.app.preferences.isLocked.value = true;
+    scene.app.owner
+      ..person = null
+      ..away = const Duration(minutes: 1);
+    _life(tester, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    _life(tester, [AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await _pass(tester);
+    expect(scene.app.lock.isOpen, isFalse);
+    expect(scene.speech.isListening, isFalse);
+    expect(scene.speech.isInTalk, isFalse);
+
+    scene.app.owner.answer(NativeUnlock.yes);
     await _pass(tester);
     expect(scene.speech.isListening, isTrue);
   });

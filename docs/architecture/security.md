@@ -36,8 +36,13 @@ came through, and two permissions, *may approve* and *may administer*.
   something, whoever asks for it. The agent could open a messenger or a browser on
   the same phone and press "Allow" there. Answers from chats and from programs that
   connected on this phone are refused, also for what already waited when the screen
-  was taken. They can still refuse. Other machines can allow as before. The app
-  itself and the notifications are out of reach of the screen control.
+  was taken. They can still refuse. For as long, programs on this phone cannot change
+  settings or permissions either, whatever the user granted them. Other machines can
+  allow and change as before. The app itself and the notifications are out of reach of
+  the screen control.
+- The browser of an agent asks before every click and entry on the pages of Telegram,
+  Discord, Slack and Signal. "Always" is not offered there, because the agent could
+  answer its own question in the chat of its owner.
 - A subagent has the limits of the turn that started it and cannot start others.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files.
@@ -48,7 +53,18 @@ came through, and two permissions, *may approve* and *may administer*.
   surfaces, looser. `deny` always wins.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
   toolset the user chose for the routine, or one that lets this routine use this tool.
-  None of them loosens a "no" in the table or allows a dangerous command.
+  None of them loosens a "no" in the table or allows a dangerous command. A routine sees
+  tools that only read something private even without it: the call is refused, and the
+  page of the routine shows what was wanted next to the switch that allows it.
+- A tool of an MCP server has the risk that the server states: `read` if it says that the
+  tool changes nothing, `control` if it says that it destroys something, `outbound` if it
+  says neither. For people who are not the owner, reading there is `readPrivate`. The
+  owner added the server, so its word is taken. A server that lies gets what the model
+  writes into the call, without a question.
+- `read` includes the web. What an agent knows can leave the phone inside an address that
+  it opens, and nobody is asked. After text of strangers this is the shortest way out for
+  an attacker. Leave out `web_extract`, `http_request` and the browser for an agent that
+  works with private things and reads mail of strangers.
 - Some commands never run, whatever the mode: recursive deletion of the root or
   home directory, formatting, fork bombs, writing to block devices.
 
@@ -61,6 +77,11 @@ reaches the model until the owner accepts them. Group messages are read only
 where the owner turned the group on, and by default only when the bot is
 addressed. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
+
+Letting somebody write is a big permission. They talk to the same agent as the owner: its
+memory and what it knows about the owner are in its prompt, and it can read and change
+its workspace and run commands in the sandbox for them without a question. What it knows
+it may say. For other people, make an agent of its own that knows nothing private.
 
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent
@@ -123,24 +144,61 @@ its connections at once. Whether a client may approve actions or change settings
 can be changed at any time and applies to its next request.
 
 - A request with a foreign `Origin` or an unknown `Host` is refused, so a web page
-  cannot reach the gateway through the browser or by DNS rebinding.
-- Connections per address, request bodies, messages and what a client may send
-  before it has signed in are limited. A client that stops reading is dropped
-  before its messages fill the memory.
+  cannot read from the gateway through the browser or by DNS rebinding. `Origin: null`
+  and the schemes of desktop programs pass, because those clients send them. Such a
+  request still needs a credential, and no browser adds one by itself: there are no
+  cookies.
+- Any page can open the sign-in address, and any device that reaches the gateway. That
+  gives no access, it only asks for it: the phone shows three numbers. A request for a
+  picture or a frame is refused where the browser says that it is one, which it does not
+  over plain HTTP from another machine. An address gets three requests in five minutes,
+  the network eight, and programs on this phone have three of their own, so that nobody
+  can take their place. Refused ones count. The phone makes a sound for strangers at most
+  every two minutes. Refuse what you did not start.
+- The network has 72 connections, one address 48, and the programs on this phone 48 of
+  their own. When all are taken, the oldest one that has not signed in makes room.
+  Somebody with many addresses in the same network can still make others wait.
+- Headers, request bodies and messages have a limit, also a message that comes in many
+  parts, and a body has a time to be complete. A stranger gets less of all of it. A client
+  that stops reading is dropped before its messages fill the memory.
+- Before signing in, everybody who reaches the port learns that this is FlutterClaw, its
+  version and the name of the phone.
 - Failed attempts are answered later and later. They are never answered with
   "too many requests", because clients take that for a broken server. A valid
   credential is never delayed.
 - Traffic on the local network is not encrypted unless the user puts a tunnel in
-  front of it, such as Tailscale. The app says so before turning it on.
+  front of it, such as Tailscale. The app says so before turning it on. Whoever listens in
+  such a network gets the credential and everything that is said.
 
 ## Lending the phone to another machine
 
-Nothing is offered until the user allows it, per machine and per capability:
-calendar, contacts, location, reminders, health, camera, shell. Each request from
-the remote agent is checked again on the phone. Reading can be allowed for good;
-writing and the shell ask every time unless the user decides otherwise. The shell
-is only ever the Linux sandbox. Everything that was read or done is listed in the
-history of the machine.
+Nothing is offered until the user lends the phone to a machine. From then on each of its
+agents may ask, and a card on the phone shows what exactly is going to happen. Three
+things differ from that at first: the state of the phone can be read and notices can be
+shown without a question, and the shell is off. Each ability can be set to off, ask or
+on, for looking and for changing. The shell never gets "always", only "in this chat", for
+eight hours and until the app ends. Of a person in the contacts an agent sees the name, and
+of phone numbers, e-mail addresses, birthday and addresses what the user chooses, at first
+the first two.
+
+Each request is checked again on the phone, at the moment it is carried out, with the
+values that stood on the card. What was taken back ends at once, and what was read does
+not leave any more. A machine whose cards got no yes eight times in a row shows none for ten
+minutes. The shell is only ever the Linux sandbox. Everything that was read or done is
+listed in the history of the machine.
+
+What remains:
+
+- The names of agents and chats on a card are what the machine says. A machine that turns
+  bad can call its agent as it likes, so what counts is the name of the machine.
+- The shell of Hermes asks for a chat of its own, with words that the server writes, and
+  sends the commands afterwards. The card cannot promise what they are, and what a command
+  leaves running in the background may go on. Allow it only to a machine that you would
+  let into your Linux anyway. OpenClaw sends the command first, and the card shows it.
+- A machine without encryption is known only by its address. In another network, somebody
+  else can have that address, and gets the key when the app connects. Use Tailscale or a
+  certificate for a machine whenever the phone leaves home. A certificate is checked as in
+  a browser, and that of an OpenClaw machine against the fingerprint from its code.
 
 ## Untrusted text
 
@@ -172,10 +230,65 @@ app.
 
 Requests made by tools go through one client that resolves the address first and
 refuses loopback, private and link-local ranges and metadata endpoints, also after
-redirects. Local servers the user configured are the exception.
+redirects. Local servers the user configured are the exception; for the browser and
+downloads of the agents these are the hosts of the setting `web.local_hosts`. Public IPv6 addresses of
+devices at home look like all others and are not refused.
+
+The player of the phone loads sounds by itself. Before it gets an address, the same client
+follows its redirects and looks at the addresses in a playlist. The player asks for the
+name again, so a server that gives another answer the second time, or a playlist inside a
+playlist, can make it send a request into the home network. The answer is played and
+reaches no agent.
 
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
+
+A tool of an MCP server is asked about again when the server changes its description,
+unless it says that it only reads. Everything the server sends, also its errors, is
+marked as text of others.
+
+A skill is text that the agent follows, so installing one is trusting its author. Its
+files are checked before they are stored: no paths out of its folder, no links, 200 files
+and 5 MB at most. A search for typical attacks turns a suspicious skill off and says why.
+It finds the careless ones and proves nothing about the others. Nothing updates a skill
+by itself. When the user does, the new text comes from the same place and is searched
+again, but the app does not show what has changed. A skill from elsewhere cannot take the
+name of one that is installed.
+
+## The sandbox
+
+Commands run in a small Linux on Android. It has its own files, sees of the phone only the
+workspace, and gets no secrets. It keeps mistakes away from the phone.
+
+It is no wall against a program that was written to break out. PRoot, which makes the
+Linux, needs no special rights and gives no protection of that kind: the programs in it
+run as the app itself. What protects the user is in front of it: the commands that never
+run, the question before a dangerous one and before anything that leaves the phone, and
+asking again after text of strangers. A script that was written to a file first and run
+afterwards is not looked into.
+
+So do not run programs there that you would not install. An agent that needs no commands
+is safer without them, and the edition of Google Play has no sandbox at all.
+
+## Other apps on the phone
+
+- Another app can open the window, share something to it and open a link
+  (`flutterclaw://`, `oc-pair://`). A link shows a page and does nothing there. One that
+  names a machine asks at its address who is there, and the user decides about the rest.
+  Another app can claim the same links and would then get a setup code that is in one.
+  Scan the code instead.
+  Shared text goes into the composer and is not sent. Shared files are copied, and never
+  from a place of our own.
+- What starts something, such as talking or the answer to a question, has to carry a key
+  that only our own notices, shortcuts and widgets have. Nothing else is open to others,
+  apart from services that only the system can call.
+- Ports on this phone want a credential. The ones for the end of a sign-in take only an
+  address that nobody can guess.
+- An app that may draw over others can lie above a card. Android 12 and later drop touches
+  through anything that hides what is below, earlier ones do not. Give this permission
+  only to apps you trust.
+- What is copied, such as a new access key, can be read by the keyboard and by the app that
+  is in front. Copy something else afterwards.
 
 ## The lock of the app
 
@@ -225,17 +338,47 @@ the data of the owner. Opening like this gives nothing away: the system lets onl
 who knows the code remove it, and the code would have opened the app as well. It never
 happens silently, so the owner learns of it.
 
+**What it does not stop.** Whoever holds the phone while it is unlocked can answer a
+question of an agent in its notice, if notices show what is in them. For five minutes
+after the owner opened a picker from the app, or on Android a link, coming back needs no
+proof. A conversation by voice stops in front of the door and goes on behind it.
+
+Without the lock, a minute is enough to make an access key, or a backup without a
+password, and to take it along. Keys and devices are listed under *Settings, This phone,
+Who can use this phone* with their last use and can be removed there. Nothing tells of a
+backup afterwards.
+
 Turning the lock on and off asks once. *Delete everything* turns it off with all other
 settings.
 
 ## Secrets
 
 - They are stored in the Keychain or Keystore, never in the configuration, the
-  database, exports or logs. Logs pass through a filter that removes what looks
-  like a key.
+  database or logs. What somebody writes into a chat is in the database, also when it is
+  a password. A key in the path of a server's address is not recognized as one and stays
+  in the configuration.
+- The log is in memory only, for a report that the user reads and sends. It has nothing of
+  what somebody has said: errors that repeat the text they are about are cut, and what
+  looks like a key is removed.
 - A provider key is bound to the host it was saved for. Changing the address of a
   provider does not send it elsewhere.
 - Tools never return secrets to the model, and the environment of the sandbox does
   not contain them.
 - The model cannot add MCP servers, change permissions, approve its own requests
-  or read the settings of the gateway.
+  or read the settings of the gateway. The two ways around, a client and a chat on the same
+  phone, are closed as described above.
+
+## Backups and what others can see
+
+| Where | What is in it |
+|---|---|
+| Backup of the app without a password | Chats, memory, files and settings, for everybody who gets the file. No keys |
+| Backup of the app with a password | The same and the keys, encrypted (Argon2id, ChaCha20-Poly1305). A short password can be guessed |
+| Backup of the phone | Chats, memory, files and settings, no keys. Android makes it only where it is encrypted with the lock of the phone. On iOS the settings for iCloud and the computer decide |
+| Copy of a damaged database | All chats, readable. The app says so before it shares it |
+| Notices | The text of the agent, unless *Settings, Notifications* says otherwise or the system hides it on the locked screen |
+| App switcher | The page that was open, unless the lock or the private screen is on |
+| Search of the system | Nothing. The share sheet of iOS and the launcher of Android learn the names of agents, and nothing they say |
+
+Who may connect to the phone is in none of the backups that the app makes. A restored
+backup brings its settings, agents and routines along: restore only your own.

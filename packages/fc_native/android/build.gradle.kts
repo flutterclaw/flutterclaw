@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 group = "ai.flutterclaw.fc_native"
 version = "2.0.0"
 
@@ -59,6 +61,7 @@ android {
             isIncludeAndroidResources = true
             all { test ->
                 test.maxHeapSize = "1200m"
+                test.testLogging.exceptionFormat = TestExceptionFormat.FULL
                 // Set by scripts/ci/sandbox-conformance.sh. Without them those tests are skipped.
                 for (name in listOf("fcproc.library", "fc.sandbox.directory", "fc.sandbox.proot")) {
                     val value = providers.gradleProperty(name).orNull ?: continue

@@ -53,6 +53,44 @@ void main() {
     });
   });
 
+  group('before the phone has started', () {
+    final pages = {
+      'agent': at(const [AgentSpot('phone', 'default')]),
+      'abilities': at(const [AbilitiesSpot('phone', 'default')]),
+    };
+    late List<AgentProfile> known;
+    setUp(() {
+      known = app.thisPhone.agents.all.value;
+      app.thisPhone.agents.all.value = const [];
+      app.thisPhone.state.value = const PhoneStarting();
+    });
+
+    for (final MapEntry(key: name, value: page) in pages.entries) {
+      testWidgets('nothing false is said about it: $name', (tester) async {
+        await app.pump(tester, at: page);
+        expect(find.byType(FcSkeleton), findsOneWidget);
+        expect(find.textContaining('It lives on'), findsNothing);
+        expect(find.textContaining('isn’t here any more'), findsNothing);
+
+        app.thisPhone.agents.all.value = known;
+        app.thisPhone.state.value = const PhoneReady();
+        await tester.pumpAndSettle();
+        expect(find.byType(FcSkeleton), findsNothing);
+        expect(find.byType(FcSection), findsWidgets);
+      });
+    }
+
+    testWidgets('there is a way out when it cannot start', (tester) async {
+      app.thisPhone.state.value = const PhoneBroken('No key');
+      await app.pump(tester, at: pages['agent']!);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(app.asked, contains('restart'));
+      // Now it is known who is there, and this one is not.
+      expect(find.text('This agent isn’t here any more'), findsOneWidget);
+    });
+  });
+
   group('the portrait', () {
     final page = at(const [AgentSpot('phone', 'nova')]);
 

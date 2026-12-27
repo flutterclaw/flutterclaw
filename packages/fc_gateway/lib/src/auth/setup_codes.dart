@@ -56,6 +56,9 @@ final class SetupCodeDesk {
 
   /// Oldest first.
   final Map<String, ({SetupCode code, Duration issuedAt})> _open = {};
+
+  /// Which device a code belongs to, by its token, once one has shown it.
+  final Map<String, String> _claims = {};
   final StreamController<({String codeId, String clientId})> _used =
       StreamController.broadcast();
 
@@ -77,9 +80,20 @@ final class SetupCodeDesk {
     return code;
   }
 
+  /// The code with [token] for the device [deviceId], which may show it again
+  /// while the owner decides. Null when there is none, or when it belongs to
+  /// another device.
+  SetupCode? claim(String token, {required String deviceId}) {
+    _dropExpired();
+    final code = _open[token]?.code;
+    if (code == null) return null;
+    return _claims.putIfAbsent(token, () => deviceId) == deviceId ? code : null;
+  }
+
   /// Uses up the code with [token]. Null when there is none.
   SetupCode? redeem(String token) {
     _dropExpired();
+    _claims.remove(token);
     return _open.remove(token)?.code;
   }
 
@@ -95,5 +109,6 @@ final class SetupCodeDesk {
   void _dropExpired() {
     final now = _clock.elapsed();
     _open.removeWhere((_, entry) => now - entry.issuedAt > lifetime);
+    _claims.removeWhere((token, _) => !_open.containsKey(token));
   }
 }

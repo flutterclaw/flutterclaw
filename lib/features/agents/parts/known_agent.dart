@@ -2,6 +2,8 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/machines.dart';
+import '../../../app/parts/phone_gate.dart' show PhoneGate;
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
@@ -144,9 +146,12 @@ class OfAgent extends ConsumerWidget {
       machineId: machineId,
       agentId: agentId,
     );
-    if (agent == null) {
-      return _Nobody(title: words.agentsGone, text: words.agentsGoneMore);
+    final gone = _Nobody(title: words.agentsGone, text: words.agentsGoneMore);
+    if (agent?.profile == null && machineId == phoneMachineId) {
+      // While the phone starts, nobody knows yet what can be changed.
+      return PhoneGate(title: '', child: gone);
     }
+    if (agent == null) return gone;
     if (builder case final builder?) return builder(context, agent);
     if (agent case KnownAgent(:final profile?, :final home?)) {
       return _ownBuilder!(context, (
@@ -157,7 +162,7 @@ class OfAgent extends ConsumerWidget {
     }
     return _Nobody(
       title: words.agentsElsewhere(agent.name),
-      text: words.agentsElsewhereMore(agent.machine.info.value.name),
+      text: words.agentsElsewhereMore(agent.machine.nameWithin(context)),
     );
   }
 }

@@ -28,6 +28,9 @@ final class FakeServer {
   FutureOr<void> Function(Call call) onWay = (_) {};
   FutureOr<void> Function(Call call) onReturn = (_) {};
 
+  /// What the user has to agree to before a message is taken.
+  String? question;
+
   List<String> texts(String chatId) => [
     for (final message in received[chatId] ?? const <Never>[]) message.text,
   ];
@@ -98,8 +101,16 @@ final class _Sender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    String? agreedTo,
     CancelToken? cancel,
   }) => _call(Call.submit, () {
+    final question = _server.question;
+    if (question != null) {
+      if (question != agreedTo) {
+        throw Trouble(TroubleKind.refusedByMachine, question: question);
+      }
+      _server.question = null;
+    }
     final messages = _server.received.putIfAbsent(chat.chatId, () => []);
     if (messages.any((message) => message.id == id)) return;
     messages.add((id: id, text: text, files: files));

@@ -297,21 +297,7 @@ final class OpenClawFeed implements ChatFeed {
 
   ChatSummary _withAsks(ChatSummary chat) {
     final waits = _asks.isWaiting(chat.ref.chatId);
-    return waits == chat.needsAnswer
-        ? chat
-        : ChatSummary(
-            ref: chat.ref,
-            title: chat.title,
-            preview: chat.preview,
-            origin: chat.origin,
-            channel: chat.channel,
-            lastActiveAt: chat.lastActiveAt,
-            isRunning: chat.isRunning,
-            needsAnswer: waits,
-            isPinned: chat.isPinned,
-            isArchived: chat.isArchived,
-            isUnread: chat.isUnread,
-          );
+    return waits == chat.needsAnswer ? chat : chat.copyWith(needsAnswer: waits);
   }
 
   @override

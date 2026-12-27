@@ -150,4 +150,10 @@ const List<String> _migrations = [
     PRIMARY KEY(message_id, position)
   ) STRICT, WITHOUT ROWID;
   ''',
+  '''
+  -- A question of the machine that the user agreed to for this message.
+  ALTER TABLE outbox ADD COLUMN agreed_to TEXT;
+  -- When the last turn ended in a failure.
+  ALTER TABLE chats ADD COLUMN failed_at INTEGER;
+  ''',
 ];

@@ -116,6 +116,7 @@ final class OpenClawSender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    String? agreedTo,
     CancelToken? cancel,
   }) => _run(() async {
     final gateway = _core.reachable;

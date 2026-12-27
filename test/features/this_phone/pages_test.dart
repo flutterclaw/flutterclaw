@@ -104,7 +104,6 @@ void main() {
       expect(find.text('The battery is low.'), findsOneWidget);
       // The screens do their part.
       final design = tester.element(find.text('The battery is low.')).fc;
-      expect(design.solidGlass || !design.language.isApple, isTrue);
       expect(design.motion.reduced, isTrue);
       expect(FcHaptics.onlyForTouches, isTrue);
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
@@ -27,6 +29,7 @@ class TalkPage extends ConsumerStatefulWidget {
 
 class _TalkPageState extends ConsumerState<TalkPage> with Acting {
   late final AppLifecycleListener _life;
+  late final StreamSubscription<Object?> _door;
   Machine? _machine;
   ChatHandle? _handle;
   Talk? _talk;
@@ -42,6 +45,7 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
       onHide: () => _look(isHidden: true),
       onShow: () => _look(isHidden: false),
     );
+    _door = ref.read(lockProvider).state.changes.listen((_) => _look());
   }
 
   @override
@@ -75,16 +79,19 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
   @override
   void dispose() {
     _life.dispose();
+    unawaited(_door.cancel());
     _talk?.close();
     super.dispose();
   }
 
-  /// Nobody hears or speaks while the user does something else.
+  /// Nobody hears or speaks while the user does something else, or while somebody
+  /// stands in front of the locked app.
   void _look({bool? isHidden, bool? isCovered, bool? isTakingPicture}) {
     _isHidden = isHidden ?? _isHidden;
     _isCovered = isCovered ?? _isCovered;
     _isTakingPicture = isTakingPicture ?? _isTakingPicture;
-    if (_isHidden || _isCovered || _isTakingPicture) {
+    final isLocked = !ref.read(lockProvider).isOpen;
+    if (_isHidden || _isCovered || _isTakingPicture || isLocked) {
       _talk?.away();
     } else {
       _talk?.back();

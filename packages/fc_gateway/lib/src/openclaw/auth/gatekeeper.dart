@@ -234,7 +234,8 @@ final class Gatekeeper {
         connect.scopes.isEmpty &&
         connect.client.mode == 'node' &&
         isOfficialMobileApp(connect.client);
-    final code = _hub.context.setupCodes.redeem(token.trim());
+    final codes = _hub.context.setupCodes;
+    final code = codes.claim(token.trim(), deviceId: connect.device!.id);
     if (code == null) {
       await _hub.context.auth.penalty(peer);
       throw AuthFailure.setupCodeInvalid.error(hint: '');
@@ -246,9 +247,14 @@ final class Gatekeeper {
       grantor: code.canApprove,
       administers: code.canAdminister,
     );
-    // The code is meant for the apps. Anything else shows it only to be put on
-    // the list of the owner.
+    // The code is meant for the apps. Anything else shows it to be put on the
+    // list of the owner, and once more when he has agreed.
     if (!isApp) {
+      if (_need(connect) == null) {
+        codes.redeem(token.trim());
+        final device = _refreshed(connect, _knownDevice(connect)!);
+        return _admit(connect, device, AuthMethod.setupCode, peer: peer);
+      }
       throw _pairingRequired(
         connect,
         request,
@@ -257,6 +263,7 @@ final class Gatekeeper {
             : _need(connect) ?? PairingReason.roleUpgrade,
       );
     }
+    codes.redeem(token.trim());
     final operatorScopes = [
       if (code.canAdminister) Scope.admin,
       Scope.approvals,

@@ -23,6 +23,7 @@ void main() {
     FcAppearance appearance = FcAppearance.system,
     bool wallpaperColors = true,
     bool reduceMotion = false,
+    bool reduceTransparency = false,
     DesignLanguage? language,
     Locale? locale,
   }) async {
@@ -44,6 +45,7 @@ void main() {
         appearance: appearance,
         wallpaperColors: wallpaperColors,
         reduceMotion: reduceMotion,
+        reduceTransparency: reduceTransparency,
         languageOverride: language,
         locale: locale,
         supportedLocales: const [Locale('en'), Locale('ar')],
@@ -67,6 +69,19 @@ void main() {
     expect(inside.colors.isDark, isFalse);
     await pump(tester, appearance: FcAppearance.dark);
     expect(inside.colors.isDark, isTrue);
+  });
+
+  testWidgets('blurs nothing itself when the app does not want it', (
+    tester,
+  ) async {
+    await pump(tester, language: DesignLanguage.glass);
+    expect(inside.fc.solidGlass, isFalse);
+    await pump(
+      tester,
+      language: DesignLanguage.glass,
+      reduceTransparency: true,
+    );
+    expect(inside.fc.solidGlass, isTrue);
   });
 
   testWidgets('the icons of the system bars can be read in both appearances', (

@@ -51,9 +51,11 @@ final class NodeMediaWork implements MediaWork {
   };
 
   /// Android recognizes speech in a file since version 13.
-  static bool _canListen(DeviceStatus phone) =>
-      phone.platform == 'android' &&
-      (int.tryParse(phone.osVersion.split('.').first) ?? 0) >= 13;
+  static bool _canListen(DeviceStatus phone) => switch (phone.platform) {
+    'ios' => true,
+    'android' => (int.tryParse(phone.osVersion.split('.').first) ?? 0) >= 13,
+    _ => false,
+  };
 
   @override
   Live<MediaSetup> of(MediaTask task) => _setups[task]!.live;

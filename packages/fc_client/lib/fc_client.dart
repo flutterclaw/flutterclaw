@@ -16,6 +16,7 @@ export 'src/api/live_text.dart';
 export 'src/api/machine.dart';
 export 'src/api/models.dart';
 export 'src/api/plain_line.dart';
+export 'src/api/readable_error.dart';
 export 'src/api/routines.dart';
 export 'src/api/skills.dart';
 export 'src/api/timeline.dart';

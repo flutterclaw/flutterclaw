@@ -65,7 +65,7 @@ class SandboxBoundaryTest {
             assertEquals("works\n", run("echo works > $directory/new && cat $directory/new && rm $directory/new"))
         }
         run("rm -f /etc/resolv.conf; ln -s $database /etc/resolv.conf")
-        assertEquals("nameserver 192.0.2.53\nnameserver 2001:db8::53\n", run("cat /etc/resolv.conf"))
+        assertEquals(SandboxLab.DNS.map { "nameserver $it" }, run("cat /etc/resolv.conf").lines().dropLast(1))
         assertEquals(PRIVATE, database.readText())
     }
 

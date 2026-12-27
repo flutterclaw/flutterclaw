@@ -83,10 +83,11 @@ final class HermesSender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    String? agreedTo,
     CancelToken? cancel,
   }) => _line.attempt(
     () => _followed(chat, cancel, (state) async {
-      await _applyChoice(chat);
+      await _applyChoice(chat, agreedTo);
       final others = _handovers.replacedBy(id);
       for (final other in others) {
         if (await _takeOut(chat, other, state.pending)) continue;
@@ -290,7 +291,8 @@ final class HermesSender implements ChatSender {
   }
 
   /// Sets what was chosen for [chat] before it had its first message.
-  Future<void> _applyChoice(ChatRef chat) async {
+  /// [agreedTo] is the question about it that the user said yes to.
+  Future<void> _applyChoice(ChatRef chat, String? agreedTo) async {
     final choices = _around.choices;
     for (final temporary in [...choices.chats]) {
       final first = ChatRef(
@@ -303,6 +305,7 @@ final class HermesSender implements ChatSender {
         temporary,
         _line.gateway.sessions.changes,
         chat.chatId,
+        agreedTo: agreedTo,
       );
     }
   }
