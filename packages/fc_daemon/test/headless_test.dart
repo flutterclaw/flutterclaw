@@ -96,6 +96,8 @@ void main() {
 
     process.stdin.writeln('nonsense');
     expect((await events.next('error'))['message'], 'Unknown command');
+    process.stdin.writeln('agent-key Homelab');
+    expect((await events.next('key'))['token'], startsWith('fcgw_'));
     process.stdin.writeln('quit');
     expect(await process.exitCode, 0);
     // It is compiled first, which takes a while on a busy computer.

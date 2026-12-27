@@ -64,7 +64,7 @@ it is tested without a device and can run headless against real clients.
 | `fc_client` | Machines, chats, timelines, outbox: what the UI shows | import Flutter |
 | `fc_phone` | The tools of the phone, for its own agents and lent to other machines, and what each may do | import Flutter, touch a plugin |
 | `fc_design` | Tokens, components and native chrome (Liquid Glass) for both platforms | know about agents |
-| `fc_native` | Android service, wake-ups, notifications, Live Activity, sandbox, screen control | contain product decisions |
+| `fc_native` | Android service, wake-ups, notifications, Live Activity, voices, sandbox, screen control | contain product decisions |
 
 The encoders in `fc_gateway` and the decoders in `fc_hermes` are written
 separately on purpose. If one side misreads the protocol, their tests against

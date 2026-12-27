@@ -22,5 +22,7 @@ export 'src/text/revealed.dart';
 export 'src/wire/isolate_link.dart';
 export 'src/wire/json_rpc.dart';
 export 'src/wire/keep_alive.dart';
+export 'src/wire/message_meter.dart';
 export 'src/wire/message_socket.dart';
 export 'src/wire/open_socket.dart';
+export 'src/wire/socket_wrapper.dart';

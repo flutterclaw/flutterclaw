@@ -140,6 +140,11 @@ final class SettingLook {
     _ => SettingLook(
       title: field.title,
       description: field.description,
+      // The page knows which accounts can do it.
+      page: switch (field.path) {
+        'stt.provider' || 'image_gen.provider' => const AccountsSpot(),
+        _ => null,
+      },
       options: [
         for (final option in field.options)
           (value: option, title: option, subtitle: null),

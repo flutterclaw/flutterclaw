@@ -145,6 +145,30 @@ void main() {
       await tester.shoot('accounts/connected ${look.name}');
     });
 
+    testWidgets('voice notes and pictures, ${look.name}', (tester) async {
+      for (final (name, sound) in [
+        ('media', const MediaSetup(providers: ['openai'], hasPhone: true)),
+        ('media without', const MediaSetup()),
+      ]) {
+        final app = accountsApp();
+        app.thisPhone.mediaWork.of(MediaTask.transcribe).value = sound;
+        await app.pump(tester, at: _accounts, look: look, picture: true);
+        final row = find.text(words.accountsVoiceNotes);
+        await tester.scrollUntilVisible(
+          row,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.shoot('accounts/$name ${look.name}');
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.shoot('accounts/$name sheet ${look.name}');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('several keys, ${look.name}', (tester) async {
       final app = accountsApp();
       putAccount(

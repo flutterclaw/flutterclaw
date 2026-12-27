@@ -475,6 +475,20 @@ void main() {
       expect(h.phone.player.played, isEmpty);
     });
 
+    test('the player gets the address where the sound is in the end', () async {
+      final h = Harness(
+        findSound: (address) => Uri.parse('https://cdn.example/a.mp3'),
+      );
+      await h.call('media', {
+        'action': 'play_url',
+        'url': 'https://radio.example/listen',
+      });
+      expect(
+        h.phone.player.played.single.source,
+        Uri.parse('https://cdn.example/a.mp3'),
+      );
+    });
+
     test('speaking stops when the call is cancelled', () async {
       final h = Harness();
       h.phone.hold('player.speak');

@@ -29,6 +29,20 @@ FakeRoutineBook bookOf(TestApp app, [String machine = 'phone']) =>
 Routine routineOf(TestApp app, String id, [String machine = 'phone']) =>
     bookOf(app, machine).all.value.firstWhere((routine) => routine.id == id);
 
+/// Shows [app], whose routines [prepare] can make slow or fail from the start.
+Future<FakeRoutineBook> pumpWithBook(
+  WidgetTester tester,
+  TestApp app, {
+  required Place at,
+  void Function(FakeRoutineBook book)? prepare,
+  bool settle = true,
+}) async {
+  final book = bookOf(app);
+  prepare?.call(book);
+  await app.pump(tester, at: at, settle: settle);
+  return book;
+}
+
 /// The switch of the routine called [name].
 Finder switchOf(String name) => find.byWidgetPredicate(
   (widget) => widget is FcSwitch && widget.label == '$name, on schedule',

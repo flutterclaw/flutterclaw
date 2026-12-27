@@ -12,10 +12,12 @@ String cronState(CronJobState state) => switch (state) {
   CronJobState.completed => 'completed',
 };
 
-/// The outcome of the last run; a silent run succeeded.
+/// The outcome of the last run; a silent run succeeded. One that somebody
+/// stopped did not fail.
 String? cronStatus(String? status) => switch (status) {
   null => null,
   'ok' || 'silent' => 'ok',
+  'interrupted' => 'cancelled',
   _ => 'error',
 };
 
@@ -24,6 +26,9 @@ String scheduleDisplay(CronSchedule schedule) => switch (schedule) {
   RunOnce(:final at) => 'once at ${_minute(at)}',
   RunEvery(:final interval) => 'every ${interval.inMinutes}m',
   RunOnCron(:final expression) => expression,
+  // Hermes has no such schedule. Clients show the words of a kind they do not
+  // know, and send them back as they are.
+  RunByHand() => 'manual',
 };
 
 String _minute(DateTime at) =>
@@ -37,6 +42,7 @@ JsonMap _schedule(CronSchedule schedule) => {
       'minutes': interval.inMinutes,
     },
     RunOnCron(:final expression) => {'kind': 'cron', 'expr': expression},
+    RunByHand() => {'kind': 'manual'},
   },
   'display': scheduleDisplay(schedule),
 };
@@ -75,6 +81,9 @@ List<JsonMap> deliveryTargetsView(ClawRuntime runtime) => [
 JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
   final profile = job.agentId;
   final isPaused = job.state == CronJobState.paused;
+  // One that began late may stand below one that was started by hand.
+  final runs = runtime.cron.runs(job.id, limit: 5);
+  final live = runs.where((run) => run.endedAt == null).firstOrNull;
   return {
     'id': job.id,
     'name': job.name,
@@ -111,6 +120,9 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
         : job.lastStatus == 'silent',
     'last_error': job.lastError,
     'last_delivery_error': null,
+    'latest_execution': runs.isEmpty ? null : _execution(live ?? runs.first),
+    // Clients offer to stop this one.
+    'live_execution': live == null ? null : _execution(live),
     'deliver': deliveryName(runtime, job.deliver),
     'origin': null,
     'enabled_toolsets': job.toolsets,
@@ -122,6 +134,17 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'external_scheduler': false,
   };
 }
+
+/// A run as a row of the execution ledger of Hermes.
+JsonMap _execution(CronRun run) => {
+  'id': run.id,
+  'job_id': run.jobId,
+  'status': _outcome(run.status),
+  'claimed_at': isoTime(run.startedAt ?? run.scheduledFor),
+  'started_at': isoTime(run.startedAt),
+  'finished_at': isoTime(run.endedAt),
+  'error': run.error,
+};
 
 /// The runs of a job, newest first: the session of each, or a note where a run
 /// left none.
@@ -162,6 +185,8 @@ JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
     'cwd': null,
     'archived': false,
     'is_active': false,
+    // Ours, as in the row of a session: a failure nobody has seen.
+    'unread': run.isUnread,
     'profile': profile,
     'execution_outcome': outcome,
   };
@@ -171,5 +196,7 @@ JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
 String _outcome(String status) => switch (status) {
   'ok' || 'silent' => 'completed',
   'running' => 'running',
+  'missed' => 'missed',
+  'interrupted' => 'cancelled',
   _ => 'failed',
 };

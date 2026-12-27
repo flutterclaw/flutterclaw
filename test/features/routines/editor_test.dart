@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/edit_routine.dart';
 
 import '../../support/app_harness.dart';
-import 'flaky.dart';
 import 'helpers.dart';
 
 void main() {
@@ -169,7 +168,7 @@ void main() {
 
     testWidgets('a save that fails keeps what was written', (tester) async {
       final app = TestApp()..fillPhone();
-      final book = await pumpFlaky(
+      final book = await pumpWithBook(
         tester,
         app,
         at: editorPlace('phone', 'briefing'),

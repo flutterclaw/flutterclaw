@@ -72,18 +72,93 @@ void main() {
       expect(routineOf(app, 'briefing').isEnabled, isTrue);
     });
 
-    testWidgets('delete leaves the page', (tester) async {
+    testWidgets('delete leaves the page and says when it did not work', (
+      tester,
+    ) async {
       final app = await showRoutines(
         tester,
         at: pagePlace('phone', 'briefing'),
       );
       await tapOn(tester, buttonNamed('Delete routine'));
-      await tapOn(tester, buttonNamed('Delete'));
       expect(app.navigator.place.trailOf(Destination.routines), isEmpty);
+      expect(find.text('Morning briefing'), findsNothing);
+      bookOf(app).nextTrouble = const Trouble(TroubleKind.timeout);
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
       expect(
-        bookOf(app).all.value.map((routine) => routine.id),
-        isNot(contains('briefing')),
+        find.textContaining('“Morning briefing” wasn’t deleted.'),
+        findsOneWidget,
       );
+      expect(find.text('Morning briefing'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 11));
+    });
+
+    Routine running({RoutineResult result = RoutineResult.running}) => Routine(
+      machineId: 'phone',
+      agentId: 'default',
+      id: 'news',
+      name: 'News',
+      timing: const RunEvery(Duration(days: 1)),
+      lastRunAt: DateTime(2026, 3, 18, 9),
+      lastResult: result,
+      repeatLimit: 10,
+      runCount: 4,
+      unreadCount: 1,
+      lastChange: RoutineChange(by: 'Tablet', at: DateTime(2026, 3, 17, 8)),
+    );
+
+    testWidgets('a run is stopped', (tester) async {
+      final app = await showRoutines(
+        tester,
+        at: pagePlace('phone', 'news'),
+        prepare: (app) => bookOf(app).all.value = [running()],
+      );
+      expect(buttonNamed('Run now'), findsNothing);
+      await tapOn(tester, buttonNamed('Stop'));
+      expect(bookOf(app).calls, contains('stop news'));
+      expect(find.text('“News” was stopped'), findsOneWidget);
+      expect(buttonNamed('Run now'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 11));
+    });
+
+    testWidgets('where a machine cannot stop it, nothing offers to', (
+      tester,
+    ) async {
+      await showRoutines(
+        tester,
+        at: pagePlace('phone', 'news'),
+        prepare: (app) => bookOf(app)
+          ..canStop = false
+          ..all.value = [running()],
+      );
+      expect(buttonNamed('Stop'), findsNothing);
+      expect(buttonNamed('Run now'), findsOneWidget);
+    });
+
+    testWidgets('says when it ends, who changed it, and what is new', (
+      tester,
+    ) async {
+      final app = await showRoutines(
+        tester,
+        at: pagePlace('phone', 'news'),
+        prepare: (app) => bookOf(app)
+          ..all.value = [running(result: RoutineResult.stopped)]
+          ..history['news'] = [
+            RoutineRun(
+              id: 'one',
+              result: RoutineResult.stopped,
+              startedAt: DateTime(2026, 3, 18, 9),
+              isUnread: true,
+            ),
+          ],
+      );
+      expect(find.text('After 10 runs'), findsOneWidget);
+      expect(find.text('4 runs so far'), findsOneWidget);
+      expect(find.text('Tablet'), findsOneWidget);
+      expect(find.textContaining('It was stopped before'), findsOneWidget);
+      // Seen now, and still marked while the page is open.
+      expect(routineOf(app, 'news').unreadCount, 0);
+      expect(find.text('New · Stopped'), findsOneWidget);
     });
 
     testWidgets('one that is gone says so', (tester) async {

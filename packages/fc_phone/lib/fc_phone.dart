@@ -6,7 +6,8 @@
 library;
 
 // `HealthRecords` is written in the words of Hermes.
-export 'package:fc_hermes/fc_hermes.dart' show HealthEntry, HealthMetric;
+export 'package:fc_hermes/fc_hermes.dart'
+    show ContactField, HealthEntry, HealthMetric;
 
 export 'src/consent/borrower.dart';
 export 'src/consent/lending_gate.dart' show LendingGate;
@@ -36,4 +37,5 @@ export 'src/tools/phone_tools.dart';
 export 'src/tools/screen/protected_apps.dart';
 export 'src/tools/screen/screen_tool.dart';
 export 'src/tools/web/browser_tools.dart' show browserTools;
+export 'src/tools/web/sound_sources.dart' show SoundFinder;
 export 'src/tools/web/web_addresses.dart' show HostLookup, WebAddresses;

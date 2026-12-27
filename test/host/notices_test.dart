@@ -21,7 +21,7 @@ import 'package:flutterclaw/host/notices/notice_center.dart';
 import 'package:flutterclaw/host/notices/notice_load.dart';
 import 'package:flutterclaw/host/work/lease_pool.dart';
 import 'package:flutterclaw/local/this_phone.dart'
-    show AgentProfile, SenderRequest;
+    show AgentProfile, SenderRequest, SignInRequest;
 import 'package:flutterclaw/words/words.dart';
 
 /// The app in the background, with this phone and a computer.
@@ -667,6 +667,33 @@ void main() {
       expect(place.trailOf(Destination.routines), [
         const RoutineSpot(phoneMachineId, '42'),
       ]);
+    });
+
+    test('about strangers does not ring again and again', () async {
+      office.attach();
+      SignInNeed stranger(int number) => SignInNeed(
+        SignInRequest(
+          id: 'r$number',
+          address: '192.168.1.66',
+          browser: 'Chrome on Windows',
+          choices: const ['12', '34', '56'],
+          createdAt: office.time,
+          expiresAt: office.time.add(const Duration(minutes: 5)),
+        ),
+      );
+      Future<List<bool>> sounds(List<Need> needs) async {
+        office.needs.value = needs;
+        await pumpEventQueue();
+        return [for (final notice in office.shown.values) !notice.isSilent];
+      }
+
+      expect(await sounds([stranger(1)]), [true]);
+      expect(await sounds([stranger(2)]), [false]);
+      expect(await sounds([stranger(2), stranger(3)]), [false, false]);
+      office.time = office.time.add(const Duration(minutes: 2));
+      expect(await sounds([stranger(4)]), [true]);
+      // What an agent asks is heard all the same.
+      expect(await sounds([AskNeed(approval(office.studio))]), [true]);
     });
 
     test('about somebody new is one, however often it is told', () async {

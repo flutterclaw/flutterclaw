@@ -32,6 +32,7 @@ class FcApp extends StatefulWidget {
     this.appearance = FcAppearance.system,
     this.wallpaperColors = true,
     this.reduceMotion = false,
+    this.reduceTransparency = false,
     this.locale,
     this.localizationsDelegates = const [],
     this.supportedLocales = const [Locale('en')],
@@ -54,6 +55,10 @@ class FcApp extends StatefulWidget {
   /// Stops motion that is not caused by the user, on top of the setting of the
   /// system. The app sets it on battery saver.
   final bool reduceMotion;
+
+  /// Leaves out what we blur ourselves, on top of the setting of the system. The
+  /// app sets it on battery saver. The bars of iOS follow only the system.
+  final bool reduceTransparency;
 
   final Locale? locale;
 
@@ -248,7 +253,8 @@ class _FcAppState extends State<FcApp> {
         glass: language == DesignLanguage.glass,
         highContrast: highContrast,
         reduceMotion: reduceMotion,
-        reduceTransparency: settings.reduceTransparency,
+        reduceTransparency:
+            widget.reduceTransparency || settings.reduceTransparency,
       );
       return CupertinoApp.router(
         routerConfig: widget.routerConfig,

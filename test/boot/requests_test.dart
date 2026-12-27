@@ -20,6 +20,7 @@ final class Siri {
   final FakeFleet fleet;
   final words = lookupWords(const Locale('en'));
   final List<ChatRef> waiting = [];
+  bool isLocked = false;
   late final pool = LeasePool(
     system,
     costsNothing: () => true,
@@ -34,6 +35,7 @@ final class Siri {
       preferences: Preferences.inMemory(),
       phone: LiveValue(phone),
     ),
+    isLocked: () => isLocked,
     hold: pool.hold,
     words: () => words,
     onSent: waiting.add,
@@ -103,6 +105,16 @@ void main() {
     final siri = Siri(machines: []);
     final answer = await siri.ask(tester, question());
     expect(answer, (NativeRequestOutcome.failed, siri.words.bootNoAgent));
+  });
+
+  testWidgets('a locked app reads nothing aloud', (tester) async {
+    final machine = FakeMachine();
+    final siri = Siri(machines: [machine])..isLocked = true;
+    expect(await siri.ask(tester, question()), (
+      NativeRequestOutcome.failed,
+      siri.words.bootLocked,
+    ));
+    expect(machine.calls, isEmpty);
   });
 
   testWidgets('a routine is run', (tester) async {

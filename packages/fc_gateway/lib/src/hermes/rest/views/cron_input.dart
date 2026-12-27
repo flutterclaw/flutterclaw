@@ -22,6 +22,9 @@ const List<String> _unsupported = [
   'failure_deliver',
 ];
 
+/// 29 February, a minute before midnight.
+const String _byHand = '59 23 29 2 *';
+
 /// Everything a client may set on a job.
 const Set<String> cronFields = {
   'name',
@@ -78,6 +81,8 @@ final class CronInput {
   CronSchedule? get schedule {
     final written = text('schedule')?.trim();
     if (written == null) return null;
+    // What clients store on servers that know no job without a time.
+    if (written == _byHand) return const RunByHand();
     final zone = text('timezone')?.trim();
     return parseScheduleText(
       written,

@@ -35,6 +35,7 @@ public final class FcNative {
   let windowCover = WindowCover()
   let absences = Absences()
   let papers = PaperShelf()
+  let hearing = Hearing()
   let speaker = Speaker()
   let noticeCenter: NoticeCenter
   let runs: (any RunDisplay)?
@@ -115,6 +116,7 @@ public final class FcNative {
     guard dart.didStop(plugin) else { return }
     systemEvents.disconnect()
     noticeEvents.hub.disconnect()
+    hearing.stop()
     speaker.stop()
     speaker.events.disconnect()
     Task { await papers.closeAll() }
@@ -174,7 +176,7 @@ public final class FcNative {
     events.onListening = { [weak self] in self?.listening($0) }
 
     observe(UIApplication.didEnterBackgroundNotification) {
-      $0.absences.didEnterBackground()
+      $0.absences.didEnterBackground(isErrand: ActiveWindow.hasPageOfSystem)
       $0.leases.didEnterBackground()
     }
     observe(UIApplication.willEnterForegroundNotification) { $0.leases.willEnterForeground() }

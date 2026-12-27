@@ -7,7 +7,6 @@ import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 
 import 'request.dart';
-import 'socket_wrapper.dart';
 
 /// Server side of a WebSocket, with the limits a phone needs.
 ///
@@ -21,10 +20,16 @@ final class GatewaySocket implements MessageSocket {
     required this.peer,
     required this.maxBufferedBytes,
   }) {
-    _wire.onQuotaExceeded = () =>
+    _wire
+      ..onQuotaExceeded = () {
         unawaited(close(1009, 'preauth payload too large'));
+      }
+      ..onMessageTooLong = () {
+        unawaited(close(1009, 'message too big'));
+      };
     _subscription = _socket.listen(
       (Object? frame) {
+        _wire.message.delivered();
         if (_closing != null) return;
         switch (frame) {
           case final String text:
@@ -63,7 +68,11 @@ final class GatewaySocket implements MessageSocket {
     }
     response.headers.contentLength = 0;
     // ignore: close_sinks, the WebSocket owns it from here on.
-    final wire = _MeteredSocket(await response.detachSocket(), quotaBytes);
+    final wire = _MeteredSocket(
+      await response.detachSocket(),
+      quotaBytes,
+      MessageMeter(maxMessageBytes),
+    );
     // Finds out about clients that vanished without a word. The system knows
     // that of a program on this phone.
     final isWatched = peer.isLoopback || _keepAlive.applyTo(wire.inner);
@@ -139,7 +148,10 @@ final class GatewaySocket implements MessageSocket {
   }
 
   /// The client signed in: it may now send as much as it likes.
-  void liftQuota() => _wire.quota = null;
+  void liftQuota() {
+    _wire.quota = null;
+    peer.signedIn();
+  }
 
   @override
   Stream<String> get messages => _incoming.stream;
@@ -228,7 +240,10 @@ final class GatewaySocket implements MessageSocket {
 
 /// Counts the bytes of a socket in both directions.
 final class _MeteredSocket extends SocketWrapper {
-  _MeteredSocket(super.inner, this.quota);
+  _MeteredSocket(super.inner, this.quota, this.message);
+
+  final MessageMeter message;
+  void Function()? onMessageTooLong;
 
   /// Bytes the peer may still send; null for no limit.
   int? quota;
@@ -251,6 +266,11 @@ final class _MeteredSocket extends SocketWrapper {
   }) => inner
       .where((chunk) {
         if (_exceeded) return false;
+        if (!message.take(chunk.length)) {
+          _exceeded = true;
+          onMessageTooLong?.call();
+          return false;
+        }
         final left = quota;
         if (left == null) return true;
         if (chunk.length <= left) {

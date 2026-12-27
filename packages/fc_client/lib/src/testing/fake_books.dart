@@ -2,7 +2,6 @@ import '../api/agents.dart';
 import '../api/chat.dart';
 import '../api/live.dart';
 import '../api/models.dart';
-import '../api/routines.dart';
 import '../api/skills.dart';
 import '../api/trouble.dart';
 
@@ -64,95 +63,6 @@ final class FakeSkillBook implements SkillBook {
   @override
   Future<String?> read(String agentId, String skillId) async =>
       texts[skillId] ?? '# $skillId\n\nInstructions of the skill.';
-}
-
-final class FakeRoutineBook implements RoutineBook {
-  FakeRoutineBook(this.machineId, List<Routine> routines)
-    : all = LiveValue(routines);
-
-  final String machineId;
-  final Map<String, List<RoutineRun>> history = {};
-
-  /// Ids of routines that were run by hand.
-  final List<String> started = [];
-  int _count = 0;
-
-  @override
-  final LiveValue<List<Routine>> all;
-
-  /// What goes wrong the next time the machine is asked.
-  Trouble? nextTrouble;
-
-  void _check() {
-    final trouble = nextTrouble;
-    nextTrouble = null;
-    if (trouble != null) throw trouble;
-  }
-
-  @override
-  Future<void> refresh() async => _check();
-
-  Routine _build(String id, RoutineDraft draft, {Routine? from}) => Routine(
-    machineId: machineId,
-    agentId: draft.agentId,
-    id: id,
-    name: draft.name,
-    timing: draft.timing,
-    prompt: draft.prompt,
-    model: draft.model,
-    deliverTo: draft.deliverTo,
-    isEnabled: draft.isEnabled,
-    nextRunAt: from?.nextRunAt,
-    lastRunAt: from?.lastRunAt,
-    lastResult: from?.lastResult,
-    lastError: from?.lastError,
-    waitingFor: from?.waitingFor,
-  );
-
-  @override
-  Future<Routine> create(RoutineDraft draft) async {
-    final routine = _build('routine-${++_count}', draft);
-    all.value = [...all.value, routine];
-    return routine;
-  }
-
-  @override
-  Future<Routine> save(Routine routine, RoutineDraft draft) async {
-    final saved = _build(routine.id, draft, from: routine);
-    _replace(routine.id, saved);
-    return saved;
-  }
-
-  void _replace(String id, Routine? next) => all.value = [
-    for (final routine in all.value)
-      if (routine.id != id) routine else ?next,
-  ];
-
-  @override
-  Future<void> setEnabled(Routine routine, {required bool enabled}) => save(
-    routine,
-    RoutineDraft(
-      agentId: routine.agentId,
-      name: routine.name,
-      prompt: routine.prompt,
-      timing: routine.timing,
-      model: routine.model,
-      deliverTo: routine.deliverTo,
-      isEnabled: enabled,
-    ),
-  );
-
-  @override
-  Future<void> delete(Routine routine) async => _replace(routine.id, null);
-
-  @override
-  Future<void> run(Routine routine) async => started.add(routine.id);
-
-  @override
-  Future<List<RoutineRun>> runs(Routine routine, {int limit = 20}) async {
-    _check();
-    return [...?history[routine.id]?.take(limit)];
-  }
 }
 
 /// Shows what [read] returns, and reads again after [refresh] and [update].

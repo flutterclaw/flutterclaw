@@ -13,10 +13,10 @@ const open = async (name = 'tui', ...args) => {
     ...['--url', recorder.url, '--token', phone.token],
     ...args,
   ]);
-  await client.waitFor(/\n connected|pairing required/i, { timeout: 90_000 });
+  await client.waitFor(/\n (gateway )?connected|pairing required/i, { timeout: 90_000 });
   if (/pairing required/i.test(client.text)) {
     await phone.pair();
-    await client.waitFor(/\n connected/, { timeout: 90_000 });
+    await client.waitFor(/\n (gateway )?connected/, { timeout: 90_000 });
   }
   return client;
 };
@@ -32,15 +32,15 @@ async function askPermission(what) {
 
 const answered = (from) => !tui.screen.includes('Severity:') && phone.events.length > from;
 
-/** Moves to one answer of the open request, and gives it twice as asked. */
+/** Moves to one answer of the open request, and gives it, twice when asked to. */
 async function choose(label) {
   for (let i = 0; i < 4; i++) {
     if (new RegExp(`[→>❯] *${label}`).test(tui.screen)) break;
     await tui.type('\x1b[A');
   }
   await tui.type('\r');
-  await tui.waitFor('Press Enter again');
-  await tui.type('\r');
+  await sleep(500);
+  if (tui.screen.includes('Press Enter again')) await tui.type('\r');
 }
 
 await scenario(
@@ -52,7 +52,7 @@ await scenario(
     async 'reply, streamed'() {
       await tui.submit('hello');
       await tui.waitFor('Mock reply to: hello');
-      check(tui.count('Mock reply to: hello') === 1, `Shown twice:\n${tui.screen}`);
+      check(tui.count('\nMock reply to: hello') === 1, `Shown twice:\n${tui.screen}`);
     },
     async 'markdown and thinking'() {
       await tui.submit('[[markdown]]');

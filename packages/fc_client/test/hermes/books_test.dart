@@ -259,7 +259,9 @@ void main() {
     }).result;
     expect(hermes('failed'), RoutineResult.failed);
     expect(hermes('completed'), RoutineResult.ok);
-    expect(hermes('cancelled'), RoutineResult.skipped);
+    expect(hermes('cancelled'), RoutineResult.stopped);
+    expect(hermes('unknown'), RoutineResult.stopped);
+    expect(hermes('missed'), RoutineResult.skipped);
   });
 
   test('a run without a session tells how it went in its title', () {

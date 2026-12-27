@@ -14,6 +14,7 @@ import '../../kernel/zones.dart';
 /// | `in 30m`, `2027-03-09T14:00` | once |
 /// | `every monday 9am`, `weekdays at 18:30`, `every day at noon` | by the clock |
 /// | `0 9 * * 1-5`, `@daily` | cron |
+/// | `manual` | only when somebody starts it |
 ///
 /// A time without an offset is one in [timeZone], or in [phoneZone] when that
 /// is null.
@@ -25,6 +26,7 @@ CronSchedule parseScheduleText(
 }) {
   final trimmed = text.trim();
   final lower = trimmed.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  if (lower == 'manual') return const RunByHand();
   final isEvery = lower.startsWith('every ');
   final rest = isEvery ? lower.substring(6) : lower;
 
@@ -65,8 +67,8 @@ CronSchedule parseScheduleText(
     'schedule',
     'Cannot read the schedule "$trimmed". Use an interval ("30m", "every 2h"), '
         'a delay ("in 30m"), days and a time ("every monday 9am", "weekdays at '
-        '18:30"), a cron expression ("0 9 * * 1-5") or a date '
-        '("2027-03-09T14:00").',
+        '18:30"), a cron expression ("0 9 * * 1-5"), a date '
+        '("2027-03-09T14:00") or "manual".',
   );
 }
 
@@ -173,4 +175,5 @@ String describeSchedule(
   }),
   RunOnCron(:final expression, :final timeZone?) => '$expression ($timeZone)',
   RunOnCron(:final expression) => expression,
+  RunByHand() => say('Only when somebody starts it'),
 };

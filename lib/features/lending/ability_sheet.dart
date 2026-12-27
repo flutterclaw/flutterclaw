@@ -257,15 +257,30 @@ class _AbilitySheetState extends ConsumerState<_AbilitySheet> with Acting {
           ),
         ];
       case PhoneAbility.contacts:
+        // OpenClaw knows nothing else about a person.
+        final fields = _kind == MachineKind.openClaw
+            ? const [ContactField.phone, ContactField.email]
+            : ContactField.values;
         return [
-          Padding(
-            padding: padding,
-            child: Text(
-              words.lendingContactsNote,
-              style: context.type.footnote.copyWith(
-                color: context.colors.textSecondary,
-              ),
-            ),
+          FcSection(
+            margin: padding,
+            header: words.lendingContactsHeader,
+            footer: words.lendingContactsNote,
+            children: [
+              for (final field in fields)
+                FcCheckRow.multiple(
+                  title: words.lendingContactField(field.name),
+                  selected: scope.contactFields.contains(field),
+                  onTap: () => unawaited(
+                    _setScope(
+                      (scope) => scope.withContactField(
+                        field,
+                        !scope.contactFields.contains(field),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ];
       case PhoneAbility.calendar:

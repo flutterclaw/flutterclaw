@@ -27,12 +27,12 @@ sealed class McpException implements Exception {
 }
 
 /// The server answered a request with a JSON-RPC error. The connection is fine.
+///
+/// Whether something has happened all the same is only known to the server, so
+/// its word for it does not count. Its message is text of others.
 final class McpServerError extends McpException {
   McpServerError(this.code, String message, {this.data = const {}})
-    : super(
-        'The server refused the request: $message ($code)',
-        wasExecuted: !const {-32700, -32600, -32601, -32602}.contains(code),
-      );
+    : super('The server refused the request: $message ($code)');
 
   final int code;
   final JsonMap data;

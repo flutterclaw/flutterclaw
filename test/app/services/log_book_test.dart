@@ -30,4 +30,15 @@ void main() {
     expect(log.text, contains('Refused'));
     expect(log.text, isNot(contains('0123456789')));
   });
+
+  test('repeats nothing of what somebody has said', () async {
+    final log = LogBook()..listen();
+    addTearDown(log.dispose);
+    Logger('runtime').warning(
+      'A tool failed',
+      const FormatException('Unexpected character', 'Meet me at the lake', 3),
+    );
+    expect(log.text, contains('Unexpected character'));
+    expect(log.text, isNot(contains('lake')));
+  });
 }

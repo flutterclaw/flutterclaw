@@ -66,8 +66,31 @@ Iterable<(CronJob, CronRun, SessionRecord)> _results(HermesCall call) sync* {
   }
 }
 
+/// The routine of a run that failed before it had a conversation, which the list
+/// of its runs calls `cron_output:<job>:<run>`. Only the newest failure of a
+/// routine is unread, so reading it is reading them all.
+CronJob? _jobOfFailure(HermesCall call, String id) {
+  final [kind, jobId, runId] = switch (id.split(':')) {
+    [final kind, final jobId, final runId] => [kind, jobId, runId],
+    _ => const ['', '', ''],
+  };
+  if (kind != 'cron_output') return null;
+  final cron = call.runtime.cron;
+  final job = cron.find(jobId);
+  return job != null &&
+          job.agentId == call.agent.id &&
+          cron.runs(jobId, limit: _most).any((run) => run.id == runId)
+      ? job
+      : null;
+}
+
 Future<JsonMap> _read(HermesCall call) async {
   final id = call.text('session_id');
+  if (_jobOfFailure(call, id) case final job?
+      when call.flag('read', orElse: true)) {
+    await call.runtime.cron.markRead(job.id);
+    return {'session_id': id, 'unread': false};
+  }
   final session = _results(call)
       .map((result) => result.$3)
       .where((session) => session.id == id)

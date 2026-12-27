@@ -78,6 +78,7 @@ final class NoticeCenter implements HostNotifier {
       isForeground: isForeground,
       memory: preferences.text('notices.shown'),
       notifiesAbout: notifiesAbout,
+      now: now,
     );
     _replies = ReplyWatch(
       _board,

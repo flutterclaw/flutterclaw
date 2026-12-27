@@ -86,6 +86,8 @@ final class ClientInfo {
 
   bool get isControlUi => id == 'openclaw-control-ui';
 
+  bool get isTui => id == 'openclaw-tui';
+
   bool get isCli => id == 'cli' && mode == 'cli';
 
   /// The part of the command line client that calls on its own behalf.

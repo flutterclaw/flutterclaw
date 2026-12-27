@@ -25,6 +25,7 @@ const _main = <String, Spot>{
 
 void _fill(TestApp app) {
   app.fillWithSamples();
+  app.preferences.isLocked.value = true;
   app.log
     ..add(
       LogLine(at: app.now, level: Level.INFO, source: 'app', text: 'Started'),

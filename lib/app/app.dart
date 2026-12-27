@@ -72,11 +72,18 @@ class _FlutterClawAppState extends State<FlutterClawApp> {
       builder: (context) {
         final preferences = widget.services.preferences;
         FcHaptics.enabled = preferences.haptics.watch(context);
+        // The one place where the screens learn that the phone saves.
+        final isSaving = widget.services.thisPhone.energy
+            .watch(context)
+            .isSaving;
+        FcHaptics.onlyForTouches = isSaving;
         return FcApp(
           routerConfig: _router,
           title: 'FlutterClaw',
           appearance: preferences.appearance.watch(context),
           wallpaperColors: preferences.wallpaperColors.watch(context),
+          reduceMotion: isSaving,
+          reduceTransparency: isSaving,
           locale: preferences.language.watch(context),
           localizationsDelegates: Words.localizationsDelegates,
           supportedLocales: Words.supportedLocales,

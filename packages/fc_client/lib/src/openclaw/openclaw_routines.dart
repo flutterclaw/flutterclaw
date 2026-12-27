@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../api/live.dart';
 import '../api/routines.dart';
 import '../api/trouble.dart';
+import '../routines/routine_shelf.dart';
 import 'openclaw_catalog.dart';
 import 'openclaw_core.dart';
 import 'openclaw_listened.dart';
@@ -32,6 +33,10 @@ final class OpenClawRoutines implements RoutineBook {
   final OpenClawCore _core;
   final OpenClawAgents _agents;
   late final ListenedValue<List<Routine>> _all;
+  late final RoutineShelf _shelf = RoutineShelf(
+    show: (routines) => _all.value = routines,
+    delete: delete,
+  );
   final List<StreamSubscription<Object?>> _subscriptions = [];
   void Function()? _unbind;
   Timer? _timer;
@@ -84,7 +89,7 @@ final class OpenClawRoutines implements RoutineBook {
       final jobs = await gateway.cron.list();
       if (_core.isClosed) return;
       _jobs.clear();
-      _all.value = List.unmodifiable(jobs.map(_routine));
+      _shelf.all = [...jobs.map(_routine)];
     } on OpenClawException catch (error) {
       _log.warning('Loading routines failed: ${error.runtimeType}');
     }
@@ -100,7 +105,7 @@ final class OpenClawRoutines implements RoutineBook {
           schedule: scheduleOf(draft.timing),
           payload: CronAgentTurn(draft.prompt, model: draft.model),
           delivery: deliveryOf(draft.deliverTo),
-          isEnabled: draft.isEnabled,
+          isEnabled: startsItself(draft),
         ),
       ),
     );
@@ -130,6 +135,8 @@ final class OpenClawRoutines implements RoutineBook {
 
   @override
   Future<void> setEnabled(Routine routine, {required bool enabled}) async {
+    // One that only runs by hand stays off on the gateway.
+    if (routine.timing is RunByHand) return;
     await _core.ask(
       (gateway) => gateway.cron.setEnabled(routine.id, enabled: enabled),
     );
@@ -141,6 +148,25 @@ final class OpenClawRoutines implements RoutineBook {
     await _core.ask((gateway) => gateway.cron.remove(routine.id));
     await refresh();
   }
+
+  @override
+  RoutineRemoval remove(Routine routine) => _shelf.remove(routine);
+
+  /// A run can only be ended through its chat, whose key the gateway does not
+  /// tell before the run is over.
+  @override
+  bool get canStop => false;
+
+  @override
+  Future<bool> stop(Routine routine) async =>
+      throw const Trouble(TroubleKind.unsupported);
+
+  @override
+  bool get canLimitRuns => false;
+
+  /// The gateway does not count what nobody has read.
+  @override
+  Future<void> markRead(Routine routine) async {}
 
   @override
   Future<void> run(Routine routine) async {

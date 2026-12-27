@@ -8,6 +8,7 @@ import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/full_phone.dart';
+import '../../app/parts/home_bar.dart';
 import '../../app/parts/machine_switch.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
@@ -42,6 +43,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
+    final bar = HomeBar.of(context);
     final which = MachineSwitch.watch(context, ref);
     final isAlone = ref.watch(fleetProvider).machines.watch(context).length < 2;
     final hasPhone = which.machines.any(
@@ -53,30 +55,8 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
       titleMenu: which.menu,
       largeTitle: true,
       grouped: true,
-      leading: context.fc.isApple
-          ? FcBarItem(
-              id: 'settings',
-              label: words.appSettings,
-              icon: FcIcon.profile,
-              onPressed: () => context.cover(const SettingsCover()),
-            )
-          : null,
-      items: [
-        if (!context.fc.isApple) ...[
-          FcBarItem(
-            id: 'search',
-            label: words.appSearch,
-            icon: FcIcon.search,
-            onPressed: () => context.cover(const SearchCover()),
-          ),
-          FcBarItem(
-            id: 'settings',
-            label: words.appSettings,
-            icon: FcIcon.profile,
-            onPressed: () => context.cover(const SettingsCover()),
-          ),
-        ],
-      ],
+      leading: bar.leading,
+      items: bar.items,
       primaryAction: hasPhone
           ? FcBarItem(
               id: 'new-agent',

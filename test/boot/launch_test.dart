@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fc_client/fc_client.dart';
@@ -49,6 +50,9 @@ final class Desk {
   final preferences = Preferences.inMemory();
   final FakeFleet fleet;
   final phone = LiveValue<PhoneState>(const PhoneReady());
+
+  /// Of the app. It is open unless a test puts another one here.
+  Completer<void> door = Completer()..complete();
   final navigator = AppNavigator(
     home: (_) => const SizedBox(),
     buildCover: (_, _, _) => const SizedBox(),
@@ -59,6 +63,7 @@ final class Desk {
     preferences: preferences,
     finder: AgentFinder(fleet: fleet, preferences: preferences, phone: phone),
     files: TemporaryFiles(base: () async => root),
+    unlocked: () => door.future,
   );
 
   Place get place => navigator.place;
@@ -219,6 +224,28 @@ void main() {
     test.preferences.isWelcomed.value = true;
     await test.desk.settled;
     expect(test.place.covers, [const AddMachineCover('oc-pair://abc')]);
+  });
+
+  test('waits in front of the locked app, and is not lost', () async {
+    final test = Desk()..door = Completer();
+    test.desk
+      ..take(launch(NativeLaunchKind.ask, text: 'Hello'))
+      ..take(launch(NativeLaunchKind.inbox));
+    await pumpEventQueue();
+    expect(test.place, const Place());
+    test.door.complete();
+    await test.desk.settled;
+    expect(test.place.destination, Destination.inbox);
+    expect(test.place.trailOf(Destination.chats), hasLength(1));
+  });
+
+  test('a locked app that ends does not wait for ever', () async {
+    final test = Desk()..door = Completer();
+    test.desk
+      ..take(launch(NativeLaunchKind.inbox))
+      ..close();
+    await test.desk.settled;
+    expect(test.place, const Place());
   });
 
   test('waits for the agents of this phone', () async {

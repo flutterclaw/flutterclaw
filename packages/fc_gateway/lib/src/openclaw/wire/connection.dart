@@ -88,6 +88,15 @@ final class OpenClawConnection implements LiveConnection {
   late final ConnectParams connect;
   late final ScopeSet scopes;
 
+  /// Without administration while the client may not use it.
+  ScopeSet get scopesNow {
+    final by = caller.principal;
+    final may = hub.context.runtime.interactions.mayAdminister(by);
+    return may == by.canAdminister
+        ? scopes
+        : scopes.limitedTo(canAdminister: may, canApprove: by.canApprove);
+  }
+
   /// The setup code that let the device in, which the owner showed it for that
   /// purpose: what it offers as a node needs no second approval.
   late final bool isPairedBySetupCode;
@@ -394,7 +403,7 @@ final class OpenClawConnection implements LiveConnection {
       final entry = hub.table.authorize(
         method,
         isNode: isNode,
-        scopes: scopes,
+        scopes: scopesNow,
         isUnknownDevice: deviceId == null && scopes.names.isEmpty,
       );
       final now = hub.context.auth.refreshed(caller);

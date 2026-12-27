@@ -79,7 +79,7 @@ class LockTest : PhoneTest() {
         assertEquals(NativeUnlock.CANCELLED, Owner.meaning(BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED))
         assertEquals(NativeUnlock.NO_LOCK, Owner.meaning(BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL))
         assertEquals(NativeUnlock.REFUSED, Owner.meaning(BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT))
-        assertEquals(NativeUnlock.REFUSED, Owner.meaning(BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE))
+        assertNull(Owner.meaning(BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE))
     }
 
     @Test

@@ -42,7 +42,10 @@ final class Walker {
       try wait(for: "“\(argument)” is still there") { look(for: argument, toTouch: false) == nil }
     case "write": app.typeText(argument)
     case "back": try goBack()
-    case "drag": drag(argument == "up" ? -0.3 : 0.3)
+    case "drag":
+      let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
+      let start = try words.count > 1 ? find(words[1]).frame : nil
+      drag(words.first == "up" ? -0.3 : 0.3, from: start.map { CGPoint(x: $0.midX, y: $0.midY) })
     case "turn":
       XCUIDevice.shared.orientation = argument == "landscape" ? .landscapeLeft : .portrait
     case "leave":
@@ -157,11 +160,12 @@ final class Walker {
     throw Lost(description: "There is no way back")
   }
 
-  /// Moves the finger by a part of the height of the window.
-  private func drag(_ part: CGFloat) {
-    let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5 - part / 2))
-    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5 + part / 2))
-    middle.press(forDuration: 0.05, thenDragTo: end)
+  /// Moves the finger by a part of the height of the window, in its middle or away from `start`.
+  private func drag(_ part: CGFloat, from start: CGPoint? = nil) {
+    let window = app.windows.firstMatch.frame
+    let start = start ?? CGPoint(x: window.midX, y: window.midY - part / 2 * window.height)
+    point(start.x, start.y).press(
+      forDuration: 0.05, thenDragTo: point(start.x, start.y + part * window.height))
   }
 
   /// Presses a button of a question that iOS asks.

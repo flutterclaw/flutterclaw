@@ -1,3 +1,4 @@
+import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
@@ -86,6 +87,39 @@ void main() {
       app = TestApp(isAndroid: false)..fillWithSamples();
       await show(tester, const [ThisPhoneSpot()]);
       expect(find.text('Battery use'), findsNothing);
+    });
+
+    testWidgets('says when it saves its battery, why, and what waits', (
+      tester,
+    ) async {
+      addTearDown(() => FcHaptics.onlyForTouches = false);
+      await show(tester, const [ThisPhoneSpot()]);
+      expect(find.text('The agents save battery'), findsNothing);
+      app.thisPhone.energy.value = const PhoneEnergy(
+        EnergyLevel.saver,
+        EnergyReason.lowBattery,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('The agents save battery'), findsOneWidget);
+      expect(find.text('The battery is low.'), findsOneWidget);
+      // The screens do their part.
+      final design = tester.element(find.text('The battery is low.')).fc;
+      expect(design.solidGlass || !design.language.isApple, isTrue);
+      expect(design.motion.reduced, isTrue);
+      expect(FcHaptics.onlyForTouches, isTrue);
+
+      app.thisPhone.energy.value = const PhoneEnergy(
+        EnergyLevel.paused,
+        EnergyReason.overheated,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Routines wait'), findsOneWidget);
+      expect(find.text('The phone is too hot.'), findsOneWidget);
+
+      app.thisPhone.energy.value = const PhoneEnergy();
+      await tester.pumpAndSettle();
+      expect(find.text('Routines wait'), findsNothing);
+      expect(FcHaptics.onlyForTouches, isFalse);
     });
 
     testWidgets('broken agents are started again', (tester) async {

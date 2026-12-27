@@ -16,6 +16,7 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/changes.dart';
 import 'parts/known_agent.dart';
+import 'parts/tool_rules.dart';
 import 'parts/toolsets_of_agent.dart';
 
 /// What an agent can use.
@@ -81,25 +82,34 @@ class _AbilitiesViewState extends ConsumerState<_AbilitiesView> with Acting {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final OwnAgent(:profile, :home) = widget.own;
+    final OwnAgent(:agent, :profile, :home) = widget.own;
     final phone = ref.watch(phoneProvider);
     final linux = ref.watch(linuxProvider).state.watch(context);
-    final services = ref.watch(thisPhoneProvider).services.all.watch(context);
-    final channels = ref.watch(thisPhoneProvider).channels.all.watch(context);
+    final here = ref.watch(thisPhoneProvider);
+    final services = here.services.all.watch(context);
+    final channels = here.channels.all.watch(context);
+    final settings = here.settings.all.watch(context);
+    final off = profile.disabledToolsets;
     return FcPage(
       title: words.agentsAbilities,
       grouped: true,
       slivers: [
-        Loaded<AgentTools>.sliver(
-          load: () => home.tools(profile.id),
+        Loaded<({AgentTools tools, Set<String> off})>.sliver(
+          load: () async => (tools: await home.tools(profile.id), off: off),
           // Each of these can make a tool appear, or work.
-          about: (_version, linux, services, channels),
-          builder: (context, tools, _) {
+          about: (_version, linux, services, channels, settings.hash, off),
+          builder: (context, found, _) {
             final sets = toolsetsOf(
-              tools,
-              disabled: profile.disabledToolsets,
+              found.tools,
+              disabled: off,
               isDenied: (ability) =>
                   phone.permission(ability) == PermissionState.denied,
+              // A set that was off when the tools were read says nothing about
+              // rules.
+              isForbidden: (tool) =>
+                  !tool.isEnabled &&
+                  !found.off.contains(tool.descriptor.toolset) &&
+                  here.settings.toolRules.isNotEmpty,
               hasLinux: linux is! LinuxUnsupported,
             );
             final lacking = [
@@ -120,7 +130,9 @@ class _AbilitiesViewState extends ConsumerState<_AbilitiesView> with Acting {
                   if (shown(group) case final sets when sets.isNotEmpty)
                     FcSection(
                       header: header,
-                      footer: group == ToolsetGroup.phone
+                      footer:
+                          group == ToolsetGroup.phone &&
+                              profile.approvalMode == ApprovalMode.manual
                           ? words.agentsToolsAsks(profile.name)
                           : null,
                       children: [
@@ -140,7 +152,11 @@ class _AbilitiesViewState extends ConsumerState<_AbilitiesView> with Acting {
                     header: words.agentsToolsLacking,
                     children: [
                       for (final (:set, :lack) in lacking)
-                        _LackRow(set: set, lack: lack),
+                        _LackRow(
+                          set: set,
+                          lack: lack,
+                          rules: AskingSpot(agent.machineId, profile.id),
+                        ),
                     ],
                   ),
                 FcSection(
@@ -163,10 +179,13 @@ class _AbilitiesViewState extends ConsumerState<_AbilitiesView> with Acting {
 
 /// A set that cannot work, why, and the way there.
 class _LackRow extends ConsumerWidget {
-  const _LackRow({required this.set, required this.lack});
+  const _LackRow({required this.set, required this.lack, required this.rules});
 
   final ToolsetView set;
   final Lack lack;
+
+  /// Where the rules are.
+  final Spot rules;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -189,6 +208,10 @@ class _LackRow extends ConsumerWidget {
         () => unawaited(
           attempt(context, ref.read(outsideProvider).openSystemSettings),
         ),
+      ),
+      LacksConsent(:final isWhole) => (
+        isWhole ? words.agentsLacksConsent : words.agentsLacksConsentPart,
+        () => context.open(rules),
       ),
       LacksOther() => (words.agentsLacksOther, null),
     };

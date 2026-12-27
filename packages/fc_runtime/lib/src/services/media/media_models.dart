@@ -56,6 +56,15 @@ List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
   }
 }
 
+/// Ids of the connected providers that can do [task], in the order in which they
+/// are tried when nobody has chosen one.
+List<String> providersAbleTo(Kernel kernel, MediaTask task) => [
+  for (final provider in kernel.models.providers)
+    if (_hasKey(provider) &&
+        kernel.llm.mediaModels(provider.id, task).isNotEmpty)
+      provider.id,
+];
+
 bool _isCustom(Kernel kernel, String provider) =>
     kernel.models.providers.any((it) => it.id == provider && it.isCustom);
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:fc_gateway/src/server/socket_wrapper.dart';
+import 'package:fc_core/fc_core.dart';
 
 /// Runs [body] where programs can connect to `::1`.
 ///

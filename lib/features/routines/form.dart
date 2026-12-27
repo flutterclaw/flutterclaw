@@ -2,7 +2,6 @@ import 'package:fc_client/fc_client.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/widgets.dart' show StringCharacters;
 
-import 'schedule/by_hand.dart';
 import 'schedule/draft.dart';
 
 /// What the editor holds: the fields of a routine before they are saved.
@@ -18,6 +17,7 @@ final class RoutineForm {
     this.model,
     this.deliverTo,
     this.may = const {},
+    this.repeatLimit,
   });
 
   /// The form of [routine], to change it. [may] is what it may do without
@@ -39,6 +39,7 @@ final class RoutineForm {
       model: routine.model,
       deliverTo: routine.deliverTo,
       may: may,
+      repeatLimit: routine.repeatLimit,
     );
   }
 
@@ -66,6 +67,9 @@ final class RoutineForm {
 
   /// The tools it may use without asking. Only this phone knows such.
   final Set<String> may;
+
+  /// After how many runs it ends. Null when it goes on.
+  final int? repeatLimit;
 
   /// The first line of the instruction, as far as it fits a list.
   static String suggestedName(String prompt) {
@@ -106,17 +110,22 @@ final class RoutineForm {
     model: model,
     deliverTo: deliverTo,
     isEnabled: _isEnabled,
+    repeatLimit: canEnd ? repeatLimit : null,
   );
 
-  /// A routine is on or paused as before, unless its schedule now says
-  /// something else: one that only the user starts is never on, and one that got
-  /// a new time after its last run is meant to run then.
+  /// A routine is on or paused as before. One that got a new time after its last
+  /// run is meant to run then.
   bool get _isEnabled {
-    if (isByHand(timing)) return false;
     final original = this.original;
     if (original == null || original.isEnabled) return true;
-    return isRescheduled && (original.isDone || isByHand(original.timing));
+    return timing is RunByHand || isRescheduled && original.isDone;
   }
+
+  /// Whether the routine runs again and again, so that it can have an end.
+  bool get canEnd => switch (timing) {
+    RunEvery() || RunByCron() => true,
+    RunOnce() || RunByHand() || RunOtherwise() => false,
+  };
 
   /// Whether the user has typed or chosen something that [other] does not have.
   bool differsFrom(RoutineForm other) =>
@@ -127,6 +136,7 @@ final class RoutineForm {
       machineId != other.machineId ||
       model != other.model ||
       deliverTo != other.deliverTo ||
+      repeatLimit != other.repeatLimit ||
       !setEquals(may, other.may);
 
   RoutineForm copyWith({
@@ -136,6 +146,7 @@ final class RoutineForm {
     String? Function()? model,
     String? Function()? deliverTo,
     Set<String>? may,
+    int? Function()? repeatLimit,
   }) => RoutineForm(
     schedule: schedule ?? this.schedule,
     original: original,
@@ -147,6 +158,7 @@ final class RoutineForm {
     model: model == null ? this.model : model(),
     deliverTo: deliverTo == null ? this.deliverTo : deliverTo(),
     may: may ?? this.may,
+    repeatLimit: repeatLimit == null ? this.repeatLimit : repeatLimit(),
   );
 
   /// The same after [routine] was made from it. Saving again changes that one
@@ -162,6 +174,7 @@ final class RoutineForm {
     model: model,
     deliverTo: deliverTo,
     may: may,
+    repeatLimit: repeatLimit,
   );
 
   /// For another agent. A model and a place to send to belong to its machine,
@@ -179,6 +192,7 @@ final class RoutineForm {
       model: isSameMachine ? model : null,
       deliverTo: isSameMachine ? deliverTo : null,
       may: isSameMachine && agentId == this.agentId ? may : const {},
+      repeatLimit: repeatLimit,
     );
   }
 }

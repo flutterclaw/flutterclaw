@@ -31,6 +31,10 @@ abstract interface class ModelService {
   /// comes from the catalog and the last refresh.
   Future<List<ModelInfo>> modelsOf(String providerId, {bool refresh = false});
 
+  /// Ids of the connected providers that can do [task]. The first one does it
+  /// while the settings leave the choice to the agent.
+  List<String> providersFor(MediaTask task);
+
   /// Checks a key against the provider and stores it in the keychain. Throws an
   /// `LlmException` when the provider rejects it. Without [apiKey], what is
   /// stored for the same server is checked and stays.

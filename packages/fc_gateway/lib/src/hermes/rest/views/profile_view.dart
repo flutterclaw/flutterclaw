@@ -3,11 +3,13 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../encode/names.dart';
+import '../../methods/profiles_meta.dart';
 
 /// An agent as the list of profiles of Hermes shows it. Its folder is not
 /// shared.
 JsonMap profileView(ClawRuntime runtime, AgentProfile agent) {
   final model = runtime.models.modelOf(agent);
+  final notes = ProfileNotes(runtime, agent.id).read();
   return {
     'name': agent.id,
     'path': '',
@@ -19,10 +21,12 @@ JsonMap profileView(ClawRuntime runtime, AgentProfile agent) {
     'gateway_running': true,
     'description': agent.description,
     'description_auto': false,
-    'display_name': agent.name,
-    'bot_title': '',
-    'ui_meta': <String, Object?>{},
-    'ui_meta_revisions': <String, Object?>{},
+    // An agent made by a client has no name of its own at first. Clients then
+    // show the title they noted for it.
+    'display_name': agent.name == agent.id ? '' : agent.name,
+    'bot_title': notes.values.object('hermes-bots')?.text('title') ?? '',
+    'ui_meta': notes.values,
+    'ui_meta_revisions': notes.revisions,
     'has_avatar': false,
     'distribution_name': null,
     'distribution_version': null,

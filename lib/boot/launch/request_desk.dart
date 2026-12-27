@@ -25,6 +25,7 @@ final class RequestDesk {
     this._system, {
     required this._fleet,
     required this._finder,
+    required this._isLocked,
     required this._hold,
     required this._words,
     required this._onSent,
@@ -39,6 +40,10 @@ final class RequestDesk {
   final NativeSystem _system;
   final Fleet _fleet;
   final AgentFinder _finder;
+
+  /// Whoever cannot open the app cannot have its agents read aloud what is in it
+  /// either. A routine tells nothing, so it can be started.
+  final bool Function() _isLocked;
 
   /// Keeps the app alive until the agent has a lease of its own.
   final Future<WorkLease> Function(Duration atMost) _hold;
@@ -84,6 +89,9 @@ final class RequestDesk {
   }
 
   Future<_Answer> _ask(NativeRequest request, Duration Function() rest) async {
+    if (_isLocked()) {
+      return (NativeRequestOutcome.failed, _words().bootLocked);
+    }
     final agent = await _finder.find(request.agentId, atMost: rest());
     final machine = agent == null ? null : _fleet.find(agent.machineId);
     if (agent == null || machine == null) {

@@ -1,0 +1,112 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'accounts_world.dart';
+
+const _list = Place(
+  covers: [
+    SettingsCover([AccountsSpot()]),
+  ],
+);
+const _sound = MediaTask.transcribe;
+const _pictures = MediaTask.makeImages;
+
+Future<TestApp> _open(
+  WidgetTester tester, {
+  MediaSetup sound = const MediaSetup(),
+  MediaSetup pictures = const MediaSetup(),
+}) async {
+  final app = accountsApp();
+  app.thisPhone.mediaWork
+    ..of(_sound).value = sound
+    ..of(_pictures).value = pictures;
+  await app.pump(tester, at: _list, look: tall);
+  return app;
+}
+
+Future<void> _tap(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text).last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text).last);
+  await tester.pumpAndSettle();
+}
+
+Finder _says(String text) => find.textContaining(text, findRichText: true);
+
+void main() {
+  testWidgets('it is said to which company recordings go', (tester) async {
+    final app = await _open(
+      tester,
+      sound: const MediaSetup(providers: ['openai', 'groq']),
+    );
+    expect(_says(words.accountsVoiceTo('OpenAI')), findsOneWidget);
+    await _tap(tester, words.accountsVoiceNotes);
+    // Not on this phone, which cannot do it.
+    expect(find.text(words.accountsMediaPhone), findsNothing);
+    expect(find.text(words.accountsVoiceWho), findsNothing);
+    await _tap(tester, words.accountsVoiceNever);
+    expect(app.thisPhone.calls, ['transcribe by off']);
+    expect(find.text(words.accountsVoiceNever), findsOneWidget);
+    expect(_says(words.accountsVoiceTo('OpenAI')), findsNothing);
+  });
+
+  testWidgets('the phone can keep recordings to itself', (tester) async {
+    final app = await _open(
+      tester,
+      sound: const MediaSetup(providers: ['openai'], hasPhone: true),
+    );
+    await _tap(tester, words.accountsVoiceNotes);
+    await _tap(tester, words.accountsMediaPhone);
+    expect(app.thisPhone.calls, ['transcribe by local']);
+    expect(find.text(words.accountsMediaPhoneText), findsOneWidget);
+  });
+
+  testWidgets('without an account that can, one is added', (tester) async {
+    final app = await _open(tester);
+    expect(find.text(words.accountsMediaNeeds), findsNWidgets(2));
+    await _tap(tester, words.accountsPictures);
+    expect(find.text(words.accountsPicturesWho), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FcSection),
+        matching: find.text(words.accountsAdd),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(app.navigator.place.covers.last, const AddAccountCover());
+    expect(app.thisPhone.calls, isEmpty);
+  });
+
+  testWidgets('a chosen company that is gone is noticed', (tester) async {
+    await _open(
+      tester,
+      sound: const MediaSetup(
+        chosen: MediaChoice('groq'),
+        providers: ['openai'],
+      ),
+      pictures: const MediaSetup(
+        chosen: MediaChoice('openai'),
+        providers: ['openai'],
+      ),
+    );
+    expect(_says(words.accountsMediaGone('groq')), findsOneWidget);
+    expect(_says(words.accountsMediaGone('OpenAI')), findsNothing);
+  });
+
+  testWidgets('a change that fails is said, and nothing changes', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      pictures: const MediaSetup(providers: ['openai']),
+    );
+    app.thisPhone.nextTrouble = const Trouble(TroubleKind.unreachable);
+    await _tap(tester, words.accountsPictures);
+    await _tap(tester, words.accountsPicturesNever);
+    expect(
+      app.thisPhone.mediaWork.of(_pictures).value.chosen,
+      MediaChoice.automatic,
+    );
+    expect(find.text(words.accountsPicturesNever), findsNothing);
+  });
+}

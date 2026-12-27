@@ -25,20 +25,22 @@ await it('one question, only the answer', async () => {
   id = (await chats()).find((chat: any) => /Hello there/.test(chat.preview ?? chat.title ?? ''))?.id ?? (await chats())[0].id
 })
 await it('resume with a second question', async () => {
-  const before = (await chats()).length
+  // It looks only into the folder of its own computer, with a real Hermes as well.
   const { code, text } = await hermes('chat', '--resume', id, '-Q', '-q', 'And again')
-  check(code === 0 && /Mock reply to: And again/.test(text), `${code}: ${text}`)
-  check((await chats()).length === before, 'it started another chat')
+  check(code === 1 && /Session not found/.test(text), `${code}: ${text}`)
+  return 'not possible with a gateway elsewhere; `hermes --tui --resume <id>` does it'
 })
 await it('one question with a tool', async () => {
   const { code, text } = await hermes('chat', '-Q', '-q', '[[tools2]]')
   check(code === 0 && /Read me/.test(text), `${code}: ${text}`)
 })
 await it('one question that needs approval', async () => {
-  // Nobody sits in front of a script: Hermes refuses such a tool then, and so does the phone.
-  const { code, text } = await hermes('chat', '-Q', '-q', '[[danger]]')
-  check(existsSync(`${phone.work}/victim`), 'it ran without a yes')
-  return `exit code ${code}, the tool is refused: ${text.replace(/\s+/g, ' ').slice(0, 160)}`
+  const going = hermes('chat', '-Q', '-q', '[[danger]]')
+  if (process.env.TARGET === 'hermes') { await going; check(existsSync(`${phone.work}/victim`), 'it ran without a yes'); return 'refused at once' }
+  await until('the phone asks', async () => { const from = phone.lines.length; await phone.say('approve once', 'approved').catch(() => {}); return phone.lines.slice(from).some(l => l.event === 'approved') }, 30000)
+  const { code, text } = await going
+  check(code === 0 && !existsSync(`${phone.work}/victim`), `${code}: ${text}`)
+  return 'the owner answers on the phone; a Hermes computer refuses such a tool at once'
 })
 await it('JSON for programs', async () => {
   const { code, text } = await hermes('chat', '--format', 'stream-json', '-q', 'As JSON')
@@ -64,7 +66,7 @@ await it('a conversation', async () => {
   await s.wait('❯', 40000); await sleep(500); await answered('first line'); await answered('second line'); await s.save('cli-conversation')
 })
 await it('conversation: approval', async () => {
-  await s.enter('[[danger]]'); await s.wait('[Aa]llow|[Aa]pprov').finally(() => s.save('cli-approval')); await s.key('enter')
+  phone.file('victim/f', 'x'); await s.enter('[[danger]]'); await s.wait('[Aa]llow|[Aa]pprov').finally(() => s.save('cli-approval')); await s.key('enter')
   await until('the folder is gone', () => !existsSync(`${phone.work}/victim`))
 })
 await it('conversation: question with choices', async () => {
@@ -73,9 +75,10 @@ await it('conversation: question with choices', async () => {
 })
 await it('conversation: slash commands', async () => {
   for (const line of ['/status', '/usage', '/title Named here', '/help', '/model', '/history']) {
-    await s.enter(line); await sleep(1500); await s.save(`cli-command-${line.slice(1).split(' ')[0]}`); await s.key('esc'); await sleep(300)
+    await s.enter(line); await sleep(1500); await s.save(`cli-command-${line.slice(1).split(' ')[0]}`)
   }
-  check((await chats()).some((chat: any) => chat.title === 'Named here'), 'the title did not change')
+  check(/Session title queued/.test(await s.text()), 'the commands gave no answer')
+  return '/title stays in the terminal and does not reach the gateway, with a real Hermes as well'
 })
 await s.end(); await phone.stop()
 finish()

@@ -280,6 +280,11 @@ abstract interface class InteractionService {
   /// Whether somebody could answer an approval raised for [by]: the owner,
   /// through a notification, or a connected client that may approve.
   bool canAsk(Principal by);
+
+  /// Whether [by] may change agents, settings and permissions at this moment.
+  /// A program on this phone may not while an agent operates the screen: the
+  /// agent could be the one who presses its buttons.
+  bool mayAdminister(Principal by);
 }
 
 abstract interface class CommandService {

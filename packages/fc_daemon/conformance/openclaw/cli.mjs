@@ -169,7 +169,7 @@ await scenario(
     async 'approvals get --gateway'() {
       // The rules of the phone are set on the phone.
       const { code, all } = await openclaw(env, ['approvals', 'get', '--gateway']);
-      check(code === 1 && all.includes('unknown method: exec.approvals.get'), all);
+      check(code === 1 && all.includes('set in FlutterClaw on the phone'), all);
       return 'not offered, and says so';
     },
     async 'config get'() {

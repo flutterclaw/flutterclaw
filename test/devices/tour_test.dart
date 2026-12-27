@@ -61,7 +61,11 @@ final class _Walker {
       case 'back':
         await _goBack();
       case 'drag':
-        await _drag(step.argument == 'up' ? -1 : 1);
+        final [direction, ...from] = step.argument.split(' ');
+        await _drag(
+          direction == 'up' ? -1 : 1,
+          from.isEmpty ? null : _middleOf(_find(from.join(' '))),
+        );
       case 'shot' || 'turn':
         break;
       default:
@@ -74,8 +78,8 @@ final class _Walker {
       ? tester.tapAt(_middleOf(_find('Back', toTap: true)))
       : tester.binding.handlePopRoute();
 
-  Future<void> _drag(int direction) => tester.dragFrom(
-    look.size.center(Offset.zero),
+  Future<void> _drag(int direction, [Offset? from]) => tester.dragFrom(
+    from ?? look.size.center(Offset.zero),
     Offset(0, direction * look.size.height / 3),
   );
 
@@ -114,8 +118,12 @@ final class _Walker {
         .evaluate()
         .where((node) => !node.isInvisible)
         .toList();
-    bool canTap(SemanticsNode node) =>
-        node.getSemanticsData().hasAction(SemanticsAction.tap);
+    bool canTap(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      return data.hasAction(SemanticsAction.tap) ||
+          data.flagsCollection.isTextField;
+    }
+
     for (final fits in <bool Function(String)>[
       (said) => said == name,
       (said) => said.startsWith(name),

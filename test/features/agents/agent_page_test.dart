@@ -29,6 +29,15 @@ void main() {
       expect(app.navigator.place.covers, const [NewAgentCover()]);
     });
 
+    testWidgets('leaves the settings to the side where they are listed there', (
+      tester,
+    ) async {
+      await app.pump(tester, at: list, look: AppLooks.tablet);
+      expect(iconed(FcIcon.settings), findsOneWidget);
+      expect(iconed(FcIcon.profile), findsNothing);
+      expect(iconed(FcIcon.search), findsOneWidget);
+    });
+
     testWidgets('shows a new name at once', (tester) async {
       await app.pump(tester, at: list);
       await app.thisPhone.agents.save(

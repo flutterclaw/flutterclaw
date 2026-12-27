@@ -57,7 +57,7 @@ export class Page {
   }
 
   get composer() {
-    return this.page.locator('.agent-chat__composer-combobox textarea').first();
+    return this.page.locator('.agent-chat__composer-combobox textarea:visible').first();
   }
 
   async send(text) {

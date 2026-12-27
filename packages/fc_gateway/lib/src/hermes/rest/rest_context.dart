@@ -91,8 +91,8 @@ final class RestContext {
     }
   };
 
-  static void requireAdmin(Caller caller) {
-    if (!caller.principal.canAdminister) {
+  void requireAdmin(Caller caller) {
+    if (!runtime.interactions.mayAdminister(caller.principal)) {
       throw const RestError(403, 'permission_denied');
     }
   }

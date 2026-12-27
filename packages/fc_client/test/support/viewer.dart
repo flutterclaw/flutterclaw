@@ -1,0 +1,84 @@
+import 'package:fc_client/src/api/agents.dart';
+import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/timeline.dart';
+import 'package:test/test.dart';
+
+import '../hermes/support/rig.dart' show until;
+
+/// What somebody sees who watches a chat, and whether that made sense all the
+/// time.
+final class Viewer {
+  Viewer(this.chat) {
+    _look(chat.timeline.value);
+    final subscription = chat.timeline.changes.listen(_look);
+    addTearDown(subscription.cancel);
+  }
+
+  final ChatHandle chat;
+  int changes = 0;
+
+  /// Every id that was seen, with what it stood for.
+  final Map<String, Type> _seen = {};
+
+  List<TimelineItem> get items => chat.timeline.value.items;
+
+  AgentSummary get agent => chat.details.value.agent;
+
+  void _look(Timeline timeline) {
+    changes++;
+    final ids = [for (final item in timeline.items) item.id];
+    expect(ids.toSet(), hasLength(ids.length), reason: 'ids twice in $ids');
+    for (final item in timeline.items) {
+      expect(
+        _seen.putIfAbsent(item.id, () => item.runtimeType),
+        item.runtimeType,
+        reason: 'The id ${item.id} means something else now',
+      );
+    }
+  }
+
+  /// The chat in few words, such as `me: Hello` and `agent: Hi`.
+  List<String> get said => [
+    for (final item in items)
+      switch (item) {
+        UserMessage(:final text, :final send) =>
+          'me: $text${send is Sent ? '' : ' (${_stateOf(send)})'}',
+        AgentReply(:final text, :final live) =>
+          'agent: ${live?.text ?? text}${live == null ? '' : '…'}',
+        Work(:final entries, :final isRunning) =>
+          'work: ${entries.map(_entry).join(', ')}${isRunning ? '…' : ''}',
+        AskItem(:final state) => 'ask: ${state.runtimeType}',
+        ChatFailure(:final kind) => 'failure: ${kind.name}',
+        ChatNotice(:final kind, :final text) => 'notice: ${kind.name} $text',
+        TodoList(:final entries) => 'todos: ${entries.length}',
+      },
+  ];
+
+  static String _stateOf(SendState state) => switch (state) {
+    Queued(isHeld: true) => 'held',
+    Queued() => 'queued',
+    WaitingForMachine() => 'waiting',
+    NotSent(:final trouble) => 'not sent: ${trouble.kind.name}',
+    Uncertain() => 'uncertain',
+    _ => 'sending',
+  };
+
+  static String _entry(WorkEntry entry) => switch (entry) {
+    ToolStep(:final tool, :final state) => '$tool ${state.name}',
+    Interim(:final text) => '"$text"',
+    Thought() => 'thought',
+    _ => '${entry.runtimeType}',
+  };
+
+  Future<void> sees(List<String> expected) async {
+    try {
+      await until(
+        () =>
+            said.length == expected.length &&
+            said.join('|') == expected.join('|'),
+      );
+    } on TestFailure {
+      expect(said, expected);
+    }
+  }
+}

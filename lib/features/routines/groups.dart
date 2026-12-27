@@ -1,7 +1,5 @@
 import 'package:fc_client/fc_client.dart';
 
-import 'schedule/by_hand.dart';
-
 /// A routine and the machine it is on.
 final class RoutineEntry {
   const RoutineEntry(this.machine, this.routine);
@@ -33,7 +31,7 @@ final class RoutineGroups {
       final routine = entry.routine;
       if (routine.isDone) {
         finished.add(entry);
-      } else if (isByHand(routine.timing)) {
+      } else if (routine.timing is RunByHand) {
         byHand.add(entry);
       } else if (!routine.isEnabled) {
         paused.add(entry);

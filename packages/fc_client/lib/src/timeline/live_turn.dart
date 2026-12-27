@@ -267,6 +267,7 @@ final class LiveTurn {
         hadEffects: _hadUses || _hasUses(stretch),
       );
     }
+    stretch.isOver = true;
     _over(now);
   }
 

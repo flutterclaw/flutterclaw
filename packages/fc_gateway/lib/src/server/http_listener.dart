@@ -155,10 +155,13 @@ final class HttpListener {
     try {
       final info = raw.connectionInfo;
       if (info == null) return;
+      final visitor = _gate.visitor(info.remoteAddress, info.remotePort)
+        ?..asked();
       final peer = Peer(
         address: plainAddress(info.remoteAddress),
         isLoopback: isLoopbackAddress(info.remoteAddress),
         isOnThisPhone: _gate.isOwn(info.remoteAddress),
+        onSignedIn: visitor?.signedIn,
       );
       final refusal = _guard(raw);
       if (refusal != null) {
@@ -172,6 +175,7 @@ final class HttpListener {
       }
       final reply = await _dispatch(request);
       status = reply.status;
+      if (request.isBodyRead) visitor?.answered();
       await _replies.write(raw, reply, request);
     } on FormatException {
       status = 400;

@@ -14,20 +14,27 @@ final class Harness {
     LocalZone? zone,
     DateTime? now,
     PhrasesNow phrases = inEnglish,
+    Uri Function(Uri address)? findSound,
   }) : clock = ManualClock(now ?? DateTime.utc(2027, 1, 4, 9)),
        zone = zone ?? RuleZone.centralEurope() {
     phone = FakePhone(isAndroid: isAndroid, time: clock);
     workspace = Directory.systemTemp.createTempSync('workspace_');
+    final addresses = WebAddresses(
+      lookup: (host) async => [
+        InternetAddress(
+          host.endsWith('.home.example') ? '192.168.1.1' : '93.184.216.34',
+        ),
+      ],
+    );
     tools = PhoneTools(
       phone,
       tools: deviceTools(
-        addresses: WebAddresses(
-          lookup: (host) async => [
-            InternetAddress(
-              host.endsWith('.home.example') ? '192.168.1.1' : '93.184.216.34',
-            ),
-          ],
-        ),
+        addresses: addresses,
+        findSound: (address, cancel) async {
+          final refusal = await addresses.refusalOf(address);
+          if (refusal != null) throw PhoneToolError(refusal);
+          return findSound?.call(address) ?? address;
+        },
       ),
       clock: clock,
       zone: this.zone,

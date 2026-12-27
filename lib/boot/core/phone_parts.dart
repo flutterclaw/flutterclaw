@@ -62,6 +62,7 @@ final class PhoneSetting {
   const PhoneSetting({
     required this.preferences,
     required this.navigator,
+    required this.isLocked,
     required this.showsContent,
     required this.agentOf,
     required this.words,
@@ -71,6 +72,9 @@ final class PhoneSetting {
 
   /// Shows the pages that agents hand to the user. Null without a window.
   final NavigatorState? Function() navigator;
+
+  /// Whether the user sees the door of the app and not its pages.
+  final bool Function() isLocked;
 
   /// Whether a locked phone may show what agents say.
   final bool Function() showsContent;
@@ -118,6 +122,7 @@ PhoneMaker realPhone({
   final phone = await PhoneOnDevice.create(
     directory: Directory(paths.support),
     navigator: setting.navigator,
+    isLocked: setting.isLocked,
     speech: speech,
     sound: sound,
     files: files,

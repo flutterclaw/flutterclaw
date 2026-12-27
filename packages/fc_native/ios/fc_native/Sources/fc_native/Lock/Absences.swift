@@ -7,6 +7,7 @@ final class Absences {
   /// In milliseconds.
   private let now: () -> Int64
   private var leftAt: Int64?
+  private var isErrand = false
 
   init(now: @escaping () -> Int64 = Absences.sinceStart) {
     self.now = now
@@ -14,10 +15,14 @@ final class Absences {
 
   var last: NativeAbsence? {
     guard let leftAt else { return nil }
-    return NativeAbsence(millis: now() - leftAt, isErrand: false)
+    return NativeAbsence(millis: now() - leftAt, isErrand: isErrand)
   }
 
-  func didEnterBackground() { leftAt = now() }
+  /// - Parameter isErrand: a page of the system that the app opened was on the screen.
+  func didEnterBackground(isErrand: Bool) {
+    leftAt = now()
+    self.isErrand = isErrand
+  }
 
   /// Unlike `ProcessInfo.systemUptime` this one counts sleep.
   nonisolated private static func sinceStart() -> Int64 {

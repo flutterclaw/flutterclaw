@@ -91,7 +91,7 @@ Future<String?> showFcPrompt(
 
 /// The system's alert on iOS, ours otherwise.
 Future<FcNativeAnswer?> _ask(BuildContext context, DialogContent content) {
-  if (context.fc.isApple && FcNativeDialogs.isAvailable) {
+  if (context.fc.isApple && FcNativeDialogs.canShowFor(context)) {
     return FcNativeDialogs.alert(
       title: content.title,
       message: content.message,

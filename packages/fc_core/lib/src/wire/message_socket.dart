@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'keep_alive.dart';
+import 'message_meter.dart';
 import 'open_socket.dart';
 
 /// Why and how a [MessageSocket] ended.
@@ -47,9 +48,10 @@ abstract interface class MessageSocket {
 
 /// [MessageSocket] over a `dart:io` WebSocket, on either side.
 final class IoMessageSocket implements MessageSocket {
-  IoMessageSocket(this._socket) {
+  IoMessageSocket(this._socket, {MessageMeter? meter}) {
     _subscription = _socket.listen(
       (Object? frame) {
+        meter?.delivered();
         switch (frame) {
           case final String text:
             _incoming.add(text);
@@ -63,6 +65,11 @@ final class IoMessageSocket implements MessageSocket {
     );
   }
 
+  /// The longest message that is taken from a server. Whatever those we know
+  /// send is far shorter. Without a limit, one of them could end the app by
+  /// filling its memory, again after every start.
+  static const int maxMessageBytes = 64 << 20;
+
   /// Opens a client connection, see [openWebSocket].
   static Future<IoMessageSocket> connect(
     Uri url, {
@@ -71,7 +78,9 @@ final class IoMessageSocket implements MessageSocket {
     Duration timeout = const Duration(seconds: 15),
     KeepAlive? keepAlive,
     HttpClient? client,
+    int longestMessage = maxMessageBytes,
   }) async {
+    final meter = MessageMeter(longestMessage);
     // Closed by whoever gets the message socket.
     // ignore: close_sinks
     final socket = await openWebSocket(
@@ -81,8 +90,9 @@ final class IoMessageSocket implements MessageSocket {
       timeout: timeout,
       client: client,
       keepAlive: keepAlive,
+      meter: meter,
     );
-    return IoMessageSocket(socket);
+    return IoMessageSocket(socket, meter: meter);
   }
 
   final WebSocket _socket;

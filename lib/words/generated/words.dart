@@ -1626,6 +1626,102 @@ abstract class Words {
   /// **'This key is here already.'**
   String get accountsKeyThere;
 
+  /// No description provided for @accountsMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes and pictures'**
+  String get accountsMedia;
+
+  /// No description provided for @accountsMediaText.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes are written down for models that can’t hear. A picture costs a few cents.'**
+  String get accountsMediaText;
+
+  /// Row and sheet where the user chooses who turns recordings into text
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes'**
+  String get accountsVoiceNotes;
+
+  /// No description provided for @accountsPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Making pictures'**
+  String get accountsPictures;
+
+  /// No description provided for @accountsMediaAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose for me'**
+  String get accountsMediaAuto;
+
+  /// No description provided for @accountsMediaPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this phone'**
+  String get accountsMediaPhone;
+
+  /// No description provided for @accountsMediaPhoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings stay on this phone.'**
+  String get accountsMediaPhoneText;
+
+  /// No description provided for @accountsVoiceNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t write them down'**
+  String get accountsVoiceNever;
+
+  /// No description provided for @accountsPicturesNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get accountsPicturesNever;
+
+  /// No description provided for @accountsVoiceTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings go to {company} first, even if the agent uses another company.'**
+  String accountsVoiceTo(String company);
+
+  /// No description provided for @accountsVoiceByPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone writes them down, if it can.'**
+  String get accountsVoiceByPhone;
+
+  /// No description provided for @accountsPicturesBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} makes them first.'**
+  String accountsPicturesBy(String company);
+
+  /// No description provided for @accountsMediaNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs an account that can'**
+  String get accountsMediaNeeds;
+
+  /// No description provided for @accountsMediaGone.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} is not connected, or can’t do this.'**
+  String accountsMediaGone(String company);
+
+  /// No description provided for @accountsVoiceWho.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI with a key, Groq, Mistral, Google and OpenRouter can.'**
+  String get accountsVoiceWho;
+
+  /// No description provided for @accountsPicturesWho.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI and xAI with a key, Google and OpenRouter can.'**
+  String get accountsPicturesWho;
+
   /// No description provided for @agentsNew.
   ///
   /// In en, this message translates to:
@@ -2559,7 +2655,7 @@ abstract class Words {
   /// No description provided for @agentsAskFooter.
   ///
   /// In en, this message translates to:
-  /// **'Buying something always needs your yes.'**
+  /// **'Buying something always needs your yes. What a routine may do without you is set in the routine.'**
   String get agentsAskFooter;
 
   /// No description provided for @agentsAskNeverTitle.
@@ -2601,7 +2697,7 @@ abstract class Words {
   /// No description provided for @agentsRulesMore.
   ///
   /// In en, this message translates to:
-  /// **'{name} does these without asking you.'**
+  /// **'{name} does these without asking you, also in routines.'**
   String agentsRulesMore(String name);
 
   /// No description provided for @agentsRuleUsed.
@@ -2627,6 +2723,60 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name} will ask again.'**
   String agentsRuleRemoved(String name);
+
+  /// Said after the user has taken back a permission
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get agentsRuleTakenBack;
+
+  /// Below something an agent may do without asking
+  ///
+  /// In en, this message translates to:
+  /// **'Only in the routine “{routine}”'**
+  String agentsRuleOnlyIn(String routine);
+
+  /// The same while the name of the routine is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Only in a routine'**
+  String get agentsRuleOnlyInOne;
+
+  /// Header above rules that say which tools the agents may use
+  ///
+  /// In en, this message translates to:
+  /// **'For all agents'**
+  String get agentsRulesAll;
+
+  /// No description provided for @agentsRulesAllMore.
+  ///
+  /// In en, this message translates to:
+  /// **'These rules hold for every agent on this phone. You can edit them in the advanced settings.'**
+  String get agentsRulesAllMore;
+
+  /// What a rule says about a tool such as the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Never allowed'**
+  String get agentsRuleForbids;
+
+  /// What a rule says about a tool such as the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Asks every time'**
+  String get agentsRuleAsks;
+
+  /// What a rule says about a tool such as the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed without asking'**
+  String get agentsRuleAllows;
+
+  /// No description provided for @agentsRuleGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule removed'**
+  String get agentsRuleGone;
 
   /// Header above sets of tools an agent can use
   ///
@@ -2687,6 +2837,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone doesn’t allow it. Open settings.'**
   String get agentsLacksPermission;
+
+  /// No description provided for @agentsLacksConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule for all agents forbids it. See the rules.'**
+  String get agentsLacksConsent;
+
+  /// No description provided for @agentsLacksConsentPart.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule for all agents forbids a part of it. See the rules.'**
+  String get agentsLacksConsentPart;
 
   /// No description provided for @agentsLacksOther.
   ///
@@ -3641,6 +3803,60 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Its files can’t be read or written. Check whether the phone has space left, then try again.'**
   String get bootStuckText;
+
+  /// Read aloud by the assistant of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw is locked. Open the app first.'**
+  String get bootLocked;
+
+  /// No description provided for @bootLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get bootLockUnlock;
+
+  /// Below the question of the phone for Face ID, a fingerprint or the screen lock
+  ///
+  /// In en, this message translates to:
+  /// **'Shows your chats and agents only to you.'**
+  String get bootLockReason;
+
+  /// No description provided for @bootLockRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'That was not recognized. Try again.'**
+  String get bootLockRefused;
+
+  /// No description provided for @bootLockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone couldn’t ask. Try again.'**
+  String get bootLockFailed;
+
+  /// No description provided for @bootLockGoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no screen lock'**
+  String get bootLockGoneTitle;
+
+  /// No description provided for @bootLockGoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw asks for it before it opens, so now it can’t tell whether it is you. Set up a screen lock again and come back, or open the app without one.'**
+  String get bootLockGoneText;
+
+  /// No description provided for @bootLockSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock'**
+  String get bootLockSetUp;
+
+  /// No description provided for @bootLockWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Open without a lock'**
+  String get bootLockWithout;
 
   /// No description provided for @bootPausedTitle.
   ///
@@ -9270,10 +9486,22 @@ abstract class Words {
   /// **'All calendars'**
   String get lendingAllCalendars;
 
+  /// Above the list of lendingContactField
+  ///
+  /// In en, this message translates to:
+  /// **'What it may see of a person'**
+  String get lendingContactsHeader;
+
+  /// Something the contacts say about a person
+  ///
+  /// In en, this message translates to:
+  /// **'{field, select, phone{Phone numbers} email{E-mail addresses} birthday{Birthday} address{Addresses} other{{field}}}'**
+  String lendingContactField(String field);
+
   /// No description provided for @lendingContactsNote.
   ///
   /// In en, this message translates to:
-  /// **'Names, phone numbers and e-mail addresses.'**
+  /// **'It always sees the names.'**
   String get lendingContactsNote;
 
   /// No description provided for @lendingHealthHeader.
@@ -11442,6 +11670,72 @@ abstract class Words {
   /// **'Open the settings of the app, choose Battery, then Unrestricted. Some phones name it differently.'**
   String get phoneBackgroundHow;
 
+  /// Row on the page of this phone while the battery is low, the battery saver is on, or the phone is warm
+  ///
+  /// In en, this message translates to:
+  /// **'The agents save battery'**
+  String get phoneSaving;
+
+  /// Row on the page of this phone while it starts no routine by itself. The line below says why
+  ///
+  /// In en, this message translates to:
+  /// **'Routines wait'**
+  String get phonePaused;
+
+  /// Why the agents of this phone save battery. The name of the function on Android
+  ///
+  /// In en, this message translates to:
+  /// **'The battery saver is on.'**
+  String get phoneSavingMode;
+
+  /// Why the agents of this phone save battery. The name of the function on iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Low Power Mode is on.'**
+  String get phoneSavingModeApple;
+
+  /// Why the agents of this phone save battery
+  ///
+  /// In en, this message translates to:
+  /// **'The battery is low.'**
+  String get phoneSavingLow;
+
+  /// Why the agents of this phone save battery
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is warm.'**
+  String get phoneSavingWarm;
+
+  /// Why routines wait
+  ///
+  /// In en, this message translates to:
+  /// **'The battery is almost empty.'**
+  String get phonePausedEmpty;
+
+  /// Why routines wait
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is too hot.'**
+  String get phonePausedHot;
+
+  /// Below the row phoneSaving
+  ///
+  /// In en, this message translates to:
+  /// **'They do fewer things at the same time, so a long task can take longer.'**
+  String get phoneSavingMeans;
+
+  /// Below the row phonePaused
+  ///
+  /// In en, this message translates to:
+  /// **'Routines start by themselves when the phone is charging. The agents still answer you.'**
+  String get phonePausedMeansEmpty;
+
+  /// Below the row phonePaused
+  ///
+  /// In en, this message translates to:
+  /// **'Routines start by themselves when the phone has cooled down. The agents still answer you.'**
+  String get phonePausedMeansHot;
+
   /// No description provided for @phoneLinuxTitle.
   ///
   /// In en, this message translates to:
@@ -11777,18 +12071,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'“{name}” is running'**
   String routinesStarted(String name);
-
-  /// No description provided for @routinesDeleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete “{name}”?'**
-  String routinesDeleteTitle(String name);
-
-  /// No description provided for @routinesDeleteText.
-  ///
-  /// In en, this message translates to:
-  /// **'It won’t run again. This can’t be undone.'**
-  String get routinesDeleteText;
 
   /// No description provided for @routinesDeleted.
   ///
@@ -13032,6 +13314,102 @@ abstract class Words {
   /// **'Start {name}'**
   String routinesStart(String name);
 
+  /// Button. Ends a run in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get routinesStop;
+
+  /// No description provided for @routinesStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was stopped'**
+  String routinesStopped(String name);
+
+  /// The run ended before it could be stopped
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was already done'**
+  String routinesStoppedLate(String name);
+
+  /// No description provided for @routinesStoppedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'It was stopped before it was done.'**
+  String get routinesStoppedMore;
+
+  /// No description provided for @routinesLastStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Last run was stopped'**
+  String get routinesLastStopped;
+
+  /// How a run ended
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get routinesRunStopped;
+
+  /// Before the result of a run that nobody has read
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get routinesRunNew;
+
+  /// No description provided for @routinesNewResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 new result} other{{count} new results}}'**
+  String routinesNewResults(int count);
+
+  /// No description provided for @routinesNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” wasn’t deleted. {reason}'**
+  String routinesNotDeleted(String name, String reason);
+
+  /// Setting: after how many runs a routine is over
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get routinesEnds;
+
+  /// The routine goes on until somebody stops it
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get routinesEndsNever;
+
+  /// No description provided for @routinesEndsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{After 1 run} other{After {count} runs}}'**
+  String routinesEndsAfter(int count);
+
+  /// No description provided for @routinesEndsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End after how many runs?'**
+  String get routinesEndsTitle;
+
+  /// No description provided for @routinesEndsSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{done, plural, one{1 run so far} other{{done} runs so far}}'**
+  String routinesEndsSoFar(int done);
+
+  /// Followed by the name of a device, a person or an agent
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed by'**
+  String get routinesChanged;
+
+  /// No description provided for @routinesEndsNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'After a number of runs…'**
+  String get routinesEndsNumber;
+
   /// In the empty search field: what can be found
   ///
   /// In en, this message translates to:
@@ -13149,7 +13527,7 @@ abstract class Words {
   /// Other words by which people look for the page Models and accounts. Separated by commas. Translate them as people say them, and add what is missing in your language. The same holds for all texts that begin with searchWords.
   ///
   /// In en, this message translates to:
-  /// **'provider, API key, token, model, language model, subscription, sign in, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter'**
+  /// **'provider, API key, token, model, language model, subscription, sign in, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, voice notes, transcription, making pictures'**
   String get searchWordsAccounts;
 
   /// No description provided for @searchWordsUsage.
@@ -14220,6 +14598,12 @@ abstract class Words {
   /// **'This phone can’t read aloud.'**
   String get settingsVoiceCannot;
 
+  /// No description provided for @settingsVoiceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'This voice needs the internet. Connect, or choose another one.'**
+  String get settingsVoiceOffline;
+
   /// Heading above the choice of light or dark
   ///
   /// In en, this message translates to:
@@ -14387,6 +14771,102 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Others can’t read your chats from the list of open apps.'**
   String get settingsPrivacyHideNote;
+
+  /// No description provided for @settingsLockFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID'**
+  String get settingsLockFace;
+
+  /// No description provided for @settingsLockTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Touch ID'**
+  String get settingsLockTouch;
+
+  /// No description provided for @settingsLockOptic.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Optic ID'**
+  String get settingsLockOptic;
+
+  /// No description provided for @settingsLockCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the passcode'**
+  String get settingsLockCode;
+
+  /// No description provided for @settingsLockFinger.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the fingerprint'**
+  String get settingsLockFinger;
+
+  /// Android: face, fingerprint, pattern or code, whatever is set up
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the screen lock'**
+  String get settingsLockScreen;
+
+  /// No description provided for @settingsLockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw then opens only for you. Your agents go on working, and you can answer them in notifications without opening the app.'**
+  String get settingsLockNote;
+
+  /// No description provided for @settingsLockNone.
+  ///
+  /// In en, this message translates to:
+  /// **'To protect FlutterClaw, set up a screen lock in the settings of your phone first.'**
+  String get settingsLockNone;
+
+  /// No description provided for @settingsLockSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock'**
+  String get settingsLockSetUp;
+
+  /// How long the app may be away before it asks who is there again
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get settingsLockAfter;
+
+  /// No description provided for @settingsLockAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Every time'**
+  String get settingsLockAtOnce;
+
+  /// No description provided for @settingsLockMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'After 1 minute'**
+  String get settingsLockMinute;
+
+  /// No description provided for @settingsLockQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'After 15 minutes'**
+  String get settingsLockQuarter;
+
+  /// No description provided for @settingsLockHour.
+  ///
+  /// In en, this message translates to:
+  /// **'After 1 hour'**
+  String get settingsLockHour;
+
+  /// No description provided for @settingsLockReasonOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on the lock of FlutterClaw.'**
+  String get settingsLockReasonOn;
+
+  /// No description provided for @settingsLockReasonOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns off the lock of FlutterClaw.'**
+  String get settingsLockReasonOff;
 
   /// No description provided for @settingsPrivacyErase.
   ///
@@ -14703,7 +15183,7 @@ abstract class Words {
   /// No description provided for @settingsStoragePasswordNote.
   ///
   /// In en, this message translates to:
-  /// **'Without a password the backup has no keys. With one, everything in it is encrypted, and nobody can open it without the password.'**
+  /// **'Without a password, everybody who gets the file can read your chats, and it has no keys. With one, everything in it is encrypted, and nobody can open it without the password. Take a long one.'**
   String get settingsStoragePasswordNote;
 
   /// No description provided for @settingsStorageCreate.

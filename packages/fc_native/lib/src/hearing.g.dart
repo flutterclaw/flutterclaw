@@ -78,7 +78,8 @@ class HearingHostApi {
   ///
   /// Null when this phone cannot do it: before Android 13, without a recognition
   /// that works offline in this language, without the permission for the
-  /// microphone, or for a kind of file it does not know.
+  /// microphone, on iOS for speech recognition, or for a kind of file it does
+  /// not know. It never asks for a permission.
   Future<String?> transcribe(String path, String? language) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.HearingHostApi.transcribe$pigeonVar_messageChannelSuffix';

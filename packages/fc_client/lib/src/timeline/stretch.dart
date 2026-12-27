@@ -132,6 +132,10 @@ final class Stretch {
 
   /// The turn went on after it, so nothing in it is the reply.
   bool goesOn = false;
+
+  /// The machine said that the turn ended here. When it was stopped before it
+  /// said anything, nothing else shows that.
+  bool isOver = false;
   WorkPause? pause;
   Duration? duration;
 
@@ -217,7 +221,8 @@ final class Stretch {
       ..pause = pause
       ..isRunning = isRunning
       ..changedAt = changedAt
-      ..goesOn = goesOn;
+      ..goesOn = goesOn
+      ..isOver = isOver;
     names = StepNames.after(stored.names);
     asks.removeWhere((item) => item.state is AskOpen);
     if (stored.failure == null) {
@@ -226,7 +231,7 @@ final class Stretch {
     }
     drafts.clear();
     pause = null;
-    isRunning = false;
+    isRunning = isOver = false;
     goesOn = stored.goesOn;
     touch();
   }
@@ -317,7 +322,9 @@ final class Stretch {
         step.uses
             .where(
               (use) =>
-                  use is ToolStep && use.state.index > StepState.running.index,
+                  use is ToolStep &&
+                  use.state.index > StepState.running.index &&
+                  !use.hasNoResult,
             )
             .length,
   );

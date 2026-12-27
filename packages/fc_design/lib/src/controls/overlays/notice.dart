@@ -3,10 +3,14 @@ import 'package:flutter/widgets.dart';
 import '../../foundation/icons.dart';
 import '../announce.dart';
 import 'notice_center.dart';
+import 'overlay.dart';
 
 /// Shows one line at the bottom that goes away by itself, above the keyboard, the
 /// bars and every [FcNoticeInset]. With an [action] it stays longer. A second
 /// notice takes the place of the first.
+///
+/// [onGone] is called when it is no longer there, whether by itself, because of
+/// another one or after [onAction].
 ///
 /// For news that need no answer. An error that needs action belongs where it
 /// happened.
@@ -16,13 +20,44 @@ void showFcNotice(
   FcIcon? icon,
   String? action,
   VoidCallback? onAction,
-}) {
-  assert((action == null) == (onAction == null), 'An action needs both');
-  announceOnApple(context, action == null ? text : '$text, $action');
-  NoticeCenter.of(context).show(
-    context,
-    Notice(text: text, icon: icon, action: action, onAction: onAction),
-  );
+  VoidCallback? onGone,
+}) => FcNotices.of(context)
+    .show(text, icon: icon, action: action, onAction: onAction, onGone: onGone);
+
+/// Shows notices like [showFcNotice], also after the page that made it is gone.
+final class FcNotices {
+  FcNotices.of(this._context)
+    : _center = NoticeCenter.of(_context),
+      _announce = announcerOnApple(_context) {
+    _surroundings = _center.surroundingsOf(_context);
+  }
+
+  final BuildContext _context;
+  final NoticeCenter _center;
+  final void Function(String text) _announce;
+  late final Surroundings _surroundings;
+
+  void show(
+    String text, {
+    FcIcon? icon,
+    String? action,
+    VoidCallback? onAction,
+    VoidCallback? onGone,
+  }) {
+    assert((action == null) == (onAction == null), 'An action needs both');
+    _announce(action == null ? text : '$text, $action');
+    _center.show(
+      _context,
+      _surroundings,
+      Notice(
+        text: text,
+        icon: icon,
+        action: action,
+        onAction: onAction,
+        onGone: onGone,
+      ),
+    );
+  }
 }
 
 /// Marks something that stands at the bottom of the screen, such as a bar or a

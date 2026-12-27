@@ -70,6 +70,30 @@ void main() {
     });
   }
 
+  group('a screen reader tells buttons apart that say the same', () {
+    for (final (button, place) in [
+      ('Get', const Place(covers: [FindSkillsCover('default')])),
+      ('Take back', at(const [AskingSpot('phone', 'default')])),
+    ]) {
+      for (final look in const [AppLooks.glass, AppLooks.materialLargeText]) {
+        testWidgets('$button, ${look.name}', (tester) async {
+          final handle = tester.ensureSemantics();
+          final app = TestApp()..fillWithSamples();
+          await app.pump(tester, at: place, look: look);
+          final all = find.text(button, skipOffstage: false);
+          final heard = {
+            for (final one in all.evaluate())
+              tester.getSemantics(find.byWidget(one.widget)).label,
+          };
+          expect(heard, hasLength(greaterThan(1)));
+          expect(heard, hasLength(all.evaluate().length));
+          expect(heard, everyElement(endsWith(button)));
+          handle.dispose();
+        });
+      }
+    }
+  });
+
   group('VoiceOver says why something was not saved', () {
     Future<List<String>> said(
       WidgetTester tester,

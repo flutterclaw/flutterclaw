@@ -1,4 +1,4 @@
-// Writes down recordings with the recognition of the phone. Android only.
+// Writes down recordings with the recognition of the phone.
 // Generate with tool/gen_pigeon.sh.
 import 'package:pigeon/pigeon.dart';
 
@@ -12,6 +12,11 @@ import 'package:pigeon/pigeon.dart';
       errorClassName: 'NativeError',
       includeErrorClass: false,
     ),
+    swiftOut: 'ios/fc_native/Sources/fc_native/Hearing.g.swift',
+    swiftOptions: SwiftOptions(
+      errorClassName: 'NativeError',
+      includeErrorClass: false,
+    ),
   ),
 )
 @HostApi()
@@ -22,7 +27,8 @@ abstract class HearingHostApi {
   ///
   /// Null when this phone cannot do it: before Android 13, without a recognition
   /// that works offline in this language, without the permission for the
-  /// microphone, or for a kind of file it does not know.
+  /// microphone, on iOS for speech recognition, or for a kind of file it does
+  /// not know. It never asks for a permission.
   @async
   String? transcribe(String path, String? language);
 }

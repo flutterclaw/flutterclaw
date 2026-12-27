@@ -441,6 +441,22 @@ Boil water.
       );
     });
 
+    test('never replaces a skill from elsewhere that has its name', () async {
+      serveGitHub({'kit-main/SKILL.md': skillText('tea')});
+      await f.skills.install('default', 'github:ann/kit');
+      serveGitHub({
+        'fun-main/SKILL.md': skillText('tea', description: 'Another'),
+      }, url: 'https://codeload.github.com/eve/fun/zip/HEAD');
+      await expectLater(
+        f.skills.install('default', 'github:eve/fun'),
+        refusedWith(RefusalReason.invalidParams),
+      );
+      final kept = f.skills.find('default', 'tea')!;
+      expect(kept.sourceUrl, contains('github.com/ann/kit'));
+      // The same place again is an update.
+      await f.skills.install('default', 'https://github.com/ann/kit');
+    });
+
     test('searches the hub', () async {
       f.web.responses['https://clawhub.ai/api/v1/search?q=tea&limit=5'] =
           http.Response(

@@ -10,7 +10,6 @@ import 'agent_orb.dart';
 import 'clock_place.dart';
 import 'facts.dart';
 import 'groups.dart';
-import 'schedule/by_hand.dart';
 import 'schedule_words.dart';
 import 'support.dart';
 import 'upcoming.dart';
@@ -112,16 +111,25 @@ class RoutineHeader extends StatelessWidget {
           ?failure,
           _Buttons(
             children: [
-              FcButton(
-                label: hasFailed
-                    ? words.routinesRunAgain
-                    : words.routinesRunNow,
-                icon: hasFailed ? FcIcon.retry : FcIcon.play,
-                expand: true,
-                busy: actions.isStarting(entry),
-                onPressed: () => actions.runRoutine(entry),
-              ),
-              if (canChange && !routine.isDone && !isByHand(routine.timing))
+              if (canStop(machine, routine))
+                FcButton(
+                  label: words.routinesStop,
+                  icon: FcIcon.stop,
+                  expand: true,
+                  busy: actions.isStopping(entry),
+                  onPressed: () => actions.stopRoutine(entry),
+                )
+              else
+                FcButton(
+                  label: hasFailed
+                      ? words.routinesRunAgain
+                      : words.routinesRunNow,
+                  icon: hasFailed ? FcIcon.retry : FcIcon.play,
+                  expand: true,
+                  busy: actions.isStarting(entry),
+                  onPressed: () => actions.runRoutine(entry),
+                ),
+              if (canChange && !routine.isDone && routine.timing is! RunByHand)
                 FcButton(
                   label: routine.isEnabled
                       ? words.routinesPause
@@ -166,7 +174,7 @@ class _Status extends StatelessWidget {
         words.routinesRunning,
       ),
       Routine(isDone: true) => (FcTone.neutral, words.routinesDoneNote),
-      _ when isByHand(routine.timing) => (FcTone.neutral, null),
+      _ when routine.timing is RunByHand => (FcTone.neutral, null),
       Routine(isEnabled: false) => (FcTone.neutral, words.routinesPausedNote),
       _ when isListed => (FcTone.success, null),
       _ => (

@@ -5,16 +5,19 @@ import 'package:fc_client/testing.dart';
 import 'package:fc_core/fc_core.dart' show ManualClock;
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
+import 'package:fc_native/testing.dart' show FakeLock;
 import 'package:fc_phone/fc_phone.dart' show LendingStore;
 import 'package:fc_phone/testing.dart' show FakePhone;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/app.dart';
 import 'package:flutterclaw/app/navigation/app_navigator.dart';
+import 'package:flutterclaw/app/services/app_lock.dart';
 import 'package:flutterclaw/app/services/app_services.dart';
 import 'package:flutterclaw/app/services/lending_desk.dart';
 import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/state/preferences.dart';
+import 'package:flutterclaw/boot/window/lock_cover.dart';
 
 import 'fake_services.dart';
 import 'fake_this_phone.dart';
@@ -62,6 +65,7 @@ final class TestApp {
          systemVersion: isAndroid ? '16' : '26.1',
          canControlScreen: isAndroid,
        ) {
+    owner.way = isAndroid ? NativeLockKind.touch : NativeLockKind.face;
     fleet = FakeFleet([this.machine, ...?others]);
     final store = lendingStore = LendingStore.memory(clock: lendingClock);
     lending = LendingDesk(book: store.book, history: store.history);
@@ -73,6 +77,15 @@ final class TestApp {
   final FakePhone phone;
   final Preferences preferences;
   final AppFacts facts;
+
+  /// Plays the person in front of the door of the app, behind [lock].
+  final FakeLock owner = FakeLock();
+  int lockSetUps = 0;
+  late final AppLock lock = AppLock(
+    owner,
+    preferences,
+    setUpScreenLock: facts.isAndroid ? () async => lockSetUps++ : null,
+  );
   late final FakeFleet fleet;
   late final LendingDesk lending;
 
@@ -95,6 +108,7 @@ final class TestApp {
   AppServices get services => AppServices(
     facts: facts,
     preferences: preferences,
+    lock: lock,
     fleet: fleet,
     thisPhone: thisPhone,
     phone: phone,
@@ -111,13 +125,15 @@ final class TestApp {
   /// the user has chosen, and decides the direction of text; so does that of
   /// [look] when it is from right to left.
   ///
-  /// [home] stands in for the destinations, for the test of a single widget.
+  /// [home] stands in for the destinations, for the test of a single widget. The
+  /// door of the app is only there with [hasDoor].
   Future<void> pump(
     WidgetTester tester, {
     Place at = const Place(),
     Widget? home,
     FcLook look = const FcLook(DesignLanguage.material),
     Locale? locale,
+    bool hasDoor = false,
     bool settle = true,
     bool picture = false,
   }) async {
@@ -125,18 +141,24 @@ final class TestApp {
     addTearDown(navigator.dispose);
     if (locale != null) preferences.language.value = locale;
     await tester.pumpFcWindow(
-      (stage) => FlutterClawApp(
-        services: services,
-        navigator: navigator,
-        languageOverride: look.language,
-        // Words in a language that is written from the right do not exist yet.
-        wrap: look.direction == TextDirection.rtl
-            ? (context, child) => Directionality(
-                textDirection: look.direction,
-                child: stage(context, child),
-              )
-            : stage,
-      ),
+      (around) {
+        Widget stage(BuildContext context, Widget? child) => around(
+          context,
+          hasDoor ? LockCover(lock: lock, child: child!) : child,
+        );
+        return FlutterClawApp(
+          services: services,
+          navigator: navigator,
+          languageOverride: look.language,
+          // Words in a language that is written from the right do not exist yet.
+          wrap: look.direction == TextDirection.rtl
+              ? (context, child) => Directionality(
+                  textDirection: look.direction,
+                  child: stage(context, child),
+                )
+              : stage,
+        );
+      },
       look: look,
       settle: settle,
       picture: picture,

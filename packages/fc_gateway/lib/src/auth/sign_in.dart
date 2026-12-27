@@ -89,8 +89,12 @@ final class SignInBroker {
   static const Duration requestLifetime = Duration(minutes: 5);
   static const Duration codeLifetime = Duration(minutes: 2);
 
-  /// Every request rings the phone, so few are allowed.
+  /// Every request rings the phone, so few are allowed in [requestLifetime].
+  /// Those the owner refused count as well: otherwise the next one would ring as
+  /// soon as they did.
   static const int _maxPerAddress = 3;
+
+  /// From all other machines together.
   static const int _maxRequests = 8;
   static const int _maxCodes = 32;
 
@@ -111,21 +115,25 @@ final class SignInBroker {
   /// Emits when [waiting] changes.
   Stream<void> get changes => _changes.stream;
 
-  /// Starts a request and returns the secret handle of its page.
+  /// Starts a request and returns the secret handle of its page. The network
+  /// cannot use up the requests of programs on this phone, which are [isLocal].
   String begin({
     required String challenge,
     required Uri redirectUri,
     required String state,
     required String address,
     required String browser,
+    bool isLocal = false,
   }) {
     _dropExpired();
-    final open = [
+    final counted = [
       for (final entry in _pending.values)
-        if (entry.outcome == null) entry,
+        if (entry.outcome is! _Approved && entry.isLocal == isLocal) entry,
     ];
-    final fromThere = open.where((entry) => entry.request.address == address);
-    if (fromThere.length >= _maxPerAddress || open.length >= _maxRequests) {
+    final fromThere = counted.where(
+      (entry) => isLocal || entry.request.address == address,
+    );
+    if (fromThere.length >= _maxPerAddress || counted.length >= _maxRequests) {
       throw const SignInRefused(
         503,
         'Too many sign-in requests are waiting. Answer them on the phone, or '
@@ -148,6 +156,7 @@ final class SignInBroker {
       challenge: challenge,
       redirectUri: redirectUri,
       state: state,
+      isLocal: isLocal,
       startedAt: _clock.elapsed(),
     );
     _scheduleExpiry();
@@ -313,6 +322,7 @@ final class _Pending {
     required this.challenge,
     required this.redirectUri,
     required this.state,
+    required this.isLocal,
     required this.startedAt,
   });
 
@@ -323,6 +333,7 @@ final class _Pending {
   final String challenge;
   final Uri redirectUri;
   final String state;
+  final bool isLocal;
   final Duration startedAt;
   final Completer<void> settled = Completer();
   _Outcome? outcome;

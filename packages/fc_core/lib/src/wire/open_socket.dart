@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart' show sha1;
 
 import '../ids.dart';
 import 'keep_alive.dart';
+import 'message_meter.dart';
 
 /// What a server answered instead of opening a WebSocket.
 final class SocketRefused extends WebSocketException {
@@ -29,6 +30,8 @@ final class SocketRefused extends WebSocketException {
 /// [keepAlive] ends the connection when the other side has vanished. Leave it
 /// out when the protocol has a heartbeat of its own.
 ///
+/// A message past the limit of [meter] ends the connection.
+///
 /// Throws [SocketRefused] for any answer but a WebSocket, [TimeoutException], and
 /// what `dart:io` throws without an answer.
 Future<WebSocket> openWebSocket(
@@ -38,12 +41,13 @@ Future<WebSocket> openWebSocket(
   Map<String, String> headers = const {},
   Duration timeout = const Duration(seconds: 15),
   KeepAlive? keepAlive,
+  MessageMeter? meter,
 }) async {
   final own = client == null ? HttpClient() : null;
   final attempt = _Attempt();
   try {
     return await attempt
-        .open(client ?? own!, url, protocols, headers, keepAlive)
+        .open(client ?? own!, url, protocols, headers, keepAlive, meter)
         .timeout(timeout);
   } on Object {
     attempt.giveUp();
@@ -71,6 +75,7 @@ final class _Attempt {
     Iterable<String> protocols,
     Map<String, String> headers,
     KeepAlive? keepAlive,
+    MessageMeter? meter,
   ) async {
     final key = base64Encode(randomBytes(16));
     final request = await client.openUrl(
@@ -124,7 +129,7 @@ final class _Attempt {
     }
     final isWatched = keepAlive == null || keepAlive.applyTo(socket);
     return WebSocket.fromUpgradedSocket(
-      socket,
+      meter == null ? socket : MeteredSocket(socket, meter),
       protocol: response.headers.value('Sec-WebSocket-Protocol'),
       serverSide: false,
       // Both reference servers drop extensions; compression also costs CPU and

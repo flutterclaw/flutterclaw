@@ -66,7 +66,8 @@ export class Tui {
     try {
       await until(`${words} on the screen`, isThere, { timeout });
     } catch (error) {
-      throw new Error(`${error.message}\n${this.screen}`);
+      const last = this.screen.split('\n').filter((line) => line.trim()).slice(-24);
+      throw new Error(`${error.message}\n${last.join('\n')}`);
     }
   }
 

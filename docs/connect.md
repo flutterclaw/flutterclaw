@@ -24,15 +24,16 @@ Hermes shows your agents as profiles and your chats as sessions.
 1. In **Who can use this phone**, choose **Hermes Desktop**.
 2. On the computer, open Hermes and go to **Settings**, **Machines**. Choose **Add machine**. Older versions say
    **Gateways** or **Connections**, and **Add connection**.
-3. Choose **Remote machine** and enter the address the phone shows.
-4. Choose **Sign in**. A browser page opens and shows a number of two digits.
+3. Choose **Remote machine**. Enter a name, and the address the phone shows.
+4. Choose **Sign in**, **Sign in with FlutterClaw**. A browser page opens and shows a number of two digits.
 5. On the phone, a request appears. Choose the same number.
+6. In Hermes, choose **Save connection**.
 
 A wrong number refuses the sign-in. Under **More options** you can limit what the computer may do.
 
 ### Hermes in the browser
 
-Run this on a computer that has Hermes, then follow steps 2 to 5 above in the page that opens.
+Run this on a computer that has Hermes, then follow steps 2 to 6 above in the page that opens.
 
 ```sh
 hermes webapp
@@ -51,6 +52,9 @@ It holds a key. It is shown once, and whoever has it can use your agents. For on
 ```sh
 HERMES_TUI_GATEWAY_URL='ws://192.168.1.20:9120/api/ws?token=<your key>' hermes chat -q 'What is on my list?'
 ```
+
+When the agent needs your approval, the phone asks you and the command waits, up to five minutes. To go on with an
+earlier chat, use `hermes --tui --resume <id>`; `hermes chat --resume` only finds chats of the computer.
 
 `hermes -z` does not work with a phone. It fails with `invalid_params`.
 

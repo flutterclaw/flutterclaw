@@ -750,6 +750,46 @@
     }
   },
   "accountsKeyThere": "This key is here already.",
+  "accountsMedia": "Voice notes and pictures",
+  "accountsMediaText": "Voice notes are written down for models that can’t hear. A picture costs a few cents.",
+  "accountsVoiceNotes": "Voice notes",
+  "@accountsVoiceNotes": {
+    "description": "Row and sheet where the user chooses who turns recordings into text"
+  },
+  "accountsPictures": "Making pictures",
+  "accountsMediaAuto": "Choose for me",
+  "accountsMediaPhone": "Only this phone",
+  "accountsMediaPhoneText": "Recordings stay on this phone.",
+  "accountsVoiceNever": "Don’t write them down",
+  "accountsPicturesNever": "Never",
+  "accountsVoiceTo": "Recordings go to {company} first, even if the agent uses another company.",
+  "@accountsVoiceTo": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsVoiceByPhone": "This phone writes them down, if it can.",
+  "accountsPicturesBy": "{company} makes them first.",
+  "@accountsPicturesBy": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsMediaNeeds": "Needs an account that can",
+  "accountsMediaGone": "{company} is not connected, or can’t do this.",
+  "@accountsMediaGone": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsVoiceWho": "OpenAI with a key, Groq, Mistral, Google and OpenRouter can.",
+  "accountsPicturesWho": "OpenAI and xAI with a key, Google and OpenRouter can.",
   "agentsNew": "New agent",
   "agentsFirst": "Create your first agent",
   "agentsFirstMore": "It lives on this phone and works for you",
@@ -1313,7 +1353,7 @@
     },
     "description": "Header above the choices “Always”, “When in doubt” and “Never”"
   },
-  "agentsAskFooter": "Buying something always needs your yes.",
+  "agentsAskFooter": "Buying something always needs your yes. What a routine may do without you is set in the routine.",
   "agentsAskNeverTitle": "Let {name} do everything without asking?",
   "@agentsAskNeverTitle": {
     "placeholders": {
@@ -1333,7 +1373,7 @@
   },
   "agentsRulesNone": "Nothing yet",
   "agentsRulesNoneMore": "What you allow with “Always” appears here",
-  "agentsRulesMore": "{name} does these without asking you.",
+  "agentsRulesMore": "{name} does these without asking you, also in routines.",
   "@agentsRulesMore": {
     "placeholders": {
       "name": {
@@ -1369,6 +1409,41 @@
       }
     }
   },
+  "agentsRuleTakenBack": "Taken back",
+  "@agentsRuleTakenBack": {
+    "description": "Said after the user has taken back a permission"
+  },
+  "agentsRuleOnlyIn": "Only in the routine “{routine}”",
+  "@agentsRuleOnlyIn": {
+    "placeholders": {
+      "routine": {
+        "type": "String"
+      }
+    },
+    "description": "Below something an agent may do without asking"
+  },
+  "agentsRuleOnlyInOne": "Only in a routine",
+  "@agentsRuleOnlyInOne": {
+    "description": "The same while the name of the routine is not known"
+  },
+  "agentsRulesAll": "For all agents",
+  "@agentsRulesAll": {
+    "description": "Header above rules that say which tools the agents may use"
+  },
+  "agentsRulesAllMore": "These rules hold for every agent on this phone. You can edit them in the advanced settings.",
+  "agentsRuleForbids": "Never allowed",
+  "@agentsRuleForbids": {
+    "description": "What a rule says about a tool such as the calendar"
+  },
+  "agentsRuleAsks": "Asks every time",
+  "@agentsRuleAsks": {
+    "description": "What a rule says about a tool such as the calendar"
+  },
+  "agentsRuleAllows": "Allowed without asking",
+  "@agentsRuleAllows": {
+    "description": "What a rule says about a tool such as the calendar"
+  },
+  "agentsRuleGone": "Rule removed",
   "agentsToolsHeader": "Tools",
   "@agentsToolsHeader": {
     "description": "Header above sets of tools an agent can use"
@@ -1402,6 +1477,8 @@
   "agentsLacksMessenger": "No messenger is connected. Connect one.",
   "agentsLacksService": "Not connected. See why.",
   "agentsLacksPermission": "This phone doesn’t allow it. Open settings.",
+  "agentsLacksConsent": "A rule for all agents forbids it. See the rules.",
+  "agentsLacksConsentPart": "A rule for all agents forbids a part of it. See the rules.",
   "agentsLacksOther": "Can’t be used at the moment",
   "agentsSkillsFind": "Find skills",
   "agentsSkillsNone": "{name} has no skills yet",
@@ -1940,6 +2017,21 @@
   },
   "bootStuckTitle": "FlutterClaw can’t open",
   "bootStuckText": "Its files can’t be read or written. Check whether the phone has space left, then try again.",
+  "bootLocked": "FlutterClaw is locked. Open the app first.",
+  "@bootLocked": {
+    "description": "Read aloud by the assistant of the phone"
+  },
+  "bootLockUnlock": "Unlock",
+  "bootLockReason": "Shows your chats and agents only to you.",
+  "@bootLockReason": {
+    "description": "Below the question of the phone for Face ID, a fingerprint or the screen lock"
+  },
+  "bootLockRefused": "That was not recognized. Try again.",
+  "bootLockFailed": "Your phone couldn’t ask. Try again.",
+  "bootLockGoneTitle": "This phone has no screen lock",
+  "bootLockGoneText": "FlutterClaw asks for it before it opens, so now it can’t tell whether it is you. Set up a screen lock again and come back, or open the app without one.",
+  "bootLockSetUp": "Set up a screen lock",
+  "bootLockWithout": "Open without a lock",
   "bootPausedTitle": "Your agents are paused",
   "bootPausedText": "The app ended right after it was opened, several times in a row. So the agents of this phone were not started this time. Your chats are safe.",
   "bootPausedStart": "Start them",
@@ -5008,7 +5100,21 @@
   "lendingPreciseNote": "Off shares only the area, within a few kilometers.",
   "lendingCalendars": "Calendars",
   "lendingAllCalendars": "All calendars",
-  "lendingContactsNote": "Names, phone numbers and e-mail addresses.",
+  "lendingContactsHeader": "What it may see of a person",
+  "@lendingContactsHeader": {
+    "description": "Above the list of lendingContactField"
+  },
+  "lendingContactField": "{field, select, phone{Phone numbers} email{E-mail addresses} birthday{Birthday} address{Addresses} other{{field}}}",
+  "@lendingContactField": {
+    "description": "Something the contacts say about a person",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "birthday"
+      }
+    }
+  },
+  "lendingContactsNote": "It always sees the names.",
   "lendingHealthHeader": "What it may see and add",
   "lendingHealthNone": "Nothing until you choose.",
   "lendingMetric": "{metric, select, weight{Weight} body_fat{Body fat} dietary_energy{Food energy} protein{Protein} carbohydrates{Carbohydrates} fat{Fat} sugar{Sugar} fiber{Fiber} sodium{Sodium} caffeine{Caffeine} water{Water} mindful_minutes{Mindful minutes} steps{Steps} walking_running_distance{Walking and running distance} cycling_distance{Cycling distance} flights_climbed{Flights climbed} active_energy{Active energy} resting_energy{Resting energy} exercise_minutes{Exercise minutes} stand_minutes{Stand minutes} heart_rate{Heart rate} resting_heart_rate{Resting heart rate} walking_heart_rate{Walking heart rate} heart_rate_variability{Heart rate variability} vo2_max{Cardio fitness} respiratory_rate{Breathing rate} blood_oxygen{Blood oxygen} blood_pressure{Blood pressure} blood_glucose{Blood sugar} wrist_temperature{Wrist temperature} lean_body_mass{Lean body mass} body_mass_index{Body mass index} height{Height} sleep{Sleep} workouts{Workouts} other{{metric}}}",
@@ -6082,6 +6188,50 @@
   "@phoneBackgroundHow": {
     "description": "Below the row for battery use"
   },
+  "phoneSaving": "The agents save battery",
+  "@phoneSaving": {
+    "description": "Row on the page of this phone while the battery is low, the battery saver is on, or the phone is warm"
+  },
+  "phonePaused": "Routines wait",
+  "@phonePaused": {
+    "description": "Row on the page of this phone while it starts no routine by itself. The line below says why"
+  },
+  "phoneSavingMode": "The battery saver is on.",
+  "@phoneSavingMode": {
+    "description": "Why the agents of this phone save battery. The name of the function on Android"
+  },
+  "phoneSavingModeApple": "Low Power Mode is on.",
+  "@phoneSavingModeApple": {
+    "description": "Why the agents of this phone save battery. The name of the function on iPhone"
+  },
+  "phoneSavingLow": "The battery is low.",
+  "@phoneSavingLow": {
+    "description": "Why the agents of this phone save battery"
+  },
+  "phoneSavingWarm": "The phone is warm.",
+  "@phoneSavingWarm": {
+    "description": "Why the agents of this phone save battery"
+  },
+  "phonePausedEmpty": "The battery is almost empty.",
+  "@phonePausedEmpty": {
+    "description": "Why routines wait"
+  },
+  "phonePausedHot": "The phone is too hot.",
+  "@phonePausedHot": {
+    "description": "Why routines wait"
+  },
+  "phoneSavingMeans": "They do fewer things at the same time, so a long task can take longer.",
+  "@phoneSavingMeans": {
+    "description": "Below the row phoneSaving"
+  },
+  "phonePausedMeansEmpty": "Routines start by themselves when the phone is charging. The agents still answer you.",
+  "@phonePausedMeansEmpty": {
+    "description": "Below the row phonePaused"
+  },
+  "phonePausedMeansHot": "Routines start by themselves when the phone has cooled down. The agents still answer you.",
+  "@phonePausedMeansHot": {
+    "description": "Below the row phonePaused"
+  },
   "phoneLinuxTitle": "A workshop for your agents",
   "phoneLinuxWhat": "A small Linux inside of this app, in which agents run programs.",
   "phoneLinuxFor": "What they do with it",
@@ -6234,15 +6384,6 @@
       }
     }
   },
-  "routinesDeleteTitle": "Delete “{name}”?",
-  "@routinesDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesDeleteText": "It won’t run again. This can’t be undone.",
   "routinesDeleted": "“{name}” was deleted",
   "@routinesDeleted": {
     "placeholders": {
@@ -7011,6 +7152,87 @@
       }
     }
   },
+  "routinesStop": "Stop",
+  "@routinesStop": {
+    "description": "Button. Ends a run in progress"
+  },
+  "routinesStopped": "“{name}” was stopped",
+  "@routinesStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesStoppedLate": "“{name}” was already done",
+  "@routinesStoppedLate": {
+    "description": "The run ended before it could be stopped",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesStoppedMore": "It was stopped before it was done.",
+  "routinesLastStopped": "Last run was stopped",
+  "routinesRunStopped": "Stopped",
+  "@routinesRunStopped": {
+    "description": "How a run ended"
+  },
+  "routinesRunNew": "New",
+  "@routinesRunNew": {
+    "description": "Before the result of a run that nobody has read"
+  },
+  "routinesNewResults": "{count, plural, one{1 new result} other{{count} new results}}",
+  "@routinesNewResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesNotDeleted": "“{name}” wasn’t deleted. {reason}",
+  "@routinesNotDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String",
+        "example": "This phone has no connection."
+      }
+    }
+  },
+  "routinesEnds": "Ends",
+  "@routinesEnds": {
+    "description": "Setting: after how many runs a routine is over"
+  },
+  "routinesEndsNever": "Never",
+  "@routinesEndsNever": {
+    "description": "The routine goes on until somebody stops it"
+  },
+  "routinesEndsAfter": "{count, plural, one{After 1 run} other{After {count} runs}}",
+  "@routinesEndsAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesEndsTitle": "End after how many runs?",
+  "routinesEndsSoFar": "{done, plural, one{1 run so far} other{{done} runs so far}}",
+  "@routinesEndsSoFar": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesChanged": "Last changed by",
+  "@routinesChanged": {
+    "description": "Followed by the name of a device, a person or an agent"
+  },
+  "routinesEndsNumber": "After a number of runs…",
   "searchHint": "Chats, agents, settings",
   "@searchHint": {
     "description": "In the empty search field: what can be found"
@@ -7114,7 +7336,7 @@
       }
     }
   },
-  "searchWordsAccounts": "provider, API key, token, model, language model, subscription, sign in, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter",
+  "searchWordsAccounts": "provider, API key, token, model, language model, subscription, sign in, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, voice notes, transcription, making pictures",
   "@searchWordsAccounts": {
     "description": "Other words by which people look for the page Models and accounts. Separated by commas. Translate them as people say them, and add what is missing in your language. The same holds for all texts that begin with searchWords."
   },
@@ -7484,6 +7706,7 @@
   "settingsVoiceLanguage": "Language you speak",
   "settingsVoiceSameAsPhone": "Same as the phone",
   "settingsVoiceCannot": "This phone can’t read aloud.",
+  "settingsVoiceOffline": "This voice needs the internet. Connect, or choose another one.",
   "settingsLookTheme": "Theme",
   "@settingsLookTheme": {
     "description": "Heading above the choice of light or dark"
@@ -7523,6 +7746,28 @@
   "settingsPrivacyHideApple": "Hide in the App Switcher",
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsLockFace": "Ask for Face ID",
+  "settingsLockTouch": "Ask for Touch ID",
+  "settingsLockOptic": "Ask for Optic ID",
+  "settingsLockCode": "Ask for the passcode",
+  "settingsLockFinger": "Ask for the fingerprint",
+  "settingsLockScreen": "Ask for the screen lock",
+  "@settingsLockScreen": {
+    "description": "Android: face, fingerprint, pattern or code, whatever is set up"
+  },
+  "settingsLockNote": "FlutterClaw then opens only for you. Your agents go on working, and you can answer them in notifications without opening the app.",
+  "settingsLockNone": "To protect FlutterClaw, set up a screen lock in the settings of your phone first.",
+  "settingsLockSetUp": "Set up a screen lock",
+  "settingsLockAfter": "Ask again",
+  "@settingsLockAfter": {
+    "description": "How long the app may be away before it asks who is there again"
+  },
+  "settingsLockAtOnce": "Every time",
+  "settingsLockMinute": "After 1 minute",
+  "settingsLockQuarter": "After 15 minutes",
+  "settingsLockHour": "After 1 hour",
+  "settingsLockReasonOn": "Turns on the lock of FlutterClaw.",
+  "settingsLockReasonOff": "Turns off the lock of FlutterClaw.",
   "settingsPrivacyErase": "Delete everything",
   "settingsPrivacyEraseNote": "Removes all agents, chats, files, keys and settings from this phone. Your other machines keep theirs.",
   "settingsPrivacyEraseTitle": "Delete everything on this phone?",
@@ -7622,7 +7867,7 @@
   "settingsStoragePassword": "Password (optional)",
   "settingsStorageRepeatPassword": "Repeat password",
   "settingsStoragePasswordMismatch": "The two don’t match.",
-  "settingsStoragePasswordNote": "Without a password the backup has no keys. With one, everything in it is encrypted, and nobody can open it without the password.",
+  "settingsStoragePasswordNote": "Without a password, everybody who gets the file can read your chats, and it has no keys. With one, everything in it is encrypted, and nobody can open it without the password. Take a long one.",
   "settingsStorageCreate": "Create backup",
   "settingsStorageBackingUp": "Backing up · {percent}",
   "@settingsStorageBackingUp": {

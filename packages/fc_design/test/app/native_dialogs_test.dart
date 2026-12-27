@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -65,6 +66,29 @@ void main() {
     expect(arguments['anchor'], [10.0, 20.0, 44.0, 44.0]);
     answer = null;
     expect(await open(), isNull);
+  });
+
+  testWidgets('what nobody can see opens no dialog of the system', (
+    tester,
+  ) async {
+    late BuildContext context;
+    for (final isVisible in [true, false]) {
+      await tester.pumpWidget(
+        Visibility(
+          visible: isVisible,
+          maintainState: true,
+          child: Builder(
+            builder: (inside) {
+              context = inside;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(FcNativeDialogs.canShowFor(context), isVisible);
+    }
+    await FcNativeDialogs.close();
+    expect(asked.method, 'close');
   });
 
   test('outside of iOS there is nothing to ask', () async {

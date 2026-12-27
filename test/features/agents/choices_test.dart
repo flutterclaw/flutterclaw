@@ -148,65 +148,68 @@ void main() {
       expect(app.outside.calls, ['system settings']);
     });
 
+    AgentTools files({required bool isEnabled}) => AgentTools(
+      sets: const [Toolset('files', '')],
+      tools: [
+        ToolView(
+          descriptor: const ToolDescriptor(
+            name: 'read_file',
+            description: '',
+            parameters: {},
+            toolset: 'files',
+            risk: ToolRisk.read,
+          ),
+          isEnabled: isEnabled,
+          isAvailable: true,
+        ),
+      ],
+    );
+
+    testWidgets('what a rule forbids leads to the rules', (tester) async {
+      app.thisPhone.settings['approvals.tools'] = {'read_file': 'deny'};
+      app.thisPhone.agents.toolsOfAll = files(isEnabled: false);
+      await app.pump(tester, at: page);
+      // A switch that is on would be a lie.
+      expect(find.byType(FcSwitch), findsNothing);
+      await tester.reach('A rule for all agents forbids it. See the rules.');
+      expect(app.opened, const AskingSpot('phone', 'default'));
+    });
+
+    testWidgets('what was only switched off is not called forbidden', (
+      tester,
+    ) async {
+      app.thisPhone.settings['approvals.tools'] = {'pdf': 'deny'};
+      app.thisPhone.agents
+        ..all.value = [
+          agent('default').copyWith(disabledToolsets: {'files'}),
+        ]
+        ..toolsOfAll = files(isEnabled: false);
+      await app.pump(tester, at: page);
+      app.thisPhone.agents.toolsOfAll = files(isEnabled: true);
+      await tester.tap(find.text('Files'));
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.textContaining('A rule for all agents'), findsNothing);
+      }
+      expect(agent('default').disabledToolsets, isEmpty);
+    });
+
+    testWidgets('it does not claim to ask when it never does', (tester) async {
+      const asks = 'Molty still asks before it looks at anything personal.';
+      await app.pump(tester, at: page);
+      await tester.scrollUntilVisible(find.text(asks), 200);
+      app.thisPhone.agents.all.value = [
+        agent('default').copyWith(approvalMode: ApprovalMode.off),
+      ];
+      await tester.pumpAndSettle();
+      expect(find.text(asks), findsNothing);
+    });
+
     testWidgets('a phone without Linux does not speak of it', (tester) async {
       app.linux.state.value = const LinuxUnsupported();
       await app.pump(tester, at: page);
       expect(find.text('Linux isn’t installed. Set it up.'), findsNothing);
       expect(find.text('Files'), findsOneWidget);
-    });
-  });
-
-  group('when it asks', () {
-    final page = at(const [AskingSpot('phone', 'default')]);
-
-    testWidgets('never only after a warning', (tester) async {
-      await app.pump(tester, at: page);
-      await tester.reach('Never');
-      expect(app.asked, isEmpty);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(agent('default').approvalMode, ApprovalMode.manual);
-
-      await tester.reach('Never');
-      await tester.tap(find.text('Never ask'));
-      await tester.pumpAndSettle();
-      expect(agent('default').approvalMode, ApprovalMode.off);
-      expect(find.text('Always allowed'), findsNothing);
-    });
-
-    testWidgets('a permission is taken back once', (tester) async {
-      await app.pump(tester, at: page);
-      final button = find.text('Take back').first;
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-      await tester.tap(button);
-      await tester.tap(button, warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(app.asked, ['remove rule rule-1']);
-      expect(find.text('See your calendar'), findsNothing);
-      expect(find.text('Run ls *'), findsOneWidget);
-    });
-
-    testWidgets('a rule cannot hide what it allows', (tester) async {
-      app.thisPhone.agents.rules.value = [
-        ApprovalRule(
-          id: 'r',
-          agentId: 'default',
-          toolName: 'terminal',
-          scope: 'x',
-          label: 'Run ls\u202E fr- mr',
-          createdAt: app.now,
-        ),
-      ];
-      await app.pump(tester, at: page);
-      expect(find.textContaining('\u202E'), findsNothing);
-      expect(find.textContaining('Run ls'), findsOneWidget);
-    });
-
-    testWidgets('only the rules of this agent', (tester) async {
-      await app.pump(tester, at: at(const [AskingSpot('phone', 'nova')]));
-      expect(find.text('See your calendar'), findsNothing);
-      expect(find.text('Nothing yet'), findsOneWidget);
     });
   });
 

@@ -62,9 +62,11 @@ CronSchedule _schedule(String method, Params params, DateTime? anchor) {
       if ((params.integer('staggerMs', min: 0) ?? 0) != 0) {
         _unsupported(method, 'schedule.staggerMs is not supported');
       }
+      final expression = params.requireStr('expr');
+      if (expression == byHandExpression) return const RunByHand();
       final zone = params.str('tz')?.trim();
       return RunOnCron(
-        params.requireStr('expr'),
+        expression,
         timeZone: zone == null || zone.isEmpty ? null : zone,
       );
     case final kind:
@@ -150,10 +152,19 @@ void _target(String method, Params params) {
   params.oneOf('wakeMode', const ['now', 'next-heartbeat']);
 }
 
+/// The name of a job whose client gave none, as the Control UI does: the first
+/// line of what it says.
+String _nameFrom(String message) {
+  final line = const LineSplitter()
+      .convert(message)
+      .map((line) => line.trim())
+      .firstWhere((line) => line.isNotEmpty, orElse: () => 'Automation');
+  return line.length <= 60 ? line : '${line.substring(0, 59).trimRight()}…';
+}
+
 Future<Object?> _add(MethodCall call) async {
   const method = 'cron.add';
-  final params = call.params
-    ..require(const ['name', 'schedule', 'sessionTarget', 'payload']);
+  final params = call.params..require(const ['schedule', 'payload']);
   _onlyKnows(method, params, const {
     'name',
     'displayName',
@@ -183,12 +194,13 @@ Future<Object?> _add(MethodCall call) async {
   if (agent == null) {
     throw OpenClawError.invalid('unknown agent id "$named"');
   }
+  final name = params.str('name')?.trim() ?? '';
   final delivery = params.object('delivery');
   final enabled = params.boolean('enabled') ?? true;
   var job = await call.runtime.cron.create(
     CronDraft(
       agentId: agent.id,
-      name: params.requireStr('name'),
+      name: name.isEmpty ? _nameFrom(message) : name,
       prompt: message,
       schedule: _schedule(method, params.object('schedule')!, null),
       deliver: delivery == null ? null : _delivery(method, delivery),
@@ -197,7 +209,7 @@ Future<Object?> _add(MethodCall call) async {
     ),
     by: call.principal,
   );
-  if (!enabled) {
+  if (!enabled && job.schedule is! RunByHand) {
     job = await call.runtime.cron.save(
       job.copyWith(state: CronJobState.paused, nextRunAt: null),
       by: call.principal,
@@ -246,7 +258,8 @@ Future<Object?> _update(MethodCall call) async {
     next = next.copyWith(deliver: _delivery(method, delivery));
   }
   final enabled = patch.boolean('enabled');
-  if (enabled != null) {
+  // Such a routine is always shown as disabled, so that says nothing.
+  if (enabled != null && next.schedule is! RunByHand) {
     next = next.copyWith(
       state: enabled ? CronJobState.active : CronJobState.paused,
     );
@@ -282,8 +295,7 @@ Object? _list(MethodCall call) {
   final query = (params.str('query') ?? '').trim().toLowerCase();
   final rows = [
     for (final job in all)
-      if (enabled == 'all' ||
-          (job.state == CronJobState.active) == (enabled == 'enabled'))
+      if (enabled == 'all' || isCronJobEnabled(job) == (enabled == 'enabled'))
         cronJobView(job),
   ];
   rows.retainWhere(

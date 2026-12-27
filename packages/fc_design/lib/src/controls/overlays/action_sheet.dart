@@ -38,7 +38,7 @@ Future<FcAction?> pickAction(
     FcNativeButton(context.strings.cancel, role: FcNativeButtonRole.cancel),
   ];
   final int? index;
-  if (FcNativeDialogs.isAvailable) {
+  if (FcNativeDialogs.canShowFor(context)) {
     index = await FcNativeDialogs.actions(
       title: title,
       buttons: buttons,

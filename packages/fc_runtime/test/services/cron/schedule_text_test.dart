@@ -1,4 +1,6 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/services/cron/schedule_text.dart';
 import 'package:fc_runtime/src/services/cron/schedule_times.dart';
 import 'package:test/test.dart';
 
@@ -16,6 +18,7 @@ String _read(String text, {String? timeZone}) {
     RunEvery(:final interval) => 'every ${interval.inMinutes}m',
     RunOnCron(:final expression, :final timeZone) =>
       '$expression${timeZone == null ? '' : ' $timeZone'}',
+    RunByHand() => 'manual',
   };
 }
 
@@ -45,6 +48,15 @@ void main() {
   ]) {
     test('reads "$text"', () => expect(_read(text), expected));
   }
+
+  test('"manual" is no time at all', () {
+    final schedule = parseScheduleText(' Manual ', now: _now);
+    expect(schedule, isA<RunByHand>());
+    const times = ScheduleTimes(phoneZone: null);
+    expect(times.upcoming(schedule, now: _now, count: 3), isEmpty);
+    expect(CronSchedule.tryParse(schedule.toJson()), isA<RunByHand>());
+    expect(describeSchedule(schedule, const Phrases()), isNotEmpty);
+  });
 
   test('a zone of its own applies to clock times', () {
     expect(

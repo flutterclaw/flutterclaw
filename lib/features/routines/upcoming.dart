@@ -35,6 +35,8 @@ final class Upcoming {
         return agrees
             ? Upcoming(runs)
             : Upcoming(known, isByMachineClock: true);
+      case RunByHand():
+        return const Upcoming([]);
       case RunOtherwise():
         return Upcoming(known);
     }

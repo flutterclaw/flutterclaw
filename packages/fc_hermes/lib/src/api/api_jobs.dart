@@ -47,12 +47,15 @@ final class ApiJobs {
     query: {'profile': profile},
   );
 
-  /// Stops the run in progress.
-  Future<void> cancelRun(String jobId, {String? profile}) => _client.json(
-    'POST',
-    '${_path(jobId)}/cancel',
-    query: {'profile': profile},
-  );
+  /// Stops the run in progress. False when there is none.
+  Future<bool> cancelRun(String jobId, {String? profile}) async {
+    final answer = await _client.json(
+      'POST',
+      '${_path(jobId)}/cancel',
+      query: {'profile': profile},
+    );
+    return asJsonMap(answer)?.boolean('cancelled') ?? false;
+  }
 
   Future<void> delete(String jobId, {String? profile}) =>
       _client.json('DELETE', _path(jobId), query: {'profile': profile});

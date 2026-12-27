@@ -26,6 +26,7 @@ final class LaunchDesk {
     required this._preferences,
     required this._finder,
     required this._files,
+    required this._unlocked,
   });
 
   final AppNavigator _navigator;
@@ -33,6 +34,9 @@ final class LaunchDesk {
   final Preferences _preferences;
   final AgentFinder _finder;
   final TemporaryFiles _files;
+
+  /// Completes when the door of the app is open.
+  final Future<void> Function() _unlocked;
 
   /// One after the other, so that the last wish decides what is on the screen.
   Future<void> _last = Future.value();
@@ -58,6 +62,7 @@ final class LaunchDesk {
     try {
       // The first start explains what this app is, and nothing covers it.
       if (!_preferences.isWelcomed.value) await _welcomed();
+      await Future.any([_unlocked(), _closed.future]);
       if (!_closed.isCompleted) await wish();
     } on Exception catch (error, stack) {
       _log.warning('Not opened: ${error.runtimeType}', null, stack);

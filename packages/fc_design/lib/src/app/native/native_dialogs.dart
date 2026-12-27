@@ -133,6 +133,21 @@ abstract final class FcNativeDialogs {
         (first == major && int.parse(match[2] ?? '0') >= minor);
   }
 
+  /// Whether a dialog of the system may appear for [context]. It would lie above
+  /// what hides an invisible page, so there ours has to do, and waits with it.
+  static bool canShowFor(BuildContext context) =>
+      isAvailable && Visibility.of(context);
+
+  /// Closes the alert or action sheet that is open, as if it was dismissed.
+  static Future<void> close() async {
+    if (isAvailable) {
+      await askPlatform(
+        _channel.invokeMethod<void>('close'),
+        'closing the dialogs',
+      );
+    }
+  }
+
   /// Shows a `UIAlertController`. Returns null when it could not be shown or was
   /// closed by the system.
   static Future<FcNativeAnswer?> alert({

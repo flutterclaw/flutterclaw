@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show redactSecrets;
+import 'package:fc_core/fc_core.dart' show errorOutline, redactSecrets;
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
@@ -26,7 +26,7 @@ final class LogBook extends ChangeNotifier {
         source: record.loggerName,
         text: [
           record.message,
-          if (record.error case final error?) '$error',
+          if (record.error case final error?) errorOutline(error),
           if (record.stackTrace case final trace?) '$trace',
         ].join('\n'),
       ),

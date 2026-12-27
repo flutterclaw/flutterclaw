@@ -12,6 +12,8 @@ import 'api/accounts.dart';
 import 'api/agents.dart';
 import 'api/channels.dart';
 import 'api/connections.dart';
+import 'api/energy.dart';
+import 'api/media_work.dart';
 import 'api/services.dart';
 import 'api/settings.dart';
 import 'api/storage.dart';
@@ -30,6 +32,8 @@ export 'api/accounts.dart';
 export 'api/agents.dart';
 export 'api/channels.dart';
 export 'api/connections.dart';
+export 'api/energy.dart';
+export 'api/media_work.dart';
 export 'api/services.dart';
 export 'api/settings.dart';
 export 'api/storage.dart';
@@ -40,12 +44,14 @@ export 'api/web_search.dart';
 /// value from the first moment on; while the phone is starting it is empty.
 abstract interface class ThisPhone {
   Live<PhoneState> get state;
+  Live<PhoneEnergy> get energy;
 
   PhoneAgents get agents;
   Accounts get accounts;
   Channels get channels;
   Services get services;
   WebSearch get webSearch;
+  MediaWork get mediaWork;
   Connections get connections;
   PhoneSettings get settings;
   Storage get storage;

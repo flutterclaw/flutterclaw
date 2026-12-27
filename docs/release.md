@@ -37,7 +37,7 @@ The Flutter version is the one in `.flutter-version`.
 dart run tool/check_packages.dart     # format, analyze and test every package
 flutter analyze
 flutter test
-dart run tool/words.dart --check      # texts and translations
+dart run tool/words.dart --check      # texts; tells which translations are missing or old
 dart run tool/reference.dart --check  # tables in docs/
 scripts/ci/sandbox-conformance.sh     # Linux on x86_64 only
 ```

@@ -175,7 +175,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     }
     showFcNotice(context, switch (routine) {
       _ when !_isNew => words.routinesSaved,
-      Routine(isEnabled: false) => words.routinesCreatedByHand(routine.name),
+      Routine(timing: RunByHand()) => words.routinesCreatedByHand(routine.name),
       _ => words.routinesCreated(routine.name),
     }, icon: FcIcon.check);
     if (_isNew) {

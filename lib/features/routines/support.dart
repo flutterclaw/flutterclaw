@@ -7,3 +7,9 @@ bool runsRoutines(Machine machine) =>
 /// Whether routines of [machine] can be made and changed from here.
 bool changesRoutines(Machine machine) =>
     runsRoutines(machine) && machine.info.value.can(Ability.editRoutines);
+
+/// Whether [routine] is at work and can be ended from here.
+bool canStop(Machine machine, Routine routine) =>
+    routine.lastResult == RoutineResult.running &&
+    changesRoutines(machine) &&
+    machine.routines!.canStop;

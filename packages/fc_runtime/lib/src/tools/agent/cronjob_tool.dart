@@ -50,7 +50,8 @@ final class CronjobTool extends Tool
         'job_id': text('The job, for everything but create and list.'),
         'schedule': text(
           "'in 30m' or '2027-06-01T09:00' for once; 'every 2h', 'weekdays at "
-          "9am' or cron syntax such as '0 9 * * *' for again and again.",
+          "9am' or cron syntax such as '0 9 * * *' for again and again; "
+          "'manual' for only when the user starts it.",
         ),
         'prompt': text('The task. For run: something to add this time only.'),
         'name': text('A short name.'),

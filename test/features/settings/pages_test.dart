@@ -3,11 +3,13 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_native/fc_native.dart' show NativeLockKind, NativeUnlock;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/speech.dart';
+import 'package:flutterclaw/app/state/preferences.dart' show LockAfter;
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:logging/logging.dart' show Level;
 
@@ -113,6 +115,82 @@ void main() {
     page.items.single.onPressed!();
     await tester.pumpAndSettle();
     expect(app.navigator.place.covers.last, const SearchCover());
+  });
+
+  group('the lock of the app', () {
+    Finder row(String title) => find.widgetWithText(FcSwitchRow, title);
+
+    testWidgets('is named after what the phone has', (tester) async {
+      for (final (isAndroid, way, title) in [
+        (true, NativeLockKind.touch, 'Ask for the fingerprint'),
+        (true, NativeLockKind.face, 'Ask for the screen lock'),
+        (true, NativeLockKind.code, 'Ask for the screen lock'),
+        (false, NativeLockKind.face, 'Ask for Face ID'),
+        (false, NativeLockKind.touch, 'Ask for Touch ID'),
+        (false, NativeLockKind.optic, 'Ask for Optic ID'),
+        (false, NativeLockKind.code, 'Ask for the passcode'),
+      ]) {
+        final app = TestApp(isAndroid: isAndroid)..fillWithSamples();
+        app.owner.way = way;
+        await app.pump(
+          tester,
+          at: const Place().covered(const SettingsCover([PrivacySpot()])),
+          look: isAndroid ? AppLooks.material : AppLooks.glass,
+        );
+        expect(row(title), findsOneWidget, reason: '$isAndroid $way');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('turning it on and off asks once', (tester) async {
+      final app = await _open(tester, const PrivacySpot(), isAndroid: true);
+      const title = 'Ask for the fingerprint';
+      app.owner.person = NativeUnlock.cancelled;
+      await _tap(tester, title);
+      expect(app.owner.asked, hasLength(1));
+      expect(app.preferences.isLocked.value, isFalse);
+      app.owner.person = NativeUnlock.yes;
+      await _tap(tester, title);
+      expect(app.preferences.isLocked.value, isTrue);
+
+      await _tap(tester, 'Ask again');
+      await _tap(tester, 'After 15 minutes');
+      expect(app.preferences.lockAfter.value, LockAfter.quarter);
+
+      app.owner.person = NativeUnlock.refused;
+      await _tap(tester, title);
+      expect(app.preferences.isLocked.value, isTrue);
+      expect(find.text('That was not recognized. Try again.'), findsOneWidget);
+      app.owner.person = NativeUnlock.yes;
+      await _tap(tester, title);
+      expect(app.preferences.isLocked.value, isFalse);
+      expect(find.text('Ask again'), findsNothing);
+      expect(app.owner.asked, hasLength(4));
+    });
+
+    testWidgets('needs a screen lock first', (tester) async {
+      final app = await _open(
+        tester,
+        const PrivacySpot(),
+        isAndroid: true,
+        arrange: (app) => app.owner.way = NativeLockKind.none,
+      );
+      expect(
+        tester.widget<FcSwitchRow>(row('Ask for the screen lock')).onChanged,
+        isNull,
+      );
+      await _tap(tester, 'Set up a screen lock');
+      expect(app.lockSetUps, 1);
+      app.owner.way = NativeLockKind.touch;
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(row('Ask for the fingerprint'), findsOneWidget);
+    });
   });
 
   group('deleting everything', () {

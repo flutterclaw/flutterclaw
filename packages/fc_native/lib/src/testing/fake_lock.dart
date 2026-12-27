@@ -18,6 +18,9 @@ final class FakeLock implements NativeLock {
   Duration? away;
   bool isErrand = false;
 
+  /// Keeps [absence] waiting, as a phone that is busy with coming back does.
+  Future<void>? delay;
+
   /// The reasons of all questions.
   final List<String> asked = [];
 
@@ -46,13 +49,16 @@ final class FakeLock implements NativeLock {
   }
 
   @override
-  Future<NativeAbsence?> absence() async => switch (away) {
-    final away? => NativeAbsence(
-      millis: away.inMilliseconds,
-      isErrand: isErrand,
-    ),
-    null => null,
-  };
+  Future<NativeAbsence?> absence() async {
+    await delay;
+    return switch (away) {
+      final away? => NativeAbsence(
+        millis: away.inMilliseconds,
+        isErrand: isErrand,
+      ),
+      null => null,
+    };
+  }
 
   @override
   Future<void> setCover(NativeCover? cover) async => this.cover = cover;

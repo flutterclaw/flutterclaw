@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import '../../api/live.dart';
 import '../../api/routines.dart';
 import '../../api/trouble.dart';
+import '../../routines/routine_shelf.dart';
 import '../line.dart';
 import '../listened.dart';
 import 'routine_codec.dart';
@@ -31,6 +32,13 @@ final class HermesRoutineBook implements RoutineBook {
   final String _machineId;
   final List<String> Function() _profiles;
   late final ListenedValue<List<Routine>> _all;
+
+  /// The most a server gives at once.
+  static const int _inboxLimit = 200;
+  late final RoutineShelf _shelf = RoutineShelf(
+    show: (routines) => _all.value = routines,
+    delete: delete,
+  );
   Future<void>? _reading;
   bool _readAgain = false;
   bool _isStale = true;
@@ -69,7 +77,7 @@ final class HermesRoutineBook implements RoutineBook {
       _readAgain = false;
       _isStale = false;
       try {
-        _all.value = List.unmodifiable(await _jobs());
+        _shelf.all = await _jobs();
       } on Object {
         _isStale = true;
         rethrow;
@@ -78,20 +86,65 @@ final class HermesRoutineBook implements RoutineBook {
   }
 
   Future<List<Routine>> _jobs() async {
-    List<Routine> of(List<HermesCronJob> jobs, String agentId) => [
-      for (final job in jobs)
-        routineOf(job, machineId: _machineId, agentId: agentId),
-    ];
+    Future<List<Routine>> of(List<HermesCronJob> jobs, String agentId) async {
+      final unread = await _unreadOf(jobs, agentId);
+      return [
+        for (final job in jobs)
+          routineOf(
+            job,
+            machineId: _machineId,
+            agentId: agentId,
+            unread: unread,
+          ),
+      ];
+    }
+
     try {
-      return of(await _line.api.jobs.list(), _profiles().first);
+      return await of(await _line.api.jobs.list(), _profiles().first);
     } on HermesUnsupported {
       return [
         for (final profile in _profiles())
-          ...of(
+          ...await of(
             await _line.gateway.automations.jobs(profile: profile),
             profile,
           ),
       ];
+    }
+  }
+
+  /// The jobs of Hermes do not say what is unread, its inbox does. The gateway of
+  /// this app says it with every job.
+  Future<UnreadResults> _unreadOf(
+    List<HermesCronJob> jobs,
+    String agentId,
+  ) async {
+    final asked = {
+      for (final job in jobs)
+        if (job.lastRunAt != null && !job.raw.containsKey('unread_count'))
+          job.profile ?? agentId,
+    };
+    final counts = <String, int>{};
+    for (final profile in asked) {
+      for (final item in await _inbox(profile)) {
+        if (!item.isUnread || item.isRunning) continue;
+        counts[item.jobId] = (counts[item.jobId] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  /// Nothing when the server has no inbox or does not show it to this app: the
+  /// routines are worth showing without it.
+  Future<List<HermesInboxItem>> _inbox(String profile) async {
+    try {
+      final inbox = await _line.gateway.automations.inbox(
+        profile: profile,
+        limit: _inboxLimit,
+      );
+      return inbox.items;
+    } on Exception catch (error) {
+      _log.info('Could not read the inbox: ${error.runtimeType}');
+      return const [];
     }
   }
 
@@ -106,7 +159,8 @@ final class HermesRoutineBook implements RoutineBook {
       machineId: _machineId,
       agentId: draft.agentId,
     );
-    _show(created);
+    _shelf.put(created);
+    if (mustPause(job)) return _switch(created, isEnabled: false);
     return created;
   });
 
@@ -122,26 +176,36 @@ final class HermesRoutineBook implements RoutineBook {
         final fields = changedFields(routine, draft);
         var saved = routine;
         if (fields.isNotEmpty) {
+          final job = await _line.api.jobs.update(
+            routine.id,
+            fields,
+            profile: routine.agentId,
+          );
           saved = routineOf(
-            await _line.api.jobs.update(
-              routine.id,
-              fields,
-              profile: routine.agentId,
-            ),
+            job,
             machineId: _machineId,
             agentId: routine.agentId,
+            unread: {routine.id: routine.unreadCount},
           );
-          _show(saved);
+          _shelf.put(saved);
+          if (mustPause(job)) return _switch(saved, isEnabled: false);
         }
-        if (draft.isEnabled != routine.isEnabled) {
+        if (draft.timing is RunByHand) return saved;
+        // One that got a time is still paused on the server.
+        final wasByHand = routine.timing is RunByHand;
+        final was = wasByHand ? saved.isEnabled : routine.isEnabled;
+        if (draft.isEnabled != was) {
           saved = await _switch(saved, isEnabled: draft.isEnabled);
         }
         return saved;
       });
 
   @override
-  Future<void> setEnabled(Routine routine, {required bool enabled}) =>
-      _line.attempt(() => _switch(routine, isEnabled: enabled));
+  Future<void> setEnabled(Routine routine, {required bool enabled}) async {
+    // One that only runs by hand may be stored as a paused one, and stays so.
+    if (routine.timing is RunByHand) return;
+    await _line.attempt(() => _switch(routine, isEnabled: enabled));
+  }
 
   Future<Routine> _switch(Routine routine, {required bool isEnabled}) async {
     final job = await _withSocket(
@@ -162,8 +226,9 @@ final class HermesRoutineBook implements RoutineBook {
       job,
       machineId: _machineId,
       agentId: routine.agentId,
+      unread: {routine.id: routine.unreadCount},
     );
-    _show(next);
+    _shelf.put(next);
     return next;
   }
 
@@ -180,11 +245,11 @@ final class HermesRoutineBook implements RoutineBook {
     } on HermesApiError catch (error) {
       if (!error.isNotFound) rethrow;
     }
-    _all.value = List.unmodifiable([
-      for (final other in _all.value)
-        if (!_isSame(other, routine)) other,
-    ]);
+    _shelf.drop(routine);
   });
+
+  @override
+  RoutineRemoval remove(Routine routine) => _shelf.remove(routine);
 
   @override
   Future<void> run(Routine routine) => _line.attempt(() async {
@@ -196,16 +261,56 @@ final class HermesRoutineBook implements RoutineBook {
   });
 
   @override
+  bool get canStop => true;
+
+  @override
+  Future<bool> stop(Routine routine) => _line.attempt(() async {
+    final wasRunning = await _line.api.jobs.cancelRun(
+      routine.id,
+      profile: routine.agentId,
+    );
+    changed();
+    return wasRunning;
+  });
+
+  @override
+  bool get canLimitRuns => true;
+
+  @override
+  Future<void> markRead(Routine routine) => _line.attempt(() async {
+    final unread = {
+      for (final item in await _inbox(routine.agentId))
+        if (item.jobId == routine.id && item.isUnread && !item.isRunning)
+          item.sessionId,
+      for (final run in await runs(routine))
+        if (run.isUnread && run.result != RoutineResult.running) run.id,
+    };
+    for (final id in unread) {
+      await _line.gateway.automations.markRead(id, profile: routine.agentId);
+    }
+    if (unread.isNotEmpty) changed();
+  });
+
+  @override
   Future<List<RoutineRun>> runs(Routine routine, {int limit = 20}) =>
       _line.attempt(() async {
+        final inbox = _inbox(routine.agentId);
         final rows = await _line.api.jobs.runs(
           routine.id,
           profile: routine.agentId,
           limit: limit,
         );
+        final delivered = {
+          for (final item in await inbox) item.sessionId: item,
+        };
         return [
           for (final row in rows)
-            runOf(row, machineId: _machineId, agentId: routine.agentId),
+            runOf(
+              row,
+              machineId: _machineId,
+              agentId: routine.agentId,
+              delivered: delivered[row.id],
+            ),
         ]..sort(
           (a, b) => switch ((b.startedAt, a.startedAt)) {
             (final later?, final earlier?) => later.compareTo(earlier),
@@ -223,19 +328,6 @@ final class HermesRoutineBook implements RoutineBook {
     } on HermesUnsupported {
       return socket();
     }
-  }
-
-  static bool _isSame(Routine a, Routine b) =>
-      a.id == b.id && a.agentId == b.agentId;
-
-  /// Puts [routine] where it was, or at the end.
-  void _show(Routine routine) {
-    final rows = _all.value;
-    final isKnown = rows.any((other) => _isSame(other, routine));
-    _all.value = List.unmodifiable([
-      for (final other in rows) _isSame(other, routine) ? routine : other,
-      if (!isKnown) routine,
-    ]);
   }
 
   void close() => _all.close();

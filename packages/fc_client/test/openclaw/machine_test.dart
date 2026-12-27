@@ -5,6 +5,7 @@ import 'package:fc_client/src/api/routines.dart';
 import 'package:fc_client/src/api/timeline.dart';
 import 'package:fc_client/src/api/trouble.dart';
 import 'package:fc_client/src/openclaw/openclaw_routine_mapping.dart';
+import 'package:fc_client/src/routines/by_hand.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_openclaw/fc_openclaw.dart' show CronJob;
 import 'package:test/test.dart';
@@ -284,6 +285,37 @@ void main() {
       expect(waiting('busy'), RoutineWaitKind.busy);
       expect(waiting('active-hours'), RoutineWaitKind.offHours);
       expect(waiting('moon'), RoutineWaitKind.other);
+    });
+
+    test('one that only runs by hand is an inactive one', () {
+      final routine = routineOf(
+        CronJob.fromJson({
+          ...job,
+          'enabled': false,
+          'schedule': {'kind': 'cron', 'expr': byHandExpression},
+          'state': {'nextRunAtMs': 99999999},
+        }),
+        'm1',
+        'main',
+      );
+      expect(routine.timing, isA<RunByHand>());
+      expect(routine.isEnabled, isTrue);
+      expect(routine.nextRunAt, isNull);
+
+      RoutineDraft draft(RoutineTiming timing) => RoutineDraft(
+        agentId: routine.agentId,
+        name: routine.name,
+        prompt: routine.prompt,
+        timing: timing,
+      );
+      expect(patchOf(routine, draft(const RunByHand()), isNote: false), isEmpty);
+      final hourly = patchOf(
+        routine,
+        draft(const RunEvery(Duration(hours: 1))),
+        isNote: false,
+      );
+      expect(hourly['enabled'], isTrue);
+      expect(hourly['schedule'], containsPair('kind', 'every'));
     });
 
     test('editing sends only what was changed', () async {

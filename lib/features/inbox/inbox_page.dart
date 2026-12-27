@@ -1,4 +1,6 @@
-import 'package:fc_client/fc_client.dart' show Machine, Trouble;
+import 'dart:async';
+
+import 'package:fc_client/fc_client.dart' show Machine, Routine, Trouble;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -127,12 +129,27 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final words = context.words;
     final ids = [for (final update in updates) update.id];
     _memory.clear(ids, all: all);
+    for (final update in updates) {
+      if (update is RoutineUpdate && update.isUnread) {
+        unawaited(_markRead(update.routine));
+      }
+    }
     showFcNotice(
       context,
       words.inboxCleared,
       action: words.appUndo,
       onAction: () => _memory.restore(ids),
     );
+  }
+
+  /// What was cleared away here is not news on other devices either.
+  Future<void> _markRead(Routine routine) async {
+    final machine = ref.read(fleetProvider).find(routine.machineId);
+    try {
+      await machine?.routines?.markRead(routine);
+    } on Trouble {
+      // It is gone from this list all the same.
+    }
   }
 
   @override
@@ -215,7 +232,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
             itemBuilder: (context, index) => UpdateRow(
               updates[index],
               key: ValueKey(updates[index].id),
-              isNew: _new.contains(updates[index].id),
+              isNew: switch (updates[index]) {
+                RoutineUpdate(isUnread: true) => true,
+                final update => _new.contains(update.id),
+              },
               isLast: index == updates.length - 1,
               onClear: () => _clear([updates[index]], all),
             ),

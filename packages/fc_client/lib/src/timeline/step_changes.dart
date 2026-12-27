@@ -7,6 +7,9 @@ extension ToolStepChange on ToolStep {
       (state == StepState.done || state == StepState.failed) &&
       (duration != null || output != null);
 
+  /// The rows had no result of it. It still runs if the turn does.
+  bool get hasNoResult => state == StepState.skipped && output == null;
+
   /// The same use, of which [other] tells how it ended.
   ToolStep withResultOf(ToolStep other) => ToolStep(
     id: id,

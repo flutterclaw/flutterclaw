@@ -30,6 +30,9 @@ final class RoutineUpdate extends Update {
   final Routine routine;
 
   bool get hasFailed => routine.lastResult == RoutineResult.failed;
+
+  /// Its machine says that nobody has read it, wherever that may have been.
+  bool get isUnread => routine.unreadCount > 0;
 }
 
 /// A machine cannot be used until the user does something.

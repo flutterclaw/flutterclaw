@@ -6,7 +6,6 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../words/words.dart';
 import 'groups.dart';
-import 'schedule/by_hand.dart';
 import 'support.dart';
 
 /// What can be done with a routine, the same in the list and on its page.
@@ -16,7 +15,7 @@ import 'support.dart';
 mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
   bool isSwitching(RoutineEntry entry) => isBusy('switch ${entry.key}');
   bool isStarting(RoutineEntry entry) => isBusy('run ${entry.key}');
-  bool isDeleting(RoutineEntry entry) => isBusy('delete ${entry.key}');
+  bool isStopping(RoutineEntry entry) => isBusy('stop ${entry.key}');
 
   /// Pauses or resumes. Either can be taken back from the notice.
   Future<void> setRoutineEnabled(
@@ -54,23 +53,58 @@ mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
     );
   }
 
-  /// Asks first, because a machine cannot bring a routine back with all it
-  /// knows about it. Completes with whether it is gone.
-  Future<bool> deleteRoutine(RoutineEntry entry) async {
-    final words = context.words;
+  /// Ends the run in progress.
+  Future<void> stopRoutine(RoutineEntry entry) async {
     final routine = _latest(entry);
-    final sure = await showFcConfirm(
-      context,
-      title: words.routinesDeleteTitle(routine.name),
-      message: words.routinesDeleteText,
-      confirm: words.appDelete,
-      destructive: true,
+    final words = context.words;
+    var wasRunning = false;
+    final done = await act(
+      () async => wasRunning = await entry.machine.routines!.stop(routine),
+      key: 'stop ${entry.key}',
     );
-    if (!sure || !mounted) return false;
-    return act(
-      () => entry.machine.routines!.delete(routine),
-      key: 'delete ${entry.key}',
-      done: words.routinesDeleted(routine.name),
+    if (!done || !mounted) return;
+    showFcNotice(
+      context,
+      wasRunning
+          ? words.routinesStopped(routine.name)
+          : words.routinesStoppedLate(routine.name),
+    );
+  }
+
+  /// Takes it away at once. It is deleted when the notice with the way back is
+  /// gone, because a machine cannot bring a routine back with all it knows about
+  /// it.
+  void deleteRoutine(RoutineEntry entry) {
+    final words = context.words;
+    // The page may be gone by the time it turns out that it did not work.
+    final notices = FcNotices.of(context);
+    final routine = _latest(entry);
+    final removal = entry.machine.routines!.remove(routine);
+    AppLifecycleListener? life;
+    Future<void> finish() async {
+      life?.dispose();
+      life = null;
+      try {
+        await removal.finish();
+      } on Exception catch (error, trace) {
+        FcHaptics.failed();
+        notices.show(
+          words.routinesNotDeleted(
+            routine.name,
+            words.trouble(troubleOf(error, trace)),
+          ),
+        );
+      }
+    }
+
+    // The system may end the app while nobody sees it.
+    life = AppLifecycleListener(onHide: finish);
+    notices.show(
+      words.routinesDeleted(routine.name),
+      icon: FcIcon.delete,
+      action: words.appUndo,
+      onAction: removal.undo,
+      onGone: finish,
     );
   }
 
@@ -87,18 +121,25 @@ mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
     final routine = entry.routine;
     final canChange = changesRoutines(entry.machine);
     return [
-      FcAction(
-        label: words.routinesRunNow,
-        icon: FcIcon.play,
-        onSelected: () => runRoutine(entry),
-      ),
+      if (canStop(entry.machine, routine))
+        FcAction(
+          label: words.routinesStop,
+          icon: FcIcon.stop,
+          onSelected: () => stopRoutine(entry),
+        )
+      else
+        FcAction(
+          label: words.routinesRunNow,
+          icon: FcIcon.play,
+          onSelected: () => runRoutine(entry),
+        ),
       if (canChange && routine.canEdit)
         FcAction(
           label: words.appEdit,
           icon: FcIcon.edit,
           onSelected: () => editRoutine(entry),
         ),
-      if (canChange && !routine.isDone && !isByHand(routine.timing))
+      if (canChange && !routine.isDone && routine.timing is! RunByHand)
         FcAction(
           label: routine.isEnabled ? words.routinesPause : words.routinesResume,
           icon: routine.isEnabled ? FcIcon.pause : FcIcon.play,

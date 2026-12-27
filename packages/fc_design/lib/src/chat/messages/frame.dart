@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/strings.dart';
@@ -5,6 +6,7 @@ import '../../controls/action.dart';
 import '../../controls/button.dart';
 import '../../controls/overlays/menu.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../../material/soft_size.dart';
 import '../quiet.dart';
@@ -56,6 +58,19 @@ class MessageFrame extends StatefulWidget {
 class _MessageFrameState extends State<MessageFrame> {
   var _open = false;
 
+  /// Without a finger the buttons open with the keys of a menu.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final key = event.logicalKey;
+    final opens =
+        key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space ||
+        key == LogicalKeyboardKey.contextMenu;
+    if (!node.hasPrimaryFocus || !opens) return KeyEventResult.ignored;
+    if (event is KeyDownEvent) _toggle();
+    return KeyEventResult.handled;
+  }
+
   void _toggle() {
     FcTranscript.keepStill(context);
     setState(() => _open = !_open);
@@ -78,10 +93,19 @@ class _MessageFrameState extends State<MessageFrame> {
         GestureDetector(
           onTap: tappable ? _toggle : null,
           excludeFromSemantics: true,
-          child: FcContextMenu(
-            actions: widget.menu ? widget.actions : const [],
-            radius: widget.radius,
-            child: widget.child,
+          child: Focus(
+            canRequestFocus: tappable,
+            skipTraversal: !tappable,
+            includeSemantics: false,
+            onKeyEvent: _onKey,
+            child: _Focused(
+              radius: widget.radius,
+              child: FcContextMenu(
+                actions: widget.menu ? widget.actions : const [],
+                radius: widget.radius,
+                child: widget.child,
+              ),
+            ),
           ),
         ),
         ?widget.below,
@@ -99,6 +123,33 @@ class _MessageFrameState extends State<MessageFrame> {
       ],
     );
   }
+}
+
+/// A ring around the message that the keyboard has reached. What is inside stays
+/// the same widget, or it would forget what it shows.
+class _Focused extends StatelessWidget {
+  const _Focused({required this.radius, required this.child});
+
+  final double? radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: Focus.of(context).hasPrimaryFocus
+        ? ShapeDecoration(
+            shape: context.fc.shape.rounded(
+              radius ?? FcSpace.x2,
+              side: BorderSide(
+                color: context.colors.accent,
+                width: 3,
+                strokeAlign: BorderSide.strokeAlignOutside,
+              ),
+            ),
+          )
+        : const ShapeDecoration(shape: RoundedRectangleBorder()),
+    child: child,
+  );
 }
 
 class _Tools extends StatelessWidget {

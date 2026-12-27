@@ -186,9 +186,12 @@ final class McpConnection {
     );
     final version = result.str('protocolVersion') ?? '';
     if (!handshakeVersions.contains(version)) {
+      // Only a version is repeated: the model takes this sentence for ours.
+      final name = RegExp(r'^[0-9.-]{1,20}$').hasMatch(version)
+          ? 'version $version of the protocol'
+          : 'a version of the protocol';
       throw McpTransportError(
-        'The server speaks protocol version "$version", which this app does '
-        'not.',
+        'The server speaks $name that this app does not know.',
         wasExecuted: false,
       );
     }

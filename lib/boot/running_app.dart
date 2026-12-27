@@ -3,12 +3,13 @@ import 'dart:io' show File;
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
 import 'package:fc_native/fc_native.dart'
-    show NativeException, SystemEvent, UiAttached;
+    show NativeException, NativeSettingsPage, SystemEvent, UiAttached;
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
 import '../app/app.dart' show createNavigator;
 import '../app/navigation/app_navigator.dart';
+import '../app/services/app_lock.dart';
 import '../app/services/log_book.dart';
 import '../app/state/preferences.dart';
 import 'core/app_core.dart';
@@ -38,6 +39,11 @@ final class RunningApp {
     _around.paths.preferences,
   );
   late final AppNavigator navigator = createNavigator(_firstPlace());
+  late final AppLock lock = AppLock(
+    _around.native.lock,
+    preferences,
+    setUpScreenLock: _around.isAndroid ? _setUpScreenLock : null,
+  );
 
   /// While it is open.
   AppCore? core;
@@ -64,6 +70,14 @@ final class RunningApp {
     } on NativeException catch (error) {
       _log.warning('A window or not? ${error.code.name}');
       return true;
+    }
+  }
+
+  Future<void> _setUpScreenLock() async {
+    try {
+      await _around.native.system.openSettings(NativeSettingsPage.screenLock);
+    } on NativeException catch (error) {
+      _log.warning('No page for the screen lock: ${error.code.name}');
     }
   }
 
@@ -99,6 +113,7 @@ final class RunningApp {
         _around,
         preferences: preferences,
         navigator: navigator,
+        lock: lock,
         log: log,
         guard: _guard,
       );

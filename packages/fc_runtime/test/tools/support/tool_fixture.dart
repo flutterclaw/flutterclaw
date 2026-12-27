@@ -18,7 +18,6 @@ import 'package:fc_runtime/src/services/memory/local_memory.dart';
 import 'package:fc_runtime/src/services/skills/local_skills.dart';
 import 'package:fc_runtime/src/store/state_store.dart';
 import 'package:fc_runtime/src/store/subagent_store.dart';
-import 'package:fc_runtime/src/tools/net/safe_http.dart';
 import 'package:fc_runtime/src/tools/registry.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:http/testing.dart';

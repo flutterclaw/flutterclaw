@@ -57,11 +57,8 @@ internal class Owner(
         val activity = ui.activity
         if (activity == null || !ui.isForeground) throw Failures.background("The app is not on screen")
         if (!keyguard.isDeviceSecure) return NativeUnlock.NO_LOCK
-        val answer = if (Build.VERSION.SDK_INT >= 29 && hasPrompt()) {
-            prompt(activity, title, reason)
-        } else {
-            page(title, reason)
-        }
+        val prompted = if (Build.VERSION.SDK_INT >= 29 && hasPrompt()) prompt(activity, title, reason) else null
+        val answer = prompted ?: page(title, reason)
         // It may have been removed while the question was there.
         return if (answer != NativeUnlock.YES && !keyguard.isDeviceSecure) NativeUnlock.NO_LOCK else answer
     }
@@ -69,8 +66,9 @@ internal class Owner(
     /** On Android 10 it cannot ask for the code alone. */
     private fun hasPrompt() = Build.VERSION.SDK_INT >= 30 || hasBiometrics()
 
+    /** Null when a sensor does not work, which says nothing about the person. */
     @RequiresApi(29)
-    private suspend fun prompt(activity: Activity, title: String, reason: String) =
+    private suspend fun prompt(activity: Activity, title: String, reason: String): NativeUnlock? =
         suspendCancellableCoroutine { asking ->
             val signal = CancellationSignal()
             asking.invokeOnCancellation { signal.cancel() }
@@ -91,7 +89,7 @@ internal class Owner(
 
                 override fun onAuthenticationError(code: Int, message: CharSequence?) = answer(meaning(code))
 
-                private fun answer(answer: NativeUnlock) {
+                private fun answer(answer: NativeUnlock?) {
                     if (asking.isActive) asking.resume(answer)
                 }
             }
@@ -112,15 +110,19 @@ internal class Owner(
             PackageManager.FEATURE_IRIS to NativeLockKind.OTHER,
         )
 
-        /** What an error of the prompt says about the person. */
-        fun meaning(code: Int): NativeUnlock = when (code) {
+        /** What an error of the prompt says about the person, or null for nothing. */
+        fun meaning(code: Int): NativeUnlock? = when (code) {
             BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED,
             BiometricPrompt.BIOMETRIC_ERROR_CANCELED,
             BiometricPrompt.BIOMETRIC_ERROR_TIMEOUT,
             -> NativeUnlock.CANCELLED
 
             BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL -> NativeUnlock.NO_LOCK
-            else -> NativeUnlock.REFUSED
+            BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT,
+            BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT,
+            -> NativeUnlock.REFUSED
+
+            else -> null
         }
     }
 }

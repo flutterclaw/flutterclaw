@@ -1,0 +1,220 @@
+import 'package:test/test.dart';
+
+import '../support/api.dart';
+import 'support/described.dart';
+import 'support/server.dart';
+
+/// What is on the screen in a few words, one line for each item.
+List<String> _seen(Server server) => [
+  for (final item in server.book.items)
+    switch (item) {
+      UserMessage(:final text) => 'user: $text',
+      AgentReply(:final live, :final text) => 'reply: ${live?.text ?? text}',
+      Work(:final entries) =>
+        'work: ${[for (final entry in entries) _entry(entry)].join(', ')}',
+      _ => '$item',
+    },
+];
+
+String _entry(WorkEntry entry) => switch (entry) {
+  ToolStep(:final target, :final state) => '$target ${state.name}',
+  Interim(:final text) => '"$text"',
+  Thought(:final live, :final text) => '(${live?.text ?? text})',
+  Helper(:final goal) => goal,
+};
+
+List<String> _toolIds(Server server) => [
+  for (final work in server.book.items.whereType<Work>())
+    for (final tool in work.entries.whereType<ToolStep>()) tool.id,
+];
+
+void main() {
+  group('a turn that the machine goes on with after it was started again', () {
+    late Server server;
+
+    /// The machine ends while the tool a works.
+    setUp(() {
+      server = Server(isPhone: true)
+        ..userRow('Do it', id: 'one')
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..call('a')
+        ..agentRow('', calls: ['a'])
+        ..isConnected = false
+        ..events.clear()
+        ..generation = 2;
+    });
+
+    test('says first what became of the calls that were lost', () {
+      final before = idsOf(server.book.items);
+      server
+        ..start(id: 'one', text: 'Do it')
+        ..call('a')
+        ..reconnect(seen: 0)
+        ..done('a', result: 'Error: lost', isError: true)
+        ..resultRow('a', text: 'Error: lost');
+      expect(_seen(server), ['user: Do it', 'work: a failed']);
+      expect(idsOf(server.book.items), before);
+
+      server
+        ..step(2)
+        // It counts the texts from before it was started again.
+        ..say('All is well.', segment: 3)
+        ..end('All is well.', row: server.agentRow('All is well.'));
+      final seen = ['user: Do it', 'work: a failed', 'reply: All is well.'];
+      expect(_seen(server), seen);
+      expect(idsOf(server.book.items), idsOf(server.loaded.items));
+      server.load();
+      expect(_seen(server), seen);
+    });
+
+    test('shows such a result only at its call, whatever was said since', () {
+      // Somebody else writes before it goes on.
+      server
+        ..userRow('Quick question', id: 'two')
+        ..start(id: 'two', text: 'Quick question')
+        ..reconnect(seen: 0)
+        ..step(1)
+        ..say('Quick answer')
+        ..end('Quick answer', row: server.agentRow('Quick answer'))
+        ..generation = 3
+        ..resultRow('a', text: 'Error: lost')
+        ..hiddenRow('Go on.')
+        ..start(id: 'one', text: 'Do it')
+        ..call('a')
+        ..done('a', result: 'Error: lost', isError: true);
+      expect(_seen(server), [
+        'user: Do it',
+        'work: a failed',
+        'user: Quick question',
+        'reply: Quick answer',
+      ]);
+
+      server
+        ..step(2)
+        ..tool('b')
+        ..agentRow('', calls: ['b'])
+        ..resultRow('b')
+        ..step(3)
+        ..say('All is well.', segment: 1)
+        ..end('All is well.', row: server.agentRow('All is well.'));
+      final seen = [
+        'user: Do it',
+        'work: a failed',
+        'user: Quick question',
+        'reply: Quick answer',
+        'work: b done',
+        'reply: All is well.',
+      ];
+      expect(_seen(server), seen);
+      server.load();
+      expect(_seen(server), seen);
+    });
+  });
+
+  group('notes to a turn that runs', () {
+    test('all stay when the turn is told again', () {
+      final server = Server(isPhone: true)
+        ..userRow('Do it', id: 'one')
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..call('a')
+        ..agentRow('', calls: ['a'])
+        ..note('first', 'By the way')
+        ..note('second', 'And another thing')
+        ..done('a')
+        ..resultRow('a')
+        ..noteRow('By the way')
+        ..noteRow('And another thing')
+        ..step(2)
+        ..tool('b');
+      final seen = _seen(server);
+      expect(seen, [
+        'user: Do it',
+        'work: a done',
+        'user: By the way',
+        'user: And another thing',
+        'work: b done',
+      ]);
+      server
+        ..agentRow('', calls: ['b'])
+        ..resultRow('b')
+        ..reconnect(seen: 0);
+      expect(_seen(server), seen);
+    });
+
+    test('are read when the tools end, also by an app that starts again', () {
+      final server = Server(isPhone: true)
+        ..userRow('Do it', id: 'one')
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..call('a')
+        ..agentRow('', calls: ['a'])
+        ..load()
+        ..note('note', 'By the way');
+      final seen = server.events.length;
+      server
+        ..restartApp()
+        ..done('a')
+        // The rows are from before the tool ended.
+        ..reconnect(seen: seen)
+        ..step(2)
+        ..say('Noted.');
+      expect(_seen(server), [
+        'user: Do it',
+        'work: a done',
+        'user: By the way',
+        'reply: Noted.',
+      ]);
+    });
+  });
+
+  group('the next turn', () {
+    test('is not written into one that was stopped without a word', () {
+      final server = Server(isPhone: true)
+        ..userRow('Hello', id: 'one')
+        ..agentRow('Hi')
+        // It works on something that nobody typed.
+        ..hiddenRow('It is time')
+        ..agentRow('', calls: ['a'])
+        ..resultRow('a')
+        ..reconnect(from: 103)
+        ..end('', status: 'interrupted', userRow: 103)
+        ..generation = 2
+        ..start(id: 'two', text: 'Another thing')
+        ..step(1)
+        ..say('Of course.');
+      expect(_seen(server), [
+        'work: a done',
+        'user: Another thing',
+        'reply: Of course.',
+      ]);
+    });
+
+    test('can begin with a hidden prompt behind an answer', () {
+      final server = Server(isPhone: true)
+        ..userRow('Do it', id: 'one')
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..say('Done.')
+        ..tool('a', name: 'memory')
+        ..agentRow('Done.', calls: ['a'], name: 'memory')
+        ..resultRow('a', name: 'memory')
+        ..load()
+        ..step(2)
+        ..call('b')
+        ..hiddenRow('Is that all?')
+        ..agentRow('', calls: ['b']);
+      final before = _toolIds(server);
+      // This page alone does not say that there was an answer.
+      server.load(from: 103);
+      expect(_seen(server), [
+        'user: Do it',
+        'work: a done',
+        'reply: Done.',
+        'work: b running',
+      ]);
+      expect(_toolIds(server), before);
+    });
+  });
+}

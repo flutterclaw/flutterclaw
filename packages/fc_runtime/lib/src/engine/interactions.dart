@@ -166,6 +166,10 @@ final class LocalInteractions implements InteractionService, PromptGate {
   @override
   void screenReturned(String user) => _screenUsers.remove(user);
 
+  @override
+  bool mayAdminister(Principal by) =>
+      by.canAdminister && (_screenUsers.isEmpty || !_canBeOperated(by));
+
   /// Whether an agent that operates the screen could be the one who answers as
   /// [by]. The app itself is out of its reach.
   static bool _canBeOperated(Principal by) =>

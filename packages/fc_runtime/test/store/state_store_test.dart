@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
@@ -887,6 +888,39 @@ void main() {
         ),
       );
       expect(opened.rules.all(), hasLength(1));
+    });
+
+    test('a routine that stood for "only by hand" becomes a real one', () {
+      final old = sqlite3.open('${home.path}/state.db');
+      for (final statement in migrations.take(2).expand((step) => step)) {
+        old.execute(statement);
+      }
+      old.execute('PRAGMA user_version = 2');
+      for (final (id, expression, state) in const [
+        ('byHand', '59 23 29 2 *', 'paused'),
+        ('paused', '0 9 * * *', 'paused'),
+      ]) {
+        old.execute(
+          'INSERT INTO cron_jobs (id, profile_name, name, prompt, schedule, '
+          "state, created_at) VALUES (?, 'default', 'News', 'Look', ?, ?, 1)",
+          [
+            id,
+            jsonEncode({'kind': 'cron', 'expr': expression}),
+            state,
+          ],
+        );
+      }
+      old.close();
+
+      final opened = StateStore.open(home.path);
+      addTearDown(opened.close);
+      final byHand = opened.cron.find('byHand')!;
+      expect(byHand.schedule, isA<RunByHand>());
+      expect(byHand.state, CronJobState.active);
+      expect(byHand.nextRunAt, isNull);
+      final paused = opened.cron.find('paused')!;
+      expect(paused.schedule, isA<RunOnCron>());
+      expect(paused.state, CronJobState.paused);
     });
 
     test('a search index that lost its texts is no reason to give up the '

@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show CronJobState, RunByHand;
 import 'package:test/test.dart';
 
 import '../openclaw_lab.dart';
@@ -50,6 +51,47 @@ void main() {
     await wire.event('cron', (e) => e['action'] == 'removed');
     final gone = await wire.refusal('cron.get', {'id': id});
     expect(gone['message'], startsWith('cron job not found: $id.'));
+  });
+
+  test('a routine without a name is called by what it does', () async {
+    final job = await wire.call(
+      'cron.add',
+      {
+        ..._labJob,
+        'payload': {
+          'kind': 'agentTurn',
+          'message': '\n Water the plants \nNow',
+        },
+      }..removeWhere((key, _) => key == 'name' || key == 'sessionTarget'),
+    );
+    expect(job['name'], 'Water the plants');
+  });
+
+  test('one that only runs by hand looks like a disabled one', () async {
+    final job = await wire.call('cron.add', {
+      ..._labJob,
+      'enabled': false,
+      'schedule': {'kind': 'cron', 'expr': '59 23 29 2 *'},
+    });
+    final id = job['id']! as String;
+    expect(job['enabled'], isFalse);
+    expect(job['schedule'], {'kind': 'cron', 'expr': '59 23 29 2 *'});
+    final kept = lab.phone.runtime.cron.find(id)!;
+    expect(kept.schedule, isA<RunByHand>());
+    expect(kept.state, CronJobState.active);
+    expect((await wire.call('cron.list'))['jobs'], isEmpty);
+
+    final hourly = await wire.call('cron.update', {
+      'id': id,
+      'patch': {'enabled': true, 'schedule': _labJob['schedule']},
+    });
+    expect(hourly['enabled'], isTrue);
+    final back = await wire.call('cron.update', {
+      'id': id,
+      'patch': {'enabled': false, 'schedule': job['schedule']},
+    });
+    expect(back['enabled'], isFalse);
+    expect(lab.phone.runtime.cron.find(id)!.state, CronJobState.active);
   });
 
   test('a routine that runs says so when it is done', () async {

@@ -23,7 +23,8 @@ void mergeStretch(Stretch stored, Stretch shown) {
   }
   stored
     ..latestTodos ??= shown.latestTodos
-    ..todos = shown.todos;
+    ..todos = shown.todos
+    ..isOver = shown.isOver;
 
   final steps = {for (final step in shown.steps) step.id: step};
   for (final step in stored.steps) {

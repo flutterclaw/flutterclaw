@@ -25,7 +25,8 @@ beginning, or a part of it.
 | `see <name>`, `gone <name>` | Waits until something is there, or not there any more |
 | `await <name>` | Like `see`, for five minutes |
 | `write <text>` | Types into the field that has the focus |
-| `back`, `drag up`, `drag down` | What the finger does |
+| `back` | Goes back the way of the system |
+| `drag up [name]`, `drag down [name]` | Moves the finger, beginning in the middle or at something |
 | `turn landscape`, `turn portrait` | Turns the device |
 | `leave`, `return`, `kill` | Goes to the home screen, comes back, ends the process |
 | `link <address>` | Opens a link from outside |

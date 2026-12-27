@@ -177,6 +177,57 @@ redirects. Local servers the user configured are the exception.
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 
+## The lock of the app
+
+The owner can have the app ask for Face ID, a fingerprint or the screen lock before
+it shows anything. It is off at first. It protects from somebody who holds the
+unlocked phone for a moment.
+
+It is a door in the interface and not encryption. No key depends on it, and no secret
+is kept for it. Files, database and Keychain are protected by the phone as before, and
+whoever can read them needs no door. The agents, the gateway, messengers and routines
+go on working behind it.
+
+**When it asks.** At the first look at the app in a process, and after the app was
+away for the time the owner has chosen: at once, 1 minute, 15 minutes or 1 hour. The
+way in does not matter: the icon, a notice, a link, a widget or a question of an agent.
+
+- The absence is measured by the native side with the clock that runs since the phone
+  was started, also while it sleeps. Changing the time of the phone changes nothing. An
+  absence that nobody measured counts as too long.
+- The camera, a picker, the browser for a sign-in and other windows that the app opened
+  itself are errands. After those it asks only when more than 5 minutes have passed, or
+  the chosen time if that is longer. Questions of the system for a permission lie above
+  the app and are no absence at all.
+- After a no it does not ask again by itself until the app comes back. The button does.
+
+**What is behind it.** Before the first opening the pages are not built. Later they stay
+as they were but are not drawn, not in the tree of the screen reader, have no focus, and
+announce nothing. Between leaving and the decision a native cover lies above the
+window, which also is what the app switcher shows. On Android before 13 this needs the
+flag that also forbids screenshots; it is set only while the lock or the private screen
+is on. Alerts of iOS are closed when the door is, and new ones wait. Links, shared files
+and questions wait and go on once it is open. Agents get "not on the screen" for tools
+that show something, such as the camera.
+
+**What goes on without it.**
+
+- Notices, their buttons and widgets show and do what the settings for them allow. A
+  sign-in to the gateway can be refused in a notice but only accepted in the app.
+- Siri and shortcuts start routines. Questions to an agent are refused while the app is
+  locked, because the answer would be read aloud.
+- Clients that have signed in to the gateway, and messengers.
+
+**Without a screen lock.** The lock cannot be turned on without one. If the owner removes
+it later, the app stays closed and says why. It offers to set up a new one (Android) and
+to open without a lock, which turns this setting off. Staying closed for ever would lose
+the data of the owner. Opening like this gives nothing away: the system lets only somebody
+who knows the code remove it, and the code would have opened the app as well. It never
+happens silently, so the owner learns of it.
+
+Turning the lock on and off asks once. *Delete everything* turns it off with all other
+settings.
+
 ## Secrets
 
 - They are stored in the Keychain or Keystore, never in the configuration, the

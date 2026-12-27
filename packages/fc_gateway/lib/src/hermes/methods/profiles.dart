@@ -6,7 +6,6 @@ import '../rest/views/profile_view.dart';
 import '../rest/views/toolset_view.dart';
 import '../wire/method_table.dart';
 import '../wire/params.dart';
-import 'profiles_meta.dart';
 
 /// `profiles.list` and `profiles.describe`: the agents of the phone.
 void addProfileMethods(MethodTable table) {
@@ -62,7 +61,6 @@ JsonMap _list(HermesCall call) {
 
 JsonMap _row(ClawRuntime runtime, AgentProfile agent) {
   final view = profileView(runtime, agent);
-  final notes = ProfileNotes(runtime, agent.id).read();
   return {
     for (final key in const [
       'name',
@@ -74,10 +72,11 @@ JsonMap _row(ClawRuntime runtime, AgentProfile agent) {
       'display_name',
       'skill_count',
       'has_avatar',
+      'ui_meta_revisions',
     ])
       key: view[key],
-    'ui_meta_revisions': notes.revisions,
-    if (notes.values.isNotEmpty) 'ui_meta': notes.values,
+    if (view['ui_meta'] case final JsonMap notes when notes.isNotEmpty)
+      'ui_meta': notes,
   };
 }
 

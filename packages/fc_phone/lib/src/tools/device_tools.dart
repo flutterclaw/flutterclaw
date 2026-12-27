@@ -17,13 +17,18 @@ import 'personal/calendar_tool.dart';
 import 'personal/contacts_tool.dart';
 import 'personal/reminders_tool.dart';
 import 'phone_tool.dart';
+import 'web/sound_sources.dart';
 import 'web/web_addresses.dart';
 
 /// The tools about the phone and what is on it. Every one decides by the phone
 /// it is offered to whether it exists there.
 ///
-/// [addresses] decides what may be played from the web.
-List<PhoneTool> deviceTools({WebAddresses? addresses}) => [
+/// [addresses] decides what may be played from the web. [findSound] replaces the
+/// requests that follow an address to its sound.
+List<PhoneTool> deviceTools({
+  WebAddresses? addresses,
+  SoundFinder? findSound,
+}) => [
   const CalendarTool(),
   const RemindersTool(),
   const ContactsTool(),
@@ -39,7 +44,7 @@ List<PhoneTool> deviceTools({WebAddresses? addresses}) => [
   const ComposeTool(),
   const AlarmTool(),
   const NotificationsTool(),
-  MediaTool(addresses: addresses),
+  MediaTool(addresses: addresses, find: findSound),
   const SignalTool(),
   const RunShortcutTool(),
 ];

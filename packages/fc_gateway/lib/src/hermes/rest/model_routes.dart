@@ -25,7 +25,7 @@ void addModelRoutes(RestContext rest) {
     ..on('GET', '/api/model/options', (request, _) async {
       final refresh = request.queryBool('refresh');
       // Asking the providers is a network call the owner pays for.
-      if (refresh) RestContext.requireAdmin(rest.callerOf(request));
+      if (refresh) rest.requireAdmin(rest.callerOf(request));
       return HttpReply.json(
         await modelOptionsView(
           rest.runtime,
@@ -46,8 +46,14 @@ Future<HttpReply> _set(RestContext rest, GatewayRequest request) async {
   }
   final provider = body.string('provider')?.trim() ?? '';
   final model = body.string('model')?.trim() ?? '';
-  if ((body.string('api_key') ?? '').isNotEmpty ||
-      (body.string('base_url') ?? '').isNotEmpty) {
+  final address = body.string('base_url') ?? '';
+  // Clients send back the address that the list of models named.
+  final isNew =
+      address.isNotEmpty &&
+      !rest.runtime.models.providers.any(
+        (view) => view.id == provider && providerAddress(view) == address,
+      );
+  if ((body.string('api_key') ?? '').isNotEmpty || isNew) {
     throw RestError.badRequest(
       rest.runtime.say('Add providers and keys in FlutterClaw on the phone.'),
     );

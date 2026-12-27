@@ -9,6 +9,10 @@ final class SampleRoutines {
   DateTime _today(int hour, [int minute = 0, int days = 0]) =>
       DateTime(now.year, now.month, now.day + days, hour, minute);
 
+  /// The same on the clocks of Berlin, in winter.
+  DateTime _inBerlin(int hour, [int days = 0]) =>
+      DateTime.utc(now.year, now.month, now.day + days, hour - 1).toLocal();
+
   void fillPhone(FakeRoutineBook book) {
     Routine routine(
       String id,
@@ -128,8 +132,8 @@ final class SampleRoutines {
       name: 'Check the backup',
       timing: const RunByCron('0 3 * * *', timeZone: 'Europe/Berlin'),
       prompt: 'Look at the log of last night.',
-      nextRunAt: _today(3, 0, 1),
-      lastRunAt: _today(3),
+      nextRunAt: _inBerlin(3, 1),
+      lastRunAt: _inBerlin(3),
       lastResult: RoutineResult.ok,
     ),
   ];
@@ -138,7 +142,7 @@ final class SampleRoutines {
     RoutineRun(
       id: 'backup-0',
       result: RoutineResult.ok,
-      startedAt: _today(3),
+      startedAt: _inBerlin(3),
       duration: const Duration(minutes: 1, seconds: 12),
       summary: 'All 214 files are there.',
     ),

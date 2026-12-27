@@ -1,6 +1,5 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/features/routines/schedule/by_hand.dart';
 
 import '../../support/app_harness.dart';
 import 'helpers.dart';
@@ -125,8 +124,8 @@ void main() {
     expect(find.textContaining('It never runs by itself'), findsOneWidget);
     await tapOn(tester, buttonNamed('Add'));
     final made = bookOf(app).all.value.single;
-    expect(isByHand(made.timing), isTrue);
-    expect(made.isEnabled, isFalse);
+    expect(made.timing, isA<RunByHand>());
+    expect(made.isEnabled, isTrue);
     // Its page offers to start it, and nothing that would schedule it.
     expect(find.text('Only when you start it'), findsWidgets);
     expect(buttonNamed('Run now'), findsOneWidget);
@@ -148,8 +147,7 @@ void main() {
           id: 'hand',
           name: 'By hand',
           prompt: 'Say hello',
-          timing: onlyByHand,
-          isEnabled: false,
+          timing: RunByHand(),
         ),
       ],
     );
@@ -157,6 +155,24 @@ void main() {
     await tapOn(tester, buttonNamed('Save'));
     expect(routineOf(app, 'hand').isEnabled, isTrue);
     expect(expressionOf(app), '0 9 * * *');
+  });
+
+  testWidgets('one that repeats can end after a number of runs', (
+    tester,
+  ) async {
+    final app = await editor(tester);
+    await repeat(tester, 'Every day');
+    await tapOn(tester, rowNamed('More'));
+    await tapOn(tester, rowNamed('Ends'));
+    await tapOn(tester, buttonNamed('After a number of runs…'));
+    await tapOn(tester, buttonNamed('10'));
+    expect(find.text('After 10 runs'), findsOneWidget);
+    // One that runs once ends anyway.
+    await repeat(tester, 'Once');
+    expect(find.text('Ends'), findsNothing);
+    await repeat(tester, 'Every day');
+    await tapOn(tester, buttonNamed('Add'));
+    expect(bookOf(app).all.value.single.repeatLimit, 10);
   });
 
   testWidgets('one that is over and gets a new time runs again', (

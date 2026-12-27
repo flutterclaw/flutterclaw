@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fc_runtime/src/tools/net/safe_http.dart';
-
 import '../support/tool_fixture.dart';
 import '../support/web_server.dart';
 

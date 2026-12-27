@@ -1,7 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/features/routines/schedule/by_hand.dart';
 
 import '../../support/app_harness.dart';
 import 'helpers.dart';
@@ -199,8 +198,7 @@ void main() {
           id: 'tidy',
           name: 'Tidy up my notes',
           prompt: 'Sort the notes of this week.',
-          timing: onlyByHand,
-          isEnabled: false,
+          timing: RunByHand(),
         ),
       ];
       await show(tester, _list, look, prepare: prepare);

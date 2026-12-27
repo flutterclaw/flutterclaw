@@ -95,8 +95,12 @@ The choices are `once`, `session`, `always` and `deny`.
 
 ## Another agent than the default
 
-Put `/p/<agent id>` in front of the path, for example `$PHONE/p/work/v1/runs`. `GET /v1/models` shows what there
-is.
+Put `/p/<agent id>` in front of the path, for example `$PHONE/p/work/v1/runs`. The first agent is `default`. This
+lists all of them, each with its id as `name`:
+
+```sh
+curl "http://192.168.1.20:9120/api/profiles" -H "Authorization: Bearer $KEY"
+```
 
 ## On the same phone
 

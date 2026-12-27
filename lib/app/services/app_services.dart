@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../local/this_phone.dart';
 import '../state/preferences.dart';
+import 'app_lock.dart';
 import 'lending_desk.dart';
 import 'linux_home.dart';
 import 'log_book.dart';
@@ -21,6 +22,7 @@ final class AppServices {
   const AppServices({
     required this.facts,
     required this.preferences,
+    required this.lock,
     required this.fleet,
     required this.thisPhone,
     required this.phone,
@@ -35,6 +37,7 @@ final class AppServices {
 
   final AppFacts facts;
   final Preferences preferences;
+  final AppLock lock;
   final Fleet fleet;
   final ThisPhone thisPhone;
   final Phone phone;
@@ -51,6 +54,7 @@ final class AppServices {
   List<Override> get overrides => [
     factsProvider.overrideWithValue(facts),
     preferencesProvider.overrideWithValue(preferences),
+    lockProvider.overrideWithValue(lock),
     fleetProvider.overrideWithValue(fleet),
     thisPhoneProvider.overrideWithValue(thisPhone),
     phoneProvider.overrideWithValue(phone),
@@ -92,6 +96,7 @@ Provider<T> _given<T>() =>
 
 final factsProvider = _given<AppFacts>();
 final preferencesProvider = _given<Preferences>();
+final lockProvider = _given<AppLock>();
 
 /// All machines, this phone included.
 final fleetProvider = _given<Fleet>();

@@ -1,14 +1,13 @@
 import 'package:fc_client/fc_client.dart';
 
 import '../../words/words.dart';
-import 'schedule/by_hand.dart';
 
 /// What a row says about the runs of a routine: when the next one is, and how
 /// the last one went when that was not as it should be.
 String? routineFacts(Words words, When when, Routine routine, DateTime now) {
   final first = routine.lastResult == RoutineResult.running
       ? words.routinesRunning
-      : !routine.isEnabled || routine.isDone || isByHand(routine.timing)
+      : !routine.isEnabled || routine.isDone || routine.timing is RunByHand
       ? null
       : _wait(words, routine, now) ??
             _rowTime(words, when, routine.nextRunAt, now);
@@ -16,14 +15,14 @@ String? routineFacts(Words words, When when, Routine routine, DateTime now) {
   final last = switch (routine.lastResult) {
     RoutineResult.failed => words.routinesLastFailed,
     RoutineResult.skipped => words.routinesLastSkipped,
+    RoutineResult.stopped => words.routinesLastStopped,
     RoutineResult.ok || RoutineResult.running || null => null,
   };
-  return switch ((first, last)) {
-    (final a?, final b?) => words.routinesFacts(a, b),
-    (final a?, null) => a,
-    (null, final b?) => b,
-    _ => null,
-  };
+  final unread = routine.unreadCount == 0
+      ? null
+      : words.routinesNewResults(routine.unreadCount);
+  final said = [?first, ?last, ?unread];
+  return said.isEmpty ? null : said.reduce(words.routinesFacts);
 }
 
 String? _wait(Words words, Routine routine, DateTime now) =>

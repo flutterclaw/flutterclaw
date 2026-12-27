@@ -68,6 +68,9 @@ final class TestPhone {
   final Directory root;
   LlmBackendFactory? llm;
 
+  /// Another phone than a computer without a battery.
+  HostServices? host;
+
   /// Settings of a new data directory. Null leaves it alone.
   Map<String, Object?>? config = const {};
   String version = '2.0.0';
@@ -94,13 +97,13 @@ final class TestPhone {
   }
 
   NodePhone make({PhoneStart? start}) {
-    final host = HeadlessHost(
+    final computer = HeadlessHost(
       secretsFile: '${root.path}/unused',
       version: version,
       onNotice: (_) {},
       hasShell: true,
     );
-    addTearDown(host.close);
+    addTearDown(computer.close);
     final secrets = RememberedSecrets(keychain, path: files.secretNames);
     final replacing = Replacing(
       files: files,
@@ -114,7 +117,7 @@ final class TestPhone {
     final starting = Starting(
       files: files,
       version: version,
-      host: host,
+      host: host ?? computer,
       replacing: replacing,
       llm: llm,
     );
@@ -128,7 +131,7 @@ final class TestPhone {
           },
       replacing: replacing,
       version: version,
-      leases: host.leases,
+      leases: computer.leases,
       browse: (page) async => opened.add(page),
     );
   }

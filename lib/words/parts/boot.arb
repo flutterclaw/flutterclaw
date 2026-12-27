@@ -15,6 +15,21 @@
   },
   "bootStuckTitle": "FlutterClaw can’t open",
   "bootStuckText": "Its files can’t be read or written. Check whether the phone has space left, then try again.",
+  "bootLocked": "FlutterClaw is locked. Open the app first.",
+  "@bootLocked": {
+    "description": "Read aloud by the assistant of the phone"
+  },
+  "bootLockUnlock": "Unlock",
+  "bootLockReason": "Shows your chats and agents only to you.",
+  "@bootLockReason": {
+    "description": "Below the question of the phone for Face ID, a fingerprint or the screen lock"
+  },
+  "bootLockRefused": "That was not recognized. Try again.",
+  "bootLockFailed": "Your phone couldn’t ask. Try again.",
+  "bootLockGoneTitle": "This phone has no screen lock",
+  "bootLockGoneText": "FlutterClaw asks for it before it opens, so now it can’t tell whether it is you. Set up a screen lock again and come back, or open the app without one.",
+  "bootLockSetUp": "Set up a screen lock",
+  "bootLockWithout": "Open without a lock",
   "bootPausedTitle": "Your agents are paused",
   "bootPausedText": "The app ended right after it was opened, several times in a row. So the agents of this phone were not started this time. Your chats are safe.",
   "bootPausedStart": "Start them",

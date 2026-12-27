@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_gateway/src/hermes/methods/profiles_meta.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -78,5 +79,19 @@ void main() {
     );
     expect(found['profile'], 'nova');
     expect((await rest.send('DELETE', '/api/profiles/nova')).status, 400);
+  });
+
+  test('an agent made by a client goes by the title it noted', () async {
+    await runtime.agents.create(const AgentDraft(name: 'trips', id: 'trips'));
+    ProfileNotes(runtime, 'trips').merge({
+      'hermes-bots': {'title': 'Travel help'},
+    }, null);
+    final list = (await rest.get('/api/profiles'))['profiles']! as List;
+    final rows = {
+      for (final row in list.cast<JsonMap>())
+        row['name']: (row['display_name'], row['bot_title']),
+    };
+    expect(rows['trips'], ('', 'Travel help'));
+    expect(rows['nova'], ('Nova', ''));
   });
 }

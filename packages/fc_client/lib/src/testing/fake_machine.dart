@@ -11,6 +11,7 @@ import '../api/timeline.dart';
 import '../api/trouble.dart';
 import 'fake_books.dart';
 import 'fake_chat.dart';
+import 'fake_routine_book.dart';
 
 /// A machine in memory. Tests fill it, change it and look at what the screens
 /// asked it to do.

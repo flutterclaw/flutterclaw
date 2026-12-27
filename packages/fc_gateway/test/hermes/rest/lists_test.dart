@@ -71,6 +71,47 @@ void main() {
       expect(runs['runs'], hasLength(1));
     });
 
+    test('may run only when somebody starts them', () async {
+      final job = await make({'schedule': 'manual'});
+      expect(job['schedule'], {'kind': 'manual', 'display': 'manual'});
+      expect(job['next_run_at'], isNull);
+      expect((job['enabled'], job['state']), (true, 'scheduled'));
+
+      // How clients keep such a job on servers that need a time.
+      final kept = await make({'schedule': '59 23 29 2 *', 'paused': true});
+      expect(kept['schedule'], job['schedule']);
+      expect(kept['state'], 'scheduled');
+    });
+
+    test('tell which run goes on, and how the last one ended', () async {
+      final id = (await make())['id']! as String;
+      Future<JsonMap> read() async =>
+          (await json('/api/cron/jobs/$id'))! as JsonMap;
+      expect((await read())['latest_execution'], isNull);
+
+      rest.phone.model.hangs();
+      await rest.ok('POST', '/api/cron/jobs/$id/trigger');
+      final live = (await read()).object('live_execution')!;
+      expect(live['status'], 'running');
+      expect(live['job_id'], id);
+
+      expect(await rest.ok('POST', '/api/cron/jobs/$id/cancel'), {
+        'cancelled': true,
+        'job_id': id,
+      });
+      await rest.phone.until(
+        () => rest.phone.runtime.cron.runs(id).single.endedAt != null,
+      );
+      final after = await read();
+      expect(after['live_execution'], isNull);
+      expect(after.object('latest_execution')!['status'], 'cancelled');
+      expect(after['last_status'], 'cancelled');
+      final runs = await rest.get('/api/cron/jobs/$id/runs');
+      expect(runs.objects('runs').single['execution_outcome'], {
+        'status': 'cancelled',
+      });
+    });
+
     test('refuse what the phone cannot run', () async {
       for (final body in [
         {'prompt': 'x', 'schedule': '2h', 'script': 'a.sh'},

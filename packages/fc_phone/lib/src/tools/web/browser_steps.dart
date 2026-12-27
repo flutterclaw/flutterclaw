@@ -122,7 +122,7 @@ String plainHost(String host) {
       .trim()
       .toLowerCase()
       .replaceFirst(RegExp('^https?://'), '')
-      .replaceFirst(RegExp(r'/.*$'), '');
+      .replaceFirst(RegExp(r'\.?(/.*)?$'), '');
   return name.startsWith('www.') ? name.substring(4) : name;
 }
 

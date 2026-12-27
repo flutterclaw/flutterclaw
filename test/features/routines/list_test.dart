@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
-import 'flaky.dart';
 import 'helpers.dart';
 
 void main() {
@@ -72,7 +72,7 @@ void main() {
       expect(routineOf(app, 'briefing').isEnabled, isTrue);
     });
 
-    testWidgets('delete asks first and says what is lost', (tester) async {
+    testWidgets('delete hides it until the notice has gone', (tester) async {
       final app = await showRoutines(tester);
       Future<void> delete() async {
         await tester.longPress(find.text('Water the plants'));
@@ -80,21 +80,67 @@ void main() {
         await tapOn(tester, buttonNamed('Delete'));
       }
 
+      bool isDeleted() => bookOf(app).calls.contains('delete plants');
       await delete();
-      expect(find.text('Delete “Water the plants”?'), findsOneWidget);
-      expect(
-        find.text('It won’t run again. This can’t be undone.'),
-        findsOneWidget,
-      );
-      await tapOn(tester, buttonNamed('Cancel'));
-      expect(routineOf(app, 'plants').name, 'Water the plants');
-      await delete();
-      await tapOn(tester, buttonNamed('Delete'));
-      expect(
-        bookOf(app).all.value.map((routine) => routine.id),
-        isNot(contains('plants')),
-      );
+      expect(find.text('“Water the plants” was deleted'), findsOneWidget);
       expect(find.text('Water the plants'), findsNothing);
+      await tapOn(tester, buttonNamed('Undo'));
+      expect(find.text('Water the plants'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 11));
+      expect(isDeleted(), isFalse);
+
+      await delete();
+      expect(isDeleted(), isFalse);
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(isDeleted(), isTrue);
+      expect(find.text('Water the plants'), findsNothing);
+    });
+
+    testWidgets('delete does not wait for a notice nobody sees', (
+      tester,
+    ) async {
+      final app = await showRoutines(tester);
+      await tester.longPress(find.text('Water the plants'));
+      await tester.pumpAndSettle();
+      await tapOn(tester, buttonNamed('Delete'));
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+      expect(bookOf(app).calls, contains('delete plants'));
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(
+        bookOf(app).calls.where((call) => call == 'delete plants'),
+        hasLength(1),
+      );
+    });
+
+    testWidgets('new results are counted in the row', (tester) async {
+      await showRoutines(
+        tester,
+        prepare: (app) => bookOf(app).all.value = const [
+          Routine(
+            machineId: 'phone',
+            agentId: 'default',
+            id: 'news',
+            name: 'News',
+            timing: RunByHand(),
+            unreadCount: 2,
+          ),
+        ],
+      );
+      expect(find.textContaining('2 new results'), findsOneWidget);
     });
 
     testWidgets('a machine without routines does not appear', (tester) async {
@@ -178,7 +224,7 @@ void main() {
     ) async {
       final app = TestApp();
       final gate = Completer<void>();
-      final book = await pumpFlaky(
+      final book = await pumpWithBook(
         tester,
         app,
         at: listPlace,
@@ -198,7 +244,7 @@ void main() {
 
     testWidgets('what could not be read can be tried again', (tester) async {
       final app = TestApp();
-      final book = await pumpFlaky(
+      final book = await pumpWithBook(
         tester,
         app,
         at: listPlace,
@@ -219,7 +265,7 @@ void main() {
       tester,
     ) async {
       final app = TestApp()..fillPhone();
-      final book = await pumpFlaky(tester, app, at: listPlace);
+      final book = await pumpWithBook(tester, app, at: listPlace);
       book.nextTrouble = const Trouble(TroubleKind.timeout);
       await tapOn(tester, switchOf('Morning briefing'));
       expect(
@@ -264,7 +310,7 @@ void main() {
   group('under strain', () {
     testWidgets('a second tap does not run it twice', (tester) async {
       final app = TestApp()..fillPhone();
-      final book = await pumpFlaky(
+      final book = await pumpWithBook(
         tester,
         app,
         at: pagePlace('phone', 'briefing'),
@@ -283,7 +329,7 @@ void main() {
 
     testWidgets('a second tap does not add it twice', (tester) async {
       final app = TestApp();
-      final book = await pumpFlaky(tester, app, at: editorPlace());
+      final book = await pumpWithBook(tester, app, at: editorPlace());
       await typeInto(tester, 'What should it do?', 'Say hello');
       final gate = Completer<void>();
       book.gate = gate;

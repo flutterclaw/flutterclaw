@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
@@ -21,7 +23,6 @@ import 'result/last_runs.dart';
 import 'result/result_section.dart';
 import 'routine_header.dart';
 import 'routine_history.dart';
-import 'schedule/by_hand.dart';
 import 'schedule_words.dart';
 import 'support.dart';
 import 'upcoming_section.dart';
@@ -46,10 +47,29 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
   final _loads = RoutineLoads();
   final _runs = LastRuns();
 
+  /// What the page still shows while it closes.
+  Routine? _deleted;
+
+  /// The run whose results count as seen.
+  DateTime? _read;
+
   @override
   void dispose() {
     _loads.dispose();
     super.dispose();
+  }
+
+  /// Who looks at this page sees what the runs brought. The runs are read first,
+  /// so that the history still says which ones are new.
+  Future<void> _markRead(Machine machine, Routine routine) async {
+    if (routine.unreadCount == 0 || _read == routine.lastRunAt) return;
+    _read = routine.lastRunAt;
+    try {
+      await _runs.of(machine, routine);
+      if (mounted) await machine.routines!.markRead(routine);
+    } on Trouble {
+      // It stays new. The page says already when the machine is away.
+    }
   }
 
   @override
@@ -64,10 +84,12 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
     if (machine == null) return _gone(context);
     machine.info.watch(context);
     if (!runsRoutines(machine)) return _gone(context);
-    final routine = machine.routines!.all
-        .watch(context)
-        .where((routine) => routine.id == widget.routineId)
-        .firstOrNull;
+    final routine =
+        machine.routines!.all
+            .watch(context)
+            .where((routine) => routine.id == widget.routineId)
+            .firstOrNull ??
+        _deleted;
     if (routine == null) {
       _loads.ensure(machine);
       return ListenableBuilder(
@@ -81,6 +103,7 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
             : _gone(context),
       );
     }
+    unawaited(_markRead(machine, routine));
     final entry = RoutineEntry(machine, routine);
     final canChange = changesRoutines(machine);
     final agent = agentOf(context, machine, routine.agentId);
@@ -96,7 +119,7 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
     );
     final hasFailed =
         routine.lastResult == RoutineResult.failed &&
-        (routine.isEnabled || isByHand(routine.timing)) &&
+        routine.isEnabled &&
         !routine.isDone;
     return FcPage(
       title: routine.name,
@@ -170,11 +193,10 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
                   label: words.routinesDeleteButton,
                   icon: FcIcon.delete,
                   destructive: true,
-                  busy: isDeleting(entry),
-                  onPressed: () async {
-                    if (await deleteRoutine(entry) && context.mounted) {
-                      context.leave();
-                    }
+                  onPressed: () {
+                    _deleted = routine;
+                    deleteRoutine(entry);
+                    context.leave();
                   },
                 ),
               ],
@@ -288,6 +310,25 @@ class _Details extends ConsumerWidget {
             icon: FcIcon.model,
             title: words.routinesModel,
             value: name ?? model,
+          ),
+        if (routine.repeatLimit case final limit?)
+          FcRow(
+            icon: FcIcon.done,
+            title: words.routinesEnds,
+            subtitle: routine.runCount > 0
+                ? words.routinesEndsSoFar(routine.runCount)
+                : null,
+            value: words.routinesEndsAfter(limit),
+          ),
+        if (routine.lastChange case final change?)
+          FcRow(
+            icon: FcIcon.edit,
+            title: words.routinesChanged,
+            subtitle: switch (change.at) {
+              final at? => When.of(context).full(at),
+              null => null,
+            },
+            value: change.by,
           ),
         if (machine.kind == MachineKind.phone)
           FcRow(

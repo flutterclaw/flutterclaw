@@ -117,6 +117,9 @@ final class FakeInteractions implements InteractionService {
   };
 
   @override
+  bool mayAdminister(Principal by) => by.canAdminister;
+
+  @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

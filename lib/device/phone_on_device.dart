@@ -93,12 +93,13 @@ final class PhoneOnDevice implements Phone {
   /// the permissions in the background; [changes] tells when they are known.
   ///
   /// [directory] keeps what outlives the app. [navigator] shows the web pages
-  /// that agents hand to the user. [speech], [sound], [files], [sheet] and
+  /// that agents hand to the user, and none while the app [isLocked]. [speech], [sound], [files], [sheet] and
   /// [pickers] are those of the app, because the system has only one of each.
   /// The rest are its words and settings.
   static Future<PhoneOnDevice> create({
     required Directory directory,
     required NavigatorState? Function() navigator,
+    required bool Function() isLocked,
     required PhoneSpeech speech,
     required SoundDesk sound,
     required TemporaryFiles files,
@@ -137,7 +138,7 @@ final class PhoneOnDevice implements Phone {
       onChange: changed,
       onReturn: () => unawaited(permissions.refresh()),
     );
-    bool isOnScreen() => presence.isOnScreen;
+    bool isOnScreen() => presence.isOnScreen && !isLocked();
 
     final specs = healthSpecs(isAndroid: isAndroid, osVersion: info.osVersion);
     final healthStore = SystemHealthStore(isAndroid: isAndroid);

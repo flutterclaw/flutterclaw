@@ -1,5 +1,4 @@
 import 'package:fc_design/fc_design.dart' show OrbState;
-import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/agents/parts/agent_file.dart';
 import 'package:flutterclaw/features/agents/parts/agent_now.dart';
@@ -8,7 +7,6 @@ import 'package:flutterclaw/features/agents/parts/document_draft.dart';
 import 'package:flutterclaw/features/agents/parts/file_deeds.dart';
 import 'package:flutterclaw/features/agents/parts/memory_editor.dart';
 import 'package:flutterclaw/features/agents/parts/opening.dart';
-import 'package:flutterclaw/features/agents/parts/toolsets_of_agent.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
@@ -246,78 +244,6 @@ void main() {
       expect(freeName('a.md', {'a.md', 'a 2.md'}), 'a 3.md');
       expect(freeName('../../.ssh', {}), 'ssh');
       expect(freeName('..', {}), 'file');
-    });
-  });
-
-  group('sets of tools', () {
-    ToolView tool(String name, String set, {String? lacks}) => ToolView(
-      descriptor: ToolDescriptor(
-        name: name,
-        description: '',
-        parameters: const {},
-        toolset: set,
-        risk: ToolRisk.read,
-      ),
-      isEnabled: true,
-      isAvailable: lacks == null,
-      unavailableReason: lacks,
-    );
-    List<ToolsetView> of(
-      List<String> sets,
-      List<ToolView> tools, {
-      Set<PhoneAbility> denied = const {},
-      bool hasLinux = true,
-    }) => toolsetsOf(
-      AgentTools(sets: [for (final id in sets) Toolset(id, '')], tools: tools),
-      disabled: const {'web'},
-      isDenied: denied.contains,
-      hasLinux: hasLinux,
-    );
-
-    test('what is off, and what nobody has to see', () {
-      final sets = of(
-        ['web', 'files', 'discovery'],
-        [tool('a', 'web'), tool('b', 'files')],
-      );
-      expect(
-        [for (final set in sets) (set.id, set.isOn)],
-        [('web', false), ('files', true)],
-      );
-    });
-
-    test('Linux is missing, or cannot be had at all', () {
-      final tools = [tool('terminal', 'terminal', lacks: 'No')];
-      final set = of(['terminal'], tools).single;
-      expect(set.isUsable, isFalse);
-      expect(set.lacks.single, isA<LacksLinux>());
-      expect(of(['terminal'], tools, hasLinux: false), isEmpty);
-    });
-
-    test('a permission is missing for a part of the set', () {
-      final set = of(
-        ['personal'],
-        [
-          tool('calendar', 'personal', lacks: 'Not allowed'),
-          tool('contacts', 'personal'),
-        ],
-        denied: {PhoneAbility.calendar},
-      ).single;
-      expect(set.isUsable, isTrue);
-      expect(
-        (set.lacks.single as LacksPermission).ability,
-        PhoneAbility.calendar,
-      );
-    });
-
-    test('a service that does not answer has no tools', () {
-      final set = of(['mcp-notion'], const []).single;
-      expect(set.group, ToolsetGroup.services);
-      expect((set.lacks.single as LacksService).name, 'notion');
-    });
-
-    test('the rest has no explanation for people', () {
-      final set = of(['media'], [tool('image', 'media', lacks: 'No model')]);
-      expect(set.single.lacks.single, isA<LacksOther>());
     });
   });
 

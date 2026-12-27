@@ -87,7 +87,7 @@ Future<JsonMap> providerRow(
       for (final info in models)
         info.ref.model: {'fast': false, 'reasoning': info.efforts.isNotEmpty},
     },
-    if (provider.isCustom) 'api_url': _withoutUserInfo(provider.baseUrl),
+    if (provider.isCustom) 'api_url': providerAddress(provider),
     'warning': ?warning,
   };
 }
@@ -114,5 +114,6 @@ String _authType(Set<ProviderAuth> auth) => switch (auth) {
   _ => 'none',
 };
 
-String _withoutUserInfo(Uri url) =>
-    url.replace(userInfo: '').removeFragment().toString();
+/// Where the owner's own provider is, without anything secret.
+String providerAddress(ProviderView provider) =>
+    provider.baseUrl.replace(userInfo: '').removeFragment().toString();

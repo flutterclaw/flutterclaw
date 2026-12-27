@@ -84,7 +84,9 @@ final class HermesCall {
 
   /// Refuses unless the caller may change agents, providers and settings.
   void requireAdmin() {
-    if (!principal.canAdminister) throw permissionDenied();
+    if (!runtime.interactions.mayAdminister(principal)) {
+      throw permissionDenied();
+    }
   }
 
   /// The session a request names, as this client may see it. Follows
@@ -190,7 +192,8 @@ final class MethodTable {
         // One of the wrong type is left in, to be refused with the others.
         if (key != 'profile' || (value != null && value is! String)) key: value,
     });
-    if (method.needsAdmin && !client.caller.principal.canAdminister) {
+    if (method.needsAdmin &&
+        !_context.runtime.interactions.mayAdminister(client.caller.principal)) {
       throw permissionDenied();
     }
     try {

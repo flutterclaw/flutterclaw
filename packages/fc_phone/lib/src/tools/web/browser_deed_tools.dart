@@ -70,7 +70,7 @@ final class BrowserActTool extends BrowserTool {
           '${index + 1}. ${step.inWords(say)}',
       ],
       canBeUndone: false,
-      always: isCommit || site.isEmpty
+      always: isCommit || site.isEmpty || _isMessenger(site)
           ? null
           : (
               scope: 'act $site',
@@ -78,6 +78,16 @@ final class BrowserActTool extends BrowserTool {
             ),
     );
   }
+
+  /// The web pages of the messengers through which the owner talks to agents.
+  /// An agent that may use them without being asked could send itself orders in
+  /// the name of the owner, and press "Allow" below its own questions.
+  static bool _isMessenger(String site) => const {
+    'telegram.org',
+    'discord.com',
+    'slack.com',
+    'signal.org',
+  }.any((name) => site == name || site.endsWith('.$name'));
 
   static List<BrowserStep> _stepsOf(Arguments args) =>
       readSteps(args.list('steps', max: 30) ?? const [], refOf: _refOf);

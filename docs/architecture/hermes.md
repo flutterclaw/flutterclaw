@@ -59,6 +59,23 @@ otherwise.
 - **The official Hermes mobile app is closed source.** We never tested against it
   and do not claim that it works.
 
+## Routines
+
+- **Only by hand.** Hermes has no job without a time. The phone sends such a routine as
+  `schedule: {kind: "manual"}` with `manual` in `schedule_display`, no `next_run_at` and
+  the state `scheduled`. The clients show the words of a kind they do not know. The app
+  stores such a routine on a real Hermes as a paused job for `59 23 29 2 *`, and our
+  gateway reads that as `manual`.
+- **Runs.** `live_execution` and `latest_execution` are rows of the log of runs as in Hermes.
+  A run that did not start is `missed` and one that was stopped is `cancelled`; neither
+  is a failure.
+- **Ours.** `waiting_reason`, `waiting_kind`, `unread_count`, `changed_by` and `changed_at` of
+  a job, and `unread` of a run without a chat. `inbox.read` takes the id of such a run
+  too. Of a Hermes server the app takes what is unread, and what a run brought, from
+  `inbox.list`: the preview of a session is only what the agent was told.
+- **Deleting** cannot be taken back in either protocol. The app hides a routine first and
+  deletes it when the notice with "Undo" is gone.
+
 ## Conformance
 
 `packages/fc_gateway/test/hermes` replays recorded sessions of a real Hermes

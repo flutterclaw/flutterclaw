@@ -8,7 +8,12 @@ String cronStatusOf(String status) => switch (status) {
   _ => 'error',
 };
 
+/// A minute that comes on a 29th of February only. OpenClaw has no job without a
+/// time: one that runs only when somebody starts it is a disabled one for then.
+const String byHandExpression = '59 23 29 2 *';
+
 JsonMap _schedule(CronJob job) => switch (job.schedule) {
+  RunByHand() => {'kind': 'cron', 'expr': byHandExpression},
   RunOnce(:final at) => {'kind': 'at', 'at': at.toUtc().toIso8601String()},
   RunEvery(:final interval) => {
     'kind': 'every',
@@ -22,6 +27,10 @@ JsonMap _schedule(CronJob job) => switch (job.schedule) {
   }),
 };
 
+/// Whether [job] starts by itself.
+bool isCronJobEnabled(CronJob job) =>
+    job.state == CronJobState.active && job.schedule is! RunByHand;
+
 /// A routine as a `CronJob` of the reference.
 JsonMap cronJobView(CronJob job) {
   final next = job.nextRunAt?.millisecondsSinceEpoch;
@@ -30,7 +39,7 @@ JsonMap cronJobView(CronJob job) {
     'id': job.id,
     'agentId': job.agentId,
     'name': job.name,
-    'enabled': job.state == CronJobState.active,
+    'enabled': isCronJobEnabled(job),
     'createdAtMs': job.createdAt.millisecondsSinceEpoch,
     'updatedAtMs': (job.lastRunAt ?? job.createdAt).millisecondsSinceEpoch,
     'configRevision': '${job.revision}',

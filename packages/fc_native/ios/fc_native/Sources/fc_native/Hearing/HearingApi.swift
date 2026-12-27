@@ -1,0 +1,15 @@
+import Flutter
+
+/// The contract for recordings. See `Hearing`.
+@MainActor
+final class HearingApi: @preconcurrency HearingHostApi {
+  private let hearing: Hearing
+
+  init(_ hearing: Hearing) {
+    self.hearing = hearing
+  }
+
+  func transcribe(path: String, language: String?) async -> String? {
+    await hearing.transcribe(path, language: language)
+  }
+}

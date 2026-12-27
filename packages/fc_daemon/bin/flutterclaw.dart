@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:fc_core/fc_core.dart' show errorOutline;
 import 'package:fc_daemon/src/headless/console.dart';
 import 'package:fc_daemon/src/headless/headless_host.dart';
 import 'package:fc_daemon/src/local_node.dart';
@@ -48,7 +49,10 @@ Future<void> main(List<String> arguments) async {
       stderr.writeln(
         '${record.time.toIso8601String()} ${record.level.name} '
         '${record.loggerName}: ${record.message}'
-        '${record.error == null ? '' : ': ${record.error}'}'
+        '${switch (record.error) {
+          null => '',
+          final error => ': ${errorOutline(error)}',
+        }}'
         '${record.stackTrace == null ? '' : '\n${record.stackTrace}'}',
       );
     });

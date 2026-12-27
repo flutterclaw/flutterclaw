@@ -6,6 +6,10 @@ import 'package:fc_hermes/fc_hermes.dart';
 
 import '../../api/chat.dart';
 import '../../api/routines.dart';
+import '../../routines/by_hand.dart';
+
+/// Results nobody has read, by the id of their job.
+typedef UnreadResults = Map<String, int>;
 
 /// Where a result goes that stays on the machine, in a chat of its own.
 const String localDelivery = 'local';
@@ -14,23 +18,27 @@ Routine routineOf(
   HermesCronJob job, {
   required String machineId,
   required String agentId,
+  UnreadResults unread = const {},
 }) {
   final raw = job.raw;
+  final timing = timingOf(job);
+  final isByHand = timing is RunByHand;
   final isPaused = job.state == 'paused';
+  final repeat = raw.object('repeat');
   return Routine(
     machineId: machineId,
     agentId: job.profile ?? agentId,
     id: job.id,
     name: job.name,
-    timing: timingOf(job),
+    timing: timing,
     prompt: job.prompt ?? '',
     model: job.model,
     deliverTo: job.deliver == localDelivery ? null : job.deliver,
-    isEnabled: job.isEnabled && !isPaused,
+    isEnabled: isByHand || job.isEnabled && !isPaused,
     isDone: job.state == 'completed',
-    nextRunAt: isPaused ? null : job.nextRunAt,
+    nextRunAt: isPaused || isByHand ? null : job.nextRunAt,
     lastRunAt: job.lastRunAt,
-    lastResult: job.state == 'running'
+    lastResult: _isRunning(job)
         ? RoutineResult.running
         : _resultOf(job.lastStatus),
     lastError: job.lastStatus == 'delivery_failed'
@@ -43,7 +51,36 @@ Routine routineOf(
         raw.text('script') == null &&
         raw.text('monitor_script') == null &&
         raw.text('monitor_url') == null,
+    // The server limits a job for one instant to one run by itself.
+    repeatLimit: timing is RunOnce ? null : repeat?.integer('times'),
+    runCount: repeat?.integer('completed') ?? 0,
+    unreadCount: raw.integer('unread_count') ?? unread[job.id] ?? 0,
+    lastChange: switch (raw.text('changed_by')) {
+      null => null,
+      final by => RoutineChange(
+        by: by,
+        at: DateTime.tryParse(raw.text('changed_at') ?? '')?.toUtc(),
+      ),
+    },
   );
+}
+
+/// Whether the server would start [job] by itself although it stands for one that
+/// only runs by hand. Starting such a job turns it on.
+bool mustPause(HermesCronJob job) =>
+    job.raw.object('schedule')?.str('kind') != 'manual' &&
+    timingOf(job) is RunByHand &&
+    job.isEnabled &&
+    job.state != 'paused';
+
+/// Hermes keeps this apart from the state of the job, in the newest entry of its
+/// log that has not ended.
+bool _isRunning(HermesCronJob job) {
+  bool isOpen(JsonMap? execution) =>
+      const {'claimed', 'running'}.contains(execution?.text('status'));
+  return job.state == 'running' ||
+      isOpen(job.raw.object('live_execution')) ||
+      isOpen(job.raw.object('latest_execution'));
 }
 
 /// Only the gateway of this app says so: [reason] in the language of its phone,
@@ -75,12 +112,19 @@ RoutineTiming timingOf(HermesCronJob job) {
       }
     case 'cron':
       if (schedule!.text('expr') case final expression?) {
-        return RunByCron(expression, timeZone: job.raw.text('timezone'));
+        return _byCron(expression, job.raw.text('timezone'));
       }
+    case 'manual':
+      return const RunByHand();
   }
   // The socket lists a job with its schedule in words only.
   return _timingOfText(job.schedule ?? '', job.raw.text('timezone'));
 }
+
+RoutineTiming _byCron(String expression, String? timeZone) =>
+    expression == byHandExpression
+    ? const RunByHand()
+    : RunByCron(expression, timeZone: timeZone);
 
 final RegExp _interval = RegExp(r'^every (\d+)\s*(m|h|d)$');
 
@@ -99,9 +143,8 @@ RoutineTiming _timingOfText(String text, String? timeZone) {
       _ => Duration(minutes: count),
     });
   }
-  if (_cron.hasMatch(text)) {
-    return RunByCron(text, timeZone: timeZone);
-  }
+  if (text == 'manual') return const RunByHand();
+  if (_cron.hasMatch(text)) return _byCron(text, timeZone);
   final at = DateTime.tryParse(text);
   return at == null ? RunOtherwise(text) : RunOnce(at.toUtc());
 }
@@ -113,6 +156,7 @@ String scheduleTextOf(RoutineTiming timing) => switch (timing) {
   RunEvery(:final interval) =>
     'every ${interval.inMinutes < 1 ? 1 : interval.inMinutes}m',
   RunByCron(:final expression) => expression,
+  RunByHand() => byHandExpression,
   RunOtherwise(:final text) => text,
 };
 
@@ -127,7 +171,14 @@ JsonMap newJobFields(RoutineDraft draft) => {
   'timezone': ?timeZoneOf(draft.timing),
   'model': ?draft.model,
   'deliver': draft.deliverTo ?? localDelivery,
-  if (!draft.isEnabled) 'paused': true,
+  'repeat': ?repeatOf(draft),
+  if (!draft.isEnabled || draft.timing is RunByHand) 'paused': true,
+};
+
+/// The limit that [draft] asks for, where one makes sense.
+int? repeatOf(RoutineDraft draft) => switch (draft.timing) {
+  RunEvery() || RunByCron() => draft.repeatLimit,
+  RunOnce() || RunByHand() || RunOtherwise() => null,
 };
 
 /// The fields of [draft] that differ from [routine]. Everything else of the job
@@ -148,29 +199,36 @@ JsonMap changedFields(Routine routine, RoutineDraft draft) {
     if (draft.model != routine.model) 'provider': null,
     if (draft.deliverTo != routine.deliverTo)
       'deliver': draft.deliverTo ?? localDelivery,
+    // Left out, the limit would stay.
+    if (repeatOf(draft) != routine.repeatLimit)
+      'repeat': repeatOf(draft) ?? 'forever',
   };
 }
 
-/// One past run. [row] is the session it ran in, or, for a job without an
-/// agent, the record of the output.
+/// One past run. [row] is the session it ran in, or, for a run that left none,
+/// the record of its output.
+///
+/// The preview of a session is what the agent was told. What came of it says
+/// [delivered], the entry of the inbox.
 RoutineRun runOf(
   HermesSessionRow row, {
   required String machineId,
   required String agentId,
+  HermesInboxItem? delivered,
 }) {
   final raw = row.raw;
   final endedAt = raw.number('ended_at');
   final started = row.startedAt;
+  final hasSession = !row.id.startsWith('cron_output:');
+  // Without a session there is only a title: "FAILED · no such file".
+  final [label, ...reason] = (row.title ?? '').split(' · ');
   // A run with a session tells how it went apart from it, because the session
   // of a failed run ends like any other.
   final status =
       raw.object('execution_outcome')?.text('status') ??
       raw.text('status') ??
       raw.text('outcome') ??
-      // A run without a session has only a title: "FAILED · no such file".
-      (row.id.startsWith('cron_output:')
-          ? row.title?.split(' · ').first.toLowerCase()
-          : null);
+      (hasSession ? null : label.toLowerCase());
   final isRunning = endedAt == null && raw.flag('is_active');
   final result = isRunning
       ? RoutineResult.running
@@ -181,20 +239,27 @@ RoutineRun runOf(
   final duration = endedAt == null || started == null
       ? null
       : dateTimeFromEpochSeconds(endedAt).difference(started);
+  final preview = hasSession ? delivered?.preview : row.preview;
+  final isOk = result == RoutineResult.ok;
   return RoutineRun(
     id: row.id,
     result: result,
     startedAt: started,
     duration: duration == null || duration.isNegative ? null : duration,
-    summary: row.preview ?? row.title,
-    error: raw.text('error'),
-    chat: row.id.startsWith('cron_output:')
-        ? null
-        : ChatRef(
+    summary: hasSession || isOk ? preview : null,
+    error:
+        raw.text('error') ??
+        (hasSession || isOk
+            ? null
+            : preview ?? (reason.isEmpty ? null : reason.join(' · '))),
+    chat: hasSession
+        ? ChatRef(
             machineId: machineId,
             agentId: row.profile ?? agentId,
             chatId: row.id,
-          ),
+          )
+        : null,
+    isUnread: delivered?.isUnread ?? raw.flag('unread'),
   );
 }
 
@@ -203,7 +268,9 @@ RoutineResult? _resultOf(String? status) => switch (status) {
   'error' || 'failed' || 'failure' || 'timeout' => RoutineResult.failed,
   // It worked, but nobody got the result.
   'delivery_failed' => RoutineResult.failed,
-  'skipped' || 'cancelled' || 'missed' => RoutineResult.skipped,
+  'skipped' || 'missed' => RoutineResult.skipped,
+  // Nobody knows how an unknown one went, only that it did not end.
+  'cancelled' || 'unknown' => RoutineResult.stopped,
   'running' => RoutineResult.running,
   _ => null,
 };

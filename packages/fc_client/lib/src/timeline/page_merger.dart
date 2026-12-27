@@ -91,13 +91,17 @@ final class PageMerger {
     shown.forEach(_matching.pin);
     if (isUncertain) _matching.linkLast(_tracker.live?.stretch, rows);
     _words.link(shown, rows, waiting: _waiting.accepted);
+    final all = [
+      if (place != null) ...shown.first.rows.take(place.$2),
+      ...rows,
+    ];
     _matching.linkWatched(
       shown,
-      rows,
+      all,
       before: from == 0 ? null : _stretches[from - 1],
     );
     final next = _reader.read(
-      [if (place != null) ...shown.first.rows.take(place.$2), ...rows],
+      all,
       isStart: place == null ? isStart : !shown.first.isCutOff,
       before: _stretches.oldestFirst.take(from).toList(),
     );
@@ -110,9 +114,10 @@ final class PageMerger {
     final shown = [?_stretches.first];
     shown.forEach(_matching.pin);
     _words.link(shown, rows, waiting: _waiting.accepted);
-    _matching.linkWatched(shown, rows);
+    final all = [...rows, ...?shown.firstOrNull?.rows];
+    _matching.linkWatched(shown, all);
     final next = _reader.read(
-      [...rows, ...?shown.firstOrNull?.rows],
+      all,
       isStart: isStart,
       behind: _stretches.oldestFirst.skip(1).toList(),
     );

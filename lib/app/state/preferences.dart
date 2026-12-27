@@ -7,6 +7,10 @@ import 'package:fc_client/fc_client.dart' show Live, LiveValue;
 import 'package:fc_design/fc_design.dart' show FcAppearance;
 import 'package:logging/logging.dart';
 
+import 'lock_after.dart';
+
+export 'lock_after.dart';
+
 final Logger _log = Logger('app.preferences');
 
 /// The settings of the app itself, which no other machine has to know about. Kept
@@ -70,6 +74,15 @@ final class Preferences {
 
   /// Hides what is on the screen in the list of recent apps.
   late final Preference<bool> privateScreen = _flag('private_screen', false);
+
+  /// Asks who holds the phone before anything is shown. Change it only with
+  /// `AppLock.turn`.
+  late final Preference<bool> isLocked = _flag('app_lock', false);
+  late final Preference<LockAfter> lockAfter = _choice(
+    'app_lock_after',
+    LockAfter.values,
+    LockAfter.atOnce,
+  );
 
   /// The machine whose chats and agents are shown. Null for all of them.
   late final Preference<String?> machine = _text('machine');

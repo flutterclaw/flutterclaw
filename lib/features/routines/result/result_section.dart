@@ -76,7 +76,9 @@ class ResultSection extends StatelessWidget {
                     at: run.startedAt,
                     text: answer,
                     instead: run.result == RoutineResult.skipped
-                        ? words.routinesMissedMore
+                        ? run.error ?? words.routinesMissedMore
+                        : run.result == RoutineResult.stopped
+                        ? words.routinesStoppedMore
                         : report.isSilent || run.summary?.trim() == ''
                         ? words.routinesResultSilent
                         : words.routinesResultNone,

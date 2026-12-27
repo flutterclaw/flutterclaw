@@ -11,6 +11,20 @@ String redactSecrets(String text) {
   return out;
 }
 
+/// What may be written down about [error]: no credentials, and nothing that the
+/// user or an agent has said.
+///
+/// Text that could not be read and rows that could not be written are repeated
+/// by the errors about them, so only what they say about the reason is kept.
+String errorOutline(Object error) {
+  final text = '$error'.split('\n  Causing statement').first;
+  return redactSecrets(switch (error) {
+    FormatException(:final message) => 'FormatException: $message',
+    _ when text.startsWith('FormatException') => text.split('\n').first,
+    _ => text,
+  });
+}
+
 String _keepPrefix(Match m) => '${m[1]}[redacted]';
 
 final List<(RegExp, String Function(Match))> _rules = [

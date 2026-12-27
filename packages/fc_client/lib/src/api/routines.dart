@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import 'chat.dart';
 import 'live.dart';
+import 'trouble.dart';
 
 /// When a routine runs.
 @immutable
@@ -29,6 +30,11 @@ final class RunByCron extends RoutineTiming {
   final String? timeZone;
 }
 
+/// Never by itself, only when somebody starts it.
+final class RunByHand extends RoutineTiming {
+  const RunByHand();
+}
+
 /// Something this app does not know how to edit. [text] is what the machine
 /// says about it.
 final class RunOtherwise extends RoutineTiming {
@@ -37,7 +43,35 @@ final class RunOtherwise extends RoutineTiming {
   final String text;
 }
 
-enum RoutineResult { ok, failed, skipped, running }
+enum RoutineResult {
+  ok,
+  failed,
+
+  /// It was due and did not start.
+  skipped,
+
+  /// It began and did not come to its end, because somebody stopped it or the
+  /// machine went away.
+  stopped,
+  running,
+}
+
+/// The last change of a routine.
+@immutable
+final class RoutineChange {
+  const RoutineChange({required this.by, this.at});
+
+  /// Who made it, in the words of the machine: a device, a person or an agent.
+  final String by;
+  final DateTime? at;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoutineChange && other.by == by && other.at == at;
+
+  @override
+  int get hashCode => Object.hash(by, at);
+}
 
 enum RoutineWaitKind {
   emptyBattery,
@@ -95,6 +129,10 @@ final class Routine {
     this.waitingFor,
     this.canEdit = true,
     this.revision,
+    this.repeatLimit,
+    this.runCount = 0,
+    this.unreadCount = 0,
+    this.lastChange,
   });
 
   final String machineId;
@@ -109,6 +147,8 @@ final class Routine {
 
   /// Where the result goes, as the machine names it. Null for a chat of its own.
   final String? deliverTo;
+
+  /// Whether it runs by itself at its time. Always true for [RunByHand].
   final bool isEnabled;
 
   /// It ran for the last time.
@@ -116,6 +156,8 @@ final class Routine {
   final DateTime? nextRunAt;
   final DateTime? lastRunAt;
   final RoutineResult? lastResult;
+
+  /// Why the last run failed, as a sentence for people.
   final String? lastError;
 
   /// What holds it back although it is due. Null when nothing does, or when the
@@ -127,6 +169,19 @@ final class Routine {
 
   /// Null when the machine does not count.
   final int? revision;
+
+  /// After how many runs it is over. Null when it goes on, when it runs once
+  /// anyway, and when the machine knows no such limit.
+  final int? repeatLimit;
+
+  /// How many of these runs are over.
+  final int runCount;
+
+  /// Results nobody has read. 0 also when the machine does not say.
+  final int unreadCount;
+
+  /// Null when the machine does not say.
+  final RoutineChange? lastChange;
 }
 
 @immutable
@@ -139,17 +194,25 @@ final class RoutineRun {
     this.summary,
     this.error,
     this.chat,
+    this.isUnread = false,
   });
 
   final String id;
   final RoutineResult result;
   final DateTime? startedAt;
   final Duration? duration;
+
+  /// The result, or its beginning, in the words of the agent.
   final String? summary;
+
+  /// Why it failed or did not run, as a sentence for people.
   final String? error;
 
   /// Where the whole run can be read.
   final ChatRef? chat;
+
+  /// Nobody has seen it, as far as the machine says.
+  final bool isUnread;
 }
 
 /// What the user can say about a routine.
@@ -163,6 +226,7 @@ final class RoutineDraft {
     this.model,
     this.deliverTo,
     this.isEnabled = true,
+    this.repeatLimit,
   });
 
   final String agentId;
@@ -172,6 +236,21 @@ final class RoutineDraft {
   final String? model;
   final String? deliverTo;
   final bool isEnabled;
+
+  /// After how many runs it is over; null when it goes on. Ignored where
+  /// [RoutineBook.canLimitRuns] is false.
+  final int? repeatLimit;
+}
+
+/// A routine that is no longer shown but still exists, so that the user can have
+/// it back. No protocol can restore a deleted one with all it has.
+abstract interface class RoutineRemoval {
+  /// Shows it again. Does nothing after [finish].
+  void undo();
+
+  /// Deletes it. When that fails it is shown again and a [Trouble] is thrown.
+  /// Does nothing after [undo] and the second time.
+  Future<void> finish();
 }
 
 /// The routines of one machine.
@@ -189,10 +268,27 @@ abstract interface class RoutineBook {
 
   Future<void> setEnabled(Routine routine, {required bool enabled});
 
+  /// Deletes it at once, with its results.
   Future<void> delete(Routine routine);
+
+  /// Hides it at once and deletes it with [RoutineRemoval.finish]. Should the app
+  /// end before that, the routine is still there.
+  RoutineRemoval remove(Routine routine);
 
   /// Runs it now, besides its schedule.
   Future<void> run(Routine routine);
+
+  /// Whether [stop] works on this machine.
+  bool get canStop;
+
+  /// Ends the run in progress. False when it was over already.
+  Future<bool> stop(Routine routine);
+
+  /// Whether the machine knows [Routine.repeatLimit].
+  bool get canLimitRuns;
+
+  /// Says that the user has seen all results of [routine].
+  Future<void> markRead(Routine routine);
 
   /// Newest first.
   Future<List<RoutineRun>> runs(Routine routine, {int limit = 20});

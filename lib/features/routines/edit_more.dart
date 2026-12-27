@@ -14,6 +14,7 @@ import 'agent_orb.dart';
 import 'delivery.dart';
 import 'form.dart';
 import 'support.dart';
+import 'when/value_sheet.dart';
 
 /// Everything about a routine that has a sensible choice already: folded, with
 /// what was chosen in one line.
@@ -97,6 +98,7 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
             ),
           ),
           _delivery(context),
+          if (_form.canEnd && machine.routines!.canLimitRuns) _end(context),
           FcFieldRow(
             label: words.routinesName,
             controller: widget.name,
@@ -122,6 +124,70 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
       widget.onChanged(_form.of(agent.machineId, agent.id));
     }
   }
+
+  /// After how many runs it is over.
+  Widget _end(BuildContext context) {
+    final words = context.words;
+    final limit = _form.repeatLimit;
+    final done = _form.original?.runCount ?? 0;
+    void end(int? after) =>
+        widget.onChanged(_form.copyWith(repeatLimit: () => after));
+    return FcMenu(
+      actions: [
+        FcAction(
+          label: words.routinesEndsNever,
+          selected: limit == null,
+          onSelected: () => end(null),
+        ),
+        if (limit != null)
+          FcAction(
+            label: words.routinesEndsAfter(limit),
+            selected: true,
+            onSelected: () {},
+          ),
+        FcAction(
+          label: words.routinesEndsNumber,
+          section: 1,
+          onSelected: () async {
+            final chosen = await chooseValue(
+              context,
+              title: words.routinesEndsTitle,
+              // What is over already would end it at once.
+              values: {
+                for (final count in _ends)
+                  if (count > done) count,
+                ?limit,
+              }.toList()..sort(),
+              label: words.number,
+              chosen: limit ?? 0,
+            );
+            if (chosen != null && mounted) end(chosen);
+          },
+        ),
+      ],
+      builder: (context, open) => FcRow(
+        icon: FcIcon.done,
+        title: words.routinesEnds,
+        subtitle: limit != null && done > 0
+            ? words.routinesEndsSoFar(done)
+            : null,
+        value: limit == null
+            ? words.routinesEndsNever
+            : words.routinesEndsAfter(limit),
+        trailing: FcIconView(
+          FcIcon.unfold,
+          color: context.colors.textSecondary,
+        ),
+        disclosure: false,
+        onTap: open,
+      ),
+    );
+  }
+
+  static const List<int> _ends = [
+    ...[1, 2, 3, 4, 5, 6, 7, 10, 12, 14, 20, 21, 28, 30, 50, 100, 200],
+    ...[365, 500, 1000],
+  ];
 
   Widget _delivery(BuildContext context) {
     final words = context.words;

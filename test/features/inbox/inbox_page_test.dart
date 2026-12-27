@@ -248,6 +248,38 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a result nobody has read is marked until it is', (
+      tester,
+    ) async {
+      onlyUpdates();
+      final semantics = tester.ensureSemantics();
+      final studio = app().studio.routines!;
+      studio.all.value = [
+        Routine(
+          machineId: 'studio',
+          agentId: 'default',
+          id: 'backup',
+          name: 'Check the backup',
+          timing: const RunByHand(),
+          lastRunAt: app().now,
+          lastResult: RoutineResult.ok,
+          unreadCount: 1,
+        ),
+      ];
+      await open(tester);
+      final row = find.bySemanticsLabel(RegExp('New.*backup|backup.*New'));
+      expect(row, findsOne);
+      await tester.longPress(find.text('Check the backup'));
+      await tester.rest();
+      await tester.tap(find.text('Dismiss'));
+      await tester.rest();
+      // Read here, it is not news on other devices.
+      expect(studio.all.value.single.unreadCount, 0);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.rest();
+      semantics.dispose();
+    });
+
     testWidgets('one machine that cannot be reached does not stop the others', (
       tester,
     ) async {

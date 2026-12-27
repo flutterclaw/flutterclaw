@@ -12,6 +12,7 @@ import '../../words/words.dart';
 import '../services/web_search_words.dart';
 import 'parts/background_row.dart';
 import 'parts/phone_state.dart';
+import 'parts/saving_row.dart';
 
 /// This phone as a machine: how its agents are, who can use them, and what they
 /// can use.
@@ -39,6 +40,7 @@ class ThisPhonePage extends ConsumerWidget {
           ),
         ),
         const SliverToBoxAdapter(child: PhoneObstacle()),
+        const SliverToBoxAdapter(child: SavingRow()),
         const SliverToBoxAdapter(child: _Outside()),
         const SliverToBoxAdapter(child: _ForAgents()),
         if (facts.isAndroid) const SliverToBoxAdapter(child: BackgroundRow()),

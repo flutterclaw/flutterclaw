@@ -150,7 +150,7 @@ file is text of others and is marked as such, because the user may only have pas
 on. A messenger says what is a voice note; one that was forwarded does not count.
 
 Recordings are written down by the first connected account that can (`stt.*`), then
-by the recognition of the phone (`HostServices.transcribe`; Android 13 and later, and
+by the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network). When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it.
 
@@ -345,6 +345,10 @@ a row the job is paused and the user is told.
 A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
 runs count as unread until somebody opens their session or calls `markRead`. A result
 that goes to a messenger is read there.
+
+`RunByHand` is the schedule of a job that never starts by itself. It is on, has no next
+run and is never over. In the protocols it is described in
+[hermes.md](hermes.md#routines) and [openclaw.md](openclaw.md#routines).
 
 Offsets of the phone's own zone and of all others come from the IANA database. The app
 brings one with the `timezone` package. The systems have one too: Android 10 and later

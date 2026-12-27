@@ -99,6 +99,21 @@ void main() {
     expect(desk.waiting, isEmpty);
   });
 
+  test('a terminal waits for the owner, a single command does not', () async {
+    Future<Object?> pauses(int seed, Map<String, Object?> client) async {
+      final code = lab.gateway.context.setupCodes.create();
+      final reply = await connect(
+        seed: seed,
+        client: client,
+        auth: {'bootstrapToken': code.token},
+      );
+      return detailsOf(reply)['pauseReconnect'];
+    }
+
+    expect(await pauses(1, const {'id': 'openclaw-tui'}), isFalse);
+    expect(await pauses(2, const {'id': 'cli', 'mode': 'cli'}), isNull);
+  });
+
   test('every kind of upgrade is asked for', () async {
     await connect();
     desk.approve(desk.waiting.single.id);

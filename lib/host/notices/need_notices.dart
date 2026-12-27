@@ -1,4 +1,4 @@
-import 'package:fc_runtime/fc_runtime.dart' show HostNotice;
+import 'package:fc_runtime/fc_runtime.dart' show HostNotice, NoticeKind;
 
 import '../../app/needs_you.dart';
 import '../../app/state/preferences.dart' show Preference;
@@ -18,7 +18,12 @@ final class NeedNotices {
     required this._isForeground,
     required this._memory,
     required this._notifiesAbout,
+    required this._now,
   });
+
+  /// Strangers can ask to be let in as often as they like. All of them are shown,
+  /// but the phone makes a sound for one of them in this time.
+  static const Duration pauseBetweenStrangers = Duration(minutes: 2);
 
   final NoticeBoard _board;
   final NoticeMaker _maker;
@@ -26,6 +31,8 @@ final class NeedNotices {
 
   /// Whether the user wants to hear about a machine.
   final bool Function(String machineId) _notifiesAbout;
+  final DateTime Function() _now;
+  DateTime? _lastStranger;
 
   /// Which ones are visible, for the next process.
   final Preference<String?> _memory;
@@ -122,7 +129,10 @@ final class NeedNotices {
     final wanted = <String>{};
     for (final MapEntry(key: id, value: need) in needs.entries) {
       if (_answered.contains(id) || !_isWanted(need)) continue;
-      final notice = _maker.ofNeed(need, isSilent: _known.contains(id));
+      final notice = _maker.ofNeed(
+        need,
+        isSilent: _known.contains(id) || _isStranger(need) && _isPause(),
+      );
       if (notice == null) continue;
       wanted.add(id);
       _board.show(notice);
@@ -130,7 +140,9 @@ final class NeedNotices {
     for (final MapEntry(key: id, value: notice) in _early.entries) {
       if (needs.containsKey(id) || _answered.contains(id)) continue;
       wanted.add(id);
-      _board.show(_maker.ofHost(notice, isSilent: _known.contains(id)));
+      final isSilent =
+          _known.contains(id) || notice.kind == NoticeKind.sender && _isPause();
+      _board.show(_maker.ofHost(notice, isSilent: isSilent));
     }
     _shown.where((id) => !wanted.contains(id)).toList().forEach(_board.dismiss);
     _shown
@@ -141,6 +153,23 @@ final class NeedNotices {
       ..addAll(wanted)
       ..retainWhere((id) => wanted.contains(id) || needs.containsKey(id));
     _remember();
+  }
+
+  static bool _isStranger(Need need) => switch (need) {
+    SignInNeed() || PairingNeed() || HelperNeed() || SenderNeed() => true,
+    AskNeed() || LendingNeed() => false,
+  };
+
+  /// Whether a stranger was heard a moment ago. If not, this one is.
+  bool _isPause() {
+    final now = _now();
+    final since = _lastStranger == null ? null : now.difference(_lastStranger!);
+    // A clock that was turned back must not keep the phone silent.
+    if (since != null && !since.isNegative && since < pauseBetweenStrangers) {
+      return true;
+    }
+    _lastStranger = now;
+    return false;
   }
 
   bool _isWanted(Need need) => switch (need) {

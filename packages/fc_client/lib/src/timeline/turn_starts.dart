@@ -47,14 +47,15 @@ final class TurnStarts {
     final (:place, :end) = _find(event, id, head, restarted: restarted);
     if (place == null) {
       final last = _stretches.last;
-      final isInside = last != null && last.isCutOff && !last.hasEnding;
+      final isInside =
+          last != null && last.isCutOff && !last.hasEnding && !last.isOver;
       // The machine had begun with it before others had their say, or before the
       // first row that is here.
       final isOlder =
           hasBegun ||
           _stretches.hasTurn(id) ||
           isInside && empty == null && sent != null && !wasWaiting;
-      if (isOlder) return headless(name, isNew: false);
+      if (isOlder) return headless(name);
       final next = Stretch(id, head: head, at: head?.at ?? _clock.now());
       _stretches.replace(end, _stretches.length - end, [next]);
       return next;
@@ -68,7 +69,7 @@ final class TurnStarts {
       _stretches
         ..touch(known)
         ..replace(end, _stretches.length - end, const []);
-      return headless(name, isNew: false);
+      return headless(name);
     }
     final next = (identical(known, restarted) ? known : empty(place))
       ..head = head ?? known.head;
@@ -174,9 +175,9 @@ final class TurnStarts {
 
   /// Where a turn goes that begins without a message: after an answer into a
   /// stretch of its own, otherwise into the last one.
-  Stretch headless(String name, {bool isNew = true}) {
+  Stretch headless(String name) {
     final last = _stretches.last;
-    if (last != null && (!last.hasEnding || !isNew && last.endsWithTools)) {
+    if (last != null && !last.hasEnding) {
       return last;
     }
     var key = 'turn:$name';

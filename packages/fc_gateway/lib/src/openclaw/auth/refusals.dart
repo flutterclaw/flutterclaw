@@ -53,7 +53,9 @@ ConnectError pairingRequired(
       'reason': reason.token,
       'requestId': request.id,
       'remediationHint': PairingReason.hint,
-      if (connect.isNode || waits) ...{
+      // The terminal stays open, so it comes in as soon as the owner agreed.
+      // Single commands do not try again: they would seem to hang.
+      if (connect.isNode || waits || connect.client.isTui) ...{
         'recommendedNextStep': 'wait_then_retry',
         'retryable': true,
         'pauseReconnect': false,

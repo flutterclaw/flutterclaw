@@ -7,7 +7,8 @@ import 'dart:isolate';
 import 'package:fc_gateway/src/auth/client_store.dart' show TokenPurpose;
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show MigrationObstacle, MigrationPostponed;
+    show DeviceStatus, MigrationObstacle, MigrationPostponed;
+import 'package:fc_runtime/testing.dart' show FakeHost;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/node/old_key.dart';
 import 'package:flutterclaw/local/node/trouble_of.dart';
@@ -49,6 +50,16 @@ void main() {
     expect(phone.agents.all.value, hasLength(1));
     expect(phone.settings.all.value.hash, isNotEmpty);
     expect(await skills, isNotEmpty);
+  });
+
+  test('tells when the phone begins to save its battery', () async {
+    final host = FakeHost();
+    final test = TestPhone.empty()..host = host;
+    final phone = await test.open();
+    expect(phone.energy.value, const PhoneEnergy());
+    host.status = const DeviceStatus(batteryPercent: 3);
+    await phone.energy.changes.firstWhere((energy) => energy.isPaused);
+    expect(phone.energy.value.reason, EnergyReason.emptyBattery);
   });
 
   test('says that the storage is full, and starts again', () async {

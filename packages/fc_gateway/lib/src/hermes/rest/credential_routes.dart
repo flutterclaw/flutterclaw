@@ -20,6 +20,10 @@ void addCredentialRoutes(RestContext rest) {
     ..on('GET', '/api/providers/oauth', (_, _) {
       return HttpReply.json(const {'providers': <Object?>[]});
     })
+    ..on('GET', '/api/providers/custom-endpoints', (_, _) {
+      return HttpReply.json(const {'endpoints': <Object?>[]});
+    })
+    ..on('POST', '/api/providers/custom-endpoints', refuse)
     ..on('GET', '/api/pairing', (_, _) {
       return HttpReply.json(const {
         'pending': <Object?>[],

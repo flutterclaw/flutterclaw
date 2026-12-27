@@ -243,4 +243,17 @@ void main() {
     FcHaptics.failed();
     expect(felt, ['errorNotification']);
   });
+
+  testWidgets('a phone that saves its battery only answers touches', (
+    tester,
+  ) async {
+    final felt = feltHaptics(tester);
+    FcHaptics.onlyForTouches = true;
+    addTearDown(() => FcHaptics.onlyForTouches = false);
+    FcHaptics.finished();
+    FcHaptics.failed();
+    expect(felt, isEmpty);
+    FcHaptics.toggled();
+    expect(felt, hasLength(1));
+  });
 }

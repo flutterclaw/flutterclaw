@@ -58,7 +58,6 @@ dependencies:
   flutter_contacts: ^2.6.4
   flutter_inappwebview: 6.2.0-beta.3
   flutter_secure_storage: ^11.2.0
-  flutter_tts: ^4.2.5
   geolocator: ^14.2.0
   health: ^14.0.0
   image_picker: ^1.2.4

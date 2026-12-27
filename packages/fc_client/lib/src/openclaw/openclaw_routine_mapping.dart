@@ -3,16 +3,19 @@ import 'package:fc_openclaw/fc_openclaw.dart';
 
 import '../api/chat.dart';
 import '../api/routines.dart';
+import '../routines/by_hand.dart';
 
 /// A job of the gateway as the app shows it.
 Routine routineOf(CronJob job, String machineId, String defaultAgent) {
   final payload = job.payload;
+  final timing = timingOf(job.schedule);
+  final isByHand = timing is RunByHand;
   return Routine(
     machineId: machineId,
     agentId: job.agentId ?? defaultAgent,
     id: job.id,
     name: job.name,
-    timing: timingOf(job.schedule),
+    timing: timing,
     prompt: switch (payload) {
       CronAgentTurn(:final message) => message,
       CronSystemEvent(:final text) => text,
@@ -20,9 +23,9 @@ Routine routineOf(CronJob job, String machineId, String defaultAgent) {
     },
     model: payload is CronAgentTurn ? payload.model : null,
     deliverTo: targetOf(job.delivery),
-    isEnabled: job.isEnabled,
+    isEnabled: isByHand || job.isEnabled,
     isDone: job.schedule is CronAt && job.lastRunAt != null && !job.isEnabled,
-    nextRunAt: job.nextRunAt,
+    nextRunAt: isByHand ? null : job.nextRunAt,
     lastRunAt: job.lastRunAt,
     lastResult: job.isRunning
         ? RoutineResult.running
@@ -49,6 +52,7 @@ Routine routineOf(CronJob job, String machineId, String defaultAgent) {
 RoutineTiming timingOf(CronSchedule schedule) => switch (schedule) {
   CronAt(:final time) => RunOnce(time),
   CronEvery(:final interval) => RunEvery(interval),
+  CronExpression(expression: byHandExpression) => const RunByHand(),
   CronExpression(:final expression, :final timeZone) => RunByCron(
     expression,
     timeZone: timeZone,
@@ -63,8 +67,16 @@ CronSchedule scheduleOf(RoutineTiming timing) => switch (timing) {
     expression,
     timeZone: timeZone,
   ),
+  RunByHand() => const CronExpression(byHandExpression),
   RunOtherwise(:final text) => CronOther(text, const {}),
 };
+
+/// Whether the gateway is told to run it by itself.
+bool _startsItself(RoutineTiming timing, {required bool isEnabled}) =>
+    isEnabled && timing is! RunByHand;
+
+bool startsItself(RoutineDraft draft) =>
+    _startsItself(draft.timing, isEnabled: draft.isEnabled);
 
 /// Whether two timings say the same.
 bool isSameTiming(RoutineTiming a, RoutineTiming b) => switch ((a, b)) {
@@ -72,6 +84,7 @@ bool isSameTiming(RoutineTiming a, RoutineTiming b) => switch ((a, b)) {
   (final RunEvery a, final RunEvery b) => a.interval == b.interval,
   (final RunByCron a, final RunByCron b) =>
     a.expression == b.expression && a.timeZone == b.timeZone,
+  (RunByHand(), RunByHand()) => true,
   (final RunOtherwise a, final RunOtherwise b) => a.text == b.text,
   _ => false,
 };
@@ -112,7 +125,10 @@ JsonMap patchOf(Routine routine, RoutineDraft draft, {required bool isNote}) {
   final patch = <String, Object?>{};
   if (draft.name != routine.name) patch['name'] = draft.name;
   if (draft.agentId != routine.agentId) patch['agentId'] = draft.agentId;
-  if (draft.isEnabled != routine.isEnabled) patch['enabled'] = draft.isEnabled;
+  final enabled = startsItself(draft);
+  if (enabled != _startsItself(routine.timing, isEnabled: routine.isEnabled)) {
+    patch['enabled'] = enabled;
+  }
   if (!isSameTiming(draft.timing, routine.timing)) {
     patch['schedule'] = scheduleOf(draft.timing).toJson();
   }

@@ -4,9 +4,9 @@ import 'native_exception.dart';
 /// The recognition of the phone, for recordings instead of the microphone.
 abstract interface class NativeHearing {
   /// What is said in the sound file at [path], empty when nobody speaks. The
-  /// sound stays on the phone. Null when the phone cannot do it: that takes
-  /// Android 13, a recognition that works offline, and the permission for the
-  /// microphone, which this does not ask for.
+  /// sound stays on the phone. Null when the phone cannot do it: that takes iOS
+  /// or Android 13, a recognition that works offline in the language, and the
+  /// permission to dictate, which this does not ask for.
   Future<String?> transcribe(String path, {String? language});
 }
 

@@ -23,6 +23,7 @@ sealed class CronSchedule {
       final expr? => RunOnCron(expr, timeZone: json.str('tz')),
       null => null,
     },
+    'manual' => const RunByHand(),
     _ => null,
   };
 
@@ -61,6 +62,14 @@ final class RunOnCron extends CronSchedule {
   @override
   JsonMap toJson() =>
       withoutNulls({'kind': 'cron', 'expr': expression, 'tz': timeZone});
+}
+
+/// Never by itself, only when somebody starts it.
+final class RunByHand extends CronSchedule {
+  const RunByHand();
+
+  @override
+  JsonMap toJson() => const {'kind': 'manual'};
 }
 
 /// Who set up or changed a routine last.
@@ -136,6 +145,8 @@ final class CronJob {
   /// Stop after this many runs. Null means never.
   final int? repeatLimit;
   final int runCount;
+
+  /// Null when it is paused or over, and for [RunByHand].
   final DateTime? nextRunAt;
   final DateTime? lastRunAt;
 

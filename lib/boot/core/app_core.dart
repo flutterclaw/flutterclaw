@@ -20,6 +20,7 @@ import 'package:logging/logging.dart';
 
 import '../../app/navigation/app_navigator.dart';
 import '../../app/needs_you.dart';
+import '../../app/services/app_lock.dart';
 import '../../app/services/app_services.dart';
 import '../../app/services/lending_desk.dart';
 import '../../app/services/log_book.dart';
@@ -48,6 +49,7 @@ final class AppCore {
     this._around, {
     required this.preferences,
     required this.navigator,
+    required this.lock,
     required this._log,
     required this._guard,
   });
@@ -59,6 +61,7 @@ final class AppCore {
     Surroundings around, {
     required Preferences preferences,
     required AppNavigator navigator,
+    required AppLock lock,
     required LogBook log,
     required StartGuard guard,
   }) async {
@@ -66,6 +69,7 @@ final class AppCore {
       around,
       preferences: preferences,
       navigator: navigator,
+      lock: lock,
       log: log,
       guard: guard,
     );
@@ -81,6 +85,7 @@ final class AppCore {
   final Surroundings _around;
   final Preferences preferences;
   final AppNavigator navigator;
+  final AppLock lock;
   final LogBook _log;
   final StartGuard _guard;
 
@@ -139,7 +144,9 @@ final class AppCore {
     parts = await _around.makePhone(
       PhoneSetting(
         preferences: preferences,
-        navigator: () => navigator.state,
+        // Agents show nothing behind a closed door.
+        navigator: () => lock.isOpen ? navigator.state : null,
+        isLocked: () => !lock.isOpen,
         showsContent: () => showsContent.value,
         agentOf: _agentCalled,
         words: () => host.words,
@@ -249,6 +256,7 @@ final class AppCore {
         canControlScreen: parts.phone.abilities.contains(PhoneAbility.screen),
       ),
       preferences: preferences,
+      lock: lock,
       fleet: fleet,
       thisPhone: phone,
       phone: parts.phone,

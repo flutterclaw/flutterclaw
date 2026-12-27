@@ -7,15 +7,20 @@ import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
+import '../web/sound_sources.dart';
 import '../web/web_addresses.dart';
 
 /// Sound: playing, speaking, the keys of whatever plays, and the volume.
 final class MediaTool extends PhoneTool {
-  MediaTool({WebAddresses? addresses})
+  MediaTool({WebAddresses? addresses, this._find})
     : _addresses = addresses ?? WebAddresses();
 
   /// Only to ask one for sound can switch something in the home of the user.
   final WebAddresses _addresses;
+
+  /// Replaced in tests, which must not reach the internet.
+  final SoundFinder? _find;
+  late final SoundSources _sources = SoundSources(_addresses);
 
   static const Map<String, MediaKey> _keys = {
     'pause': MediaKey.pause,
@@ -112,9 +117,8 @@ final class MediaTool extends PhoneTool {
           final path = args.require('path', max: 1024);
           source = Uri.file(request.workspace.existingFile(path));
         } else {
-          source = _source(args);
-          final refusal = await request.wait(_addresses.refusalOf(source));
-          if (refusal != null) throw PhoneToolError(refusal);
+          final find = _find ?? _sources.find;
+          source = await request.wait(find(_source(args), request.cancel));
         }
         await request.need(PhoneAbility.media);
         await request.wait(player.play(source, title: title, artist: artist));
@@ -209,6 +213,11 @@ final class MediaTool extends PhoneTool {
           ),
         );
     }
+  }
+
+  @override
+  Future<void> close() async {
+    if (_find == null) _sources.close();
   }
 
   static Uri _source(Arguments args) {

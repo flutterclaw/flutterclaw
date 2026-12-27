@@ -214,4 +214,27 @@ void main() {
       expect(await rest.get('/api/config/issues'), {'issues': <Object?>[]});
     });
   });
+
+  test('a client sends back the address it was told, but no other', () async {
+    final models = rest.phone.runtime.models;
+    final provider = models.providers.firstWhere((view) => view.id == 'fake');
+    final model = (await models.modelsOf('fake')).last.ref.model;
+    Future<int> choose(String address) async {
+      final reply = await rest.send(
+        'POST',
+        '/api/model/set',
+        body: {
+          'scope': 'main',
+          'provider': 'fake',
+          'model': model,
+          'base_url': address,
+        },
+      );
+      return reply.status;
+    }
+
+    expect(await choose('${provider.baseUrl}'), 200);
+    expect(models.defaultModel?.model, model);
+    expect(await choose('http://elsewhere.test/v1'), 400);
+  });
 }

@@ -10,6 +10,7 @@ import '../../api/event.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../media/media_models.dart';
 import '../shared/names.dart';
 import 'credential_vault.dart';
 import 'provider_auth.dart';
@@ -77,6 +78,9 @@ final class LocalModels
       ...views.where((view) => !view.isConfigured),
     ];
   }
+
+  @override
+  List<String> providersFor(MediaTask task) => providersAbleTo(_kernel, task);
 
   ProviderView? _view(String id) {
     final config = _settings.configFor(id);

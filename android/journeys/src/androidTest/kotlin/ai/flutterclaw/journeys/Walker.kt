@@ -68,7 +68,10 @@ class Walker(private val companion: String?) {
             "gone" -> waitFor("“$argument” is still there") { look(argument) == null }
             "write" -> write(argument)
             "back" -> device.pressBack()
-            "drag" -> drag(if (argument == "up") -0.3 else 0.3)
+            "drag" -> {
+                val words = argument.split(" ", limit = 2)
+                drag(if (words[0] == "up") -0.3 else 0.3, words.getOrNull(1)?.let { find(it).middle })
+            }
             "turn" ->
                 if (argument == "landscape") device.setOrientationLandscape()
                 else device.setOrientationPortrait()
@@ -108,7 +111,7 @@ class Walker(private val companion: String?) {
             val frame = Rect().also(node::getBoundsInScreen)
             if (fit != null && !frame.isEmpty) {
                 val middle = Point(frame.centerX(), frame.centerY())
-                found[fit] += Thing(middle, node.isClickable, said.joinToString(" "))
+                found[fit] += Thing(middle, node.isClickable || node.isEditable, said.joinToString(" "))
             }
         }
         val best = found.firstOrNull { it.isNotEmpty() } ?: return null
@@ -176,12 +179,12 @@ class Walker(private val companion: String?) {
         }
     }
 
-    /** Moves the finger by a part of the height of the screen. */
-    private fun drag(part: Double) {
-        val x = device.displayWidth / 2
-        val from = device.displayHeight * (0.5 - part / 2)
-        val to = device.displayHeight * (0.5 + part / 2)
-        device.swipe(x, from.toInt(), x, to.toInt(), 30)
+    /** Moves the finger by a part of the height of the screen, in its middle or away from [start]. */
+    private fun drag(part: Double, start: Point? = null) {
+        val height = device.displayHeight
+        val x = start?.x ?: (device.displayWidth / 2)
+        val from = start?.y ?: (height * (0.5 - part / 2)).toInt()
+        device.swipe(x, from, x, from + (part * height).toInt(), 30)
     }
 
     private fun ask(path: String): String {

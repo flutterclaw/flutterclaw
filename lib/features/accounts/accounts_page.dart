@@ -13,6 +13,7 @@ import '../../words/words.dart';
 import 'account_facts.dart';
 import 'choose_model.dart';
 import 'health_words.dart';
+import 'media_choices.dart';
 import 'model_card.dart';
 import 'model_words.dart';
 
@@ -80,6 +81,7 @@ class _Accounts extends ConsumerWidget {
                 )
               : _AccountRow(connected[index]),
         ),
+        const SliverToBoxAdapter(child: MediaChoices()),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );

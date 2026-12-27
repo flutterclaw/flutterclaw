@@ -327,6 +327,34 @@ void main() {
       expect(gateway.context.signIns.waiting, isEmpty);
     });
 
+    test('a page of a stranger does not ring the phone', () async {
+      await start();
+      for (final headers in [
+        {'Sec-Fetch-Dest': 'image'},
+        {'Sec-Fetch-Dest': 'iframe'},
+        {'Sec-Fetch-Dest': 'empty'},
+        // What browsers send to an address of the network has no such header.
+        {'Accept': 'image/avif,image/webp,*/*;q=0.8'},
+      ]) {
+        final reply = await rawHttp(
+          hermes(),
+          path: authorize,
+          headers: headers,
+        );
+        expect(reply.status, 403, reason: '$headers');
+      }
+      expect(gateway.context.signIns.waiting, isEmpty);
+      final page = await rawHttp(
+        hermes(),
+        path: authorize,
+        headers: {
+          'Sec-Fetch-Dest': 'document',
+          'Accept': 'text/html,application/xhtml+xml,image/avif,*/*;q=0.8',
+        },
+      );
+      expect(page.status, 302);
+    });
+
     test('the page trusts nothing it shows', () async {
       await start();
       runtime.host.status = const DeviceStatus(

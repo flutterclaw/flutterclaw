@@ -78,9 +78,15 @@ final class HermesAuthRoutes {
   // The browser
 
   HttpReply _authorize(GatewayRequest request, Map<String, String> _) {
-    // A browser that loads the page in advance must not ring the phone.
+    // Only a page that somebody opens may ring the phone: not one that a browser
+    // loads in advance, and not a "picture" or a frame in the page of a stranger.
     final purpose = request.header('sec-purpose') ?? request.header('purpose');
     if (purpose?.contains('prefetch') ?? false) return HttpReply(503);
+    final use = request.header('sec-fetch-dest') ?? 'document';
+    final accepted = request.header('accept') ?? '';
+    if (use != 'document' || accepted.startsWith('image/')) {
+      return detailReply(403, 'Open this address in a browser window');
+    }
 
     final query = request.query;
     if (query['code_challenge_method']?.toUpperCase() != 'S256') {
@@ -110,6 +116,7 @@ final class HermesAuthRoutes {
         state: state,
         address: request.peer.address,
         browser: describeBrowser(request.header('user-agent'), _say),
+        isLocal: request.peer.isLoopback || request.peer.isOnThisPhone,
       );
       // A page of its own, so that reloading it does not start over.
       return HttpReply(

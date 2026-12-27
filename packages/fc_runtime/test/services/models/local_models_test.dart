@@ -278,6 +278,28 @@ void main() {
     expect(f.host.secrets.values, isEmpty);
   });
 
+  test('says who can write down a voice note', () async {
+    const sound = MediaModel(
+      ref: ModelRef('fake', 'hearing'),
+      task: MediaTask.transcribe,
+    );
+    final f = Fixture.create(
+      llm: FakeLlm()
+        ..media = {
+          MediaTask.transcribe: [sound],
+        },
+    );
+    expect(f.models.providersFor(MediaTask.transcribe), isEmpty);
+    await f.models.connect('fake', apiKey: _key);
+    expect(f.models.providersFor(MediaTask.transcribe), ['fake']);
+    expect(f.models.providersFor(MediaTask.makeImages), isEmpty);
+    // What was chosen does not change who could do it.
+    await f.config.patch({
+      'stt': {'provider': 'local'},
+    });
+    expect(f.models.providersFor(MediaTask.transcribe), ['fake']);
+  });
+
   group('signing in', () {
     late Fixture f;
     setUp(() => f = Fixture.create(llm: _BrowserLlm()));

@@ -1,7 +1,6 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart' show FcTime;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/features/routines/schedule/by_hand.dart';
 import 'package:flutterclaw/features/routines/schedule/draft.dart';
 
 /// Wednesday, March 18, 2026, 9:41 UTC.
@@ -307,7 +306,7 @@ void main() {
     test('when I tell it to', () {
       final draft = start.copyWith(kind: RepeatKind.byHand);
       expect(draft.problem(now), isNull);
-      expect(isByHand(draft.timing), isTrue);
+      expect(draft.timing, isA<RunByHand>());
       expect(ScheduleDraft.of(draft.timing, now)!.kind, RepeatKind.byHand);
     });
   });

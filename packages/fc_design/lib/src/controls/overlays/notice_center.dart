@@ -21,12 +21,14 @@ final class Notice {
     required this.icon,
     required this.action,
     required this.onAction,
+    this.onGone,
   });
 
   final String text;
   final FcIcon? icon;
   final String? action;
   final VoidCallback? onAction;
+  final VoidCallback? onGone;
 
   /// Long enough to read it, and to reach the button.
   Duration get time => Duration(
@@ -56,17 +58,22 @@ class NoticeCenter {
     return _centers[overlay] ??= NoticeCenter._(overlay);
   }
 
-  void show(BuildContext context, Notice notice) {
+  /// How a notice looks that the page of [context] shows.
+  Surroundings surroundingsOf(BuildContext context) =>
+      Surroundings.of(context, _overlay);
+
+  /// [caller] may be gone already.
+  void show(BuildContext caller, Surroundings surroundings, Notice notice) {
+    if (!_overlay.mounted) return;
     _shown?.currentState?.leave();
     final key = _shown = GlobalKey<_NoticeState>();
-    final surroundings = Surroundings.of(context, _overlay);
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _NoticeView(
         surroundings: surroundings,
         key: key,
         center: this,
-        caller: context,
+        caller: caller,
         notice: notice,
         onGone: () {
           entry
@@ -153,6 +160,8 @@ class _NoticeState extends State<_NoticeView> with TickerProviderStateMixin {
     _timer?.cancel();
     _shown.dispose();
     _pulled.dispose();
+    // The tree is being taken apart, and whoever listens may change it.
+    if (widget.notice.onGone case final onGone?) scheduleMicrotask(onGone);
     super.dispose();
   }
 

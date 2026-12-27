@@ -46,12 +46,19 @@ FlutterClaw follows the protocols of Hermes Agent and OpenClaw. `dart run tool/u
 them since the versions we follow, and CI runs it every week. [Following Hermes and
 OpenClaw](docs/architecture/upstream.md) says how to catch up.
 
+## Translations
+
+The texts of a language are in `lib/words/parts/<language>/` and `lib/words/phrases/<language>.json`. `dart run
+tool/words.dart --check de` tells what is missing in German and which translations are older than their English
+text. When a translation in `lib/words/old.json` is still right, take it out of the list.
+
 ## Before You PR
 
 - Test locally with your FlutterClaw build (device or emulator)
 - Run: `flutter pub get && flutter analyze && flutter test`
 - Changed a package? Run `dart run tool/check_packages.dart <package>` (format, analyze, test)
 - Changed a text of the app, or a sentence in `say(…)` of a package? Run `dart run tool/words.dart`, then `dart run tool/words.dart --check`
+- You do not need to translate what you change. Translations of a changed text are listed in `lib/words/old.json`, and a missing one is shown in English
 - Changed a setting or a tool? Run `dart run tool/reference.dart --write`
 - Keep PRs focused (one thing per PR; do not mix unrelated concerns)
 - Describe what & why in the PR

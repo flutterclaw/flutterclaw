@@ -45,6 +45,7 @@ final class FakeThisPhone implements ThisPhone {
     channels = FakeChannels(_calls);
     services = FakeServices(_calls);
     webSearch = FakeWebSearch(_calls);
+    mediaWork = FakeMediaWork(_calls);
     connections = FakeConnections(_calls);
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
@@ -66,6 +67,9 @@ final class FakeThisPhone implements ThisPhone {
   final LiveValue<PhoneState> state;
 
   @override
+  final LiveValue<PhoneEnergy> energy = LiveValue(const PhoneEnergy());
+
+  @override
   late final FakePhoneAgents agents;
 
   @override
@@ -79,6 +83,9 @@ final class FakeThisPhone implements ThisPhone {
 
   @override
   late final FakeWebSearch webSearch;
+
+  @override
+  late final FakeMediaWork mediaWork;
 
   @override
   late final FakeConnections connections;
@@ -965,6 +972,29 @@ final class FakeWebSearch implements WebSearch {
   Future<int> tryOut() async {
     await _calls.check('try the search');
     return results;
+  }
+}
+
+final class FakeMediaWork implements MediaWork {
+  FakeMediaWork(this._calls);
+
+  final CallLog _calls;
+  final Map<MediaTask, LiveValue<MediaSetup>> _setups = {
+    for (final task in MediaTask.values) task: LiveValue(const MediaSetup()),
+  };
+
+  @override
+  LiveValue<MediaSetup> of(MediaTask task) => _setups[task]!;
+
+  @override
+  Future<void> choose(MediaTask task, MediaChoice choice) async {
+    await _calls.check('${task.name} by ${choice.id}');
+    final now = of(task).value;
+    of(task).value = MediaSetup(
+      chosen: choice,
+      providers: now.providers,
+      hasPhone: now.hasPhone,
+    );
   }
 }
 

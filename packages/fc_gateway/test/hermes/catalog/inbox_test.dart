@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -65,6 +66,40 @@ void main() {
     await catalog.call('inbox.read', {'session_id': id, 'read': false});
     expect((await list())['unread_count'], 1);
   });
+
+  test(
+    'a failure without a chat is read by its place among the runs',
+    () async {
+      catalog.phone.model.fails(LlmFailure.auth);
+      final job = await routine('Weather');
+      await run(job);
+      final session = catalog.phone.runtime.sessions.find(
+        cron().runs(job.id).single.sessionId!,
+      )!;
+      await catalog.phone.runtime.sessions.mutate(
+        SessionMutation(
+          sessionId: session.id,
+          requestId: 'gone',
+          change: const DeleteSession(),
+        ),
+        by: Principal.owner,
+      );
+      expect(cron().find(job.id)!.unreadCount, 1);
+
+      final id = 'cron_output:${job.id}:${cron().runs(job.id).single.id}';
+      expect(await catalog.call('inbox.read', {'session_id': id}), {
+        'session_id': id,
+        'unread': false,
+      });
+      expect(cron().find(job.id)!.unreadCount, 0);
+      expect(
+        (await catalog.refused('inbox.read', {
+          'session_id': 'cron_output:${job.id}:nothing',
+        })).data,
+        containsPair('reason', 'not_found'),
+      );
+    },
+  );
 
   test('refuses other chats and wrong limits', () async {
     final chat = await catalog.phone.newSession();

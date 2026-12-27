@@ -34,6 +34,14 @@ final class LacksPermission extends Lack {
   final PhoneAbility ability;
 }
 
+/// A rule for all agents forbids it.
+final class LacksConsent extends Lack {
+  const LacksConsent({required this.isWhole});
+
+  /// Whether that is so for all of its tools.
+  final bool isWhole;
+}
+
 /// Something only the runtime knows. What it says about that is for models.
 final class LacksOther extends Lack {
   const LacksOther();
@@ -93,12 +101,14 @@ PhoneAbility? abilityOfTool(String tool) => switch (tool) {
 
 /// Everything in [tools] that can be shown, with the choices of the user.
 ///
-/// [isDenied] tells whether the system has refused a permission. Without
-/// [hasLinux] the phone cannot have the Linux environment at all.
+/// [isDenied] tells whether the system has refused a permission, and [isForbidden]
+/// whether a rule of the user keeps a tool from every agent. Without [hasLinux]
+/// the phone cannot have the Linux environment at all.
 List<ToolsetView> toolsetsOf(
   AgentTools tools, {
   required Set<String> disabled,
   required bool Function(PhoneAbility ability) isDenied,
+  required bool Function(ToolView tool) isForbidden,
   bool hasLinux = true,
 }) {
   final result = <ToolsetView>[];
@@ -109,16 +119,20 @@ List<ToolsetView> toolsetsOf(
       for (final tool in tools.tools)
         if (tool.descriptor.toolset == set.id) tool,
     ];
-    final broken = own.where((tool) => !tool.isAvailable).toList();
+    final allowed = own.where((tool) => !isForbidden(tool));
+    final broken = allowed.where((tool) => !tool.isAvailable).toList();
     result.add(
       ToolsetView(
         id: set.id,
         isOn: !disabled.contains(set.id),
         // A service that is not connected has no tools to look at.
-        isUsable: own.length > broken.length,
-        lacks: own.isEmpty && serviceOfToolset(set.id) == null
-            ? const []
-            : _lacks(set.id, broken, isDenied, isEmpty: own.isEmpty),
+        isUsable: allowed.length > broken.length,
+        lacks: [
+          if (allowed.length < own.length)
+            LacksConsent(isWhole: allowed.isEmpty),
+          if (own.isNotEmpty || serviceOfToolset(set.id) != null)
+            ..._lacks(set.id, broken, isDenied, isEmpty: own.isEmpty),
+        ],
       ),
     );
   }

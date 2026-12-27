@@ -69,6 +69,9 @@ void main() {
     expect(phone.phone.doors.opened, isEmpty);
     await tester.touch(find.text(englishWords.chatAllowOnce));
     await tester.see(findText('There are the tickets.'));
+    // The line that stays says whose answer it was.
+    expect(find.textContaining(englishWords.askAllowed), findsOneWidget);
+    expect(find.textContaining(englishWords.askAllowedElsewhere), findsNothing);
     expect(phone.phone.doors.opened, [
       Uri.parse('https://trains.example/tickets'),
     ]);

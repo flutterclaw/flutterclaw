@@ -6,3 +6,4 @@ export 'src/testing/fake_books.dart';
 export 'src/testing/fake_chat.dart';
 export 'src/testing/fake_fleet.dart';
 export 'src/testing/fake_machine.dart';
+export 'src/testing/fake_routine_book.dart';

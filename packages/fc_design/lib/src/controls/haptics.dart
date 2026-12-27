@@ -8,6 +8,14 @@ abstract final class FcHaptics {
   /// Turned off by the setting of the app. Nothing is played then.
   static bool enabled = true;
 
+  /// Leaves out those that answer no touch, such as while an answer is written.
+  /// The app sets it while the phone saves its battery.
+  static bool onlyForTouches = false;
+
+  static void _tell(Future<void> Function() effect) {
+    if (!onlyForTouches) _play(effect);
+  }
+
   static void _play(Future<void> Function() effect) {
     if (enabled) unawaited(effect());
   }
@@ -19,10 +27,11 @@ abstract final class FcHaptics {
   static void answered() => _play(HapticFeedback.mediumImpact);
 
   /// A long task or a routine is done while the app is in front.
-  static void finished() => _play(HapticFeedback.successNotification);
+  static void finished() => 
+      _tell(HapticFeedback.successNotification);
 
   /// Something failed and needs action.
-  static void failed() => _play(HapticFeedback.errorNotification);
+  static void failed() => _tell(HapticFeedback.errorNotification);
 
   /// Another segment, another step of a slider, another detent of a sheet.
   static void selection() => _play(HapticFeedback.selectionClick);

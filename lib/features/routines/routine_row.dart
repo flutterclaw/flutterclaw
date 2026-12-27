@@ -9,7 +9,6 @@ import 'actions.dart';
 import 'agent_orb.dart';
 import 'facts.dart';
 import 'groups.dart';
-import 'schedule/by_hand.dart';
 import 'schedule_words.dart';
 import 'support.dart';
 
@@ -94,7 +93,7 @@ class RoutineRow extends StatelessWidget {
       staleAfter: () => staleAfter(routine.nextRunAt, shared.now()),
       builder: (context) {
         return FcSwipe(
-          leading: [?action(words.routinesRunNow)],
+          leading: [?action(words.routinesRunNow), ?action(words.routinesStop)],
           trailing: [
             ?action(words.appDelete),
             ?action(
@@ -115,7 +114,7 @@ class RoutineRow extends StatelessWidget {
               shared.now(),
               showsMachine: shared.showsMachine,
             ),
-            trailing: isByHand(routine.timing) && !routine.isDone
+            trailing: routine.timing is RunByHand && !routine.isDone
                 ? FcIconButton(
                     icon: FcIcon.play,
                     label: words.routinesStart(routine.name),
@@ -132,7 +131,6 @@ class RoutineRow extends StatelessWidget {
                               actions.setRoutineEnabled(entry, enabled: value),
                   )
                 : null,
-            busy: actions.isDeleting(entry),
             disclosure: false,
             selected: shared.isOpen(entry),
             onTap: () => shared.open(entry),

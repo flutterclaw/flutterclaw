@@ -21,6 +21,7 @@ const Map<String, String> _scopes = {
   'talk': Scope.talk,
   'sessions.read': Scope.sessionsRead,
   'cron': Scope.cron,
+  'approvals': Scope.approvals,
 };
 
 /// Where the scope here differs from the reference, which decides by what a

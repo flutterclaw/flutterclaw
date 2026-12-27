@@ -251,7 +251,7 @@ void main() {
       tester,
       home: _page([AskCard(_asks.first), const AskCard(next)]),
     );
-    final below = find.widgetWithText(AskCard, 'rm -rf ~');
+    final below = find.byType(AskCard).last;
     final allow = find.descendant(of: below, matching: find.text('Allow once'));
     await tester.tap(find.text('Allow once').first);
     await tester.pump(const Duration(milliseconds: 100));

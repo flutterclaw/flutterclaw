@@ -11,6 +11,9 @@ void main() {
   test('the lists are empty', () async {
     expect(await rest.get('/api/env'), isEmpty);
     expect(await rest.get('/api/providers/oauth'), {'providers': isEmpty});
+    expect(await rest.get('/api/providers/custom-endpoints'), {
+      'endpoints': isEmpty,
+    });
     expect(await rest.get('/api/pairing'), {
       'pending': isEmpty,
       'approved': isEmpty,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
+import 'package:fc_phone/src/consent/card_pace.dart';
 import 'package:fc_phone/testing.dart';
 import 'package:test/test.dart';
 
@@ -336,6 +337,38 @@ void main() {
       expect(kit.user.open.single.request.detail, 'tomorrow');
       kit.user.card.answer(LendingAnswer.once);
       await other;
+    });
+
+    test('a machine cannot ask until somebody taps the wrong button', () async {
+      kit.user.reflex = LendingAnswer.refuse;
+      Future<int> ask(int number) =>
+          pass(looking('$number', null, Borrower('studio', 'agent $number')));
+      for (var i = 0; i < CardPace.most; i++) {
+        await expectLater(ask(i), refusedAs(Refusal.declined));
+      }
+      final tooMany = throwsA(
+        isA<PhoneUnavailable>().having(
+          (error) => error.obstacle,
+          'obstacle',
+          Obstacle.busy,
+        ),
+      );
+      await expectLater(ask(100), tooMany);
+      expect(kit.user.cards, hasLength(CardPace.most));
+
+      // Another machine is not to blame.
+      await kit.book.lend('laptop');
+      await expectLater(
+        pass(looking('x', null, const Borrower('laptop', 'default'))),
+        refusedAs(Refusal.declined),
+      );
+
+      kit.clock.advance(CardPace.pause);
+      kit.user.reflex = LendingAnswer.once;
+      for (var i = 0; i < CardPace.most * 2; i++) {
+        await ask(i);
+      }
+      expect(done, CardPace.most * 2);
     });
 
     test('no more than some requests wait', () async {

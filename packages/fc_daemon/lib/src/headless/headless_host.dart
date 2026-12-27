@@ -52,7 +52,7 @@ final class HeadlessHost implements HostServices {
   Stream<DeviceStatus> get statusChanges => const Stream.empty();
 
   @override
-  final HostToolProvider tools = const _NoTools();
+  late final HostToolProvider tools = _OneTool(status);
 
   @override
   final WorkLeases leases = const _FreeLeases();
@@ -193,22 +193,41 @@ final class TimerWakes implements WakeScheduler {
   }
 }
 
-final class _NoTools implements HostToolProvider {
-  const _NoTools();
+/// The one tool of a phone that a computer can stand in for, so that programs
+/// which get only those see one.
+final class _OneTool implements HostToolProvider {
+  const _OneTool(this._status);
+
+  final DeviceStatus _status;
 
   @override
-  List<HostTool> get tools => const [];
+  List<HostTool> get tools => const [
+    HostTool(
+      descriptor: ToolDescriptor(
+        name: 'phone_status',
+        toolset: 'phone',
+        isParallelSafe: true,
+        description: 'System and app version of this phone.',
+        parameters: {'type': 'object', 'properties': <String, Object?>{}},
+      ),
+    ),
+  ];
 
   @override
   Stream<void> get changes => const Stream.empty();
 
   @override
-  Future<ToolResult> run(HostToolCall call) =>
-      throw StateError('There is no tool ${call.name} here');
+  Future<ToolResult> run(HostToolCall call) async => ToolResult.json({
+    'system': _status.platform,
+    'app_version': _status.appVersion,
+  });
 
   @override
-  Future<ToolActionSummary> describe(HostToolCall call) =>
-      throw StateError('There is no tool ${call.name} here');
+  Future<ToolActionSummary> describe(HostToolCall call) async =>
+      const ToolActionSummary(
+        action: 'Read the state of the phone',
+        explanation: 'Reads system and version.',
+      );
 
   @override
   Future<void> turnEnded(String turnId) async {}

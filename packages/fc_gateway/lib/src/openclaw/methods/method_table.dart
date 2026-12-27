@@ -38,7 +38,7 @@ final class MethodCall {
 
   Principal get principal => caller.principal;
 
-  ScopeSet get scopes => from.scopes;
+  ScopeSet get scopes => from.scopesNow;
 
   OpenClawHub get hub => from.hub;
 

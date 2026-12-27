@@ -48,8 +48,15 @@ class _VoicePageState extends ConsumerState<VoicePage> {
     try {
       await _speech.hush();
       await _speech.say(sample);
-    } on SpeechUnavailable {
-      if (mounted) showFcNotice(context, context.words.settingsVoiceCannot);
+    } on SpeechUnavailable catch (error) {
+      if (!mounted) return;
+      final words = context.words;
+      showFcNotice(
+        context,
+        error.obstacle == SpeechObstacle.offline
+            ? words.settingsVoiceOffline
+            : words.settingsVoiceCannot,
+      );
     }
   }
 

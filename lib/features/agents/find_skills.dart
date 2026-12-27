@@ -12,6 +12,7 @@ import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/large_text.dart';
+import 'parts/named_button.dart';
 import 'parts/revisions.dart';
 import 'parts/skill_shelf.dart';
 
@@ -244,8 +245,8 @@ class _Found extends StatelessWidget {
         ],
       ),
     );
-    final button = Semantics(
-      label: title,
+    final button = NamedButton(
+      about: title,
       child: FcButton(
         label: label,
         kind: FcButtonKind.secondary,

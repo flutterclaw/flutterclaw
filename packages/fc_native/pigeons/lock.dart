@@ -58,7 +58,8 @@ class NativeAbsence {
   int millis;
 
   /// A window that the app opened itself covered it, such as the camera, a picker or
-  /// the browser. Always false on iOS, where those do not send the app away.
+  /// the browser. On iOS those are pages inside of the app, and this says that one of
+  /// them was open when the user left.
   bool isErrand;
 }
 

@@ -17,6 +17,7 @@ final class Console {
 
   static const String help = '''
 key [name]          Creates an access key that may do everything.
+agent-key [name]    Creates a key for an agent of somebody else.
 sign-in <number>    Lets the client in that shows this number.
 pair [no]           Lets the OpenClaw device in that waits longest, or not.
 setup-code [url]    Makes a code for an OpenClaw app.
@@ -56,6 +57,8 @@ quit                Ends the program.''';
           return false;
         case 'key':
           _createKey(argument.isEmpty ? 'Console' : argument);
+        case 'agent-key':
+          _createKey(argument.isEmpty ? 'Agent' : argument, isPeer: true);
         case 'sign-in':
           _signIn(argument);
         case 'pair':
@@ -92,9 +95,10 @@ quit                Ends the program.''';
     });
   }
 
-  void _createKey(String label) {
+  void _createKey(String label, {bool isPeer = false}) {
     final (:client, :token) = _gateway.clients.createKey(
       label: label,
+      isPeer: isPeer,
       canAdminister: true,
     );
     say('key', {'id': client.id, 'token': token});

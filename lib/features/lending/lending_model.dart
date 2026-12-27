@@ -156,17 +156,25 @@ extension ScopeChanges on LendingScope {
         : ({...healthMetrics}..remove(metric)),
   );
 
+  LendingScope withContactField(ContactField field, bool isChosen) => _with(
+    null,
+    fields: isChosen
+        ? {...contactFields, field}
+        : ({...contactFields}..remove(field)),
+  );
+
   LendingScope withPrecisePlace(bool isPrecise) =>
       _with(null, isPrecise: isPrecise);
 
   // Null is a choice of its own for the calendars.
   LendingScope _with(
     Set<String>? Function()? calendars, {
+    Set<ContactField>? fields,
     Set<HealthMetric>? metrics,
     bool? isPrecise,
   }) => LendingScope(
     calendarIds: calendars == null ? calendarIds : calendars(),
-    contactFields: contactFields,
+    contactFields: fields ?? contactFields,
     healthMetrics: metrics ?? healthMetrics,
     isPlacePrecise: isPrecise ?? isPlacePrecise,
   );

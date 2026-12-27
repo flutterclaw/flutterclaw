@@ -61,15 +61,6 @@
       }
     }
   },
-  "routinesDeleteTitle": "Delete “{name}”?",
-  "@routinesDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesDeleteText": "It won’t run again. This can’t be undone.",
   "routinesDeleted": "“{name}” was deleted",
   "@routinesDeleted": {
     "placeholders": {
@@ -837,5 +828,86 @@
         "type": "String"
       }
     }
-  }
+  },
+  "routinesStop": "Stop",
+  "@routinesStop": {
+    "description": "Button. Ends a run in progress"
+  },
+  "routinesStopped": "“{name}” was stopped",
+  "@routinesStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesStoppedLate": "“{name}” was already done",
+  "@routinesStoppedLate": {
+    "description": "The run ended before it could be stopped",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesStoppedMore": "It was stopped before it was done.",
+  "routinesLastStopped": "Last run was stopped",
+  "routinesRunStopped": "Stopped",
+  "@routinesRunStopped": {
+    "description": "How a run ended"
+  },
+  "routinesRunNew": "New",
+  "@routinesRunNew": {
+    "description": "Before the result of a run that nobody has read"
+  },
+  "routinesNewResults": "{count, plural, one{1 new result} other{{count} new results}}",
+  "@routinesNewResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesNotDeleted": "“{name}” wasn’t deleted. {reason}",
+  "@routinesNotDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String",
+        "example": "This phone has no connection."
+      }
+    }
+  },
+  "routinesEnds": "Ends",
+  "@routinesEnds": {
+    "description": "Setting: after how many runs a routine is over"
+  },
+  "routinesEndsNever": "Never",
+  "@routinesEndsNever": {
+    "description": "The routine goes on until somebody stops it"
+  },
+  "routinesEndsAfter": "{count, plural, one{After 1 run} other{After {count} runs}}",
+  "@routinesEndsAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesEndsTitle": "End after how many runs?",
+  "routinesEndsSoFar": "{done, plural, one{1 run so far} other{{done} runs so far}}",
+  "@routinesEndsSoFar": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesChanged": "Last changed by",
+  "@routinesChanged": {
+    "description": "Followed by the name of a device, a person or an agent"
+  },
+  "routinesEndsNumber": "After a number of runs…"
 }

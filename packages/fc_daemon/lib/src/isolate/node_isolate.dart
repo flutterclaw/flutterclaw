@@ -182,7 +182,7 @@ final class NodeIsolate {
       // An uncaught error of the isolate, as two texts.
       case [final Object? error, final Object? stack]:
         _log.severe(
-          'Uncaught error in the agent: ${redactSecrets('$error')}',
+          'Uncaught error in the agent: ${errorOutline('$error')}',
           null,
           StackTrace.fromString('${stack ?? ''}'),
         );
@@ -195,7 +195,10 @@ Future<void> _main(_Start start) async {
   Logger.root
     ..level = start.logLevel
     ..onRecord.listen((record) {
-      final error = record.error == null ? '' : ': ${record.error}';
+      final error = switch (record.error) {
+        null => '',
+        final error => ': ${errorOutline(error)}',
+      };
       final stack = record.stackTrace == null ? '' : '\n${record.stackTrace}';
       start.log.send(
         _LogLine(

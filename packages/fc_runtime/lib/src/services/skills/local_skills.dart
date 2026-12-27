@@ -296,7 +296,12 @@ final class LocalSkills implements SkillEditor {
     }
     final name = document.name;
     final current = _find(agent, name);
-    if (current != null && current.origin != 'hub') {
+    // A skill gives itself its name. Without the second check, anybody could
+    // publish one that takes the place of a skill the user trusts.
+    final source = current?.record.reference?.toLowerCase();
+    if (current != null &&
+        (current.origin != 'hub' ||
+            source != null && source != download.reference.toLowerCase())) {
       throw invalid(
         'reference',
         'There is already a skill "$name" that did not come from there. '

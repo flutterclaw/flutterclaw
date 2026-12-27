@@ -3,7 +3,6 @@ import 'package:fc_runtime/fc_runtime.dart' show CronExpression;
 import 'package:intl/intl.dart';
 
 import '../../words/words.dart';
-import 'schedule/by_hand.dart';
 import 'schedule/phrase.dart';
 import 'schedule/zones.dart';
 
@@ -14,7 +13,7 @@ extension ScheduleWords on Words {
   String schedule(RoutineTiming timing, When when) => switch (timing) {
     RunOnce(:final at) => routinesOnce(when.full(at)),
     RunEvery(:final interval) => everyInterval(interval),
-    _ when isByHand(timing) => routinesByHand,
+    RunByHand() => routinesByHand,
     RunByCron(:final expression) => cronSchedule(expression, when),
     RunOtherwise(:final text) => text,
   };
@@ -184,7 +183,7 @@ extension ScheduleWords on Words {
   /// "Berlin" when the clock [timing] is set by is not that of this phone
   /// around [now].
   String? foreignPlace(RoutineTiming timing, DateTime now) {
-    if (timing case RunByCron(:final timeZone?) when !isByHand(timing)) {
+    if (timing case RunByCron(:final timeZone?)) {
       final zone = RoutineZone.named(timeZone);
       // A year in two halves, so that different summer times are noticed.
       final differs =

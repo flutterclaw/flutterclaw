@@ -33,6 +33,8 @@ final class ScheduleTimes {
       case RunOnCron(:final expression, :final timeZone):
         return CronExpression.parse(expression)
             .nextAfter(after.toUtc(), _zone(timeZone));
+      case RunByHand():
+        return null;
     }
   }
 
@@ -81,6 +83,7 @@ final class ScheduleTimes {
         if (parsed.nextAfter(now, _zone(timeZone)) == null) {
           throw invalid('schedule', 'There is no such day in any year.');
         }
+      case RunByHand():
     }
   }
 }

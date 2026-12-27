@@ -165,6 +165,7 @@
   "settingsVoiceLanguage": "Language you speak",
   "settingsVoiceSameAsPhone": "Same as the phone",
   "settingsVoiceCannot": "This phone can’t read aloud.",
+  "settingsVoiceOffline": "This voice needs the internet. Connect, or choose another one.",
   "settingsLookTheme": "Theme",
   "@settingsLookTheme": {
     "description": "Heading above the choice of light or dark"
@@ -204,6 +205,28 @@
   "settingsPrivacyHideApple": "Hide in the App Switcher",
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsLockFace": "Ask for Face ID",
+  "settingsLockTouch": "Ask for Touch ID",
+  "settingsLockOptic": "Ask for Optic ID",
+  "settingsLockCode": "Ask for the passcode",
+  "settingsLockFinger": "Ask for the fingerprint",
+  "settingsLockScreen": "Ask for the screen lock",
+  "@settingsLockScreen": {
+    "description": "Android: face, fingerprint, pattern or code, whatever is set up"
+  },
+  "settingsLockNote": "FlutterClaw then opens only for you. Your agents go on working, and you can answer them in notifications without opening the app.",
+  "settingsLockNone": "To protect FlutterClaw, set up a screen lock in the settings of your phone first.",
+  "settingsLockSetUp": "Set up a screen lock",
+  "settingsLockAfter": "Ask again",
+  "@settingsLockAfter": {
+    "description": "How long the app may be away before it asks who is there again"
+  },
+  "settingsLockAtOnce": "Every time",
+  "settingsLockMinute": "After 1 minute",
+  "settingsLockQuarter": "After 15 minutes",
+  "settingsLockHour": "After 1 hour",
+  "settingsLockReasonOn": "Turns on the lock of FlutterClaw.",
+  "settingsLockReasonOff": "Turns off the lock of FlutterClaw.",
   "settingsPrivacyErase": "Delete everything",
   "settingsPrivacyEraseNote": "Removes all agents, chats, files, keys and settings from this phone. Your other machines keep theirs.",
   "settingsPrivacyEraseTitle": "Delete everything on this phone?",
@@ -303,7 +326,7 @@
   "settingsStoragePassword": "Password (optional)",
   "settingsStorageRepeatPassword": "Repeat password",
   "settingsStoragePasswordMismatch": "The two don’t match.",
-  "settingsStoragePasswordNote": "Without a password the backup has no keys. With one, everything in it is encrypted, and nobody can open it without the password.",
+  "settingsStoragePasswordNote": "Without a password, everybody who gets the file can read your chats, and it has no keys. With one, everything in it is encrypted, and nobody can open it without the password. Take a long one.",
   "settingsStorageCreate": "Create backup",
   "settingsStorageBackingUp": "Backing up · {percent}",
   "@settingsStorageBackingUp": {

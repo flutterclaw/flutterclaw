@@ -1,3 +1,4 @@
+import 'package:fc_client/fc_client.dart' show Routine;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +9,8 @@ import '../../words/words.dart';
 import 'parts/approval_words.dart';
 import 'parts/changes.dart';
 import 'parts/known_agent.dart';
+import 'parts/rule_row.dart';
+import 'parts/tool_rules.dart';
 
 /// When an agent asks first, and what it may always do.
 class AskingPage extends StatelessWidget {
@@ -60,21 +63,33 @@ class _AskingViewState extends State<_AskingView> with Acting {
     final OwnAgent(:profile, :home) = widget.own;
     // Gone already, and only the row is still there.
     if (!home.rules.value.any((other) => other.id == rule.id)) return;
+    final words = context.words;
+    // Nobody can be asked in a routine, and an agent that never asks does not
+    // begin to.
+    final asksAgain =
+        rule.routineId == null && profile.approvalMode != ApprovalMode.off;
     await act(
       () => home.removeRule(rule.id),
       key: rule.id,
-      done: context.words.agentsRuleRemoved(profile.name),
+      done: asksAgain
+          ? words.agentsRuleRemoved(profile.name)
+          : words.agentsRuleTakenBack,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final OwnAgent(:profile, :home) = widget.own;
+    final OwnAgent(:agent, :profile, :home) = widget.own;
     final rules = [
       for (final rule in home.rules.watch(context))
         if (rule.agentId == profile.id) rule,
     ];
+    final routines = {
+      for (final routine
+          in agent.machine.routines?.all.watch(context) ?? const <Routine>[])
+        routine.id: routine.name,
+    };
     return FcPage(
       title: words.agentsAsking,
       grouped: true,
@@ -94,31 +109,33 @@ class _AskingViewState extends State<_AskingView> with Acting {
             ],
           ),
         ),
-        if (profile.approvalMode != ApprovalMode.off)
-          if (rules.isEmpty)
-            SliverToBoxAdapter(
-              child: FcSection(
-                header: words.agentsRules,
-                children: [
-                  FcRow(
-                    title: words.agentsRulesNone,
-                    subtitle: words.agentsRulesNoneMore,
-                  ),
-                ],
-              ),
-            )
-          else
-            FcSliverSection(
-              header: words.agentsRules,
-              footer: words.agentsRulesMore(profile.name),
-              itemCount: rules.length,
-              itemBuilder: (context, index) => _Rule(
-                key: ValueKey(rules[index].id),
-                rule: rules[index],
-                isBusy: isBusy(rules[index].id),
-                onRemove: () => _remove(rules[index]),
-              ),
+        // They count for routines, whatever is chosen above.
+        if (rules.isNotEmpty)
+          FcSliverSection(
+            header: words.agentsRules,
+            footer: words.agentsRulesMore(profile.name),
+            itemCount: rules.length,
+            itemBuilder: (context, index) => _Rule(
+              key: ValueKey(rules[index].id),
+              rule: rules[index],
+              routine: routines[rules[index].routineId],
+              isBusy: isBusy(rules[index].id),
+              onRemove: () => _remove(rules[index]),
             ),
+          )
+        else if (profile.approvalMode != ApprovalMode.off)
+          SliverToBoxAdapter(
+            child: FcSection(
+              header: words.agentsRules,
+              children: [
+                FcRow(
+                  title: words.agentsRulesNone,
+                  subtitle: words.agentsRulesNoneMore,
+                ),
+              ],
+            ),
+          ),
+        const RulesForAll(),
       ],
     );
   }
@@ -128,12 +145,17 @@ class _AskingViewState extends State<_AskingView> with Acting {
 class _Rule extends StatelessWidget {
   const _Rule({
     required this.rule,
+    required this.routine,
     required this.isBusy,
     required this.onRemove,
     super.key,
   });
 
   final ApprovalRule rule;
+
+  /// The name of the routine it is for. Null for other rules, and until the
+  /// routines are known.
+  final String? routine;
   final bool isBusy;
   final VoidCallback onRemove;
 
@@ -141,20 +163,24 @@ class _Rule extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = context.words;
     final when = When.of(context);
-    return FcRow(
-      // Made from what the agent asked for, so it may contain anything.
-      title: _asTitle(words.revealed(rule.label)),
-      subtitle: switch (rule.lastUsedAt) {
-        final at? => words.agentsRuleUsed(when.full(at)),
-        null => words.agentsRuleSince(when.day(rule.createdAt)),
+    return RuleRow(
+      title: rule.routineId != null || rule.label == rule.toolName
+          ? words.aboutToolRule(rule.toolName)
+          // Made from what the agent asked for, so it may contain anything.
+          : _asTitle(words.revealed(rule.label)),
+      subtitle: switch (rule) {
+        ApprovalRule(routineId: _?) => switch (routine) {
+          final name? => words.agentsRuleOnlyIn(words.revealed(name)),
+          null => words.agentsRuleOnlyInOne,
+        },
+        ApprovalRule(lastUsedAt: final at?) => words.agentsRuleUsed(
+          when.full(at),
+        ),
+        _ => words.agentsRuleSince(when.day(rule.createdAt)),
       },
-      trailing: FcButton(
-        label: words.agentsRuleRemove,
-        kind: FcButtonKind.plain,
-        size: FcButtonSize.small,
-        busy: isBusy,
-        onPressed: onRemove,
-      ),
+      button: words.agentsRuleRemove,
+      isBusy: isBusy,
+      onPressed: onRemove,
     );
   }
 

@@ -972,6 +972,63 @@ class WordsEn extends Words {
   String get accountsKeyThere => 'This key is here already.';
 
   @override
+  String get accountsMedia => 'Voice notes and pictures';
+
+  @override
+  String get accountsMediaText =>
+      'Voice notes are written down for models that can’t hear. A picture costs a few cents.';
+
+  @override
+  String get accountsVoiceNotes => 'Voice notes';
+
+  @override
+  String get accountsPictures => 'Making pictures';
+
+  @override
+  String get accountsMediaAuto => 'Choose for me';
+
+  @override
+  String get accountsMediaPhone => 'Only this phone';
+
+  @override
+  String get accountsMediaPhoneText => 'Recordings stay on this phone.';
+
+  @override
+  String get accountsVoiceNever => 'Don’t write them down';
+
+  @override
+  String get accountsPicturesNever => 'Never';
+
+  @override
+  String accountsVoiceTo(String company) {
+    return 'Recordings go to $company first, even if the agent uses another company.';
+  }
+
+  @override
+  String get accountsVoiceByPhone => 'This phone writes them down, if it can.';
+
+  @override
+  String accountsPicturesBy(String company) {
+    return '$company makes them first.';
+  }
+
+  @override
+  String get accountsMediaNeeds => 'Needs an account that can';
+
+  @override
+  String accountsMediaGone(String company) {
+    return '$company is not connected, or can’t do this.';
+  }
+
+  @override
+  String get accountsVoiceWho =>
+      'OpenAI with a key, Groq, Mistral, Google and OpenRouter can.';
+
+  @override
+  String get accountsPicturesWho =>
+      'OpenAI and xAI with a key, Google and OpenRouter can.';
+
+  @override
   String get agentsNew => 'New agent';
 
   @override
@@ -1566,7 +1623,8 @@ class WordsEn extends Words {
   }
 
   @override
-  String get agentsAskFooter => 'Buying something always needs your yes.';
+  String get agentsAskFooter =>
+      'Buying something always needs your yes. What a routine may do without you is set in the routine.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1591,7 +1649,7 @@ class WordsEn extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name does these without asking you.';
+    return '$name does these without asking you, also in routines.';
   }
 
   @override
@@ -1611,6 +1669,36 @@ class WordsEn extends Words {
   String agentsRuleRemoved(String name) {
     return '$name will ask again.';
   }
+
+  @override
+  String get agentsRuleTakenBack => 'Taken back';
+
+  @override
+  String agentsRuleOnlyIn(String routine) {
+    return 'Only in the routine “$routine”';
+  }
+
+  @override
+  String get agentsRuleOnlyInOne => 'Only in a routine';
+
+  @override
+  String get agentsRulesAll => 'For all agents';
+
+  @override
+  String get agentsRulesAllMore =>
+      'These rules hold for every agent on this phone. You can edit them in the advanced settings.';
+
+  @override
+  String get agentsRuleForbids => 'Never allowed';
+
+  @override
+  String get agentsRuleAsks => 'Asks every time';
+
+  @override
+  String get agentsRuleAllows => 'Allowed without asking';
+
+  @override
+  String get agentsRuleGone => 'Rule removed';
 
   @override
   String get agentsToolsHeader => 'Tools';
@@ -1646,6 +1734,14 @@ class WordsEn extends Words {
   @override
   String get agentsLacksPermission =>
       'This phone doesn’t allow it. Open settings.';
+
+  @override
+  String get agentsLacksConsent =>
+      'A rule for all agents forbids it. See the rules.';
+
+  @override
+  String get agentsLacksConsentPart =>
+      'A rule for all agents forbids a part of it. See the rules.';
 
   @override
   String get agentsLacksOther => 'Can’t be used at the moment';
@@ -2230,6 +2326,34 @@ class WordsEn extends Words {
   @override
   String get bootStuckText =>
       'Its files can’t be read or written. Check whether the phone has space left, then try again.';
+
+  @override
+  String get bootLocked => 'FlutterClaw is locked. Open the app first.';
+
+  @override
+  String get bootLockUnlock => 'Unlock';
+
+  @override
+  String get bootLockReason => 'Shows your chats and agents only to you.';
+
+  @override
+  String get bootLockRefused => 'That was not recognized. Try again.';
+
+  @override
+  String get bootLockFailed => 'Your phone couldn’t ask. Try again.';
+
+  @override
+  String get bootLockGoneTitle => 'This phone has no screen lock';
+
+  @override
+  String get bootLockGoneText =>
+      'FlutterClaw asks for it before it opens, so now it can’t tell whether it is you. Set up a screen lock again and come back, or open the app without one.';
+
+  @override
+  String get bootLockSetUp => 'Set up a screen lock';
+
+  @override
+  String get bootLockWithout => 'Open without a lock';
 
   @override
   String get bootPausedTitle => 'Your agents are paused';
@@ -5724,8 +5848,22 @@ class WordsEn extends Words {
   String get lendingAllCalendars => 'All calendars';
 
   @override
-  String get lendingContactsNote =>
-      'Names, phone numbers and e-mail addresses.';
+  String get lendingContactsHeader => 'What it may see of a person';
+
+  @override
+  String lendingContactField(String field) {
+    String _temp0 = intl.Intl.selectLogic(field, {
+      'phone': 'Phone numbers',
+      'email': 'E-mail addresses',
+      'birthday': 'Birthday',
+      'address': 'Addresses',
+      'other': '$field',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get lendingContactsNote => 'It always sees the names.';
 
   @override
   String get lendingHealthHeader => 'What it may see and add';
@@ -7123,6 +7261,42 @@ class WordsEn extends Words {
       'Open the settings of the app, choose Battery, then Unrestricted. Some phones name it differently.';
 
   @override
+  String get phoneSaving => 'The agents save battery';
+
+  @override
+  String get phonePaused => 'Routines wait';
+
+  @override
+  String get phoneSavingMode => 'The battery saver is on.';
+
+  @override
+  String get phoneSavingModeApple => 'Low Power Mode is on.';
+
+  @override
+  String get phoneSavingLow => 'The battery is low.';
+
+  @override
+  String get phoneSavingWarm => 'The phone is warm.';
+
+  @override
+  String get phonePausedEmpty => 'The battery is almost empty.';
+
+  @override
+  String get phonePausedHot => 'The phone is too hot.';
+
+  @override
+  String get phoneSavingMeans =>
+      'They do fewer things at the same time, so a long task can take longer.';
+
+  @override
+  String get phonePausedMeansEmpty =>
+      'Routines start by themselves when the phone is charging. The agents still answer you.';
+
+  @override
+  String get phonePausedMeansHot =>
+      'Routines start by themselves when the phone has cooled down. The agents still answer you.';
+
+  @override
   String get phoneLinuxTitle => 'A workshop for your agents';
 
   @override
@@ -7310,14 +7484,6 @@ class WordsEn extends Words {
   String routinesStarted(String name) {
     return '“$name” is running';
   }
-
-  @override
-  String routinesDeleteTitle(String name) {
-    return 'Delete “$name”?';
-  }
-
-  @override
-  String get routinesDeleteText => 'It won’t run again. This can’t be undone.';
 
   @override
   String routinesDeleted(String name) {
@@ -8144,6 +8310,84 @@ class WordsEn extends Words {
   }
 
   @override
+  String get routinesStop => 'Stop';
+
+  @override
+  String routinesStopped(String name) {
+    return '“$name” was stopped';
+  }
+
+  @override
+  String routinesStoppedLate(String name) {
+    return '“$name” was already done';
+  }
+
+  @override
+  String get routinesStoppedMore => 'It was stopped before it was done.';
+
+  @override
+  String get routinesLastStopped => 'Last run was stopped';
+
+  @override
+  String get routinesRunStopped => 'Stopped';
+
+  @override
+  String get routinesRunNew => 'New';
+
+  @override
+  String routinesNewResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new results',
+      one: '1 new result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routinesNotDeleted(String name, String reason) {
+    return '“$name” wasn’t deleted. $reason';
+  }
+
+  @override
+  String get routinesEnds => 'Ends';
+
+  @override
+  String get routinesEndsNever => 'Never';
+
+  @override
+  String routinesEndsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'After $count runs',
+      one: 'After 1 run',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routinesEndsTitle => 'End after how many runs?';
+
+  @override
+  String routinesEndsSoFar(int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done runs so far',
+      one: '1 run so far',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routinesChanged => 'Last changed by';
+
+  @override
+  String get routinesEndsNumber => 'After a number of runs…';
+
+  @override
   String get searchHint => 'Chats, agents, settings';
 
   @override
@@ -8230,7 +8474,7 @@ class WordsEn extends Words {
 
   @override
   String get searchWordsAccounts =>
-      'provider, API key, token, model, language model, subscription, sign in, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter';
+      'provider, API key, token, model, language model, subscription, sign in, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, voice notes, transcription, making pictures';
 
   @override
   String get searchWordsUsage =>
@@ -8895,6 +9139,10 @@ class WordsEn extends Words {
   String get settingsVoiceCannot => 'This phone can’t read aloud.';
 
   @override
+  String get settingsVoiceOffline =>
+      'This voice needs the internet. Connect, or choose another one.';
+
+  @override
   String get settingsLookTheme => 'Theme';
 
   @override
@@ -8989,6 +9237,56 @@ class WordsEn extends Words {
   @override
   String get settingsPrivacyHideNote =>
       'Others can’t read your chats from the list of open apps.';
+
+  @override
+  String get settingsLockFace => 'Ask for Face ID';
+
+  @override
+  String get settingsLockTouch => 'Ask for Touch ID';
+
+  @override
+  String get settingsLockOptic => 'Ask for Optic ID';
+
+  @override
+  String get settingsLockCode => 'Ask for the passcode';
+
+  @override
+  String get settingsLockFinger => 'Ask for the fingerprint';
+
+  @override
+  String get settingsLockScreen => 'Ask for the screen lock';
+
+  @override
+  String get settingsLockNote =>
+      'FlutterClaw then opens only for you. Your agents go on working, and you can answer them in notifications without opening the app.';
+
+  @override
+  String get settingsLockNone =>
+      'To protect FlutterClaw, set up a screen lock in the settings of your phone first.';
+
+  @override
+  String get settingsLockSetUp => 'Set up a screen lock';
+
+  @override
+  String get settingsLockAfter => 'Ask again';
+
+  @override
+  String get settingsLockAtOnce => 'Every time';
+
+  @override
+  String get settingsLockMinute => 'After 1 minute';
+
+  @override
+  String get settingsLockQuarter => 'After 15 minutes';
+
+  @override
+  String get settingsLockHour => 'After 1 hour';
+
+  @override
+  String get settingsLockReasonOn => 'Turns on the lock of FlutterClaw.';
+
+  @override
+  String get settingsLockReasonOff => 'Turns off the lock of FlutterClaw.';
 
   @override
   String get settingsPrivacyErase => 'Delete everything';
@@ -9170,7 +9468,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsStoragePasswordNote =>
-      'Without a password the backup has no keys. With one, everything in it is encrypted, and nobody can open it without the password.';
+      'Without a password, everybody who gets the file can read your chats, and it has no keys. With one, everything in it is encrypted, and nobody can open it without the password. Take a long one.';
 
   @override
   String get settingsStorageCreate => 'Create backup';

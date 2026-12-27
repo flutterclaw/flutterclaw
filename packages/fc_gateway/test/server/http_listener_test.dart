@@ -517,6 +517,36 @@ void main() {
       await server.done;
     });
 
+    test('nor does one that comes in many parts', () async {
+      accept(maxMessage: 1000);
+      final serverSide = accepted.stream.first;
+      final raw = await Socket.connect('127.0.0.1', port);
+      raw.done.ignore();
+      final ended = raw.drain<void>();
+      raw.write(
+        'GET /ws HTTP/1.1\r\nHost: 127.0.0.1:$port\r\n'
+        'Connection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\n'
+        'Sec-WebSocket-Key: ${base64Encode(List.filled(16, 1))}\r\n\r\n',
+      );
+      final server = await serverSide;
+      server.messages.listen((_) {});
+      // A frame of 900 letters that is not the last one, with an empty mask.
+      List<int> part(int opcode) => [
+        opcode,
+        0x80 | 126,
+        900 >> 8,
+        900 & 0xff,
+        ...[0, 0, 0, 0],
+        ...List.filled(900, 97),
+      ];
+      raw.add(part(1));
+      for (var i = 0; i < 400; i++) {
+        raw.add(part(0));
+      }
+      expect((await server.done).code, 1009);
+      await ended;
+    });
+
     test('a client that stops reading is dropped', () async {
       accept();
       final serverSide = accepted.stream.first;

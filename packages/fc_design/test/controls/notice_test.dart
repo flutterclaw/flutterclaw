@@ -68,6 +68,38 @@ void main() {
     expect(find.text('Chat deleted'), findsNothing);
   });
 
+  onBoth('it says when it has gone, however that came about', (
+    tester,
+    look,
+  ) async {
+    final gone = <String>[];
+    void show(String text) => showFcNotice(
+      page,
+      text,
+      action: 'Undo',
+      onAction: () => gone.add('undo $text'),
+      onGone: () => gone.add(text),
+    );
+    await tester.pumpFc(stage(), look: look);
+    show('First');
+    await tester.pumpAndSettle();
+    show('Second');
+    await tester.pumpAndSettle();
+    expect(gone, ['First']);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(gone, ['First', 'undo Second', 'Second']);
+    show('Third');
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(gone.last, 'Third');
+    show('Fourth');
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(gone.last, 'Fourth');
+  });
+
   onBoth('it can be pulled away, by a finger and a screen reader', (
     tester,
     look,
@@ -155,6 +187,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final notices = FcNotices.of(page);
     showFcNotice(page, 'Deleted');
     navigator.pop();
     await gone;
@@ -163,5 +196,13 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.text('Deleted'), findsNothing);
+
+    // The page is gone and still has something to say.
+    expect(page.mounted, isFalse);
+    notices.show('It is back');
+    await tester.pumpAndSettle();
+    expect(find.text('It is back'), findsOne);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 }

@@ -183,7 +183,18 @@
   "lendingPreciseNote": "Off shares only the area, within a few kilometers.",
   "lendingCalendars": "Calendars",
   "lendingAllCalendars": "All calendars",
-  "lendingContactsNote": "Names, phone numbers and e-mail addresses.",
+  "lendingContactsHeader": "What it may see of a person",
+  "@lendingContactsHeader": {
+    "description": "Above the list of lendingContactField"
+  },
+  "lendingContactField": "{field, select, phone{Phone numbers} email{E-mail addresses} birthday{Birthday} address{Addresses} other{{field}}}",
+  "@lendingContactField": {
+    "description": "Something the contacts say about a person",
+    "placeholders": {
+      "field": {"type": "String", "example": "birthday"}
+    }
+  },
+  "lendingContactsNote": "It always sees the names.",
   "lendingHealthHeader": "What it may see and add",
   "lendingHealthNone": "Nothing until you choose.",
   "lendingMetric": "{metric, select, weight{Weight} body_fat{Body fat} dietary_energy{Food energy} protein{Protein} carbohydrates{Carbohydrates} fat{Fat} sugar{Sugar} fiber{Fiber} sodium{Sodium} caffeine{Caffeine} water{Water} mindful_minutes{Mindful minutes} steps{Steps} walking_running_distance{Walking and running distance} cycling_distance{Cycling distance} flights_climbed{Flights climbed} active_energy{Active energy} resting_energy{Resting energy} exercise_minutes{Exercise minutes} stand_minutes{Stand minutes} heart_rate{Heart rate} resting_heart_rate{Resting heart rate} walking_heart_rate{Walking heart rate} heart_rate_variability{Heart rate variability} vo2_max{Cardio fitness} respiratory_rate{Breathing rate} blood_oxygen{Blood oxygen} blood_pressure{Blood pressure} blood_glucose{Blood sugar} wrist_temperature{Wrist temperature} lean_body_mass{Lean body mass} body_mass_index{Body mass index} height{Height} sleep{Sleep} workouts{Workouts} other{{metric}}}",

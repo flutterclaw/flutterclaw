@@ -42,6 +42,18 @@ Every step says what must happen.
 17. Play music in another app, start a talk and end it. The music comes back. Repeat with a call, and with headphones pulled out.
 18. Ask to play `http://192.168.1.1/a.mp3`. It is refused. A public file plays.
 
+- Settings, Voice: play the sample at 1x, 1.5x and 2x with a stopwatch. 2x takes about half as long as 1x, on both platforms and
+  with a voice of high quality too. Press Stop in the middle of a word: it is silent at once.
+- Have a long answer read. There is no gap between the sentences, the orb moves with the words, and music that played before gets
+  loud again only at the end. Do the same with Bluetooth headphones and with the phone on silent.
+- iPhone: download a voice of better quality under Settings, Accessibility. It is the first of its language in the list. A personal
+  voice is not in the list. With VoiceOver on, an answer is still read with the voice and the speed chosen in the app.
+- Android: choose another speech engine in the settings of the phone, then have something read without closing the app. The new
+  engine reads. Then turn all engines off: the app says that it cannot read aloud, and does not hang.
+- Android: choose a voice that needs the network, go offline, and have something read. The app says why it does not.
+- Android: a minute after something was read, `adb shell dumpsys activity services TextToSpeech` shows no connection of
+  FlutterClaw.
+
 ## Web and other apps
 
 19. Let an agent open a page and hand it to you. Sign in, close it. Another agent is not signed in there. Ask for
@@ -85,8 +97,10 @@ Every step says what must happen.
     can only look at the pages; on 12 to 14 that depends on the system updates of Google Play; from 15 on it reads the text.
 
 - Voice notes: send one from Telegram and one from Signal with an account of OpenAI, Groq or Gemini connected. The agent answers
-  what was said, and the words stand in the chat. Then set `stt.provider` to `local` on Android 13 or later: the same happens
-  without a network. Send a long one and write `/stop` at once: it stops.
+  what was said, and the words stand in the chat. Then set `stt.provider` to `local` on an iPhone and on Android 13 or later: the
+  same happens in flight mode, once the voice note has arrived. Send a long one and write `/stop` at once: it stops.
+- iPhone with `local`: before the first dictation the agent says that it cannot hear, and no question of the system appears.
+  After dictating once, it hears. Do the same with the phone in a language that has no offline dictation: it says so again.
 - Pictures: ask for one in the app and in a messenger, then ask to change it. Both arrive as pictures.
 
 ## Starting, ending and deleting
@@ -106,3 +120,26 @@ Every step says what must happen.
 42. With *In the local network* on, mobile data on and Wi-Fi off, look at the addresses on the page about connections. None
     belongs to the mobile network. Turn on Wi-Fi: its address appears, and a client connects.
 43. Android: dictate without a network on a phone without offline dictation. The app says that dictation needs the internet.
+
+## The lock of the app
+
+Turn it on in *Settings, Privacy*, with *Ask again* at *Every time*. Use a phone with a face, one with a fingerprint and one that
+has only a code. An Android phone before version 11 is worth its own round, because there the question may be a page of the system.
+
+44. The switch has the name of what the phone has. Turning it on asks once, and stopping the question leaves it off.
+45. End the app and open it. The page with the orb asks by itself. Cancel: it stays quiet, and *Unlock* asks again. Use a wrong
+    finger or face until the phone gives up: the code of the phone still opens it.
+46. Open a chat with a sheet above it and type something. Go to the app switcher: the picture shows the symbol and no text, on
+    Android also in the list of recent apps. Come back: no frame of the chat can be seen (record the screen and step through it).
+    After unlocking, the sheet and the text are there.
+47. Attach a photo with the camera, pick a file, sign in to a provider in the browser, answer a question for a permission. None
+    of them asks again. Leave the app from inside of the camera for more than five minutes: it asks.
+48. Set 15 minutes. Leave the app, set the clock of the phone one day back, wait 16 minutes and come back: it asks.
+49. While it is locked, share a file to the app, tap a notice and open a `flutterclaw://` link. Nothing is shown before it is
+    unlocked, and then the file is in the composer. Answer an approval in a notice: this works without unlocking.
+50. While it is locked, turn on VoiceOver or TalkBack and swipe through the page: name, button, nothing else. On Android the
+    gesture for back leaves the app. A keyboard reaches only the button.
+51. Leave the app while an alert of iOS is open ("Delete this chat?"). On the way back it is gone and nothing was deleted.
+52. While it is locked, ask an agent through Siri: it says that the app is locked. A shortcut for a routine works.
+53. Remove the screen lock in the settings of the phone and open the app. It says what happened. Set up a new one, or open
+    without a lock: then the switch is off.

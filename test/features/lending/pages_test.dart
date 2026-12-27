@@ -91,6 +91,17 @@ void main() {
       expect(location(app).look, Access.off);
     });
 
+    testWidgets('what it sees of a person is chosen', (tester) async {
+      final app = await _open(tester, page);
+      Set<ContactField> fields() =>
+          app.lending.book.rulesOf(vera).scope.contactFields;
+      await _tap(tester, 'Contacts');
+      expect(fields(), {ContactField.phone, ContactField.email});
+      await _tap(tester, 'Birthday');
+      await _tap(tester, 'Phone numbers');
+      expect(fields(), {ContactField.email, ContactField.birthday});
+    });
+
     testWidgets('commands run unasked only after a second yes', (tester) async {
       final app = await _open(tester, page);
       Access shell() =>

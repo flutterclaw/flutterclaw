@@ -3,7 +3,6 @@ import 'package:fc_design/fc_design.dart' show FcTime;
 import 'package:fc_runtime/fc_runtime.dart' show CronExpression;
 import 'package:flutter/foundation.dart';
 
-import 'by_hand.dart';
 import 'draft_reader.dart';
 import 'next_runs.dart';
 import 'zones.dart';
@@ -188,7 +187,7 @@ final class ScheduleDraft {
       RepeatKind.yearly => cron('$minutes $hours ${date.day} ${date.month} *'),
       RepeatKind.interval when !isLimited => RunEvery(unit.length * count),
       RepeatKind.interval => cron(_interval),
-      RepeatKind.byHand => onlyByHand,
+      RepeatKind.byHand => const RunByHand(),
       RepeatKind.cron => cron(
         expression.trim().replaceAll(RegExp(r'\s+'), ' '),
       ),

@@ -67,6 +67,11 @@ class _RunRow extends StatelessWidget {
         FcTone.neutral,
         words.routinesRunSkipped,
       ),
+      RoutineResult.stopped => (
+        FcIcon.stop,
+        FcTone.neutral,
+        words.routinesRunStopped,
+      ),
       RoutineResult.running => (
         FcIcon.waiting,
         FcTone.info,
@@ -74,6 +79,7 @@ class _RunRow extends StatelessWidget {
       ),
     };
     final chat = run.chat;
+    final about = run.error ?? run.summary ?? said;
     return FcRow(
       leading: FcIconView(
         icon,
@@ -84,7 +90,9 @@ class _RunRow extends StatelessWidget {
         final at? => when.full(at),
         null => said,
       },
-      subtitle: run.error ?? run.summary ?? said,
+      subtitle: run.isUnread
+          ? words.routinesFacts(words.routinesRunNew, about)
+          : about,
       subtitleTone: run.result == RoutineResult.failed ? FcTone.danger : null,
       maxSubtitleLines: 3,
       value: switch (run.duration) {

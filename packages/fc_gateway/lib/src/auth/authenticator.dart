@@ -140,6 +140,7 @@ final class Authenticator {
     // The client may have been signed out since the ticket was issued.
     final current = caller == null ? null : refreshed(caller);
     if (current == null) return const BadCredential();
+    peer.signedIn();
     // What matters is where the ticket is used, not where it was issued.
     return Authenticated(switch (current.client) {
       final client? => Caller.of(
@@ -161,6 +162,7 @@ final class Authenticator {
       return const BadCredential();
     }
     _attempts.succeeded(peer.address);
+    peer.signedIn();
     return Authenticated(
       Caller.of(
         verified.client,

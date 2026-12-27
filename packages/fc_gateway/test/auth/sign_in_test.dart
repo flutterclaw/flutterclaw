@@ -23,14 +23,18 @@ void main() {
     return clients.close();
   });
 
-  String begin({String address = '192.168.1.7', String state = 'st at&e'}) =>
-      broker.begin(
-        challenge: SignInBroker.challengeOf(verifier),
-        redirectUri: Uri.parse('http://127.0.0.1:5000/callback?keep=1'),
-        state: state,
-        address: address,
-        browser: 'Chrome on macOS',
-      );
+  String begin({
+    String address = '192.168.1.7',
+    String state = 'st at&e',
+    bool isLocal = false,
+  }) => broker.begin(
+    isLocal: isLocal,
+    challenge: SignInBroker.challengeOf(verifier),
+    redirectUri: Uri.parse('http://127.0.0.1:5000/callback?keep=1'),
+    state: state,
+    address: address,
+    browser: 'Chrome on macOS',
+  );
 
   String numberOn(String page) => (broker.stepOf(page) as SignInWaiting).code;
 
@@ -132,10 +136,30 @@ void main() {
       () => begin(address: 'one more'),
       throwsA(isA<SignInRefused>().having((e) => e.status, 'status', 503)),
     );
-    // Answered requests make room.
-    broker.deny(broker.waiting.first.id);
+    // Neither can they keep out programs on this phone.
+    for (var i = 0; i < 3; i++) {
+      begin(address: '127.0.0.${1 + i}', isLocal: true);
+    }
+    expect(() => begin(isLocal: true), throwsA(isA<SignInRefused>()));
+  });
+
+  test('a refusal is not answered with the next request', () {
+    for (var i = 0; i < 3; i++) {
+      begin();
+      broker.deny(broker.waiting.single.id);
+    }
+    expect(begin, throwsA(isA<SignInRefused>()));
+    clock.advance(const Duration(minutes: 5, seconds: 1));
     begin();
-    expect(broker.waiting, hasLength(8));
+    expect(broker.waiting, hasLength(1));
+  });
+
+  test('who was let in can sign in again', () {
+    for (var i = 0; i < 5; i++) {
+      final page = begin();
+      broker.approve(broker.waiting.single.id, choice: numberOn(page));
+    }
+    begin();
   });
 
   test('tells the app when the list changes', () async {

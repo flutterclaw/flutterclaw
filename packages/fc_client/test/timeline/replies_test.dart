@@ -1,0 +1,132 @@
+import 'package:test/test.dart';
+
+import '../support/api.dart';
+import 'support/described.dart';
+import 'support/server.dart';
+
+const String _answer = 'Here is the answer.';
+
+/// What the agent said, in order: its replies, and in brackets what it said in
+/// the middle of its work.
+List<String> _said(Server server) => [
+  for (final item in server.book.items)
+    ...switch (item) {
+      Work(:final entries) => [
+        for (final entry in entries.whereType<Interim>()) '(${entry.text})',
+      ],
+      AgentReply(:final text) => [text],
+      _ => const <String>[],
+    },
+];
+
+void main() {
+  // Real servers say it only when it is true, and old ones never do.
+  for (final (isTold, name) in [(true, 'told'), (null, 'not told')]) {
+    group('a reply that was said before a tool is there once, $name', () {
+      late Server server;
+
+      setUp(() => server = Server()..start(id: 'one', text: 'Do it'));
+
+      void end() =>
+          server.end(_answer, wasPreviewed: isTold, wasReused: isTold);
+
+      test('after a tool that tidies up', () {
+        server
+          ..step(1)
+          ..say(_answer)
+          ..tool('a', name: 'todo_list')
+          ..step(2);
+        end();
+        expect(_said(server), [_answer]);
+      });
+
+      test('after a tool, when the text was told as a whole', () {
+        server
+          ..step(1)
+          ..say(_answer)
+          ..interim(_answer)
+          ..tool('a', name: 'memory')
+          ..step(2);
+        end();
+        expect(_said(server), [_answer]);
+      });
+
+      test('after several rounds of tools', () {
+        server
+          ..step(1)
+          ..say('Let me look.')
+          ..tool('a')
+          ..step(2)
+          ..say('\n\n$_answer')
+          ..tool('b', name: 'todo_list')
+          ..step(3);
+        end();
+        expect(_said(server), ['(Let me look.)', _answer]);
+      });
+
+      test('also when its words were never seen here', () {
+        server
+          ..step(1)
+          ..tool('a', name: 'todo_list')
+          ..step(2);
+        end();
+        expect(_said(server), [_answer]);
+      });
+
+      test('and looks the same when it is loaded', () {
+        server
+          ..step(1)
+          ..say(_answer)
+          ..interim(_answer)
+          ..tool('a')
+          ..step(2);
+        end();
+        final watched = _said(server);
+        server
+          ..userRow('Do it', id: 'one')
+          ..agentRow(_answer, calls: ['a'])
+          ..resultRow('a')
+          // The server closes the turn with the same words.
+          ..agentRow(_answer)
+          ..load();
+        expect(_said(server), watched);
+        expect(idsOf(server.book.items), idsOf(server.loaded.items));
+      });
+    });
+  }
+
+  test('a reply that was rewritten takes the place of what was shown', () {
+    final server = Server()
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('A first version')
+      ..interim('A first version')
+      ..end('What it became', wasPreviewed: true);
+    expect(_said(server), ['What it became']);
+  });
+
+  test('a text before the reply stays when nobody says they are the same', () {
+    final server = Server()
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('A first version')
+      ..interim('A first version')
+      ..step(2)
+      ..end('Something else');
+    expect(_said(server), ['(A first version)', 'Something else']);
+  });
+
+  test('a rewritten reply takes nothing from the turn before', () {
+    final server = Server()
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('From the first turn')
+      ..interim('From the first turn');
+    server
+      ..generation = 2
+      ..start(id: 'two', text: 'And this')
+      ..step(1)
+      ..end('From the second turn', wasPreviewed: true);
+    expect(_said(server), ['(From the first turn)', 'From the second turn']);
+  });
+}

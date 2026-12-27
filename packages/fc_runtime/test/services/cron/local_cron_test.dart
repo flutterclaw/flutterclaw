@@ -764,6 +764,29 @@ void main() {
     });
   });
 
+  test('a routine only for starting by hand is on, but never due', () async {
+    f.cron.start();
+    final job = await create(const RunByHand());
+    expect(job.state, CronJobState.active);
+    expect(job.nextRunAt, isNull);
+    await pass(const Duration(days: 900));
+    expect(f.prompts.submitted, isEmpty);
+
+    await f.cron.trigger(job.id, requestId: 'a', by: Principal.owner);
+    await f.settle();
+    await fail();
+    expect(last(job).status, 'error');
+    expect(reload(job).state, CronJobState.active);
+    expect(reload(job).nextRunAt, isNull, reason: 'the user starts it again');
+
+    final hourlyNow = await f.cron.save(reload(job).copyWith(schedule: hourly));
+    expect(hourlyNow.nextRunAt, isNotNull);
+    final byHand = await f.cron.save(
+      hourlyNow.copyWith(schedule: const RunByHand()),
+    );
+    expect(byHand.nextRunAt, isNull);
+  });
+
   group('editing', () {
     test('during a run survives the end of the run', () async {
       f.cron.start();

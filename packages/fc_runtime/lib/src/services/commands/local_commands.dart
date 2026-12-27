@@ -68,9 +68,9 @@ final class LocalCommands implements CommandService {
     ..._skillCommands(agentId).where((info) => _isAllowed(info, principal)),
   ];
 
-  static bool _isAllowed(CommandInfo info, Principal by) =>
+  bool _isAllowed(CommandInfo info, Principal by) =>
       info.surfaces.contains(by.surface) &&
-      (!info.needsOwner || by.canAdminister);
+      (!info.needsOwner || _kernel.interactions.mayAdminister(by));
 
   /// Built-in commands win over a skill of the same name.
   Iterable<CommandInfo> _skillCommands(String? agentId) {

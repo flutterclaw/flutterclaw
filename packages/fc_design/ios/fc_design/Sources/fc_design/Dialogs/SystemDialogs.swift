@@ -18,6 +18,10 @@ final class SystemDialogs {
   }
 
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
+    if call.method == "close" {
+      close()
+      return result(nil)
+    }
     guard ["alert", "actions", "menu"].contains(call.method) else {
       return result(FlutterMethodNotImplemented)
     }
@@ -46,6 +50,12 @@ final class SystemDialogs {
     }
     while let next = root?.presentedViewController, !next.isBeingDismissed { root = next }
     return root
+  }
+
+  /// The one that is open answers that nothing was chosen.
+  private func close() {
+    guard let presenter, presenter is AnsweringAlert else { return }
+    presenter.presentingViewController?.dismiss(animated: false)
   }
 
   // MARK: - Alerts

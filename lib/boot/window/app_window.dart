@@ -9,6 +9,7 @@ import '../../app/state/preferences.dart';
 import '../../words/design_words.dart';
 import '../../words/words.dart';
 import '../core/app_core.dart';
+import 'lock_cover.dart';
 
 /// How far the app is.
 sealed class Opening {
@@ -59,7 +60,10 @@ class AppWindow extends StatelessWidget {
           services: core.services,
           navigator: core.navigator,
           container: core.container,
-          wrap: core.parts.wrap,
+          wrap: (context, child) => LockCover(
+            lock: core.lock,
+            child: core.parts.wrap(context, child),
+          ),
         ),
         OpeningGoesOn() => ColoredBox(
           color: FcColors.ios(brightness: _brightnessIn(context)).page,

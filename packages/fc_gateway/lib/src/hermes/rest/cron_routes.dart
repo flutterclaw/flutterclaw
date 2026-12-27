@@ -96,7 +96,8 @@ Future<HttpReply> _create(RestContext rest, GatewayRequest request) async {
     input.draft(rest.agentOfRequest(request).id),
     by: rest.callerOf(request).principal,
   );
-  if (isPaused) {
+  // One that only runs by hand has nothing that could be paused.
+  if (isPaused && job.schedule is! RunByHand) {
     job = await runtime.cron.save(
       job.copyWith(state: CronJobState.paused),
       by: rest.callerOf(request).principal,

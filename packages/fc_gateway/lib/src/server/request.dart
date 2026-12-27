@@ -12,6 +12,7 @@ final class Peer {
     required this.address,
     this.isLoopback = false,
     bool isOnThisPhone = false,
+    this._onSignedIn,
   }) : isThisApp = false,
        isOnThisPhone = isLoopback || isOnThisPhone;
 
@@ -19,7 +20,8 @@ final class Peer {
     : address = '',
       isLoopback = true,
       isOnThisPhone = false,
-      isThisApp = true;
+      isThisApp = true,
+      _onSignedIn = null;
 
   /// The app's own user interface, connected in memory.
   static const Peer thisApp = Peer._thisApp();
@@ -31,6 +33,10 @@ final class Peer {
   /// Whether it is another program on this phone, by whatever address it came.
   final bool isOnThisPhone;
   final bool isThisApp;
+  final void Function()? _onSignedIn;
+
+  /// It showed a valid credential, so its connection is not one of a stranger.
+  void signedIn() => _onSignedIn?.call();
 
   @override
   String toString() => isThisApp ? 'this app' : address;
@@ -79,6 +85,12 @@ final class GatewayRequest {
   /// Longest pause inside a body before the peer is given up.
   static const Duration bodyPatience = Duration(seconds: 30);
 
+  /// How long a body of [length] bytes may take in all. A slow phone network
+  /// manages this; somebody who only wants to keep the connection does not get
+  /// far with a byte now and then.
+  static Duration bodyTime(int length) =>
+      const Duration(minutes: 1) + Duration(seconds: length ~/ (8 * 1024));
+
   final String method;
 
   /// Path and query. The host is not part of it.
@@ -110,7 +122,8 @@ final class GatewayRequest {
   String? header(String name) => headers[name];
 
   /// The body as it arrives. Fails with [BodyTooLarge] past [limit] and with
-  /// [BodyInterrupted] when the peer goes silent. Single use.
+  /// [BodyInterrupted] when the peer goes silent or takes far too long. Single
+  /// use.
   Stream<List<int>> openBody({required int limit}) {
     final out = StreamController<List<int>>(sync: true);
     out.onListen = () {
@@ -123,15 +136,20 @@ final class GatewayRequest {
       var seen = 0;
       // ignore: cancel_subscriptions, see below.
       late final StreamSubscription<List<int>> source;
+      late final Timer deadline;
       // A source that ended early is paused, not cancelled: dart:io would drop
       // the connection, and the client would never learn why.
       void fail(Object error) {
+        deadline.cancel();
         source.pause();
         out
           ..addError(error)
           ..close();
       }
 
+      deadline = Timer(bodyTime(contentLength ?? limit), () {
+        if (!out.isClosed) fail(const BodyInterrupted());
+      });
       source = _body
           .timeout(
             bodyPatience,
@@ -144,6 +162,7 @@ final class GatewayRequest {
             },
             onError: fail,
             onDone: () {
+              deadline.cancel();
               _isBodyRead = true;
               out.close();
             },
@@ -152,6 +171,7 @@ final class GatewayRequest {
         ..onPause = source.pause
         ..onResume = source.resume
         ..onCancel = () {
+          deadline.cancel();
           if (!_isBodyRead && !out.isClosed) source.pause();
         };
     };

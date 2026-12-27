@@ -3,14 +3,14 @@ import 'package:fc_design/fc_design.dart' show FcTime;
 import 'package:fc_runtime/fc_runtime.dart' show CronExpression, CronField;
 import 'package:flutter/foundation.dart' show listEquals, setEquals;
 
-import 'by_hand.dart';
 import 'draft.dart';
 
 /// [timing] in the fields of a form, starting from [empty]. Null for what this
 /// app cannot edit.
 ScheduleDraft? readDraft(RoutineTiming timing, ScheduleDraft empty) {
-  if (isByHand(timing)) return empty.copyWith(kind: RepeatKind.byHand);
   switch (timing) {
+    case RunByHand():
+      return empty.copyWith(kind: RepeatKind.byHand);
     case RunOnce(:final at):
       final local = at.toLocal();
       return empty.copyWith(

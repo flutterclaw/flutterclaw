@@ -30,5 +30,13 @@ export 'src/services/cron/cron_expression.dart';
 export 'src/services/cron/schedule_text.dart' show parseScheduleText;
 export 'src/tools/files/workspace_path.dart';
 export 'src/tools/net/address_guard.dart';
+export 'src/tools/net/safe_http.dart'
+    show
+        ConfiguredReach,
+        PublicReach,
+        Reach,
+        SafeHttp,
+        SafeHttpException,
+        SafeHttpResponse;
 export 'src/tools/pipeline/untrusted.dart' show wrapUntrusted;
 export 'src/tools/text_window.dart' show movedIn;

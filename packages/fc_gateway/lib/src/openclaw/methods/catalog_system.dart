@@ -83,29 +83,33 @@ const Map<String, ({String scope, String why})> _missing = {
   ),
   'exec.approvals.get': (
     scope: Scope.admin,
-    why: 'what agents may do is set in FlutterClaw on the phone',
+    why: 'What agents may do is set in FlutterClaw on the phone.',
   ),
   'exec.approval.grants.list': (
     scope: Scope.approvals,
-    why: 'what is always allowed is listed in FlutterClaw on the phone',
+    why: 'What is always allowed is listed in FlutterClaw on the phone.',
   ),
   'approval.history': (
     scope: Scope.approvals,
-    why: 'the phone does not hand out what was allowed before',
+    why: 'The phone does not hand out what was allowed before.',
   ),
   'sessions.usage': (
     scope: Scope.read,
     why:
-        'the phone counts by day and not by chat: see Usage in FlutterClaw on '
-        'the phone, or run openclaw gateway usage-cost',
+        'The phone counts by day and not by chat. See Usage in FlutterClaw on '
+        'the phone, or run openclaw gateway usage-cost.',
   ),
   'skills.search': (
     scope: Scope.read,
-    why: 'find and add skills in FlutterClaw on the phone',
+    why: 'Find and add skills in FlutterClaw on the phone.',
   ),
   'skills.library.list': (
     scope: Scope.read,
-    why: 'the phone has no shared library of skills',
+    why: 'The phone has no shared library of skills.',
+  ),
+  'themes.list': (
+    scope: Scope.read,
+    why: 'The phone keeps no themes. Those of the browser work.',
   ),
 };
 

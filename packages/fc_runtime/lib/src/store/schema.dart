@@ -4,7 +4,7 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1, _v2];
+const List<List<String>> migrations = [_v1, _v2, _v3];
 
 const List<String> _v1 = [
   '''
@@ -427,4 +427,13 @@ INSERT INTO approval_rules
   SELECT id, profile_name, tool_name, scope, label, created_at, last_used_at
   FROM approval_rules_v1''',
   'DROP TABLE approval_rules_v1',
+];
+
+/// Routines that only the user starts had no schedule of their own: they were
+/// paused ones for a 29th of February.
+const List<String> _v3 = [
+  '''
+UPDATE cron_jobs SET schedule = '{"kind":"manual"}', state = 'active',
+  next_run_at = NULL
+  WHERE schedule LIKE '%"59 23 29 2 *"%' AND state IN ('active', 'paused')''',
 ];

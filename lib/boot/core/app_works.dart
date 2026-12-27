@@ -51,12 +51,14 @@ final class AppWorks {
     preferences: _core.preferences,
     finder: _finder,
     files: _core.parts.files,
+    unlocked: () => _core.lock.opened,
   );
 
   late final RequestDesk _requests = RequestDesk(
     _system,
     fleet: _core.fleet,
     finder: _finder,
+    isLocked: () => !_core.lock.isOpen,
     hold: _core.host.leases.hold,
     words: () => _core.host.words,
     onSent: _core.host.notifier.expectReply,
@@ -145,6 +147,11 @@ final class AppWorks {
     });
     _core.navigator.addListener(_lookAtChat);
     _lookAtChat();
+    _follow(_core.lock.state.changes, (_) {
+      _lookAtChat();
+      // The camera and other things need somebody who sees them.
+      if (_core.lock.isOpen) _core.lookAgain();
+    });
     _follow(_core.host.opened, launches.go);
     _follow(_core.host.otherEvents, _hear);
     _follow(_core.phone.node.changes, (node) {
@@ -179,7 +186,7 @@ final class AppWorks {
 
   void _lookAtChat() {
     final chat = switch (_core.navigator.place.front) {
-      ChatSpot(:final chat) when isVisible.value => chat,
+      ChatSpot(:final chat) when isVisible.value && _core.lock.isOpen => chat,
       _ => null,
     };
     if (chat == _read) return;

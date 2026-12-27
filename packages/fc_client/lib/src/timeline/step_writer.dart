@@ -104,9 +104,7 @@ final class StepWriter extends TextWriter {
     final last = stretch.steps.lastOrNull;
     if (last == null) return;
     for (final (index, use) in last.uses.indexed) {
-      if (use is ToolStep &&
-          use.state == StepState.skipped &&
-          use.output == null) {
+      if (use is ToolStep && use.hasNoResult) {
         last.uses[index] = use.copyWith(state: StepState.running);
       }
     }

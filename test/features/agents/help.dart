@@ -17,6 +17,35 @@ Finder iconed(FcIcon icon) => find.byWidgetPredicate(
 /// Text that is made of pieces, as in Markdown.
 Finder reading(String text) => find.textContaining(text, findRichText: true);
 
+/// Shows [at] in every look of [looks] and takes a picture of it.
+void pictures(
+  String name,
+  Place at, {
+  List<FcLook> looks = AppLooks.all,
+  void Function(TestApp app)? prepare,
+  Future<void> Function(WidgetTester tester, TestApp app)? act,
+}) {
+  for (final look in looks) {
+    testWidgets('$name, ${look.name}', (tester) async {
+      final app = TestApp(isAndroid: !look.language.isApple)..fillWithSamples();
+      prepare?.call(app);
+      await app.pump(tester, at: at, look: look, picture: true);
+      await act?.call(tester, app);
+      expect(tester.takeException(), isNull);
+      // Two of the looks have the same name.
+      final size = look == AppLooks.smallest ? ' smallest' : '';
+      await tester.shoot('agents/$name ${look.name}$size');
+    });
+  }
+}
+
+/// For what differs little between the looks.
+const List<FcLook> someLooks = [
+  AppLooks.glass,
+  AppLooks.materialDark,
+  AppLooks.materialLargeText,
+];
+
 extension Whereabouts on TestApp {
   /// The page on top.
   Spot? get opened =>

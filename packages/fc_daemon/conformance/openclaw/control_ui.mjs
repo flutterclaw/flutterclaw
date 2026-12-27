@@ -151,6 +151,10 @@ await scenario(
       await sleep(1000);
       await ui.shot('models');
       await ui.page.getByText('mock-2').last().click();
+      await sleep(700);
+      // Asked once a chat is longer.
+      const confirm = button('Switch model');
+      if (await confirm.count()) await confirm.click();
       await until('the change', () =>
         calls('sessions.patch').some((call) => call.ok && call.params?.model),
       );
@@ -184,10 +188,6 @@ await scenario(
       return JSON.stringify(calls('sessions.compact').at(-1).payload).slice(0, 200);
     },
     async 'new chat, and the list'() {
-      const names = await ui.page
-        .locator('button:visible, a:visible')
-        .evaluateAll((all) => all.map((one) => one.ariaLabel ?? one.title ?? one.innerText));
-      console.log(names.join(' | '));
       await ui.page.locator('[aria-label*="New session"]:visible').first().click();
       await sleep(1500);
       await ui.shot('new-chat');
@@ -201,11 +201,7 @@ await scenario(
     },
     async 'reset'() {
       await ui.send('/reset');
-      await sleep(2500);
-      const confirm = ui.page.getByRole('dialog').getByRole('button', { name: /reset/i });
-      if (await confirm.count()) await confirm.last().click();
-      await until('sessions.reset', () => calls('sessions.reset').at(-1)?.ok);
-      await sleep(1500);
+      await ui.waitFor('No messages yet');
       await ui.shot('reset');
       await ui.send('clean [[context]]');
       await ui.waitFor('I see 2 messages.');
@@ -213,6 +209,23 @@ await scenario(
     async 'main is the default agent'() {
       await ui.go('/chat?session=agent%3Amain%3Amain');
       await ui.waitFor('Mock reply to: from the second');
+    },
+    async 'automations'() {
+      await ui.go('/automations');
+      await ui.page.locator('button:visible, a:visible', { hasText: 'New automation' }).first().click();
+      await ui.page.locator('#cron-payload-text').fill('water the plants');
+      await button('Create automation').click();
+      await until('cron.add', () => calls('cron.add').at(-1)?.ok);
+      await sleep(2500);
+      await ui.shot('automation');
+      await ui.go('/automations');
+      await ui.waitFor(/water the plants/i);
+      await sleep(1000);
+      await ui.shot('automations');
+      await ui.page.getByText('water the plants').first().click();
+      await sleep(1500);
+      await ui.shot('automation-open');
+      return JSON.stringify(calls('cron.add').at(-1).params).slice(0, 300);
     },
     async 'pages'() {
       const broken = [];

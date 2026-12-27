@@ -9,6 +9,7 @@ import '../this_phone.dart';
 import 'accounts.dart';
 import 'channels.dart';
 import 'connections.dart';
+import 'media_work.dart';
 import 'node_link.dart';
 import 'phone_agents.dart';
 import 'services.dart';
@@ -46,6 +47,7 @@ final class NodePhone implements ThisPhone {
     channels = NodeChannels(link);
     services = NodeServices(link);
     webSearch = NodeWebSearch(link);
+    mediaWork = NodeMediaWork(link);
     connections = NodeConnections(link);
     settings = NodeSettings(link);
     storage = NodeStorage(
@@ -72,6 +74,8 @@ final class NodePhone implements ThisPhone {
   @override
   late final NodeWebSearch webSearch;
   @override
+  late final NodeMediaWork mediaWork;
+  @override
   late final NodeConnections connections;
   @override
   late final NodeSettings settings;
@@ -97,6 +101,23 @@ final class NodePhone implements ThisPhone {
   @override
   Live<PhoneState> get state => _state;
 
+  final Mirror<PhoneEnergy> _energy = Mirror(
+    const PhoneEnergy(),
+    _energies,
+    isWorthTelling: (before, after) => before != after,
+  );
+
+  @override
+  Live<PhoneEnergy> get energy => _energy.live;
+
+  static Stream<PhoneEnergy> _energies(LocalNode node) {
+    final energy = node.runtime.energy;
+    return mirrored(() {
+      final state = energy.state;
+      return PhoneEnergy(state.level, state.reason);
+    }, [energy.changes]);
+  }
+
   /// The isolate of the agent while it runs, for conversations, which use its
   /// socket and not this class.
   Live<NodeIsolate?> get node => _node;
@@ -112,11 +133,13 @@ final class NodePhone implements ThisPhone {
   }
 
   Iterable<Mirror<Object?>> get _mirrors => [
+    _energy,
     ...agents.mirrors,
     ...accounts.mirrors,
     ...channels.mirrors,
     ...services.mirrors,
     ...webSearch.mirrors,
+    ...mediaWork.mirrors,
     ...connections.mirrors,
     ...settings.mirrors,
     ...storage.mirrors,

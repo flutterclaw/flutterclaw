@@ -437,6 +437,50 @@
   "@phoneBackgroundHow": {
     "description": "Below the row for battery use"
   },
+  "phoneSaving": "The agents save battery",
+  "@phoneSaving": {
+    "description": "Row on the page of this phone while the battery is low, the battery saver is on, or the phone is warm"
+  },
+  "phonePaused": "Routines wait",
+  "@phonePaused": {
+    "description": "Row on the page of this phone while it starts no routine by itself. The line below says why"
+  },
+  "phoneSavingMode": "The battery saver is on.",
+  "@phoneSavingMode": {
+    "description": "Why the agents of this phone save battery. The name of the function on Android"
+  },
+  "phoneSavingModeApple": "Low Power Mode is on.",
+  "@phoneSavingModeApple": {
+    "description": "Why the agents of this phone save battery. The name of the function on iPhone"
+  },
+  "phoneSavingLow": "The battery is low.",
+  "@phoneSavingLow": {
+    "description": "Why the agents of this phone save battery"
+  },
+  "phoneSavingWarm": "The phone is warm.",
+  "@phoneSavingWarm": {
+    "description": "Why the agents of this phone save battery"
+  },
+  "phonePausedEmpty": "The battery is almost empty.",
+  "@phonePausedEmpty": {
+    "description": "Why routines wait"
+  },
+  "phonePausedHot": "The phone is too hot.",
+  "@phonePausedHot": {
+    "description": "Why routines wait"
+  },
+  "phoneSavingMeans": "They do fewer things at the same time, so a long task can take longer.",
+  "@phoneSavingMeans": {
+    "description": "Below the row phoneSaving"
+  },
+  "phonePausedMeansEmpty": "Routines start by themselves when the phone is charging. The agents still answer you.",
+  "@phonePausedMeansEmpty": {
+    "description": "Below the row phonePaused"
+  },
+  "phonePausedMeansHot": "Routines start by themselves when the phone has cooled down. The agents still answer you.",
+  "@phonePausedMeansHot": {
+    "description": "Below the row phonePaused"
+  },
   "phoneLinuxTitle": "A workshop for your agents",
   "phoneLinuxWhat": "A small Linux inside of this app, in which agents run programs.",
   "phoneLinuxFor": "What they do with it",

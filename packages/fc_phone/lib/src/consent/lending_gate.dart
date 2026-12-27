@@ -7,6 +7,7 @@ import '../phone/ability.dart';
 import '../phone/phone.dart';
 import '../phone/phone_error.dart';
 import 'borrower.dart';
+import 'card_pace.dart';
 import 'chat_grants.dart';
 import 'lending_card.dart';
 import 'lending_refused.dart';
@@ -29,7 +30,8 @@ final class LendingGate {
     Clock clock = const SystemClock(),
     this._phrases = inEnglish,
     this.longestWait = const Duration(minutes: 10),
-  }) : _chats = ChatGrants(clock) {
+  }) : _chats = ChatGrants(clock),
+       _pace = CardPace(clock) {
     _subscription = _book.changes.listen(_onChange);
   }
 
@@ -52,6 +54,7 @@ final class LendingGate {
   /// How long a card stays at most, for requests that never end by themselves.
   final Duration longestWait;
   final ChatGrants _chats;
+  final CardPace _pace;
   final Map<CardLane, LendingCard> _cards = {};
   final Set<_Passage> _passages = {};
   late final StreamSubscription<String> _subscription;
@@ -208,7 +211,15 @@ final class LendingGate {
         'Too many requests are waiting for the user already.',
       );
     }
-    final card = _cards[lane] ?? (_cards[lane] = _show(lane, request));
+    final open = _cards[lane];
+    if (open == null && !_pace.takes(lane.borrower.machineId)) {
+      throw const PhoneUnavailable(
+        Obstacle.busy,
+        'The user did not agree to the last requests. Do not ask again for '
+        'some minutes.',
+      );
+    }
+    final card = open ?? (_cards[lane] = _show(lane, request));
     final end = await card.wait(request, passage.cancel);
     return switch (end) {
       CardEnd.once => card.grants(request),
@@ -250,6 +261,9 @@ final class LendingGate {
     }
     // Too late: the request has gone, or the rules have decided.
     if (!card.isOpen) return;
+    if (answer != LendingAnswer.refuse && answer != LendingAnswer.never) {
+      _pace.isWelcome(request.borrower.machineId);
+    }
     switch (answer) {
       case LendingAnswer.refuse:
         card.close(CardEnd.refused);

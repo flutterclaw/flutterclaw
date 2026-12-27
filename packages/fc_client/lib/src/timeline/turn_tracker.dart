@@ -48,8 +48,8 @@ final class TurnTracker {
   /// The stretch of the turn that ran before it was told again.
   Stretch? _restarted;
 
-  /// While a turn is written again: which note followed after which call.
-  final Map<String, Stretch> _knownNotes = {};
+  /// While a turn is written again: which notes followed after which call.
+  final Map<String, List<Stretch>> _knownNotes = {};
 
   /// The machine is the gateway of this app. It keeps notes apart that the agent
   /// reads together, and stores nothing about a turn that was stopped before it
@@ -199,7 +199,7 @@ final class TurnTracker {
           ? last
           : message != null && !_stretches.hasTurn(message)
           ? _starts.unseen(message)
-          : _starts.headless('$generation', isNew: startedAt != null),
+          : _starts.headless('$generation'),
       generation: generation,
       admissionId: admissionId,
     );
@@ -222,6 +222,7 @@ final class TurnTracker {
         // The message can be on an older page.
         first.isCutOff &&
             !last.hasEnding &&
+            !last.isOver &&
             !_stretches.hasTurn(message) &&
             !_waiting.contains(message);
   }
@@ -244,7 +245,8 @@ final class TurnTracker {
     _knownNotes.clear();
     for (var i = 1; i < turn.length; i++) {
       if (!turn[i - 1].goesOn) break;
-      _knownNotes[turn[i - 1].names.place] = turn[i].emptied();
+      final place = turn[i - 1].names.place;
+      _knownNotes.putIfAbsent(place, () => []).add(turn[i].emptied());
     }
     final first = turn.first.emptied();
     _stretches.replace(from, turn.length, [first]);
@@ -264,11 +266,7 @@ final class TurnTracker {
   /// Notes the user gave to the turn have their place here.
   bool _readNotes(LiveTurn live) {
     final before = live.stretch;
-    while (true) {
-      final known = _knownNotes.remove(live.stretch.names.place);
-      if (known == null) break;
-      _goOnIn(known);
-    }
+    _knownNotes.remove(live.stretch.names.place)?.forEach(_goOnIn);
     if (!_waiting.isEmpty) {
       _waiting
           .takeNotes(
