@@ -1,0 +1,207 @@
+import 'dart:async';
+
+import 'package:fc_channels/fc_channels.dart';
+import 'package:fc_channels/testing.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:test/test.dart';
+
+import 'support/bench.dart';
+
+void main() {
+  group('commands', () {
+    test('answer without the model', () async {
+      final bench = await Bench.open();
+      await bench.channel.receive('/help');
+      await bench.sent(1);
+      expect(bench.texts.single, contains('/new'));
+      expect(bench.phone.model.requests, isEmpty);
+    });
+
+    test('run once, also when repeated after a crash', () async {
+      final bench = await Bench.open();
+      await bench.channel.receive('one');
+      await bench.sent(1);
+      await bench.channel.receive('two');
+      await bench.sent(2);
+      await bench.channel.receive('/undo', id: 'u');
+      await bench.sent(3);
+      await bench.crash();
+      await bench.channel.receive('/undo', id: 'u');
+      await pumpEventQueue();
+      final session = bench.phone.runtime.sessions.findByKey(
+        'agent:main:telegram:direct:ana',
+      )!;
+      expect(bench.phone.transcript(session.id), [
+        'user: one',
+        'assistant: ok',
+      ]);
+    });
+
+    test('keep their place behind what was written before', () async {
+      final bench = await Bench.open();
+      await Future.wait([
+        bench.channel.receive('before'),
+        bench.channel.receive('/new'),
+        bench.channel.receive('after'),
+      ]);
+      final requests = bench.phone.model.requests;
+      await bench.until(
+        () =>
+            requests.lastOrNull?.messages.last.text.endsWith('after') ?? false,
+      );
+      expect(requests.last.messages, hasLength(1));
+    });
+
+    test('that do not exist are ordinary messages', () async {
+      final bench = await Bench.open();
+      await bench.channel.receive('/etc/hosts is broken');
+      await bench.channel.receive('/shrug');
+      await bench.until(() => bench.phone.model.requests.length == 2);
+    });
+
+    test('/stop ends the turn', () async {
+      final bench = await Bench.open();
+      bench.phone.model.hangs();
+      await bench.channel.receive('Count');
+      await bench.phone.next<TurnStarted>();
+      await bench.channel.receive('/stop');
+      final end = await bench.phone.next<TurnCompleted>();
+      expect(end.status, TurnStatus.interrupted);
+      await bench.sent(1);
+      expect(bench.texts, ['Stopped.']);
+    });
+
+    test(
+      'a stop button ends the turn and goes on with the next message',
+      () async {
+        final bench = await Bench.open();
+        bench.phone.model
+          ..hangs()
+          ..says('Second.');
+        await bench.channel.receive('First');
+        await bench.phone.next<TurnStarted>();
+        await bench.channel.receive('Then this');
+        await bench.channel.deliver(
+          StopRequested(
+            id: 's',
+            chat: FakeChannel.chat(),
+            sender: const SenderRef(id: 'ana'),
+            at: DateTime.now().toUtc(),
+          ),
+        );
+        await bench.sent(1);
+        expect(bench.texts, ['Second.']);
+      },
+    );
+
+    test('/stop does not wait for a download', () async {
+      final bench = await Bench.open();
+      final started = Completer<void>();
+      final received = bench.channel.receive(
+        'Look',
+        files: [
+          IncomingFile(
+            name: 'a.mov',
+            mimeType: 'video/quicktime',
+            open: (cancel) async* {
+              started.complete();
+              await cancel.race(Completer<void>().future);
+            },
+          ),
+        ],
+      );
+      await started.future;
+      await bench.channel.receive('/stop');
+      await received;
+      await bench.sent(1);
+      expect(bench.phone.model.requests, isEmpty);
+    });
+  });
+
+  group('files', () {
+    IncomingFile file(String name, List<int> bytes, {int? size}) =>
+        IncomingFile(
+          name: name,
+          mimeType: 'text/plain',
+          bytes: size,
+          open: (_) => Stream.value(bytes),
+        );
+
+    test('are attached, and what is missing is told', () async {
+      final bench = await Bench.open();
+      await Future.wait([
+        bench.channel.receive(
+          'Read',
+          files: [
+            file('a.txt', [65, 66]),
+          ],
+        ),
+        bench.channel.receive('', files: [file('b.txt', [], size: 30 << 20)]),
+        bench.channel.receive(
+          '',
+          files: [
+            IncomingFile(
+              name: 'c.txt',
+              mimeType: 'text/plain',
+              open: (_) => Stream.error(
+                const ServiceUnreachable('gone', mayHaveArrived: true),
+              ),
+            ),
+          ],
+        ),
+      ]);
+      await bench.sent(1);
+      final started = await bench.phone.next<TurnStarted>();
+      expect(started.attachments.single.name, 'a.txt');
+      final text = bench.phone.model.requests.single.messages.last.text;
+      expect(text, contains('"b.txt" (text/plain, 30.0 MB): larger than'));
+      expect(text, contains('"c.txt" (text/plain): the download failed'));
+    });
+
+    test('have a lower limit on mobile data', () async {
+      final bench = await Bench.open();
+      bench.phone.host.status = const DeviceStatus(isMetered: true);
+      await bench.channel.receive(
+        '',
+        files: [
+          file('b.txt', [65], size: 6 << 20),
+        ],
+      );
+      await bench.sent(1);
+      expect(
+        bench.phone.model.requests.single.messages.last.text,
+        contains('limit of 5 MB on mobile data'),
+      );
+    });
+
+    test('are left on the service when the network goes away', () async {
+      final bench = await Bench.open();
+      final started = Completer<void>();
+      final file = IncomingFile(
+        name: 'a.jpg',
+        mimeType: 'image/jpeg',
+        open: (cancel) async* {
+          if (!started.isCompleted) {
+            started.complete();
+            await cancel.race(Completer<void>().future);
+          }
+          yield [1];
+        },
+      );
+      final received = bench.channel.receive('Look', id: 'e1', files: [file]);
+      final result = expectLater(received, throwsA(isA<CancelledException>()));
+      await started.future;
+      bench.phone.host.status = const DeviceStatus(isOnline: false);
+      await result;
+      expect(bench.phone.model.requests, isEmpty);
+      bench.phone.host.status = const DeviceStatus();
+      await bench.until(() => bench.channel.connections == 2);
+      await bench.channel.connected;
+      await bench.channel.receive('Look', id: 'e1', files: [file]);
+      await bench.sent(1);
+      final turn = await bench.phone.next<TurnStarted>();
+      expect(turn.attachments, hasLength(1));
+    });
+  });
+}

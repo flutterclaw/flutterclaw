@@ -1,0 +1,130 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../adapter/channel_adapter.dart';
+import '../adapter/service_client.dart';
+import 'slack_api.dart';
+import 'slack_events.dart';
+import 'slack_files.dart';
+import 'slack_live.dart';
+import 'slack_names.dart';
+import 'slack_replies.dart';
+import 'slack_sender.dart';
+import 'slack_socket.dart';
+import 'slack_writes.dart';
+
+/// The connection to one Slack app in one workspace.
+final class SlackAdapter implements ChannelAdapter {
+  factory SlackAdapter(ChannelSetup setup, {required String apiUrl}) {
+    final api = SlackApi(setup, baseUrl: apiUrl);
+    final replies = SlackReplies(setup.clock);
+    final writes = SlackWrites(api, setup.http, replies);
+    return SlackAdapter._(
+      SlackContext(
+        setup: setup,
+        api: api,
+        events: SlackEvents(
+          SlackFiles(api, setup.http, apiUrl: apiUrl),
+          SlackNames(api),
+          setup.clock,
+        ),
+        replies: replies,
+      ),
+      SlackSender(api, setup.http, writes),
+      SlackLive(writes),
+    );
+  }
+
+  SlackAdapter._(this._context, this._sender, this._live);
+
+  final SlackContext _context;
+  final SlackSender _sender;
+  final SlackLive _live;
+  SlackIdentity? _identity;
+
+  @override
+  Future<void> run(ChannelLink link, CancelToken cancel) async {
+    final api = _context.api;
+    if (api.botToken.isEmpty || api.appToken.isEmpty) {
+      throw const ChannelProblem.needsOwner(
+        'Enter the bot token and the app-level token in the Slack settings.',
+      );
+    }
+    try {
+      cancel.throwIfCancelled();
+      final me = _identity ??= await _whoAmI(cancel);
+      await SlackSocket(_context, link, me).run(cancel);
+    } on CancelledException {
+      return;
+    }
+  }
+
+  Future<SlackIdentity> _whoAmI(CancelToken cancel) async {
+    try {
+      final reply = await _context.api.call('auth.test', cancel: cancel);
+      final body = reply.json;
+      final userId = body.str('user_id');
+      if (userId == null) {
+        throw const ChannelProblem.passing('Slack did not say who the bot is');
+      }
+      return (
+        userId: userId,
+        botId: body.str('bot_id'),
+        name: '@${body.str('user') ?? userId}',
+      );
+    } on SlackError catch (error) {
+      throw error.toProblem();
+    } on ServiceUnreachable catch (error) {
+      throw ChannelProblem.passing('Slack is unreachable: ${error.reason}');
+    }
+  }
+
+  @override
+  Future<void> sync(ChannelLink link, CancelToken cancel) =>
+      throw UnsupportedError('Slack cannot be read without a connection');
+
+  @override
+  Future<SendOutcome> send(
+    OutgoingMessage message, {
+    String? preview,
+    required CancelToken cancel,
+  }) => _sender.send(message, preview: preview, cancel: cancel);
+
+  @override
+  Future<String?> showPreview(
+    DeliveryTarget target,
+    String text, {
+    String? current,
+    required CancelToken cancel,
+  }) => _live.showPreview(target, text, current: current, cancel: cancel);
+
+  @override
+  Future<void> dropPreview(
+    DeliveryTarget target,
+    String preview, {
+    required CancelToken cancel,
+  }) => _live.dropPreview(target, preview, cancel: cancel);
+
+  /// Slack has no typing sign for bots.
+  @override
+  Future<void> showTyping(
+    DeliveryTarget target, {
+    required CancelToken cancel,
+  }) async {}
+
+  @override
+  Future<String> ask(
+    DeliveryTarget target,
+    String text,
+    List<ChannelButton> buttons, {
+    required CancelToken cancel,
+  }) => _live.ask(target, text, buttons, cancel: cancel);
+
+  @override
+  Future<void> closeQuestion(
+    DeliveryTarget target,
+    String messageId,
+    String text, {
+    required CancelToken cancel,
+  }) => _live.closeQuestion(target, messageId, text, cancel: cancel);
+}

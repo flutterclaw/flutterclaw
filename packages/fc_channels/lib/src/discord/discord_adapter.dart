@@ -1,0 +1,211 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../adapter/channel_adapter.dart';
+import '../adapter/service_client.dart';
+import 'discord_api.dart';
+import 'discord_connection.dart';
+import 'discord_directory.dart';
+import 'discord_events.dart';
+import 'discord_files.dart';
+import 'discord_identify_budget.dart';
+import 'discord_live.dart';
+import 'discord_nonces.dart';
+import 'discord_replies.dart';
+import 'discord_sender.dart';
+import 'discord_session.dart';
+import 'discord_writes.dart';
+
+/// The connection to one Discord bot.
+final class DiscordAdapter implements ChannelAdapter {
+  factory DiscordAdapter(
+    ChannelSetup setup, {
+    required String apiUrl,
+    required Duration identifySpacing,
+    required Duration stepTimeout,
+  }) {
+    final api = DiscordApi(setup, baseUrl: apiUrl);
+    final replies = DiscordReplies(setup.clock);
+    final directory = DiscordDirectory(api);
+    final writes = DiscordWrites(api, replies, DiscordNonces(setup.clock));
+    return DiscordAdapter._(
+      DiscordContext(
+        setup: setup,
+        api: api,
+        directory: directory,
+        events: DiscordEvents(
+          directory,
+          DiscordFiles(api, setup.http, setup.clock),
+        ),
+        replies: replies,
+        budget: DiscordIdentifyBudget(setup.clock),
+        stepTimeout: stepTimeout,
+      ),
+      DiscordSender(writes),
+      DiscordLive(api, writes),
+      identifySpacing,
+    );
+  }
+
+  DiscordAdapter._(
+    this._context,
+    this._sender,
+    this._live,
+    this._identifySpacing,
+  );
+
+  /// New sessions per day that are left alone for the owner's other uses of
+  /// the bot.
+  static const _reserve = 10;
+
+  final DiscordContext _context;
+  final DiscordSender _sender;
+  final DiscordLive _live;
+
+  /// Discord allows one identify every five seconds.
+  final Duration _identifySpacing;
+
+  DiscordSession _session = DiscordSession();
+  Duration? _lastIdentify;
+
+  @override
+  Future<void> run(ChannelLink link, CancelToken cancel) async {
+    if (_context.api.token.isEmpty) {
+      throw const ChannelProblem.needsOwner(
+        'Enter the bot token in the Discord settings.',
+      );
+    }
+    _context.budget.restore(link.recall(discordIdentifyKey));
+    try {
+      cancel.throwIfCancelled();
+      final isResuming = _session.isResumable;
+      final Uri url;
+      if (isResuming) {
+        final known = _session.reachesResumeUrl ? _session.resumeUrl : null;
+        url = known ?? (await _gateway(cancel)).url;
+      } else {
+        url = await _newSessionUrl(cancel);
+        _session = DiscordSession();
+      }
+      final connection = DiscordConnection(
+        _context,
+        _session,
+        link,
+        resume: isResuming,
+      );
+      try {
+        await connection.run(
+          url.replace(queryParameters: {'v': '10', 'encoding': 'json'}),
+          cancel,
+        );
+      } finally {
+        if (!isResuming) _lastIdentify = _context.setup.clock.elapsed();
+      }
+    } on CancelledException {
+      return;
+    }
+  }
+
+  /// Asks where to connect, after making sure that one more identify is
+  /// acceptable.
+  Future<Uri> _newSessionUrl(CancelToken cancel) async {
+    final wait = _context.budget.wait;
+    if (wait > Duration.zero) {
+      throw ChannelProblem.passing(
+        'Discord sessions keep failing, so the next attempt has to wait',
+        retryAfter: wait,
+      );
+    }
+    final (:url, :limit) = await _gateway(cancel);
+    final remaining = limit?.integer('remaining');
+    if (remaining != null && remaining <= _reserve) {
+      throw ChannelProblem.passing(
+        'Discord allows hardly any new sessions for this bot today',
+        retryAfter: Duration(
+          milliseconds: limit?.integer('reset_after') ?? 3600000,
+        ),
+      );
+    }
+    final last = _lastIdentify;
+    if (last != null) {
+      final since = _context.setup.clock.elapsed() - last;
+      if (since < _identifySpacing) {
+        await cancel.delay(_identifySpacing - since);
+      }
+    }
+    return url;
+  }
+
+  /// The address of the gateway and how many sessions may still begin.
+  Future<({Uri url, JsonMap? limit})> _gateway(CancelToken cancel) async {
+    final ServiceReply reply;
+    try {
+      reply = await _context.api.call('GET', [
+        'gateway',
+        'bot',
+      ], cancel: cancel);
+    } on ServiceUnreachable catch (error) {
+      throw ChannelProblem.passing('Discord is unreachable: ${error.reason}');
+    } on DiscordRateLimited catch (error) {
+      throw ChannelProblem.passing('$error', retryAfter: error.retryAfter);
+    }
+    if (reply.status == 401) {
+      throw const ChannelProblem.needsOwner(discordTokenProblem);
+    }
+    final url = Uri.tryParse(reply.json.str('url') ?? '');
+    if (!reply.isOk || url == null || !url.hasScheme) {
+      throw ChannelProblem.passing(
+        'Discord did not say where to connect (HTTP ${reply.status})',
+      );
+    }
+    return (url: url, limit: reply.json.object('session_start_limit'));
+  }
+
+  @override
+  Future<void> sync(ChannelLink link, CancelToken cancel) =>
+      throw UnsupportedError('Discord cannot be read without a connection');
+
+  @override
+  Future<SendOutcome> send(
+    OutgoingMessage message, {
+    String? preview,
+    required CancelToken cancel,
+  }) => _sender.send(message, preview: preview, cancel: cancel);
+
+  @override
+  Future<String?> showPreview(
+    DeliveryTarget target,
+    String text, {
+    String? current,
+    required CancelToken cancel,
+  }) => _live.showPreview(target, text, current: current, cancel: cancel);
+
+  @override
+  Future<void> dropPreview(
+    DeliveryTarget target,
+    String preview, {
+    required CancelToken cancel,
+  }) => _live.dropPreview(target, preview, cancel: cancel);
+
+  @override
+  Future<void> showTyping(
+    DeliveryTarget target, {
+    required CancelToken cancel,
+  }) => _live.showTyping(target, cancel: cancel);
+
+  @override
+  Future<String> ask(
+    DeliveryTarget target,
+    String text,
+    List<ChannelButton> buttons, {
+    required CancelToken cancel,
+  }) => _live.ask(target, text, buttons, cancel: cancel);
+
+  @override
+  Future<void> closeQuestion(
+    DeliveryTarget target,
+    String messageId,
+    String text, {
+    required CancelToken cancel,
+  }) => _live.closeQuestion(target, messageId, text, cancel: cancel);
+}

@@ -1,0 +1,219 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../adapter/service_client.dart';
+import 'slack_api.dart';
+import 'slack_replies.dart';
+
+/// A request that did not put the content where it belongs.
+final class SlackWriteFailed implements Exception {
+  const SlackWriteFailed(this.reason, this.outcome, {this.code});
+
+  final String reason;
+  final SendOutcome outcome;
+
+  /// The error code of Slack, when it gave one.
+  final String? code;
+
+  @override
+  String toString() => reason;
+}
+
+/// The requests that create, change and delete messages of the bot.
+final class SlackWrites {
+  SlackWrites(this._api, this._http, this._replies);
+
+  /// Error codes that come with a state that ends by itself.
+  static const _passingErrors = {
+    // The network of the phone is not one the workspace allows.
+    'accesslimited',
+    'external_channel_migrating',
+    'message_limit_exceeded',
+    'request_timeout',
+    'service_unavailable',
+    'team_added_to_org',
+  };
+
+  final SlackApi _api;
+  final ServiceClient _http;
+  final SlackReplies _replies;
+
+  /// Posts Markdown, or [blocks] with [text] as what notifications show, and
+  /// returns the time of the message, which is its id.
+  ///
+  /// With [mayRespond], a channel the bot cannot post to is answered through
+  /// the address of the slash command [replyTo]. Such an answer cannot be edited
+  /// later.
+  Future<String> post(
+    String channel, {
+    String? markdown,
+    String? text,
+    List<JsonMap>? blocks,
+    String? threadTs,
+    bool mayRespond = false,
+    String? replyTo,
+    required CancelToken cancel,
+  }) async {
+    try {
+      final reply = await run(
+        () => _api.call(
+          'chat.postMessage',
+          arguments: {
+            'channel': channel,
+            'thread_ts': threadTs,
+            'markdown_text': markdown,
+            'text': text,
+            'blocks': blocks,
+            'unfurl_links': false,
+            'unfurl_media': false,
+          },
+          cancel: cancel,
+        ),
+        mayDuplicate: true,
+        cancel: cancel,
+      );
+      final ts = reply.json.str('ts');
+      if (ts == null) {
+        const reason = 'Slack answered something unexpected';
+        throw const SlackWriteFailed(reason, SendUncertain(reason));
+      }
+      return ts;
+    } on SlackWriteFailed catch (failure) {
+      // A slash command can be used where the bot cannot post.
+      if (!mayRespond ||
+          (failure.code != 'not_in_channel' &&
+              failure.code != 'channel_not_found')) {
+        rethrow;
+      }
+      final url = _replies.take(channel, replyTo);
+      if (url == null) rethrow;
+      await _respond(url, markdown ?? text ?? '', blocks, cancel);
+      return 'response';
+    }
+  }
+
+  /// Replaces the content of a message. False when that is not possible, as with
+  /// a message that is gone or whose time for changes is over.
+  Future<bool> update(
+    String channel,
+    String ts, {
+    String? markdown,
+    String? text,
+    List<JsonMap>? blocks,
+    required CancelToken cancel,
+  }) async {
+    try {
+      await run(
+        () => _api.call(
+          'chat.update',
+          arguments: {
+            'channel': channel,
+            'ts': ts,
+            'markdown_text': markdown,
+            'text': text,
+            'blocks': blocks,
+          },
+          cancel: cancel,
+        ),
+        cancel: cancel,
+      );
+      return true;
+    } on SlackWriteFailed catch (failure) {
+      if (failure.outcome is SendRefused) return false;
+      rethrow;
+    }
+  }
+
+  Future<void> delete(
+    String channel,
+    String ts, {
+    required CancelToken cancel,
+  }) async {
+    try {
+      await run(
+        () => _api.call(
+          'chat.delete',
+          arguments: {'channel': channel, 'ts': ts},
+          cancel: cancel,
+        ),
+        cancel: cancel,
+      );
+    } on SlackWriteFailed catch (failure) {
+      if (failure.code != 'message_not_found') rethrow;
+    }
+  }
+
+  /// Runs a request and turns its failures into outcomes.
+  ///
+  /// Slack has no idempotency key, so a request that [mayDuplicate] and whose
+  /// answer is lost is uncertain. Every other one can be repeated.
+  Future<T> run<T>(
+    Future<T> Function() request, {
+    bool mayDuplicate = false,
+    required CancelToken cancel,
+  }) async {
+    SlackWriteFailed lost(String reason) => SlackWriteFailed(
+      reason,
+      mayDuplicate ? SendUncertain(reason) : SendDeferred(reason),
+    );
+    if (cancel.isCancelled) {
+      const reason = 'Sending was interrupted';
+      throw const SlackWriteFailed(reason, SendDeferred(reason));
+    }
+    try {
+      return await request();
+    } on CancelledException {
+      throw lost('Sending was interrupted');
+    } on ServiceUnreachable catch (error) {
+      if (error.mayHaveArrived) throw lost(error.reason);
+      throw SlackWriteFailed(error.reason, SendDeferred(error.reason));
+    } on SlackError catch (error) {
+      throw SlackWriteFailed(
+        error.message,
+        _outcome(error, mayDuplicate: mayDuplicate),
+        code: error.code,
+      );
+    }
+  }
+
+  static SendOutcome _outcome(SlackError error, {required bool mayDuplicate}) {
+    final reason = error.message;
+    if (error.isRateLimited) {
+      return SendDeferred(reason, retryAfter: error.retryAfter);
+    }
+    if (error.mayHaveArrived) {
+      return mayDuplicate ? SendUncertain(reason) : SendDeferred(reason);
+    }
+    // Once the owner fixes a token or a permission, the message can go.
+    final canRetry = error.needsOwner || _passingErrors.contains(error.code);
+    return canRetry ? SendDeferred(reason) : SendRefused(reason);
+  }
+
+  Future<void> _respond(
+    Uri url,
+    String text,
+    List<JsonMap>? blocks,
+    CancelToken cancel,
+  ) => run(
+    () async {
+      final reply = await _http.send(
+        'POST',
+        url,
+        json: {
+          'text': text,
+          'blocks':
+              blocks ??
+              [
+                {'type': 'markdown', 'text': text},
+              ],
+        },
+        cancel: cancel,
+      );
+      if (!reply.isOk) {
+        throw SlackError('http_${reply.status}', status: reply.status);
+      }
+    },
+    mayDuplicate: true,
+    cancel: cancel,
+  );
+}

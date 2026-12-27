@@ -1,0 +1,109 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../adapter/channel_adapter.dart';
+import '../adapter/channel_event.dart';
+import 'chat_origin.dart';
+import 'question_texts.dart';
+
+/// A prompt of the agent that is being asked in a chat.
+final class AskedPrompt {
+  AskedPrompt(this.prompt, this.origin);
+
+  final OpenPrompt prompt;
+  final ChatOrigin origin;
+
+  /// By question id.
+  final Map<String, String> answers = {};
+
+  /// Which question of a [ClarifyPrompt] is being asked.
+  int index = 0;
+
+  /// Null until it could be asked.
+  ShownQuestion? shown;
+  bool isAnsweredHere = false;
+
+  ClarifyQuestion? get question => switch (prompt) {
+    ClarifyPrompt(:final questions) => questions[index],
+    ApprovalPrompt() => null,
+  };
+
+  bool isFor(ChannelEvent event, String channel) =>
+      channel == origin.channel &&
+      event.chat.id == origin.target.chatId &&
+      event.chat.threadId == origin.target.threadId &&
+      (event.sender.id == origin.sender.id ||
+          event.sender.aliases.contains(origin.sender.id));
+
+  /// Whether [event] was written before this was asked, and only arrived later.
+  /// It then means something else, such as an earlier request that is over by
+  /// now. The clocks of the phone and the service may differ a little.
+  bool isNewerThan(ChannelEvent event) =>
+      prompt.createdAt.difference(event.at) > const Duration(minutes: 2);
+
+  String textFor({required bool hasButtons}) => switch (prompt) {
+    final ApprovalPrompt prompt => approvalText(prompt, hasButtons: hasButtons),
+    ClarifyPrompt(:final questions) => questionText(
+      questions[index],
+      number: index + 1,
+      total: questions.length,
+      hasButtons: hasButtons,
+    ),
+  };
+
+  /// Buttons for what is [shown], which learns what they stand for. None when
+  /// it cannot be answered with one tap.
+  List<ChannelButton> makeButtons() {
+    ChannelButton button(
+      String label,
+      Object answer, [
+      ButtonStyle style = ButtonStyle.plain,
+    ]) {
+      // Belongs to this question and to nobody who has not seen it.
+      final value = '${ShownQuestion.buttonPrefix}${randomToken(16)}';
+      shown!.buttons[value] = answer;
+      return ChannelButton(label: label, value: value, style: style);
+    }
+
+    switch (prompt) {
+      case ApprovalPrompt(:final choices):
+        return [
+          button('Allow once', ApprovalChoice.once, ButtonStyle.positive),
+          if (choices.contains(ApprovalChoice.always))
+            button('Always', ApprovalChoice.always),
+          button('Deny', ApprovalChoice.deny, ButtonStyle.destructive),
+        ];
+      case ClarifyPrompt():
+        final ClarifyQuestion(:choices, :allowsSeveral) = question!;
+        if (allowsSeveral) return const [];
+        final areShort = fitButtons(choices);
+        return [
+          for (final (index, choice) in choices.indexed)
+            button(areShort ? choice : '${index + 1}', choice),
+        ];
+    }
+  }
+}
+
+/// One message that asks something.
+final class ShownQuestion {
+  /// What the values of all buttons start with.
+  static const String buttonPrefix = 'q.';
+
+  String text = '';
+
+  /// What each button stands for: an [ApprovalChoice] or the text of a choice.
+  final Map<String, Object> buttons = {};
+
+  /// Null without buttons, and until the message arrived.
+  String? messageId;
+
+  /// Whether it had to be asked without buttons.
+  bool isText = false;
+
+  /// Set when it is over, whoever answered.
+  String? outcome;
+
+  /// Whether the chat shows the outcome, or is about to.
+  bool isClosed = false;
+}

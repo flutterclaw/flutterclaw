@@ -1,0 +1,40 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../adapter/channel_adapter.dart';
+import 'keyed_mutex.dart';
+import 'supervisor.dart';
+
+/// Everything the core sends goes through here, one request per chat at a time:
+/// messages keep their order, and services limit how fast one chat may be
+/// written to.
+final class Outlets {
+  Outlets(this._supervisorOf);
+
+  final Supervisor? Function(String channel) _supervisorOf;
+  final KeyedMutex<(String, String)> _chats = KeyedMutex();
+
+  ChannelTraits traitsOf(String channel) =>
+      _supervisorOf(channel)?.kind.traits ?? const ChannelTraits();
+
+  bool canSend(String channel) => _supervisorOf(channel)?.canSend ?? false;
+
+  bool isBusy(DeliveryTarget target) =>
+      _chats.isBusy((target.channel, target.chatId));
+
+  /// Runs [body] when it is the turn of this request. Throws a [ChannelProblem]
+  /// when the channel is not connected then, and a [CancelledException] when
+  /// [cancel] fired meanwhile. Nothing was sent in both cases.
+  Future<T> run<T>(
+    DeliveryTarget target,
+    Future<T> Function(ChannelAdapter adapter, CancelToken cancel) body, {
+    CancelToken? cancel,
+  }) => _chats.run((target.channel, target.chatId), () {
+    cancel?.throwIfCancelled();
+    final supervisor = _supervisorOf(target.channel);
+    if (supervisor == null) {
+      throw const ChannelProblem.passing('There is no such channel');
+    }
+    return supervisor.request(body, cancel: cancel);
+  });
+}

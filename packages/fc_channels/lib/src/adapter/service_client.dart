@@ -143,16 +143,36 @@ final class ServiceClient {
       );
     }
     var received = 0;
-    await for (final chunk in response.timeout(const Duration(seconds: 30))) {
-      cancel.throwIfCancelled();
-      received += chunk.length;
-      if (received > maxBytes) {
-        throw const ServiceUnreachable(
-          'The file is too large',
-          mayHaveArrived: true,
-        );
+    final chunks = StreamIterator(response);
+    try {
+      while (await _next(chunks, cancel)) {
+        received += chunks.current.length;
+        if (received > maxBytes) {
+          throw const ServiceUnreachable(
+            'The file is too large',
+            mayHaveArrived: true,
+          );
+        }
+        yield chunks.current;
       }
-      yield chunk;
+    } finally {
+      // Closes the connection unless everything has been read.
+      unawaited(chunks.cancel());
+    }
+  }
+
+  static Future<bool> _next(
+    StreamIterator<List<int>> chunks,
+    CancelToken cancel,
+  ) async {
+    try {
+      return await cancel.race(
+        chunks.moveNext().timeout(const Duration(seconds: 30)),
+      );
+    } on CancelledException {
+      rethrow;
+    } on Exception catch (error) {
+      throw ServiceUnreachable(_reasonOf(error), mayHaveArrived: true);
     }
   }
 
@@ -168,7 +188,15 @@ final class ServiceClient {
   }) async {
     cancel.throwIfCancelled();
     final HttpClientRequest request;
-    final opening = _client.openUrl(method, url);
+    final Future<HttpClientRequest> opening;
+    try {
+      opening = _client.openUrl(method, url);
+    } on ArgumentError {
+      throw const ServiceUnreachable(
+        'This address cannot be used',
+        mayHaveArrived: false,
+      );
+    }
     try {
       request = await cancel.race(opening.timeout(timeout));
     } on CancelledException {
@@ -179,9 +207,17 @@ final class ServiceClient {
       // Nothing was written yet.
       throw ServiceUnreachable(_reasonOf(error), mayHaveArrived: false);
     }
+    request.followRedirects = false;
     try {
-      request.followRedirects = false;
       headers.forEach(request.headers.set);
+    } on FormatException {
+      request.abort();
+      throw const ServiceUnreachable(
+        'The token holds characters that cannot be sent',
+        mayHaveArrived: false,
+      );
+    }
+    try {
       if (body != null) {
         request
           ..contentLength = body.length

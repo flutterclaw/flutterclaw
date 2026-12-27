@@ -1,0 +1,352 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:logging/logging.dart';
+
+import '../adapter/channel_event.dart';
+import '../adapter/service_client.dart';
+import 'telegram_api.dart';
+import 'telegram_content.dart';
+
+final _log = Logger('fc.channels.telegram');
+
+/// The bot that the token belongs to.
+final class TelegramBot {
+  const TelegramBot({required this.id, required this.usernames});
+
+  final int id;
+
+  /// In lowercase and without the `@`. A bot can have more than one.
+  final Set<String> usernames;
+}
+
+/// Turns updates of the Bot API into channel events.
+final class TelegramUpdates {
+  TelegramUpdates({
+    required this.bot,
+    required this._api,
+    required this._clock,
+    required this._recall,
+    required this._remember,
+    required List<CommandInfo> commands,
+  }) : _commands = {
+         for (final command in commands)
+           for (final name in [command.name, ...command.aliases])
+             menuName(name): name,
+       };
+
+  final TelegramBot bot;
+  final TelegramApi _api;
+  final Clock _clock;
+  final String? Function(String key) _recall;
+  final void Function(String key, String? value) _remember;
+
+  /// From the spelling in the menu of Telegram to the name of the command.
+  final Map<String, String> _commands;
+
+  /// Albums in which one part addressed the bot. Only the part with the caption
+  /// can mention it.
+  final Set<String> _addressedAlbums = {};
+
+  /// Telegram allows no hyphens in commands.
+  static String menuName(String command) =>
+      command.toLowerCase().replaceAll('-', '_');
+
+  /// The events of a batch in order, with null where an update holds none.
+  List<ChannelEvent?> parse(List<JsonMap> updates) {
+    for (final update in updates) {
+      final message = update.object('message');
+      final album = message?.str('media_group_id');
+      if (message != null && album != null && _addresses(message)) {
+        if (_addressedAlbums.length >= 64) {
+          _addressedAlbums.remove(_addressedAlbums.first);
+        }
+        _addressedAlbums.add(album);
+      }
+    }
+    return [for (final update in updates) _read(update)];
+  }
+
+  /// An update that cannot be read is left out. It would come again and again,
+  /// and nothing after it, if it stopped the receiving.
+  ChannelEvent? _read(JsonMap update) {
+    try {
+      return _event(update);
+    } on Object catch (error, stack) {
+      _log.warning('An update could not be read', error.runtimeType, stack);
+      return null;
+    }
+  }
+
+  ChannelEvent? _event(JsonMap update) {
+    final message = update.object('message');
+    if (message != null) return _message(update, message);
+    final callback = update.object('callback_query');
+    if (callback != null) return _callback(callback);
+    final stopped = update.object('stopped_message_generation');
+    if (stopped != null) return _stop(update, stopped);
+    return null;
+  }
+
+  ChannelEvent? _message(JsonMap update, JsonMap message) {
+    final chat = message.object('chat');
+    final chatId = chat?.integer('id');
+    if (chat == null || chatId == null) return null;
+    if (_noteMigration(chatId, message)) return null;
+    final sender = _sender(message);
+    if (sender == null) return null;
+    final content = readContent(message, open: _open);
+    if (content == null) return null;
+    final ref = _chat(chat, message);
+    final (text, mentioned) = _withoutMention(content);
+    final command = _command(text);
+    final quoted = _quoted(message);
+    final album = message.str('media_group_id');
+    final forwarded = forwardedFrom(message.object('forward_origin'));
+    final messageId = message.integer('message_id') ?? 0;
+    final isForUs =
+        ref.kind == ChatKind.direct ||
+        !_isChannelPost(message) &&
+            command.addressed != false &&
+            (mentioned ||
+                (quoted?.isOurs ?? false) ||
+                command.addressed == true ||
+                _addressedAlbums.contains(album));
+    return MessageReceived(
+      // Ephemeral messages all have the id 0.
+      id: messageId == 0
+          ? 'u${update.integer('update_id')}'
+          : '$chatId:$messageId',
+      chat: ref,
+      sender: sender,
+      at: _date(message.integer('date')),
+      messageId: messageId == 0 ? null : '$messageId',
+      text: forwarded == null
+          ? command.text
+          : '[Forwarded from $forwarded]\n${command.text}'.trimRight(),
+      files: content.files,
+      quoted: quoted,
+      isForUs: isForUs,
+      albumId: album,
+    );
+  }
+
+  ChannelEvent? _callback(JsonMap callback) {
+    final message = callback.object('message');
+    final chat = message?.object('chat');
+    final from = callback.object('from');
+    final id = callback.str('id');
+    final data = callback.str('data');
+    if (chat == null || from == null || id == null || data == null) return null;
+    final user = _user(from);
+    if (user == null || chat.integer('id') == null) return null;
+    return ButtonPressed(
+      id: 'cb:$id',
+      chat: _chat(chat, message!),
+      sender: user,
+      at: _clock.now(),
+      value: data,
+      messageId: message.integer('message_id')?.toString(),
+    );
+  }
+
+  ChannelEvent? _stop(JsonMap update, JsonMap stopped) {
+    final chat = stopped.object('chat');
+    final id = chat?.integer('id');
+    // Drafts exist only in private chats, where the chat is the user.
+    if (chat == null || id == null || chat.str('type') != 'private') {
+      return null;
+    }
+    return StopRequested(
+      id: 'stop:${update.integer('update_id')}',
+      chat: ChatRef(
+        id: _knownAs(id),
+        kind: ChatKind.direct,
+        threadId: stopped.integer('message_thread_id')?.toString(),
+        title: _fullName(chat),
+      ),
+      sender: SenderRef(
+        id: '$id',
+        name: _fullName(chat),
+        handle: chat.str('username'),
+      ),
+      at: _clock.now(),
+    );
+  }
+
+  /// A group that becomes a supergroup gets a new id. The old one stays the id
+  /// of the chat, so that its session and the rules of the owner survive; the
+  /// Bot API names the new one when something is sent to the old one.
+  bool _noteMigration(int chatId, JsonMap message) {
+    final to = message.integer('migrate_to_chat_id');
+    final from = message.integer('migrate_from_chat_id');
+    if (to != null) _remember('chat.$to', _knownAs(chatId));
+    if (from != null) _remember('chat.$chatId', _knownAs(from));
+    return to != null || from != null;
+  }
+
+  String _knownAs(int chatId) => _recall('chat.$chatId') ?? '$chatId';
+
+  ChatRef _chat(JsonMap chat, JsonMap message) {
+    final isPrivate = chat.str('type') == 'private';
+    final topic = message.flag('is_topic_message')
+        ? message.integer('message_thread_id')
+        : null;
+    return ChatRef(
+      id: _knownAs(chat.integer('id')!),
+      kind: isPrivate ? ChatKind.direct : ChatKind.group,
+      // The General topic of a forum has no id in messages; it is topic 1.
+      threadId: topic != null
+          ? '$topic'
+          : chat.flag('is_forum')
+          ? '1'
+          : null,
+      title: chat.str('title') ?? _fullName(chat),
+    );
+  }
+
+  /// Anonymous administrators and channels write as a chat; the user Telegram
+  /// puts in `from` then is a placeholder that everybody shares.
+  SenderRef? _sender(JsonMap message) {
+    final chat = message.object('sender_chat');
+    final id = chat?.integer('id');
+    if (chat != null && id != null) {
+      return SenderRef(
+        id: '$id',
+        name: chat.str('title'),
+        handle: chat.str('username'),
+      );
+    }
+    final from = message.object('from');
+    return from == null ? null : _user(from);
+  }
+
+  SenderRef? _user(JsonMap user) {
+    final id = user.integer('id');
+    if (id == null) return null;
+    return SenderRef(
+      id: '$id',
+      name: _fullName(user),
+      handle: user.str('username'),
+      isBot: user.flag('is_bot'),
+    );
+  }
+
+  bool _isChannelPost(JsonMap message) => message.flag('is_automatic_forward');
+
+  bool _addresses(JsonMap message) {
+    final content = readContent(message, open: _open);
+    if (content == null) return false;
+    final (text, mentioned) = _withoutMention(content);
+    return mentioned ||
+        _command(text).addressed == true ||
+        (_quoted(message)?.isOurs ?? false);
+  }
+
+  /// The text without the mentions of this bot, and whether there was one.
+  (String, bool) _withoutMention(TelegramContent content) {
+    var text = content.text;
+    var mentioned = false;
+    // From the end, so that the offsets before stay right.
+    final entities = [...content.entities]
+      ..sort((a, b) => (b.integer('offset') ?? 0) - (a.integer('offset') ?? 0));
+    for (final entity in entities) {
+      final start = entity.integer('offset') ?? -1;
+      final end = start + (entity.integer('length') ?? 0);
+      if (start < 0 || end > text.length || end <= start) continue;
+      final ours = switch (entity.str('type')) {
+        'mention' => bot.usernames.contains(
+          text.substring(start + 1, end).toLowerCase(),
+        ),
+        'text_mention' => entity.object('user')?.integer('id') == bot.id,
+        _ => false,
+      };
+      if (!ours) continue;
+      mentioned = true;
+      var before = text.substring(0, start);
+      var after = text.substring(end);
+      if (before.trim().isEmpty) {
+        after = after.replaceFirst(RegExp(r'^[ \t,:]+'), '');
+      } else if (before.endsWith(' ') && after.startsWith(' ')) {
+        after = after.substring(1);
+      }
+      if (after.isEmpty) before = before.trimRight();
+      text = '$before$after';
+    }
+    return (text, mentioned);
+  }
+
+  /// Reads a command at the start of [text]. `addressed` is true for one that
+  /// is meant for this bot, false for one meant for another, null otherwise.
+  ({String text, bool? addressed}) _command(String text) {
+    final match = RegExp(r'^/([A-Za-z0-9_]+)(@[A-Za-z0-9_]+)?(?=\s|$)')
+        .firstMatch(text);
+    if (match == null) return (text: text, addressed: null);
+    final target = match[2]?.substring(1).toLowerCase();
+    if (target != null && !bot.usernames.contains(target)) {
+      return (text: text, addressed: false);
+    }
+    final known = _commands[match[1]!.toLowerCase()];
+    return (
+      text: '/${known ?? match[1]}${text.substring(match.end)}',
+      // In a group with one bot the menu inserts the command alone.
+      addressed: target != null || known != null ? true : null,
+    );
+  }
+
+  QuotedMessage? _quoted(JsonMap message) {
+    final selected = message.object('quote')?.str('text');
+    final external = message.object('external_reply');
+    if (external != null) {
+      // A message of another chat. Only the words that were selected come.
+      final origin = external.object('origin');
+      return QuotedMessage(
+        id: '${external.integer('message_id') ?? ''}',
+        text: selected ?? '',
+        authorName: forwardedFrom(origin),
+        isOurs: origin?.object('sender_user')?.integer('id') == bot.id,
+      );
+    }
+    final replied = message.object('reply_to_message');
+    final id = replied?.integer('message_id');
+    if (replied == null || id == null) return null;
+    // Every message of a topic "replies" to the one that created the topic.
+    if (replied['forum_topic_created'] != null &&
+        id == message.integer('message_thread_id')) {
+      return null;
+    }
+    final from = replied.object('from');
+    final sender = replied.object('sender_chat');
+    return QuotedMessage(
+      id: '$id',
+      text: selected ?? replied.str('text') ?? replied.str('caption') ?? '',
+      authorName: sender?.str('title') ?? _fullName(from ?? const {}),
+      isOurs: from?.integer('id') == bot.id,
+    );
+  }
+
+  Stream<List<int>> _open(String fileId, CancelToken cancel) async* {
+    final reply = await _api.call(
+      'getFile',
+      params: {'file_id': fileId},
+      cancel: cancel,
+    );
+    final path = reply is TelegramOk ? reply.object.str('file_path') : null;
+    if (path == null) {
+      final why = reply is TelegramError ? ': ${reply.description}' : '';
+      throw ServiceUnreachable(
+        'Telegram did not give the file$why',
+        mayHaveArrived: true,
+      );
+    }
+    yield* _api.download(path, cancel: cancel);
+  }
+
+  DateTime _date(int? seconds) => seconds == null || seconds == 0
+      ? _clock.now()
+      : dateTimeFromEpochSeconds(seconds);
+}
+
+String? _fullName(JsonMap who) {
+  final name = [?who.text('first_name'), ?who.text('last_name')].join(' ');
+  return name.isEmpty ? null : name;
+}

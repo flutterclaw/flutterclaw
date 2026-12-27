@@ -1,0 +1,272 @@
+import 'package:fc_channels/src/adapter/channel_event.dart';
+import 'package:fc_channels/src/core/access_policy.dart';
+import 'package:fc_channels/src/core/channel_rules.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:test/test.dart';
+
+final DateTime _now = DateTime.utc(2027, 1, 4, 12);
+
+MessageReceived _message({
+  String from = 'ana',
+  String? group,
+  bool isForUs = true,
+  bool isBot = false,
+  Set<String> aliases = const {},
+  Duration age = Duration.zero,
+}) => MessageReceived(
+  id: '1',
+  chat: ChatRef(
+    id: group ?? from,
+    kind: group == null ? ChatKind.direct : ChatKind.group,
+  ),
+  sender: SenderRef(id: from, aliases: aliases, isBot: isBot),
+  at: _now.subtract(age),
+  text: 'hi',
+  isForUs: isForUs,
+);
+
+Access _decide(ChannelEvent event, JsonMap settings) => decideAccess(
+  event,
+  ChannelRules.of({'enabled': true, ...settings}),
+  ownId: 'bot',
+  now: _now,
+);
+
+void main() {
+  group('direct messages', () {
+    for (final (name, settings, expected) in <(String, JsonMap, Access)>[
+      ('nothing set', {}, Access.askOwner),
+      ('ask', {'dm_policy': 'ask'}, Access.askOwner),
+      (
+        'ask, and listed',
+        {
+          'dm_policy': 'ask',
+          'allow_from': ['ana'],
+        },
+        Access.run,
+      ),
+      (
+        'allowlist, and listed',
+        {
+          'dm_policy': 'allowlist',
+          'allow_from': ['ana'],
+        },
+        Access.run,
+      ),
+      (
+        'an empty allowlist lets nobody in',
+        {'dm_policy': 'allowlist', 'allow_from': <Object?>[]},
+        Access.drop,
+      ),
+      ('allowlist without a list', {'dm_policy': 'allowlist'}, Access.drop),
+      (
+        'allowlist of the wrong type',
+        {'dm_policy': 'allowlist', 'allow_from': 'ana'},
+        Access.drop,
+      ),
+      (
+        'a wildcard means nothing',
+        {
+          'dm_policy': 'allowlist',
+          'allow_from': ['*'],
+        },
+        Access.drop,
+      ),
+      (
+        'off, even if listed',
+        {
+          'dm_policy': 'off',
+          'allow_from': ['ana'],
+        },
+        Access.drop,
+      ),
+      (
+        'the policy of version 1 is unknown',
+        {
+          'dm_policy': 'open',
+          'allow_from': ['ana'],
+        },
+        Access.drop,
+      ),
+      (
+        'a policy of the wrong type',
+        {
+          'dm_policy': true,
+          'allow_from': ['ana'],
+        },
+        Access.drop,
+      ),
+      (
+        'an owner need not be listed',
+        {
+          'dm_policy': 'allowlist',
+          'owners': ['ana'],
+        },
+        Access.run,
+      ),
+      (
+        'the channel is off',
+        {
+          'enabled': false,
+          'allow_from': ['ana'],
+        },
+        Access.drop,
+      ),
+      (
+        'the switch has the wrong type',
+        {
+          'enabled': 'yes',
+          'allow_from': ['ana'],
+        },
+        Access.drop,
+      ),
+    ]) {
+      test(name, () => expect(_decide(_message(), settings), expected));
+    }
+
+    test('an id typed as a number counts', () {
+      final settings = {
+        'dm_policy': 'allowlist',
+        'allow_from': [42],
+      };
+      expect(_decide(_message(from: '42'), settings), Access.run);
+    });
+
+    test('another id of the same person counts, a name does not', () {
+      final settings = {
+        'dm_policy': 'allowlist',
+        'allow_from': ['lid:7'],
+      };
+      expect(_decide(_message(aliases: {'lid:7'}), settings), Access.run);
+      expect(_decide(_message(aliases: {'lid:8'}), settings), Access.drop);
+    });
+  });
+
+  group('groups', () {
+    JsonMap group(JsonMap rules) => {
+      'owners': ['me'],
+      'groups': {'g': rules},
+    };
+
+    test('one that is not listed asks the owner only when addressed', () {
+      expect(_decide(_message(group: 'g'), {}), Access.askOwner);
+      expect(_decide(_message(group: 'g', isForUs: false), {}), Access.drop);
+    });
+
+    test('being allowed in direct chats does not open a group', () {
+      final settings = {
+        'allow_from': ['ana'],
+        'groups': <String, Object?>{},
+      };
+      expect(_decide(_message(group: 'g'), settings), Access.askOwner);
+    });
+
+    test('one that is listed but not turned on is silent', () {
+      for (final rules in [
+        <String, Object?>{},
+        {'enabled': false},
+        {'enabled': 1},
+      ]) {
+        expect(_decide(_message(group: 'g'), group(rules)), Access.drop);
+      }
+      expect(
+        _decide(_message(group: 'g'), {
+          'groups': {'g': true},
+        }),
+        Access.drop,
+      );
+    });
+
+    test('a message for others is only context, unless told otherwise', () {
+      final overheard = _message(group: 'g', isForUs: false);
+      expect(_decide(overheard, group({'enabled': true})), Access.contextOnly);
+      expect(
+        _decide(overheard, group({'enabled': true, 'require_mention': 'no'})),
+        Access.contextOnly,
+      );
+      expect(
+        _decide(overheard, group({'enabled': true, 'require_mention': false})),
+        Access.run,
+      );
+      expect(
+        _decide(_message(group: 'g'), group({'enabled': true})),
+        Access.run,
+      );
+    });
+
+    test('its list keeps others out, also as context', () {
+      final rules = group({
+        'enabled': true,
+        'allow_from': ['ben'],
+      });
+      expect(_decide(_message(group: 'g', from: 'ben'), rules), Access.run);
+      expect(_decide(_message(group: 'g', from: 'me'), rules), Access.run);
+      expect(_decide(_message(group: 'g'), rules), Access.drop);
+      expect(_decide(_message(group: 'g', isForUs: false), rules), Access.drop);
+    });
+
+    test('an empty list or one of the wrong type means nobody', () {
+      for (final list in [<Object?>[], 'ana', 7]) {
+        final rules = group({'enabled': true, 'allow_from': list});
+        expect(_decide(_message(group: 'g'), rules), Access.drop);
+      }
+    });
+  });
+
+  test('bots and our own messages never reach the agent', () {
+    final settings = {
+      'allow_from': ['ana', 'bot'],
+    };
+    expect(_decide(_message(isBot: true), settings), Access.drop);
+    expect(_decide(_message(from: 'bot'), settings), Access.drop);
+  });
+
+  test('old messages are dropped, in groups much earlier', () {
+    final settings = {
+      'allow_from': ['ana'],
+      'groups': {
+        'g': {'enabled': true},
+      },
+    };
+    const hour = Duration(hours: 1);
+    const second = Duration(seconds: 1);
+    expect(_decide(_message(age: hour * 24), settings), Access.run);
+    expect(_decide(_message(age: hour * 24 + second), settings), Access.drop);
+    expect(_decide(_message(group: 'g', age: hour), settings), Access.run);
+    expect(
+      _decide(_message(group: 'g', age: hour + second), settings),
+      Access.drop,
+    );
+  });
+
+  test('buttons and Stop of strangers do not bother the owner', () {
+    final event = StopRequested(
+      id: '1',
+      chat: const ChatRef(id: 'ana', kind: ChatKind.direct),
+      sender: const SenderRef(id: 'ana'),
+      at: _now,
+    );
+    expect(_decide(event, {}), Access.drop);
+    expect(
+      _decide(event, {
+        'allow_from': ['ana'],
+      }),
+      Access.run,
+    );
+  });
+
+  test('an agent that cannot be read is not the default agent', () {
+    expect(ChannelRules.of(const {}).agentId, isNull);
+    expect(ChannelRules.of(const {'agent': 7}).agentId, '');
+    final rules = ChannelRules.of(const {
+      'agent': 'work',
+      'groups': {
+        'g': {'enabled': true, 'agent': 'home'},
+        'h': {'enabled': true},
+      },
+    });
+    ChatRef chat(String id) => ChatRef(id: id, kind: ChatKind.group);
+    expect(rules.agentOf(chat('g')), 'home');
+    expect(rules.agentOf(chat('h')), 'work');
+  });
+}

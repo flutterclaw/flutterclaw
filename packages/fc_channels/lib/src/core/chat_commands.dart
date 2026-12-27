@@ -1,0 +1,176 @@
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:logging/logging.dart';
+
+import '../adapter/channel_event.dart';
+import 'chat_origin.dart';
+import 'prompt_desk.dart';
+import 'questions.dart';
+
+final Logger _log = Logger('fc.channels.commands');
+
+/// Runs the lines of a chat that start with a slash.
+final class ChatCommands {
+  const ChatCommands(this._runtime, this._desk, this._questions);
+
+  final ClawRuntime _runtime;
+  final PromptDesk _desk;
+  final Questions _questions;
+
+  static final RegExp _line = RegExp(
+    r'^/([\p{L}\d][\p{L}\d_.:-]*)(?:@\w+)?(?:\s|$)',
+    unicode: true,
+  );
+
+  /// The name of the command [text] starts with, or null when it is something
+  /// else, such as the path `/etc/hosts`.
+  static String? nameIn(String text) =>
+      _line.firstMatch(text.trim())?[1]?.toLowerCase().replaceAll('_', '-');
+
+  /// A command cannot take files, so a photo with a slash below it is a
+  /// message.
+  static bool isCommand(MessageReceived message) =>
+      message.files.isEmpty && nameIn(message.text) != null;
+
+  /// Whether running the command of [message] could change something, so that it
+  /// must not run twice.
+  bool hasEffects(
+    MessageReceived message, {
+    required AgentProfile agent,
+    required Principal by,
+  }) {
+    final name = nameIn(message.text);
+    if (name == null) return false;
+    if (_isOwn(name, by)) return true;
+    return _runtime.commands
+        .commandsFor(by, agentId: agent.id)
+        .any((info) => info.name == name || info.aliases.contains(name));
+  }
+
+  static bool _isOwn(String name, Principal by) => switch (name) {
+    'stop' => true,
+    'start' => by.surface == Surface.directMessage,
+    'approve' || 'deny' => by.canApprove,
+    _ => false,
+  };
+
+  /// Runs the command of [message]. False when there is no such command, and
+  /// the message is an ordinary one.
+  Future<bool> run(
+    MessageReceived message, {
+    required AgentProfile agent,
+    required Principal by,
+  }) async {
+    final name = nameIn(message.text);
+    if (name == null) return false;
+    if (_isOwn(name, by)) {
+      final reply = await _runOwn(name, message, agent: agent, by: by);
+      if (reply != null) {
+        await _desk.reply(message, reply);
+        return true;
+      }
+    }
+    final session = await _desk.sessionFor(message, agent: agent, by: by);
+    final outcome = await _runtime.commands.run(
+      session.id,
+      message.text.trim(),
+      by: by,
+      requestId: message.id,
+    );
+    switch (outcome) {
+      case CommandReply(:final text):
+        await _desk.reply(message, text, sessionId: session.id);
+      case CommandPrompt(:final text, :final notice):
+        if (notice != null) {
+          await _desk.reply(message, notice, sessionId: session.id);
+        }
+        await _desk.submit(
+          [message],
+          agent: agent,
+          by: by,
+          text: text,
+          displayText: outcome.display,
+          attachments: outcome.attachments,
+        );
+      case CommandSession(:final sessionId, :final text):
+        await _desk.reply(
+          message,
+          _isSessionOfChat(session, sessionId)
+              ? text
+              : 'The new conversation is in the app. This chat goes on as '
+                    'before.',
+        );
+      case CommandUnknown():
+        return false;
+    }
+    return true;
+  }
+
+  /// A copy of a conversation has no chat of its own, so the next message here
+  /// would not reach it.
+  bool _isSessionOfChat(SessionRecord before, String sessionId) {
+    final sessions = _runtime.sessions;
+    final current = before.key == null
+        ? null
+        : sessions.findByKey(before.key!)?.id;
+    return current == sessionId || current == sessions.resolve(sessionId);
+  }
+
+  /// The commands the runtime does not know. Null leaves the line to it.
+  Future<String?> _runOwn(
+    String name,
+    MessageReceived message, {
+    required AgentProfile agent,
+    required Principal by,
+  }) async {
+    switch (name) {
+      // In a direct chat the runtime answers, and says what waits.
+      case 'stop' when by.surface == Surface.group:
+        return await stop(message.chat, agent: agent)
+            ? 'Stopped.'
+            : 'Nothing is running.';
+      case 'start':
+        return 'Hello, I am ${agent.name}. Write to me here and I will answer. '
+            '/help shows what else I can do.';
+      case 'approve':
+        final word = message.text
+            .trim()
+            .split(RegExp(r'\s+'))
+            .elementAtOrNull(1);
+        return _questions.decide(
+          message,
+          channel: _desk.channel,
+          choice: switch (word?.toLowerCase()) {
+            'always' => ApprovalChoice.always,
+            'session' => ApprovalChoice.session,
+            _ => ApprovalChoice.once,
+          },
+          by: by,
+        );
+      case 'deny':
+        return _questions.decide(
+          message,
+          channel: _desk.channel,
+          choice: ApprovalChoice.deny,
+          by: by,
+        );
+      default:
+        return null;
+    }
+  }
+
+  /// Interrupts the turn that runs for [chat]. Messages that wait are answered
+  /// next: other people may have written them. False when nothing runs.
+  Future<bool> stop(ChatRef chat, {required AgentProfile agent}) async {
+    final session = _runtime.sessions.findByKey(
+      sessionKeyOf(agent.id, _desk.channel, chat),
+    );
+    if (session == null || !session.isRunning) return false;
+    try {
+      await _runtime.prompts.interrupt(session.id, holdQueue: false);
+    } on RuntimeRefusal catch (refusal) {
+      _log.info('Nothing was stopped: ${refusal.reason.token}');
+      return false;
+    }
+    return true;
+  }
+}

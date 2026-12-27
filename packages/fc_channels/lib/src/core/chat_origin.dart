@@ -1,0 +1,127 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:meta/meta.dart';
+
+import '../adapter/channel_event.dart';
+import 'channel_rules.dart';
+
+/// Who asked for a turn, and in which chat.
+@immutable
+final class ChatOrigin {
+  const ChatOrigin({
+    required this.target,
+    required this.kind,
+    required this.sender,
+  });
+
+  /// Where the answer goes.
+  final DeliveryTarget target;
+  final ChatKind kind;
+  final SenderRef sender;
+
+  String get channel => target.channel;
+}
+
+/// The principal a [sender] acts as. Only an account of the owner may approve,
+/// and only in a direct chat: in a group others would read what is approved.
+Principal principalOf(
+  String channel,
+  SenderRef sender,
+  ChatKind kind,
+  ChannelRules rules,
+) => Principal(
+  id: '$channel:${sender.id}',
+  surface: kind == ChatKind.group ? Surface.group : Surface.directMessage,
+  label: shortLabel(sender),
+  canApprove: kind == ChatKind.direct && rules.isOwner(sender),
+);
+
+String shortLabel(SenderRef sender) =>
+    sender.name ?? sender.handle ?? sender.id;
+
+/// `direct` or `group`, the words of the routing key. The runtime takes every
+/// other word for a group.
+String chatTypeOf(ChatKind kind) => kind.name;
+
+/// The routing key of a chat. Chat ids keep their capitals, because Slack and
+/// Signal tell them apart.
+String sessionKeyOf(String agentId, String channel, ChatRef chat) => [
+  'agent',
+  agentId,
+  channel,
+  chatTypeOf(chat.kind),
+  chat.id,
+  if (chat.threadId case final thread?) ...['thread', thread],
+].join(':');
+
+/// Remembers which chat each prompt came from until its turn is over.
+///
+/// The runtime keeps where an answer goes to itself. For turns that continue
+/// after a restart the chat is read from the session, which leaves out only
+/// which message is being answered.
+final class ChatOrigins {
+  ChatOrigins(this._runtime, {required this._isChannel});
+
+  /// Prompts taken out of the queue never report an end.
+  static const int _limit = 200;
+
+  final ClawRuntime _runtime;
+  final bool Function(String source) _isChannel;
+
+  /// By principal and submission id.
+  final Map<(String, String), ChatOrigin> _known = {};
+
+  /// Call it before the prompt is submitted: its turn can begin at once.
+  void note(ChatOrigin origin, {required String submissionId}) {
+    if (_known.length >= _limit) _known.remove(_known.keys.first);
+    _known[('${origin.channel}:${origin.sender.id}', submissionId)] = origin;
+  }
+
+  void forget(Admission admission) =>
+      _known.remove((admission.principalId, admission.submissionId));
+
+  /// Whether [session] is a chat of a channel.
+  bool isChat(SessionRecord session) =>
+      session.chatId != null && _isChannel(session.source);
+
+  /// Null when the prompt did not come from a chat, for example because the
+  /// owner continues the conversation in the app.
+  ChatOrigin? of(Admission admission) {
+    if (_known[(admission.principalId, admission.submissionId)]
+        case final origin?) {
+      return origin;
+    }
+    final session = _runtime.sessions.find(admission.sessionId);
+    if (session == null || !isChat(session)) return null;
+    final prefix = '${session.source}:';
+    if (!admission.principalId.startsWith(prefix)) return null;
+    return ChatOrigin(
+      target: DeliveryTarget(
+        channel: session.source,
+        chatId: session.chatId!,
+        threadId: session.threadId,
+      ),
+      kind: session.chatType == chatTypeOf(ChatKind.direct)
+          ? ChatKind.direct
+          : ChatKind.group,
+      sender: SenderRef(
+        id: admission.principalId.substring(prefix.length),
+        name: session.contactName,
+      ),
+    );
+  }
+
+  /// The origin of the turn that runs in a session.
+  ChatOrigin? ofRunning(String sessionId) {
+    final running = _runtime.sessions
+        .snapshot(sessionId, messageLimit: 0)
+        .pending
+        .where((admission) => admission.status == AdmissionStatus.started)
+        .firstOrNull;
+    return running == null ? null : of(running);
+  }
+}
+
+/// `channels.<id>` as written in the configuration.
+JsonMap settingsIn(ConfigSnapshot config, String channel) =>
+    config.values.object('channels')?.object(channel) ?? const {};

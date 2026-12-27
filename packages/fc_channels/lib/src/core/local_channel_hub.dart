@@ -1,0 +1,308 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:logging/logging.dart';
+
+import '../adapter/channel_adapter.dart';
+import '../adapter/service_client.dart';
+import 'chat_origin.dart';
+import 'managed_channel.dart';
+import 'outlets.dart';
+import 'presenter.dart';
+import 'questions.dart';
+import 'turn_watch.dart';
+import 'work_guard.dart';
+
+final Logger _log = Logger('fc.channels');
+
+/// The messaging channels of this phone.
+///
+/// Create it, pass it to `ClawRuntime.attachChannels`, and call [start]. [close]
+/// it before the runtime; the [ServiceClient] belongs to the caller. With every
+/// channel connected and nothing happening there is no timer.
+final class LocalChannelHub implements ChannelHub {
+  /// Messages of one person that follow each other within [partsWindow] become
+  /// one prompt. [patience] is how long a connection, a message on its way out
+  /// or a command gets to end when a channel is stopped.
+  LocalChannelHub(
+    this._runtime, {
+    required List<ChannelKind> kinds,
+    required ServiceClient http,
+    Clock clock = const SystemClock(),
+    Random? random,
+    Duration partsWindow = const Duration(milliseconds: 600),
+    Duration patience = const Duration(seconds: 5),
+  }) {
+    final env = ChannelEnvironment(
+      runtime: _runtime,
+      http: http,
+      clock: clock,
+      random: random ?? Random(),
+      origins: _origins,
+      watch: _watch,
+      outlets: _outlets,
+      questions: _questions,
+      guard: WorkGuard(_runtime.host.leases),
+      partsWindow: partsWindow,
+      patience: patience,
+      onChanged: _announce,
+      onConnected: _onConnected,
+    );
+    _presenter = Presenter(
+      _runtime,
+      origins: _origins,
+      outlets: _outlets,
+      showsProgress: (channel) =>
+          _channels[channel]?.config.rules.showsProgress ?? false,
+      clock: clock,
+    );
+    for (final kind in kinds) {
+      _channels[kind.id] = ManagedChannel(kind, env);
+    }
+  }
+
+  final ClawRuntime _runtime;
+  final Map<String, ManagedChannel> _channels = {};
+  final StreamController<void> _changes = StreamController.broadcast();
+  late final Presenter _presenter;
+  late final ChatOrigins _origins = ChatOrigins(
+    _runtime,
+    isChannel: _channels.containsKey,
+  );
+  late final Outlets _outlets = Outlets(
+    (channel) => _channels[channel]?.supervisor,
+  );
+  late final Questions _questions = Questions(
+    _runtime,
+    origins: _origins,
+    outlets: _outlets,
+    principalOf: (origin) => principalOf(
+      origin.channel,
+      origin.sender,
+      origin.kind,
+      _channels[origin.channel]!.config.rules,
+    ),
+  );
+  late final TurnWatch _watch = TurnWatch(
+    _runtime,
+    isChat: _origins.isChat,
+    onEvent: _onTurnEvent,
+  );
+  StreamSubscription<DeviceStatus>? _status;
+  StreamSubscription<RuntimeEvent>? _catalog;
+  CancelToken? _syncing;
+  bool _isStarted = false;
+  bool _isClosed = false;
+
+  /// Connects every channel that is turned on. Completes before they are
+  /// connected.
+  Future<void> start() async {
+    if (_isStarted || _isClosed) return;
+    _isStarted = true;
+    _status = _runtime.host.statusChanges.listen(_onStatus);
+    _catalog = _runtime.events
+        .where((event) => event is CatalogChanged)
+        .cast<CatalogChanged>()
+        .listen(_onCatalog);
+    _watch.start();
+    _presenter.joinRunning();
+    _questions.joinRunning();
+    await Future.wait([
+      for (final channel in _channels.values) channel.start(),
+    ]);
+  }
+
+  void _onStatus(DeviceStatus status) {
+    for (final channel in _channels.values) {
+      channel.supervisor.onStatus(status);
+      _inBackground(channel.kind.id, channel.retryLocked);
+    }
+  }
+
+  /// The settings may have been changed in a file, by a client or by a command.
+  void _onCatalog(CatalogChanged event) {
+    if (event.catalog != Catalog.config && event.catalog != Catalog.agents) {
+      return;
+    }
+    for (final channel in _channels.values) {
+      _inBackground(channel.kind.id, channel.follow);
+    }
+  }
+
+  void _inBackground(String channel, Future<void> Function() work) => work()
+      .then<void>(
+        (_) {},
+        onError: (Object error, StackTrace stack) =>
+            _log.severe('$channel: ${error.runtimeType}', null, stack),
+      )
+      .ignore();
+
+  void _onTurnEvent(RuntimeEvent event) {
+    _presenter.on(event);
+    _questions.on(event);
+    if (event case TurnCompleted(:final admissionId)) {
+      final admission = _runtime.prompts.find(admissionId);
+      if (admission != null) _origins.forget(admission);
+    }
+  }
+
+  void _onConnected(String channel) {
+    _questions.retry(channel);
+    _inBackground(channel, () => _presenter.cleanUp(channel));
+  }
+
+  void _announce() {
+    if (!_changes.isClosed) _changes.add(null);
+  }
+
+  /// Closes every connection until [resume], because the system is about to stop
+  /// the app from running. Messages wait meanwhile.
+  Future<void> suspend() {
+    _syncing?.cancel('suspended');
+    return Future.wait([
+      for (final channel in _channels.values) channel.supervisor.suspend(),
+    ]);
+  }
+
+  Future<void> resume() {
+    _syncing?.cancel('resumed');
+    return Future.wait([
+      for (final channel in _channels.values) channel.supervisor.resume(),
+    ]);
+  }
+
+  /// Fetches what waits on the services while the app is suspended, and gives up
+  /// after [budget]. Answers can go out until [suspend] is called again.
+  Future<void> sync({required Duration budget}) async {
+    if (_isClosed || !_runtime.host.status.isOnline) return;
+    final cancel = _syncing = CancelToken();
+    final timer = Timer(budget, () => cancel.cancel('out of time'));
+    try {
+      await cancel.race(
+        Future.wait([
+          for (final channel in _channels.values)
+            if (channel.kind.traits.canSync) channel.supervisor.sync(cancel),
+        ]),
+      );
+    } on CancelledException catch (error) {
+      _log.info('Fetching messages was cut short: ${error.reason}');
+    } finally {
+      timer.cancel();
+      if (identical(_syncing, cancel)) _syncing = null;
+    }
+  }
+
+  /// Ends every connection and waits until nothing is being stored any more.
+  Future<void> close() async {
+    if (_isClosed) return;
+    _isClosed = true;
+    _syncing?.cancel('closing');
+    await _status?.cancel();
+    await _catalog?.cancel();
+    await Future.wait([
+      for (final channel in _channels.values) channel.close(),
+    ]);
+    _watch.close();
+    _presenter.close();
+    _questions.close();
+    unawaited(_changes.close());
+  }
+
+  @override
+  List<ChannelView> get channels => [
+    for (final channel in _channels.values) channel.view,
+  ];
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  bool canSend(String channel) => !_isClosed && _outlets.canSend(channel);
+
+  @override
+  Future<SendOutcome> send(
+    OutgoingMessage message, {
+    CancelToken? cancel,
+  }) async {
+    final target = message.target;
+    final channel = _channels[target.channel];
+    if (channel == null) {
+      return const SendRefused('There is no such channel');
+    }
+    try {
+      final outcome = await _outlets.run(target, (adapter, cancel) async {
+        try {
+          return await adapter.send(
+            message,
+            preview: _presenter.takePreview(message),
+            cancel: cancel,
+          );
+        } on Object catch (error, stack) {
+          // Nobody knows how far it got.
+          _log.severe(
+            '${target.channel} failed to send',
+            error.runtimeType,
+            stack,
+          );
+          return const SendUncertain('The channel had an unexpected problem');
+        }
+      }, cancel: cancel);
+      _presenter.sent(message, outcome);
+      if (outcome is SendSucceeded) channel.noteSent();
+      return outcome;
+    } on ChannelProblem catch (problem) {
+      return SendDeferred(problem.message);
+    } on CancelledException {
+      return const SendDeferred('It was called off');
+    }
+  }
+
+  @override
+  JsonMap settingsOf(String channel) => {
+    ...?_channels[channel]?.config.settings,
+  };
+
+  @override
+  Future<ChannelView> configure(
+    String channel, {
+    JsonMap settings = const {},
+    Map<String, String?> secrets = const {},
+  }) async {
+    final managed = _require(channel);
+    await managed.configure(settings, secrets);
+    return managed.view;
+  }
+
+  @override
+  Future<void> setEnabled(String channel, {required bool enabled}) =>
+      _require(channel).setEnabled(enabled: enabled);
+
+  ManagedChannel _require(String channel) =>
+      _channels[channel] ??
+      (throw RuntimeRefusal(
+        RefusalReason.notFound,
+        field: 'channel',
+        detail: 'There is no channel "$channel".',
+      ));
+
+  @override
+  List<SenderRequest> get requests =>
+      [for (final channel in _channels.values) ...channel.strangers.requests]
+        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
+  @override
+  Future<void> decide(String requestId, {required bool allow}) async {
+    for (final channel in _channels.values) {
+      if (channel.strangers.has(requestId)) {
+        return channel.strangers.decide(requestId, allow: allow);
+      }
+    }
+    throw const RuntimeRefusal(
+      RefusalReason.notFound,
+      field: 'request_id',
+      detail: 'This request does not exist any more.',
+    );
+  }
+}

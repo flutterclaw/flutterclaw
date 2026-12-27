@@ -1,0 +1,102 @@
+import 'package:fc_runtime/fc_runtime.dart';
+
+import 'text.dart';
+
+/// What the owner reads before allowing something: exactly what will happen, in
+/// a code block so that nothing in it is taken for formatting.
+String approvalText(ApprovalPrompt prompt, {required bool hasButtons}) {
+  // Reordered or invisible characters would show something else than what is
+  // going to happen.
+  final action = prompt.action.trim().replaceAllMapped(
+    hiddenCharacters,
+    (match) =>
+        '[U+${match[0]!.runes.first.toRadixString(16).toUpperCase().padLeft(4, '0')}]',
+  );
+  final fence = _fenceFor(action);
+  final offersAlways = prompt.choices.contains(ApprovalChoice.always);
+  return [
+    'May I do this?',
+    '$fence\n$action\n$fence',
+    if (prompt.explanation.trim().isNotEmpty) prompt.explanation.trim(),
+    if (offersAlways && (prompt.scopeLabel?.isNotEmpty ?? false))
+      '"Always" covers: ${prompt.scopeLabel}.',
+    if (!hasButtons)
+      offersAlways
+          ? 'Answer with /approve, /approve always or /deny.'
+          : 'Answer with /approve or /deny.',
+  ].join('\n\n');
+}
+
+/// Longer than any run of backticks inside [text].
+String _fenceFor(String text) {
+  var longest = 2;
+  for (final match in RegExp('`{3,}').allMatches(text)) {
+    if (match[0]!.length > longest) longest = match[0]!.length;
+  }
+  return '`' * (longest + 1);
+}
+
+String approvalOutcome(PromptSettled event) => switch (event.by) {
+  PromptSettledBy.timeout => 'Not allowed: nobody answered in time.',
+  PromptSettledBy.stop => 'Not needed any more.',
+  PromptSettledBy.policy => 'Not allowed.',
+  PromptSettledBy.answer => switch (event.choice) {
+    ApprovalChoice.once => 'Allowed once.',
+    ApprovalChoice.session => 'Allowed for this conversation.',
+    ApprovalChoice.always => 'Always allowed.',
+    ApprovalChoice.deny || null => 'Not allowed.',
+  },
+};
+
+/// A question of the agent. The choices are listed when there are no buttons or
+/// when they are too long for one.
+String questionText(
+  ClarifyQuestion question, {
+  required int number,
+  required int total,
+  required bool hasButtons,
+}) {
+  final ClarifyQuestion(:text, :choices) = question;
+  final isListed = !hasButtons || !fitButtons(choices);
+  return [
+    total > 1 ? '$text ($number/$total)' : text,
+    if (choices.isNotEmpty && isListed)
+      [for (final (index, choice) in choices.indexed) '${index + 1}. $choice']
+          .join('\n'),
+    if (choices.isNotEmpty && !hasButtons)
+      question.allowsSeveral
+          ? 'Answer with one or more numbers, or in your own words.'
+          : 'Answer with a number, or in your own words.',
+  ].join('\n\n');
+}
+
+/// Phones cut longer labels off.
+bool fitButtons(List<String> choices) =>
+    choices.every((choice) => choice.length <= 32);
+
+/// Reads [text] as an answer: numbers stand for the choices in the list, and
+/// everything else is taken as it is.
+String readAnswer(ClarifyQuestion question, String text) {
+  final answer = text.trim();
+  final choices = question.choices;
+  if (choices.isEmpty) return answer;
+  final parts = answer
+      .split(RegExp(r'[\s,;.)]+'))
+      .where((part) => part.isNotEmpty)
+      .toList();
+  final numbers = [
+    for (final part in parts)
+      if (int.tryParse(part) case final number?
+          when number >= 1 && number <= choices.length)
+        number,
+  ];
+  final areNumbers = numbers.isNotEmpty && numbers.length == parts.length;
+  if (areNumbers && (question.allowsSeveral || numbers.length == 1)) {
+    return [for (final number in numbers.toSet()) choices[number - 1]]
+        .join(', ');
+  }
+  return choices
+          .where((choice) => choice.toLowerCase() == answer.toLowerCase())
+          .firstOrNull ??
+      answer;
+}

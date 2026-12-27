@@ -1,0 +1,162 @@
+import 'package:fc_runtime/fc_runtime.dart';
+
+import '../adapter/channel_event.dart';
+import 'chat_origin.dart';
+import 'event_memory.dart';
+import 'overheard.dart';
+import 'prompt_facts.dart';
+import 'turn_watch.dart';
+
+/// Hands accepted messages to the agent.
+final class PromptDesk {
+  PromptDesk(
+    this._runtime, {
+    required this.channel,
+    required this.channelName,
+    required this._memory,
+    required this._origins,
+    required this._watch,
+    required this.overheard,
+  });
+
+  final ClawRuntime _runtime;
+  final String channel;
+  final String channelName;
+  final EventMemory _memory;
+  final ChatOrigins _origins;
+  final TurnWatch _watch;
+  final Overheard overheard;
+
+  /// Where an answer to [message] goes. In a group it quotes the message, so
+  /// that everybody sees who is being answered.
+  DeliveryTarget targetFor(MessageReceived message) => DeliveryTarget(
+    channel: channel,
+    chatId: message.chat.id,
+    threadId: message.chat.threadId,
+    replyTo: message.chat.kind == ChatKind.group
+        ? message.messageId ?? message.id
+        : null,
+  );
+
+  /// The conversation of the chat with [agent], which begins with [message] if
+  /// there is none.
+  Future<SessionRecord> sessionFor(
+    MessageReceived message, {
+    required AgentProfile agent,
+    required Principal by,
+  }) {
+    final MessageReceived(:chat, :sender) = message;
+    final key = sessionKeyOf(agent.id, channel, chat);
+    return _runtime.sessions.ofKey(
+      key,
+      ifAbsent: NewSession(
+        requestId: '$channel:${message.id}',
+        agentId: agent.id,
+        source: channel,
+        key: key,
+        chatId: chat.id,
+        chatType: chatTypeOf(chat.kind),
+        threadId: chat.threadId,
+        contactName: chat.kind == ChatKind.group
+            ? chat.title
+            : sender.name ?? sender.handle,
+      ),
+      by: by,
+    );
+  }
+
+  /// Submits [messages], which one person wrote in one chat, as one prompt.
+  /// When this completes, the prompt is on disk.
+  ///
+  /// The messages are noted as parts of the prompt before that, so none of them
+  /// can come back as a prompt of its own. The id names all of them: when the
+  /// process ends in between and only some are repeated, the prompt made of
+  /// those is a different one, and the rest does not pass for handled.
+  Future<void> submit(
+    List<MessageReceived> messages, {
+    required AgentProfile agent,
+    required Principal by,
+    required String text,
+    String? displayText,
+    List<Attachment> attachments = const [],
+    List<String> missingFiles = const [],
+  }) async {
+    final last = messages.last;
+    final isGroup = last.chat.kind == ChatKind.group;
+    final target = targetFor(last);
+    final heard = isGroup ? overheard.of(last.chat) : const <MessageReceived>[];
+    await _watch.during(() async {
+      final session = await sessionFor(last, agent: agent, by: by);
+      final ref = PromptRef(
+        sessionId: session.id,
+        submissionId: messages.map((message) => message.id).join('+'),
+      );
+      for (final message in messages) {
+        _memory.add(message.id, prompt: ref);
+      }
+      _origins.note(
+        ChatOrigin(target: target, kind: last.chat.kind, sender: last.sender),
+        submissionId: ref.submissionId,
+      );
+      await _runtime.prompts.submit(
+        PromptSubmission(
+          sessionId: ref.sessionId,
+          submissionId: ref.submissionId,
+          text: text.trim().isEmpty && attachments.isEmpty
+              ? '(No text, only files that could not be downloaded.)'
+              : text,
+          displayText: displayText,
+          attachments: attachments,
+          context: promptFacts(
+            channelName: channelName,
+            message: last,
+            quoted: messages
+                .map((message) => message.quoted)
+                .nonNulls
+                .firstOrNull,
+            overheard: [for (final message in heard) quoteOf(message)],
+            missingFiles: missingFiles,
+          ),
+          externalId: last.messageId ?? last.id,
+          authorName: isGroup ? shortLabel(last.sender) : null,
+          deliver: target,
+        ),
+        by: by,
+      );
+    });
+    overheard.forget(last.chat, heard);
+  }
+
+  /// Whether the prompt that [event] belongs to exists, or the event was
+  /// handled in another way.
+  bool isHandled(ChannelEvent event) {
+    if (!_memory.contains(event.id)) return false;
+    final prompt = _memory.promptOf(event.id);
+    return prompt == null ||
+        _runtime.prompts.findSubmission(
+              sessionId: prompt.sessionId,
+              submissionId: prompt.submissionId,
+              by: Principal(
+                id: '$channel:${event.sender.id}',
+                surface: Surface.directMessage,
+              ),
+            ) !=
+            null;
+  }
+
+  /// Notes an event that does not become a prompt.
+  void markHandled(ChannelEvent event) => _memory.add(event.id);
+
+  /// Says something in the chat of [message] that is not an answer of the agent.
+  Future<void> reply(
+    MessageReceived message,
+    String text, {
+    String? sessionId,
+  }) async {
+    if (text.trim().isEmpty) return;
+    await _runtime.deliveries.enqueue(
+      OutgoingMessage(target: targetFor(message), text: text),
+      sessionId: sessionId,
+    );
+  }
+}

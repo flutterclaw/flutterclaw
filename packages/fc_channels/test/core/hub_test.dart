@@ -1,0 +1,397 @@
+import 'dart:async';
+
+import 'package:fc_channels/fc_channels.dart';
+import 'package:fc_channels/testing.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
+import 'package:test/test.dart';
+
+import 'support/bench.dart';
+import 'support/timers.dart';
+import 'support/wrapped_runtime.dart';
+
+void main() {
+  group('settings', () {
+    test('are checked first, and a failure changes nothing', () async {
+      final bench = await Bench.open(isConnected: false);
+      expect(bench.view.isConfigured, isFalse);
+      bench.channel.verifyProblem = const ChannelProblem.needsOwner(
+        'This token is wrong.',
+      );
+      await expectLater(
+        bench.hub.configure('telegram', secrets: {'token': 'bad'}),
+        throwsA(
+          isA<RuntimeRefusal>().having(
+            (refusal) => refusal.detail,
+            'detail',
+            'This token is wrong.',
+          ),
+        ),
+      );
+      expect(bench.phone.host.secrets.values.keys, isNot(contains('token')));
+      expect(bench.settings, isEmpty);
+      expect(bench.view.state, 'off');
+    });
+
+    test('that the configuration refuses put the secret back', () async {
+      final bench = await Bench.open();
+      await expectLater(
+        bench.hub.configure(
+          'telegram',
+          settings: {'dm_policy': 'open'},
+          secrets: {'token': 'other'},
+        ),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+      expect(bench.phone.host.secrets.values['channel_telegram_token'], 'good');
+      expect(bench.channel.connections, 1);
+    });
+
+    test('that the keychain takes only in part are put back', () async {
+      final bench = await Bench.open(
+        channel: FakeChannel(
+          fields: const [
+            ChannelField(key: 'token', label: 'Bot token', isSecret: true),
+            ChannelField(
+              key: 'app_token',
+              label: 'App token',
+              isSecret: true,
+              isRequired: false,
+            ),
+          ],
+        ),
+        wrap: (runtime) =>
+            WrappedRuntime(runtime, host: _HalfBrokenHost(runtime.host)),
+      );
+      await expectLater(
+        bench.hub.configure(
+          'telegram',
+          secrets: {'token': 'new', 'app_token': 'new'},
+        ),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+      expect(bench.phone.host.secrets.values['channel_telegram_token'], 'good');
+      expect(bench.channel.connections, 1);
+    });
+
+    test('never keep a secret, and refuse unknown keys', () async {
+      final bench = await Bench.open(isConnected: false);
+      for (final settings in [
+        {'token': 'good'},
+        {'alow_from': <Object?>[]},
+        {
+          'server': ['a'],
+        },
+      ]) {
+        await expectLater(
+          bench.hub.configure('telegram', settings: settings),
+          throwsA(isA<RuntimeRefusal>()),
+        );
+      }
+      expect(bench.channel.verified, isEmpty);
+      await expectLater(
+        bench.hub.configure('telegram', settings: {'server': 'x'}),
+        throwsA(isA<RuntimeRefusal>()),
+        reason: 'the token is missing',
+      );
+    });
+
+    test('about people do not break the connection', () async {
+      final bench = await Bench.open();
+      await bench.hub.configure('telegram', settings: {'dm_policy': 'off'});
+      await bench.phone.runtime.config.patch({
+        'channels': {
+          'telegram': {'show_progress': false},
+        },
+      });
+      await pumpEventQueue();
+      expect(bench.channel.connections, 1);
+      expect(bench.channel.verified, hasLength(1));
+      await bench.channel.receive('Hi');
+      await pumpEventQueue();
+      expect(bench.phone.model.requests, isEmpty);
+    });
+
+    test('changed elsewhere are followed', () async {
+      final bench = await Bench.open();
+      Future<void> patch(JsonMap settings) => bench.phone.runtime.config.patch({
+        'channels': {'telegram': settings},
+      });
+      await patch({'server': 'https://bots.example'});
+      await bench.until(() => bench.channel.connections == 2);
+      expect(bench.channel.opened.last.field('server'), 'https://bots.example');
+      await patch({'enabled': false});
+      await bench.until(() => bench.view.state == 'off');
+      expect(bench.channel.isRunning, isFalse);
+      await patch({'enabled': true, 'agent': 'gone'});
+      await bench.until(() => bench.view.state == 'needs_attention');
+      expect(bench.view.detail, contains('"gone" does not exist'));
+    });
+
+    test('of another bot forget what was known about the first', () async {
+      final bench = await Bench.open();
+      bench.channel.link.remember('offset', '7');
+      await bench.channel.receive('Hi', id: 'e1');
+      await bench.sent(1);
+      bench.channel.account = const ChannelAccount(id: 'bot2', name: '@two');
+      await bench.hub.configure('telegram', secrets: {'token': 'two'});
+      await bench.channel.connected;
+      expect(bench.channel.link.recall('offset'), isNull);
+      expect(bench.view.accountName, '@two');
+    });
+
+    test('cannot be checked when the kind has a mistake', () async {
+      final bench = await Bench.open();
+      bench.channel.openError = StateError('bug');
+      await bench.hub.configure('telegram', settings: {'server': 'x'});
+      expect(bench.view.state, 'needs_attention');
+      expect(bench.view.detail, contains('Telegram'));
+      bench.channel.openError = null;
+      await bench.hub.setEnabled('telegram', enabled: true);
+      await bench.until(() => bench.view.state == 'connected');
+    });
+
+    test('what the old account still tells is not remembered', () async {
+      final bench = await Bench.open();
+      final link = bench.channel.link;
+      bench.channel
+        ..account = const ChannelAccount(id: 'bot2', name: '@two')
+        ..onStop = () async => link.remember('offset', '9');
+      await bench.hub.configure('telegram', secrets: {'token': 'two'});
+      await bench.channel.connected;
+      expect(bench.channel.link.recall('offset'), isNull);
+    });
+
+    test('without the token turn the channel off', () async {
+      final bench = await Bench.open();
+      final view = await bench.hub.configure(
+        'telegram',
+        secrets: {'token': null},
+      );
+      expect(view.isConfigured, isFalse);
+      expect(view.state, 'off');
+      expect(
+        bench.phone.host.secrets.values.keys,
+        isNot(contains('channel_telegram_token')),
+      );
+      await expectLater(
+        bench.hub.setEnabled('telegram', enabled: true),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+    });
+
+    test('wait for the phone to be unlocked', () async {
+      final bench = await Bench.open();
+      await bench.hub.close();
+      final host = LockedHost(bench.phone.host);
+      final hub = LocalChannelHub(
+        WrappedRuntime(bench.phone.runtime, host: host),
+        kinds: [bench.channel],
+        http: bench.http,
+      );
+      addTearDown(hub.close);
+      await hub.start();
+      final locked = hub.channels.single;
+      expect(locked.isConfigured, isTrue);
+      expect(locked.detail, startsWith('Unlock the phone'));
+      await expectLater(
+        hub.configure('telegram', secrets: {'token': 'new'}),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+      host.isLocked = false;
+      bench.phone.host.status = const DeviceStatus(isForeground: false);
+      await bench.until(() => hub.canSend('telegram'));
+      expect(bench.channel.opened.last.secrets, {'token': 'good'});
+    });
+
+    test('turning a channel on again tries again', () async {
+      final bench = await Bench.open();
+      bench.channel.connectProblem = const ChannelProblem.needsOwner('Revoked');
+      bench.channel.fail(const ChannelProblem.passing('lost'));
+      await bench.until(() => bench.view.state == 'needs_attention');
+      expect(bench.view.detail, 'Revoked');
+      bench.channel.connectProblem = null;
+      await bench.hub.setEnabled('telegram', enabled: true);
+      await bench.until(() => bench.view.state == 'connected');
+      expect(bench.view.detail, isNull);
+    });
+  });
+
+  group('sending', () {
+    const message = OutgoingMessage(
+      target: DeliveryTarget(channel: 'telegram', chatId: 'ana'),
+      text: 'x',
+    );
+
+    test('says what happened, never more', () async {
+      final bench = await Bench.open();
+      bench.channel.onSend = (_, _) async => throw StateError('bug');
+      expect(await bench.hub.send(message), isA<SendUncertain>());
+      bench.channel.onSend = (_, _) async => const SendRefused('blocked');
+      expect(await bench.hub.send(message), isA<SendRefused>());
+      bench.phone.host.status = const DeviceStatus(isOnline: false);
+      expect(bench.hub.canSend('telegram'), isFalse);
+      expect(await bench.hub.send(message), isA<SendDeferred>());
+      expect(bench.hub.canSend('fax'), isFalse);
+      const fax = OutgoingMessage(
+        target: DeliveryTarget(channel: 'fax', chatId: '1'),
+        text: 'x',
+      );
+      expect(await bench.hub.send(fax), isA<SendRefused>());
+    });
+
+    test('called off before its turn, nothing was sent', () async {
+      final bench = await Bench.open();
+      final gate = Completer<SendOutcome>();
+      bench.channel.onSend = (_, _) => gate.future;
+      final first = bench.hub.send(message);
+      final cancel = CancelToken();
+      final second = bench.hub.send(message, cancel: cancel);
+      cancel.cancel();
+      gate.complete(const SendSucceeded(['1']));
+      expect(await first, isA<SendSucceeded>());
+      expect(await second, isA<SendDeferred>());
+    });
+
+    test(
+      'an answer written offline goes out when the network is back',
+      () async {
+        final bench = await Bench.open();
+        final gate = bench.phone.model.waits(then: 'Late.');
+        await bench.channel.receive('Hi');
+        await gate.reached;
+        bench.phone.host.status = const DeviceStatus(isOnline: false);
+        gate.open();
+        await bench.phone.next<TurnCompleted>();
+        await pumpEventQueue();
+        expect(bench.texts, isEmpty);
+        bench.phone.host.status = const DeviceStatus();
+        await bench.sent(1);
+        expect(bench.texts, ['Late.']);
+      },
+    );
+  });
+
+  test('the app sleeps, fetches messages in between and wakes up', () async {
+    final bench = await Bench.open();
+    await bench.hub.suspend();
+    expect(bench.channel.isRunning, isFalse);
+    bench.channel.waiting.add(bench.channel.message('Are you there?'));
+    await bench.hub.sync(budget: const Duration(seconds: 2));
+    await bench.sent(1);
+    bench.channel.onSync = (_, _) => Completer<void>().future;
+    final watch = Stopwatch()..start();
+    await bench.hub.sync(budget: const Duration(milliseconds: 20));
+    expect(watch.elapsedMilliseconds, lessThan(1000));
+    await bench.hub.resume();
+    await bench.channel.connected;
+  });
+
+  test('nothing new goes out once the app is about to sleep', () async {
+    final bench = await Bench.open();
+    final gate = Completer<SendOutcome>();
+    bench.channel.onSend = (_, _) => gate.future;
+    OutgoingMessage message(String text) => OutgoingMessage(
+      target: const DeliveryTarget(channel: 'telegram', chatId: 'ana'),
+      text: text,
+    );
+    final first = bench.hub.send(message('one'));
+    final second = bench.hub.send(message('two'));
+    final suspending = bench.hub.suspend();
+    await pumpEventQueue();
+    expect(bench.hub.canSend('telegram'), isFalse);
+    gate.complete(const SendSucceeded(['1']));
+    expect(await first, isA<SendSucceeded>());
+    expect(await second, isA<SendDeferred>());
+    await suspending;
+    expect(bench.texts, ['one']);
+    await bench.hub.resume();
+    await bench.until(() => bench.hub.canSend('telegram'));
+  });
+
+  test('closing does not wait for a check of settings', () async {
+    final bench = await Bench.open();
+    bench.channel.onVerify = () => Completer<void>().future;
+    final checking = expectLater(
+      bench.hub.configure('telegram', secrets: {'token': 'new'}),
+      throwsA(
+        isA<RuntimeRefusal>().having(
+          (refusal) => refusal.reason,
+          'reason',
+          RefusalReason.runtimeDraining,
+        ),
+      ),
+    );
+    await bench.until(() => bench.channel.verified.length == 2);
+    await bench.hub.close().timeout(const Duration(seconds: 10));
+    await checking;
+    expect(bench.phone.host.secrets.values['channel_telegram_token'], 'good');
+  });
+
+  test('closing does not wait for ever for an adapter that hangs', () async {
+    final bench = await Bench.open();
+    bench.channel.onSend = (_, _) => Completer<SendOutcome>().future;
+    await bench.channel.receive('Hello', from: 'eve');
+    await bench.hub.close().timeout(const Duration(seconds: 10));
+    expect(bench.hub.canSend('telegram'), isFalse);
+  });
+
+  test('connected and idle, there is no timer', () async {
+    // Its housekeeping has a timer of its own, so it is opened outside.
+    final phone = await TestRuntime.open(tearDown: addTearDown);
+    await countTimers((timers) async {
+      final bench = await Bench.open(
+        phone: phone,
+        channel: FakeChannel(
+          traits: const ChannelTraits(
+            directPreview: PreviewSupport.message,
+            previewInterval: Duration(milliseconds: 2),
+            typingInterval: Duration(milliseconds: 5),
+          ),
+        ),
+      );
+      bench.phone.model
+        ..calls('todo_list', {}, 'Let me see.')
+        ..says(
+          'Done and done.',
+          chunk: 2,
+          pause: const Duration(milliseconds: 2),
+        );
+      await bench.channel.receive('Hi');
+      await bench.sent(1);
+      await bench.channel.receive('Hi', from: 'eve');
+      await bench.sent(2);
+      await bench.until(() => bench.phone.host.leases.held.isEmpty);
+      await bench.until(() => timers.active == 0);
+      final before = bench.channel.log.length;
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(timers.active, 0);
+      expect(bench.channel.log, hasLength(before));
+    });
+  });
+
+  test('closing leaves nothing behind', () async {
+    final host = FakeHost();
+    final bench = await Bench.open(host: host);
+    bench.phone.model.hangs();
+    await bench.channel.receive('Hi');
+    await bench.hub.close();
+    expect(bench.channel.isRunning, isFalse);
+    expect(bench.hub.canSend('telegram'), isFalse);
+    await bench.phone.close();
+    expect(host.hasListeners, isFalse);
+  });
+}
+
+/// Cannot store the secret `app_token`.
+final class _HalfBrokenHost extends LockedHost {
+  _HalfBrokenHost(super.real) {
+    isLocked = false;
+  }
+
+  @override
+  Future<void> write(String name, String value) => name.endsWith('app_token')
+      ? throw const FormatException('broken')
+      : super.write(name, value);
+}

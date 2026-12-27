@@ -1,0 +1,81 @@
+import 'package:fc_channels/src/adapter/service_client.dart';
+import 'package:fc_channels/src/core/local_channel_hub.dart';
+import 'package:fc_channels/src/telegram/telegram_channel.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/testing.dart';
+import 'package:test/test.dart';
+
+import 'fake_telegram.dart';
+
+void main() {
+  late FakeTelegram server;
+  late TestRuntime phone;
+  late ServiceClient http;
+
+  setUp(() async {
+    server = await FakeTelegram.start();
+    phone = await TestRuntime.open(tearDown: addTearDown);
+    http = ServiceClient();
+    addTearDown(http.close);
+  });
+  tearDown(() => server.close());
+
+  Future<LocalChannelHub> attach() async {
+    final hub = LocalChannelHub(
+      phone.runtime,
+      kinds: [TelegramChannel(baseUrl: server.url)],
+      http: http,
+      partsWindow: const Duration(milliseconds: 5),
+    );
+    addTearDown(hub.close);
+    phone.runtime.attachChannels(hub);
+    await hub.start();
+    return hub;
+  }
+
+  JsonMap now(int updateId, String text) => message(
+    updateId,
+    text: text,
+    extra: {'date': DateTime.now().millisecondsSinceEpoch ~/ 1000},
+  );
+
+  test('a message is answered once, also across a restart', () async {
+    phone.model.says('**Hello** there');
+    final hub = await attach();
+    await hub.configure(
+      'telegram',
+      settings: {
+        'allow_from': ['7'],
+      },
+      secrets: {'token': token},
+    );
+    await until(() => server.of('getUpdates').isNotEmpty);
+    server.push(now(1, 'hi'));
+    await phone.until(() => server.of('sendMessage').isNotEmpty);
+    final sent = server.of('sendMessage').single.params;
+    expect(sent['text'], 'Hello there');
+    expect(sent.objects('entities').single['type'], 'bold');
+    await until(() => server.queue.isEmpty);
+
+    // The server forgot nothing: it offers the update again.
+    await phone.crash();
+    await hub.close();
+    server.queue.add(now(1, 'hi'));
+    final polls = server.of('getUpdates').length;
+    await attach();
+    await until(() => server.of('getUpdates').length > polls + 1);
+    expect(server.of('sendMessage'), hasLength(1));
+    expect(phone.model.requests, hasLength(1));
+  });
+
+  test('the optional switches can be set from the app', () async {
+    final hub = await attach();
+    server.answer('getWebhookInfo', Answer.ok({'url': 'https://x.test/h'}));
+    await hub.configure(
+      'telegram',
+      settings: {'remove_webhook': 'yes', 'link_previews': 'yes'},
+      secrets: {'token': token},
+    );
+    await until(() => server.of('deleteWebhook').isNotEmpty);
+  });
+}
