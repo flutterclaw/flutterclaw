@@ -6,7 +6,7 @@
     <!-- From the tap on the icon until Flutter draws its first frame. -->
     <style name="LaunchTheme" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/window</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>
         <item name="postSplashScreenTheme">@style/NormalTheme</item>
     </style>
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Until Android 11 the launch screen keeps a circle of two thirds of the picture. Without the edge
+     it would cut off the wings and the claws. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@mipmap/ic_launcher"
+    android:inset="16.67%" />
