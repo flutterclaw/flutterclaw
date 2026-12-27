@@ -20,7 +20,9 @@ void registerAgentRuns(MethodTable table, OpenClawHub hub, ChatSender sender) {
   final runs = _AgentRuns(hub, sender);
   table
     ..add('agent', runs.run, scope: Scope.write)
-    ..add('agent.wait', runs.wait, scope: Scope.write);
+    ..add('agent.wait', runs.wait, scope: Scope.write)
+    // `openclaw agent --session-id` refuses to run without it.
+    ..announceCapabilities(const ['agent-session-id-create-v1']);
 }
 
 final class _AgentRuns {
@@ -118,8 +120,10 @@ final class _AgentRuns {
     };
   }
 
-  String _errorOf(TurnCompleted end) =>
-      _hub.relay.scrub(end.failure?.message ?? 'The run failed');
+  String _errorOf(TurnCompleted end) => _hub.relay.scrub(switch (end.failure) {
+    final failure? => modelTrouble(failure, _hub.context.runtime.say),
+    null => _hub.context.runtime.say('The run failed.'),
+  });
 
   SessionTarget _target(Params params) {
     final book = _hub.relay.book;
@@ -130,8 +134,12 @@ final class _AgentRuns {
     if (sessionId == null) {
       return book.target(SessionKeys.mainKey, agentId: agentId);
     }
-    return book.targetOfId(sessionId) ??
-        (throw OpenClawError.invalid('No session found: $sessionId'));
+    if (book.targetOfId(sessionId) case final known?) return known;
+    if (!params.flag('createSessionIfMissing')) {
+      throw OpenClawError.invalid('No session found: $sessionId');
+    }
+    // The id a program made up is the name of the chat from now on.
+    return book.target('explicit:$sessionId', agentId: agentId);
   }
 
   Future<JsonMap> wait(MethodCall call) async {

@@ -1,0 +1,431 @@
+{
+"sessions": [
+{
+"session": "19-errors-0",
+"rows": [
+{
+"id": 171,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "user",
+"content": "[[429once]] x",
+"timestamp": 1798327180.788751,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "6f5ca07e-213f-46f1-b25d-dbc68bf4385d",
+"presentation": "user"
+},
+"message_uid": "938771d19e144a3f88086166ac3fc9a8"
+},
+{
+"id": 172,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "assistant",
+"content": "Recovered after one 429.",
+"timestamp": 1798327182.2523212,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "c7bbe63b179d4cb9baee065871cb7367"
+},
+{
+"id": 173,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "user",
+"content": "[[400]] x",
+"timestamp": 1798327183.271658,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "0386eb2f-a4d7-461b-961c-7a5b9157fc6d",
+"presentation": "user"
+},
+"message_uid": "0462fdd6041f4f3cb3ff449b6af6d0cd"
+},
+{
+"id": 174,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "assistant",
+"content": "Your request was not processed. Send it again if you still want me to carry it out.",
+"timestamp": 1798327183.4520645,
+"observed": 0,
+"active": 1,
+"display_kind": "failed_turn",
+"display_metadata": {
+"error": "HTTP 400: mock error 400",
+"error_surface": {
+"layer": "provider",
+"code": "format_error",
+"retryable": false,
+"provider": "custom",
+"model": "mock-1",
+"provider_label": "custom"
+}
+},
+"message_uid": "e342556f3e354a02925a1fe0db1d408e"
+},
+{
+"id": 175,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "user",
+"content": "[[401]] x",
+"timestamp": 1798327184.410035,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "ad5059f9-6a1b-4498-8592-4d3a27494432",
+"presentation": "user"
+},
+"message_uid": "6f9ea3fa2635404f934a5ec3459b54e2"
+},
+{
+"id": 176,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "assistant",
+"content": "Your request was not processed. Send it again if you still want me to carry it out.",
+"timestamp": 1798327184.6329477,
+"observed": 0,
+"active": 1,
+"display_kind": "failed_turn",
+"display_metadata": {
+"error": "HTTP 401: Incorrect API key provided.",
+"error_surface": {
+"layer": "auth",
+"code": "auth",
+"retryable": false,
+"provider": "custom",
+"model": "mock-1",
+"provider_label": "custom",
+"auth_kind": "api_key"
+}
+},
+"message_uid": "b68caebe86df41d89ae1348e1ee202c2"
+},
+{
+"id": 177,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "user",
+"content": "[[empty]] x",
+"timestamp": 1798327185.610299,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "c12f881d-dbc3-4a18-bfee-5168bf29a56f",
+"presentation": "user"
+},
+"message_uid": "3269098c52f94ac5a1fe04707dca9941"
+},
+{
+"id": 178,
+"session_id": "local-0a5580032fe43e3d832769bde771e48a967d1a6f314b1a8a3fee5fcb3e3a8e99",
+"role": "assistant",
+"content": "(empty)",
+"timestamp": 1798327227.2777805,
+"observed": 0,
+"active": 1,
+"message_uid": "606c6bd374074a6cbcf4324fedecf5d5"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "6f5ca07e-213f-46f1-b25d-dbc68bf4385d",
+"user_text": "[[429once]] x",
+"turn_id": "7cd8fd8c13324dee86c9c68267b8e00b"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Recovered ",
+"turn_id": "7cd8fd8c13324dee86c9c68267b8e00b",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "after ",
+"turn_id": "7cd8fd8c13324dee86c9c68267b8e00b",
+"segment": 0,
+"offset": 10
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "one ",
+"turn_id": "7cd8fd8c13324dee86c9c68267b8e00b",
+"segment": 0,
+"offset": 16
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "429.",
+"turn_id": "7cd8fd8c13324dee86c9c68267b8e00b",
+"segment": 0,
+"offset": 20
+}
+},
+{
+"type": "status.update",
+"execution_generation": 1,
+"payload": {
+"kind": "lifecycle",
+"text": "↻ Retry repaired: provider retry wait (1 attempt, waited 1.0s)"
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "Recovered after one 429.",
+"admission_id": "484362d46dd94a1383e3f6d0daeee59a",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+171,
+172
+],
+"complete": true,
+"user_row_id": 171,
+"user_row_ids": [
+171
+],
+"final_assistant_row_id": 172,
+"submission_id": "6f5ca07e-213f-46f1-b25d-dbc68bf4385d"
+}
+}
+},
+{
+"type": "message.start",
+"execution_generation": 2,
+"payload": {
+"user_submission_id": "0386eb2f-a4d7-461b-961c-7a5b9157fc6d",
+"user_text": "[[400]] x",
+"turn_id": "84c353cd59f541b4b927feb4764cce9b"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 2,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "status.update",
+"execution_generation": 2,
+"payload": {
+"kind": "lifecycle",
+"text": "❌ custom rejected the request and retrying won't help: HTTP 400: mock error 400"
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 2,
+"payload": {
+"text": "custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.\n\nProvider said: HTTP 400: mock error 400\n\nYour request was not processed. Send it again if you still want me to carry it out.",
+"admission_id": "5618e81403d64575896b056ab9a9abfb",
+"outcome": "failed",
+"status": "error",
+"error_surface": {
+"layer": "provider",
+"code": "format_error",
+"retryable": false,
+"provider": "custom",
+"model": "mock-1",
+"provider_label": "custom"
+},
+"failure_reason": "format_error",
+"persisted_turn": {
+"row_ids": [
+173,
+174
+],
+"complete": false,
+"user_row_id": 173,
+"user_row_ids": [
+173
+],
+"submission_id": "0386eb2f-a4d7-461b-961c-7a5b9157fc6d"
+}
+}
+},
+{
+"type": "message.start",
+"execution_generation": 3,
+"payload": {
+"user_submission_id": "ad5059f9-6a1b-4498-8592-4d3a27494432",
+"user_text": "[[401]] x",
+"turn_id": "6024ba0439ad4f75b797384a575610ee"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 3,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "status.update",
+"execution_generation": 3,
+"payload": {
+"kind": "lifecycle",
+"text": "❌ custom rejected the request and retrying won't help: HTTP 401: Incorrect API key provided."
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 3,
+"payload": {
+"text": "custom rejected your API key, so the model can't be reached. Update it in Settings → Providers, or run `hermes setup` in a terminal.\n\nProvider said: HTTP 401: Incorrect API key provided.\n\nYour request was not processed. Send it again if you still want me to carry it out.",
+"admission_id": "0c248da6cf3a40b1a4ffb99698d4d869",
+"outcome": "failed",
+"status": "error",
+"error_surface": {
+"layer": "auth",
+"code": "auth",
+"retryable": false,
+"provider": "custom",
+"model": "mock-1",
+"provider_label": "custom",
+"auth_kind": "api_key"
+},
+"failure_reason": "auth",
+"persisted_turn": {
+"row_ids": [
+175,
+176
+],
+"complete": false,
+"user_row_id": 175,
+"user_row_ids": [
+175
+],
+"submission_id": "ad5059f9-6a1b-4498-8592-4d3a27494432"
+}
+}
+},
+{
+"type": "message.start",
+"execution_generation": 4,
+"payload": {
+"user_submission_id": "c12f881d-dbc3-4a18-bfee-5168bf29a56f",
+"user_text": "[[empty]] x",
+"turn_id": "ead3bec875d94edd81228230eaca0247"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 4,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 4,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 4,
+"payload": {
+"iteration": 3
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 4,
+"payload": {
+"iteration": 4
+}
+},
+{
+"type": "status.update",
+"execution_generation": 4,
+"payload": {
+"kind": "lifecycle",
+"text": "⚠️ Empty response from model — retrying (1/3) in 6s"
+}
+},
+{
+"type": "status.update",
+"execution_generation": 4,
+"payload": {
+"kind": "lifecycle",
+"text": "⚠️ Empty response from model — retrying (2/3) in 13s"
+}
+},
+{
+"type": "status.update",
+"execution_generation": 4,
+"payload": {
+"kind": "lifecycle",
+"text": "⚠️ Empty response from model — retrying (3/3) in 22s"
+}
+},
+{
+"type": "status.update",
+"execution_generation": 4,
+"payload": {
+"kind": "lifecycle",
+"text": "❌ Model returned no content after all retries. No fallback providers configured."
+}
+},
+{
+"type": "status.update",
+"execution_generation": 4,
+"payload": {
+"kind": "lifecycle",
+"text": "↻ Retry repaired: provider retry wait (3 attempts, waited 41.4s)"
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 4,
+"payload": {
+"text": "⚠️ No reply: mock-1 didn't produce a reply this time, even after retries. Send `continue` to try again, or switch models with /model.",
+"admission_id": "4c1a9976d51c4d63855f8576bab91c94",
+"outcome": "completed",
+"status": "complete",
+"failure_reason": "empty_response",
+"persisted_turn": {
+"row_ids": [
+177,
+178
+],
+"complete": false,
+"user_row_id": 177,
+"user_row_ids": [
+177
+],
+"submission_id": "c12f881d-dbc3-4a18-bfee-5168bf29a56f"
+}
+}
+}
+]
+}
+]
+}

@@ -85,7 +85,7 @@ void main() {
     final asked = await wire.event('exec.approval.requested');
     expect(
       asked.object('request')!['warningText'],
-      endsWith('"Always" would cover: messages to telegram:7'),
+      endsWith('“Always” also allows: messages to telegram:7'),
     );
     expect(channels.sent, isEmpty);
     await wire.call('exec.approval.resolve', {
@@ -107,7 +107,7 @@ void main() {
     );
     expect(
       again.object('request')!['warningText'],
-      endsWith('"Always" would cover: messages to telegram:8'),
+      endsWith('“Always” also allows: messages to telegram:8'),
     );
     expect(channels.sent, hasLength(2));
   });

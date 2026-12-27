@@ -49,6 +49,7 @@ final class LiveRun {
     required this._outlet,
     required this._clock,
     required this._scrub,
+    required this._phrases,
     required this._textInterval,
     this._model,
     String text = '',
@@ -73,6 +74,7 @@ final class LiveRun {
   final RunOutlet _outlet;
   final Clock _clock;
   final Scrub _scrub;
+  final PhrasesNow _phrases;
   ModelRef? _model;
 
   /// The segment of the answer being written.
@@ -288,7 +290,10 @@ final class LiveRun {
       'endedAt': event.at.millisecondsSinceEpoch,
     };
     if (event.status == TurnStatus.error) {
-      final message = _scrub(failure?.message ?? 'The run failed');
+      final say = _phrases();
+      final message = _scrub(
+        failure == null ? say('The run failed.') : modelTrouble(failure, say),
+      );
       _lifecycle({
         'phase': 'error',
         'error': message,

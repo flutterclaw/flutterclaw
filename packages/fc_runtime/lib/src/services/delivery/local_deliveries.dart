@@ -6,9 +6,11 @@ import 'package:logging/logging.dart';
 import '../../api/channel.dart';
 import '../../api/event.dart';
 import '../../api/host.dart';
+import '../../api/prompt.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../../kernel/refuse.dart';
+import 'owners_chat.dart' as owners;
 
 final Logger _log = Logger('fc.deliveries');
 
@@ -142,6 +144,12 @@ final class LocalDeliveries implements DeliveryLedger {
       sessionId: sessionId,
       admissionId: admissionId,
     );
+  }
+
+  @override
+  DeliveryTarget? ownersChat(String channel) {
+    final chat = owners.ownersChat(_kernel, channel);
+    return chat == null ? null : owners.chatOf(chat);
   }
 
   @override

@@ -1,5 +1,4 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import 'media_paths.dart';
@@ -120,10 +119,17 @@ String _cut(String text, int limit) {
   return text.substring(0, end);
 }
 
-/// `message.complete` of a turn. [usage] is the row of the whole session.
-JsonMap completePayload(TurnCompleted turn, {required JsonMap usage}) {
+/// `message.complete` of a turn. [usage] is the row of the whole session, and
+/// [providers] are those of the phone.
+JsonMap completePayload(
+  TurnCompleted turn,
+  Phrases say, {
+  required JsonMap usage,
+  required List<ProviderView> providers,
+}) {
   final failure = turn.failure;
-  final text = withFileLines(_finalText(turn), [
+  final trouble = failure == null ? null : modelTrouble(failure, say);
+  final text = withFileLines(_finalText(turn, trouble), [
     for (final part in turn.media)
       MediaPaths.reference(MediaPaths.ofPart(part), isImage: part.isImage),
   ]);
@@ -144,8 +150,12 @@ JsonMap completePayload(TurnCompleted turn, {required JsonMap usage}) {
     },
     'status': turn.status.name,
     if (failure != null) ...{
-      'error': failure.message,
-      'error_surface': errorSurface(failure, model: turn.model),
+      'error': trouble,
+      'error_surface': errorSurface(
+        failure,
+        providers: providers,
+        model: turn.model,
+      ),
       'failure_reason': failureCode(failure.failure),
       if (failure.partialText.isNotEmpty) 'partial': true,
     },
@@ -162,13 +172,10 @@ JsonMap completePayload(TurnCompleted turn, {required JsonMap usage}) {
 }
 
 /// A failed turn ends with the explanation, after what was already written.
-String _finalText(TurnCompleted turn) => switch (turn.failure) {
-  final LlmException failure when turn.status == TurnStatus.error =>
-    turn.text.trim().isEmpty
-        ? failure.message
-        : '${turn.text.trim()}\n\n${failure.message}',
-  _ => turn.text.trim(),
-};
+String _finalText(TurnCompleted turn, String? trouble) => [
+  if (turn.text.trim() case final text when text.isNotEmpty) text,
+  if (turn.status == TurnStatus.error) ?trouble,
+].join('\n\n');
 
 /// `message.complete` of a prompt that was taken back before it started.
 JsonMap cancelledPayload(String admissionId) => {

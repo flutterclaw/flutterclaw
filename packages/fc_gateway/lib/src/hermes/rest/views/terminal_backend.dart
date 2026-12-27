@@ -5,16 +5,17 @@ import 'package:fc_runtime/fc_runtime.dart';
 /// system allows one.
 JsonMap terminalBackends(HostServices host) {
   final isReady = host.shell != null;
+  final say = host.phrases;
   return {
     'active': 'local',
     'backends': [
       {
         'name': 'local',
-        'label': 'Linux sandbox',
-        'description': 'Commands run in a sandbox on the phone.',
+        'label': say('Linux sandbox'),
+        'description': say('Commands run in a sandbox on the phone.'),
         'active': true,
         'status': isReady ? 'ready' : 'unavailable',
-        'detail': isReady ? '' : 'This phone has no Linux sandbox.',
+        'detail': isReady ? '' : say('This phone has no Linux sandbox.'),
       },
     ],
   };

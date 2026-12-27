@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show RuntimeWords;
 
 import '../auth/client_record.dart';
 import '../auth/client_store.dart';
@@ -51,14 +52,14 @@ final class HermesAuthRoutes {
     );
 
   HttpReply _landing(GatewayRequest request, Map<String, String> _) =>
-      landingPage(texts: _texts(request), deviceName: _context.deviceName);
+      landingPage(say: _say, deviceName: _context.deviceName);
 
   HttpReply _providers(GatewayRequest request, Map<String, String> _) =>
-      HttpReply.json(const {
+      HttpReply.json({
         'providers': [
           {
             'name': provider,
-            'display_name': 'FlutterClaw (approve on the phone)',
+            'display_name': _say('FlutterClaw (approve on the phone)'),
             'supports_password': false,
           },
         ],
@@ -108,7 +109,7 @@ final class HermesAuthRoutes {
         redirectUri: redirect,
         state: state,
         address: request.peer.address,
-        browser: describeBrowser(request.header('user-agent')),
+        browser: describeBrowser(request.header('user-agent'), _say),
       );
       // A page of its own, so that reloading it does not start over.
       return HttpReply(
@@ -116,7 +117,13 @@ final class HermesAuthRoutes {
         headers: {'location': '/auth/native/approve?page=$page'},
       );
     } on SignInRefused catch (refused) {
-      return detailReply(refused.status, refused.message);
+      return detailReply(
+        refused.status,
+        _say(
+          'Too many sign-ins are waiting. Answer them on the phone, or try again in '
+          'a few minutes.',
+        ),
+      );
     }
   }
 
@@ -124,7 +131,7 @@ final class HermesAuthRoutes {
     final handle = request.query['page'] ?? '';
     return switch (_context.signIns.stepOf(handle)) {
       SignInWaiting(:final code) => signInPage(
-        texts: _texts(request),
+        say: _say,
         deviceName: _context.deviceName,
         code: code,
         handle: handle,
@@ -133,7 +140,7 @@ final class HermesAuthRoutes {
         302,
         headers: {'location': '$location'},
       ),
-      SignInGone() => expiredPage(_texts(request)),
+      SignInGone() => expiredPage(_say),
     };
   }
 
@@ -212,8 +219,8 @@ final class HermesAuthRoutes {
     headers: {'x-hermes-login-id': 'native:${login.client.id}'},
   );
 
-  PageTexts _texts(GatewayRequest request) =>
-      PageTexts.forHeader(request.header('accept-language'));
+  /// These pages are for the owner, who holds the phone next to them.
+  Phrases get _say => _context.runtime.say;
 }
 
 /// The address of a program on the machine where the browser runs, as RFC 8252

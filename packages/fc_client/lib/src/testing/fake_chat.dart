@@ -8,6 +8,7 @@ import '../api/files.dart';
 import '../api/live.dart';
 import '../api/live_text.dart';
 import '../api/models.dart';
+import '../api/plain_line.dart';
 import '../api/timeline.dart';
 import '../api/trouble.dart';
 import 'beats.dart';
@@ -19,7 +20,7 @@ final class FakeChat implements ChatHandle {
   FakeChat({
     required this.machine,
     required AgentSummary agent,
-    required this.ref,
+    required ChatRef ref,
     String? title,
     List<TimelineItem> items = const [],
     ChatDetails Function(ChatDetails details)? details,
@@ -29,14 +30,16 @@ final class FakeChat implements ChatHandle {
     this.isPinned = false,
     this.isUnread = false,
     this.isArchived = false,
-  }) : timeline = LiveValue(
+  }) : _ref = ref,
+       firstRef = ref,
+       timeline = LiveValue(
          Timeline(items: items, state: TimelineState.current),
        ),
        details = LiveValue(
          (details ?? (d) => d)(
            ChatDetails(
              agent: agent,
-             ref: ref,
+             ref: ref.isUnborn ? null : ref,
              title: title,
              modelName: agent.model,
            ),
@@ -44,7 +47,11 @@ final class FakeChat implements ChatHandle {
        );
 
   final FakeMachine machine;
-  final ChatRef ref;
+
+  /// The one the chat was opened with, before the machine knew it.
+  final ChatRef firstRef;
+  ChatRef _ref;
+  ChatRef get ref => _ref;
   final ChatOrigin origin;
   final String? channel;
   DateTime? lastActiveAt;
@@ -81,6 +88,13 @@ final class FakeChat implements ChatHandle {
 
   /// What [loadOlder] brings, one page after the other.
   final List<List<TimelineItem>> older = [];
+
+  /// Thrown by the next [loadOlder].
+  Trouble? olderTrouble;
+
+  /// What [takeBack], [edit], [regenerate], [answer], [commands] and [run] wait
+  /// for before they arrive, as on a slow connection.
+  Future<void>? delay;
 
   int _count = 0;
   int _turn = 0;
@@ -121,6 +135,16 @@ final class FakeChat implements ChatHandle {
     at < 0 ? add(item) : _setItems([...items]..[at] = item);
   }
 
+  /// The machine hears of the chat.
+  void beBorn(String chatId) {
+    _ref = ChatRef(
+      machineId: ref.machineId,
+      agentId: ref.agentId,
+      chatId: chatId,
+    );
+    update();
+  }
+
   void update({
     String? title,
     String? modelId,
@@ -136,7 +160,7 @@ final class FakeChat implements ChatHandle {
     final running = isRunning ?? now.isRunning;
     details.value = ChatDetails(
       agent: now.agent,
-      ref: now.ref,
+      ref: ref.isUnborn ? null : ref,
       title: title ?? now.title,
       modelId: modelId ?? now.modelId,
       modelName: modelName ?? now.modelName,
@@ -333,6 +357,10 @@ final class FakeChat implements ChatHandle {
 
   @override
   Future<void> loadOlder() async {
+    if (olderTrouble case final trouble?) {
+      olderTrouble = null;
+      throw trouble;
+    }
     if (older.isEmpty) return;
     final page = older.removeAt(0);
     timeline.value = Timeline(
@@ -353,6 +381,7 @@ final class FakeChat implements ChatHandle {
     final id = _newId();
     final isRunning = details.value.isRunning;
     final isUp = machine.link.value.isUp;
+    if (isUp && ref.isUnborn) machine.bear(this);
     add(
       UserMessage(
         id: id,
@@ -403,6 +432,7 @@ final class FakeChat implements ChatHandle {
 
   @override
   Future<ChatMessage?> takeBack(String itemId) async {
+    if (delay case final delay?) await delay;
     _check('takeBack $itemId');
     for (final item in items) {
       if (item is UserMessage && item.id == itemId) {
@@ -449,14 +479,27 @@ final class FakeChat implements ChatHandle {
 
   @override
   Future<void> edit(String itemId, ChatMessage message) async {
+    await _sayAgain(message);
     _check('edit $itemId');
     final at = items.indexWhere((item) => item.id == itemId);
     if (at >= 0) _setItems(items.sublist(0, at));
     send(message);
   }
 
+  /// The machine forgets the old words before it has the new ones. Until then
+  /// they are the draft, unless there is one.
+  Future<void> _sayAgain(ChatMessage message) async {
+    final before = draft.value;
+    if (before.isEmpty) draft.value = message;
+    if (delay case final delay?) await delay;
+    if (before.isEmpty) draft.value = before;
+  }
+
   @override
   Future<void> regenerate() async {
+    if (items.whereType<UserMessage>().lastOrNull case final last?) {
+      await _sayAgain(ChatMessage(text: last.text, files: last.files));
+    }
     _check('regenerate');
     final at = items.lastIndexWhere((item) => item is UserMessage);
     if (at >= 0) _setItems(items.sublist(0, at + 1));
@@ -489,6 +532,7 @@ final class FakeChat implements ChatHandle {
     QuestionAsk ask,
     Map<String, List<String>>? answers,
   ) async {
+    if (delay case final delay?) await delay;
     _check('answer');
     if (!_isOpen(ask)) return AskOutcome.tooLate;
     settle(ask, answers: answers ?? const {});
@@ -530,10 +574,14 @@ final class FakeChat implements ChatHandle {
   CommandReply commandReply = const CommandDone();
 
   @override
-  Future<List<CommandOption>> commands() async => commandOptions;
+  Future<List<CommandOption>> commands() async {
+    if (delay case final delay?) await delay;
+    return commandOptions;
+  }
 
   @override
   Future<CommandReply> run(String line) async {
+    if (delay case final delay?) await delay;
     _check('run $line');
     return commandReply;
   }
@@ -562,7 +610,7 @@ final class FakeChat implements ChatHandle {
         AgentReply(:final text) => text,
         _ => '',
       };
-      if (text.isNotEmpty) return text.split('\n').first;
+      if (text.isNotEmpty) return plainLine(text);
     }
     return null;
   }

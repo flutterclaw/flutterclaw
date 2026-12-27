@@ -11,6 +11,7 @@ void main() {
     prompt,
     place: (sessionKey: 'agent:default:main', runId: 'r1'),
     scrub: (text) => text,
+    say: const Phrases(),
   );
 
   test('says what "always" covers where every client shows it', () {
@@ -23,7 +24,7 @@ void main() {
     )!;
     expect(seen.command, 'git push');
     expect(seen.toolName, 'terminal');
-    expect(seen.warning, 'It is why.\n"Always" would cover: git commands');
+    expect(seen.warning, 'It is why.\n“Always” also allows: git commands');
     expect(seen.decisions, contains(client.ApprovalDecision.allowAlways));
   });
 

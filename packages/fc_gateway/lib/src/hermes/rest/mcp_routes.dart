@@ -55,7 +55,7 @@ Future<HttpReply> _add(RestContext rest, GatewayRequest request) async {
   if (rest.runtime.mcp.servers.any((server) => server.name == name)) {
     throw RestError(409, "Server '$name' already exists");
   }
-  final wanted = McpInput.read(name, body.json);
+  final wanted = McpInput.read(name, body.json, rest.runtime.say);
   final saved = await rest.runtime.mcp.save(
     McpServer(name: name, url: wanted.url, isEnabled: wanted.enabled ?? true),
     credential: wanted.token,
@@ -73,6 +73,7 @@ Future<HttpReply> _replace(RestContext rest, GatewayRequest request) async {
         key,
         asJsonMap(value) ??
             (throw RestError.badRequest("Server '$key' must be an object.")),
+        rest.runtime.say,
       ),
   ];
   final existing = {for (final server in mcp.servers) server.name: server};

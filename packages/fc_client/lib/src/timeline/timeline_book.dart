@@ -1,0 +1,383 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart';
+
+import '../api/asks.dart';
+import '../api/timeline.dart';
+import '../ports/outbox.dart';
+import 'ask_places.dart';
+import 'item_list.dart';
+import 'key_book.dart';
+import 'message_texts.dart';
+import 'page_merger.dart';
+import 'row_facts.dart';
+import 'step_changes.dart';
+import 'stretch.dart';
+import 'stretch_list.dart';
+import 'tool_facts.dart';
+import 'turn_tracker.dart';
+import 'waiting_messages.dart';
+
+/// Makes the items of a chat from what the machine stores and from what it says
+/// while it works.
+///
+/// Rows and events describe the same things. Whichever comes first makes an
+/// item, and the other one completes it. Nothing here waits or asks: the owner
+/// brings what it got, and reads [items] when a method says that they changed.
+final class TimelineBook {
+  TimelineBook({
+    required FileMaker file,
+    this._clock = const SystemClock(),
+    KeyBook? keys,
+  }) : keys = keys ?? KeyBook() {
+    waiting = WaitingMessages(keys: this.keys, file: file);
+    _tracker = TurnTracker(
+      stretches: stretches,
+      waiting: waiting,
+      keys: this.keys,
+      file: file,
+      clock: _clock,
+    );
+    _pages = PageMerger(
+      stretches: stretches,
+      tracker: _tracker,
+      waiting: waiting,
+      keys: this.keys,
+      file: file,
+    );
+  }
+
+  final Clock _clock;
+
+  /// Remembers ids that do not follow from the rows.
+  final KeyBook keys;
+
+  /// The turns with their messages and rows.
+  final StretchList stretches = StretchList();
+
+  /// Messages that no turn has begun with.
+  late final WaitingMessages waiting;
+  late final AskPlaces asks = AskPlaces(stretches);
+  late final TurnTracker _tracker;
+  late final PageMerger _pages;
+  int _notices = 0;
+  List<HermesAdmission> _pending = const [];
+  bool _isHeld = false;
+
+  /// Messages in their place in the chat that are in the line all the same.
+  Set<String> _cutOff = const {};
+
+  /// All items as they are now.
+  ItemList get items => stretches.itemsWith(waiting.items);
+
+  /// The message with [id], wherever it is.
+  UserMessage? messageOf(String id) =>
+      stretches.messageOf(id) ??
+      waiting.items.where((item) => item.id == id).firstOrNull;
+
+  // Rows.
+
+  /// Take this before asking the machine for rows, and give it back with them.
+  int get mark => _tracker.mark;
+
+  /// Whether [rows] continue what is here, so that nothing is missing between
+  /// them and what stays.
+  bool reaches(List<HermesMessage> rows) => _pages.reaches(rows);
+
+  /// Shows [rows], the end of the transcript as the machine had it at [asOf].
+  /// What is here from their first row on is replaced, and what is older stays,
+  /// unless they do not touch: then only [rows] remain.
+  ///
+  /// [isStart] says that nothing is before them, [isRunning] that the machine
+  /// works.
+  void showEnd(
+    List<HermesMessage> rows, {
+    required bool isStart,
+    required int asOf,
+    bool isRunning = false,
+  }) {
+    _pages.showEnd(rows, isStart: isStart, asOf: asOf);
+    waiting.reconcile(
+      _isShown,
+      mark: asOf,
+      calls: _tracker.endedCalls,
+      isRunning: isRunning || this.isRunning,
+      turn: _working?.id ?? _tracker.live?.admissionId,
+    );
+    if (_pending.isNotEmpty) _placePending();
+  }
+
+  /// Whether the message [id] has its place in the chat, so that the machine
+  /// must have got it.
+  bool isPlaced(String id) => _isShown(keys.nameOf(id));
+
+  bool _isShown(String id) => stretches.newestFirst.any(
+    (stretch) =>
+        stretch.head?.id == id ||
+        (stretch.rows.firstOrNull?.submissionIds.any(
+              (name) => keys.nameOf(name) == id,
+            ) ??
+            false),
+  );
+
+  /// Adds [rows], which come right before those that are here.
+  void showOlder(List<HermesMessage> rows, {required bool isStart}) {
+    final calls = _tracker.endedCalls;
+    _pages.showOlder(rows, isStart: isStart);
+    waiting
+      ..dropShown(_isShown)
+      ..addCalls(_tracker.endedCalls - calls);
+    if (_pending.isNotEmpty) _placePending();
+  }
+
+  /// Rows at the end of the chat that can be shown again without the machine:
+  /// at most [limit], and whole turns if possible.
+  List<HermesMessage> lastRows(int limit) => _pages.lastRows(limit);
+
+  // The turn that runs.
+
+  bool get isRunning => _tracker.live != null;
+
+  /// The turn that runs, as the machine numbers them.
+  int? get liveGeneration => _tracker.live?.generation;
+
+  /// Applies an event. Returns whether [items] changed; what is written into a
+  /// text that is on the screen already does not count.
+  bool apply(HermesEvent event, {int? generation, String? admissionId}) {
+    switch (event) {
+      case final MessageStartEvent start:
+        return _tracker.begin(start, generation, admissionId);
+      case final MessageCompleteEvent end:
+        return _tracker.complete(end, generation);
+      case TodoUpdatedEvent(:final todos):
+        return stretches.setTodos([
+          for (final todo in todos)
+            TodoEntry(text: todo.content, state: todoStateOf(todo.status)),
+        ], changedIn: _tracker.live?.stretch);
+      default:
+        final hasChanged = _tracker.apply(event, generation);
+        if (hasChanged && _tracker.live?.stretch.latestTodos != null) {
+          stretches.placeTodos();
+        }
+        return hasChanged;
+    }
+  }
+
+  /// Whether the last turn is here from its beginning. It cannot be joined
+  /// otherwise, because its events count what came before them.
+  bool get hasTurnStart {
+    final last = stretches.last;
+    return last == null || stretches.startOfTurn(last).isTurnStart;
+  }
+
+  /// A turn runs whose start was not seen: its events go on where the rows end.
+  /// [startedAt] is by the clock of the machine, like the times of the rows.
+  void joinRunning({int? generation, DateTime? startedAt}) => _tracker.join(
+    generation: generation,
+    startedAt: startedAt,
+    message: _answered,
+    admissionId: _working?.id,
+  );
+
+  /// What the machine works on, as far as `pending` says that.
+  HermesAdmission? get _working => _pending
+      .where(
+        (admission) =>
+            admission.status == AdmissionStatus.started &&
+            !admission.isSteering,
+      )
+      .firstOrNull;
+
+  /// The message that the machine works on.
+  String? get _answered => switch (_working?.submissionId) {
+    null => null,
+    final started => keys.nameOf(started),
+  };
+
+  /// Whether others had their say since the machine began with what [start]
+  /// tells of.
+  bool isOvertaken(MessageStartEvent start) {
+    final sent = start.submissionId;
+    if (sent == null) return false;
+    final last = stretches.turnOf(keys.nameOf(sent)).lastOrNull;
+    return last != null && !identical(last, stretches.last);
+  }
+
+  /// The next events tell a turn from its start, whatever is known of it. What
+  /// the agent did in it is forgotten; its ids and the notes of the user stay.
+  void restartTurn() => _tracker.restart();
+
+  /// What the rows have of the turn that runs. Nobody can tell from them where
+  /// a turn begins that no message started, unless the one before was over. It
+  /// [isHidden] when its events say so, and then it began with the last prompt.
+  List<HermesMessage> storedPart({bool isHidden = false}) {
+    final live = _tracker.live;
+    if (live == null) return const [];
+    final first = stretches.startOfTurn(live.stretch);
+    final message = _answered;
+    final rows = [
+      // The machine went on with it after others had their say.
+      if (message != null && first.key != message && first.head?.id != message)
+        for (final stretch in stretches.turnOf(message)) ...stretch.rows,
+      for (final stretch in stretches.from(stretches.indexOf(first)))
+        ...stretch.rows,
+    ];
+    if (!isHidden) return rows;
+    final prompt = rows.lastIndexWhere(
+      (row) => row.part == RowRole.hiddenPrompt || row.part == RowRole.wakeUp,
+    );
+    return prompt > 0 ? rows.sublist(prompt) : rows;
+  }
+
+  /// Events were missed. The next rows decide whether the turn that runs can go
+  /// on as it is; if they know more, it has to be joined again. It has to be in
+  /// any case when its events are going to come [again].
+  void loseTrack({bool again = false}) {
+    _pages.isUncertain = isRunning;
+    _pages.isLost = isRunning && again;
+  }
+
+  /// The machine says that nothing runs. Returns whether something did here.
+  bool stopRunning() => _tracker.stop();
+
+  // What the machine asks and remarks.
+
+  /// Shows [ask], or changes its [state]. Returns whether anything changed.
+  bool showAsk(Ask ask, {AskState? state}) {
+    final live = _tracker.live;
+    final changed = asks.show(
+      ask,
+      state: state,
+      at: ask.askedAt ?? _clock.now(),
+      where: _placeForMore,
+    );
+    if (changed == null) return false;
+    if (live != null && identical(live.stretch, changed)) {
+      final waits = changed.asks.any((item) => item.state is AskOpen);
+      live.pauseFor(waits ? const WorkPause(WorkPauseReason.user) : null);
+    }
+    return true;
+  }
+
+  /// Where something goes that is no part of the conversation.
+  Stretch _placeForMore() {
+    final last = _tracker.live?.stretch ?? stretches.last;
+    if (last != null) return last;
+    final now = _clock.now();
+    final first = Stretch('note:${now.microsecondsSinceEpoch}', at: now);
+    stretches.add(first);
+    return first;
+  }
+
+  /// Adds a line that nobody said and that the machine does not store.
+  void addNotice(NoticeKind kind, String text) {
+    final now = _clock.now();
+    final stretch = _placeForMore();
+    final count = ++_notices;
+    (stretch.isRunning ? stretch.notices : stretch.laterNotices).add(
+      ChatNotice(
+        id: '${stretch.key}:note:${now.microsecondsSinceEpoch}:$count',
+        at: now,
+        kind: kind,
+        text: text,
+      ),
+    );
+    stretch.changedAt = _tracker.countUp();
+    stretches.touch(stretch);
+  }
+
+  /// Takes the to-do list as the machine has it.
+  bool setTodos(List<JsonMap> rows) => stretches.setTodos(todosOf(rows));
+
+  /// Takes over the line of the machine, as `pending` lists it.
+  void setPending(List<HermesAdmission> pending, {required bool isHeld}) {
+    _pending = pending;
+    _isHeld = isHeld;
+    _placePending();
+  }
+
+  /// The admission of the message [id] while the machine keeps it in its line,
+  /// or waits for the user to say what becomes of it.
+  HermesAdmission? admissionOf(String id) => _pending
+      .where((admission) => WaitingMessages.nameOf(admission, keys) == id)
+      .firstOrNull;
+
+  void _placePending() {
+    final states = <String, SendState>{};
+    final line = <HermesAdmission>[];
+    for (final admission in _pending) {
+      final id = WaitingMessages.nameOf(admission, keys);
+      if (stretches.messageOf(id) == null) {
+        line.add(admission);
+        continue;
+      }
+      // Its turn was cut off.
+      states[id] = switch (admission.status) {
+        AdmissionStatus.unknown => const Uncertain(),
+        AdmissionStatus.queued when _isHeld || isRunning => Queued(
+          isHeld: _isHeld,
+        ),
+        _ => const Sent(),
+      };
+    }
+    waiting.setPending(line, isHeld: _isHeld, isIdle: !isRunning);
+    for (final id in {..._cutOff, ...states.keys}) {
+      final state = states[id] ?? const Sent();
+      stretches.changeMessage(id, (message) => message.withSend(state));
+    }
+    _cutOff = {...states.keys};
+  }
+
+  /// Takes over what this phone is sending. The [withdrawn] messages do not go
+  /// to the agent when they are not in it any more.
+  void setOutgoing(
+    List<Outgoing> outgoing, {
+    Set<String> withdrawn = const {},
+  }) => waiting.setOutgoing(
+    [
+      for (final own in outgoing)
+        if (!isPlaced(own.id)) own,
+    ],
+    mark: mark,
+    lastRow: stretches.lastRow,
+    withdrawn: withdrawn,
+  );
+
+  /// The machine gave the message [id] to the turn with the number
+  /// [generation], or to the one that runs. It stores the message under the name
+  /// [storedAs], if that is another one. [isBehind] says that events wait to be
+  /// applied, so that the turn is further than here.
+  void markSteering(
+    String id, {
+    int? generation,
+    String? storedAs,
+    bool isBehind = false,
+  }) {
+    if (storedAs != null) keys.setName(storedAs, id);
+    waiting.markSteering(
+      id,
+      mark: mark,
+      calls: isBehind ? null : _tracker.endedCalls,
+      turn: _turnOf(generation),
+    );
+  }
+
+  /// The admission of the turn with the number [generation], as far as somebody
+  /// said it.
+  String? _turnOf(int? generation) {
+    if (_tracker.isOver(generation)) return _pastTurn;
+    final (live, working) = (_tracker.live, _working);
+    if (generation == null) return working?.id ?? live?.admissionId;
+    return working?.executionGeneration == generation
+        ? working!.id
+        : live?.generation == generation
+        ? live!.admissionId
+        : null;
+  }
+
+  /// Stands for a turn that ended before its number could be looked up.
+  static const String _pastTurn = '';
+
+  /// Whether the machine is the gateway of this app, which stores some things
+  /// in another way than Hermes does.
+  set isOwnGateway(bool value) => _tracker.isOwnGateway = value;
+}

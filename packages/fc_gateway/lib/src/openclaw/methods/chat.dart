@@ -28,7 +28,12 @@ void registerChat(MethodTable table, OpenClawHub hub, ChatSender sender) {
     ..add('chat.send', chat.send, scope: Scope.sessionsWrite)
     ..add('chat.abort', chat.abort, scope: Scope.sessionsWrite)
     ..add('chat.inject', chat.inject, scope: Scope.admin, isAdvertised: false)
-    ..announceEvents(const ['chat', 'agent']);
+    ..announceEvents(const ['chat', 'agent'])
+    // What `_expectations` checks.
+    ..announceCapabilities(const [
+      'chat.send.requireIdle',
+      'chat-send-routing-contract',
+    ]);
 }
 
 /// The chat of a request that names it with `sessionKey`.
@@ -135,6 +140,15 @@ final class _Chat {
 
   /// Conditions under which the client wants the message to be sent at all.
   void _expectations(Params params, SessionTarget target) {
+    final contract = params.str('expectedSessionRoutingContract')?.trim();
+    if (contract != null &&
+        contract.isNotEmpty &&
+        contract.toLowerCase() != routingContract(_runtime)) {
+      throw const OpenClawError.invalid(
+        'session routing changed; review and retry',
+        details: {'reason': 'session-routing-changed'},
+      );
+    }
     final session = target.record;
     for (final field in const ['expectedSessionId', 'sessionId']) {
       final wanted = params.str(field, min: 1);

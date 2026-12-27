@@ -1,0 +1,1219 @@
+{
+"sessions": [
+{
+"session": "06-turn-tool-0",
+"rows": [
+{
+"id": 603,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "user",
+"content": "[[tool]] run it",
+"timestamp": 1798328508.412978,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "b69857fe-8a18-4cb0-be28-0ec5f7d605e5",
+"presentation": "user"
+},
+"message_uid": "ac481153dd3c4de3a852fe5bd78a966f"
+},
+{
+"id": 604,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "assistant",
+"content": "Let me check that.",
+"tool_calls": [
+{
+"id": "call_1521b8d718a14b0897dc",
+"call_id": "call_1521b8d718a14b0897dc",
+"response_item_id": "fc_1521b8d718a14b0897dc",
+"type": "function",
+"function": {
+"name": "terminal",
+"arguments": "{\"command\": \"echo hello-from-tool && uname -s\"}"
+}
+}
+],
+"timestamp": 1798328508.6268942,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "04ff061a87ae4807a0d80f69b76f8214",
+"tool_call_uids": "{\"call_1521b8d718a14b0897dc\": \"2a09d7ca8f0d47d6995f350465d45266\"}"
+},
+{
+"id": 605,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "tool",
+"content": "{\"output\": \"hello-from-tool\\nLinux\", \"exit_code\": 0, \"error\": null}",
+"tool_call_id": "call_1521b8d718a14b0897dc",
+"tool_name": "terminal",
+"timestamp": 1798328508.7682807,
+"observed": 0,
+"active": 1,
+"message_uid": "fe5a5bd9010846e89678a45322057727",
+"tool_call_uid": "2a09d7ca8f0d47d6995f350465d45266"
+},
+{
+"id": 606,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "assistant",
+"content": "Done. Last tool result: {\"output\": \"hello-from-tool\\nLinux\", \"exit_code\": 0, \"error\": null}",
+"timestamp": 1798328508.9676006,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "8ebc595e6475446a910b4e0cbaed57e2"
+},
+{
+"id": 607,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "user",
+"content": "[[tools2]] parallel",
+"timestamp": 1798328509.455925,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "c450ac12-1ff9-4dd9-8a5f-f83d1dc7895e",
+"presentation": "user"
+},
+"message_uid": "599e5c22142848889d85941d0926658e"
+},
+{
+"id": 608,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_1b3a24ec1b654071b47b",
+"call_id": "call_1b3a24ec1b654071b47b",
+"response_item_id": "fc_1b3a24ec1b654071b47b",
+"type": "function",
+"function": {
+"name": "terminal",
+"arguments": "{\"command\": \"echo parallel-a\"}"
+}
+},
+{
+"id": "call_99f39e571b0d4fd68d87",
+"call_id": "call_99f39e571b0d4fd68d87",
+"response_item_id": "fc_99f39e571b0d4fd68d87",
+"type": "function",
+"function": {
+"name": "read_file",
+"arguments": "{\"path\": \"/srv/hermes/work/readme.txt\"}"
+}
+}
+],
+"timestamp": 1798328509.5994015,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "cb0bc378029145de83c02e3548cebfd1",
+"tool_call_uids": "{\"call_1b3a24ec1b654071b47b\": \"fe9583d30d1b445d97f6abab00275d6e\", \"call_99f39e571b0d4fd68d87\": \"122472a1590f433db59c006ce3006f8f\"}"
+},
+{
+"id": 609,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "tool",
+"content": "{\"output\": \"parallel-a\", \"exit_code\": 0, \"error\": null}",
+"tool_call_id": "call_1b3a24ec1b654071b47b",
+"tool_name": "terminal",
+"timestamp": 1798328509.6798477,
+"observed": 0,
+"active": 1,
+"message_uid": "9ca91551dd0544db9ff956aeae38ff58",
+"tool_call_uid": "fe9583d30d1b445d97f6abab00275d6e"
+},
+{
+"id": 610,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "tool",
+"content": "{\"content\": \"1|hello readme\", \"total_lines\": 1, \"file_size\": 13, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
+"tool_call_id": "call_99f39e571b0d4fd68d87",
+"tool_name": "read_file",
+"timestamp": 1798328509.7017527,
+"observed": 0,
+"active": 1,
+"message_uid": "15cff248a0754af2a5e6b7b2e7cee298",
+"tool_call_uid": "122472a1590f433db59c006ce3006f8f"
+},
+{
+"id": 611,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "assistant",
+"content": "Done. Last tool result: {\"content\": \"1|hello readme\", \"total_lines\": 1, \"file_size\": 13, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
+"timestamp": 1798328510.0307631,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "d6941c76f98543df9c9c60b1ae1f4d24"
+},
+{
+"id": 612,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "user",
+"content": "[[todo]] plan",
+"timestamp": 1798328510.501877,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "3f2ba9e1-1578-4fc3-81b4-4f98c7e7f21f",
+"presentation": "user"
+},
+"message_uid": "c3946919080847ffa366a41dd274a3af"
+},
+{
+"id": 613,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_132a449e2a71425ab6c0",
+"call_id": "call_132a449e2a71425ab6c0",
+"response_item_id": "fc_132a449e2a71425ab6c0",
+"type": "function",
+"function": {
+"name": "tool_call",
+"arguments": "{\"calls\": [{\"name\": \"todo_list\", \"arguments\": {\"todos\": [{\"id\": \"1\", \"content\": \"first\", \"status\": \"in_progress\"}, {\"id\": \"2\", \"content\": \"second\", \"status\": \"pending\"}]}}]}"
+}
+}
+],
+"timestamp": 1798328510.6650996,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "7f29e46476e14470afeb41d3234a9d31",
+"tool_call_uids": "{\"call_132a449e2a71425ab6c0\": \"3bb26053627f498da61b2b5654a22e8a\"}"
+},
+{
+"id": 614,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "tool",
+"content": "{\"todos\": [{\"id\": \"1\", \"content\": \"first\", \"status\": \"in_progress\"}, {\"id\": \"2\", \"content\": \"second\", \"status\": \"pending\"}], \"revision\": 1, \"summary\": {\"total\": 2, \"pending\": 1, \"in_progress\": 1, \"completed\": 0, \"cancelled\": 0}}",
+"tool_call_id": "call_132a449e2a71425ab6c0",
+"tool_name": "todo_list",
+"timestamp": 1798328510.6776812,
+"observed": 0,
+"active": 1,
+"message_uid": "98139e2a9e474d038665506bc406421a",
+"tool_call_uid": "3bb26053627f498da61b2b5654a22e8a"
+},
+{
+"id": 615,
+"session_id": "local-b06d44b454a5a1f9b95efb30ad1f904927542575b8fcb58ac3365b55241e5e6e",
+"role": "assistant",
+"content": "Done. Last tool result: {\"todos\": [{\"id\": \"1\", \"content\": \"first\", \"status\": \"in_progress\"}, {\"id\": \"2\", \"content\": \"second\", \"status\": \"pending\"}], \"revision\": 1, \"summary\": {\"total\": 2, \"pending\": 1, \"in_progress\": 1, \"completed\": 0, \"cancelled\": 0}}",
+"timestamp": 1798328511.1759996,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "dd4deb8a6fee4af995d40295038e1881"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "b69857fe-8a18-4cb0-be28-0ec5f7d605e5",
+"user_text": "[[tool]] run it",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Let ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "me ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 0,
+"offset": 4
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "check ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 0,
+"offset": 7
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "that. ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 1,
+"payload": {
+"name": "terminal"
+}
+},
+{
+"type": "message.interim",
+"execution_generation": 1,
+"payload": {
+"text": "Let me check that.",
+"already_streamed": true,
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 0
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_1521b8d718a14b0897dc",
+"name": "terminal",
+"context": "echo hello-from-tool + 1 command",
+"tool_call_id": "call_1521b8d718a14b0897dc",
+"tool_name": "terminal",
+"args": {
+"command": "echo hello-from-tool && uname -s"
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_1521b8d718a14b0897dc",
+"name": "terminal",
+"context": "echo hello-from-tool + 1 command",
+"tool_call_id": "call_1521b8d718a14b0897dc",
+"tool_name": "terminal",
+"args": {
+"command": "echo hello-from-tool && uname -s"
+},
+"is_error": false,
+"result": "{\"output\": \"hello-from-tool\\nLinux\", \"exit_code\": 0, \"error\": null}",
+"duration_s": 0.13380426399999124,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\n\nDone. ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Last ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 8
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "tool ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "result: ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "{\"output\": ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 26
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"hello-from-tool\\nLinux\", ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 37
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"exit_code\": ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 63
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "0, ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 76
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"error\": ",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 79
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "null}",
+"turn_id": "8307f74f402b4e4fac4f2a9c2778ae55",
+"segment": 1,
+"offset": 88
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "Done. Last tool result: {\"output\": \"hello-from-tool\\nLinux\", \"exit_code\": 0, \"error\": null}",
+"admission_id": "0f199a87a8234ba48723ed7bd103c5d2",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+603,
+604,
+605,
+606
+],
+"complete": true,
+"user_row_id": 603,
+"user_row_ids": [
+603
+],
+"final_assistant_row_id": 606,
+"submission_id": "b69857fe-8a18-4cb0-be28-0ec5f7d605e5"
+}
+}
+},
+{
+"type": "message.start",
+"execution_generation": 2,
+"payload": {
+"user_submission_id": "c450ac12-1ff9-4dd9-8a5f-f83d1dc7895e",
+"user_text": "[[tools2]] parallel",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 2,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 2,
+"payload": {
+"name": "terminal"
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 2,
+"payload": {
+"name": "read_file"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 2,
+"payload": {
+"tool_id": "call_1b3a24ec1b654071b47b",
+"name": "terminal",
+"context": "echo parallel-a",
+"tool_call_id": "call_1b3a24ec1b654071b47b",
+"tool_name": "terminal",
+"args": {
+"command": "echo parallel-a"
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 2,
+"payload": {
+"tool_id": "call_1b3a24ec1b654071b47b",
+"name": "terminal",
+"context": "echo parallel-a",
+"tool_call_id": "call_1b3a24ec1b654071b47b",
+"tool_name": "terminal",
+"args": {
+"command": "echo parallel-a"
+},
+"is_error": false,
+"result": "{\"output\": \"parallel-a\", \"exit_code\": 0, \"error\": null}",
+"duration_s": 0.07496028499963359,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 2,
+"payload": {
+"tool_id": "call_99f39e571b0d4fd68d87",
+"name": "read_file",
+"context": "readme.txt",
+"tool_call_id": "call_99f39e571b0d4fd68d87",
+"tool_name": "read_file",
+"args": {
+"path": "/srv/hermes/work/readme.txt"
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 2,
+"payload": {
+"tool_id": "call_99f39e571b0d4fd68d87",
+"name": "read_file",
+"context": "readme.txt",
+"tool_call_id": "call_99f39e571b0d4fd68d87",
+"tool_name": "read_file",
+"args": {
+"path": "/srv/hermes/work/readme.txt"
+},
+"is_error": false,
+"result": "{\"content\": \"1|hello readme\", \"total_lines\": 1, \"file_size\": 13, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
+"duration_s": 0.015262298999914492,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 2,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\n\nDone. ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "Last ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 8
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "tool ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "result: ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "{\"content\": ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 26
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\"1|hello ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 38
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "readme\", ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 47
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\"total_lines\": ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 56
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "1, ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 71
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\"file_size\": ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 74
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "13, ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 87
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\"truncated\": ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 91
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "false, ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 104
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\"is_binary\": ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 111
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "false, ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 124
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\"is_image\": ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 131
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "false, ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 143
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "\"not_found\": ",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 150
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "false}",
+"turn_id": "a6fb3a94105d4b4d8cb2200c64aa9f1b",
+"segment": 0,
+"offset": 163
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 2,
+"payload": {
+"text": "Done. Last tool result: {\"content\": \"1|hello readme\", \"total_lines\": 1, \"file_size\": 13, \"truncated\": false, \"is_binary\": false, \"is_image\": false, \"not_found\": false}",
+"admission_id": "23e5c99e6dcc404f90fa4361935f34e0",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+607,
+608,
+609,
+610,
+611
+],
+"complete": true,
+"user_row_id": 607,
+"user_row_ids": [
+607
+],
+"final_assistant_row_id": 611,
+"submission_id": "c450ac12-1ff9-4dd9-8a5f-f83d1dc7895e"
+}
+}
+},
+{
+"type": "message.start",
+"execution_generation": 3,
+"payload": {
+"user_submission_id": "3f2ba9e1-1578-4fc3-81b4-4f98c7e7f21f",
+"user_text": "[[todo]] plan",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 3,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 3,
+"payload": {
+"name": "todo_list"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 3,
+"payload": {
+"tool_id": "call_132a449e2a71425ab6c0",
+"name": "todo_list",
+"context": "planning 2 task(s)",
+"tool_call_id": "call_132a449e2a71425ab6c0",
+"tool_name": "todo_list",
+"args": {
+"todos": [
+{
+"id": "1",
+"content": "first",
+"status": "in_progress"
+},
+{
+"id": "2",
+"content": "second",
+"status": "pending"
+}
+]
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 3,
+"payload": {
+"tool_id": "call_132a449e2a71425ab6c0",
+"name": "todo_list",
+"context": "planning 2 task(s)",
+"tool_call_id": "call_132a449e2a71425ab6c0",
+"tool_name": "todo_list",
+"args": {
+"todos": [
+{
+"id": "1",
+"content": "first",
+"status": "in_progress"
+},
+{
+"id": "2",
+"content": "second",
+"status": "pending"
+}
+]
+},
+"is_error": false,
+"result": "{\"todos\": [{\"id\": \"1\", \"content\": \"first\", \"status\": \"in_progress\"}, {\"id\": \"2\", \"content\": \"second\", \"status\": \"pending\"}], \"revision\": 1, \"summary\": {\"total\": 2, \"pending\": 1, \"in_progress\": 1, \"completed\": 0, \"cancelled\": 0}}",
+"duration_s": 0.006768933000330435,
+"inline_diff": null,
+"image_path": null,
+"todos": [
+{
+"id": "1",
+"content": "first",
+"status": "in_progress"
+},
+{
+"id": "2",
+"content": "second",
+"status": "pending"
+}
+],
+"revision": 1
+}
+},
+{
+"type": "todo.updated",
+"execution_generation": 3,
+"payload": {
+"todos": [
+{
+"id": "1",
+"content": "first",
+"status": "in_progress"
+},
+{
+"id": "2",
+"content": "second",
+"status": "pending"
+}
+],
+"revision": 1
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 3,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\n\nDone. ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "Last ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 8
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "tool ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "result: ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "{\"todos\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 26
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "[{\"id\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 36
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"1\", ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 44
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"content\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 49
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"first\", ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 60
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"status\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 69
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"in_progress\"}, ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 79
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "{\"id\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 95
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"2\", ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 102
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"content\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 107
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"second\", ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 118
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"status\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 128
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"pending\"}], ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 138
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"revision\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 151
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "1, ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 163
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"summary\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 166
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "{\"total\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 177
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "2, ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 187
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"pending\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 190
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "1, ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 201
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"in_progress\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 204
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "1, ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 219
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"completed\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 222
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "0, ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 235
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "\"cancelled\": ",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 238
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 3,
+"payload": {
+"text": "0}}",
+"turn_id": "c9e69d3f5ab0429d85ae92da47425ad8",
+"segment": 0,
+"offset": 251
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 3,
+"payload": {
+"text": "Done. Last tool result: {\"todos\": [{\"id\": \"1\", \"content\": \"first\", \"status\": \"in_progress\"}, {\"id\": \"2\", \"content\": \"second\", \"status\": \"pending\"}], \"revision\": 1, \"summary\": {\"total\": 2, \"pending\": 1, \"in_progress\": 1, \"completed\": 0, \"cancelled\": 0}}",
+"admission_id": "3adc2924b1a6457580a77bdc7adb3651",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+612,
+613,
+614,
+615
+],
+"complete": true,
+"user_row_id": 612,
+"user_row_ids": [
+612
+],
+"final_assistant_row_id": 615,
+"submission_id": "3f2ba9e1-1578-4fc3-81b4-4f98c7e7f21f"
+}
+}
+}
+]
+}
+]
+}

@@ -1,5 +1,7 @@
+import 'package:fc_core/fc_core.dart' show newUuid;
 import 'package:meta/meta.dart';
 
+import '../ports/outbox.dart' show unbornPrefix;
 import 'live.dart';
 import 'trouble.dart';
 
@@ -12,11 +14,20 @@ final class ChatRef {
     required this.chatId,
   });
 
+  /// A chat that does not exist yet. The machine hears of it with the first
+  /// message, and then gives it an id of its own, see `ChatDetails.ref`. This one
+  /// leads to the same chat from then on.
+  ChatRef.unborn({required this.machineId, required this.agentId})
+    : chatId = '$unbornPrefix${newUuid()}';
+
   final String machineId;
   final String agentId;
 
   /// Session id of Hermes or session key of OpenClaw.
   final String chatId;
+
+  /// Whether this names a chat from before its first message.
+  bool get isUnborn => chatId.startsWith(unbornPrefix);
 
   @override
   bool operator ==(Object other) =>

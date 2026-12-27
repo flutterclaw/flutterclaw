@@ -125,7 +125,10 @@ void registerConfig(MethodTable table) {
     ..add(
       'config.schema',
       (call) => {
-        'schema': configViewSchema(call.runtime.config.schema),
+        'schema': configViewSchema(
+          call.runtime.config.schema,
+          call.runtime.say,
+        ),
         'uiHints': <String, Object?>{},
         'version': call.runtime.identity.version,
         'generatedAt': call.runtime.identity.startedAt
@@ -136,8 +139,10 @@ void registerConfig(MethodTable table) {
     )
     ..add(
       'config.schema.lookup',
-      (call) =>
-          _lookup(configViewSchema(call.runtime.config.schema), call.params),
+      (call) => _lookup(
+        configViewSchema(call.runtime.config.schema, call.runtime.say),
+        call.params,
+      ),
       scope: Scope.read,
     )
     ..add(

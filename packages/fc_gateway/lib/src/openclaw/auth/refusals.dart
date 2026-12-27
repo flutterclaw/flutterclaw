@@ -52,7 +52,7 @@ ConnectError pairingRequired(
       'code': 'PAIRING_REQUIRED',
       'reason': reason.token,
       'requestId': request.id,
-      'remediationHint': reason.hint,
+      'remediationHint': PairingReason.hint,
       if (connect.isNode || waits) ...{
         'recommendedNextStep': 'wait_then_retry',
         'retryable': true,
@@ -69,7 +69,9 @@ ConnectError pairingRequired(
       'approvedScopes': approved.isEmpty ? null : approved,
     }),
   );
-  final closeReason = '${reason.message} (requestId: ${request.id})';
+  // Without the requirement: a close frame has room for 123 bytes.
+  final closeReason =
+      'pairing required: ${PairingReason.hint} (requestId: ${request.id})';
   return waits
       ? ConnectError.waiting(error, closeReason: closeReason)
       : ConnectError(error, closeReason: closeReason);

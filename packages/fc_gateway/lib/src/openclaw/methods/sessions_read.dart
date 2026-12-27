@@ -384,7 +384,7 @@ final class _SessionReads {
               in _runtime.interactions
                   .open(sessionId: session.id)
                   .whereType<ApprovalPrompt>())
-            approvalSnapshot(prompt, scrub: _relay.scrub),
+            approvalSnapshot(prompt, scrub: _relay.scrub, say: _runtime.say),
       ],
       'truncated': false,
     };

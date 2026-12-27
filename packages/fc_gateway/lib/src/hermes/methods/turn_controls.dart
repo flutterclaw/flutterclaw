@@ -58,16 +58,21 @@ void stopTurn(
 
 /// A late tap names a turn that is over and must not stop the next one. The
 /// last turn may be named again, which does nothing.
+///
+/// The answer goes first: clients mark a reply as interrupted only when they
+/// hear that it was still running before they hear that it ended.
 JsonMap _interrupt(HermesCall call) {
   final session = call.session();
   final generation = call.whole('execution_generation');
   if (session.generation != generation) throw refusal('stale_generation');
   if (session.isRunning) {
-    stopTurn(
-      call.runtime,
-      session.id,
-      generation: generation,
-      holdQueue: call.flag('hold_queue'),
+    call.afterAnswer(
+      () => stopTurn(
+        call.runtime,
+        session.id,
+        generation: generation,
+        holdQueue: call.flag('hold_queue'),
+      ),
     );
   }
   return sessionHandle(call.runtime, session);

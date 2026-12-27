@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show RuntimeWords;
 
 import '../../server/request.dart';
 import 'rest_context.dart';
@@ -18,7 +19,9 @@ void addConfigRoutes(RestContext rest) {
     )
     ..get(
       '/api/config/schema',
-      rest.guarded((_, _) => HttpReply.json(configSchemaView())),
+      rest.guarded(
+        (_, _) => HttpReply.json(configSchemaView(rest.runtime.say)),
+      ),
     );
   rest
     ..on('GET', '/api/config', (request, _) {

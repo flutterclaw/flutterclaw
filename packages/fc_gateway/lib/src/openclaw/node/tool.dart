@@ -91,20 +91,24 @@ final class NodesTool extends Tool {
   ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final wanted = arguments.str('node');
     final node = _binding.current == null ? null : _find(wanted);
-    final name = node == null ? wanted ?? 'a connected device' : _name(node);
     final command = _commandOf(arguments);
     if (command == null) {
-      return const ToolActionSummary(
-        action: 'Look at connected devices',
-        explanation: 'Read which devices are connected and what they offer.',
+      return ToolActionSummary(
+        action: say('Look at the connected devices'),
+        explanation: say(
+          'Reads which devices are connected and what they offer.',
+        ),
       );
     }
+    final name = node == null ? wanted : _name(node);
+    final values = {'command': command, 'device': name ?? ''};
     return ToolActionSummary(
-      action: 'Run $command on $name',
-      explanation:
-          'The agent asks the device "$name" to run the command $command.',
+      action: name == null
+          ? say('Run {command} on a connected device', {'command': command})
+          : say('Run {command} on {device}', values),
+      explanation: say('Asks another device to run a command.'),
       scope: node == null ? null : 'nodes:$command@${node.nodeId}',
-      scopeLabel: node == null ? null : '$command on $name',
+      scopeLabel: node == null ? null : say('{command} on {device}', values),
     );
   }
 

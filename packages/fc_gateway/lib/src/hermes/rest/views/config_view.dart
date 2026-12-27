@@ -78,12 +78,12 @@ void putSetting(JsonMap map, List<String> path, Object? value) {
 }
 
 /// The form Hermes clients build their settings page from.
-JsonMap configSchemaView() => {
+JsonMap configSchemaView(Phrases say) => {
   'fields': {
     for (final setting in settings)
       setting.key: {
         'type': setting.type.name,
-        'description': setting.description,
+        'description': describedSetting(setting.key, say),
         'category': setting.category,
         if (setting.options.isNotEmpty) 'options': setting.options,
       },
@@ -99,16 +99,23 @@ JsonMap configIssues(ClawRuntime runtime) => {
     if (runtime.models.defaultModel == null)
       {
         'severity': 'error',
-        'message': 'No model is set up.',
-        'hint': 'Add a model provider in FlutterClaw on the phone.',
+        'message': runtime.say('No model is set up.'),
+        'hint': runtime.say(
+          'Connect an AI account in FlutterClaw on the phone.',
+        ),
       },
     for (final provider in runtime.models.providers)
       if (provider.isConfigured)
         if (provider.problem case final problem?)
           {
             'severity': 'warning',
-            'message': '${provider.name}: ${problem.message}',
-            'hint': 'Check the provider in FlutterClaw on the phone.',
+            'message': runtime.say('{name}: {text}', {
+              'name': provider.name,
+              'text': modelTrouble(problem, runtime.say),
+            }),
+            'hint': runtime.say(
+              'Check the account in FlutterClaw on the phone.',
+            ),
           },
   ],
 };

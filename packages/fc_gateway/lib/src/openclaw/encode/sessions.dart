@@ -169,8 +169,8 @@ final class SessionRows {
     'effectiveQueueMode': 'followup',
   };
 
-  /// What changing a session answers with.
-  JsonMap entry(SessionRecord session) => {
+  /// What changing a session answers with, at [nowMs].
+  JsonMap entry(SessionRecord session, {required int nowMs}) => {
     'sessionId': session.id,
     'updatedAt': session.lastActivityAt.millisecondsSinceEpoch,
     'createdAt': session.startedAt.millisecondsSinceEpoch,
@@ -181,8 +181,10 @@ final class SessionRows {
       'thinkingLevel': ThinkingLevels.nameOf(effort),
     'providerOverride': ?session.model?.provider,
     'modelOverride': ?session.model?.model,
-    if (session.isArchived) 'archived': true,
-    if (session.isPinned) 'pinned': true,
+    // `openclaw sessions archive` takes the time for the proof that it worked.
+    // The phone does not keep it, so it is that of the change.
+    if (session.isArchived) ...{'archived': true, 'archivedAt': nowMs},
+    if (session.isPinned) ...{'pinned': true, 'pinnedAt': nowMs},
     'totalTokens': session.contextTokens,
     'totalTokensFresh': session.contextTokens > 0,
   };

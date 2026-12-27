@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/interaction.dart';
@@ -108,7 +110,7 @@ final class ClarifyTool extends Tool {
                   : answers.containsKey(question.id)
                   ? 'answered'
                   : 'skipped',
-              'user_response': answers?[question.id],
+              'user_response': _response(question, answers?[question.id]),
             },
         ],
         if (answers == null)
@@ -124,5 +126,17 @@ final class ClarifyTool extends Tool {
         _ => context.say('No answer'),
       },
     );
+  }
+
+  /// Several choices arrive as a JSON list from some clients and as a line from
+  /// others. The agent, and the card in the chat, always get a list.
+  static Object? _response(ClarifyQuestion question, String? answer) {
+    if (answer == null || !question.allowsSeveral) return answer;
+    try {
+      if (jsonDecode(answer) case final List<Object?> several) return several;
+    } on FormatException {
+      // Words, not a list.
+    }
+    return [answer];
   }
 }

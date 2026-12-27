@@ -123,32 +123,39 @@ JsonMap _show(HermesCall call) {
       .where((view) => view.id == model?.provider)
       .firstOrNull;
   final disabled = [...agent.disabledToolsets]..sort();
+  final say = call.runtime.say;
+  final notSet = say('(not set)');
   return {
     'sections': [
       {
-        'title': 'Model',
+        'title': say('Model'),
         'rows': [
-          ['Model', model?.model ?? '(not set)'],
-          ['Provider', provider?.name ?? '(not set)'],
-          ['API Key', provider?.isConfigured ?? false ? '(set)' : '(not set)'],
-        ],
-      },
-      {
-        'title': 'Agent',
-        'rows': [
-          ['Max Turns', '${agent.maxTurns}'],
-          ['Approvals', agent.approvalMode.name],
+          [say('Model'), model?.model ?? notSet],
+          [say('Provider'), provider?.name ?? notSet],
           [
-            'Toolsets',
-            disabled.isEmpty ? 'all' : 'all but ${disabled.join(', ')}',
+            say('API key'),
+            provider?.isConfigured ?? false ? say('(set)') : notSet,
           ],
         ],
       },
       {
-        'title': 'Environment',
+        'title': say('Agent'),
         'rows': [
-          ['Working Dir', VirtualWorkspace.root],
-          ['Version', call.runtime.identity.version],
+          [say('Steps per answer'), '${agent.maxTurns}'],
+          [say('Approvals'), agent.approvalMode.name],
+          [
+            say('Tools'),
+            disabled.isEmpty
+                ? say('all')
+                : say('all but {names}', {'names': disabled.join(', ')}),
+          ],
+        ],
+      },
+      {
+        'title': say('Environment'),
+        'rows': [
+          [say('Workspace'), VirtualWorkspace.root],
+          [say('Version'), call.runtime.identity.version],
         ],
       },
     ],

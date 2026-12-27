@@ -13,25 +13,25 @@ const List<ApprovalChoice> _choiceOrder = [
 
 /// The payload of `approval.request`, and the row of an approval in `prompts`.
 /// [now] adds the time that is left.
-JsonMap approvalRow(ApprovalPrompt prompt, {DateTime? now}) => {
+JsonMap approvalRow(ApprovalPrompt prompt, Phrases say, {DateTime? now}) => {
   'kind': 'approval',
   'prompt_id': prompt.id,
   'execution_generation': prompt.generation,
   'command': prompt.action,
   'description': prompt.explanation,
   'choices': _choicesOf(prompt),
-  ..._facts(prompt),
+  ..._facts(prompt, say),
   ..._stamps(prompt, now),
 };
 
 /// The row of an approval in the answer to `approval.pending`.
-JsonMap pendingApprovalRow(ApprovalPrompt prompt) => {
+JsonMap pendingApprovalRow(ApprovalPrompt prompt, Phrases say) => {
   'request_id': prompt.id,
   'command': prompt.action,
   'description': prompt.explanation,
   'choices': _choicesOf(prompt),
   'allow_permanent': prompt.choices.contains(ApprovalChoice.always),
-  ..._facts(prompt),
+  ..._facts(prompt, say),
 };
 
 /// What is known about the action by itself. `command` says all of it again,
@@ -40,7 +40,7 @@ JsonMap pendingApprovalRow(ApprovalPrompt prompt) => {
 /// `tool_action`, `tool_content`, `can_be_undone` and `covers` are not known to
 /// Hermes. There is no `approval_kind`: those besides a command mean a sandbox
 /// that asks for a folder or a site.
-JsonMap _facts(ApprovalPrompt prompt) {
+JsonMap _facts(ApprovalPrompt prompt, Phrases say) {
   final facts = prompt.facts;
   return {
     'tool_name': prompt.toolName,
@@ -59,7 +59,9 @@ JsonMap _facts(ApprovalPrompt prompt) {
       },
     if (prompt.scopeLabel case final label?
         when prompt.choices.contains(ApprovalChoice.session)) ...{
-      'why': '"Session" and "always" would cover: $label',
+      'why': say('“Session” and “Always” also allow: {label}', {
+        'label': label,
+      }),
       'covers': label,
     },
   };

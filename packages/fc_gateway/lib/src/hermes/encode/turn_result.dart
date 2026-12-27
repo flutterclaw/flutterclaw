@@ -35,7 +35,7 @@ JsonMap? turnResult(ClawRuntime runtime, Admission admission) {
       'interrupted': admission.outcome == AdmissionOutcome.interrupted,
       'partial': !isCompleted && answers.any((m) => m.text.trim().isNotEmpty),
       'final_response': answers.lastOrNull?.text.trim() ?? '',
-      'error': failure?.text,
+      'error': failure?.displayText ?? failure?.text,
       'failure_reason': _reason(failure),
       'api_calls': usage.calls,
       'input_tokens': usage.input,

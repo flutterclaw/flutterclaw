@@ -64,7 +64,9 @@ Future<JsonMap> providerRow(
   final (models, problem) = await _models(runtime, provider, refresh: refresh);
   final warning =
       problem ??
-      (provider.isConfigured ? null : 'Set it up in FlutterClaw on the phone.');
+      (provider.isConfigured
+          ? null
+          : runtime.say('Set it up in FlutterClaw on the phone.'));
   final isCurrent = provider.id == current?.provider;
   final ids = [for (final info in models) info.ref.model];
   if (isCurrent && !ids.contains(current!.model)) ids.insert(0, current.model);

@@ -166,13 +166,15 @@ void main() {
       await why('sessions.patch', {'key': 'main', 'fastMode': true}),
       'fastMode is not supported',
     );
-    await wire.call('sessions.patch', {
+    final archived = await wire.call('sessions.patch', {
       'key': 'main',
       'fastMode': null,
       'model': null,
       'archived': true,
       'expectedSessionId': session.id,
     });
+    // The proof `openclaw sessions archive` looks for.
+    expect(archived['entry'], containsPair('archivedAt', isA<int>()));
     final last = lab.phone.runtime.sessions.find(session.id)!;
     expect(last.model, isNull);
     expect(last.isArchived, isTrue);

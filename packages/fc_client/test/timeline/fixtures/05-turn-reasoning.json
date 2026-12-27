@@ -1,0 +1,201 @@
+{
+"sessions": [
+{
+"session": "05-turn-reasoning-0",
+"rows": [
+{
+"id": 601,
+"session_id": "local-6ffaf256927399516958861d7e0ae0b2ddd1888a32ec7fddc60c36c950a77991",
+"role": "user",
+"content": "[[reason]] think",
+"timestamp": 1798328506.734224,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "720dd65e-07cd-47ab-aae9-c719781b3234",
+"presentation": "user"
+},
+"message_uid": "1abe939c30ed4c21b7083f2911ac099a"
+},
+{
+"id": 602,
+"session_id": "local-6ffaf256927399516958861d7e0ae0b2ddd1888a32ec7fddc60c36c950a77991",
+"role": "assistant",
+"content": "The answer is 42.",
+"timestamp": 1798328507.0962968,
+"finish_reason": "stop",
+"reasoning": "Let me think. First I weigh the options. Then I pick one.",
+"observed": 0,
+"active": 1,
+"message_uid": "2e9be322d38945d38ea42c3ad3839ff5"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "720dd65e-07cd-47ab-aae9-c719781b3234",
+"user_text": "[[reason]] think",
+"turn_id": "5d023d78dece4cc2b00d05597f9dedc4"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Let "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "me "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "think. "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "First "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "I "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "weigh "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "the "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "options. "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Then "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "I "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "pick "
+}
+},
+{
+"type": "reasoning.delta",
+"execution_generation": 1,
+"payload": {
+"text": "one."
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "The ",
+"turn_id": "5d023d78dece4cc2b00d05597f9dedc4",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "answer ",
+"turn_id": "5d023d78dece4cc2b00d05597f9dedc4",
+"segment": 0,
+"offset": 4
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "is ",
+"turn_id": "5d023d78dece4cc2b00d05597f9dedc4",
+"segment": 0,
+"offset": 11
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "42.",
+"turn_id": "5d023d78dece4cc2b00d05597f9dedc4",
+"segment": 0,
+"offset": 14
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "The answer is 42.",
+"admission_id": "dd19d271fe6b4d13a4e5520829002f03",
+"outcome": "completed",
+"status": "complete",
+"reasoning": "Let me think. First I weigh the options. Then I pick one.",
+"persisted_turn": {
+"row_ids": [
+601,
+602
+],
+"complete": true,
+"user_row_id": 601,
+"user_row_ids": [
+601
+],
+"final_assistant_row_id": 602,
+"submission_id": "720dd65e-07cd-47ab-aae9-c719781b3234"
+}
+}
+}
+]
+}
+]
+}

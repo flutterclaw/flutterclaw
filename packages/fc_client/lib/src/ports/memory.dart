@@ -19,9 +19,16 @@ abstract interface class ClientMemory {
   /// [filter].
   List<ChatSummary> chats(String machineId, ChatFilter filter, {int limit});
 
-  /// Remembers [chats] as they are now. Others stay as they were.
+  /// Remembers [chats] as they are now, except whether they run or wait for an
+  /// answer: only a connected machine knows that. Others stay as they were.
   void saveChats(String machineId, List<ChatSummary> chats);
 
+  /// The chat is no longer in the list, which does not say that it was deleted:
+  /// it can be archived elsewhere. Its page, its draft and its unsent messages
+  /// stay.
+  void forgetRow(ChatRef ref);
+
+  /// The chat was deleted. Messages to it that were not sent go as well.
   void forgetChat(ChatRef ref);
 
   /// The end of a conversation, as saved with [savePage].
@@ -46,7 +53,8 @@ abstract interface class ClientMemory {
 final class RememberedPage {
   const RememberedPage({required this.rows, this.facts = const {}});
 
-  /// From old to new.
+  /// From old to new. A remembered row is decoded when it is read for the first
+  /// time, so begin at the end if not all of them are needed.
   final List<JsonMap> rows;
 
   /// Whatever else is needed to show the chat, such as its title and model.

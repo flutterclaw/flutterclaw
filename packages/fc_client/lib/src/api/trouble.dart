@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart' show ListEquality;
 import 'package:meta/meta.dart';
 
 /// Why something did not work. The app has words and one remedy for each.
@@ -19,6 +20,16 @@ enum TroubleKind {
 
   /// The certificate is not trusted, has expired or is for another name.
   certificate,
+
+  /// What was typed or pasted is neither an address nor a code.
+  notAnAddress,
+
+  /// The setup code is used up or too old. The machine can make a new one.
+  codeExpired,
+
+  /// Everybody on the way could read along: there is no encryption, and the
+  /// address is neither in the local network nor in a private one.
+  notEncrypted,
 
   /// Something answers, but it is neither Hermes nor OpenClaw.
   notAGateway,
@@ -84,6 +95,10 @@ final class Trouble implements Exception {
     this.suggestion,
     this.requestId,
     this.retryAfter,
+    this.question,
+    this.missing,
+    this.reason,
+    this.reasonDetails = const [],
   });
 
   final TroubleKind kind;
@@ -101,6 +116,23 @@ final class Trouble implements Exception {
   /// As the machine wishes.
   final Duration? retryAfter;
 
+  /// What the user has to agree to first, in the words of the machine. Doing the
+  /// same once more means yes.
+  final String? question;
+
+  /// What is not installed on the machine, or switched off there, by the name its
+  /// program has for it.
+  final String? missing;
+
+  /// Which of its reasons the machine gave, by the name its program has for it,
+  /// so that a page that knows them can say what helps.
+  final String? reason;
+
+  /// What [reason] is about, such as the names of missing rights.
+  final List<String> reasonDetails;
+
+  static const _lists = ListEquality<String>();
+
   @override
   bool operator ==(Object other) =>
       other is Trouble &&
@@ -108,11 +140,24 @@ final class Trouble implements Exception {
       other.detail == detail &&
       other.suggestion == suggestion &&
       other.requestId == requestId &&
-      other.retryAfter == retryAfter;
+      other.retryAfter == retryAfter &&
+      other.question == question &&
+      other.missing == missing &&
+      other.reason == reason &&
+      _lists.equals(other.reasonDetails, reasonDetails);
 
   @override
-  int get hashCode =>
-      Object.hash(kind, detail, suggestion, requestId, retryAfter);
+  int get hashCode => Object.hash(
+    kind,
+    detail,
+    suggestion,
+    requestId,
+    retryAfter,
+    question,
+    missing,
+    reason,
+    _lists.hash(reasonDetails),
+  );
 
   @override
   String toString() =>

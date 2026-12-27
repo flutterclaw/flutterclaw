@@ -260,6 +260,14 @@ void main() {
     await link.close().timeout(const Duration(seconds: 1));
     expect((await socket.done).code, 1001);
   });
+
+  test('a socket opened after the link has closed is closed', () async {
+    final link = IsolateLink.listen();
+    await link.close();
+    final socket = link.open('gateway');
+    expect((await socket.done).code, 1001);
+    expect(await socket.messages.isEmpty, isTrue);
+  });
 }
 
 void _echoIsolate(SendPort port) {

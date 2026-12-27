@@ -511,6 +511,8 @@ void main() {
       await directChat('7', chatId: 'D99');
       f.clock.advance(const Duration(minutes: 1));
       await directChat('8', chatId: 'D100');
+      expect(f.deliveries.ownersChat('telegram')?.chatId, 'D99');
+      expect(f.deliveries.ownersChat('slack'), isNull);
       await reply('/handoff telegram');
       expect(f.deliveries.open.single.message.target.chatId, 'D99');
     });

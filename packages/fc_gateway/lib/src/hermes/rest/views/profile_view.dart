@@ -53,6 +53,9 @@ JsonMap profileList(ClawRuntime runtime) => {
   if (name.isEmpty) return (ref: null, error: null);
   final ref = modelNamed(runtime, name, provider: slug.isEmpty ? null : slug);
   return ref == null
-      ? (ref: null, error: 'This provider is not set up on the phone.')
+      ? (
+          ref: null,
+          error: runtime.say('This provider is not set up on the phone.'),
+        )
       : (ref: ref, error: null);
 }

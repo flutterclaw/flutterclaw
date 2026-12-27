@@ -41,10 +41,11 @@ JsonMap approvalRow(
   ApprovalPrompt prompt, {
   required PromptPlace place,
   required Scrub scrub,
+  required Phrases say,
 }) => {
   'approvalKind': 'exec',
   'id': prompt.id,
-  'request': _request(prompt, place, scrub),
+  'request': _request(prompt, place, scrub, say),
   'createdAtMs': prompt.createdAt.millisecondsSinceEpoch,
   'expiresAtMs': _expiry(prompt),
 };
@@ -55,13 +56,73 @@ JsonMap approvalOutcome(
   SettledPrompt settled, {
   required PromptPlace place,
   required Scrub scrub,
+  required Phrases say,
 }) => {
   'id': prompt.id,
   'decision': Decision.of(settled.choice),
   'resolvedBy': settled.answeredBy,
   'ts': settled.at.millisecondsSinceEpoch,
-  'request': _request(prompt, place, scrub),
+  'request': _request(prompt, place, scrub, say),
 };
+
+/// `plugin.approval.requested`, for clients that show approvals only in this
+/// form.
+JsonMap pluginApprovalRow(
+  ApprovalPrompt prompt, {
+  required PromptPlace place,
+  required Scrub scrub,
+  required Phrases say,
+}) => {
+  'approvalKind': 'plugin',
+  'id': prompt.id,
+  'request': _pluginRequest(prompt, place, scrub, say),
+  'createdAtMs': prompt.createdAt.millisecondsSinceEpoch,
+  'expiresAtMs': _expiry(prompt),
+};
+
+/// `plugin.approval.resolved`.
+JsonMap pluginApprovalOutcome(
+  ApprovalPrompt prompt,
+  SettledPrompt settled, {
+  required PromptPlace place,
+  required Scrub scrub,
+  required Phrases say,
+}) => {
+  'id': prompt.id,
+  'decision': Decision.of(settled.choice),
+  'resolvedBy': settled.answeredBy,
+  'ts': settled.at.millisecondsSinceEpoch,
+  'request': _pluginRequest(prompt, place, scrub, say),
+};
+
+JsonMap _pluginRequest(
+  ApprovalPrompt prompt,
+  PromptPlace place,
+  Scrub scrub,
+  Phrases say,
+) {
+  final action = scrub(prompt.action);
+  return {
+    'title': _title(action, orElse: prompt.toolName),
+    'description': _warning(prompt, scrub, say) ?? '',
+    // The title may be cut, so all of it is here.
+    'detail': action,
+    'severity': 'warning',
+    'toolName': prompt.toolName,
+    'toolCallId': prompt.toolCallId,
+    'allowedDecisions': Decision.allowedFor(prompt),
+    'agentId': prompt.agentId,
+    'sessionKey': place.sessionKey,
+  };
+}
+
+/// The first line of [action], in the length the protocol allows a title.
+String _title(String action, {required String orElse}) {
+  final line = action.trim().split('\n').first.trim();
+  if (line.isEmpty) return orElse;
+  if (line.length <= 80) return line;
+  return '${String.fromCharCodes(line.runes.take(79))}…';
+}
 
 /// The answer of `exec.approval.get`.
 JsonMap approvalDetails(ApprovalPrompt prompt, {required Scrub scrub}) => {
@@ -80,6 +141,7 @@ JsonMap approvalDetails(ApprovalPrompt prompt, {required Scrub scrub}) => {
 JsonMap approvalSnapshot(
   ApprovalPrompt prompt, {
   required Scrub scrub,
+  required Phrases say,
   SettledPrompt? settled,
 }) => {
   'id': prompt.id,
@@ -89,7 +151,7 @@ JsonMap approvalSnapshot(
   'presentation': {
     'kind': 'exec',
     'commandText': scrub(prompt.action),
-    'warningText': _warning(prompt, scrub),
+    'warningText': _warning(prompt, scrub, say),
     'host': _hostOf(prompt),
     'agentId': prompt.agentId,
     'allowedDecisions': Decision.allowedFor(prompt),
@@ -121,7 +183,12 @@ JsonMap approvalSnapshot(
   },
 };
 
-JsonMap _request(ApprovalPrompt prompt, PromptPlace place, Scrub scrub) {
+JsonMap _request(
+  ApprovalPrompt prompt,
+  PromptPlace place,
+  Scrub scrub,
+  Phrases say,
+) {
   final allowed = Decision.allowedFor(prompt);
   return {
     'command': scrub(prompt.action),
@@ -129,7 +196,7 @@ JsonMap _request(ApprovalPrompt prompt, PromptPlace place, Scrub scrub) {
     'host': _hostOf(prompt),
     'toolName': prompt.toolName,
     'ask': 'always',
-    'warningText': _warning(prompt, scrub),
+    'warningText': _warning(prompt, scrub, say),
     'allowedDecisions': allowed,
     if (!allowed.contains(Decision.always))
       'unavailableDecisions': const [Decision.always],
@@ -143,13 +210,14 @@ JsonMap _request(ApprovalPrompt prompt, PromptPlace place, Scrub scrub) {
 
 /// Why it is asked, and what "always" would cover, which this protocol has no
 /// field for.
-String? _warning(ApprovalPrompt prompt, Scrub scrub) {
+String? _warning(ApprovalPrompt prompt, Scrub scrub, Phrases say) {
   final covered = prompt.choices.contains(ApprovalChoice.always)
       ? prompt.scopeLabel
       : null;
   final said = [
     if (prompt.explanation.isNotEmpty) prompt.explanation,
-    if (covered != null) '"Always" would cover: $covered',
+    if (covered != null)
+      say('“Always” also allows: {label}', {'label': covered}),
   ];
   return said.isEmpty ? null : scrub(said.join('\n'));
 }

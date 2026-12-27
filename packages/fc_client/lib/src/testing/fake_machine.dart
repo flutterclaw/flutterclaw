@@ -39,7 +39,7 @@ final class FakeMachine implements Machine {
              [
                AgentSummary(
                  machineId: id,
-                 id: 'main',
+                 id: 'default',
                  name: 'Molty',
                  emoji: '🦞',
                  model: 'claude-sonnet-5-6',
@@ -162,7 +162,7 @@ final class FakeMachine implements Machine {
 
   FakeChat? chatOf(ChatRef ref) {
     for (final chat in allChats) {
-      if (chat.ref == ref) return chat;
+      if (chat.ref == ref || chat.firstRef == ref) return chat;
     }
     return null;
   }
@@ -222,6 +222,7 @@ final class FakeMachine implements Machine {
   List<ChatSummary> _find(ChatFilter filter) {
     final words = filter.query.toLowerCase();
     bool isHere(FakeChat chat) =>
+        (!chat.ref.isUnborn || chat.sent.isNotEmpty) &&
         chat.isArchived == filter.archived &&
         (filter.agentId == null || chat.ref.agentId == filter.agentId) &&
         (filter.origins?.contains(chat.origin) ??
@@ -251,13 +252,20 @@ final class FakeMachine implements Machine {
   }
 
   @override
-  FakeChat openChat(String agentId, String chatId) =>
-      chatOf(ChatRef(machineId: id, agentId: agentId, chatId: chatId)) ??
-      (addChat(agentId: agentId, chatId: chatId)
-        ..show(const Timeline(state: TimelineState.gone)));
+  FakeChat openChat(String agentId, String chatId) {
+    final ref = ChatRef(machineId: id, agentId: agentId, chatId: chatId);
+    if (chatOf(ref) case final chat?) return chat;
+    final chat = addChat(agentId: agentId, chatId: chatId);
+    if (!ref.isUnborn) chat.show(const Timeline(state: TimelineState.gone));
+    return chat;
+  }
 
   @override
-  FakeChat newChat(String agentId) => addChat(agentId: agentId);
+  FakeChat newChat(String agentId) =>
+      openChat(agentId, ChatRef.unborn(machineId: id, agentId: agentId).chatId);
+
+  /// The first message of [chat] has arrived.
+  void bear(FakeChat chat) => chat.beBorn('$id-chat-${++_count}');
 
   @override
   Future<void> rename(ChatRef chat, String title) async {

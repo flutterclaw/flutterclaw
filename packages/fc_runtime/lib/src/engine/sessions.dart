@@ -10,6 +10,7 @@ import '../kernel/refuse.dart';
 import '../store/message_store.dart';
 import 'parts.dart';
 import 'session_mutations.dart';
+import 'shown_message.dart';
 
 /// The conversations: reading them, and changing them outside of a turn.
 final class LocalSessions implements SessionService {
@@ -137,7 +138,7 @@ final class LocalSessions implements SessionService {
     final session = store.sessions.require(id);
     final frame = store.sessions.frame(id);
     final page = messageLimit > 0
-        ? store.messages.page(id, MessageQuery(limit: messageLimit))
+        ? messages(id, MessageQuery(limit: messageLimit))
         : null;
     return SessionSnapshot(
       session: session,
@@ -169,12 +170,15 @@ final class LocalSessions implements SessionService {
   @override
   MessagePage messages(String id, MessageQuery query) {
     _kernel.store.sessions.require(id);
-    return _kernel.store.messages.page(id, query);
+    return shownPage(_kernel.store.messages.page(id, query), _kernel.say);
   }
 
   @override
   MessageRecord? message(String sessionId, int messageId) =>
-      _kernel.store.messages.find(sessionId, messageId);
+      switch (_kernel.store.messages.find(sessionId, messageId)) {
+        final row? => shownMessage(row, _kernel.say),
+        null => null,
+      };
 
   @override
   List<SearchHit> search(

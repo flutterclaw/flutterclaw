@@ -1,0 +1,76 @@
+import 'dart:async';
+
+import 'package:fc_openclaw/fc_openclaw.dart';
+import 'package:logging/logging.dart';
+
+import 'openclaw_core.dart';
+
+final _log = Logger('client.openclaw.sessions');
+
+/// The rows of the sessions that something on screen is about. The gateway is
+/// asked for changes only while somebody listens.
+final class OpenClawSessions {
+  OpenClawSessions(this._core) {
+    _changes = StreamController.broadcast(
+      sync: true,
+      onListen: _watch,
+      onCancel: _unwatch,
+    );
+    _core.onGateway((_) {
+      _unwatch();
+      if (_changes.hasListener) _watch();
+    });
+  }
+
+  final OpenClawCore _core;
+  late final StreamController<SessionChange?> _changes;
+  StreamSubscription<SessionChange?>? _subscription;
+
+  final Map<String, SessionInfo> rows = {};
+
+  /// Null when the list has to be loaded again.
+  Stream<SessionChange?> get changes => _changes.stream;
+
+  void _watch() {
+    _subscription = _core.gateway?.sessions.watch().listen(
+      (change) {
+        if (change != null) {
+          final row = change.session;
+          if (change.isDeletion) {
+            rows.remove(change.key);
+          } else if (row != null) {
+            rows[row.key] = row;
+          }
+        }
+        _changes.add(change);
+      },
+      onError: (Object error) =>
+          _log.warning('Watching sessions failed: ${error.runtimeType}'),
+    );
+  }
+
+  void _unwatch() {
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+  }
+
+  /// Loads the row of [key] again. Null if there is no such session or no
+  /// connection.
+  Future<SessionInfo?> describe(String key) async {
+    final gateway = _core.gateway;
+    if (gateway == null || !_core.isReady) return rows[key];
+    try {
+      final row = await gateway.sessions.describe(key);
+      if (row != null) rows[key] = row;
+      return row;
+    } on OpenClawException catch (error) {
+      _log.warning('Describing a session failed: ${error.runtimeType}');
+      return rows[key];
+    }
+  }
+
+  void close() {
+    _unwatch();
+    unawaited(_changes.close());
+  }
+}

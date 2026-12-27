@@ -94,9 +94,13 @@ final class Queued extends SendState {
 
 /// It did not arrive, and nothing is tried any more until the user says so.
 final class NotSent extends SendState {
-  const NotSent(this.trouble);
+  const NotSent(this.trouble, {this.mayHaveArrived = false});
 
   final Trouble trouble;
+
+  /// It was handed over once and nobody knows what became of it. Trying again
+  /// has no second effect, but the same text as a new message can.
+  final bool mayHaveArrived;
 }
 
 /// The machine was interrupted while it worked on this message, and something
@@ -404,7 +408,8 @@ final class AskAnswered extends AskState {
   /// For an [ApprovalAsk]. Null when the machine does not say.
   final ApprovalChoice? choice;
 
-  /// For a [QuestionAsk]; without those to secret questions.
+  /// For a [QuestionAsk]; without those to secret questions. Null when the user
+  /// skipped it, or when nobody knows them.
   final Map<String, List<String>>? answers;
 
   /// Who answered, when that was somebody else. Empty when nobody knows who.

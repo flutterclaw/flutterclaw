@@ -226,7 +226,10 @@ final class _Draft {
             ModelRef(provider, model),
           _ => throw _refused(
             key,
-            'Each entry of $key needs a model and a provider that is set up.',
+            runtime.say(
+              'Each entry of {name} needs a model and a provider that is set up.',
+              {'name': key},
+            ),
           ),
         },
     ];

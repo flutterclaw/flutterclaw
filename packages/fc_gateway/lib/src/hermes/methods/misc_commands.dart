@@ -39,9 +39,12 @@ const String _skills = 'Skills';
 List<CommandInfo> _commands(HermesCall call) => call.runtime.commands
     .commandsFor(call.principal, agentId: agentOfCall(call).id);
 
-String _described(CommandInfo command) => command.arguments.isEmpty
+String _described(CommandInfo command, Phrases say) => command.arguments.isEmpty
     ? command.description
-    : '${command.description} (usage: /${command.name} ${command.arguments})';
+    : say('{description} (usage: {command})', {
+        'description': command.description,
+        'command': '/${command.name} ${command.arguments}',
+      });
 
 JsonMap _catalog(HermesCall call) {
   final commands = _commands(call);
@@ -49,12 +52,13 @@ JsonMap _catalog(HermesCall call) {
   for (final command in commands) {
     (categories[command.category] ??= []).add([
       '/${command.name}',
-      _described(command),
+      _described(command, call.runtime.say),
     ]);
   }
   return {
     'pairs': [
-      for (final command in commands) ['/${command.name}', _described(command)],
+      for (final command in commands)
+        ['/${command.name}', _described(command, call.runtime.say)],
     ],
     'categories': [
       for (final MapEntry(:key, :value) in categories.entries)
@@ -112,7 +116,7 @@ JsonMap _completeSlash(HermesCall call) {
         {
           'text': command.name,
           'display': '/${command.name}',
-          'meta': _described(command),
+          'meta': _described(command, call.runtime.say),
           'kind': command.category == _skills ? 'skill' : 'command',
         },
     ],

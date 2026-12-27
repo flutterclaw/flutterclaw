@@ -65,8 +65,8 @@ Future<HttpReply> _create(RestContext rest, GatewayRequest request) async {
   final name = body.requireString('name');
   final content = body.requireString('content');
   if ((body.string('category') ?? '').isNotEmpty) {
-    throw const RestError.badRequest(
-      'Set the category in the front matter of the skill.',
+    throw RestError.badRequest(
+      rest.runtime.say('Set the category in the front matter of the skill.'),
     );
   }
   final agent = _agent(rest, request, body);

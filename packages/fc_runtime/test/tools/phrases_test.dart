@@ -1,6 +1,7 @@
 import 'package:fc_core/testing.dart';
 import 'package:fc_runtime/src/tools/builtin_tools.dart';
 import 'package:fc_runtime/src/tools/pipeline/result_shaper.dart';
+import 'package:fc_runtime/src/tools/pipeline/shown_text.dart';
 import 'package:fc_runtime/src/tools/policy/command_finding.dart';
 import 'package:fc_runtime/src/tools/policy/session_state.dart';
 import 'package:fc_runtime/src/tools/policy/shown_action.dart';
@@ -124,6 +125,20 @@ void main() {
     for (final reason in FreshReason.values) {
       expectSaid(reason.text(say), where: reason.name);
     }
+  });
+
+  test('in Arabic, a name cannot turn a line around', () {
+    const say = Phrases(
+      language: 'ar',
+      translations: {'Sends a request to {host}.': 'يرسل طلبا إلى {host}.'},
+    );
+    final said = say('Sends a request to {host}.', {'host': 'a\u202eb'});
+    expect(
+      withVisibleControls(said, say),
+      'يرسل طلبا إلى \u2068a⟨U+202E⟩b\u2069.',
+    );
+    // One that ends what sets it off is shown as well.
+    expect(withVisibleControls('a\u2069b', say), isNot(contains('\u2069')));
   });
 
   test('the toolsets', () {

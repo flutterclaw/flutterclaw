@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:meta/meta.dart';
 
 /// What a setting holds, in the words of the form builder of Hermes.
@@ -9,8 +10,7 @@ enum SettingType { string, number, boolean, select, list }
 final class Setting {
   const Setting(
     this.key,
-    this.type,
-    this.description, {
+    this.type, {
     this.options = const [],
     this.isPerAgent = false,
   });
@@ -18,7 +18,6 @@ final class Setting {
   /// Dotted, the way Hermes names it in `config.yaml`.
   final String key;
   final SettingType type;
-  final String description;
 
   /// The values of a [SettingType.select].
   final List<String> options;
@@ -32,71 +31,52 @@ final class Setting {
 }
 
 const List<Setting> settings = [
-  Setting('model', SettingType.string, 'Default model', isPerAgent: true),
-  Setting(
-    'model_context_length',
-    SettingType.number,
-    'Context window override, 0 for the model\'s own',
-  ),
-  Setting(
-    'fallback_providers',
-    SettingType.list,
-    'Models tried when the default model fails',
-    isPerAgent: true,
-  ),
-  Setting(
-    'agent.max_turns',
-    SettingType.number,
-    'Model calls allowed in one turn',
-    isPerAgent: true,
-  ),
+  Setting('model', SettingType.string, isPerAgent: true),
+  Setting('model_context_length', SettingType.number),
+  Setting('fallback_providers', SettingType.list, isPerAgent: true),
+  Setting('agent.max_turns', SettingType.number, isPerAgent: true),
   Setting(
     'approvals.mode',
     SettingType.select,
-    'Who approves dangerous actions',
     options: ['manual', 'smart', 'off'],
     isPerAgent: true,
   ),
-  Setting(
-    'approvals.timeout',
-    SettingType.number,
-    'Seconds until an unanswered request is denied',
-  ),
-  Setting('approvals.deny', SettingType.list, 'Commands that never run'),
-  Setting(
-    'compression.enabled',
-    SettingType.boolean,
-    'Summarize long conversations',
-  ),
-  Setting(
-    'compression.threshold',
-    SettingType.number,
-    'Share of the context window at which to summarize',
-  ),
-  Setting('memory.memory_enabled', SettingType.boolean, 'Notes of the agent'),
-  Setting(
-    'memory.user_profile_enabled',
-    SettingType.boolean,
-    'Notes about you',
-  ),
-  Setting(
-    'memory.memory_char_limit',
-    SettingType.number,
-    'Size of the notes of the agent',
-  ),
-  Setting(
-    'memory.user_char_limit',
-    SettingType.number,
-    'Size of the notes about you',
-  ),
-  Setting(
-    'delegation.max_concurrent_children',
-    SettingType.number,
-    'Subagents that run at the same time',
-  ),
-  Setting(
-    'web.search_backend',
-    SettingType.string,
-    'Search service, empty to choose by itself',
-  ),
+  Setting('approvals.timeout', SettingType.number),
+  Setting('approvals.deny', SettingType.list),
+  Setting('compression.enabled', SettingType.boolean),
+  Setting('compression.threshold', SettingType.number),
+  Setting('memory.memory_enabled', SettingType.boolean),
+  Setting('memory.user_profile_enabled', SettingType.boolean),
+  Setting('memory.memory_char_limit', SettingType.number),
+  Setting('memory.user_char_limit', SettingType.number),
+  Setting('delegation.max_concurrent_children', SettingType.number),
+  Setting('web.search_backend', SettingType.string),
 ];
+
+/// What the setting [key] is for, as a client shows it.
+String describedSetting(String key, Phrases say) => switch (key) {
+  'model' => say('Default model'),
+  'model_context_length' => say(
+    'How many tokens the model can read at once. 0 for what it says itself',
+  ),
+  'fallback_providers' => say('Models tried when the default model fails'),
+  'agent.max_turns' => say('Steps an agent may take for one answer'),
+  'approvals.mode' => say('Who approves risky actions'),
+  'approvals.timeout' => say(
+    'Seconds until a question without an answer counts as a no',
+  ),
+  'approvals.deny' => say('Commands that never run'),
+  'compression.enabled' => say('Summarize long chats'),
+  'compression.threshold' => say(
+    'How full the model may get before the chat is summarized. 0.5 is half',
+  ),
+  'memory.memory_enabled' => say('Notes of the agent'),
+  'memory.user_profile_enabled' => say('Notes about you'),
+  'memory.memory_char_limit' => say('Size of the notes of the agent'),
+  'memory.user_char_limit' => say('Size of the notes about you'),
+  'delegation.max_concurrent_children' => say(
+    'Helpers that work at the same time',
+  ),
+  'web.search_backend' => say('Search service, empty to choose by itself'),
+  _ => '',
+};

@@ -23,8 +23,11 @@ final class NodeIsolate {
     required this._node,
     required this._host,
     required this._link,
-    required this._ports,
-  });
+    required this._logs,
+    required Future<void> gone,
+  }) {
+    ended = gone.then((_) => _letGo());
+  }
 
   /// Starts the isolate and completes when the agent is ready. Fails with the
   /// error of [LocalNode.start].
@@ -39,12 +42,14 @@ final class NodeIsolate {
     final server = RemoteServer<HostServices>(host);
     final link = IsolateLink.listen();
     final answer = Completer<Object?>();
-    late final RawReceivePort answers;
-    answers = RawReceivePort((Object? message) {
-      if (!answer.isCompleted) answer.complete(message);
-    }, 'fc.node.start');
+    final answers = RawReceivePort(answer.complete, 'fc.node.start');
     final logs = RawReceivePort(_onLog, 'fc.node.log');
-    final ports = [answers, logs];
+    final gone = Completer<void>();
+    late final RawReceivePort exits;
+    exits = RawReceivePort((Object? _) {
+      exits.close();
+      gone.complete();
+    }, 'fc.node.exit');
 
     Isolate? isolate;
     try {
@@ -62,17 +67,17 @@ final class NodeIsolate {
         debugName: 'agent',
         errorsAreFatal: false,
         onError: logs.sendPort,
-        // Without an answer, null: the isolate ended.
-        onExit: answers.sendPort,
+        onExit: exits.sendPort,
       );
-      switch (await answer.future) {
+      switch (await Future.any<Object?>([answer.future, gone.future])) {
         case _Started(:final node):
           return NodeIsolate._(
             isolate: isolate,
             node: Remote(node),
             host: server,
             link: link,
-            ports: ports,
+            logs: logs,
+            gone: gone.future,
           );
         case _Failed(:final error, :final stack):
           Error.throwWithStackTrace(error, StackTrace.fromString(stack));
@@ -80,22 +85,38 @@ final class NodeIsolate {
           throw const RemoteGone();
       }
     } on Object {
-      isolate?.kill(priority: Isolate.immediate);
-      for (final port in ports) {
-        port.close();
+      if (isolate == null) {
+        exits.close();
+      } else {
+        isolate.kill(priority: Isolate.immediate);
+        await gone.future.timeout(_patience, onTimeout: () {});
       }
+      logs.close();
       await link.close();
       await server.close();
       rethrow;
+    } finally {
+      answers.close();
     }
   }
+
+  /// How long an isolate may take to end. It cannot while it is inside of a call
+  /// to the database or to the system.
+  static const Duration _patience = Duration(seconds: 5);
 
   final Isolate _isolate;
   final Remote<LocalNode> _node;
   final RemoteServer<HostServices> _host;
   final IsolateLink _link;
-  final List<RawReceivePort> _ports;
+  final RawReceivePort _logs;
   Future<void>? _closing;
+
+  /// Completes when the isolate is gone, whether that was wanted or not: the
+  /// system can have no memory left for it. By then every call and every stream
+  /// has ended with [RemoteGone], every socket is closed, and the phone has let
+  /// go of what the agent held.
+  late final Future<void> ended;
+  bool _hasEnded = false;
 
   /// Runs [task] in the isolate of the agent and returns its result. See
   /// [Remote] for what the function may use.
@@ -119,18 +140,36 @@ final class NodeIsolate {
       _closing ??= _close(grace);
 
   Future<void> _close(Duration grace) async {
-    try {
-      await _shutDown(_node, grace).timeout(grace + const Duration(seconds: 3));
-    } on Object catch (error, stack) {
-      _log.warning('The agent did not close cleanly', error, stack);
+    if (!_hasEnded) {
+      try {
+        await _shutDown(
+          _node,
+          grace,
+        ).timeout(grace + const Duration(seconds: 3));
+      } on RemoteGone {
+        // It was faster.
+      } on Object catch (error, stack) {
+        _log.warning('The agent did not close cleanly', error, stack);
+      }
     }
+    _isolate.kill(priority: Isolate.immediate);
+    // The next one uses the same files.
+    await ended.timeout(
+      _patience,
+      onTimeout: () {
+        _log.severe('The isolate of the agent does not end');
+        return _letGo();
+      },
+    );
+  }
+
+  Future<void> _letGo() async {
+    if (_hasEnded) return;
+    _hasEnded = true;
     _node.close();
     await _link.close();
-    _isolate.kill(priority: Isolate.immediate);
     await _host.close();
-    for (final port in _ports) {
-      port.close();
-    }
+    _logs.close();
   }
 
   static Future<void> _shutDown(Remote<LocalNode> node, Duration grace) =>

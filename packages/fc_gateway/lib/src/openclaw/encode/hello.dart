@@ -26,6 +26,8 @@ abstract final class WireLimits {
   static const int image = 6 << 20;
 }
 
+const String _scopedDeltas = 'session-scoped-stream-deltas';
+
 /// The answer to `connect`.
 JsonMap helloOk(OpenClawConnection connection, AdmittedClient admission) {
   final hub = connection.hub;
@@ -43,7 +45,11 @@ JsonMap helloOk(OpenClawConnection connection, AdmittedClient admission) {
     'features': {
       'methods': hub.table.advertised,
       'events': hub.table.events,
-      'capabilities': hub.table.capabilities,
+      'capabilities': [
+        ...hub.table.capabilities,
+        // Said back to those that can do without the text of other chats.
+        if (connection.can(_scopedDeltas)) _scopedDeltas,
+      ],
     },
     'snapshot': {
       'suspension': const {'phase': 'accepting'},

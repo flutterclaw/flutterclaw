@@ -729,4 +729,25 @@ void main() {
       expect(text, contains('Try again'));
     },
   );
+
+  test('a failure is told in the language of the moment it is read', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(fallback: FakeLlm.fail(LlmFailure.billing)),
+    );
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'Hi');
+    String? shown() => engine.sessions
+        .messages(session.id, const MessageQuery())
+        .messages
+        .last
+        .displayText;
+    expect(shown(), 'There is no credit left at the AI provider.');
+    engine.host.phrases = const Phrases(
+      language: 'de',
+      translations: {
+        'There is no credit left at the AI provider.': 'Das Guthaben ist leer.',
+      },
+    );
+    expect(shown(), 'Das Guthaben ist leer.');
+  });
 }

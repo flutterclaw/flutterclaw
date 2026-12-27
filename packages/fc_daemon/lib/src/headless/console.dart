@@ -12,11 +12,13 @@ import '../local_node.dart';
 final class Console {
   Console(this._node, {required this._print}) {
     _signIns = _signInRequests.changes.listen((_) => _announceSignIns());
+    _pairings = _gateway.pairing.news.listen(_announcePairing);
   }
 
   static const String help = '''
 key [name]          Creates an access key that may do everything.
 sign-in <number>    Lets the client in that shows this number.
+pair [no]           Lets the OpenClaw device in that waits longest, or not.
 setup-code [url]    Makes a code for an OpenClaw app.
 approve [choice]    Answers the oldest request of a tool: once, session, always
                     or deny.
@@ -28,12 +30,16 @@ quit                Ends the program.''';
   final void Function(String line) _print;
   final Set<String> _announced = {};
   late final StreamSubscription<void> _signIns;
+  late final StreamSubscription<void> _pairings;
 
   GatewayContext get _gateway => _node.gateway.context;
   SignInBroker get _signInRequests => _gateway.signIns;
   InteractionService get _prompts => _node.runtime.interactions;
 
-  Future<void> close() => _signIns.cancel();
+  Future<void> close() async {
+    await _signIns.cancel();
+    await _pairings.cancel();
+  }
 
   void say(String what, JsonMap details) =>
       _print(jsonEncode({'event': what, ...details}));
@@ -52,6 +58,8 @@ quit                Ends the program.''';
           _createKey(argument.isEmpty ? 'Console' : argument);
         case 'sign-in':
           _signIn(argument);
+        case 'pair':
+          _pair(accepts: argument != 'no');
         case 'setup-code':
           _setupCode(argument);
         case 'approve':
@@ -106,6 +114,20 @@ quit                Ends the program.''';
     say('signed_in', {'ok': wasLetIn});
   }
 
+  void _pair({required bool accepts}) {
+    final desk = _gateway.pairing;
+    final request = desk.waiting.firstOrNull;
+    if (request == null) {
+      return say('error', {'message': 'No device waits'});
+    }
+    if (accepts) {
+      desk.approve(request.id);
+    } else {
+      desk.deny(request.id);
+    }
+    say('paired', {'id': request.id, 'ok': accepts});
+  }
+
   void _setupCode(String url) {
     final port = _node.gateway.status.ports
         .where((port) => port.use == GatewayPort.openClaw)
@@ -140,6 +162,19 @@ quit                Ends the program.''';
       for (final question in prompt.questions) question.id: text,
     }, by: Principal.owner);
     say('answered', {'id': prompt.id, 'status': status.name});
+  }
+
+  void _announcePairing(PairingNews news) {
+    if (news case PairingRequested(:final request)) {
+      say('pairing', {
+        'id': request.id,
+        'label': request.label,
+        'role': request.role,
+        'scopes': request.scopes,
+        'reason': request.reason.token,
+        'address': request.address,
+      });
+    }
   }
 
   void _announceSignIns() {

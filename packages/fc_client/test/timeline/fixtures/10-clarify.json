@@ -1,0 +1,389 @@
+{
+"sessions": [
+{
+"session": "10-clarify-0",
+"rows": [
+{
+"id": 630,
+"session_id": "local-23d49cba327a0f1a2dbb381e45369acebbb74efa0c750ab7118c94dbb784570b",
+"role": "user",
+"content": "[[clarify]]",
+"timestamp": 1798328519.904122,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "4eaa9ad9-1d8e-4ee7-aefb-7431fb23b666",
+"presentation": "user"
+},
+"message_uid": "4108c881869d40cb9d169afd3bb3d7cd"
+},
+{
+"id": 631,
+"session_id": "local-23d49cba327a0f1a2dbb381e45369acebbb74efa0c750ab7118c94dbb784570b",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_eadd60d3b13c45a5ba09",
+"call_id": "call_eadd60d3b13c45a5ba09",
+"response_item_id": "fc_eadd60d3b13c45a5ba09",
+"type": "function",
+"function": {
+"name": "clarify",
+"arguments": "{\"questions\": [{\"question\": \"Which colour do you want?\", \"choices\": [\"red\", \"green\", \"blue\"]}]}"
+}
+}
+],
+"timestamp": 1798328520.0538418,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "0ed756a0e92f4f9c939ed40661132fa8",
+"tool_call_uids": "{\"call_eadd60d3b13c45a5ba09\": \"10dcde2b9d994a71aed31e7ab05b70ef\"}"
+},
+{
+"id": 632,
+"session_id": "local-23d49cba327a0f1a2dbb381e45369acebbb74efa0c750ab7118c94dbb784570b",
+"role": "tool",
+"content": "{\"responses\": [{\"question\": \"Which colour do you want?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"green\"}], \"outcome\": \"submitted\"}",
+"tool_call_id": "call_eadd60d3b13c45a5ba09",
+"tool_name": "clarify",
+"timestamp": 1798328520.297276,
+"observed": 0,
+"active": 1,
+"message_uid": "c45ed295d22f4955a4eb08c0270be4d9",
+"tool_call_uid": "10dcde2b9d994a71aed31e7ab05b70ef"
+},
+{
+"id": 633,
+"session_id": "local-23d49cba327a0f1a2dbb381e45369acebbb74efa0c750ab7118c94dbb784570b",
+"role": "assistant",
+"content": "Done. Last tool result: {\"responses\": [{\"question\": \"Which colour do you want?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"green\"}], \"outcome\": \"submitted\"}",
+"timestamp": 1798328520.6655836,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "1f5233fab25248d9904e241649a56716"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "4eaa9ad9-1d8e-4ee7-aefb-7431fb23b666",
+"user_text": "[[clarify]]",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 1,
+"payload": {
+"name": "clarify"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_eadd60d3b13c45a5ba09",
+"name": "clarify",
+"context": "Which colour do you want?",
+"tool_call_id": "call_eadd60d3b13c45a5ba09",
+"tool_name": "clarify",
+"args": {
+"questions": [
+{
+"question": "Which colour do you want?",
+"choices": [
+"red",
+"green",
+"blue"
+]
+}
+]
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_eadd60d3b13c45a5ba09",
+"name": "clarify",
+"context": "Which colour do you want?",
+"tool_call_id": "call_eadd60d3b13c45a5ba09",
+"tool_name": "clarify",
+"args": {
+"questions": [
+{
+"question": "Which colour do you want?",
+"choices": [
+"red",
+"green",
+"blue"
+]
+}
+]
+},
+"is_error": false,
+"result": "{\"responses\": [{\"question\": \"Which colour do you want?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"green\"}], \"outcome\": \"submitted\"}",
+"duration_s": 0.24060507300009704,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\n\nDone. ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Last ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 8
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "tool ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "result: ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "{\"responses\": ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 26
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "[{\"question\": ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 40
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"Which ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 54
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "colour ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 61
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "do ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 68
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "you ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 71
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "want?\", ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 75
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"choices_offered\": ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 83
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "[\"red\", ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 102
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"green\", ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 110
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"blue\"], ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 119
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"status\": ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 128
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"answered\", ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 138
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"user_response\": ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 150
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"green\"}], ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 167
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"outcome\": ",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 178
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"submitted\"}",
+"turn_id": "009c3f5adf3b43ad9ac8359ccfc8b882",
+"segment": 0,
+"offset": 189
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "Done. Last tool result: {\"responses\": [{\"question\": \"Which colour do you want?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"green\"}], \"outcome\": \"submitted\"}",
+"admission_id": "3e2f9f3721f54ac0b92c4b9d0baa38c1",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+630,
+631,
+632,
+633
+],
+"complete": true,
+"user_row_id": 630,
+"user_row_ids": [
+630
+],
+"final_assistant_row_id": 633,
+"submission_id": "4eaa9ad9-1d8e-4ee7-aefb-7431fb23b666"
+}
+}
+}
+]
+}
+]
+}

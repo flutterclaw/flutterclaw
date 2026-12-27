@@ -21,6 +21,14 @@ AgentProfile? agentCalled(ClawRuntime runtime, String id) =>
     runtime.agents.find(id) ??
     (id == 'main' ? runtime.agents.defaultAgent : null);
 
+/// What keys without an agent mean here. A client that keeps messages for later
+/// sends it along, and they are not taken if the answer has changed since.
+String routingContract(ClawRuntime runtime) => [
+  'per-sender',
+  SessionKeys.mainKey,
+  runtime.agents.defaultAgent.id,
+].join('|').toLowerCase();
+
 /// The id to look for when a client wants the sessions or jobs of an agent.
 String? agentFilter(ClawRuntime runtime, String? id) =>
     id == null ? null : agentCalled(runtime, id)?.id ?? id;

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:test/test.dart';
 
 import '../../support/raw_http.dart';
@@ -31,18 +29,12 @@ void main() {
     expect(post.headers['allow'], 'GET, HEAD');
   });
 
-  test('the first page says what this is, in the language asked for', () async {
+  test('the first page says what this is', () async {
     final english = await rawHttp(lab.port);
     expect(english.status, 200);
     expect(english.headers['content-type'], startsWith('text/html'));
     expect(english.body, contains('FlutterClaw'));
     expect(english.body, contains('OpenClaw'));
-    final spanish = await rawHttp(
-      lab.port,
-      headers: {'Accept-Language': 'es-AR,es;q=0.9'},
-    );
-    expect(utf8.encode(spanish.body), isNotEmpty);
-    expect(spanish.body, contains('cliente de OpenClaw'));
   });
 
   test('nothing else is served, and tools are not run over HTTP', () async {

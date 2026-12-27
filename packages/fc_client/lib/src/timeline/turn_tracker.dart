@@ -1,0 +1,381 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart';
+
+import '../api/timeline.dart';
+import 'key_book.dart';
+import 'live_turn.dart';
+import 'message_texts.dart';
+import 'step_changes.dart';
+import 'step_names.dart';
+import 'step_writer.dart';
+import 'stretch.dart';
+import 'stretch_list.dart';
+import 'tool_facts.dart';
+import 'turn_starts.dart';
+import 'waiting_messages.dart';
+
+/// Follows the turn that runs: where it goes in the chat, which notes it reads,
+/// and when it is over.
+final class TurnTracker {
+  TurnTracker({
+    required this._stretches,
+    required this._waiting,
+    required this._keys,
+    required this._file,
+    required this._clock,
+  }) : _starts = TurnStarts(
+         stretches: _stretches,
+         waiting: _waiting,
+         keys: _keys,
+         file: _file,
+         clock: _clock,
+       );
+
+  final StretchList _stretches;
+  final WaitingMessages _waiting;
+  final KeyBook _keys;
+  final FileMaker _file;
+  final Clock _clock;
+  final TurnStarts _starts;
+
+  /// The turn that runs.
+  LiveTurn? get live => _live;
+  LiveTurn? _live;
+
+  /// The next turn that begins is told again from its start.
+  bool _isRetold = false;
+
+  /// The stretch of the turn that ran before it was told again.
+  Stretch? _restarted;
+
+  /// While a turn is written again: which note followed after which call.
+  final Map<String, Stretch> _knownNotes = {};
+
+  /// The machine is the gateway of this app. It keeps notes apart that the agent
+  /// reads together, and stores nothing about a turn that was stopped before it
+  /// said anything.
+  bool isOwnGateway = false;
+
+  /// Counts what happened, to tell what an answer of the machine can know.
+  int get mark => _mark;
+  int _mark = 0;
+
+  int? _endedGeneration;
+
+  /// Something changed that rows asked for before cannot have.
+  int countUp() => ++_mark;
+
+  /// Whether the turn with the number [generation] is known to have ended.
+  bool isOver(int? generation) {
+    if (generation == null) return false;
+    final current = _live?.generation;
+    if (current != null) return generation < current;
+    final ended = _endedGeneration;
+    return ended != null && generation <= ended;
+  }
+
+  /// Applies an event about the work of the agent. Returns whether an item
+  /// changed.
+  bool apply(HermesEvent event, int? generation) {
+    final live = _live;
+    if (live == null || isOver(generation)) return false;
+    if (_ownerOf(event, live) case final owner?) {
+      final hasChanged =
+          event is ToolCompleteEvent &&
+          StepWriter(owner, _file).toolSettled(event);
+      if (hasChanged) _stretches.touch(owner);
+      return hasChanged;
+    }
+    final hasEnded = event is AgentStepEvent && live.endTools();
+    final hasNotes = _reads(event) && live.isBetweenSteps && _readNotes(live);
+    final hasChanged = live.apply(event);
+    return hasEnded || hasNotes || hasChanged;
+  }
+
+  /// Where the call that [event] is about was made, if not in the stretch of
+  /// [live].
+  Stretch? _ownerOf(HermesEvent event, LiveTurn live) {
+    final callId = switch (event) {
+      ToolStartEvent(:final callId) => callId,
+      ToolCompleteEvent(:final callId) => callId,
+      _ => null,
+    };
+    if (callId == null ||
+        !isUniqueCall(callId) ||
+        live.stretch.calls.containsKey(callId)) {
+      return null;
+    }
+    return _stretches.ownerOf(callId);
+  }
+
+  /// Whether the model has gone on after its tools when [event] comes.
+  static bool _reads(HermesEvent event) =>
+      event is AgentStepEvent ||
+      event is ReasoningDeltaEvent ||
+      event is MessageDeltaEvent;
+
+  // The beginning of a turn.
+
+  bool begin(MessageStartEvent event, int? generation, String? admissionId) {
+    final isRetold = _isRetold;
+    _isRetold = false;
+    if (isOver(generation)) return false;
+    final live = _live;
+    if (live != null) {
+      final isSame =
+          (event.turnId != null && event.turnId == live.turnId) ||
+          (live.turnId == null &&
+              (generation == null || live.generation == generation));
+      if (isSame) {
+        live
+          ..turnId = event.turnId ?? live.turnId
+          ..generation = generation ?? live.generation
+          ..admissionId = admissionId ?? live.admissionId;
+        return false;
+      }
+      // Its end was missed.
+      stop();
+    }
+    final isNamed =
+        (event.displayText ?? event.userText) != null ||
+        event.attachmentRefs.isNotEmpty ||
+        event.submissionId != null;
+    final name = event.turnId ?? '$generation';
+    final stretch = isNamed
+        ? _starts.stretchFor(
+            event,
+            name,
+            restarted: _restarted,
+            empty: isRetold ? _emptyFrom : null,
+          )
+        : _starts.headless(name);
+    _restarted = null;
+    _run(
+      stretch,
+      turnId: event.turnId,
+      generation: generation,
+      admissionId: admissionId,
+    );
+    return true;
+  }
+
+  void _run(
+    Stretch stretch, {
+    String? turnId,
+    int? generation,
+    String? admissionId,
+  }) {
+    _mark++;
+    final from = _stretches.indexOf(_stretches.startOfTurn(stretch));
+    _live = LiveTurn(
+      stretch: stretch,
+      earlier: _stretches.from(from)..removeLast(),
+      file: _file,
+      clock: _clock,
+      turnId: turnId,
+      generation: generation,
+      admissionId: admissionId,
+    );
+    _stretches.touch(stretch);
+  }
+
+  /// A turn runs whose start was not seen: its events go on where the rows end.
+  /// [startedAt] is by the clock of the machine, like the times of the rows,
+  /// and [message] is what it answers, if the machine said that.
+  void join({
+    int? generation,
+    DateTime? startedAt,
+    String? message,
+    String? admissionId,
+  }) {
+    if (_live != null || isOver(generation)) return;
+    final last = _stretches.last;
+    _run(
+      last != null && _isOf(last, startedAt: startedAt, message: message)
+          ? last
+          : message != null && !_stretches.hasTurn(message)
+          ? _starts.unseen(message)
+          : _starts.headless('$generation', isNew: startedAt != null),
+      generation: generation,
+      admissionId: admissionId,
+    );
+    if (startedAt != null) _live!.startedAt = startedAt;
+  }
+
+  /// Whether the turn that runs is the one that [last] belongs to.
+  bool _isOf(Stretch last, {DateTime? startedAt, String? message}) {
+    // What looks like its answer can be stored long before it ends.
+    final stored = last.rows.lastOrNull?.timestamp;
+    if (startedAt != null && stored != null && !stored.isBefore(startedAt)) {
+      return true;
+    }
+    if (message == null) return startedAt == null && last.endsWithTools;
+    final first = _stretches.startOfTurn(last);
+    return first.key == message ||
+        first.head?.id == message ||
+        // The message can be on an older page.
+        first.isCutOff &&
+            !last.hasEnding &&
+            !_stretches.hasTurn(message) &&
+            !_waiting.contains(message);
+  }
+
+  /// The next events tell a turn from its start, whatever is known of it. What
+  /// the agent did in it is forgotten; its ids and the notes of the user stay.
+  void restart() {
+    _isRetold = true;
+    final live = _live;
+    if (live == null) return;
+    _live = null;
+    final from = _stretches.indexOf(_stretches.startOfTurn(live.stretch));
+    if (from >= 0) _restarted = _emptyFrom(from);
+  }
+
+  /// Forgets what the agent did from the stretch at [from] on, and returns the
+  /// one that is left.
+  Stretch _emptyFrom(int from) {
+    final turn = _stretches.from(from);
+    _knownNotes.clear();
+    for (var i = 1; i < turn.length; i++) {
+      if (!turn[i - 1].goesOn) break;
+      _knownNotes[turn[i - 1].names.place] = turn[i].emptied();
+    }
+    final first = turn.first.emptied();
+    _stretches.replace(from, turn.length, [first]);
+    return first;
+  }
+
+  /// How many calls of tools in the last turn have come to their end.
+  int get endedCalls {
+    final last = _live?.stretch ?? _stretches.last;
+    if (last == null) return 0;
+    final first = _stretches.startOfTurn(last);
+    return _stretches
+        .from(_stretches.indexOf(first))
+        .fold(0, (count, part) => count + part.endedCallCount);
+  }
+
+  /// Notes the user gave to the turn have their place here.
+  bool _readNotes(LiveTurn live) {
+    final before = live.stretch;
+    while (true) {
+      final known = _knownNotes.remove(live.stretch.names.place);
+      if (known == null) break;
+      _goOnIn(known);
+    }
+    if (!_waiting.isEmpty) {
+      _waiting
+          .takeNotes(
+            turn: live.admissionId,
+            calls: endedCalls,
+            joinsNotes: !isOwnGateway,
+          )
+          .map((note) => Stretch(note.id, head: note, at: _clock.now()))
+          .forEach(_goOnIn);
+    }
+    return !identical(live.stretch, before);
+  }
+
+  void _goOnIn(Stretch note) {
+    final live = _live!;
+    live.stretch.changedAt = countUp();
+    note
+      ..turn = live.stretch.turn
+      ..names = (StepNames.after(live.stretch.names)..learn(note.names));
+    _stretches.add(note);
+    live.goOnIn(note);
+  }
+
+  // The end of a turn.
+
+  bool complete(MessageCompleteEvent event, int? generation) {
+    final live = _live;
+    final admission = event.admissionId;
+    // A message that left the line without a turn has no number.
+    final isOfLine =
+        generation == null &&
+        event.outcome == 'cancelled' &&
+        admission != null &&
+        live?.admissionId != admission;
+    if (isOfLine) {
+      _waiting.removeAdmission(admission);
+      return true;
+    }
+    if (live == null || isOver(generation)) return false;
+    if (_wasShown(live, event)) return true;
+    live.complete(event, storesStop: !isOwnGateway);
+    if (event.userRowId case final row?) {
+      _nameRow(_stretches.startOfTurn(live.stretch), row, event.submissionId);
+    }
+    _end(live, at: countUp());
+    return true;
+  }
+
+  /// The rows had the whole turn already when its events were joined, so the
+  /// stretch that waited for more is one too many.
+  bool _wasShown(LiveTurn live, MessageCompleteEvent event) {
+    final row = event.assistantRowId ?? event.userRowId;
+    final extra = live.stretch;
+    if (row == null || extra.head != null || extra.rows.isNotEmpty) {
+      return false;
+    }
+    final place = _stretches.placeOf(row);
+    if (place == null || identical(_stretches[place.$1], extra)) return false;
+    final index = _stretches.indexOf(extra);
+    // It can also go on with something that was said long before.
+    if (event.assistantRowId == null &&
+        _stretches.startOfTurn(_stretches[index - 1]) != _stretches[place.$1]) {
+      return false;
+    }
+    _end(live, at: countUp());
+    _stretches.replace(index, 1, const []);
+    return true;
+  }
+
+  /// The row of the message the turn in [stretch] began with is known now.
+  void _nameRow(Stretch stretch, int row, String? submissionId) {
+    if (!stretch.isTurnStart) return;
+    final place = _stretches.placeOf(row);
+    if (place != null && _stretches[place.$1] != stretch) return;
+    final head = stretch.head;
+    if (head is UserMessage) {
+      stretch.head = head.withRow(row);
+      _stretches.touch(stretch);
+    }
+    if (submissionId == null || _keys.nameOf(submissionId) != stretch.key) {
+      _keys.setStretch(row, stretch.key);
+      if (head != null) _keys.setMessage(row, head.id);
+    }
+  }
+
+  void _end(LiveTurn live, {required int at}) {
+    _live = null;
+    _knownNotes.clear();
+    _endedGeneration = live.generation ?? _endedGeneration;
+    final first = _stretches.indexOf(_stretches.startOfTurn(live.stretch));
+    final last = _stretches.indexOf(live.stretch);
+    for (var i = first; i >= 0 && i <= last; i++) {
+      _stretches[i].changedAt = at;
+    }
+  }
+
+  /// The machine does not run it any more, and its end was missed. Rows that
+  /// were asked for since the last event know it. Returns whether anything ran.
+  bool stop() {
+    final live = _live;
+    if (live == null) return false;
+    live.vanished();
+    _end(live, at: mark);
+    return true;
+  }
+
+  /// It lacks something that the rows have, so its [parts] are taken from them.
+  void giveUp(Iterable<Stretch> parts) {
+    _live = null;
+    for (final stretch in parts) {
+      stretch
+        ..isRunning = false
+        ..changedAt = null;
+    }
+  }
+}

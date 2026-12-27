@@ -153,6 +153,41 @@ void main() {
       expect(reader.eventsOf('exec.approval.requested'), isEmpty);
     });
 
+    test('reach a client that knows only those of plugins', () async {
+      final terminal = await lab.operator(
+        seed: 2,
+        caps: const ['tool-events', 'plugin-approvals'],
+      );
+      askTwice();
+      await send('send it');
+      final asked = await terminal.event('plugin.approval.requested');
+      final request = asked['request']! as JsonMap;
+      expect(request['title'], isA<String>());
+      expect((request['title']! as String).length, lessThanOrEqualTo(80));
+      expect(request['detail'], contains('Ann'));
+      expect(request['sessionKey'], 'agent:default:main');
+      expect(request['allowedDecisions'], containsAll(['allow-once', 'deny']));
+      final list = await terminal.ask('plugin.approval.list');
+      expect((list['payload']! as List).cast<JsonMap>().single, asked);
+      // Nobody sees one twice.
+      expect(terminal.eventsOf('exec.approval.requested'), isEmpty);
+      expect(wire.eventsOf('plugin.approval.requested'), isEmpty);
+      expect((await wire.ask('plugin.approval.list'))['payload'], isEmpty);
+
+      expect(
+        await terminal.call('plugin.approval.resolve', {
+          'id': asked['id'],
+          'decision': 'allow-once',
+        }),
+        {'ok': true},
+      );
+      final resolved = await terminal.event('plugin.approval.resolved');
+      expect(resolved, containsPair('id', asked['id']));
+      expect(resolved, containsPair('decision', 'allow-once'));
+      await end();
+      expect(tool.calls, hasLength(1));
+    });
+
     test('are not decided with a key that may not', () async {
       final weak = await lab.operator(
         seed: 2,

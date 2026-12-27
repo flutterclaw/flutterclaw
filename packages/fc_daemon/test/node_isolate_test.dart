@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_daemon/src/isolate/node_isolate.dart';
@@ -132,6 +133,48 @@ void main() {
     );
   });
 
+  test('when the isolate dies, nothing waits for it any more', () async {
+    final host = phone();
+    final node = await start(host);
+    final socket = node.openSocket();
+    expect(await socket.messages.first, isNotEmpty);
+    final never = expectLater(node.run(_never), throwsA(isA<RemoteGone>()));
+    final following = expectLater(
+      node.watch(_silence),
+      emitsInOrder([emitsError(isA<RemoteGone>()), emitsDone]),
+    );
+    unawaited(node.run(_holdLease));
+    while (host.leases.held.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    // As when there is no memory left for it.
+    await node.run(_die).then<void>((_) {}, onError: (_) {});
+    await node.ended;
+    await never;
+    await following;
+    await socket.done;
+    await expectLater(
+      node.http.send(HttpCall('GET', '/api/status')),
+      throwsA(isA<RemoteGone>()),
+    );
+    expect(node.openSocket().done, completes);
+    // The phone can sleep again.
+    expect(host.leases.held, isEmpty);
+
+    // Its files are free for the next one.
+    final next = await start(phone());
+    expect(await next.run((n) => n.runtime.agents.all.length), 1);
+  });
+
+  test('one that has closed has ended', () async {
+    final node = await start(phone());
+    var hasEnded = false;
+    unawaited(node.ended.then((_) => hasEnded = true));
+    await node.close();
+    expect(hasEnded, isTrue);
+  });
+
   test('data stays, and nothing answers after closing', () async {
     final first = await start(phone());
     await first.rename('Lobster');
@@ -145,6 +188,16 @@ void main() {
     expect(await second.watch(_agentNames).first, ['Lobster']);
   });
 }
+
+Future<void> _never(LocalNode node) => Completer<void>().future;
+
+Stream<int> _silence(LocalNode node) => StreamController<int>().stream;
+
+Future<void> _holdLease(LocalNode node) async {
+  await node.runtime.host.leases.acquire(WorkKind.turn);
+}
+
+void _die(LocalNode node) => Isolate.current.kill(priority: Isolate.immediate);
 
 Stream<String> _turnEnds(LocalNode node) => node.runtime.events
     .where((event) => event is TurnCompleted)

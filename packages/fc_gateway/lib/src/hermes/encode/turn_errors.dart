@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
 
 /// Why a turn failed, in the words Hermes clients translate and act on.
 String failureCode(LlmFailure failure) => switch (failure) {
@@ -44,10 +45,16 @@ const Set<String> _isFinal = {
   'region_blocked',
 };
 
-/// Which part failed, so that clients offer the settings that help.
-JsonMap errorSurface(LlmException failure, {ModelRef? model}) {
+/// Which part failed, so that clients offer the settings that help. They name
+/// the provider as [providers] does.
+JsonMap errorSurface(
+  LlmException failure, {
+  required List<ProviderView> providers,
+  ModelRef? model,
+}) {
   final code = failureCode(failure.failure);
   final provider = failure.provider ?? model?.provider;
+  final view = providers.where((view) => view.id == provider).firstOrNull;
   final name = failure.model ?? model?.model;
   return {
     'layer': switch (code) {
@@ -59,6 +66,13 @@ JsonMap errorSurface(LlmException failure, {ModelRef? model}) {
     'retryable': !_isFinal.contains(code),
     'provider': ?provider,
     'model': ?name,
-    'provider_label': ?provider,
+    'provider_label': ?(view?.name ?? provider),
+    // Leads to the field for the key. A login can only be renewed on the phone,
+    // so clients are not told to offer that.
+    if (code.startsWith('auth') &&
+        view != null &&
+        view.auth.contains(ProviderAuth.apiKey) &&
+        !view.isSignedIn)
+      'auth_kind': 'api_key',
   };
 }

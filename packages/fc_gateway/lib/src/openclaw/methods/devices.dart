@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show RuntimeWords;
 
 import '../../auth/client_record.dart';
 import '../../server/network.dart';
@@ -147,10 +148,12 @@ final class _DeviceMethods {
     }
     final urls = given == null ? await _ownAddresses() : [_webSocketUrl(given)];
     if (urls.isEmpty) {
-      throw const OpenClawError.invalid(
-        'Gateway is only bound to loopback. Allow access from the network in '
-        'the settings of FlutterClaw, or pass publicUrl.',
-        details: {'code': 'DEVICE_PAIR_GATEWAY_LOOPBACK_ONLY'},
+      throw OpenClawError.invalid(
+        call.runtime.say(
+          'Only this phone itself can reach its gateway. Allow access from the network in '
+          'the settings of FlutterClaw, or pass publicUrl.',
+        ),
+        details: const {'code': 'DEVICE_PAIR_GATEWAY_LOOPBACK_ONLY'},
       );
     }
     final code = _hub.context.setupCodes.create(

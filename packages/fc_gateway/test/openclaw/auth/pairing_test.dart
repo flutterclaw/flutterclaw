@@ -51,13 +51,14 @@ void main() {
     final request = desk.waiting.single;
     expect(reply['error'], {
       'code': 'NOT_PAIRED',
-      'message': 'pairing required: device is not approved yet',
+      'message':
+          'pairing required: device is not approved yet. '
+          'Approve it on the phone',
       'details': {
         'code': 'PAIRING_REQUIRED',
         'reason': 'not-paired',
         'requestId': request.id,
-        'remediationHint':
-            'Approve this device from the pending pairing requests.',
+        'remediationHint': 'Approve it on the phone',
         'deviceId': device,
         'requestedRole': 'operator',
         'requestedScopes': _reader,
@@ -65,7 +66,7 @@ void main() {
     });
     expect(await wire.closed, (
       1008,
-      'pairing required: device is not approved yet '
+      'pairing required: Approve it on the phone '
           '(requestId: ${request.id})',
     ));
     expect(request.label, 'My Pixel');

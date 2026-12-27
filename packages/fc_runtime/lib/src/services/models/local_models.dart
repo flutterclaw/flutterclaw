@@ -59,7 +59,7 @@ final class LocalModels
     // must not bring the account back.
     final id = credential.providerId;
     if (!_leaving.contains(id) && _settings.addedIds.contains(id)) {
-      await _vault.save(credential);
+      await _vault.renew(credential);
     }
   }
 
@@ -83,10 +83,11 @@ final class LocalModels
     if (config == null) return null;
     final info = _settings.known(id);
     final auth = authOf(info, config);
-    final account = _vault
-        .hints(id)
-        .where((hint) => hint.host == config.host)
-        .firstOrNull;
+    final accounts = [
+      for (final hint in _vault.hints(id))
+        if (hint.host == config.host) hint,
+    ];
+    final account = accounts.firstOrNull;
     final problem = _kernel.llm.problemOf(id);
     return ProviderView(
       id: id,
@@ -117,6 +118,16 @@ final class LocalModels
           ? null
           : _nameIn(account.label),
       keyEnd: account?.keyEnd,
+      keys: [
+        for (final hint in accounts)
+          ProviderKey(
+            id: hint.id,
+            label: hint.label,
+            isSignedIn: hint.isSignIn,
+            keyEnd: hint.keyEnd,
+            hasProblem: hint.id == problem?.credentialId,
+          ),
+      ],
     );
   }
 
@@ -204,6 +215,7 @@ final class LocalModels
     String? apiKey,
     Uri? baseUrl,
     String? name,
+    KeyPlace place = KeyPlace.only,
   }) async {
     if (!validId.hasMatch(providerId)) {
       throw invalid(
@@ -247,7 +259,35 @@ final class LocalModels
         secret: key,
       ),
     );
-    return _adopt(config, address: address, name: name, credential: verified);
+    return _adopt(
+      config,
+      address: address,
+      name: name,
+      credential: verified,
+      place: place,
+    );
+  }
+
+  @override
+  Future<ProviderView> removeKey(String providerId, String keyId) async {
+    _requireAdded(providerId);
+    final config = _settings.find(providerId)!;
+    final stored = await credentialsFor(config);
+    if (stored.every((credential) => credential.id != keyId)) {
+      throw notFound('key', 'This key is not stored any more.');
+    }
+    final needsKey = !authOf(
+      _settings.known(providerId),
+      config,
+    ).contains(ProviderAuth.none);
+    if (needsKey && stored.length == 1) {
+      throw invalid('key', 'It is the only key. Disconnect the provider.');
+    }
+    final hadProblem = _kernel.llm.problemOf(providerId)?.credentialId == keyId;
+    await _vault.remove(providerId, keyId);
+    if (hadProblem) _kernel.llm.resetHealth(providerId);
+    _changed();
+    return _view(providerId)!;
   }
 
   @override
@@ -273,17 +313,10 @@ final class LocalModels
     Uri? address,
     String? name,
     Credential? credential,
+    KeyPlace place = KeyPlace.only,
   }) async {
     final id = config.id;
-    if (credential != null) {
-      final broken = _kernel.llm.problemOf(id);
-      final saved = await _vault.save(credential, first: true);
-      // The user came with a new key because the old one was rejected.
-      if (broken?.credentialId case final old?
-          when broken!.needsSignIn && old != saved.id) {
-        await _vault.remove(id, old);
-      }
-    }
+    if (credential != null) await _vault.save(credential, place: place);
     final info = _settings.known(id);
     await _kernel.config.patch({
       'providers': {

@@ -15,8 +15,13 @@ HttpReply? openClawHttp(GatewayContext context, GatewayRequest request) {
   switch (request.path) {
     case '/' || '' when isRead:
       return landingPage(
-        texts: _landingTexts(request.header('accept-language')),
+        say: context.runtime.say,
         deviceName: context.deviceName,
+        text: context.runtime.say(
+          'A FlutterClaw agent lives on this phone and speaks the OpenClaw '
+          'protocol. To use it, add this address to your OpenClaw app and '
+          'approve the device on the phone.',
+        ),
       );
     case '/health' || '/healthz':
       return isRead
@@ -57,25 +62,4 @@ HttpReply _readiness(GatewayContext context, {required bool isLocal}) {
           .inMilliseconds,
     },
   });
-}
-
-PageTexts _landingTexts(String? language) {
-  final base = PageTexts.forHeader(language);
-  return PageTexts(
-    language: base.language,
-    title: base.title,
-    instructions: base.instructions,
-    waiting: base.waiting,
-    approved: base.approved,
-    denied: base.denied,
-    expired: base.expired,
-    landingTitle: base.landingTitle,
-    landingText: base.language == 'es'
-        ? 'En este teléfono vive un agente de FlutterClaw que habla el '
-              'protocolo de OpenClaw. Para usarlo, agrega esta dirección en tu '
-              'cliente de OpenClaw y aprueba el dispositivo en el teléfono.'
-        : 'A FlutterClaw agent lives on this phone and speaks the OpenClaw '
-              'protocol. To use it, add this address to your OpenClaw client '
-              'and approve the device on the phone.',
-  );
 }

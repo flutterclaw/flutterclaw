@@ -25,8 +25,8 @@ JsonMap mcpTestResult(ClawRuntime runtime, McpServer server) {
       'error':
           server.error ??
           (server.state == McpConnectionState.needsLogin
-              ? 'The server asks to sign in.'
-              : 'The server is not connected.'),
+              ? runtime.say('The server asks to sign in.')
+              : runtime.say('The server is not connected.')),
       'tools': <Object?>[],
     };
   }

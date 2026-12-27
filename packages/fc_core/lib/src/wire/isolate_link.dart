@@ -43,12 +43,14 @@ final class IsolateLink {
   Stream<LinkedSocket> get incoming => _incoming.stream;
 
   /// Opens a socket called [name]. The name tells the other side what the
-  /// socket is for. Messages sent before the link is ready are kept.
+  /// socket is for. Messages sent before the link is ready are kept. After
+  /// [close] the socket is closed from the beginning.
   LinkedSocket open(String name) {
     // The two halves number their sockets independently: the attached half uses
     // odd ids and the listening half even ones.
     final id = (_nextId++ * 2) + (_isAttached ? 1 : 0);
     final socket = LinkedSocket._(this, id, name);
+    if (_closed) return socket.._finish(const SocketClose(1001, 'link closed'));
     _sockets[id] = socket;
     _whenReady(() => _send(_Open(id, name)));
     return socket;

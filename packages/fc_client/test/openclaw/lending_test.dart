@@ -1,0 +1,140 @@
+import 'dart:async';
+
+import 'package:fc_client/src/api/trouble.dart';
+import 'package:fc_client/src/ports/loans.dart';
+import 'package:fc_openclaw/fc_openclaw.dart';
+import 'package:test/test.dart';
+
+import 'support/fake_time.dart';
+import 'support/rig.dart';
+
+final class _Loan implements OpenClawLoan {
+  @override
+  final NodeHandlers handlers = NodeHandlers()
+    ..on(
+      NodeOperations.cameraSnap,
+      (_, _) async => const CameraPhoto(base64: 'QUJD', width: 4, height: 3),
+    );
+
+  @override
+  Map<String, bool> permissions = {'camera': true};
+}
+
+final class _Loans implements Loans {
+  final StreamController<String> _changes = StreamController.broadcast(
+    sync: true,
+  );
+  OpenClawLoan? loan;
+
+  void lend(OpenClawLoan? value) {
+    loan = value;
+    _changes.add('m1');
+  }
+
+  @override
+  HermesLoan? toHermes(String machineId) => null;
+
+  @override
+  OpenClawLoan? toOpenClaw(String machineId) => loan;
+
+  @override
+  Stream<String> get changes => _changes.stream;
+}
+
+void main() {
+  late _Loans loans;
+  late Rig rig;
+  var approval = 'approved';
+
+  setUp(() async {
+    approval = 'approved';
+    loans = _Loans();
+    rig = Rig(loans: loans);
+    rig.gateway.methods.addAll({
+      'node.describe': (p, _) => {
+        'nodeId': p['nodeId'],
+        'approvalState': approval,
+        if (approval != 'approved') 'pendingRequestId': 'node-req-1',
+      },
+      'node.invoke.result': (_, _) => {'ok': true},
+    });
+    await rig.signIn();
+  });
+
+  List<String> roles() => [
+    for (final peer in rig.gateway.peers)
+      if (peer.isOpen) '${peer.connectParams?['role']}',
+  ]..sort();
+
+  test('nothing lent, one connection', () async {
+    expect(roles(), ['operator']);
+  });
+
+  test('lending adds a node with the same identity and ends it', () async {
+    loans.lend(_Loan());
+    await rig.until(() => roles().length == 2, 'node');
+    await settle();
+    final node = rig.gateway.peers.last.connectParams!;
+    expect(node['commands'], ['camera.snap']);
+    expect(node['permissions'], {'camera': true});
+    expect(
+      (node['device']! as Map)['id'],
+      (rig.operator.connectParams!['device']! as Map)['id'],
+    );
+    loans.lend(null);
+    await rig.until(() => roles().length == 1, 'gone');
+  });
+
+  test('waiting for the approval of the node is shown', () async {
+    approval = 'pending-approval';
+    loans.lend(_Loan());
+    await rig.until(() => rig.machine.info.value.warning != null, 'warning');
+    final warning = rig.machine.info.value.warning!;
+    expect(warning.kind, TroubleKind.waitingForApproval);
+    expect(warning.suggestion, 'openclaw nodes approve node-req-1');
+    approval = 'approved';
+    await rig.event('node.pair.resolved', {'requestId': 'node-req-1'});
+    await rig.until(() => rig.machine.info.value.warning == null, 'cleared');
+  });
+
+  test('a command counts as busy', () async {
+    loans.lend(_Loan());
+    await rig.until(() => roles().length == 2, 'node');
+    await settle();
+    expect(rig.machine.isBusy, isFalse);
+    rig.gateway.peers.last.event('node.invoke.request', {
+      'id': 'i1',
+      'nodeId': 'n',
+      'command': 'camera.snap',
+      'timeoutMs': 5000,
+      'idempotencyKey': 'k1',
+    });
+    await rig.until(() => rig.machine.isBusy, 'busy');
+    final before = rig.busyChanges;
+    await rig.time.advance(const Duration(seconds: 6));
+    expect(rig.machine.isBusy, isFalse);
+    expect(rig.busyChanges, greaterThan(before));
+    expect(rig.requests('node.invoke.result'), hasLength(1));
+  });
+
+  test('rest closes both connections', () async {
+    loans.lend(_Loan());
+    await rig.until(() => roles().length == 2, 'node');
+    await settle();
+    await rig.machine.rest();
+    await settle(20);
+    expect(roles(), isEmpty);
+    expect(rig.time.armed, 0);
+    rig.machine.wake();
+    await rig.until(() => roles().length == 2, 'both back');
+  });
+
+  test('closing the machine leaves nothing', () async {
+    loans.lend(_Loan());
+    await rig.until(() => roles().length == 2, 'node');
+    await rig.machine.close();
+    await settle(20);
+    expect(roles(), isEmpty);
+    expect(rig.time.armed, 0);
+  });
+}

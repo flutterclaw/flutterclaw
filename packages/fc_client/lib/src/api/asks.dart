@@ -54,11 +54,14 @@ final class ApprovalAsk extends Ask {
     super.expiresAt,
     this.subject = ApprovalSubject.other,
     this.toolName,
+    this.toolAction,
     this.action = '',
+    this.content,
     this.explanation,
     this.recipients = const [],
     this.path,
     this.diff,
+    this.site,
     this.runsOn,
     this.reason,
     this.canBeUndone,
@@ -70,9 +73,19 @@ final class ApprovalAsk extends Ask {
   final ApprovalSubject subject;
   final String? toolName;
 
+  /// Which of the things a tool can do, such as `create` of `calendar`. Null for
+  /// tools that do one thing, and for machines that do not say.
+  final String? toolAction;
+
   /// Exactly what will happen: the command, the text of the message, the
   /// address. Shown as it is and never shortened without saying so.
   final String action;
+
+  /// What [action] says beyond [toolAction] and the fields here, such as only
+  /// the text of the message. For a card that has words of its own for
+  /// [toolAction] and shows the other fields. Null when the machine does not
+  /// say, and then only [action] is complete.
+  final String? content;
 
   /// The same in a sentence, as written by the machine.
   final String? explanation;
@@ -85,6 +98,9 @@ final class ApprovalAsk extends Ask {
 
   /// The change, as a unified diff.
   final String? diff;
+
+  /// The web site or server it is about.
+  final String? site;
 
   /// Where it happens, if that is not the machine itself: a server or a
   /// sandbox.

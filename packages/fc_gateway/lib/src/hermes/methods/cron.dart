@@ -67,7 +67,8 @@ JsonMap _list(HermesCall call) {
   final withPaused = wordFlag(call.params['include_disabled']) ?? false;
   final jobs = [
     for (final job in call.runtime.cron.jobs(agentId: call.agent.id))
-      if (withPaused || job.state == CronJobState.active) _row(job),
+      if (withPaused || job.state == CronJobState.active)
+        _row(call.runtime, job),
   ];
   return {
     'success': true,
@@ -80,7 +81,9 @@ JsonMap _list(HermesCall call) {
 
 Future<JsonMap> _add(HermesCall call) async {
   if (wordFlag(call.params['continuity']) ?? false) {
-    return _failed('The phone cannot run jobs with "continuity".');
+    return _failed(
+      call.runtime.say('The phone cannot run routines with “continuity”.'),
+    );
   }
   final times = call.params['repeat'];
   final input = CronInput(call.runtime, {
@@ -92,7 +95,7 @@ Future<JsonMap> _add(HermesCall call) async {
     input.draft(call.agent.id),
     by: call.principal,
   );
-  final row = _row(job);
+  final row = _row(call.runtime, job);
   return {
     'success': true,
     for (final key in const [
@@ -131,7 +134,9 @@ Future<JsonMap> _setState(HermesCall call, CronJobState state) async {
   final job = _find(call);
   if (job == null) return _missing(call);
   if (job.state == CronJobState.completed && state == CronJobState.paused) {
-    return _failed('The job has finished; nothing to pause.');
+    return _failed(
+      call.runtime.say('This routine has finished, so it cannot be paused.'),
+    );
   }
   final saved = job.state == state
       ? job
@@ -139,7 +144,7 @@ Future<JsonMap> _setState(HermesCall call, CronJobState state) async {
           job.copyWith(state: state),
           by: call.principal,
         );
-  return {'success': true, 'job': _row(saved)};
+  return {'success': true, 'job': _row(call.runtime, saved)};
 }
 
 String _times(CronJob job) => switch (job.repeatLimit) {
@@ -148,7 +153,7 @@ String _times(CronJob job) => switch (job.repeatLimit) {
   final times => job.runCount == 0 ? '$times times' : '${job.runCount}/$times',
 };
 
-JsonMap _row(CronJob job) {
+JsonMap _row(ClawRuntime runtime, CronJob job) {
   final prompt = job.prompt;
   return {
     'job_id': job.id,
@@ -164,7 +169,7 @@ JsonMap _row(CronJob job) {
     'base_url': null,
     'schedule': scheduleDisplay(job.schedule),
     'repeat': _times(job),
-    'deliver': deliveryName(job.deliver),
+    'deliver': deliveryName(runtime, job.deliver),
     'next_run_at': isoTime(job.nextRunAt),
     'last_run_at': isoTime(job.lastRunAt),
     'last_status': cronStatus(job.lastStatus),

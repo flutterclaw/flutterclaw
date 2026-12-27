@@ -1,0 +1,497 @@
+{
+"sessions": [
+{
+"session": "11-clarify-batch-0",
+"rows": [
+{
+"id": 634,
+"session_id": "local-1751d3fe1cee48dd5c94a3b4e3b2e070a41bd8088f6206d5a4815d06044c2d5f",
+"role": "user",
+"content": "[[clarify2]]",
+"timestamp": 1798328521.491288,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "34c8b546-398c-4f3f-951b-1fab01a525af",
+"presentation": "user"
+},
+"message_uid": "b3afe7c68fd640fdb8a8d0d16fe6410f"
+},
+{
+"id": 635,
+"session_id": "local-1751d3fe1cee48dd5c94a3b4e3b2e070a41bd8088f6206d5a4815d06044c2d5f",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_58245acaab0b4c41a893",
+"call_id": "call_58245acaab0b4c41a893",
+"response_item_id": "fc_58245acaab0b4c41a893",
+"type": "function",
+"function": {
+"name": "clarify",
+"arguments": "{\"questions\": [{\"question\": \"Which colour?\", \"choices\": [\"red\", \"green\", \"blue\"]}, {\"question\": \"Which sizes?\", \"choices\": [\"S\", \"M\", \"L\"], \"multi_select\": true}]}"
+}
+}
+],
+"timestamp": 1798328521.6772926,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "b700a296cc1146a88caae85f356246d0",
+"tool_call_uids": "{\"call_58245acaab0b4c41a893\": \"83a687c67ac6485d8991171c742fc0f7\"}"
+},
+{
+"id": 636,
+"session_id": "local-1751d3fe1cee48dd5c94a3b4e3b2e070a41bd8088f6206d5a4815d06044c2d5f",
+"role": "tool",
+"content": "{\"responses\": [{\"question\": \"Which colour?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"red\"}, {\"question\": \"Which sizes?\", \"choices_offered\": [\"S\", \"M\", \"L\"], \"status\": \"answered\", \"user_response\": [\"S, L\"]}], \"outcome\": \"submitted\"}",
+"tool_call_id": "call_58245acaab0b4c41a893",
+"tool_name": "clarify",
+"timestamp": 1798328522.1120696,
+"observed": 0,
+"active": 1,
+"message_uid": "69b4f107991f4440b97f9913819c7445",
+"tool_call_uid": "83a687c67ac6485d8991171c742fc0f7"
+},
+{
+"id": 637,
+"session_id": "local-1751d3fe1cee48dd5c94a3b4e3b2e070a41bd8088f6206d5a4815d06044c2d5f",
+"role": "assistant",
+"content": "Done. Last tool result: {\"responses\": [{\"question\": \"Which colour?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"red\"}, {\"question\": \"Which sizes?\", \"choices_offered\": [\"S\", \"M\", \"L\"], \"status\": \"answered\", \"user_response\": [\"S, L\"]}], \"outcome\": \"submitted\"}",
+"timestamp": 1798328522.6080728,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "9fac32ba66594ae9a325a19d864cb26f"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "34c8b546-398c-4f3f-951b-1fab01a525af",
+"user_text": "[[clarify2]]",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 1,
+"payload": {
+"name": "clarify"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_58245acaab0b4c41a893",
+"name": "clarify",
+"context": "Which colour?",
+"tool_call_id": "call_58245acaab0b4c41a893",
+"tool_name": "clarify",
+"args": {
+"questions": [
+{
+"question": "Which colour?",
+"choices": [
+"red",
+"green",
+"blue"
+]
+},
+{
+"question": "Which sizes?",
+"choices": [
+"S",
+"M",
+"L"
+],
+"multi_select": true
+}
+]
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_58245acaab0b4c41a893",
+"name": "clarify",
+"context": "Which colour?",
+"tool_call_id": "call_58245acaab0b4c41a893",
+"tool_name": "clarify",
+"args": {
+"questions": [
+{
+"question": "Which colour?",
+"choices": [
+"red",
+"green",
+"blue"
+]
+},
+{
+"question": "Which sizes?",
+"choices": [
+"S",
+"M",
+"L"
+],
+"multi_select": true
+}
+]
+},
+"is_error": false,
+"result": "{\"responses\": [{\"question\": \"Which colour?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"red\"}, {\"question\": \"Which sizes?\", \"choices_offered\": [\"S\", \"M\", \"L\"], \"status\": \"answered\", \"user_response\": [\"S, L\"]}], \"outcome\": \"submitted\"}",
+"duration_s": 0.43085123700029726,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\n\nDone. ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Last ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 8
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "tool ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "result: ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "{\"responses\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 26
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "[{\"question\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 40
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"Which ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 54
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "colour?\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 61
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"choices_offered\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 71
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "[\"red\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 90
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"green\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 98
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"blue\"], ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 107
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"status\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 116
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"answered\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 126
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"user_response\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 138
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"red\"}, ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 155
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "{\"question\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 163
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"Which ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 176
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "sizes?\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 183
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"choices_offered\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 192
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "[\"S\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 211
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"M\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 217
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"L\"], ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 222
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"status\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 228
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"answered\", ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 238
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"user_response\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 250
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "[\"S, ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 267
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "L\"]}], ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 272
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"outcome\": ",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 279
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"submitted\"}",
+"turn_id": "f90eafd9924f462f8c3926d1c200ec40",
+"segment": 0,
+"offset": 290
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "Done. Last tool result: {\"responses\": [{\"question\": \"Which colour?\", \"choices_offered\": [\"red\", \"green\", \"blue\"], \"status\": \"answered\", \"user_response\": \"red\"}, {\"question\": \"Which sizes?\", \"choices_offered\": [\"S\", \"M\", \"L\"], \"status\": \"answered\", \"user_response\": [\"S, L\"]}], \"outcome\": \"submitted\"}",
+"admission_id": "f6d9022e567a429b81031024a5ff5bff",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+634,
+635,
+636,
+637
+],
+"complete": true,
+"user_row_id": 634,
+"user_row_ids": [
+634
+],
+"final_assistant_row_id": 637,
+"submission_id": "34c8b546-398c-4f3f-951b-1fab01a525af"
+}
+}
+}
+]
+}
+]
+}

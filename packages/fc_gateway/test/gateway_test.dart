@@ -131,7 +131,7 @@ void main() {
       expect(port(GatewayPort.hermes).isListening, isFalse);
       expect(
         port(GatewayPort.hermes).problem,
-        'Port ${taken.port} is already in use',
+        'Another app already uses this port',
       );
       expect(port(GatewayPort.openClaw).isListening, isTrue);
       await taken.close();
@@ -332,19 +332,24 @@ void main() {
       expect(html.headers['referrer-policy'], 'no-referrer');
     });
 
-    test('speaks the language of the browser', () async {
+    test('speaks the language of the phone', () async {
       await start();
-      final reply = await rawHttp(
+      Future<String> page() async => (await rawHttp(
         hermes(),
         path: '/',
         headers: {'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8'},
+      )).body;
+      final english = await page();
+      expect(english, contains('<html lang="en">'));
+      expect(english, contains('Test phone'));
+
+      runtime.host.phrases = const Phrases(
+        language: 'ar',
+        translations: {'This is {device}': '<b> {device}'},
       );
-      expect(reply.body, contains('<html lang="es">'));
-      expect(reply.body, contains('Test phone'));
-      expect(
-        (await rawHttp(hermes(), path: '/')).body,
-        contains('<html lang="en">'),
-      );
+      final arabic = await page();
+      expect(arabic, contains('<html lang="ar" dir="rtl">'));
+      expect(arabic, contains('&lt;b&gt; \u2068Test phone\u2069'));
     });
   });
 

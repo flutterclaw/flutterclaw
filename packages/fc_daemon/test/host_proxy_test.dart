@@ -63,6 +63,21 @@ void main() {
     expect(changes, [12]);
   });
 
+  test('follows the language of the phone', () async {
+    expect(proxy.phrases('Allow once'), 'Allow once');
+    final said = <String>[];
+    proxy.statusChanges.listen((_) => said.add(proxy.phrases('Allow once')));
+    phone
+      ..phrases = const Phrases(
+        language: 'de',
+        translations: {'Allow once': 'Einmal erlauben'},
+      )
+      ..status = phone.status;
+    await settle();
+    expect(said, ['Einmal erlauben']);
+    expect(proxy.phrases.language, 'de');
+  });
+
   test('secrets go to the keychain of the phone', () async {
     await proxy.secrets.write('key', 'value');
     expect(await proxy.secrets.read('key'), 'value');

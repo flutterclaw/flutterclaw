@@ -239,6 +239,45 @@ final class McpServer {
 /// How an account at a model provider can be connected.
 enum ProviderAuth { none, apiKey, browser, deviceCode }
 
+/// What happens to the keys of a provider when another one arrives.
+enum KeyPlace {
+  /// It is the only one from now on. Every other key and sign-in of the provider
+  /// is deleted, so that one that leaked is out of use.
+  only,
+
+  /// It is used first; the others stay.
+  first,
+
+  /// It takes over while the others are refused, at their limit or out of
+  /// credit.
+  reserve,
+}
+
+/// A key or sign-in that is stored for a provider.
+@immutable
+final class ProviderKey {
+  const ProviderKey({
+    required this.id,
+    required this.label,
+    this.isSignedIn = false,
+    this.keyEnd,
+    this.hasProblem = false,
+  });
+
+  /// For `ModelService.removeKey`.
+  final String id;
+
+  /// The account, a name somebody gave it, or the key with its middle hidden.
+  final String label;
+  final bool isSignedIn;
+
+  /// As in [ProviderView.keyEnd].
+  final String? keyEnd;
+
+  /// It is the one that [ProviderView.problem] is about.
+  final bool hasProblem;
+}
+
 /// A model provider and whether it works.
 @immutable
 final class ProviderView {
@@ -261,6 +300,7 @@ final class ProviderView {
     this.isSignedIn = false,
     this.signedInAs,
     this.keyEnd,
+    this.keys = const [],
   });
 
   final String id;
@@ -310,6 +350,10 @@ final class ProviderView {
   /// The last characters of the key in use. Null without a key, and for one so
   /// short that they would give it away.
   final String? keyEnd;
+
+  /// All that is stored for its server, in the order they are used. What is said
+  /// above about a key or a sign-in is about the first.
+  final List<ProviderKey> keys;
 
   /// Whether the server runs on this phone itself.
   bool get isOnThisPhone => const {

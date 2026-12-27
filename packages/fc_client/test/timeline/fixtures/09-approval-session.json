@@ -1,0 +1,547 @@
+{
+"sessions": [
+{
+"session": "09-approval-session-0",
+"rows": [
+{
+"id": 624,
+"session_id": "local-97362ebe0dcd9a5030284dc8b1602cdcb371919cfd84afa0537df487e50f0259",
+"role": "user",
+"content": "[[danger2]] clean up",
+"timestamp": 1798328516.933018,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "182e8573-dca1-45f4-9211-f401e595c235",
+"presentation": "user"
+},
+"message_uid": "922c36561a384db69ea884ccb0c87688"
+},
+{
+"id": 625,
+"session_id": "local-97362ebe0dcd9a5030284dc8b1602cdcb371919cfd84afa0537df487e50f0259",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_f00e8fa72df24629b2b0",
+"call_id": "call_f00e8fa72df24629b2b0",
+"response_item_id": "fc_f00e8fa72df24629b2b0",
+"type": "function",
+"function": {
+"name": "terminal",
+"arguments": "{\"command\": \"rm -rf /srv/hermes/work/victim\"}"
+}
+}
+],
+"timestamp": 1798328517.0652022,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "53c349cd23744addb4e752b5fe9d44dd",
+"tool_call_uids": "{\"call_f00e8fa72df24629b2b0\": \"67d7d6756d9244028a9d448f42204d0d\"}"
+},
+{
+"id": 626,
+"session_id": "local-97362ebe0dcd9a5030284dc8b1602cdcb371919cfd84afa0537df487e50f0259",
+"role": "tool",
+"content": "{\"output\": \"\", \"exit_code\": 0, \"error\": null, \"approval\": \"Command required approval (delete in root path) and was approved by the user.\"}",
+"tool_call_id": "call_f00e8fa72df24629b2b0",
+"tool_name": "terminal",
+"timestamp": 1798328517.5071864,
+"observed": 0,
+"active": 1,
+"message_uid": "2caa7c6643384466a9ef8fa75a556c34",
+"tool_call_uid": "67d7d6756d9244028a9d448f42204d0d"
+},
+{
+"id": 627,
+"session_id": "local-97362ebe0dcd9a5030284dc8b1602cdcb371919cfd84afa0537df487e50f0259",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_00a24bd128054e6b83ca",
+"call_id": "call_00a24bd128054e6b83ca",
+"response_item_id": "fc_00a24bd128054e6b83ca",
+"type": "function",
+"function": {
+"name": "terminal",
+"arguments": "{\"command\": \"rm -rf /srv/hermes/work/victim2\"}"
+}
+}
+],
+"timestamp": 1798328517.5667343,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "14843de760d841199bb962024d8c9e68",
+"tool_call_uids": "{\"call_00a24bd128054e6b83ca\": \"5c8b846ed61e4010966f50430204270d\"}"
+},
+{
+"id": 628,
+"session_id": "local-97362ebe0dcd9a5030284dc8b1602cdcb371919cfd84afa0537df487e50f0259",
+"role": "tool",
+"content": "{\"output\": \"\", \"exit_code\": 0, \"error\": null, \"approval\": \"Command was flagged (delete in root path) and auto-approved by an approval the user gave earlier in this session.\"}",
+"tool_call_id": "call_00a24bd128054e6b83ca",
+"tool_name": "terminal",
+"timestamp": 1798328517.6353781,
+"observed": 0,
+"active": 1,
+"message_uid": "5530cf45014643e7a53ab830f15017f3",
+"tool_call_uid": "5c8b846ed61e4010966f50430204270d"
+},
+{
+"id": 629,
+"session_id": "local-97362ebe0dcd9a5030284dc8b1602cdcb371919cfd84afa0537df487e50f0259",
+"role": "assistant",
+"content": "Done. Last tool result: {\"output\": \"\", \"exit_code\": 0, \"error\": null, \"approval\": \"Command was flagged (delete in root path) and auto-approved by an approval the user gave earlier in this session.\"}",
+"timestamp": 1798328518.1285021,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "b83aeb8f54724c17a8b2c7eba2c9310d"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "182e8573-dca1-45f4-9211-f401e595c235",
+"user_text": "[[danger2]] clean up",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 1,
+"payload": {
+"name": "terminal"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_f00e8fa72df24629b2b0",
+"name": "terminal",
+"context": "rm -rf /srv/hermes/work/victim",
+"tool_call_id": "call_f00e8fa72df24629b2b0",
+"tool_name": "terminal",
+"args": {
+"command": "rm -rf /srv/hermes/work/victim"
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_f00e8fa72df24629b2b0",
+"name": "terminal",
+"context": "rm -rf /srv/hermes/work/victim",
+"tool_call_id": "call_f00e8fa72df24629b2b0",
+"tool_name": "terminal",
+"args": {
+"command": "rm -rf /srv/hermes/work/victim"
+},
+"is_error": false,
+"result": "{\"output\": \"\", \"exit_code\": 0, \"error\": null, \"approval\": \"Command required approval (delete in root path) and was approved by the user.\"}",
+"duration_s": 0.4351609539999117,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 1,
+"payload": {
+"name": "terminal"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_00a24bd128054e6b83ca",
+"name": "terminal",
+"context": "rm -rf /srv/hermes/work/victim2",
+"tool_call_id": "call_00a24bd128054e6b83ca",
+"tool_name": "terminal",
+"args": {
+"command": "rm -rf /srv/hermes/work/victim2"
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_00a24bd128054e6b83ca",
+"name": "terminal",
+"context": "rm -rf /srv/hermes/work/victim2",
+"tool_call_id": "call_00a24bd128054e6b83ca",
+"tool_name": "terminal",
+"args": {
+"command": "rm -rf /srv/hermes/work/victim2"
+},
+"is_error": false,
+"result": "{\"output\": \"\", \"exit_code\": 0, \"error\": null, \"approval\": \"Command was flagged (delete in root path) and auto-approved by an approval the user gave earlier in this session.\"}",
+"duration_s": 0.064666533000036,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 3
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\n\nDone. ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Last ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 8
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "tool ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "result: ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "{\"output\": ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 26
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"\", ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 37
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"exit_code\": ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 41
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "0, ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 54
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"error\": ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 57
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "null, ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 66
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"approval\": ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 72
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"Command ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 84
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "was ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 93
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "flagged ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 97
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "(delete ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 105
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "in ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 113
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "root ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 116
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "path) ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 121
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "and ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 127
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "auto-approved ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 131
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "by ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 145
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "an ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 148
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "approval ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 151
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "the ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 160
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "user ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 164
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "gave ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 169
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "earlier ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 174
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "in ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 182
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "this ",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 185
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "session.\"}",
+"turn_id": "b2f1264040984cf2b21c6e7ef5ad7584",
+"segment": 0,
+"offset": 190
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "Done. Last tool result: {\"output\": \"\", \"exit_code\": 0, \"error\": null, \"approval\": \"Command was flagged (delete in root path) and auto-approved by an approval the user gave earlier in this session.\"}",
+"admission_id": "8791ef3412c24d07bec26b1be65ff998",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+624,
+625,
+626,
+627,
+628,
+629
+],
+"complete": true,
+"user_row_id": 624,
+"user_row_ids": [
+624
+],
+"final_assistant_row_id": 629,
+"submission_id": "182e8573-dca1-45f4-9211-f401e595c235"
+}
+}
+}
+]
+}
+]
+}

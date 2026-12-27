@@ -20,6 +20,7 @@ void main() {
           canBeUndone: true,
         ),
       ),
+      const Phrases(),
       now: DateTime.utc(2027),
     );
     // Everything, for a client that knows none of the other fields.
@@ -53,6 +54,7 @@ void main() {
         'patch',
         facts: ActionFacts(path: 'notes.md', diff: diff),
       ),
+      const Phrases(),
     ).object('file_diff')!;
     final whole = changeOf('@@ -1 +1 @@\n-a\n+… b');
     expect(whole, containsPair('path', 'notes.md'));
@@ -67,7 +69,7 @@ void main() {
   });
 
   test('nothing is claimed that is not known', () {
-    final row = approvalRow(cardOf('calendar'));
+    final row = approvalRow(cardOf('calendar'), const Phrases());
     for (final field in const [
       'tool_action',
       'tool_content',
@@ -90,6 +92,7 @@ void main() {
         'calendar',
         facts: const ActionFacts(operation: 'delete', canBeUndone: false),
       ),
+      const Phrases(),
     );
     expect(row, isNot(contains('effect')));
     expect(row, containsPair('can_be_undone', false));
@@ -98,6 +101,7 @@ void main() {
   test('an empty content is not the same as none', () {
     final row = approvalRow(
       cardOf('http_request', facts: const ActionFacts(content: '')),
+      const Phrases(),
     );
     expect(row, containsPair('tool_content', ''));
   });

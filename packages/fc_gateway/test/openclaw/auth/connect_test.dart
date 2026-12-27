@@ -50,6 +50,33 @@ void main() {
       expect(jsonEncode(hello), isNot(contains(lab.phone.home)));
     });
 
+    test('promises what the command line insists on', () async {
+      Future<List<Object?>> promised(List<String> caps) async {
+        final wire = await lab.wire();
+        final reply = await wire.connect(
+          identity: await identityOf(1),
+          auth: {'token': lab.key},
+          caps: caps,
+        );
+        final hello = reply['payload']! as JsonMap;
+        return (hello['features']! as JsonMap)['capabilities']! as List;
+      }
+
+      const scoped = 'session-scoped-stream-deltas';
+      expect(
+        await promised(const []),
+        allOf(
+          // `openclaw models list` and `openclaw agent --session-id`.
+          contains('published-model-catalog'),
+          contains('agent-session-id-create-v1'),
+          // Messages the phone apps keep for later.
+          contains('chat-send-routing-contract'),
+          isNot(contains(scoped)),
+        ),
+      );
+      expect(await promised(const [scoped]), contains(scoped));
+    });
+
     test('every accepted way to sign in', () async {
       final device = await identityOf(1);
       Future<JsonMap> auth(Map<String, Object?> auth, {int version = 3}) async {

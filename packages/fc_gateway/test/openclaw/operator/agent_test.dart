@@ -78,6 +78,30 @@ void main() {
       expect(error['message'], 'cwd is not supported');
     });
 
+    test('goes on in a chat named by a program', () async {
+      model
+        ..says('One.')
+        ..says('Two.');
+      final named = {'sessionId': 'build-7', 'createSessionIfMissing': true};
+      final one = await wire.ask('agent', run('a1', named));
+      expect(
+        one['payload'],
+        containsPair('sessionKey', 'agent:default:explicit:build-7'),
+      );
+      final end = (await outcome(one))['payload']! as JsonMap;
+      await outcome(await wire.ask('agent', run('a2', named)));
+      expect(model.requests.last.messages.map((m) => m.text), contains('One.'));
+      final meta = (end['result']! as JsonMap)['meta']! as JsonMap;
+      final id = (meta['agentMeta']! as JsonMap)['sessionId'];
+      final three = await wire.ask('agent', run('a3', {'sessionId': id}));
+      expect(
+        three['payload'],
+        containsPair('sessionKey', 'agent:default:explicit:build-7'),
+      );
+      final error = await wire.refusal('agent', run('a4', {'sessionId': 'no'}));
+      expect(error['message'], 'No session found: no');
+    });
+
     test('says when it failed or was stopped', () async {
       model.fails(LlmFailure.contextOverflow);
       final failed = await wire.ask('agent', run('a1'));

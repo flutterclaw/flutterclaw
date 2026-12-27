@@ -35,6 +35,9 @@ abstract interface class ModelService {
   /// `LlmException` when the provider rejects it. Without [apiKey], what is
   /// stored for the same server is checked and stays.
   ///
+  /// The key takes the place of what was stored before, unless [place] says
+  /// otherwise.
+  ///
   /// With another [baseUrl], a server the user added keeps its id, and with it
   /// its settings and the agents that use it. Its key does not follow: a key
   /// belongs to the host and port it was given for. What else a provider needs,
@@ -45,7 +48,12 @@ abstract interface class ModelService {
     String? apiKey,
     Uri? baseUrl,
     String? name,
+    KeyPlace place = KeyPlace.only,
   });
+
+  /// Deletes one of `ProviderView.keys`. The last one of a provider that needs
+  /// one is refused: that is what [disconnect] is for.
+  Future<ProviderView> removeKey(String providerId, String keyId);
 
   /// Asks the provider whether the stored key or sign-in works now. Throws the
   /// `LlmException` when it does not; [providers] shows it as `problem` then.
@@ -58,7 +66,8 @@ abstract interface class ModelService {
 
   Future<ProviderLogin> startLogin(String providerId);
 
-  /// Completes when the user finished in the browser. For logins without a
+  /// Completes when the user finished in the browser. The account takes the place
+  /// of what was stored before. For logins without a
   /// `redirectScheme`, call it as soon as the browser is open and keep the app
   /// alive meanwhile: the browser returns to an address on this phone that is
   /// served only then.
@@ -270,6 +279,10 @@ abstract interface class DeliveryService {
     String? sessionId,
     String? admissionId,
   });
+
+  /// The private chat of the owner on [channel]: where a message goes when only
+  /// the messenger is named. Null until the owner has written there.
+  DeliveryTarget? ownersChat(String channel);
 
   /// Messages that were not sent yet or need a decision, oldest first.
   List<Delivery> get open;

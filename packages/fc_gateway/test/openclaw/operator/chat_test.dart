@@ -108,6 +108,9 @@ void main() {
       expect(await why({'expectedSessionId': 'gone'}), {
         'reason': 'session-incarnation-changed',
       });
+      expect(await why({'expectedSessionRoutingContract': 'global|main|x'}), {
+        'reason': 'session-routing-changed',
+      });
       expect(await why({'expectedLeafEntryId': '999'}), {
         'reason': 'active-leaf-changed',
       });
@@ -127,6 +130,7 @@ void main() {
           id: 'r4',
           extra: {
             'requireIdle': true,
+            'expectedSessionRoutingContract': 'per-sender|main|default',
             'expectedSessionId': history['sessionId'],
             'expectedLeafEntryId': info['activeLeafEntryId'],
           },

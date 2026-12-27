@@ -8,7 +8,7 @@ final class McpInput {
 
   /// Throws `invalid_params` for anything the phone cannot do, such as a server
   /// that is started with a command.
-  factory McpInput.read(String name, JsonMap values) {
+  factory McpInput.read(String name, JsonMap values, Phrases say) {
     for (final MapEntry(:key, :value) in values.entries) {
       final isEmpty =
           value == null ||
@@ -19,8 +19,10 @@ final class McpInput {
       throw _refused(
         key,
         key == 'command' || key == 'args' || key == 'env'
-            ? 'This phone can only reach MCP servers over HTTP.'
-            : 'The phone has no setting "$key" for a server.',
+            ? say('This phone can only reach MCP servers over HTTP.')
+            : say('The phone has no setting “{name}” for a server.', {
+                'name': key,
+              }),
       );
     }
     final url = Uri.tryParse(switch (values['url']) {
@@ -28,7 +30,7 @@ final class McpInput {
       _ => '',
     });
     if (url == null || !url.hasScheme || url.host.isEmpty) {
-      throw _refused('url', 'A server needs the address it listens on.');
+      throw _refused('url', say('A server needs the address it listens on.'));
     }
     final enabled = values['enabled'];
     if (enabled != null && enabled is! bool) {
@@ -37,7 +39,7 @@ final class McpInput {
     return McpInput._(
       name,
       url,
-      token: _token(values),
+      token: _token(values, say),
       enabled: enabled as bool?,
     );
   }
@@ -60,10 +62,10 @@ final class McpInput {
   final String? token;
   final bool? enabled;
 
-  static String? _token(JsonMap values) {
+  static String? _token(JsonMap values, Phrases say) {
     final auth = values['auth'];
     if (auth != null && auth != '' && auth != 'header' && auth != 'none') {
-      throw _refused('auth', 'Sign in to this server on the phone.');
+      throw _refused('auth', say('Sign in to this server on the phone.'));
     }
     if (values['bearer_token'] case final String token when token.isNotEmpty) {
       return token;
@@ -80,7 +82,7 @@ final class McpInput {
     return bearer ??
         (throw _refused(
           'headers',
-          'Only a bearer token can be sent to a server.',
+          say('Only a bearer token can be sent to a server.'),
         ));
   }
 }

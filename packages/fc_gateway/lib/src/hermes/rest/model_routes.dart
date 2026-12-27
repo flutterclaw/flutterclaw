@@ -48,8 +48,8 @@ Future<HttpReply> _set(RestContext rest, GatewayRequest request) async {
   final model = body.string('model')?.trim() ?? '';
   if ((body.string('api_key') ?? '').isNotEmpty ||
       (body.string('base_url') ?? '').isNotEmpty) {
-    throw const RestError.badRequest(
-      'Add providers and keys in FlutterClaw on the phone.',
+    throw RestError.badRequest(
+      rest.runtime.say('Add providers and keys in FlutterClaw on the phone.'),
     );
   }
   final runtime = rest.runtime;
@@ -95,8 +95,8 @@ Future<void> _setHelper(
   String task,
 ) async {
   if (task.isNotEmpty && task != '__reset__') {
-    throw const RestError.badRequest(
-      'The phone has one helper model for all these tasks.',
+    throw RestError.badRequest(
+      runtime.say('The phone has one helper model for all these tasks.'),
     );
   }
   final isReset = task == '__reset__' || provider == 'auto' || model.isEmpty;
@@ -111,8 +111,8 @@ ModelRef _configured(ClawRuntime runtime, String provider, String model) {
     (view) => view.id == provider && view.isConfigured,
   );
   if (!isReady) {
-    throw const RestError.badRequest(
-      'This provider is not set up on the phone.',
+    throw RestError.badRequest(
+      runtime.say('This provider is not set up on the phone.'),
     );
   }
   return modelNamed(runtime, model, provider: provider) ??

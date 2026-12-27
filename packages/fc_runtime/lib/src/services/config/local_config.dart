@@ -42,7 +42,7 @@ final class LocalConfig implements ConfigService {
   ConfigSnapshot get snapshot => _snapshot;
 
   @override
-  JsonMap get schema => configSchema;
+  JsonMap get schema => configSchemaIn(_kernel.say);
 
   @override
   JsonMap get defaults => _defaults;

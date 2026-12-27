@@ -1,0 +1,721 @@
+{
+"sessions": [
+{
+"session": "08-approval-deny-0",
+"rows": [
+{
+"id": 620,
+"session_id": "local-4b5c3c6a5150875ef5a564e40cd1e50237526c44777dbfd00a5a54ba548545d6",
+"role": "user",
+"content": "[[danger]] clean up",
+"timestamp": 1798328514.493881,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "41095b07-f0fc-45db-8831-ffb0e9b231d3",
+"presentation": "user"
+},
+"message_uid": "fb94a647bb2946068bbfcb87b2e79b72"
+},
+{
+"id": 621,
+"session_id": "local-4b5c3c6a5150875ef5a564e40cd1e50237526c44777dbfd00a5a54ba548545d6",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_139a6ba4848c435bb326",
+"call_id": "call_139a6ba4848c435bb326",
+"response_item_id": "fc_139a6ba4848c435bb326",
+"type": "function",
+"function": {
+"name": "terminal",
+"arguments": "{\"command\": \"rm -rf /srv/hermes/work/victim\"}"
+}
+}
+],
+"timestamp": 1798328514.620395,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "6e0a9b4a74c5417a9b51b658c168f637",
+"tool_call_uids": "{\"call_139a6ba4848c435bb326\": \"d22a0c96be494a71ae0a5a48d28a898e\"}"
+},
+{
+"id": 622,
+"session_id": "local-4b5c3c6a5150875ef5a564e40cd1e50237526c44777dbfd00a5a54ba548545d6",
+"role": "tool",
+"content": "{\"output\": \"\", \"exit_code\": -1, \"error\": \"BLOCKED: Command denied by user. The user has NOT consented to this action. Do NOT retry this command, do NOT rephrase it, and do NOT attempt the same outcome via a different command. Stop the current workflow and wait for the user to respond before taking any further destructive or irreversible action.\", \"status\": \"blocked\", \"user_summary\": \"You denied this command — it did not run.\"}",
+"tool_call_id": "call_139a6ba4848c435bb326",
+"tool_name": "terminal",
+"timestamp": 1798328515.014717,
+"observed": 0,
+"active": 1,
+"message_uid": "600b712dbd344be39686ca5d63f8ade9",
+"tool_call_uid": "d22a0c96be494a71ae0a5a48d28a898e"
+},
+{
+"id": 623,
+"session_id": "local-4b5c3c6a5150875ef5a564e40cd1e50237526c44777dbfd00a5a54ba548545d6",
+"role": "assistant",
+"content": "Done. Last tool result: {\"output\": \"\", \"exit_code\": -1, \"error\": \"BLOCKED: Command denied by user. The user has NOT consented to this action. Do NOT retry this command, do NOT rephrase it, and do NOT attempt the same outcome via a different command. Stop the current workflow and wait for the user to respond before taking a",
+"timestamp": 1798328515.9041345,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "3859ef13511544c3b8f16e2bedc36068"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "41095b07-f0fc-45db-8831-ffb0e9b231d3",
+"user_text": "[[danger]] clean up",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 1,
+"payload": {
+"name": "terminal"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_139a6ba4848c435bb326",
+"name": "terminal",
+"context": "rm -rf /srv/hermes/work/victim",
+"tool_call_id": "call_139a6ba4848c435bb326",
+"tool_name": "terminal",
+"args": {
+"command": "rm -rf /srv/hermes/work/victim"
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_139a6ba4848c435bb326",
+"name": "terminal",
+"context": "rm -rf /srv/hermes/work/victim",
+"tool_call_id": "call_139a6ba4848c435bb326",
+"tool_name": "terminal",
+"args": {
+"command": "rm -rf /srv/hermes/work/victim"
+},
+"is_error": true,
+"result": "{\"output\": \"\", \"exit_code\": -1, \"error\": \"BLOCKED: Command denied by user. The user has NOT consented to this action. Do NOT retry this command, do NOT rephrase it, and do NOT attempt the same outcome via a different command. Stop the current workflow and wait for the user to respond before taking any further destructive or irreversible action.\", \"status\": \"blocked\", \"user_summary\": \"You denied this command — it did not run.\"}",
+"duration_s": 0.3889640329998656,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\n\nDone. ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Last ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 8
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "tool ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "result: ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "{\"output\": ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 26
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"\", ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 37
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"exit_code\": ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 41
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "-1, ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 54
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"error\": ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 58
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\"BLOCKED: ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 67
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Command ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 77
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "denied ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 85
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "by ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 92
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "user. ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 95
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "The ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 101
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "user ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 105
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "has ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 110
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "NOT ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 114
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "consented ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 118
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "to ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 128
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "this ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 131
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "action. ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 136
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Do ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 144
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "NOT ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 147
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "retry ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 151
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "this ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 157
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "command, ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 162
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "do ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 171
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "NOT ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 174
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "rephrase ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 178
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "it, ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 187
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "and ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 191
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "do ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 195
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "NOT ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 198
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "attempt ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 202
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "the ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 210
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "same ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 214
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "outcome ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 219
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "via ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 227
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "a ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 231
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "different ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 233
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "command. ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 243
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "Stop ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 252
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "the ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 257
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "current ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 261
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "workflow ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 269
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "and ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 278
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "wait ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 282
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "for ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 287
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "the ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 291
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "user ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 295
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "to ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 300
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "respond ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 303
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "before ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 311
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "taking ",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 318
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "a",
+"turn_id": "9a78fc49d1244ff994e55de9b376d6db",
+"segment": 0,
+"offset": 325
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "Done. Last tool result: {\"output\": \"\", \"exit_code\": -1, \"error\": \"BLOCKED: Command denied by user. The user has NOT consented to this action. Do NOT retry this command, do NOT rephrase it, and do NOT attempt the same outcome via a different command. Stop the current workflow and wait for the user to respond before taking a",
+"admission_id": "3a712fdbf4804fe289f1950d59bde02b",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+620,
+621,
+622,
+623
+],
+"complete": true,
+"user_row_id": 620,
+"user_row_ids": [
+620
+],
+"final_assistant_row_id": 623,
+"submission_id": "41095b07-f0fc-45db-8831-ffb0e9b231d3"
+}
+}
+}
+]
+}
+]
+}

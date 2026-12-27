@@ -28,12 +28,12 @@ final class _HostState {
     required bool withTools,
     required bool withPhrases,
   }) => _HostState(
-        status: host.status,
-        phrases: withPhrases ? host.phrases : null,
-        tools: withTools ? host.tools.tools : null,
-        hasShell: host.shell != null,
-        isShellReady: host.shell?.isReady ?? false,
-      );
+    status: host.status,
+    phrases: withPhrases ? host.phrases : null,
+    tools: withTools ? host.tools.tools : null,
+    hasShell: host.shell != null,
+    isShellReady: host.shell?.isReady ?? false,
+  );
 
   final DeviceStatus status;
 

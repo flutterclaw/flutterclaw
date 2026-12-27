@@ -6,8 +6,8 @@ import '../../api/cron.dart';
 import '../../kernel/zones.dart';
 import '../cron/cron_run_watch.dart';
 import '../cron/schedule_text.dart';
+import '../delivery/owners_chat.dart';
 import '../shared/text.dart';
-import 'conversation_commands.dart';
 import 'slash_command.dart';
 
 /// Commands about tools, skills, memory and routines.

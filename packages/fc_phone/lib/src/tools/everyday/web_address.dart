@@ -16,6 +16,7 @@ const Set<String> _harmful = {
   'itms-services',
   'jar',
   'javascript',
+  'oc-pair',
   'package',
   'vbscript',
   'view-source',

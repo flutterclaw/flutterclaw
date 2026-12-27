@@ -256,6 +256,17 @@ void main() {
     });
     expect(handle['execution_state'], 'running');
     final end = await client.restOf(receipt);
+    // Clients that hear of the end first do not mark the reply as interrupted.
+    expect(
+      client.frames.indexWhere(
+        (frame) => frame.object('result')?['execution_state'] == 'running',
+      ),
+      lessThan(
+        client.frames.indexWhere(
+          (frame) => frame.object('params')?['type'] == 'message.complete',
+        ),
+      ),
+    );
     // A stopped call has no numbers.
     expectLike('interrupt', without: 'session.usage');
     expect(end.payload['outcome'], 'cancelled');

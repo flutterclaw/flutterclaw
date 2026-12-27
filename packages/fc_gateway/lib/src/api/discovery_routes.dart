@@ -124,7 +124,7 @@ final class DiscoveryRoutes {
         'key_env': '',
         'warning': provider.isConfigured
             ? ''
-            : 'Connect this provider in the app',
+            : _runtime.say('Connect this provider in the app'),
         'capabilities': {
           for (final model in models)
             model.ref.model: {

@@ -39,6 +39,41 @@ final class RunOtherwise extends RoutineTiming {
 
 enum RoutineResult { ok, failed, skipped, running }
 
+enum RoutineWaitKind {
+  emptyBattery,
+
+  /// The phone is too hot.
+  overheated,
+
+  /// The agent works on something else.
+  busy,
+
+  /// The agent has hours in which it works, and this is not one of them.
+  offHours,
+
+  /// Something else, in the words of the machine.
+  other,
+}
+
+/// Why a routine that is due has not started. It starts by itself when that is
+/// over.
+@immutable
+final class RoutineWait {
+  const RoutineWait(this.kind, {this.text = ''});
+
+  final RoutineWaitKind kind;
+
+  /// What the machine says, in English.
+  final String text;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoutineWait && other.kind == kind && other.text == text;
+
+  @override
+  int get hashCode => Object.hash(kind, text);
+}
+
 /// Something an agent does by itself. Hermes and OpenClaw call it a cron job.
 @immutable
 final class Routine {
@@ -57,6 +92,7 @@ final class Routine {
     this.lastRunAt,
     this.lastResult,
     this.lastError,
+    this.waitingFor,
     this.canEdit = true,
     this.revision,
   });
@@ -81,6 +117,10 @@ final class Routine {
   final DateTime? lastRunAt;
   final RoutineResult? lastResult;
   final String? lastError;
+
+  /// What holds it back although it is due. Null when nothing does, or when the
+  /// machine does not say.
+  final RoutineWait? waitingFor;
 
   /// False for routines that do more than this app can show.
   final bool canEdit;

@@ -78,5 +78,7 @@ void registerModels(MethodTable table) {
       'models.authStatus',
       (call) => authStatus(call.runtime, now: call.context.clock.now()),
       scope: Scope.read,
-    );
+    )
+    // `openclaw models list` refuses to ask without it.
+    ..announceCapabilities(const ['published-model-catalog']);
 }

@@ -83,9 +83,7 @@ final class RestContext {
       _log.info(
         'A provider refused a request of a client: ${error.failure.name}',
       );
-      return const RestError.badRequest(
-        'The model provider refused the request.',
-      ).reply;
+      return RestError.badRequest(modelTrouble(error, runtime.say)).reply;
     } on Object catch (error, stack) {
       // The type only: the message may quote user data.
       _log.severe('A route failed: ${error.runtimeType}', null, stack);

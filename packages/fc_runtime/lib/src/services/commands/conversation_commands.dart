@@ -4,6 +4,7 @@ import '../../api/catalog.dart';
 import '../../api/channel.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
+import '../delivery/owners_chat.dart';
 import '../shared/text.dart';
 import 'slash_command.dart';
 
@@ -113,15 +114,6 @@ Future<CommandOutcome> _background(CommandCall call) async {
   );
 }
 
-/// The chat of a session that belongs to a channel.
-DeliveryTarget? chatOf(SessionRecord session) => session.chatId == null
-    ? null
-    : DeliveryTarget(
-        channel: session.source,
-        chatId: session.chatId!,
-        threadId: session.threadId,
-      );
-
 Future<CommandOutcome> _resume(CommandCall call) async {
   final recent = call.kernel.sessions
       .list(
@@ -197,7 +189,7 @@ Future<CommandOutcome> _handoff(CommandCall call) async {
   final name =
       hub.channels.where((view) => view.id == channel).firstOrNull?.name ??
       channel;
-  final chat = _ownersChat(call, channel);
+  final chat = ownersChat(call.kernel, channel, agentId: call.agent.id);
   final target = chat == null ? null : chatOf(chat);
   if (chat == null || target == null) {
     return commandError(
@@ -242,56 +234,4 @@ Future<CommandOutcome> _handoff(CommandCall call) async {
   return CommandReply(
     call.say('The chat goes on in {messenger}.', {'messenger': name}),
   );
-}
-
-/// The latest direct chat on [channel] that is with the owner. Contacts the
-/// owner accepted have direct chats too, and must never receive a conversation
-/// this way, so a chat counts only when it is known to be the owner's.
-SessionRecord? _ownersChat(CommandCall call, String channel) {
-  final settings = call.kernel.config.snapshot.values
-      .object('channels')
-      ?.object(channel);
-  final listed = settings?['owners'];
-  // A file written by hand can hold numbers for ids.
-  final owners = {
-    if (listed is List<Object?>)
-      for (final id in listed) '$id'.trim(),
-  };
-  final chats = call.kernel.sessions
-      .list(
-        SessionQuery(agentId: call.agent.id, sources: {channel}, limit: 200),
-      )
-      .sessions
-      .where((session) => session.chatType == 'direct' && session.key != null);
-  return chats
-      .where((chat) => _isWith(call, chat, channel, owners))
-      .firstOrNull;
-}
-
-bool _isWith(
-  CommandCall call,
-  SessionRecord chat,
-  String channel,
-  Set<String> owners,
-) {
-  if (owners.contains(chat.chatId)) return true;
-  // Slack and Discord number their direct chats apart from the accounts, so
-  // there the sender of the latest prompt tells who it is.
-  final latest = call.kernel.sessions
-      .messages(chat.id, const MessageQuery(limit: 20))
-      .messages
-      .reversed
-      .map((message) => message.submissionId)
-      .nonNulls
-      .firstOrNull;
-  return latest != null &&
-      owners.any(
-        (owner) =>
-            call.kernel.store.admissions.findSubmission(
-              sessionId: chat.id,
-              submissionId: latest,
-              principalId: '$channel:$owner',
-            ) !=
-            null,
-      );
 }

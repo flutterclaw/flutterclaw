@@ -1,0 +1,128 @@
+import 'package:fc_client/src/api/asks.dart';
+import 'package:fc_client/src/api/chat.dart';
+import 'package:fc_client/src/hermes/asks/ask_values.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart' as hermes;
+import 'package:test/test.dart';
+
+const _chat = ChatRef(machineId: 'm', agentId: 'default', chatId: 's1');
+
+ApprovalAsk _ask(JsonMap row) => approvalAskOf(
+  hermes.ApprovalPrompt.fromJson({
+    'kind': 'approval',
+    'prompt_id': 'p1',
+    'choices': ['once', 'session', 'always', 'deny'],
+    ...row,
+  }, sessionId: 's1'),
+  _chat,
+);
+
+void main() {
+  test('a phone says what the card needs, each in its field', () {
+    final ask = _ask({
+      'command': 'Prepare a text message\nTo: +49 30 1 (Vera)\nText: Hi',
+      'description': 'The app of the phone opens.',
+      'tool_name': 'compose',
+      'tool_action': 'text',
+      'tool_content': 'Hi',
+      'can_be_undone': true,
+      'covers': 'preparing text messages to +49 30 1',
+      'why': '"Session" and "always" would cover: preparing text messages',
+      'effect': {
+        'action': 'draft',
+        'recipients': ['+49 30 1 (Vera)'],
+        'reversible': false,
+      },
+    });
+    expect(ask.subject, ApprovalSubject.message);
+    expect((ask.toolName, ask.toolAction), ('compose', 'text'));
+    expect(ask.action, contains('Text: Hi'));
+    expect(ask.content, 'Hi');
+    expect(ask.recipients, ['+49 30 1 (Vera)']);
+    expect(ask.canBeUndone, isTrue);
+    expect(ask.alwaysCovers, 'preparing text messages to +49 30 1');
+    // It would say the same again.
+    expect(ask.reason, isNull);
+  });
+
+  test('a card of Hermes itself keeps its reason and its effect', () {
+    final ask = _ask({
+      'command': 'connectors__gmail__GMAIL_SEND_EMAIL',
+      'why': 'Sending mail needs your OK',
+      'pattern': 'mail to Ana',
+      'effect': {
+        'action': 'send',
+        'recipients': ['ana@example.com'],
+        'reversible': false,
+      },
+    });
+    expect(ask.subject, ApprovalSubject.message);
+    expect(ask.content, isNull);
+    expect(ask.reason, 'Sending mail needs your OK');
+    expect(ask.canBeUndone, isFalse);
+    expect(ask.alwaysCovers, 'mail to Ana');
+  });
+
+  test('only commands are called commands', () {
+    ApprovalSubject subject(JsonMap row) => _ask(row).subject;
+    expect(subject({'command': 'ls'}), ApprovalSubject.command);
+    expect(
+      subject({'command': 'ls', 'tool_name': 'terminal'}),
+      ApprovalSubject.command,
+    );
+    expect(
+      subject({'command': 'Add an event', 'tool_name': 'calendar'}),
+      ApprovalSubject.phone,
+    );
+    expect(
+      subject({'command': '{}', 'tool_name': 'mcp_notion_create_page'}),
+      ApprovalSubject.other,
+    );
+    expect(
+      subject({
+        'command': 'POST https://example.org',
+        'tool_name': 'http_request',
+        'host': 'example.org',
+      }),
+      ApprovalSubject.webRequest,
+    );
+    expect(
+      subject({
+        'command': 'notes.md',
+        'tool_name': 'patch',
+        'file_diff': {'path': 'notes.md', 'diff': '-a\n+b'},
+      }),
+      ApprovalSubject.file,
+    );
+  });
+
+  test('an empty content is kept, a missing one is unknown', () {
+    expect(_ask({'command': 'x', 'tool_content': ''}).content, '');
+    expect(_ask({'command': 'x', 'tool_content': 5}).content, isNull);
+    expect(_ask({'command': 'x'}).content, isNull);
+  });
+
+  test('what is far too long is cut, says so and shows its end', () {
+    final ask = _ask({
+      'command': '${'😀' * 60000}; rm -rf /',
+      'description': 'because ' * 20000,
+      'path': '/${'deep/' * 1000}notes.md',
+      'file_diff': {'path': null, 'diff': '+x\n' * 90000},
+      'effect': {
+        'action': 'send',
+        'recipients': [for (var i = 0; i < 250; i++) 'p$i@example.com'],
+      },
+    });
+    expect(ask.action.length, lessThan(41000));
+    expect(ask.action, endsWith('; rm -rf /'));
+    expect(ask.action, contains('characters are not shown'));
+    expect(ask.action.runes, isNot(contains(inInclusiveRange(0xd800, 0xdfff))));
+    expect(ask.explanation!.length, lessThan(41000));
+    expect(ask.path!.length, lessThan(1100));
+    expect(ask.path, endsWith('notes.md'));
+    expect(ask.diff!.length, lessThan(61000));
+    expect(ask.diff, endsWith('characters are not shown …]'));
+    expect(ask.recipients, hasLength(101));
+    expect(ask.recipients.last, contains('150'));
+  });
+}

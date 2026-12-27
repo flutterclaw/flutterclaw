@@ -5,6 +5,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 
+import '../../api/catalog.dart' show KeyPlace;
 import '../../kernel/kernel.dart';
 
 final Logger _log = Logger('fc.credentials');
@@ -74,14 +75,14 @@ final class CredentialVault {
   Future<List<Credential>> read(String providerId) =>
       _locked(providerId, () => _read(providerId));
 
-  /// Adds or replaces a credential. A key that is already there keeps its
-  /// place. [first] puts it before the others.
+  /// Adds or replaces a credential. A key that is already there keeps its id,
+  /// and as a reserve also its place.
   ///
   /// When the keychain cannot be read, the error goes to the caller and nothing
   /// is written: the entry may hold accounts that would be lost.
   Future<Credential> save(
     Credential credential, {
-    bool first = false,
+    KeyPlace place = KeyPlace.reserve,
   }) => _locked(credential.providerId, () async {
     final all = await _read(credential.providerId);
     final index = all.indexWhere(
@@ -91,10 +92,24 @@ final class CredentialVault {
     );
     final saved = index < 0 ? credential : _withId(credential, all[index].id);
     if (index >= 0) all.removeAt(index);
-    all.insert(first ? 0 : (index < 0 ? all.length : index), saved);
-    await _write(credential.providerId, all);
+    await _write(credential.providerId, switch (place) {
+      KeyPlace.only => [saved],
+      KeyPlace.first => [saved, ...all],
+      KeyPlace.reserve => all..insert(index < 0 ? all.length : index, saved),
+    });
     return saved;
   });
+
+  /// Stores a renewed token in the place of the old one, unless that was removed
+  /// or replaced meanwhile.
+  Future<void> renew(Credential credential) =>
+      _locked(credential.providerId, () async {
+        final all = await _read(credential.providerId);
+        final index = all.indexWhere((other) => other.id == credential.id);
+        if (index < 0) return;
+        all[index] = credential;
+        await _write(credential.providerId, all);
+      });
 
   Future<void> remove(String providerId, String credentialId) =>
       _locked(providerId, () async {

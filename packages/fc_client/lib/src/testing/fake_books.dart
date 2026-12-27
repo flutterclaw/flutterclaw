@@ -80,8 +80,17 @@ final class FakeRoutineBook implements RoutineBook {
   @override
   final LiveValue<List<Routine>> all;
 
+  /// What goes wrong the next time the machine is asked.
+  Trouble? nextTrouble;
+
+  void _check() {
+    final trouble = nextTrouble;
+    nextTrouble = null;
+    if (trouble != null) throw trouble;
+  }
+
   @override
-  Future<void> refresh() async {}
+  Future<void> refresh() async => _check();
 
   Routine _build(String id, RoutineDraft draft, {Routine? from}) => Routine(
     machineId: machineId,
@@ -97,6 +106,7 @@ final class FakeRoutineBook implements RoutineBook {
     lastRunAt: from?.lastRunAt,
     lastResult: from?.lastResult,
     lastError: from?.lastError,
+    waitingFor: from?.waitingFor,
   );
 
   @override
@@ -139,9 +149,10 @@ final class FakeRoutineBook implements RoutineBook {
   Future<void> run(Routine routine) async => started.add(routine.id);
 
   @override
-  Future<List<RoutineRun>> runs(Routine routine, {int limit = 20}) async => [
-    ...?history[routine.id]?.take(limit),
-  ];
+  Future<List<RoutineRun>> runs(Routine routine, {int limit = 20}) async {
+    _check();
+    return [...?history[routine.id]?.take(limit)];
+  }
 }
 
 /// Shows what [read] returns, and reads again after [refresh] and [update].

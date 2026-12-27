@@ -34,7 +34,9 @@ void addProfileRoutes(RestContext rest) {
       final agent = _agent(rest, args);
       final runtime = rest.runtime;
       if (isRootProfile(runtime, agent.id)) {
-        throw const RestError.badRequest('Cannot delete the default profile.');
+        throw RestError.badRequest(
+          runtime.say('Cannot delete the default profile.'),
+        );
       }
       if (agent.isDefault) {
         // Hermes goes back to its default profile as well.
@@ -81,8 +83,8 @@ void addProfileRoutes(RestContext rest) {
       }
       final ref =
           modelNamed(rest.runtime, model, provider: provider) ??
-          (throw const RestError.badRequest(
-            'This provider is not set up on the phone.',
+          (throw RestError.badRequest(
+            rest.runtime.say('This provider is not set up on the phone.'),
           ));
       await rest.runtime.agents.save(_agent(rest, args).copyWith(model: ref));
       return HttpReply.json({
@@ -164,8 +166,10 @@ Future<HttpReply> _rename(
   final body = await RestBody.read(request);
   final name = body.requireString('new_name').trim();
   if (!isRootProfile(rest.runtime, agent.id)) {
-    throw const RestError.badRequest(
-      'The id of an agent cannot be changed. Rename it in FlutterClaw.',
+    throw RestError.badRequest(
+      rest.runtime.say(
+        'The id of an agent cannot be changed. Rename it in FlutterClaw.',
+      ),
     );
   }
   final saved = await rest.runtime.agents.save(agent.copyWith(name: name));

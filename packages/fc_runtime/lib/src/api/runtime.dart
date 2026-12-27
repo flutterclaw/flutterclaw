@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:meta/meta.dart';
 
 import 'agent.dart';
@@ -295,4 +296,9 @@ abstract interface class CommandService {
     required Principal by,
     String? requestId,
   });
+}
+
+extension RuntimeWords on ClawRuntime {
+  /// The sentences for people, in the language of the phone.
+  Phrases get say => host.phrases;
 }

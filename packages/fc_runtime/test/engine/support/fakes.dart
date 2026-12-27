@@ -247,6 +247,8 @@ final class TestHost implements HostServices {
   @override
   Phrases get phrases => _host.phrases;
 
+  set phrases(Phrases phrases) => _host.phrases = phrases;
+
   @override
   Stream<DeviceStatus> get statusChanges => _host.statusChanges;
 

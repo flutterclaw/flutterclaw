@@ -293,9 +293,7 @@ final class ClawGateway {
           addresses: [
             for (final address in listener.addresses) address.address,
           ],
-          problem: failures.isEmpty
-              ? null
-              : _explain(failures.values.first, listener.port),
+          problem: failures.isEmpty ? null : _explain(failures.values.first),
         ),
       );
     }
@@ -312,17 +310,17 @@ final class ClawGateway {
     ]);
   }
 
-  static String _explain(SocketException error, int port) {
+  String _explain(SocketException error) {
     final code = error.osError?.errorCode;
     final message = error.osError?.message ?? error.message;
     // EADDRINUSE on Linux and on Apple systems; and what Dart says when this
     // same process has the port.
     if (code == 98 || code == 48 || message.contains('shared flag')) {
-      return 'Port $port is already in use';
+      return _runtime.say('Another app already uses this port');
     }
     // EPERM and EACCES.
     if (code == 1 || code == 13) {
-      return 'The system does not allow using port $port';
+      return _runtime.say('The phone does not allow this port');
     }
     return message;
   }

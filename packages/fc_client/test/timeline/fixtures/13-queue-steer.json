@@ -1,0 +1,680 @@
+{
+"sessions": [
+{
+"session": "13-queue-steer-0",
+"rows": [
+{
+"id": 644,
+"session_id": "local-0e3329aab8a7a8fae30f1bf0d46841ca16dcb64b48dab9635beead5fda285eaa",
+"role": "user",
+"content": "[[slowtool]] sleep",
+"timestamp": 1798328528.821841,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "cffbcf77-f8bb-4256-9a0a-d9e7568eb129",
+"presentation": "user"
+},
+"message_uid": "06388ee4f6a74ccfae5379383954883a"
+},
+{
+"id": 645,
+"session_id": "local-0e3329aab8a7a8fae30f1bf0d46841ca16dcb64b48dab9635beead5fda285eaa",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_ae3f447a9fd24fff9e4f",
+"call_id": "call_ae3f447a9fd24fff9e4f",
+"response_item_id": "fc_ae3f447a9fd24fff9e4f",
+"type": "function",
+"function": {
+"name": "terminal",
+"arguments": "{\"command\": \"sleep 20; echo done\"}"
+}
+}
+],
+"timestamp": 1798328529.1238155,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "635e9ee5c75641608b2ccbcb9a12e04a",
+"tool_call_uids": "{\"call_ae3f447a9fd24fff9e4f\": \"e9176594cbb24df18dde3e1277a5bc44\"}"
+},
+{
+"id": 646,
+"session_id": "local-0e3329aab8a7a8fae30f1bf0d46841ca16dcb64b48dab9635beead5fda285eaa",
+"role": "tool",
+"content": "{\"output\": \"\", \"exit_code\": null, \"error\": null, \"status\": \"yielded_to_background\", \"session_id\": \"proc_4913a602afa8\", \"pid\": 7241, \"notify_on_complete\": true, \"note\": \"The user sent a message while this command was running, so it was moved to the background WITHOUT being killed and is still running. You will be notified when it exits (notify_on_complete). Read the user's message and respond to it now; use process_manage(action='poll'|'wait'|'log', session_id=...) to check on this command.\"}",
+"tool_call_id": "call_ae3f447a9fd24fff9e4f",
+"tool_name": "terminal",
+"timestamp": 1798328531.3493106,
+"observed": 0,
+"active": 1,
+"message_uid": "cfbece50b9584bf283eea9d44d61c629",
+"tool_call_uid": "e9176594cbb24df18dde3e1277a5bc44"
+},
+{
+"id": 647,
+"session_id": "local-0e3329aab8a7a8fae30f1bf0d46841ca16dcb64b48dab9635beead5fda285eaa",
+"role": "user",
+"content": "[OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]\nplease also say hi\nforget that, do this instead\n[/OUT-OF-BAND USER MESSAGE]",
+"timestamp": 1798328531.9467168,
+"observed": 0,
+"active": 1,
+"display_kind": "steer",
+"display_metadata": {
+"submission_id": "65ab132150c344e89bb07bf3472a817b",
+"submission_ids": [
+"65ab132150c344e89bb07bf3472a817b",
+"d1c00c0f305b4c178c0e0c07b7be616c"
+]
+},
+"message_uid": "029078d221f14d49a6cc18feba8549ff"
+},
+{
+"id": 648,
+"session_id": "local-0e3329aab8a7a8fae30f1bf0d46841ca16dcb64b48dab9635beead5fda285eaa",
+"role": "assistant",
+"content": "Mock reply to: [OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]\nplease also say hi\nforget t",
+"timestamp": 1798328531.9438112,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "ae944c2d8d0145c8b73c446575e5b4a3"
+},
+{
+"id": 649,
+"session_id": "local-0e3329aab8a7a8fae30f1bf0d46841ca16dcb64b48dab9635beead5fda285eaa",
+"role": "user",
+"content": "queued two",
+"timestamp": 1798328532.016645,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "63b36025-819a-48f7-b551-b5bbde18c261",
+"presentation": "user"
+},
+"message_uid": "d0db9f9212db4f52a467cf0d3e13853d"
+},
+{
+"id": 650,
+"session_id": "local-0e3329aab8a7a8fae30f1bf0d46841ca16dcb64b48dab9635beead5fda285eaa",
+"role": "assistant",
+"content": "Mock reply to: queued two",
+"timestamp": 1798328532.199628,
+"finish_reason": "stop",
+"observed": 0,
+"active": 1,
+"message_uid": "9dbcf9e32b044322ba3ade59a69e6b49"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "cffbcf77-f8bb-4256-9a0a-d9e7568eb129",
+"user_text": "[[slowtool]] sleep",
+"turn_id": "1122630cbe724513b86af39875307750"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 1,
+"payload": {
+"name": "terminal"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_ae3f447a9fd24fff9e4f",
+"name": "terminal",
+"context": "sleep 20 + 1 command",
+"tool_call_id": "call_ae3f447a9fd24fff9e4f",
+"tool_name": "terminal",
+"args": {
+"command": "sleep 20; echo done"
+}
+}
+},
+{
+"type": "message.complete",
+"execution_generation": null,
+"payload": {
+"text": "",
+"admission_id": "0ecbedea97954588b38945fdf505c0e8",
+"outcome": "cancelled"
+}
+},
+{
+"steer": "please also say hi"
+},
+{
+"steer": "forget that, do this instead"
+},
+{
+"type": "tool.complete",
+"execution_generation": 1,
+"payload": {
+"tool_id": "call_ae3f447a9fd24fff9e4f",
+"name": "terminal",
+"context": "sleep 20 + 1 command",
+"tool_call_id": "call_ae3f447a9fd24fff9e4f",
+"tool_name": "terminal",
+"args": {
+"command": "sleep 20; echo done"
+},
+"is_error": false,
+"result": "{\"output\": \"\", \"exit_code\": null, \"error\": null, \"status\": \"yielded_to_background\", \"session_id\": \"proc_4913a602afa8\", \"pid\": 7241, \"notify_on_complete\": true, \"note\": \"The user sent a message while this command was running, so it was moved to the background WITHOUT being killed and is still running. You will be notified when it exits (notify_on_complete). Read the user's message and respond to it now; use process_manage(action='poll'|'wait'|'log', session_id=...) to check on this command.\"}",
+"duration_s": 2.2209165439999197,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 2
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "\n\nMock ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "reply ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 7
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "to: ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 13
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "[OUT-OF-BAND ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 17
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "USER ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 30
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "MESSAGE ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 35
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "— ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 43
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "a ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 45
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "direct ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 47
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "message ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 54
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "from ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 62
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "the ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 67
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "user, ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 71
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "delivered ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 77
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "once ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 87
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "at ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 92
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "this ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 95
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "position; ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 100
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "not ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 110
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "tool ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 114
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "output ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 119
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "and ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 126
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "not ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 130
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "a ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 134
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "new ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 136
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "delivery ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 140
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "when ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 149
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "replayed ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 154
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "from ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 163
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "conversation ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 168
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "history]\n",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 181
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "please ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 190
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "also ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 197
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "say ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 202
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "hi\n",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 206
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "forget ",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 209
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "t",
+"turn_id": "1122630cbe724513b86af39875307750",
+"segment": 0,
+"offset": 216
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "Mock reply to: [OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]\nplease also say hi\nforget t",
+"admission_id": "888c53a9c3fa4feba2e399a5b3ce5571",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+644,
+645,
+646,
+647,
+648
+],
+"complete": false,
+"user_row_id": 644,
+"user_row_ids": [
+644,
+647
+],
+"final_assistant_row_id": 648,
+"submission_id": "cffbcf77-f8bb-4256-9a0a-d9e7568eb129"
+}
+}
+},
+{
+"type": "message.start",
+"execution_generation": 2,
+"payload": {
+"user_submission_id": "63b36025-819a-48f7-b551-b5bbde18c261",
+"user_text": "queued two",
+"turn_id": "f81ae59fc7ce4238be5e3197f295a168"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 2,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "Mock ",
+"turn_id": "f81ae59fc7ce4238be5e3197f295a168",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "reply ",
+"turn_id": "f81ae59fc7ce4238be5e3197f295a168",
+"segment": 0,
+"offset": 5
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "to: ",
+"turn_id": "f81ae59fc7ce4238be5e3197f295a168",
+"segment": 0,
+"offset": 11
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "queued ",
+"turn_id": "f81ae59fc7ce4238be5e3197f295a168",
+"segment": 0,
+"offset": 15
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 2,
+"payload": {
+"text": "two",
+"turn_id": "f81ae59fc7ce4238be5e3197f295a168",
+"segment": 0,
+"offset": 22
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 2,
+"payload": {
+"text": "Mock reply to: queued two",
+"admission_id": "40c334991c554d099f1de83d46163859",
+"outcome": "completed",
+"status": "complete",
+"persisted_turn": {
+"row_ids": [
+649,
+650
+],
+"complete": true,
+"user_row_id": 649,
+"user_row_ids": [
+649
+],
+"final_assistant_row_id": 650,
+"submission_id": "63b36025-819a-48f7-b551-b5bbde18c261"
+}
+}
+}
+]
+}
+]
+}

@@ -15,9 +15,15 @@ export 'src/api/live.dart';
 export 'src/api/live_text.dart';
 export 'src/api/machine.dart';
 export 'src/api/models.dart';
+export 'src/api/plain_line.dart';
 export 'src/api/routines.dart';
 export 'src/api/skills.dart';
 export 'src/api/timeline.dart';
 export 'src/api/trouble.dart';
+export 'src/fleet/client_paths.dart';
+export 'src/fleet/local_fleet.dart';
+export 'src/hermes/hermes_machine.dart';
+export 'src/openclaw/openclaw_machine.dart'
+    show OpenClawMachine, openClawMachine;
 export 'src/ports/key_store.dart';
 export 'src/ports/loans.dart';

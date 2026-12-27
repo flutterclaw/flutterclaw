@@ -17,16 +17,7 @@ void addCronRoutes(RestContext rest) {
     ..on('GET', '/api/cron/jobs', (request, _) => _list(rest, request))
     ..admin('POST', '/api/cron/jobs', (request, _) => _create(rest, request))
     ..on('GET', '/api/cron/delivery-targets', (_, _) {
-      return HttpReply.json(const {
-        'targets': [
-          {
-            'id': 'local',
-            'name': 'Local (save only)',
-            'home_target_set': true,
-            'home_env_var': null,
-          },
-        ],
-      });
+      return HttpReply.json({'targets': deliveryTargetsView(runtime)});
     })
     ..on('GET', '/api/cron/jobs/{id}', (request, args) {
       return HttpReply.json(cronJobView(runtime, _find(rest, request, args)));

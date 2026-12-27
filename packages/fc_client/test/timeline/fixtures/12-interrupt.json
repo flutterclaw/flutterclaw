@@ -1,0 +1,294 @@
+{
+"sessions": [
+{
+"session": "12-interrupt-0",
+"rows": [
+{
+"id": 638,
+"session_id": "local-a10d957b0e8f4f3a4b5eefcfd724c632e3a48fac161446bf2d04c25fa9f19bf6",
+"role": "user",
+"content": "[[slow]] go",
+"timestamp": 1798328523.42621,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "4d4c9612-f0e6-456d-9cbf-ced4fbdc2a57",
+"presentation": "user"
+},
+"message_uid": "0fb77ae2f42b4622981f2857da5d40db"
+},
+{
+"id": 639,
+"session_id": "local-a10d957b0e8f4f3a4b5eefcfd724c632e3a48fac161446bf2d04c25fa9f19bf6",
+"role": "assistant",
+"content": "word1 word2 word3 word4 word5 word6 word7",
+"timestamp": 1798328524.5704637,
+"finish_reason": "interrupted",
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"interrupted": true
+},
+"message_uid": "b40f6feab4284428b024386177734d57"
+},
+{
+"id": 640,
+"session_id": "local-a10d957b0e8f4f3a4b5eefcfd724c632e3a48fac161446bf2d04c25fa9f19bf6",
+"role": "user",
+"content": "[[slowtool]] sleep",
+"timestamp": 1798328525.44615,
+"observed": 0,
+"active": 1,
+"display_metadata": {
+"submission_id": "96e768a0-4111-4145-b87f-b5c14fdb4c44",
+"presentation": "user"
+},
+"message_uid": "8030d7e98a7342c49f435fccf6923fed"
+},
+{
+"id": 641,
+"session_id": "local-a10d957b0e8f4f3a4b5eefcfd724c632e3a48fac161446bf2d04c25fa9f19bf6",
+"role": "assistant",
+"content": "",
+"tool_calls": [
+{
+"id": "call_d173eee6f3c446ae87d4",
+"call_id": "call_d173eee6f3c446ae87d4",
+"response_item_id": "fc_d173eee6f3c446ae87d4",
+"type": "function",
+"function": {
+"name": "terminal",
+"arguments": "{\"command\": \"sleep 20; echo done\"}"
+}
+}
+],
+"timestamp": 1798328525.5358636,
+"finish_reason": "tool_calls",
+"observed": 0,
+"active": 1,
+"message_uid": "55440a8775e14449b29e857689165569",
+"tool_call_uids": "{\"call_d173eee6f3c446ae87d4\": \"ee8390a1ea96473ca2d8d172597049f9\"}"
+},
+{
+"id": 642,
+"session_id": "local-a10d957b0e8f4f3a4b5eefcfd724c632e3a48fac161446bf2d04c25fa9f19bf6",
+"role": "tool",
+"content": "{\"output\": \"[Command interrupted]\", \"exit_code\": 130, \"error\": null}",
+"tool_call_id": "call_d173eee6f3c446ae87d4",
+"tool_name": "terminal",
+"timestamp": 1798328527.8104606,
+"observed": 0,
+"active": 1,
+"message_uid": "f83e7959d447487bbd7846cba0ac9bad",
+"tool_call_uid": "ee8390a1ea96473ca2d8d172597049f9"
+},
+{
+"id": 643,
+"session_id": "local-a10d957b0e8f4f3a4b5eefcfd724c632e3a48fac161446bf2d04c25fa9f19bf6",
+"role": "assistant",
+"content": "",
+"timestamp": 1798328527.8186452,
+"finish_reason": "interrupted",
+"observed": 0,
+"active": 1,
+"api_content": "[interrupt: no assistant output for this turn]",
+"display_kind": "hidden",
+"display_metadata": {
+"interrupted": true
+},
+"message_uid": "afb8b9fb96db4b10bf1c260b50db7947"
+}
+],
+"events": [
+{
+"type": "message.start",
+"execution_generation": 1,
+"payload": {
+"user_submission_id": "4d4c9612-f0e6-456d-9cbf-ced4fbdc2a57",
+"user_text": "[[slow]] go",
+"turn_id": "c5c3a640b4c54daca992d7b086013007"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 1,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "word1 ",
+"turn_id": "c5c3a640b4c54daca992d7b086013007",
+"segment": 0,
+"offset": 0
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "word2 ",
+"turn_id": "c5c3a640b4c54daca992d7b086013007",
+"segment": 0,
+"offset": 6
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "word3 ",
+"turn_id": "c5c3a640b4c54daca992d7b086013007",
+"segment": 0,
+"offset": 12
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "word4 ",
+"turn_id": "c5c3a640b4c54daca992d7b086013007",
+"segment": 0,
+"offset": 18
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "word5 ",
+"turn_id": "c5c3a640b4c54daca992d7b086013007",
+"segment": 0,
+"offset": 24
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "word6 ",
+"turn_id": "c5c3a640b4c54daca992d7b086013007",
+"segment": 0,
+"offset": 30
+}
+},
+{
+"type": "message.delta",
+"execution_generation": 1,
+"payload": {
+"text": "word7 ",
+"turn_id": "c5c3a640b4c54daca992d7b086013007",
+"segment": 0,
+"offset": 36
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 1,
+"payload": {
+"text": "word1 word2 word3 word4 word5 word6 word7",
+"admission_id": "9f12057ea0e04a0bb7f00a61474224b0",
+"outcome": "cancelled",
+"status": "interrupted",
+"persisted_turn": {
+"row_ids": [
+638,
+639
+],
+"complete": false,
+"user_row_id": 638,
+"user_row_ids": [
+638
+],
+"submission_id": "4d4c9612-f0e6-456d-9cbf-ced4fbdc2a57"
+}
+}
+},
+{
+"type": "message.start",
+"execution_generation": 2,
+"payload": {
+"user_submission_id": "96e768a0-4111-4145-b87f-b5c14fdb4c44",
+"user_text": "[[slowtool]] sleep",
+"turn_id": "6fcfbb9344044a9a9564fb88c03ad3eb"
+}
+},
+{
+"type": "agent.step",
+"execution_generation": 2,
+"payload": {
+"iteration": 1
+}
+},
+{
+"type": "tool.generating",
+"execution_generation": 2,
+"payload": {
+"name": "terminal"
+}
+},
+{
+"type": "tool.start",
+"execution_generation": 2,
+"payload": {
+"tool_id": "call_d173eee6f3c446ae87d4",
+"name": "terminal",
+"context": "sleep 20 + 1 command",
+"tool_call_id": "call_d173eee6f3c446ae87d4",
+"tool_name": "terminal",
+"args": {
+"command": "sleep 20; echo done"
+}
+}
+},
+{
+"type": "tool.complete",
+"execution_generation": 2,
+"payload": {
+"tool_id": "call_d173eee6f3c446ae87d4",
+"name": "terminal",
+"context": "sleep 20 + 1 command",
+"tool_call_id": "call_d173eee6f3c446ae87d4",
+"tool_name": "terminal",
+"args": {
+"command": "sleep 20; echo done"
+},
+"is_error": true,
+"result": "{\"output\": \"[Command interrupted]\", \"exit_code\": 130, \"error\": null}",
+"duration_s": 2.269600561000061,
+"inline_diff": null,
+"image_path": null
+}
+},
+{
+"type": "message.complete",
+"execution_generation": 2,
+"payload": {
+"text": "",
+"admission_id": "46c0516747044a75ae380d4e2a2bbc84",
+"outcome": "cancelled",
+"status": "interrupted",
+"persisted_turn": {
+"row_ids": [
+640,
+641,
+642,
+643
+],
+"complete": false,
+"user_row_id": 640,
+"user_row_ids": [
+640
+],
+"submission_id": "96e768a0-4111-4145-b87f-b5c14fdb4c44"
+}
+}
+}
+]
+}
+]
+}

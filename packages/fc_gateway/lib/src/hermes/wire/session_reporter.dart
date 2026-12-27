@@ -301,6 +301,8 @@ final class SessionReporter {
       'message.complete',
       completePayload(
         event,
+        _runtime.say,
+        providers: _runtime.models.providers,
         usage: usageRow(
           usage: session?.usage ?? event.usage,
           model: model,

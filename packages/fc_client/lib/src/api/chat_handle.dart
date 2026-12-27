@@ -128,7 +128,8 @@ abstract interface class ChatHandle {
   void resend(String itemId);
 
   /// Takes back a message that the machine has not started with, and returns it.
-  /// Null when it is too late.
+  /// Null when it is too late. A message that is [NotSent] can always be taken
+  /// back, also when it may have arrived.
   Future<ChatMessage?> takeBack(String itemId);
 
   /// Starts with a queued message now and stops what runs.

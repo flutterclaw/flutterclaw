@@ -103,6 +103,11 @@ final class RunRelay implements RunOutlet {
   static bool wantsApprovals(OpenClawConnection connection) =>
       connection.can('approvals') || connection.can('exec-approvals');
 
+  /// Whether a client shows approvals only in the form of plugins, as the
+  /// terminal client does. The others get each once, in the form of commands.
+  static bool wantsPluginApprovals(OpenClawConnection connection) =>
+      connection.can('plugin-approvals') && !wantsApprovals(connection);
+
   // ---------------------------------------------------------------------------
   // Events of the runtime
 
@@ -146,6 +151,7 @@ final class RunRelay implements RunOutlet {
       outlet: this,
       clock: _hub.context.clock,
       scrub: scrub,
+      phrases: () => _runtime.say,
       textInterval: _hub.context.runtime.energy.state.limits.textInterval,
       model: rows.modelOf(session)?.ref,
       text: text,
@@ -319,8 +325,18 @@ final class RunRelay implements RunOutlet {
         run?.flush();
         _hub.broadcast(
           'exec.approval.requested',
-          approvalRow(prompt, place: place, scrub: scrub),
+          approvalRow(prompt, place: place, scrub: scrub, say: _runtime.say),
           where: wantsApprovals,
+        );
+        _hub.broadcast(
+          'plugin.approval.requested',
+          pluginApprovalRow(
+            prompt,
+            place: place,
+            scrub: scrub,
+            say: _runtime.say,
+          ),
+          where: wantsPluginApprovals,
         );
         run?.approvalOpened(prompt);
       case ClarifyPrompt():
@@ -340,8 +356,20 @@ final class RunRelay implements RunOutlet {
             settled,
             place: placeOf(prompt),
             scrub: scrub,
+            say: _runtime.say,
           ),
           where: wantsApprovals,
+        );
+        _hub.broadcast(
+          'plugin.approval.resolved',
+          pluginApprovalOutcome(
+            prompt,
+            settled,
+            place: placeOf(prompt),
+            scrub: scrub,
+            say: _runtime.say,
+          ),
+          where: wantsPluginApprovals,
         );
         _live[prompt.sessionId]?.approvalSettled(prompt);
       case ClarifyPrompt():

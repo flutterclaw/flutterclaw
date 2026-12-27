@@ -41,7 +41,10 @@ Future<JsonMap> _manage(HermesCall call) async {
       _ => throw RpcError(4017, 'unknown skills action: $action'),
     };
   } on LlmException {
-    throw const RpcError(5031, 'The skill catalog could not be reached.');
+    throw RpcError(
+      5031,
+      call.runtime.say('The skill catalog could not be reached.'),
+    );
   }
 }
 
@@ -104,7 +107,9 @@ Future<JsonMap> _inspect(HermesCall call, String query) async {
 
 Future<JsonMap> _install(HermesCall call, String query) async {
   call.requireAdmin();
-  if (query.isEmpty) throw const RpcError(5031, 'Name the skill to install.');
+  if (query.isEmpty) {
+    throw RpcError(5031, call.runtime.say('Name the skill to install.'));
+  }
   final SkillInfo installed;
   try {
     installed = await call.runtime.skills.install(call.agent.id, query);

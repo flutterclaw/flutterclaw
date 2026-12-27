@@ -9,14 +9,16 @@ import 'outbox.dart';
 
 /// What the fleet does with a machine besides showing it.
 abstract interface class ManagedMachine implements Machine {
-  /// Connects and stays connected until [rest].
+  /// Connects and stays connected until [rest]. Can be called while [rest] is
+  /// still going on.
   void wake();
 
   /// Closes the connection. Everything else stays as it is.
   Future<void> rest();
 
   /// Whether [rest] would interrupt something: a turn the user waits for, a
-  /// message on its way, or work this phone does for the machine.
+  /// message on its way, or work this phone does for the machine. The machine
+  /// calls [MachineContext.busyChanged] when that ends.
   bool get isBusy;
 
   /// Slower and rarer attempts to connect while the app is not on the screen.
@@ -24,6 +26,8 @@ abstract interface class ManagedMachine implements Machine {
 
   void networkChanged({required bool isOnline});
 
+  /// Chosen by the user. An empty one goes back to the name the machine gives
+  /// itself.
   set name(String value);
 
   /// Starts a sign-in, also while the machine is not signed in or not added yet.
@@ -78,7 +82,10 @@ final class MachineContext {
     required this.appVersion,
     required this.isAndroid,
     this.loans,
+    this.busyChanged = _nobodyCares,
   });
+
+  static void _nobodyCares() {}
 
   final KeyStore keys;
   final ClientMemory memory;
@@ -88,6 +95,10 @@ final class MachineContext {
   final String deviceName;
   final String appVersion;
   final bool isAndroid;
+
+  /// To be called when [ManagedMachine.isBusy] has become false, so that the
+  /// connection can rest in the background without anybody asking for it.
+  final void Function() busyChanged;
 
   /// Null where this phone lends nothing to anybody, as in tests.
   final Loans? loans;

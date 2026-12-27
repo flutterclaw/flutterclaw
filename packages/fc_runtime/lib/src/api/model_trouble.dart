@@ -71,7 +71,7 @@ String _troubleOf(
   LlmFailure.replayInvalid ||
   LlmFailure.reasoningMandatory ||
   LlmFailure.cancelled ||
-  LlmFailure.unknown => say('The agent could not finish. Details: {details}', {
+  LlmFailure.unknown => say('Something went wrong. Details: {details}', {
     'details': details,
   }),
 };

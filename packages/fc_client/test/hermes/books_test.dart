@@ -1,0 +1,322 @@
+import 'dart:convert';
+
+import 'package:fc_client/src/api/routines.dart';
+import 'package:fc_client/src/hermes/books/routine_codec.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart';
+import 'package:fc_runtime/fc_runtime.dart' show EnergyReason;
+import 'package:test/test.dart';
+
+import 'support/fake_hermes.dart';
+import 'support/rig.dart';
+
+JsonMap body(HttpCall call) => tryDecodeJsonObject(utf8.decode(call.body))!;
+
+Map<String, Object?> job({
+  Map<String, Object?> schedule = const {'kind': 'interval', 'minutes': 120},
+  String state = 'scheduled',
+}) => {
+  'id': 'j1',
+  'name': 'Digest',
+  'prompt': 'Summarize',
+  'schedule': schedule,
+  'schedule_display': 'every 120m',
+  'deliver': 'local',
+  'enabled': true,
+  'state': state,
+  'profile': 'default',
+  'something_new': 'kept by the server',
+};
+
+FakeHermes withRoutines() {
+  final server = FakeHermes();
+  server.routes['GET /api/cron/jobs'] = (_) => HttpReply.json({
+    'jobs': [job()],
+  });
+  return server;
+}
+
+void main() {
+  test('agents are the profiles, the default one first', () async {
+    final server = FakeHermes()
+      ..profiles = [
+        {'name': 'work', 'display_name': 'Work', 'provider': 'openai'},
+        {'name': 'default', 'is_default': true, 'model': 'x/sonnet'},
+      ];
+    final rig = Rig(server: server);
+    await rig.connect();
+
+    final agents = rig.machine.agents.all.value;
+
+    expect(agents.map((a) => a.name), ['Hermes', 'Work']);
+    expect(agents.first.isDefault, isTrue);
+    expect(agents.first.model, 'x/sonnet');
+  });
+
+  test('unchanged agents are not published again', () async {
+    final rig = Rig();
+    await rig.connect();
+    var changes = 0;
+    final subscription = rig.machine.agents.all.changes.listen(
+      (_) => changes++,
+    );
+    addTearDown(subscription.cancel);
+
+    await rig.machine.agents.refresh();
+    await settle();
+
+    expect(changes, 0);
+  });
+
+  test('models of set up providers, with their efforts', () async {
+    final server = FakeHermes();
+    server.methods['model.options'] = (_) => {
+      'model': 'thinks',
+      'providers': [
+        {
+          'slug': 'a',
+          'name': 'A',
+          'models': ['thinks', 'plain', 'gone'],
+          'unavailable_models': ['gone'],
+          'capabilities': {
+            'thinks': {
+              'reasoning': true,
+              'reasoning_efforts': ['high', 'low'],
+              'can_disable_reasoning': true,
+            },
+          },
+        },
+        {
+          'slug': 'b',
+          'name': 'B',
+          'models': ['locked'],
+          'authenticated': false,
+        },
+      ],
+    };
+    final rig = Rig(server: server);
+    await rig.connect();
+
+    await rig.machine.models.refresh();
+    await rig.machine.models.refresh();
+
+    final menu = rig.machine.models.menu.value;
+    expect(menu.options.map((o) => o.id), ['thinks', 'plain']);
+    expect(menu.options.first.efforts, ['none', 'low', 'high']);
+    expect(menu.options.last.efforts, isEmpty);
+    expect(menu.defaultId, 'thinks');
+    expect(server.paramsOf('model.options'), hasLength(1));
+  });
+
+  test('routines are read while somebody follows them', () async {
+    final rig = Rig(server: withRoutines());
+    await rig.connect();
+    expect(rig.server.paths, isNot(contains('GET /api/cron/jobs')));
+    final book = rig.machine.routines;
+
+    final subscription = book.all.changes.listen((_) {});
+    addTearDown(subscription.cancel);
+    await until(() => book.all.value.isNotEmpty);
+
+    final routine = book.all.value.single;
+    expect(routine.timing, isA<RunEvery>());
+    expect((routine.timing as RunEvery).interval, const Duration(hours: 2));
+    expect(routine.deliverTo, isNull);
+    expect(routine.canEdit, isTrue);
+  });
+
+  test('saving sends what changed and nothing else', () async {
+    final server = withRoutines();
+    final sent = <JsonMap>[];
+    server.routes['PUT /api/cron/jobs/j1'] = (call) {
+      sent.add(body(call));
+      return HttpReply.json({...job(), 'name': 'Morning'});
+    };
+    final rig = Rig(server: server);
+    await rig.connect();
+    final book = rig.machine.routines;
+    await book.refresh();
+    final routine = book.all.value.single;
+
+    final saved = await book.save(
+      routine,
+      RoutineDraft(
+        agentId: routine.agentId,
+        name: 'Morning',
+        prompt: routine.prompt,
+        timing: routine.timing,
+      ),
+    );
+
+    expect(sent.single['updates'], {'name': 'Morning'});
+    expect(saved.name, 'Morning');
+    expect(book.all.value.single.name, 'Morning');
+  });
+
+  test('every kind of schedule goes there and back', () {
+    HermesCronJob parsed(Map<String, Object?> schedule) =>
+        HermesCronJob.fromJson(job(schedule: schedule));
+    final once = timingOf(
+      parsed({'kind': 'once', 'run_at': '2026-05-01T09:00:00+02:00'}),
+    );
+    expect((once as RunOnce).at, DateTime.utc(2026, 5, 1, 7));
+    expect(scheduleTextOf(once), '2026-05-01T07:00:00.000Z');
+
+    final cron = timingOf(parsed({'kind': 'cron', 'expr': '0 9 * * 1-5'}));
+    expect(scheduleTextOf(cron), '0 9 * * 1-5');
+    expect(scheduleTextOf(const RunEvery(Duration(hours: 2))), 'every 120m');
+
+    HermesCronJob worded(String text) =>
+        HermesCronJob.fromJson({'id': 'j', 'schedule': text});
+    expect(timingOf(worded('every 3h')), isA<RunEvery>());
+    expect(timingOf(worded('*/5 * * * *')), isA<RunByCron>());
+    expect(timingOf(worded('when the moon is full')), isA<RunOtherwise>());
+  });
+
+  test('why a routine that is due has not started', () {
+    RoutineWait? waiting(String? reason) => routineOf(
+      HermesCronJob.fromJson({...job(), 'waiting_reason': reason}),
+      machineId: 'm1',
+      agentId: 'default',
+    ).waitingFor;
+
+    expect(waiting(null), isNull);
+    // A phone in another language says it for programs as well.
+    expect(
+      routineOf(
+        HermesCronJob.fromJson({
+          ...job(),
+          'waiting_reason': 'Der Akku ist fast leer',
+          'waiting_kind': EnergyReason.emptyBattery.token,
+        }),
+        machineId: 'm1',
+        agentId: 'default',
+      ).waitingFor,
+      const RoutineWait(
+        RoutineWaitKind.emptyBattery,
+        text: 'Der Akku ist fast leer',
+      ),
+    );
+    // The texts that the gateway of the phone sends.
+    expect(
+      waiting(EnergyReason.emptyBattery.text)?.kind,
+      RoutineWaitKind.emptyBattery,
+    );
+    expect(
+      waiting(EnergyReason.overheated.text)?.kind,
+      RoutineWaitKind.overheated,
+    );
+    expect(
+      waiting('The disk is full'),
+      const RoutineWait(RoutineWaitKind.other, text: 'The disk is full'),
+    );
+  });
+
+  test('a result that did not arrive is a failure, and says why', () {
+    final routine = routineOf(
+      HermesCronJob.fromJson({
+        ...job(),
+        'last_status': 'delivery_failed',
+        'last_delivery_error': 'Telegram: chat not found',
+      }),
+      machineId: 'm1',
+      agentId: 'default',
+    );
+
+    expect(routine.lastResult, RoutineResult.failed);
+    expect(routine.lastError, 'Telegram: chat not found');
+  });
+
+  test('a run that failed has failed, although it has a chat', () {
+    RoutineRun run(Map<String, Object?> more) => runOf(
+      HermesSessionRow.fromJson({
+        'id': 'cron_j1_20260501',
+        'started_at': 10,
+        'ended_at': 20,
+        ...more,
+      }),
+      machineId: 'm1',
+      agentId: 'default',
+    );
+
+    // The gateway of this app: an ordinary session row, and the outcome.
+    final ours = run({
+      'archived': false,
+      'scheduler_owned': false,
+      'execution_outcome': {'status': 'failed'},
+    });
+    expect(ours.result, RoutineResult.failed);
+    expect(ours.chat?.chatId, 'cron_j1_20260501');
+
+    // Hermes adds how the delivery went, and the id of the attempt.
+    RoutineResult hermes(String status) => run({
+      'end_reason': 'cron_complete',
+      'cron_execution_id': 'e1',
+      'execution_outcome': {
+        'status': status,
+        'delivery_outcome': {'status': 'delivered'},
+      },
+    }).result;
+    expect(hermes('failed'), RoutineResult.failed);
+    expect(hermes('completed'), RoutineResult.ok);
+    expect(hermes('cancelled'), RoutineResult.skipped);
+  });
+
+  test('a run without a session tells how it went in its title', () {
+    RoutineRun run(String title) => runOf(
+      HermesSessionRow.fromJson({
+        'id': 'cron_output:j1:exec:0',
+        'title': title,
+        'preview': 'no such file',
+        'ended_at': 10,
+      }),
+      machineId: 'm1',
+      agentId: 'default',
+    );
+
+    expect(run('FAILED · no such file').result, RoutineResult.failed);
+    expect(run('MISSED · missed ×3').result, RoutineResult.skipped);
+    expect(run('COMPLETED · Script-only run').result, RoutineResult.ok);
+    expect(run('Script-only run').result, RoutineResult.ok);
+  });
+
+  test('a past run without a chat has none', () {
+    final run = runOf(
+      HermesSessionRow.fromJson({'id': 'cron_output:j1:x', 'ended_at': 10}),
+      machineId: 'm1',
+      agentId: 'default',
+    );
+
+    expect(run.chat, isNull);
+    expect(run.result, RoutineResult.ok);
+  });
+
+  test('a switch that the server refuses flips back', () async {
+    final server = FakeHermes();
+    server.routes['GET /api/skills'] = (_) => HttpReply.json({
+      'skills': [
+        {'name': 'notes', 'enabled': true},
+      ],
+    });
+    server.routes['PUT /api/skills/toggle'] = (_) =>
+        HttpReply.json({'detail': 'locked'}, status: 403);
+    final rig = Rig(server: server);
+    await rig.connect();
+    final skills = rig.machine.skills;
+    await skills.refresh('default');
+    final seen = <bool>[];
+    final subscription = skills
+        .of('default')
+        .changes
+        .listen((list) => seen.add(list.single.isEnabled));
+    addTearDown(subscription.cancel);
+
+    await expectLater(
+      skills.setEnabled('default', 'notes', enabled: false),
+      throwsA(anything),
+    );
+    await settle();
+
+    expect(seen, [false, true]);
+  });
+}

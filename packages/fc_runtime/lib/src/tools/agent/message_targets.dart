@@ -2,6 +2,7 @@ import '../../api/catalog.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
+import '../../services/delivery/owners_chat.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 
@@ -67,7 +68,7 @@ List<String> namesOfTarget(Kernel kernel, String text) {
 }
 
 /// Reads a target such as `telegram:12345`, `telegram:Ana` or `telegram`, which
-/// is enough when there is only one chat. Throws a [ToolFailure] when it is not
+/// is the private chat of the owner, or else the only chat there is. Throws a [ToolFailure] when it is not
 /// clear who is meant.
 KnownChat resolveTarget(Kernel kernel, String text, {String? agentId}) {
   final trimmed = text.trim();
@@ -91,6 +92,13 @@ KnownChat resolveTarget(Kernel kernel, String text, {String? agentId}) {
   ];
   if (rest.isEmpty) {
     if (chats.length == 1) return chats.single;
+    final owners = ownersChat(kernel, channel, agentId: agentId);
+    for (final chat in chats) {
+      if (chat.target.chatId == owners?.chatId &&
+          chat.target.threadId == owners?.threadId) {
+        return chat;
+      }
+    }
     throw ToolFailure(
       chats.isEmpty
           ? 'Nobody has written on $channel yet, so say to whom: '

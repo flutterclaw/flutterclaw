@@ -41,14 +41,35 @@ JsonMap _schedule(CronSchedule schedule) => {
   'display': scheduleDisplay(schedule),
 };
 
-/// Where a job sends its result: `local` keeps it on the phone.
-String deliveryName(DeliveryTarget? target) => switch (target) {
-  null => 'local',
-  DeliveryTarget(:final channel, :final chatId, threadId: null) =>
-    '$channel:$chatId',
-  DeliveryTarget(:final channel, :final chatId, :final threadId) =>
-    '$channel:$chatId:$threadId',
-};
+/// Where a job sends its result: `local` keeps it on the phone, and the name of
+/// a messenger alone is the private chat of the owner.
+String deliveryName(ClawRuntime runtime, DeliveryTarget? target) {
+  if (target == null) return 'local';
+  final DeliveryTarget(:channel, :chatId, :threadId) = target;
+  if (threadId != null) return '$channel:$chatId:$threadId';
+  return runtime.deliveries.ownersChat(channel)?.chatId == chatId
+      ? channel
+      : '$channel:$chatId';
+}
+
+/// The places clients offer for the result of a job.
+List<JsonMap> deliveryTargetsView(ClawRuntime runtime) => [
+  const {
+    'id': 'local',
+    'name': 'Local (save only)',
+    'home_target_set': true,
+    'home_env_var': null,
+  },
+  for (final channel in runtime.channels?.channels ?? const <ChannelView>[])
+    if (channel.isConfigured && channel.isEnabled)
+      {
+        'id': channel.id,
+        'name': channel.name,
+        // Clients show the others too, as "needs a home channel".
+        'home_target_set': runtime.deliveries.ownersChat(channel.id) != null,
+        'home_env_var': null,
+      },
+];
 
 /// A job as `/api/cron/jobs` returns it.
 JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
@@ -74,7 +95,9 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'paused_at': null,
     'paused_reason': isPaused ? job.lastError : null,
     // Ours: why a job that is due does not run yet.
-    'waiting_reason': runtime.cron.waitingFor(job)?.text,
+    'waiting_reason': runtime.cron.waitingFor(job)?.words(runtime.say),
+    // The same for programs.
+    'waiting_kind': runtime.cron.waitingFor(job)?.token,
     // Ours: results nobody has read, and who set the job up or changed it last.
     'unread_count': job.unreadCount,
     'changed_by': job.lastChange?.label,
@@ -88,7 +111,7 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
         : job.lastStatus == 'silent',
     'last_error': job.lastError,
     'last_delivery_error': null,
-    'deliver': deliveryName(job.deliver),
+    'deliver': deliveryName(runtime, job.deliver),
     'origin': null,
     'enabled_toolsets': job.toolsets,
     'workdir': null,
@@ -123,7 +146,9 @@ JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
   final at = (run.startedAt ?? run.scheduledFor).epochSeconds;
   return {
     'id': 'cron_output:${job.id}:${run.id}',
-    'title': run.status == 'missed' ? 'Missed run' : 'Run without a session',
+    'title': run.status == 'missed'
+        ? runtime.say('Missed run')
+        : runtime.say('Run without a chat'),
     'preview': run.error ?? run.summary,
     'source': 'cron_output',
     'started_at': at,

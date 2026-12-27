@@ -40,7 +40,7 @@ final class SessionCalls {
   JsonMap changed(SessionTarget target, SessionRecord session) => {
     'ok': true,
     'key': target.key,
-    'entry': _relay.rows.entry(session),
+    'entry': _relay.rows.entry(session, nowMs: _hub.nowMs),
     'resolved': _relay.rows.resolved(session),
   };
 

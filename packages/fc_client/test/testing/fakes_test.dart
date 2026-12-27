@@ -53,6 +53,23 @@ void main() {
     expect(await machine.decide(ask, ApprovalChoice.once), AskOutcome.tooLate);
   });
 
+  test('a new chat gets its id with the first message', () async {
+    final machine = FakeMachine();
+    final feed = machine.chats(const ChatFilter());
+    final fresh = ChatRef.unborn(machineId: machine.id, agentId: 'default');
+    final chat = machine.openChat('default', fresh.chatId)..scripts = [];
+    expect(chat.timeline.value.state, TimelineState.current);
+    expect(chat.details.value.ref, isNull);
+    expect(feed.state.value.chats, isEmpty);
+
+    chat.send(const ChatMessage(text: 'Hello'));
+    final born = chat.details.value.ref!;
+    expect(born.isUnborn, isFalse);
+    expect(feed.state.value.chats.single.ref, born);
+    expect(machine.openChat('default', born.chatId), same(chat));
+    expect(machine.openChat('default', fresh.chatId), same(chat));
+  });
+
   test('the feed of all machines is sorted and follows them', () async {
     final a = FakeMachine(id: 'a');
     final b = FakeMachine(id: 'b');

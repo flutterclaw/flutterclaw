@@ -44,7 +44,7 @@ JsonMap toolCatalog(String agentId, List<ToolView> tools) {
 }
 
 /// The answer of `tools.effective`: what a turn of this agent can call now.
-JsonMap effectiveTools(String agentId, List<ToolView> tools) {
+JsonMap effectiveTools(String agentId, List<ToolView> tools, Phrases say) {
   List<JsonMap> rows(String source) => [
     for (final tool in tools)
       if (tool.isEnabled &&
@@ -67,14 +67,14 @@ JsonMap effectiveTools(String agentId, List<ToolView> tools) {
       if (core.isNotEmpty)
         {
           'id': 'core',
-          'label': 'Built-in tools',
+          'label': say('Built-in tools'),
           'source': 'core',
           'tools': core,
         },
       if (plugin.isNotEmpty)
         {
           'id': 'plugin',
-          'label': 'Connected tools',
+          'label': say('Connected tools'),
           'source': 'plugin',
           'tools': plugin,
         },
@@ -168,6 +168,7 @@ void registerTools(MethodTable table) {
       return effectiveTools(
         agentId,
         call.runtime.tools.toolsOf(agentId, by: call.principal),
+        call.runtime.say,
       );
     }, scope: Scope.read)
     ..add('tools.invoke', _invoke, scope: Scope.write);

@@ -44,7 +44,8 @@ void addInteractionMethods(
       isOrdered: false,
       handler: (call) => {
         'approvals': [
-          for (final prompt in _approvals(call)) pendingApprovalRow(prompt),
+          for (final prompt in _approvals(call))
+            pendingApprovalRow(prompt, call.runtime.say),
         ],
       },
     )

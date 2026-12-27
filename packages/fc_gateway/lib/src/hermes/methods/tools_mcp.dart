@@ -123,9 +123,9 @@ Future<JsonMap> _test(HermesCall call) async {
 
 Future<JsonMap> _add(HermesCall call) async {
   if (call.optText('preset')?.isNotEmpty ?? false) {
-    throw const RpcError(
+    throw RpcError(
       5024,
-      'The phone has no server presets. Give its address.',
+      call.runtime.say('The phone knows no servers by name. Give its address.'),
     );
   }
   final name = call.text('name').trim();
@@ -135,7 +135,7 @@ Future<JsonMap> _add(HermesCall call) async {
   final input = McpInput.read(name, {
     ...?call.optObject('config'),
     'bearer_token': ?call.optText('bearer_token'),
-  });
+  }, call.runtime.say);
   final saved = await call.runtime.mcp.save(
     McpServer(name: name, url: input.url, isEnabled: input.enabled ?? true),
     credential: input.token,

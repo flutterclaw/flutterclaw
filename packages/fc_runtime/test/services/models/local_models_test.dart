@@ -82,12 +82,82 @@ void main() {
       );
     });
 
-    test('joins the others; the newest is used first', () async {
+    test('takes the place of the old one, also of one that works', () async {
+      await f.models.connect('fake', apiKey: 'leaked');
+      await f.models.connect(
+        'fake',
+        apiKey: 'reserve',
+        place: KeyPlace.reserve,
+      );
+      final view = await f.models.connect('fake', apiKey: _key);
+      expect(await secrets('fake'), [_key]);
+      expect(view.keys.single.keyEnd, '3fA9');
+      expect('${f.host.secrets.values}', isNot(contains('leaked')));
+    });
+
+    test('leaves the old one alone when it is refused', () async {
       await f.models.connect('fake', apiKey: 'one');
+      await expectLater(
+        f.models.connect('fake', apiKey: 'wrong'),
+        throwsA(isA<LlmException>()),
+      );
+      expect(await secrets('fake'), ['one']);
+    });
+
+    test('joins the others, as the first or as the last', () async {
+      await f.models.connect('fake', apiKey: 'one');
+      await f.models.connect('fake', apiKey: 'two', place: KeyPlace.reserve);
+      await f.models.connect('fake', apiKey: 'three', place: KeyPlace.first);
+      expect(await secrets('fake'), ['three', 'one', 'two']);
+      // One that is there already is not stored twice.
+      await f.models.connect('fake', apiKey: 'one', place: KeyPlace.reserve);
+      expect(await secrets('fake'), ['three', 'one', 'two']);
+      await f.models.connect('fake', apiKey: 'two', place: KeyPlace.first);
+      expect(await secrets('fake'), ['two', 'three', 'one']);
+      expect(f.models.providers.first.keys, hasLength(3));
+    });
+
+    test('is removed alone, but not the last one', () async {
+      await f.models.connect('fake', apiKey: 'one');
+      var view = await f.models.connect(
+        'fake',
+        apiKey: 'two',
+        place: KeyPlace.reserve,
+      );
+      final [one, two] = view.keys;
+      view = await f.models.removeKey('fake', one.id);
+      expect(await secrets('fake'), ['two']);
+      expect(view.keys.single.id, two.id);
+      await expectLater(
+        f.models.removeKey('fake', one.id),
+        refusedWith(RefusalReason.notFound),
+      );
+      await expectLater(
+        f.models.removeKey('fake', two.id),
+        refusedWith(RefusalReason.invalidParams),
+      );
+      expect(await secrets('fake'), ['two']);
+    });
+
+    test('of a server that needs none can go', () async {
+      final view = await f.models.connect(
+        'den',
+        baseUrl: Uri.parse('http://192.168.1.5:1234/v1'),
+        apiKey: _key,
+      );
+      final without = await f.models.removeKey('den', view.keys.single.id);
+      expect(without.isConfigured, isTrue);
+      expect(without.keys, isEmpty);
+      expect(f.host.secrets.values, isEmpty);
+    });
+
+    test('that was replaced does not come back with a new token', () async {
+      await f.models.connect('fake', apiKey: 'one');
+      final old = (await f.models.credentialsFor(f.models.provider('fake')!))
+          .single;
       await f.models.connect('fake', apiKey: 'two');
-      expect(await secrets('fake'), ['two', 'one']);
-      await f.models.connect('fake', apiKey: 'one');
-      expect(await secrets('fake'), ['one', 'two']);
+      await f.models.save(old);
+      expect(await secrets('fake'), ['two']);
     });
 
     test('is only for the server it was saved for', () async {
@@ -149,7 +219,8 @@ void main() {
   test('keys added at the same time all stay', () async {
     await f.models.connect('fake', apiKey: 'first');
     await Future.wait([
-      for (var i = 0; i < 10; i++) f.models.connect('fake', apiKey: 'key$i'),
+      for (var i = 0; i < 10; i++)
+        f.models.connect('fake', apiKey: 'key$i', place: KeyPlace.reserve),
     ]);
     expect(await secrets('fake'), hasLength(11));
   });

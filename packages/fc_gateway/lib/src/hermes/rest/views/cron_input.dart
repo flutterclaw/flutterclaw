@@ -87,19 +87,44 @@ final class CronInput {
     );
   }
 
-  /// Null both when absent and for `local`.
+  /// Null both when absent and for `local`. The name of a messenger alone means
+  /// the private chat of the owner there, the home chat of Hermes.
   DeliveryTarget? get deliver {
     final written = text('deliver')?.trim() ?? '';
-    if (written.isEmpty || written == 'local') return null;
-    final parts = written.split(':');
-    final channels = runtime.channels?.channels ?? const <ChannelView>[];
-    final isKnown = channels.any(
-      (view) => view.id == parts.first && view.isConfigured,
-    );
-    if (!isKnown || parts.length < 2 || parts.length > 3 || parts[1].isEmpty) {
+    // `origin` is the chat a job was made in, which a client on another machine
+    // does not have.
+    if (written.isEmpty || written == 'local' || written == 'origin') {
+      return null;
+    }
+    if (written.contains(',')) {
       throw _refused(
         'deliver',
-        'Send results to "local" or to "channel:chat" of a connected channel.',
+        runtime.say('A routine can send its result to one messenger only.'),
+      );
+    }
+    final parts = written.split(':');
+    final channel = (runtime.channels?.channels ?? const <ChannelView>[])
+        .where((view) => view.id == parts.first && view.isConfigured)
+        .firstOrNull;
+    if (channel != null && parts.length == 1) {
+      return runtime.deliveries.ownersChat(channel.id) ??
+          (throw _refused(
+            'deliver',
+            runtime.say(
+              'You have no direct chat with the agent in {messenger} yet. '
+              'Write to it there first.',
+              {'messenger': channel.name},
+            ),
+          ));
+    }
+    if (channel == null || parts.length > 3 || parts[1].isEmpty) {
+      throw _refused(
+        'deliver',
+        runtime.say(
+          'Send results to {here}, to the name of a connected messenger, or '
+          'to {there}.',
+          {'here': 'local', 'there': 'channel:chat'},
+        ),
       );
     }
     return DeliveryTarget(

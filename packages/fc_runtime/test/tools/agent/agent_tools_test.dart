@@ -320,6 +320,28 @@ void main() {
       expect(fixture.gate.questions.single.first.choices, ['a', 'b']);
     });
 
+    test('returns several choices as a list, however they arrive', () async {
+      Future<Object?> answered(String answer) async {
+        fixture.gate.answers = {'q1': answer};
+        final result = await call('clarify', {
+          'questions': [
+            {
+              'question': 'Which sizes?',
+              'choices': ['S', 'M', 'L'],
+              'multi_select': true,
+            },
+          ],
+        });
+        final responses = tryDecodeJsonObject(result.text)!
+            .objects('responses');
+        return responses.single['user_response'];
+      }
+
+      expect(await answered('["S","L"]'), ['S', 'L']);
+      expect(await answered('S, L'), ['S, L']);
+      expect(await answered('12'), ['12']);
+    });
+
     test('tells no answer from a refusal to answer', () async {
       fixture.gate.answers = null;
       expect((await ask())['outcome'], 'timed_out');
@@ -622,6 +644,27 @@ void main() {
         expect(result.isError, isTrue);
       }
       expect(fixture.kernel.deliveries.open, isEmpty);
+    });
+
+    test('takes the name of a messenger for the chat of the owner', () async {
+      await fixture.configure({
+        'channels': {
+          'telegram': {
+            'owners': ['7'],
+          },
+        },
+      });
+      for (final id in ['8', '7', '9']) {
+        fixture.session(
+          source: 'telegram',
+          chatId: id,
+          chatType: 'direct',
+          key: 'agent:default:telegram:direct:$id',
+        );
+      }
+      await call('send_message', {'target': 'telegram', 'message': 'x'});
+      final delivery = fixture.kernel.deliveries.open.single;
+      expect(delivery.message.target.chatId, '7');
     });
 
     test('attaches files of the workspace only', () async {

@@ -1,0 +1,295 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart';
+
+import '../api/timeline.dart';
+import 'failure_facts.dart';
+import 'message_texts.dart';
+import 'step_writer.dart';
+import 'stretch.dart';
+import 'tool_facts.dart';
+
+/// The turn that runs: writes its events into the [stretch] at the end of the
+/// chat.
+final class LiveTurn {
+  LiveTurn({
+    required Stretch stretch,
+    required List<Stretch> earlier,
+    required this._file,
+    required this._clock,
+    this.turnId,
+    this.generation,
+    this.admissionId,
+  }) : _hadUses = earlier.any(_hasUses) {
+    _continueIn(stretch);
+    _writer.reopen();
+    startedAt = _clock.now();
+  }
+
+  final FileMaker _file;
+  final Clock _clock;
+  final SegmentAssembler _segments = SegmentAssembler();
+  late DateTime startedAt;
+  String? turnId;
+  int? generation;
+  String? admissionId;
+
+  /// What went wrong, when the machine said so before the end.
+  TurnErrorEvent? error;
+
+  late Stretch stretch;
+  late StepWriter _writer;
+
+  /// Uses of tools in earlier stretches of this turn.
+  bool _hadUses;
+
+  /// The model said something and went on, since the turn or this stretch began.
+  bool _hasInterim = false;
+
+  static bool _hasUses(Stretch stretch) =>
+      stretch.steps.any((step) => step.uses.isNotEmpty);
+
+  /// Goes on in [next], which has a part of what was in the last one.
+  void moveTo(Stretch next) => _continueIn(next);
+
+  void _continueIn(Stretch next) {
+    _hasInterim = false;
+    stretch = next;
+    _writer = StepWriter(next, _file);
+    next.isRunning = true;
+  }
+
+  /// Whether the model has read the results of all tools that were called, so
+  /// that a note to it has its place here.
+  bool get isBetweenSteps {
+    final last = stretch.steps.lastOrNull;
+    return last != null &&
+        last.uses.isNotEmpty &&
+        last.uses.every(
+          (use) =>
+              use is! ToolStep || use.state.index > StepState.running.index,
+        );
+  }
+
+  /// The model goes on, so all tools have ended. Returns whether that was not
+  /// known.
+  bool endTools() {
+    final hasChanged = _writer.endTools();
+    if (hasChanged) stretch.touch();
+    return hasChanged;
+  }
+
+  /// The user said something that the turn goes on with in [next].
+  void goOnIn(Stretch next) {
+    _hadUses = _hadUses || _hasUses(stretch);
+    _writer.end();
+    stretch
+      ..goesOn = true
+      ..isRunning = false
+      ..pause = null
+      ..duration = _clock.now().difference(stretch.at ?? startedAt)
+      ..touch();
+    _continueIn(next);
+  }
+
+  /// Applies an event about the work. Returns whether an item changed; words
+  /// that only made a text longer do not count.
+  bool apply(HermesEvent event) {
+    final changed = _apply(event);
+    if (changed) stretch.touch();
+    return changed;
+  }
+
+  bool _apply(HermesEvent event) {
+    switch (event) {
+      case AgentStepEvent():
+        stretch.isAtBoundary = true;
+        return false;
+      case final MessageDeltaEvent delta:
+        final piece = _segments.add(delta);
+        if (piece == null) return false;
+        final added = _writer.textAdded(
+          piece.text,
+          isNewSegment: piece.startsSegment,
+          at: _clock.now(),
+        );
+        return _unpause() || added;
+      case MessageInterimEvent(:final text):
+        _hasInterim = true;
+        return _writer.interimAdded(text, at: _clock.now());
+      case ReasoningDeltaEvent(:final text):
+        final added = _writer.thoughtAdded(text);
+        return _unpause() || added;
+      case ReasoningAvailableEvent(:final text):
+        return _writer.thoughtDone(text);
+      case ToolGeneratingEvent(:final name):
+        final added = _writer.toolDrafted(name);
+        return _unpause() || added;
+      case final ToolStartEvent event:
+        final added = _writer.toolStarted(event, at: _clock.now());
+        return _unpause() || added;
+      case final ToolProgressEvent event:
+        return _writer.toolProgressed(event);
+      case TerminalOutputEvent(:final processId, :final chunk):
+        return _writer.toolWrote(processId, chunk);
+      case final ToolCompleteEvent event:
+        final facts = _writer.toolDone(event, at: _clock.now());
+        if (facts != null && event.todos != null) {
+          stretch.latestTodos = todosOf(event.todos!);
+        }
+        return facts != null;
+      case final SubagentEvent event:
+        return _writer.helperChanged(event);
+      case final StatusUpdateEvent event:
+        return _status(event);
+      case final TurnErrorEvent event:
+        error = event;
+        return false;
+      default:
+        return false;
+    }
+  }
+
+  bool _unpause() {
+    if (stretch.pause == null) return false;
+    stretch.pause = null;
+    return true;
+  }
+
+  static final RegExp _retry = RegExp(
+    r'retry(?:ing)?\b.*?\bin (\d+(?:\.\d+)?) ?s',
+    caseSensitive: false,
+  );
+
+  bool _status(StatusUpdateEvent event) {
+    switch (event.kind) {
+      case 'compacting' || 'compressing':
+        return pauseFor(const WorkPause(WorkPauseReason.compaction));
+      case 'compacted' || 'ready':
+        return stretch.pause?.reason == WorkPauseReason.compaction &&
+            _unpause();
+    }
+    final seconds = double.tryParse(_retry.firstMatch(event.text)?[1] ?? '');
+    if (seconds == null || seconds > 86400) return false;
+    return pauseFor(
+      WorkPause(
+        WorkPauseReason.provider,
+        until: _clock.now().add(
+          Duration(milliseconds: (seconds * 1000).round()),
+        ),
+        detail: redactSecrets(event.text),
+      ),
+    );
+  }
+
+  /// [pause] is null when it goes on. An answer of the user does not end a wait
+  /// for something else.
+  bool pauseFor(WorkPause? pause) {
+    final current = stretch.pause;
+    if (pause == null) {
+      if (current?.reason != WorkPauseReason.user) return false;
+      stretch.pause = null;
+      return true;
+    }
+    if (current?.reason == pause.reason &&
+        current?.until == pause.until &&
+        current?.detail == pause.detail) {
+      return false;
+    }
+    stretch
+      ..pause = pause
+      ..touch();
+    return true;
+  }
+
+  /// The turn is over, as [event] says. The machine [storesStop] when somebody
+  /// stopped it before it said anything.
+  void complete(MessageCompleteEvent event, {required bool storesStop}) {
+    final now = _clock.now();
+    final failed = event.status == TurnStatus.error;
+    final isEmpty = event.failureReason == 'empty_response';
+    _thinkWhole(event.reasoning);
+    final message = event.error ?? error?.message;
+    final text = failed ? _partialOf(event, message) : event.text;
+    final hasReply = switch (event.status) {
+      TurnStatus.complete => true,
+      TurnStatus.interrupted =>
+        storesStop || text.isNotEmpty || stretch.replyStep != null,
+      TurnStatus.error => text.isNotEmpty,
+    };
+    if (!isEmpty && hasReply) {
+      _writer.replyDone(
+        text,
+        end: switch (event.status) {
+          TurnStatus.complete => ReplyEnd.complete,
+          TurnStatus.interrupted => ReplyEnd.stopped,
+          TurnStatus.error => ReplyEnd.failed,
+        },
+        // A final text that was rewritten can share no word with what was
+        // shown, so only the machine can tell that it is the same.
+        wasShown:
+            _hasInterim &&
+            (event.wasPreviewed == true || event.wasReused == true),
+        at: now,
+        rowId: event.assistantRowId,
+      );
+    }
+    if (failed || isEmpty || isStepLimit(event.failureReason)) {
+      stretch.failure = failureOf(
+        id: stretch.failureId,
+        at: now,
+        surface: event.errorSurface ?? error?.surface,
+        reason: event.failureReason ?? error?.code ?? 'unknown',
+        message: isEmpty ? null : message,
+        hadEffects: _hadUses || _hasUses(stretch),
+      );
+    }
+    _over(now);
+  }
+
+  /// The machine does not run it any more, but its end was not seen. The rows
+  /// tell the rest.
+  void vanished() {
+    final now = _clock.now();
+    _writer.sealText();
+    final failure = error;
+    if (failure != null) {
+      stretch.failure = failureOf(
+        id: stretch.failureId,
+        at: now,
+        surface: failure.surface,
+        reason: failure.code ?? 'unknown',
+        message: failure.message,
+        hadEffects: _hadUses || _hasUses(stretch),
+      );
+    }
+    _over(now);
+  }
+
+  void _over(DateTime now) {
+    _writer.end();
+    stretch
+      ..isRunning = false
+      ..pause = null
+      ..duration = now.difference(stretch.at ?? startedAt)
+      ..touch();
+  }
+
+  void _thinkWhole(String? reasoning) {
+    final whole = reasoning?.trim() ?? '';
+    if (whole.isEmpty) return;
+    final isKnown = stretch.steps.any(
+      (step) => step.thought?.live == null && step.thought?.text == whole,
+    );
+    if (!isKnown) _writer.thoughtDone(whole);
+  }
+
+  /// What was written before the turn failed. The end of the text explains the
+  /// failure, which has an item of its own.
+  String _partialOf(MessageCompleteEvent event, String? message) {
+    final streamed = stretch.replyStep?.text;
+    if (event.isPartial && message != null && event.text.endsWith(message)) {
+      return event.text.substring(0, event.text.length - message.length).trim();
+    }
+    return streamed?.live?.text ?? streamed?.text ?? '';
+  }
+}

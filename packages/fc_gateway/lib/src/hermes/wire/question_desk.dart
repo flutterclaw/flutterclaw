@@ -75,7 +75,7 @@ final class QuestionDesk {
         for (final feed in feeds) {
           feed.publish(
             'approval.request',
-            approvalRow(prompt),
+            approvalRow(prompt, _runtime.say),
             stamp: _stampOf(feed),
           );
         }
@@ -170,7 +170,7 @@ final class QuestionDesk {
     for (final prompt in _runtime.interactions.open(sessionId: sessionId)) {
       switch (prompt) {
         case ApprovalPrompt():
-          rows.add(approvalRow(prompt, now: now));
+          rows.add(approvalRow(prompt, _runtime.say, now: now));
         case ClarifyPrompt():
           final clarify = _openedAs(prompt, viewer);
           if (clarify.isRequest && viewer.takesRequests) continue;

@@ -229,6 +229,7 @@ void main() {
         'facetime://vera@example.org',
         'shortcuts://run-shortcut?name=x',
         'flutterclaw://pair',
+        'oc-pair://abc',
         'https://bank.example@evil.example/',
         'https://',
         'not an address',

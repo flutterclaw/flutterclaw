@@ -19,5 +19,8 @@ dependencies:
   sqlite3: ^3.9.4
 
 dev_dependencies:
+  # Only test/e2e: the machine of this phone against the gateway it really uses.
+  fc_gateway:
+  fc_runtime:
   lints: ^6.0.0
   test: ^1.31.0

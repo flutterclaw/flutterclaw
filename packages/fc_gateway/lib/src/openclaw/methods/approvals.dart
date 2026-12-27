@@ -19,12 +19,8 @@ void registerPrompts(MethodTable table, OpenClawHub hub) {
     ..add('exec.approval.resolve', approvals.resolve, scope: Scope.approvals)
     ..add('approval.get', approvals.snapshot, scope: Scope.approvals)
     ..add('approval.resolve', approvals.settle, scope: Scope.approvals)
-    // Every tool asks like a command does; there are no plugins that ask.
-    ..add(
-      'plugin.approval.list',
-      (call) => const <Object?>[],
-      scope: Scope.approvals,
-    )
+    ..add('plugin.approval.list', approvals.listPlugin, scope: Scope.approvals)
+    ..add('plugin.approval.resolve', approvals.resolve, scope: Scope.approvals)
     ..add(
       'openclaw.approval.list',
       (call) => const <Object?>[],
@@ -37,6 +33,8 @@ void registerPrompts(MethodTable table, OpenClawHub hub) {
     ..announceEvents(const [
       'exec.approval.requested',
       'exec.approval.resolved',
+      'plugin.approval.requested',
+      'plugin.approval.resolved',
       'question.requested',
       'question.resolved',
     ]);
@@ -63,7 +61,12 @@ final class _Approvals {
     return switch (settled?.prompt) {
       final ApprovalPrompt prompt => (
         prompt,
-        approvalSnapshot(prompt, scrub: _relay.scrub, settled: settled),
+        approvalSnapshot(
+          prompt,
+          scrub: _relay.scrub,
+          settled: settled,
+          say: _hub.context.runtime.say,
+        ),
       ),
       _ => null,
     };
@@ -86,7 +89,25 @@ final class _Approvals {
 
   List<JsonMap> list(MethodCall call) => [
     for (final prompt in _interactions.open().whereType<ApprovalPrompt>())
-      approvalRow(prompt, place: _relay.placeOf(prompt), scrub: _relay.scrub),
+      approvalRow(
+        prompt,
+        place: _relay.placeOf(prompt),
+        scrub: _relay.scrub,
+        say: _hub.context.runtime.say,
+      ),
+  ];
+
+  /// Every tool asks like a command does. Only a client that does not know that
+  /// form gets the list here, so that no other shows an approval twice.
+  List<JsonMap> listPlugin(MethodCall call) => [
+    if (RunRelay.wantsPluginApprovals(call.from))
+      for (final prompt in _interactions.open().whereType<ApprovalPrompt>())
+        pluginApprovalRow(
+          prompt,
+          place: _relay.placeOf(prompt),
+          scrub: _relay.scrub,
+          say: _hub.context.runtime.say,
+        ),
   ];
 
   JsonMap get(MethodCall call) => approvalDetails(
@@ -134,7 +155,11 @@ final class _Approvals {
     final prompt = _open(id);
     if (prompt != null) {
       return {
-        'approval': approvalSnapshot(prompt, scrub: _relay.scrub),
+        'approval': approvalSnapshot(
+          prompt,
+          scrub: _relay.scrub,
+          say: _hub.context.runtime.say,
+        ),
         if (!call.principal.canApprove) 'canDecide': false,
       };
     }

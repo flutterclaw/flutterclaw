@@ -182,6 +182,7 @@ final class ToolFixture {
     String? contact,
     String? parentId,
     String? id,
+    String? key,
   }) => kernel.store.sessions
       .create(
         NewSession(
@@ -193,6 +194,7 @@ final class ToolFixture {
           chatType: chatType,
           contactName: contact,
           parentId: parentId,
+          key: key,
         ),
         id: id ?? 's$_sessions',
         agentId: 'default',

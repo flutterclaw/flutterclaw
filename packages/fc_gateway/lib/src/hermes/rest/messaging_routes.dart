@@ -90,8 +90,8 @@ Future<JsonMap> _update(ClawRuntime runtime, String id, RestBody body) async {
       (body.json.object('env')?.isNotEmpty ?? false) ||
       body.json.strings('clear_env').isNotEmpty;
   if (hasSecrets || !channel.isConfigured) {
-    throw const RestError.badRequest(
-      'Messengers are set up in the app on the phone.',
+    throw RestError.badRequest(
+      runtime.say('Messengers are set up in the app on the phone.'),
     );
   }
   await runtime.channels!.setEnabled(

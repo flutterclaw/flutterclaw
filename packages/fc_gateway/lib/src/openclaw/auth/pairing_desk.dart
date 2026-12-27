@@ -9,36 +9,33 @@ import 'scopes.dart';
 
 /// Why a device needs the owner's approval.
 enum PairingReason {
-  notPaired(
-    'not-paired',
-    'device is not approved yet',
-    'Approve this device from the pending pairing requests.',
-  ),
+  notPaired('not-paired', 'device is not approved yet'),
   roleUpgrade(
     'role-upgrade',
     'device is asking for a higher role than currently approved',
-    'Review the requested role upgrade, then approve the pending request.',
   ),
   scopeUpgrade(
     'scope-upgrade',
     'device is asking for more scopes than currently approved',
-    'Review the requested scopes, then approve the pending upgrade.',
   ),
   metadataUpgrade(
     'metadata-upgrade',
     'device identity changed and must be re-approved',
-    'Review the refreshed device details, then approve the pending request.',
   );
 
-  const PairingReason(this.token, this.requirement, this.hint);
+  const PairingReason(this.token, this.requirement);
 
   /// Word on the wire.
   final String token;
   final String requirement;
-  final String hint;
 
-  /// Clients read the reason out of this text.
-  String get message => 'pairing required: $requirement';
+  /// Clients of their own accord tell the user to run a command on the gateway.
+  /// There is none on a phone, so everything that comes from here says where to
+  /// look instead.
+  static const String hint = 'Approve it on the phone';
+
+  /// Clients look for the first two words.
+  String get message => 'pairing required: $requirement. $hint';
 }
 
 enum PairingDecision {

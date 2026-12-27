@@ -20,7 +20,8 @@ abstract interface class Outbox {
   Live<ChatRef> refOf(ChatRef chat);
 
   /// Chats that nobody but this phone knows, because their first message has
-  /// not arrived yet.
+  /// not arrived yet. Each is named as in [refOf], so a chat that exists already
+  /// while its message is on its way has its real id.
   Live<List<ChatRef>> unborn(String machineId);
 
   /// Keeps [message] and sends it as soon as [chat]'s machine can be reached.
@@ -29,7 +30,9 @@ abstract interface class Outbox {
   /// Tries again after [NotSent].
   void resend(String id);
 
-  /// Removes a message that has not left yet. Null when it may have left.
+  /// Removes a message that has not left yet, or that is [NotSent]. Null while
+  /// it may arrive at any moment: it was handed over, and the machine has
+  /// neither confirmed nor refused it.
   Future<ChatMessage?> takeBack(String id);
 
   /// The connection of a machine came up: goes on with its messages.

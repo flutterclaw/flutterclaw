@@ -23,7 +23,8 @@ export 'src/api/tool.dart';
 export 'src/kernel/zones.dart' show findZone, wallClock;
 export 'src/local_runtime.dart' show LocalRuntime;
 export 'src/migration/migration_api.dart';
-export 'src/services/config/config_schema.dart' show configSchema;
+export 'src/services/config/config_schema.dart'
+    show configSchema, configSchemaIn;
 export 'src/services/config/schema_check.dart' show SchemaIssue, checkSchema;
 export 'src/services/cron/cron_expression.dart';
 export 'src/services/cron/schedule_text.dart' show parseScheduleText;

@@ -66,6 +66,7 @@ final class MachineInfo {
     this.version,
     this.abilities = const {},
     this.maxUploadBytes,
+    this.warning,
   });
 
   /// Chosen by the user, or the name of the computer.
@@ -78,6 +79,10 @@ final class MachineInfo {
   /// Null when unknown.
   final int? maxUploadBytes;
 
+  /// Something the user should see to although the machine can be used, such as
+  /// that it has not yet approved what this phone lends to it.
+  final Trouble? warning;
+
   bool can(Ability ability) => abilities.contains(ability);
 
   @override
@@ -86,6 +91,7 @@ final class MachineInfo {
       other.name == name &&
       other.version == version &&
       other.maxUploadBytes == maxUploadBytes &&
+      other.warning == warning &&
       other.abilities.length == abilities.length &&
       other.abilities.containsAll(abilities);
 
@@ -94,6 +100,7 @@ final class MachineInfo {
     name,
     version,
     maxUploadBytes,
+    warning,
     Object.hashAllUnordered(abilities),
   );
 }
