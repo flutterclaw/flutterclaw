@@ -237,6 +237,27 @@ void main() {
       expect(server.paramsOf('session.steer'), hasLength(1));
     });
 
+    test('is found far behind when the answer was lost', () async {
+      server.methods['session.steer'] = (_) async {
+        server.store('user', 'Faster', {'display_kind': 'steer'});
+        for (var i = 0; i < 150; i++) {
+          server.store('assistant', 'Step $i');
+        }
+        server.end('Done');
+        await server.drop();
+        return null;
+      };
+      chat.send(const ChatMessage(text: 'Faster'));
+      await until(() => server.rows.length > 150);
+      chat.close();
+      await rig.reconnect();
+      await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
+      expect(
+        [for (final sent in server.paramsOf('prompt.submit')) sent['text']],
+        ['Go'],
+      );
+    });
+
     test('begins a turn of its own when the last one just ended', () async {
       server.methods['session.steer'] = (_) {
         server.end('Done');

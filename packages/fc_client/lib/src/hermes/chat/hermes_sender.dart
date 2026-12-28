@@ -292,9 +292,13 @@ final class HermesSender implements ChatSender {
 
   /// Whether the conversation has the message [id], which says [text].
   Future<bool> _hasArrived(ChatRef chat, String id, String text) async {
-    final before = _handovers.rowBefore(id) ?? 0;
+    final known = _handovers.rowBefore(id);
+    final before = known ?? 0;
     final said = text.trim();
-    final page = await _transcriptOf(chat).read();
+    // A turn can have stored many rows since then.
+    final page = await _transcriptOf(chat).readBack(
+      (rows) => known == null || (RowPage(rows).firstRow ?? 0) <= known,
+    );
     return page.rows.any(
       (row) =>
           row.role == 'user' &&
