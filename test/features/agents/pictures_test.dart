@@ -40,7 +40,9 @@ void main() {
       await tester.reach(shownWords.agentsTypeResearcher);
       await tester.reach(shownWords.agentsNext);
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
-      await tester.reach(shownWords.agentsCreate('Iris'));
+      await tester.reach(
+        shownWords.agentsCreate(shownWords.agentsTypeResearcherName),
+      );
     },
   );
   pictures(

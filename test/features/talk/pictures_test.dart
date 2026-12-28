@@ -24,6 +24,7 @@ final class _Scene {
     tester,
     at: Place(covers: [TalkCover(chat.ref)]),
     look: look,
+    picture: true,
   );
 
   Future<void> say(WidgetTester tester, String text) async {

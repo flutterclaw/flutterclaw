@@ -89,11 +89,13 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       Finder said(String text) => find.textContaining(text, findRichText: true);
-      expect(
-        said(_open('xn--pple-43d.com (\u0430pple.com)', 'd=Dentist at 3')),
-        findsOneWidget,
+      // Followed by the name of the sign that turns the text around. In Arabic
+      // an invisible sign ends what stands in between.
+      final begins = _open(
+        'xn--pple-43d.com (\u0430pple.com)',
+        'd=Dentist at 3',
       );
-      // The sign that turns the text around is there to be seen.
+      expect(said(begins.replaceFirst(RegExp(r'\u2069$'), '')), findsOneWidget);
       expect(said('\u202e'), findsNothing);
       expect(said(_send), findsOneWidget);
       expect(said(_open('evil.example', 'd=RGVudGlzdA')), findsOneWidget);

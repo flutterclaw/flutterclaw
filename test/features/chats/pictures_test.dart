@@ -118,7 +118,8 @@ void main() {
     await tester.tap(find.byTooltip(shownWords.chatsFilter));
     await tester.settleWorking();
     await tester.shoot('chats/filter menu');
-    await tester.tap(find.text(shownWords.chatsByAgent));
+    // In some languages the page of the agents has the same name.
+    await tester.tap(find.text(shownWords.chatsByAgent).last);
     await tester.settleWorking();
     await tester.shoot('chats/filter agents');
     await tester.tap(find.text('Nova').last);

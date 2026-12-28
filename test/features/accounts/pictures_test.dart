@@ -243,13 +243,15 @@ void main() {
     testWidgets('own server that is off, ${look.name}', (tester) async {
       final app = accountsApp();
       await _show(tester, app, _add('ollama'), look, 'server empty');
-      final address = find.byType(EditableText).first;
-      await tester.scrollUntilVisible(
-        address,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.enterText(address, '192.168.1.20:11434');
+      // Below the edge where the text is long or large.
+      final fields = find.byType(EditableText);
+      while (fields.evaluate().isEmpty) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+        await tester.pump();
+      }
+      await tester.ensureVisible(fields.first);
+      await tester.pumpAndSettle();
+      await tester.enterText(fields.first, '192.168.1.20:11434');
       await tester.pumpAndSettle();
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.refused);
       await tester.tap(find.text(words.accountsConnect).last);
