@@ -7,7 +7,7 @@ struct ChromeSidebarRow: UIContentConfiguration {
     case header, footer
 
     /// From the edge of the row to the middle of the symbols of the tabs, and to their titles.
-    var symbolCenter: CGFloat { self == .header ? 28 : 46 }
+    var symbolCenter: CGFloat { self == .header ? 30 : 46 }
     var titleStart: CGFloat { symbolCenter + 24 }
     /// Above and below. The header has the rhythm of the tabs, which follow it.
     var margin: CGFloat { self == .header ? 0 : 4 }
@@ -26,6 +26,8 @@ struct ChromeSidebarRow: UIContentConfiguration {
 @MainActor
 private final class ChromeSidebarRowView: UIView, UIContentView {
   private static let edge: CGFloat = 8
+  /// Like the symbols of the tabs. What we measure has to be what the button draws.
+  private static let symbolStyle = UIImage.SymbolConfiguration(textStyle: .body, scale: .large)
   private let button = UIButton(configuration: .plain())
 
   var configuration: any UIContentConfiguration {
@@ -49,6 +51,12 @@ private final class ChromeSidebarRowView: UIView, UIContentView {
       button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
     ])
     apply()
+    if #available(iOS 17.0, *) {
+      // A cell is asked again when the size of the text changes. The bar at the bottom is not one.
+      registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
+        (view: ChromeSidebarRowView, _) in view.apply()
+      }
+    }
   }
 
   @available(*, unavailable)
@@ -61,12 +69,13 @@ private final class ChromeSidebarRowView: UIView, UIContentView {
     look.title = item.title
     look.titleLineBreakMode = .byTruncatingTail
     let symbol = item.symbol.flatMap {
-      UIImage(systemName: $0, withConfiguration: UIImage.SymbolConfiguration(textStyle: .body))
+      UIImage(systemName: $0, withConfiguration: Self.symbolStyle)
     }
     // Symbols differ in width. Those of the tabs stand in the middle of a column of their own.
     let half = (symbol?.size.width ?? 0) / 2
     let place = row.place
     look.image = symbol
+    look.preferredSymbolConfigurationForImage = Self.symbolStyle
     look.imagePadding = symbol == nil ? 0 : max(6, place.titleStart - place.symbolCenter - half)
     look.imageColorTransformer = UIConfigurationColorTransformer { _ in row.accent ?? .tintColor }
     look.baseForegroundColor = .label
