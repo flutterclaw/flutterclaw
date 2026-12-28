@@ -425,6 +425,7 @@ approved images. Other tests fail on literal colors and sizes in features, on te
 without a translation, and on frames requested by an idle screen. `test/app/access_test.dart`
 opens every kind of page at 100 %, 200 % and 310 % text and fails on a target that is too
 small, on a stop of a screen reader that has no name or does nothing, on a word torn apart, also
-in Korean, and on a control that Tab does not reach. `test/app/whole_words_test.dart` fails on a
-text that is not drawn by `WholeWords`. `FC_WALLPAPER=3E8E41` makes the pictures of Android with
-the colors a phone would find in a wallpaper of that color.
+in Korean, and on a control that Tab does not reach. `test/app/by_ear_test.dart` does things
+with nothing but what a screen reader says and offers. `test/app/whole_words_test.dart` fails on
+a text that is not drawn by `WholeWords`. `FC_WALLPAPER=3E8E41` makes the pictures of Android
+with the colors a phone would find in a wallpaper of that color.
