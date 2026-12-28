@@ -111,7 +111,8 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
 - **Settings**: Models and accounts · Machines · This phone · What agents can use ·
   Notifications · Voice · Appearance · Privacy · Storage and backup · Help · Advanced.
-- Search is the trailing tab on iOS and the bar on top of each destination on Android.
+- Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
+  anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - The **machine switcher** is part of the title of Chats and Agents and appears once
   there is more than one machine.
 

@@ -62,6 +62,18 @@ void main() {
     ]);
   });
 
+  testWidgets('on iOS the agents are there before anything is typed', (
+    tester,
+  ) async {
+    await open(tester, isAndroid: false);
+    await tester.tap(find.bySemanticsLabel('Rune'));
+    await tester.rest();
+    expect(
+      app.navigator.place.trailOf(Destination.search).single,
+      isA<AgentSpot>(),
+    );
+  });
+
   testWidgets('a page of the settings opens with its way back', (tester) async {
     await open(tester);
     await type(tester, 'dark mode');

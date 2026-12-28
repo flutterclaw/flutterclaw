@@ -6,6 +6,7 @@ import '../../app/parts/home_bar.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
+import 'all_agents.dart';
 import 'found_view.dart';
 import 'matching.dart';
 import 'recent_searches.dart';
@@ -81,10 +82,27 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget build(BuildContext context) {
     final words = context.words;
     final search = SearchWords(_field.text);
+    final isApple = context.fc.isApple;
+    final agents = [
+      if (isApple)
+        for (final machine in ref.watch(fleetProvider).machines.watch(context))
+          ...machine.agents.all.watch(context),
+    ];
     final slivers = [
-      if (search.isEmpty)
-        _Before(_recent, onSearch: _searchFor)
-      else
+      if (search.isEmpty) ...[
+        if (agents.isNotEmpty)
+          SliverToBoxAdapter(
+            child: AllAgents(
+              agents,
+              footer: words.searchInviteText,
+              onOpen: (agent) => _open(
+                Destination.agents,
+                AgentSpot(agent.machineId, agent.id),
+              ),
+            ),
+          ),
+        _Before(_recent, isAlone: agents.isEmpty, onSearch: _searchFor),
+      ] else
         FoundView(
           search,
           query: _field.text.trim(),
@@ -93,7 +111,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           onOpenSettings: _openSettings,
         ),
     ];
-    if (context.fc.isApple) {
+    if (isApple) {
       return FcPage(
         title: words.appSearch,
         largeTitle: true,
@@ -156,9 +174,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
 /// Before anything is typed: what was searched for last, or what can be found.
 class _Before extends StatelessWidget {
-  const _Before(this.recent, {required this.onSearch});
+  const _Before(this.recent, {required this.onSearch, required this.isAlone});
 
   final RecentSearches recent;
+
+  /// Nothing else is on the page.
+  final bool isAlone;
   final ValueChanged<String> onSearch;
 
   @override
@@ -167,6 +188,7 @@ class _Before extends StatelessWidget {
     recent.changes.watch(context);
     final queries = recent.all;
     if (queries.isEmpty) {
+      if (!isAlone) return const SliverToBoxAdapter();
       return SliverFillRemaining(
         hasScrollBody: false,
         child: FcEmpty(
@@ -197,6 +219,9 @@ class _Before extends StatelessWidget {
                 icon: FcIcon.close,
                 label: words.searchForget(query),
                 quiet: true,
+                size: context.fc.isApple
+                    ? FcButtonSize.small
+                    : FcButtonSize.regular,
                 onPressed: () => recent.remove(query),
               ),
             ),
