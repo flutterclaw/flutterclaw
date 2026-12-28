@@ -89,6 +89,29 @@ class _ChatsSliverState extends ConsumerState<ChatsSliver> {
   List<ChatLine> _lines = const [];
   Map<ChatRef, int> _places = const {};
 
+  /// The row of each chat, so that a change of one chat builds its row and no
+  /// other. What rows say about the time is right before [_rowsUntil].
+  final _rows = <ChatRef, ChatRow>{};
+  DateTime? _rowsUntil;
+
+  @override
+  void didUpdateWidget(ChatsSliver oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _rows.clear();
+  }
+
+  ChatRow _rowOf(ChatSummary chat, {required bool isLast}) {
+    final row = _rows[chat.ref];
+    if (row != null && row.chat == chat && row.isLast == isLast) return row;
+    return _rows[chat.ref] = ChatRow(
+      chat,
+      deeds: widget.deeds,
+      namesMachine: widget.namesMachine,
+      isLast: isLast,
+      key: ValueKey(chat.ref),
+    );
+  }
+
   void _arrange(List<ChatSummary> chats) {
     final now = ref.read(nowProvider)();
     final day = DateTime(now.year, now.month, now.day);
@@ -100,16 +123,24 @@ class _ChatsSliverState extends ConsumerState<ChatsSliver> {
       for (final (index, line) in _lines.indexed)
         if (line case ChatEntry(:final chat)) chat.ref: index,
     };
+    _rows.removeWhere((chat, _) => !_places.containsKey(chat));
   }
 
   @override
-  Widget build(BuildContext context) => Timely(
-    staleAfter: () => listTimesStaleAfter(
-      ref.read(nowProvider)(),
+  Widget build(BuildContext context) =>
+      Timely(staleAfter: _staleAfter, builder: _build);
+
+  /// Asked before the rows are built.
+  Duration _staleAfter() {
+    final now = ref.read(nowProvider)();
+    final wait = listTimesStaleAfter(
+      now,
       widget.feed.state.value.chats.map((chat) => chat.lastActiveAt),
-    ),
-    builder: _build,
-  );
+    );
+    if (!(_rowsUntil?.isAfter(now) ?? false)) _rows.clear();
+    _rowsUntil = now.add(wait - listTimesMargin);
+    return wait;
+  }
 
   Widget _build(BuildContext context) {
     final state = widget.feed.state.watch(context);
@@ -166,12 +197,9 @@ class _ChatsSliverState extends ConsumerState<ChatsSliver> {
         }
         return switch (_lines[index]) {
           ChatHeader(:final span) => PlainHeader(_nameOf(context, span)),
-          ChatEntry(:final chat) => ChatRow(
+          ChatEntry(:final chat) => _rowOf(
             chat,
-            deeds: widget.deeds,
-            namesMachine: widget.namesMachine,
             isLast: _lines.elementAtOrNull(index + 1) is! ChatEntry,
-            key: ValueKey(chat.ref),
           ),
         };
       },

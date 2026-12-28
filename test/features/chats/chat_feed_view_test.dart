@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/chats/chat_deeds.dart';
 import 'package:flutterclaw/features/chats/chat_feed_view.dart';
+import 'package:flutterclaw/features/chats/chat_row.dart';
 import 'package:flutterclaw/features/chats/older_chats.dart';
 
 import '../../support/app_harness.dart';
@@ -95,6 +96,65 @@ void main() {
       expect(find.text('Chat 0'), findsOne);
       expect(find.text('Chat 1'), findsOne);
     }
+  });
+
+  testWidgets('a chat that changes builds its own row and no other', (
+    tester,
+  ) async {
+    final chats = some(10);
+    feed.state.value = ChatFeedState(chats: chats);
+    await show(tester);
+    await tester.pumpAndSettle();
+    final built = <String?>[];
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget case ChatRow(:final chat)) built.add(chat.title);
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    feed.state.value = ChatFeedState(
+      chats: [
+        for (final chat in chats)
+          if (chat.title == 'Chat 3')
+            ChatSummary(
+              ref: chat.ref,
+              title: 'The garden',
+              lastActiveAt: chat.lastActiveAt,
+            )
+          else
+            chat,
+      ],
+    );
+    await tester.pumpAndSettle();
+    expect(built, ['The garden']);
+
+    // What a row says about the time is true in all of them.
+    expect(find.text('Now'), findsWidgets);
+    app().now = app().now.add(const Duration(minutes: 2));
+    feed.state.value = ChatFeedState(chats: some(10).take(9).toList());
+    await tester.pumpAndSettle();
+    app().now = app().now.add(const Duration(minutes: 2));
+    feed.state.value = ChatFeedState(
+      chats: feed.state.value.chats.take(8).toList(),
+    );
+    await tester.pumpAndSettle();
+    debugOnRebuildDirtyWidget = null;
+    expect(find.text('Now'), findsNothing);
+  });
+
+  testWidgets('rows learn what can be done when their machine connects', (
+    tester,
+  ) async {
+    feed.state.value = ChatFeedState(chats: some(2));
+    final phone = app().machine;
+    final known = phone.info.value;
+    phone.info.value = known.copyWith(abilities: const {});
+    await show(tester);
+    await tester.pumpAndSettle();
+    List<FcAction> menu() =>
+        tester.widget<FcPlainRow>(find.byType(FcPlainRow).first).menu;
+    expect(menu(), isEmpty);
+    phone.info.value = known;
+    await tester.pumpAndSettle();
+    expect(menu(), isNotEmpty);
   });
 
   testWidgets('older chats that cannot be loaded are not asked for again and '

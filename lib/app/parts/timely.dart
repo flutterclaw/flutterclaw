@@ -48,6 +48,10 @@ class _TimelyState extends State<Timely> with WidgetsBindingObserver {
   }
 }
 
+/// How much later than necessary [listTimesStaleAfter] tells, so that the next
+/// look is not a moment too early.
+const Duration listTimesMargin = Duration(milliseconds: 100);
+
 /// How long the short times of a list stay true: "Now" for a minute, "14:02"
 /// until midnight, when it becomes "Yesterday".
 Duration listTimesStaleAfter(DateTime now, Iterable<DateTime?> times) {
@@ -59,8 +63,7 @@ Duration listTimesStaleAfter(DateTime now, Iterable<DateTime?> times) {
       if (left < wait) wait = left;
     }
   }
-  // A little later, so that the next look is not a moment too early.
-  return wait + const Duration(milliseconds: 100);
+  return wait + listTimesMargin;
 }
 
 /// Shows [child] only when the wait has taken a moment, so that gray shapes do

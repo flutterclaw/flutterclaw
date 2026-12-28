@@ -39,6 +39,8 @@ class ChatRow extends ConsumerWidget {
     final machine = ref.watch(fleetProvider).find(chat.ref.machineId);
     // It was removed at this moment.
     if (machine == null) return const SizedBox.shrink();
+    // The deeds ask it, and a machine tells only when it is connected.
+    machine.info.watch(context);
     final agent = agentOf(context, machine, chat.ref.agentId);
     final title = chatTitle(words, chat);
     final ask = chat.needsAnswer ? _askOf(context, ref) : null;
