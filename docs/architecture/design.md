@@ -382,8 +382,8 @@ the screen never get *On* from a card.
 ## Accessibility
 
 - VoiceOver and TalkBack can do everything. A finished reply is announced once.
-- They read a list in its order below the edge of the screen too: slivers stand together in an
-  `FcSliverGroup`.
+- They read a page from the bar over the content to what is docked, and a list in its order
+  below the edge of the screen too: slivers stand together in an `FcSliverGroup`.
 - Text grows to the largest system size; rows stack instead of truncating. A row gives
   its text the whole width before a word is torn: the symbol goes above it, a value or
   button below. A button also goes below at every size when it would leave a long text less

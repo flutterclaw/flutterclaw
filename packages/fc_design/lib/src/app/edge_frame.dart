@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
@@ -58,31 +59,47 @@ class EdgeFrame extends StatelessWidget {
       children: [
         LayoutId(
           id: _Slot.body,
-          child: RepaintBoundary(
-            child: _Body(media: media, rides: _ridesKeyboard, child: body),
+          child: _heard(
+            1,
+            RepaintBoundary(
+              child: _Body(media: media, rides: _ridesKeyboard, child: body),
+            ),
           ),
         ),
         if (bottom case final bottom?)
           LayoutId(
             id: _Slot.bottom,
-            child: RepaintBoundary(
-              child: LayoutBuilder(
-                builder: (context, constraints) => BottomRoom(
-                  height: (constraints as _BottomConstraints).room,
-                  child: bottom,
+            child: _heard(
+              3,
+              RepaintBoundary(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => BottomRoom(
+                    height: (constraints as _BottomConstraints).room,
+                    child: bottom,
+                  ),
                 ),
               ),
             ),
           ),
-        if (float case final float?) LayoutId(id: _Slot.float, child: float),
+        if (float case final float?)
+          LayoutId(id: _Slot.float, child: _heard(2, float)),
         if (top case final top?)
           LayoutId(
             id: _Slot.top,
-            child: RepaintBoundary(child: top),
+            child: _heard(0, RepaintBoundary(child: top)),
           ),
       ],
     );
   }
+
+  /// A screen reader goes by the places of things, and what has scrolled under the
+  /// bar is higher than the bar. It reads the parts in the order of their [turn].
+  static Widget _heard(double turn, Widget part) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    sortKey: OrdinalSortKey(turn),
+    child: part,
+  );
 }
 
 class _Body extends StatelessWidget {
