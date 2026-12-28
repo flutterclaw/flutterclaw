@@ -135,6 +135,27 @@ void main() {
     expect(find.text('Listening'), findsNothing);
   });
 
+  testWidgets('somebody else is asked for', (tester) async {
+    final scene = _Scene();
+    await scene.pump(tester);
+    await _pass(tester);
+    scene.speech.listening!.text.value = 'I was just';
+    await tester.pump();
+    final other = scene.app.machine.addChat(title: 'Other')
+      ..pace = Duration.zero
+      ..scripts = [
+        [const Answer('Hello.')],
+      ];
+    scene.app.navigator.cover(TalkCover(other.ref));
+    await _pass(tester);
+    expect(find.text('Listening'), findsOneWidget);
+    expect(scene.speech.isInTalk, isTrue);
+    await scene.say(tester, 'Who is there?');
+    expect(other.sent.single.text, 'Who is there?');
+    expect(scene.chat.sent, isEmpty);
+    expect(scene.chat.draft.value.text, 'I was just');
+  });
+
   testWidgets('says what the agent does', (tester) async {
     final scene = _Scene()
       ..chat.scripts = [

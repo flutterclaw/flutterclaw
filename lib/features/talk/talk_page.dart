@@ -53,6 +53,21 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
     super.didChangeDependencies();
     final covers = AppNavigator.watch(context).place.covers;
     _look(isCovered: covers.isEmpty || covers.last is! TalkCover);
+    _begin();
+  }
+
+  /// The user has asked for somebody else, on the home screen for example.
+  @override
+  void didUpdateWidget(TalkPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.chat == oldWidget.chat) return;
+    _talk?.close();
+    _talk = null;
+    _begin();
+    _look();
+  }
+
+  void _begin() {
     final chat = widget.chat;
     final machine = ref.read(fleetProvider).find(chat.machineId);
     if (machine == null) {
