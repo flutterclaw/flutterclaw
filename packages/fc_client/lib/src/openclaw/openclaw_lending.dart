@@ -177,7 +177,8 @@ final class OpenClawLending {
 
   void _onEvent(GatewayEvent event) {
     switch (event.name) {
-      case 'node.pair.resolved':
+      // The request comes a moment after the connection.
+      case 'node.pair.requested' || 'node.pair.resolved':
         unawaited(_checkApproval());
       case 'node.invoke.request':
         final id = event.data.text('id');

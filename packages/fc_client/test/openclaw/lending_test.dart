@@ -60,7 +60,7 @@ void main() {
       'node.describe': (p, _) => {
         'nodeId': p['nodeId'],
         'approvalState': approval,
-        if (approval != 'approved') 'pendingRequestId': 'node-req-1',
+        if (approval == 'pending-approval') 'pendingRequestId': 'node-req-1',
       },
       'node.invoke.result': (_, _) => {'ok': true},
     });
@@ -125,6 +125,18 @@ void main() {
     approval = 'approved';
     await rig.event('node.pair.resolved', {'requestId': 'node-req-1'});
     await rig.until(() => rig.machine.info.value.warning == null, 'cleared');
+  });
+
+  test('the command to accept it follows when the request comes', () async {
+    approval = 'unapproved';
+    loans.lend(_Loan());
+    String? command() => rig.machine.info.value.warning?.suggestion;
+    await rig.until(() => command() != null, 'warning');
+    expect(command(), 'openclaw nodes pending');
+    approval = 'pending-approval';
+    await rig.event('node.pair.requested', {'requestId': 'node-req-1'});
+    await rig.until(() => command()!.contains('approve'), 'the command');
+    expect(command(), 'openclaw nodes approve node-req-1');
   });
 
   test('a command counts as busy', () async {
