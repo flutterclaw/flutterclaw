@@ -1921,6 +1921,9 @@ class WordsTh extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'รายงานประจำสัปดาห์';
 
   @override
@@ -2123,6 +2126,9 @@ class WordsTh extends Words {
 
   @override
   String get agentsFilesBring => 'เพิ่มไฟล์';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'โฟลเดอร์ใหม่';

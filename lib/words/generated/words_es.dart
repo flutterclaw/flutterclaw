@@ -828,7 +828,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Cuánto texto puede tener en mente un modelo. Se aplica a los modelos que FlutterClaw no conoce.';
+      'Cuánto texto de un chat puede leer un modelo de una vez. Se aplica a los modelos que FlutterClaw no conoce.';
 
   @override
   String get accountsMemoryAuto => 'Automático';
@@ -1196,7 +1196,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'Lo que guarda solo en Linux se borra enseguida.';
+      'Lo que guarda solo en Linux se elimina enseguida y no se puede restaurar.';
 
   @override
   String agentsDeleted(String name) {
@@ -1660,7 +1660,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsAskFooter =>
-      'No pregunta para escribir en sus propios archivos, para agregar o cambiar eventos, contactos y recordatorios, ni para leer de los servicios que conectaste. Comprar algo siempre necesita tu permiso. Las rutinas tienen su propia configuración.';
+      'Sin preguntar, puede escribir en sus propios archivos, agregar o cambiar eventos, contactos y recordatorios, y leer de los servicios que conectaste. Comprar algo siempre necesita tu permiso. Las rutinas tienen su propia configuración.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1721,7 +1721,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'Esto ya no cuenta, porque el servicio cambió lo que hace.';
+      'Esto ya no cuenta, porque el servicio cambió lo que hace esta herramienta.';
 
   @override
   String get agentsRuleInChats => 'Solo en los chats';
@@ -1942,6 +1942,9 @@ class WordsEs extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Nombre';
+
+  @override
   String get agentsSkillNameHint => 'Informe semanal';
 
   @override
@@ -2145,6 +2148,9 @@ class WordsEs extends Words {
 
   @override
   String get agentsFilesBring => 'Agregar archivos';
+
+  @override
+  String get agentsFileName => 'Nombre';
 
   @override
   String get agentsFolderNew => 'Nueva carpeta';
@@ -4421,7 +4427,7 @@ class WordsEs extends Words {
   String get chatThinkingLevel => 'Razonamiento';
 
   @override
-  String get chatMemory => 'Espacio en este chat';
+  String get chatMemory => 'Qué tan lleno está este chat';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -7974,7 +7980,7 @@ class WordsEs extends Words {
       'Este teléfono no puede ejecutarlo. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.';
 
   @override
-  String get phoneLinuxLeftOut => 'No disponible en esta edición';
+  String get phoneLinuxLeftOut => 'No está en la app de Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8002,7 +8008,7 @@ class WordsEs extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Recuerda $size tokens';
+    return 'Lee hasta $size tokens';
   }
 
   @override
@@ -8912,7 +8918,7 @@ class WordsEs extends Words {
 
   @override
   String get routinesMayGone =>
-      'No está disponible en este momento. Puede que el servicio al que pertenece no esté conectado.';
+      'Esta herramienta no está disponible en este momento. Puede que su servicio no esté conectado.';
 
   @override
   String get routinesFailNoAccount =>

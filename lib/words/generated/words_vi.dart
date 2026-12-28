@@ -1936,6 +1936,9 @@ class WordsVi extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Báo cáo tuần';
 
   @override
@@ -2138,6 +2141,9 @@ class WordsVi extends Words {
 
   @override
   String get agentsFilesBring => 'Thêm tệp';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Thư mục mới';

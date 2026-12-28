@@ -1969,6 +1969,9 @@ class WordsPl extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Raport tygodniowy';
 
   @override
@@ -2175,6 +2178,9 @@ class WordsPl extends Words {
 
   @override
   String get agentsFilesBring => 'Dodaj pliki';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Nowy folder';

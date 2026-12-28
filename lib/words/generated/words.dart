@@ -1447,7 +1447,7 @@ abstract class Words {
   /// No description provided for @accountsMemoryText.
   ///
   /// In en, this message translates to:
-  /// **'How much text a model can keep in mind. This is used for models that FlutterClaw does not know.'**
+  /// **'How much text of a chat a model can take in at once. This is used for models that FlutterClaw does not know.'**
   String get accountsMemoryText;
 
   /// Choice for accountsMemory: the app decides
@@ -2041,7 +2041,7 @@ abstract class Words {
   /// A paragraph of its own below agentsDeleteMore or agentsDeleteDefault, when Linux is installed on this phone. “It” is the agent. Unlike the rest, these files cannot be restored.
   ///
   /// In en, this message translates to:
-  /// **'What it keeps only in Linux is gone at once.'**
+  /// **'What it keeps only in Linux is deleted at once and can’t be restored.'**
   String get agentsDeleteLinux;
 
   /// name is an agent. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
@@ -2731,7 +2731,7 @@ abstract class Words {
   /// it is the agent
   ///
   /// In en, this message translates to:
-  /// **'It doesn’t ask to write in its own files, to add or change events, contacts and reminders, or to read from services you connected. Buying something always needs your permission. Routines have their own settings.'**
+  /// **'Without asking, it may write in its own files, add or change events, contacts and reminders, and read from services you connected. Buying something always needs your permission. Routines have their own settings.'**
   String get agentsAskFooter;
 
   /// name is an agent.
@@ -2815,7 +2815,7 @@ abstract class Words {
   /// Below something the user has allowed an agent for good. It was a tool of a connected service, which is a different one now
   ///
   /// In en, this message translates to:
-  /// **'This doesn’t count any more, because the service has changed what it does.'**
+  /// **'This doesn’t count any more, because the service has changed what this tool does.'**
   String get agentsRuleChanged;
 
   /// Below something the user has allowed an agent for good, which no routine may do
@@ -3172,6 +3172,12 @@ abstract class Words {
   /// **'Edit “{name}”'**
   String agentsSkillEdit(String name);
 
+  /// Label of a field: the name of a skill
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get agentsSkillName;
+
   /// Example of the name of a skill
   ///
   /// In en, this message translates to:
@@ -3477,6 +3483,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Add files'**
   String get agentsFilesBring;
+
+  /// Hint in an empty field: the name of a new folder
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get agentsFileName;
 
   /// No description provided for @agentsFolderNew.
   ///
@@ -5851,7 +5863,7 @@ abstract class Words {
   /// Nobody knows whether what the agent wants to do can be taken back
   ///
   /// In en, this message translates to:
-  /// **'Maybe can’t be undone'**
+  /// **'You may not be able to undo this'**
   String get chatUndoUnknown;
 
   /// Button on a request that nobody answered in time
@@ -7123,7 +7135,7 @@ abstract class Words {
   /// Header: how much of a conversation the model can take in, and how much of that is used
   ///
   /// In en, this message translates to:
-  /// **'Room in this chat'**
+  /// **'How full this chat is'**
   String get chatMemory;
 
   /// Amounts of tokens such as “48K”
@@ -12262,7 +12274,7 @@ abstract class Words {
   /// **'Say who it is.'**
   String get phoneAgentName;
 
-  /// No description provided for @phoneNameLabel.
+  /// Label of a field: the name of a program or of an agent on another machine
   ///
   /// In en, this message translates to:
   /// **'Name'**
@@ -12805,7 +12817,7 @@ abstract class Words {
   /// The app from Google Play comes without Linux, although the phone could run it
   ///
   /// In en, this message translates to:
-  /// **'Not in this edition'**
+  /// **'Not in the app from Google Play'**
   String get phoneLinuxLeftOut;
 
   /// No description provided for @phoneLinuxLeftOutWhy.
@@ -12853,7 +12865,7 @@ abstract class Words {
   /// How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form
   ///
   /// In en, this message translates to:
-  /// **'Remembers {size} tokens'**
+  /// **'Reads up to {size} tokens'**
   String pickModelContext(String size);
 
   /// No description provided for @pickModelNoImages.
@@ -14191,7 +14203,7 @@ abstract class Words {
   /// Below something a routine may do, whose tool this phone does not know at the moment
   ///
   /// In en, this message translates to:
-  /// **'It isn’t there at the moment. The service it belongs to may not be connected.'**
+  /// **'This tool isn’t there at the moment. Its service may not be connected.'**
   String get routinesMayGone;
 
   /// No description provided for @routinesFailNoAccount.

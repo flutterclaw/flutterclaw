@@ -1953,6 +1953,9 @@ class WordsTr extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Haftalık rapor';
 
   @override
@@ -2156,6 +2159,9 @@ class WordsTr extends Words {
 
   @override
   String get agentsFilesBring => 'Dosya ekle';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Yeni klasör';

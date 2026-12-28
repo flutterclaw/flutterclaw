@@ -209,7 +209,7 @@
   "routinesMayNoAccess": "Aún no puede hacerlo. Primero pídeselo a {agent} en un chat para que el teléfono te solicite el acceso.",
   "routinesMayByRule": "Una regla para todos los agentes lo permite.",
   "routinesMayOff": "{agent} no puede hacerlo, porque está desactivado en “Lo que puede usar”.",
-  "routinesMayGone": "No está disponible en este momento. Puede que el servicio al que pertenece no esté conectado.",
+  "routinesMayGone": "Esta herramienta no está disponible en este momento. Puede que su servicio no esté conectado.",
   "routinesFailNoAccount": "No hay ninguna cuenta de IA conectada. Conecta una y ejecútala de nuevo.",
   "routinesFailRefusedAccount": "El proveedor de IA ya no acepta el inicio de sesión. Vuelve a iniciar sesión o cambia la clave, y ejecuta la rutina de nuevo.",
   "routinesFailCredit": "No queda saldo en el proveedor de IA. Recárgalo allí o elige otro modelo para esta rutina.",

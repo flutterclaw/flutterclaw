@@ -80,12 +80,12 @@ void main() {
 
   testWidgets('stands next to the chat in a large window', (tester) async {
     await app.pump(tester, at: chatAt(chat.ref), look: AppLooks.tablet);
-    expect(find.text('Room in this chat'), findsNothing);
+    expect(find.text('How full this chat is'), findsNothing);
     await tester.tap(find.byTooltip('More about this chat'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chat details'));
     await tester.pumpAndSettle();
-    expect(find.text('Room in this chat'), findsOneWidget);
+    expect(find.text('How full this chat is'), findsOneWidget);
     expect(app.preferences.showDetails.value, isTrue);
   });
 }

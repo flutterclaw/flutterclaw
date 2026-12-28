@@ -212,7 +212,7 @@ void main() {
     expect(isOn(tester, 'Calendar'), isTrue);
     expect(isOn(tester, 'Old: send'), isTrue);
     expect(
-      find.textContaining('It isn’t there at the moment.'),
+      find.textContaining('This tool isn’t there at the moment.'),
       findsOneWidget,
     );
     expect(mayRow('Messages'), findsNothing);

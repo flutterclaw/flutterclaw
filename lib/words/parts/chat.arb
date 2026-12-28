@@ -195,7 +195,7 @@
   "@chatCannotUndo": {
     "description": "About what an agent wants to do, on the card that asks for permission"
   },
-  "chatUndoUnknown": "Maybe can’t be undone",
+  "chatUndoUnknown": "You may not be able to undo this",
   "@chatUndoUnknown": {
     "description": "Nobody knows whether what the agent wants to do can be taken back"
   },
@@ -1066,7 +1066,7 @@
   "@chatThinkingLevel": {
     "description": "How hard the model thinks: low, medium, high"
   },
-  "chatMemory": "Room in this chat",
+  "chatMemory": "How full this chat is",
   "@chatMemory": {
     "description": "Header: how much of a conversation the model can take in, and how much of that is used"
   },

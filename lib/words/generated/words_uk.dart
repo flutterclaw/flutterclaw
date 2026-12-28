@@ -1968,6 +1968,9 @@ class WordsUk extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Тижневий звіт';
 
   @override
@@ -2173,6 +2176,9 @@ class WordsUk extends Words {
 
   @override
   String get agentsFilesBring => 'Додати файли';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Нова папка';

@@ -1949,6 +1949,9 @@ class WordsNl extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Weekverslag';
 
   @override
@@ -2153,6 +2156,9 @@ class WordsNl extends Words {
 
   @override
   String get agentsFilesBring => 'Bestanden toevoegen';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Nieuwe map';

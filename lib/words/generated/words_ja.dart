@@ -1882,6 +1882,9 @@ class WordsJa extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => '週次レポート';
 
   @override
@@ -2082,6 +2085,9 @@ class WordsJa extends Words {
 
   @override
   String get agentsFilesBring => 'ファイルを追加';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => '新規フォルダ';

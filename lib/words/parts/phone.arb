@@ -418,6 +418,9 @@
   "phoneAgentSwitchWhy": "Only with a key. Your agents can tell them what is in their files, but nothing personal from this phone. Before they change anything, they ask you.",
   "phoneAgentName": "Say who it is.",
   "phoneNameLabel": "Name",
+  "@phoneNameLabel": {
+    "description": "Label of a field: the name of a program or of an agent on another machine"
+  },
   "phoneAgentHint": "Vera on my server",
   "@phoneAgentHint": {
     "description": "Example of a name for an agent on another machine"
@@ -678,7 +681,7 @@
     "description": "An Android phone that cannot run Linux"
   },
   "phoneLinuxCannotWhy": "This phone can’t run it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
-  "phoneLinuxLeftOut": "Not in this edition",
+  "phoneLinuxLeftOut": "Not in the app from Google Play",
   "@phoneLinuxLeftOut": {
     "description": "The app from Google Play comes without Linux, although the phone could run it"
   },

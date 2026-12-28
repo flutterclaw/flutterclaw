@@ -92,7 +92,7 @@ final class FileDeeds {
     final name = await _askName(
       title: words.agentsFolderNew,
       confirm: words.agentsFolderCreate,
-      hint: words.agentsName,
+      hint: words.agentsFileName,
     );
     if (name == null) return;
     var isTaken = false;

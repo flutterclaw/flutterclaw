@@ -5,7 +5,7 @@
   "pickModelEmpty": "Aún no hay ningún modelo.",
   "pickModelAccounts": "Conectar una cuenta",
   "pickModelDefault": "Modelo del agente",
-  "pickModelContext": "Recuerda {size} tokens",
+  "pickModelContext": "Lee hasta {size} tokens",
   "pickModelNoImages": "No puede ver imágenes",
   "pickEffort": "Razonamiento",
   "pickEffortNone": "Desactivado",

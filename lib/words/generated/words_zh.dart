@@ -1847,6 +1847,9 @@ class WordsZh extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => '周报';
 
   @override
@@ -2045,6 +2048,9 @@ class WordsZh extends Words {
 
   @override
   String get agentsFilesBring => '添加文件';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => '新建文件夹';

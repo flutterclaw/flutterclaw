@@ -177,7 +177,7 @@
   "accountsNeedsCredit": "Si tu cuenta aún no tiene saldo, recárgala antes de empezar.",
   "accountsServerKeyAgain": "Con una dirección nueva hay que volver a poner la clave.",
   "accountsMemory": "Chat más largo",
-  "accountsMemoryText": "Cuánto texto puede tener en mente un modelo. Se aplica a los modelos que FlutterClaw no conoce.",
+  "accountsMemoryText": "Cuánto texto de un chat puede leer un modelo de una vez. Se aplica a los modelos que FlutterClaw no conoce.",
   "accountsMemoryAuto": "Automático",
   "accountsMemoryAutoText": "Un cálculo prudente",
   "accountsMemoryPages": "Unas {count} páginas",

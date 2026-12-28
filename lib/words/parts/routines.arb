@@ -948,7 +948,7 @@
       }
     }
   },
-  "routinesMayGone": "It isn’t there at the moment. The service it belongs to may not be connected.",
+  "routinesMayGone": "This tool isn’t there at the moment. Its service may not be connected.",
   "@routinesMayGone": {
     "description": "Below something a routine may do, whose tool this phone does not know at the moment"
   },

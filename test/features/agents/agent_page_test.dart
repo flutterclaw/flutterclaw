@@ -210,7 +210,8 @@ void main() {
     testWidgets('says that its files in Linux do not come back', (
       tester,
     ) async {
-      const gone = 'What it keeps only in Linux is gone at once.';
+      const gone =
+          'What it keeps only in Linux is deleted at once and can’t be restored.';
       Future<String> message() async {
         await tester.tap(iconed(FcIcon.more));
         await tester.pumpAndSettle();

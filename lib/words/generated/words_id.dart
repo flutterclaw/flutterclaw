@@ -1944,6 +1944,9 @@ class WordsId extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Laporan mingguan';
 
   @override
@@ -2147,6 +2150,9 @@ class WordsId extends Words {
 
   @override
   String get agentsFilesBring => 'Tambah file';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Folder baru';

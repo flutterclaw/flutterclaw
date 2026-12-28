@@ -1883,6 +1883,9 @@ class WordsKo extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => '주간 보고';
 
   @override
@@ -2082,6 +2085,9 @@ class WordsKo extends Words {
 
   @override
   String get agentsFilesBring => '파일 추가';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => '새 폴더';

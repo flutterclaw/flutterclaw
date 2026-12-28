@@ -1953,6 +1953,9 @@ class WordsAr extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'تقرير أسبوعي';
 
   @override
@@ -2160,6 +2163,9 @@ class WordsAr extends Words {
 
   @override
   String get agentsFilesBring => 'إضافة ملفات';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'مجلد جديد';

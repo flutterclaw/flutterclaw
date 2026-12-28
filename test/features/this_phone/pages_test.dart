@@ -171,7 +171,7 @@ void main() {
     ) async {
       app.linux.state.value = const LinuxUnsupported(isLeftOut: true);
       await show(tester, const [ThisPhoneSpot()]);
-      await tapOn(tester, find.text('Not in this edition'));
+      await tapOn(tester, find.text('Not in the app from Google Play'));
       expect(find.text('Not on this phone'), findsNothing);
       expect(find.textContaining('This phone can’t'), findsNothing);
       expect(find.textContaining('Google Play doesn’t let'), findsOneWidget);

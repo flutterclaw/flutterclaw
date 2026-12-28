@@ -1955,6 +1955,9 @@ class WordsCs extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Týdenní přehled';
 
   @override
@@ -2160,6 +2163,9 @@ class WordsCs extends Words {
 
   @override
   String get agentsFilesBring => 'Přidat soubory';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Nová složka';

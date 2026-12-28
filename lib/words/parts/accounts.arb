@@ -273,7 +273,7 @@
   "accountsServerKeyAgain": "A new address needs the key again.",
   "accountsMemory": "Longest chat",
   "@accountsMemory": {"description": "How much text the models of the user’s own server can take in: their context window. Next to it stands accountsMemoryAuto or accountsMemoryPages. Not “memory”: that is what an agent remembers"},
-  "accountsMemoryText": "How much text a model can keep in mind. This is used for models that FlutterClaw does not know.",
+  "accountsMemoryText": "How much text of a chat a model can take in at once. This is used for models that FlutterClaw does not know.",
   "accountsMemoryAuto": "Automatic",
   "@accountsMemoryAuto": {"description": "Choice for accountsMemory: the app decides"},
   "accountsMemoryAutoText": "A cautious guess",

@@ -1952,6 +1952,9 @@ class WordsDe extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'Wochenbericht';
 
   @override
@@ -2157,6 +2160,9 @@ class WordsDe extends Words {
 
   @override
   String get agentsFilesBring => 'Dateien hinzufügen';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'Neuer Ordner';

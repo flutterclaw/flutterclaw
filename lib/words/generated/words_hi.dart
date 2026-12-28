@@ -1941,6 +1941,9 @@ class WordsHi extends Words {
   }
 
   @override
+  String get agentsSkillName => 'Name';
+
+  @override
   String get agentsSkillNameHint => 'साप्ताहिक रिपोर्ट';
 
   @override
@@ -2145,6 +2148,9 @@ class WordsHi extends Words {
 
   @override
   String get agentsFilesBring => 'फ़ाइलें जोड़ें';
+
+  @override
+  String get agentsFileName => 'Name';
 
   @override
   String get agentsFolderNew => 'नया फ़ोल्डर';

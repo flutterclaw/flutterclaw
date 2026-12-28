@@ -254,7 +254,7 @@
   "chatModelAsk": "¿Usar {model}?",
   "chatModelUse": "Usar este modelo",
   "chatThinkingLevel": "Razonamiento",
-  "chatMemory": "Espacio en este chat",
+  "chatMemory": "Qué tan lleno está este chat",
   "chatMemoryUsed": "{used} de {limit}",
   "chatMemoryLow": "{percent} en uso. Cuando se llene, se resumirán los mensajes anteriores.",
   "chatMemoryHigh": "{percent} en uso. Pronto se resumirán los mensajes anteriores.",

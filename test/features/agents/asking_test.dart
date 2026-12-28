@@ -144,7 +144,9 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('because the service has changed what it does'),
+      find.textContaining(
+        'because the service has changed what this tool does',
+      ),
       findsOneWidget,
     );
     expect(find.textContaining('it is turned off'), findsNothing);

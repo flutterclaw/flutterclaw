@@ -159,7 +159,7 @@ class _SkillEditorState extends State<_SkillEditor> {
             FcTextField(
               controller: _name,
               focusNode: _nameFocus,
-              label: words.agentsName,
+              label: words.agentsSkillName,
               hint: words.agentsSkillNameHint,
               error: _nameError,
               textCapitalization: TextCapitalization.sentences,

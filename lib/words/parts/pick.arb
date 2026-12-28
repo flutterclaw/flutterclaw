@@ -9,7 +9,7 @@
   "@pickModelAccounts": {"description": "Button; opens the accounts with companies that offer models"},
   "pickModelDefault": "Model of the agent",
   "@pickModelDefault": {"description": "Choice in a list of models: none of its own"},
-  "pickModelContext": "Remembers {size} tokens",
+  "pickModelContext": "Reads up to {size} tokens",
   "@pickModelContext": {"description": "How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form", "placeholders": {"size": {"type": "String"}}},
   "pickModelNoImages": "Can’t see pictures",
   "pickEffort": "Thinking",
