@@ -13,6 +13,10 @@ final class Walker {
   /// busy with a simulator has let the app wait for most of a minute.
   private nonisolated static let patience: TimeInterval = 60
 
+  /// Nothing that can be touched is smaller than this, unless the edge of the page cuts it off: there
+  /// the space around the button at the bottom covers it.
+  private nonisolated static let leastSize: CGFloat = 24
+
   private let app = XCUIApplication()
   private let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
   /// The directory for pictures.
@@ -134,9 +138,12 @@ final class Walker {
       $0.places.lowerBound < $1.places.lowerBound
     }) else { return nil }
     var thing = (toTouch ? best.last(where: \.canBeTouched) : nil) ?? best.last!
-    thing.isCovered = touchable.contains {
-      $0.place > thing.places.upperBound && $0.frame.contains(thing.middle)
-    }
+    let isCut = min(thing.frame.width, thing.frame.height) < Self.leastSize
+    thing.isCovered =
+      isCut
+      || touchable.contains {
+        $0.place > thing.places.upperBound && $0.frame.contains(thing.middle)
+      }
     return thing
   }
 
@@ -208,13 +215,21 @@ final class Walker {
   /// The keyboard moves the page when it comes up, so the next step waits for it, and until this
   /// field has it: what is written next would go into the field that had it before.
   private func tap(_ name: String) throws {
-    let thing = try reach(name)
+    var thing = try reach(name)
     point(thing.middle).tap()
     guard thing.takesText else { return }
-    try wait(for: "“\(name)” does not get the keyboard", patience: 8) {
+    func hasKeyboard() -> Bool {
       guard let field = try? self.field.snapshot() else { return false }
       return Self.names(of: field).contains { $0.contains(name) }
         || field.frame.contains(thing.middle)
+    }
+    if (try? wait(for: "", patience: 8, until: hasKeyboard)) == nil {
+      // Somebody whose finger has missed touches it once more. The journal says so, because it
+      // could also be our fault.
+      remark = "touched twice"
+      thing = try reach(name)
+      point(thing.middle).tap()
+      try wait(for: "“\(name)” does not get the keyboard", patience: 15, until: hasKeyboard)
     }
     let keyboard = app.keyboards.firstMatch
     try? wait(for: "", patience: 3) { keyboard.exists }

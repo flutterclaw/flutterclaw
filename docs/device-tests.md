@@ -1,9 +1,9 @@
 # Tests on simulators and emulators
 
 `.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet, walks through it
-like a person, and keeps the pictures and films of every screen for seven days as artifacts of the run. It starts every Monday,
-after a change of the tests themselves, and by hand: do that after a change of the app that may matter to it. What only a real
-phone can prove is in [device-checks.md](device-checks.md).
+like a person, and keeps the pictures of every screen, and films from Android, for seven days as artifacts of the run. It starts
+every Monday, after a change of the tests themselves, and by hand: do that after a change of the app that may matter to it. What
+only a real phone can prove is in [device-checks.md](device-checks.md).
 
 There are three journeys in `test/devices`:
 
@@ -61,6 +61,7 @@ scripts/ci/android-devices.sh tour light                  # or dark, large, tabl
 ```
 
 With `build lib/main.dart` (Android: `build full lib/main.dart`), `app` (Android: `app full`) walks through the other two journeys.
+`FILM=1` makes a film on a Mac too. The machines of GitHub are too weak to do it beside a simulator.
 
 ```sh
 MODE=release scripts/ci/android-devices.sh build full lib/main.dart

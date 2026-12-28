@@ -50,6 +50,12 @@ class Walker(private val companion: String?) {
     /** The screen right before the last touch. */
     private var before: Bitmap? = null
 
+    /**
+     * Nothing that can be touched is smaller than this, unless the edge of the page cuts it off:
+     * there the space around the button at the bottom covers it.
+     */
+    private val leastSize = 24 * instrumentation.targetContext.resources.displayMetrics.density
+
     init {
         // An orb that breathes never lets the screen come to rest.
         Configurator.getInstance().waitForIdleTimeout = 0
@@ -98,7 +104,8 @@ class Walker(private val companion: String?) {
     // Looking
 
     private class Thing(val node: AccessibilityNodeInfo, val said: String) {
-        val middle = Rect().also(node::getBoundsInScreen).let { Point(it.centerX(), it.centerY()) }
+        val frame = Rect().also(node::getBoundsInScreen)
+        val middle = Point(frame.centerX(), frame.centerY())
         val canBeTouched = node.isClickable || node.isEditable
         var isCovered = false
     }
@@ -132,8 +139,9 @@ class Walker(private val companion: String?) {
             nodes.flatMap { node -> (0 until node.childCount).mapNotNull(node::getChild) }
                 .ifEmpty { null }
         }.flatten().toSet()
+        val isCut = minOf(thing.frame.width(), thing.frame.height()) < leastSize
         thing.isCovered =
-            all.drop(all.indexOf(thing.node) + 1).any { node ->
+            isCut || all.drop(all.indexOf(thing.node) + 1).any { node ->
                 node.isClickable && node !in inside &&
                     Rect().also(node::getBoundsInScreen).contains(thing.middle.x, thing.middle.y)
             }

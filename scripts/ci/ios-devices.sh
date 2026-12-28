@@ -48,10 +48,12 @@ device() {
 
 # walk <simulator> <journey> <name of the pictures> <traits> [chapters]
 walk() {
-  local pictures=$out/$3 film failed=0
+  local pictures=$out/$3 film= failed=0
   mkdir -p "$pictures"
-  xcrun simctl io "$1" recordVideo --codec h264 --force "$pictures/film.mp4" 2> /dev/null &
-  film=$!
+  if [ -n "${FILM:-}" ]; then
+    xcrun simctl io "$1" recordVideo --codec h264 --force "$pictures/film.mp4" 2> /dev/null &
+    film=$!
+  fi
   (
     export TEST_RUNNER_JOURNEY=$PWD/test/devices/$2.journey
     export TEST_RUNNER_JOURNEY_OUTPUT=$pictures
@@ -61,7 +63,7 @@ walk() {
     xcode test-without-building -destination "id=$1" \
       -only-testing:RunnerUITests/JourneyUITests
   ) > "$pictures/xcodebuild.log" 2>&1 || failed=1
-  kill -INT $film && wait $film || true
+  [ -z "$film" ] || { kill -INT "$film" && wait "$film"; } || true
   # What a recording leaves behind that did not end well.
   rm -f "$pictures"/film.mp4.sb-*
   cat "$pictures/journey.log" || tail -50 "$pictures/xcodebuild.log"
