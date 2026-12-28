@@ -230,6 +230,8 @@ What does not work, or not in the same way:
 - **Desktop's own behavior with remote machines**, the same with a real Hermes: the chat of an agent is not in the list ("No
   chats yet"), a branch of a chat with tools loads until it is opened again, and a message edited in a branch is there twice.
 - **The preview of a chat** is its latest text. Hermes takes the first message.
+- **A session that a program names itself** (`POST /api/sessions` with an `id`) keeps that name as a second one: requests may
+  use it, and answers and lists have the id of the phone.
 - **Not on a phone**, and refused as Hermes refuses it: plugins, projects, worktrees and Git, the browser profile of a
   computer, live voice, managed apps, groups of agents, Kanban, payments. Desktop shows these pages empty or hides them. On the page
   "Voice" the choice of who writes down what you say is empty: it is made in FlutterClaw. The gauge
