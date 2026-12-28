@@ -2155,7 +2155,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic vás nepotřebuje"
+            "value" : "Nic na vás nečeká"
           }
         },
         "de" : {
@@ -4773,7 +4773,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pošle otázku agentovi a sdělí vám odpověď. Pokud to potrvá déle, odpověď najdete v chatu."
+            "value" : "Odešle otázku agentovi a sdělí vám odpověď. Pokud to potrvá déle, odpověď najdete v chatu."
           }
         },
         "de" : {
@@ -6082,7 +6082,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Časovač"
+            "value" : "Minutka"
           }
         },
         "de" : {
@@ -6558,7 +6558,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co vás potřebuje, další rutina a vaši agenti na jedno klepnutí."
+            "value" : "Co na vás čeká, další rutina a vaši agenti na jedno klepnutí."
           }
         },
         "de" : {

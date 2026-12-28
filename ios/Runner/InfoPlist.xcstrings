@@ -13,7 +13,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umožňuje agentovi nastavovat budíky a časovače, o které požádáte."
+            "value" : "Umožňuje agentovi nastavovat budíky a minutky, o které požádáte."
           }
         },
         "de" : {
@@ -388,7 +388,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umožňuje pořizovat fotky pro agenta a naskenovat kód stroje, který chcete připojit."
+            "value" : "Umožňuje pořizovat fotky pro agenta a naskenovat kód počítače, který chcete připojit."
           }
         },
         "de" : {

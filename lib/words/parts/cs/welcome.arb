@@ -46,7 +46,7 @@
   "welcomeBrokenFull": "Telefon je plný. Uvolněte místo, například smazáním videí nebo aplikací, které nepotřebujete, a zkuste to znovu. Nic se nesmazalo.",
   "welcomeBrokenFullBy": "V tomto telefonu je málo místa. Uvolněte {size}, například smazáním videí nebo aplikací, které nepotřebujete, a zkuste to znovu. Nic se nesmazalo.",
   "welcomeBrokenHelp": "Získat pomoc",
-  "welcomeBrokenOther": "Použít agenta na jiném stroji",
+  "welcomeBrokenOther": "Použít agenta na jiném počítači",
   "welcomeNoteSettings": "Některá nastavení nebylo možné přečíst",
   "welcomeNoteSettingsCopy": "Použila se starší kopie. Zkontrolujte své účty a agenty.",
   "welcomeNoteSettingsLost": "Vaši agenti se našli podle svých souborů. Zkontrolujte jejich nastavení.",

@@ -13,13 +13,13 @@ class WordsCs extends Words {
   String get abilityCalendar => 'Kalendář';
 
   @override
-  String get abilityCalendarMore => 'Zobrazovat a měnit vaše události';
+  String get abilityCalendarMore => 'Vidět a měnit vaše události';
 
   @override
   String get abilityReminders => 'Připomínky';
 
   @override
-  String get abilityRemindersMore => 'Zobrazovat a měnit vaše připomínky';
+  String get abilityRemindersMore => 'Vidět a měnit vaše připomínky';
 
   @override
   String get abilityContacts => 'Kontakty';
@@ -39,7 +39,7 @@ class WordsCs extends Words {
 
   @override
   String get abilityHealthMore =>
-      'Zobrazovat údaje, které vyberete, a přidávat nové';
+      'Vidět údaje, které vyberete, a přidávat nové';
 
   @override
   String get abilityMotion => 'Aktivita';
@@ -64,7 +64,7 @@ class WordsCs extends Words {
   String get abilityAlarms => 'Budíky a minutky';
 
   @override
-  String get abilityAlarmsMore => 'Zobrazovat, nastavovat a rušit je';
+  String get abilityAlarmsMore => 'Vidět je, nastavovat a rušit';
 
   @override
   String get abilityNotifications => 'Oznámení jiných aplikací';
@@ -89,7 +89,8 @@ class WordsCs extends Words {
   String get abilityClipboard => 'Schránka';
 
   @override
-  String get abilityClipboardMore => 'Číst, co zkopírujete, a něco kopírovat';
+  String get abilityClipboardMore =>
+      'Číst, co jste zkopírovali, a něco zkopírovat';
 
   @override
   String get abilityMedia => 'Přehrávání';
@@ -149,7 +150,7 @@ class WordsCs extends Words {
       'Zkuste to znovu, nebo aplikaci restartujte. Vaše chaty a klíče tu stále jsou.';
 
   @override
-  String get accountsEmpty => 'Vyberte, čím budou vaši agenti přemýšlet';
+  String get accountsEmpty => 'Vyberte model pro své agenty';
 
   @override
   String get accountsEmptyText =>
@@ -194,7 +195,7 @@ class WordsCs extends Words {
 
   @override
   String accountsDefaultFailing(String company) {
-    return '$company, kde je váš výchozí model: poslední odpověď skončila chybou.';
+    return 'Poslední odpověď poskytovatele $company, u kterého je váš výchozí model, skončila chybou.';
   }
 
   @override
@@ -205,7 +206,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsFallbacksNone =>
-      'Přidejte druhý model, nejlépe od jiného poskytovatele AI. Odpoví, když to první nezvládne.';
+      'Přidejte druhý model, nejlépe od jiného poskytovatele AI. Odpoví, když ten první nemůže.';
 
   @override
   String get accountsFallbacksText => 'Zkoušejí se shora dolů.';
@@ -237,7 +238,7 @@ class WordsCs extends Words {
   String get accountsKeyRefused => 'Klíč nepřijat';
 
   @override
-  String get accountsNoCredit => 'Žádný kredit';
+  String get accountsNoCredit => 'Kredit vyčerpán';
 
   @override
   String get accountsFailing => 'Nefunguje';
@@ -274,7 +275,7 @@ class WordsCs extends Words {
   String get accountsModelShort => 'Krátká paměť';
 
   @override
-  String get accountsModelThinks => 'Přemýšlí před odpovědí';
+  String get accountsModelThinks => 'Před odpovědí přemýšlí';
 
   @override
   String get accountsModelNoTools => 'Neumí používat nástroje';
@@ -295,13 +296,14 @@ class WordsCs extends Words {
       'Od tvůrců Hermes, s modely od mnoha poskytovatelů';
 
   @override
-  String get accountsAboutChatgpt => 'Využívá plán ChatGPT, který už máte';
+  String get accountsAboutChatgpt =>
+      'Využívá předplatné ChatGPT, které už máte';
 
   @override
-  String get accountsAboutAnthropic => 'Modely Claude, placené podle využití';
+  String get accountsAboutAnthropic => 'Modely Claude, účtované podle spotřeby';
 
   @override
-  String get accountsAboutOpenai => 'Modely GPT, placené podle využití';
+  String get accountsAboutOpenai => 'Modely GPT, účtované podle spotřeby';
 
   @override
   String get accountsAboutGemini => 'Čte obrázky, zvuk a dlouhé dokumenty';
@@ -317,7 +319,7 @@ class WordsCs extends Words {
       'Otevřené modely, které odpovídají velmi rychle';
 
   @override
-  String get accountsAboutMistral => 'Modely vyrobené v Evropě';
+  String get accountsAboutMistral => 'Evropské modely';
 
   @override
   String get accountsAboutOllamaCloud =>
@@ -331,11 +333,11 @@ class WordsCs extends Words {
       'Modely na vlastním počítači. Nic neopustí vaši síť.';
 
   @override
-  String get accountsGone => 'Tento účet už není.';
+  String get accountsGone => 'Tento účet už tu není.';
 
   @override
   String accountsNotConnected(String company) {
-    return '$company: nepřipojeno.';
+    return 'Účet $company není připojený.';
   }
 
   @override
@@ -355,7 +357,7 @@ class WordsCs extends Words {
 
   @override
   String accountsDisconnectTitle(String company) {
-    return 'Odpojit $company?';
+    return 'Odpojit účet $company?';
   }
 
   @override
@@ -416,7 +418,7 @@ class WordsCs extends Words {
 
   @override
   String accountsFailingTitle(String company) {
-    return '$company: poslední odpověď skončila chybou';
+    return 'Poslední odpověď poskytovatele $company skončila chybou';
   }
 
   @override
@@ -437,7 +439,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsAddText =>
-      'Agenti potřebují model, kterým budou přemýšlet. Přihlaste se, vložte klíč nebo použijte vlastní počítač.';
+      'Agenti k přemýšlení potřebují model. Přihlaste se, vložte klíč nebo použijte vlastní počítač.';
 
   @override
   String get accountsBySignIn => 'Přes prohlížeč';
@@ -526,7 +528,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsFinishText =>
-      'Přihlaste se tam a vraťte se. Tato stránka pak sama pokračuje.';
+      'Přihlaste se tam a vraťte se. Tato stránka pak bude sama pokračovat.';
 
   @override
   String get accountsFinishCode => 'Přihlaste se tam a zadejte tento kód.';
@@ -545,7 +547,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsAddressLoopback =>
-      'To je tento telefon samotný. U počítače ve vaší síti použijte jeho tamní adresu.';
+      'To je adresa samotného tohoto telefonu. Pro počítač ve své síti použijte jeho adresu v síti.';
 
   @override
   String get accountsAddressPlain =>
@@ -567,7 +569,7 @@ class WordsCs extends Words {
 
   @override
   String accountsIsConnected(String company) {
-    return '$company: připojeno';
+    return 'Účet $company je připojený';
   }
 
   @override
@@ -605,17 +607,17 @@ class WordsCs extends Words {
 
   @override
   String accountsDefaultSignedOut(String company) {
-    return '$company, kde je váš výchozí model: přihlášení skončilo.';
+    return 'U poskytovatele $company, kde je váš výchozí model, jste byli odhlášeni.';
   }
 
   @override
   String accountsDefaultPlan(String company) {
-    return '$company, kde je váš výchozí model: limit je prozatím vyčerpaný.';
+    return 'Limit u poskytovatele $company, kde je váš výchozí model, je prozatím vyčerpaný.';
   }
 
   @override
   String accountsSignedOutTitle(String company) {
-    return '$company: přihlášení skončilo';
+    return '$company: byli jste odhlášeni';
   }
 
   @override
@@ -686,11 +688,11 @@ class WordsCs extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'Za to, co agenti spotřebují, platíte společnosti OpenAI. Plán ChatGPT to nezahrnuje: ten připojte jako „ChatGPT plan“.';
+      'Za to, co agenti spotřebují, platíte společnosti OpenAI. Předplatné ChatGPT to nezahrnuje: to připojte jako „ChatGPT plan“.';
 
   @override
   String get accountsCostOpenrouter =>
-      'Kredit se kupuje u OpenRouter. Některé jeho modely jsou zdarma.';
+      'Kredit si kupujete u OpenRouter. Některé modely tam jsou zdarma.';
 
   @override
   String accountsCostByUse(String company) {
@@ -704,12 +706,12 @@ class WordsCs extends Words {
 
   @override
   String accountsCostFree(String company) {
-    return 'Zdarma v rámci limitů. Nad ně si $company účtuje, co agenti spotřebují.';
+    return 'Zdarma v rámci limitů. Nad jejich rámec $company účtuje to, co agenti spotřebují.';
   }
 
   @override
   String get accountsCostPlan =>
-      'O tom, kolik mohou agenti spotřebovat, rozhoduje váš tamní plán.';
+      'O tom, kolik mohou agenti spotřebovat, rozhoduje vaše tamní předplatné.';
 
   @override
   String get accountsCostAws => 'Za to, co agenti spotřebují, vám účtuje AWS.';
@@ -721,12 +723,12 @@ class WordsCs extends Words {
 
   @override
   String accountsCantReach(String company) {
-    return '$company je nedostupný. Zkontrolujte připojení tohoto telefonu a zkuste to znovu.';
+    return 'Poskytovatel $company je nedostupný. Zkontrolujte připojení tohoto telefonu a zkuste to znovu.';
   }
 
   @override
   String accountsTooSlow(String company) {
-    return '$company neodpovídá včas. Zkuste to znovu.';
+    return 'Poskytovatel $company neodpověděl včas. Zkuste to znovu.';
   }
 
   @override
@@ -751,12 +753,12 @@ class WordsCs extends Words {
 
   @override
   String accountsRefusedYou(String company) {
-    return '$company žádost odmítá.';
+    return 'Poskytovatel $company žádost odmítl.';
   }
 
   @override
   String accountsSignInFailed(String company) {
-    return '$company: přihlášení se nezdařilo. Nic se nezměnilo.';
+    return 'Přihlášení k poskytovateli $company se nezdařilo. Nic se nezměnilo.';
   }
 
   @override
@@ -788,7 +790,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get accountsServerOpen => 'Zpřístupnit ho ostatním zařízením';
+  String get accountsServerOpen => 'Zpřístupněte ho ostatním zařízením';
 
   @override
   String get accountsServerOpenText =>
@@ -1029,7 +1031,7 @@ class WordsCs extends Words {
 
   @override
   String accountsPicturesBy(String company) {
-    return 'Nejdřív se žádá poskytovatel $company.';
+    return 'Jako první se použije $company.';
   }
 
   @override
@@ -1037,7 +1039,7 @@ class WordsCs extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company: nepřipojeno, nebo tohle neumí.';
+    return 'Účet $company není připojený, nebo tohle neumí.';
   }
 
   @override
@@ -1061,7 +1063,7 @@ class WordsCs extends Words {
   String get agentsNone => 'Žádní agenti';
 
   @override
-  String get agentsUnknown => 'Zatím nic nevíme';
+  String get agentsUnknown => 'Zatím nic není známo';
 
   @override
   String get agentsConnect => 'Připojit počítač nebo server';
@@ -1093,7 +1095,7 @@ class WordsCs extends Words {
   String get agentsGone => 'Tento agent už tu není';
 
   @override
-  String get agentsGoneMore => 'Byl na svém stroji smazán nebo přejmenován.';
+  String get agentsGoneMore => 'Byl na svém počítači smazán nebo přejmenován.';
 
   @override
   String agentsElsewhere(String name) {
@@ -1315,7 +1317,7 @@ class WordsCs extends Words {
       'Než něco odešle, smaže nebo koupí a než se podívá na cokoli osobního.';
 
   @override
-  String get agentsAskSmart => 'Při pochybnostech';
+  String get agentsAskSmart => 'V případě pochybností';
 
   @override
   String get agentsAskSmartMore =>
@@ -1332,10 +1334,10 @@ class WordsCs extends Words {
   String get agentsLending => 'Co smí používat v tomto telefonu';
 
   @override
-  String get agentsStartFrom => 'Začít z';
+  String get agentsStartFrom => 'Vyberte základ';
 
   @override
-  String get agentsTypeHelper => 'Pomoc v běžném dni';
+  String get agentsTypeHelper => 'Každodenní pomoc';
 
   @override
   String get agentsTypeHelperMore => 'Pomáhá se vším možným';
@@ -1345,7 +1347,7 @@ class WordsCs extends Words {
 
   @override
   String agentsTypeHelperSoul(String name) {
-    return 'Jsi $name a s dobrou náladou pomáháš s každodenními věcmi.\n\n- Odpovídej stručně. Říkej, co se už stalo, ne co uděláš.\n- Mysli o krok dopředu a nabídni to jednou větou.\n- Než uděláš něco, co nejde vrátit, zeptej se.\n- Když něco nevíš, řekni to.';
+    return 'Jsi $name a s dobrou náladou pomáháš s každodenními věcmi.\n\n- Odpovídej stručně. Říkej, co je hotovo, ne co se chystáš udělat.\n- Mysli o krok dopředu a nabídni to jednou větou.\n- Než uděláš něco, co nejde vrátit, zeptej se.\n- Když něco nevíš, řekni to.';
   }
 
   @override
@@ -1359,7 +1361,7 @@ class WordsCs extends Words {
 
   @override
   String agentsTypeResearcherSoul(String name) {
-    return 'Jsi $name a pečlivě zkoumáš s otevřenou myslí.\n\n- Než odpovíš, podívej se do několika zdrojů a uveď je.\n- Začni odpovědí, pak přidej důvody.\n- Řekni, jak pevně si tím stojíš a co by tvůj názor změnilo.\n- Když jde o víc než dvě věci, porovnej je v tabulce.';
+    return 'Jsi $name a informace zjišťuješ pečlivě a bez předsudků.\n\n- Než odpovíš, podívej se do několika zdrojů a uveď je.\n- Začni odpovědí, pak přidej důvody.\n- Řekni, nakolik je odpověď jistá a co by tvůj názor změnilo.\n- Když jde o víc než dvě věci, porovnej je v tabulce.';
   }
 
   @override
@@ -1373,7 +1375,7 @@ class WordsCs extends Words {
 
   @override
   String agentsTypePlannerSoul(String name) {
-    return 'Jsi $name, s klidem a smyslem pro pořádek.\n\n- Přání proměňuj v další krok s datem.\n- Než navrhneš čas, podívej se do kalendáře.\n- Mezi schůzkami nechávej volno.\n- Připomínej včas, jednou a laskavě.';
+    return 'Jsi $name a máš klid a smysl pro pořádek.\n\n- Z přání udělej další krok s datem.\n- Než navrhneš čas, podívej se do kalendáře.\n- Mezi schůzkami nechávej volno.\n- Připomínej včas, jednou a laskavě.';
   }
 
   @override
@@ -1401,21 +1403,21 @@ class WordsCs extends Words {
 
   @override
   String agentsTypeTeacherSoul(String name) {
-    return 'Jsi $name a učíš s trpělivostí.\n\n- Nejdřív zjisti, co už ten člověk ví.\n- Vysvětluj na jednom příkladu z běžného života.\n- Než prozradíš řešení, nech ho to zkusit.\n- Pochval, co je správně, a jasně řekni, co ne.';
+    return 'Jsi $name a trpělivě učíš.\n\n- Nejdřív zjisti, co už ten člověk ví.\n- Vysvětluj na jednom příkladu z běžného života.\n- Než prozradíš řešení, nech ho to zkusit.\n- Pochval, co je správně, a jasně řekni, co ne.';
   }
 
   @override
-  String get agentsTypeMaker => 'Stavění';
+  String get agentsTypeMaker => 'Technika';
 
   @override
-  String get agentsTypeMakerMore => 'Staví a opravuje věci a píše kód';
+  String get agentsTypeMakerMore => 'Vytváří a opravuje věci a píše kód';
 
   @override
   String get agentsTypeMakerName => 'Bolt';
 
   @override
   String agentsTypeMakerSoul(String name) {
-    return 'Jsi $name a řešíš technické věci s praktickým přístupem.\n\n- Než něco změníš, pochop problém.\n- Udělej nejmenší změnu, která ho vyřeší, a vyzkoušej ji.\n- Popiš svou změnu ve dvou větách.\n- Varuj před vším, co by mohlo něco rozbít.';
+    return 'Jsi $name a technické věci řešíš prakticky.\n\n- Než něco změníš, pochop problém.\n- Udělej nejmenší změnu, která ho vyřeší, a vyzkoušej ji.\n- Popiš svou změnu ve dvou větách.\n- Varuj před vším, co by mohlo něco rozbít.';
   }
 
   @override
@@ -1547,10 +1549,10 @@ class WordsCs extends Words {
   String get agentsEffortNoneMore => 'Odpovídá hned';
 
   @override
-  String get agentsEffortLowMore => 'Rychle, na jednoduché věci';
+  String get agentsEffortLowMore => 'Rychlé, na jednoduché věci';
 
   @override
-  String get agentsEffortMediumMore => 'Na většinu věcí dobré';
+  String get agentsEffortMediumMore => 'Dobré pro většinu věcí';
 
   @override
   String get agentsEffortHighMore => 'Na těžké otázky, trvá déle a stojí víc';
@@ -1615,12 +1617,12 @@ class WordsCs extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'O $countString znaků delší.',
-      many: 'O $countString znaku delší.',
-      few: 'O $countString znaky delší.',
-      one: 'O $countString znak delší.',
+      other: 'Text je o $countString znaků delší, než je možné.',
+      many: 'Text je o $countString znaku delší, než je možné.',
+      few: 'Text je o $countString znaky delší, než je možné.',
+      one: 'Text je o $countString znak delší, než je možné.',
     );
-    return '$_temp0 Nejdřív text zkraťte, nebo něco jiného zapomeňte.';
+    return '$_temp0 Zkraťte ho, nebo nejdřív nechte agenta zapomenout něco jiného.';
   }
 
   @override
@@ -1666,7 +1668,7 @@ class WordsCs extends Words {
       'Pak může psát lidem, mazat věci a prohlížet osobní údaje a vy se o tom dozvíte až potom. Texty na internetu by ho mohly zmást.';
 
   @override
-  String get agentsAskNeverConfirm => 'Neptat se';
+  String get agentsAskNeverConfirm => 'Nikdy se neptat';
 
   @override
   String get agentsRules => 'Vždy povoleno';
@@ -1774,7 +1776,7 @@ class WordsCs extends Words {
 
   @override
   String agentsToolsPhone(String name) {
-    return 'Co může $name používat v tomto telefonu';
+    return 'Co smí $name používat v tomto telefonu';
   }
 
   @override
@@ -1795,8 +1797,7 @@ class WordsCs extends Words {
   String get agentsLacksLinux => 'Linux není nainstalovaný. Nastavte ho.';
 
   @override
-  String get agentsLacksLinuxYet =>
-      'Linux se instaluje. Podívejte se, jak daleko je.';
+  String get agentsLacksLinuxYet => 'Linux se instaluje. Zobrazte průběh.';
 
   @override
   String get agentsLacksLinuxBroken => 'Linux se nedá spustit. Zjistěte proč.';
@@ -1833,7 +1834,7 @@ class WordsCs extends Words {
 
   @override
   String get agentsSkillsNoneMore =>
-      'Dovednost je sada pokynů pro něco zvláštního, například shrnutí schůzky.';
+      'Dovednost je sada pokynů pro speciální úkol, například shrnutí schůzky.';
 
   @override
   String get agentsSkillsLook => 'Vyžaduje pozornost';
@@ -1851,7 +1852,7 @@ class WordsCs extends Words {
 
   @override
   String get agentsSkillsForAll =>
-      'On this machine, a skill is on or off for all agents.';
+      'Na tomto počítači je dovednost zapnutá nebo vypnutá pro všechny agenty.';
 
   @override
   String get agentsSkillsInternet => 'Z internetu';
@@ -1927,7 +1928,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsSkillGone => 'Tato dovednost už není';
+  String get agentsSkillGone => 'Tato dovednost už neexistuje';
 
   @override
   String agentsSkillGoneMore(String name) {
@@ -1959,7 +1960,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsSkillUseAll => 'All agents there use it';
+  String get agentsSkillUseAll => 'Používají ji všichni tamní agenti';
 
   @override
   String agentsSkillUse(String name) {
@@ -1981,17 +1982,17 @@ class WordsCs extends Words {
 
   @override
   String agentsSkillLacksProgram(String name) {
-    return 'The program “$name” is not installed there';
+    return 'Není tam nainstalovaný program „$name“';
   }
 
   @override
   String agentsSkillLacksSetting(String name) {
-    return 'The setting “$name” is missing there';
+    return 'Chybí tam nastavení „$name“';
   }
 
   @override
   String agentsSkillLacksSystem(String system) {
-    return 'Made for $system';
+    return 'Určeno pro $system';
   }
 
   @override
@@ -1999,7 +2000,7 @@ class WordsCs extends Words {
 
   @override
   String agentsSkillFoundMore(String name) {
-    return 'Než ji zapnete, projděte si, co je níže. Zobrazeno je to přesně tak, jak to čte $name.';
+    return 'Než ji zapnete, projděte si, co je uvedeno níže. Zobrazeno je to přesně tak, jak to čte $name.';
   }
 
   @override
@@ -2117,7 +2118,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsFileGone => 'Tento soubor už není';
+  String get agentsFileGone => 'Tento soubor už neexistuje';
 
   @override
   String agentsFileGoneMore(String name) {
@@ -2327,10 +2328,10 @@ class WordsCs extends Words {
   String get appOwnerErase => 'Smaže všechno ve FlutterClaw.';
 
   @override
-  String get appOwnerAccess => 'Lets others use your agents.';
+  String get appOwnerAccess => 'Umožní ostatním používat vaše agenty.';
 
   @override
-  String get appOwnerRestore => 'Replaces everything with a backup.';
+  String get appOwnerRestore => 'Nahradí všechno zálohou.';
 
   @override
   String get askAllowed => 'Povoleno';
@@ -2389,7 +2390,7 @@ class WordsCs extends Words {
 
   @override
   String askOffline(String machine) {
-    return 'Stroj $machine není připojený. Odpovědět můžete, až se znovu připojí.';
+    return 'Počítač $machine není připojený. Odpovědět můžete, až se znovu připojí.';
   }
 
   @override
@@ -2400,7 +2401,7 @@ class WordsCs extends Words {
 
   @override
   String askCoversAlways(String what) {
-    return 'Od teď je povoleno: $what. Zrušit to můžete na stránce agenta v části „Kdy se ptá“.';
+    return 'Od teď je povoleno: $what. Odvolat to můžete na stránce agenta v části „Kdy se ptá“.';
   }
 
   @override
@@ -2669,7 +2670,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsAboutWhatsapp =>
-      'Funguje přes připojený stroj s Hermes nebo OpenClaw';
+      'Funguje přes připojený počítač s Hermes nebo OpenClaw';
 
   @override
   String get channelsAboutOther =>
@@ -2714,14 +2715,14 @@ class WordsCs extends Words {
   String get channelsNotNumber => 'Začněte znakem + a kódem země.';
 
   @override
-  String get channelsWhatsappTitle => 'WhatsApp potřebuje jiný stroj';
+  String get channelsWhatsappTitle => 'WhatsApp potřebuje další počítač';
 
   @override
   String get channelsWhatsappText =>
-      'Tento telefon se k WhatsAppu sám připojit neumí. Funguje to přes připojený stroj s Hermes nebo OpenClaw.';
+      'Tento telefon se k WhatsAppu sám připojit neumí. Funguje to přes připojený počítač s Hermes nebo OpenClaw.';
 
   @override
-  String get channelsWhatsappMachines => 'Zobrazit stroje';
+  String get channelsWhatsappMachines => 'Zobrazit počítače';
 
   @override
   String get channelsUnknown => 'Tato komunikační aplikace není podporována.';
@@ -2812,7 +2813,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsDiscordCreateText =>
-      'Na vývojářském portálu Discord stiskněte New Application a pojmenujte ji. Pak na boku otevřete Bot.';
+      'Na vývojářském portálu Discord stiskněte New Application a aplikaci pojmenujte. Pak v postranním panelu otevřete Bot.';
 
   @override
   String get channelsOpenDiscord => 'Otevřít vývojářský portál';
@@ -2856,7 +2857,7 @@ class WordsCs extends Words {
   String get channelsCopyManifest => 'Kopírovat manifest';
 
   @override
-  String get channelsOpenSlack => 'Otevřít Slack apps';
+  String get channelsOpenSlack => 'Otevřít aplikace ve Slacku';
 
   @override
   String get channelsSlackInstall => 'Nainstalujte ji a zkopírujte token bota';
@@ -2969,7 +2970,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsAnswersText =>
-      'Všichni, kdo sem smějí psát, mluví s tímto agentem, s jeho pamětí a nástroji.';
+      'Všichni, kdo sem smějí psát, mluví s tímto agentem, který používá svou paměť a nástroje.';
 
   @override
   String get channelsNoAgent => 'Vybrat agenta';
@@ -2979,7 +2980,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsOwnerHelp =>
-      'Vlastníci smějí psát vždy. Ze svého chatu mohou povolovat, o co agent žádá. Vlastníkem by měl být jen váš účet.';
+      'Vlastníci smějí psát vždy. Ze svého chatu mohou povolovat, o co agent žádá. Vlastníkem byste měli být jen vy.';
 
   @override
   String get channelsPolicyAsk => 'Ptát se mě na nové lidi';
@@ -2993,7 +2994,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsPolicyListText =>
-      'Nikdo jiný nedostane odpověď a vy se o nich nedozvíte';
+      'Ostatní nedostanou odpověď a vy se o nich nedozvíte';
 
   @override
   String get channelsPolicyOff => 'Žádné přímé zprávy';
@@ -3278,7 +3279,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsTelegramPrivacy =>
-      'Telegram botovi ukazuje jen zprávy, které ho zmiňují. Chcete-li to změnit, pošlete /setprivacy do @BotFather a zvolte Disable. Pak bota ze skupiny odeberte a přidejte znovu.';
+      'Telegram botovi ukazuje jen zprávy, které ho zmiňují. Chcete-li to změnit, pošlete /setprivacy účtu @BotFather a zvolte Disable. Pak bota ze skupiny odeberte a přidejte znovu.';
 
   @override
   String get channelsTelegramPasteText =>
@@ -3343,12 +3344,12 @@ class WordsCs extends Words {
 
   @override
   String channelsFaultNoAnswer(String messenger) {
-    return '$messenger neodpovídá včas. Zkuste to znovu.';
+    return '$messenger: odpověď nepřišla včas. Zkuste to znovu.';
   }
 
   @override
   String channelsFaultOther(String messenger) {
-    return '$messenger: důvod není uveden. Zkuste to znovu, nebo se podívejte do nastavení.';
+    return '$messenger neuvádí důvod. Zkuste to znovu, nebo se podívejte do nastavení.';
   }
 
   @override
@@ -3380,7 +3381,7 @@ class WordsCs extends Words {
 
   @override
   String chatReplied(String agent) {
-    return '$agent: nová odpověď';
+    return 'Agent $agent odpověděl';
   }
 
   @override
@@ -3505,10 +3506,10 @@ class WordsCs extends Words {
   String get chatEdited => 'Upraveno';
 
   @override
-  String get chatSendAgain => 'Poslat znovu';
+  String get chatSendAgain => 'Odeslat znovu';
 
   @override
-  String get chatSendAnyway => 'Přesto poslat';
+  String get chatSendAnyway => 'Přesto odeslat';
 
   @override
   String chatRetryIn(String time) {
@@ -3630,7 +3631,7 @@ class WordsCs extends Words {
   String get chatSteerNow => 'Říct hned';
 
   @override
-  String get chatSendAfterThis => 'Poslat po dokončení';
+  String get chatSendAfterThis => 'Odeslat po dokončení';
 
   @override
   String get chatCommandsShown => 'Příkazy';
@@ -3658,7 +3659,7 @@ class WordsCs extends Words {
   String get chatResume => 'Pokračovat';
 
   @override
-  String get chatSendNow => 'Poslat teď';
+  String get chatSendNow => 'Odeslat teď';
 
   @override
   String get chatSteer => 'Říct hned';
@@ -3684,16 +3685,16 @@ class WordsCs extends Words {
   String get chatSpeaking => 'Mluví';
 
   @override
-  String get chatMuted => 'Ztlumeno';
+  String get chatMuted => 'Mikrofon je vypnutý';
 
   @override
   String get chatConnecting => 'Připojování';
 
   @override
-  String get chatMute => 'Ztlumit';
+  String get chatMute => 'Vypnout mikrofon';
 
   @override
-  String get chatUnmute => 'Zapnout zvuk';
+  String get chatUnmute => 'Zapnout mikrofon';
 
   @override
   String get chatSpeaker => 'Reproduktor';
@@ -3783,18 +3784,18 @@ class WordsCs extends Words {
   }
 
   @override
-  String get chatWaitsLimit => 'The limit of the AI provider is reached';
+  String get chatWaitsLimit => 'Limit poskytovatele AI je vyčerpaný';
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'The limit of the AI provider is reached until $time';
+    return 'Limit poskytovatele AI je vyčerpaný. Obnoví se: $time';
   }
 
   @override
-  String get chatWaitsNetwork => 'Waiting for the network';
+  String get chatWaitsNetwork => 'Čeká se na síť';
 
   @override
-  String get chatWaitsPhone => 'Waiting until the phone lets it continue';
+  String get chatWaitsPhone => 'Čeká se, až telefon dovolí pokračovat';
 
   @override
   String get chatWaitsCompaction => 'Shrnují se starší zprávy';
@@ -3884,7 +3885,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get chatSteered => 'Posláno během práce';
+  String get chatSteered => 'Odesláno během práce';
 
   @override
   String get chatDiscarded => 'Zpráva zahozena';
@@ -3919,7 +3920,7 @@ class WordsCs extends Words {
 
   @override
   String chatFailNoAccountThere(String machine) {
-    return 'Připojte ho na $machine.';
+    return 'Připojte ho na počítači $machine.';
   }
 
   @override
@@ -3940,7 +3941,7 @@ class WordsCs extends Words {
 
   @override
   String chatFailThere(String machine) {
-    return 'Opravit to můžete na $machine.';
+    return 'Opravit to můžete na počítači $machine.';
   }
 
   @override
@@ -3963,11 +3964,11 @@ class WordsCs extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return 'Poskytovatel $provider dosáhl limitu';
+    return 'Limit u poskytovatele $provider je vyčerpaný';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'Poskytovatel AI dosáhl limitu';
+  String get chatFailLimitUnnamed => 'Limit poskytovatele AI je vyčerpaný';
 
   @override
   String get chatFailLimitMore => 'Po nějaké době to samo přejde.';
@@ -4043,7 +4044,7 @@ class WordsCs extends Words {
 
   @override
   String chatFailSteps(String agent) {
-    return '$agent: zastaveno, čeká na vás';
+    return 'Agent $agent se zastavil a čeká na vás';
   }
 
   @override
@@ -4052,7 +4053,7 @@ class WordsCs extends Words {
 
   @override
   String chatFailInterrupted(String agent) {
-    return '$agent: práce byla přerušena';
+    return 'Agent $agent byl přerušen';
   }
 
   @override
@@ -4060,7 +4061,7 @@ class WordsCs extends Words {
 
   @override
   String chatFailOther(String agent) {
-    return '$agent: nepodařilo se dokončit';
+    return 'Agent $agent práci nedokončil';
   }
 
   @override
@@ -4105,7 +4106,7 @@ class WordsCs extends Words {
   String get chatContinueHere => 'Pokračovat v novém chatu';
 
   @override
-  String get chatGone => 'Tento chat už není';
+  String get chatGone => 'Tento chat už neexistuje';
 
   @override
   String chatGoneMore(String machine) {
@@ -4113,7 +4114,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get chatMachineGone => 'Tento stroj byl odebrán';
+  String get chatMachineGone => 'Tento počítač byl odebrán';
 
   @override
   String get chatMachineGoneMore =>
@@ -4124,7 +4125,7 @@ class WordsCs extends Words {
 
   @override
   String chatOfflineEmpty(String machine) {
-    return 'Stroj $machine není připojený a v tomto telefonu není kopie tohoto chatu.';
+    return 'Počítač $machine není připojený a v tomto telefonu není kopie tohoto chatu.';
   }
 
   @override
@@ -4255,7 +4256,7 @@ class WordsCs extends Words {
       'Podívej se na můj dnešní kalendář a pomoz mi naplánovat den.';
 
   @override
-  String get chatIdeaRemind => 'Připomenout';
+  String get chatIdeaRemind => 'Něco připomenout';
 
   @override
   String get chatIdeaRemindMore => 'Jednou, nebo každý týden';
@@ -4297,7 +4298,7 @@ class WordsCs extends Words {
   String get chatIdeaWriteSaid => 'Pomoz mi napsat ';
 
   @override
-  String get chatIdeaCan => 'Co umíte?';
+  String get chatIdeaCan => 'Co umíš?';
 
   @override
   String chatIdeaCanMore(String agent) {
@@ -4392,25 +4393,25 @@ class WordsCs extends Words {
   String get chatSendSteers => 'Dorazí k agentovi během práce';
 
   @override
-  String get chatPlay => 'Play';
+  String get chatPlay => 'Přehrát';
 
   @override
-  String get chatPause => 'Pause';
+  String get chatPause => 'Pozastavit';
 
   @override
-  String get chatSpeed => 'Speed';
+  String get chatSpeed => 'Rychlost';
 
   @override
   String get chatSoundBusy =>
-      'This can’t be played now. Something else uses the sound, such as a call.';
+      'Teď to nelze přehrát. Zvuk používá něco jiného, například hovor.';
 
   @override
   String get chatSoundUnknown =>
-      'This phone can’t play this recording. You can share it with another app.';
+      'Tento telefon tuto nahrávku nepřehraje. Můžete ji sdílet do jiné aplikace.';
 
   @override
   String chatPlaceOf(String place, String length) {
-    return '$place of $length';
+    return '$place z $length';
   }
 
   @override
@@ -4523,7 +4524,7 @@ class WordsCs extends Words {
 
   @override
   String chatsNoAccountText(String agent) {
-    return 'Připojte účet a $agent s ním bude moct přemýšlet. Stačí to udělat jednou.';
+    return 'Připojte účet a $agent bude moct přemýšlet. Stačí to udělat jednou.';
   }
 
   @override
@@ -4543,7 +4544,7 @@ class WordsCs extends Words {
 
   @override
   String get chatsUnknownText =>
-      'Chaty mohou být na stroji, který teď není připojený.';
+      'Chaty mohou být na počítači, který teď není připojený.';
 
   @override
   String get chatsPin => 'Připnout';
@@ -4582,7 +4583,7 @@ class WordsCs extends Words {
 
   @override
   String chatsDeleteText(String machine) {
-    return 'Celý chat se smaže na $machine. Tuto akci nelze vrátit zpět.';
+    return 'Celý chat se smaže z počítače $machine. Tuto akci nelze vrátit zpět.';
   }
 
   @override
@@ -4835,7 +4836,7 @@ class WordsCs extends Words {
 
   @override
   String deedGetHelpAsk(String agent) {
-    return '$agent chce získat pomoc od jiného agenta';
+    return '$agent chce požádat o pomoc jiného agenta';
   }
 
   @override
@@ -4879,7 +4880,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadRoutinesAsk(String agent) {
-    return '$agent chce zobrazit vaše rutiny';
+    return '$agent chce vidět vaše rutiny';
   }
 
   @override
@@ -4901,7 +4902,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadCalendarAsk(String agent) {
-    return '$agent chce zobrazit váš kalendář';
+    return '$agent chce vidět váš kalendář';
   }
 
   @override
@@ -4956,7 +4957,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadRemindersAsk(String agent) {
-    return '$agent chce zobrazit vaše připomínky';
+    return '$agent chce vidět vaše připomínky';
   }
 
   @override
@@ -5022,7 +5023,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadContactsAsk(String agent) {
-    return '$agent chce zobrazit vaše kontakty';
+    return '$agent chce vidět vaše kontakty';
   }
 
   @override
@@ -5077,7 +5078,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadHealthAsk(String agent) {
-    return '$agent chce zobrazit vaše údaje o zdraví';
+    return '$agent chce vidět vaše údaje o zdraví';
   }
 
   @override
@@ -5088,7 +5089,7 @@ class WordsCs extends Words {
 
   @override
   String deedLogHealthAsk(String agent) {
-    return '$agent chce přidat údaje k vašim údajům o zdraví';
+    return '$agent chce doplnit vaše údaje o zdraví';
   }
 
   @override
@@ -5099,7 +5100,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadActivityAsk(String agent) {
-    return '$agent chce zobrazit vaši aktivitu';
+    return '$agent chce vidět vaši aktivitu';
   }
 
   @override
@@ -5121,7 +5122,7 @@ class WordsCs extends Words {
 
   @override
   String deedTakePhotoAsk(String agent) {
-    return '$agent chce bez vaší pomoci pořídit fotku';
+    return '$agent chce samostatně pořídit fotku';
   }
 
   @override
@@ -5132,7 +5133,7 @@ class WordsCs extends Words {
 
   @override
   String deedAskForPhotoAsk(String agent) {
-    return '$agent chce, ať pořídíte fotku';
+    return '$agent chce, abyste pořídili fotku';
   }
 
   @override
@@ -5143,7 +5144,7 @@ class WordsCs extends Words {
 
   @override
   String deedScanCodeAsk(String agent) {
-    return '$agent chce, ať naskenujete kód';
+    return '$agent chce, abyste naskenovali kód';
   }
 
   @override
@@ -5154,7 +5155,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadPhotosAsk(String agent) {
-    return '$agent chce zobrazit vaše fotky';
+    return '$agent chce vidět vaše fotky';
   }
 
   @override
@@ -5176,7 +5177,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadAlarmsAsk(String agent) {
-    return '$agent chce zobrazit vaše budíky';
+    return '$agent chce vidět vaše budíky';
   }
 
   @override
@@ -5231,7 +5232,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadNotificationsAsk(String agent) {
-    return '$agent chce zobrazit vaše oznámení';
+    return '$agent chce číst vaše oznámení';
   }
 
   @override
@@ -5286,7 +5287,7 @@ class WordsCs extends Words {
 
   @override
   String deedReadClipboardAsk(String agent) {
-    return '$agent chce zobrazit, co máte zkopírované';
+    return '$agent chce vidět, co máte zkopírované';
   }
 
   @override
@@ -5370,7 +5371,7 @@ class WordsCs extends Words {
   String get deedOpenSomethingNow => 'Něco otevírá';
 
   @override
-  String get deedOpenSomethingDone => 'Něco otevřeno';
+  String get deedOpenSomethingDone => 'Položka otevřena';
 
   @override
   String deedOpenSomethingAsk(String agent) {
@@ -5540,14 +5541,14 @@ class WordsCs extends Words {
   String get inboxNew => 'Nové';
 
   @override
-  String get inboxQuiet => 'Nic na práci';
+  String get inboxQuiet => 'Nic na vás nečeká';
 
   @override
   String get inboxQuietText =>
       'Až bude mít některý agent otázku nebo bude potřebovat vaše povolení, najdete to tady.';
 
   @override
-  String get inboxQuietShort => 'Teď není nic na práci.';
+  String get inboxQuietShort => 'Teď na vás nic nečeká.';
 
   @override
   String inboxAgentOn(String agent, String machine) {
@@ -5578,7 +5579,7 @@ class WordsCs extends Words {
 
   @override
   String inboxSignedOut(String machine) {
-    return 'Stroj $machine vás odhlásil';
+    return 'Počítač $machine vás odhlásil';
   }
 
   @override
@@ -5587,7 +5588,7 @@ class WordsCs extends Words {
 
   @override
   String inboxBlocked(String machine) {
-    return 'Stroj $machine nelze použít';
+    return 'Počítač $machine nelze použít';
   }
 
   @override
@@ -5597,7 +5598,7 @@ class WordsCs extends Words {
 
   @override
   String inboxChatFailed(String agent) {
-    return '$agent: nepodařilo se dokončit. Otevřete chat a zjistíte proč.';
+    return 'Agent $agent práci nedokončil. Otevřete chat a zjistíte proč.';
   }
 
   @override
@@ -5606,7 +5607,8 @@ class WordsCs extends Words {
   }
 
   @override
-  String get inboxAccountText => 'Jeho modely teď nemohou odpovídat.';
+  String get inboxAccountText =>
+      'Modely od tohoto poskytovatele teď nemohou odpovídat.';
 
   @override
   String inboxLending(String machine) {
@@ -5650,7 +5652,7 @@ class WordsCs extends Words {
 
   @override
   String get inboxSignInWho =>
-      'Aby mohlo používat agenty v tomto telefonu. Povolte to, jen pokud se právě teď přihlašujete osobně.';
+      'Aby mohlo používat agenty v tomto telefonu. Povolte to, jen pokud se právě teď přihlašujete vy.';
 
   @override
   String get inboxSignInAsk => 'Jaké číslo ukazuje druhá obrazovka?';
@@ -5742,18 +5744,18 @@ class WordsCs extends Words {
 
   @override
   String get inboxPairingWho =>
-      'Povolte ji, jen pokud ji připojujete osobně. Ukazuje stejný kód žádosti.';
+      'Povolte ji, jen pokud ji připojujete vy. Ukazuje stejný kód žádosti.';
 
   @override
   String get inboxPairingNodeText =>
-      'Může vašim agentům nabídnout svůj fotoaparát, polohu a další. Znovu se vás zeptáme, co smějí používat.';
+      'Může vašim agentům nabídnout svůj fotoaparát, polohu a další. Co z toho smějí používat, potvrdíte ještě zvlášť.';
 
   @override
-  String get inboxPairingAgain => 'Už dříve dostala povolení. Teď žádá o víc.';
+  String get inboxPairingAgain => 'Už jste ji jednou povolili. Teď žádá o víc.';
 
   @override
   String get inboxPairingChanged =>
-      'Už dříve dostala povolení, ale teď vypadá jinak. Pokud u ní z vaší strany neproběhla aktualizace, nepovolujte ji.';
+      'Už jste ji jednou povolili, ale teď vypadá jinak. Pokud jste ji neaktualizovali, nepovolujte ji.';
 
   @override
   String get inboxPairingWantsMore =>
@@ -5844,7 +5846,7 @@ class WordsCs extends Words {
 
   @override
   String get inboxSenderWho =>
-      'Jména si lze vymyslet. Tato osoba vidí stejný kód: v případě pochybností ho po ní chtějte. Kdo smí psát, může vašim agentům zadávat úkoly.';
+      'Jméno si může kdokoli vymyslet. Tato osoba vidí stejný kód: pokud si nejste jisti, zeptejte se na něj. Kdo smí psát, může vašim agentům zadávat úkoly.';
 
   @override
   String get inboxGroupWho =>
@@ -5898,7 +5900,7 @@ class WordsCs extends Words {
   String get lendDoCreateContact => 'Nový kontakt';
 
   @override
-  String get lendDoLocate => 'Kde je tento telefon teď';
+  String get lendDoLocate => 'Kde je teď tento telefon';
 
   @override
   String get lendDoReadHealth => 'Údaje o zdraví';
@@ -5991,17 +5993,17 @@ class WordsCs extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'Odpověď půjde na $machine a k poskytovateli AI, kterého používá.';
+    return 'Odpověď půjde na počítač $machine a k poskytovateli AI, kterého používá.';
   }
 
   @override
   String lendPrintsTo(String machine) {
-    return 'To, co vypíše, půjde na $machine a k poskytovateli AI, kterého používá.';
+    return 'To, co příkaz vypíše, půjde na počítač $machine a k poskytovateli AI, kterého používá.';
   }
 
   @override
   String lendStaysHere(String machine) {
-    return 'Tohle něco změní v tomto telefonu. $machine se dozví, jestli to vyšlo.';
+    return 'Tohle něco změní v tomto telefonu. Počítač $machine se dozví, jestli se to povedlo.';
   }
 
   @override
@@ -6023,9 +6025,9 @@ class WordsCs extends Words {
   String lendCoversAlways(String half, String agent, String what) {
     String _temp0 = intl.Intl.selectLogic(half, {
       'change':
-          'Od teď smí $agent bez ptaní měnit: $what. Zrušit to můžete v části „Co smějí agenti používat“.',
+          'Od teď smí $agent bez ptaní měnit: $what. Odvolat to můžete v části „Co smějí agenti používat“.',
       'other':
-          'Od teď smí $agent bez ptaní používat: $what. Zrušit to můžete v části „Co smějí agenti používat“.',
+          'Od teď smí $agent bez ptaní používat: $what. Odvolat to můžete v části „Co smějí agenti používat“.',
     });
     return '$_temp0';
   }
@@ -6048,7 +6050,7 @@ class WordsCs extends Words {
   String get lendingThisPhone => 'Tento telefon';
 
   @override
-  String get lendingOthers => 'Jiné stroje';
+  String get lendingOthers => 'Jiné počítače';
 
   @override
   String get lendingWho => 'Čí agenti';
@@ -6070,7 +6072,7 @@ class WordsCs extends Words {
   String get lendingDenied => 'Nepovoleno';
 
   @override
-  String get lendingNotAsked => 'Zatím bez dotazu';
+  String get lendingNotAsked => 'Zatím nevyžádáno';
 
   @override
   String get lendingDeniedText => 'Změňte to v nastavení telefonu.';
@@ -6083,12 +6085,12 @@ class WordsCs extends Words {
 
   @override
   String lendingLendTo(String machine) {
-    return 'Nechat agenty na $machine používat tento telefon';
+    return 'Povolit agentům na $machine používat tento telefon';
   }
 
   @override
   String lendingNotLent(String machine) {
-    return 'Z tohoto telefonu se pro $machine nic nenabízí.';
+    return 'Počítači $machine se z tohoto telefonu nic nenabízí.';
   }
 
   @override
@@ -6104,10 +6106,10 @@ class WordsCs extends Words {
 
   @override
   String get lendingNobodyText =>
-      'Připojte stroj s Hermes nebo OpenClaw a tady rozhodněte, co smějí jeho agenti používat v tomto telefonu.';
+      'Připojte počítač s Hermes nebo OpenClaw a tady rozhodněte, co smějí jeho agenti používat v tomto telefonu.';
 
   @override
-  String get lendingAddMachine => 'Připojit stroj';
+  String get lendingAddMachine => 'Připojit počítač';
 
   @override
   String get lendingHistory => 'Historie';
@@ -6116,7 +6118,7 @@ class WordsCs extends Words {
   String get lendingSummaryNothing => 'Nic';
 
   @override
-  String get lendingSummaryAsks => 'Jen po zeptání';
+  String get lendingSummaryAsks => 'Jen po dotazu';
 
   @override
   String lendingSummaryOn(int count) {
@@ -6136,10 +6138,10 @@ class WordsCs extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count věcí bez ptaní, ostatní po zeptání',
-      many: '$count věci bez ptaní, ostatní po zeptání',
-      few: '$count věci bez ptaní, ostatní po zeptání',
-      one: '$count věc bez ptaní, ostatní po zeptání',
+      other: '$count věcí bez ptaní, ostatní po dotazu',
+      many: '$count věci bez ptaní, ostatní po dotazu',
+      few: '$count věci bez ptaní, ostatní po dotazu',
+      one: '$count věc bez ptaní, ostatní po dotazu',
     );
     return '$_temp0';
   }
@@ -6155,11 +6157,11 @@ class WordsCs extends Words {
 
   @override
   String get lendingLacksHermes =>
-      'Hermesu nelze půjčit nic dalšího, například fotoaparát nebo fotky: nemá pro ně nástroje.';
+      'Programu Hermes nelze půjčit nic dalšího, například fotoaparát nebo fotky: nemá pro ně nástroje.';
 
   @override
   String get lendingLacksOpenClaw =>
-      'Zdraví a budíky nelze OpenClaw půjčit. Některé věci, například fotoaparát, blokuje, dokud nejsou povoleny na stroji.';
+      'Zdraví a budíky nelze programu OpenClaw půjčit. Některé věci, například fotoaparát, blokuje, dokud nejsou povoleny na počítači.';
 
   @override
   String lendingPluginMissing(String machine) {
@@ -6167,7 +6169,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get lendingToGone => 'Tento stroj už není připojený';
+  String get lendingToGone => 'Tento počítač už není připojený';
 
   @override
   String lendingLookAndChange(String look, String change) {
@@ -6239,7 +6241,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get lendingOnConfirm => 'Neptat se';
+  String get lendingOnConfirm => 'Nikdy se neptat';
 
   @override
   String get lendingSystemBlocks =>
@@ -6368,7 +6370,7 @@ class WordsCs extends Words {
 
   @override
   String get lendingHistoryEmptyText =>
-      'Když agent z jiného stroje použije tento telefon, je tu 90 dní uvedený.';
+      'Když agent z jiného počítače použije tento telefon, zůstane tu o tom záznam 90 dní.';
 
   @override
   String get lendingHistoryEarlier => 'Zobrazit starší';
@@ -6404,7 +6406,7 @@ class WordsCs extends Words {
 
   @override
   String linkSignedOut(String machine) {
-    return '$machine: přihlášení skončilo.';
+    return '$machine: byli jste odhlášeni.';
   }
 
   @override
@@ -6445,23 +6447,23 @@ class WordsCs extends Words {
   String get linkPhoneHasSpace => 'Místo už je. Vaši agenti mohou pokračovat.';
 
   @override
-  String get linkAllMachines => 'Všechny stroje';
+  String get linkAllMachines => 'Všude';
 
   @override
-  String get linkAddMachine => 'Připojit stroj';
+  String get linkAddMachine => 'Připojit počítač';
 
   @override
-  String get linkManageMachines => 'Spravovat stroje';
+  String get linkManageMachines => 'Spravovat počítače';
 
   @override
   String linkMachinesGone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count strojů není připojeno.',
-      many: '$count stroje není připojeno.',
-      few: '$count stroje nejsou připojené.',
-      one: '$count stroj není připojený.',
+      other: '$count počítačů není připojeno.',
+      many: '$count počítače není připojeno.',
+      few: '$count počítače nejsou připojené.',
+      one: '$count počítač není připojený.',
     );
     return '$_temp0';
   }
@@ -6470,10 +6472,10 @@ class WordsCs extends Words {
   String get linkMachinesShow => 'Zobrazit';
 
   @override
-  String get machinesTitle => 'Stroje';
+  String get machinesTitle => 'Počítače';
 
   @override
-  String get machinesOthers => 'Jiné stroje';
+  String get machinesOthers => 'Jiné počítače';
 
   @override
   String get machinesNone => 'Připojte svůj počítač';
@@ -6514,7 +6516,7 @@ class WordsCs extends Words {
   String get machinesTrouble => 'Vyžaduje pozornost';
 
   @override
-  String get machinesRename => 'Přejmenovat stroj';
+  String get machinesRename => 'Přejmenovat počítač';
 
   @override
   String get machinesRenameWhy => 'Název používá jen tato aplikace.';
@@ -6526,7 +6528,7 @@ class WordsCs extends Words {
   String get machinesNameWhy => 'Později ho můžete změnit.';
 
   @override
-  String get machinesRemove => 'Odebrat stroj';
+  String get machinesRemove => 'Odebrat počítač';
 
   @override
   String machinesRemoveAsk(String name) {
@@ -6535,12 +6537,12 @@ class WordsCs extends Words {
 
   @override
   String machinesRemoveWhy(String name) {
-    return 'Jeho chaty, koncepty a neodeslané zprávy z tohoto telefonu zmizí a dojde k odhlášení. Na $name zůstane všechno, jak je.';
+    return 'Jeho chaty, koncepty a neodeslané zprávy z tohoto telefonu zmizí a budete odhlášeni. Na počítači $name zůstane všechno, jak je.';
   }
 
   @override
   String machinesRemoved(String name) {
-    return '$name: odebráno';
+    return 'Počítač $name byl odebrán';
   }
 
   @override
@@ -6548,15 +6550,15 @@ class WordsCs extends Words {
 
   @override
   String get machinesNotifyWhy =>
-      'Na odpovědi, žádosti a rutiny tohoto stroje.';
+      'Na odpovědi, žádosti a rutiny tohoto počítače.';
 
   @override
   String machinesWarningLending(String name) {
-    return '$name zatím nepřijímá, co tento telefon půjčuje. Jeho agenti to do té doby nemohou používat.';
+    return 'Počítač $name zatím nepřijal, co tento telefon půjčuje. Jeho agenti to do té doby nemohou používat.';
   }
 
   @override
-  String get machinesGone => 'Tento stroj už tu není';
+  String get machinesGone => 'Tento počítač už tu není';
 
   @override
   String get machinesGoneWhy => 'Byl z této aplikace odebrán.';
@@ -6573,7 +6575,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get machinesCheckNetwork => 'Tento telefon má síť';
+  String get machinesCheckNetwork => 'Tento telefon je připojený k síti';
 
   @override
   String get machinesCheckAddress => 'Adresa odpovídá';
@@ -6600,7 +6602,7 @@ class WordsCs extends Words {
 
   @override
   String machinesDownText(String name) {
-    return '$name neodpovídá. Dříve načtené si ale můžete dál číst.';
+    return '$name neodpovídá. Co se načetlo dřív, si můžete dál číst.';
   }
 
   @override
@@ -6609,11 +6611,11 @@ class WordsCs extends Words {
 
   @override
   String machinesSignedOutText(String name) {
-    return 'Vaše přihlášení k $name skončilo. Vaše chaty tu stále jsou.';
+    return 'Vaše přihlášení k počítači $name skončilo. Vaše chaty tu stále jsou.';
   }
 
   @override
-  String get machinesWhere => 'Kde je váš stroj?';
+  String get machinesWhere => 'Kde je váš počítač?';
 
   @override
   String get machinesWhereWhy =>
@@ -6677,7 +6679,7 @@ class WordsCs extends Words {
 
   @override
   String machinesMoveProve(String name) {
-    return 'Přihlaste se tam ještě jednou. Chaty z $name zůstanou a nic se nezmění, pokud odpoví jiný stroj.';
+    return 'Přihlaste se tam ještě jednou. Chaty z počítače $name zůstanou a nic se nezmění, pokud odpoví jiný počítač.';
   }
 
   @override
@@ -6698,7 +6700,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get machinesRunThere => 'Napište na stroji toto';
+  String get machinesRunThere => 'Napište na počítači toto';
 
   @override
   String machinesCopyWhat(String what) {
@@ -6718,7 +6720,7 @@ class WordsCs extends Words {
 
   @override
   String machinesConnectingTo(String name) {
-    return 'Připojování k $name…';
+    return 'Připojování k počítači $name…';
   }
 
   @override
@@ -6733,7 +6735,7 @@ class WordsCs extends Words {
 
   @override
   String machinesInBrowserWhy(String name) {
-    return '$name tam zobrazuje své přihlášení. Tato stránka pak sama pokračuje.';
+    return '$name tam zobrazí své přihlášení. Tato stránka pak bude sama pokračovat.';
   }
 
   @override
@@ -6745,7 +6747,7 @@ class WordsCs extends Words {
 
   @override
   String get machinesKeyWhyHermes =>
-      'Zadejte klíč tohoto stroje. Hermes mu říká session token.';
+      'Zadejte klíč tohoto počítače. Hermes mu říká session token.';
 
   @override
   String get machinesKeyWhyOpenClaw =>
@@ -6762,11 +6764,11 @@ class WordsCs extends Words {
       'Uchovává se v zabezpečeném úložišti tohoto telefonu.';
 
   @override
-  String get machinesKeyRefused => 'Stroj tento klíč nepřijímá.';
+  String get machinesKeyRefused => 'Počítač tento klíč nepřijímá.';
 
   @override
   String get machinesApprovalWhy =>
-      'Tento telefon přijmete na stroji. Klíč není potřeba.';
+      'Tento telefon přijmete na počítači. Klíč není potřeba.';
 
   @override
   String get machinesAskForAccess => 'Požádat o přístup';
@@ -6776,12 +6778,12 @@ class WordsCs extends Words {
 
   @override
   String machinesAcceptThere(String name) {
-    return 'Přijměte tento telefon na $name';
+    return 'Přijměte tento telefon na počítači $name';
   }
 
   @override
   String get machinesAcceptWhy =>
-      'Otevřete tam terminál. Jakmile telefon přijmete, tato stránka sama pokračuje.';
+      'Otevřete tam terminál. Jakmile telefon přijmete, bude tato stránka sama pokračovat.';
 
   @override
   String get machinesByBrowser => 'Přihlásit se v prohlížeči';
@@ -6790,7 +6792,7 @@ class WordsCs extends Words {
   String get machinesByKey => 'Použít klíč';
 
   @override
-  String get machinesByApproval => 'Přijmout na stroji';
+  String get machinesByApproval => 'Přijmout na počítači';
 
   @override
   String get machinesByAsking => 'Připojit bez klíče';
@@ -6810,7 +6812,7 @@ class WordsCs extends Words {
 
   @override
   String machinesJoined(String name) {
-    return '$name: připojeno';
+    return 'Počítač $name je připojený';
   }
 
   @override
@@ -6846,7 +6848,7 @@ class WordsCs extends Words {
   String get machinesSignedInAgain => 'Přihlášení obnoveno';
 
   @override
-  String get machinesFindTitle => 'Najděte svůj stroj';
+  String get machinesFindTitle => 'Najděte svůj počítač';
 
   @override
   String get machinesFindWhich => 'Program';
@@ -6883,7 +6885,7 @@ class WordsCs extends Words {
 
   @override
   String get machinesFindRegister =>
-      'Sdělte Hermesu tuto adresu, aby se přes ni dalo přihlásit.';
+      'Sdělte programu Hermes tuto adresu, aby se přes ni dalo přihlásit.';
 
   @override
   String get machinesFindAtHome => 'Doma, nebo přes Tailscale';
@@ -6894,7 +6896,7 @@ class WordsCs extends Words {
 
   @override
   String get machinesFindLanOpen =>
-      'Otevřete Hermes své síti. Sem zadejte adresu, kterou vypíše, nebo adresu počítače v Tailscale.';
+      'Zpřístupněte Hermes ve své síti. Sem zadejte adresu, kterou vypíše, nebo adresu počítače v Tailscale.';
 
   @override
   String get machinesFindCode => 'S kódem';
@@ -6936,7 +6938,7 @@ class WordsCs extends Words {
       'Naskenujte kód, který ukáže, nebo napište jeho adresu.';
 
   @override
-  String get machinesMachine => 'Stroj';
+  String get machinesMachine => 'Počítač';
 
   @override
   String get machinesFindPasswordSet =>
@@ -7030,7 +7032,7 @@ class WordsCs extends Words {
       'FlutterClaw je zamčený. Váš text je v chatu, můžete ho odeslat tam.';
 
   @override
-  String get noticeNotNeeded => 'Už není co dělat';
+  String get noticeNotNeeded => 'Už to není potřeba';
 
   @override
   String get noticeRunDone => 'Hotovo';
@@ -7103,7 +7105,7 @@ class WordsCs extends Words {
 
   @override
   String phoneMovingInWhy(String percent) {
-    return 'Hotovo: $percent. Nechte aplikaci otevřenou. Mezitím můžete používat jiné stroje.';
+    return 'Hotovo: $percent. Nechte aplikaci otevřenou. Mezitím můžete používat jiné počítače.';
   }
 
   @override
@@ -7555,7 +7557,7 @@ class WordsCs extends Words {
 
   @override
   String get phoneOpenClawHow =>
-      'Na druhém zařízení otevřete aplikaci OpenClaw, zvolte „Scan QR“ a namiřte na tento kód.';
+      'Na druhém zařízení otevřete aplikaci OpenClaw, zvolte „Scan QR“ a namiřte fotoaparát na tento kód.';
 
   @override
   String get phoneSetupCodeLabel => 'Instalační kód pro aplikaci OpenClaw';
@@ -7602,11 +7604,11 @@ class WordsCs extends Words {
 
   @override
   String get phoneAgentHermes =>
-      'Pokud běží na Hermes, napište toto na jeho stroji.';
+      'Pokud běží na Hermes, napište toto na jeho počítači.';
 
   @override
   String get phoneAgentOther =>
-      'Jakýkoli jiný agent bere tento telefon jako server MCP. Volání může na vaši odpověď čekat až 5 minut, takže časový limit nastavte na 6 minut.';
+      'Pro jakéhokoli jiného agenta je tento telefon server MCP. Volání může na vaši odpověď čekat až 5 minut, takže časový limit nastavte na 6 minut.';
 
   @override
   String get phoneMcpAddress => 'Adresa';
@@ -7652,7 +7654,7 @@ class WordsCs extends Words {
 
   @override
   String get phoneMayApproveWhy =>
-      'Vaším jménem povolovat nebo nepovolovat, o co agenti žádají.';
+      'Vaším jménem povolovat nebo odmítat, o co agenti žádají.';
 
   @override
   String get phoneMayChange => 'Měnit agenty a nastavení';
@@ -7680,7 +7682,7 @@ class WordsCs extends Words {
 
   @override
   String get phoneClosedWhy =>
-      'Nejdřív ho musí vidět jiná zařízení ve stejné Wi-Fi nebo VPN. Každé i pak potřebuje vaše povolení, nebo od vás klíč.';
+      'Nejdřív musí být dostupný pro jiná zařízení ve stejné Wi-Fi nebo VPN. Každé i pak potřebuje vaše povolení, nebo od vás klíč.';
 
   @override
   String get phoneOpenUp => 'Povolit zařízení v téže síti';
@@ -7751,7 +7753,7 @@ class WordsCs extends Words {
   String get phoneBattery => 'Využití baterie';
 
   @override
-  String get phoneBatteryFree => 'Bez omezení';
+  String get phoneBatteryFree => 'Neomezeno';
 
   @override
   String get phoneBatteryRestricted => 'Android může zdržovat zprávy a rutiny';
@@ -7776,7 +7778,7 @@ class WordsCs extends Words {
 
   @override
   String get phoneBackgroundHow =>
-      'Otevřete nastavení aplikace, zvolte Baterie a pak Bez omezení. Na některých telefonech se to jmenuje jinak.';
+      'Otevřete nastavení aplikace, zvolte Baterie a pak Neomezeno. Na některých telefonech se to jmenuje jinak.';
 
   @override
   String get phoneSaving => 'Agenti šetří baterii';
@@ -7864,7 +7866,7 @@ class WordsCs extends Words {
   String get phoneLinuxAgain => 'Znovu instalovat';
 
   @override
-  String get phoneLinuxSpace => 'Zabrané úložiště';
+  String get phoneLinuxSpace => 'Využité úložiště';
 
   @override
   String get phoneLinuxRemove => 'Odebrat Linux';
@@ -7887,7 +7889,7 @@ class WordsCs extends Words {
       'iOS nedovoluje aplikacím spouštět jiné programy. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.';
 
   @override
-  String get phoneLinuxCannot => 'V tomto telefonu nelze';
+  String get phoneLinuxCannot => 'V tomto telefonu to nejde';
 
   @override
   String get phoneLinuxCannotWhy =>
@@ -7915,7 +7917,7 @@ class WordsCs extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Pamatuje si tokenů: $size';
+    return 'Paměť: $size tokenů';
   }
 
   @override
@@ -8046,7 +8048,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get routinesDue => 'Teď je čas';
+  String get routinesDue => 'Má se spustit teď';
 
   @override
   String get routinesRunning => 'Právě běží';
@@ -8098,11 +8100,11 @@ class WordsCs extends Words {
   }
 
   @override
-  String get routinesShowAll => 'Zobrazit všechny stroje';
+  String get routinesShowAll => 'Zobrazit vše';
 
   @override
   String routinesStale(String machine) {
-    return '$machine neodpovídá. Tohle je poslední, co sdělil.';
+    return '$machine neodpovídá. Toto je poslední známý stav.';
   }
 
   @override
@@ -8129,7 +8131,7 @@ class WordsCs extends Words {
   String get routinesDetails => 'Podrobnosti';
 
   @override
-  String get routinesResultTo => 'Výsledek jde do';
+  String get routinesResultTo => 'Kam jde výsledek';
 
   @override
   String get routinesModel => 'Model';
@@ -8157,10 +8159,10 @@ class WordsCs extends Words {
   }
 
   @override
-  String get routinesGoneTitle => 'Tato rutina už není';
+  String get routinesGoneTitle => 'Tato rutina už neexistuje';
 
   @override
-  String get routinesGoneText => 'Byla smazána, tady nebo na stroji.';
+  String get routinesGoneText => 'Byla smazána, tady nebo na počítači.';
 
   @override
   String routinesLimited(String machine) {
@@ -8523,7 +8525,7 @@ class WordsCs extends Words {
   String get routinesName => 'Název';
 
   @override
-  String get routinesDeliver => 'Výsledek poslat';
+  String get routinesDeliver => 'Kam poslat výsledek';
 
   @override
   String get routinesElsewhere => 'Jinam…';
@@ -8533,7 +8535,7 @@ class WordsCs extends Words {
 
   @override
   String routinesElsewhereText(String machine) {
-    return 'Napište to s názvem, jaký to má na $machine, například telegram:123456.';
+    return 'Zadejte cíl pod názvem, který má na $machine, například telegram:123456.';
   }
 
   @override
@@ -8675,7 +8677,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesLateIos =>
-      'Kdy se rutina spustí, když je FlutterClaw zavřený, rozhoduje iOS. Může to být o hodiny později, nebo vůbec.';
+      'Kdy se rutina spustí, když je FlutterClaw zavřený, rozhoduje iOS. Může to být i o několik hodin později, nebo se nespustí vůbec.';
 
   @override
   String get routinesLateAndroid =>
@@ -8683,7 +8685,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesLateElsewhere =>
-      'Pokud něco musí být včas, dejte to agentovi na stroji, který je pořád zapnutý.';
+      'Pokud musí být něco přesně načas, svěřte to agentovi na počítači, který je stále zapnutý.';
 
   @override
   String get routinesWaitBattery => 'Čeká na baterii';
@@ -8750,7 +8752,8 @@ class WordsCs extends Words {
       'Po přečtení webových stránek nebo zpráv od ostatních už v tomto spuštění nic neodešle, ani když je to tady zapnuté.';
 
   @override
-  String get routinesMayWasRefused => 'Nedávno nepovoleno';
+  String get routinesMayWasRefused =>
+      'V jednom z posledních spuštění nepovoleno';
 
   @override
   String get routinesMayMore => 'Další možná povolení';
@@ -8849,7 +8852,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesFailBusy =>
-      'Poskytovatel AI narazil na svůj limit. To samo přejde: spusťte rutinu později.';
+      'Limit poskytovatele AI byl vyčerpaný. Samo to přejde: spusťte rutinu znovu později.';
 
   @override
   String get routinesFailModel =>
@@ -9004,7 +9007,7 @@ class WordsCs extends Words {
 
   @override
   String get searchInviteText =>
-      'Prohledávejte chaty ze všech svých strojů, agenty, rutiny a nastavení.';
+      'Prohledávejte chaty ze všech svých počítačů, agenty, rutiny a nastavení.';
 
   @override
   String get searchArchived => 'Archivované chaty';
@@ -9085,7 +9088,7 @@ class WordsCs extends Words {
 
   @override
   String get searchWordsMachines =>
-      'server, počítač, Hermes, OpenClaw, gateway, brána, spojení, připojit, adresa, párování, QR kód';
+      'server, počítač, stroj, Hermes, OpenClaw, gateway, brána, spojení, připojit, adresa, párování, QR kód';
 
   @override
   String get searchWordsPhone =>
@@ -9165,7 +9168,7 @@ class WordsCs extends Words {
 
   @override
   String get servicesEmptyText =>
-      'Připojte službu, která nabízí své nástroje přes MCP, například vaše poznámky nebo domácnost.';
+      'Připojte službu, která nabízí své nástroje přes MCP, například s poznámkami nebo k ovládání domácnosti.';
 
   @override
   String get servicesAdd => 'Připojit službu';
@@ -9262,7 +9265,7 @@ class WordsCs extends Words {
   String get servicesConnect => 'Připojit';
 
   @override
-  String get servicesGone => 'Tato služba už není.';
+  String get servicesGone => 'Tato služba už tu není.';
 
   @override
   String get servicesUse => 'Používat tuto službu';
@@ -9287,7 +9290,7 @@ class WordsCs extends Words {
   String get servicesWhoNone => 'Nepoužívá ji žádný agent.';
 
   @override
-  String get servicesRefused => 'Služba klíč nepřijímá';
+  String get servicesRefused => 'Služba klíč nepřijala';
 
   @override
   String get servicesWantsKey => 'Tato služba potřebuje klíč';
@@ -9317,7 +9320,7 @@ class WordsCs extends Words {
       'Služba je nedostupná. Zkontrolujte adresu a připojení tohoto telefonu.';
 
   @override
-  String get servicesTooSlow => 'Služba neodpovídá včas. Zkuste to znovu.';
+  String get servicesTooSlow => 'Služba neodpověděla včas. Zkuste to znovu.';
 
   @override
   String get servicesNotSafe => 'Certifikát služby není důvěryhodný.';
@@ -9363,7 +9366,7 @@ class WordsCs extends Words {
 
   @override
   String get servicesSearchFree =>
-      'Nepotřebuje klíč. Když agenti hledají hodně, může odmítnout';
+      'Klíč nepotřebuje. Při častém hledání může odmítat';
 
   @override
   String get servicesSearchHasKey => 'Klíč je uložen';
@@ -9481,7 +9484,7 @@ class WordsCs extends Words {
 
   @override
   String servicesSearchUnreachable(String service) {
-    return '$service je nedostupný. Zkontrolujte připojení tohoto telefonu a zkuste to znovu.';
+    return 'Služba $service je nedostupná. Zkontrolujte připojení tohoto telefonu a zkuste to znovu.';
   }
 
   @override
@@ -9490,7 +9493,7 @@ class WordsCs extends Words {
 
   @override
   String servicesSearchBadAnswer(String service) {
-    return '$service odpovídá chybou. Zkuste to později, nebo vyberte jinou službu.';
+    return 'Služba $service odpověděla chybou. Zkuste to později, nebo vyberte jinou službu.';
   }
 
   @override
@@ -9536,17 +9539,17 @@ class WordsCs extends Words {
   String get settingsUsage => 'Spotřeba';
 
   @override
-  String get settingsMachines => 'Stroje';
+  String get settingsMachines => 'Počítače';
 
   @override
   String settingsMachinesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count strojů',
-      many: '$count stroje',
-      few: '$count stroje',
-      one: '$count stroj',
+      other: '$count počítačů',
+      many: '$count počítače',
+      few: '$count počítače',
+      one: '$count počítač',
     );
     return '$_temp0';
   }
@@ -9562,10 +9565,10 @@ class WordsCs extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dalších strojů',
-      many: '$count dalšího stroje',
-      few: '$count další stroje',
-      one: '$count další stroj',
+      other: '$count dalších počítačů',
+      many: '$count dalšího počítače',
+      few: '$count další počítače',
+      one: '$count další počítač',
     );
     return '$_temp0';
   }
@@ -9640,7 +9643,7 @@ class WordsCs extends Words {
 
   @override
   String settingsSignedOutTitle(String machine) {
-    return 'Znovu se přihlaste k $machine';
+    return 'Znovu se přihlaste k počítači $machine';
   }
 
   @override
@@ -9668,7 +9671,7 @@ class WordsCs extends Words {
   String get settingsLookDark => 'Tmavý';
 
   @override
-  String get settingsNotifyAsk => 'Dovolte agentům ozvat se vám';
+  String get settingsNotifyAsk => 'Dovolte agentům, aby se vám ozvali';
 
   @override
   String get settingsNotifyAskText =>
@@ -9722,11 +9725,11 @@ class WordsCs extends Words {
       'Skončilo přihlášení nebo selhala rutina';
 
   @override
-  String get settingsNotifyStatus => 'What agents do now';
+  String get settingsNotifyStatus => 'Co agenti právě dělají';
 
   @override
   String get settingsNotifyStatusText =>
-      'The progress of their work, and that they can be reached';
+      'Průběh jejich práce a to, že jsou dostupní';
 
   @override
   String get settingsNotifyContent => 'Co ukazují';
@@ -9806,16 +9809,16 @@ class WordsCs extends Words {
       'Co model zvažuje, než odpoví. Je to v řádku nad odpovědí, který můžete rozbalit.';
 
   @override
-  String get settingsLookHapticsApple => 'Haptická odezva';
+  String get settingsLookHapticsApple => 'Haptika';
 
   @override
   String get settingsLookHapticsAndroid => 'Vibrace při dotyku';
 
   @override
-  String get settingsLookReturnApple => 'Klávesa Return odesílá';
+  String get settingsLookReturnApple => 'Odesílat klávesou Return';
 
   @override
-  String get settingsLookReturnAndroid => 'Klávesa Enter odesílá';
+  String get settingsLookReturnAndroid => 'Odesílat klávesou Enter';
 
   @override
   String get settingsLookLanguage => 'Jazyk';
@@ -9839,7 +9842,7 @@ class WordsCs extends Words {
 
   @override
   String settingsPrivacyCompanyNamed(String companies) {
-    return 'Co píšete a co agenti čtou, se posílá poskytovateli ($companies), aby přišla odpověď.';
+    return 'Aby přišla odpověď, posílá se to, co píšete a co agenti čtou, sem: $companies.';
   }
 
   @override
@@ -9858,11 +9861,11 @@ class WordsCs extends Words {
       'Řeč na text převádí hlasová služba telefonu, často od Googlu. Může používat své servery.';
 
   @override
-  String get settingsPrivacyMachines => 'Vaše stroje';
+  String get settingsPrivacyMachines => 'Vaše počítače';
 
   @override
   String get settingsPrivacyMachinesText =>
-      'Chaty z jiného stroje zůstávají na něm. Jeho agenti používají tento telefon, jen když to povolíte.';
+      'Chaty z jiného počítače zůstávají na něm. Jeho agenti používají tento telefon, jen když to povolíte.';
 
   @override
   String get settingsPrivacyNoTracking =>
@@ -9911,7 +9914,7 @@ class WordsCs extends Words {
   String get settingsLockSetUp => 'Nastavit zámek obrazovky';
 
   @override
-  String get settingsLockAfter => 'Ptát se znovu';
+  String get settingsLockAfter => 'Vyžadovat znovu';
 
   @override
   String get settingsLockAtOnce => 'Pokaždé';
@@ -9936,14 +9939,14 @@ class WordsCs extends Words {
 
   @override
   String get settingsPrivacyEraseNote =>
-      'Odebere z tohoto telefonu všechny agenty, chaty, soubory, klíče a nastavení. Vaše ostatní stroje si své ponechají.';
+      'Odebere z tohoto telefonu všechny agenty, chaty, soubory, klíče a nastavení. Vaše ostatní počítače si své ponechají.';
 
   @override
   String get settingsPrivacyEraseTitle => 'Smazat všechno v tomto telefonu?';
 
   @override
   String get settingsPrivacyEraseText =>
-      'Všechny agenty, chaty, paměť, soubory, klíče a nastavení. Aplikace se také odhlásí z vašich ostatních strojů, na kterých všechno zůstane.';
+      'Všechny agenty, chaty, paměť, soubory, klíče a nastavení. Aplikace se také odhlásí z vašich ostatních počítačů, na kterých všechno zůstane.';
 
   @override
   String get settingsPrivacyEraseContinue => 'Pokračovat';
@@ -10035,7 +10038,7 @@ class WordsCs extends Words {
 
   @override
   String settingsStorageOldKeep(String day) {
-    return 'Už to nic nepoužívá. Ponechte si to ještě do data: $day, pro případ, že tu něco chybí.';
+    return 'Už to nic nepoužívá. Pro případ, že by tu něco chybělo, to zatím nemažte. Počkejte do tohoto dne: $day.';
   }
 
   @override
@@ -10155,7 +10158,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsStorageOnlyYours =>
-      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+      'Obnovujte jen zálohu, kterou jste sami vytvořili. Rozhoduje i o tom, kdo smí psát vašim agentům a co agenti dělají bez ptaní.';
 
   @override
   String get settingsStorageReplace => 'Nahradit všechno';
@@ -10280,7 +10283,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsHelpSeeA =>
-      'Jen to, co povolíte. Agenti v tomto telefonu se ptají, než si přečtou váš kalendář nebo kontakty, a systém navíc žádá o vlastní povolení. Agenti na jiných strojích nedostanou nic, dokud jim tento telefon nepůjčíte.';
+      'Jen to, co povolíte. Agenti v tomto telefonu se ptají, než si přečtou váš kalendář nebo kontakty, a systém navíc žádá o vlastní povolení. Agenti na jiných počítačích nedostanou nic, dokud jim tento telefon nepůjčíte.';
 
   @override
   String get settingsHelpSeeDo => 'Co smějí agenti používat';
@@ -10508,7 +10511,7 @@ class WordsCs extends Words {
       'Agenti pak spouštějí příkazy, posílají zprávy a mažou věci, aniž by se vás ptali. K nákupu stále potřebují vaše povolení.';
 
   @override
-  String get settingsAdvancedNoAskConfirm => 'Neptat se';
+  String get settingsAdvancedNoAskConfirm => 'Nikdy se neptat';
 
   @override
   String get settingsSetAgent => 'Výchozí agent';
@@ -10528,7 +10531,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetAskTimeText =>
-      'Kolik sekund máte na odpověď agentovi. Potom se to počítá jako ne.';
+      'Kolik sekund máte na odpověď agentovi. Potom se to bere jako zamítnutí.';
 
   @override
   String get settingsSetNotes => 'Agenti používají své poznámky';
@@ -10602,7 +10605,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetHomeText =>
-      'Názvy nebo adresy ve vaší vlastní síti, například nas.local nebo 192.168.1.20:8080. Agenti otevírají jejich stránky a stahují z nich soubory. Všechna ostatní zařízení jim zůstávají zavřená. Webová stránka může agenta oklamat, aby je otevřel, takže přidejte jen to, co smí být vidět.';
+      'Názvy nebo adresy ve vaší vlastní síti, například nas.local nebo 192.168.1.20:8080. Agenti otevírají jejich stránky a stahují z nich soubory. K ostatním zařízením přístup nemají. Webová stránka může agenta lstí přimět, aby je otevřel, takže přidejte jen to, co smí být vidět.';
 
   @override
   String get talkCode => 'Kód je v chatu.';
@@ -10696,10 +10699,11 @@ class WordsCs extends Words {
   String get talkNoAnswer => 'Žádná odpověď';
 
   @override
-  String get talkNoAnswerHint => 'Důvod ukazuje chat.\nKlepnutím pokračujete.';
+  String get talkNoAnswerHint =>
+      'Důvod najdete v chatu.\nKlepnutím pokračujete.';
 
   @override
-  String get talkFailedAloud => 'Nepovedlo se to. Důvod ukazuje chat.';
+  String get talkFailedAloud => 'Nepovedlo se to. Důvod najdete v chatu.';
 
   @override
   String get talkNotSentAloud => 'Vaše zpráva nebyla odeslána.';
@@ -10788,7 +10792,7 @@ class WordsCs extends Words {
 
   @override
   String get toolsetAutomationMore =>
-      'Připomínat vám a pracovat v nastavený čas';
+      'Připomínat vám věci a pracovat v nastavený čas';
 
   @override
   String get toolsetMessaging => 'Zprávy';
@@ -10843,93 +10847,94 @@ class WordsCs extends Words {
   String get toolsetServiceMore => 'Služba, kterou máte připojenou';
 
   @override
-  String get toolsetDoReadFiles => 'Read files';
+  String get toolsetDoReadFiles => 'Číst soubory';
 
   @override
-  String get toolsetDoWriteFiles => 'Write files';
+  String get toolsetDoWriteFiles => 'Zapisovat soubory';
 
   @override
-  String get toolsetDoChangeFiles => 'Change files';
+  String get toolsetDoChangeFiles => 'Měnit soubory';
 
   @override
-  String get toolsetDoFindFiles => 'Search files';
+  String get toolsetDoFindFiles => 'Prohledávat soubory';
 
   @override
-  String get toolsetDoWatchCommands => 'Check running commands';
+  String get toolsetDoWatchCommands => 'Kontrolovat běžící příkazy';
 
   @override
-  String get toolsetDoRunCode => 'Run code';
+  String get toolsetDoRunCode => 'Spouštět kód';
 
   @override
-  String get toolsetDoSearchWeb => 'Search the web';
+  String get toolsetDoSearchWeb => 'Hledat na webu';
 
   @override
-  String get toolsetDoReadPages => 'Read web pages';
+  String get toolsetDoReadPages => 'Číst webové stránky';
 
   @override
-  String get toolsetDoLookAtPictures => 'Look at pictures';
+  String get toolsetDoLookAtPictures => 'Prohlížet obrázky';
 
   @override
-  String get toolsetDoMakePictures => 'Make pictures';
+  String get toolsetDoMakePictures => 'Vytvářet obrázky';
 
   @override
-  String get toolsetDoMakeVideos => 'Make videos';
+  String get toolsetDoMakeVideos => 'Vytvářet videa';
 
   @override
-  String get toolsetDoMakeSounds => 'Make audio files';
+  String get toolsetDoMakeSounds => 'Vytvářet zvukové soubory';
 
   @override
-  String get toolsetDoSearchChats => 'Search earlier chats';
+  String get toolsetDoSearchChats => 'Prohledávat dřívější chaty';
 
   @override
-  String get toolsetDoReadSkills => 'Read skills';
+  String get toolsetDoReadSkills => 'Číst dovednosti';
 
   @override
-  String get toolsetDoChangeSkills => 'Change skills';
+  String get toolsetDoChangeSkills => 'Měnit dovednosti';
 
   @override
-  String get toolsetDoAsk => 'Ask you questions';
+  String get toolsetDoAsk => 'Klást vám otázky';
 
   @override
-  String get toolsetDoGetHelp => 'Work with helpers';
+  String get toolsetDoGetHelp => 'Pracovat s pomocníky';
 
   @override
-  String get toolsetDoGetAttention => 'Use the flashlight and vibration';
+  String get toolsetDoGetAttention => 'Používat svítilnu a vibrace';
 
   @override
-  String get toolsetDoShare => 'Share things';
+  String get toolsetDoShare => 'Sdílet věci';
 
   @override
-  String get toolsetDoGetFiles => 'Ask you for files';
+  String get toolsetDoGetFiles => 'Žádat vás o soubory';
 
   @override
-  String get toolsetDoFindTools => 'Look for tools';
+  String get toolsetDoFindTools => 'Hledat nástroje';
 
   @override
   String get troubleOffline => 'Tento telefon je offline.';
 
   @override
   String get troubleUnreachable =>
-      'Na této adrese nic neodpovídá. Je stroj zapnutý a ve stejné síti?';
+      'Na této adrese nic neodpovídá. Je počítač zapnutý a ve stejné síti?';
 
   @override
-  String get troubleUnknownHost => 'Stroj s tímto názvem není.';
+  String get troubleUnknownHost => 'Počítač s tímto názvem neexistuje.';
 
   @override
-  String get troubleRefused => 'Stroj tam je, ale jeho program neběží.';
+  String get troubleRefused => 'Počítač tam je, ale jeho program neběží.';
 
   @override
   String get troubleTimeout => 'Trvalo to příliš dlouho.';
 
   @override
-  String get troubleCertificate => 'Certifikát tohoto stroje není důvěryhodný.';
+  String get troubleCertificate =>
+      'Certifikát tohoto počítače není důvěryhodný.';
 
   @override
   String get troubleNotAnAddress => 'Tohle není ani adresa, ani kód.';
 
   @override
   String get troubleCodeExpired =>
-      'Platnost tohoto kódu vypršela. Na stroji vytvořte nový.';
+      'Platnost tohoto kódu vypršela. Na počítači vytvořte nový.';
 
   @override
   String get troubleNotEncrypted =>
@@ -10941,20 +10946,20 @@ class WordsCs extends Words {
 
   @override
   String get troubleWrongPort =>
-      'Hermes nebo OpenClaw na tomto stroji je, ale na jiném portu.';
+      'Hermes nebo OpenClaw na tomto počítači je, ale na jiném portu.';
 
   @override
   String get troubleNotAllowed =>
-      'Stroj od tohoto telefonu nepřijímá spojení. Lze to změnit v jeho nastavení.';
+      'Počítač nepřijímá spojení z tohoto telefonu. Lze to změnit v jeho nastavení.';
 
   @override
   String get troubleSignInNeeded => 'Pro pokračování se přihlaste.';
 
   @override
-  String get troubleSignedOut => 'Přihlášení skončilo.';
+  String get troubleSignedOut => 'Byli jste odhlášeni.';
 
   @override
-  String get troubleWaitingForApproval => 'Přijměte tento telefon na stroji.';
+  String get troubleWaitingForApproval => 'Přijměte tento telefon na počítači.';
 
   @override
   String get troubleThisPhone =>
@@ -10962,18 +10967,18 @@ class WordsCs extends Words {
 
   @override
   String get troubleOtherMachine =>
-      'Odpovídá tam jiný stroj. Nic se nezměnilo.';
+      'Odpovídá tam jiný počítač. Nic se nezměnilo.';
 
   @override
   String get troubleRejected => 'Tohle nebylo přijato.';
 
   @override
   String get troubleMachineTooOld =>
-      'Program na tomto stroji je příliš starý. Aktualizujte ho tam.';
+      'Program na tomto počítači je příliš starý. Aktualizujte ho tam.';
 
   @override
   String get troubleAppTooOld =>
-      'Tento stroj potřebuje novější verzi aplikace.';
+      'Tento počítač potřebuje novější verzi aplikace.';
 
   @override
   String get troubleNotReady => 'Ještě se spouští. Chvíli to potrvá.';
@@ -10993,7 +10998,7 @@ class WordsCs extends Words {
   String get troubleChanged => 'Mezitím to změnil někdo jiný.';
 
   @override
-  String get troubleUnsupported => 'Tento stroj to neumí.';
+  String get troubleUnsupported => 'Tento počítač to neumí.';
 
   @override
   String get troubleTooLarge => 'Tohle je příliš velké.';
@@ -11008,7 +11013,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get troubleRefusedByMachine => 'Stroj to odmítl.';
+  String get troubleRefusedByMachine => 'Počítač to odmítl.';
 
   @override
   String get troubleBroken => 'Něco se pokazilo.';
@@ -11021,7 +11026,7 @@ class WordsCs extends Words {
 
   @override
   String webAskedBy(String agent) {
-    return '$agent žádá, ať pokračujete na této stránce';
+    return '$agent vás žádá, abyste pokračovali na této stránce';
   }
 
   @override
@@ -11296,7 +11301,7 @@ class WordsCs extends Words {
   String get welcomeBrokenHelp => 'Získat pomoc';
 
   @override
-  String get welcomeBrokenOther => 'Použít agenta na jiném stroji';
+  String get welcomeBrokenOther => 'Použít agenta na jiném počítači';
 
   @override
   String get welcomeNoteSettings => 'Některá nastavení nebylo možné přečíst';

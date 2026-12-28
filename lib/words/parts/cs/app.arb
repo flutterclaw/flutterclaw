@@ -52,5 +52,7 @@
   "appToLatest": "Přejít na nejnovější zprávu",
   "appOwnerKey": "Zobrazí nový klíč tohoto telefonu.",
   "appOwnerBackup": "Vytvoří zálohu vašich agentů.",
-  "appOwnerErase": "Smaže všechno ve FlutterClaw."
+  "appOwnerErase": "Smaže všechno ve FlutterClaw.",
+  "appOwnerAccess": "Umožní ostatním používat vaše agenty.",
+  "appOwnerRestore": "Nahradí všechno zálohou."
 }

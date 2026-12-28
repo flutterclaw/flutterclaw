@@ -10,7 +10,7 @@
   "noticeNotSentText": "Vaše zpráva je uložena a odešle se co nejdřív.",
   "noticeKept": "Zatím neodesláno",
   "noticeKeptText": "FlutterClaw je zamčený. Váš text je v chatu, můžete ho odeslat tam.",
-  "noticeNotNeeded": "Už není co dělat",
+  "noticeNotNeeded": "Už to není potřeba",
   "noticeRunDone": "Hotovo",
   "noticeRunFailed": "Nedokončilo se",
   "noticeServiceReachable": "Vaši agenti jsou dostupní",

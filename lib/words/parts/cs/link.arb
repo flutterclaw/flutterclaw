@@ -7,7 +7,7 @@
   "linkNoNetwork": "Tento telefon je offline. Vaše zprávy se odešlou, až bude znovu online.",
   "linkGone": "{machine} neodpovídá. Vaše zpráva se odešle, až se znovu ozve.",
   "linkGoneShort": "{machine} neodpovídá.",
-  "linkSignedOut": "{machine}: přihlášení skončilo.",
+  "linkSignedOut": "{machine}: byli jste odhlášeni.",
   "linkBlocked": "{machine} teď nelze použít.",
   "linkSignIn": "Přihlásit se",
   "linkFix": "Opravit spojení",
@@ -19,9 +19,9 @@
   "linkLookAgain": "Zkontrolovat znovu",
   "linkPhoneStillFull": "Pořád není místo.",
   "linkPhoneHasSpace": "Místo už je. Vaši agenti mohou pokračovat.",
-  "linkAllMachines": "Všechny stroje",
-  "linkAddMachine": "Připojit stroj",
-  "linkManageMachines": "Spravovat stroje",
-  "linkMachinesGone": "{count, plural, one{{count} stroj není připojený.} few{{count} stroje nejsou připojené.} many{{count} stroje není připojeno.} other{{count} strojů není připojeno.}}",
+  "linkAllMachines": "Všude",
+  "linkAddMachine": "Připojit počítač",
+  "linkManageMachines": "Spravovat počítače",
+  "linkMachinesGone": "{count, plural, one{{count} počítač není připojený.} few{{count} počítače nejsou připojené.} many{{count} počítače není připojeno.} other{{count} počítačů není připojeno.}}",
   "linkMachinesShow": "Zobrazit"
 }
