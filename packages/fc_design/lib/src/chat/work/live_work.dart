@@ -132,34 +132,39 @@ class _Line extends StatelessWidget {
                   color: colors.page.withValues(alpha: 0),
                   radius: FcSpace.x2,
                   onTap: onTap,
-                  child: Row(
-                    children: [
-                      AgentOrb(
-                        hue: hue ?? AgentHue.wing,
-                        size: symbolSize(context, 22),
-                        state: OrbState.working,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: work.place == null
-                              ? text
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    text,
-                                    Text(
-                                      work.place!,
-                                      style: fc.type.footnote.copyWith(
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                  // The finger may also miss the words by a little.
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: fc.target),
+                    child: Row(
+                      children: [
+                        AgentOrb(
+                          hue: hue ?? AgentHue.wing,
+                          size: symbolSize(context, 22),
+                          state: OrbState.working,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: work.place == null
+                                ? text
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      text,
+                                      Text(
+                                        work.place!,
+                                        style: fc.type.footnote.copyWith(
+                                          color: colors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

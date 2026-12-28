@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../controls/action.dart';
 import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../attachments/attachment.dart';
@@ -160,13 +161,21 @@ class _FcUserBubbleState extends State<FcUserBubble> {
                   color: tint.container,
                   radius: FcSpace.x2,
                   onTap: _toggle,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 6, bottom: 2),
-                    child: Text(
-                      cut ? words.showAll : words.showLess,
-                      style: fc.type.callout.copyWith(
-                        color: tint.solid,
-                        fontWeight: fc.type.button.fontWeight,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: fc.target,
+                      minWidth: fc.target,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Text(
+                        cut ? words.showAll : words.showLess,
+                        style: fc.type.callout.copyWith(
+                          color: tint.solid,
+                          fontWeight: fc.type.button.fontWeight,
+                        ),
                       ),
                     ),
                   ),
@@ -184,7 +193,12 @@ class _FcUserBubbleState extends State<FcUserBubble> {
     );
 
     return FractionallySizedBox(
-      widthFactor: 0.78,
+      // Large letters need the room at the side more than the eye does.
+      widthFactor: hasHugeText(context)
+          ? 1
+          : hasLargeText(context)
+          ? 0.9
+          : 0.78,
       alignment: AlignmentDirectional.centerEnd,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,

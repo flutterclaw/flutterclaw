@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import '../../app/bar_item.dart';
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../button.dart';
@@ -53,14 +54,29 @@ class SheetFrame extends StatelessWidget {
       onVerticalDragEnd: (details) =>
           extent.release(-(details.primaryVelocity ?? 0)),
       onVerticalDragCancel: () => extent.release(0),
-      child: Column(
-        mainAxisSize: scrolls ? MainAxisSize.max : MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
+        fit: StackFit.passthrough,
         children: [
-          _Handle(extent),
-          if (title != null || items.isNotEmpty)
-            _Header(title: title, items: items, onClose: onClose),
-          if (scrolls) Expanded(child: content) else Flexible(child: content),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: fc.target,
+            child: _HandleReach(extent),
+          ),
+          Column(
+            mainAxisSize: scrolls ? MainAxisSize.max : MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Handle(extent),
+              if (title != null || items.isNotEmpty)
+                _Header(title: title, items: items, onClose: onClose),
+              if (scrolls)
+                Expanded(child: content)
+              else
+                Flexible(child: content),
+            ],
+          ),
         ],
       ),
     );
@@ -147,16 +163,7 @@ class _Handle extends StatelessWidget {
     return AnimatedBuilder(
       animation: extent.height,
       builder: (context, child) => extent.isResizable
-          ? Semantics(
-              container: true,
-              button: true,
-              label: context.strings.resizeSheet,
-              value: extent.isAtMax
-                  ? context.strings.expand
-                  : context.strings.collapse,
-              onTap: extent.toggle,
-              child: child,
-            )
+          ? IgnorePointer(child: child)
           // On iOS the handle is only there if it can do something.
           : apple
           ? const SizedBox(height: FcSpace.x3)
@@ -164,6 +171,36 @@ class _Handle extends StatelessWidget {
       child: handle,
     );
   }
+}
+
+/// Takes a tap in place of the small handle. It lies below the title and the
+/// buttons, which keep their own.
+class _HandleReach extends StatelessWidget {
+  const _HandleReach(this.extent);
+
+  final SheetExtent extent;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: extent.height,
+    builder: (context, _) => extent.isResizable
+        ? Semantics(
+            container: true,
+            button: true,
+            label: context.strings.resizeSheet,
+            expanded: extent.isAtMax,
+            onTap: extent.toggle,
+            onTapHint: extent.isAtMax
+                ? context.strings.collapse
+                : context.strings.expand,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: extent.toggle,
+            ),
+          )
+        : const SizedBox.shrink(),
+  );
 }
 
 class _Header extends StatelessWidget {
@@ -188,7 +225,7 @@ class _Header extends StatelessWidget {
             header: true,
             child: Text(
               title!,
-              maxLines: 2,
+              maxLines: linesFor(context, 2),
               overflow: TextOverflow.ellipsis,
               textAlign: apple && !large ? TextAlign.center : TextAlign.start,
               style: (apple ? fc.type.headline : fc.type.heading).copyWith(
@@ -198,6 +235,9 @@ class _Header extends StatelessWidget {
           );
     final buttons = [for (final item in items) SheetItem(item)];
     if (!apple || large) {
+      final all = [...buttons, if (apple) _Close(onClose)];
+      // A long word of the title needs the whole width.
+      final stacked = all.isNotEmpty && hasHugeText(context);
       return Padding(
         padding: EdgeInsetsDirectional.only(
           // Above the headers of the groups and what stands in the rows.
@@ -205,14 +245,25 @@ class _Header extends StatelessWidget {
           end: FcSpace.x3,
           bottom: FcSpace.x2,
         ),
-        child: Row(
-          spacing: apple ? FcSpace.x2 : 0,
-          children: [
-            Expanded(child: text),
-            ...buttons,
-            if (apple) _Close(onClose),
-          ],
-        ),
+        child: stacked
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: apple ? FcSpace.x2 : 0,
+                    children: all,
+                  ),
+                  text,
+                ],
+              )
+            : Row(
+                spacing: apple ? FcSpace.x2 : 0,
+                children: [
+                  Expanded(child: text),
+                  ...all,
+                ],
+              ),
       );
     }
     // The title is in the middle of the sheet, not of what the buttons leave.
@@ -303,6 +354,7 @@ class _AppleItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final size = symbolSize(context, fc.target);
     return Semantics(
       container: true,
       button: true,
@@ -313,14 +365,14 @@ class _AppleItem extends StatelessWidget {
       excludeSemantics: true,
       child: TappableSurface(
         color: selected ? fc.colors.accentContainer : fc.colors.fill,
-        radius: fc.target / 2,
+        radius: size / 2,
         onTap: onTap,
         child: SizedBox.square(
-          dimension: fc.target,
+          dimension: size,
           child: Center(
             child: FcIconView(
               icon,
-              size: 18,
+              size: symbolSize(context, 18),
               color: onTap == null
                   ? fc.colors.textTertiary
                   : selected

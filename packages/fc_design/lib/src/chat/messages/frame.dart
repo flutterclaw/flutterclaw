@@ -15,6 +15,7 @@ import '../../material/soft_size.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import '../transcript/transcript.dart';
+import 'tool_reach.dart';
 
 /// What every message has around it: a menu on a long press, and below it the
 /// time and the same actions as buttons, always or after a tap.
@@ -89,7 +90,7 @@ class _MessageFrameState extends State<MessageFrame> {
     final side = widget.atEnd
         ? CrossAxisAlignment.end
         : CrossAxisAlignment.stretch;
-    return Column(
+    final content = Column(
       crossAxisAlignment: side,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -124,6 +125,12 @@ class _MessageFrameState extends State<MessageFrame> {
                 : const SizedBox.shrink(),
           ),
       ],
+    );
+    if (!hasMore) return content;
+    return ToolReach(
+      // The rest is in the smallest gap between two messages.
+      above: context.fc.target - _Tools._height - FcSpace.x2,
+      child: content,
     );
   }
 }
@@ -192,9 +199,11 @@ class _Tools extends StatelessWidget {
     ];
     final time = frame.time == null
         ? null
-        : Text(
-            frame.time!,
-            style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
+        : IgnorePointer(
+            child: Text(
+              frame.time!,
+              style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
+            ),
           );
     // The symbols line up with the text, and their targets reach beyond it, into
     // the margin and the gap below. `EdgeReach` takes a finger there to them.
@@ -205,7 +214,7 @@ class _Tools extends StatelessWidget {
         : -14.0;
     final forward = Directionality.of(context) == TextDirection.ltr;
     final height = math.max(
-      _height,
+      symbolSize(context, _height),
       MediaQuery.textScalerOf(context).scale(fc.type.footnote.fontSize! * 1.4),
     );
     final row = Transform.translate(

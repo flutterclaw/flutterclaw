@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/testing.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +66,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Agents'), findsNothing);
     expect(await result, isNull);
+  });
+
+  onBoth('the handle can be found, tapped and read', (tester, look) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, look);
+    SemanticsNode handle() =>
+        tester.getSemantics(find.bySemanticsLabel('Resize sheet'));
+    expect(handle().rect.height, greaterThanOrEqualTo(look.theme.target));
+    expect(
+      handle(),
+      isSemantics(isButton: true, hasExpandedState: true, isExpanded: false),
+    );
+    final half = title(tester);
+    // Beside the small line, where a finger may well land.
+    await tester.tapAt(Offset(look.size.width / 2 + 40, half - 32));
+    await tester.pumpAndSettle();
+    expect(title(tester), lessThan(half - 250));
+    expect(handle(), isSemantics(isExpanded: true));
+    semantics.dispose();
   });
 
   onBoth('the list pulls it up first and scrolls then', (tester, look) async {

@@ -155,7 +155,7 @@ class _Remove extends StatelessWidget {
       child: Pressable(
         onTap: onPressed,
         builder: (context, state) => SizedBox.square(
-          dimension: 40,
+          dimension: context.fc.target,
           child: Align(
             alignment: AlignmentDirectional.topEnd,
             child: Padding(

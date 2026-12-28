@@ -120,8 +120,9 @@ void main() {
   });
 
   group('the buttons below a message', () {
-    Widget chat() => FcTranscript(
+    Widget chat({double gap = FcSpace.x6}) => FcTranscript(
       ids: const ['a', 'b'],
+      gap: (_, _) => gap,
       itemBuilder: (context, id) => id == 'a'
           ? const FcReply(text: 'An answer', agent: 'Molty', showActions: true)
           : const FcUserBubble(text: 'Thanks', time: '9:41'),
@@ -167,6 +168,39 @@ void main() {
           expect(copied, 3);
         });
       }
+    }
+
+    for (final look in const [
+      FcLook(DesignLanguage.glass),
+      FcLook(DesignLanguage.material),
+    ]) {
+      testWidgets('are high enough where the next message is close, '
+          '${look.name}', (tester) async {
+        var copied = 0;
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(SystemChannels.platform, (
+          call,
+        ) async {
+          if (call.method == 'Clipboard.setData') copied++;
+          return null;
+        });
+        addTearDown(
+          () =>
+              messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+        );
+        await tester.pumpChat(chat(gap: FcSpace.x2), look: look);
+        final icon = tester.getCenter(
+          find.byIcon(FcIcon.copy.data(apple: look.language.isApple)),
+        );
+        // The next message begins 24 below the middle of the button.
+        const below = Offset(0, FcSpace.x6 - 1);
+        final above = below - Offset(0, look.theme.target - 1);
+        for (final away in [above, Offset.zero, below]) {
+          await tester.tapAt(icon + away);
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        expect(copied, 3);
+      });
     }
 
     testWidgets('take no more air than their line', (tester) async {
