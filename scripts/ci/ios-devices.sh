@@ -74,7 +74,7 @@ walk() {
 tour() {
   local id failed=0 look
   for look in "$@"; do
-    id=$(device "$([ "$look" = ipad ] && echo "iPad Pro 11-inch (M5)" || echo "${IPHONE:-iPhone 17 Pro} (")")
+    id=$(device "$([ "$look" = ipad ] && echo "${IPAD:-iPad Pro 11-inch (M5)}" || echo "${IPHONE:-iPhone 17 Pro} (")")
     case $look in
       dark) xcrun simctl ui "$id" appearance dark ;;
       text) xcrun simctl ui "$id" content_size extra-extra-extra-large ;;
