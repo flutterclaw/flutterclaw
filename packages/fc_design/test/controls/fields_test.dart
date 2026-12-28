@@ -49,6 +49,26 @@ void main() {
     expect(field.enableSuggestions, isFalse);
   });
 
+  onBoth('a text begins where its language begins', (tester, look) async {
+    final text = TextEditingController();
+    addTearDown(text.dispose);
+    await tester.pumpFc(
+      FcTextField(label: 'Name', controller: text),
+      look: look,
+    );
+    expect(editable(tester).textDirection, TextDirection.ltr);
+    await tester.enterText(find.byType(EditableText), '12 مرحبا');
+    await tester.pump();
+    expect(editable(tester).textDirection, TextDirection.rtl);
+    expect(editable(tester).focusNode.hasFocus, isTrue);
+    await tester.enterText(find.byType(EditableText), 'Hello مرحبا');
+    await tester.pump();
+    expect(editable(tester).textDirection, TextDirection.ltr);
+    text.text = '...';
+    await tester.pump();
+    expect(editable(tester).textDirection, TextDirection.ltr);
+  });
+
   onBoth('paste is offered while it is empty and trims a key', (
     tester,
     look,

@@ -11,7 +11,7 @@ their servers and lends them the phone as a device.
 
 The documents in `docs/architecture/` are the specification. Read the one for the part you change,
 and change it together with the code: `README.md` (overview and rules), `runtime.md`, `hermes.md`,
-`openclaw.md`, `security.md`, `energy.md`, `design.md`, `migration.md`, `performance.md`, `upstream.md`.
+`openclaw.md`, `security.md`, `energy.md`, `design.md`, `migration.md`, `performance.md`, `since-version-1.md`, `upstream.md`.
 
 ## Commands
 

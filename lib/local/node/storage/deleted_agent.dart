@@ -23,8 +23,8 @@ String _keptIn(String agentHome) => p.join(agentHome, '.deleted.jsonl');
 String _returningIn(String agentHome) => p.join(agentHome, '.returning');
 
 /// Deletes an agent so that [restoreAgent] can bring it back with its chats and
-/// routines.
-Future<void> deleteAgent(ClawRuntime runtime, String agentId) async {
+/// routines. Returns its `TrashItem.id`.
+Future<String?> deleteAgent(ClawRuntime runtime, String agentId) async {
   final agent = runtime.agents.find(agentId);
   if (agent == null) {
     throw const Trouble(TroubleKind.notFound, detail: 'No such agent.');
@@ -46,12 +46,14 @@ Future<void> deleteAgent(ClawRuntime runtime, String agentId) async {
     }
   }
   final kept = _keptIn(agent.home);
+  final trash = p.join(runtime.identity.home, 'agents', trashName);
+  final String? entry;
   try {
     await _keep(runtime, agent.id, kept);
     if (agent.isDefault) {
       await runtime.agents.save(others.first.copyWith(isDefault: true));
     }
-    await runtime.agents.delete(agent.id);
+    entry = await newEntryAfter(trash, () => runtime.agents.delete(agent.id));
   } on Object {
     if (agent.isDefault && runtime.agents.find(agent.id) != null) {
       await _makeDefaultAgain(runtime, agent.id);
@@ -59,6 +61,7 @@ Future<void> deleteAgent(ClawRuntime runtime, String agentId) async {
     if (File(kept).existsSync()) File(kept).deleteSync();
     rethrow;
   }
+  return idOfEntry(runtime, trash, entry);
 }
 
 Future<void> _makeDefaultAgain(ClawRuntime runtime, String id) async {

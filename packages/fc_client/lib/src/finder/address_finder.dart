@@ -32,6 +32,7 @@ final class AddressFinder {
     this._knownPorts = const [443, ...hermesPorts, openClawPort, hermesApiPort],
     this._patience = const Duration(milliseconds: 500),
     bool Function(InternetAddress address) isPrivate = isPrivateAddress,
+    this._ownPorts = _noPorts,
     this._ownAddresses = ownAddresses,
     Duration connectLimit = const Duration(seconds: 5),
     Duration answerLimit = const Duration(seconds: 5),
@@ -45,6 +46,9 @@ final class AddressFinder {
        );
 
   final Clock _clock;
+
+  /// Where the gateways of this phone listen at the moment.
+  final Set<int> Function() _ownPorts;
   final Future<List<InternetAddress>> Function() _ownAddresses;
   final Probe _probe;
 
@@ -122,12 +126,10 @@ final class AddressFinder {
     } on Trouble catch (trouble) {
       throw await _nearby(lead, trouble) ?? trouble;
     }
+    await _refuseThisPhone(base);
     final isEncrypted = base.scheme == 'https';
     switch (finding) {
       case HermesFinding():
-        if (finding.isThisApp && await isAmong(base.host, await _here())) {
-          throw const Trouble(TroubleKind.thisPhone);
-        }
         final hasBrowser = finding.requiresSignIn && finding.hasBrowserSignIn;
         return FoundMachine(
           kind: MachineKind.hermes,
@@ -156,6 +158,15 @@ final class AddressFinder {
     }
   }
 
+  /// Only a gateway of this very installation is refused. The app on another
+  /// phone, or its program on a computer, can be behind a loopback address too.
+  Future<void> _refuseThisPhone(Uri base) async {
+    if (_ownPorts().contains(base.port) &&
+        await isAmong(base.host, await _here())) {
+      throw const Trouble(TroubleKind.thisPhone);
+    }
+  }
+
   Future<List<InternetAddress>> _here() async {
     try {
       return await _ownAddresses();
@@ -163,6 +174,8 @@ final class AddressFinder {
       return const [];
     }
   }
+
+  static Set<int> _noPorts() => const {};
 
   /// Whether [host] is this phone, which has the [addresses].
   static Future<bool> isAmong(

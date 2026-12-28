@@ -31,6 +31,18 @@ final Map<String, JsonMap> _parameters = {
   'notifications.actions': {'key': 'none', 'action': 'dismiss'},
 };
 
+/// Media has actions of its own in the tool of the gateway.
+const Map<String, JsonMap> _actions = {
+  'camera.list': {'action': 'camera_list'},
+  'camera.snap': {'action': 'camera_snap', 'facing': 'back'},
+  'camera.clip': {'action': 'camera_clip', 'durationMs': 500},
+  'photos.latest': {'action': 'photos_latest', 'limit': 1},
+};
+
+extension on String {
+  String cut(int length) => this.length > length ? substring(0, length) : this;
+}
+
 /// Lends the phone as the settings do, and lets the gateway use it.
 Future<void> checkLending(
   Report report,
@@ -69,27 +81,6 @@ Future<void> checkLending(
     check(commands.contains('camera.snap'), commands);
     return commands.join(' ');
   });
-  for (final command in [...commands]) {
-    await report.part('command $command', () async {
-      if (command == 'system.run') {
-        return 'only through the exec tool, see below';
-      }
-      final parameters = jsonEncode(_parameters[command] ?? const {});
-      try {
-        final answer = await openclaw([
-          ...['nodes', 'invoke', '--node', 'Our phone', '--command', command],
-          ...['--params', parameters, '--json'],
-        ]);
-        final text = answer.replaceAll(RegExp(r'\s+'), ' ');
-        return text.length > 160 ? '${text.substring(0, 160)}...' : text;
-      } on StateError catch (error) {
-        // There is no such notification, and it says so.
-        if (command == 'notifications.actions') return '$error'.split('\n')[0];
-        rethrow;
-      }
-    });
-  }
-
   final chat = machine.newChat('main')..isVisible = true;
   Future<String> agent(String call) async {
     final before = _repliesOf(chat).length;
@@ -100,19 +91,35 @@ Future<void> checkLending(
 
   Future<String> nodes(JsonMap input, [String more = '']) =>
       agent('[[tool nodes ${jsonEncode(input)}]] $more');
-  await report.part('agent: camera', () async {
-    final text = await nodes({
-      ...{'action': 'camera_snap', 'node': 'Our phone', 'facing': 'back'},
+  for (final command in commands) {
+    // Preparing and running a command is up to the exec tool, see below.
+    if (command.startsWith('system.run')) continue;
+    await report.part('agent: $command', () async {
+      final own = _actions[command];
+      final text = await nodes({
+        'node': 'Our phone',
+        ...?own,
+        if (own == null) ...{
+          ...{'action': 'invoke', 'invokeCommand': command},
+          'invokeParamsJson': jsonEncode(_parameters[command] ?? const {}),
+        },
+      }, command);
+      final shown = text.replaceAll(RegExp(r'\s+'), ' ');
+      // There is no such notification on the phone, and it says so.
+      check(
+        command == 'notifications.actions' ||
+            !text.contains('agent=main node='),
+        shown,
+      );
+      final start = shown.indexOf('{');
+      return shown.substring(start < 0 ? 0 : start).cut(200);
     });
-    check(app.phone.calls.any((call) => '$call'.contains('snap')), text);
-    return text.replaceAll('\n', ' ');
-  });
-  await report.part('agent: calendar', () async {
-    final text = await nodes({
-      ...{'action': 'invoke', 'node': 'Our phone'},
-      ...{'invokeCommand': 'calendar.events', 'invokeParamsJson': '{}'},
-    });
-    check(text.contains('Standup'), text);
+  }
+  await report.part('what the phone did', () {
+    final calls = '${app.phone.calls}';
+    for (final name in ['camera.snap', 'calendars.events', 'contacts']) {
+      check(calls.contains(name), '$name is not in $calls');
+    }
     return null;
   });
   await report.part('agent: a card on the phone', () async {

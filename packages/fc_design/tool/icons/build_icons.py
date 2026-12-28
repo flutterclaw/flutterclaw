@@ -86,19 +86,33 @@ def main(source):
     lines += ["}", "", "/// The icons of the app, by meaning.", "enum FcIcon {"]
     for index, (name, _, cupertino, sf) in enumerate(icons):
         end = ";" if index == len(icons) - 1 else ","
-        lines.append(f"  {name}(_Symbols.{name}, CupertinoIcons.{cupertino}, '{sf}'){end}")
+        outlined, _, filled = cupertino.partition("/")
+        glyph = f"_Symbols.{name}" if outlined == "-" else f"CupertinoIcons.{outlined}"
+        chosen = f", CupertinoIcons.{filled}" if filled else ""
+        lines.append(f"  {name}(_Symbols.{name}, {glyph}, '{sf}'{chosen}){end}")
     lines += [
         "",
-        "  const FcIcon(this._material, this._cupertino, this.sfSymbol);",
+        "  const FcIcon(",
+        "    this._material,",
+        "    this._cupertino,",
+        "    this.sfSymbol, [",
+        "    this._cupertinoFilled,",
+        "  ]);",
         "",
         "  final IconData _material;",
         "  final IconData _cupertino;",
+        "  final IconData? _cupertinoFilled;",
         "",
         "  /// The name of the same icon for controls that iOS draws itself.",
         "  final String sfSymbol;",
         "",
-        "  /// The glyph for content drawn by Flutter.",
-        "  IconData data({required bool apple}) => apple ? _cupertino : _material;",
+        "  /// The glyph for content drawn by Flutter. That of Android has an axis for",
+        "  /// [filled], that of iOS is another one, if there is one.",
+        "  IconData data({required bool apple, bool filled = false}) => switch (apple) {",
+        "    false => _material,",
+        "    true when filled => _cupertinoFilled ?? _cupertino,",
+        "    true => _cupertino,",
+        "  };",
         "}",
         "",
     ]

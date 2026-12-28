@@ -89,8 +89,7 @@ class _SkillFilesState extends State<SkillFiles> {
         try {
           return await widget.shelf.readFile(widget.skill.id, file);
         } on Trouble catch (trouble) {
-          // Not text.
-          if (trouble.kind == TroubleKind.refusedByMachine) return null;
+          if (trouble.kind == TroubleKind.unsupported) return null;
           rethrow;
         }
       },

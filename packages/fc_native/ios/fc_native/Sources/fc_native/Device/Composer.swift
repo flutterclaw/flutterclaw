@@ -9,7 +9,9 @@ final class Composer: NSObject {
       throw NativeError(
         code: "unsupported", message: "This device cannot send messages", details: nil)
     }
-    guard let presenter = ActiveWindow.topController else { throw Self.notOnScreen }
+    guard UIApplication.shared.applicationState == .active,
+      let presenter = ActiveWindow.topController
+    else { throw Self.notOnScreen }
     let controller = MFMessageComposeViewController()
     controller.recipients = recipients
     controller.body = text

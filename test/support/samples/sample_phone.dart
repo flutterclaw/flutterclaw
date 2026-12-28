@@ -105,7 +105,8 @@ final class SamplePhone {
         origin: 'hub',
         category: 'Media',
         version: '0.9.2',
-        unavailableReason: 'Needs Linux, which is not installed',
+        unavailableReason: 'Needs the Linux sandbox.',
+        need: SkillNeed(SkillNeedKind.linux),
       ),
     ];
     agents.listings = const [

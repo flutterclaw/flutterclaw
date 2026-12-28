@@ -10,10 +10,12 @@ import '../foundation/metrics.dart';
 import '../foundation/theme.dart';
 import 'bar_apple.dart' show TitleTap;
 import 'bar_item.dart';
+import 'bar_material_title.dart';
 import 'page.dart';
 import 'strings.dart';
 
-const double _barHeight = 64;
+/// Of the small bar, and of the large one when content has scrolled below it.
+const double barHeight = 64;
 
 /// The small app bar of Material 3 Expressive.
 class MaterialBar extends StatelessWidget {
@@ -28,7 +30,7 @@ class MaterialBar extends StatelessWidget {
     child: SafeArea(
       bottom: false,
       child: SizedBox(
-        height: _barHeight,
+        height: barHeight,
         child: _BarRow(parts, title: _SmallTitle(parts)),
       ),
     ),
@@ -170,22 +172,24 @@ class FlexibleBar extends StatelessWidget {
   final double top;
 
   /// Height of the bar that stays, below the status bar.
-  static const double collapsed = _barHeight;
+  static const double collapsed = barHeight;
 
   @override
   Widget build(BuildContext context) {
     final page = parts.page;
     final theme = Theme.of(context);
+    final inRow = RowTitle.fitting(context, parts);
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6);
     final base = page.subtitle == null ? 120.0 : 144.0;
     // The heights of Material assume text of normal size.
-    final grow = (base - _barHeight) * (scaler.scale(16) / 16 - 1);
+    final grow = (base - barHeight) * (scaler.scale(16) / 16 - 1);
     return SliverPersistentHeader(
       pinned: true,
       delegate: _FlexibleDelegate(
         parts: parts,
         top: top,
-        height: base + math.max(0, grow),
+        height: inRow?.height ?? base + math.max(0, grow),
+        inRow: inRow,
         large: _LargeTitle(parts, scaler: scaler),
         row: _BarRow(parts),
         small: _SmallTitle(parts),
@@ -281,6 +285,7 @@ class _FlexibleDelegate extends SliverPersistentHeaderDelegate {
     required this.parts,
     required this.top,
     required this.height,
+    required this.inRow,
     required this.large,
     required this.row,
     required this.small,
@@ -292,6 +297,10 @@ class _FlexibleDelegate extends SliverPersistentHeaderDelegate {
   final PageParts parts;
   final double top;
   final double height;
+
+  /// Set if the title stands beside the buttons. Then neither [large] nor [small]
+  /// is shown.
+  final RowTitle? inRow;
   final Widget large;
   final Widget row;
   final Widget small;
@@ -306,7 +315,7 @@ class _FlexibleDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => top + height;
 
   @override
-  double get minExtent => top + _barHeight;
+  double get minExtent => top + barHeight;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
@@ -320,7 +329,14 @@ class _FlexibleDelegate extends SliverPersistentHeaderDelegate {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (done < 1)
+              if (inRow case final title?)
+                PositionedDirectional(
+                  start: margin,
+                  end: title.buttons,
+                  top: 0,
+                  child: RowTitleView(title, page: parts.page, done: done),
+                )
+              else if (done < 1)
                 Positioned(
                   left: margin,
                   right: margin,
@@ -334,12 +350,14 @@ class _FlexibleDelegate extends SliverPersistentHeaderDelegate {
                 left: 0,
                 right: 0,
                 top: 0,
-                height: _barHeight,
-                child: _FlexibleRow(
-                  parts: parts,
-                  opacity: _late.transform(done),
-                  title: small,
-                ),
+                height: barHeight,
+                child: inRow != null
+                    ? row
+                    : _FlexibleRow(
+                        parts: parts,
+                        opacity: _late.transform(done),
+                        title: small,
+                      ),
               ),
             ],
           ),
@@ -353,6 +371,7 @@ class _FlexibleDelegate extends SliverPersistentHeaderDelegate {
       parts != oldDelegate.parts ||
       top != oldDelegate.top ||
       height != oldDelegate.height ||
+      inRow != oldDelegate.inRow ||
       scrolled != oldDelegate.scrolled ||
       theme != oldDelegate.theme ||
       margin != oldDelegate.margin;

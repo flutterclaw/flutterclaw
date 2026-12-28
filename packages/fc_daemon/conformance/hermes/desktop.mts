@@ -67,8 +67,10 @@ await it('steer and queue', async () => {
   await seen(/Mock reply to: [^|]*and this later/, 60000); await idle(); await shot(p, 'after-queue')
   await send('[[slowtool]] wait again'); await until('it works', () => button('Stop').isVisible()); await sleep(2500)
   await composer.click(); await p.keyboard.type('look left too'); await button('Steer the current run').click(); await sleep(1500); await shot(p, 'steered')
-  await until('the end', async () => /wait again[^]*Done\./.test(await text()) && !await button('Stop').isVisible(), 60000); await sleep(2500); await shot(p, 'after-steer')
-  check((await text()).split('look left too').length === 2, 'the note is there twice, or not at all')
+  // The model answers the note or the tool, whichever it is given last.
+  const since = async () => (await text()).split('wait again').pop()!, answer = /Done\.|Mock reply/
+  await until('the end', async () => answer.test(await since()) && !await button('Stop').isVisible(), 60000); await sleep(2500); await shot(p, 'after-steer')
+  check((await since()).split(answer)[0].split('look left too').length === 2, 'the note is there twice, or not at all')
 })
 await it('change a message, branch', async () => {
   await turn('before it'); await idle(); await button('Edit message').click({ force: true }); await sleep(800)
@@ -104,7 +106,7 @@ await it('model', async () => {
 })
 await it('a second client in the same chat', async () => {
   await turn('the newest chat is this one'); await idle()
-  const other = await new Client(phone.base, { token: phone.key }).open(), list = await other.request('session.list', { limit: 20 })
+  const other = await new Client(phone.base, { token: phone.key }).open(), list = await other.request('session.list', { limit: 20, include_hidden: true })
   const id = list.sessions[0].id; await other.request('session.resume', { session_id: id })
   await turn('said on the computer'); await idle(); await other.event(id, 'message.complete')
   await other.turn(id, 'said elsewhere'); await seen(/Mock reply to: said elsewhere/); await shot(p, 'two-clients'); other.close()

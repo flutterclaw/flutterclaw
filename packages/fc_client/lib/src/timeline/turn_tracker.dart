@@ -146,10 +146,11 @@ final class TurnTracker {
         ? _starts.stretchFor(
             event,
             name,
+            turnId: _told(event.turnId),
             restarted: _restarted,
             empty: isRetold ? _emptyFrom : null,
           )
-        : _starts.headless(name);
+        : _starts.headless(name, turnId: _told(event.turnId));
     _restarted = null;
     _run(
       stretch,
@@ -161,6 +162,9 @@ final class TurnTracker {
     return true;
   }
 
+  /// The [turnId] of an event, if the rows say it as well.
+  String? _told(String? turnId) => isOwnGateway ? turnId : null;
+
   void _run(
     Stretch stretch, {
     String? turnId,
@@ -169,6 +173,7 @@ final class TurnTracker {
     bool tellsOldCalls = false,
   }) {
     _mark++;
+    if (_told(turnId) case final told?) stretch.turnId = told;
     final from = _stretches.indexOf(_stretches.startOfTurn(stretch));
     _live = LiveTurn(
       stretch: stretch,
@@ -184,10 +189,11 @@ final class TurnTracker {
   }
 
   /// A turn runs whose start was not seen: its events go on where the rows end.
-  /// [startedAt] is by the clock of the machine, like the times of the rows,
+  /// [turnId] is what the rows say of it. For other machines, [startedAt] is by the clock of the machine, like the times of the rows,
   /// and [message] is what it answers, if the machine said that.
   void join({
     int? generation,
+    String? turnId,
     DateTime? startedAt,
     String? message,
     String? admissionId,
@@ -195,11 +201,18 @@ final class TurnTracker {
     if (_live != null || isOver(generation)) return;
     final last = _stretches.last;
     _run(
-      last != null && _isOf(last, startedAt: startedAt, message: message)
+      last != null &&
+              _isOf(
+                last,
+                turnId: turnId,
+                startedAt: startedAt,
+                message: message,
+              )
           ? last
           : message != null && !_stretches.hasTurn(message)
-          ? _starts.unseen(message)
-          : _starts.headless('$generation'),
+          ? _starts.unseen(message, turnId: turnId)
+          : _starts.headless(turnId ?? '$generation', turnId: turnId),
+      turnId: turnId,
       generation: generation,
       admissionId: admissionId,
     );
@@ -207,7 +220,13 @@ final class TurnTracker {
   }
 
   /// Whether the turn that runs is the one that [last] belongs to.
-  bool _isOf(Stretch last, {DateTime? startedAt, String? message}) {
+  bool _isOf(
+    Stretch last, {
+    String? turnId,
+    DateTime? startedAt,
+    String? message,
+  }) {
+    if (turnId != null && last.turnId != null) return last.turnId == turnId;
     // What looks like its answer can be stored long before it ends. But the next
     // turn can begin in the same moment as the last one ended.
     final stored = last.rows.lastOrNull?.timestamp;
@@ -254,6 +273,13 @@ final class TurnTracker {
     return first;
   }
 
+  /// How many calls had come to their end when the agent could read a note for
+  /// the last time. After the last tools it still can.
+  int get readCalls {
+    final last = _live?.stretch ?? _stretches.last;
+    return endedCalls - (last?.steps.lastOrNull?.endedCallCount ?? 0);
+  }
+
   /// How many calls of tools in the last turn have come to their end.
   int get endedCalls {
     final last = _live?.stretch ?? _stretches.last;
@@ -286,6 +312,7 @@ final class TurnTracker {
     live.stretch.changedAt = countUp();
     note
       ..turn = live.stretch.turn
+      ..turnId = live.stretch.turnId
       ..names = (StepNames.after(live.stretch.names)..learn(note.names));
     _stretches.add(note);
     live.goOnIn(note);

@@ -44,7 +44,7 @@ struct ShareItems {
   private func load(
     _ provider: NSItemProvider, into folder: URL, _ content: inout Content, _ index: Int
   ) async throws {
-    if let type = Self.fileType(of: provider) {
+    if let type = FileKind.best(of: provider.registeredContentTypes) {
       var file = try await provider.copyFile(as: type, into: folder)
       file.path = "\(index)/\(file.path)"
       content.files.append(file)
@@ -63,16 +63,6 @@ struct ShareItems {
       content.texts.append(try await provider.value(of: String.self))
     } else {
       throw CocoaError(.fileReadUnsupportedScheme)
-    }
-  }
-
-  /// Nil for a link or a text, which are more useful as such than as a file. A text that comes from
-  /// a file stays one.
-  private static func fileType(of provider: NSItemProvider) -> UTType? {
-    let types = provider.registeredContentTypes.filter { $0.conforms(to: .data) }
-    let isFile = provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier)
-    return types.first {
-      !$0.conforms(to: .url) && (isFile || !$0.conforms(to: .plainText))
     }
   }
 }

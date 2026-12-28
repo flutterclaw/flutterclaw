@@ -96,6 +96,7 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 - **WhatsApp.** Today it needs a Hermes or OpenClaw machine that has it; the app shows and answers those chats.
 - **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
 - **Live voice** through a model that hears and speaks by itself, and voice notes as answers in messengers.
+- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in the `full` edition.
 - **The official mobile app of Hermes** has not been tried with the phone's gateway.
 
 ## Build it

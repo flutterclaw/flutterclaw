@@ -1,0 +1,10 @@
+{
+  "webDone": "Fine",
+  "webClose": "Chiudi",
+  "webAskedBy": "{agent} ti chiede di continuare in questa pagina",
+  "webReason": "“{reason}”",
+  "webSecure": "Connessione sicura",
+  "webInsecure": "Non sicura",
+  "webNowhere": "Nessuna pagina",
+  "webShared": "{agent} vede ciò che fai qui e mantiene l’accesso dove accedi"
+}

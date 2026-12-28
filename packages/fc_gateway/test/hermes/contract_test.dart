@@ -7,8 +7,10 @@ import 'package:test/test.dart';
 import '../support/hermes_lab.dart';
 import '../support/hermes_schemas.dart';
 
-/// Missing parameters are refused by the handler, in its own words.
-const Set<String> _checksItself = {'client.activity'};
+/// Missing parameters are refused by the handler, in its own words. For
+/// `process.stop` the document leaves the session open, and Hermes refuses a call
+/// without one.
+const Set<String> _checksItself = {'client.activity', 'process.stop'};
 
 void main() {
   test('the methods take exactly what the published document says', () async {

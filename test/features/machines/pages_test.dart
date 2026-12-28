@@ -225,7 +225,7 @@ void main() {
       tester,
     ) async {
       await app.pump(tester, at: list);
-      expect(find.text('Connected'), findsNWidgets(2));
+      expect(find.textContaining('Connected · '), findsNWidgets(2));
       app.studio.link.value = signedOut;
       await tester.pumpAndSettle();
       expect(find.textContaining('Signed out'), findsOneWidget);

@@ -2647,6 +2647,29 @@ class SystemHostApi {
     return (pigeonVar_replyValue! as List<Object?>).cast<NativeFile>();
   }
 
+  /// Puts [text] on the clipboard. With [isSecret], as for a key, Android does not
+  /// show it in the preview and tells keyboards not to keep it (Android 13 and
+  /// later know this), and iOS keeps it on this device and forgets it after ten
+  /// minutes.
+  Future<void> copyText(String text, bool isSecret) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.copyText$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[text, isSecret],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   /// Keeps the screen on during a voice conversation or while a code is shown.
   Future<void> setKeepAwake(bool on) async {
     final pigeonVar_channelName =

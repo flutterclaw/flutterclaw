@@ -33,10 +33,12 @@ final class TurnStarts {
   /// It can be there already with a part of what the agent did: the machine was
   /// started again and goes on with a turn, or rows were faster than events.
   /// When the events tell everything from the start, that part is taken away
-  /// with [empty], unless the stretch is the one that was [restarted].
+  /// with [empty], unless the stretch is the one that was [restarted]. The rows
+  /// of the turn have the [turnId], if they say that.
   Stretch stretchFor(
     MessageStartEvent event,
     String name, {
+    String? turnId,
     Stretch? restarted,
     Stretch Function(int from)? empty,
   }) {
@@ -55,7 +57,7 @@ final class TurnStarts {
           hasBegun ||
           _stretches.hasTurn(id) ||
           isInside && empty == null && sent != null && !wasWaiting;
-      if (isOlder) return headless(name);
+      if (isOlder) return headless(name, turnId: turnId);
       final next = Stretch(id, head: head, at: head?.at ?? _clock.now());
       _stretches.replace(end, _stretches.length - end, [next]);
       return next;
@@ -69,7 +71,7 @@ final class TurnStarts {
       _stretches
         ..touch(known)
         ..replace(end, _stretches.length - end, const []);
-      return headless(name);
+      return headless(name, turnId: turnId);
     }
     final next = (identical(known, restarted) ? known : empty(place))
       ..head = head ?? known.head;
@@ -165,9 +167,12 @@ final class TurnStarts {
     );
   }
 
-  /// Where the turn goes that answers [message], whose row is not here yet.
-  Stretch unseen(String message) {
+  /// Where the turn goes that answers [message], whose row is not here yet. The
+  /// rows find it by their [turnId], if they say that: they can begin behind the
+  /// message.
+  Stretch unseen(String message, {String? turnId}) {
     final head = _waiting.take(id: message, text: '');
+    if (head == null && turnId != null) return headless(turnId, turnId: turnId);
     final stretch = Stretch(message, head: head, at: head?.at ?? _clock.now());
     _stretches.add(stretch);
     return stretch;
@@ -175,9 +180,9 @@ final class TurnStarts {
 
   /// Where a turn goes that begins without a message: after an answer into a
   /// stretch of its own, otherwise into the last one.
-  Stretch headless(String name) {
+  Stretch headless(String name, {String? turnId}) {
     final last = _stretches.last;
-    if (last != null && !_stretches.isTurnOver(last)) return last;
+    if (last != null && !_stretches.isOther(last, turnId: turnId)) return last;
     var key = 'turn:$name';
     for (var part = 2; _stretches.hasKey(key); part++) {
       key = 'turn:$name.$part';

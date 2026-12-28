@@ -1,0 +1,10 @@
+{
+  "webDone": "完成",
+  "webClose": "关闭",
+  "webAskedBy": "{agent} 请你在此页面继续操作",
+  "webReason": "“{reason}”",
+  "webSecure": "安全连接",
+  "webInsecure": "不安全",
+  "webNowhere": "无网页",
+  "webShared": "{agent} 能看到你在这里的操作，你登录过的网站它也保持登录"
+}

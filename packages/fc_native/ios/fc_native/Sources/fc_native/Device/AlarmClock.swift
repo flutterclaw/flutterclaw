@@ -23,9 +23,11 @@ enum AlarmClocks {
 
 /// What we remember about our alarms: the system gives back when one rings, but not its name.
 struct AlarmBook {
+  private let folder: URL
   private let file: SharedFile<[String: String]>
 
   init(folder: URL) {
+    self.folder = folder
     file = SharedFile("alarms.json", in: folder)
   }
 
@@ -35,6 +37,7 @@ struct AlarmBook {
   func add(_ id: String, label: String, keeping known: Set<String>) throws {
     var labels = (file.read() ?? [:]).filter { known.contains($0.key) }
     labels[id] = label
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try file.write(labels)
   }
 }

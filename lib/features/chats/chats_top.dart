@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/agent_look.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/needs_you.dart';
+import '../../app/parts/faces.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
@@ -15,9 +16,7 @@ import 'chat_choice.dart';
 class NeedsYouLine extends ConsumerWidget {
   const NeedsYouLine({super.key});
 
-  static const int _faces = 3;
   static const double _size = 28;
-  static const double _overlap = 10;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,7 +30,7 @@ class NeedsYouLine extends ConsumerWidget {
         if (need case AskNeed(:final ask))
           if (fleet.find(ask.chat.machineId) case final machine?)
             agentOf(context, machine, ask.chat.agentId),
-    }.take(_faces).toList();
+    }.toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         FcSpace.x4,
@@ -54,28 +53,7 @@ class NeedsYouLine extends ConsumerWidget {
             if (faces.isEmpty)
               const FcIconView(FcIcon.approval, size: _size)
             else
-              SizedBox(
-                width: _size + (faces.length - 1) * (_size - _overlap),
-                height: _size,
-                child: Stack(
-                  children: [
-                    for (final (index, agent) in faces.indexed)
-                      PositionedDirectional(
-                        start: index * (_size - _overlap),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: tone.container,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(1.5),
-                            child: OrbOf(agent, size: _size - 3),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              Faces(faces, ground: tone.container, size: _size),
             const SizedBox(width: FcSpace.x3),
             Expanded(
               child: Text(

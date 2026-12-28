@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/look/machines.dart';
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/faces.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
@@ -85,7 +86,6 @@ class _PhoneRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final state = PhoneLook.watch(context, ref);
-    final isLarge = _isLarge(context);
     final agents = [
       for (final machine in ref.watch(fleetProvider).machines.watch(context))
         if (machine.kind == MachineKind.phone)
@@ -95,16 +95,14 @@ class _PhoneRow extends ConsumerWidget {
       children: [
         FcRow(
           icon: FcIcon.phone,
-          iconTone: FcTone.neutral,
+          iconTile: true,
           title: words.appThisPhone,
-          subtitle: state.isReady
-              ? words.machinesAgents(agents.length)
-              : state.label,
-          subtitleTone: state.isReady ? null : state.tone,
-          value: state.isReady && isLarge ? state.label : null,
-          trailing: state.isReady && !isLarge
-              ? FcStatus(tone: state.tone, label: state.label)
-              : null,
+          subtitle: [
+            state.label,
+            if (state.isReady) words.machinesAgents(agents.length),
+          ].join(' · '),
+          subtitleTone: state.tone,
+          trailing: state.isReady ? _facesOf(context, agents) : null,
           selected: context.showsBeside(const ThisPhoneSpot()),
           onTap: () => context.open(const ThisPhoneSpot()),
         ),
@@ -134,7 +132,6 @@ class _MachineRow extends ConsumerWidget {
     final words = context.words;
     final fleet = ref.watch(fleetProvider);
     final state = MachineState.watch(context, machine);
-    final isLarge = _isLarge(context);
     final info = machine.info.watch(context);
     final program = switch (info.version) {
       final version? => words.machinesProgram(
@@ -161,14 +158,14 @@ class _MachineRow extends ConsumerWidget {
       trailing: [remove],
       child: FcRow(
         icon: machine.kind.icon,
-        iconTone: state.isInTheWay ? state.tone : FcTone.neutral,
+        iconTone: state.isInTheWay ? state.tone : null,
+        iconTile: true,
         title: info.name,
-        subtitle: state.isInTheWay ? state.label : program,
-        subtitleTone: state.isInTheWay ? state.tone : null,
-        value: !state.isInTheWay && isLarge ? state.label : null,
-        trailing: state.isInTheWay || isLarge
+        subtitle: [state.label, if (!state.isInTheWay) program].join(' · '),
+        subtitleTone: state.tone,
+        trailing: state.isInTheWay
             ? null
-            : FcStatus(tone: state.tone, label: state.label),
+            : _facesOf(context, machine.agents.all.watch(context)),
         selected: context.showsBeside(spot),
         onTap: open,
         menu: [
@@ -196,7 +193,8 @@ class _MachineRow extends ConsumerWidget {
   }
 }
 
-/// Whether the state of a machine needs a line of its own: next to large text,
-/// a name would get no room.
-bool _isLarge(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(10) > 15;
+/// Who lives there. Next to large text a name would get no room.
+Widget? _facesOf(BuildContext context, List<AgentSummary> agents) =>
+    agents.isEmpty || MediaQuery.textScalerOf(context).scale(10) > 15
+    ? null
+    : Faces(agents, ground: context.colors.card, size: 32);

@@ -1,3 +1,4 @@
+import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 
 /// Separates the entries of `MEMORY.md` and `USER.md`, as in Hermes.
@@ -10,6 +11,10 @@ List<String> parseEntries(String raw) => {
 }.toList();
 
 String joinEntries(List<String> entries) => entries.join(entryDelimiter);
+
+/// How much of the limit of a memory file [entries] take up, in characters. What
+/// stands between two of them counts too.
+int memorySize(List<String> entries) => charCount(joinEntries(entries));
 
 String normalizeLines(String text) =>
     text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:fc_core/fc_core.dart' show CancelToken;
+import 'package:fc_core/fc_core.dart' show CancelToken, CancelledException;
 import 'package:fc_daemon/fc_daemon.dart' show Remote, RemoteServer;
 // ignore: implementation_imports
 import 'package:fc_daemon/src/host/host_proxy.dart';
@@ -120,6 +120,28 @@ void main() {
       expect(phone.hearing.asked.last, (path: '/a', language: 'de'));
       expect(preferences.hasMissedVoice.value, isFalse);
     });
+
+    test(
+      'who gives up a recording does not keep the phone listening',
+      () async {
+        final cancel = CancelToken();
+        phone.hearing.isSlow = true;
+        final said = proxy.transcribe(
+          '/long',
+          mimeType: 'audio/ogg',
+          cancel: cancel,
+        );
+        final gone = expectLater(said, throwsA(isA<CancelledException>()));
+        await settle();
+        expect(phone.hearing.asked.single.path, '/long');
+        cancel.cancel();
+        await gone;
+        await settle();
+        expect(phone.hearing.isListening, isFalse);
+        // Nothing was missed: the owner did not want it any more.
+        expect(preferences.hasMissedVoice.value, isFalse);
+      },
+    );
 
     test('the phone and its state are known', () async {
       expect(proxy.status.model, 'Pixel 9');

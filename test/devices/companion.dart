@@ -57,11 +57,11 @@ final class _Companion {
         'target': 'https://example.com/tickets',
       }),
       'example.com/tickets': (reply) => reply.say('There are the tickets.'),
-      'Remind me': (reply) => reply.call('cronjob_manage', {
+      'Remind me in': (reply) => reply.call('cronjob_manage', {
         'action': 'create',
-        'name': 'Plants',
+        'name': 'Cat',
         'schedule': 'in 2m',
-        'prompt': 'Say that I have to water the plants',
+        'prompt': 'Say that the cat is hungry',
       }),
       'Created': (reply) => reply.say('I will remind you.'),
       'Which Linux': (reply) =>
@@ -69,6 +69,7 @@ final class _Companion {
       'hello from': (reply) => reply.say('Linux says hello.'),
       'from the computer': (reply) => reply.say('Hello, computer.'),
       'from the other phone': (reply) => reply.say('Hello, other phone.'),
+      'the cat is hungry': (reply) => reply.say('The cat is hungry.'),
       'water the plants': (reply) => reply.say('The plants need water.'),
     });
   }
@@ -103,6 +104,17 @@ final class _Companion {
         return hermes.say('Hello from the computer');
       case 'openclaw/say':
         return openClaw.say('Hello from the other phone');
+      case 'face/on':
+        await _simulator([
+          '-s',
+          'com.apple.BiometricKit.enrollmentChanged',
+          '1',
+        ]);
+        return _simulator(['-p', 'com.apple.BiometricKit.enrollmentChanged']);
+      case 'face/match':
+        // The question has to be on the screen.
+        await Future<void>.delayed(const Duration(seconds: 3));
+        return _simulator(['-p', 'com.apple.BiometricKit_Sim.pearl.match']);
     }
     if (what.startsWith('openclaw/connect/')) {
       // Whatever a screen reader says around it, the code is the longest word.
@@ -111,5 +123,15 @@ final class _Companion {
       return openClaw.connect(words.last);
     }
     throw StateError('Nobody knows how to do $what');
+  }
+
+  /// Plays the face in front of the iPhone.
+  Future<String> _simulator(List<String> message) async {
+    final result = await Process.run('xcrun', [
+      ...['simctl', 'spawn', 'booted', 'notifyutil'],
+      ...message,
+    ]);
+    if (result.exitCode != 0) throw StateError('${result.stderr}');
+    return 'ok';
   }
 }

@@ -31,6 +31,8 @@ final class StatusMonitor {
   func start() {
     guard monitor == nil else { return }
     UIDevice.current.isBatteryMonitoringEnabled = true
+    // The system only reports the heat to those who have asked for it before.
+    _ = ProcessInfo.processInfo.thermalState
     observers = Self.watched.map { name in
       // Some of these are posted on other threads.
       NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
@@ -40,12 +42,13 @@ final class StatusMonitor {
     }
     let monitor = NWPathMonitor()
     monitor.pathUpdateHandler = { [weak self] path in
-      Task { @MainActor in
-        self?.path = path
-        self?.changed()
+      MainActor.assumeIsolated {
+        guard let self, self.monitor != nil else { return }
+        self.path = path
+        self.changed()
       }
     }
-    monitor.start(queue: DispatchQueue(label: "ai.flutterclaw.network", qos: .utility))
+    monitor.start(queue: .main)
     self.monitor = monitor
   }
 

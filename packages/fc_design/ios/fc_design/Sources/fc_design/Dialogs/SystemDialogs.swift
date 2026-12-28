@@ -27,10 +27,22 @@ final class SystemDialogs {
     }
     let arguments = Payload(call.arguments)
     let reply = Reply(result)
+    let kind = call.method
+    // UIKit shows nothing while the sheet before is still on its way out, and nobody would answer.
+    if let leaving = presenter?.presentedViewController, let way = leaving.transitionCoordinator {
+      _ = way.animate(alongsideTransition: nil) { [weak self] _ in
+        Task { @MainActor in self?.show(kind, arguments, reply) ?? reply.send(nil) }
+      }
+    } else {
+      show(kind, arguments, reply)
+    }
+  }
+
+  private func show(_ kind: String, _ arguments: Payload, _ reply: Reply) {
     guard let presenter else {
       return reply.fail("no_window", "There is no window to show a dialog in")
     }
-    switch call.method {
+    switch kind {
     case "alert":
       showAlert(arguments, from: presenter, reply)
     case "actions":

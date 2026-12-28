@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show TextTheme;
 
@@ -57,88 +59,55 @@ final class FcType {
     required this.code,
   });
 
-  /// Apple's text styles at the default size, with the published tracking.
-  static const ios = FcType(
-    hero: TextStyle(
-      fontSize: 34,
-      height: 41 / 34,
-      letterSpacing: 0.40,
-      fontWeight: FontWeight.w700,
-    ),
-    largeTitle: TextStyle(
-      fontSize: 34,
-      height: 41 / 34,
-      letterSpacing: 0.40,
-      fontWeight: FontWeight.w700,
-    ),
-    title: TextStyle(
-      fontSize: 22,
-      height: 28 / 22,
-      letterSpacing: -0.26,
-      fontWeight: FontWeight.w700,
-    ),
-    heading: TextStyle(
-      fontSize: 20,
-      height: 25 / 20,
-      letterSpacing: -0.45,
-      fontWeight: FontWeight.w600,
-    ),
-    headline: TextStyle(
-      fontSize: 17,
-      height: 22 / 17,
-      letterSpacing: -0.43,
-      fontWeight: FontWeight.w600,
-    ),
-    body: TextStyle(
-      fontSize: 17,
-      height: 22 / 17,
-      letterSpacing: -0.43,
-      fontWeight: FontWeight.w400,
-    ),
-    reading: TextStyle(
-      fontSize: 17,
-      height: 25 / 17,
-      letterSpacing: -0.43,
-      fontWeight: FontWeight.w400,
-    ),
-    callout: TextStyle(
-      fontSize: 15,
-      height: 20 / 15,
-      letterSpacing: -0.23,
-      fontWeight: FontWeight.w400,
-    ),
-    footnote: TextStyle(
-      fontSize: 13,
-      height: 18 / 13,
-      letterSpacing: -0.08,
-      fontWeight: FontWeight.w400,
-    ),
-    caption: TextStyle(
-      fontSize: 12,
-      height: 16 / 12,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w400,
-    ),
-    micro: TextStyle(
-      fontSize: 11,
-      height: 13 / 11,
-      letterSpacing: 0.06,
-      fontWeight: FontWeight.w500,
-    ),
-    button: TextStyle(
-      fontSize: 17,
-      height: 22 / 17,
-      letterSpacing: -0.43,
-      fontWeight: FontWeight.w600,
-    ),
-    code: TextStyle(
-      fontFamily: 'Menlo',
-      fontSize: 13.5,
-      height: 20 / 13.5,
-      letterSpacing: 0,
-      fontWeight: FontWeight.w400,
-    ),
-  );
+  /// Apple's text styles, for text that the user's setting makes [scale] times as
+  /// large.
+  ///
+  /// The system font changes with its size: from 17 to 28 points its letters
+  /// move together and get finer. UIKit does that by itself, Flutter does not, so
+  /// it is part of the style, see [_AppleFace].
+  factory FcType.apple({double scale = 1}) {
+    TextStyle role(
+      double size,
+      double line,
+      FontWeight weight, {
+      double? most,
+    }) {
+      final shown = size * scale;
+      final face = _AppleFace.of(most == null ? shown : math.min(shown, most));
+      return TextStyle(
+        fontFamily: face.family,
+        fontSize: size,
+        height: line / size,
+        letterSpacing: face.spacing,
+        fontWeight: weight,
+      );
+    }
+
+    const regular = FontWeight.w400;
+    const semibold = FontWeight.w600;
+    const bold = FontWeight.w700;
+    return FcType(
+      hero: role(34, 41, bold),
+      largeTitle: role(34, 41, bold, most: 60),
+      title: role(22, 28, bold),
+      heading: role(20, 25, semibold),
+      headline: role(17, 22, semibold),
+      body: role(17, 22, regular),
+      reading: role(17, 25, regular),
+      callout: role(15, 20, regular),
+      footnote: role(13, 18, regular),
+      caption: role(12, 16, regular),
+      micro: role(11, 13, FontWeight.w500),
+      button: role(17, 22, semibold),
+      code: const TextStyle(
+        fontFamily: 'Menlo',
+        fontSize: 13.5,
+        height: 20 / 13.5,
+        letterSpacing: 0,
+        fontWeight: regular,
+      ),
+    );
+  }
 
   /// The greeting of an empty chat and the first page of the setup.
   final TextStyle hero;
@@ -177,4 +146,64 @@ final class FcType {
 
   /// Code, commands and output.
   final TextStyle code;
+
+  /// [style] in italics.
+  ///
+  /// On iOS the engine finds the italic of the system font and slants it once
+  /// more. The cut for large sizes has no italic there, so it is slanted once.
+  TextStyle slanted(TextStyle style) {
+    final slanted = style.copyWith(fontStyle: FontStyle.italic);
+    return style.fontFamily != _AppleFace.text
+        ? slanted
+        : slanted.copyWith(
+            fontFamily: _AppleFace.display,
+            letterSpacing: _AppleFace.displaySpacing,
+          );
+  }
+}
+
+/// One of the two cuts of the system font of iOS that Flutter can name, with the
+/// space between its letters at a size.
+///
+/// The published table belongs to a font that changes continuously from 17 to 28
+/// points. The cuts are its two ends, so in between the spacing makes up for the
+/// difference.
+final class _AppleFace {
+  const _AppleFace(this.family, this.spacing);
+
+  /// The face for text shown with [size] points.
+  factory _AppleFace.of(double size) => size < 19.5
+      ? _AppleFace(text, _between(_textSpacing, size))
+      : _AppleFace(display, _between(_displaySpacing, size));
+
+  static const text = 'CupertinoSystemText';
+  static const display = 'CupertinoSystemDisplay';
+
+  /// Of the display cut, up to the size of headlines.
+  static const double displaySpacing = 0.38;
+
+  static const _textSpacing = [
+    (11.0, 0.06), (12.0, 0.0), (13.0, -0.08), (14.0, -0.15), //
+    (15.0, -0.23), (16.0, -0.31), (17.0, -0.43), (20.0, -0.6),
+  ];
+  static const _displaySpacing = [
+    (20.0, displaySpacing), (22.0, 0.35), (34.0, 0.37), //
+    (44.0, 0.35), (80.0, 0.0),
+  ];
+
+  final String family;
+  final double spacing;
+
+  static double _between(List<(double, double)> table, double size) {
+    var (lastSize, last) = table.first;
+    for (final (nextSize, next) in table) {
+      if (size <= nextSize) {
+        if (nextSize == lastSize) return next;
+        final part = (size - lastSize) / (nextSize - lastSize);
+        return last + (next - last) * part.clamp(0, 1);
+      }
+      (lastSize, last) = (nextSize, next);
+    }
+    return last;
+  }
 }

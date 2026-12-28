@@ -52,27 +52,34 @@ final class LocalSkills implements SkillEditor {
     return skill == null ? null : _info(skill, toolsWithin(_kernel, agent.id));
   }
 
-  SkillInfo _info(StoredSkill skill, ToolReach reach) => SkillInfo(
-    name: skill.name,
-    description: skill.document.description,
-    origin: skill.origin,
-    category: skill.category,
-    version: skill.document.version.isEmpty
-        ? skill.record.revision ?? ''
-        : skill.document.version,
-    isEnabled: skill.record.isEnabled,
-    isPinned: skill.record.isPinned,
-    unavailableReason: whyUnfit(_kernel, skill, reach),
-    sourceUrl: skill.record.sourceUrl,
-    path: skill.directory ?? '',
-    files: switch (skill.directory) {
-      final directory? => SkillLibrary.filesOf(directory),
-      null => const [],
-    },
-    useCount: skill.record.uses,
-    lastUsedAt: skill.record.lastUsedAt,
-    warnings: skill.record.warnings,
-  );
+  SkillInfo _info(StoredSkill skill, ToolReach reach) {
+    final need = needOf(_kernel, skill, reach);
+    return SkillInfo(
+      name: skill.name,
+      description: skill.document.description,
+      origin: skill.origin,
+      category: skill.category,
+      version: skill.document.version.isEmpty
+          ? skill.record.revision ?? ''
+          : skill.document.version,
+      isEnabled: skill.record.isEnabled,
+      isPinned: skill.record.isPinned,
+      unavailableReason: need == null ? null : tellNeed(need, _kernel.say),
+      need: need,
+      sourceUrl: skill.record.sourceUrl,
+      path: skill.directory ?? '',
+      files: switch (skill.directory) {
+        final directory? => SkillLibrary.filesOf(directory),
+        null => const [],
+      },
+      useCount: skill.record.uses,
+      lastUsedAt: skill.record.lastUsedAt,
+      // Several threats can be said by the same sentence.
+      warnings: {
+        for (final finding in skill.record.findings) finding.tell(_kernel.say),
+      }.toList(),
+    );
+  }
 
   StoredSkill? _find(AgentProfile agent, String name) => _library
       .all(p.join(agent.home, 'skills'))
@@ -267,10 +274,23 @@ final class LocalSkills implements SkillEditor {
       SkillStateFile(root)
           .update(name, (_) => const SkillRecord(isRemoved: true));
     } else {
+      SkillStateFile.keepWith(directory, skill.record);
       Trash(p.join(root, '.trash')).add(Directory(directory), now: _kernel.now);
       SkillStateFile(root).update(name, (_) => null);
     }
     _kernel.changed(Catalog.skills, agentId: agent.id);
+  }
+
+  @override
+  Future<SkillInfo> readmit(String agentId, String name) async {
+    final agent = requireAgent(_kernel, agentId);
+    final directory = _require(agent, name).directory;
+    final record = directory == null
+        ? null
+        : SkillStateFile.takeFrom(directory);
+    SkillStateFile(p.join(agent.home, 'skills'))
+        .update(name, (_) => record ?? const SkillRecord(isEnabled: false));
+    return _changed(agent, name);
   }
 
   @override
@@ -341,12 +361,12 @@ final class LocalSkills implements SkillEditor {
       if (left.existsSync()) left.deleteSync(recursive: true);
     }
     _library.forget(directory);
-    final warnings = scanSkill(download.package.files);
+    final findings = scanSkill(download.package.files);
     SkillStateFile(root).update(
       name,
       (record) => SkillRecord(
         origin: 'hub',
-        isEnabled: warnings.isEmpty && record.isEnabled,
+        isEnabled: findings.isEmpty && record.isEnabled,
         isPinned: record.isPinned,
         uses: record.uses,
         lastUsedAt: record.lastUsedAt,
@@ -354,7 +374,7 @@ final class LocalSkills implements SkillEditor {
         reference: download.reference,
         revision: download.revision,
         hash: download.package.hash,
-        warnings: warnings,
+        findings: findings,
       ),
     );
     return _changed(agent, name);

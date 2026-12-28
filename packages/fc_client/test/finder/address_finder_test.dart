@@ -25,14 +25,14 @@ void main() {
   AddressFinder finder({
     List<int> knownPorts = const [],
     bool Function(InternetAddress) isPrivate = isPrivateAddress,
-    List<InternetAddress> own = const [],
+    Set<int> ownPorts = const {},
     Duration limit = const Duration(seconds: 5),
     Duration patience = const Duration(seconds: 5),
   }) => AddressFinder(
     userAgent: 'FlutterClaw/test',
     knownPorts: knownPorts,
     isPrivate: isPrivate,
-    ownAddresses: () async => own,
+    ownPorts: () => ownPorts,
     connectLimit: limit,
     answerLimit: limit,
     patience: patience,
@@ -57,12 +57,14 @@ void main() {
   }
 
   group('this phone', () {
-    test('is recognized by the way to itself', () async {
-      final stand = await Stand.open(hermes(isThisApp: true));
-      final trouble = await troubleOf(
-        finder().identify('localhost:${stand.port}'),
-      );
-      expect(trouble.kind, TroubleKind.thisPhone);
+    test('is recognized by the port of its own gateways', () async {
+      for (final server in [hermes(), openClaw]) {
+        final stand = await Stand.open(server);
+        final trouble = await troubleOf(
+          finder(ownPorts: {stand.port}).identify('localhost:${stand.port}'),
+        );
+        expect(trouble.kind, TroubleKind.thisPhone);
+      }
     });
 
     test('is recognized by its address in the network', () {
@@ -80,9 +82,10 @@ void main() {
       );
     });
 
-    test('is not any other server on this device', () async {
+    test('is not what else answers on this device', () async {
+      // Such as this app on another phone, through a port that is passed on.
       final stand = await Stand.open(hermes());
-      final found = await finder(own: [InternetAddress.loopbackIPv4])
+      final found = await finder(ownPorts: {stand.port + 1})
           .identify('127.0.0.1:${stand.port}');
       expect(found.kind, MachineKind.hermes);
     });

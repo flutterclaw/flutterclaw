@@ -43,37 +43,24 @@ BuildContext lastingContext(BuildContext context) =>
 
 /// Says that something was deleted, and takes it back if the user wants that.
 ///
-/// [putBack] is for things that never reach the trash. [onBack] is for what is
-/// left to do when it is there again.
+/// [trashId] is what the deletion returned: another thing of the same name may be
+/// in the trash. Without it there is no way back. [onBack] is for what is left to
+/// do when it is there again.
 void offerUndelete(
   BuildContext context,
   ThisPhone phone, {
-  required TrashKind kind,
-  required String name,
+  required String? trashId,
   required String text,
-  Future<void> Function()? putBack,
   FutureOr<void> Function()? onBack,
 }) => showFcNotice(
   context,
   text,
   icon: FcIcon.delete,
-  action: context.words.appUndo,
-  onAction: () => attempt(context, () async {
-    final item = (await phone.storage.trash())
-        .where((item) => item.kind == kind && item.name == name)
-        .fold<TrashItem?>(
-          null,
-          (last, item) => last == null || item.deletedAt.isAfter(last.deletedAt)
-              ? item
-              : last,
-        );
-    if (item != null) {
-      await phone.storage.restore(item.id);
-    } else if (putBack != null) {
-      await putBack();
-    } else {
-      throw const Trouble(TroubleKind.notFound);
-    }
-    await onBack?.call();
-  }),
+  action: trashId == null ? null : context.words.appUndo,
+  onAction: trashId == null
+      ? null
+      : () => attempt(context, () async {
+          await phone.storage.restore(trashId);
+          await onBack?.call();
+        }),
 );

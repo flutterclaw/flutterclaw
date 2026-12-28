@@ -107,7 +107,7 @@ final class LocalPromptSources implements PromptSources {
     final byCategory = <String, List<String>>{};
     for (final skill in _library.all(p.join(agent.home, 'skills'))) {
       if (!skill.record.isEnabled ||
-          whyUnfit(_kernel, skill, reach) != null ||
+          needOf(_kernel, skill, reach) != null ||
           !skill.document.conditions.fits(
             tools: reach.tools,
             toolsets: reach.toolsets,

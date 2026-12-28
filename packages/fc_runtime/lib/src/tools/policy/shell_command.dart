@@ -22,6 +22,9 @@ final class ShellProgram {
   /// Gets more arguments from the output of another command.
   final bool isFedByXargs;
 
+  /// Whether it only starts another program, which has an entry of its own.
+  bool get startsAnother => _wrappers.containsKey(name);
+
   /// Arguments before `--` that start with a dash.
   List<String> get flags => [
     for (final argument in arguments.takeWhile((word) => word != '--'))
@@ -125,6 +128,7 @@ const Map<String, _Wrapper> _wrappers = {
   'unshare': (valueFlags: 'RSGw', operands: 0),
   'nsenter': (valueFlags: 'GSt', operands: 0),
   'strace': (valueFlags: 'eopsuEP', operands: 0),
+  'sshpass': (valueFlags: 'dfpP', operands: 0),
   'xargs': (valueFlags: 'adEeIiLlnPs', operands: 0),
   'parallel': (valueFlags: 'jaIN', operands: 0),
 };

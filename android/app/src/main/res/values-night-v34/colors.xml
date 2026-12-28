@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app takes its colors from the wallpaper unless the user chose otherwise. -->
+    <color name="window">@android:color/system_surface_dark</color>
+</resources>

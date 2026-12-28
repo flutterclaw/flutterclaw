@@ -122,6 +122,32 @@ void main() {
     expect(await f.agents.readDocument(copy.id, AgentDocument.soul), 'Be kind');
   });
 
+  test('writes only over the text the caller knows', () async {
+    const soul = AgentDocument.soul;
+    Future<void> write(String text, String base) =>
+        f.agents.writeDocument('default', soul, text, base: base);
+    await f.agents.writeDocument('default', soul, 'Be kind');
+    await expectLater(
+      write('Be short', 'Be loud'),
+      refusedWith(RefusalReason.revisionConflict),
+    );
+    expect(await f.agents.readDocument('default', soul), 'Be kind');
+    await write('Be short', 'Be kind');
+    expect(await f.agents.readDocument('default', soul), 'Be short');
+
+    // A document that does not exist reads as empty.
+    await f.agents.writeDocument(
+      'default',
+      AgentDocument.user,
+      'Has a dog',
+      base: '',
+    );
+    await expectLater(
+      f.agents.writeDocument('default', AgentDocument.user, 'x', base: ''),
+      refusedWith(RefusalReason.revisionConflict),
+    );
+  });
+
   group('deleting', () {
     test('moves everything to the trash for 30 days', () async {
       final agent = await f.agents.create(

@@ -6,12 +6,7 @@ final class Hearing {
   /// Recordings are heard faster than they are spoken, but nobody waits for ever.
   private static var limit: UInt64 { 5 * 60 * 1_000_000_000 }
 
-  /// The system refuses a second one, so they wait for each other.
-  private var last: Task<String?, Never>?
-  private var running: Recognition?
-
-  /// Counts up when nobody wants an answer any more.
-  private var round = 0
+  private let turns = Turns()
 
   /// Nil where the phone cannot do it.
   func transcribe(_ path: String, language: String?) async -> String? {
@@ -19,14 +14,10 @@ final class Hearing {
     guard SFSpeechRecognizer.authorizationStatus() == .authorized,
       let recognizer = Self.recognizer(language), recognizer.supportsOnDeviceRecognition
     else { return nil }
-    let (before, mine) = (last, round)
-    let work = Task { @MainActor [weak self] in
-      _ = await before?.value
-      return await self?.hear(path, with: recognizer, in: mine)
-    }
-    last = work
-    return await work.value
+    return await turns.take(path) { await Self.hear($0, with: recognizer) }
   }
+
+  func cancel(_ path: String) { turns.cancel(path) }
 
   /// Which languages work without a connection only their recognizers know, and there are dozens.
   nonisolated static func languages() async -> HeardLanguages {
@@ -46,28 +37,23 @@ final class Hearing {
   }
 
   /// Dart is gone, and with it everybody who asked.
-  func stop() {
-    round += 1
-    running?.end()
-  }
+  func stop() { turns.cancelAll() }
 
-  private func hear(_ path: String, with recognizer: SFSpeechRecognizer, in mine: Int) async
-    -> String?
-  {
+  private static func hear(
+    _ turn: Turns.Turn, with recognizer: SFSpeechRecognizer
+  ) async -> String? {
+    let path = turn.path
     let copy = await Task.detached { RecordingFile.copy(of: URL(fileURLWithPath: path)) }.value
     guard let copy else { return nil }
     defer { try? FileManager.default.removeItem(at: copy) }
-    guard mine == round else { return nil }
+    guard !turn.isOver else { return nil }
     let recognition = Recognition(recognizer)
-    running = recognition
+    turn.onEnd = { recognition.end() }
     let limit = Task {
       try await Task.sleep(nanoseconds: Self.limit)
       recognition.end()
     }
-    defer {
-      limit.cancel()
-      running = nil
-    }
+    defer { limit.cancel() }
     return await recognition.run(copy)
   }
 

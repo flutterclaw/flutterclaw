@@ -200,15 +200,26 @@ final class LocalAgents implements AgentService {
   Future<void> writeDocument(
     String id,
     AgentDocument document,
-    String text,
-  ) async {
+    String text, {
+    String? base,
+  }) async {
     final agent = requireAgent(_kernel, id);
     switch (document) {
       case AgentDocument.memory || AgentDocument.user:
-        await _kernel.memory.replaceAll(agent.id, document, parseEntries(text));
+        await _kernel.memory.replaceAll(
+          agent.id,
+          document,
+          parseEntries(text),
+          base: base == null ? null : parseEntries(base),
+        );
       case AgentDocument.soul || AgentDocument.instructions:
         _checkDocument(text);
-        writeTextAtomically(documentPath(agent, document), text);
+        final path = documentPath(agent, document);
+        // Nothing waits between this and the writing.
+        if (base != null && base != (readRegularText(path) ?? '')) {
+          throw changedMeanwhile(document.fileName);
+        }
+        writeTextAtomically(path, text);
         _kernel.changed(Catalog.agents, agentId: agent.id);
     }
   }

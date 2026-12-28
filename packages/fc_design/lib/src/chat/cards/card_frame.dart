@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../../controls/announce.dart';
 import '../../controls/button.dart';
 import '../../controls/feedback/surfaces.dart';
+import '../../controls/ground.dart';
 import '../../controls/identity/agent_orb.dart';
-import '../../foundation/colors.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
@@ -272,7 +272,7 @@ class _Way extends StatelessWidget {
 }
 
 /// The roles for what stands on a card. On Android the ground of controls has
-/// nearly the color of the card; the page is what they stand out with there.
+/// nearly the color of the card.
 class _OnCard extends StatelessWidget {
   const _OnCard({required this.builder});
 
@@ -282,32 +282,8 @@ class _OnCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     if (fc.isApple) return Builder(builder: builder);
-    final colors = fc.colors;
     return FcTheme(
-      data: fc.copyWith(
-        colors: FcColors(
-          brightness: colors.brightness,
-          highContrast: colors.highContrast,
-          page: colors.page,
-          groupedPage: colors.groupedPage,
-          card: colors.card,
-          raised: colors.raised,
-          well: colors.well,
-          fill: colors.page,
-          pressed: colors.pressed,
-          line: colors.line,
-          outline: colors.outline,
-          text: colors.text,
-          textSecondary: colors.textSecondary,
-          textTertiary: colors.textTertiary,
-          accent: colors.accent,
-          onAccent: colors.onAccent,
-          accentContainer: colors.accentContainer,
-          onAccentContainer: colors.onAccentContainer,
-          scrim: colors.scrim,
-          shadow: colors.shadow,
-        ),
-      ),
+      data: fc.copyWith(colors: fc.colors.onCard(context.pageBelow)),
       child: Builder(builder: builder),
     );
   }

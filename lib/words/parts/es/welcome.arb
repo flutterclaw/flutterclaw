@@ -68,6 +68,8 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{No se pudo leer el horario.} dayAndWeekday{El horario significaría ahora otros días.} dormant{El agente no estaba en uso, así que antes tampoco se ejecutaban.} missed{La fecha ya pasó.} task{La tarea estaba vacía o era demasiado larga.} tooMany{Son más de las que ejecuta esta versión.} other{Revísalas antes de activarlas.}}",
   "welcomeNoteHeartbeat": "Heartbeat es ahora una rutina",
   "welcomeNoteHeartbeatAbout": "Está en pausa hasta que la actives.",
+  "welcomeNoteDays": "{routine} ahora solo se ejecuta en sus días",
+  "welcomeNoteDaysAbout": "La versión anterior la ejecutaba todos los días. Comprueba si el horario es el que quieres.",
   "welcomeNoteAsks": "Las personas nuevas en {channel} necesitan tu permiso",
   "welcomeNoteAsksAbout": "Hasta ahora, cualquiera podía escribir a tu agente.",
   "welcomeNoteGroups": "Los grupos de {channel} están desactivados",

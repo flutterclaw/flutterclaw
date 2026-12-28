@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent} 正在拍照",
+  "cameraFilming": "{agent} 正在录制无声视频",
+  "cameraFilmingSound": "{agent} 正在录像和录音",
+  "cameraOpening": "正在打开相机…",
+  "cameraCountdown": "{seconds} 秒后开始",
+  "cameraRecording": "录制中，剩余 {seconds} 秒",
+  "cameraSaving": "正在保存…",
+  "cameraStop": "停止",
+  "cameraScanTitle": "将相机对准二维码",
+  "cameraClose": "关闭",
+  "cameraNotAvailable": "无法使用相机。请在手机设置中确认已允许 FlutterClaw 使用相机。"
+}

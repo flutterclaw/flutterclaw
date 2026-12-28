@@ -60,24 +60,23 @@ enum PhotoLibrary {
     options.deliveryMode = .highQualityFormat
     options.resizeMode = .exact
     options.isNetworkAccessAllowed = true
-    let taken = asset.creationDate
-    return await withCheckedContinuation { continuation in
+    let image: UIImage? = await withCheckedContinuation { continuation in
       PHImageManager.default().requestImage(
         for: asset, targetSize: size, contentMode: .aspectFit, options: options
       ) { image, info in
-        guard let image,
-          let jpeg = image.jpegData(compressionQuality: Double(min(100, max(1, quality))) / 100)
-        else {
-          if let error = info?[PHImageErrorKey] { Log.device.error("No picture: \("\(error)")") }
-          continuation.resume(returning: nil)
-          return
+        if image == nil, let error = info?[PHImageErrorKey] {
+          Log.device.error("No picture: \("\(error)")")
         }
-        continuation.resume(
-          returning: Picture(
-            jpeg: jpeg, width: Int(image.size.width * image.scale),
-            height: Int(image.size.height * image.scale), taken: taken))
+        continuation.resume(returning: image)
       }
     }
+    // Here and not above, where the system calls on the main thread.
+    guard let image,
+      let jpeg = image.jpegData(compressionQuality: Double(min(100, max(1, quality))) / 100)
+    else { return nil }
+    return Picture(
+      jpeg: jpeg, width: Int(image.size.width * image.scale),
+      height: Int(image.size.height * image.scale), taken: asset.creationDate)
   }
 }
 

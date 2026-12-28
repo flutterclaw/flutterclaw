@@ -21,7 +21,7 @@ enum NoticeContent {
       self.expiresAt = expiresAt
     }
 
-    /// Nil for a notification of a plugin.
+    /// Nil for the notification of the share sheet.
     init?(_ userInfo: [AnyHashable: Any]) {
       guard let id = userInfo[Self.idKey] as? String else { return nil }
       self.id = id

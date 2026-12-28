@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
 import '../../timeline/catch_up.dart';
@@ -49,7 +50,11 @@ final class EndReader {
     required bool Function(List<HermesMessage> rows) reach,
   }) async {
     final running = from.isRunning
-        ? (generation: from.executionGeneration, startedAt: from.turnStartedAt)
+        ? (
+            generation: from.executionGeneration,
+            turnId: from.raw.text('turn_id'),
+            startedAt: from.turnStartedAt,
+          )
         : null;
     final page = await transcript.readBack(
       (rows) => reach(rows) && _hasStart(rows, from),

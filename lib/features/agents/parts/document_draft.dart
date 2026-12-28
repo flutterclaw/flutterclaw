@@ -65,7 +65,14 @@ final class DocumentDraft {
     if (text == _base) return;
     final now = await _read();
     if (now != text) {
-      await _home.writeDocument(agentId, document, text);
+      try {
+        await _home.writeDocument(agentId, document, text, base: now);
+      } on Trouble catch (trouble) {
+        if (trouble.kind != TroubleKind.changed) rethrow;
+        // Written by the agent in this very moment. What it wrote is read first,
+        // so that *Undo* can bring it back.
+        return save(text);
+      }
       if (now != _base) {
         _original = now;
         _hasReplaced = true;
@@ -78,8 +85,7 @@ final class DocumentDraft {
   /// Brings back what was there before [save]. Throws `TroubleKind.changed` if
   /// somebody has written something else since then.
   Future<void> undo() async {
-    if (await _read() != _base) throw const Trouble(TroubleKind.changed);
-    await _home.writeDocument(agentId, document, _original);
+    await _home.writeDocument(agentId, document, _original, base: _base);
     _begin(_original);
   }
 }

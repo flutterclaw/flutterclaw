@@ -61,6 +61,8 @@ internal class SystemApi(
 
     override suspend fun clipboardFiles(directory: String) = clipboard.files(directory)
 
+    override fun copyText(text: String, isSecret: Boolean) = reporting { clipboard.copy(text, isSecret) }
+
     override fun setKeepAwake(on: Boolean) {
         native.windowFlags.keepsAwake = on
     }

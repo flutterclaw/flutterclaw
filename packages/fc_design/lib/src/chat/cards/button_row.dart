@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../foundation/metrics.dart';
+import '../../foundation/theme.dart';
 
 /// The answers of a card: next to each other in the same width, or in their own
 /// widths if only that fits, or below each other with the last one on top.
@@ -16,9 +17,12 @@ class ButtonRow extends MultiChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) =>
       _RenderButtonRow(Directionality.of(context), _stackGap(context));
 
-  /// Large text fills the target of a button, so nothing would be between two.
+  /// On iOS, and with large text, a button fills its target, so nothing would be
+  /// between two.
   static double _stackGap(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 13 ? FcSpace.x2 : 0;
+      context.fc.isApple || MediaQuery.textScalerOf(context).scale(10) > 13
+      ? FcSpace.x2
+      : 0;
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {

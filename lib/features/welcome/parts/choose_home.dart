@@ -106,10 +106,13 @@ class ChooseHomeView extends StatelessWidget {
             // stays on the screen.
             child: Wrap(
               alignment: WrapAlignment.center,
+              // Two ways, and not one sentence.
+              spacing: FcSpace.x5,
               children: [
                 FcButton(
                   label: words.welcomeLookAround,
                   kind: FcButtonKind.plain,
+                  size: FcButtonSize.small,
                   onPressed: onLookAround,
                 ),
                 FcButton(
@@ -119,6 +122,7 @@ class ChooseHomeView extends StatelessWidget {
                     _ => words.settingsStorageBringBack,
                   },
                   kind: FcButtonKind.plain,
+                  size: FcButtonSize.small,
                   onPressed: restore is TransferRunning ? null : onBringBack,
                 ),
               ],

@@ -144,6 +144,13 @@ final class StretchList {
     return _all[index].hasEnding || _all[index].isOver;
   }
 
+  /// Whether the turn that ends with [last] is another one than [turnId]. Where
+  /// nobody says of which turn something is, it is so when that is over.
+  bool isOther(Stretch last, {String? turnId}) =>
+      turnId != null && last.turnId != null
+      ? last.turnId != turnId
+      : isTurnOver(last);
+
   /// Takes [entries] as the to-do list of the chat.
   bool setTodos(List<TodoEntry> entries, {Stretch? changedIn}) {
     final owner = changedIn ?? _todoOwner ?? last;

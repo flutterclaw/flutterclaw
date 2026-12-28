@@ -19,7 +19,7 @@
   "troubleRejected": "No se aceptó.",
   "troubleMachineTooOld": "El programa de este equipo es demasiado antiguo. Actualízalo allí.",
   "troubleAppTooOld": "Este equipo necesita una versión más reciente de la app.",
-  "troubleNotReady": "El equipo se está iniciando. Tarda un momento.",
+  "troubleNotReady": "Aún se está iniciando. Tarda un momento.",
   "troubleBusy": "Demasiadas solicitudes. Espera un momento.",
   "troubleBusyFor": "Demasiadas solicitudes. Inténtalo de nuevo en {duration}.",
   "troubleNotFound": "Ya no está ahí.",

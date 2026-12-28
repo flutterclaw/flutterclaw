@@ -48,6 +48,10 @@ abstract interface class Outside {
   /// Pictures and files on the clipboard. Text is not among them.
   Future<List<ChatFile>> pasteFiles();
 
+  /// Puts a key, a password or a code on the clipboard. The system does not show it
+  /// in its preview and does not hand it on, as far as it can.
+  Future<void> copySecret(String text);
+
   /// Offers something to other apps. [from] is the button that was tapped; the
   /// sheet points to it on large screens.
   Future<void> share({

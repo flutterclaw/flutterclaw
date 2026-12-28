@@ -18,6 +18,7 @@ class FcRow extends StatelessWidget {
     this.leading,
     this.icon,
     this.iconTone,
+    this.iconTile = false,
     this.value,
     this.trailing,
     this.onTap,
@@ -46,6 +47,10 @@ class FcRow extends StatelessWidget {
 
   /// Puts the icon on a small tile of this tone.
   final FcTone? iconTone;
+
+  /// Puts the icon on a small tile that says nothing by its color, for a thing
+  /// rather than a setting: a machine, a program.
+  final bool iconTile;
 
   /// The current setting, at the end of the row.
   final String? value;
@@ -88,6 +93,7 @@ class FcRow extends StatelessWidget {
     leading: leading,
     icon: icon,
     iconTone: iconTone,
+    iconTile: iconTile,
     value: value,
     trailing: trailing,
     onTap: onTap,

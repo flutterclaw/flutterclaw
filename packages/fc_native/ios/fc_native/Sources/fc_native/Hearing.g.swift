@@ -259,6 +259,10 @@ protocol HearingHostApi {
   /// microphone, on iOS for speech recognition, or for a kind of file it does
   /// not know. It never asks for a permission.
   func transcribe(path: String, language: String?) async throws -> String?
+  /// Nobody waits for the answer about [path] any more. `transcribe` answers null
+  /// for it at once, and the next recording has its turn. Does nothing when there
+  /// is none.
+  func cancel(path: String) throws
   /// Turns no microphone on and asks for no permission.
   func languages() async throws -> HeardLanguages
 }
@@ -294,6 +298,24 @@ class HearingHostApiSetup {
       }
     } else {
       transcribeChannel.setMessageHandler(nil)
+    }
+    /// Nobody waits for the answer about [path] any more. `transcribe` answers null
+    /// for it at once, and the next recording has its turn. Does nothing when there
+    /// is none.
+    let cancelChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.cancel\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      cancelChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let pathArg = args[0] as! String
+        do {
+          try api.cancel(path: pathArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      cancelChannel.setMessageHandler(nil)
     }
     /// Turns no microphone on and asks for no permission.
     let languagesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.languages\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

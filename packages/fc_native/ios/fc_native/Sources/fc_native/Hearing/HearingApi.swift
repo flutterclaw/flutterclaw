@@ -13,6 +13,8 @@ final class HearingApi: @preconcurrency HearingHostApi {
     await hearing.transcribe(path, language: language)
   }
 
+  func cancel(path: String) { hearing.cancel(path) }
+
   func languages() async -> HeardLanguages {
     await Hearing.languages()
   }

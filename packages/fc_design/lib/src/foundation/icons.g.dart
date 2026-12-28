@@ -664,10 +664,21 @@ enum FcIcon {
     _Symbols.chats,
     CupertinoIcons.chat_bubble_2,
     'bubble.left.and.bubble.right',
+    CupertinoIcons.chat_bubble_2_fill,
   ),
-  inbox(_Symbols.inbox, CupertinoIcons.tray, 'tray'),
-  routines(_Symbols.routines, CupertinoIcons.clock, 'clock'),
-  agents(_Symbols.agents, CupertinoIcons.person_2, 'person.2'),
+  inbox(_Symbols.inbox, CupertinoIcons.tray, 'tray', CupertinoIcons.tray_fill),
+  routines(
+    _Symbols.routines,
+    CupertinoIcons.clock,
+    'clock',
+    CupertinoIcons.clock_fill,
+  ),
+  agents(
+    _Symbols.agents,
+    CupertinoIcons.person_2,
+    'person.2',
+    CupertinoIcons.person_2_fill,
+  ),
   settings(_Symbols.settings, CupertinoIcons.gear, 'gearshape'),
   search(_Symbols.search, CupertinoIcons.search, 'magnifyingglass'),
   profile(
@@ -833,7 +844,7 @@ enum FcIcon {
   privacy(_Symbols.privacy, CupertinoIcons.shield, 'shield'),
   lock(_Symbols.lock, CupertinoIcons.lock, 'lock'),
   unlock(_Symbols.unlock, CupertinoIcons.lock_open, 'lock.open'),
-  key(_Symbols.key, CupertinoIcons.lock_circle, 'key'),
+  key(_Symbols.key, _Symbols.key, 'key'),
   phone(_Symbols.phone, CupertinoIcons.device_phone_portrait, 'iphone'),
   computer(_Symbols.computer, CupertinoIcons.device_laptop, 'laptopcomputer'),
   server(_Symbols.server, CupertinoIcons.square_stack_3d_up, 'server.rack'),
@@ -906,14 +917,25 @@ enum FcIcon {
   advanced(_Symbols.advanced, CupertinoIcons.hammer, 'hammer'),
   report(_Symbols.report, CupertinoIcons.ant, 'ant');
 
-  const FcIcon(this._material, this._cupertino, this.sfSymbol);
+  const FcIcon(
+    this._material,
+    this._cupertino,
+    this.sfSymbol, [
+    this._cupertinoFilled,
+  ]);
 
   final IconData _material;
   final IconData _cupertino;
+  final IconData? _cupertinoFilled;
 
   /// The name of the same icon for controls that iOS draws itself.
   final String sfSymbol;
 
-  /// The glyph for content drawn by Flutter.
-  IconData data({required bool apple}) => apple ? _cupertino : _material;
+  /// The glyph for content drawn by Flutter. That of Android has an axis for
+  /// [filled], that of iOS is another one, if there is one.
+  IconData data({required bool apple, bool filled = false}) => switch (apple) {
+    false => _material,
+    true when filled => _cupertinoFilled ?? _cupertino,
+    true => _cupertino,
+  };
 }

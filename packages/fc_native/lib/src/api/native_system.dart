@@ -66,6 +66,10 @@ abstract interface class NativeSystem {
   /// [NativeErrorCode.background] while the app is not on the screen.
   Future<List<NativeFile>> clipboardFiles(String directory);
 
+  /// Puts [text] on the clipboard. With [isSecret], as for a key, it is not shown
+  /// in previews and not handed on to other devices, as far as the system can.
+  Future<void> copyText(String text, {bool isSecret = false});
+
   Future<void> setKeepAwake(bool on);
 
   Future<void> setPrivateScreen(bool on);
@@ -177,6 +181,10 @@ final class PlatformSystem implements NativeSystem {
   @override
   Future<List<NativeFile>> clipboardFiles(String directory) =>
       calling(() => _api.clipboardFiles(directory));
+
+  @override
+  Future<void> copyText(String text, {bool isSecret = false}) =>
+      calling(() => _api.copyText(text, isSecret));
 
   @override
   Future<void> setKeepAwake(bool on) => wishing(() => _api.setKeepAwake(on));

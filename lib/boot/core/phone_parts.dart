@@ -148,6 +148,7 @@ PhoneMaker realPhone({
       limits: native.system.backgroundLimits,
       lastExit: native.system.lastExit,
       pasted: native.system.clipboardFiles,
+      copySecret: (text) => native.system.copyText(text, isSecret: true),
       browser: PluginBrowserSheet(),
       pickers: pickers,
       note: isAndroid ? PictureNote(setting.preferences) : null,

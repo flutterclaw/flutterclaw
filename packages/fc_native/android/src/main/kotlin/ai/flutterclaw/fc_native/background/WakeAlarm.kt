@@ -26,8 +26,13 @@ internal class WakeAlarm(
 
     val isPending get() = settings.preferences.contains(AT)
 
-    fun schedule(atMillis: Long?) {
-        settings.preferences.edit { if (atMillis == null) remove(AT) else putLong(AT, atMillis) }
+    fun schedule(atMillis: Long?) = remember(atMillis, rings = 0)
+
+    private fun remember(atMillis: Long?, rings: Int) {
+        settings.preferences.edit {
+            if (atMillis == null) remove(AT) else putLong(AT, atMillis)
+            putInt(RINGS, rings)
+        }
         arm()
     }
 
@@ -46,8 +51,14 @@ internal class WakeAlarm(
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ringing(ASLEEP))
     }
 
-    /** Whichever of the two came first. */
-    fun rang() = schedule(null)
+    /**
+     * Whichever of the two came first. Dart sets the next one when it has looked at its routines.
+     * If the process ends before that, nobody else would ever wake it, so it rings again.
+     */
+    fun rang() {
+        val rings = settings.preferences.getInt(RINGS, 0) + 1
+        remember(if (rings > MOST_REPEATS) null else now() + REPEAT_MILLIS, rings)
+    }
 
     private fun ringing(way: Int) = PendingIntent.getBroadcast(
         context,
@@ -58,6 +69,13 @@ internal class WakeAlarm(
 
     private companion object {
         const val AT = "wake.at"
+
+        /** How often it rang since Dart has set it. */
+        const val RINGS = "wake.rings"
+        const val REPEAT_MILLIS = 15 * 60_000L
+
+        /** A process that cannot start does not cost energy for ever. */
+        const val MOST_REPEATS = 3
         const val SOON_MILLIS = 1_000L
 
         /** The shortest that Android allows without a permission. */

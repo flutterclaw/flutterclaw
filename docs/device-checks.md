@@ -146,8 +146,12 @@ has only a code. An Android phone before version 11 is worth its own round, beca
     system settings, and with the camera left open for more than five minutes.
 59. Set 15 minutes. Leave the app, set the clock of the phone one day back, wait 16 minutes and come back: it asks.
 60. While it is locked, share a file to the app, tap a notice and open a `flutterclaw://` link. Nothing is shown before it is
-    unlocked, and then the file is in the composer. *Don’t allow* in a notice works without unlocking. *Allow* opens the app,
-    asks, and then shows the request, which is still open.
+    unlocked, and then the file is in the composer. *Don’t allow* and *Stop* in a notice work without unlocking. *Allow* opens
+    the app, asks, and then shows the request, which is still open. *Reply* at a message and at a question with choices does
+    the same: there is no field for text, and nothing was answered.
+    Turn the lock on and off while a message of an agent is among the notices, and leave the app each time: its button
+    changes without a sound. Then end the app with the lock off and a message among the notices, start it from its icon, turn
+    the lock on, leave, and answer in the old notice: nothing is sent, a notice says so, and the text is in the composer.
 61. While it is locked, turn on VoiceOver or TalkBack and swipe through the page: name, button, nothing else. On Android the
     gesture for back leaves the app. A keyboard reaches only the button.
 62. Leave the app while an alert of iOS is open ("Delete this chat?"). On the way back it is gone and nothing was deleted.

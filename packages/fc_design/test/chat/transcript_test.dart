@@ -26,6 +26,7 @@ class _ChatState extends State<_Chat> {
   final above = <String, ValueNotifier<double>>{};
   var insets = const EdgeInsets.only(top: 100, bottom: 80);
   double? width;
+  double? pixelRatio;
   var older = 0;
 
   void change(VoidCallback change) => setState(change);
@@ -39,7 +40,8 @@ class _ChatState extends State<_Chat> {
     child: SizedBox(
       width: width,
       child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(padding: insets),
+        data: MediaQuery.of(context)
+            .copyWith(padding: insets, devicePixelRatio: pixelRatio),
         child: FcTranscript(
           ids: ids,
           controller: widget.controller,
@@ -208,6 +210,18 @@ void main() {
       }
       expect(end(tester, 60), moreOrLessEquals(bottom, epsilon: 0.01));
       expect(SchedulerBinding.instance.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('arrives when the list gets a new position on the way', (
+      tester,
+    ) async {
+      final chat = await pump(tester, reduceMotion: false);
+      chat.change(() => chat.ids = [...chat.ids, 'm60']);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      chat.change(() => chat.pixelRatio = 2);
+      await tester.pumpAndSettle();
+      expect(end(tester, 60), moreOrLessEquals(bottom, epsilon: 0.01));
     });
 
     testWidgets('keeps up while it slides', (tester) async {

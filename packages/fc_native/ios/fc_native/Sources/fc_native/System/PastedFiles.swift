@@ -13,7 +13,7 @@ enum PastedFiles {
     }
     var files: [NativeFile] = []
     for provider in UIPasteboard.general.itemProviders.prefix(most) {
-      guard let type = fileType(among: provider.registeredTypeIdentifiers) else { continue }
+      guard let type = FileKind.best(of: provider.registeredTypeIdentifiers.compactMap { UTType($0) }) else { continue }
       do {
         let place = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
         files.append(try await copy(provider, as: type, into: place))
@@ -23,15 +23,6 @@ enum PastedFiles {
       }
     }
     return files
-  }
-
-  /// Nil for text and links, which are no files unless they were copied as one.
-  nonisolated static func fileType(among identifiers: [String]) -> UTType? {
-    let types = identifiers.compactMap { UTType($0) }
-    let isFile = types.contains { $0.conforms(to: .fileURL) }
-    return types.first {
-      $0.conforms(to: .data) && !$0.conforms(to: .url) && (isFile || !$0.conforms(to: .text))
-    }
   }
 
   private static func copy(

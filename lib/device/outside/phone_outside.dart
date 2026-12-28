@@ -38,6 +38,7 @@ final class PhoneOutside implements Outside {
     this._limits,
     this._lastExit,
     this._pasted,
+    this._copySecret,
     this._note,
     this._openAddress = openWithSystem,
     this._measure = measurePicture,
@@ -72,6 +73,9 @@ final class PhoneOutside implements Outside {
   /// Copies the pictures and files on the clipboard to a directory. Null where
   /// nobody can read them.
   final Future<List<NativeFile>> Function(String directory)? _pasted;
+
+  /// Marks what it copies as secret. Null where nobody can do that.
+  final Future<void> Function(String text)? _copySecret;
 
   /// Null where the system never ends an app that waits for a picture.
   final PictureNote? _note;
@@ -218,6 +222,15 @@ final class PhoneOutside implements Outside {
         ChosenFile(path: file.path, name: file.name, mimeType: file.mimeType),
     ]);
   });
+
+  @override
+  Future<void> copySecret(String text) => _tried(
+    'copy a secret',
+    () => switch (_copySecret) {
+      final copy? => copy(text),
+      null => Clipboard.setData(ClipboardData(text: text)),
+    },
+  );
 
   /// Moves what a plugin has made to files of ours, which stay for a day.
   Future<List<ChatFile>> _taken(List<ChosenFile> chosen) async => [

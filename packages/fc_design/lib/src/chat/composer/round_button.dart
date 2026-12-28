@@ -36,7 +36,7 @@ class RoundButton extends StatelessWidget {
   /// Opens on a long press. Screen readers get each entry as an action.
   final List<FcAction> menu;
 
-  /// Without the color of the agent: it is an offer, not the next step.
+  /// Without the color of the agent: it ends something.
   final bool quiet;
 
   @override

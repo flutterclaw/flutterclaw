@@ -142,14 +142,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('Studio Mac lacks'), findsOneWidget);
+      expect(find.textContaining('Studio Mac needs a plugin'), findsOneWidget);
       expect(
         find.text('hermes plugins enable hermes-mobile-app-connector'),
         findsOneWidget,
       );
       warn(null);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Studio Mac lacks'), findsNothing);
+      expect(find.textContaining('Studio Mac needs a plugin'), findsNothing);
     });
 
     testWidgets('can go back to the standard, and back again', (tester) async {

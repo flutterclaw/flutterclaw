@@ -204,5 +204,9 @@ void main() {
         ..places['laptop.local'] = laptop
         ..signInSteps = const [SignInFailed(Trouble(TroubleKind.signInNeeded))];
     },
+    then: (tester, app) async {
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    },
   );
 }

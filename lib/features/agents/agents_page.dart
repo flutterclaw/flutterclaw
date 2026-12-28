@@ -252,7 +252,7 @@ class _AgentRow extends ConsumerWidget {
         subtitle: now.text(words) ?? agent.description,
         subtitleTone: now.tone,
         maxTitleLines: 2,
-        maxSubtitleLines: linesFor(context, 2),
+        maxSubtitleLines: linesFor(context, 1),
         selected: context.showsBeside(spot),
         onTap: () => context.open(spot),
         menu: [

@@ -25,11 +25,13 @@ async function dart(folder, script, keepsLines = false) {
     },
   });
   let out = '';
-  child.stdout.on('data', (data) => (out += data));
+  child.stdout.on('data', (data) => {
+    out += data;
+    if (keepsLines) process.stdout.write(data);
+  });
   child.stderr.on('data', (data) => (out += data));
   const code = await child.gone;
   const checks = out.match(/^  (ok|FAILED) .*/gm) ?? [];
-  if (keepsLines) for (const line of checks) console.log(line.slice(0, 1200));
   const failed = checks.filter((line) => line.startsWith('  FAILED'));
   check(code === 0 && checks.length, failed.join('\n') || out.slice(-3000));
   return `${checks.length} checks`;

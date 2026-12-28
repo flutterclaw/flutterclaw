@@ -1,0 +1,17 @@
+{
+  "whenNow": "teraz",
+  "whenYesterday": "wczoraj",
+  "whenToday": "dzisiaj",
+  "whenTomorrow": "jutro",
+  "whenYesterdayAt": "wczoraj, {time}",
+  "whenTodayAt": "dzisiaj, {time}",
+  "whenTomorrowAt": "jutro, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} s",
+  "whenMinutes": "{count} min",
+  "whenMinutesSeconds": "{minutes} min {seconds} s",
+  "whenHours": "{count} godz.",
+  "whenHoursMinutes": "{hours} godz. {minutes} min",
+  "whenDays": "{count, plural, one{1 dzień} few{{count} dni} many{{count} dni} other{{count} dnia}}"
+}

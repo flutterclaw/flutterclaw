@@ -1669,7 +1669,47 @@
   "@agentsRulesAll": {
     "description": "Header above rules that say which tools the agents may use"
   },
-  "agentsRulesAllMore": "These rules are for every agent on this phone. You can change them in the advanced settings.",
+  "agentsRulesAllMore": "A rule counts for every agent on this phone. If there are several about one tool, the strictest one counts.",
+  "agentsRulesByTool": "Rules by tool",
+  "@agentsRulesByTool": {
+    "description": "Row and title of a list in which every tool can be allowed, asked about or forbidden for all agents"
+  },
+  "agentsRulesByToolMore": "What every agent may do, what it asks about, and what it never does",
+  "@agentsRulesByToolMore": {
+    "description": "Below “Rules by tool” while there are no rules"
+  },
+  "agentsRulesOther": "More",
+  "@agentsRulesOther": {
+    "description": "Header above rules about single tools and about patterns such as mcp-*"
+  },
+  "agentsRulesOtherMore": "Rules about a single tool or a pattern. You make them in the advanced settings.",
+  "agentsRuleUsual": "As usual",
+  "@agentsRuleUsual": {
+    "description": "Choice for a tool: no rule. The other choices are Allow, Ask, Never"
+  },
+  "agentsRuleUsualMore": "Each agent has its own setting",
+  "agentsRuleAllow": "Allow",
+  "@agentsRuleAllow": {
+    "description": "Choice for a tool, and the button that confirms it"
+  },
+  "agentsRuleAsk": "Ask",
+  "@agentsRuleAsk": {
+    "description": "Choice for a tool: the agents ask every time before they use it"
+  },
+  "agentsRuleNever": "Never",
+  "@agentsRuleNever": {
+    "description": "Choice for a tool: no agent may use it"
+  },
+  "agentsRuleAllowTitle": "Allow “{what}” for all agents?",
+  "@agentsRuleAllowTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    },
+    "description": "what is the name of a group of tools, such as Files or Calendar and personal data"
+  },
+  "agentsRuleAllowWarning": "They then use it without asking you, also in routines. They still ask before they buy something.",
   "agentsRuleForbids": "Never allowed",
   "@agentsRuleForbids": {
     "description": "What a rule says about a tool such as the calendar"
@@ -1719,6 +1759,8 @@
   "@agentsLacksLinux": {
     "description": "What is missing, and what a tap does. The keys with Lacks are of this kind"
   },
+  "agentsLacksLinuxYet": "Linux is being installed. See how far it is.",
+  "agentsLacksLinuxBroken": "Linux can’t start. See why.",
   "agentsLacksMessenger": "No messenger is connected. Connect one.",
   "agentsLacksService": "Not connected. See why.",
   "agentsLacksPermission": "This phone doesn’t allow it. Open settings.",
@@ -1858,6 +1900,28 @@
       }
     },
     "description": "Label of a switch: whether the agent uses this skill"
+  },
+  "agentsSkillNeeds": "Needs {what}",
+  "@agentsSkillNeeds": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    },
+    "description": "Why a skill can’t be used yet. what is one or more names of things an agent can use, such as Linux, or Files and Web. If it would need an article or another form, put a colon before it"
+  },
+  "agentsSkillLacksTool": "{name} can’t use it at the moment. See why.",
+  "@agentsSkillLacksTool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Below the name of a tool a skill needs. The name is that of an agent"
+  },
+  "agentsSkillLacksHere": "This phone doesn’t have it",
+  "@agentsSkillLacksHere": {
+    "description": "Below the name of a tool a skill needs, which this phone can never have"
   },
   "agentsSkillFound": "What the check found",
   "@agentsSkillFound": {
@@ -6792,6 +6856,11 @@
   },
   "noticeNotDoneText": "Open the app and try again.",
   "noticeNotSentText": "Your message is kept and goes out as soon as possible.",
+  "noticeKept": "Not sent yet",
+  "@noticeKept": {
+    "description": "Title of a notification. The user has typed something in another one, and the app is locked"
+  },
+  "noticeKeptText": "FlutterClaw is locked. Your text is in the chat, and you can send it there.",
   "noticeNotNeeded": "Nothing to do any more",
   "noticeRunDone": "Done",
   "@noticeRunDone": {
@@ -9287,7 +9356,7 @@
   "@settingsLockScreen": {
     "description": "Android: face, fingerprint, pattern or code, whatever is set up"
   },
-  "settingsLockNote": "FlutterClaw then opens only for you. Your agents keep working. To allow something from a notification, you open the app first.",
+  "settingsLockNote": "FlutterClaw then opens only for you. Your agents keep working. To allow or answer something from a notification, you open the app first.",
   "settingsLockNone": "To protect FlutterClaw, set up a screen lock in the settings of your phone first.",
   "settingsLockSetUp": "Set up a screen lock",
   "settingsLockAfter": "Ask again",
@@ -10002,7 +10071,10 @@
   },
   "troubleMachineTooOld": "The program on this machine is too old. Update it there.",
   "troubleAppTooOld": "This machine needs a newer version of the app.",
-  "troubleNotReady": "The machine is starting. This takes a moment.",
+  "troubleNotReady": "Still starting. This takes a moment.",
+  "@troubleNotReady": {
+    "description": "What was asked is not there yet: the agents of this phone or of another machine are starting"
+  },
   "troubleBusy": "Too many requests. Wait a moment.",
   "@troubleBusy": {
     "description": "The machine or the AI provider asks to wait"

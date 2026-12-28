@@ -39,6 +39,9 @@ final class RunStateTests: XCTestCase {
     XCTAssertEqual(state.buttons.map(\.id), ["0", "1", "2"], "More do not fit")
     XCTAssertEqual(state.buttons.map(\.opensApp), [true, false, false])
     XCTAssertEqual(RunState(run(.failed, buttons: 2), now: now).buttons, [])
+    var review = run(.needsYou, buttons: 2)
+    review.buttons[1].opensApp = true
+    XCTAssertEqual(RunState(review, now: now).buttons.map(\.opensApp), [true, true])
   }
 
   func testProgressNeedsBothNumbers() {

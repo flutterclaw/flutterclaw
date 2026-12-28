@@ -38,8 +38,35 @@ class ComposerPill extends StatelessWidget {
 
   final FcComposerPill pill;
 
+  static const double _start = 10;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, room) => _build(context, room.maxWidth));
+
+  /// The name of the model as far as it fits into [room]. Without its first word
+  /// before anything else is cut: "Sonnet 5.6" says more than "Claude Son…".
+  String _name(BuildContext context, TextStyle style, double room) {
+    final words = pill.label.split(' ');
+    if (words.length < 3 || !room.isFinite) return pill.label;
+    return _widthOf(context, pill.label, style) <= room
+        ? pill.label
+        : words.skip(1).join(' ');
+  }
+
+  double _widthOf(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  Widget _build(BuildContext context, double room) {
     final fc = context.fc;
     final colors = fc.colors;
     final tone = pill.tone == null ? null : colors.tone(pill.tone!);
@@ -48,13 +75,23 @@ class ComposerPill extends StatelessWidget {
       fontWeight: FontWeight.w500,
     );
     final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final detail = pill.detail;
+    final beside = large || detail == null ? null : ' · $detail';
+    final symbol = symbolSize(context, 18);
     final label = Text(
-      pill.label,
+      _name(
+        context,
+        style,
+        room -
+            _start -
+            FcSpace.x1 -
+            symbol -
+            (beside == null ? 0 : _widthOf(context, beside, style)),
+      ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: style,
     );
-    final detail = pill.detail;
     final ink = style.color!;
     return Semantics(
       container: true,
@@ -75,7 +112,7 @@ class ComposerPill extends StatelessWidget {
             onTap: pill.onTap,
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
-                10,
+                _start,
                 6,
                 FcSpace.x1,
                 6,
@@ -99,13 +136,8 @@ class ComposerPill extends StatelessWidget {
                           )
                         : label,
                   ),
-                  if (!large && detail != null)
-                    Text(' · $detail', maxLines: 1, style: style),
-                  FcIconView(
-                    FcIcon.down,
-                    size: symbolSize(context, 18),
-                    color: ink,
-                  ),
+                  if (beside != null) Text(beside, maxLines: 1, style: style),
+                  FcIconView(FcIcon.down, size: symbol, color: ink),
                 ],
               ),
             ),

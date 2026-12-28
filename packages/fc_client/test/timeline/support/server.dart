@@ -202,7 +202,9 @@ final class Server {
     CatchUp(
       rows: rows.where((row) => row.rowId! >= from).toList(),
       frames: seen == null ? const [] : events.sublist(seen),
-      running: wasIdle ? null : (generation: generation, startedAt: startedAt),
+      running: wasIdle
+          ? null
+          : (generation: generation, turnId: null, startedAt: startedAt),
       position: wasIdle ? seen : events.length,
     ).run(book, isStart: from == 101, asOf: book.mark, apply: apply);
   }

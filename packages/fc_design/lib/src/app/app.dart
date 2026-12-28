@@ -255,6 +255,7 @@ class _FcAppState extends State<FcApp> {
         reduceMotion: reduceMotion,
         reduceTransparency:
             widget.reduceTransparency || settings.reduceTransparency,
+        textScaler: MediaQuery.textScalerOf(context),
       );
       return CupertinoApp.router(
         routerConfig: widget.routerConfig,

@@ -85,12 +85,14 @@ final class Discovery {
       var txt: [String: String] = [:]
       if case .bonjour(let record) = result.metadata { txt = record.dictionary }
       if let known = search.peers[name], known.txt == txt { continue }
-      search.peers[name]?.resolver?.cancel()
+      let before = search.peers[name]
+      before?.resolver?.cancel()
       let resolver = BonjourResolver(name: name, type: type, domain: domain) {
         [weak self] host, port in
         self?.resolved(name, type, host: host, port: port)
       }
-      search.peers[name] = Peer(txt: txt, resolver: resolver)
+      search.peers[name] = Peer(
+        txt: txt, resolver: resolver, isReported: before?.isReported ?? false)
     }
     let gone = search.peers.filter { !seen.contains($0.key) }
     for (name, peer) in gone {

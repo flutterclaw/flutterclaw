@@ -7,7 +7,7 @@ import UserNotifications
 /// The name is made from the content, so that equal sets of buttons share one category and a notice
 /// that waits on the lock screen keeps its buttons when another set is added.
 struct NoticeCategory {
-  /// Tells our categories from those of plugins.
+  /// Begins the names of all our categories.
   static let prefix = "fc."
 
   /// Begins the names of buttons that only open the app.

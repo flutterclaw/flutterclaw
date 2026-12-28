@@ -1,0 +1,17 @@
+{
+  "whenNow": "jetzt",
+  "whenYesterday": "gestern",
+  "whenToday": "heute",
+  "whenTomorrow": "morgen",
+  "whenYesterdayAt": "gestern, {time}",
+  "whenTodayAt": "heute, {time}",
+  "whenTomorrowAt": "morgen, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} s",
+  "whenMinutes": "{count} min",
+  "whenMinutesSeconds": "{minutes} min {seconds} s",
+  "whenHours": "{count} h",
+  "whenHoursMinutes": "{hours} h {minutes} min",
+  "whenDays": "{count, plural, one{{count} Tag} other{{count} Tage}}"
+}

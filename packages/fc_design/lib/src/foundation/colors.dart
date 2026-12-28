@@ -92,15 +92,22 @@ final class FcColors {
   }
 
   /// The roles of a Material color scheme.
+  ///
+  /// What lies higher is lighter: in the light, white rows on a gray page; in the
+  /// dark, gray rows on a page that is nearly black.
   factory FcColors.material(ColorScheme scheme, {bool highContrast = false}) =>
       FcColors(
         brightness: scheme.brightness,
         highContrast: highContrast,
         page: scheme.surface,
-        groupedPage: scheme.surfaceContainer,
-        card: scheme.surface,
+        groupedPage: scheme.brightness == Brightness.dark
+            ? scheme.surface
+            : scheme.surfaceContainer,
+        card: scheme.brightness == Brightness.dark
+            ? scheme.surfaceContainer
+            : scheme.surface,
         raised: scheme.surfaceContainerHigh,
-        well: scheme.surfaceContainerHigh,
+        well: scheme.surfaceContainer,
         fill: scheme.surfaceContainerHighest,
         pressed: scheme.onSurface.withValues(alpha: 0.1),
         line: scheme.outlineVariant,
@@ -167,6 +174,57 @@ final class FcColors {
   final Color shadow;
 
   bool get isDark => brightness == Brightness.dark;
+
+  /// The roles on something that lies above the page, such as a sheet. In the
+  /// dark, what lies higher is lighter; in the light nothing changes.
+  FcColors get lifted {
+    if (!isDark) return this;
+    final higher = Color.lerp(raised, text, 0.08)!;
+    return _with(
+      page: card,
+      groupedPage: card,
+      card: raised,
+      raised: higher,
+      well: raised,
+      // On iOS it is translucent and lies on everything.
+      fill: fill.a < 1 ? fill : higher,
+    );
+  }
+
+  /// The roles on a card of Android, where [fill] has nearly the color of the card.
+  /// [below] is what the card lies on.
+  FcColors onCard(Color below) =>
+      _with(fill: isDark ? Color.lerp(raised, text, 0.08)! : below);
+
+  FcColors _with({
+    Color? page,
+    Color? groupedPage,
+    Color? card,
+    Color? raised,
+    Color? well,
+    Color? fill,
+  }) => FcColors(
+    brightness: brightness,
+    highContrast: highContrast,
+    page: page ?? this.page,
+    groupedPage: groupedPage ?? this.groupedPage,
+    card: card ?? this.card,
+    raised: raised ?? this.raised,
+    well: well ?? this.well,
+    fill: fill ?? this.fill,
+    pressed: pressed,
+    line: line,
+    outline: outline,
+    text: text,
+    textSecondary: textSecondary,
+    textTertiary: textTertiary,
+    accent: accent,
+    onAccent: onAccent,
+    accentContainer: accentContainer,
+    onAccentContainer: onAccentContainer,
+    scrim: scrim,
+    shadow: shadow,
+  );
 
   /// The colors of a meaning.
   ToneColors tone(FcTone tone) =>

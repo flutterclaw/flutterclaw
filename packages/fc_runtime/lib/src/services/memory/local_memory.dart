@@ -42,11 +42,15 @@ final class LocalMemory implements MemoryEditor {
   Future<void> replaceAll(
     String agentId,
     AgentDocument document,
-    List<String> entries,
-  ) async {
+    List<String> entries, {
+    List<String>? base,
+  }) async {
     final path = _path(agentId, document);
     final limit = limitOf(document);
     final file = _read(path);
+    if (base != null && joinEntries(base) != joinEntries(file.entries)) {
+      throw changedMeanwhile(document.fileName);
+    }
     for (final entry in entries) {
       if (containsSeparatorLine(normalizeLines(entry))) {
         throw invalid('entries', 'An entry cannot contain a line with only §.');
@@ -64,9 +68,9 @@ final class LocalMemory implements MemoryEditor {
         );
       }
     }
-    final size = charCount(joinEntries(next));
+    final size = memorySize(next);
     // Shortening a list that is too long has to be possible in steps.
-    if (size > limit && size > charCount(joinEntries(file.entries))) {
+    if (size > limit && size > memorySize(file.entries)) {
       throw invalid(
         'entries',
         '${grouped(size)} characters do not fit in ${grouped(limit)}.',
@@ -98,7 +102,7 @@ final class LocalMemory implements MemoryEditor {
         entryCount: 0,
       );
     }
-    final size = charCount(joinEntries(file.entries));
+    final size = memorySize(file.entries);
 
     MemoryEdit refused(
       String message, {
@@ -148,7 +152,7 @@ final class LocalMemory implements MemoryEditor {
     }
     return MemoryEdit.saved(
       message: 'Applied ${operations.length} operation(s).',
-      characters: charCount(joinEntries(result.entries)),
+      characters: memorySize(result.entries),
       limit: limit,
       entryCount: result.entries.length,
       removed: result.removed,

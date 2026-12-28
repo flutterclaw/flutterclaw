@@ -13,8 +13,7 @@ final class NoticeCenter: NSObject {
   private let categories: NoticeCategories
   private var expiries: [String: Task<Void, Never>] = [:]
 
-  /// Hears about the notifications of plugins.
-  private weak var next: (any UNUserNotificationCenterDelegate)?
+  private var queue = NoticeQueue()
 
   init(events: NoticeEvents, center: UNUserNotificationCenter = .current()) {
     self.events = events
@@ -23,10 +22,7 @@ final class NoticeCenter: NSObject {
   }
 
   /// Must run before the app finished launching, or iOS drops the button that launched it.
-  func install(next: (any UNUserNotificationCenterDelegate)?) {
-    self.next = next
-    center.delegate = self
-  }
+  func install() { center.delegate = self }
 
   // MARK: Permission
 
@@ -47,13 +43,21 @@ final class NoticeCenter: NSObject {
   // MARK: Showing
 
   func show(_ notice: NoticeSpec) async throws {
+    let call = queue.begin(notice.id, threadId: notice.threadId)
+    defer { queue.end(notice.id, call) }
     guard await permission() == .granted else {
       throw NativeError(code: "permission", message: "Notifications are off", details: nil)
     }
     await categories.register(NoticeCategory(notice))
     let content = await signed(NoticeContent.make(notice), notice)
     let request = UNNotificationRequest(identifier: notice.id, content: content, trigger: nil)
+    guard queue.fate(of: notice.id, call) == .current else { return }
     try await center.add(request)
+    switch queue.fate(of: notice.id, call) {
+    case .current: break
+    case .replaced: return
+    case .dismissed: return dismiss(notice.id)
+    }
     expiries.removeValue(forKey: notice.id)?.cancel()
     if let seconds = notice.expiresInSeconds { expire(notice.id, after: TimeInterval(seconds)) }
   }
@@ -81,12 +85,14 @@ final class NoticeCenter: NSObject {
   }
 
   func dismiss(_ id: String) {
+    queue.dismiss(id)
     expiries.removeValue(forKey: id)?.cancel()
     center.removePendingNotificationRequests(withIdentifiers: [id])
     center.removeDeliveredNotifications(withIdentifiers: [id])
   }
 
   func dismissThread(_ threadId: String) {
+    queue.dismissThread(threadId)
     Task {
       let ids = await center.deliveredNotifications()
         .filter { $0.request.content.threadIdentifier == threadId }
@@ -146,16 +152,10 @@ extension NoticeCenter: UNUserNotificationCenterDelegate {
   ) {
     nonisolated(unsafe) let response = response
     nonisolated(unsafe) let completionHandler = completionHandler
-    let done: @Sendable () -> Void = { completionHandler() }
     onMain {
-      if let record = Self.record(of: response) {
-        self.received(record)
-        done()
-      } else if self.next?.userNotificationCenter?(
-        center, didReceive: response, withCompletionHandler: done) == nil
-      {
-        done()
-      }
+      // The one of the share sheet only opens the app, which looks into the inbox by itself.
+      if let record = Self.record(of: response) { self.received(record) }
+      completionHandler()
     }
   }
 
@@ -165,20 +165,8 @@ extension NoticeCenter: UNUserNotificationCenterDelegate {
     withCompletionHandler completionHandler:
       @escaping (UNNotificationPresentationOptions) -> Void
   ) {
-    nonisolated(unsafe) let notification = notification
-    nonisolated(unsafe) let completionHandler = completionHandler
-    let present: @Sendable (UNNotificationPresentationOptions) -> Void = { completionHandler($0) }
-    onMain {
-      let isOurs = NoticeContent.Info(notification.request.content.userInfo) != nil
-      if !isOurs,
-        self.next?.userNotificationCenter?(
-          center, willPresent: notification, withCompletionHandler: present) != nil
-      {
-        return
-      }
-      // Dart does not show a notice about what is on the screen anyway.
-      present([.banner, .list, .sound, .badge])
-    }
+    // Dart does not show a notice about what is on the screen anyway.
+    completionHandler([.banner, .list, .sound, .badge])
   }
 
   private func received(_ record: NoticeRecord) {
@@ -187,7 +175,7 @@ extension NoticeCenter: UNUserNotificationCenterDelegate {
     events.send(record)
   }
 
-  /// Nil for a notification of a plugin.
+  /// Nil for the notification of the share sheet.
   private static func record(of response: UNNotificationResponse) -> NoticeRecord? {
     guard let info = NoticeContent.Info(response.notification.request.content.userInfo) else {
       return nil

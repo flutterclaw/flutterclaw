@@ -106,6 +106,7 @@ class CardAnswers extends StatelessWidget {
       FcButton(
         label: no,
         kind: FcButtonKind.secondary,
+        tint: quietTint(context.colors),
         expand: true,
         busy: answering == FcDecision.deny,
         onPressed: answering == null ? onNo : null,

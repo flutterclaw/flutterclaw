@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/features/agents/skill_page.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -109,8 +110,81 @@ void main() {
     expect(find.text('Video cutter'), findsNothing);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(app.asked.last, 'restore skill-video-cutter');
+    expect(app.asked.last, 'restore skill-video-cutter-1');
     expect(find.text('Video cutter'), findsOneWidget);
+  });
+
+  group('one that lacks something leads there:', () {
+    Future<void> lacking(
+      WidgetTester tester,
+      SkillNeed need, {
+      String reason = 'said by the phone',
+    }) async {
+      app.thisPhone.agents.skillsOf['default'] = [
+        SkillInfo(
+          name: 'video-cutter',
+          description: 'Cuts videos',
+          origin: 'user',
+          unavailableReason: reason,
+          need: need,
+        ),
+      ];
+      await app.pump(tester, at: list);
+    }
+
+    const needsLinux = SkillNeed(SkillNeedKind.linux);
+
+    testWidgets('Linux that is not installed', (tester) async {
+      await lacking(tester, needsLinux);
+      expect(find.text('Needs Linux'), findsOneWidget);
+      await tester.tap(find.text('Video cutter'));
+      await tester.pumpAndSettle();
+      app.linux.state.value = const LinuxInstalling(0.4);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Linux is being installed. See how far it is.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Linux'));
+      await tester.pumpAndSettle();
+      expect(app.opened, const LinuxSpot());
+    });
+
+    testWidgets('Linux this agent may not use', (tester) async {
+      app.linux.state.value = const LinuxReady(version: 'Alpine 3.25');
+      await lacking(tester, needsLinux);
+      await tester.tap(find.text('Video cutter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Commands'));
+      await tester.pumpAndSettle();
+      expect(app.opened, const AbilitiesSpot('phone', 'default'));
+    });
+
+    testWidgets('tools', (tester) async {
+      await lacking(
+        tester,
+        const SkillNeed(SkillNeedKind.tools, names: ['files', 'health']),
+      );
+      expect(find.text('Needs Files and Health'), findsOneWidget);
+      await tester.tap(find.text('Video cutter'));
+      await tester.pumpAndSettle();
+      expect(find.text('said by the phone'), findsNothing);
+      await tester.tap(find.text('Health'));
+      await tester.pumpAndSettle();
+      expect(app.opened, const AbilitiesSpot('phone', 'default'));
+    });
+
+    testWidgets('nowhere, when it is made for another system', (tester) async {
+      await lacking(
+        tester,
+        const SkillNeed(SkillNeedKind.platform, names: ['macos']),
+        reason: 'Made for macOS.',
+      );
+      expect(find.text('Made for macOS.'), findsOneWidget);
+      await tester.tap(find.text('Video cutter'));
+      await tester.pumpAndSettle();
+      expect(find.text('Made for macOS.'), findsOneWidget);
+    });
   });
 
   testWidgets('a new one is written', (tester) async {
@@ -210,6 +284,19 @@ void main() {
       expect(app.navigator.place.covers, isEmpty);
       expect(app.opened, const SkillSpot('phone', 'default', 'recipe-box'));
       expect(find.byType(SkillPage), findsOneWidget);
+    });
+
+    testWidgets('one that calls itself otherwise can be opened', (
+      tester,
+    ) async {
+      app.thisPhone.agents.namesOfSkills['hub/recipe-box'] = 'my-recipes';
+      await app.pump(tester, at: cover);
+      await tester.tap(find.text('Install').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(app.opened, const SkillSpot('phone', 'default', 'my-recipes'));
+      expect(find.text('This skill is gone'), findsNothing);
     });
 
     testWidgets('no connection', (tester) async {

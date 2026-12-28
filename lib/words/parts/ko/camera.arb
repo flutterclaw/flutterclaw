@@ -1,0 +1,13 @@
+{
+"cameraTakingPicture": "{agent}: 사진 촬영 중",
+"cameraFilming": "{agent}: 소리 없이 동영상 촬영 중",
+"cameraFilmingSound": "{agent}: 동영상 촬영 및 녹음 중",
+"cameraOpening": "카메라 여는 중…",
+"cameraCountdown": "{seconds}초 후 시작",
+"cameraRecording": "녹화 중, {seconds}초 남음",
+"cameraSaving": "저장 중…",
+"cameraStop": "중지",
+"cameraScanTitle": "카메라로 코드를 비추세요",
+"cameraClose": "닫기",
+"cameraNotAvailable": "카메라를 사용할 수 없어요. 휴대폰 설정에서 FlutterClaw의 카메라 사용이 허용되어 있는지 확인하세요."
+}

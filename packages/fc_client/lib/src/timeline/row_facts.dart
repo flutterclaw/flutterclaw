@@ -39,6 +39,9 @@ enum RowRole {
 
   /// Whether a turn made it.
   bool get isWork => this == agent || this == toolResult || this == failure;
+
+  /// Whether it is a part of a turn that nobody else knows by another name.
+  bool get isOfNobody => isWork || this == hiddenPrompt || this == wakeUp;
 }
 
 /// Prompts of older servers that carry no mark.
@@ -114,6 +117,9 @@ extension RowFacts on HermesMessage {
     }
     return text;
   }
+
+  /// The turn that stored it. Only the gateway of this app says that.
+  String? get turnId => raw.text('turn_id');
 
   String? get storedReasoning => raw.text('display_reasoning') ?? reasoning;
 

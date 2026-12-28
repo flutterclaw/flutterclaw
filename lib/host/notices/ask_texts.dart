@@ -15,6 +15,10 @@ abstract final class NoticeButtons {
 
   /// Followed by the position of the choice.
   static const String choice = 'choice:';
+
+  /// Whether [id] only stops or refuses something. All others say something to
+  /// an agent or to somebody else, which nobody but the owner may do.
+  static bool isHarmless(String id) => id == deny || id == stop;
 }
 
 /// What an agent asks for, in the space of a notification, and what can be
@@ -44,7 +48,7 @@ final class AskTexts {
   };
 
   /// Those that need no more than what the notification shows. With [isLocked],
-  /// the app asks for its owner before anything is allowed.
+  /// the app asks for its owner before anything is allowed or answered.
   List<NoticeButton> buttonsOf(
     Ask ask, {
     required bool showsContent,
@@ -64,6 +68,17 @@ final class AskTexts {
       if (ask.choices.contains(ApprovalChoice.deny))
         noticeButton(NoticeButtons.deny, _words.chatDontAllow),
     ],
+    // One button instead of all choices: each would do the same.
+    QuestionAsk(questions: [final question])
+        when !question.isSecret && showsContent && isLocked =>
+      [
+        noticeButton(
+          NoticeButtons.reply,
+          _words.noticeReply,
+          needsUnlock: true,
+          opensApp: true,
+        ),
+      ],
     QuestionAsk(questions: [final question])
         when !question.isSecret && showsContent =>
       [

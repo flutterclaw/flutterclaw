@@ -197,6 +197,7 @@
   "routinesMaySend": "Envía algo, o cambia algo en otro lugar, sin preguntarte.",
   "routinesRefusedText": "La última ejecución no pudo usar: {what}.",
   "routinesRefusedAllow": "Elegir lo que puede hacer",
+  "routinesRefusedSites": "La última ejecución no abrió direcciones de {what}, porque el agente las había compuesto por su cuenta. Si la rutina las necesita, escríbelas en “¿Qué debe hacer?”.",
   "routinesProblemNoMonths": "Elige al menos un mes.",
   "routinesMayMedia": "Reproduce contenido de internet en este teléfono.",
   "routinesMayNoAccess": "Aún no puede hacerlo. Primero pídeselo a {agent} en un chat para que el teléfono te solicite el acceso.",

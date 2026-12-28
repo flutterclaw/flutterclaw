@@ -1,0 +1,10 @@
+{
+"measureBytes": "{count}B",
+"measureKilobytes": "{count}KB",
+"measureMegabytes": "{count}MB",
+"measureGigabytes": "{count}GB",
+"measureTokens": "{count, plural, other{{formatted} 토큰}}",
+"measureLessThan": "{amount} 미만",
+"measureEmptyLines": "빈 줄 {count}개",
+"measureSpaces": "공백 {count}개"
+}

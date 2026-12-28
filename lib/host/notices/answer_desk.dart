@@ -4,20 +4,12 @@ import 'package:fc_client/fc_client.dart'
     show
         ApprovalAsk,
         ApprovalChoice,
-        Ask,
         AskOutcome,
-        ChatMessage,
         ChatRef,
         Fleet,
-        LinkBlocked,
         Machine,
-        NotSent,
         QuestionAsk,
-        Queued,
-        Sent,
-        Trouble,
-        Uncertain,
-        UserMessage;
+        Trouble;
 import 'package:fc_native/fc_native.dart'
     show NoticeEvent, NoticeOpened, NoticePressed, RunHidden;
 import 'package:fc_runtime/fc_runtime.dart' show WorkLease;
@@ -28,6 +20,7 @@ import '../../app/navigation/place.dart';
 import '../../app/services/lending_desk.dart';
 import '../host_failure.dart';
 import '../kept_events.dart';
+import 'answer_delivery.dart';
 import 'ask_texts.dart';
 import 'need_notices.dart';
 import 'notice_board.dart';
@@ -56,12 +49,6 @@ final class AnswerDesk {
   /// How long the phone is kept awake for an answer. iOS gives half a minute.
   static const Duration most = Duration(seconds: 25);
 
-  /// How long a machine may take to be reached.
-  static const Duration patience = Duration(seconds: 20);
-
-  /// A machine that was just reached tells right away what is open.
-  static const Duration grace = Duration(seconds: 4);
-
   final NoticeBoard _board;
   final NeedNotices _needs;
   final NoticeMaker _maker;
@@ -75,8 +62,8 @@ final class AnswerDesk {
   /// Until then the phone gives the press with this receipt to the next process.
   final Future<void> Function(String receipt) _confirm;
 
-  /// Whether the app asks who holds the phone before it opens. Nothing is allowed
-  /// without that.
+  /// Whether the app asks who holds the phone before it opens. Nobody else may
+  /// say anything to an agent.
   final bool Function() _isLocked;
   final String _run;
   final Set<String> _busy = {};
@@ -88,6 +75,7 @@ final class AnswerDesk {
   final Set<String> _told = {};
   final Completer<(Fleet, LendingDesk)?> _attached = Completer();
   final Completer<void> _closed = Completer();
+  late final AnswerDelivery _delivery = AnswerDelivery(closed: _closed.future);
 
   /// Where a tap leads. Only the last one is kept until the app is there.
   final KeptEvents<Place> opened = KeptEvents(capacity: 1);
@@ -124,14 +112,9 @@ final class AnswerDesk {
       ),
       _ => event.id,
     };
-    if (event.buttonId == NoticeButtons.allow && _isLocked()) {
-      // The notice is from before the lock was turned on. It comes back with a
-      // button that opens the app, where the request waits.
-      _board.forget(event.id);
-      _needs
-        ..answering(what)
-        ..notAnswered(what);
-      opened.add(load.place);
+    final mustWait = _isLocked() && !NoticeButtons.isHarmless(event.buttonId);
+    if (mustWait && event.text == null) {
+      _leadIn(event, load, what);
       return _confirm(event.receipt);
     }
     if (event.buttonId != NoticeButtons.reply || load.askId != null) {
@@ -152,7 +135,10 @@ final class AnswerDesk {
       ]);
       if (parts == null) return;
       final (fleet, lending) = parts;
-      if (await _do(event, load, what, fleet, lending)) {
+      if (mustWait) {
+        _keep(event, load, what, fleet);
+        await _confirm(event.receipt);
+      } else if (await _do(event, load, what, fleet, lending)) {
         await _confirm(event.receipt);
       }
     } on Trouble catch (trouble) {
@@ -165,6 +151,39 @@ final class AnswerDesk {
       await _board.settled;
       await lease?.release();
     }
+  }
+
+  /// The notice is from before the lock was turned on, or from an earlier
+  /// process: today its button would open the app. So nothing is decided, and what
+  /// waits is where the button leads.
+  void _leadIn(NoticePressed event, NoticeLoad load, String what) {
+    _board.forget(event.id);
+    if (load.askId == null) {
+      _board.dismiss(event.id);
+    } else {
+      // It comes back with the right button.
+      _needs
+        ..answering(what)
+        ..notAnswered(what);
+    }
+    opened.add(load.place);
+  }
+
+  /// The same for one in which something was typed. That is not sent, and not
+  /// lost either.
+  void _keep(NoticePressed event, NoticeLoad load, String what, Fleet fleet) {
+    final text = event.text?.trim() ?? '';
+    if (load.chat case final chat? when text.isNotEmpty) {
+      final machine = fleet.find(chat.machineId);
+      if (machine == null) {
+        _tellLate(what, load);
+      } else {
+        _delivery.keep(machine, chat, text);
+        final words = _maker.words;
+        _tell(what, load, words.noticeKeptText, title: words.noticeKept);
+      }
+    }
+    _leadIn(event, load, what);
   }
 
   /// False when the app was closed before anything could be done.
@@ -203,7 +222,17 @@ final class AnswerDesk {
     if (machine == null) {
       _tellLate(what, load);
     } else {
-      await _send(machine, chat, text, what, load, event.receipt);
+      final hasArrived = await _delivery.send(
+        machine,
+        chat,
+        text,
+        onKept: () async {
+          // It must not be said twice, whatever happens now.
+          await _confirm(event.receipt);
+          _onSent(chat);
+        },
+      );
+      if (!hasArrived) _tell(what, load, _maker.words.noticeNotSentText);
     }
     return true;
   }
@@ -216,7 +245,7 @@ final class AnswerDesk {
     String askId,
   ) async {
     _board.dismiss(what);
-    final ask = await _find(machine, askId);
+    final ask = await _delivery.find(machine, askId);
     if (ask == null) {
       if (_closed.isCompleted) return false;
       if (machine.link.value.isUp) {
@@ -286,110 +315,6 @@ final class AnswerDesk {
       }
     }
     return null;
-  }
-
-  /// The request as the machine knows it now. Null when it does not say in time
-  /// that it has it.
-  Future<Ask?> _find(Machine machine, String askId) async {
-    Ask? look() {
-      for (final ask in machine.asks.value) {
-        if (ask.id == askId) return ask;
-      }
-      return null;
-    }
-
-    if (look() case final ask?) {
-      if (machine.link.value.isUp) return ask;
-    }
-    final done = Completer<Ask?>();
-    void finish(Ask? ask) {
-      if (!done.isCompleted) done.complete(ask);
-    }
-
-    Timer? soon;
-    void check() {
-      final link = machine.link.value;
-      if (link is LinkBlocked) return finish(null);
-      if (!link.isUp) return;
-      if (look() case final ask?) return finish(ask);
-      soon ??= Timer(grace, () => finish(look()));
-    }
-
-    final late = Timer(patience, () => finish(null));
-    final watching = [
-      machine.asks.changes.listen((_) => check()),
-      machine.link.changes.listen((_) => check()),
-    ];
-    unawaited(_closed.future.then((_) => finish(null)));
-    if (!machine.link.value.isUp) machine.retry();
-    check();
-    try {
-      return await done.future;
-    } finally {
-      soon?.cancel();
-      late.cancel();
-      for (final subscription in watching) {
-        unawaited(subscription.cancel());
-      }
-    }
-  }
-
-  /// The message is on disk as soon as it is given to the chat, and is sent even
-  /// when this process dies. Waiting only helps it on its way.
-  Future<void> _send(
-    Machine machine,
-    ChatRef chat,
-    String text,
-    String what,
-    NoticeLoad load,
-    String receipt,
-  ) async {
-    if (!machine.link.value.isUp) machine.retry();
-    final handle = machine.openChat(chat.agentId, chat.chatId);
-    final done = Completer<bool>();
-    final late = Timer(patience, () {
-      if (!done.isCompleted) done.complete(false);
-    });
-    unawaited(
-      _closed.future.then((_) {
-        if (!done.isCompleted) done.complete(true);
-      }),
-    );
-    try {
-      final id = handle.send(ChatMessage(text: text));
-      // It must not be said twice, whatever happens now.
-      await _confirm(receipt);
-      void check() {
-        if (done.isCompleted) return;
-        for (final item in handle.timeline.value.items.reversed) {
-          if (item is! UserMessage || item.id != id) continue;
-          switch (item.send) {
-            case Sent() || Queued():
-              done.complete(true);
-            case NotSent(:final trouble):
-              done.completeError(trouble);
-            case Uncertain():
-              done.complete(false);
-            default:
-          }
-          return;
-        }
-      }
-
-      final watching = handle.timeline.changes.listen((_) => check());
-      check();
-      _onSent(chat);
-      try {
-        if (!await done.future) {
-          _tell(what, load, _maker.words.noticeNotSentText);
-        }
-      } finally {
-        unawaited(watching.cancel());
-      }
-    } finally {
-      late.cancel();
-      handle.close();
-    }
   }
 
   void _tellLate(String what, NoticeLoad load) => _tell(

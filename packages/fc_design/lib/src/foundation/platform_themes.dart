@@ -99,10 +99,12 @@ FcThemeData fcAppleThemeData({
   bool highContrast = false,
   bool reduceMotion = false,
   bool reduceTransparency = false,
+  TextScaler textScaler = TextScaler.noScaling,
 }) => FcThemeData(
   language: glass ? DesignLanguage.glass : DesignLanguage.cupertino,
   colors: FcColors.ios(brightness: brightness, highContrast: highContrast),
-  type: FcType.ios,
+  // Rounded, so that the styles are the same for settings that look the same.
+  type: FcType.apple(scale: (textScaler.scale(17) / 17 * 20).round() / 20),
   shape: FcShape.ios,
   motion: FcMotion.ios(reduced: reduceMotion),
   solidGlass: reduceTransparency,
@@ -120,6 +122,43 @@ CupertinoThemeData fcCupertinoTheme(FcThemeData fc) => CupertinoThemeData(
   ),
 );
 
+/// The type scale of Material with the letters closer together: next to the apps
+/// that come with Android 16, lines with the spacing of the baseline scale look
+/// stretched.
+Typography _calm(Typography typography) {
+  final theme = typography.englishLike;
+  TextStyle? set(TextStyle? style, double spacing) =>
+      style?.copyWith(letterSpacing: spacing);
+  return typography.copyWith(
+    englishLike: theme.copyWith(
+      displaySmall: set(theme.displaySmall, -0.4),
+      displaySmallEmphasized: set(theme.displaySmallEmphasized, -0.4),
+      headlineMedium: set(theme.headlineMedium, -0.2),
+      headlineMediumEmphasized: set(theme.headlineMediumEmphasized, -0.2),
+      headlineSmall: set(theme.headlineSmall, -0.1),
+      headlineSmallEmphasized: set(theme.headlineSmallEmphasized, -0.1),
+      titleLarge: set(theme.titleLarge, 0),
+      titleLargeEmphasized: set(theme.titleLargeEmphasized, 0),
+      titleMedium: set(theme.titleMedium, 0),
+      titleMediumEmphasized: set(theme.titleMediumEmphasized, 0),
+      titleSmall: set(theme.titleSmall, 0),
+      titleSmallEmphasized: set(theme.titleSmallEmphasized, 0),
+      bodyLarge: set(theme.bodyLarge, 0),
+      bodyLargeEmphasized: set(theme.bodyLargeEmphasized, 0),
+      bodyMedium: set(theme.bodyMedium, 0.1),
+      bodyMediumEmphasized: set(theme.bodyMediumEmphasized, 0.1),
+      bodySmall: set(theme.bodySmall, 0.15),
+      bodySmallEmphasized: set(theme.bodySmallEmphasized, 0.15),
+      labelLarge: set(theme.labelLarge, 0),
+      labelLargeEmphasized: set(theme.labelLargeEmphasized, 0),
+      labelMedium: set(theme.labelMedium, 0.15),
+      labelMediumEmphasized: set(theme.labelMediumEmphasized, 0.15),
+      labelSmall: set(theme.labelSmall, 0.2),
+      labelSmallEmphasized: set(theme.labelSmallEmphasized, 0.2),
+    ),
+  );
+}
+
 /// Material 3 Expressive for the widgets of `material_ui`.
 ThemeData fcMaterialTheme(ColorScheme scheme) {
   const expressive = StyleVariant.material3Expressive;
@@ -130,9 +169,11 @@ ThemeData fcMaterialTheme(ColorScheme scheme) {
   return ThemeData(
     colorScheme: scheme,
     platform: TargetPlatform.android,
-    typography: Typography.material2025(
-      platform: TargetPlatform.android,
-      colorScheme: scheme,
+    typography: _calm(
+      Typography.material2025(
+        platform: TargetPlatform.android,
+        colorScheme: scheme,
+      ),
     ),
     scaffoldBackgroundColor: scheme.surface,
     filledButtonTheme: const FilledButtonThemeData(variant: expressive),

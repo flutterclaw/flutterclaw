@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fc_core/fc_core.dart' show Mutex, Phrases;
+import 'package:fc_core/fc_core.dart' show CancelToken, Mutex, Phrases;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
@@ -100,7 +100,13 @@ final class HostWithSecrets implements HostServices {
     String path, {
     required String mimeType,
     String? language,
-  }) => _host.transcribe(path, mimeType: mimeType, language: language);
+    CancelToken? cancel,
+  }) => _host.transcribe(
+    path,
+    mimeType: mimeType,
+    language: language,
+    cancel: cancel,
+  );
 
   @override
   Phrases get phrases => _host.phrases;

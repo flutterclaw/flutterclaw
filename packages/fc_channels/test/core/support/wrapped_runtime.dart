@@ -70,6 +70,8 @@ base class LockedHost implements HostServices, SecretStore {
   Stream<DeviceStatus> get statusChanges => _real.statusChanges;
   @override
   WorkLeases get leases => _real.leases;
+  @override
+  WakeScheduler get wakes => _real.wakes;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => _missing(invocation);

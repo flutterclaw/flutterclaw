@@ -117,6 +117,7 @@ class _AgentGuideState extends ConsumerState<AgentGuide>
                 'hermes peer add '
                 '${peerNameOf(ref.watch(factsProvider).deviceName)} '
                 '--url $address --key ${key.key}',
+                isSecret: true,
               ),
               const OnlyOnce(),
             ],
@@ -135,6 +136,7 @@ class _AgentGuideState extends ConsumerState<AgentGuide>
               CopyLine(
                 'Authorization: Bearer ${key.key}',
                 label: words.phoneMcpHeader,
+                isSecret: true,
               ),
             ],
           ),

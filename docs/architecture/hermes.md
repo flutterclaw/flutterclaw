@@ -62,6 +62,13 @@ otherwise.
   `message.updated` with the `message_id`. That event is ours. Clients that do not know
   it ignore it, and the app reads the end of the chat again.
 - **The face of an agent.** Hermes knows no emoji for a profile. The rows of our profiles have `emoji`, which is ours.
+- **After a restart** no client can get the events it missed. A client that names a chat in
+  `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
+  with the reason `lru_evict` as well. Desktop opens its chat again only after the second
+  one, and then shows the answer the phone goes on with. Both are messages of Hermes, but Hermes
+  itself sends only the first.
+- **`process.stop`**, which `/stop` of a client calls, ends the helpers of the chat and says how
+  many in `delegations`. `killed` is always 0: programs of an agent end with its command.
 - **The official Hermes mobile app is closed source.** We never tested against it
   and do not claim that it works.
 

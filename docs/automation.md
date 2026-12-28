@@ -93,6 +93,21 @@ curl -X POST "$PHONE/v1/runs/<run_id>/approval" \
 
 The choices are `once`, `session`, `always` and `deny`.
 
+## Routines
+
+`GET /api/jobs` lists the routines of an agent; `?include_disabled=true` adds those that are paused. A key with
+**Change agents and settings** turned on can also make, change and start them:
+
+```sh
+curl "$PHONE/api/jobs" \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"News","schedule":"every 2h","prompt":"What is new in chess?"}'
+curl -X POST "$PHONE/api/jobs/<id>/run" -H "Authorization: Bearer $KEY"
+```
+
+`PATCH` and `DELETE` on `/api/jobs/<id>` change and delete one, `/pause` and `/resume` behind it do what they say.
+
 ## Another agent than the default
 
 Put `/p/<agent id>` in front of the path, for example `$PHONE/p/work/v1/runs`. The first agent is `default`. This

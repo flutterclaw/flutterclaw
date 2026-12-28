@@ -1,0 +1,21 @@
+{
+  "pickModel": "Модель",
+  "pickModelHint": "Пошук моделей",
+  "pickModelNone": "Жодна модель не відповідає запиту «{query}».",
+  "pickModelEmpty": "Моделей ще немає.",
+  "pickModelAccounts": "Підключити обліковий запис",
+  "pickModelDefault": "Модель агента",
+  "pickModelContext": "Пам’ятає {size} токенів",
+  "pickModelNoImages": "Не бачить зображень",
+  "pickEffort": "Міркування",
+  "pickEffortNone": "Вимк.",
+  "pickEffortMinimal": "Мінімальне",
+  "pickEffortLow": "Низьке",
+  "pickEffortMedium": "Середнє",
+  "pickEffortHigh": "Високе",
+  "pickEffortXhigh": "Дуже високе",
+  "pickEffortMax": "Максимальне",
+  "pickAgent": "Хто має відповісти?",
+  "pickAgentNone": "Агентів ще немає.",
+  "pickAgentUnreachable": "Не підключено"
+}

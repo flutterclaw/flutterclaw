@@ -96,6 +96,7 @@ final class SkillInfo {
     this.isEnabled = true,
     this.isPinned = false,
     this.unavailableReason,
+    this.need,
     this.sourceUrl,
     this.path = '',
     this.files = const [],
@@ -116,8 +117,12 @@ final class SkillInfo {
   /// Never changed or archived by the agent.
   final bool isPinned;
 
-  /// Why it cannot work on this phone, such as "Needs a Linux sandbox".
+  /// Why it cannot work on this phone, such as "Needs the Linux sandbox".
   final String? unavailableReason;
+
+  /// The same for an app, which can lead to what is missing. There whenever
+  /// [unavailableReason] is.
+  final SkillNeed? need;
   final String? sourceUrl;
 
   /// Directory of the skill.
@@ -131,6 +136,28 @@ final class SkillInfo {
   /// What the check of a downloaded skill found, as sentences for the user. Such
   /// a skill is off until the user turns it on.
   final List<String> warnings;
+}
+
+/// What a skill needs and does not find on this phone.
+@immutable
+final class SkillNeed {
+  const SkillNeed(this.kind, {this.names = const []});
+
+  final SkillNeedKind kind;
+
+  /// The systems it is made for, or the tools and toolsets that are missing.
+  final List<String> names;
+}
+
+enum SkillNeedKind {
+  /// Another system than that of this phone, which cannot run it at all.
+  platform,
+
+  /// The Linux environment, which this phone can have.
+  linux,
+
+  /// Tools that are turned off or do not work at the moment.
+  tools,
 }
 
 /// A skill that can be installed.

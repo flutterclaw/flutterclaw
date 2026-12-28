@@ -337,6 +337,13 @@ class _AnswerFieldState extends State<_AnswerField> {
   late final _text = TextEditingController(text: widget.text);
 
   @override
+  void didUpdateWidget(_AnswerField old) {
+    super.didUpdateWidget(old);
+    // Answered elsewhere while the card is open.
+    if (widget.text != _text.text) _text.text = widget.text;
+  }
+
+  @override
   void dispose() {
     _text.dispose();
     super.dispose();

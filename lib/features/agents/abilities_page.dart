@@ -16,6 +16,7 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/changes.dart';
 import 'parts/known_agent.dart';
+import 'parts/skill_needs.dart';
 import 'parts/tool_rules.dart';
 import 'parts/toolsets_of_agent.dart';
 
@@ -192,7 +193,7 @@ class _LackRow extends ConsumerWidget {
     final words = context.words;
     final (text, onTap) = switch (lack) {
       LacksLinux() => (
-        words.agentsLacksLinux,
+        words.linuxLack(ref.watch(linuxProvider).state.watch(context)),
         () => context.open(const LinuxSpot()),
       ),
       LacksMessenger() => (

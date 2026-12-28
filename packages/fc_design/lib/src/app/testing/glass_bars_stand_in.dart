@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import '../../controls/identity/agent_orb.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
@@ -226,9 +227,15 @@ class _Glass extends StatelessWidget {
 }
 
 class _Symbol extends StatelessWidget {
-  const _Symbol(this.name, {required this.size, required this.color});
+  const _Symbol(
+    this.name, {
+    required this.size,
+    required this.color,
+    this.filled = false,
+  });
 
   final String name;
+  final bool filled;
   final double size;
   final Color color;
 
@@ -239,6 +246,7 @@ class _Symbol extends StatelessWidget {
       orElse: () => FcIcon.help,
     ),
     size: size,
+    fill: filled ? 1 : 0,
     color: color,
   );
 }
@@ -355,7 +363,11 @@ class _Tab extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 1,
       children: [
-        _Badge(tab.badge, child: _Symbol(tab.symbol, size: 25, color: color)),
+        // UIKit fills the symbols of a tab bar, also those not selected.
+        _Badge(
+          tab.badge,
+          child: _Symbol(tab.symbol, size: 25, filled: true, color: color),
+        ),
         Text(
           tab.title,
           maxLines: 1,
@@ -443,6 +455,7 @@ class _Sidebar extends StatelessWidget {
     required String title,
     required String? symbol,
     required bool selected,
+    bool action = false,
     int badge = 0,
   }) {
     final colors = context.colors;
@@ -457,12 +470,19 @@ class _Sidebar extends StatelessWidget {
       child: Row(
         spacing: 12,
         children: [
-          if (symbol != null) _Symbol(symbol, size: 21, color: colors.accent),
+          if (symbol != null)
+            _Symbol(
+              symbol,
+              size: 21,
+              color: selected || action ? colors.accent : colors.text,
+            ),
           Expanded(
             child: Text(
               title,
               textScaler: TextScaler.noScaling,
-              style: selected ? context.type.headline : context.type.body,
+              style: context.type.body.copyWith(
+                color: selected ? colors.accent : colors.text,
+              ),
             ),
           ),
           if (badge > 0)
@@ -491,6 +511,7 @@ class _Sidebar extends StatelessWidget {
               title: header.title,
               symbol: header.symbol,
               selected: false,
+              action: true,
             ),
           for (final tab in shell.tabs)
             _row(
@@ -507,6 +528,7 @@ class _Sidebar extends StatelessWidget {
               title: footer.title,
               symbol: footer.symbol,
               selected: false,
+              action: true,
             ),
         ],
       ),
@@ -633,19 +655,7 @@ class _Title extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        if (column.art != null)
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: _orb(context, column.art!),
-              ),
-            ),
-          ),
+        if (column.art case final art?) _orb(art),
         Flexible(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -690,13 +700,21 @@ class _Title extends StatelessWidget {
     );
   }
 
-  /// The real picture went to the platform, so this finds the hue in its name.
-  static List<Color> _orb(BuildContext context, String art) {
+  /// The real picture went to the platform. Its name says what is on it.
+  static Widget _orb(String art) {
     final parts = art.split('-');
-    for (final hue in AgentHue.values) {
-      if (parts.contains(hue.name)) return context.colors.hue(hue).orb;
+    AgentHue? hue;
+    for (final each in AgentHue.values) {
+      if (parts.contains(each.name)) hue = each;
     }
-    return [context.colors.fill, context.colors.outline];
+    return AgentOrb(
+      hue: hue ?? AgentHue.graphite,
+      size: 32,
+      state: parts.contains(OrbState.needsYou.name)
+          ? OrbState.needsYou
+          : OrbState.idle,
+      emoji: parts.length > 3 && parts[3].isNotEmpty ? parts[3] : null,
+    );
   }
 }
 

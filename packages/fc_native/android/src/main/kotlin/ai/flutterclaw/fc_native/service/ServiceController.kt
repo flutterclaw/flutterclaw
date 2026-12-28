@@ -54,9 +54,16 @@ internal class ServiceController(
             return
         }
         val started = requestStart()
-        val failure = withTimeoutOrNull(START_TIMEOUT_MILLIS) { started.await() to true }
-            ?: throw Failures.failed("The service did not start in time")
-        failure.first?.let { throw it }
+        val answer = withTimeoutOrNull(START_TIMEOUT_MILLIS) { started.await() to true }
+        if (answer == null) {
+            // The next request asks Android again, and one that comes too late is not wanted.
+            if (starting === started) {
+                starting = null
+                isStopWanted = true
+            }
+            throw Failures.failed("The service did not start in time")
+        }
+        answer.first?.let { throw it }
     }
 
     /** From a boot, an update or the charger. False when Android does not allow it. */
@@ -66,10 +73,10 @@ internal class ServiceController(
     }
 
     private fun requestStart(): CompletableDeferred<NativeError?> {
+        isStopWanted = false
         starting?.takeIf { it.isActive }?.let { return it }
         val result = CompletableDeferred<NativeError?>()
         starting = result
-        isStopWanted = false
         try {
             ContextCompat.startForegroundService(context, Intent(context, FcService::class.java))
         } catch (error: IllegalStateException) {
@@ -85,7 +92,10 @@ internal class ServiceController(
         if (next.usesMicrophone && !hadMicrophone) checkMicrophone()
         notice.current = next
         val running = service ?: return
-        if (next.usesMicrophone != hadMicrophone) goToForeground(running)?.let { throw it } else notice.refresh()
+        val failure = if (next.usesMicrophone != hadMicrophone) goToForeground(running) else null
+        // Going to the foreground shows the new words, unless it failed.
+        if (failure != null || next.usesMicrophone == hadMicrophone) notice.refresh()
+        failure?.let { throw it }
     }
 
     fun stop() {

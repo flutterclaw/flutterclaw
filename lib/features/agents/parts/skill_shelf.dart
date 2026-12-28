@@ -33,6 +33,7 @@ final class Skill {
     this.source,
     this.files = const [],
     this.missing = const [],
+    this.need,
     this.warnings = const [],
     this.useCount = 0,
     this.lastUsedAt,
@@ -53,6 +54,7 @@ final class Skill {
         source: Uri.tryParse(info.sourceUrl ?? ''),
         files: info.files,
         missing: [?info.unavailableReason],
+        need: info.need,
         warnings: info.warnings,
         useCount: info.useCount,
         lastUsedAt: info.lastUsedAt,
@@ -84,6 +86,9 @@ final class Skill {
 
   /// What it needs and does not find, in the words of its machine.
   final List<String> missing;
+
+  /// The same for the app, which knows where to get it. Null on other machines.
+  final SkillNeed? need;
 
   /// What the check of a download has found, in the words of the runtime.
   final List<String> warnings;

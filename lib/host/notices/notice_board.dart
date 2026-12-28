@@ -13,26 +13,33 @@ final class NoticeBoard {
   NoticeBoard(this._native);
 
   final NativeNotices _native;
-  final Map<String, ({String content, String? thread})> _shown = {};
+  final Map<String, NoticeSpec> _shown = {};
   Future<void> _last = Future.value();
 
   /// Shows [notice], or changes the one with the same id. One that says the same
   /// as before is not shown again, also when the user has swiped it away.
   void show(NoticeSpec notice) {
-    final content = _contentOf(notice);
-    if (_shown[notice.id]?.content == content) return;
-    _shown[notice.id] = (content: content, thread: notice.threadId);
+    if (_shown[notice.id] case final before?
+        when _contentOf(before) == _contentOf(notice)) {
+      return;
+    }
+    _shown[notice.id] = notice;
     _send(() async {
       try {
         await _native.show(notice);
       } on NativeException catch (error) {
         // Shown when there is another chance.
-        if (_shown[notice.id]?.content == content) _shown.remove(notice.id);
+        if (identical(_shown[notice.id], notice)) _shown.remove(notice.id);
         if (error.code != NativeErrorCode.permission) rethrow;
         _log.info('Notifications are off');
       }
     });
   }
+
+  /// Shows those again that [renewed] changes. The phone does not say which ones
+  /// were swiped away, so one of them can come back.
+  void renew(NoticeSpec Function(NoticeSpec notice) renewed) =>
+      _shown.values.map(renewed).toList().forEach(show);
 
   void dismiss(String id) {
     _shown.remove(id);
@@ -41,7 +48,7 @@ final class NoticeBoard {
 
   /// Removes everything about one thread, also what an earlier process has left.
   void dismissThread(String thread) {
-    _shown.removeWhere((_, notice) => notice.thread == thread);
+    _shown.removeWhere((_, notice) => notice.threadId == thread);
     _send(() => _native.dismissThread(thread));
   }
 

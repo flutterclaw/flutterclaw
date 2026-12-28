@@ -157,6 +157,13 @@ class _DestinationView extends ConsumerWidget {
           Destination.agents => FcIcon.agents,
           Destination.search => FcIcon.search,
         },
+        // The same ground as the list next to it.
+        grouped: switch (destination) {
+          Destination.chats || Destination.inbox => false,
+          Destination.routines ||
+          Destination.agents ||
+          Destination.search => true,
+        },
       ),
       onBack: () => navigator.place = navigator.place.closed(
         Standing.inDestination(destination, trail.length),
@@ -186,7 +193,11 @@ class CoverView extends StatelessWidget {
             child: pageOf(spot),
           ),
       ],
-      empty: _NothingOpen(context.words.appSettings, FcIcon.settings),
+      empty: _NothingOpen(
+        context.words.appSettings,
+        FcIcon.settings,
+        grouped: true,
+      ),
       onBack: () => navigator.place = navigator.place.closed(
         Standing.inCover(index, cover.trail.length),
       ),
@@ -195,16 +206,18 @@ class CoverView extends StatelessWidget {
 }
 
 class _NothingOpen extends StatelessWidget {
-  const _NothingOpen(this.text, this.icon);
+  const _NothingOpen(this.text, this.icon, {required this.grouped});
 
   final String text;
   final FcIcon icon;
+  final bool grouped;
 
   @override
   Widget build(BuildContext context) => FcPage(
     title: '',
+    grouped: grouped,
     child: Center(
-      child: FcEmpty(icon: icon, title: text),
+      child: FcEmpty(icon: icon, title: text, isQuiet: true),
     ),
   );
 }

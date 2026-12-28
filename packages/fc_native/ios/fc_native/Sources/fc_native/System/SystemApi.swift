@@ -78,6 +78,8 @@ final class SystemApi: @preconcurrency SystemHostApi {
     }
   }
 
+  func copyText(text: String, isSecret: Bool) { CopiedText.put(text, isSecret: isSecret) }
+
   func setKeepAwake(on: Bool) { UIApplication.shared.isIdleTimerDisabled = on }
 
   func setPrivateScreen(on: Bool) { native.privacyCover.set(on) }

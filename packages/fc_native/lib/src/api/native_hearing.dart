@@ -9,6 +9,10 @@ abstract interface class NativeHearing {
   /// permission to dictate, which this does not ask for.
   Future<String?> transcribe(String path, {String? language});
 
+  /// Nobody waits for the answer about [path] any more: [transcribe] gives null,
+  /// and the next recording has its turn.
+  Future<void> cancel(String path);
+
   /// The languages the phone can recognize, for the user to choose from. Turns
   /// no microphone on and asks for no permission.
   Future<HeardLanguages> languages();
@@ -22,6 +26,9 @@ final class PlatformHearing implements NativeHearing {
   @override
   Future<String?> transcribe(String path, {String? language}) =>
       calling(() => _api.transcribe(path, language), absent: () => null);
+
+  @override
+  Future<void> cancel(String path) => wishing(() => _api.cancel(path));
 
   @override
   Future<HeardLanguages> languages() =>

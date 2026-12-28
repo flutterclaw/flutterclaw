@@ -39,6 +39,11 @@
   },
   "noticeNotDoneText": "Open the app and try again.",
   "noticeNotSentText": "Your message is kept and goes out as soon as possible.",
+  "noticeKept": "Not sent yet",
+  "@noticeKept": {
+    "description": "Title of a notification. The user has typed something in another one, and the app is locked"
+  },
+  "noticeKeptText": "FlutterClaw is locked. Your text is in the chat, and you can send it there.",
   "noticeNotNeeded": "Nothing to do any more",
   "noticeRunDone": "Done",
   "@noticeRunDone": {

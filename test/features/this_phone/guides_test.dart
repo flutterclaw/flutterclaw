@@ -94,7 +94,12 @@ void main() {
       expect(calls().where((call) => call.startsWith('key')), hasLength(1));
       expect(find.textContaining('shown only now'), findsOneWidget);
       await tapOn(tester, find.byTooltip('Copy').last);
-      expect(copied, startsWith("HERMES_TUI_GATEWAY_URL='ws://192.168.1.34"));
+      // The key is in it, so the system does not show it in a preview.
+      expect(copied, isNull);
+      expect(
+        app.outside.copiedSecret,
+        startsWith("HERMES_TUI_GATEWAY_URL='ws://192.168.1.34"),
+      );
       await tapOn(tester, find.text('Windows'));
       expect(find.textContaining(r'$env:HERMES_TUI'), findsOneWidget);
       expect(find.textContaining('PowerShell'), findsOneWidget);
@@ -214,7 +219,8 @@ void main() {
       );
       expect(find.text('Backup needs this.'), findsOneWidget);
       await tapOn(tester, find.byTooltip('Copy: Key'));
-      expect(copied, startsWith('fc_'));
+      expect(copied, isNull);
+      expect(app.outside.copiedSecret, startsWith('fc_'));
     });
   });
 }

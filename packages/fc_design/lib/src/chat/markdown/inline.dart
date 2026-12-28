@@ -38,6 +38,7 @@ final class InlineStyles {
     required this.link,
     required this.code,
     required this.strong,
+    required this.slanted,
   });
 
   factory InlineStyles.of(BuildContext context, TextStyle base) {
@@ -59,6 +60,7 @@ final class InlineStyles {
         letterSpacing: 0,
       ),
       strong: fc.isApple ? FontWeight.w600 : FontWeight.w700,
+      slanted: fc.type.slanted,
     );
   }
 
@@ -66,6 +68,9 @@ final class InlineStyles {
   final TextStyle link;
   final TextStyle code;
   final FontWeight strong;
+
+  /// Makes the italics of a style.
+  final TextStyle Function(TextStyle style) slanted;
 }
 
 /// Turns what the parser found into text.
@@ -219,7 +224,7 @@ final class _InlineBuilder {
 
   TextStyle? _styleOf(String tag, TextStyle style) => switch (tag) {
     'strong' || 'b' => style.copyWith(fontWeight: styles.strong),
-    'em' || 'i' => style.copyWith(fontStyle: FontStyle.italic),
+    'em' || 'i' => styles.slanted(style),
     'del' || 's' => style.copyWith(decoration: TextDecoration.lineThrough),
     'u' || 'ins' => style.copyWith(decoration: TextDecoration.underline),
     'sup' => style.copyWith(fontFeatures: const [FontFeature.superscripts()]),

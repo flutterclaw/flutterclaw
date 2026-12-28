@@ -63,3 +63,10 @@ final class RuntimeRefusal implements Exception {
   String toString() =>
       'RuntimeRefusal(${reason.token}${detail == null ? '' : ': $detail'})';
 }
+
+/// A file was asked for as text and is something else. Nothing is wrong with it,
+/// so an app can say that instead of an error.
+final class NotText extends RuntimeRefusal {
+  const NotText({required String field, required String detail})
+    : super(RefusalReason.invalidParams, field: field, detail: detail);
+}

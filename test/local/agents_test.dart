@@ -258,13 +258,14 @@ void main() {
     expect(written.isEnabled, isTrue);
     expect(await agents.readSkill(id, 'tides'), contains('moon'));
     await agents.setSkillEnabled(id, 'tides', enabled: false);
-    await agents.removeSkill(id, 'tides');
+    final thrown = await agents.removeSkill(id, 'tides');
     SkillInfo? find(List<SkillInfo> all, String name) =>
         all.where((skill) => skill.name == name).firstOrNull;
     expect(find(await agents.skills(id), 'tides'), isNull);
 
     final item = (await storage.trash()).single;
     expect((item.kind, item.name), (TrashKind.skill, 'tides'));
+    expect(item.id, thrown);
     await storage.restore(item.id);
     expect(find(await agents.skills(id), 'tides')!.isEnabled, isFalse);
     expect(await agents.readSkill(id, 'tides'), contains('moon'));
@@ -282,12 +283,89 @@ void main() {
     final bundled = (await agents.skills(id))
         .firstWhere((skill) => skill.name != 'tides');
     await storage.emptyTrash();
-    await agents.removeSkill(id, bundled.name);
+    final thrownBundled = await agents.removeSkill(id, bundled.name);
+    expect((await storage.trash()).single.id, thrownBundled);
     expect(find(await agents.skills(id), bundled.name), isNull);
     await test.reopen();
     await test.now.storage.restore((await test.now.storage.trash()).single.id);
     final back = find(await test.now.agents.skills(id), bundled.name);
     expect(back!.isEnabled, bundled.isEnabled);
+  });
+
+  test('a skill in a folder of another name comes back as it was', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    final id = phone.agent.id;
+    final before = await phone.there(_copyInSkill(id));
+    expect(before.path, endsWith('my-copy'));
+    await phone.agents.setSkillEnabled(id, 'tides', enabled: false);
+    final thrown = await phone.agents.removeSkill(id, 'tides');
+    await phone.storage.restore(thrown!);
+    final back = (await phone.agents.skills(id))
+        .firstWhere((skill) => skill.name == 'tides');
+    expect((back.path, back.isEnabled), (before.path, false));
+  });
+
+  test('undo takes back exactly what was deleted', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final storage = test.now.storage;
+    final id = test.now.agent.id;
+    final ada = await agents.create(const AgentDraft(name: 'Ada'));
+    // The same name three times, within the same second.
+    await agents.writeFile(id, 'a/plan.md', utf8.encode('a'));
+    await agents.writeFile(id, 'b/plan.md', utf8.encode('b'));
+    await agents.writeFile(ada.id, 'plan.md', utf8.encode('ada'));
+    final thrown = [
+      await agents.deleteFile(id, 'a/plan.md'),
+      await agents.deleteFile(id, 'b/plan.md'),
+      await agents.deleteFile(ada.id, 'plan.md'),
+    ];
+    expect(thrown.toSet(), hasLength(3));
+    await storage.restore(thrown[1]!);
+    expect(utf8.decode(await agents.readFile(id, 'b/plan.md')), 'b');
+    expect(await agents.files(id, 'a'), isEmpty);
+    await storage.restore(thrown[2]!);
+    expect(utf8.decode(await agents.readFile(ada.id, 'plan.md')), 'ada');
+
+    final gone = await agents.delete(ada.id);
+    expect((await storage.trash()).first.id, gone);
+  });
+
+  test('a text is written only over what the user has seen', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final id = test.now.agent.id;
+    await agents.writeDocument(id, AgentDocument.soul, 'Theirs');
+    await expectLater(
+      agents.writeDocument(id, AgentDocument.soul, 'Mine', base: 'Old'),
+      throwsTrouble(TroubleKind.changed),
+    );
+    expect(await agents.readDocument(id, AgentDocument.soul), 'Theirs');
+    await agents.setMemories(id, AgentDocument.user, ['Sings', '🦊']);
+    await expectLater(
+      agents.setMemories(id, AgentDocument.user, ['x'], base: const []),
+      throwsTrouble(TroubleKind.changed),
+    );
+    final memories = await agents.memories(id, AgentDocument.user);
+    // One character, and three between two entries, as in the file.
+    expect(memories.size, 'Sings\n§\n'.length + 1);
+  });
+
+  test('a file of a skill that is not text says so', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    final id = phone.agent.id;
+    await phone.agents.writeSkill(id, 'tides', _skill);
+    await phone.there(_addPicture(id));
+    await expectLater(
+      phone.agents.readSkill(id, 'tides', file: 'assets/moon.png'),
+      throwsTrouble(TroubleKind.unsupported),
+    );
+    await expectLater(
+      phone.agents.readSkill(id, 'tides', file: '../../SOUL.md'),
+      throwsTrouble(TroubleKind.refusedByMachine),
+    );
   });
 
   test('files go to the trash and come back', () async {
@@ -367,6 +445,25 @@ void main() {
     );
   });
 }
+
+/// A skill somebody has copied into the folder of the agent.
+SkillInfo Function(LocalNode node) _copyInSkill(String agentId) => (node) {
+  final skills = node.runtime.skills;
+  final home = node.runtime.agents.find(agentId)!.home;
+  File('$home/skills/my-copy/SKILL.md')
+    ..createSync(recursive: true)
+    ..writeAsStringSync(_skill);
+  return skills.installed(agentId).firstWhere((skill) => skill.name == 'tides');
+};
+
+void Function(LocalNode node) _addPicture(String agentId) => (node) {
+  final skill = node.runtime.skills
+      .installed(agentId)
+      .firstWhere((skill) => skill.name == 'tides');
+  File('${skill.path}/assets/moon.png')
+    ..createSync(recursive: true)
+    ..writeAsBytesSync([137, 80, 0, 1]);
+};
 
 /// A routine for every morning.
 Future<String> _addRoutine(LocalNode node) async {

@@ -141,6 +141,15 @@ QuestionAsk question(FakeMachine machine, Question question) => QuestionAsk(
   questions: [question],
 );
 
+const colors = Question(
+  id: 'q',
+  text: 'Which one?',
+  choices: [
+    QuestionChoice(value: 'Red'),
+    QuestionChoice(value: 'Blue'),
+  ],
+);
+
 const prompt = HostNotice(
   kind: NoticeKind.approval,
   id: 'prompt:7',
@@ -422,6 +431,131 @@ void main() {
         expect(allow.opensApp, isLocked);
       }
     });
+
+    test(
+      'a question is answered in the app, and nobody types in vain',
+      () async {
+        office
+          ..attach()
+          ..studio.addAsk(question(office.studio, colors));
+        await pumpEventQueue();
+        final button = office.shown.values.single.buttons.single;
+        expect(button.id, 'reply');
+        expect((button.opensApp, button.replyHint), (true, null));
+      },
+    );
+
+    test('a message is answered in the app', () async {
+      office
+        ..attach()
+        ..center.show(reply);
+      await pumpEventQueue();
+      final button = office.shown.values.single.buttons.single;
+      expect((button.opensApp, button.replyHint), (true, null));
+    });
+
+    test('messages that are there change with the lock', () async {
+      office
+        ..attach()
+        ..preferences.isLocked.value = false
+        ..center.show(reply);
+      await pumpEventQueue();
+      for (final isLocked in [true, false]) {
+        office.isOpen = true;
+        office.preferences.isLocked.value = isLocked;
+        await pumpEventQueue();
+        // Nothing appears above the switch.
+        expect(office.shown.values.single.buttons.single.opensApp, !isLocked);
+        office.isOpen = false;
+        await pumpEventQueue();
+        final notice = office.shown.values.single;
+        expect(notice.isSilent, isTrue);
+        expect(notice.body, 'It is done.');
+        expect(notice.buttons.single.opensApp, isLocked);
+        expect(notice.buttons.single.replyHint == null, isLocked);
+      }
+    });
+
+    test('a choice from before answers nothing', () async {
+      final places = <Place>[];
+      office.center.opened.listen(places.add);
+      office
+        ..attach()
+        ..studio.addAsk(question(office.studio, colors));
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      office.phone.press(notice.id, 'choice:1');
+      await pumpEventQueue();
+      expect(office.studio.calls, isEmpty);
+      expect(places.single.trailOf(Destination.chats), hasLength(1));
+      expect(office.shown.keys, [notice.id]);
+      expect(office.phone.unconfirmed, isEmpty);
+    });
+
+    test('an answer that was typed waits in the chat', () async {
+      office
+        ..attach()
+        ..studio.addAsk(question(office.studio, colors));
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      office.phone.press(notice.id, 'reply', text: ' Green ');
+      await pumpEventQueue();
+      final chat = office.studio.openChat('default', 'c1');
+      expect(chat.draft.value.text, 'Green');
+      expect(chat.sent, isEmpty);
+      expect(office.studio.calls, isEmpty);
+      // The question is still open.
+      expect(office.shown, contains(notice.id));
+      expect(office.phone.unconfirmed, isEmpty);
+    });
+
+    test('a reply that was typed is a draft, and is not sent', () async {
+      final chat = office.here.addChat(chatId: 'c1')
+        ..saveDraft(const ChatMessage(text: 'By the way'));
+      office.center.show(reply);
+      await pumpEventQueue();
+      office.phone.press('reply:c1', 'reply', text: 'Hi');
+      await pumpEventQueue();
+      // The app is not there yet, and may never be.
+      expect(office.phone.unconfirmed, hasLength(1));
+      final places = <Place>[];
+      office.center.opened.listen(places.add);
+      office.attach();
+      await pumpEventQueue();
+      expect(chat.draft.value.text, 'By the way\n\nHi');
+      expect(chat.sent, isEmpty);
+      expect(places.single.trailOf(Destination.chats), [ChatSpot(chat.ref)]);
+      expect(office.phone.unconfirmed, isEmpty);
+      expect(office.system.leases, isEmpty);
+      final news = office.shown.values.single;
+      expect(news.title, 'Not sent yet');
+      expect(news.body, isNot(contains('Hi')));
+    });
+
+    test('stopping works at once', () async {
+      final chat = office.studio.addChat(chatId: 'c1');
+      office.attach();
+      office.phone.shown['run'] = NoticeSpec(
+        id: 'run',
+        topic: NoticeTopic.status,
+        title: '',
+        body: '',
+        hiddenText: '',
+        buttons: const [],
+        payload: NoticeLoad(
+          place: NoticeLoad.placeOfChat(chat.ref),
+          chat: chat.ref,
+        ).encode(),
+        isSilent: true,
+        atMillis: 0,
+      );
+      final places = <Place>[];
+      office.center.opened.listen(places.add);
+      office.phone.press('run', 'stop');
+      await pumpEventQueue();
+      expect(chat.calls, ['stop']);
+      expect(places, isEmpty);
+    });
   });
 
   group('an answer', () {
@@ -526,19 +660,7 @@ void main() {
     test('to a question is a choice or text', () async {
       office
         ..attach()
-        ..studio.addAsk(
-          question(
-            office.studio,
-            const Question(
-              id: 'q',
-              text: 'Which one?',
-              choices: [
-                QuestionChoice(value: 'Red'),
-                QuestionChoice(value: 'Blue'),
-              ],
-            ),
-          ),
-        );
+        ..studio.addAsk(question(office.studio, colors));
       await pumpEventQueue();
       final notice = office.shown.values.single;
       expect(notice.topic, NoticeTopic.questions);

@@ -1,0 +1,17 @@
+{
+"whenNow": "방금",
+"whenYesterday": "어제",
+"whenToday": "오늘",
+"whenTomorrow": "내일",
+"whenYesterdayAt": "어제 {time}",
+"whenTodayAt": "오늘 {time}",
+"whenTomorrowAt": "내일 {time}",
+"whenDayAt": "{day} {time}",
+"whenFromTo": "{from}~{to}",
+"whenSeconds": "{count}초",
+"whenMinutes": "{count}분",
+"whenMinutesSeconds": "{minutes}분 {seconds}초",
+"whenHours": "{count}시간",
+"whenHoursMinutes": "{hours}시간 {minutes}분",
+"whenDays": "{count, plural, other{{count}일}}"
+}

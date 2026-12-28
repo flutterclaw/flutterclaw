@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../controls/action.dart';
+import '../controls/ground.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
@@ -436,7 +437,10 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
           final action? when material => PageFab(action, extended: !_under),
           _ => null,
         },
-        body: ColoredBox(color: color, child: content),
+        body: OnGroups(
+          isOn: widget.grouped,
+          child: ColoredBox(color: color, child: content),
+        ),
       ),
     );
     // A page over the whole app has nothing above it that text fields and ink
@@ -574,8 +578,46 @@ class _Shade extends StatelessWidget {
   final Color color;
   final Widget child;
 
+  /// Nothing shows around and below what is docked: rows that go on there look
+  /// like a mistake next to an opaque surface.
+  Widget _onAndroid(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      child,
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: IgnorePointer(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: FcSpace.x6,
+                width: double.infinity,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [color.withValues(alpha: 0), color],
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: MediaQuery.paddingOf(context).bottom,
+                width: double.infinity,
+                child: ColoredBox(color: color),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (!context.fc.isApple) return _onAndroid(context);
     // Glass needs something to show, an opaque surface does not.
     final clear = context.fc.language == DesignLanguage.glass;
     return Stack(

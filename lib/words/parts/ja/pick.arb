@@ -1,0 +1,21 @@
+{
+  "pickModel": "モデル",
+  "pickModelHint": "モデルを検索",
+  "pickModelNone": "「{query}」に一致するモデルはありません。",
+  "pickModelEmpty": "モデルはまだありません。",
+  "pickModelAccounts": "アカウントを接続",
+  "pickModelDefault": "エージェントのモデル",
+  "pickModelContext": "{size}トークンを記憶",
+  "pickModelNoImages": "画像を認識できません",
+  "pickEffort": "思考",
+  "pickEffortNone": "オフ",
+  "pickEffortMinimal": "最小",
+  "pickEffortLow": "低",
+  "pickEffortMedium": "中",
+  "pickEffortHigh": "高",
+  "pickEffortXhigh": "非常に高い",
+  "pickEffortMax": "最大",
+  "pickAgent": "誰に答えてもらいますか？",
+  "pickAgentNone": "エージェントはまだいません。",
+  "pickAgentUnreachable": "未接続"
+}

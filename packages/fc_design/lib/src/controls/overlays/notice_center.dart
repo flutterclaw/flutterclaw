@@ -53,10 +53,15 @@ class NoticeCenter {
   // Goes away together with the overlay.
   static final _centers = Expando<NoticeCenter>();
 
-  static NoticeCenter of(BuildContext context) {
-    final overlay = Overlay.of(context, rootOverlay: true);
-    return _centers[overlay] ??= NoticeCenter._(overlay);
-  }
+  static NoticeCenter of(BuildContext context) =>
+      on(Overlay.of(context, rootOverlay: true));
+
+  static NoticeCenter on(OverlayState overlay) =>
+      _centers[overlay] ??= NoticeCenter._(overlay);
+
+  /// How many menus are open. A notice lies over everything, and a menu that
+  /// opens at the bottom would be below it: it waits until the menu has closed.
+  final menus = ValueNotifier<int>(0);
 
   /// How a notice looks that the page of [context] shows.
   Surroundings surroundingsOf(BuildContext context) =>
@@ -142,6 +147,7 @@ class _NoticeState extends State<_NoticeView> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    widget.center.menus.addListener(_onMenu);
     _measure();
   }
 
@@ -158,6 +164,7 @@ class _NoticeState extends State<_NoticeView> with TickerProviderStateMixin {
   @override
   void dispose() {
     _timer?.cancel();
+    widget.center.menus.removeListener(_onMenu);
     _shown.dispose();
     _pulled.dispose();
     // The tree is being taken apart, and whoever listens may change it.
@@ -206,9 +213,17 @@ class _NoticeState extends State<_NoticeView> with TickerProviderStateMixin {
     );
   }
 
+  bool get _isBehindMenu => widget.center.menus.value > 0;
+
+  void _onMenu() {
+    if (!mounted) return;
+    setState(() {});
+    _wait();
+  }
+
   void _wait() {
     _timer?.cancel();
-    if (_held || _leaving) return;
+    if (_held || _leaving || _isBehindMenu) return;
     // Who uses a screen reader needs more time to find the button.
     final patient = MediaQuery.accessibleNavigationOf(context);
     if (patient && widget.notice.onAction != null) return;
@@ -286,8 +301,8 @@ class _NoticeState extends State<_NoticeView> with TickerProviderStateMixin {
             ),
           );
         },
-        child: Align(
-          heightFactor: 1,
+        child: _AwayWhile(
+          _isBehindMenu,
           child: Semantics(
             container: true,
             liveRegion: true,
@@ -313,4 +328,25 @@ class _NoticeState extends State<_NoticeView> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Takes [child] out of sight and out of reach, but keeps it.
+class _AwayWhile extends StatelessWidget {
+  const _AwayWhile(this.isAway, {required this.child});
+
+  final bool isAway;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: isAway,
+    child: ExcludeSemantics(
+      excluding: isAway,
+      child: AnimatedOpacity(
+        opacity: isAway ? 0 : 1,
+        duration: context.fc.motion.duration(FcMove.fade),
+        child: Align(heightFactor: 1, child: child),
+      ),
+    ),
+  );
 }

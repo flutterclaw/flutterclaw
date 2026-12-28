@@ -217,9 +217,8 @@ class _Room extends StatelessWidget {
 
   final _All all;
 
-  static double _share(Memories memories) => memories.limit == 0
-      ? 0
-      : MemoryEditor.sizeOf(memories.entries) / memories.limit;
+  static double _share(Memories memories) =>
+      memories.limit == 0 ? 0 : memories.size / memories.limit;
 
   @override
   Widget build(BuildContext context) {

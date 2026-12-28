@@ -1,0 +1,17 @@
+{
+  "whenNow": "agora",
+  "whenYesterday": "ontem",
+  "whenToday": "hoje",
+  "whenTomorrow": "amanhã",
+  "whenYesterdayAt": "ontem, {time}",
+  "whenTodayAt": "hoje, {time}",
+  "whenTomorrowAt": "amanhã, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} s",
+  "whenMinutes": "{count} min",
+  "whenMinutesSeconds": "{minutes} min {seconds} s",
+  "whenHours": "{count} h",
+  "whenHoursMinutes": "{hours} h {minutes} min",
+  "whenDays": "{count, plural, one{{count} dia} many{{count} de dias} other{{count} dias}}"
+}

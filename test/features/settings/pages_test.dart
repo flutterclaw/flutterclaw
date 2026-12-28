@@ -384,7 +384,7 @@ void main() {
       ),
     );
     await _tap(tester, 'Move them now');
-    expect(find.textContaining('Make a backup first'), findsOneWidget);
+    expect(find.textContaining('make a backup first'), findsOneWidget);
     await _tap(tester, 'Replace everything');
     expect(app.thisPhone.calls, ['move in the old version']);
     expect(find.text('Moved'), findsOneWidget);

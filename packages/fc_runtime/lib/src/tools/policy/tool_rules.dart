@@ -9,8 +9,9 @@ enum RuleEffect { allow, ask, deny }
 
 /// The setting `approvals.tools`.
 ///
-/// A key is a tool name, a pattern such as `calendar_*`, or a pattern with a
-/// condition on one argument: `send_message(target=telegram:*)`. When several
+/// A key is the name of a tool or of a toolset, a pattern such as `calendar_*`,
+/// or a pattern with a condition on one argument:
+/// `send_message(target=telegram:*)`. When several
 /// keys match, the strictest counts. A value that is not understood counts as
 /// `deny`, and a setting that is not an object denies everything: a mistake in
 /// a safety rule must not open anything.
@@ -135,10 +136,10 @@ final class _Rule {
   final ({String argument, Glob pattern})? condition;
   final RuleEffect effect;
 
-  /// The tools of an MCP server can also be named by their toolset, such as
-  /// `mcp-github` or `mcp-*`.
+  /// A toolset is named in full, such as `files`. Only those of MCP servers can be
+  /// meant by a pattern, such as `mcp-*`: `m*` is not about all that is in `media`.
   bool covers(ToolDescriptor descriptor) =>
       tool.matches(descriptor.name) ||
-      (descriptor.toolset.startsWith('mcp-') &&
-          tool.matches(descriptor.toolset));
+      (tool.isLiteral || descriptor.toolset.startsWith('mcp-')) &&
+          tool.matches(descriptor.toolset);
 }

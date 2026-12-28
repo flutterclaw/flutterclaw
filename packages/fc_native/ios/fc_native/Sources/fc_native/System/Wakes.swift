@@ -23,6 +23,10 @@ final class Wakes {
 
   private static var chargingKey: String { "fc_native.wakesWhileCharging" }
 
+  /// The scheduler asks another process, which takes too long for the main thread. One after the
+  /// other, so that the latest request is the one that counts.
+  private static let scheduler = DispatchQueue(label: "ai.flutterclaw.wakes", qos: .utility)
+
   var onWoken: ((NativeWakeReason) -> Void)?
 
   private let leases: Leases
@@ -55,7 +59,7 @@ final class Wakes {
   /// Asks to be woken at `date` or later. Nil takes the request back.
   func schedule(at date: Date?) {
     guard let date else {
-      BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Kind.refresh.identifier)
+      cancel(.refresh)
       return
     }
     submit(.refresh, notBefore: date)
@@ -64,20 +68,46 @@ final class Wakes {
   var wakesWhileCharging: Bool {
     get { defaults.bool(forKey: Self.chargingKey) }
     set {
-      guard newValue != wakesWhileCharging else { return }
+      let isNew = newValue != wakesWhileCharging
       defaults.set(newValue, forKey: Self.chargingKey)
-      if newValue {
+      if !newValue {
+        if isNew { cancel(.processing) }
+      } else if isNew {
         submit(.processing, notBefore: nil)
       } else {
-        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Kind.processing.identifier)
+        renew()
       }
+    }
+  }
+
+  /// The system forgets a request, such as after a refusal or on a new phone that got the settings
+  /// from a backup.
+  private func renew() {
+    let submit: @MainActor @Sendable () -> Void = { [weak self] in
+      guard let self, self.wakesWhileCharging, self.open[.processing] == nil else { return }
+      self.submit(.processing, notBefore: nil)
+    }
+    // Behind a request that is on its way.
+    Self.scheduler.async {
+      BGTaskScheduler.shared.getPendingTaskRequests { requests in
+        guard !requests.contains(where: { $0.identifier == Kind.processing.identifier }) else {
+          return
+        }
+        DispatchQueue.main.async(execute: submit)
+      }
+    }
+  }
+
+  private func cancel(_ kind: Kind) {
+    let identifier = kind.identifier
+    Self.scheduler.async {
+      BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)
     }
   }
 
   private func submit(_ kind: Kind, notBefore date: Date?) {
     let identifier = kind.identifier
-    // The scheduler asks another process, which takes too long for the main thread.
-    Task.detached(priority: .utility) {
+    Self.scheduler.async {
       let request: BGTaskRequest
       switch kind {
       case .refresh:
@@ -134,7 +164,13 @@ final class Wakes {
   }
 
   private func ranOut(_ kind: Kind) {
-    guard open[kind] != nil else { return }
+    guard let task = open[kind] else { return }
+    guard open.count == 1 else {
+      // The other one goes on, and with it everything that holds a lease.
+      open[kind] = nil
+      task.setTaskCompleted(success: false)
+      return
+    }
     leases.lose(.wake)
     // Dart gets a moment to write down where it was.
     closing?.cancel()

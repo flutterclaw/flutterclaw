@@ -16,7 +16,8 @@ protocol WorkExtender: AnyObject {
 ///
 /// Leases cost nothing while the app is on the screen. In the background they all share the time
 /// that iOS gives, or that of a background task that is running, and end together with it. Work the
-/// user started can have time of its own.
+/// user started can have time of its own. As long as it goes on the process is awake, so the others
+/// go on as well: an agent that handed out a part of its work waits for those who do it.
 @MainActor
 final class Leases {
   /// What keeps the process awake for all leases together.
@@ -40,6 +41,7 @@ final class Leases {
   private var limits: [String: Task<Void, Never>] = [:]
   private var cover: Cover = []
   private var isInBackground: Bool
+  private var isEndingAll = false
 
   var isEmpty: Bool { limits.isEmpty }
 
@@ -77,7 +79,12 @@ final class Leases {
     guard let limit = limits.removeValue(forKey: id) else { return }
     limit.cancel()
     extender?.finish(id)
-    if isEmpty { becameEmpty() }
+    if isEmpty {
+      becameEmpty()
+    } else if cover.isEmpty, !isEndingAll, !isExtended {
+      // The work that kept the process awake is over. For the others there is what is left.
+      holdTimeIfNeeded()
+    }
   }
 
   // MARK: What the system does
@@ -99,11 +106,18 @@ final class Leases {
 
   func lose(_ lost: Cover) {
     cover.remove(lost)
-    guard isInBackground, cover.isEmpty else { return }
-    for id in limits.keys.sorted() where extender?.covers(id) != true { expire(id) }
+    guard isInBackground, cover.isEmpty, !isExtended else { return }
+    isEndingAll = true
+    defer { isEndingAll = false }
+    for id in limits.keys.sorted() { expire(id) }
   }
 
   // MARK: -
+
+  private var isExtended: Bool {
+    guard let extender else { return false }
+    return limits.keys.contains(where: extender.covers)
+  }
 
   private func hold(_ id: String, seconds: Int64) {
     let wasEmpty = isEmpty

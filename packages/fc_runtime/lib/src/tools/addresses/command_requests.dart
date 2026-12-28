@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
 import '../policy/command_patterns.dart' show scriptRunners;
+import '../policy/program_arguments.dart';
 import '../policy/shell_command.dart';
 import '../policy/shell_parser.dart';
 import '../tool_traits.dart';
@@ -125,7 +126,7 @@ final RegExp _talks = RegExp(
 Iterable<WebRequest> _namesIn(ShellProgram program) sync* {
   final ShellProgram(:name, :arguments, :operands) = program;
   switch (name) {
-    case 'curl' || 'wget' || 'http' || 'https' || 'xh' || 'aria2c':
+    case _ when downloaders.contains(name):
       yield* _ofDownloader(program);
     case 'ping' || 'ping6' || 'traceroute' || 'tracepath' || 'mtr':
     case 'dig' || 'host' || 'nslookup' || 'drill' || 'whois' || 'getent':
@@ -156,45 +157,22 @@ Iterable<WebRequest> _named(String word) sync* {
 }
 
 Iterable<WebRequest> _ofDownloader(ShellProgram program) sync* {
-  final ShellProgram(:name, :arguments) = program;
   if (program.isFedByXargs) {
     yield const WebRequest(null, additions: [_unknown]);
   }
-  final isCurl = name == 'curl';
-  final short = switch (name) {
-    'curl' => _curlValues,
-    'wget' => _wgetValues,
-    _ => '',
-  };
-  for (var i = 0; i < arguments.length; i++) {
-    final word = arguments[i];
-    if (word.startsWith('-') && word.length > 1) {
-      final equals = word.indexOf('=');
-      final isLong = word.startsWith('--');
-      final flag = isLong && equals > 0 ? word.substring(0, equals) : word;
-      final at = isLong ? -1 : word.indexOf(RegExp('[$short]'), 1);
-      final hasNext = isLong
-          ? equals < 0 && _longValues.contains(flag)
-          : short.isNotEmpty && at == word.length - 1;
-      final value = isLong && equals > 0
-          ? word.substring(equals + 1)
-          : hasNext && i + 1 < arguments.length
-          ? arguments[++i]
-          : at > 0
-          ? word.substring(at + 1)
-          : null;
-      if (value == null) continue;
-      final letter = at > 0 ? word[at] : '';
-      final carries = isLong
-          ? _carriers.contains(flag)
-          : (isCurl ? 'AHKbeux' : 'Uei').contains(letter) && letter.isNotEmpty;
-      if (carries && !_isUsual(value)) {
-        yield WebRequest(null, additions: [value]);
-      } else if (flag == '--url') {
-        yield* _operand(value);
-      }
-      continue;
+  final letters = program.name == 'curl' ? 'AHKbeux' : 'Uei';
+  final (:operands, :values) = argumentsOfDownloader(program);
+  for (final (:flag, :value) in values) {
+    final carries = flag.startsWith('--')
+        ? sentValues.contains(flag)
+        : letters.contains(flag[1]);
+    if (carries && !_isUsual(value)) {
+      yield WebRequest(null, additions: [value]);
+    } else if (flag == '--url') {
+      yield* _operand(value);
     }
+  }
+  for (final word in operands) {
     yield* _operand(word);
   }
 }
@@ -240,28 +218,3 @@ bool _isThisMachine(String host) =>
 final RegExp _remoteOfGit = RegExp(
   r'^(?:[\w.-]+@)?([\w-]+(?:\.[\w-]+)+):(?!/)(.+)$',
 );
-
-/// Short flags whose value is the next word or the rest of the word.
-const String _curlValues = 'ACDEFHKPQTUXYbcdehmortuwxyz';
-const String _wgetValues = 'ABDIOPQRTUXaeiloptw';
-
-/// Long flags whose value is the next word.
-const Set<String> _longValues = {
-  '--cacert', '--cert', '--config', '--connect-timeout', '--cookie', //
-  '--cookie-jar', '--data', '--data-ascii', '--data-binary', '--data-raw',
-  '--data-urlencode', '--directory-prefix', '--dns-servers', '--doh-url',
-  '--dump-header', '--form', '--form-string', '--header', '--input-file',
-  '--interface', '--json', '--key', '--limit-rate', '--max-filesize',
-  '--max-redirs', '--max-time', '--output', '--output-dir',
-  '--output-document', '--proxy', '--proxy-header', '--proxy-user', '--range',
-  '--referer', '--request', '--resolve', '--retry', '--retry-delay',
-  '--retry-max-time', '--timeout', '--tries', '--upload-file', '--url',
-  '--user', '--user-agent', '--wait', '--write-out',
-};
-
-/// Those whose value goes to the server, or names the addresses.
-const Set<String> _carriers = {
-  '--config', '--cookie', '--doh-url', '--header', '--input-file', //
-  '--proxy', '--proxy-header', '--proxy-user', '--referer', '--user',
-  '--user-agent',
-};

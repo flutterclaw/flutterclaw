@@ -10,6 +10,7 @@ import 'parts/approval_words.dart';
 import 'parts/changes.dart';
 import 'parts/known_agent.dart';
 import 'parts/rule_row.dart';
+import 'parts/rules_for_all.dart';
 import 'parts/tool_rules.dart';
 
 /// When an agent asks first, and what it may always do.
@@ -135,7 +136,7 @@ class _AskingViewState extends State<_AskingView> with Acting {
               ],
             ),
           ),
-        const RulesForAll(),
+        SliverToBoxAdapter(child: RulesForAll(agentId: profile.id)),
       ],
     );
   }

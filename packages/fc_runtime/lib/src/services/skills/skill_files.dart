@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../api/refusal.dart';
 import '../../kernel/refuse.dart';
 import '../shared/atomic_file.dart';
 import '../shared/threat_scan.dart';
@@ -30,7 +31,7 @@ String readSkillText(StoredSkill skill, String? file) {
     throw notFound('file', 'The skill "${skill.name}" has no file "$file".');
   }
   if (bytes.length > SkillPackage.maxFileBytes || bytes.contains(0)) {
-    throw invalid('file', '"$file" is not a text file.');
+    throw NotText(field: 'file', detail: '"$file" is not a text file.');
   }
   return utf8.decode(bytes, allowMalformed: true);
 }
@@ -39,10 +40,11 @@ String readSkillText(StoredSkill skill, String? file) {
 /// links are followed.
 ///
 /// [file] names each directory once: `references/../SKILL.md` would pass for a
-/// supporting file and be the skill itself.
+/// supporting file and be the skill itself. A name that begins with a dot is
+/// refused, because the user would not see that file in the list.
 String skillFilePath(String directory, String file) {
   if (p.isAbsolute(file) ||
-      file.split('/').any((part) => const {'', '.', '..'}.contains(part))) {
+      file.split('/').any((part) => part.isEmpty || part.startsWith('.'))) {
     throw invalid('file', '"$file" is not the name of a file of a skill.');
   }
   final path = p.join(directory, file);

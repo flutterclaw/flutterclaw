@@ -89,8 +89,12 @@ final class Speaker: NSObject {
 
   // MARK: What the system tells
 
-  /// Nothing for what was stopped before.
-  private func tell(_ key: ObjectIdentifier, isLast: Bool, _ event: (String) -> any VoiceEvent) {
+  /// Nothing for what was stopped before. Takes the sentence itself: the identity of one that is gone
+  /// can be given to the next.
+  private func tell(
+    _ utterance: AVSpeechUtterance, isLast: Bool, _ event: (String) -> any VoiceEvent
+  ) {
+    let key = ObjectIdentifier(utterance)
     guard let id = given[key]?.id else { return }
     if isLast { given[key] = nil }
     if events.isListening { events.send(event(id)) }
@@ -103,33 +107,33 @@ extension Speaker: AVSpeechSynthesizerDelegate {
   nonisolated func speechSynthesizer(
     _ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance
   ) {
-    let key = ObjectIdentifier(utterance)
-    onMain { self.tell(key, isLast: false) { VoiceStarted(id: $0) } }
+    nonisolated(unsafe) let utterance = utterance
+    onMain { self.tell(utterance, isLast: false) { VoiceStarted(id: $0) } }
   }
 
   nonisolated func speechSynthesizer(
     _ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString range: NSRange,
     utterance: AVSpeechUtterance
   ) {
-    let key = ObjectIdentifier(utterance)
+    nonisolated(unsafe) let utterance = utterance
     // Dart counts letters the way NSString does, in units of UTF-16.
     let (from, to) = (Int64(range.location), Int64(range.location + range.length))
-    onMain { self.tell(key, isLast: false) { VoiceReached(id: $0, from: from, to: to) } }
+    onMain { self.tell(utterance, isLast: false) { VoiceReached(id: $0, from: from, to: to) } }
   }
 
   nonisolated func speechSynthesizer(
     _ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance
   ) {
-    let key = ObjectIdentifier(utterance)
-    onMain { self.tell(key, isLast: true) { VoiceEnded(id: $0) } }
+    nonisolated(unsafe) let utterance = utterance
+    onMain { self.tell(utterance, isLast: true) { VoiceEnded(id: $0) } }
   }
 
   /// After our own stop nobody waits for it. This is the system.
   nonisolated func speechSynthesizer(
     _ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance
   ) {
-    let key = ObjectIdentifier(utterance)
-    onMain { self.tell(key, isLast: true) { VoiceFailed(id: $0, fault: .failed) } }
+    nonisolated(unsafe) let utterance = utterance
+    onMain { self.tell(utterance, isLast: true) { VoiceFailed(id: $0, fault: .failed) } }
   }
 }
 

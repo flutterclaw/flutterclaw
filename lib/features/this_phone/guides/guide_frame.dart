@@ -121,7 +121,7 @@ class FreshKey extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CopyLine(value, label: label),
+      CopyLine(value, label: label, isSecret: true),
       const SizedBox(height: FcSpace.x3),
       const OnlyOnce(),
     ],

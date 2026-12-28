@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} B",
+  "measureKilobytes": "{count} KB",
+  "measureMegabytes": "{count} MB",
+  "measureGigabytes": "{count} GB",
+  "measureTokens": "{count, plural, other{{formatted} token}}",
+  "measureLessThan": "不到 {amount}",
+  "measureEmptyLines": "{count} 个空行",
+  "measureSpaces": "{count} 个空格"
+}

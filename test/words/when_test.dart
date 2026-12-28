@@ -47,8 +47,8 @@ void main() {
   test('a day that stands alone begins with a capital letter', () {
     final spanish = When(lookupWords(const Locale('es')), now, is24Hours: true);
     final monday = DateTime(2026, 3, 23, 9);
-    expect(spanish.full(monday), 'Lunes, 09:00');
-    expect(spanish.within.full(monday), 'lunes, 09:00');
+    expect(spanish.full(monday), 'Lunes, 9:00');
+    expect(spanish.within.full(monday), 'lunes, 9:00');
   });
 
   test('periods', () {

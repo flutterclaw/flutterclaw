@@ -36,9 +36,10 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
   /// What the results are for. Empty for what others like at the moment.
   String _query = '';
 
-  /// What was installed since the list was read, which still offers it for a
-  /// moment.
-  final _got = <SkillListing>{};
+  /// What was installed here, by its reference. The skills of the agent are read
+  /// again only a moment later, and a skill may call itself otherwise than the
+  /// list does.
+  final _got = <String, SkillInfo>{};
 
   PhoneAgents get _home => ref.read(thisPhoneProvider).agents;
 
@@ -61,7 +62,6 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
   }
 
   Future<void> _install(SkillListing listing) async {
-    if (_got.contains(listing)) return;
     final words = context.words;
     final revisions = ref.read(agentRevisions);
     SkillInfo? installed;
@@ -70,8 +70,8 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
       key: listing.reference,
     );
     revisions.touch(widget.agentId);
-    if (installed != null) _got.add(listing);
     if (installed case final skill? when mounted) {
+      setState(() => _got[listing.reference] = skill);
       final title = readableName(skill.name);
       if (Skill.here(skill).needsLook) {
         showFcNotice(
@@ -86,6 +86,10 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
       }
     }
   }
+
+  SkillInfo? _installed(List<SkillInfo> own, SkillListing listing) =>
+      _got[listing.reference] ??
+      own.where((skill) => skill.name == listing.name).firstOrNull;
 
   void _open(String skillId) {
     if (!mounted) return;
@@ -153,12 +157,10 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
                       itemBuilder: (context, index) => _Found(
                         key: ValueKey(found[index].reference),
                         listing: found[index],
-                        installed: own
-                            .where((skill) => skill.name == found[index].name)
-                            .firstOrNull,
+                        installed: _installed(own, found[index]),
                         isBusy: isBusy(found[index].reference),
                         onInstall: () => _install(found[index]),
-                        onOpen: () => _open(found[index].name),
+                        onOpen: _open,
                       ),
                     ),
             ),
@@ -186,7 +188,7 @@ class _Found extends StatelessWidget {
   final SkillInfo? installed;
   final bool isBusy;
   final VoidCallback onInstall;
-  final VoidCallback onOpen;
+  final ValueChanged<String> onOpen;
 
   bool get _isNewer =>
       installed?.origin == 'hub' &&
@@ -207,7 +209,7 @@ class _Found extends StatelessWidget {
     final (label, action) = switch (installed) {
       null => (words.agentsSkillGet, onInstall),
       _ when _isNewer => (words.agentsSkillUpdate, onInstall),
-      _ => (words.agentsSkillOpen, onOpen),
+      final skill => (words.agentsSkillOpen, () => onOpen(skill.name)),
     };
     final about = MergeSemantics(
       child: Column(

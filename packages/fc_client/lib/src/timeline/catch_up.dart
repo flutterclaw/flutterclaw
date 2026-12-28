@@ -6,7 +6,7 @@ import 'timeline_book.dart';
 import 'tool_facts.dart';
 
 /// The turn that ran when the machine was asked for the state of the chat.
-typedef RunningTurn = ({int? generation, DateTime? startedAt});
+typedef RunningTurn = ({int? generation, String? turnId, DateTime? startedAt});
 
 /// Brings a book up to date with rows and events that were asked for one after
 /// the other: first the rows, then the events.
@@ -70,6 +70,7 @@ final class CatchUp {
       if (start == null || _isOld(start) && !(isWhole && _isNamed(start))) {
         book.joinRunning(
           generation: running.generation,
+          turnId: running.turnId,
           startedAt: running.startedAt,
         );
         restarted = start;

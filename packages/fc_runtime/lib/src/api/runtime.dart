@@ -142,7 +142,14 @@ abstract interface class AgentService {
   /// Empty when the file does not exist.
   Future<String> readDocument(String id, AgentDocument document);
 
-  Future<void> writeDocument(String id, AgentDocument document, String text);
+  /// Refused with `revision_conflict` when there is a [base] and the document says
+  /// something else by now. Then nothing is written.
+  Future<void> writeDocument(
+    String id,
+    AgentDocument document,
+    String text, {
+    String? base,
+  });
 }
 
 abstract interface class SessionService {

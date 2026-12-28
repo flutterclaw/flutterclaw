@@ -16,6 +16,12 @@ RuntimeRefusal invalid(String field, String detail) => RuntimeRefusal(
 RuntimeRefusal notFound(String field, String detail) =>
     RuntimeRefusal(RefusalReason.notFound, field: field, detail: detail);
 
+/// A refusal to write over something the caller has not seen.
+RuntimeRefusal changedMeanwhile(String what) => RuntimeRefusal(
+  RefusalReason.revisionConflict,
+  detail: '$what has changed in the meantime.',
+);
+
 const String noSpaceLeft = 'The phone has no space left.';
 
 /// A refusal because a file could not be written. [detail] is for other reasons

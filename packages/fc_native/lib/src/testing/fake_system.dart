@@ -168,6 +168,13 @@ final class FakeSystem implements NativeSystem {
   @override
   Future<List<NativeFile>> clipboardFiles(String directory) async => clipboard;
 
+  /// What was copied last.
+  ({String text, bool isSecret})? copied;
+
+  @override
+  Future<void> copyText(String text, {bool isSecret = false}) async =>
+      copied = (text: text, isSecret: isSecret);
+
   @override
   Future<void> setKeepAwake(bool on) async => isKeptAwake = on;
 

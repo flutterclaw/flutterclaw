@@ -31,11 +31,13 @@ abstract interface class HostServices {
 
   /// Writes down what is said in the sound file at [path] with the recognition
   /// of the phone, which must not send it anywhere the user did not agree to.
-  /// Null when the phone cannot do that, or not for this file.
+  /// Null when the phone cannot do that, or not for this file, and when [cancel]
+  /// fires.
   Future<String?> transcribe(
     String path, {
     required String mimeType,
     String? language,
+    CancelToken? cancel,
   });
 
   /// Emits when [status] or [phrases] change. Broadcast, like every stream here: several

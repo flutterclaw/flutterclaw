@@ -189,8 +189,10 @@ decides.
 
 **This phone.** An address of this very phone is refused when a machine is added: its
 agents are in the app already, and lending the phone to itself would go around the rights
-of its own agents. The app recognizes itself by the name of its sign-in in `/api/status`
-together with an address of one of its network interfaces.
+of its own agents. The app recognizes itself by an address of one of its network
+interfaces together with a port where its own gateway listens at that moment. The app on
+another phone, or its program on a computer, is a machine like any other, also behind a
+port that is passed on to a loopback address.
 
 **In the network.** While the page for adding a machine is on the screen, the app lists
 what announces itself there. Names and addresses in that list are claims of strangers:
@@ -407,10 +409,16 @@ that show something, such as the camera.
 **What goes on without it.**
 
 - Notices and widgets show what the settings for them allow. *Don't allow* in a notice
-  works at once. *Allow* decides nothing while the lock is on: the button opens the app,
-  which asks for the owner and then shows the request. Questions of agents and messages
-  can be answered in a notice once the phone is unlocked. A sign-in to the gateway can be
-  refused in a notice but only accepted in the app.
+  works at once, and so does *Stop*. Everything that says something to an agent happens
+  behind the door: *Allow* and *Reply* open the app, which asks for the owner and then
+  shows the request, the question or the chat. While the lock is on, a question has one
+  button instead of its choices, and no button has a field for text. What is not known to
+  be harmless counts as saying something (`NoticeButtons.isHarmless`).
+- A notice that an earlier process has left can still have its old buttons. They decide
+  and send nothing. What was typed there goes into the composer of the chat as a draft, is
+  on the disk before the press counts as dealt with, and a notice says so without
+  repeating it. Only the owner can send it.
+- A sign-in to the gateway can be refused in a notice but only accepted in the app.
 - Siri and shortcuts start routines. Questions to an agent are refused while the app is
   locked, because the answer would be read aloud.
 - Clients that have signed in to the gateway, and messengers.
@@ -427,8 +435,8 @@ the data of the owner. Opening like this gives nothing away: the system lets onl
 who knows the code remove it, and the code would have opened the app as well. It never
 happens silently, so the owner learns of it.
 
-**What it does not stop.** Whoever holds the phone while it is unlocked can answer a
-question of an agent in its notice, if notices show what is in them. For five minutes
+**What it does not stop.** Whoever holds the phone while it is unlocked can read notices,
+if they show what is in them, refuse a request and stop a run. For five minutes
 after the owner opened a picker from the app, or on Android a link, coming back needs no
 proof. A conversation by voice stops in front of the door and goes on behind it.
 

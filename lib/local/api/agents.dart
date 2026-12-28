@@ -9,7 +9,8 @@ import 'package:fc_runtime/fc_runtime.dart'
         SkillInfo,
         SkillListing,
         ToolView,
-        Toolset;
+        Toolset,
+        memorySize;
 
 export 'package:fc_llm/fc_llm.dart' show ModelRef;
 export 'package:fc_runtime/fc_runtime.dart'
@@ -22,10 +23,13 @@ export 'package:fc_runtime/fc_runtime.dart'
         FileEntry,
         SkillInfo,
         SkillListing,
+        SkillNeed,
+        SkillNeedKind,
         ToolDescriptor,
         ToolRisk,
         ToolView,
-        Toolset;
+        Toolset,
+        memorySize;
 
 /// The agents of this phone, with everything that belongs to them.
 abstract interface class PhoneAgents {
@@ -40,22 +44,33 @@ abstract interface class PhoneAgents {
 
   /// With its chats, memory and files. They can be taken back for 30 days, see
   /// `Storage.trash`. The last agent cannot be deleted.
-  Future<void> delete(String agentId);
+  ///
+  /// This, [removeSkill] and [deleteFile] return what `Storage.restore` takes to
+  /// undo exactly this, or null when it cannot be undone.
+  Future<String?> delete(String agentId);
 
   Future<String> readDocument(String agentId, AgentDocument document);
+
+  /// Throws `TroubleKind.changed`, and writes nothing, when the document does not
+  /// say [base] any more: the agent may write in it at the same time.
   Future<void> writeDocument(
     String agentId,
     AgentDocument document,
-    String text,
-  );
+    String text, {
+    String? base,
+  });
 
   /// What the agent remembers, one entry each.
   Future<Memories> memories(String agentId, AgentDocument document);
+
+  /// Throws `TroubleKind.changed`, and writes nothing, when the entries are not
+  /// those of [base] any more.
   Future<void> setMemories(
     String agentId,
     AgentDocument document,
-    List<String> entries,
-  );
+    List<String> entries, {
+    List<String>? base,
+  });
 
   /// Emits when an agent has changed its own documents or skills.
   Stream<String> get changed;
@@ -63,6 +78,9 @@ abstract interface class PhoneAgents {
   // Skills.
 
   Future<List<SkillInfo>> skills(String agentId);
+
+  /// Its instructions, or one of its files. Throws `TroubleKind.unsupported` for
+  /// a file that is not text.
   Future<String> readSkill(String agentId, String name, {String? file});
 
   /// Creates a skill or replaces its instructions.
@@ -72,7 +90,7 @@ abstract interface class PhoneAgents {
     String name, {
     required bool enabled,
   });
-  Future<void> removeSkill(String agentId, String name);
+  Future<String?> removeSkill(String agentId, String name);
 
   /// Looks for skills on the internet.
   Future<List<SkillListing>> findSkills(String words);
@@ -85,7 +103,7 @@ abstract interface class PhoneAgents {
   Future<void> writeFile(String agentId, String path, List<int> bytes);
   Future<void> createFolder(String agentId, String path);
   Future<void> moveFile(String agentId, String from, String to);
-  Future<void> deleteFile(String agentId, String path);
+  Future<String?> deleteFile(String agentId, String path);
 
   // Tools.
 
@@ -113,9 +131,7 @@ final class Memories {
   /// In characters. What is beyond it, the agent does not see.
   final int limit;
 
-  int get size =>
-      entries.fold(0, (sum, entry) => sum + entry.length) +
-      (entries.isEmpty ? 0 : entries.length - 1);
+  int get size => memorySize(entries);
 }
 
 final class AgentTools {

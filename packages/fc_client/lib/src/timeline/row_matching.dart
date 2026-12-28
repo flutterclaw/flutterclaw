@@ -79,9 +79,19 @@ final class RowMatching {
   /// Nobody typed what [running] does, and nothing names it. As the machine is
   /// still at it, it is what the rows end with.
   void linkLast(Stretch? running, List<HermesMessage> rows) {
-    if (running == null || running.head != null || running.rows.isNotEmpty) {
+    if (running == null || running.rows.isNotEmpty) return;
+    if (running.turnId case final turn?) {
+      final own = rows.reversed
+          .takeWhile((row) => row.turnId == turn)
+          .where((row) => row.part != RowRole.steering)
+          .lastOrNull;
+      if (own == null || _keyOf(own) == running.key) return;
+      if (_keys.stretchOf(own.rowId) == null) {
+        _keys.setStretch(own.rowId!, running.key);
+      }
       return;
     }
+    if (running.head != null) return;
     if (finds(running, rows)) return;
     final start = rows.lastWhereOrNull(
       (row) => row.part != RowRole.steering && _keyOf(row) != null,

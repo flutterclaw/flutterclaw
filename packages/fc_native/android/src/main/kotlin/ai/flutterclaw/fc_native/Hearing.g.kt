@@ -269,6 +269,12 @@ interface HearingHostApi {
    * not know. It never asks for a permission.
    */
   suspend fun transcribe(path: String, language: String?): String?
+  /**
+   * Nobody waits for the answer about [path] any more. `transcribe` answers null
+   * for it at once, and the next recording has its turn. Does nothing when there
+   * is none.
+   */
+  fun cancel(path: String)
   /** Turns no microphone on and asks for no permission. */
   suspend fun languages(): HeardLanguages
 
@@ -296,6 +302,24 @@ interface HearingHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.HearingHostApi.cancel$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.cancel(pathArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              HearingPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

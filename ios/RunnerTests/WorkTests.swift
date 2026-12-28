@@ -61,8 +61,9 @@ final class WorkTests: XCTestCase {
     XCTAssertTrue(leases.isEmpty)
   }
 
+  /// An agent that handed out a part of its work waits for those who do it.
   @MainActor
-  func testWorkOfTheUserOutlivesTheCommonTime() async {
+  func testWorkOfTheUserKeepsTheOthersGoing() async {
     let time = Time()
     let extender = Extender()
     let leases = Leases(time: time, extender: extender, isInBackground: false)
@@ -72,11 +73,50 @@ final class WorkTests: XCTestCase {
     await leases.acquire(lease("other"))
     leases.didEnterBackground()
     time.onRunningOut?()
-    XCTAssertEqual(expired, ["other"])
-    XCTAssertFalse(leases.isEmpty)
+    XCTAssertEqual(expired, [])
+    XCTAssertEqual(time.begun, 1)
     extender.onEnded?("user")
-    XCTAssertEqual(expired, ["other", "user"])
+    XCTAssertEqual(expired, ["user"])
     XCTAssertEqual(extender.covered, [])
+    XCTAssertEqual(time.begun, 2, "The others get what is left")
+    time.onRunningOut?()
+    XCTAssertEqual(expired, ["user", "other"])
+    XCTAssertTrue(leases.isEmpty)
+  }
+
+  @MainActor
+  func testDartIsStartedAlsoWhenItWasNeededTooEarly() {
+    let starter = DartStarter()
+    var starts = 0
+    starter.ensure()
+    starter.start = { starts += 1 }
+    XCTAssertEqual(starts, 1)
+    let plugin = NSObject()
+    starter.didStart(plugin)
+    starter.ensure()
+    XCTAssertEqual(starts, 1)
+  }
+
+  func testTheFirstAlarmNeedsNoFolder() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let book = AlarmBook(folder: folder)
+    try book.add("a", label: "Tea", keeping: [])
+    try book.add("b", label: "Eggs", keeping: ["a"])
+    XCTAssertEqual(book.label(of: "a"), "Tea")
+    try book.add("c", label: "Rice", keeping: ["b"])
+    XCTAssertEqual(book.label(of: "a"), "")
+  }
+
+  /// The system ends the app for a date of another calendar.
+  func testRemindersAreDueInTheGregorianCalendar() throws {
+    let day = Reminder(
+      id: "", listId: nil, title: "Tea", notes: nil, dueMillis: 1_785_000_000_000, isAllDay: false,
+      isCompleted: false, completedMillis: nil, priority: 0, url: nil)
+    let due = try XCTUnwrap(day.dueComponents())
+    XCTAssertEqual(due.calendar?.identifier, .gregorian)
+    XCTAssertEqual(due.year, 2026)
+    XCTAssertEqual(due.calendar?.date(from: due), Date(timeIntervalSince1970: 1_785_000_000))
   }
 
   @MainActor

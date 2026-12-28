@@ -27,7 +27,8 @@ class FcIconView extends StatelessWidget {
   /// Defaults to the color of the surrounding icon theme.
   final Color? color;
 
-  /// From 0, outlined, to 1, filled. Only on Android; marks what is selected.
+  /// From 0, outlined, to 1, filled; marks what is selected. On iOS there is
+  /// nothing in between, and only destinations have a filled glyph.
   final double fill;
 
   /// Read by screen readers.
@@ -36,7 +37,7 @@ class FcIconView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final apple = context.fc.isApple;
-    final data = icon.data(apple: apple);
+    final data = icon.data(apple: apple, filled: fill >= 0.5);
     final view = Icon(
       data,
       size: size,

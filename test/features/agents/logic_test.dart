@@ -123,6 +123,24 @@ void main() {
       await draft.undo();
       expect(now(), 'Theirs');
     });
+
+    test('what the agent writes in the same instant can come back', () async {
+      phone.agents.agentIsFaster = () =>
+          phone.agents.documents[_soul] = 'Theirs';
+      await draft.save('Mine');
+      expect(now(), 'Mine');
+      expect(draft.hasReplaced, isTrue);
+      await draft.undo();
+      expect(now(), 'Theirs');
+    });
+
+    test('undo does not take away what comes in the same instant', () async {
+      await draft.save('Mine');
+      phone.agents.agentIsFaster = () =>
+          phone.agents.documents[_soul] = 'Theirs';
+      await expectLater(draft.undo(), _throws(TroubleKind.changed));
+      expect(now(), 'Theirs');
+    });
   });
 
   group('memory', () {
@@ -150,6 +168,15 @@ void main() {
       expect(now()!.last, 'Last');
     });
 
+    test('keeps what the agent notes in the same instant', () async {
+      const key = ('default', user);
+      final before = [...phone.agents.remembered[key]!];
+      phone.agents.agentIsFaster = () =>
+          phone.agents.remembered[key] = [...before, 'Has a boat'];
+      await editor.add(user, 'Sings');
+      expect(phone.agents.remembered[key], [...before, 'Has a boat', 'Sings']);
+    });
+
     test('knows everything only once', () async {
       await editor.add(user, 'One ');
       expect(now(), ['One', 'Two', 'Three']);
@@ -174,9 +201,9 @@ void main() {
     });
 
     test('is measured like on the phone', () {
-      expect(MemoryEditor.sizeOf(const []), 0);
-      expect(MemoryEditor.sizeOf(const ['Tea']), 3);
-      expect(MemoryEditor.sizeOf(const ['Tea', '🦊']), 'Tea\n§\nF'.length);
+      expect(memorySize(const <String>[]), 0);
+      expect(memorySize(const ['Tea']), 3);
+      expect(memorySize(const ['Tea', '🦊']), 'Tea\n§\nF'.length);
     });
 
     test('says how much does not fit', () {

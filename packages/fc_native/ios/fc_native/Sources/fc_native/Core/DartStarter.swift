@@ -7,18 +7,20 @@ import Foundation
 @MainActor
 final class DartStarter {
   /// Starts an engine without a window. Set by the app when it launches.
-  var start: (() -> Void)?
+  var start: (() -> Void)? {
+    didSet { if isWaiting, start != nil { ensure() } }
+  }
+
+  /// An intent of the system can be faster than the launch of the app.
+  private var isWaiting = false
 
   /// The plugin of the engine that runs now.
   private weak var plugin: AnyObject?
 
   func ensure() {
     guard plugin == nil else { return }
-    guard let start else {
-      Log.system.error("Dart is needed, but the app did not say how to start it")
-      return
-    }
-    start()
+    isWaiting = start == nil
+    start?()
   }
 
   /// An engine registered `plugin`, whoever started it.

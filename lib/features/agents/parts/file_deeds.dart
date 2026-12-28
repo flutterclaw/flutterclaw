@@ -142,14 +142,17 @@ final class FileDeeds {
     final last = lastingContext(_context);
     final phone = _ref.read(thisPhoneProvider);
     final revisions = _ref.read(agentRevisions);
-    if (!await _change(() => _home.deleteFile(_id, entry.path))) return;
+    String? trashId;
+    final isDone = await _change(
+      () async => trashId = await _home.deleteFile(_id, entry.path),
+    );
+    if (!isDone) return;
     onDeleted?.call();
     if (!last.mounted) return;
     offerUndelete(
       last,
       phone,
-      kind: TrashKind.file,
-      name: entry.name,
+      trashId: trashId,
       text: words.agentsFileDeleted(entry.name),
       onBack: () => revisions.touch(_id),
     );

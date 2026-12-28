@@ -81,6 +81,10 @@ final class SqliteMemory implements ClientMemory {
   Timer? _timer;
   bool _isFlushing = false;
 
+  /// While nobody looks, the app can end at any moment. A draft is on the disk
+  /// at once then.
+  bool isForeground = true;
+
   static ChatRef _refOf(Row row, String idColumn) => ChatRef(
     machineId: row['machine_id'] as String,
     agentId: row['agent_id'] as String,
@@ -183,6 +187,7 @@ final class SqliteMemory implements ClientMemory {
     final ref = _real(chat);
     if (_isLost(ref.machineId)) return;
     _drafts.save(ref, draft);
+    if (!isForeground) flush();
   }
 
   /// The chat that began as [temporary] now exists as [real]. Both names mean

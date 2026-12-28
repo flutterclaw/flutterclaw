@@ -45,6 +45,14 @@ final class _HostState {
   final bool isShellReady;
 }
 
+/// What is said in a recording. Null when the phone cannot do it.
+@immutable
+final class _Heard {
+  const _Heard(this.text);
+
+  final String? text;
+}
+
 /// The services of the phone, for the isolate the agent lives in.
 ///
 /// Flutter plugins work only in the main isolate, so every call crosses over to
@@ -106,9 +114,32 @@ final class HostProxy implements HostServices {
     String path, {
     required String mimeType,
     String? language,
-  }) => _host.run(
-    (host) => host.transcribe(path, mimeType: mimeType, language: language),
-  );
+    CancelToken? cancel,
+  }) async {
+    final heard = await outcomeOf<_Heard>(
+      _host.watch(_transcribe(path, mimeType, language)),
+      cancel: cancel,
+    );
+    return heard.text;
+  }
+
+  static Stream<Object> Function(HostServices host) _transcribe(
+    String path,
+    String mimeType,
+    String? language,
+  ) =>
+      (host) => cancellable(
+        (cancel, emit) async => emit(
+          _Heard(
+            await host.transcribe(
+              path,
+              mimeType: mimeType,
+              language: language,
+              cancel: cancel,
+            ),
+          ),
+        ),
+      );
 
   @override
   Phrases get phrases => _phrases;

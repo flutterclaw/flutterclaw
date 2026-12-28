@@ -182,7 +182,7 @@ void main() {
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(app.asked.last, 'restore agent-Nova');
+      expect(app.asked.last, 'restore agent-Nova-1');
       expect(app.thisPhone.agents.all.value, hasLength(3));
     });
 
@@ -203,7 +203,7 @@ void main() {
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(app.asked.skip(1), ['restore agent-Molty', 'save default']);
+      expect(app.asked.skip(1), ['restore agent-Molty-1', 'save default']);
       expect(app.thisPhone.agents.all.value.first.name, 'Molty');
     });
 

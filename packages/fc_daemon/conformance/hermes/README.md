@@ -11,6 +11,7 @@ as they would use a phone. Every scenario ends with `ok` or `FAIL`; what was not
 - A folder with `src`, a checkout of Hermes at the commit in `docs/architecture/upstream.md`, and `venv`, its Python environment.
   Build the terminal client (`ui-tui`), `apps/shared` and Desktop (`apps/desktop`) in it with `npm ci` and `npm run build`.
 - Dart, Node 22 or later, Google Chrome and `Xvfb`.
+- The plugin `hermes-mobile-app-connector` of Hermes for the data of a phone in `live.mts`: `MOBILE_PLUGIN`.
 - `@modelcontextprotocol/client` from npm, and the Python package `mcp` if `venv` does not have it.
 
 Tested with Hermes Agent 1.0.6 (2026.9.24, commit 03c5a0cd), Electron 44, `@modelcontextprotocol/client` 2.3.1 and `mcp` 2.3.0.
@@ -35,10 +36,22 @@ Look at the pictures: a scenario only knows what it was told to look for.
 | `peers.mts` | `hermes peer`: another Hermes writes to the agents of the phone |
 | `mcp.mts` | An MCP client, and `hermes mcp` |
 | `guides.mts` | The commands of `docs/connect.md` and `docs/automation.md`, read from there |
-| `live.mts` | The phone as a client of a real Hermes: `packages/fc_hermes/live` |
+| `live.mts` | The other way round: the phone as a client of a real Hermes, with `packages/fc_hermes/live` and `packages/fc_client/live` |
 | `webapp.mts` | The web app |
 | `desktop.mts` | Hermes Desktop |
-| `compare.mts` | The same conversations with both servers, frame by frame |
+
+To compare the phone with Hermes, let the same client speak to both and compare what the servers sent. `compare.py` looks at
+names and kinds of fields, codes of errors and the order of events, and never at values. `docs/architecture/hermes.md` explains
+the differences that are left.
+
+```sh
+OUT=/tmp/hermes TARGET=hermes LONG_CUT=8 ./run.sh client
+OUT=/tmp/phone LONG_CUT=8 ./run.sh client
+python3 -I compare.py /tmp/hermes/hermes.wire.jsonl /tmp/phone/client.wire.jsonl
+```
+
+With a real Hermes three scenarios of `client` fail, because it has another page to sign in, does not go on with a turn after a
+restart in 40 seconds, and lets a model describe pictures.
 
 `model.py` is the model: a word such as `[[danger]]` in a message says what it does. `proxy.py` stands between client
 and server and writes down what they say, without keys.

@@ -51,6 +51,9 @@ final class LockTests: XCTestCase {
     cover.set(NativeCover(color: 0xff00_0000, symbolColor: 0xffff_ffff))
     NotificationCenter.default.post(name: UIScene.didEnterBackgroundNotification, object: scene)
     XCTAssertEqual(window.subviews.count, before + 1)
+    // Too early: the picture for the app switcher is still to be taken.
+    cover.reveal()
+    XCTAssertEqual(window.subviews.count, before + 1)
     NotificationCenter.default.post(name: UIScene.willEnterForegroundNotification, object: scene)
     XCTAssertEqual(window.subviews.count, before + 1)
     cover.reveal()

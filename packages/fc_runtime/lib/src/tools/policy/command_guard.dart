@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 import '../../api/host.dart';
 import 'command_finding.dart';
 import 'command_patterns.dart';
+import 'home_network.dart';
 import 'shell_command.dart';
 import 'shell_parser.dart';
 
@@ -26,10 +27,13 @@ final class CommandForbidden extends CommandVerdict {
 
 /// It can destroy work or send data away, so the user decides.
 final class CommandRisky extends CommandVerdict {
-  const CommandRisky(this.findings);
+  const CommandRisky(this.findings, {this.devices = const {}});
 
   /// At least one, and none twice.
   final List<CommandFinding> findings;
+
+  /// The devices behind [CommandFinding.homeNetwork], as the command names them.
+  final Set<String> devices;
 }
 
 /// Judges a command for the Linux sandbox. The floor protects the sandbox and
@@ -42,8 +46,10 @@ CommandVerdict judgeCommand(
   String directory = ShellExecutor.workspacePath,
 }) {
   final List<ShellProgram> programs;
+  final NearbyHosts nearby;
   try {
     programs = programsOf(command);
+    nearby = nearbyHostsIn(programs);
   } on ShellSyntaxException catch (error) {
     return CommandForbidden(
       'it cannot be checked because ${error.message}. Write it in a simpler '
@@ -53,10 +59,14 @@ CommandVerdict judgeCommand(
   final forbidden = _forbidden(command, programs, directory);
   if (forbidden != null) return CommandForbidden(forbidden);
 
-  final findings = riskyFindings(command, programs).toSet();
+  final findings = {
+    ...riskyFindings(command, programs),
+    if (nearby.isMetadata) CommandFinding.cloudMetadata,
+    if (nearby.devices.isNotEmpty) CommandFinding.homeNetwork,
+  };
   return findings.isEmpty
       ? const CommandFine()
-      : CommandRisky(findings.toList(growable: false));
+      : CommandRisky(findings.toList(growable: false), devices: nearby.devices);
 }
 
 String? _forbidden(

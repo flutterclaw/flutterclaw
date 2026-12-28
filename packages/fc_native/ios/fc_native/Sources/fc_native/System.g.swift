@@ -2325,6 +2325,11 @@ protocol SystemHostApi {
   /// text out. iOS asks the user when another app has put them there. Fails with
   /// `background` while the app is not on the screen.
   func clipboardFiles(directory: String) async throws -> [NativeFile]
+  /// Puts [text] on the clipboard. With [isSecret], as for a key, Android does not
+  /// show it in the preview and tells keyboards not to keep it (Android 13 and
+  /// later know this), and iOS keeps it on this device and forgets it after ten
+  /// minutes.
+  func copyText(text: String, isSecret: Bool) throws
   /// Keeps the screen on during a voice conversation or while a code is shown.
   func setKeepAwake(on: Bool) throws
   /// Hides the window from screenshots and from the list of recent apps while
@@ -2637,6 +2642,26 @@ class SystemHostApiSetup {
       }
     } else {
       clipboardFilesChannel.setMessageHandler(nil)
+    }
+    /// Puts [text] on the clipboard. With [isSecret], as for a key, Android does not
+    /// show it in the preview and tells keyboards not to keep it (Android 13 and
+    /// later know this), and iOS keeps it on this device and forgets it after ten
+    /// minutes.
+    let copyTextChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.copyText\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      copyTextChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let textArg = args[0] as! String
+        let isSecretArg = args[1] as! Bool
+        do {
+          try api.copyText(text: textArg, isSecret: isSecretArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      copyTextChannel.setMessageHandler(nil)
     }
     /// Keeps the screen on during a voice conversation or while a code is shown.
     let setKeepAwakeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setKeepAwake\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

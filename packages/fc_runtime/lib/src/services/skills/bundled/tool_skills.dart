@@ -47,7 +47,7 @@ version: 2.0.0
 platforms: [ios, android]
 metadata:
   hermes:
-    requires_toolsets: [health]
+    requires_tools: [health]
 ---
 
 # Health analyst

@@ -252,7 +252,13 @@ final class TestHost implements HostServices {
     String path, {
     required String mimeType,
     String? language,
-  }) => _host.transcribe(path, mimeType: mimeType, language: language);
+    CancelToken? cancel,
+  }) => _host.transcribe(
+    path,
+    mimeType: mimeType,
+    language: language,
+    cancel: cancel,
+  );
 
   @override
   Phrases get phrases => _host.phrases;

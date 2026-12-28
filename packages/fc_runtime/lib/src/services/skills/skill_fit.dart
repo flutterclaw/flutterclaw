@@ -1,3 +1,6 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/catalog.dart';
 import '../../kernel/kernel.dart';
 import 'skill_library.dart';
 
@@ -21,39 +24,51 @@ ToolReach toolsWithin(Kernel kernel, String agentId, {Set<String>? offered}) {
   );
 }
 
-/// Why [skill] cannot work here, or null when it can.
-String? whyUnfit(Kernel kernel, StoredSkill skill, ToolReach reach) {
+/// What [skill] needs and does not find here, or null when it can work.
+SkillNeed? needOf(Kernel kernel, StoredSkill skill, ToolReach reach) {
   final platforms = skill.document.platforms;
   final here = kernel.host.status.platform;
+  // Null on a system that cannot have it, not where it is only not installed.
+  final canHaveLinux = kernel.host.shell != null;
+  final hasLinux = canHaveLinux && reach.toolsets.contains(_linux);
   if (platforms.isNotEmpty && !platforms.contains(here)) {
-    if (!platforms.contains('linux')) {
-      return kernel.say('Made for {names}.', {
-        'names': kernel.say.list(platforms.map(_platformName)),
-      });
+    if (!platforms.contains('linux') || !canHaveLinux) {
+      return SkillNeed(SkillNeedKind.platform, names: platforms);
     }
-    if (kernel.host.shell == null) {
-      return kernel.say('Needs the Linux sandbox.');
-    }
+    if (!hasLinux) return const SkillNeed(SkillNeedKind.linux);
   }
   final conditions = skill.document.conditions;
-  final missing = [
+  final missing = {
     ...conditions.requiresToolsets.where(
       (name) => !reach.toolsets.contains(name),
     ),
     ...conditions.requiresTools.where((name) => !reach.tools.contains(name)),
-  ];
-  if (missing.isNotEmpty) {
-    return kernel.say('Needs tools that are not available: {names}', {
-      'names': missing.join(', '),
-    });
-  }
-  return null;
+  };
+  if (missing.isEmpty) return null;
+  return canHaveLinux && missing.contains(_linux)
+      ? const SkillNeed(SkillNeedKind.linux)
+      : SkillNeed(SkillNeedKind.tools, names: missing.toList());
 }
+
+/// The toolset that runs commands, and its first tool.
+const String _linux = 'terminal';
+
+/// [need] as a sentence.
+String tellNeed(SkillNeed need, Phrases say) => switch (need.kind) {
+  SkillNeedKind.linux => say('Needs the Linux sandbox.'),
+  SkillNeedKind.platform => say('Made for {names}.', {
+    'names': say.list(need.names.map(_platformName)),
+  }),
+  SkillNeedKind.tools => say('Needs tools that are not available: {names}', {
+    'names': need.names.join(', '),
+  }),
+};
 
 String _platformName(String platform) => switch (platform) {
   'macos' || 'darwin' => 'macOS',
   'ios' => 'iOS',
   'android' => 'Android',
   'windows' || 'win32' => 'Windows',
+  'linux' => 'Linux',
   _ => platform,
 };

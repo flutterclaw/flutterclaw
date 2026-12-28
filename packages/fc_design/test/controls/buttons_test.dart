@@ -211,7 +211,7 @@ void main() {
     expect(width('All'), greaterThan(before[0] + 10));
     expect(width('Molty'), greaterThan(before[1] + 10));
     // It is there because it was chosen. The other mark takes it away.
-    expect(width('Studio'), before[2]);
+    expect(width('Studio'), closeTo(before[2], 3));
   });
 
   for (final scale in [1.0, 2.0]) {

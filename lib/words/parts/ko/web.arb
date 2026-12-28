@@ -1,0 +1,10 @@
+{
+"webDone": "완료",
+"webClose": "닫기",
+"webAskedBy": "{agent}의 요청: 이 페이지에서 계속해 주세요",
+"webReason": "“{reason}”",
+"webSecure": "보안 연결",
+"webInsecure": "안전하지 않음",
+"webNowhere": "페이지 없음",
+"webShared": "여기에서 하는 작업은 {agent}에게 보이며, 로그인한 곳은 {agent}도 로그인 상태로 유지돼요"
+}

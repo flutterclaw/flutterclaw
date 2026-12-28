@@ -2,9 +2,12 @@ package ai.flutterclaw.fc_native.background
 
 import ai.flutterclaw.fc_native.NativeLeaseKind
 import ai.flutterclaw.fc_native.NativeLease
+import ai.flutterclaw.fc_native.NativeWakeReason
 import ai.flutterclaw.fc_native.PhoneTest
 import android.app.job.JobParameters
+import android.app.job.JobScheduler
 import java.time.Duration
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -63,5 +66,16 @@ class WakeWindowTest : PhoneTest() {
         val job = buildService(WakeJob::class.java).create().get()
         assertNotNull(native)
         assertFalse(job.onStartJob(parameters))
+    }
+
+    @Test
+    fun `another wake does not make the system stop the one that works`() {
+        val job = startJob()
+        native.leases.acquire(lease("a"))
+        native.wake(NativeWakeReason.NOTICE, null)
+        settle()
+        // The same number again would replace the running job.
+        assertEquals(emptyList(), application.getSystemService(JobScheduler::class.java).allPendingJobs)
+        assertFalse(job.isOver)
     }
 }

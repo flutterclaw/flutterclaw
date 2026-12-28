@@ -8,9 +8,6 @@ import '../../../local/this_phone.dart';
 final class MemoryEditor {
   const MemoryEditor(this._home, this._agentId);
 
-  /// Between two entries stands a line with only a sign.
-  static const int _separator = 3;
-
   final PhoneAgents _home;
   final String _agentId;
 
@@ -24,7 +21,13 @@ final class MemoryEditor {
     final now = await read(document);
     final entries = edit([...now.entries]);
     if (_excess(now, entries) > 0) throw const Trouble(TroubleKind.tooLarge);
-    await _home.setMemories(_agentId, document, entries);
+    try {
+      await _home.setMemories(_agentId, document, entries, base: now.entries);
+    } on Trouble catch (trouble) {
+      if (trouble.kind != TroubleKind.changed) rethrow;
+      // The agent has written in this very moment. Its entry stays.
+      return _change(document, edit);
+    }
   }
 
   /// Newer entries stand at the end, as those of the agent do. What it knows
@@ -70,14 +73,6 @@ final class MemoryEditor {
     return index;
   }
 
-  /// How much [entries] take up, counted as the phone does.
-  static int sizeOf(List<String> entries) => entries.isEmpty
-      ? 0
-      : entries.fold(
-          -_separator,
-          (sum, entry) => sum + entry.runes.length + _separator,
-        );
-
   /// How many characters are too many once [text] stands in place of [old], or
   /// below the others without it. 0 when it fits.
   static int excess(Memories now, String text, {String? old}) => _excess(now, [
@@ -88,10 +83,8 @@ final class MemoryEditor {
 
   /// A list that was too long before may get shorter in steps.
   static int _excess(Memories now, List<String> next) {
-    final size = sizeOf(next);
-    return size > now.limit && size > sizeOf(now.entries)
-        ? size - now.limit
-        : 0;
+    final size = memorySize(next);
+    return size > now.limit && size > now.size ? size - now.limit : 0;
   }
 
   /// Without the sign that separates entries in the file, which would make two of

@@ -188,9 +188,15 @@ class Walker(private val companion: String?) {
             val field = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
             val isDone = field?.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments) == true
             SystemClock.sleep(700)
-            // A secret has the right length.
-            isDone && field.refresh() && field.text?.length == text.length
+            isDone && field.refresh() && field.holds(text)
         }
+    }
+
+    /** An empty field answers with its hint, and a secret only with dots. */
+    private fun AccessibilityNodeInfo.holds(wanted: String): Boolean {
+        val said = text?.toString().orEmpty()
+        if (isShowingHintText || said == hintText?.toString()) return false
+        return if (isPassword) said.length == wanted.length else said == wanted
     }
 
     /** Moves the finger by a part of the height of the screen, above the keyboard or away from [start]. */

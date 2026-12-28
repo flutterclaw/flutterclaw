@@ -15,6 +15,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 Trouble troubleOf(Object error, {bool isOnline = true}) => switch (error) {
   final Trouble trouble => trouble,
   _ when isStorageFull(error) => storageFull(missingBytesOf(error)),
+  final NotText refusal => refused(refusal, TroubleKind.unsupported),
   final RuntimeRefusal refusal => refused(
     refusal,
     _kindOfRefusal(refusal.reason),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:fc_client/src/api/routines.dart';
@@ -66,6 +67,35 @@ void main() {
     await settle();
 
     expect(changes, 0);
+  });
+
+  test('a change during a read is in the list that was asked for', () async {
+    final server = FakeHermes();
+    final rig = Rig(server: server);
+    await rig.connect();
+    final answers = <Completer<Object?>>[];
+    server.methods['profiles.list'] = (_) {
+      answers.add(Completer());
+      return answers.last.future;
+    };
+    Map<String, Object?> named(String name) => {
+      'profiles': [
+        {'name': 'default', 'is_default': true, 'display_name': name},
+      ],
+    };
+
+    final before = rig.machine.agents.refresh();
+    await settle();
+    final after = rig.machine.agents.refresh();
+    final alsoAfter = rig.machine.agents.refresh();
+    answers.single.complete(named('Old'));
+    await before;
+    await settle();
+    answers.last.complete(named('New'));
+    await (after, alsoAfter).wait;
+
+    expect(rig.machine.agents.all.value.single.name, 'New');
+    expect(answers, hasLength(2));
   });
 
   test('models of set up providers, with their efforts', () async {

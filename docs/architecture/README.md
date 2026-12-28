@@ -24,6 +24,7 @@ a remote agent looks and behaves like a chat with the local one.
 | [performance.md](performance.md) | How fast it is, and how to measure that again |
 | [design.md](design.md) | Information architecture, design system and interaction rules |
 | [migration.md](migration.md) | From the version 1 data to version 2 |
+| [since-version-1.md](since-version-1.md) | What changed in OpenClaw since version 1, and what comes from Hermes instead |
 | [upstream.md](upstream.md) | How to follow new versions of Hermes and OpenClaw |
 
 ## Packages

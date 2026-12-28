@@ -101,6 +101,21 @@ final class EventTests: XCTestCase {
       try FileManager.default.contentsOfDirectory(atPath: folder.path), [entry.name])
   }
 
+  /// Before the phone is unlocked for the first time nothing can be read.
+  @MainActor
+  func testRecordThatCannotBeReadNowIsKept() throws {
+    let journal = EventJournal<NoticeRecord>(folder: folder)
+    let entry = journal.append { _ in NoticeRecord(kind: .hidden, id: "run") }
+    let locked = "000000000000000-000000.json"
+    // A folder cannot be read as a file either.
+    try FileManager.default.createDirectory(
+      at: folder.appendingPathComponent(locked), withIntermediateDirectories: false)
+    XCTAssertEqual(journal.entries().map(\.name), [entry.name])
+    XCTAssertEqual(
+      try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(),
+      [locked, entry.name].sorted())
+  }
+
   @MainActor
   func testPressIsGivenAgainUntilItIsConfirmed() async throws {
     /// What the next process hears first.

@@ -13,9 +13,14 @@ import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -30,13 +35,33 @@ internal class Hearing(
     /** The system has one recognition, and it refuses a second listener. */
     private val turns = Mutex()
 
+    /** The one that is heard, and those that wait for it. Main thread. */
+    private val asked = mutableListOf<Request>()
+
+    private class Request(val path: String, val work: Job)
+
     override suspend fun transcribe(path: String, language: String?): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
         // It is asked for when the user dictates, never in the middle of a chat with an agent.
         if (!permissions.isGranted(Manifest.permission.RECORD_AUDIO)) return null
         if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return null
-        return turns.withLock { withTimeoutOrNull(LIMIT) { hear(File(path), language) } }
+        return coroutineScope {
+            val work = async { turns.withLock { withTimeoutOrNull(LIMIT) { hear(File(path), language) } } }
+            val request = Request(path, work)
+            asked += request
+            try {
+                work.await()
+            } catch (_: CancellationException) {
+                // Either this recording was given up, or everything ends.
+                ensureActive()
+                null
+            } finally {
+                asked -= request
+            }
+        }
     }
+
+    override fun cancel(path: String) = asked.filter { it.path == path }.forEach { it.work.cancel() }
 
     override suspend fun languages(): HeardLanguages = Languages(context).find()
 
@@ -56,15 +81,19 @@ internal class Hearing(
                 }
             } catch (error: IOException) {
                 if (isWanted.get()) Log.w(TAG, "A recording could not be read: ${error.message}")
+            } catch (error: RuntimeException) {
+                // The files come from anywhere, and decoders of some phones throw whatever they like.
+                Log.w(TAG, "A recording could not be decoded", error)
             }
         }
-        val listener = Listener(context, read, language)
         return try {
             // Half of what was said would be worse than nothing.
-            listener.listen().takeIf { isComplete.get() }
+            read.use { pipe -> Listener(context, pipe, language).use { it.listen() } }.takeIf { isComplete.get() }
+        } catch (error: SecurityException) {
+            Log.w(TAG, "The recognition refused", error)
+            null
         } finally {
             isWanted.set(false)
-            listener.close()
         }
     }
 

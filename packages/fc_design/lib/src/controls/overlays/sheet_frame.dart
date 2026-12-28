@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../../app/bar_item.dart';
 import '../../app/strings.dart';
-import '../../foundation/colors.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../button.dart';
+import '../ground.dart';
 import '../tappable.dart';
 import 'sheet_extent.dart';
 
@@ -40,9 +40,7 @@ class SheetFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final apple = fc.isApple;
-    final elevated = apple && fc.colors.isDark
-        ? fc.copyWith(colors: _lifted(fc.colors))
-        : fc;
+    final elevated = fc.copyWith(colors: fc.colors.lifted);
     // Fields of Material look for one.
     final content = apple
         ? child
@@ -68,74 +66,56 @@ class SheetFrame extends StatelessWidget {
     );
     return FcTheme(
       data: elevated,
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: elevated.colors.text),
-        child: AnimatedBuilder(
-          animation: extent.height,
-          builder: (context, body) {
-            // iOS lets a sheet float until it is fully open.
-            final inset = apple
-                ? FcSpace.x2 * (floats ? 1 : 1 - extent.openness)
-                : 0.0;
-            final radius = Radius.circular(fc.shape.sheet);
-            final bottom = apple
-                ? Radius.circular(
-                    fc.shape.sheet * (floats ? 1 : 1 - extent.openness),
-                  )
-                : Radius.zero;
-            final corners = BorderRadius.vertical(top: radius, bottom: bottom);
-            final side = fc.colors.highContrast
-                ? hairline(context)
-                : BorderSide.none;
-            final shape = apple
-                ? RoundedSuperellipseBorder(borderRadius: corners, side: side)
-                : RoundedRectangleBorder(borderRadius: corners, side: side);
-            return Padding(
-              padding: EdgeInsets.fromLTRB(inset, 0, inset, inset),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: FcSpace.form),
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: elevated.colors.groupedPage,
-                    shape: shape,
-                  ),
-                  child: ClipPath(
-                    clipper: ShapeBorderClipper(shape: shape),
-                    child: body,
+      child: OnGroups(
+        isOn: true,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: elevated.colors.text),
+          child: AnimatedBuilder(
+            animation: extent.height,
+            builder: (context, body) {
+              // iOS lets a sheet float until it is fully open.
+              final inset = apple
+                  ? FcSpace.x2 * (floats ? 1 : 1 - extent.openness)
+                  : 0.0;
+              final radius = Radius.circular(fc.shape.sheet);
+              final bottom = apple
+                  ? Radius.circular(
+                      fc.shape.sheet * (floats ? 1 : 1 - extent.openness),
+                    )
+                  : Radius.zero;
+              final corners = BorderRadius.vertical(
+                top: radius,
+                bottom: bottom,
+              );
+              final side = fc.colors.highContrast
+                  ? hairline(context)
+                  : BorderSide.none;
+              final shape = apple
+                  ? RoundedSuperellipseBorder(borderRadius: corners, side: side)
+                  : RoundedRectangleBorder(borderRadius: corners, side: side);
+              return Padding(
+                padding: EdgeInsets.fromLTRB(inset, 0, inset, inset),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: FcSpace.form),
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: elevated.colors.groupedPage,
+                      shape: shape,
+                    ),
+                    child: ClipPath(
+                      clipper: ShapeBorderClipper(shape: shape),
+                      child: body,
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-          child: body,
+              );
+            },
+            child: body,
+          ),
         ),
       ),
     );
   }
-
-  /// In the dark, what lies higher is lighter.
-  static FcColors _lifted(FcColors c) => FcColors(
-    brightness: c.brightness,
-    highContrast: c.highContrast,
-    page: c.card,
-    groupedPage: c.card,
-    card: c.raised,
-    raised: Color.lerp(c.raised, c.text, 0.08)!,
-    well: c.raised,
-    fill: c.fill,
-    pressed: c.pressed,
-    line: c.line,
-    outline: c.outline,
-    text: c.text,
-    textSecondary: c.textSecondary,
-    textTertiary: c.textTertiary,
-    accent: c.accent,
-    onAccent: c.onAccent,
-    accentContainer: c.accentContainer,
-    onAccentContainer: c.onAccentContainer,
-    scrim: c.scrim,
-    shadow: c.shadow,
-  );
 }
 
 class _Handle extends StatelessWidget {

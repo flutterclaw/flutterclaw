@@ -1,0 +1,21 @@
+{
+  "pickModel": "Modell",
+  "pickModelHint": "Modelle suchen",
+  "pickModelNone": "Kein Modell passt zu „{query}“.",
+  "pickModelEmpty": "Es gibt noch kein Modell.",
+  "pickModelAccounts": "Konto verbinden",
+  "pickModelDefault": "Modell des Agenten",
+  "pickModelContext": "Merkt sich {size} Tokens",
+  "pickModelNoImages": "Kann keine Bilder sehen",
+  "pickEffort": "Nachdenken",
+  "pickEffortNone": "Aus",
+  "pickEffortMinimal": "Minimal",
+  "pickEffortLow": "Niedrig",
+  "pickEffortMedium": "Mittel",
+  "pickEffortHigh": "Hoch",
+  "pickEffortXhigh": "Sehr hoch",
+  "pickEffortMax": "Maximal",
+  "pickAgent": "Wer soll antworten?",
+  "pickAgentNone": "Es gibt noch keinen Agenten.",
+  "pickAgentUnreachable": "Nicht verbunden"
+}

@@ -27,6 +27,9 @@ internal class Triggers(
 ) {
     private val jobs = context.getSystemService(JobScheduler::class.java)
     private var unplugged: BroadcastReceiver? = null
+
+    /** The service runs only because the phone charges. */
+    private var hasStartedService = false
     private var job: Pair<JobService, JobParameters>? = null
 
     /** Dart did not decide yet, or decided against both. */
@@ -36,18 +39,27 @@ internal class Triggers(
             whileCharging = settings.preferences.getBoolean(WHILE_CHARGING, false),
         )
         set(value) {
-            val before = current
             settings.preferences.edit {
                 putBoolean(ON_BOOT, value.onBoot)
                 putBoolean(WHILE_CHARGING, value.whileCharging)
             }
-            if (value.whileCharging && !before.whileCharging) waitForCharger()
-            if (!value.whileCharging) {
+            if (value.whileCharging) {
+                arm()
+            } else {
                 jobs.cancel(JOB_ID)
                 endJob(again = false)
                 forgetCharger()
             }
         }
+
+    /**
+     * Sees to it that the next charger is noticed. A job is used up when it has run, and what
+     * watched instead of it ends with the process, so every new process asks.
+     */
+    fun arm() {
+        val isArmed = unplugged != null || job != null || jobs.getPendingJob(JOB_ID) != null
+        if (current.whileCharging && !isArmed) waitForCharger()
+    }
 
     /** Android tells an app about the charger only through the conditions of a job. */
     private fun waitForCharger(delayMillis: Long = 0) {
@@ -64,7 +76,8 @@ internal class Triggers(
         val wasRunning = service.isRunning
         if (service.startFromBackground()) {
             // It runs as long as the phone charges, unless somebody else had started it.
-            if (!wasRunning) watchCharger()
+            if (!wasRunning) hasStartedService = true
+            watchCharger()
             return false
         }
         // Android 12 and later allow that only to apps without battery optimization. The job
@@ -92,9 +105,10 @@ internal class Triggers(
         if (unplugged != null) return
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                val isOurs = hasStartedService
                 forgetCharger()
-                service.stop()
-                if (current.whileCharging) waitForCharger()
+                if (isOurs) service.stop()
+                arm()
             }
         }
         unplugged = receiver
@@ -109,6 +123,7 @@ internal class Triggers(
     private fun forgetCharger() {
         unplugged?.let(context::unregisterReceiver)
         unplugged = null
+        hasStartedService = false
     }
 
     private companion object {
@@ -141,6 +156,7 @@ internal class SystemReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 native.alarm.arm()
+                native.triggers.arm()
                 if (native.triggers.current.onBoot && native.service.startFromBackground()) {
                     native.wake(NativeWakeReason.BOOT, goAsync())
                 }

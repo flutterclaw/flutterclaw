@@ -12,7 +12,10 @@ import 'stretch.dart';
 void mergeStretch(Stretch stored, Stretch shown) {
   stored
     ..takeItemsOf(shown)
-    ..head = _head(stored.head, shown.head)
+    ..head = stored.turnId != null && stored.isTurnStart && stored.head == null
+        // The machine goes on with an older message.
+        ? null
+        : _head(stored.head, shown.head)
     ..at = shown.at ?? stored.at
     ..duration = shown.duration ?? stored.duration
     ..failure = _failure(stored.failure, shown.failure);
@@ -78,6 +81,7 @@ void completeStretch(Stretch shown, Stretch stored) {
     ..rows.clear()
     ..rows.addAll(stored.rows)
     ..rowSteps.addAll(stored.rowSteps)
+    ..turnId = stored.turnId ?? shown.turnId
     ..isCutOff = stored.isCutOff
     ..touch();
   shown.strays.addAll(stored.strays.where(shown.calls.containsKey));

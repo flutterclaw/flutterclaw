@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show InputDecoration, Material, MaterialType, TextField;
 
+import '../../foundation/direction.dart';
 import '../../foundation/theme.dart';
 import 'field.dart';
 
@@ -16,27 +17,33 @@ class MaterialComposerField extends StatelessWidget {
     final fc = context.fc;
     return Material(
       type: MaterialType.transparency,
-      child: TextField(
-        controller: field.controller.text,
-        focusNode: field.controller.focusNode,
-        decoration:
-            InputDecoration.collapsed(
-              hintText: field.hint,
-              hintStyle: fc.type.body.copyWith(color: fc.colors.textSecondary),
-            ).copyWith(
-              hintMaxLines: 1,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-        style: fc.type.body.copyWith(color: fc.colors.text),
-        cursorColor: AgentTint.of(context).solid,
-        keyboardType: TextInputType.multiline,
-        textInputAction: TextInputAction.newline,
-        textCapitalization: TextCapitalization.sentences,
-        minLines: ComposerField.minLines,
-        maxLines: ComposerField.maxLines,
-        inputFormatters: field.formatters,
-        autofocus: field.autofocus,
-        contentInsertionConfiguration: field.insertion,
+      child: TypedDirection(
+        text: field.controller.text,
+        builder: (context, direction) => TextField(
+          textDirection: direction,
+          controller: field.controller.text,
+          focusNode: field.controller.focusNode,
+          decoration:
+              InputDecoration.collapsed(
+                hintText: field.hint,
+                hintStyle: fc.type.body.copyWith(
+                  color: fc.colors.textSecondary,
+                ),
+              ).copyWith(
+                hintMaxLines: 1,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+          style: fc.type.body.copyWith(color: fc.colors.text),
+          cursorColor: AgentTint.of(context).solid,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textCapitalization: TextCapitalization.sentences,
+          minLines: ComposerField.minLines,
+          maxLines: ComposerField.maxLines,
+          inputFormatters: field.formatters,
+          autofocus: field.autofocus,
+          contentInsertionConfiguration: field.insertion,
+        ),
       ),
     );
   }

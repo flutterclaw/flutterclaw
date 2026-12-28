@@ -20,15 +20,26 @@ final class HermesAgentBook implements AgentBook {
   final ClientMemory _memory;
   final String _machineId;
   final LiveValue<List<AgentSummary>> _all;
-  Future<void>? _refreshing;
+  Future<void>? _reading;
+  Future<void>? _next;
 
   @override
   Live<List<AgentSummary>> get all => _all;
 
+  /// A list that is on its way may not know what has just changed, so whoever
+  /// asks meanwhile gets the one after it.
   @override
-  Future<void> refresh() => _refreshing ??= _line
-      .attempt(_read)
-      .whenComplete(() => _refreshing = null);
+  Future<void> refresh() {
+    final reading = _reading;
+    if (reading == null) return _begin();
+    return _next ??= reading.then((_) {}, onError: (_) {}).then((_) {
+      _next = null;
+      return _begin();
+    });
+  }
+
+  Future<void> _begin() =>
+      _reading = _line.attempt(_read).whenComplete(() => _reading = null);
 
   Future<void> _read() async {
     final profiles = await _profiles();

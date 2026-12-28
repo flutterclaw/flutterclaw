@@ -14,6 +14,7 @@ import android.Manifest.permission.READ_MEDIA_IMAGES
 import android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
 import android.app.ActivityManager
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.media.AudioManager
@@ -70,6 +71,19 @@ class PhoneUseTest : PhoneTest() {
         assertEquals(DevicePermission.LIMITED, device.photosPermission())
         shadow.grantPermissions(READ_MEDIA_IMAGES)
         assertEquals(DevicePermission.GRANTED, device.photosPermission())
+    }
+
+    @Test
+    fun `a secret is marked for previews and keyboards, and other text is not`() {
+        val clipboard = Clipboard(application, native.ui, Dispatchers.Unconfined)
+        val manager = application.getSystemService(ClipboardManager::class.java)
+        fun isSensitive() = manager.primaryClip!!.description.extras
+            ?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) ?: false
+        clipboard.copy("fc_1", isSecret = true)
+        assertEquals("fc_1", manager.primaryClip!!.getItemAt(0).text)
+        assertTrue(isSensitive())
+        clipboard.copy("Hello", isSecret = false)
+        assertFalse(isSensitive())
     }
 
     @Test

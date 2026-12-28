@@ -9,12 +9,13 @@ import 'glob.dart';
 
 /// What holds for the command in a call in every mode and for everybody: why it
 /// may not run at all, or what is dangerous about it.
-({String? refusal, List<CommandFinding> findings}) commandFloor(
-  Kernel kernel,
-  Tool tool,
-  JsonMap arguments,
-) {
-  const nothing = (refusal: null, findings: <CommandFinding>[]);
+({String? refusal, List<CommandFinding> findings, Set<String> devices})
+commandFloor(Kernel kernel, Tool tool, JsonMap arguments) {
+  const nothing = (
+    refusal: null,
+    findings: <CommandFinding>[],
+    devices: <String>{},
+  );
   if (tool is! RunsShellCommands) return nothing;
   final runner = tool as RunsShellCommands;
   final command = runner.commandOf(arguments);
@@ -23,6 +24,7 @@ import 'glob.dart';
     return (
       refusal: 'The user does not allow this command.',
       findings: const [],
+      devices: const {},
     );
   }
   return switch (judgeCommand(
@@ -32,8 +34,13 @@ import 'glob.dart';
     CommandForbidden(:final reason) => (
       refusal: 'This command was blocked: $reason.',
       findings: const [],
+      devices: const {},
     ),
-    CommandRisky(:final findings) => (refusal: null, findings: findings),
+    CommandRisky(:final findings, :final devices) => (
+      refusal: null,
+      findings: findings,
+      devices: devices,
+    ),
     CommandFine() => nothing,
   };
 }

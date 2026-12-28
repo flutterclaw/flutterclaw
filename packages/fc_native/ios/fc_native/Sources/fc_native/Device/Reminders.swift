@@ -140,7 +140,7 @@ extension Reminder {
       listId: item.calendar?.calendarIdentifier,
       title: item.title ?? "",
       notes: item.notes,
-      dueMillis: due.flatMap { ($0.calendar ?? .current).date(from: $0) }?.millis,
+      dueMillis: due.flatMap { ($0.calendar ?? .gregorian).date(from: $0) }?.millis,
       isAllDay: due != nil && due?.hour == nil,
       isCompleted: item.isCompleted,
       completedMillis: item.completionDate?.millis,
@@ -149,8 +149,11 @@ extension Reminder {
     )
   }
 
-  func dueComponents(calendar: Calendar = .current) -> DateComponents? {
+  /// Of the Gregorian calendar, also where the phone shows another one: the system ends the app for
+  /// a date of any other.
+  func dueComponents() -> DateComponents? {
     guard let dueMillis else { return nil }
+    let calendar = Calendar.gregorian
     let parts: Set<Calendar.Component> =
       isAllDay ? [.year, .month, .day] : [.year, .month, .day, .hour, .minute]
     var components = calendar.dateComponents(parts, from: Date(millis: dueMillis))
@@ -158,6 +161,11 @@ extension Reminder {
     if !isAllDay { components.timeZone = calendar.timeZone }
     return components
   }
+}
+
+extension Calendar {
+  /// With the time zone of the phone.
+  fileprivate static var gregorian: Calendar { Calendar(identifier: .gregorian) }
 }
 
 extension ReminderQuery {

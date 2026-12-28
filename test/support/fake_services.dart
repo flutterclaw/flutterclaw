@@ -268,6 +268,15 @@ final class FakeOutside implements Outside {
   @override
   Future<List<ChatFile>> pasteFiles() async => onClipboard;
 
+  /// The last secret that was copied. It is not among [calls].
+  String? copiedSecret;
+
+  @override
+  Future<void> copySecret(String text) async {
+    await _check('copy a secret');
+    copiedSecret = text;
+  }
+
   @override
   Future<void> share({
     String? text,

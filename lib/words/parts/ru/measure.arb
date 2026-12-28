@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} Б",
+  "measureKilobytes": "{count} КБ",
+  "measureMegabytes": "{count} МБ",
+  "measureGigabytes": "{count} ГБ",
+  "measureTokens": "{count, plural, one{{formatted} токен} few{{formatted} токена} many{{formatted} токенов} other{{formatted} токена}}",
+  "measureLessThan": "меньше {amount}",
+  "measureEmptyLines": "пустых строк: {count}",
+  "measureSpaces": "пробелов: {count}"
+}

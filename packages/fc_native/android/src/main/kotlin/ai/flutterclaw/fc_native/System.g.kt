@@ -2453,6 +2453,13 @@ interface SystemHostApi {
    * `background` while the app is not on the screen.
    */
   suspend fun clipboardFiles(directory: String): List<NativeFile>
+  /**
+   * Puts [text] on the clipboard. With [isSecret], as for a key, Android does not
+   * show it in the preview and tells keyboards not to keep it (Android 13 and
+   * later know this), and iOS keeps it on this device and forgets it after ten
+   * minutes.
+   */
+  fun copyText(text: String, isSecret: Boolean)
   /** Keeps the screen on during a voice conversation or while a code is shown. */
   fun setKeepAwake(on: Boolean)
   /**
@@ -2799,6 +2806,25 @@ interface SystemHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.copyText$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val textArg = args[0] as String
+            val isSecretArg = args[1] as Boolean
+            val wrapped: List<Any?> = try {
+              api.copyText(textArg, isSecretArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

@@ -295,7 +295,7 @@
   "@settingsLockScreen": {
     "description": "Android: face, fingerprint, pattern or code, whatever is set up"
   },
-  "settingsLockNote": "FlutterClaw then opens only for you. Your agents keep working. To allow something from a notification, you open the app first.",
+  "settingsLockNote": "FlutterClaw then opens only for you. Your agents keep working. To allow or answer something from a notification, you open the app first.",
   "settingsLockNone": "To protect FlutterClaw, set up a screen lock in the settings of your phone first.",
   "settingsLockSetUp": "Set up a screen lock",
   "settingsLockAfter": "Ask again",

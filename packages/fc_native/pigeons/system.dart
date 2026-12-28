@@ -500,6 +500,12 @@ abstract class SystemHostApi {
   @async
   List<NativeFile> clipboardFiles(String directory);
 
+  /// Puts [text] on the clipboard. With [isSecret], as for a key, Android does not
+  /// show it in the preview and tells keyboards not to keep it (Android 13 and
+  /// later know this), and iOS keeps it on this device and forgets it after ten
+  /// minutes.
+  void copyText(String text, bool isSecret);
+
   /// Keeps the screen on during a voice conversation or while a code is shown.
   void setKeepAwake(bool on);
 

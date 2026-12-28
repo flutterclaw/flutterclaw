@@ -6,6 +6,7 @@ import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
 import '../shared/atomic_file.dart';
+import 'skill_scan.dart';
 
 final Logger _log = Logger('fc.skills');
 
@@ -23,7 +24,7 @@ final class SkillRecord {
     this.reference,
     this.revision,
     this.hash,
-    this.warnings = const [],
+    this.findings = const [],
   });
 
   factory SkillRecord.fromJson(JsonMap json) => SkillRecord(
@@ -40,7 +41,10 @@ final class SkillRecord {
     reference: json.str('reference'),
     revision: json.str('revision'),
     hash: json.str('hash'),
-    warnings: json.strings('warnings'),
+    findings: [
+      for (final finding in json.objects('findings'))
+        ?SkillFinding.fromJson(finding),
+    ],
   );
 
   /// `user`, `agent` or `hub`; null for bundled skills and for directories
@@ -67,7 +71,7 @@ final class SkillRecord {
   final String? hash;
 
   /// What the check of a downloaded skill found.
-  final List<String> warnings;
+  final List<SkillFinding> findings;
 
   SkillRecord copyWith({
     String? origin,
@@ -87,7 +91,7 @@ final class SkillRecord {
     reference: reference,
     revision: revision,
     hash: hash,
-    warnings: warnings,
+    findings: findings,
   );
 
   JsonMap toJson() => withoutNulls({
@@ -101,7 +105,9 @@ final class SkillRecord {
     'reference': reference,
     'revision': revision,
     'hash': hash,
-    'warnings': warnings.isEmpty ? null : warnings,
+    'findings': findings.isEmpty
+        ? null
+        : [for (final finding in findings) finding.toJson()],
   });
 }
 
@@ -130,6 +136,27 @@ final class SkillStateFile {
         if (asJsonMap(entry.value) case final json?)
           entry.key: SkillRecord.fromJson(json),
     };
+  }
+
+  /// In the folder of a skill in the trash: its record.
+  static String _keptIn(String directory) => p.join(directory, '.record.json');
+
+  /// Writes [record] into the folder of a skill that is about to be thrown away.
+  /// On a full phone too, deleting has to work, so a failure is only logged.
+  static void keepWith(String directory, SkillRecord record) {
+    try {
+      writeJsonAtomically(_keptIn(directory), record.toJson());
+    } on FileSystemException catch (error) {
+      _log.warning('A skill is deleted without its record: ${error.osError}');
+    }
+  }
+
+  /// What [keepWith] has written into [directory], which is then without it.
+  static SkillRecord? takeFrom(String directory) {
+    final json = tryDecodeJsonObject(readRegularText(_keptIn(directory)));
+    if (json == null) return null;
+    File(_keptIn(directory)).deleteSync();
+    return SkillRecord.fromJson(json);
   }
 
   /// Replaces the record of [name]; null forgets it.

@@ -61,7 +61,6 @@ Future<void> answer(
 Future<void> Function(HttpRequest) hermes({
   bool requiresSignIn = true,
   bool hasBrowserSignIn = true,
-  bool isThisApp = false,
   String path = '',
 }) =>
     (request) => request.uri.path == '$path/api/status'
@@ -69,7 +68,6 @@ Future<void> Function(HttpRequest) hermes({
         'version': '0.9.1',
         'auth_required': requiresSignIn,
         'auth_flows': [if (hasBrowserSignIn) 'native_pkce'],
-        'auth_providers': [isThisApp ? 'flutterclaw' : 'basic'],
       })
     : answer(request, 404, {'detail': 'Not Found'});
 

@@ -1,0 +1,17 @@
+{
+  "whenNow": "刚刚",
+  "whenYesterday": "昨天",
+  "whenToday": "今天",
+  "whenTomorrow": "明天",
+  "whenYesterdayAt": "昨天 {time}",
+  "whenTodayAt": "今天 {time}",
+  "whenTomorrowAt": "明天 {time}",
+  "whenDayAt": "{day} {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} 秒",
+  "whenMinutes": "{count} 分钟",
+  "whenMinutesSeconds": "{minutes} 分 {seconds} 秒",
+  "whenHours": "{count} 小时",
+  "whenHoursMinutes": "{hours} 小时 {minutes} 分",
+  "whenDays": "{count, plural, other{{count} 天}}"
+}

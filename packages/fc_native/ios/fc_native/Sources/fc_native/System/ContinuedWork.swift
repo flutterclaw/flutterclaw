@@ -78,7 +78,9 @@ final class ContinuedWork: WorkExtender {
   }
 
   private func didStart(_ task: BGTask, for leaseId: String) {
-    guard let task = task as? BGContinuedProcessingTask, var job = jobs[leaseId] else {
+    guard let task = task as? BGContinuedProcessingTask, var job = jobs[leaseId],
+      job.requestId == task.identifier
+    else {
       // The work was done before the system came to it.
       task.setTaskCompleted(success: true)
       return

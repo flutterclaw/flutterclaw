@@ -6,6 +6,12 @@ struct OggOpus {
   /// How many samples a second Opus always counts.
   static var rate: Int { 48_000 }
 
+  /// No packet holds more than 120 milliseconds (RFC 6716, section 3.4).
+  private static var most: Int { 5_760 }
+
+  /// Twelve hours, which is more than any voice note and fits into every field of a sound file.
+  private static var longest: Int { 12 * 3_600 * rate }
+
   private(set) var channels = 0
 
   /// Samples at the beginning that are not meant to be heard.
@@ -46,7 +52,13 @@ struct OggOpus {
     self.channels = Int(channels)
     self.skipped = Int(skipped)
     packets = found.dropFirst(2).filter { !$0.isEmpty }
-    let held = packets.reduce(0) { $0 + Self.samples(in: $1) }
+    // Anybody can send a file, also one that says that it is longer than numbers can count.
+    var held = 0
+    for packet in packets {
+      let samples = Self.samples(in: packet)
+      held += samples
+      guard samples <= Self.most, held <= Self.longest else { return nil }
+    }
     length = length > self.skipped ? min(length, held) : held
     guard length > self.skipped else { return nil }
   }

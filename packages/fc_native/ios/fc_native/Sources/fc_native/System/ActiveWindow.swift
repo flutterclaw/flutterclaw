@@ -12,7 +12,9 @@ enum ActiveWindow {
   /// The controller on top, which can present another.
   static var topController: UIViewController? {
     var controller = current?.rootViewController
-    while let presented = controller?.presentedViewController { controller = presented }
+    while let presented = controller?.presentedViewController, !presented.isBeingDismissed {
+      controller = presented
+    }
     return controller
   }
 }

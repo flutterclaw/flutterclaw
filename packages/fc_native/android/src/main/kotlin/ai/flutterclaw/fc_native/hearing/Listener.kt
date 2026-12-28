@@ -18,7 +18,7 @@ internal class Listener(
     context: Context,
     private val sound: ParcelFileDescriptor,
     private val language: String?,
-) : RecognitionListener {
+) : RecognitionListener, AutoCloseable {
     private val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
     private val pieces = mutableListOf<String>()
     private val end = CompletableDeferred<String?>()
@@ -30,10 +30,7 @@ internal class Listener(
         return end.await()
     }
 
-    fun close() {
-        recognizer.destroy()
-        sound.close()
-    }
+    override fun close() = recognizer.destroy()
 
     private fun intent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)

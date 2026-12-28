@@ -58,10 +58,10 @@ final class NodeAgents implements PhoneAgents {
   );
 
   @override
-  Future<void> delete(String agentId) =>
+  Future<String?> delete(String agentId) =>
       _deleting.run(() => _link.change(_deletion(agentId)));
 
-  static Future<void> Function(LocalNode node) _deletion(String agentId) =>
+  static Future<String?> Function(LocalNode node) _deletion(String agentId) =>
       (node) => deleteAgent(node.runtime, agentId);
 
   @override
@@ -72,11 +72,13 @@ final class NodeAgents implements PhoneAgents {
   Future<void> writeDocument(
     String agentId,
     AgentDocument document,
-    String text,
-  ) => _echoes.hush(
+    String text, {
+    String? base,
+  }) => _echoes.hush(
     _link.change(
       Echoes.noted(
-        (runtime) => runtime.agents.writeDocument(agentId, document, text),
+        (runtime) =>
+            runtime.agents.writeDocument(agentId, document, text, base: base),
       ),
     ),
   );
@@ -94,11 +96,13 @@ final class NodeAgents implements PhoneAgents {
   Future<void> setMemories(
     String agentId,
     AgentDocument document,
-    List<String> entries,
-  ) => _echoes.hush(
+    List<String> entries, {
+    List<String>? base,
+  }) => _echoes.hush(
     _link.change(
       Echoes.noted(
-        (runtime) => runtime.memory.replaceAll(agentId, document, entries),
+        (runtime) =>
+            runtime.memory.replaceAll(agentId, document, entries, base: base),
       ),
     ),
   );
@@ -135,7 +139,7 @@ final class NodeAgents implements PhoneAgents {
   );
 
   @override
-  Future<void> removeSkill(String agentId, String name) => _echoes.hush(
+  Future<String?> removeSkill(String agentId, String name) => _echoes.hush(
     _link.change(
       Echoes.noted((runtime) => removeSkillToTrash(runtime, agentId, name)),
     ),
@@ -177,7 +181,7 @@ final class NodeAgents implements PhoneAgents {
       _link.change((node) => node.runtime.files.move(agentId, from, to));
 
   @override
-  Future<void> deleteFile(String agentId, String path) =>
+  Future<String?> deleteFile(String agentId, String path) =>
       _link.change((node) => deleteFileToTrash(node.runtime, agentId, path));
 
   // Tools

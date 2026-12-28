@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent} robi zdjęcie",
+  "cameraFilming": "{agent} nagrywa film bez dźwięku",
+  "cameraFilmingSound": "{agent} nagrywa film z dźwiękiem",
+  "cameraOpening": "Otwieranie aparatu…",
+  "cameraCountdown": "Start za {seconds} s",
+  "cameraRecording": "Nagrywanie, zostało {seconds} s",
+  "cameraSaving": "Zapisywanie…",
+  "cameraStop": "Zatrzymaj",
+  "cameraScanTitle": "Skieruj aparat na kod",
+  "cameraClose": "Zamknij",
+  "cameraNotAvailable": "Nie można użyć aparatu. Sprawdź w ustawieniach telefonu, czy FlutterClaw może go używać."
+}

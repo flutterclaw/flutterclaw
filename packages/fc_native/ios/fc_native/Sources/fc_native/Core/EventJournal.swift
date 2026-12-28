@@ -59,11 +59,18 @@ final class EventJournal<Record: Codable> {
       return []
     }
     return names.filter { $0.hasSuffix(".json") }.sorted().compactMap { name in
+      let data: Data
       do {
-        let data = try Data(contentsOf: file(name))
+        data = try Data(contentsOf: file(name))
+      } catch {
+        // Nothing can be read before the phone is unlocked for the first time. It is still there then.
+        Log.shared.error("Cannot read a kept event yet: \(error)")
+        return nil
+      }
+      do {
         return Entry(name: name, record: try JSONDecoder().decode(Record.self, from: data))
       } catch {
-        Log.shared.error("Cannot read a kept event: \(error)")
+        Log.shared.error("Cannot understand a kept event: \(error)")
         remove(name)
         return nil
       }

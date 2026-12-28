@@ -11,6 +11,7 @@ import 'parts/known_agent.dart';
 import 'parts/revisions.dart';
 import 'parts/skill_content.dart';
 import 'parts/skill_editor.dart';
+import 'parts/skill_needs.dart';
 import 'parts/skill_shelf.dart';
 import 'parts/skills_of.dart';
 
@@ -122,8 +123,9 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
     final last = lastingContext(context);
     final phone = ref.read(thisPhoneProvider);
     final revisions = _revisions;
+    String? trashId;
     final isRemoved = await act(
-      () => _agent.home!.removeSkill(_agent.id, skill.id),
+      () async => trashId = await _agent.home!.removeSkill(_agent.id, skill.id),
       key: 'remove',
     );
     revisions.touch(_agent.id);
@@ -133,8 +135,7 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
       offerUndelete(
         last,
         phone,
-        kind: TrashKind.skill,
-        name: skill.id,
+        trashId: trashId,
         text: words.agentsSkillRemoved(skill.title),
         onBack: () => revisions.touch(_agent.id),
       );
@@ -211,7 +212,7 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
                   children: [
                     _About(
                       skill: skill,
-                      agentName: _agent.name,
+                      agent: _agent,
                       isBusy: isBusy('switch') || isBusy('update'),
                       onSwitch: shelf.canSwitch
                           ? (isOn) => _switch(shelf, skill, isOn)
@@ -238,13 +239,13 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
 class _About extends StatelessWidget {
   const _About({
     required this.skill,
-    required this.agentName,
+    required this.agent,
     required this.isBusy,
     required this.onSwitch,
   });
 
   final Skill skill;
-  final String agentName;
+  final KnownAgent agent;
   final bool isBusy;
   final ValueChanged<bool>? onSwitch;
 
@@ -252,6 +253,7 @@ class _About extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = context.words;
     final when = When.of(context);
+    final agentName = agent.name;
     final facts = [
       switch (skill.origin) {
         SkillOrigin.app => words.agentsSkillFromApp,
@@ -293,18 +295,7 @@ class _About extends StatelessWidget {
             ),
           ],
         ),
-        if (skill.missing.isNotEmpty)
-          FcSection(
-            header: words.agentsToolsLacking,
-            children: [
-              for (final missing in skill.missing)
-                FcRow(
-                  icon: FcIcon.warning,
-                  iconTone: FcTone.needsYou,
-                  title: missing,
-                ),
-            ],
-          ),
+        if (skill.missing.isNotEmpty) SkillNeeds(skill: skill, agent: agent),
         if (skill.warnings.isNotEmpty)
           FcSection(
             header: words.agentsSkillFound,

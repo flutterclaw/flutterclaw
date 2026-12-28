@@ -25,10 +25,13 @@ extension RunState {
     )
   }
 
-  /// When the view must say that it does not know any more how things stand. Work that goes on
-  /// reports at least that often. A question stays open until it is answered.
+  /// After this time without news the view says that it does not know any more how things stand. The
+  /// app reports in time while it runs, see `Runs`.
+  static var freshness: TimeInterval { 5 * 60 }
+
+  /// A question stays open until it is answered.
   var staleDate: Date? {
-    phase == .working ? Date(timeIntervalSinceNow: 5 * 60) : nil
+    phase == .working ? Date(timeIntervalSinceNow: Self.freshness) : nil
   }
 
   /// Decides which activity the Dynamic Island shows if there are several.
@@ -59,7 +62,7 @@ extension RunState.Button {
       label: button.label,
       isDestructive: button.isDestructive,
       needsUnlock: button.needsUnlock,
-      opensApp: button.replyHint != nil
+      opensApp: button.opensApp || button.replyHint != nil
     )
   }
 }

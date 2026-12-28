@@ -17,9 +17,11 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   Android. Layouts for foldables, tablets and iPad.
 - **Approvals that say what will happen.** A card shows who gets a message, what changes in a file, how risky a command is and
   which agent wants it. An answer counts for one call, one chat or always.
+- **Protection against pages that give orders.** While text of strangers is in a chat, such as a web page or an e-mail, an agent
+  asks before it opens an address that it put together itself, so that no page can make it carry your data away.
 - **Signing in instead of copying tokens.** A program asks to connect, the phone shows a number, you confirm. Every connection
   can be ended on its own.
-- **Routines** with a history, conditions and delivery to a chat or a messenger.
+- **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **Signal** beside Telegram, Discord and Slack. Somebody new has to be let in by you.
 - **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
   they are installed.

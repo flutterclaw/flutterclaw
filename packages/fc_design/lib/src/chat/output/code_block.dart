@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../controls/feedback/surfaces.dart' show InCard;
+import '../../controls/ground.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../strings.dart';
@@ -88,12 +88,10 @@ class CodeWell extends StatelessWidget {
   /// Lower than what it stands on, also on a card.
   static Color groundOf(BuildContext context) {
     final fc = context.fc;
-    if (!InCard.of(context)) return fc.colors.well;
-    return switch ((fc.isApple, fc.colors.isDark)) {
-      (true, true) => fc.colors.fill,
-      (true, false) => fc.colors.well,
-      (false, _) => fc.colors.page,
-    };
+    if (!fc.isApple) return context.wellColor;
+    return InCard.of(context) && fc.colors.isDark
+        ? fc.colors.fill
+        : fc.colors.well;
   }
 
   @override

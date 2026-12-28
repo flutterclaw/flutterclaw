@@ -3,10 +3,12 @@ import 'dart:ui' show SemanticsValidationResult;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/edge_frame.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../ground.dart';
 import '../lists/row_surface.dart';
 import '../lists/rows.dart';
 import 'field_core.dart';
@@ -52,52 +54,56 @@ class MaterialFcTextField extends StatelessWidget {
           validationResult: invalid
               ? SemanticsValidationResult.invalid
               : SemanticsValidationResult.none,
-          child: TextField(
-            controller: parts.controller,
-            focusNode: parts.focusNode,
-            scrollPadding: fieldScrollPadding(context),
-            decoration: InputDecoration(
-              labelText: field.label,
-              // Where the text will begin, not in the middle of a tall field.
-              alignLabelWithHint: !field.secret && field.lines > 1,
-              hintText: field.hint,
-              filled: true,
-              fillColor: fc.colors.fill,
-              prefixIcon: field.icon == null ? null : FcIconView(field.icon!),
-              suffixIcon: _tools(parts),
-              floatingLabelStyle: TextStyle(
-                color: invalid ? danger.ink : fc.colors.textSecondary,
-              ),
-              enabledBorder: rest,
-              disabledBorder: border(BorderSide.none),
-              focusedBorder: border(
-                BorderSide(
-                  color: invalid ? danger.ink : fc.colors.accent,
-                  width: 2,
+          child: TypedDirection(
+            text: parts.controller,
+            builder: (context, direction) => TextField(
+              textDirection: direction,
+              controller: parts.controller,
+              focusNode: parts.focusNode,
+              scrollPadding: fieldScrollPadding(context),
+              decoration: InputDecoration(
+                labelText: field.label,
+                // Where the text will begin, not in the middle of a tall field.
+                alignLabelWithHint: !field.secret && field.lines > 1,
+                hintText: field.hint,
+                filled: true,
+                fillColor: context.fieldColor,
+                prefixIcon: field.icon == null ? null : FcIconView(field.icon!),
+                suffixIcon: _tools(parts),
+                floatingLabelStyle: TextStyle(
+                  color: invalid ? danger.ink : fc.colors.textSecondary,
+                ),
+                enabledBorder: rest,
+                disabledBorder: border(BorderSide.none),
+                focusedBorder: border(
+                  BorderSide(
+                    color: invalid ? danger.ink : fc.colors.accent,
+                    width: 2,
+                  ),
                 ),
               ),
+              // Without this it hangs from the top next to a button.
+              textAlignVertical:
+                  field.label == null && (field.secret || field.lines == 1)
+                  ? TextAlignVertical.center
+                  : null,
+              cursorColor: invalid ? danger.ink : null,
+              obscureText: parts.obscured,
+              minLines: field.secret ? 1 : field.lines,
+              maxLines: field.secret ? 1 : (field.maxLines ?? field.lines),
+              keyboardType: field.keyboardType,
+              textInputAction: field.textInputAction,
+              textCapitalization: field.textCapitalization,
+              autofillHints: field.enabled ? field.autofillHints : null,
+              autocorrect: field.autocorrect && !field.secret,
+              enableSuggestions: !field.secret,
+              enableIMEPersonalizedLearning: !field.secret,
+              inputFormatters: parts.formatters,
+              onChanged: field.onChanged,
+              onSubmitted: field.onSubmitted,
+              autofocus: field.autofocus,
+              enabled: field.enabled,
             ),
-            // Without this it hangs from the top next to a button.
-            textAlignVertical:
-                field.label == null && (field.secret || field.lines == 1)
-                ? TextAlignVertical.center
-                : null,
-            cursorColor: invalid ? danger.ink : null,
-            obscureText: parts.obscured,
-            minLines: field.secret ? 1 : field.lines,
-            maxLines: field.secret ? 1 : (field.maxLines ?? field.lines),
-            keyboardType: field.keyboardType,
-            textInputAction: field.textInputAction,
-            textCapitalization: field.textCapitalization,
-            autofillHints: field.enabled ? field.autofillHints : null,
-            autocorrect: field.autocorrect && !field.secret,
-            enableSuggestions: !field.secret,
-            enableIMEPersonalizedLearning: !field.secret,
-            inputFormatters: parts.formatters,
-            onChanged: field.onChanged,
-            onSubmitted: field.onSubmitted,
-            autofocus: field.autofocus,
-            enabled: field.enabled,
           ),
         ),
         SupportText(
@@ -172,7 +178,7 @@ class MaterialFcSearchField extends StatelessWidget {
     leading: const FcIconView(FcIcon.search),
     trailing: parts.tools,
     elevation: const WidgetStatePropertyAll(0),
-    backgroundColor: WidgetStatePropertyAll(context.colors.fill),
+    backgroundColor: WidgetStatePropertyAll(context.fieldColor),
     padding: const WidgetStatePropertyAll(
       EdgeInsetsDirectional.only(start: FcSpace.x4, end: FcSpace.x1),
     ),
@@ -204,39 +210,43 @@ class MaterialFieldRow extends StatelessWidget {
             validationResult: invalid
                 ? SemanticsValidationResult.invalid
                 : SemanticsValidationResult.none,
-            child: TextField(
-              controller: parts.controller,
-              focusNode: parts.focusNode,
-              scrollPadding: fieldScrollPadding(context),
-              decoration: InputDecoration(
-                labelText: row.label,
-                alignLabelWithHint: !row.secret && row.lines > 1,
-                hintText: row.hint,
-                suffixIcon: _tools(parts),
-                floatingLabelStyle: TextStyle(
-                  color: invalid ? fc.colors.tone(FcTone.danger).ink : null,
+            child: TypedDirection(
+              text: parts.controller,
+              builder: (context, direction) => TextField(
+                textDirection: direction,
+                controller: parts.controller,
+                focusNode: parts.focusNode,
+                scrollPadding: fieldScrollPadding(context),
+                decoration: InputDecoration(
+                  labelText: row.label,
+                  alignLabelWithHint: !row.secret && row.lines > 1,
+                  hintText: row.hint,
+                  suffixIcon: _tools(parts),
+                  floatingLabelStyle: TextStyle(
+                    color: invalid ? fc.colors.tone(FcTone.danger).ink : null,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: FcSpace.x4,
+                    vertical: FcSpace.x2,
+                  ),
                 ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: FcSpace.x4,
-                  vertical: FcSpace.x2,
-                ),
+                obscureText: parts.obscured,
+                minLines: row.secret ? 1 : row.lines,
+                maxLines: row.secret ? 1 : (row.maxLines ?? row.lines),
+                keyboardType: row.keyboardType,
+                textInputAction: row.textInputAction,
+                textCapitalization: row.textCapitalization,
+                autofillHints: row.enabled ? row.autofillHints : null,
+                autocorrect: row.autocorrect && !row.secret,
+                enableSuggestions: !row.secret,
+                enableIMEPersonalizedLearning: !row.secret,
+                inputFormatters: parts.formatters,
+                onChanged: row.onChanged,
+                onSubmitted: row.onSubmitted,
+                autofocus: row.autofocus,
+                enabled: row.enabled,
               ),
-              obscureText: parts.obscured,
-              minLines: row.secret ? 1 : row.lines,
-              maxLines: row.secret ? 1 : (row.maxLines ?? row.lines),
-              keyboardType: row.keyboardType,
-              textInputAction: row.textInputAction,
-              textCapitalization: row.textCapitalization,
-              autofillHints: row.enabled ? row.autofillHints : null,
-              autocorrect: row.autocorrect && !row.secret,
-              enableSuggestions: !row.secret,
-              enableIMEPersonalizedLearning: !row.secret,
-              inputFormatters: parts.formatters,
-              onChanged: row.onChanged,
-              onSubmitted: row.onSubmitted,
-              autofocus: row.autofocus,
-              enabled: row.enabled,
             ),
           ),
           SupportText(

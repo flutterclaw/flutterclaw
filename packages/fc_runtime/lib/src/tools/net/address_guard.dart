@@ -115,13 +115,17 @@ String? refusalOfUrl(Uri url, {bool isTrusted = false}) {
     return 'Write IP addresses in the usual form, such as 192.0.2.1.';
   }
   if (isTrusted) return null;
-  const localEndings = {'localhost', 'local', 'internal', 'lan', 'arpa'};
   if (localEndings.contains(labels.last) ||
       (labels.length == 1 && !_number.hasMatch(labels.last))) {
     return localTargetMessage;
   }
   return null;
 }
+
+/// Endings of names that no public name server knows.
+const Set<String> localEndings = {
+  'localhost', 'local', 'internal', 'lan', 'arpa', //
+};
 
 const String localTargetMessage =
     'Addresses on this phone or in the local network cannot be requested.';

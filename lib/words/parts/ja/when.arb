@@ -1,0 +1,17 @@
+{
+  "whenNow": "たった今",
+  "whenYesterday": "昨日",
+  "whenToday": "今日",
+  "whenTomorrow": "明日",
+  "whenYesterdayAt": "昨日 {time}",
+  "whenTodayAt": "今日 {time}",
+  "whenTomorrowAt": "明日 {time}",
+  "whenDayAt": "{day} {time}",
+  "whenFromTo": "{from}〜{to}",
+  "whenSeconds": "{count}秒",
+  "whenMinutes": "{count}分",
+  "whenMinutesSeconds": "{minutes}分{seconds}秒",
+  "whenHours": "{count}時間",
+  "whenHoursMinutes": "{hours}時間{minutes}分",
+  "whenDays": "{count, plural, other{{count}日}}"
+}

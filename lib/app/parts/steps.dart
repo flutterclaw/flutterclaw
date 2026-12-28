@@ -88,7 +88,13 @@ class _NumberedStep extends StatelessWidget {
 /// Something to type on another machine: a command, an address, a key. One tap
 /// copies it.
 class CopyLine extends StatelessWidget {
-  const CopyLine(this.text, {this.label, this.isLarge = false, super.key});
+  const CopyLine(
+    this.text, {
+    this.label,
+    this.isLarge = false,
+    this.isSecret = false,
+    super.key,
+  });
 
   final String text;
 
@@ -97,6 +103,9 @@ class CopyLine extends StatelessWidget {
 
   /// For an address that somebody reads on this screen and types elsewhere.
   final bool isLarge;
+
+  /// Whether a key or a code is in it.
+  final bool isSecret;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +162,7 @@ class CopyLine extends StatelessWidget {
           label: label == null
               ? context.words.appCopy
               : context.words.machinesCopyWhat(label),
-          onPressed: () => copyText(context, text),
+          onPressed: () => copyText(context, text, isSecret: isSecret),
         ),
       ],
     );

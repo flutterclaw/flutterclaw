@@ -9,6 +9,7 @@ import 'row_reader.dart';
 import 'stretch.dart';
 import 'stretch_list.dart';
 import 'stretch_merge.dart';
+import 'stretch_split.dart';
 import 'turn_tracker.dart';
 import 'waiting_messages.dart';
 import 'word_matching.dart';
@@ -89,7 +90,8 @@ final class PageMerger {
         (reaches(rows) ? _stretches.countBefore(rows.firstOrNull?.rowId) : 0);
     final shown = _stretches.from(from);
     shown.forEach(_matching.pin);
-    if (isUncertain) _matching.linkLast(_tracker.live?.stretch, rows);
+    final live = _tracker.live?.stretch;
+    if (isUncertain || live?.turnId != null) _matching.linkLast(live, rows);
     _words.link(shown, rows, waiting: _waiting.accepted);
     final all = [
       if (place != null) ...shown.first.rows.take(place.$2),
@@ -179,14 +181,19 @@ final class PageMerger {
   /// a turn that was not seen.
   List<Stretch> _split(List<Stretch> shown, List<Stretch> stored) {
     final result = <Stretch>[];
-    final known = {for (final stretch in shown) stretch.key};
+    final known = {for (final stretch in shown) stretch.key: stretch};
     for (final stretch in shown) {
       var last = stretch;
       result.add(last);
       var index = stored.indexWhere((other) => other.key == last.key);
       while (index >= 0 && index < stored.length - 1 && last.isWatched) {
         final behind = stored[index + 1];
-        if (known.contains(behind.key)) break;
+        if (known[behind.key] case final next?) {
+          if (stored[index].goesOn) {
+            placeNote(last, next, before: stored[index], behind: behind);
+          }
+          break;
+        }
         if (!stored[index].goesOn && !last.hasStepOf(behind)) break;
         final next = Stretch(
           behind.key,
@@ -194,7 +201,7 @@ final class PageMerger {
           at: behind.at,
           turn: behind.turn,
         );
-        last.splitInto(next, stored: stored[index]);
+        splitStretch(last, next, stored: stored[index]);
         final live = _tracker.live;
         if (live != null && identical(live.stretch, last)) live.moveTo(next);
         result.add(last = next);

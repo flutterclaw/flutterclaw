@@ -117,6 +117,10 @@ Tokens live in `fc_design`. Screens use roles, never literal colors.
 - **Surfaces.** iOS uses the system backgrounds and grouped backgrounds. Android uses
   the roles of Material, from the wallpaper if the user wants it or from our own
   scheme.
+- **Depth on Android.** What lies higher is lighter: white rows on a gray page in the
+  light, gray rows on a page that is nearly black in the dark. Fields, cards and wells
+  ask what they lie on (`controls/ground.dart`) and always differ from it by one step.
+  A sheet takes the next step of all of these.
 - **Accent of the app:** `wing`, violet-blue. It tints the selected tab, links and the
   main action outside a chat.
 - **Agent hues.** Ten: wing, coral, tangerine, lime, leaf, lagoon, sky, cobalt, orchid,
@@ -126,13 +130,21 @@ Tokens live in `fc_design`. Screens use roles, never literal colors.
   `packages/fc_design/tool/gen_palette.dart`, which also checks the contrast.
 - **Amber means "needs you"** and nothing else. Red is for failures that need action
   and for destructive buttons; green for "connected" and "done"; blue for hints.
-  Color never carries a meaning alone: there is always an icon or a word.
+  Color never carries a meaning alone: there is always an icon or a word. In a line of
+  text on Android only the symbol is amber, so that a list in which several agents wait
+  stays calm.
 
 ## Type
 
 System fonts and system sizes: SF Pro on iOS, Roboto on Android, always through text
 styles and always following the user's text size. No text below 11 pt. Code is set in
 a monospaced face, 13 to 15 pt. The one large gesture is the greeting of an empty chat.
+On Android the letters stand a little closer than in the type scale of Material, as in
+Google's own apps.
+
+The first page of a destination has a large title. On Android it stands in the row of
+the buttons and shrinks in place when the page scrolls; if it does not fit there, or
+something stands before it, it has a row of its own below them.
 
 ## Shape and space
 
@@ -141,6 +153,10 @@ a monospaced face, 13 to 15 pt. The one large gesture is the greeting of an empt
 - Corners are concentric: inner radius = outer radius − padding, at least 8.
 - iOS: continuous corners; rows in grouped lists 26, cards 22, wells 12, composer 28.
   Android: large 16 for cards, segmented groups 20 outside and 4 inside, composer 28.
+- Android: an icon that stands for a thing (a machine, a page of the settings) lies on a
+  circle in the accent container; one that describes an action has no ground.
+- What is docked at the bottom on Android has the page behind it, solid, with a short
+  fade above. No row shows between it and the navigation bar.
 - One elevation: things that float over scrolling content. No shadows elsewhere.
 
 ## Glass

@@ -270,6 +270,14 @@ void main() {
   });
 
   group('drafts', () {
+    test('are on the disk at once while nobody looks', () {
+      memory
+        ..isForeground = false
+        ..saveDraft(ref('c'), const ChatMessage(text: 'hi'));
+      final row = db.selectOne('SELECT text FROM drafts');
+      expect(row?.columnAt(0), 'hi');
+    });
+
     LocalFile file(String path) => LocalFile(
       id: 'f',
       name: 'photo.jpg',

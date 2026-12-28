@@ -1,12 +1,14 @@
 # One line per icon of the app: name, Material Symbol, CupertinoIcons, SF Symbol.
+# "name/filled" names two glyphs of CupertinoIcons, the second for what is selected;
+# "-" takes the Material Symbol on iOS as well, where CupertinoIcons has none.
 # Run build_icons.py after a change. SF Symbols are only used by name in controls
 # that iOS draws; Apple's license does not allow them in a font.
 
 # Destinations
-chats            forum                 chat_bubble_2                     bubble.left.and.bubble.right
-inbox            inbox                 tray                              tray
-routines         schedule              clock                             clock
-agents           group                 person_2                          person.2
+chats            forum                 chat_bubble_2/chat_bubble_2_fill  bubble.left.and.bubble.right
+inbox            inbox                 tray/tray_fill                    tray
+routines         schedule              clock/clock_fill                  clock
+agents           group                 person_2/person_2_fill            person.2
 settings         settings              gear                              gearshape
 search           search                search                            magnifyingglass
 profile          account_circle        person_crop_circle                person.crop.circle
@@ -88,7 +90,7 @@ offline          cloud_off            wifi_slash                        wifi.sla
 privacy          shield                shield                            shield
 lock             lock                  lock                              lock
 unlock           lock_open             lock_open                         lock.open
-key              key                   lock_circle                       key
+key              key                   -                                 key
 
 # Machines
 phone            mobile                device_phone_portrait             iphone

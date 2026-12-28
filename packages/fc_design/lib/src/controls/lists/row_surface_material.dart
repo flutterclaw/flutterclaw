@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../foundation/theme.dart';
 import '../../material/motion.dart';
 import '../../material/states.dart';
+import '../ground.dart';
 import 'row_scope.dart';
 import 'row_surface.dart';
 
@@ -22,7 +23,7 @@ class MaterialRowSurface extends StatelessWidget {
     final detached = scope?.detached ?? false;
     final RowSurface(:onTap, :onLongPress, :selected) = surface;
     final color = selected ? fc.colors.accentContainer : fc.colors.card;
-    final content = surface.builder(context, BorderSide.none);
+    final content = InCard(child: surface.builder(context, BorderSide.none));
 
     Widget segment(double radius, Widget child) {
       final inner = Radius.circular(radius < 0 ? 0 : radius);

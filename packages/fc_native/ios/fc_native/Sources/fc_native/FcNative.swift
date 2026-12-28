@@ -1,6 +1,5 @@
 import Intents
 import UIKit
-import UserNotifications
 
 /// What this package keeps for as long as the process lives, with or without Dart.
 ///
@@ -14,10 +13,22 @@ public final class FcNative {
   /// Posted when Siri and Shortcuts must offer other agents or routines.
   public static let directoryDidChange = Notification.Name("ai.flutterclaw.directoryDidChange")
 
-  /// For what must survive the process and is of no use to the extensions.
-  static let folder = FileManager.default
-    .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent("fc_native", isDirectory: true)
+  /// For what must survive the process and is of no use to the extensions. Not in the backup: buttons
+  /// that were pressed and alarms that were set mean nothing to another phone.
+  static let folder: URL = {
+    var folder = FileManager.default
+      .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("fc_native", isDirectory: true)
+    do {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try folder.setResourceValues(values)
+    } catch {
+      Log.system.error("Cannot prepare the folder: \(error)")
+    }
+    return folder
+  }()
 
   let systemEvents = EventHub<any SystemEvent>()
   let noticeEvents = NoticeEvents(
@@ -69,15 +80,11 @@ public final class FcNative {
   /// Call this before `application(_:didFinishLaunchingWithOptions:)` returns. iOS accepts the
   /// owner of notifications and of background tasks only until then.
   ///
-  /// - Parameters:
-  ///   - notifications: hears about notifications of plugins.
-  ///   - startDart: starts an engine without a window and registers the plugins with it. Until Dart
-  ///     runs, everything waits.
-  public func didFinishLaunching(
-    notifications: (any UNUserNotificationCenterDelegate)?, startDart: @escaping () -> Void
-  ) {
+  /// - Parameter startDart: starts an engine without a window and registers the plugins with it. Until
+  ///   Dart runs, everything waits.
+  public func didFinishLaunching(startDart: @escaping () -> Void) {
     dart.start = startDart
-    noticeCenter.install(next: notifications)
+    noticeCenter.install()
     wakes.register()
     do {
       try LinkKey.create()

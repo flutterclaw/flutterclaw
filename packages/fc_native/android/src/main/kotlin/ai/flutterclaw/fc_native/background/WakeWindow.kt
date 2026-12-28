@@ -42,7 +42,8 @@ internal class WakeWindow(
         isStarting = true
         main.removeCallbacks(endStart)
         main.postDelayed(endStart, START_MILLIS)
-        if (isKeptOtherwise()) return
+        // Asking again would make the system stop the job that runs, and all its work with it.
+        if (isKeptOtherwise() || job != null) return
         val info = JobInfo.Builder(JOB_ID, ComponentName(context, WakeJob::class.java))
         if (Build.VERSION.SDK_INT >= 31) info.setExpedited(true) else info.setOverrideDeadline(0)
         context.getSystemService(JobScheduler::class.java).schedule(info.build())

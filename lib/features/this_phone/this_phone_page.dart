@@ -139,7 +139,7 @@ class _ForAgents extends ConsumerWidget {
       children: [
         FcRow(
           icon: FcIcon.privacy,
-          iconTone: FcTone.neutral,
+          iconTile: true,
           title: words.phoneCanUse,
           subtitle: words.phoneCanUseWhy,
           selected: context.showsBeside(const LendingSpot()),
@@ -147,7 +147,7 @@ class _ForAgents extends ConsumerWidget {
         ),
         FcRow(
           icon: FcIcon.connection,
-          iconTone: FcTone.neutral,
+          iconTile: true,
           title: words.phoneServices,
           subtitle: services == 0
               ? words.phoneServicesNone
@@ -157,7 +157,7 @@ class _ForAgents extends ConsumerWidget {
         ),
         FcRow(
           icon: FcIcon.search,
-          iconTone: FcTone.neutral,
+          iconTile: true,
           title: words.servicesSearch,
           subtitle: search == null
               ? words.phoneSearchCannot
@@ -170,7 +170,7 @@ class _ForAgents extends ConsumerWidget {
         if (ref.watch(factsProvider).isAndroid)
           FcRow(
             icon: FcIcon.terminal,
-            iconTone: FcTone.neutral,
+            iconTile: true,
             title: words.phoneLinux,
             subtitle: switch (linux) {
               LinuxUnsupported() => words.phoneLinuxCannot,

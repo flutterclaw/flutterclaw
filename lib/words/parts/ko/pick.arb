@@ -1,0 +1,21 @@
+{
+"pickModel": "모델",
+"pickModelHint": "모델 검색",
+"pickModelNone": "“{query}”에 맞는 모델이 없어요.",
+"pickModelEmpty": "아직 모델이 없어요.",
+"pickModelAccounts": "계정 연결",
+"pickModelDefault": "에이전트 모델",
+"pickModelContext": "{size} 토큰 기억",
+"pickModelNoImages": "이미지를 볼 수 없음",
+"pickEffort": "생각",
+"pickEffortNone": "끔",
+"pickEffortMinimal": "최소",
+"pickEffortLow": "낮음",
+"pickEffortMedium": "중간",
+"pickEffortHigh": "높음",
+"pickEffortXhigh": "매우 높음",
+"pickEffortMax": "최대",
+"pickAgent": "누가 답할까요?",
+"pickAgentNone": "아직 에이전트가 없어요.",
+"pickAgentUnreachable": "연결 안 됨"
+}

@@ -1,7 +1,8 @@
 # Following Hermes and OpenClaw
 
 FlutterClaw lives next to two projects that move fast. Version 1 fell behind
-because nobody noticed what had changed. Version 2 keeps the commits it was built
+because nobody noticed what had changed; [since-version-1.md](since-version-1.md)
+lists what that was and what became of it. Version 2 keeps the commits it was built
 against in [`tool/upstream/pins.json`](../../tool/upstream/pins.json) and compares
 them with the main branches:
 

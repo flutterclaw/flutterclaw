@@ -184,7 +184,12 @@ final class ToolPolicy {
     }
     final say = _kernel.say;
     final own = tool.describe(arguments, say);
-    final action = shownAction(described ?? own, findings, say);
+    final action = shownAction(
+      described ?? own,
+      findings,
+      say,
+      devices: floor.devices,
+    );
     final canLookUp = described == null && tool is LooksUpCalls;
     final isRememberable = risk != ToolRisk.spend && action.scope != null;
     final hasStoredAnswer =
@@ -298,7 +303,13 @@ final class ToolPolicy {
         unasked,
         say,
       ),
-      _ => shownAction(described ?? own, findings, say, reason: freshReason),
+      _ => shownAction(
+        described ?? own,
+        findings,
+        say,
+        reason: freshReason,
+        devices: floor.devices,
+      ),
     };
     final ruleName = isAboutAddress ? siteRuleName : tool.name;
     final mayBeKept =

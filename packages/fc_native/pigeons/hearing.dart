@@ -44,6 +44,11 @@ abstract class HearingHostApi {
   @async
   String? transcribe(String path, String? language);
 
+  /// Nobody waits for the answer about [path] any more. `transcribe` answers null
+  /// for it at once, and the next recording has its turn. Does nothing when there
+  /// is none.
+  void cancel(String path);
+
   /// Turns no microphone on and asks for no permission.
   @async
   HeardLanguages languages();

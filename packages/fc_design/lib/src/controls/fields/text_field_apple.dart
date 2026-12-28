@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/edge_frame.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
@@ -56,43 +57,51 @@ class _Field extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
-    return CupertinoTextField(
-      controller: parts.controller,
-      focusNode: parts.focusNode,
-      scrollPadding: fieldScrollPadding(context),
-      decoration: null,
-      padding: padding,
-      placeholder: hint,
-      placeholderStyle: fc.type.body.copyWith(color: fc.colors.textTertiary),
-      style: DefaultTextStyle.of(context).style.merge(
-        fc.type.body.copyWith(
-          color: enabled ? fc.colors.text : fc.colors.textTertiary,
+    return TypedDirection(
+      text: parts.controller,
+      builder: (context, direction) => CupertinoTextField(
+        textDirection: direction,
+        controller: parts.controller,
+        focusNode: parts.focusNode,
+        scrollPadding: fieldScrollPadding(context),
+        decoration: null,
+        padding: padding,
+        placeholder: hint,
+        placeholderStyle: fc.type.body.copyWith(color: fc.colors.textTertiary),
+        style: DefaultTextStyle.of(context).style.merge(
+          fc.type.body.copyWith(
+            color: enabled ? fc.colors.text : fc.colors.textTertiary,
+          ),
         ),
+        cursorColor: fc.colors.accent,
+        obscureText: parts.obscured,
+        minLines: secret ? 1 : lines,
+        maxLines: secret ? 1 : (maxLines ?? lines),
+        // In the middle, a hint that is longer than the field would start too low.
+        textAlignVertical: secret || (maxLines ?? lines) == 1
+            ? null
+            : TextAlignVertical.top,
+        keyboardType: keyboardType,
+        keyboardAppearance: fc.colors.brightness,
+        textInputAction: textInputAction,
+        textCapitalization: textCapitalization,
+        autofillHints: enabled ? autofillHints : null,
+        autocorrect: autocorrect && !secret,
+        enableSuggestions: !secret,
+        enableIMEPersonalizedLearning: !secret,
+        smartDashesType: autocorrect && !secret
+            ? null
+            : SmartDashesType.disabled,
+        smartQuotesType: autocorrect && !secret
+            ? null
+            : SmartQuotesType.disabled,
+        inputFormatters: parts.formatters,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        autofocus: autofocus,
+        enabled: enabled,
+        clearButtonMode: OverlayVisibilityMode.never,
       ),
-      cursorColor: fc.colors.accent,
-      obscureText: parts.obscured,
-      minLines: secret ? 1 : lines,
-      maxLines: secret ? 1 : (maxLines ?? lines),
-      // In the middle, a hint that is longer than the field would start too low.
-      textAlignVertical: secret || (maxLines ?? lines) == 1
-          ? null
-          : TextAlignVertical.top,
-      keyboardType: keyboardType,
-      keyboardAppearance: fc.colors.brightness,
-      textInputAction: textInputAction,
-      textCapitalization: textCapitalization,
-      autofillHints: enabled ? autofillHints : null,
-      autocorrect: autocorrect && !secret,
-      enableSuggestions: !secret,
-      enableIMEPersonalizedLearning: !secret,
-      smartDashesType: autocorrect && !secret ? null : SmartDashesType.disabled,
-      smartQuotesType: autocorrect && !secret ? null : SmartQuotesType.disabled,
-      inputFormatters: parts.formatters,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      autofocus: autofocus,
-      enabled: enabled,
-      clearButtonMode: OverlayVisibilityMode.never,
     );
   }
 }

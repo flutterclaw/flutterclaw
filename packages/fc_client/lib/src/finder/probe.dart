@@ -22,15 +22,11 @@ final class HermesFinding extends Finding {
     required this.version,
     required this.requiresSignIn,
     required this.hasBrowserSignIn,
-    this.isThisApp = false,
   });
 
   final String? version;
   final bool requiresSignIn;
   final bool hasBrowserSignIn;
-
-  /// Whether the server is this app, on this phone or on another one.
-  final bool isThisApp;
 }
 
 final class OpenClawFinding extends Finding {
@@ -93,7 +89,6 @@ final class Probe {
               hasBrowserSignIn: json
                   .strings('auth_flows')
                   .contains('native_pkce'),
-              isThisApp: json.strings('auth_providers').contains('flutterclaw'),
             );
     }
     final (challenge, health) = await (openClaw(base), _health(base)).wait;

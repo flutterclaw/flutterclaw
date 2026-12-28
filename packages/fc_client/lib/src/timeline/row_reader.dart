@@ -154,6 +154,8 @@ final class RowReader {
     var hasAnswer = false;
     final calls = <String>{};
     final open = <String>{};
+    // The turn that the group is of, if the machine says that.
+    String? turn;
 
     void close({bool isInside = false}) {
       if (group.isEmpty) return;
@@ -164,14 +166,21 @@ final class RowReader {
       hasFailed = false;
       hasAnswer = false;
       if (isInside) return;
+      turn = null;
       calls.clear();
       open.clear();
     }
 
     for (final row in rows) {
-      switch (row.part) {
+      final part = row.part;
+      if (part == RowRole.nothing) continue;
+      // A summary is stored where the rows that it stands for end.
+      final own = part == RowRole.summary ? null : row.turnId;
+      if (own != null && turn != null && own != turn) close();
+      final isToldApart = own != null && own == turn;
+      turn = own ?? turn;
+      switch (part) {
         case RowRole.nothing:
-          continue;
         case RowRole.steering:
           close(isInside: true);
           // Only what the agent does now can still be of this turn.
@@ -184,12 +193,12 @@ final class RowReader {
         case RowRole.hiddenPrompt:
           // In the middle of a turn it is a nudge that belongs to the turn.
           // After an answer it starts something new.
-          if (hasEnding) close();
+          if (hasEnding && !isToldApart) close();
         case RowRole.failure:
           hasEnding = true;
           hasFailed = true;
         case RowRole.agent:
-          if (hasFailed) close();
+          if (hasFailed && !isToldApart) close();
           final hasText = row.storedText.trim().isNotEmpty;
           hasEnding =
               row.toolCalls.isEmpty &&
@@ -203,7 +212,9 @@ final class RowReader {
         case RowRole.toolResult:
           // The machine was started again and reports what became of a call in
           // an older turn, before it goes on with that.
-          if (hasEnding && !calls.contains(row.toolCallId)) close();
+          if (hasEnding && !isToldApart && !calls.contains(row.toolCallId)) {
+            close();
+          }
           open.remove(row.toolCallId);
           hasEnding = hasAnswer && open.isEmpty;
       }
@@ -243,6 +254,7 @@ final class RowReader {
                 : StepNames.after(after.names),
           )
           ..rows.addAll(rows)
+          ..turnId = rows.last.turnId
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
 
@@ -297,6 +309,9 @@ final class RowReader {
     if (known != null) return known;
     final sent = row.submissionIds.firstOrNull;
     if (sent != null) return _keys.nameOf(sent);
+    if (row.turnId case final turn? when row.part.isOfNobody) {
+      return 'turn:$turn';
+    }
     return row.messageUid ?? 'row:${row.rowId ?? row.timestamp}';
   }
 

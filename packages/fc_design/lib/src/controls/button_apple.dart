@@ -53,9 +53,10 @@ class AppleButton extends StatelessWidget {
 
   final FcButton button;
 
-  static double _height(FcButtonSize size) => switch (size) {
+  static double _height(FcButton button) => switch (button.size) {
     FcButtonSize.small => 28,
-    FcButtonSize.regular => 34,
+    // A wide one that is lower than its target looks like a line.
+    FcButtonSize.regular => button.expand ? 44 : 34,
     FcButtonSize.large => 50,
   };
 
@@ -142,7 +143,7 @@ class AppleButton extends StatelessWidget {
                   hovered: state.hovered,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minHeight: _height(size),
+                      minHeight: _height(button),
                       minWidth: button.expand ? double.infinity : 0,
                     ),
                     child: Padding(

@@ -1,6 +1,7 @@
 import '../api/files.dart';
 import '../api/live_text.dart';
 import '../api/timeline.dart';
+import 'step_changes.dart';
 
 /// What one call of the model brought: a thought, a text, and the tools it
 /// asked for.
@@ -24,6 +25,16 @@ final class Step {
 
   bool get hasStartedUses =>
       uses.any((use) => use is! ToolStep || use.state != StepState.preparing);
+
+  /// How many of its tools have come to their end.
+  int get endedCallCount => uses
+      .where(
+        (use) =>
+            use is ToolStep &&
+            use.state.index > StepState.running.index &&
+            !use.hasNoResult,
+      )
+      .length;
 }
 
 /// Something the model wrote to the user.

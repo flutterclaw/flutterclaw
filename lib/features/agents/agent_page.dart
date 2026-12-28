@@ -126,15 +126,15 @@ class _AgentViewState extends ConsumerState<_AgentView> with Acting {
     final phone = ref.read(thisPhoneProvider);
     final after = lastingContext(context);
     final leave = context.leave;
-    if (!await act(() => home.delete(id))) return;
+    String? trashId;
+    if (!await act(() async => trashId = await home.delete(id))) return;
     // The page may be gone by itself, because its agent is.
     if (after.mounted) {
       leave();
       offerUndelete(
         after,
         phone,
-        kind: TrashKind.agent,
-        name: name,
+        trashId: trashId,
         text: words.agentsDeleted(name),
         // It comes back as one of many.
         onBack: heir == null

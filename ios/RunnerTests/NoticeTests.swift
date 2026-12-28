@@ -81,7 +81,25 @@ final class NoticeTests: XCTestCase {
         id: "one", payload: "payload", expiresAt: Date(timeIntervalSince1970: 1_060)))
   }
 
-  func testNotificationsOfPluginsAreLeftAlone() {
+  func testTheNotificationOfTheShareSheetIsNoAnswer() {
     XCTAssertNil(NoticeContent.Info(["payload": "something else"]))
+  }
+
+  func testANoticeThatWasDismissedOnItsWayDoesNotAppear() {
+    var queue = NoticeQueue()
+    let first = queue.begin("a", threadId: "t")
+    XCTAssertEqual(queue.fate(of: "a", first), .current)
+    let second = queue.begin("a", threadId: "t")
+    XCTAssertEqual(queue.fate(of: "a", first), .replaced)
+    queue.end("a", first)
+    XCTAssertEqual(queue.fate(of: "a", second), .current)
+    queue.dismiss("a")
+    XCTAssertEqual(queue.fate(of: "a", second), .dismissed)
+
+    let one = queue.begin("b", threadId: "t")
+    let other = queue.begin("c", threadId: nil)
+    queue.dismissThread("t")
+    XCTAssertEqual(queue.fate(of: "b", one), .dismissed)
+    XCTAssertEqual(queue.fate(of: "c", other), .current)
   }
 }

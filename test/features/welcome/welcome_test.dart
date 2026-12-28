@@ -105,7 +105,7 @@ void main() {
       final app = _newApp(accounts: ['anthropic']);
       await app.pump(tester, at: _welcome);
       await tester.enterText(find.byType(FcFieldRow), ' Ada ');
-      await tester.tap(find.bySemanticsLabel('Lagoon'));
+      await tester.tap(find.bySemanticsLabel('Teal'));
       await tester.tap(find.text('Witty'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Ada, eight legs'), findsOneWidget);
@@ -647,9 +647,9 @@ void main() {
       final gate = Completer<void>();
       app.thisPhone.delay = gate.future;
       await tap(tester, 'Replace everything');
-      Navigator.pop(tester.element(find.textContaining('Bringing back').last));
+      Navigator.pop(tester.element(find.textContaining('Restoring').last));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Bringing back'), findsOneWidget);
+      expect(find.textContaining('Restoring'), findsOneWidget);
       expect(app.navigator.place, _welcome);
       gate.complete();
       await tester.pumpAndSettle();

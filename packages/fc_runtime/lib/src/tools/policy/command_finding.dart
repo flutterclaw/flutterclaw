@@ -22,6 +22,7 @@ enum CommandFinding {
   newAddress('new-address', onlyAfterUntrusted: true),
   credentialUpload('credential-upload'),
   cloudMetadata('cloud-metadata'),
+  homeNetwork('home-network'),
   rawSocket('raw-socket'),
   reverseShell('reverse-shell'),
   sudo('sudo'),
@@ -39,6 +40,9 @@ enum CommandFinding {
     this.staysForever = false,
   });
 
+  /// The command is on the card as well, with all of them.
+  static const int _maxDevices = 5;
+
   /// Stable name; part of the scope of an "always" answer.
   final String id;
 
@@ -49,8 +53,12 @@ enum CommandFinding {
   /// Changes what the agent reads and follows in every later chat.
   final bool staysForever;
 
-  /// Why the user is asked about this command.
-  String warning(Phrases say) => switch (this) {
+  /// Why the user is asked about this command. [devices] are those that
+  /// [homeNetwork] is about.
+  String warning(
+    Phrases say, {
+    Iterable<String> devices = const [],
+  }) => switch (this) {
     remoteCode => say('This command runs a script from the internet.'),
     hiddenScript => say(
       'This command runs a script that is encoded, so nobody can read it first.',
@@ -90,6 +98,10 @@ enum CommandFinding {
     ),
     cloudMetadata => say(
       'This command asks for the credentials of a cloud machine.',
+    ),
+    homeNetwork => say(
+      'This command reaches devices in your home network or VPN: {devices}.',
+      {'devices': say.list(devices.take(_maxDevices).toList())},
     ),
     rawSocket => say('This command opens a raw network connection.'),
     reverseShell => say(
@@ -138,6 +150,9 @@ enum CommandFinding {
     credentialUpload => say('commands that send passwords or keys to a server'),
     cloudMetadata => say(
       'commands that ask for the credentials of a cloud machine',
+    ),
+    homeNetwork => say(
+      'commands that reach devices in your home network or VPN',
     ),
     rawSocket => say('commands that open a raw network connection'),
     reverseShell => say(

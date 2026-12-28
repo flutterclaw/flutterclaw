@@ -257,6 +257,10 @@ final class AppCore {
       appVersion: facts.appVersion,
       isAndroid: _around.isAndroid,
       loans: _loans,
+      ownPorts: () => {
+        for (final port in phone.connections.status.value.ports)
+          if (port.isListening) port.port,
+      },
       clock: _around.clock,
     );
     _closers

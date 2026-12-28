@@ -108,8 +108,6 @@ class BackgroundTest : PhoneTest() {
         shadowOf(alarms).fireAlarm(assertNotNull(next))
         settle()
         assertEquals(1, startedEngines)
-        assertFalse(native.alarm.isPending)
-        assertNull(next)
         val job = application.getSystemService(JobScheduler::class.java).allPendingJobs.single()
         assertEquals(WakeJob::class.java.name, job.service.className)
         // Dart comes later than the event.
@@ -121,5 +119,32 @@ class BackgroundTest : PhoneTest() {
     fun `routines are set again when the clock changes, but only if there are any`() {
         SystemReceiver().onReceive(application, Intent(Intent.ACTION_TIMEZONE_CHANGED))
         assertEquals(0, startedEngines)
+    }
+
+    @Test
+    fun `an alarm that Dart did not answer rings again, but not for ever`() {
+        native.alarm.schedule(System.currentTimeMillis() + 1000)
+        repeat(3) {
+            // The process ends each time before Dart has looked at its routines.
+            newProcess()
+            shadowOf(alarms).fireAlarm(assertNotNull(next))
+            val pause = Duration.ofMillis(assertNotNull(next).triggerAtMs - System.currentTimeMillis())
+            assertTrue(pause > Duration.ofMinutes(14) && pause <= Duration.ofMinutes(15), "$pause")
+        }
+        shadowOf(alarms).fireAlarm(assertNotNull(next))
+        assertNull(next)
+        assertFalse(native.alarm.isPending)
+    }
+
+    @Test
+    fun `an answer of Dart takes the place of the repetition`() {
+        native.alarm.schedule(System.currentTimeMillis() + 1000)
+        shadowOf(alarms).fireAlarm(assertNotNull(next))
+        val tomorrow = System.currentTimeMillis() + 86_400_000
+        native.alarm.schedule(tomorrow)
+        assertEquals(listOf(tomorrow, tomorrow), shadowOf(alarms).scheduledAlarms.map { it.triggerAtMs })
+        shadowOf(alarms).fireAlarm(assertNotNull(next))
+        native.alarm.schedule(null)
+        assertNull(next)
     }
 }

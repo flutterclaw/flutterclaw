@@ -5,8 +5,18 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'words_de.dart';
 import 'words_en.dart';
 import 'words_es.dart';
+import 'words_fr.dart';
+import 'words_it.dart';
+import 'words_ja.dart';
+import 'words_ko.dart';
+import 'words_pl.dart';
+import 'words_pt.dart';
+import 'words_ru.dart';
+import 'words_uk.dart';
+import 'words_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -90,8 +100,18 @@ abstract class Words {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('fr'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('uk'),
+    Locale('zh'),
   ];
 
   /// Something agents can use on the phone. The keys without More are such names, those with More say in one line what an agent can then do; “you” is the user
@@ -2767,8 +2787,74 @@ abstract class Words {
   /// No description provided for @agentsRulesAllMore.
   ///
   /// In en, this message translates to:
-  /// **'These rules are for every agent on this phone. You can change them in the advanced settings.'**
+  /// **'A rule counts for every agent on this phone. If there are several about one tool, the strictest one counts.'**
   String get agentsRulesAllMore;
+
+  /// Row and title of a list in which every tool can be allowed, asked about or forbidden for all agents
+  ///
+  /// In en, this message translates to:
+  /// **'Rules by tool'**
+  String get agentsRulesByTool;
+
+  /// Below “Rules by tool” while there are no rules
+  ///
+  /// In en, this message translates to:
+  /// **'What every agent may do, what it asks about, and what it never does'**
+  String get agentsRulesByToolMore;
+
+  /// Header above rules about single tools and about patterns such as mcp-*
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get agentsRulesOther;
+
+  /// No description provided for @agentsRulesOtherMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules about a single tool or a pattern. You make them in the advanced settings.'**
+  String get agentsRulesOtherMore;
+
+  /// Choice for a tool: no rule. The other choices are Allow, Ask, Never
+  ///
+  /// In en, this message translates to:
+  /// **'As usual'**
+  String get agentsRuleUsual;
+
+  /// No description provided for @agentsRuleUsualMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Each agent has its own setting'**
+  String get agentsRuleUsualMore;
+
+  /// Choice for a tool, and the button that confirms it
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get agentsRuleAllow;
+
+  /// Choice for a tool: the agents ask every time before they use it
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get agentsRuleAsk;
+
+  /// Choice for a tool: no agent may use it
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get agentsRuleNever;
+
+  /// what is the name of a group of tools, such as Files or Calendar and personal data
+  ///
+  /// In en, this message translates to:
+  /// **'Allow “{what}” for all agents?'**
+  String agentsRuleAllowTitle(String what);
+
+  /// No description provided for @agentsRuleAllowWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'They then use it without asking you, also in routines. They still ask before they buy something.'**
+  String get agentsRuleAllowWarning;
 
   /// What a rule says about a tool such as the calendar
   ///
@@ -2835,6 +2921,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Linux isn’t installed. Set it up.'**
   String get agentsLacksLinux;
+
+  /// No description provided for @agentsLacksLinuxYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux is being installed. See how far it is.'**
+  String get agentsLacksLinuxYet;
+
+  /// No description provided for @agentsLacksLinuxBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux can’t start. See why.'**
+  String get agentsLacksLinuxBroken;
 
   /// No description provided for @agentsLacksMessenger.
   ///
@@ -3093,6 +3191,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name} uses it'**
   String agentsSkillUse(String name);
+
+  /// Why a skill can’t be used yet. what is one or more names of things an agent can use, such as Linux, or Files and Web. If it would need an article or another form, put a colon before it
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {what}'**
+  String agentsSkillNeeds(String what);
+
+  /// Below the name of a tool a skill needs. The name is that of an agent
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can’t use it at the moment. See why.'**
+  String agentsSkillLacksTool(String name);
+
+  /// Below the name of a tool a skill needs, which this phone can never have
+  ///
+  /// In en, this message translates to:
+  /// **'This phone doesn’t have it'**
+  String get agentsSkillLacksHere;
 
   /// Header above warnings about a downloaded skill
   ///
@@ -10948,6 +11064,18 @@ abstract class Words {
   /// **'Your message is kept and goes out as soon as possible.'**
   String get noticeNotSentText;
 
+  /// Title of a notification. The user has typed something in another one, and the app is locked
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get noticeKept;
+
+  /// No description provided for @noticeKeptText.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw is locked. Your text is in the chat, and you can send it there.'**
+  String get noticeKeptText;
+
   /// No description provided for @noticeNotNeeded.
   ///
   /// In en, this message translates to:
@@ -15319,7 +15447,7 @@ abstract class Words {
   /// No description provided for @settingsLockNote.
   ///
   /// In en, this message translates to:
-  /// **'FlutterClaw then opens only for you. Your agents keep working. To allow something from a notification, you open the app first.'**
+  /// **'FlutterClaw then opens only for you. Your agents keep working. To allow or answer something from a notification, you open the app first.'**
   String get settingsLockNote;
 
   /// No description provided for @settingsLockNone.
@@ -17008,10 +17136,10 @@ abstract class Words {
   /// **'This machine needs a newer version of the app.'**
   String get troubleAppTooOld;
 
-  /// No description provided for @troubleNotReady.
+  /// What was asked is not there yet: the agents of this phone or of another machine are starting
   ///
   /// In en, this message translates to:
-  /// **'The machine is starting. This takes a moment.'**
+  /// **'Still starting. This takes a moment.'**
   String get troubleNotReady;
 
   /// The machine or the AI provider asks to wait
@@ -17768,8 +17896,20 @@ class _WordsDelegate extends LocalizationsDelegate<Words> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'es'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'ja',
+    'ko',
+    'pl',
+    'pt',
+    'ru',
+    'uk',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_WordsDelegate old) => false;
@@ -17778,10 +17918,30 @@ class _WordsDelegate extends LocalizationsDelegate<Words> {
 Words lookupWords(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return WordsDe();
     case 'en':
       return WordsEn();
     case 'es':
       return WordsEs();
+    case 'fr':
+      return WordsFr();
+    case 'it':
+      return WordsIt();
+    case 'ja':
+      return WordsJa();
+    case 'ko':
+      return WordsKo();
+    case 'pl':
+      return WordsPl();
+    case 'pt':
+      return WordsPt();
+    case 'ru':
+      return WordsRu();
+    case 'uk':
+      return WordsUk();
+    case 'zh':
+      return WordsZh();
   }
 
   throw FlutterError(

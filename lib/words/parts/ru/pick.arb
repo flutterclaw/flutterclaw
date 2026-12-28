@@ -1,0 +1,21 @@
+{
+  "pickModel": "Модель",
+  "pickModelHint": "Поиск моделей",
+  "pickModelNone": "Нет моделей по запросу «{query}».",
+  "pickModelEmpty": "Моделей пока нет.",
+  "pickModelAccounts": "Подключить аккаунт",
+  "pickModelDefault": "Модель агента",
+  "pickModelContext": "Память: {size} токенов",
+  "pickModelNoImages": "Не видит изображения",
+  "pickEffort": "Рассуждения",
+  "pickEffortNone": "Выкл.",
+  "pickEffortMinimal": "Минимум",
+  "pickEffortLow": "Мало",
+  "pickEffortMedium": "Средне",
+  "pickEffortHigh": "Много",
+  "pickEffortXhigh": "Очень много",
+  "pickEffortMax": "Максимум",
+  "pickAgent": "Кто должен ответить?",
+  "pickAgentNone": "Агентов пока нет.",
+  "pickAgentUnreachable": "Не подключено"
+}

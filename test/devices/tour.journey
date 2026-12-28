@@ -158,5 +158,5 @@ open welcome
 see Where does your agent live?
 shot welcome
 tap On this phone
-see Add an account
+see Connect an account
 shot welcome-account

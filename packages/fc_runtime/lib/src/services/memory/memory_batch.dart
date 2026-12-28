@@ -81,8 +81,8 @@ MemoryBatchResult applyMemoryOperations(
     );
   }
   working = parseEntries(joinEntries(working));
-  final before = charCount(joinEntries(entries));
-  final after = charCount(joinEntries(working));
+  final before = memorySize(entries);
+  final after = memorySize(working);
   if (after > limit && after > before) {
     return fail(_overLimit(entries, working, after, limit, isSingle));
   }

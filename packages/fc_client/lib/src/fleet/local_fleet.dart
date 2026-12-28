@@ -41,7 +41,8 @@ final Logger _log = Logger('fc.client.fleet');
 /// first screen is there.
 final class LocalFleet implements Fleet {
   /// There is an agent on this phone if [factories] has an entry for
-  /// [MachineKind.phone].
+  /// [MachineKind.phone]. [ownPorts] are those where that agent can be reached
+  /// from outside of the app.
   LocalFleet({
     required ClientPaths paths,
     required this._factories,
@@ -51,19 +52,24 @@ final class LocalFleet implements Fleet {
     required this._isAndroid,
     this._loans,
     this._clock = const SystemClock(),
+    Set<int> Function() ownPorts = _noPorts,
     AddressFinder? finder,
     TimerFactory startTimer = systemTimer,
   }) : _db = ClientDb.open(paths.database),
        _finder =
            finder ??
-           AddressFinder(userAgent: 'FlutterClaw/$_appVersion', clock: _clock) {
+           AddressFinder(
+             userAgent: 'FlutterClaw/$_appVersion',
+             clock: _clock,
+             ownPorts: ownPorts,
+           ) {
     final files = KeptFiles(paths.outbox, passing: paths.passing);
     _memory = SqliteMemory(
       _db,
       files: files,
       clock: _clock,
       onChatForgotten: (chat) => _outbox.forgetChat(chat),
-    );
+    )..isForeground = false;
     _outbox = SqliteOutbox(
       _db,
       files: files,
@@ -95,6 +101,8 @@ final class LocalFleet implements Fleet {
       _working = working;
     });
   }
+
+  static Set<int> _noPorts() => const {};
 
   final Map<MachineKind, MachineFactory> _factories;
   final KeyStore _keyStore;
@@ -386,6 +394,7 @@ final class LocalFleet implements Fleet {
     // Before the machines connect and take what is too old.
     if (value) _outbox.expire();
     _keeper.isForeground = value;
+    _memory.isForeground = value;
     if (!value) {
       // The app can be suspended at any moment from now on.
       _memory.flush();

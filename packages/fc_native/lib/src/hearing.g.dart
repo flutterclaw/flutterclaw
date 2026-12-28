@@ -217,6 +217,28 @@ class HearingHostApi {
     return pigeonVar_replyValue as String?;
   }
 
+  /// Nobody waits for the answer about [path] any more. `transcribe` answers null
+  /// for it at once, and the next recording has its turn. Does nothing when there
+  /// is none.
+  Future<void> cancel(String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.HearingHostApi.cancel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   /// Turns no microphone on and asks for no permission.
   Future<HeardLanguages> languages() async {
     final pigeonVar_channelName =

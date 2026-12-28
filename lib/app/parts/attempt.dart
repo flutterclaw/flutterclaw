@@ -2,8 +2,10 @@ import 'package:fc_client/fc_client.dart' show Trouble, TroubleKind;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 
 import '../../words/words.dart';
+import '../services/app_services.dart';
 
 /// Does what the user asked for, and says so if it goes wrong. Completes with
 /// whether it worked.
@@ -73,9 +75,19 @@ mixin Acting<W extends StatefulWidget> on State<W> {
   }
 }
 
-/// Puts [text] on the clipboard and says so.
-Future<void> copyText(BuildContext context, String text) async {
+/// Puts [text] on the clipboard and says so. With [isSecret], as for a key, the
+/// system does not show it in its preview.
+Future<void> copyText(
+  BuildContext context,
+  String text, {
+  bool isSecret = false,
+}) => attempt(context, () async {
   final done = context.words.appCopied;
-  await Clipboard.setData(ClipboardData(text: text));
+  if (isSecret) {
+    final services = ProviderScope.containerOf(context, listen: false);
+    await services.read(outsideProvider).copySecret(text);
+  } else {
+    await Clipboard.setData(ClipboardData(text: text));
+  }
   if (context.mounted) showFcNotice(context, done, icon: FcIcon.copy);
-}
+});

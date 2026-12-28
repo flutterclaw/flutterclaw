@@ -40,10 +40,21 @@ final class RecordingTests: XCTestCase {
     XCTAssertNil(OggOpus(vorbis))
   }
 
+  /// Such as a small file of a stranger that says it plays for months.
+  func testLengthThatCannotBeIsRefused() {
+    let start = page(0, [OggOpusHead.mono]) + page(0, [Data("OpusTags".utf8)])
+    // 63 frames of 60 milliseconds in one packet.
+    XCTAssertNil(OggOpus(start + page(0, [Data([3 << 3 | 3, 63])])))
+    let longest = page(0, Array(repeating: Data([3 << 3 | 1]), count: 255))
+    XCTAssertNotNil(OggOpus(start + longest))
+    let file = (0..<1_500).reduce(into: start) { file, _ in file += longest }
+    XCTAssertNil(OggOpus(file))
+  }
+
   func testPacketAcrossPages() throws {
     // 300 bytes are 255 and 45. The first page ends in the middle.
     let long = Data([0x78]) + Data(repeating: 7, count: 299)
-    let head = Data("OpusHead".utf8) + Data([1, 2, 0, 0]) + Data(count: 7)
+    let head = OggOpusHead.stereo
     let file =
       page(0, [head]) + page(0, [Data("OpusTags".utf8)])
       + page(0, sizes: [255], long.prefix(255)) + page(1, sizes: [45], long.suffix(45))
@@ -90,6 +101,64 @@ final class RecordingTests: XCTestCase {
   }
 
   @MainActor
+  func testRecordingsWaitForEachOther() async {
+    let turns = Turns()
+    var finish: CheckedContinuation<String?, Never>?
+    var begun: [String] = []
+    let first = Task {
+      await turns.take("a") { turn in
+        begun.append(turn.path)
+        return await withCheckedContinuation { finish = $0 }
+      }
+    }
+    while finish == nil { await Task.yield() }
+    let second = Task {
+      await turns.take("b") { turn in
+        begun.append(turn.path)
+        return "two"
+      }
+    }
+    for _ in 0..<20 { await Task.yield() }
+    XCTAssertEqual(begun, ["a"])
+    finish?.resume(returning: "one")
+    let answers = await [first.value, second.value]
+    XCTAssertEqual(answers, ["one", "two"])
+  }
+
+  @MainActor
+  func testCancelledRecordingAnswersAtOnceAndGivesUpItsTurn() async {
+    let turns = Turns()
+    var stopped: CheckedContinuation<Void, Never>?
+    let first = Task {
+      await turns.take("a") { turn in
+        await withCheckedContinuation { continuation in
+          turn.onEnd = { continuation.resume() }
+          stopped = continuation
+        }
+        return "too late"
+      }
+    }
+    while stopped == nil { await Task.yield() }
+    var isWaitingHeard = false
+    let waiting = Task {
+      await turns.take("b") { _ in
+        isWaitingHeard = true
+        return "b"
+      }
+    }
+    let last = Task { await turns.take("c") { _ in "c" } }
+    for _ in 0..<20 { await Task.yield() }
+    turns.cancel("nothing")
+    turns.cancel("b")
+    let nobody = await waiting.value
+    XCTAssertNil(nobody)
+    turns.cancel("a")
+    let answers = await [first.value, last.value]
+    XCTAssertEqual(answers, [nil, "c"])
+    XCTAssertFalse(isWaitingHeard)
+  }
+
+  @MainActor
   func testNeverAsksForAPermission() async {
     // Nobody has allowed it in a test.
     let text = await Hearing().transcribe("/nothing/here", language: "en-US")
@@ -104,5 +173,14 @@ final class RecordingTests: XCTestCase {
     // The version, the flags, then the position, serial, number and checksum of the page.
     Data("OggS".utf8) + Data([0, flags]) + Data(count: 20) + Data([UInt8(sizes.count)])
       + Data(sizes) + content
+  }
+}
+
+private enum OggOpusHead {
+  static let mono = head(channels: 1)
+  static let stereo = head(channels: 2)
+
+  private static func head(channels: UInt8) -> Data {
+    Data("OpusHead".utf8) + Data([1, channels, 0, 0]) + Data(count: 7)
   }
 }

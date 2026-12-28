@@ -43,6 +43,19 @@ void main() {
     expect(backups(), isEmpty);
   });
 
+  test('replaces only the entries the caller knows', () async {
+    Future<void> replace(List<String> entries, List<String> base) => f.memory
+        .replaceAll('default', AgentDocument.memory, entries, base: base);
+    await replace(['Has a dog'], const []);
+    await expectLater(
+      replace(['Sings'], const []),
+      refusedWith(RefusalReason.revisionConflict),
+    );
+    expect(f.memory.entries('default', AgentDocument.memory), ['Has a dog']);
+    await replace(['Has a dog', 'Sings'], ['Has a dog']);
+    expect(f.memory.entries('default', AgentDocument.memory), hasLength(2));
+  });
+
   test('patches a part of an entry and removes by a part', () async {
     await f.memory.replaceAll('default', AgentDocument.memory, [
       'Works at Acme as a cook',

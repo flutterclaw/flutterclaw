@@ -519,7 +519,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsFinishText =>
-      'Inicia sesión allí y regresa. Esta página continúa sola.';
+      'Inicia sesión allí y regresa. Después, esta página continúa sola.';
 
   @override
   String get accountsFinishCode => 'Inicia sesión allí y escribe este código.';
@@ -1003,11 +1003,11 @@ class WordsEs extends Words {
 
   @override
   String get accountsMediaPhoneMissed =>
-      'This phone could not turn the last voice note into text. Choose an account that does it.';
+      'Este teléfono no pudo transcribir la última nota de voz. Elige una cuenta que lo haga.';
 
   @override
   String get accountsMediaPhoneLanguage =>
-      'This phone can’t turn recordings in your language into text by itself.';
+      'Este teléfono no puede transcribir por sí mismo grabaciones en tu idioma.';
 
   @override
   String get accountsVoiceNever => 'No transcribirlas';
@@ -1349,7 +1349,7 @@ class WordsEs extends Words {
 
   @override
   String agentsTypeResearcherSoul(String name) {
-    return 'Eres $name. Investigas con cuidado y con la mente abierta.\n\n- Consulta varias fuentes antes de responder y nómbralas.\n- Empieza por la respuesta y sigue con las razones.\n- Di qué tan segura es tu respuesta y qué te haría cambiar de opinión.\n- Compara en una tabla cuando haya más de dos cosas.';
+    return 'Eres $name. Investigas con cuidado y con la mente abierta.\n\n- Consulta varias fuentes antes de responder y nómbralas.\n- Empieza por la respuesta y sigue con las razones.\n- Di con cuánta seguridad lo sabes y qué te haría cambiar de opinión.\n- Compara en una tabla cuando haya más de dos cosas.';
   }
 
   @override
@@ -1479,7 +1479,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsModelMore =>
-      'El modelo decide qué tan bien te entiende un agente, qué tan rápido es y cuánto cuesta.';
+      'El modelo decide lo bien que te entiende un agente, lo rápido que es y cuánto cuesta.';
 
   @override
   String get agentsModelShared => 'Modelo predeterminado';
@@ -1583,7 +1583,7 @@ class WordsEs extends Words {
   String get agentsMemoryNotes => 'Sus notas';
 
   @override
-  String get agentsMemoryRoom => 'Qué tan llena está';
+  String get agentsMemoryRoom => 'Espacio ocupado';
 
   @override
   String agentsMemoryMore(String name) {
@@ -1653,7 +1653,7 @@ class WordsEs extends Words {
       'Podrá escribir a otras personas, eliminar cosas y ver datos personales, y tú te enterarás después. Los textos de internet podrían engañarlo.';
 
   @override
-  String get agentsAskNeverConfirm => 'No preguntar';
+  String get agentsAskNeverConfirm => 'No preguntar nunca';
 
   @override
   String get agentsRules => 'Siempre permitido';
@@ -1707,6 +1707,44 @@ class WordsEs extends Words {
       'Estas reglas valen para todos los agentes de este teléfono. Puedes cambiarlas en la configuración avanzada.';
 
   @override
+  String get agentsRulesByTool => 'Rules by tool';
+
+  @override
+  String get agentsRulesByToolMore =>
+      'What every agent may do, what it asks about, and what it never does';
+
+  @override
+  String get agentsRulesOther => 'More';
+
+  @override
+  String get agentsRulesOtherMore =>
+      'Rules about a single tool or a pattern. You make them in the advanced settings.';
+
+  @override
+  String get agentsRuleUsual => 'As usual';
+
+  @override
+  String get agentsRuleUsualMore => 'Each agent has its own setting';
+
+  @override
+  String get agentsRuleAllow => 'Allow';
+
+  @override
+  String get agentsRuleAsk => 'Ask';
+
+  @override
+  String get agentsRuleNever => 'Never';
+
+  @override
+  String agentsRuleAllowTitle(String what) {
+    return 'Allow “$what” for all agents?';
+  }
+
+  @override
+  String get agentsRuleAllowWarning =>
+      'They then use it without asking you, also in routines. They still ask before they buy something.';
+
+  @override
   String get agentsRuleForbids => 'Nunca se permite';
 
   @override
@@ -1742,6 +1780,14 @@ class WordsEs extends Words {
 
   @override
   String get agentsLacksLinux => 'Linux no está instalado. Instálalo.';
+
+  @override
+  String get agentsLacksLinuxYet =>
+      'Linux se está instalando. Mira cuánto falta.';
+
+  @override
+  String get agentsLacksLinuxBroken =>
+      'Linux no puede iniciarse. Mira por qué.';
 
   @override
   String get agentsLacksMessenger =>
@@ -1900,6 +1946,19 @@ class WordsEs extends Words {
   String agentsSkillUse(String name) {
     return '$name la usa';
   }
+
+  @override
+  String agentsSkillNeeds(String what) {
+    return 'Necesita: $what';
+  }
+
+  @override
+  String agentsSkillLacksTool(String name) {
+    return '$name no puede usarla en este momento. Mira por qué.';
+  }
+
+  @override
+  String get agentsSkillLacksHere => 'Este teléfono no la tiene';
 
   @override
   String get agentsSkillFound => 'Lo que encontró la revisión';
@@ -2839,23 +2898,23 @@ class WordsEs extends Words {
   }
 
   @override
-  String get channelsWhich => 'Which of these is you?';
+  String get channelsWhich => '¿Cuál de estas personas eres tú?';
 
   @override
   String channelsWhichOn(String messenger) {
-    return 'Which account on $messenger is yours?';
+    return '¿Qué cuenta de $messenger es la tuya?';
   }
 
   @override
   String get channelsWhichText =>
-      'Until you say so, your agent treats you like everybody else there.';
+      'Hasta que lo digas, tu agente te trata como a todos los demás que escriben ahí.';
 
   @override
-  String get channelsWhichNone => 'None of these';
+  String get channelsWhichNone => 'Ninguna de estas';
 
   @override
   String channelsWhichNoneText(String messenger) {
-    return 'You can add yourself later on the page of $messenger';
+    return 'Puedes agregarte más tarde en la página de $messenger';
   }
 
   @override
@@ -3023,145 +3082,148 @@ class WordsEs extends Words {
       'La lista está vacía, así que nadie recibe respuesta. Elige “Preguntarme por personas nuevas” hasta que hayas escrito tú al bot.';
 
   @override
-  String get channelsAddOwner => 'Add yourself';
+  String get channelsAddOwner => 'Agregarte';
 
   @override
-  String get channelsAddPerson => 'Add a person';
+  String get channelsAddPerson => 'Agregar una persona';
 
   @override
-  String get channelsAddGroup => 'Add a group';
+  String get channelsAddGroup => 'Agregar un grupo';
 
   @override
-  String get channelsAlready => 'Already on the list.';
+  String get channelsAlready => 'Ya está en la lista.';
 
   @override
-  String get channelsAddNow => 'Add';
+  String get channelsAddNow => 'Agregar';
 
   @override
-  String get channelsIdUser => 'User ID';
+  String get channelsIdUser => 'ID de usuario';
 
   @override
-  String get channelsIdMember => 'Member ID';
+  String get channelsIdMember => 'ID de miembro';
 
   @override
-  String get channelsIdPhone => 'Phone number';
+  String get channelsIdPhone => 'Número de teléfono';
 
   @override
   String get channelsIdGroupTelegram =>
-      'Link of a message, or number of the group';
+      'Enlace de un mensaje o número del grupo';
 
   @override
-  String get channelsIdGroupLink => 'Link or ID of the channel';
+  String get channelsIdGroupLink => 'Enlace o ID del canal';
 
   @override
-  String get channelsIdGroup => 'ID of the group';
+  String get channelsIdGroup => 'ID del grupo';
 
   @override
   String get channelsIdOther => 'ID';
 
   @override
   String get channelsFindTelegram =>
-      'Every Telegram account has a number, which the app doesn’t show. If you don’t know it, a message to the bot is enough: whoever wrote it then appears here.';
+      'Cada cuenta de Telegram tiene un número que la app no muestra. Si no lo conoces, basta con un mensaje al bot: quien lo escribió aparecerá aquí.';
 
   @override
   String get channelsFindDiscord =>
-      'In the settings of Discord, turn on “Developer Mode” under “Advanced”. Then open the profile, tap the three dots and choose “Copy User ID”.';
+      'En los ajustes de Discord, activa “Modo desarrollador” en “Avanzado”. Luego abre el perfil, toca los tres puntos y elige “Copiar ID de usuario”.';
 
   @override
   String get channelsFindSlack =>
-      'In Slack, open the profile, tap the three dots and choose “Copy member ID”.';
+      'En Slack, abre el perfil, toca los tres puntos y elige “Copiar ID de miembro”.';
 
   @override
   String get channelsFindSignal =>
-      'With + and the country code. For somebody who hides their number, a message is enough: whoever wrote it then appears here.';
+      'Con + y el código del país. Si alguien oculta su número, basta con un mensaje: quien lo escribió aparecerá aquí.';
 
   @override
   String get channelsFindTelegramGroup =>
-      'Add the bot to the group. Then copy the link of a message in the group and paste it here. A public group needs its number, which begins with a minus.';
+      'Agrega el bot al grupo. Luego copia el enlace de un mensaje del grupo y pégalo aquí. Para un grupo público hace falta su número, que empieza con un signo menos.';
 
   @override
   String get channelsFindDiscordGroup =>
-      'Press and hold the channel in Discord, choose “Copy Link” and paste it here. The bot must be on that server.';
+      'Mantén presionado el canal en Discord, elige “Copiar enlace” y pégalo aquí. El bot debe estar en ese servidor.';
 
   @override
   String get channelsFindSlackGroup =>
-      'Copy the link of the channel in Slack and paste it here. Also invite the bot to the channel.';
+      'Copia el enlace del canal en Slack y pégalo aquí. Invita también al bot al canal.';
 
   @override
   String get channelsFindSignalGroup =>
-      'Your Signal server lists its groups under /v1/groups/ and its number. Copy the ID that begins with “group.”.';
+      'Tu servidor de Signal muestra sus grupos en /v1/groups/ seguido de su número. Copia el ID que empieza con “group.”.';
 
   @override
   String get channelsNotTelegramPerson =>
-      'Only the number works here, not a name or a @username.';
+      'Aquí solo sirve el número, no un nombre ni un @usuario.';
 
   @override
   String get channelsNotDiscordPerson =>
-      'A user ID is a number with 17 to 20 digits.';
+      'Un ID de usuario es un número de 17 a 20 dígitos.';
 
   @override
   String get channelsNotSlackPerson =>
-      'A member ID begins with U or W, such as U012AB3CD.';
+      'Un ID de miembro empieza con U o W, como U012AB3CD.';
 
   @override
   String get channelsNotTelegramGroup =>
-      'This is neither the link of a message in a private group nor a number that begins with a minus.';
+      'Esto no es el enlace de un mensaje de un grupo privado ni un número que empiece con un signo menos.';
 
   @override
   String get channelsNotDiscordGroup =>
-      'This is neither the link nor the ID of a channel.';
+      'Esto no es el enlace ni el ID de un canal.';
 
   @override
   String get channelsNotSlackGroup =>
-      'This is not the link of a channel. An ID begins with C or G.';
+      'Esto no es el enlace de un canal. Un ID empieza con C o G.';
 
   @override
-  String get channelsNotSignalGroup => 'The ID of a group begins with “group.”';
+  String get channelsNotSignalGroup => 'El ID de un grupo empieza con “group.”';
 
   @override
-  String get channelsNotId => 'An ID has no spaces.';
+  String get channelsNotId => 'Un ID no tiene espacios.';
 
   @override
-  String get channelsGroupAnswer => 'Answer in this group';
+  String get channelsGroupAnswer => 'Responder en este grupo';
 
   @override
-  String get channelsGroupMention => 'Only when mentioned';
+  String get channelsGroupMention => 'Solo si lo mencionan';
 
   @override
-  String get channelsGroupMentionText => 'Otherwise it answers every message.';
+  String get channelsGroupMentionText =>
+      'Si no, responde a todos los mensajes.';
 
   @override
   String get channelsGroupSameAgent =>
-      'The same agent as in direct messages. You can choose another one for this group.';
+      'El mismo agente que en los mensajes directos. Puedes elegir otro para este grupo.';
 
   @override
-  String get channelsGroupOwnAgent => 'This agent answers in this group only.';
+  String get channelsGroupOwnAgent =>
+      'Este agente solo responde en este grupo.';
 
   @override
-  String get channelsGroupEverybody => 'Everybody in the group';
+  String get channelsGroupEverybody => 'Todas las personas del grupo';
 
   @override
-  String get channelsGroupList => 'Only people on the list';
+  String get channelsGroupList => 'Solo personas de la lista';
 
   @override
-  String get channelsGroupListText => 'Owners may always write.';
+  String get channelsGroupListText =>
+      'Los propietarios siempre pueden escribir.';
 
   @override
   String get channelsGroupNobody =>
-      'The list is empty, so only owners get an answer.';
+      'La lista está vacía, así que solo los propietarios reciben respuesta.';
 
   @override
-  String get channelsGroupRemove => 'Remove the group';
+  String get channelsGroupRemove => 'Quitar el grupo';
 
   @override
-  String get channelsGroupRemoveTitle => 'Remove this group?';
+  String get channelsGroupRemoveTitle => '¿Quitar este grupo?';
 
   @override
   String get channelsGroupRemoveText =>
-      'Your agent no longer answers there. To add the group again, mention the agent in it.';
+      'Tu agente ya no responderá ahí. Para volver a agregar el grupo, menciona al agente en él.';
 
   @override
-  String get channelsGroupGone => 'This group is not here any more';
+  String get channelsGroupGone => 'Este grupo ya no está aquí';
 
   @override
   String get channelsPeopleText =>
@@ -4921,7 +4983,7 @@ class WordsEs extends Words {
 
   @override
   String deedLogHealthAsk(String agent) {
-    return '$agent quiere agregar datos a los de tu salud';
+    return '$agent quiere agregar datos de salud';
   }
 
   @override
@@ -5458,19 +5520,19 @@ class WordsEs extends Words {
   }
 
   @override
-  String get inboxOldVersion => 'Data from version 1 is still here';
+  String get inboxOldVersion => 'Aún hay datos de la versión 1';
 
   @override
   String get inboxOldVersionText =>
-      'If nothing is missing, you can delete it and free space.';
+      'Si no falta nada, puedes eliminarlos y liberar espacio.';
 
   @override
   String get inboxVoiceNote =>
-      'This phone could not turn a voice note into text';
+      'Este teléfono no pudo transcribir una nota de voz';
 
   @override
   String get inboxVoiceNoteText =>
-      'It may not know the language. Choose an account that does it.';
+      'Puede que no conozca el idioma. Elige una cuenta que lo haga.';
 
   @override
   String inboxSignIn(String browser) {
@@ -5856,9 +5918,9 @@ class WordsEs extends Words {
   String lendCoversAlways(String half, String agent, String what) {
     String _temp0 = intl.Intl.selectLogic(half, {
       'change':
-          'A partir de ahora, $agent puede cambiar esto sin preguntar: $what. Puedes retirarlo en «Acceso de los agentes».',
+          'Desde ahora, $agent puede cambiar esto sin preguntar: $what. Puedes retirarlo en “Acceso de los agentes”.',
       'other':
-          'A partir de ahora, $agent puede usar esto sin preguntar: $what. Puedes retirarlo en «Acceso de los agentes».',
+          'Desde ahora, $agent puede usar esto sin preguntar: $what. Puedes retirarlo en “Acceso de los agentes”.',
     });
     return '$_temp0';
   }
@@ -5868,7 +5930,7 @@ class WordsEs extends Words {
 
   @override
   String lendCoversNever(String agent, String what) {
-    return '$agent ya no puede usar esto ni volverá a preguntar: $what. Puedes cambiarlo en «Acceso de los agentes».';
+    return '$agent ya no puede usar esto, y no volverá a preguntar: $what. Puedes cambiarlo en “Acceso de los agentes”.';
   }
 
   @override
@@ -6055,7 +6117,7 @@ class WordsEs extends Words {
 
   @override
   String lendingOnTitle(String ability) {
-    return '¿No preguntar más por $ability?';
+    return '¿No preguntar nunca por $ability?';
   }
 
   @override
@@ -6069,7 +6131,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get lendingOnConfirm => 'No preguntar';
+  String get lendingOnConfirm => 'No preguntar nunca';
 
   @override
   String get lendingSystemBlocks =>
@@ -6848,6 +6910,13 @@ class WordsEs extends Words {
       'Tu mensaje está guardado y se enviará en cuanto sea posible.';
 
   @override
+  String get noticeKept => 'Aún no se ha enviado';
+
+  @override
+  String get noticeKeptText =>
+      'FlutterClaw está bloqueada. Tu texto está en el chat y lo puedes enviar allí.';
+
+  @override
   String get noticeNotNeeded => 'Ya no hay nada que hacer';
 
   @override
@@ -7077,11 +7146,11 @@ class WordsEs extends Words {
 
   @override
   String get phoneReachNote =>
-      'En una red Wi-Fi la conexión no va cifrada. Úsala donde confíes en todos, o usa una VPN como Tailscale. Mientras haya apps conectadas, este teléfono gasta un poco más de batería.';
+      'En una red Wi-Fi la conexión no va cifrada. Úsala solo donde confíes en todos, o usa una VPN como Tailscale. Mientras haya apps conectadas, este teléfono gasta un poco más de batería.';
 
   @override
   String get phoneReachNoteIos =>
-      'En una red Wi-Fi la conexión no va cifrada. Úsala donde confíes en todos, o usa una VPN como Tailscale. iOS cierra la conexión cuando sales de la app.';
+      'En una red Wi-Fi la conexión no va cifrada. Úsala solo donde confíes en todos, o usa una VPN como Tailscale. iOS cierra la conexión cuando sales de la app.';
 
   @override
   String get phoneAddress => 'Dirección de este teléfono';
@@ -7207,10 +7276,10 @@ class WordsEs extends Words {
       'Tus agentes solo pueden hacer esto mientras esté activado aquí. Se aplica a todos los dispositivos que ayudan.';
 
   @override
-  String get phoneHelperPhotos => 'Hacer fotos';
+  String get phoneHelperPhotos => 'Tomar fotos';
 
   @override
-  String get phoneHelperVideos => 'Grabar vídeos';
+  String get phoneHelperVideos => 'Grabar videos';
 
   @override
   String get phoneHelperMove => 'Mover la cámara';
@@ -7219,13 +7288,13 @@ class WordsEs extends Words {
   String get phoneHelperScreen => 'Grabar la pantalla';
 
   @override
-  String get phoneHelperContacts => 'Añadir contactos';
+  String get phoneHelperContacts => 'Agregar contactos';
 
   @override
-  String get phoneHelperEvents => 'Añadir eventos al calendario';
+  String get phoneHelperEvents => 'Agregar eventos al calendario';
 
   @override
-  String get phoneHelperReminders => 'Añadir recordatorios';
+  String get phoneHelperReminders => 'Agregar recordatorios';
 
   @override
   String get phoneHelperSend => 'Enviar mensajes de texto';
@@ -8553,7 +8622,7 @@ class WordsEs extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'The last run did not open addresses of $what, because the agent had put them together itself. If the routine needs them, write them under “What should it do?”.';
+    return 'La última ejecución no abrió direcciones de $what, porque el agente las había compuesto por su cuenta. Si la rutina las necesita, escríbelas en “¿Qué debe hacer?”.';
   }
 
   @override
@@ -9090,7 +9159,7 @@ class WordsEs extends Words {
 
   @override
   String get servicesSearchFree =>
-      'No necesita clave. A veces rechaza a los agentes si buscan mucho';
+      'No necesita clave. Puede rechazar a los agentes si buscan mucho';
 
   @override
   String get servicesSearchHasKey => 'La clave está guardada';
@@ -9188,34 +9257,34 @@ class WordsEs extends Words {
 
   @override
   String servicesSearchRefusedKey(String company) {
-    return '$company doesn’t accept the key. Copy it again, or get a new one.';
+    return '$company no acepta la clave. Cópiala de nuevo o consigue una nueva.';
   }
 
   @override
   String servicesSearchLimit(String company) {
-    return 'The searches of your account at $company are used up. Try again later, or choose another service.';
+    return 'Se agotaron las búsquedas de tu cuenta en $company. Inténtalo más tarde o elige otro servicio.';
   }
 
   @override
   String get servicesSearchFormat =>
-      'Your server doesn’t give its results as JSON. Allow it in its settings.yml, under search.formats.';
+      'Tu servidor no entrega sus resultados como JSON. Permítelo en su settings.yml, en search.formats.';
 
   @override
   String get servicesSearchPerson =>
-      'DuckDuckGo asks for proof that a person is searching, and gave no results. Try again later, or choose another service.';
+      'DuckDuckGo pide una prueba de que busca una persona, y no dio resultados. Inténtalo más tarde o elige otro servicio.';
 
   @override
   String servicesSearchUnreachable(String service) {
-    return '$service can’t be reached. Check the connection of this phone, then try again.';
+    return 'No se puede acceder a $service. Revisa la conexión de este teléfono e inténtalo de nuevo.';
   }
 
   @override
   String get servicesSearchUnreachableOwn =>
-      'Your server can’t be reached. Is it on, and in the same network as this phone?';
+      'No se puede acceder a tu servidor. ¿Está encendido y en la misma red que este teléfono?';
 
   @override
   String servicesSearchBadAnswer(String service) {
-    return '$service answered with an error. Try again later, or choose another service.';
+    return '$service respondió con un error. Inténtalo más tarde o elige otro servicio.';
   }
 
   @override
@@ -9623,7 +9692,7 @@ class WordsEs extends Words {
 
   @override
   String get settingsLockNote =>
-      'Así, FlutterClaw solo se abre para ti. Tus agentes siguen trabajando. Para permitir algo desde una notificación, primero abres la app.';
+      'Así, FlutterClaw solo se abre para ti. Tus agentes siguen trabajando. Para permitir o responder algo desde una notificación, primero abres la app.';
 
   @override
   String get settingsLockNone =>
@@ -9757,7 +9826,7 @@ class WordsEs extends Words {
 
   @override
   String settingsStorageOldKeep(String day) {
-    return 'Nothing uses it any more. Keep it until $day, in case something is missing here.';
+    return 'Ya nada los usa. Por si aquí falta algo, consérvalos hasta: $day.';
   }
 
   @override
@@ -10227,7 +10296,7 @@ class WordsEs extends Words {
       'Entonces los agentes ejecutan comandos, envían mensajes y eliminan cosas sin preguntarte. Para comprar algo siguen necesitando tu permiso.';
 
   @override
-  String get settingsAdvancedNoAskConfirm => 'No preguntar';
+  String get settingsAdvancedNoAskConfirm => 'No preguntar nunca';
 
   @override
   String get settingsSetAgent => 'Agente predeterminado';
@@ -10632,8 +10701,7 @@ class WordsEs extends Words {
       'Este equipo necesita una versión más reciente de la app.';
 
   @override
-  String get troubleNotReady =>
-      'El equipo se está iniciando. Tarda un momento.';
+  String get troubleNotReady => 'Aún se está iniciando. Tarda un momento.';
 
   @override
   String get troubleBusy => 'Demasiadas solicitudes. Espera un momento.';
@@ -11078,12 +11146,12 @@ class WordsEs extends Words {
 
   @override
   String welcomeNoteDays(String routine) {
-    return '$routine runs only on its days now';
+    return '$routine ahora solo se ejecuta en sus días';
   }
 
   @override
   String get welcomeNoteDaysAbout =>
-      'The old version ran it every day. Check whether the schedule is what you want.';
+      'La versión anterior la ejecutaba todos los días. Comprueba si el horario es el que quieres.';
 
   @override
   String welcomeNoteAsks(String channel) {

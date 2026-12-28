@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/theme.dart';
 import '../pressable.dart';
@@ -46,7 +47,7 @@ class AppleRowSurface extends StatelessWidget {
     final detached = scope?.detached ?? false;
     final first = (scope?.first ?? true) || detached;
     final last = (scope?.last ?? true) || detached;
-    final color = surface.selected ? fc.colors.accentContainer : fc.colors.card;
+    final color = fc.colors.card;
     final radius = Radius.circular(fc.shape.group);
     final corners = BorderRadius.vertical(
       top: first ? radius : Radius.zero,
@@ -65,6 +66,9 @@ class AppleRowSurface extends StatelessWidget {
               )
             : color,
         corners: corners,
+        selection: surface.selected
+            ? fc.colors.accentContainer
+            : fc.colors.accentContainer.withValues(alpha: 0),
         // Covers the seam that antialiasing leaves between two rows while the
         // list scrolls by fractions of a pixel.
         bleed: last ? 0 : 1 / MediaQuery.devicePixelRatioOf(context),
@@ -85,12 +89,16 @@ class _RowDecoration extends Decoration {
     required this.color,
     required this.corners,
     required this.bleed,
+    required this.selection,
     this.focus,
   });
 
   final Color color;
   final BorderRadius corners;
   final double bleed;
+
+  /// Of the shape inside of the row that marks the page next to the list.
+  final Color selection;
   final BorderSide? focus;
 
   @override
@@ -99,6 +107,7 @@ class _RowDecoration extends Decoration {
           color: Color.lerp(a.color, color, t)!,
           corners: corners,
           bleed: bleed,
+          selection: Color.lerp(a.selection, selection, t)!,
           focus: focus,
         )
       : super.lerpFrom(a, t);
@@ -113,16 +122,19 @@ class _RowDecoration extends Decoration {
       other.color == color &&
       other.corners == corners &&
       other.bleed == bleed &&
+      other.selection == selection &&
       other.focus == focus;
 
   @override
-  int get hashCode => Object.hash(color, corners, bleed, focus);
+  int get hashCode => Object.hash(color, corners, bleed, selection, focus);
 }
 
 class _RowDecorationPainter extends BoxPainter {
   _RowDecorationPainter(this.row);
 
   final _RowDecoration row;
+
+  static const double _inset = FcSpace.x1;
 
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
@@ -133,6 +145,15 @@ class _RowDecorationPainter extends BoxPainter {
       canvas.drawRect(rect, paint);
     } else {
       canvas.drawRSuperellipse(row.corners.toRSuperellipse(rect), paint);
+    }
+    if (row.selection.a > 0) {
+      canvas.drawRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
+          (offset & size).deflate(_inset),
+          Radius.circular(FcShape.inner(FcShape.ios.group, _inset)),
+        ),
+        Paint()..color = row.selection,
+      );
     }
     if (row.focus case final focus?) {
       RoundedSuperellipseBorder(

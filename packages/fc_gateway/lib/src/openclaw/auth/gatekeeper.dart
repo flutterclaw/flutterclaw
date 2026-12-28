@@ -8,6 +8,7 @@ import '../wire/connect_params.dart';
 import '../wire/hub.dart';
 import 'admitted_client.dart';
 import 'connect_error.dart';
+import 'device_book.dart';
 import 'device_metadata.dart';
 import 'device_signature.dart';
 import 'pairing_desk.dart';
@@ -19,11 +20,12 @@ import 'scopes.dart';
 /// A client shows an access key of the owner, a token it got when it was
 /// paired, or a setup code, and signs the challenge with the key of its device.
 /// A device nobody has approved waits for the owner, unless it proved with a
-/// key from this phone, or with a setup code, that he wants it.
+/// key from this phone, or with a setup code, that the owner wants it.
 final class Gatekeeper {
   Gatekeeper(this._hub);
 
   final OpenClawHub _hub;
+  late final DeviceBook _devices = DeviceBook(_hub);
 
   ClientStore get _clients => _hub.context.clients;
 
@@ -126,18 +128,20 @@ final class Gatekeeper {
     required Peer peer,
     required String? origin,
   }) async {
-    final request = _requestFor(
+    final request = _devices.requestFor(
       connect,
       publicKey: publicKey,
       peer: peer,
       grantor: key.principal.canApprove,
       administers: key.principal.canAdminister,
     );
-    final known = _knownDevice(connect);
-    final reason = known == null ? PairingReason.notPaired : _need(connect);
+    final known = _devices.find(connect);
+    final reason = known == null
+        ? PairingReason.notPaired
+        : _devices.need(connect);
     ClientRecord device;
     if (reason == null) {
-      device = _refreshed(connect, known!);
+      device = _devices.refreshed(connect, known!);
     } else {
       final isHere = peer.isLoopback && origin == null;
       // A phone or tablet app never runs where the owner typed the key, so it
@@ -146,8 +150,8 @@ final class Gatekeeper {
           isHere &&
           (!isMobileApp(connect.client) ||
               (reason == PairingReason.metadataUpgrade &&
-                  _hasAccess(connect, known!)));
-      if (!isSilent) throw _pairingRequired(connect, request, reason);
+                  _devices.hasAccess(connect, known!)));
+      if (!isSilent) throw _devices.refusal(connect, request, reason);
       device = _hub.pairing.store(request);
       _hub.tellResolved(
         requestId: newUuid(),
@@ -186,13 +190,13 @@ final class Gatekeeper {
             null) {
       throw AuthFailure.scopeMismatch.error(hint: '');
     }
-    final reason = _need(connect);
+    final reason = _devices.need(connect);
     if (reason != null) {
       if (reason == PairingReason.metadataUpgrade &&
           peer.isLoopback &&
           !connect.isNode) {
         _hub.pairing.store(
-          _requestFor(
+          _devices.requestFor(
             connect,
             publicKey: publicKey,
             peer: peer,
@@ -201,9 +205,9 @@ final class Gatekeeper {
           ),
         );
       } else {
-        throw _pairingRequired(
+        throw _devices.refusal(
           connect,
-          _requestFor(
+          _devices.requestFor(
             connect,
             publicKey: publicKey,
             peer: peer,
@@ -216,7 +220,7 @@ final class Gatekeeper {
     }
     return _admit(
       connect,
-      _refreshed(connect, _clients.find(device.id)!),
+      _devices.refreshed(connect, _clients.find(device.id)!),
       AuthMethod.deviceToken,
       peer: peer,
       token: token,
@@ -240,7 +244,7 @@ final class Gatekeeper {
       await _hub.context.auth.penalty(peer);
       throw AuthFailure.setupCodeInvalid.error(hint: '');
     }
-    final request = _requestFor(
+    final request = _devices.requestFor(
       connect,
       publicKey: publicKey,
       peer: peer,
@@ -248,19 +252,19 @@ final class Gatekeeper {
       administers: code.canAdminister,
     );
     // The code is meant for the apps. Anything else shows it to be put on the
-    // list of the owner, and once more when he has agreed.
+    // list of the owner, and once more after the approval.
     if (!isApp) {
-      if (_need(connect) == null) {
+      if (_devices.need(connect) == null) {
         codes.redeem(token.trim());
-        final device = _refreshed(connect, _knownDevice(connect)!);
+        final device = _devices.refreshed(connect, _devices.find(connect)!);
         return _admit(connect, device, AuthMethod.setupCode, peer: peer);
       }
-      throw _pairingRequired(
+      throw _devices.refusal(
         connect,
         request,
-        _knownDevice(connect) == null
+        _devices.find(connect) == null
             ? PairingReason.notPaired
-            : _need(connect) ?? PairingReason.roleUpgrade,
+            : _devices.need(connect) ?? PairingReason.roleUpgrade,
       );
     }
     codes.redeem(token.trim());
@@ -350,56 +354,6 @@ final class Gatekeeper {
   }
 
   // ---------------------------------------------------------------------------
-  // What is known of the device
-
-  ClientRecord? _knownDevice(ConnectParams connect) =>
-      _clients.findDevice(connect.device!.id);
-
-  /// What a known device lacks for this connection, or null.
-  PairingReason? _need(ConnectParams connect) {
-    final facts = _knownDevice(connect)?.device;
-    if (facts == null) return PairingReason.notPaired;
-    if (!isSameDevice(facts, connect.client)) {
-      return PairingReason.metadataUpgrade;
-    }
-    final scopes = facts.roles[connect.role];
-    if (scopes == null) return PairingReason.roleUpgrade;
-    if (ScopeSet(scopes).missing(connect.scopes) != null) {
-      return PairingReason.scopeUpgrade;
-    }
-    return null;
-  }
-
-  bool _hasAccess(ConnectParams connect, ClientRecord known) {
-    final scopes = known.device!.roles[connect.role];
-    return scopes != null && ScopeSet(scopes).missing(connect.scopes) == null;
-  }
-
-  /// Notes an update of the operating system.
-  ClientRecord _refreshed(ConnectParams connect, ClientRecord known) {
-    final facts = known.device!;
-    final client = connect.client;
-    if (facts.platform == client.platform &&
-        facts.model == client.modelIdentifier) {
-      return known;
-    }
-    return _clients.saveDevice(
-      DeviceFacts(
-        deviceId: facts.deviceId,
-        publicKey: facts.publicKey,
-        clientId: facts.clientId,
-        platform: client.platform,
-        family: facts.family ?? client.deviceFamily,
-        model: client.modelIdentifier ?? facts.model,
-        roles: facts.roles,
-      ),
-      label: known.label,
-      canApprove: known.canApprove,
-      canAdminister: known.canAdminister,
-    );
-  }
-
-  // ---------------------------------------------------------------------------
   // Refusals
 
   ScopeSet _limited(List<String> scopes, Caller caller) =>
@@ -431,60 +385,6 @@ final class Gatekeeper {
     throw AuthFailure.tokenMismatch.error(
       hint: hint,
       canUseDeviceToken: connect.device != null && auth.deviceToken == null,
-    );
-  }
-
-  ConnectError _pairingRequired(
-    ConnectParams connect,
-    PairingRequest draft,
-    PairingReason reason,
-  ) {
-    final known = _knownDevice(connect);
-    final request = _hub.pairing.ask(
-      device: draft.device,
-      label: draft.label,
-      clientMode: draft.clientMode,
-      role: draft.role,
-      scopes: draft.scopes,
-      reason: reason,
-      address: draft.address,
-      isRepair: known != null,
-      canApprove: draft.canApprove,
-      canAdminister: draft.canAdminister,
-    );
-    return pairingRequired(connect, request, reason, known: known?.device);
-  }
-
-  PairingRequest _requestFor(
-    ConnectParams connect, {
-    required String publicKey,
-    required Peer peer,
-    required bool grantor,
-    required bool administers,
-  }) {
-    final client = connect.client;
-    final now = _hub.context.clock.now();
-    return PairingRequest(
-      id: newUuid(),
-      device: DeviceFacts(
-        deviceId: connect.device!.id,
-        publicKey: publicKey,
-        clientId: client.id,
-        platform: client.platform,
-        family: client.deviceFamily,
-        model: client.modelIdentifier,
-      ),
-      label: client.label,
-      clientMode: client.mode,
-      role: connect.role,
-      scopes: connect.scopes,
-      reason: PairingReason.notPaired,
-      isRepair: false,
-      address: peer.address,
-      createdAt: now,
-      expiresAt: now.add(PairingDesk.lifetime),
-      canApprove: grantor,
-      canAdminister: administers,
     );
   }
 }

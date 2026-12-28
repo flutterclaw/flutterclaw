@@ -9,13 +9,14 @@ enum ShareSuggestions {
 
   static func update(_ agents: [Directory.Agent], instead old: [Directory.Agent]) {
     let agents = agents.prefix(limit)
+    let known = old.prefix(limit)
     let gone = Set(old.map(\.id)).subtracting(agents.map(\.id))
     for id in gone {
       INInteraction.delete(with: id) { error in
         if let error { Log.system.error("Cannot forget an agent: \(error)") }
       }
     }
-    for agent in agents where !old.contains(agent) {
+    for agent in agents where !known.contains(agent) {
       let interaction = INInteraction(
         intent: AgentMessage.outgoing(to: agent), response: nil)
       interaction.direction = .outgoing

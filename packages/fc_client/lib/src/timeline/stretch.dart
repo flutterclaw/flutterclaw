@@ -28,6 +28,9 @@ final class Stretch {
   /// was shown for the first time.
   String turn;
 
+  /// The id that the machine gave the turn, if its rows say that.
+  String? turnId;
+
   /// What it starts with. Null when that is hidden or not loaded yet.
   TimelineItem? head;
 
@@ -202,6 +205,7 @@ final class Stretch {
         ..asks.addAll(asks)
         ..notices.addAll(notices)
         ..laterNotices.addAll(laterNotices)
+        ..turnId = turnId
         ..isCutOff = isCutOff;
 
   /// Whether it was seen to happen after its last rows were stored.
@@ -210,41 +214,6 @@ final class Stretch {
   bool hasStepOf(Stretch other) {
     final ids = {for (final step in other.steps) step.id};
     return steps.any((step) => ids.contains(step.id));
-  }
-
-  /// Moves everything after what [stored] has into [next], because the user
-  /// said something in between, or because that is another turn.
-  void splitInto(Stretch next, {required Stretch stored}) {
-    final own = {for (final step in stored.steps) step.id};
-    final at = steps.lastIndexWhere((step) => own.contains(step.id)) + 1;
-    final moved = steps.sublist(at);
-    steps.removeRange(at, steps.length);
-    for (final MapEntry(:key, :value) in calls.entries) {
-      if (moved.contains(value.$1)) next.calls[key] = value;
-    }
-    next.calls.keys.forEach(calls.remove);
-    next
-      ..steps.addAll(moved)
-      ..names = names
-      ..drafts.addAll(drafts)
-      ..isAtBoundary = isAtBoundary
-      ..asks.addAll(asks.where((item) => item.state is AskOpen))
-      ..pause = pause
-      ..isRunning = isRunning
-      ..changedAt = changedAt
-      ..goesOn = goesOn
-      ..isOver = isOver;
-    names = StepNames.after(stored.names);
-    asks.removeWhere((item) => item.state is AskOpen);
-    if (stored.failure == null) {
-      next.failure = failure;
-      failure = null;
-    }
-    drafts.clear();
-    pause = null;
-    isRunning = isOver = false;
-    goesOn = stored.goesOn;
-    touch();
   }
 
   /// Counts up; when it was changed by events for the last time. Null while it
@@ -326,19 +295,8 @@ final class Stretch {
   }
 
   /// How many of the tools that were called in it have come to their end.
-  int get endedCallCount => steps.fold(
-    0,
-    (count, step) =>
-        count +
-        step.uses
-            .where(
-              (use) =>
-                  use is ToolStep &&
-                  use.state.index > StepState.running.index &&
-                  !use.hasNoResult,
-            )
-            .length,
-  );
+  int get endedCallCount =>
+      steps.fold(0, (count, step) => count + step.endedCallCount);
 
   /// Whether everything that [stored] has is here as well.
   bool covers(Stretch? stored) {

@@ -3,7 +3,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:fc_client/fc_client.dart'
     show Fleet, Live, LiveValue, phoneMachineId;
-import 'package:fc_core/fc_core.dart' show Phrases, randomHex;
+import 'package:fc_core/fc_core.dart' show CancelToken, Phrases, randomHex;
 import 'package:fc_native/fc_native.dart'
     show
         LeaseExpired,
@@ -256,7 +256,11 @@ final class PhoneHost implements HostServices {
     String path, {
     required String mimeType,
     String? language,
+    CancelToken? cancel,
   }) async {
+    if (cancel?.isCancelled ?? false) return null;
+    // The next recording waits until this one is done or given up.
+    final stopListening = cancel?.onCancel((_) => unawaited(_giveUp(path)));
     String? said;
     try {
       // Unlike a company, the phone does not find out the language.
@@ -266,10 +270,21 @@ final class PhoneHost implements HostServices {
       );
     } on NativeException catch (error) {
       _log.info('The phone did not write down a recording: $error');
+    } finally {
+      stopListening?.call();
     }
+    if (cancel?.isCancelled ?? false) return null;
     // The agent hears of it, but only the owner can do something about it.
     _preferences.hasMissedVoice.value = said == null;
     return said;
+  }
+
+  Future<void> _giveUp(String recording) async {
+    try {
+      await _native.hearing.cancel(recording);
+    } on NativeException catch (error) {
+      _log.info('The recognition could not be stopped: $error');
+    }
   }
 
   @override

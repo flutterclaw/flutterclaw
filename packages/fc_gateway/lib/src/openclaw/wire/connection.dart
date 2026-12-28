@@ -15,6 +15,7 @@ import '../auth/pairing_desk.dart';
 import '../auth/scopes.dart';
 import '../encode/hello.dart';
 import '../methods/method_table.dart';
+import 'connect_checks.dart';
 import 'connect_params.dart';
 import 'errors.dart';
 import 'hub.dart';
@@ -213,25 +214,10 @@ final class OpenClawConnection implements LiveConnection {
     }
   }
 
-  static String? _frameProblem(JsonMap frame) {
-    if (frame['type'] != 'req') return 'at /type: must be equal to constant';
-    final id = frame['id'];
-    final method = frame['method'];
-    if (id == null) return "must have required property 'id'";
-    if (method == null) return "must have required property 'method'";
-    if (id is! String) return 'at /id: must be string';
-    if (method is! String) return 'at /method: must be string';
-    if (id.isEmpty) return 'at /id: must not have fewer than 1 characters';
-    if (method.isEmpty) {
-      return 'at /method: must not have fewer than 1 characters';
-    }
-    return null;
-  }
-
   void _onFirst(String text) {
     final frame = _decode(text);
     if (_phase == _Phase.closed) return;
-    if (frame is! JsonMap || _frameProblem(frame) != null) {
+    if (frame is! JsonMap || frameProblem(frame) != null) {
       unawaited(close(1008, 'invalid request frame'));
       return;
     }
@@ -242,12 +228,12 @@ final class OpenClawConnection implements LiveConnection {
 
   Future<void> _connect(String id, JsonMap frame) async {
     try {
-      final params = _read(frame);
-      _checkProtocol(params);
+      final params = readConnect(frame);
+      checkProtocol(params);
       if (params.role != 'operator' && params.role != 'node') {
         throw ConnectError(const OpenClawError.invalid('invalid role'));
       }
-      _checkOrigin(params);
+      checkOrigin(params, _origin);
       final admission = await Gatekeeper(hub)
           .admit(params, peer: _socket.peer, nonce: _nonce, origin: _origin);
       if (_phase == _Phase.connecting) _greet(id, params, admission);
@@ -262,53 +248,6 @@ final class OpenClawConnection implements LiveConnection {
         ConnectError(const OpenClawError.unavailable('internal error')),
       );
     }
-  }
-
-  static ConnectParams _read(JsonMap frame) {
-    if (frame['method'] != 'connect') {
-      throw const OpenClawError.invalid(
-        'invalid handshake: first request must be connect',
-      );
-    }
-    return ConnectParams.read(frame['params']);
-  }
-
-  static void _checkProtocol(ConnectParams params) {
-    if (params.isCompatible) return;
-    throw ConnectError(
-      OpenClawError(
-        OpenClawError.invalidRequest,
-        'protocol mismatch',
-        retryable: false,
-        details: {
-          'code': 'PROTOCOL_MISMATCH',
-          'clientMinProtocol': params.minProtocol,
-          'clientMaxProtocol': params.maxProtocol,
-          'expectedProtocol': ProtocolVersion.current,
-          'minimumProbeProtocol': ProtocolVersion.oldestProbe,
-          'minProtocol': ProtocolVersion.current,
-          'maxProtocol': ProtocolVersion.current,
-          if (params.client.isControlUi) 'reloadRequired': true,
-        },
-      ),
-      closeCode: 1002,
-    );
-  }
-
-  /// Pages from elsewhere were turned away before the upgrade. What is left is
-  /// a program that says it is a page and sends no origin.
-  void _checkOrigin(ConnectParams params) {
-    if (!params.client.isControlUi || _origin != null) return;
-    throw ConnectError(
-      const OpenClawError.invalid(
-        'origin not allowed (use gateway.publicOrigin with allowedOrigins '
-        'omitted, or allow this origin in gateway.controlUi.allowedOrigins)',
-        details: {
-          'code': 'CONTROL_UI_ORIGIN_NOT_ALLOWED',
-          'reason': 'origin missing or invalid',
-        },
-      ),
-    );
   }
 
   void _refuse(String id, ConnectError refusal) {
@@ -378,7 +317,7 @@ final class OpenClawConnection implements LiveConnection {
     final frame = _decode(text);
     if (_phase != _Phase.ready) return;
     final problem = frame is JsonMap
-        ? _frameProblem(frame)
+        ? frameProblem(frame)
         : 'at root: must be object';
     if (problem != null) {
       final id = frame is JsonMap ? frame['id'] : null;

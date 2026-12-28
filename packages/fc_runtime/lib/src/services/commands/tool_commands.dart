@@ -7,6 +7,7 @@ import '../../kernel/zones.dart';
 import '../cron/cron_run_watch.dart';
 import '../cron/schedule_text.dart';
 import '../delivery/owners_chat.dart';
+import '../memory/memory_text.dart';
 import '../shared/text.dart';
 import 'slash_command.dart';
 
@@ -174,7 +175,7 @@ Future<CommandOutcome> _memory(CommandCall call) async {
     return [
       title,
       call.say('{used} of {all} characters', {
-        'used': charCount(entries.join('\n§\n')),
+        'used': memorySize(entries),
         'all': memory.limitOf(document),
       }),
       if (entries.isEmpty) call.say('Nothing yet'),

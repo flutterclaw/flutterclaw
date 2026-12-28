@@ -112,7 +112,7 @@ final class NoticeCenter implements HostNotifier {
     permission = PhoneNotices(native, openSettings: openSettings, words: words);
     _listening
       ..add(showsContent.changes.listen((_) => _needs.review()))
-      ..add(isLocked.changes.listen((_) => _needs.review()));
+      ..add(isLocked.changes.listen((_) => _renewButtons()));
   }
 
   /// "Show what agents say", in the settings of the app.
@@ -219,9 +219,16 @@ final class NoticeCenter implements HostNotifier {
       _told.clear();
       unawaited(permission.refresh());
     }
-    _needs.review();
+    _renewButtons();
     _replies.foregroundChanged();
     _runs.review();
+  }
+
+  /// Gives what is visible the buttons it should have now. While the app is on
+  /// the screen, that waits until the user has left it.
+  void _renewButtons() {
+    _needs.review();
+    if (!_isForeground()) _board.renew(_maker.renewed);
   }
 
   /// An agent of this phone began to work, or none does any more.

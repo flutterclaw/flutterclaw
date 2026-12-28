@@ -1698,7 +1698,45 @@ class WordsEn extends Words {
 
   @override
   String get agentsRulesAllMore =>
-      'These rules are for every agent on this phone. You can change them in the advanced settings.';
+      'A rule counts for every agent on this phone. If there are several about one tool, the strictest one counts.';
+
+  @override
+  String get agentsRulesByTool => 'Rules by tool';
+
+  @override
+  String get agentsRulesByToolMore =>
+      'What every agent may do, what it asks about, and what it never does';
+
+  @override
+  String get agentsRulesOther => 'More';
+
+  @override
+  String get agentsRulesOtherMore =>
+      'Rules about a single tool or a pattern. You make them in the advanced settings.';
+
+  @override
+  String get agentsRuleUsual => 'As usual';
+
+  @override
+  String get agentsRuleUsualMore => 'Each agent has its own setting';
+
+  @override
+  String get agentsRuleAllow => 'Allow';
+
+  @override
+  String get agentsRuleAsk => 'Ask';
+
+  @override
+  String get agentsRuleNever => 'Never';
+
+  @override
+  String agentsRuleAllowTitle(String what) {
+    return 'Allow “$what” for all agents?';
+  }
+
+  @override
+  String get agentsRuleAllowWarning =>
+      'They then use it without asking you, also in routines. They still ask before they buy something.';
 
   @override
   String get agentsRuleForbids => 'Never allowed';
@@ -1736,6 +1774,13 @@ class WordsEn extends Words {
 
   @override
   String get agentsLacksLinux => 'Linux isn’t installed. Set it up.';
+
+  @override
+  String get agentsLacksLinuxYet =>
+      'Linux is being installed. See how far it is.';
+
+  @override
+  String get agentsLacksLinuxBroken => 'Linux can’t start. See why.';
 
   @override
   String get agentsLacksMessenger => 'No messenger is connected. Connect one.';
@@ -1893,6 +1938,19 @@ class WordsEn extends Words {
   String agentsSkillUse(String name) {
     return '$name uses it';
   }
+
+  @override
+  String agentsSkillNeeds(String what) {
+    return 'Needs $what';
+  }
+
+  @override
+  String agentsSkillLacksTool(String name) {
+    return '$name can’t use it at the moment. See why.';
+  }
+
+  @override
+  String get agentsSkillLacksHere => 'This phone doesn’t have it';
 
   @override
   String get agentsSkillFound => 'What the check found';
@@ -6831,6 +6889,13 @@ class WordsEn extends Words {
       'Your message is kept and goes out as soon as possible.';
 
   @override
+  String get noticeKept => 'Not sent yet';
+
+  @override
+  String get noticeKeptText =>
+      'FlutterClaw is locked. Your text is in the chat, and you can send it there.';
+
+  @override
   String get noticeNotNeeded => 'Nothing to do any more';
 
   @override
@@ -9594,7 +9659,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsLockNote =>
-      'FlutterClaw then opens only for you. Your agents keep working. To allow something from a notification, you open the app first.';
+      'FlutterClaw then opens only for you. Your agents keep working. To allow or answer something from a notification, you open the app first.';
 
   @override
   String get settingsLockNone =>
@@ -10595,7 +10660,7 @@ class WordsEn extends Words {
       'This machine needs a newer version of the app.';
 
   @override
-  String get troubleNotReady => 'The machine is starting. This takes a moment.';
+  String get troubleNotReady => 'Still starting. This takes a moment.';
 
   @override
   String get troubleBusy => 'Too many requests. Wait a moment.';

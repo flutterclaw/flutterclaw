@@ -34,7 +34,10 @@
   },
   "troubleMachineTooOld": "The program on this machine is too old. Update it there.",
   "troubleAppTooOld": "This machine needs a newer version of the app.",
-  "troubleNotReady": "The machine is starting. This takes a moment.",
+  "troubleNotReady": "Still starting. This takes a moment.",
+  "@troubleNotReady": {
+    "description": "What was asked is not there yet: the agents of this phone or of another machine are starting"
+  },
   "troubleBusy": "Too many requests. Wait a moment.",
   "@troubleBusy": {
     "description": "The machine or the AI provider asks to wait"

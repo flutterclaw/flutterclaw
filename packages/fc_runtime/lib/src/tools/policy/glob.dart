@@ -9,6 +9,9 @@ final class Glob {
 
   final String _pattern;
 
+  /// Whether it stands for one text only.
+  bool get isLiteral => !_pattern.contains('*') && !_pattern.contains('?');
+
   bool matches(String text) {
     final subject = text.toLowerCase();
     var at = 0;

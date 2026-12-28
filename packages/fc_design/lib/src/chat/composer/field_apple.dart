@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../foundation/direction.dart';
 import '../../foundation/theme.dart';
 import 'field.dart';
 
@@ -42,22 +43,26 @@ class AppleComposerField extends StatelessWidget {
               child: hint,
             ),
           ),
-          CupertinoTextField(
-            controller: text,
-            focusNode: parts.controller.focusNode,
-            decoration: null,
-            padding: padding,
-            style: style.copyWith(color: fc.colors.text),
-            cursorColor: AgentTint.of(context).solid,
-            keyboardAppearance: fc.colors.brightness,
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.newline,
-            textCapitalization: TextCapitalization.sentences,
-            minLines: ComposerField.minLines,
-            maxLines: ComposerField.maxLines,
-            inputFormatters: parts.formatters,
-            autofocus: parts.autofocus,
-            contentInsertionConfiguration: parts.insertion,
+          TypedDirection(
+            text: text,
+            builder: (context, direction) => CupertinoTextField(
+              textDirection: direction,
+              controller: text,
+              focusNode: parts.controller.focusNode,
+              decoration: null,
+              padding: padding,
+              style: style.copyWith(color: fc.colors.text),
+              cursorColor: AgentTint.of(context).solid,
+              keyboardAppearance: fc.colors.brightness,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              textCapitalization: TextCapitalization.sentences,
+              minLines: ComposerField.minLines,
+              maxLines: ComposerField.maxLines,
+              inputFormatters: parts.formatters,
+              autofocus: parts.autofocus,
+              contentInsertionConfiguration: parts.insertion,
+            ),
           ),
         ],
       ),

@@ -205,4 +205,46 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });
+
+  onBoth('it waits while a menu is open, and does not lie over it', (
+    tester,
+    look,
+  ) async {
+    var undone = 0;
+    final chosen = <String>[];
+    await tester.pumpFc(
+      stage(
+        FcMenu(
+          actions: [
+            for (final name in ['One', 'Two', 'Three'])
+              FcAction(label: name, onSelected: () => chosen.add(name)),
+          ],
+          builder: (context, open) => FcButton(label: 'Add', onPressed: open),
+        ),
+      ),
+      look: look,
+    );
+    showFcNotice(
+      page,
+      'Agent deleted',
+      action: 'Undo',
+      onAction: () => undone++,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    for (final name in ['One', 'Two', 'Three']) {
+      expect(find.text(name).hitTestable(), findsOne, reason: name);
+    }
+    expect(find.text('Undo').hitTestable(), findsNothing);
+
+    // Its time does not run meanwhile.
+    await tester.pump(const Duration(seconds: 20));
+    await tester.tap(find.text('Three'));
+    await tester.pumpAndSettle();
+    expect(chosen, ['Three']);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(undone, 1);
+  });
 }

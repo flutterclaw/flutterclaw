@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent}が写真を撮影中です",
+  "cameraFilming": "{agent}が音声なしで動画を撮影中です",
+  "cameraFilmingSound": "{agent}が動画の撮影と録音をしています",
+  "cameraOpening": "カメラを起動中…",
+  "cameraCountdown": "{seconds}秒後に開始",
+  "cameraRecording": "録画中、残り{seconds}秒",
+  "cameraSaving": "保存中…",
+  "cameraStop": "中止",
+  "cameraScanTitle": "カメラをコードに向けてください",
+  "cameraClose": "閉じる",
+  "cameraNotAvailable": "カメラを使用できません。スマートフォンの設定で、FlutterClawにカメラの使用が許可されているか確認してください。"
+}

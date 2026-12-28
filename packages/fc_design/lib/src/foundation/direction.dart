@@ -25,6 +25,60 @@ TextDirection labelDirectionOf(String text, TextDirection around) {
   return other ?? around;
 }
 
+/// Tells a field the direction of what stands in it, which may be another one than
+/// that of the app: somebody who writes Arabic in an app in English begins at the
+/// right. Null for a field without letters, which follows what is around it.
+class TypedDirection extends StatefulWidget {
+  const TypedDirection({required this.text, required this.builder, super.key});
+
+  final TextEditingController text;
+  final Widget Function(BuildContext context, TextDirection? direction) builder;
+
+  @override
+  State<TypedDirection> createState() => _TypedDirectionState();
+}
+
+class _TypedDirectionState extends State<TypedDirection> {
+  late TextDirection? _direction = _typed;
+
+  TextDirection? get _typed {
+    final text = widget.text.text;
+    final direction = textDirectionOf(text, TextDirection.ltr);
+    return direction == textDirectionOf(text, TextDirection.rtl)
+        ? direction
+        : null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.text.addListener(_look);
+  }
+
+  @override
+  void didUpdateWidget(TypedDirection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text == widget.text) return;
+    oldWidget.text.removeListener(_look);
+    widget.text.addListener(_look);
+    _direction = _typed;
+  }
+
+  @override
+  void dispose() {
+    widget.text.removeListener(_look);
+    super.dispose();
+  }
+
+  void _look() {
+    final next = _typed;
+    if (next != _direction) setState(() => _direction = next);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _direction);
+}
+
 bool _isRightToLeft(int rune) =>
     // Hebrew, Arabic, Syriac, Thaana, N'Ko and their extensions.
     rune >= 0x0590 && rune <= 0x08FF ||

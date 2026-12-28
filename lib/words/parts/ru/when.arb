@@ -1,0 +1,17 @@
+{
+  "whenNow": "сейчас",
+  "whenYesterday": "вчера",
+  "whenToday": "сегодня",
+  "whenTomorrow": "завтра",
+  "whenYesterdayAt": "вчера, {time}",
+  "whenTodayAt": "сегодня, {time}",
+  "whenTomorrowAt": "завтра, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} с",
+  "whenMinutes": "{count} мин",
+  "whenMinutesSeconds": "{minutes} мин {seconds} с",
+  "whenHours": "{count} ч",
+  "whenHoursMinutes": "{hours} ч {minutes} мин",
+  "whenDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}"
+}

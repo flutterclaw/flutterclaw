@@ -19,6 +19,15 @@ final class Runs: RunDisplay {
     let activity: Activity<RunAttributes>
     var state: RunState
     let watch: Task<Void, Never>
+
+    /// Tells the system that a long step still goes on. Stands still with the app when iOS suspends
+    /// it, and then the view says that it does not know.
+    var renewal: Task<Void, Never>?
+
+    func stop() {
+      watch.cancel()
+      renewal?.cancel()
+    }
   }
 
   /// The user removed a run from the lock screen.
@@ -38,6 +47,8 @@ final class Runs: RunDisplay {
     if var current = shown[run.id] {
       guard current.state != state else { return true }
       current.state = state
+      current.renewal?.cancel()
+      current.renewal = renewal(of: current.activity, state)
       shown[run.id] = current
       await current.activity.update(content(state))
       return true
@@ -53,7 +64,9 @@ final class Runs: RunDisplay {
     do {
       let activity = try Activity.request(
         attributes: attributes, content: content(state), pushType: nil)
-      shown[run.id] = Shown(activity: activity, state: state, watch: watch(activity, run.id))
+      shown[run.id] = Shown(
+        activity: activity, state: state, watch: watch(activity, run.id),
+        renewal: renewal(of: activity, state))
       return true
     } catch {
       // The app is in the background, there are too many already, or the texts are too long.
@@ -65,14 +78,14 @@ final class Runs: RunDisplay {
   func end(_ run: RunSpec, linger: TimeInterval) async {
     hidden.remove(run.id)
     guard let current = shown.removeValue(forKey: run.id) else { return }
-    current.watch.cancel()
+    current.stop()
     let policy: ActivityUIDismissalPolicy =
       linger > 0 ? .after(Date(timeIntervalSinceNow: linger)) : .immediate
     await current.activity.end(content(RunState(run)), dismissalPolicy: policy)
   }
 
   func clear() async {
-    for current in shown.values { current.watch.cancel() }
+    for current in shown.values { current.stop() }
     shown = [:]
     for activity in Activity<RunAttributes>.activities {
       await activity.end(nil, dismissalPolicy: .immediate)
@@ -81,6 +94,24 @@ final class Runs: RunDisplay {
 
   private func content(_ state: RunState) -> ActivityContent<RunState> {
     ActivityContent(state: state, staleDate: state.staleDate, relevanceScore: state.relevance)
+  }
+
+  /// Nil for a state that does not grow old.
+  private func renewal(
+    of activity: Activity<RunAttributes>, _ state: RunState
+  ) -> Task<Void, Never>? {
+    guard state.staleDate != nil else { return nil }
+    return Task { [weak self] in
+      while true {
+        do {
+          try await Task.sleep(nanoseconds: UInt64(RunState.freshness * 0.8) * 1_000_000_000)
+        } catch {
+          return
+        }
+        guard let content = self?.content(state) else { return }
+        await activity.update(content)
+      }
+    }
   }
 
   private func watch(_ activity: Activity<RunAttributes>, _ id: String) -> Task<Void, Never> {
@@ -96,7 +127,8 @@ final class Runs: RunDisplay {
   }
 
   private func wasDismissed(_ id: String) {
-    guard shown.removeValue(forKey: id) != nil else { return }
+    guard let gone = shown.removeValue(forKey: id) else { return }
+    gone.stop()
     hidden.insert(id)
     onHidden(id)
   }

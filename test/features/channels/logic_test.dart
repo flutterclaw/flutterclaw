@@ -103,8 +103,8 @@ void main() {
       'allow_from': ['2'],
     });
     expect(access.without('2'), {
-      'allow_from': <String>[],
-    }, reason: 'which account is the user’s is still open');
+      'allow_from': ['1'],
+    }, reason: 'it says nothing about who the user is');
     expect(access.withoutGroup('-100'), {
       'groups': {'-100': null},
     });

@@ -1,0 +1,21 @@
+{
+  "pickModel": "模型",
+  "pickModelHint": "搜索模型",
+  "pickModelNone": "没有符合“{query}”的模型。",
+  "pickModelEmpty": "还没有模型。",
+  "pickModelAccounts": "连接账户",
+  "pickModelDefault": "智能体的模型",
+  "pickModelContext": "可记住 {size} token",
+  "pickModelNoImages": "看不了图片",
+  "pickEffort": "思考",
+  "pickEffortNone": "关闭",
+  "pickEffortMinimal": "极少",
+  "pickEffortLow": "低",
+  "pickEffortMedium": "中",
+  "pickEffortHigh": "高",
+  "pickEffortXhigh": "很高",
+  "pickEffortMax": "最高",
+  "pickAgent": "由谁回答？",
+  "pickAgentNone": "还没有智能体。",
+  "pickAgentUnreachable": "未连接"
+}

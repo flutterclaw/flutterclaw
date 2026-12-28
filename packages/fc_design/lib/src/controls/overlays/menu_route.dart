@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show clampDouble;
@@ -11,6 +12,7 @@ import '../../foundation/motion.dart';
 import '../../foundation/theme.dart';
 import '../action.dart';
 import 'menu_panel.dart';
+import 'notice_center.dart';
 import 'overlay.dart';
 
 /// A menu over everything else. Pops with the action that was chosen; the caller
@@ -93,8 +95,29 @@ class MenuRoute extends PopupRoute<FcAction> {
   @override
   String? get barrierLabel => null;
 
+  NoticeCenter? _notices;
+
+  @override
+  TickerFuture didPush() {
+    _notices = NoticeCenter.on(navigator!.overlay!)..menus.value += 1;
+    return super.didPush();
+  }
+
+  @override
+  bool didPop(FcAction? result) {
+    _letNoticesBack();
+    return super.didPop(result);
+  }
+
+  void _letNoticesBack() {
+    _notices?.menus.value -= 1;
+    _notices = null;
+  }
+
   @override
   void dispose() {
+    // The tree may be coming apart, and a notice must not change it now.
+    if (_notices != null) scheduleMicrotask(_letNoticesBack);
     onGone?.call();
     super.dispose();
   }

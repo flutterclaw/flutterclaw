@@ -149,7 +149,7 @@ class _OpenClawGuideState extends ConsumerState<OpenClawGuide> {
         ),
         if (code != null && !isOver) ...[
           const SizedBox(height: FcSpace.x5),
-          CopyLine(code.text, label: words.phoneSetupCode),
+          CopyLine(code.text, label: words.phoneSetupCode, isSecret: true),
           const SizedBox(height: FcSpace.x3),
           Text(
             words.phoneSetupCodeWhy,

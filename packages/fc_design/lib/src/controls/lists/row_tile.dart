@@ -39,6 +39,7 @@ class RowTile extends StatelessWidget {
     this.leading,
     this.icon,
     this.iconTone,
+    this.iconTile = false,
     this.value,
     this.trailing,
     this.onTap,
@@ -62,6 +63,7 @@ class RowTile extends StatelessWidget {
   final Widget? leading;
   final FcIcon? icon;
   final FcTone? iconTone;
+  final bool iconTile;
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -213,6 +215,15 @@ class RowTile extends StatelessWidget {
         scale: scale,
       );
     }
+    if (iconTile && enabled) {
+      final tone = fc.colors.tone(FcTone.neutral);
+      return IconTile(
+        icon: icon,
+        color: fc.isApple ? tone.container : fc.colors.accentContainer,
+        ink: fc.isApple ? tone.ink : fc.colors.onAccentContainer,
+        scale: scale,
+      );
+    }
     return FcIconView(
       icon,
       size: (fc.isApple ? 22 : 24) * scale,
@@ -308,7 +319,15 @@ class ToneText extends StatelessWidget {
     if (tone == null || tone == FcTone.neutral) {
       return NaturalText.label(text, maxLines: maxLines, style: style);
     }
-    final ink = context.colors.tone(tone).ink;
+    final fc = context.fc;
+    final ink = fc.colors.tone(tone).ink;
+    // The symbol has the color. A list in which several agents wait, or all
+    // machines are connected, would be full of colored lines.
+    final words = switch (tone) {
+      FcTone.needsYou => fc.colors.text,
+      FcTone.success when fc.isApple => style.color,
+      _ => ink,
+    };
     return Text.rich(
       TextSpan(
         children: [
@@ -329,7 +348,7 @@ class ToneText extends StatelessWidget {
       ),
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      style: style.copyWith(color: ink),
+      style: style.copyWith(color: words),
     );
   }
 }

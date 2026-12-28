@@ -140,7 +140,14 @@ abstract interface class SkillService {
 
   Future<void> setEnabled(String agentId, String name, {required bool enabled});
 
+  /// Its folder goes to the trash of the agent.
   Future<void> remove(String agentId, String name);
+
+  /// For a skill whose folder somebody has taken out of the trash and put into
+  /// its place: it is again what it was before [remove], with where it came from,
+  /// what its check found and whether it was on. When that is not known, it is
+  /// off.
+  Future<SkillInfo> readmit(String agentId, String name);
 
   Future<List<SkillListing>> search(String query, {int limit = 20});
 
@@ -152,14 +159,17 @@ abstract interface class MemoryService {
   /// Entries of `MEMORY.md` or `USER.md`, in order.
   List<String> entries(String agentId, AgentDocument document);
 
-  /// Characters that fit in [document].
+  /// Characters that fit in [document], counted by [memorySize].
   int limitOf(AgentDocument document);
 
+  /// Refused with `revision_conflict` when there is a [base] and the entries are
+  /// others by now. Then nothing is written.
   Future<void> replaceAll(
     String agentId,
     AgentDocument document,
-    List<String> entries,
-  );
+    List<String> entries, {
+    List<String>? base,
+  });
 }
 
 abstract interface class ToolService {

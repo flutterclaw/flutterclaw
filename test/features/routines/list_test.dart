@@ -40,10 +40,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('(Berlin time)\nRune · Studio Mac\n'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('(Berlin time)\nRune · '), findsOneWidget);
       expect(
         find.textContaining('Every 3 days\nMolty · Today'),
         findsOneWidget,

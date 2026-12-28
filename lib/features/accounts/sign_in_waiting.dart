@@ -84,7 +84,8 @@ class SignInWaitingView extends ConsumerWidget {
                   label: words.accountsCopyCode,
                   icon: FcIcon.copy,
                   kind: FcButtonKind.secondary,
-                  onPressed: () => unawaited(copyText(context, code)),
+                  onPressed: () =>
+                      unawaited(copyText(context, code, isSecret: true)),
                 ),
               ],
               const SizedBox(height: FcSpace.x6),

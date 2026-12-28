@@ -163,6 +163,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('WDJB-MJHT'), findsOneWidget);
+    await tester.tap(find.text(words.accountsCopyCode));
+    await tester.pump();
+    expect(app.outside.copiedSecret, 'WDJB-MJHT');
+    app.outside.calls.clear();
     await tester.tap(find.text(words.accountsOpenAgain));
     await tester.pump();
     expect(app.outside.calls, ['browse https://openrouter.ai/auth']);

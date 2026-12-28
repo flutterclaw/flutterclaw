@@ -8,6 +8,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../button.dart';
+import '../ground.dart';
 import '../tappable.dart';
 import 'tone_icon.dart';
 
@@ -144,11 +145,16 @@ class FcEmpty extends StatelessWidget {
     this.icon,
     this.action,
     this.onAction,
+    this.isQuiet = false,
     super.key,
   });
 
   final String title;
   final String? text;
+
+  /// The pane next to a list while nothing is open. Something is there to look
+  /// at, only not here, so on iOS it stays in the background.
+  final bool isQuiet;
 
   /// In place of [icon]: an orb, a picture.
   final Widget? art;
@@ -181,7 +187,9 @@ class FcEmpty extends StatelessWidget {
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: fc.type.title.copyWith(color: fc.colors.text),
+                  style: fc.isApple && isQuiet
+                      ? fc.type.heading.copyWith(color: fc.colors.textSecondary)
+                      : fc.type.title.copyWith(color: fc.colors.text),
                 ),
               ),
               if (text case final text?) ...[
@@ -283,7 +291,8 @@ class FcCard extends StatelessWidget {
       onTap: onTap,
       child: TappableSurface(
         color:
-            tone?.container ?? (fc.isApple ? fc.colors.card : fc.colors.raised),
+            tone?.container ??
+            (fc.isApple ? fc.colors.card : context.cardColor),
         // White on white needs an edge.
         side: tone == null && (fc.isApple || fc.colors.highContrast)
             ? hairline(context)
@@ -298,17 +307,6 @@ class FcCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Tells a well that it stands on a card.
-class InCard extends InheritedWidget {
-  const InCard({required super.child, super.key});
-
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<InCard>() != null;
-
-  @override
-  bool updateShouldNotify(InCard oldWidget) => false;
 }
 
 /// A well inside of a card or a page, for code and previews.
@@ -329,8 +327,7 @@ class FcWell extends StatelessWidget {
         color: switch ((fc.isApple, fc.colors.isDark)) {
           (true, true) => fc.colors.fill,
           (true, false) => fc.colors.well,
-          // The well of the theme has the color of a card.
-          (false, _) => InCard.of(context) ? fc.colors.page : fc.colors.well,
+          (false, _) => context.wellColor,
         },
         shape: fc.shape.rounded(
           fc.shape.well,

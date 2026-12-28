@@ -83,6 +83,7 @@ class _TerminalGuideState extends ConsumerState<TerminalGuide>
             children: [
               CopyLine(
                 terminalCommand(address, key.key, isWindows: _isWindows),
+                isSecret: true,
               ),
               const OnlyOnce(),
             ],

@@ -50,6 +50,7 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		6D960DDE64B373EB22F62747 /* FileKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7BF62DA2A3F05AB21A0FEDF /* FileKind.swift */; };
 		80ACB2CC2F13492ADCC53FBC /* ShareInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F3DBFB4E6FC446B0CCE14 /* ShareInbox.swift */; };
 		83A818464B6BAF702D64CFAF /* RunClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D828333523A7C8D9998DE17 /* RunClock.swift */; };
 		85FDB076BA0333325C7355FA /* Orb.swift in Sources */ = {isa = PBXBuildFile; fileRef = C55446AB7594A89BE8A8A121 /* Orb.swift */; };
@@ -202,6 +203,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		97E801A21CF9000F007C117E /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Runner.entitlements; sourceTree = "<group>"; };
+		F7BF62DA2A3F05AB21A0FEDF /* FileKind.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FileKind.swift; sourceTree = "<group>"; };
 		9B6F3DBFB4E6FC446B0CCE14 /* ShareInbox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareInbox.swift; sourceTree = "<group>"; };
 		A370857D4E44E3606BE17BF6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AAFC608DA26DE5D0E28EA677 /* BundleTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BundleTests.swift; sourceTree = "<group>"; };
@@ -516,6 +518,7 @@
 				F570D05672F6C26325FD7563 /* OpenLink.swift */,
 				DD87D59046222287F157B0E0 /* RunAttributes.swift */,
 				91CD905AFC378B53877D9E91 /* RunState.swift */,
+				F7BF62DA2A3F05AB21A0FEDF /* FileKind.swift */,
 				9B6F3DBFB4E6FC446B0CCE14 /* ShareInbox.swift */,
 				6863EABD250E041ACE8A8195 /* SharedFile.swift */,
 				946E98A77BC1D681940FA8C0 /* Tint.swift */,
@@ -828,6 +831,7 @@
 				62055406E98C6D1BB7EE8925 /* AppGroup.swift in Sources */,
 				457224EBBB2565A43E742AB2 /* Directory.swift in Sources */,
 				110A345568C2153B0C53DA98 /* Log.swift in Sources */,
+				6D960DDE64B373EB22F62747 /* FileKind.swift in Sources */,
 				80ACB2CC2F13492ADCC53FBC /* ShareInbox.swift in Sources */,
 				BF703082346E7F25C4F11FAA /* SharedFile.swift in Sources */,
 			);

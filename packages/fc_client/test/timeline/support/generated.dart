@@ -62,8 +62,8 @@ final class Tape {
   final bool numbersCalls;
 
   /// Whether the server is another phone. It ends more often and then goes on
-  /// with its turns, it gives a number to thoughts without a text, and it does
-  /// not store a reply twice.
+  /// with its turns, it gives a number to thoughts without a text, it does not
+  /// store a reply twice, and its rows say which turn they are of.
   final bool isPhone;
   final List<Object> entries = [];
   int _turns = 0;
@@ -78,8 +78,14 @@ final class Tape {
   /// Tools that ran when the server ended.
   final Set<String> cutOff = {};
 
+  /// What a phone says of the turn that runs, as its rows do.
+  final Map<int, String> turnIds = {};
+
   /// What each turn answers, unless nobody typed it.
   final Map<int, String> submissions = {};
+
+  /// The turn whose rows are stored now.
+  String? _turnId;
 
   /// The name of each turn, which it keeps when the server goes on with it.
   final Map<int, String> _admissions = {};
@@ -105,7 +111,7 @@ final class Tape {
     entries.add(
       HermesMessage.fromJson({
         'id': _row,
-        if (!isPhone) 'message_uid': 'uid-$_row',
+        if (isPhone) 'turn_id': _turnId else 'message_uid': 'uid-$_row',
         'timestamp': _seconds.toDouble(),
         'active': 1,
         ...row,
@@ -121,7 +127,8 @@ final class Tape {
   /// One turn, from the message to its end. [note] is one that came too late for
   /// the turn before and starts its own.
   void turn({bool canRestart = true, ({String id, String text})? note}) {
-    _claim('admission-${++_turns}');
+    _turnId = 'turn-${++_turns}';
+    _claim('admission-$_turns');
     // Some turns are not started by a message.
     final isHidden = note == null && _turns > 1 && _chance(0.12);
     final said = note?.text ?? '${_new('user')} do it';
@@ -152,6 +159,7 @@ final class Tape {
       final from = entries.length;
       // The user says something else before the turn can go on.
       this.turn(canRestart: false);
+      _turnId = turn.id;
       _claim(turn.admission);
       submissions[_generation] = submission;
       _open.add((
@@ -193,6 +201,7 @@ final class Tape {
 
   void _claim(String admission) {
     _admissions[++_generation] = admission;
+    if (isPhone) turnIds[_generation] = _turnId!;
     startedAt[_generation] = DateTime.fromMillisecondsSinceEpoch(
       _seconds * 1000 + 500,
       isUtc: true,
@@ -207,8 +216,19 @@ final class Tape {
     }
     if (isCut) return true;
     if (steps > 0 && isPhone && _chance(0.1)) {
-      // Stopped while a tool worked. Nothing says so but this event.
-      _end(turn, {'text': '', 'status': 'interrupted', 'outcome': 'cancelled'});
+      // Stopped while a tool worked.
+      final row = _store({
+        'role': 'assistant',
+        'content': '',
+        'display_kind': 'hidden',
+        'display_metadata': {'interrupted': true},
+        'finish_reason': 'interrupted',
+      });
+      _end(turn, {
+        'text': '',
+        'status': 'interrupted',
+        'outcome': 'cancelled',
+      }, row: row);
     } else if (steps > 0 && _chance(0.12)) {
       _tidyUp(turn);
     } else if (_chance(0.15)) {

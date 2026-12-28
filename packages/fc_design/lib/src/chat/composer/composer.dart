@@ -430,7 +430,7 @@ class _FcComposerState extends State<FcComposer> {
           ? words.sendSteers
           : null,
       menu: role == ComposerRole.send ? _ways(context) : const [],
-      quiet: role != ComposerRole.send,
+      quiet: role == ComposerRole.stop,
       onPressed: !enabled
           ? null
           : switch (role) {

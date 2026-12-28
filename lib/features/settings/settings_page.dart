@@ -266,6 +266,7 @@ class _SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FcRow(
     icon: icon,
+    iconTile: !context.fc.isApple,
     title: title,
     value: value,
     selected: _wayTo(context.shownBeside) == spot,

@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_llm/fc_llm.dart'
     show LlmException, LlmFailure, LlmUsage, knownProviderInfos;
 import 'package:fc_runtime/fc_runtime.dart' show configSchemaIn;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutterclaw/local/this_phone.dart';
 
 /// What the screens asked the phone for. Shared by all parts of [FakeThisPhone].
@@ -247,9 +248,19 @@ final class FakePhoneAgents implements PhoneAgents {
   /// long as it is set.
   Trouble? unreadable;
 
-  /// Keeps what was deleted. It is there again after the given function.
-  void Function(TrashKind kind, String name, void Function() putBack)?
+  /// Keeps what was deleted, and returns its id in the trash. It is there again
+  /// after the given function.
+  String Function(TrashKind kind, String name, void Function() putBack)?
   onThrownAway;
+
+  /// What the agent does in the moment before the next text is written.
+  void Function()? agentIsFaster;
+
+  void _letAgentGoFirst() {
+    final act = agentIsFaster;
+    agentIsFaster = null;
+    act?.call();
+  }
 
   void _checkReadable() {
     if (unreadable case final trouble?) throw trouble;
@@ -294,10 +305,10 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
-  Future<void> delete(String agentId) async {
+  Future<String?> delete(String agentId) async {
     await _calls.check('delete $agentId');
     final gone = _of(agentId);
-    onThrownAway?.call(
+    final id = onThrownAway?.call(
       TrashKind.agent,
       gone.name,
       () => all.value = [...all.value, gone.copyWith(isDefault: false)],
@@ -307,6 +318,7 @@ final class FakePhoneAgents implements PhoneAgents {
       others[0] = others[0].copyWith(isDefault: true);
     }
     all.value = others;
+    return id;
   }
 
   @override
@@ -319,9 +331,14 @@ final class FakePhoneAgents implements PhoneAgents {
   Future<void> writeDocument(
     String agentId,
     AgentDocument document,
-    String text,
-  ) async {
+    String text, {
+    String? base,
+  }) async {
     await _calls.check('write ${document.fileName}');
+    _letAgentGoFirst();
+    if (base != null && base != (documents[(agentId, document)] ?? '')) {
+      throw const Trouble(TroubleKind.changed);
+    }
     documents[(agentId, document)] = text;
   }
 
@@ -338,9 +355,15 @@ final class FakePhoneAgents implements PhoneAgents {
   Future<void> setMemories(
     String agentId,
     AgentDocument document,
-    List<String> entries,
-  ) async {
+    List<String> entries, {
+    List<String>? base,
+  }) async {
     await _calls.check('remember ${entries.length}');
+    _letAgentGoFirst();
+    final now = remembered[(agentId, document)] ?? const [];
+    if (base != null && !listEquals(base, now)) {
+      throw const Trouble(TroubleKind.changed);
+    }
     remembered[(agentId, document)] = entries;
   }
 
@@ -355,7 +378,7 @@ final class FakePhoneAgents implements PhoneAgents {
     if (file == null) return skillTexts[name] ?? '# $name\n\nWhat to do.';
     return skillTexts['$name/$file'] ??
         // As for something that is not text.
-        (throw const Trouble(TroubleKind.refusedByMachine));
+        (throw const Trouble(TroubleKind.unsupported));
   }
 
   @override
@@ -389,6 +412,7 @@ final class FakePhoneAgents implements PhoneAgents {
             version: skill.version,
             isEnabled: enabled,
             unavailableReason: skill.unavailableReason,
+            need: skill.need,
             sourceUrl: skill.sourceUrl,
             files: skill.files,
             useCount: skill.useCount,
@@ -401,17 +425,18 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
-  Future<void> removeSkill(String agentId, String name) async {
+  Future<String?> removeSkill(String agentId, String name) async {
     await _calls.check('remove skill $name');
     final skills = skillsOf[agentId] ?? const [];
     final gone = skills.where((skill) => skill.name == name).firstOrNull;
-    if (gone == null) return;
-    onThrownAway?.call(
+    if (gone == null) return null;
+    final id = onThrownAway?.call(
       TrashKind.skill,
       name,
       () => skillsOf[agentId] = [...?skillsOf[agentId], gone],
     );
     skillsOf[agentId] = [...skills]..remove(gone);
+    return id;
   }
 
   @override
@@ -426,11 +451,15 @@ final class FakePhoneAgents implements PhoneAgents {
     ];
   }
 
+  /// What downloaded skills call themselves, by reference, where that is another
+  /// name than the one they were found by.
+  final Map<String, String> namesOfSkills = {};
+
   @override
   Future<SkillInfo> installSkill(String agentId, SkillListing skill) async {
     await _calls.check('install ${skill.name}');
     final info = SkillInfo(
-      name: skill.name,
+      name: namesOfSkills[skill.reference] ?? skill.name,
       description: skill.description,
       origin: 'hub',
       version: skill.version,
@@ -510,11 +539,11 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
-  Future<void> deleteFile(String agentId, String path) async {
+  Future<String?> deleteFile(String agentId, String path) async {
     await _calls.check('delete $path');
     final bytes = contents.remove((agentId, path));
     folders.remove((agentId, path));
-    onThrownAway?.call(
+    return onThrownAway?.call(
       TrashKind.file,
       path.split('/').last,
       () => bytes == null
@@ -808,10 +837,9 @@ final class FakeChannels implements Channels {
         accountName: '@molty_bot',
         names: _of(channelId).names,
         unclaimed: [
-          if (this.settings[channelId] case {
-            'owners': null,
-            'allow_from': final List<Object?> people,
-          })
+          if (this.settings[channelId]
+              case {'allow_from': final List<Object?> people}
+              when this.settings[channelId]?['owners'] == null)
             for (final id in people) '$id',
         ],
       ),
@@ -1332,8 +1360,10 @@ final class FakeStorage implements Storage {
 
   final Map<String, void Function()> _putBack = {};
 
-  void throwAway(TrashKind kind, String name, void Function() putBack) {
-    final id = '${kind.name}-$name';
+  int _thrown = 0;
+
+  String throwAway(TrashKind kind, String name, void Function() putBack) {
+    final id = '${kind.name}-$name-${++_thrown}';
     final now = DateTime(2026, 3, 18, 9, 41);
     thrownAway = [
       TrashItem(
@@ -1346,6 +1376,7 @@ final class FakeStorage implements Storage {
       ...thrownAway,
     ];
     _putBack[id] = putBack;
+    return id;
   }
 
   @override

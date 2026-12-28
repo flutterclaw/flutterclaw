@@ -63,12 +63,14 @@ ToolActionSummary shownRequests(
 
 /// What the user reads about a call: what the tool says about itself, with
 /// nothing hidden in it, what is dangerous about its command, and why it is
-/// asked although it is usually allowed.
+/// asked although it is usually allowed. [devices] are those in the home network
+/// that the command reaches.
 ToolActionSummary shownAction(
   ToolActionSummary own,
   List<CommandFinding> findings,
   Phrases say, {
   FreshReason? reason,
+  Set<String> devices = const {},
 }) {
   final scopeLabel = switch (findings) {
     [] => own.scopeLabel,
@@ -82,7 +84,7 @@ ToolActionSummary shownAction(
     explanation: withVisibleControls(
       [
         if (findings.isEmpty) own.explanation,
-        for (final finding in findings) finding.warning(say),
+        for (final finding in findings) finding.warning(say, devices: devices),
         ?reason?.text(say),
       ].join(' '),
       say,

@@ -21,7 +21,7 @@ import fc_native
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    FcNative.shared.didFinishLaunching(notifications: self) { [weak self] in
+    FcNative.shared.didFinishLaunching { [weak self] in
       _ = self?.engine
     }
     if #available(iOS 16.0, *) { AgentShortcuts.keepUpToDate() }

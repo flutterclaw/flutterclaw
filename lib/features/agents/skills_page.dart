@@ -9,6 +9,7 @@ import 'parts/known_agent.dart';
 import 'parts/large_text.dart';
 import 'parts/revisions.dart';
 import 'parts/skill_editor.dart';
+import 'parts/skill_needs.dart';
 import 'parts/skill_shelf.dart';
 import 'parts/skills_of.dart';
 
@@ -167,7 +168,7 @@ class _SkillRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final problem = skill.isEnabled ? skill.missing.firstOrNull : null;
+    final problem = skill.isEnabled ? words.lackOf(skill) : null;
     return FcRow(
       leading: skill.emoji == null
           ? null

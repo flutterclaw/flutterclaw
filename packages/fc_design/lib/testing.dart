@@ -189,6 +189,7 @@ final class FcLook {
           glass: language == DesignLanguage.glass,
           highContrast: highContrast,
           reduceMotion: reduceMotion,
+          textScaler: TextScaler.linear(textScale),
         );
 
   /// `material_dark_200_rtl`, for file names.

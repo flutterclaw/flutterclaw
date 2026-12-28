@@ -26,7 +26,8 @@ final class PrivacyCover {
   private func observe(
     _ name: Notification.Name, _ action: @escaping @MainActor (PrivacyCover, UIScene) -> Void
   ) -> any NSObjectProtocol {
-    NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
+    // Without a queue it is certain that the cover is there before the system takes its picture.
+    NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) {
       [weak self] notification in
       nonisolated(unsafe) let scene = notification.object as? UIScene
       MainActor.assumeIsolated {

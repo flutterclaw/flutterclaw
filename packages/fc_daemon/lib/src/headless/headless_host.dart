@@ -43,6 +43,7 @@ final class HeadlessHost implements HostServices {
     String path, {
     required String mimeType,
     String? language,
+    CancelToken? cancel,
   }) async => null;
 
   @override

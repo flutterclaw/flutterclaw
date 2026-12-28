@@ -116,7 +116,7 @@ void main() {
     app.studio.link.value = const LinkBlocked(Trouble(TroubleKind.signedOut));
     await type(tester, 'xyzzy');
     expect(find.text('Nothing found for “xyzzy”'), findsOne);
-    expect(find.textContaining('Studio Mac can’t be searched'), findsOne);
+    expect(find.textContaining('searched right now: Studio Mac'), findsOne);
   });
 
   testWidgets('a machine that is out of reach is no reason to give up', (
@@ -125,10 +125,10 @@ void main() {
     await open(tester);
     app.studio.link.value = const LinkConnecting();
     await type(tester, 'xyzzy');
-    expect(find.textContaining('can’t be searched'), findsNothing);
+    expect(find.textContaining('searched right now'), findsNothing);
     await tester.pump(const Duration(seconds: 10));
     await tester.rest();
-    expect(find.textContaining('Studio Mac can’t be searched'), findsOne);
+    expect(find.textContaining('searched right now: Studio Mac'), findsOne);
   });
 
   testWidgets('recent searches come back with a tap and can be forgotten', (

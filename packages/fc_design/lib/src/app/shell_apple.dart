@@ -142,7 +142,12 @@ class _Tab extends StatelessWidget {
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      FcIconView(to.icon, size: 25, color: color),
+                      FcIconView(
+                        to.icon,
+                        size: 25,
+                        fill: selected ? 1 : 0,
+                        color: color,
+                      ),
                       PositionedDirectional(
                         start: 15,
                         top: -5,

@@ -70,6 +70,19 @@ tap There are the tickets
 see on the Seine
 shot second-start
 
+chapter routine by hand
+open
+tap Routines
+tap Water the plants
+shot routine-new
+tap Add
+tap Run now
+await Done
+shot routine-ran
+tap Done
+see The plants need water
+shot routine-result
+
 chapter killed in an answer
 tap Ask Molty anything
 write Count slowly again
@@ -158,6 +171,39 @@ android: drag up
 android: leave
 android: ask hermes/say
 android: shell cmd statusbar expand-notifications
-android: await The plants need water
+android: await The cat is hungry
 android: shot routine-notification
 android: shell cmd statusbar collapse
+
+# The last one: if the app stays locked, nothing else is lost.
+chapter lock
+android: shell locksettings set-pin 1234
+ios: ask face/on
+open
+tap Settings
+tap Privacy
+tap Ask for
+ios: allow OK
+ios: ask face/match
+android: see Turns on the lock
+android: shot lock-asks
+android: shell input text 1234
+android: shell input keyevent ENTER
+see Ask again
+shot lock-on
+kill
+open
+ios: ask face/match
+android: see Shows your chats
+android: shell input text 1234
+android: shell input keyevent ENTER
+tap Settings
+tap Privacy
+tap Ask for
+ios: ask face/match
+android: see Turns off the lock
+android: shell input text 1234
+android: shell input keyevent ENTER
+gone Ask again
+shot lock-off
+android: shell locksettings clear --old 1234

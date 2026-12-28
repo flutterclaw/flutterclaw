@@ -48,7 +48,7 @@ class RoutineExamples extends StatelessWidget {
         for (final (icon, seed) in examples)
           FcRow(
             icon: icon,
-            iconTone: FcTone.neutral,
+            iconTile: true,
             title: seed.name,
             subtitle: words.schedule(seed.timing, when),
             onTap: () => onChosen(seed),

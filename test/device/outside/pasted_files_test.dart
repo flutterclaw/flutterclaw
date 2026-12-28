@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_native/fc_native.dart' show NativeFile;
+import 'package:fc_native/fc_native.dart'
+    show NativeErrorCode, NativeException, NativeFile;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
 import 'package:flutterclaw/device/outside/browser_sheet.dart';
@@ -20,7 +21,10 @@ void main() {
   setUp(() => directory = Directory.systemTemp.createTempSync('fc_pasted_'));
   tearDown(() => directory.deleteSync(recursive: true));
 
-  PhoneOutside create(Future<List<NativeFile>> Function(String)? pasted) {
+  PhoneOutside create(
+    Future<List<NativeFile>> Function(String)? pasted, {
+    Future<void> Function(String text)? copySecret,
+  }) {
     final files = TemporaryFiles(base: () async => directory);
     return PhoneOutside(
       files: files,
@@ -32,6 +36,7 @@ void main() {
       browser: _Nobody(),
       pickers: _Nobody(),
       pasted: pasted,
+      copySecret: copySecret,
       measure: (path) async => (3, 2),
     );
   }
@@ -59,5 +64,22 @@ void main() {
       ('Screenshot.png', 'image/png', 5, 3, 2),
     );
     expect(await utf8.decodeStream(taken.open()), 'hello');
+  });
+
+  test('a secret is copied as one, and a refusal is said', () async {
+    final copied = <String>[];
+    await create(
+      null,
+      copySecret: (text) async => copied.add(text),
+    ).copySecret('fc_1');
+    expect(copied, ['fc_1']);
+    await expectLater(
+      create(
+        null,
+        copySecret: (text) =>
+            throw const NativeException(NativeErrorCode.failed, 'No'),
+      ).copySecret('fc_1'),
+      throwsA(isA<Trouble>()),
+    );
   });
 }

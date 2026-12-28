@@ -91,7 +91,9 @@ class FcStatus extends StatelessWidget {
             dimension: height * 0.62,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: tone.solid,
+                // The solid colors are made for white on them, and are dull on
+                // a dark page.
+                color: fc.colors.isDark ? tone.ink : tone.solid,
                 shape: BoxShape.circle,
               ),
             ),

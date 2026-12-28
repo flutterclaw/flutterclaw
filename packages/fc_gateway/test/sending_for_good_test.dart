@@ -29,7 +29,10 @@ void main() {
   void expectOneRule(ClawRuntime runtime) {
     final rule = runtime.tools.rules().single;
     expect(rule.toolName, 'send_message');
-    expect((rule.scope, rule.label), ('telegram:7', 'messages to telegram:7'));
+    expect(
+      (rule.scope, rule.label),
+      ('telegram:7', 'sending messages to telegram:7'),
+    );
   }
 
   test('a Hermes client', () async {
@@ -42,7 +45,7 @@ void main() {
 
     final first = await talk.submit(id, 'Greet Ana');
     final asked = await talk.event('approval.request');
-    expect(asked.payload['covers'], 'messages to telegram:7');
+    expect(asked.payload['covers'], 'sending messages to telegram:7');
     expect(asked.payload.object('effect')!['recipients'], [
       contains('telegram:7'),
     ]);
@@ -62,7 +65,7 @@ void main() {
 
     await talk.submit(id, 'Greet Ben');
     final again = await talk.event('approval.request', skip: 1);
-    expect(again.payload['covers'], 'messages to telegram:8');
+    expect(again.payload['covers'], 'sending messages to telegram:8');
     expect(channels.sent, hasLength(2));
   });
 
@@ -85,7 +88,7 @@ void main() {
     final asked = await wire.event('exec.approval.requested');
     expect(
       asked.object('request')!['warningText'],
-      endsWith('“Always” also allows: messages to telegram:7'),
+      endsWith('“Always” also allows: sending messages to telegram:7'),
     );
     expect(channels.sent, isEmpty);
     await wire.call('exec.approval.resolve', {
@@ -107,7 +110,7 @@ void main() {
     );
     expect(
       again.object('request')!['warningText'],
-      endsWith('“Always” also allows: messages to telegram:8'),
+      endsWith('“Always” also allows: sending messages to telegram:8'),
     );
     expect(channels.sent, hasLength(2));
   });

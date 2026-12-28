@@ -2,7 +2,6 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/agents/memory_page.dart';
-import 'package:flutterclaw/features/agents/parts/memory_editor.dart';
 import 'package:flutterclaw/features/agents/personality_page.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -207,7 +206,7 @@ void main() {
 
     testWidgets('says how much too long a text is', (tester) async {
       await app.pump(tester, at: page);
-      final room = 1375 - MemoryEditor.sizeOf(now()!) - 3;
+      final room = 1375 - memorySize(now()!) - 3;
       await tester.tap(find.text('Tell it something'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'a' * (room + 7));

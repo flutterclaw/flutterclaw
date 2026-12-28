@@ -54,7 +54,7 @@ void main() {
         'RuntimeError: provider_chain failed\n  File "/srv/agent/run.py"';
     await page(tester, const [], result: RoutineResult.failed, error: raw);
     expect(find.textContaining('provider_chain'), findsNothing);
-    expect(find.text('Failed'), findsWidgets);
+    expect(find.text('Failed', findRichText: true), findsWidgets);
 
     await tapOn(tester, buttonNamed('Details'));
     expect(find.text(raw), findsOneWidget);
@@ -110,7 +110,10 @@ void main() {
       result: RoutineResult.failed,
       error: '401 invalid x-api-key',
     );
-    expect(find.textContaining('Renew it, then run it again'), findsOneWidget);
+    expect(
+      find.textContaining('replace the key, then run the routine again'),
+      findsOneWidget,
+    );
     expect(find.text('401 invalid x-api-key'), findsWidgets);
     // No empty result below.
     expect(find.text('It ended without an answer.'), findsNothing);

@@ -1,0 +1,21 @@
+{
+  "pickModel": "Modelo",
+  "pickModelHint": "Buscar modelos",
+  "pickModelNone": "Nenhum modelo corresponde a “{query}”.",
+  "pickModelEmpty": "Ainda não há modelos.",
+  "pickModelAccounts": "Conectar uma conta",
+  "pickModelDefault": "Modelo do agente",
+  "pickModelContext": "Lembra {size} tokens",
+  "pickModelNoImages": "Não vê imagens",
+  "pickEffort": "Raciocínio",
+  "pickEffortNone": "Desativado",
+  "pickEffortMinimal": "Mínimo",
+  "pickEffortLow": "Baixo",
+  "pickEffortMedium": "Médio",
+  "pickEffortHigh": "Alto",
+  "pickEffortXhigh": "Muito alto",
+  "pickEffortMax": "Máximo",
+  "pickAgent": "Quem deve responder?",
+  "pickAgentNone": "Ainda não há agentes.",
+  "pickAgentUnreachable": "Não conectado"
+}

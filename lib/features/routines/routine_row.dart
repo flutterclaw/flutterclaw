@@ -46,29 +46,17 @@ String agentLine(
       : name;
 }
 
-/// What a row says under its name: the schedule, who runs it and when it is
-/// next, each on a line of its own where they would not fit on one.
-String routineLines(
-  BuildContext context,
-  RoutineEntry entry,
-  DateTime now, {
-  required bool showsMachine,
-}) {
+/// What a row says under its name: the schedule, and below it who runs it and
+/// when it is next. On which machine is on its page.
+String routineLines(BuildContext context, RoutineEntry entry, DateTime now) {
   final words = context.words;
   final routine = entry.routine;
   final when = When.of(context);
-  final who = agentLine(context, entry, showsMachine: showsMachine);
+  final who = agentLine(context, entry, showsMachine: false);
   final facts = routineFacts(words, when, routine, now);
-  final isLong = showsMachine && entry.machine.kind != MachineKind.phone;
   return [
     words.scheduleWithZone(routine.timing, when, now),
-    if (facts == null)
-      who
-    else if (isLong) ...[
-      who,
-      facts,
-    ] else
-      words.routinesFacts(who, facts),
+    if (facts == null) who else words.routinesFacts(who, facts),
   ].join('\n');
 }
 
@@ -109,12 +97,7 @@ class RoutineRow extends StatelessWidget {
             ),
             title: routine.name,
             maxTitleLines: 2,
-            subtitle: routineLines(
-              context,
-              entry,
-              shared.now(),
-              showsMachine: shared.showsMachine,
-            ),
+            subtitle: routineLines(context, entry, shared.now()),
             trailing: routine.timing is RunByHand && !routine.isDone
                 ? FcIconButton(
                     icon: FcIcon.play,

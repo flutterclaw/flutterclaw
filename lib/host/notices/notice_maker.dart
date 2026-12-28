@@ -297,13 +297,40 @@ final class NoticeMaker {
     load: const NoticeLoad(place: Place()),
   );
 
-  NoticeButton get replyButton => noticeButton(
-    NoticeButtons.reply,
-    words.noticeReply,
-    // Messages of the user make agents do things.
-    needsUnlock: true,
-    hint: words.noticeReplyHint,
-  );
+  NoticeButton get replyButton {
+    final isLocked = _isLocked();
+    return noticeButton(
+      NoticeButtons.reply,
+      words.noticeReply,
+      // Messages of the user make agents do things.
+      needsUnlock: true,
+      opensApp: isLocked,
+      // Nobody should type what cannot be sent from here.
+      hint: isLocked ? null : words.noticeReplyHint,
+    );
+  }
+
+  /// [notice] with the buttons it would have now, if it is about a message. What
+  /// else can be answered is made anew from what waits.
+  NoticeSpec renewed(NoticeSpec notice) {
+    if (notice.topic != NoticeTopic.replies || notice.buttons.isEmpty) {
+      return notice;
+    }
+    return NoticeSpec(
+      id: notice.id,
+      topic: notice.topic,
+      threadId: notice.threadId,
+      agent: notice.agent,
+      title: notice.title,
+      body: notice.body,
+      hiddenText: notice.hiddenText,
+      buttons: [replyButton],
+      payload: notice.payload,
+      isSilent: true,
+      atMillis: notice.atMillis,
+      expiresInSeconds: notice.expiresInSeconds,
+    );
+  }
 
   NoticeButton get stopButton =>
       noticeButton(NoticeButtons.stop, words.chatStop);

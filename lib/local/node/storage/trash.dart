@@ -97,8 +97,9 @@ List<TrashEntry> _entriesOf(String trash, TrashKind kind, {String? agentId}) {
   ];
 }
 
-/// Deletes a file or folder of an agent and notes where it was.
-Future<void> deleteFileToTrash(
+/// Deletes a file or folder of an agent and notes where it was. Returns the
+/// `TrashItem.id` of it.
+Future<String?> deleteFileToTrash(
   ClawRuntime runtime,
   String agentId,
   String path,
@@ -108,15 +109,22 @@ Future<void> deleteFileToTrash(
   final before = _namesIn(trash);
   // Moves it before it first waits, so nothing else can be deleted in between.
   final deletion = runtime.files.delete(agentId, path);
-  _note(trash, before, {'from': p.posix.normalize(path)});
+  final entry = _note(trash, before, {'from': p.posix.normalize(path)});
   await deletion;
+  return idOfEntry(runtime, trash, entry);
 }
+
+/// The `TrashItem.id` of the [entry] in [trash].
+String? idOfEntry(ClawRuntime runtime, String trash, String? entry) =>
+    entry == null
+    ? null
+    : p.relative(p.join(trash, entry), from: runtime.identity.home);
 
 /// Deletes a skill and notes where it was.
 ///
 /// A skill that came with the app has no folder. It gets one in the trash, so
-/// that it can be taken back like the others.
-Future<void> removeSkillToTrash(
+/// that it can be taken back like the others. Returns the `TrashItem.id`.
+Future<String?> removeSkillToTrash(
   ClawRuntime runtime,
   String agentId,
   String name,
@@ -124,23 +132,28 @@ Future<void> removeSkillToTrash(
   final agent = _agent(runtime, agentId);
   final skill = _skill(runtime, agentId, name);
   if (skill == null) {
-    return runtime.skills.remove(agentId, name);
+    await runtime.skills.remove(agentId, name);
+    return null;
   }
   final root = p.join(agent.home, 'skills');
   final trash = p.join(root, trashName);
   final isBundled = skill.path.isEmpty;
   final text = isBundled ? await runtime.skills.read(agentId, name) : '';
   final note = {
+    // Its folder can be called otherwise.
+    'name': name,
     'from': isBundled
         ? p.join('custom', name)
         : p.relative(skill.path, from: root),
-    'enabled': skill.isEnabled,
+    // Of the others, the runtime keeps more than that.
+    if (isBundled) 'enabled': skill.isEnabled,
   };
   final before = _namesIn(trash);
   if (!isBundled) {
     final removal = runtime.skills.remove(agentId, name);
-    _note(trash, before, note);
-    return removal;
+    final entry = _note(trash, before, note);
+    await removal;
+    return idOfEntry(runtime, trash, entry);
   }
   final copy = Directory(p.join(trash, _newEntryName(name)))
     ..createSync(recursive: true);
@@ -152,6 +165,7 @@ Future<void> removeSkillToTrash(
     copy.deleteSync(recursive: true);
     rethrow;
   }
+  return idOfEntry(runtime, trash, p.basename(copy.path));
 }
 
 String _newEntryName(String name) {
@@ -214,7 +228,7 @@ Future<void> _restoreSkill(ClawRuntime runtime, TrashEntry entry) async {
   final agent = _agent(runtime, entry.agentId!);
   final root = p.join(agent.home, 'skills');
   final notes = _notes(entry.trash).object(entry.name);
-  final name = entry.wasCalled;
+  final name = notes?.text('name') ?? entry.wasCalled;
   final place = p.normalize(
     p.join(root, notes?.text('from') ?? p.join('custom', name)),
   );
@@ -232,13 +246,10 @@ Future<void> _restoreSkill(ClawRuntime runtime, TrashEntry entry) async {
   Directory(entry.path).renameSync(place);
   _forget(entry);
   try {
-    // Announces it as well. When nobody knows whether it was on, it stays off:
-    // it could be one whose check found something.
-    await runtime.skills.setEnabled(
-      agent.id,
-      name,
-      enabled: notes?.boolean('enabled') ?? false,
-    );
+    await runtime.skills.readmit(agent.id, name);
+    if (notes?.boolean('enabled') case final isEnabled?) {
+      await runtime.skills.setEnabled(agent.id, name, enabled: isEnabled);
+    }
   } on RuntimeRefusal catch (refusal) {
     _log.warning('A skill is back but cannot be read: ${refusal.reason.token}');
   }
@@ -301,16 +312,32 @@ JsonMap _notes(String trash) {
 }
 
 /// Adds [note] to what came into [trash] since it had only [before], and drops
-/// the notes of what is gone.
-void _note(String trash, Set<String> before, JsonMap note) {
-  final now = _namesIn(trash).where(_entryName.hasMatch).toSet();
+/// the notes of what is gone. Returns the name of what came.
+String? _note(String trash, Set<String> before, JsonMap note) {
+  final now = _entriesIn(trash);
   final added = now.difference(before);
-  if (added.isEmpty) return;
+  if (added.isEmpty) return null;
   _writeNotes(trash, {
     for (final MapEntry(:key, :value) in _notes(trash).entries)
       if (now.contains(key)) key: value,
     for (final name in added) name: note,
   });
+  return added.last;
+}
+
+/// The names of everything that was thrown into [trash].
+Set<String> _entriesIn(String trash) =>
+    _namesIn(trash).where(_entryName.hasMatch).toSet();
+
+/// What [delete] has thrown into [trash]. Null when that is not clear.
+Future<String?> newEntryAfter(
+  String trash,
+  Future<void> Function() delete,
+) async {
+  final before = _entriesIn(trash);
+  await delete();
+  final added = _entriesIn(trash).difference(before);
+  return added.length == 1 ? added.single : null;
 }
 
 void _forget(TrashEntry entry) {

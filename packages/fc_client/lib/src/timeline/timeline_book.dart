@@ -99,7 +99,7 @@ final class TimelineBook {
     waiting.reconcile(
       _isShown,
       mark: asOf,
-      calls: _tracker.endedCalls,
+      calls: _tracker.readCalls,
       isRunning: isRunning || this.isRunning,
       turn: _working?.id ?? _tracker.live?.admissionId,
     );
@@ -170,13 +170,16 @@ final class TimelineBook {
   }
 
   /// A turn runs whose start was not seen: its events go on where the rows end.
-  /// [startedAt] is by the clock of the machine, like the times of the rows.
-  void joinRunning({int? generation, DateTime? startedAt}) => _tracker.join(
-    generation: generation,
-    startedAt: startedAt,
-    message: _answered,
-    admissionId: _working?.id,
-  );
+  /// The rows of the turn have the [turnId], if the machine says that, and
+  /// [startedAt] is by its clock, like the times of the rows.
+  void joinRunning({int? generation, String? turnId, DateTime? startedAt}) =>
+      _tracker.join(
+        generation: generation,
+        turnId: turnId,
+        startedAt: startedAt,
+        message: _answered,
+        admissionId: _working?.id,
+      );
 
   /// What the machine works on, as far as `pending` says that.
   HermesAdmission? get _working => _pending

@@ -1,6 +1,6 @@
 import UserNotifications
 
-/// Keeps the categories of our notices registered next to those of plugins.
+/// Keeps the categories of our notices registered.
 ///
 /// iOS only knows how to replace all of them at once, so the change is made by one owner, one
 /// after the other.
@@ -41,6 +41,8 @@ final class NoticeCategories {
       }
       all.insert(category.category)
       center.setNotificationCategories(all)
+      // Setting returns before it is done. The question waits its turn behind it.
+      _ = await center.notificationCategories()
     }
     known.insert(category.identifier)
   }
