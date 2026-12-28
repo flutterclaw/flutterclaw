@@ -5,6 +5,7 @@ import '../../app/parts/draft.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
+import '../agents/parts/changes.dart' show lastingContext;
 import 'channel_logic.dart';
 
 /// What to change in the settings, made from who may write at that moment.
@@ -23,7 +24,17 @@ mixin AccessDesk<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Everything the user has changed since it was saved last.
   late final Draft<List<AccessChange>> _draft = Draft(_save);
 
-  Channels get channels => ref.read(thisPhoneProvider).channels;
+  /// These two outlive the page: what was tapped last may be saved only after it
+  /// was left, and what was removed can still be brought back.
+  late final Channels channels;
+  late final BuildContext _lasting;
+
+  @override
+  void initState() {
+    super.initState();
+    channels = ref.read(thisPhoneProvider).channels;
+    _lasting = lastingContext(context);
+  }
 
   @override
   void dispose() {
@@ -44,8 +55,7 @@ mixin AccessDesk<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   /// Makes the changes from what is stored at that moment: meanwhile, somebody
   /// may have been let in elsewhere.
-  Future<bool> _save(List<AccessChange> changes) => attempt(context, () async {
-    final channels = this.channels;
+  Future<bool> _save(List<AccessChange> changes) => attempt(_lasting, () async {
     final id = channel.id;
     final before = await channels.settingsOf(id);
     final after = _applied(before, changes);

@@ -14,6 +14,7 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import '../agents/parts/changes.dart' show lastingContext;
 import 'service_actions.dart';
 import 'service_names.dart';
 import 'service_problem.dart';
@@ -76,25 +77,31 @@ class _Service extends ConsumerStatefulWidget {
 }
 
 class _ServiceState extends ConsumerState<_Service> with Acting {
-  Services get _services => ref.read(thisPhoneProvider).services;
+  // These outlive the page: the last tap may be saved only after it was left.
+  late final Services _services;
+  late final BuildContext _lasting;
 
   /// Who may use it, and whether anybody.
   late final Draft<McpServer> _draft = Draft(_save);
 
-  Future<bool> _save(McpServer wish) {
-    final services = _services;
-    final words = context.words;
-    return attempt(
-      context,
-      () => services.save(
-        changed(
-          serviceNow(services, wish),
-          isEnabled: wish.isEnabled,
-          agentIds: () => wish.agentIds,
-        ),
+  Future<bool> _save(McpServer wish) => attempt(
+    _lasting,
+    () => _services.save(
+      changed(
+        serviceNow(_services, wish),
+        isEnabled: wish.isEnabled,
+        agentIds: () => wish.agentIds,
       ),
-      say: words.serviceTrouble,
-    );
+    ),
+    // Only asked for while there is somewhere to say it.
+    say: (trouble) => _lasting.words.serviceTrouble(trouble),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _services = ref.read(thisPhoneProvider).services;
+    _lasting = lastingContext(context);
   }
 
   @override

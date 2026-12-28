@@ -648,6 +648,60 @@ void main() {
       expect((saved()['groups']! as Map)['-100'], {'require_mention': false});
     });
 
+    testWidgets('one who is removed comes back also from another page', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'owners': ['1'],
+        'allow_from': ['2', '3'],
+      };
+      await _open(tester, app, channelPlace('telegram'));
+      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('2')));
+      await _tap(tester, find.text(words.appRemove));
+      app.navigator.place = const Place().covered(
+        const SettingsCover([ChannelsSpot()]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(words.channelsWho), findsNothing);
+      await tester.tap(find.text(words.appUndo));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.channels.settings['telegram']!['allow_from'], [
+        '3',
+        '2',
+      ]);
+    });
+
+    testWidgets('what was tapped last is saved also when the page is left', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'groups': {
+          '-100': {'enabled': true},
+        },
+      };
+      await _open(tester, app, _groupPlace);
+      final first = Completer<void>();
+      app.thisPhone.delay = first.future;
+      await tester.tap(find.text(words.channelsGroupAnswer));
+      await tester.pump();
+      await tester.tap(find.text(words.channelsGroupMention));
+      await tester.pump();
+      app.navigator.place = const Place().covered(
+        const SettingsCover([ChannelsSpot()]),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text(words.channelsWho), findsNothing);
+      first.complete();
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.channels.settings['telegram']!['groups'], {
+        '-100': {'enabled': false, 'require_mention': false},
+      });
+    });
+
     testWidgets('making somebody an owner asks first', (tester) async {
       final app = channelsApp();
       app.thisPhone.channels.settings['telegram'] = {

@@ -190,6 +190,27 @@ void main() {
     expect(_server(app, 'notion').agentIds, {'default'});
   });
 
+  testWidgets('the last tap counts also when the page is left', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _one('notion'), look: tall);
+    final gate = Completer<void>();
+    app.thisPhone.delay = gate.future;
+    await tester.tap(find.text('Nova').first);
+    await tester.pump();
+    await tester.tap(find.text('Otto').first);
+    await tester.pump();
+    app.navigator.place = const Place().covered(
+      const SettingsCover([ServicesSpot()]),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text(words.servicesWhoSome), findsNothing);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(_server(app, 'notion').agentIds, {'default'});
+  });
+
   testWidgets('a choice that could not be saved is taken back', (tester) async {
     final app = _app();
     await app.pump(tester, at: _one('notion'), look: tall);

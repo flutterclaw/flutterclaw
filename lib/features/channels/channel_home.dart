@@ -54,9 +54,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
       words.channelsRemoved(words.channelPerson(channel.names[id], id)),
       icon: FcIcon.done,
       action: words.appUndo,
-      onAction: () {
-        if (mounted) unawaited(change(undo));
-      },
+      onAction: () => unawaited(change(undo)),
     );
   }
 
