@@ -50,7 +50,7 @@ class PageHead extends StatelessWidget {
           ],
           if (state case final state?) ...[
             const SizedBox(height: FcSpace.x2),
-            FcStatus(tone: tone, label: state),
+            FcStatus(tone: tone, label: state, textAlign: TextAlign.center),
           ],
         ],
       ),

@@ -183,6 +183,6 @@ class _Status extends StatelessWidget {
       ),
     };
     if (text == null) return const SizedBox.shrink();
-    return FcStatus(tone: tone, label: text);
+    return FcStatus(tone: tone, label: text, textAlign: TextAlign.center);
   }
 }

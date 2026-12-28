@@ -65,6 +65,7 @@ class FcStatus extends StatelessWidget {
     required this.tone,
     required this.label,
     this.icon,
+    this.textAlign,
     super.key,
   });
 
@@ -74,6 +75,9 @@ class FcStatus extends StatelessWidget {
   /// Null shows a dot.
   final FcIcon? icon;
 
+  /// For more than one line, as large text makes them.
+  final TextAlign? textAlign;
+
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
@@ -82,25 +86,35 @@ class FcStatus extends StatelessWidget {
     final height = MediaQuery.textScalerOf(context).scale(style.fontSize!);
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
       children: [
-        if (icon case final icon?)
-          FcIconView(icon, size: height * 1.2, color: tone.ink)
-        else
-          SizedBox.square(
-            dimension: height * 0.62,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                // The solid colors are made for white on them, and are dull on
-                // a dark page.
-                color: fc.colors.isDark ? tone.ink : tone.solid,
-                shape: BoxShape.circle,
-              ),
-            ),
+        // In the middle of the first line.
+        SizedBox(
+          height: height * style.height!,
+          child: Center(
+            widthFactor: 1,
+            child: icon == null
+                ? SizedBox.square(
+                    dimension: height * 0.62,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        // The solid colors are made for white on them, and are
+                        // dull on a dark page.
+                        color: fc.colors.isDark ? tone.ink : tone.solid,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  )
+                : FcIconView(icon!, size: height * 1.2, color: tone.ink),
           ),
+        ),
         Flexible(
           child: Text(
             label,
+            textAlign: textAlign,
+            // Or the mark would stand at the edge, far from centered lines.
+            textWidthBasis: TextWidthBasis.longestLine,
             style: style.copyWith(color: fc.colors.textSecondary),
           ),
         ),
