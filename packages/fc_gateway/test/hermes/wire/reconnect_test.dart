@@ -254,6 +254,25 @@ void main() {
     expect(snapshot['running'], isFalse);
   });
 
+  test('so does one that another client opened again first', () async {
+    final (lab, watcher, id) = await fullTurn();
+    final seen = watcher.eventsOf(id);
+    await lab.reopen(isCrash: true);
+    final faster = await lab.connect();
+    await faster.call('session.resume', {'session_id': id});
+    lab.model.says('Again.');
+    await faster.restOf(await faster.submit(id, 'Are you back?'));
+    final client = await lab.connect();
+    final hello = await client.call('client.hello', {
+      'watermarks': {id: seen.last.sequence},
+      'session_epochs': {id: seen.last.params['replay_epoch']},
+    });
+    final answer = hello.objects('per_session_replay').single;
+    expect(answer['snapshot_required'], isTrue);
+    final gone = await client.event('session.reclaimed');
+    expect(gone.payload['stored_session_id'], id);
+  });
+
   test('the replay of a greeting stays in the budget of the client', () async {
     final (lab, watcher, id) = await fullTurn();
     final client = await lab.connect();

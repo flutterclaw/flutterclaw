@@ -213,7 +213,13 @@ JsonMap _hello(HermesCall call) {
     for (final request in window.objects('open_requests')) {
       requests.putIfAbsent('${request['id']}', () => request);
     }
-    if (!call.client.sessions.isKept(sessionId)) forgotten.add(sessionId);
+    // Somebody else may have opened the session since a restart. Its events are
+    // kept again then, and still not those that this client missed.
+    final isOther =
+        epoch is String && epoch.isNotEmpty && window['replay_epoch'] != epoch;
+    if (isOther || !call.client.sessions.isKept(sessionId)) {
+      forgotten.add(sessionId);
+    }
     final events = window.list('events');
     if (budget != null && events.isNotEmpty) {
       final spent = utf8.encode(jsonEncode(events)).length;
