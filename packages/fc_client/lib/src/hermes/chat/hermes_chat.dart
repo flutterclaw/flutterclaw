@@ -45,7 +45,7 @@ typedef ChatSurroundings = ({
 /// It brings together what the machine stores and says, what this phone is
 /// sending, and what it remembers from the last time.
 final class HermesChat implements SyncedChat {
-  HermesChat(this.around, this._ref, this.agent)
+  HermesChat(this.around, this._ref, this._agent)
     : temporaryId = _ref.isUnborn ? _ref.chatId : null {
     final page = _ref.isUnborn ? null : around.memory.page(_ref);
     book = TimelineBook(
@@ -78,7 +78,7 @@ final class HermesChat implements SyncedChat {
 
   final ChatSurroundings around;
   ChatRef _ref;
-  final AgentSummary agent;
+  AgentSummary _agent;
 
   /// The id it had before the machine knew it.
   final String? temporaryId;
@@ -111,6 +111,7 @@ final class HermesChat implements SyncedChat {
   bool _isClosed = false;
 
   ChatRef get ref => _ref;
+  AgentSummary get agent => _agent;
 
   @override
   bool get isRunning => facts.isRunning;
@@ -171,6 +172,15 @@ final class HermesChat implements SyncedChat {
   }
 
   // What comes from the machine.
+
+  /// The agent may have another name or face now.
+  void takeAgents(List<AgentSummary> all) {
+    for (final agent in all) {
+      if (agent.id != _ref.agentId || agent == _agent) continue;
+      _agent = agent;
+      view.show();
+    }
+  }
 
   void connectionChanged(HermesConnectionState state) =>
       _sync?.connectionChanged(state);

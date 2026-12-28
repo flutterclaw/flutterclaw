@@ -62,6 +62,8 @@ walk() {
       -only-testing:RunnerUITests/JourneyUITests
   ) > "$pictures/xcodebuild.log" 2>&1 || failed=1
   kill -INT $film && wait $film || true
+  # What a recording leaves behind that did not end well.
+  rm -f "$pictures"/film.mp4.sb-*
   cat "$pictures/journey.log" || tail -50 "$pictures/xcodebuild.log"
   return $failed
 }

@@ -40,6 +40,22 @@ void main() {
     'execution_generation': server.generation,
   };
 
+  test('An open chat learns the new name and face of its agent', () async {
+    server.methods['profiles.list'] = (_) => {
+      'profiles': [
+        {
+          'name': 'default',
+          'is_default': true,
+          'display_name': 'Molty',
+          'emoji': '🦞',
+        },
+      ],
+    };
+    await rig.machine.agents.refresh();
+    await until(() => viewer.agent.name == 'Molty');
+    expect(viewer.agent.emoji, '🦞');
+  });
+
   group('A model that the user has to agree to', () {
     const expensive = ModelOption(id: 'big', name: 'Big', provider: 'acme');
     const other = ModelOption(id: 'small', name: 'Small', provider: 'acme');

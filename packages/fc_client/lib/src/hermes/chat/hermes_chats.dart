@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/agents.dart';
 import '../../api/chat.dart';
 import '../../api/chat_handle.dart';
+import '../../api/live.dart';
 import '../../ports/memory.dart';
 import '../../ports/outbox.dart';
 import '../asks/ask_book.dart';
@@ -26,6 +27,7 @@ final class HermesChats implements MachineChats {
     required ClientMemory memory,
     required Outbox outbox,
     required ChatDirectory directory,
+    required Live<List<AgentSummary>> agents,
     required Clock clock,
   }) : _around = (
          machineId: machineId,
@@ -47,6 +49,11 @@ final class HermesChats implements MachineChats {
       directory.store.changes.listen((changed) {
         for (final chat in _holders.keys) {
           if (changed.contains(chat.ref)) chat.view.show();
+        }
+      }),
+      agents.changes.listen((all) {
+        for (final chat in _holders.keys) {
+          chat.takeAgents(all);
         }
       }),
       connection.frames.listen((frame) {

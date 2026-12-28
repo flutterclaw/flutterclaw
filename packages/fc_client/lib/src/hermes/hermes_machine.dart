@@ -180,6 +180,7 @@ final class HermesMachine with _ChatsAndAsks implements ManagedMachine {
       memory: _context.memory,
       outbox: _context.outbox,
       directory: _directory,
+      agents: _books.agents.all,
       clock: _clock,
     );
     _shell.onActivity = _busyMayHaveChanged;

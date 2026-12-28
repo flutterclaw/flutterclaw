@@ -10,7 +10,7 @@ struct Lost: Error, CustomStringConvertible {
 @MainActor
 final class Walker {
   /// Long, because the machines of a build server are slow and shared.
-  private static let patience: TimeInterval = 20
+  private nonisolated static let patience: TimeInterval = 20
 
   private let app = XCUIApplication()
   private let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -39,7 +39,9 @@ final class Walker {
     case "await": _ = try find(argument, patience: 300)
     case "read": answer = try find(argument).said
     case "gone":
-      try wait(for: "“\(argument)” is still there") { look(for: argument, toTouch: false) == nil }
+      try wait(for: "“\(argument)” is still there") {
+        look(for: argument, toTouch: false) == nil
+      }
     case "write": app.typeText(argument)
     case "back": try goBack()
     case "drag":
@@ -142,10 +144,12 @@ final class Walker {
     let window = app.windows.firstMatch.frame
     // Bars at both edges cover what is there.
     let free = window.insetBy(dx: 0, dy: window.height * 0.02)
+    // A title like “Name and key” is no field “Name”, which may be further down.
+    func isThere() -> Bool { look(for: name, toTouch: true)?.canBeTouched ?? false }
     var tries = 0
-    while look(for: name, toTouch: true) == nil, tries < 8 {
-      try? wait(for: "", patience: tries == 0 ? 8 : 1) { look(for: name, toTouch: true) != nil }
-      if look(for: name, toTouch: true) == nil { drag(-0.3) }
+    while tries < 8, !isThere() {
+      try? wait(for: "", patience: tries == 0 ? 8 : 1, until: isThere)
+      if !isThere() { drag(-0.3) }
       tries += 1
     }
     var thing = try find(name, toTouch: true, patience: 1)
@@ -183,14 +187,22 @@ final class Walker {
     throw Lost(description: "There is no way back")
   }
 
-  /// Moves the finger by a part of the height of the window, above the keyboard or away from `start`.
+  /// Moves the finger by a part of the height of the window, away from `start` or where only the
+  /// page answers.
   private func drag(_ part: CGFloat, from start: CGPoint? = nil) {
     let window = app.windows.firstMatch.frame
     let keyboard = app.keyboards.firstMatch
-    // There is also a bar with buttons above the keyboard.
-    let end = keyboard.exists ? keyboard.frame.minY - 80 : window.height * 0.65
-    let start =
-      start ?? CGPoint(x: window.midX, y: part < 0 ? end : max(end - part * window.height, 130))
+    var x = window.midX
+    var end = window.height * 0.65
+    if keyboard.exists {
+      // There can also be a bar with buttons above the keyboard.
+      end = keyboard.frame.minY - 100
+      // A field would take the finger for its cursor, but not next to it.
+      let field = app.descendants(matching: .any)
+        .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+      if field.exists { x = max(field.frame.minX - 5, 3) }
+    }
+    let start = start ?? CGPoint(x: x, y: part < 0 ? end : max(end - part * window.height, 130))
     point(start.x, start.y).press(
       forDuration: 0.05, thenDragTo: point(start.x, start.y + part * window.height))
   }

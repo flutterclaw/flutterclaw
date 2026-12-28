@@ -162,7 +162,9 @@ class Walker(private val companion: String?) {
         repeat(8) {
             val end = SystemClock.uptimeMillis() + if (it == 0) PATIENCE / 3 else 1_000
             while (SystemClock.uptimeMillis() < end) {
-                look(name)?.takeUnless { thing -> thing.isCovered }?.let { thing -> return thing.middle }
+                // A title like “Name and key” is no field “Name”, which may be further down.
+                look(name)?.takeIf { thing -> thing.canBeTouched && !thing.isCovered }
+                    ?.let { thing -> return thing.middle }
                 SystemClock.sleep(200)
             }
             drag(-0.3)
@@ -199,15 +201,19 @@ class Walker(private val companion: String?) {
         return if (isPassword) said.length == wanted.length else said == wanted
     }
 
-    /** Moves the finger by a part of the height of the screen, above the keyboard or away from [start]. */
+    /** Moves the finger by a part of the height of the screen, away from [start] or where only the page answers. */
     private fun drag(part: Double, start: Point? = null) {
         val height = device.displayHeight
-        val x = start?.x ?: (device.displayWidth / 2)
         val keyboard =
             automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
                 ?.let { window -> Rect().also(window::getBoundsInScreen).top }
-        // There is also a bar with buttons above the keyboard.
-        val end = keyboard?.let { it - height / 10 } ?: (height * 0.65).toInt()
+        // A field would take the finger for its cursor, but not next to it.
+        val field =
+            keyboard?.let { automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) }
+                ?.let { node -> Rect().also(node::getBoundsInScreen).left - 12 }
+        val x = start?.x ?: field?.coerceAtLeast(8) ?: (device.displayWidth / 2)
+        // There can also be a bar with buttons above the keyboard.
+        val end = keyboard?.let { it - height / 6 } ?: (height * 0.65).toInt()
         val from = start?.y ?: if (part < 0) end else maxOf(end - (part * height).toInt(), height / 6)
         device.swipe(x, from, x, from + (part * height).toInt(), 30)
     }
