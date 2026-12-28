@@ -226,9 +226,8 @@ final class TurnTracker {
     DateTime? startedAt,
     String? message,
   }) {
-    if (turnId != null && (last.turnId != null || last.isSummary)) {
-      return last.turnId == turnId;
-    }
+    if (last.isSummary) return false;
+    if (turnId != null && last.turnId != null) return last.turnId == turnId;
     // What looks like its answer can be stored long before it ends. But the next
     // turn can begin in the same moment as the last one ended.
     final stored = last.rows.lastOrNull?.timestamp;

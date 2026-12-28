@@ -146,13 +146,17 @@ final class Server {
   int noteRow(String text) =>
       _store({'role': 'user', 'content': text, 'display_kind': 'steer'});
 
-  /// A summary, which stands before the last row although it is newer.
+  /// A summary, which stands before the last row although it is newer. Our
+  /// gateway marks it in another way than Hermes does.
   void summaryRow() {
     _store({
       'role': 'user',
       'content': 'What was said',
-      'display_kind': 'hidden',
-      'row_kind': 'compaction',
+      if (isPhone) ...{
+        'display_kind': 'hidden',
+        'row_kind': 'compaction',
+      } else
+        '_compressed_summary': 1,
     });
     final summary = rows.removeLast();
     rows.insert(rows.length - 1, summary);

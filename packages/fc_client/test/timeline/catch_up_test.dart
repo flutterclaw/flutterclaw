@@ -58,6 +58,49 @@ void main() {
     expect(idsOf(server.book.items), before);
   });
 
+  group('a Hermes server does not say of which turn its rows are, so a turn', () {
+    Server summarized() => Server()
+      ..userRow('Hello', id: 'one')
+      ..agentRow('Hi')
+      ..generation = 2
+      ..hiddenRow('It is time')
+      ..summaryRow();
+
+    void goesOn(Server server) {
+      server
+        ..step(1)
+        ..say('It works')
+        ..call('a');
+      expect(_seen(server), [
+        'user: Hello',
+        'reply: Hi',
+        'notice: compacted',
+        'work: "It works", a running',
+      ]);
+      // The names in it follow from the turn, not from the row of the summary.
+      final [summary, work] = server.book.items.sublist(2);
+      expect(work.id, isNot(startsWith(summary.id)));
+    }
+
+    test('that runs is not taken for a part of a summary', () {
+      goesOn(summarized()..reconnect());
+    });
+
+    test('that began before the summary was made is not either', () {
+      final server = summarized();
+      final start = server.now.subtract(const Duration(seconds: 2));
+      goesOn(server..reconnect(startedAt: start));
+    });
+
+    test('that begins behind a summary is not either', () {
+      goesOn(
+        summarized()
+          ..load()
+          ..start(),
+      );
+    });
+  });
+
   test('a summary stands in front of the turn it was made in', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'
@@ -133,6 +176,23 @@ void main() {
       'user: Do it',
       'work: a done',
       'reply: Done. That was all.',
+    ]);
+  });
+
+  test('a text before other tools stays when the reply begins like it', () {
+    final server = Server()
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('OK')
+      ..tool('a')
+      ..step(2)
+      ..say('OK, it is done.')
+      ..end('OK, it is done.', userRow: 101, row: 104);
+    expect(_seen(server), [
+      'user: Do it',
+      'work: "OK", a done',
+      'reply: OK, it is done.',
     ]);
   });
 

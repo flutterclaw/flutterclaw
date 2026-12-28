@@ -66,9 +66,9 @@ otherwise.
   turn runs; `is_error` of the result of a tool that failed; `row_kind: compaction` of a
   summary; `user_row_id` in `message.start`. `approval.settled` and `clarify.settled` say how
   it ended: `reason`, in the words of `request.cancel`, `choice` and `answered_by`. Clients that do
-  not know these fields ignore them, and the app does without them on a Hermes server. A turn that
-  was stopped before it said anything leaves a hidden message with `finish_reason: interrupted`,
-  as Hermes stores it behind a tool.
+  not know these fields ignore them. On a Hermes server the app does without them: it compares the
+  words, the ids of the calls and the times. A turn that was stopped before it said anything leaves
+  a hidden message with `finish_reason: interrupted`, as Hermes stores it behind a tool.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`

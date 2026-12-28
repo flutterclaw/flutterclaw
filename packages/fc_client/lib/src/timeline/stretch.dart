@@ -277,13 +277,20 @@ final class Stretch {
   Step? _saidBefore(Step reply) {
     final said = reply.text!;
     if (said.live != null) return null;
-    final before = steps
-        .getRange(0, steps.lastIndexOf(reply))
-        .lastWhereOrNull((step) => step.text != null);
-    final text = before?.text;
-    if (text == null) return null;
-    // Its end was missed when no row has it and nobody told it as a whole.
-    final isPart = text.rowId == null && !text.isInterim;
+    final between = steps.sublist(0, steps.lastIndexOf(reply));
+    final place = between.lastIndexWhere((step) => step.text != null);
+    if (place < 0) return null;
+    final before = between[place];
+    final text = before.text!;
+    // Its end was missed when no row has it and nobody told it as a whole. The
+    // same beginning says little, unless the tools between only tidied up.
+    final isPart =
+        text.rowId == null &&
+        !text.isInterim &&
+        between
+            .skip(place)
+            .expand((step) => step.uses)
+            .every((use) => use is ToolStep && isChore(use.tool));
     final isSame = isPart
         ? said.text.startsWith(text.text)
         : said.text == text.text;
