@@ -62,8 +62,29 @@ LlmFailure? _anyStatus(ProviderError error, String text, String code) {
     return LlmFailure.authPermanent;
   }
   if (_rejectsReplay(text, code)) return LlmFailure.replayInvalid;
+  if (_rejectsTools(error, text, code)) return LlmFailure.toolsUnsupported;
   return null;
 }
+
+/// A model that takes no tools, or a server that was started without what it
+/// needs for them. Tools that are refused only together with something else are
+/// not meant.
+final RegExp _noTools = RegExp(
+  // Ollama, Bedrock, DeepSeek and LiteLLM.
+  r"(?:(?:does not|doesn't|do not) support (?:tools\b|"
+  r"(?:tool|function)[ -](?:use|calls?|calling)\b|parameters: [\[{]'tools')|"
+  // Gemini, Mistral, Groq and OpenAI.
+  r"(?:(?:tool|function)[ -](?:use|calls?|calling)|\btools)['`\x22]? "
+  r'(?:is|are) not (?:enabled|supported|available)|'
+  'no endpoints found that support tool use|'
+  // vLLM and llama.cpp.
+  'requires --enable-auto-tool-choice|tools param requires --jinja)'
+  '(?! (?:when|while|if|together|in combination))',
+);
+
+bool _rejectsTools(ProviderError error, String text, String code) =>
+    _noTools.hasMatch(text) ||
+    code == 'unsupported_parameter' && error.error.str('param') == 'tools';
 
 bool _rejectsReplay(String text, String code) =>
     code == 'invalid_encrypted_content' ||

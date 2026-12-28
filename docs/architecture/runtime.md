@@ -119,6 +119,7 @@ One state machine runs every turn, for every surface:
 |---|---|
 | Arguments are not valid JSON | Ask again up to three times, then tell the model; two such rounds end the turn |
 | Unknown tool | Tell the model which tools exist, three times |
+| The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The same call again with the same result | Warn at two, refuse at five |

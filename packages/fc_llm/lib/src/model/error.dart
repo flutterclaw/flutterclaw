@@ -26,6 +26,7 @@ enum LlmFailure {
   formatError,
   replayInvalid,
   reasoningMandatory,
+  toolsUnsupported,
   incompleteResponse,
   notConfigured,
   cancelled,

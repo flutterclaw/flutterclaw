@@ -7,10 +7,16 @@ import '../model/request.dart';
 final class RouteMemory {
   static const int _limit = 64;
 
+  /// How long a model is not offered tools again. Somebody may have started the
+  /// server anew since, this time with what it needs for them.
+  static const Duration _withoutTools = Duration(hours: 1);
+
   final LinkedHashMap<(String, String, String), int> _replayFrom =
       LinkedHashMap();
   final LinkedHashSet<(String, String, ReasoningEffort?)> _reasoning =
       LinkedHashSet();
+  final LinkedHashMap<(String, String), DateTime> _toolsRefused =
+      LinkedHashMap();
 
   /// First of [length] messages whose provider state may still be sent.
   ///
@@ -40,5 +46,19 @@ final class RouteMemory {
   void leaveReasoningAlone(String host, String model, ReasoningEffort? effort) {
     _reasoning.add((host, model, effort));
     if (_reasoning.length > _limit) _reasoning.remove(_reasoning.first);
+  }
+
+  bool leavesToolsOut(String host, String model, DateTime now) =>
+      switch (_toolsRefused[(host, model)]) {
+        final since? => now.difference(since) < _withoutTools,
+        null => false,
+      };
+
+  void leaveToolsOut(String host, String model, DateTime now) {
+    _toolsRefused.remove((host, model));
+    _toolsRefused[(host, model)] = now;
+    if (_toolsRefused.length > _limit) {
+      _toolsRefused.remove(_toolsRefused.keys.first);
+    }
   }
 }

@@ -23,7 +23,9 @@ String failureCode(LlmFailure failure) => switch (failure) {
   LlmFailure.modelEntitlement => 'model_entitlement',
   LlmFailure.dataPolicy => 'data_policy_denied',
   LlmFailure.contentPolicy => 'content_policy_blocked',
-  LlmFailure.formatError || LlmFailure.replayInvalid => 'format_error',
+  LlmFailure.formatError ||
+  LlmFailure.replayInvalid ||
+  LlmFailure.toolsUnsupported => 'format_error',
   LlmFailure.reasoningMandatory => 'reasoning_mandatory',
   LlmFailure.incompleteResponse => 'incomplete_response',
   LlmFailure.notConfigured => 'auth',

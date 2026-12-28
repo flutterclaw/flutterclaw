@@ -77,6 +77,7 @@ String _troubleOf(
   LlmFailure.formatError ||
   LlmFailure.replayInvalid ||
   LlmFailure.reasoningMandatory ||
+  LlmFailure.toolsUnsupported ||
   LlmFailure.cancelled ||
   LlmFailure.unknown => say('Something went wrong. Details: {details}', {
     'details': details,

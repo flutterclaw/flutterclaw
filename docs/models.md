@@ -35,7 +35,9 @@ see pictures. Where a server does not say, the app assumes 32,768 tokens. If you
 lose their beginning without a word. Set the window on the server to at least that (for Ollama,
 `OLLAMA_CONTEXT_LENGTH=32768`), or tell the app the right number on the page of the account.
 
-A small model may not be able to use tools. Then your agent can talk but not act.
+A small model may not be able to use tools. Then your agent can talk but not act, and says so when you ask for more.
+Some servers take tools only when they are started for it, for example vLLM with `--enable-auto-tool-choice` and
+`--tool-call-parser`.
 
 ## Choose models
 

@@ -9,6 +9,7 @@ import '../model/request.dart';
 import '../provider/profile.dart';
 import '../provider/provider.dart';
 import '../transport/route_call.dart';
+import '../transport/without_tools.dart';
 import 'attempt.dart';
 import 'connection_wait.dart';
 import 'credential_pool.dart';
@@ -207,6 +208,13 @@ final class Generation {
             _request.effort,
           );
           _announceRetry(progress, Duration.zero, error);
+        case LeaveTools():
+          _core.memory.leaveToolsOut(
+            provider.host,
+            ref.model,
+            _core.clock.now(),
+          );
+          _announceRetry(progress, Duration.zero, error);
         case NextModel():
           throw _RouteFailure(error, mayMoveOn: true);
         case GiveUp():
@@ -253,8 +261,11 @@ final class Generation {
     Credential? credential,
   ) {
     final memory = _core.memory;
+    final takesNoTools =
+        _request.tools.isNotEmpty &&
+        memory.leavesToolsOut(provider.host, ref.model, _core.clock.now());
     return RouteCall(
-      request: _request,
+      request: takesNoTools ? withoutTools(_request) : _request,
       provider: provider,
       profile: profileOf(provider),
       model: _core.registry.info(ref),
@@ -307,6 +318,7 @@ final class Generation {
       canRenew: credential != null && _core.renewer.canRenew(credential),
       hadReplay: call != null && _sentReplay(call),
       controlledReasoning: call != null && !call.leaveReasoningAlone,
+      offeredTools: call != null && call.request.tools.isNotEmpty,
     );
     final isAboutAccount = switch (error.failure) {
       LlmFailure.auth ||
@@ -324,7 +336,7 @@ final class Generation {
 
   bool _sentReplay(RouteCall call) {
     final format = transportFor(call.provider.wire).format;
-    for (var i = call.replayFrom; i < _request.messages.length; i++) {
+    for (var i = call.replayFrom; i < call.request.messages.length; i++) {
       if (call.replayOf(i, format) != null) return true;
     }
     return false;

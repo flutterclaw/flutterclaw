@@ -216,6 +216,90 @@ void main() {
         false,
       ]);
     });
+
+    group('a model that takes no tools', () {
+      final refusal = _error(400, 'gemma3:12b does not support tools');
+      List<bool> offered() => [
+        for (final request in one.seen) request.json.containsKey('tools'),
+      ];
+
+      test('is asked without them, and knows that it cannot act', () async {
+        one.replies.add(refusal);
+        final h = harness();
+        final request = ask(const [_first, _second], tools: const [readFile]);
+        expect((await h.run(request)).text, 'Hi');
+        expect((await h.run(request)).text, 'Hi');
+        expect(offered(), [true, false, false]);
+        expect(two.seen, isEmpty);
+        expect(one.seen.first.body, isNot(contains('You cannot use tools')));
+        expect(one.seen.last.body, contains('Be kind.'));
+        expect(one.seen.last.body, contains('You cannot use tools'));
+      });
+
+      test('is offered them again after an hour', () async {
+        one.replies.add(refusal);
+        final h = harness();
+        final request = ask(const [_first], tools: const [readFile]);
+        await h.run(request);
+        h.clock.advance(const Duration(minutes: 59));
+        await h.run(request);
+        h.clock.advance(const Duration(minutes: 2));
+        await h.run(request);
+        expect(offered(), [true, false, false, true]);
+      });
+
+      test('reads in words what another model did with tools', () async {
+        one.replies.add(refusal);
+        final outcome = await harness().run(
+          ask(
+            const [_first],
+            tools: const [readFile],
+            messages: [
+              LlmMessage.user('Read it'),
+              const LlmMessage(LlmRole.assistant, [
+                ToolCallPart(
+                  id: 'call-1',
+                  name: 'read_file',
+                  argumentsJson: '{"path":"a"}',
+                ),
+              ]),
+              const LlmMessage(LlmRole.tool, [
+                ToolResultPart(
+                  callId: 'call-1',
+                  toolName: 'read_file',
+                  parts: [TextPart('Buy milk')],
+                ),
+              ]),
+              LlmMessage.assistant('You need milk.'),
+              LlmMessage.user('And now?'),
+            ],
+          ),
+        );
+        expect(outcome.text, 'Hi');
+        final sent = one.seen.last.json.objects('messages').toList();
+        expect(sent.map((message) => message['role']), [
+          'system',
+          'user',
+          'assistant',
+          'user',
+          'assistant',
+          'user',
+        ]);
+        expect(sent[2]['content'], 'I used read_file.');
+        expect(sent[3]['content'], contains('The tool read_file returned'));
+        expect(sent[3]['content'], endsWith('Buy milk'));
+        expect(one.seen.last.body, isNot(contains('tool_call')));
+      });
+
+      test('that refuses even then is an error', () async {
+        one.fallback = (_) => refusal;
+        final outcome = await harness().run(
+          ask(const [_first], tools: const [readFile]),
+        );
+        expect(outcome.error.failure, LlmFailure.toolsUnsupported);
+        expect(offered(), [true, false]);
+      });
+    });
   });
 
   group('without a connection', () {

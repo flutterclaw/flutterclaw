@@ -361,6 +361,82 @@ void main() {
       LlmFailure.reasoningMandatory,
     ),
     (
+      'Ollama, no tools',
+      400,
+      _openAi('registry.ollama.ai/library/gemma3:12b does not support tools'),
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'OpenRouter, no tools',
+      404,
+      _openAi(
+        'No endpoints found that support tool use. To learn more about '
+        'provider routing, visit: https://openrouter.ai/docs/provider-routing',
+      ),
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'Gemini, no tools',
+      400,
+      _openAi('Function calling is not enabled for models/gemma-3-27b-it'),
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'Groq, no tools',
+      400,
+      _openAi('`tool calling` is not supported with this model'),
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'Bedrock, no tools',
+      400,
+      {'message': "This model doesn't support tool use in streaming mode."},
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'OpenAI, no tools',
+      400,
+      {
+        'error': {
+          'message':
+              "Unsupported parameter: 'tools' is not supported with this "
+              'model.',
+          'param': 'tools',
+          'code': 'unsupported_parameter',
+        },
+      },
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'vLLM, not told how the model asks for tools',
+      400,
+      _openAi(
+        '"auto" tool choice requires --enable-auto-tool-choice and '
+        '--tool-call-parser to be set',
+      ),
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'llama.cpp, not told how the model asks for tools',
+      500,
+      _openAi('tools param requires --jinja flag'),
+      LlmFailure.toolsUnsupported,
+    ),
+    (
+      'no tools while thinking',
+      400,
+      _openAi('Function calling is not supported when thinking is enabled'),
+      LlmFailure.reasoningMandatory,
+    ),
+    (
+      'one bad tool',
+      400,
+      _openAi(
+        "Invalid 'tools[3].function.name': string does not match pattern.",
+      ),
+      LlmFailure.formatError,
+    ),
+    (
       'anything else',
       400,
       _openAi('messages: roles must alternate'),

@@ -35,6 +35,7 @@ String _reason(LlmFailure failure) => switch (failure) {
   LlmFailure.formatError ||
   LlmFailure.replayInvalid ||
   LlmFailure.reasoningMandatory ||
+  LlmFailure.toolsUnsupported ||
   LlmFailure.imageTooLarge ||
   LlmFailure.imageCorrupt => 'format',
   _ => 'unknown',

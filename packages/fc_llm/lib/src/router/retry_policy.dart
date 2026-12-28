@@ -36,6 +36,11 @@ final class LeaveReasoning extends Recovery {
   const LeaveReasoning();
 }
 
+/// Send the request again without tools.
+final class LeaveTools extends Recovery {
+  const LeaveTools();
+}
+
 /// Go on with the next model the user chose, if there is one.
 final class NextModel extends Recovery {
   const NextModel();
@@ -56,6 +61,7 @@ final class RouteProgress {
   final Set<String> limited = {};
   bool replayDropped = false;
   bool reasoningLeft = false;
+  bool toolsLeft = false;
 }
 
 /// Decides how to recover. It has no state and does nothing itself, so every
@@ -91,6 +97,7 @@ final class RetryPolicy {
     required bool canRenew,
     required bool hadReplay,
     required bool controlledReasoning,
+    required bool offeredTools,
   }) {
     final limit = maxWait(isForeground: isForeground);
     Recovery repeat() {
@@ -151,6 +158,12 @@ final class RetryPolicy {
         }
         progress.reasoningLeft = true;
         return const LeaveReasoning();
+      // An agent that can only talk is worth more than an error, and the model
+      // is the one the user chose.
+      case LlmFailure.toolsUnsupported:
+        if (!offeredTools || progress.toolsLeft) return const GiveUp();
+        progress.toolsLeft = true;
+        return const LeaveTools();
       case LlmFailure.contextOverflow ||
           LlmFailure.payloadTooLarge ||
           LlmFailure.imageTooLarge ||
