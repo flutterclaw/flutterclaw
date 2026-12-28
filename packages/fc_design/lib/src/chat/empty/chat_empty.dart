@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../../controls/balanced_text.dart';
 import '../../controls/identity/agent_orb.dart';
 import '../../controls/identity/orb_light.dart';
 import '../../controls/tappable.dart';
@@ -134,9 +135,8 @@ class FcChatEmpty extends StatelessWidget {
                       else
                         Padding(
                           padding: const EdgeInsets.only(top: FcSpace.x1),
-                          child: Text(
+                          child: FcBalancedText(
                             detail,
-                            textAlign: TextAlign.center,
                             style: fc.type.callout.copyWith(
                               color: fc.colors.textSecondary,
                             ),
@@ -189,9 +189,10 @@ class _Choice extends StatelessWidget {
                 spacing: FcSpace.x1,
                 children: [
                   Flexible(
-                    child: Text(
+                    // The name of a model ends with a number, which would stand
+                    // alone in the last line.
+                    child: FcBalancedText(
                       text,
-                      textAlign: TextAlign.center,
                       style: fc.type.callout.copyWith(
                         color: colors.textSecondary,
                       ),

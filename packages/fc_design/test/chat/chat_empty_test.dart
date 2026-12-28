@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +36,36 @@ void main() {
       last = now;
     }
     expect(last, lessThan(60));
+  });
+
+  testWidgets('no word stands alone below the greeting', (tester) async {
+    const detail = 'Molty answers with Claude Sonnet 5.6';
+    for (final onDetail in [null, () {}]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpFc(
+        FcChatEmpty(
+          greeting: 'Good morning',
+          detail: detail,
+          onDetail: onDetail,
+        ),
+        look: const FcLook(
+          DesignLanguage.glass,
+          size: Size(402, 874),
+          textScale: 1.353,
+        ),
+      );
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(detail), matching: find.byType(RichText)),
+      );
+      final lines = <double, double>{};
+      for (final box in text.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: detail.length),
+      )) {
+        lines[box.top] = (lines[box.top] ?? 0) + box.right - box.left;
+      }
+      expect(lines, hasLength(2));
+      expect(lines.values.last, greaterThan(lines.values.first / 2));
+    }
   });
 
   testWidgets('a phone of Apple shows the offers as tiles, unless the text is '
