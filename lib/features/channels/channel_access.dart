@@ -195,7 +195,7 @@ class ChannelAccess extends ConsumerWidget {
       words.channelsGroupsText,
     if (channel.id == 'telegram' &&
         access.groups.values.any((rules) => rules['require_mention'] == false))
-      words.channelsTelegramPrivacy.withWholeCommands,
+      words.channelsTelegramPrivacy,
   ].join('\n');
 
   Widget _person(

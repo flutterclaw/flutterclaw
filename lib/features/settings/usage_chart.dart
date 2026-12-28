@@ -64,7 +64,7 @@ class UsageChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: FcSpace.x1,
         children: [
-          Text(scaleLabel, style: caption),
+          WholeWords(scaleLabel, style: caption),
           LayoutBuilder(
             builder: (context, box) => GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -89,8 +89,8 @@ class UsageChart extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(startLabel, style: caption),
-              Text(endLabel, style: caption),
+              WholeWords(startLabel, style: caption),
+              WholeWords(endLabel, style: caption),
             ],
           ),
         ],

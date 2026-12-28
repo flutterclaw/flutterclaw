@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../controls/pressable.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../strings.dart';
 import 'attachment.dart';
 import 'file_card.dart';
@@ -171,7 +172,7 @@ class _Tile extends StatelessWidget {
                 ColoredBox(
                   color: colors.scrim.withValues(alpha: 0.5),
                   child: Center(
-                    child: Text(
+                    child: WholeWords(
                       '+$more',
                       style: context.type.title.copyWith(
                         // White, on a dark veil in both appearances.

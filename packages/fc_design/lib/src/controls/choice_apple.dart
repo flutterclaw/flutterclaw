@@ -8,6 +8,7 @@ import '../foundation/large_text.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import '../material/motion.dart';
 import 'apple_colors.dart';
 import 'haptics.dart';
@@ -176,10 +177,9 @@ class _AppleSegmentsState extends State<AppleSegments> {
                                 opacity: index == _pressed && index != shown
                                     ? 0.4
                                     : 1,
-                                child: Text(
+                                child: WholeWords(
                                   text,
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: style.copyWith(
                                     color: enabled
                                         ? fc.colors.text
@@ -299,7 +299,7 @@ class _Stacked extends StatelessWidget {
                           spacing: FcSpace.x2,
                           children: [
                             Expanded(
-                              child: Text(
+                              child: WholeWords(
                                 text,
                                 style: fc.type.footnote.copyWith(
                                   color: onChoose == null

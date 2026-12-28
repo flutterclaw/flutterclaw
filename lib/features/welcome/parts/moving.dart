@@ -93,7 +93,7 @@ class MovingInView extends StatelessWidget {
           child: FcProgress(value: done, label: words.welcomeMoving),
         ),
         const SizedBox(height: FcSpace.x4),
-        Text(
+        WholeWords(
           words.percent(done),
           textAlign: TextAlign.center,
           style: context.type.callout.copyWith(color: colors.textSecondary),

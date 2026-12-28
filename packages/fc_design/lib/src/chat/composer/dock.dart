@@ -10,6 +10,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../../material/soft_size.dart';
 import '../quiet.dart';
 import '../work/foldable.dart';
@@ -263,7 +264,7 @@ class FoldingLine extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: FcSpace.x3),
                     child: FoldArrow(open: open),
                   ),
-            child: Text(
+            child: WholeWords(
               text,
               style: context.type.callout.copyWith(color: colors.text),
             ),

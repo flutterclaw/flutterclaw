@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 
 /// How many things wait. Shows nothing for 0 and "99+" above 99.
 class FcBadge extends StatelessWidget {
@@ -110,7 +111,7 @@ class FcStatus extends StatelessWidget {
           ),
         ),
         Flexible(
-          child: Text(
+          child: WholeWords(
             label,
             textAlign: textAlign,
             // Or the mark would stand at the edge, far from centered lines.

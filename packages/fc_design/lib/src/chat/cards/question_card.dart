@@ -6,6 +6,7 @@ import '../../controls/fields/text_field.dart';
 import '../../controls/haptics.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../../material/soft_size.dart';
 import '../markdown/direction.dart';
 import '../quiet.dart';
@@ -192,7 +193,7 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
           spacing: FcSpace.x2,
           children: [
             if (!_isOne)
-              Text(
+              WholeWords(
                 words.answered(done, widget.questions.length),
                 style: context.type.footnote.copyWith(
                   color: context.colors.textSecondary,
@@ -249,7 +250,7 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
             style: type.body.copyWith(color: colors.text),
           ),
         if (question.multiple)
-          Text(
+          WholeWords(
             words.pickSeveral,
             style: type.footnote.copyWith(color: colors.textSecondary),
           ),

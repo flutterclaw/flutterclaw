@@ -4,6 +4,7 @@ import '../../controls/button.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import 'dock.dart';
 
@@ -34,7 +35,7 @@ class FcConnectionStrip extends StatelessWidget {
     final words = Semantics(
       container: true,
       liveRegion: true,
-      child: Text(
+      child: WholeWords(
         text,
         style: context.type.callout.copyWith(color: context.colors.text),
       ),

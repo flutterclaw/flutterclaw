@@ -107,7 +107,7 @@ class _OpenClawGuideState extends ConsumerState<OpenClawGuide> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        WholeWords(
           words.phoneOpenClawHow,
           style: context.type.body.copyWith(color: context.colors.text),
         ),
@@ -135,7 +135,7 @@ class _OpenClawGuideState extends ConsumerState<OpenClawGuide> {
           ),
         ),
         const SizedBox(height: FcSpace.x3),
-        Text(
+        WholeWords(
           code == null
               ? ''
               : isOver
@@ -151,7 +151,7 @@ class _OpenClawGuideState extends ConsumerState<OpenClawGuide> {
           const SizedBox(height: FcSpace.x5),
           CopyLine(code.text, label: words.phoneSetupCode, isSecret: true),
           const SizedBox(height: FcSpace.x3),
-          Text(
+          WholeWords(
             words.phoneSetupCodeWhy,
             style: context.type.footnote.copyWith(
               color: context.colors.textSecondary,

@@ -9,6 +9,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../strings.dart';
 import 'captions.dart';
 import 'voice_button.dart';
@@ -276,7 +277,7 @@ class _Speaker extends StatelessWidget {
               child: Padding(
                 key: ValueKey(text),
                 padding: const EdgeInsets.symmetric(horizontal: FcSpace.x6),
-                child: Text(
+                child: WholeWords(
                   text,
                   textAlign: TextAlign.center,
                   style: fc.type.headline.copyWith(color: fc.colors.text),
@@ -289,7 +290,7 @@ class _Speaker extends StatelessWidget {
                   horizontal: FcSpace.x6,
                   vertical: 2,
                 ),
-                child: Text(
+                child: WholeWords(
                   hint,
                   textAlign: TextAlign.center,
                   style: fc.type.callout.copyWith(

@@ -49,7 +49,7 @@ class DayButtons extends StatelessWidget {
                   vertical: FcSpace.x1,
                 ),
                 child: ExcludeSemantics(
-                  child: Text(title, style: context.type.body),
+                  child: WholeWords(title, style: context.type.body),
                 ),
               ),
             Center(

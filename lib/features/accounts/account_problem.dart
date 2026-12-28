@@ -82,11 +82,11 @@ class _AccountProblemState extends ConsumerState<AccountProblem> with Acting {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(title, style: context.type.headline),
+                  child: WholeWords(title, style: context.type.headline),
                 ),
                 if (text.isNotEmpty) ...[
                   const SizedBox(height: FcSpace.x1),
-                  Text(text, style: context.type.callout),
+                  WholeWords(text, style: context.type.callout),
                 ],
                 const SizedBox(height: FcSpace.x3),
                 Wrap(

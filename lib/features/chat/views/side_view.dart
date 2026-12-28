@@ -57,8 +57,8 @@ class SideView extends StatelessWidget {
                   when text.isNotEmpty)
                 _Answer(side, text)
               else if (said != null)
-                Text(said, style: type.body.copyWith(color: colors.text)),
-              Text(
+                WholeWords(said, style: type.body.copyWith(color: colors.text)),
+              WholeWords(
                 isWaiting ? words.chatSideGoOn : words.chatSideKept,
                 style: quiet,
               ),
@@ -150,7 +150,7 @@ class _TitleState extends State<_Title> {
             FcIconView(icon, size: size, color: color)
           else
             FcSpinner(size: size, color: color),
-          Expanded(child: Text(widget.text, style: style)),
+          Expanded(child: WholeWords(widget.text, style: style)),
         ],
       ),
     );

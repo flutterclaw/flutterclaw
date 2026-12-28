@@ -88,6 +88,7 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
 - Names and comments in plain American English. A comment says why, or what a reader cannot see; it never tells the history.
 - State: Riverpod only hands out services (`lib/app/services/app_services.dart`). What changes is a `Live` value, read with
   `.watch(context)`. Screens hold no protocol and no plugin.
+- Text is drawn with `WholeWords`, or with `NaturalText` when somebody else wrote it, never with `Text`.
 - Screens use `fc_design` and nothing from `material_ui`, `cupertino_ui` or raw colors, sizes and durations. Both platforms get their own
   look from the same widget. Amber is reserved for "needs you".
 - Texts: `lib/words/parts/<area>.arb`, keys begin with the name of the file; in packages `say('Text with {name}', {...})` with a literal.

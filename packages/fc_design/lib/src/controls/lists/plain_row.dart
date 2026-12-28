@@ -7,6 +7,7 @@ import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../action.dart';
 import '../feedback/indicators.dart';
 import '../overlays/menu_region.dart';
@@ -247,7 +248,7 @@ class FcPlainRow extends StatelessWidget {
                   color: quiet,
                 ),
               if (this.meta case final text?)
-                Text(
+                WholeWords(
                   text,
                   maxLines: 1,
                   style: (fc.isApple ? fc.type.callout : fc.type.footnote)

@@ -8,6 +8,7 @@ import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import 'bar_item.dart';
 import 'bar_title_text.dart';
 import 'page.dart';
@@ -244,8 +245,12 @@ class AppleLargeTitle extends StatelessWidget {
                       children: [
                         Text.rich(
                           TextSpan(
-                            text: page.title,
                             children: [
+                              wholeWordsIn(
+                                context,
+                                fc.type.largeTitle,
+                                page.title,
+                              ),
                               if (opens && subtitle == null)
                                 WidgetSpan(
                                   alignment: PlaceholderAlignment.middle,
@@ -258,8 +263,12 @@ class AppleLargeTitle extends StatelessWidget {
                         if (subtitle != null)
                           Text.rich(
                             TextSpan(
-                              text: subtitle,
                               children: [
+                                wholeWordsIn(
+                                  context,
+                                  fc.type.callout,
+                                  subtitle,
+                                ),
                                 if (opens)
                                   WidgetSpan(
                                     alignment: PlaceholderAlignment.middle,
@@ -317,7 +326,7 @@ class AppleBarButton extends StatelessWidget {
         ? colors.onAccent
         : colors.accent;
     Widget content = item.showLabel
-        ? Text(
+        ? WholeWords(
             item.label,
             maxLines: 1,
             style: fc.type.body.copyWith(

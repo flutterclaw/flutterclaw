@@ -124,7 +124,7 @@ class _Aside extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(start: FcSpace.x8),
-    child: Text(
+    child: WholeWords(
       text,
       textAlign: TextAlign.end,
       style: context.type.footnote.copyWith(

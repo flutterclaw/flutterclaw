@@ -105,7 +105,7 @@ class _CompanyListState extends ConsumerState<CompanyList> {
               top: FcSpace.x4,
               child: Semantics(
                 liveRegion: true,
-                child: Text(
+                child: WholeWords(
                   words.accountsNoneFound,
                   textAlign: TextAlign.center,
                   style: context.type.callout.copyWith(
@@ -135,7 +135,7 @@ class _Lede extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: FcSpace.form),
         child: SizedBox(
           width: double.infinity,
-          child: Text(
+          child: WholeWords(
             context.words.accountsAddText,
             style: context.type.callout.copyWith(
               color: context.colors.textSecondary,

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../controls/feedback/surfaces.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../attachments/attachment.dart';
 import '../attachments/chip.dart';
 import '../markdown/direction.dart';
@@ -114,8 +115,8 @@ class PreviewView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(context.chatStrings.to(to), style: quiet),
-                  if (from != null) Text(from, style: quiet),
+                  WholeWords(context.chatStrings.to(to), style: quiet),
+                  if (from != null) WholeWords(from, style: quiet),
                   if (subject != null)
                     Padding(
                       padding: const EdgeInsets.only(top: FcSpace.x1),
@@ -145,7 +146,7 @@ class PreviewView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: FcSpace.x1,
               children: [
-                if (title != null) Text(title, style: quiet),
+                if (title != null) WholeWords(title, style: quiet),
                 _words(context, text),
               ],
             ),
@@ -159,7 +160,7 @@ class PreviewView extends StatelessWidget {
                     if (folder != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: FcSpace.x1),
-                        child: Text(folder, style: quiet),
+                        child: WholeWords(folder, style: quiet),
                       ),
                     Clamp(
                       height: _height,
@@ -195,8 +196,9 @@ class PreviewView extends StatelessWidget {
     final direction = labelDirectionOf(text, Directionality.of(context));
     return Clamp(
       height: _height,
-      child: Text(
-        inOwnOrder(text, direction),
+      child: WholeWords.ordered(
+        text,
+        ordered: inOwnOrder(text, direction),
         textDirection: direction,
         style: context.type.body.copyWith(color: context.colors.text),
       ),
@@ -214,7 +216,7 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = context.type;
     final stacked = MediaQuery.textScalerOf(context).scale(10) > 14;
-    final label = Text(
+    final label = WholeWords(
       name,
       style: type.callout.copyWith(color: context.colors.textSecondary),
     );

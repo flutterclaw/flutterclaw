@@ -117,7 +117,7 @@ class ModelCard extends ConsumerWidget {
                       size: FcSpace.x8,
                     ),
                     const SizedBox(width: FcSpace.x3),
-                    Expanded(child: Text(company, style: secondary)),
+                    Expanded(child: WholeWords(company, style: secondary)),
                     if (onTap != null)
                       FcIconView(
                         FcIcon.unfold,
@@ -127,14 +127,14 @@ class ModelCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: FcSpace.x3),
-                Text(
+                WholeWords(
                   words.modelTitle(model, info),
                   style: type.title.copyWith(color: colors.text),
                 ),
                 if (info == null ? null : words.modelFacts(info)
                     case final facts?) ...[
                   const SizedBox(height: FcSpace.x1),
-                  Text(
+                  WholeWords(
                     facts,
                     style: type.footnote.copyWith(color: colors.textSecondary),
                   ),

@@ -56,7 +56,7 @@ class NeedsYouLine extends ConsumerWidget {
               Faces(faces, ground: tone.container, size: _size),
             const SizedBox(width: FcSpace.x3),
             Expanded(
-              child: Text(
+              child: WholeWords(
                 words.appInboxBadge(needs.length),
                 style: context.type.headline,
               ),

@@ -53,7 +53,7 @@ class _NumberedStep extends StatelessWidget {
             shape: const CircleBorder(),
           ),
           child: Center(
-            child: Text(
+            child: WholeWords(
               context.words.number(number),
               style: type.headline.copyWith(color: colors.onAccentContainer),
             ),
@@ -65,7 +65,7 @@ class _NumberedStep extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: FcSpace.x1),
-            child: Text(
+            child: WholeWords(
               step.text,
               style: type.body.copyWith(color: colors.text),
             ),
@@ -122,7 +122,7 @@ class CopyLine extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (label != null)
-                  Text(
+                  WholeWords(
                     label,
                     style: type.footnote.copyWith(color: colors.textSecondary),
                   ),
@@ -132,7 +132,7 @@ class CopyLine extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(
+                    child: WholeWords(
                       text,
                       maxLines: 1,
                       textDirection: TextDirection.ltr,
@@ -143,7 +143,7 @@ class CopyLine extends StatelessWidget {
                     ),
                   )
                 else
-                  Text(
+                  WholeWords(
                     text,
                     textDirection: TextDirection.ltr,
                     style: type.code.copyWith(color: colors.text),

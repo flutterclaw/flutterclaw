@@ -6,6 +6,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 
@@ -18,7 +19,7 @@ class FcTimeMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: FcSpace.x1),
-    child: Text(
+    child: WholeWords(
       text,
       textAlign: TextAlign.center,
       style: context.type.footnote.copyWith(
@@ -51,7 +52,7 @@ class FcUnreadMark extends StatelessWidget {
         spacing: FcSpace.x3,
         children: [
           line,
-          Text(
+          WholeWords(
             label ?? context.chatStrings.unread,
             style: context.type.footnote.copyWith(
               color: tint.solid,

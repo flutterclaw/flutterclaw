@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/whole_words.dart';
+
 /// Text in one line that becomes smaller before it is cut, but not smaller than
 /// it is without the setting for large text.
 ///
@@ -19,12 +21,7 @@ class FcOneLine extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: roomForLarge(context, room)),
-        child: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-        ),
+        child: WholeWords(text, maxLines: 1, style: style),
       ),
     ),
   );

@@ -46,7 +46,7 @@ class Room extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: FcSpace.x2,
             children: [
-              Text(
+              WholeWords(
                 amounts,
                 style: context.type.body.copyWith(color: context.colors.text),
               ),

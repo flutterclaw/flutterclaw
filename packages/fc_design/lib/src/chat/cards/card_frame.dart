@@ -241,7 +241,7 @@ class _Count extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: FcSpace.x2, vertical: 3),
-      child: Text(
+      child: WholeWords(
         text,
         style: context.type.caption.copyWith(
           color: context.colors.textSecondary,
@@ -349,7 +349,7 @@ class _Expiry extends StatelessWidget {
         ? const SizedBox(width: double.infinity)
         : Padding(
             padding: const EdgeInsets.only(top: FcSpace.x3),
-            child: Text(
+            child: WholeWords(
               context.chatStrings.expiresIn(time),
               style: context.type.footnote.copyWith(
                 // On its own color the ink could hardly be read.

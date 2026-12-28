@@ -110,8 +110,8 @@ class _Head extends StatelessWidget {
               builder: (context, address, _) => _Address(address),
             ),
             if (reason.isNotEmpty)
-              Text(words.webReason(reason), style: type.body),
-            Text(
+              WholeWords(words.webReason(reason), style: type.body),
+            WholeWords(
               words.webShared(agent),
               style: type.caption.copyWith(color: colors.textSecondary),
             ),
@@ -133,7 +133,7 @@ class _Address extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = context.words;
     final address = this.address;
-    if (address == null) return Text(words.webNowhere);
+    if (address == null) return WholeWords(words.webNowhere);
     final isSecure = address.scheme == 'https';
     return Row(
       spacing: FcSpace.x1,
@@ -143,7 +143,7 @@ class _Address extends StatelessWidget {
           label: isSecure ? words.webSecure : null,
         ),
         Flexible(
-          child: Text(
+          child: WholeWords(
             isSecure
                 ? siteOf(address)
                 : words.appNamed(words.webInsecure, siteOf(address)),

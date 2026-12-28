@@ -36,7 +36,7 @@ class HitRow extends StatelessWidget {
     final meta = this.meta;
     final time = meta == null
         ? null
-        : Text(
+        : WholeWords(
             meta,
             style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
           );
@@ -121,6 +121,7 @@ class Marked extends StatelessWidget {
       color: context.colors.accent,
       fontWeight: FontWeight.w600,
     );
+    final around = Directionality.of(context);
     var at = 0;
     return Text.rich(
       TextSpan(
@@ -138,6 +139,9 @@ class Marked extends StatelessWidget {
       style: style,
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
+      // In its own order, and at the edge where the other rows begin.
+      textDirection: labelDirectionOf(text, around),
+      textAlign: around == TextDirection.ltr ? TextAlign.left : TextAlign.right,
       // One sentence for screen readers, not one per span.
       semanticsLabel: text,
     );

@@ -128,7 +128,7 @@ class _Wrote extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WholeWords(
                     context.words.inboxSenderWrote,
                     style: context.type.footnote.copyWith(
                       color: colors.textSecondary,

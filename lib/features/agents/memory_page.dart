@@ -262,8 +262,8 @@ class _Room extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             spacing: FcSpace.x3,
             children: [
-              Text(name, style: context.type.callout),
-              Text(
+              WholeWords(name, style: context.type.callout),
+              WholeWords(
                 isFull
                     ? words.agentsMemoryFull(words.percent(share))
                     : words.percent(share),

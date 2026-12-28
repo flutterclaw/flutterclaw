@@ -155,9 +155,9 @@ class _EditorState extends State<_Editor> with Acting {
         spacing: FcSpace.x4,
         children: [
           if (_look.description.isNotEmpty)
-            padded(Text(_look.description, style: context.type.callout)),
+            padded(WholeWords(_look.description, style: context.type.callout)),
           padded(
-            Text(
+            WholeWords(
               _field.path,
               style: context.type.code.copyWith(
                 color: context.colors.textSecondary,
@@ -214,7 +214,7 @@ class _EditorState extends State<_Editor> with Acting {
               _look.place == null &&
               _field.kind != SettingKind.map)
             padded(
-              Text(
+              WholeWords(
                 words.settingsAdvancedDefault(
                   _look.valueText(words, _field.defaultValue),
                 ),

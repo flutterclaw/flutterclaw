@@ -13,6 +13,7 @@ import '../../foundation/palette.dart';
 import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../../foundation/type.dart';
+import '../../foundation/whole_words.dart';
 import '../../material/motion.dart';
 import '../quiet.dart';
 import 'suggestions.dart';
@@ -123,7 +124,7 @@ class FcChatEmpty extends StatelessWidget {
                     SizedBox(height: fit(FcSpace.x3, FcSpace.x6)),
                     Semantics(
                       header: true,
-                      child: Text(
+                      child: WholeWords(
                         greeting,
                         textAlign: TextAlign.center,
                         textScaler: scaler,

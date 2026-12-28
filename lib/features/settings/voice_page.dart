@@ -175,12 +175,12 @@ class _VoicePageState extends ConsumerState<VoicePage> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: WholeWords(
                               words.settingsVoiceSpeed,
                               style: context.type.body,
                             ),
                           ),
-                          Text(
+                          WholeWords(
                             _rate(speed),
                             style: context.type.body.copyWith(
                               color: context.colors.textSecondary,

@@ -306,7 +306,7 @@ class _Problem extends StatelessWidget {
     ),
     child: Semantics(
       liveRegion: true,
-      child: Text(
+      child: WholeWords(
         text,
         style: context.type.footnote.copyWith(
           color: context.colors.tone(FcTone.danger).ink,

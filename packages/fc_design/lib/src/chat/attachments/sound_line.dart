@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../controls/haptics.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../../material/own_layer.dart';
 import '../../material/step_clock.dart';
 import '../strings.dart';
@@ -236,18 +237,17 @@ class _SoundLineState extends State<SoundLine> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Flexible(
-                            child: Text(
+                            child: WholeWords(
                               !canMove
                                   ? widget.detail ?? ''
                                   : clockText(isBegun ? place : length),
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               textDirection: canMove ? TextDirection.ltr : null,
                               style: style,
                             ),
                           ),
                           if (isBegun)
-                            Text(
+                            WholeWords(
                               '−${clockText(length! - place)}',
                               maxLines: 1,
                               textDirection: TextDirection.ltr,

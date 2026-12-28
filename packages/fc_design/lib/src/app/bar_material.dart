@@ -9,6 +9,7 @@ import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/text_width.dart';
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import 'bar_apple.dart' show TitleTap;
 import 'bar_item.dart';
 import 'bar_material_title.dart';
@@ -482,8 +483,8 @@ class MaterialBarButton extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: FcSpace.x1),
           child: item.prominent
-              ? FilledButton(onPressed: onTap, child: Text(item.label))
-              : TextButton(onPressed: onTap, child: Text(item.label)),
+              ? FilledButton(onPressed: onTap, child: WholeWords(item.label))
+              : TextButton(onPressed: onTap, child: WholeWords(item.label)),
         );
       }
       final icon = Stack(

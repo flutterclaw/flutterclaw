@@ -6,6 +6,7 @@ import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../pressable.dart';
 import '../tappable.dart';
 import 'menu_panel.dart';
@@ -134,7 +135,7 @@ class _AppleBack extends StatelessWidget {
               color: fc.colors.textSecondary,
             ),
             Expanded(
-              child: Text(
+              child: WholeWords(
                 entry.action.label,
                 style: fc.type.body.copyWith(
                   color: fc.colors.text,
@@ -210,9 +211,12 @@ class _AppleEntry extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(action.label, style: fc.type.body.copyWith(color: ink)),
+                  WholeWords(
+                    action.label,
+                    style: fc.type.body.copyWith(color: ink),
+                  ),
                   if (action.subtitle case final subtitle?)
-                    Text(
+                    WholeWords(
                       subtitle,
                       style: fc.type.footnote.copyWith(
                         color: action.enabled

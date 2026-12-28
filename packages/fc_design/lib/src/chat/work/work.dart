@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../foundation/icons.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../markdown/markdown.dart';
 import '../quiet.dart';
 import '../strings.dart';
@@ -136,7 +137,7 @@ class _Together extends StatelessWidget {
       top: 6,
       bottom: 2,
     ),
-    child: Text(
+    child: WholeWords(
       context.chatStrings.together,
       style: context.type.caption.copyWith(
         color: context.colors.textSecondary,

@@ -78,7 +78,7 @@ class _Number extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FcCard(
-    child: Text(
+    child: WholeWords(
       number,
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,

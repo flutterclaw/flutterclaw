@@ -9,6 +9,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import 'attachment.dart';
@@ -188,7 +189,7 @@ class _ViewerState extends State<_Viewer> {
                               ? const SizedBox.shrink()
                               : Semantics(
                                   liveRegion: true,
-                                  child: Text(
+                                  child: WholeWords(
                                     words.position(_index + 1, count),
                                     textAlign: TextAlign.center,
                                     style: context.type.headline.copyWith(
@@ -320,7 +321,7 @@ class _ZoomState extends State<_Zoom> with SingleTickerProviderStateMixin {
           fit: BoxFit.contain,
           frameBuilder: (context, child, frame, wasSynchronous) =>
               frame == null && !wasSynchronous ? const FcSpinner() : child,
-          errorBuilder: (context, _, _) => Text(
+          errorBuilder: (context, _, _) => WholeWords(
             context.chatStrings.missingImage,
             style: context.type.body.copyWith(color: context.colors.text),
           ),

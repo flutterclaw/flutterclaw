@@ -29,7 +29,7 @@ class TransferNote extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => WholeWords(
     text,
     style: context.type.callout.copyWith(color: context.colors.textSecondary),
   );
@@ -45,7 +45,11 @@ class TransferProgress extends StatelessWidget {
   Widget build(BuildContext context) => TransferBody(
     children: [
       const SizedBox(height: FcSpace.x4),
-      Text(label, style: context.type.headline, textAlign: TextAlign.center),
+      WholeWords(
+        label,
+        style: context.type.headline,
+        textAlign: TextAlign.center,
+      ),
       FcProgress(value: done, label: label),
       const SizedBox(height: FcSpace.x8),
     ],

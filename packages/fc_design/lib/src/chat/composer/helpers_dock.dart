@@ -8,6 +8,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import '../work/foldable.dart';
@@ -178,10 +179,9 @@ class _Row extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                WholeWords(
                   helper.name,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: type.callout.copyWith(color: colors.text),
                 ),
                 if (activity != null || helper.startedAt != null)
@@ -189,10 +189,9 @@ class _Row extends StatelessWidget {
                     children: [
                       if (activity != null)
                         Flexible(
-                          child: Text(
+                          child: WholeWords(
                             activity,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: quiet,
                           ),
                         ),

@@ -54,8 +54,8 @@ class RuleRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FcSpace.x1,
                 children: [
-                  Text(title, style: body),
-                  Text(
+                  WholeWords(title, style: body),
+                  WholeWords(
                     subtitle,
                     style: callout.copyWith(
                       color: context.colors.textSecondary,

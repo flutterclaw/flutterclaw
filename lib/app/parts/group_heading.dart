@@ -15,7 +15,7 @@ class GroupHeading extends StatelessWidget {
       header: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-        child: Text(
+        child: WholeWords(
           text,
           style: fc.isApple
               ? fc.type.headline.copyWith(color: fc.colors.textSecondary)

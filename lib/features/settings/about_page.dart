@@ -42,11 +42,14 @@ class AboutPage extends ConsumerWidget {
                   // A name is never broken in two.
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text('FlutterClaw', style: context.type.largeTitle),
+                    child: WholeWords(
+                      'FlutterClaw',
+                      style: context.type.largeTitle,
+                    ),
                   ),
                 ),
                 const SizedBox(height: FcSpace.x1),
-                Text(
+                WholeWords(
                   words.settingsAboutVersion(facts.version, facts.build),
                   style: context.type.footnote.copyWith(
                     color: context.colors.textSecondary,

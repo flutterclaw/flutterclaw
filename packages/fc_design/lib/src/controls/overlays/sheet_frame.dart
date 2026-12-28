@@ -7,6 +7,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../button.dart';
 import '../ground.dart';
 import '../tappable.dart';
@@ -241,10 +242,9 @@ class _Header extends StatelessWidget {
         ? const SizedBox.shrink()
         : Semantics(
             header: true,
-            child: Text(
+            child: WholeWords(
               title!,
               maxLines: linesFor(context, 2),
-              overflow: TextOverflow.ellipsis,
               textAlign: apple && !large ? TextAlign.center : TextAlign.start,
               style: (apple ? fc.type.headline : fc.type.heading).copyWith(
                 color: fc.colors.text,

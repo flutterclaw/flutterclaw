@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/strings.dart';
 import '../foundation/icons.dart';
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import 'chip.dart';
 
 /// The chips of `material_ui`: one that can be chosen, or one that holds data.
@@ -31,10 +32,10 @@ class MaterialFcChip extends StatelessWidget {
               spacing: 6,
               children: [
                 FcIconView(FcIcon.check, size: 18, color: ink),
-                Flexible(child: Text(chip.label)),
+                Flexible(child: WholeWords(chip.label)),
               ],
             )
-          : Text(chip.label),
+          : WholeWords(chip.label),
       labelStyle: fc.type.button.copyWith(color: ink),
       avatar:
           leading ??

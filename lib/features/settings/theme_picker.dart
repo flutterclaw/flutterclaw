@@ -131,7 +131,7 @@ class _ChoiceState extends State<_Choice> {
                   ),
                 ),
               ),
-              Text(
+              WholeWords(
                 widget.label,
                 textAlign: TextAlign.center,
                 style: context.type.footnote.copyWith(

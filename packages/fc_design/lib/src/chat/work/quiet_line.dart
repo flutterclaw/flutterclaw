@@ -6,6 +6,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import 'foldable.dart';
 
@@ -63,7 +64,7 @@ class QuietLine extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                     ],
-                    Flexible(child: Text(label, style: style)),
+                    Flexible(child: WholeWords(label, style: style)),
                     ?time?.call(style),
                     const SizedBox(width: 2),
                     FoldArrow(open: open),

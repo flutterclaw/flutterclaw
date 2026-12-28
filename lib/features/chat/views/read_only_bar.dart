@@ -41,7 +41,7 @@ class ReadOnlyBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          WholeWords(
             switch ((origin, summary?.origin)) {
               (_, ChatOrigin.routine) => words.chatReadOnlyRoutine,
               (final origin?, _) => words.chatReadOnly(originName(origin)),

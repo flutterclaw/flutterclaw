@@ -84,7 +84,7 @@ class ConnectPage extends StatelessWidget {
                   Semantics(
                     header: true,
                     liveRegion: isNews,
-                    child: Text(
+                    child: WholeWords(
                       title,
                       textAlign: TextAlign.center,
                       style: fc.type.title.copyWith(color: fc.colors.text),
@@ -92,7 +92,7 @@ class ConnectPage extends StatelessWidget {
                   ),
                   if (text case final text?) ...[
                     const SizedBox(height: FcSpace.x2),
-                    Text(
+                    WholeWords(
                       text,
                       textAlign: TextAlign.center,
                       style: fc.type.body.copyWith(

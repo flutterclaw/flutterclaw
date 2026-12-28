@@ -7,6 +7,7 @@ import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../markdown/direction.dart';
 import '../quiet.dart';
 import '../strings.dart';
@@ -156,7 +157,7 @@ class _Row extends StatelessWidget {
           style: type.callout.copyWith(color: colors.text),
         ),
         if (alone || detail != null)
-          Text(
+          WholeWords(
             [if (alone) words.queued(1), ?detail].join(' · '),
             style: type.footnote.copyWith(color: colors.textSecondary),
           ),

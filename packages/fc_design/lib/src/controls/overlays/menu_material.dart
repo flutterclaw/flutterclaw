@@ -6,6 +6,7 @@ import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import 'menu_panel.dart';
 
 /// The menu of Material 3 Expressive: one surface for each section, with a small
@@ -140,7 +141,7 @@ class _MaterialBack extends StatelessWidget {
             color: fc.colors.textSecondary,
           ),
           Expanded(
-            child: Text(
+            child: WholeWords(
               entry.action.label,
               style: fc.type.button.copyWith(color: fc.colors.textSecondary),
             ),
@@ -206,9 +207,12 @@ class _MaterialEntry extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(action.label, style: fc.type.body.copyWith(color: ink)),
+                WholeWords(
+                  action.label,
+                  style: fc.type.body.copyWith(color: ink),
+                ),
                 if (action.subtitle case final subtitle?)
-                  Text(
+                  WholeWords(
                     subtitle,
                     style: fc.type.footnote.copyWith(color: quiet),
                   ),

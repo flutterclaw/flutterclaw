@@ -9,6 +9,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import '../work/foldable.dart';
@@ -187,7 +188,7 @@ class _Option extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        WholeWords(
                           option.label,
                           style: fc.type.callout.copyWith(
                             color: ink,
@@ -195,7 +196,7 @@ class _Option extends StatelessWidget {
                           ),
                         ),
                         if (option.covers case final covers?)
-                          Text(
+                          WholeWords(
                             covers,
                             style: fc.type.footnote.copyWith(
                               color: colors.textSecondary,

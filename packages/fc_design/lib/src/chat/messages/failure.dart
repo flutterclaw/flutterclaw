@@ -8,6 +8,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../cards/button_row.dart';
 import '../quiet.dart';
 import '../strings.dart';
@@ -99,14 +100,14 @@ class FcFailure extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      WholeWords(
                         title,
                         style: fc.type.headline.copyWith(color: colors.text),
                       ),
                       if (text case final text?)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
-                          child: Text(text, style: quiet),
+                          child: WholeWords(text, style: quiet),
                         ),
                       if (retryAt case final moment?)
                         Padding(
@@ -115,7 +116,7 @@ class FcFailure extends StatelessWidget {
                             moment,
                             onEnd: onRetryTime,
                             builder: (context, time) => ExcludeSemantics(
-                              child: Text(
+                              child: WholeWords(
                                 context.chatStrings.retryIn(time),
                                 style: quiet.copyWith(
                                   fontFeatures: const [
@@ -198,7 +199,7 @@ class _Detail extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(words.details, style: quiet),
+                    WholeWords(words.details, style: quiet),
                     FoldArrow(open: open, size: 16),
                   ],
                 ),
@@ -208,7 +209,7 @@ class _Detail extends StatelessWidget {
         ),
         body: (context) => FcContextMenu(
           actions: [copyAction(context, () => text)],
-          child: Text(text, style: quiet, maxLines: 30),
+          child: WholeWords(text, style: quiet, maxLines: 30),
         ),
       ),
     );

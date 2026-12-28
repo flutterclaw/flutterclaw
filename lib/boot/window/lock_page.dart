@@ -65,7 +65,7 @@ class LockPage extends StatelessWidget {
           child: Semantics(
             header: true,
             child: isGone
-                ? Text(
+                ? WholeWords(
                     words.bootLockGoneTitle,
                     textAlign: TextAlign.center,
                     style: context.type.title,
@@ -73,7 +73,10 @@ class LockPage extends StatelessWidget {
                 // A name is one word, also in the largest text.
                 : FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text('FlutterClaw', style: context.type.largeTitle),
+                    child: WholeWords(
+                      'FlutterClaw',
+                      style: context.type.largeTitle,
+                    ),
                   ),
           ),
         ),
@@ -82,7 +85,7 @@ class LockPage extends StatelessWidget {
           _Narrow(
             child: Semantics(
               liveRegion: true,
-              child: Text(
+              child: WholeWords(
                 text,
                 textAlign: TextAlign.center,
                 style: context.type.callout.copyWith(

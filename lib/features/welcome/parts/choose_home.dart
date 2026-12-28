@@ -221,6 +221,7 @@ class _Privacy extends StatelessWidget {
     const mark = '\u0000';
     final [before, after] = words.welcomePrivacy(mark).split(mark);
     final link = words.welcomePrivacyLink;
+    final style = context.type.footnote.copyWith(color: colors.textSecondary);
     return Semantics(
       container: true,
       link: true,
@@ -234,17 +235,19 @@ class _Privacy extends StatelessWidget {
           constraints: BoxConstraints(minHeight: context.fc.target),
           child: Text.rich(
             TextSpan(
-              text: before,
               children: [
-                TextSpan(
-                  text: link,
+                wholeWordsIn(context, style, before),
+                wholeWordsIn(
+                  context,
+                  style,
+                  link,
                   style: TextStyle(color: colors.accent),
                 ),
-                TextSpan(text: after),
+                wholeWordsIn(context, style, after),
               ],
             ),
             textAlign: TextAlign.center,
-            style: context.type.footnote.copyWith(color: colors.textSecondary),
+            style: style,
           ),
         ),
       ),

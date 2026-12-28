@@ -7,7 +7,6 @@ import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/channels/channel_page.dart';
-import 'package:flutterclaw/words/lists.dart';
 
 import 'channels_world.dart';
 
@@ -484,7 +483,7 @@ void main() {
       );
       await _tap(tester, find.text(words.channelsGroupAnswer));
       expect(rules(), {'require_mention': true, 'enabled': true});
-      final note = words.channelsTelegramPrivacy.withWholeCommands;
+      final note = words.channelsTelegramPrivacy;
       expect(find.text(note), findsNothing);
       await _tap(tester, find.text(words.channelsGroupMention));
       // Telegram keeps them from the bot until its owner changes that.

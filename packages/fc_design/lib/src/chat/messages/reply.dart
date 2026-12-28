@@ -7,6 +7,7 @@ import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../markdown/markdown.dart';
 import '../reply_stream.dart';
 import '../selection.dart';
@@ -218,7 +219,7 @@ class _Note extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: FcSpace.x1,
       children: [
-        Text(
+        WholeWords(
           reply.note!,
           style: context.type.footnote.copyWith(
             color: context.colors.textSecondary,

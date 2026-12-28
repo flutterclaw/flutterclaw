@@ -336,11 +336,11 @@ class _Space extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    WholeWords(
                       words.bytes(facts.total),
                       style: context.type.largeTitle,
                     ),
-                    Text(
+                    WholeWords(
                       words.settingsStorageTotal,
                       style: context.type.callout.copyWith(
                         color: context.colors.textSecondary,

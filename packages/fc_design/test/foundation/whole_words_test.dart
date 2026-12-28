@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:fc_design/src/foundation/direction.dart';
+import 'package:fc_design/src/foundation/line_breaks.dart';
 import 'package:fc_design/src/foundation/whole_words.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
@@ -12,18 +15,18 @@ const _japanese = 'このスマートフォンのカレンダーをエージェ�
 List<(String, String)> _breaks(WidgetTester tester) {
   final paragraph = tester.renderObject<RenderParagraph>(find.byType(RichText));
   final text = paragraph.text.toPlainText(includeSemanticsLabels: false);
+  final painter = TextPainter(
+    text: paragraph.text,
+    textDirection: paragraph.textDirection,
+  )..layout(maxWidth: paragraph.constraints.maxWidth);
   final found = <(String, String)>[];
-  var top = double.negativeInfinity;
-  for (var index = 0; index < text.length; index++) {
-    final boxes = paragraph.getBoxesForSelection(
-      TextSelection(baseOffset: index, extentOffset: index + 1),
-    );
-    if (boxes.isEmpty || boxes.first.right - boxes.first.left < 1) continue;
-    if (boxes.first.top > top + 8 && index > 0) {
-      found.add((text.substring(0, index), text.substring(index)));
+  for (var at = 0; at < text.length;) {
+    at = painter.getLineBoundary(TextPosition(offset: at)).end;
+    if (at < text.length) {
+      found.add((text.substring(0, at), text.substring(at)));
     }
-    top = boxes.first.top;
   }
+  painter.dispose();
   return found;
 }
 
@@ -41,8 +44,13 @@ void main() {
     expect(withWholeWords('Lobster 🦞'), 'Lobster 🦞');
   });
 
+  // What is invisible, written with signs.
+  String shown(String text, {double? size}) => withWholeWords(text, size: size)
+      .replaceAll('\u200D', '+')
+      .replaceAll('\u200B', '|')
+      .replaceAll('\u00A0', '~');
+
   test('joins the syllables of a word and its particle, not two words', () {
-    String shown(String text) => withWholeWords(text).replaceAll('\u2060', '+');
     expect(shown('새 채팅'), '새 채+팅');
     expect(shown('Molty가'), 'Molty+가');
     expect(shown('“답”을'), '“답”+을');
@@ -51,13 +59,113 @@ void main() {
     expect(shown('키/모델'), '키/모+델');
   });
 
+  test('names, commands and codes stay whole', () {
+    for (final (text, whole) in [
+      ('Wi-Fi is off', 'Wi-+Fi is off'),
+      ('E-Mail-Adresse', 'E-+Mail-Adresse'),
+      ('y a-t-il', 'y a-+t-+il'),
+      ('hermes gateway --detach', 'hermes gateway -+-+detach'),
+      ('Send /newbot, or “/setprivacy”.', 'Send /+newbot, or “/+setprivacy”.'),
+      ('開き、/newbotを送信', '開+き、/+newbot+を送+信'),
+      ('9d0c-ab12', '9d0c-+ab12'),
+    ]) {
+      expect(shown(text), whole);
+    }
+    for (final text in [
+      // A good place to end a line.
+      'Telegram-Benachrichtigungen', 'agents/tools',
+      // No line ends there anyway.
+      'v1.2.3', '192.168.1.20', '2026-03-17', '-5', '7 / 9', 'a - b',
+      // Arabic letters would change beside a joiner.
+      'و/أو',
+    ]) {
+      expect(withWholeWords(text), same(text));
+    }
+  });
+
+  test('a name that is longer than a line breaks after its signs', () {
+    for (final (text, parts) in [
+      (
+        'flutterclaw-2026-03-17.fcbackup',
+        'flutterclaw-|2026-|03-|17.|fcbackup',
+      ),
+      ('agent.unattended_max_turns', 'agent.|unattended_|max_|turns'),
+      (
+        'http://192.168.1.20:8642/sign-in',
+        'http://|192.|168.|1.|20:|8642/|sign-in',
+      ),
+    ]) {
+      expect(shown(text), parts);
+    }
+    // Only as long as the letters are small does this one fit.
+    expect(shown('192.168.1.20'), '192.168.1.20');
+    expect(shown('192.168.1.20', size: 34), '192.|168.|1.20');
+    expect(shown('example.com', size: 34), 'example.com');
+  });
+
+  test('a number stays with what it counts', () {
+    for (final (text, whole) in [
+      ('10:00 AM', '10:00~AM'),
+      ('10:00 น.', '10:00~น.'),
+      ('13 เม.ย. 2569', '13~เม.ย. 2569'),
+      ('20. März, 9:00', '20.~März, 9:00'),
+      ('Mar 12, noon', 'Mar~12, noon'),
+      ('13 thg 4', '13~thg~4'),
+      ('12 °C', '12~°C'),
+      ('9:00 – 10:00', '9:00~– 10:00'),
+      ('9:00–10:00', '9:00–+10:00'),
+      ('3 个文件', '3~个文件'),
+      ('4月13日', '4+月+13+日'),
+      ('上午9:05', '上午+9:05'),
+    ]) {
+      expect(shown(text), whole);
+    }
+    // Together they would be too long for a line.
+    for (final text in ['12 Benachrichtigungen', 'in 2026 everything']) {
+      expect(withWholeWords(text), same(text));
+    }
+    expect(shown('515.550 Zeichen', size: 34), '515.550 Zeichen');
+  });
+
+  test('words of Thai that the dictionary does not know stay whole', () {
+    expect(shown('เลือกเอเจนต์ในแชท'), 'เลือก|เอ+เจ+น+ต์|ใน|แช+ท');
+    // What stands above or below a letter stays with it.
+    expect(shown('แซนด์บ็อกซ์'), 'แซ+น+ด์+บ็+อ+ก+ซ์');
+  });
+
+  test('a word in katakana and a short one in kanji stay whole', () {
+    const text = 'このスマートフォンの頭脳は、エージェントが自分で選びます。設定でいつでも変更できます。';
+    final whole = shown(text);
+    for (final word in ['ス+マ+ー+ト+フ+ォ+ン', 'エ+ー+ジ+ェ+ン+ト', '頭+脳', '設+定']) {
+      expect(whole, contains(word));
+    }
+    // Between them a line of a long text ends anywhere.
+    expect(whole, contains('ンの頭'));
+  });
+
+  test('a title in Japanese ends its lines between two phrases', () {
+    for (final (text, phrases) in [
+      ('エージェントが使えるもの', ['エージェントが', '使えるもの']),
+      ('お使いのサーバーに接続', ['お使いの', 'サーバーに', '接続']),
+      ('もう一度お試しください', ['もう', '一度', 'お試しください']),
+      ('権限を確認', ['権限を', '確認']),
+    ]) {
+      final pieces = withWholeWords(text)
+          .replaceAllMapped(RegExp('(?<=[^\u200D])(?=[^\u200D])'), (_) => '|')
+          .replaceAll('\u200D', '');
+      expect(pieces.split('|'), phrases);
+    }
+    // No piece is wider than a line in large letters.
+    expect(shown('確認できませんでした', size: 40), startsWith('確+認で'));
+  });
+
   testWidgets('a line in Korean ends between two words', (tester) async {
     await tester.runAsync(loadFcScripts);
     final texts = {
       'a text': const NaturalText(_korean),
       'a part of a text': Builder(
         builder: (context) => Text.rich(
-          wholeWordsIn(DefaultTextStyle.of(context).style, _korean),
+          wholeWordsIn(context, DefaultTextStyle.of(context).style, _korean),
         ),
       ),
     };
@@ -114,7 +222,7 @@ void main() {
       final breaks = _breaks(tester);
       if (breaks.isEmpty) continue;
       broken++;
-      final last = breaks.last.$2.replaceAll('\u2060', '');
+      final last = breaks.last.$2.replaceAll('\u200D', '');
       expect(last.length, greaterThanOrEqualTo(4), reason: '$width');
     }
     expect(broken, greaterThan(15));
@@ -168,6 +276,43 @@ void main() {
         closeTo(await width(Text(text, style: style)), 0.5),
       );
     }
+  });
+
+  testWidgets('nothing of the last letter is cut off', (tester) async {
+    // Letters that stand close show what the joiners do to the end of a line.
+    const style = TextStyle(
+      fontSize: 20,
+      letterSpacing: -3,
+      color: Color(0xFF000000),
+    );
+    Future<int> ink(Widget text) async {
+      await tester.pumpFc(
+        Center(
+          child: RepaintBoundary(key: const ValueKey('ink'), child: text),
+        ),
+      );
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('ink')),
+      );
+      return (await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2);
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        image.dispose();
+        final pixels = data!.buffer.asUint8List();
+        var count = 0;
+        for (var at = 3; at < pixels.length; at += 4) {
+          if (pixels[at] > 128) count++;
+        }
+        return count;
+      }))!;
+    }
+
+    const text = '에이전트에게';
+    final whole = await ink(const Text(text, style: style));
+    expect(
+      await ink(const WholeWords(text, style: style)),
+      closeTo(whole, whole / 50),
+    );
   });
 }
 

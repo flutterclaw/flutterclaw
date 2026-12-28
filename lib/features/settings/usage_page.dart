@@ -151,11 +151,11 @@ class _Figures extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            WholeWords(
                               cost > 0 ? words.dollars(cost) : tokens,
                               style: context.type.largeTitle,
                             ),
-                            Text(
+                            WholeWords(
                               shown == null
                                   ? words.settingsUsageTokens(tokens, count)
                                   : words.settingsUsageDay(
@@ -252,8 +252,8 @@ class _Share extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: FcSpace.x3,
               children: [
-                Text(title, style: context.type.body),
-                Text(cost ?? tokens, style: context.type.body),
+                WholeWords(title, style: context.type.body),
+                WholeWords(cost ?? tokens, style: context.type.body),
               ],
             ),
             if (part case final part?)
@@ -273,7 +273,7 @@ class _Share extends StatelessWidget {
                   ),
                 ),
               ),
-            if (cost != null) Text(tokens, style: quiet),
+            if (cost != null) WholeWords(tokens, style: quiet),
           ],
         ),
       ),

@@ -11,6 +11,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import 'attachment.dart';
 import 'picture.dart';
 
@@ -84,10 +85,9 @@ class FcAttachmentChip extends StatelessWidget {
                         ),
                         if (attachment.failure ?? attachment.detail
                             case final detail?)
-                          Text(
+                          WholeWords(
                             detail,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: fc.type.footnote.copyWith(
                               color: failed ? danger.ink : colors.textSecondary,
                             ),

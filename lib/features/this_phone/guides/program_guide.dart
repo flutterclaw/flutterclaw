@@ -114,7 +114,7 @@ class _ProgramGuideState extends ConsumerState<ProgramGuide>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: FcSpace.x3,
       children: [
-        Text(
+        WholeWords(
           words.phoneProgramDone(key.client.label),
           style: context.type.body.copyWith(color: context.colors.text),
         ),

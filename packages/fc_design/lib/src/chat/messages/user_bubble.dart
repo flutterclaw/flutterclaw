@@ -8,6 +8,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../attachments/attachment.dart';
 import '../attachments/grid.dart';
 import '../markdown/direction.dart';
@@ -170,7 +171,7 @@ class _FcUserBubbleState extends State<FcUserBubble> {
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: 1,
                       heightFactor: 1,
-                      child: Text(
+                      child: WholeWords(
                         cut ? words.showAll : words.showLess,
                         style: fc.type.callout.copyWith(
                           color: tint.solid,
@@ -309,7 +310,7 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: FcSpace.x1),
-    child: Text(
+    child: WholeWords(
       text,
       style: context.type.footnote.copyWith(
         color: context.colors.textSecondary,

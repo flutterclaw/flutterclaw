@@ -235,7 +235,7 @@ class _Power extends StatelessWidget {
           spacing: FcSpace.x3,
           children: [
             Expanded(
-              child: Text(
+              child: WholeWords(
                 label,
                 style: context.type.body.copyWith(color: context.colors.text),
               ),

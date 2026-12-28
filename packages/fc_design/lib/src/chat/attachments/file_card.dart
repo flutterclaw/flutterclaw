@@ -10,6 +10,7 @@ import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import 'attachment.dart';
 
@@ -67,17 +68,16 @@ class FcFileCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    WholeWords(
                       attachment.name,
                       maxLines: linesFor(context, 2),
-                      overflow: TextOverflow.ellipsis,
                       style: fc.type.callout.copyWith(
                         color: fc.colors.text,
                         fontWeight: fc.type.headline.fontWeight,
                       ),
                     ),
                     if (failure ?? attachment.detail case final detail?)
-                      Text(
+                      WholeWords(
                         detail,
                         style: fc.type.footnote.copyWith(
                           color: failure == null

@@ -71,13 +71,13 @@ class _TodoCardState extends State<TodoCard> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: FcSpace.x2,
                             children: [
-                              Text(
+                              WholeWords(
                                 words.chatTodo,
                                 style: fc.type.headline.copyWith(
                                   color: colors.text,
                                 ),
                               ),
-                              Text(
+                              WholeWords(
                                 words.chatTodoDone(done, counted.length),
                                 style: fc.type.callout.copyWith(
                                   color: colors.textSecondary,

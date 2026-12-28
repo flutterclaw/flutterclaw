@@ -5,6 +5,7 @@ import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../strings.dart';
 
 /// Brings the reader back to the end, and says how much waits there.
@@ -78,7 +79,7 @@ class JumpButton extends StatelessWidget {
                   children: [
                     FcIconView(FcIcon.toLatest, size: 20, color: ink),
                     if (waiting)
-                      Text(
+                      WholeWords(
                         // Many large words would cover what is being read.
                         large ? '$unseen' : label,
                         style: context.type.footnote.copyWith(

@@ -6,6 +6,7 @@ import '../../controls/button.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import 'layout.dart';
@@ -69,7 +70,7 @@ class DictationView extends StatelessWidget {
                     // The newest words are at the end.
                     child: SingleChildScrollView(
                       reverse: true,
-                      child: Text(
+                      child: WholeWords(
                         dictation.text,
                         style: fc.type.body.copyWith(color: fc.colors.text),
                       ),

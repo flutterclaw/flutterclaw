@@ -66,7 +66,7 @@ class TroubleHelp extends StatelessWidget {
           const SizedBox(height: FcSpace.x2),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-            child: Text(
+            child: WholeWords(
               // Said by the machine, not by the app.
               words.machinesDetail(words.revealed(detail)),
               style: context.type.footnote.copyWith(

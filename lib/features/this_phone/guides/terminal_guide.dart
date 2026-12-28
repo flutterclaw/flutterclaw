@@ -58,7 +58,7 @@ class _TerminalGuideState extends ConsumerState<TerminalGuide>
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: FcSpace.x3,
             children: [
-              Text(
+              WholeWords(
                 words.phoneTerminalMay,
                 style: context.type.callout.copyWith(
                   color: context.colors.textSecondary,

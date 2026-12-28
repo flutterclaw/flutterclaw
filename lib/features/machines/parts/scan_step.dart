@@ -105,7 +105,7 @@ class _ScanStepState extends ConsumerState<ScanStep> {
                 FcSpace.x6,
               ),
               sliver: SliverToBoxAdapter(
-                child: Text(
+                child: WholeWords(
                   words.machinesScanWhy,
                   textAlign: TextAlign.center,
                   style: fc.type.body.copyWith(color: fc.colors.textSecondary),

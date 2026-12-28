@@ -56,7 +56,7 @@ class RoundButton extends StatelessWidget {
                   padding: const EdgeInsets.all(FcSpace.x1),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: WholeWords(
                       label,
                       style: context.type.callout.copyWith(
                         color: isChosen ? colors.onAccent : colors.text,

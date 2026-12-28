@@ -201,9 +201,9 @@ class _InvitationState extends State<_Invitation> with Acting {
             ),
             Semantics(
               header: true,
-              child: Text(widget.title, style: context.type.title),
+              child: WholeWords(widget.title, style: context.type.title),
             ),
-            Text(
+            WholeWords(
               widget.text,
               style: context.type.callout.copyWith(
                 color: context.colors.textSecondary,

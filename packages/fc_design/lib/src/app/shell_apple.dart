@@ -9,6 +9,7 @@ import '../controls/pressable.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import 'bar_apple.dart';
 import 'bar_item.dart';
 import 'edge_frame.dart';
@@ -162,13 +163,12 @@ class _Tab extends StatelessWidget {
                   ),
                   MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.3,
-                    child: Text(
+                    child: WholeWords(
                       to.label,
                       semanticsLabel: to.badge == 0
                           ? null
                           : '${to.label}, ${to.badgeLabel ?? to.badge}',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: context.type.micro.copyWith(
                         color: color,
                         fontWeight: FontWeight.w500,
@@ -301,10 +301,9 @@ class _WordTab extends StatelessWidget {
                   Flexible(
                     child: MediaQuery.withClampedTextScaling(
                       maxScaleFactor: 1.3,
-                      child: Text(
+                      child: WholeWords(
                         to.label,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: context.type.callout.copyWith(
                           fontWeight: FontWeight.w600,
                           color: selected ? colors.accent : colors.text,
@@ -470,10 +469,9 @@ class _SidebarRow extends StatelessWidget {
                       ),
                       const SizedBox(width: FcSpace.x3),
                       Expanded(
-                        child: Text(
+                        child: WholeWords(
                           label,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: selected ? fc.type.headline : fc.type.body,
                         ),
                       ),
@@ -589,17 +587,15 @@ class _Words extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        WholeWords(
           task.title,
           maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: type.callout.copyWith(fontWeight: FontWeight.w600),
         ),
         if (task.subtitle case final subtitle?)
-          Text(
+          WholeWords(
             subtitle,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: type.footnote.copyWith(color: context.colors.textSecondary),
           ),
       ],

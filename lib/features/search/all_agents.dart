@@ -79,10 +79,9 @@ class _Agent extends StatelessWidget {
             spacing: FcSpace.x2,
             children: [
               OrbOf(agent, size: 56),
-              Text(
+              WholeWords(
                 agent.name,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: fc.type.footnote.copyWith(color: fc.colors.text),
               ),

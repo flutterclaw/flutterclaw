@@ -173,10 +173,13 @@ class _RestoreFormState extends State<_RestoreForm> {
             children: [
               const FcIconView(FcIcon.document),
               Expanded(
-                child: Text(widget.file.name, style: context.type.headline),
+                child: WholeWords(
+                  widget.file.name,
+                  style: context.type.headline,
+                ),
               ),
               if (size != null)
-                Text(
+                WholeWords(
                   words.bytes(size),
                   style: context.type.footnote.copyWith(
                     color: context.colors.textSecondary,

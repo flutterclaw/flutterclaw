@@ -60,7 +60,8 @@ works.
 Short sentences, verbs on buttons, no exclamation marks, no "please", no "Loading…".
 An error says what happened, what is safe and what to do. What is wrong with a field
 stands below it, and the page moves until it can be seen. Everything is written in
-ICU messages with real plurals; sentences are never glued together. Where one thing is said
+ICU messages with real plurals; sentences are never glued together, and whole ones that follow each
+other go through `joinSentences`, because Chinese and Japanese have no space there. Where one thing is said
 in other words than several, it has a text of its own: the plural form "one" is also that of
 21 in some languages, and Flutter loses `=1` beside `one`. The names of pages and
 buttons stand in quotation marks inside a text, and a text that quotes another says so in
@@ -393,11 +394,21 @@ the screen never get *On* from a card.
   line grows in large text with what is written, but takes no line breaks.
 - Targets below a message, the handle of a sheet and the cross on an attachment are as
   large as others for a finger and a screen reader, also where they look smaller.
-- Korean lines end between words, and the last line of a Japanese or Chinese text has at
-  least four characters (`WholeWords`). What is read aloud or copied stays as written.
+- Lines end where a reader expects it, because every text is drawn by `WholeWords`. "Wi-Fi",
+  `--detach`, a code to compare, an address and a number with its unit stay whole; the name of a
+  file or a setting that is longer than a line breaks after "-", ".", "_", "/" or ":". Korean lines
+  end between words. In Thai the loan words of the app that the dictionary of the system does not
+  know stay whole; a new one belongs into the list in `line_breaks_of_east.dart`. In Japanese and
+  Chinese a word in katakana and a short one in kanji stay whole, a title ends its lines between
+  two phrases, and the last line has at least four characters. The rules look at the size of the
+  letters: what would not fit into a line may break. All of it is made of invisible characters
+  that only the eye gets. What is read aloud, copied, searched or compared stays as written.
 - Contrast is at least 4.5:1 for text and 3:1 for controls, and higher with the system
   setting.
-- Right-to-left languages mirror; code, numbers and orbs do not.
+- Right-to-left languages mirror; code, numbers and orbs do not. `WholeWords` keeps the signs of
+  a name, a number or a command at their side ("@molty_bot", "-1009911", "/goal"). A field for an
+  address, a key, a number or an expression, which is one without corrections of the keyboard or
+  with a keyboard for such things, runs from left to right and begins where the rows around it do.
 - Every gesture has a visible equivalent.
 
 ## How we check it
@@ -407,6 +418,7 @@ in English, German, Arabic and Japanese, compact and expanded, and compared with
 approved images. Other tests fail on literal colors and sizes in features, on text
 without a translation, and on frames requested by an idle screen. `test/app/access_test.dart`
 opens every kind of page at 100 %, 200 % and 310 % text and fails on a target that is too
-small or has no name, on a word torn apart, and on a control that Tab does not reach.
+small or has no name, on a word torn apart, also in Korean, and on a control that Tab does not
+reach. `test/app/whole_words_test.dart` fails on a text that is not drawn by `WholeWords`.
 `FC_WALLPAPER=3E8E41` makes the pictures of Android with the colors a phone would find in a
 wallpaper of that color.

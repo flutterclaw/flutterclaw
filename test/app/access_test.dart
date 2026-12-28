@@ -174,6 +174,28 @@ void main() {
         });
       }
 
+      for (final look in [AppLooks.material, AppLooks.glassLargeText]) {
+        testWidgets('ends its lines between words, ${look.name}', (
+          tester,
+        ) async {
+          final app = TestApp(isAndroid: !look.theme.isApple)
+            ..fillWithSamples();
+          // Nothing but `WholeWords` keeps the syllables of Korean together.
+          await app.pump(
+            tester,
+            at: at(app),
+            look: look,
+            locale: const Locale('ko'),
+          );
+          expect([
+            for (final obstacle in tester.findObstacles(target: 0))
+              if (obstacle.startsWith('Torn word: ') &&
+                  !_noWords.hasMatch(obstacle))
+                obstacle,
+          ], isEmpty);
+        });
+      }
+
       testWidgets('can be used with the keys alone', (tester) async {
         final app = TestApp()..fillWithSamples();
         await app.pump(tester, at: at(app), look: AppLooks.material);

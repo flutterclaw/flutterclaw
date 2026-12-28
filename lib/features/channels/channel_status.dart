@@ -79,11 +79,11 @@ class _Card extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
-                child: Text(title, style: context.type.headline),
+                child: WholeWords(title, style: context.type.headline),
               ),
               if (text case final text?) ...[
                 const SizedBox(height: FcSpace.x1),
-                Text(text, style: context.type.callout),
+                WholeWords(text, style: context.type.callout),
               ],
               if (actions.isNotEmpty) ...[
                 const SizedBox(height: FcSpace.x3),

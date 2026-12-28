@@ -47,7 +47,7 @@ class ThisPhonePage extends ConsumerWidget {
         SliverToBoxAdapter(
           child: Inset(
             top: FcSpace.x6,
-            child: Text(
+            child: WholeWords(
               words.phoneAppVersion(facts.version, facts.build),
               textAlign: TextAlign.center,
               style: context.type.footnote.copyWith(

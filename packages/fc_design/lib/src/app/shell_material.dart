@@ -8,6 +8,7 @@ import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import '../material/motion.dart';
 import 'bar_item.dart';
 import 'destination_fade.dart';
@@ -261,7 +262,7 @@ class _HeaderButton extends StatelessWidget {
               elevation: 0,
               onPressed: onTap,
               icon: FcIconView(item.icon),
-              label: Text(item.label),
+              label: WholeWords(item.label),
             )
           : FloatingActionButton(
               heroTag: null,
@@ -355,13 +356,12 @@ class _NavItemState extends State<NavItem> {
     final scheme = Theme.of(context).colorScheme;
     final type = context.type;
     final stacked = widget.form == NavItemForm.stacked;
-    final label = Text(
+    final label = WholeWords(
       widget.label,
       semanticsLabel: widget.badge == 0
           ? null
           : '${widget.label}, ${widget.badgeLabel ?? widget.badge}',
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: (stacked ? type.caption : type.button).copyWith(
         letterSpacing: stacked ? 0.2 : null,
         fontWeight: widget.selected ? FontWeight.w700 : FontWeight.w500,
@@ -583,19 +583,13 @@ class AccessoryText extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        WholeWords(
           task.title,
           maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: type.callout.copyWith(fontWeight: FontWeight.w600),
         ),
         if (task.subtitle case final subtitle?)
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: type.footnote,
-          ),
+          WholeWords(subtitle, maxLines: 1, style: type.footnote),
       ],
     );
   }

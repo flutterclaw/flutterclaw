@@ -105,7 +105,7 @@ class AppleActionSheet extends StatelessWidget {
               if (content.title.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(30, FcSpace.x5, 30, 0),
-                  child: Text(
+                  child: WholeWords(
                     content.title,
                     textAlign: TextAlign.center,
                     style: fc.type.footnote.copyWith(
@@ -214,7 +214,7 @@ class _Button extends StatelessWidget {
                   : fill,
               shape: const StadiumBorder(),
             ),
-            child: Text(
+            child: WholeWords(
               button.label,
               textAlign: TextAlign.center,
               style: fc.type.button.copyWith(color: ink),

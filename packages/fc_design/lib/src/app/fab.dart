@@ -6,6 +6,7 @@ import '../foundation/icons.dart';
 import '../foundation/large_text.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
+import '../foundation/whole_words.dart';
 import '../material/motion.dart';
 import '../material/states.dart';
 import 'bar_item.dart';
@@ -108,10 +109,9 @@ class _ExtendedFab extends StatelessWidget {
                                   padding: const EdgeInsetsDirectional.only(
                                     start: FcSpace.x2,
                                   ),
-                                  child: Text(
+                                  child: WholeWords(
                                     action.label,
                                     maxLines: linesFor(context, 1),
-                                    overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleMedium
@@ -275,7 +275,7 @@ class _FabMenuEntry extends StatelessWidget {
                             color: scheme.onPrimaryContainer,
                           ),
                         Flexible(
-                          child: Text(
+                          child: WholeWords(
                             entry.label,
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(color: scheme.onPrimaryContainer),

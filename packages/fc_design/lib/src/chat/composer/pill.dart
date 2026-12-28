@@ -9,6 +9,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 
 /// What the next message is sent with: "Sonnet · High". Opens the page where that is
@@ -98,7 +99,7 @@ class ComposerPill extends StatelessWidget {
     // large text: then they are as high as the button already is.
     final isTwo =
         detail != null && large && usual('${pill.label}$beside') > words;
-    final name = Text(
+    final name = WholeWords(
       _name(
         context,
         style,
@@ -106,7 +107,6 @@ class ComposerPill extends StatelessWidget {
             (beside == null || isTwo ? 0 : widthOfText(context, beside, style)),
       ),
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: style,
     );
     // Large text becomes smaller before it is cut, down to the size it has
@@ -129,14 +129,15 @@ class ComposerPill extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     name,
-                    Text(detail, maxLines: 1, style: style),
+                    WholeWords(detail, maxLines: 1, style: style),
                   ],
                 )
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Flexible(child: name),
-                    if (beside != null) Text(beside, maxLines: 1, style: style),
+                    if (beside != null)
+                      WholeWords(beside, maxLines: 1, style: style),
                   ],
                 ),
         ),

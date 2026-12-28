@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import '../material/motion.dart';
 import '../material/states.dart';
 
@@ -124,11 +125,10 @@ class _Part extends StatelessWidget {
           child: child,
         );
       },
-      child: Text(
+      child: WholeWords(
         text,
         textAlign: TextAlign.center,
         maxLines: stacked ? 3 : 1,
-        overflow: TextOverflow.ellipsis,
       ),
     ),
   );

@@ -333,7 +333,7 @@ class _Conflict extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(words.agentsConflict(name)),
+          WholeWords(words.agentsConflict(name)),
           const SizedBox(height: FcSpace.x3),
           Wrap(
             spacing: FcSpace.x2,

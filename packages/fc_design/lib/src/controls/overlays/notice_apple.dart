@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../button.dart';
 import 'notice_center.dart';
 import 'notice_line.dart';
@@ -36,7 +37,7 @@ class AppleNotice extends StatelessWidget {
                 color: fc.colors.text,
                 fontWeight: FontWeight.w500,
               ),
-              child: Text(notice.text),
+              child: WholeWords(notice.text),
             ),
             icon: notice.icon == null
                 ? null

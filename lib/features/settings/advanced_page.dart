@@ -100,7 +100,7 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(margin, FcSpace.x6, margin, 0),
-              child: Text(
+              child: WholeWords(
                 words.settingsAdvancedNote,
                 style: context.type.footnote.copyWith(
                   color: context.colors.textSecondary,

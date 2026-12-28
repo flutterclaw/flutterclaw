@@ -120,7 +120,7 @@ Future<void> _showText(
           if (read.isCut)
             Padding(
               padding: const EdgeInsets.only(bottom: FcSpace.x3),
-              child: Text(
+              child: WholeWords(
                 context.words.chatFileCut,
                 style: context.type.footnote.copyWith(
                   color: context.colors.textSecondary,

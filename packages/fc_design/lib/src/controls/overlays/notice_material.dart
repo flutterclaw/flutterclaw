@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show Theme;
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../tappable.dart';
 
 import 'notice_center.dart';
@@ -40,7 +41,7 @@ class MaterialNotice extends StatelessWidget {
             end: onAction == null ? FcSpace.x4 : FcSpace.x1,
           ),
           child: NoticeLine(
-            text: Text(
+            text: WholeWords(
               notice.text,
               style: fc.type.callout.copyWith(color: scheme.onInverseSurface),
             ),
@@ -85,7 +86,10 @@ class _Action extends StatelessWidget {
       child: MinTarget(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: FcSpace.x3),
-          child: Text(label, style: context.type.button.copyWith(color: color)),
+          child: WholeWords(
+            label,
+            style: context.type.button.copyWith(color: color),
+          ),
         ),
       ),
     ),

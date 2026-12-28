@@ -112,7 +112,7 @@ export 'src/foundation/platform_themes.dart';
 export 'src/foundation/text_width.dart' show widthOfText;
 export 'src/foundation/theme.dart';
 export 'src/foundation/type.dart';
-export 'src/foundation/whole_words.dart' show WholeWords;
+export 'src/foundation/whole_words.dart' show WholeWords, wholeWordsIn;
 // Motion shared by the components.
 export 'src/material/motion.dart';
 export 'src/material/soft_size.dart';

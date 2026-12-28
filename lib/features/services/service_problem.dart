@@ -38,7 +38,7 @@ class ServiceProblem extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(
+                  child: WholeWords(
                     needsKey
                         ? service.hasCredential
                               ? words.servicesRefused
@@ -49,7 +49,7 @@ class ServiceProblem extends StatelessWidget {
                 ),
                 if (details != null) ...[
                   const SizedBox(height: FcSpace.x1),
-                  Text(
+                  WholeWords(
                     words.servicesDetails(details),
                     style: context.type.callout,
                   ),

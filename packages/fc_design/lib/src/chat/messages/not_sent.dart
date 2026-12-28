@@ -5,6 +5,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 
 /// Why a message has not arrived, and what can be done. The buttons go below the
@@ -61,7 +62,7 @@ class NotSent extends StatelessWidget {
                 size: MediaQuery.textScalerOf(context).scale(15),
                 color: ink,
               ),
-              Flexible(child: Text(text, style: style)),
+              Flexible(child: WholeWords(text, style: style)),
             ],
           ),
         ),
@@ -78,7 +79,7 @@ class NotSent extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             says,
-            Text(
+            WholeWords(
               reason,
               textAlign: TextAlign.end,
               style: style.copyWith(color: colors.text),

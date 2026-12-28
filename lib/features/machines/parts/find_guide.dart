@@ -144,13 +144,13 @@ class _Heading extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
+          child: WholeWords(
             title,
             style: context.type.heading.copyWith(color: context.colors.text),
           ),
         ),
         const SizedBox(height: FcSpace.x1),
-        Text(
+        WholeWords(
           text,
           style: context.type.callout.copyWith(
             color: context.colors.textSecondary,

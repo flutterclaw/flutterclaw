@@ -156,7 +156,7 @@ class _Number extends StatelessWidget {
                       .scale(context.type.title.fontSize!),
                   child: const FcSpinner(),
                 )
-              : Text(
+              : WholeWords(
                   number,
                   style: context.type.title.copyWith(
                     color: onPressed == null

@@ -237,13 +237,13 @@ class _Head extends StatelessWidget {
           const SizedBox(height: FcSpace.x3),
           Semantics(
             header: true,
-            child: Text(
+            child: WholeWords(
               agent.name,
               style: context.type.title.copyWith(color: context.colors.text),
               textAlign: TextAlign.center,
             ),
           ),
-          Text(
+          WholeWords(
             machine.nameIn(context),
             style: context.type.callout.copyWith(
               color: context.colors.textSecondary,

@@ -85,7 +85,7 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
             ),
             child: Semantics(
               header: true,
-              child: Text(
+              child: WholeWords(
                 words.settingsPrivacyHeadline,
                 style: context.type.title,
               ),

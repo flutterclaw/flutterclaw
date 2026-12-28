@@ -188,9 +188,10 @@ class _Consequences extends StatelessWidget {
         TextSpan(
           children: [
             if (place case final place?)
-              wholeWordsIn(style, undo == null ? place : '$place · '),
+              wholeWordsIn(context, style, undo == null ? place : '$place · '),
             if (undo case final undo?)
               wholeWordsIn(
+                context,
                 style,
                 switch (undo) {
                   FcUndo.possible => words.canUndo,
@@ -206,6 +207,7 @@ class _Consequences extends StatelessWidget {
               ),
             if (reason case final reason?)
               wholeWordsIn(
+                context,
                 style,
                 place == null && undo == null ? reason : '\n$reason',
               ),

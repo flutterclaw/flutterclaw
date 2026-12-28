@@ -158,7 +158,7 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
         // Not known in the first moment.
         if (downloadBytes > 0) ...[
           const SizedBox(height: FcSpace.x2),
-          Text(
+          WholeWords(
             words.phoneLinuxSize(words.bytes(downloadBytes)),
             textAlign: TextAlign.center,
             style: context.type.footnote.copyWith(
@@ -172,7 +172,7 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          WholeWords(
             words.phoneLinuxInstalling(words.percent(done)),
             style: context.type.headline.copyWith(color: context.colors.text),
           ),
@@ -202,7 +202,7 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
         const SizedBox(height: FcSpace.x2),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-          child: Text(
+          child: WholeWords(
             words.machinesDetail(detail),
             style: context.type.footnote.copyWith(
               color: context.colors.textSecondary,

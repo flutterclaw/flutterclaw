@@ -37,11 +37,17 @@ class GuideStep extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(title, style: type.headline.copyWith(color: colors.text)),
+          child: WholeWords(
+            title,
+            style: type.headline.copyWith(color: colors.text),
+          ),
         ),
         if (text case final text?) ...[
           const SizedBox(height: FcSpace.x1),
-          Text(text, style: type.callout.copyWith(color: colors.textSecondary)),
+          WholeWords(
+            text,
+            style: type.callout.copyWith(color: colors.textSecondary),
+          ),
         ],
       ],
     );
@@ -93,7 +99,7 @@ class _Number extends StatelessWidget {
           shape: const CircleBorder(),
         ),
         child: Center(
-          child: Text(
+          child: WholeWords(
             context.words.number(number),
             style: context.type.caption.copyWith(
               color: colors.onAccentContainer,

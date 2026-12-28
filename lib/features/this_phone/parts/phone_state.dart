@@ -66,14 +66,14 @@ class _PhoneObstacleState extends ConsumerState<PhoneObstacle>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            WholeWords(
               words.linkPhoneMovingIn,
               style: type.headline.copyWith(color: colors.text),
             ),
             const SizedBox(height: FcSpace.x3),
             FcProgress(value: done, label: words.phoneMovingIn),
             const SizedBox(height: FcSpace.x3),
-            Text(
+            WholeWords(
               words.phoneMovingInWhy(words.percent(done)),
               style: type.callout.copyWith(color: colors.textSecondary),
             ),
@@ -103,7 +103,7 @@ class _PhoneObstacleState extends ConsumerState<PhoneObstacle>
               const SizedBox(height: FcSpace.x2),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-                child: Text(
+                child: WholeWords(
                   words.machinesDetail(detail),
                   style: type.footnote.copyWith(color: colors.textSecondary),
                 ),

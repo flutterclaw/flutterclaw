@@ -71,7 +71,7 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(FcSpace.x4),
-    child: Text(
+    child: WholeWords(
       text,
       textAlign: TextAlign.center,
       style: context.type.headline.copyWith(color: _white),
@@ -96,7 +96,7 @@ class _Foot extends StatelessWidget {
           if (!isScan)
             Semantics(
               liveRegion: true,
-              child: Text(switch (show.phase) {
+              child: WholeWords(switch (show.phase) {
                 CapturePhase.opening => words.cameraOpening,
                 CapturePhase.countdown => words.cameraCountdown(show.seconds),
                 CapturePhase.recording => words.cameraRecording(show.seconds),

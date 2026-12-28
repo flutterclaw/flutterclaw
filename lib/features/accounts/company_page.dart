@@ -301,7 +301,7 @@ class _SignIn extends StatelessWidget {
                 onPressed: onPressed,
               ),
               const SizedBox(height: FcSpace.x2),
-              Text(
+              WholeWords(
                 [words.accountsSignInText, ?cost].join('\n'),
                 textAlign: TextAlign.center,
                 style: context.type.footnote.copyWith(
@@ -327,7 +327,7 @@ class _Or extends StatelessWidget {
     top: FcSpace.x8,
     child: Semantics(
       header: true,
-      child: Text(
+      child: WholeWords(
         text,
         textAlign: TextAlign.center,
         style: context.type.callout.copyWith(

@@ -271,7 +271,7 @@ class _ModelViewState extends State<_ModelView> with Acting {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
+                      WholeWords(
                         words.agentsStepsCount(steps.round()),
                         style: context.type.body,
                       ),
@@ -337,7 +337,7 @@ class _Fallback extends StatelessWidget {
     return FcSwipe(
       trailing: [remove],
       child: FcRow(
-        leading: Text(
+        leading: WholeWords(
           words.number(position),
           style: context.type.headline.copyWith(
             color: context.colors.textSecondary,

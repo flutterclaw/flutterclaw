@@ -12,6 +12,7 @@ import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import 'attachment.dart';
@@ -114,10 +115,9 @@ class FcVoiceMessage extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(
+                  child: WholeWords(
                     failure ?? attachment.name,
                     maxLines: linesFor(context, failure == null ? 1 : 3),
-                    overflow: TextOverflow.ellipsis,
                     style: fc.type.footnote.copyWith(
                       color: failure == null ? ink : danger.ink,
                     ),
@@ -272,7 +272,7 @@ class _Speed extends StatelessWidget {
               child: FocusRing(
                 visible: press.focused,
                 radius: FcSpace.x2,
-                child: Text(
+                child: WholeWords(
                   words.speedOf(sound.speed),
                   textDirection: TextDirection.ltr,
                   style: fc.type.footnote.copyWith(

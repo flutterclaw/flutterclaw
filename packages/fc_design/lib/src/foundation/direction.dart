@@ -175,8 +175,9 @@ class NaturalText extends StatelessWidget {
   Widget build(BuildContext context) {
     final around = Directionality.of(context);
     final direction = _direction(text, around);
-    return WholeWords(
-      inOwnOrder(text, direction),
+    return WholeWords.ordered(
+      text,
+      ordered: inOwnOrder(text, direction),
       style: style,
       maxLines: maxLines,
       textDirection: direction,

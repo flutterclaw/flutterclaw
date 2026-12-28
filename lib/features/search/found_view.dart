@@ -361,7 +361,7 @@ class _Limits extends StatelessWidget {
       horizontal: FcSpace.x8,
       vertical: FcSpace.x4,
     ),
-    child: Text(
+    child: WholeWords(
       text,
       textAlign: TextAlign.center,
       style: context.type.footnote.copyWith(

@@ -4,6 +4,7 @@ import '../app/strings.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/theme.dart';
+import '../foundation/whole_words.dart';
 import 'chip.dart';
 import 'pressable.dart';
 
@@ -76,11 +77,10 @@ class AppleChip extends StatelessWidget {
                       else if (icon != null)
                         FcIconView(icon, size: symbol, color: ink),
                       Flexible(
-                        child: Text(
+                        child: WholeWords(
                           chip.label,
                           style: style,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

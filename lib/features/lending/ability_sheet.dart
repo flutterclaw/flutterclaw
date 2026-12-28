@@ -149,7 +149,7 @@ class _AbilitySheetState extends ConsumerState<_AbilitySheet> with Acting {
             children: [
               Semantics(
                 header: true,
-                child: Text(label, style: context.type.headline),
+                child: WholeWords(label, style: context.type.headline),
               ),
               FcChoice<Access>(
                 label: label,
@@ -161,7 +161,7 @@ class _AbilitySheetState extends ConsumerState<_AbilitySheet> with Acting {
                 onChanged: (next) =>
                     unawaited(_choose(next, isChange: isChange)),
               ),
-              Text(
+              WholeWords(
                 switch (value) {
                   Access.off => words.lendingAccessOffText,
                   Access.ask => words.lendingAccessAskText,
@@ -189,7 +189,7 @@ class _AbilitySheetState extends ConsumerState<_AbilitySheet> with Acting {
         spacing: FcSpace.x5,
         children: [
           padded(
-            Text(
+            WholeWords(
               words.aboutAbility(_ability),
               style: context.type.callout.copyWith(
                 color: context.colors.textSecondary,

@@ -9,6 +9,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import 'entry.dart';
@@ -85,11 +86,10 @@ class _Line extends StatelessWidget {
           ?current,
         ],
       ),
-      child: Text(
+      child: WholeWords(
         work.label,
         key: ValueKey(work.label),
         maxLines: large ? 4 : 2,
-        overflow: TextOverflow.ellipsis,
         style: fc.type.callout.copyWith(color: colors.text),
       ),
     );
@@ -153,7 +153,7 @@ class _Line extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       text,
-                                      Text(
+                                      WholeWords(
                                         work.place!,
                                         style: fc.type.footnote.copyWith(
                                           color: colors.textSecondary,

@@ -170,7 +170,7 @@ class _Question extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: FcSpace.x3,
                       children: [
-                        Text(
+                        WholeWords(
                           answer,
                           style: context.type.callout.copyWith(
                             color: context.colors.textSecondary,

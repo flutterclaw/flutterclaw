@@ -159,9 +159,9 @@ class _ArchetypeCard extends StatelessWidget {
             children: [
               AgentOrb(hue: type.hue, emoji: type.emoji, size: 36),
               const SizedBox(height: FcSpace.x3),
-              Text(words.archetype(type), style: fc.type.headline),
+              WholeWords(words.archetype(type), style: fc.type.headline),
               const SizedBox(height: FcSpace.x1 / 2),
-              Text(
+              WholeWords(
                 words.aboutArchetype(type),
                 style: fc.type.footnote.copyWith(
                   color: fc.colors.textSecondary,

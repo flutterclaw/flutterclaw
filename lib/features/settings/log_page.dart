@@ -152,7 +152,7 @@ class _Line extends StatelessWidget {
                     color: color,
                     label: label,
                   ),
-                Text(When.of(context).time(line.at), style: quiet),
+                WholeWords(When.of(context).time(line.at), style: quiet),
                 Text(
                   line.source,
                   style: quiet,

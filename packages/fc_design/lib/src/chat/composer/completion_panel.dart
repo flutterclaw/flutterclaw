@@ -6,6 +6,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../strings.dart';
 import 'completion.dart';
 
@@ -116,7 +117,7 @@ class _Section extends StatelessWidget {
         FcSpace.x3,
         FcSpace.x1,
       ),
-      child: Text(
+      child: WholeWords(
         title,
         style: context.type.footnote.copyWith(
           color: context.colors.textSecondary,
@@ -187,10 +188,9 @@ class _Row extends StatelessWidget {
                             ),
                           ),
                           if (completion.detail case final detail?)
-                            Text(
+                            WholeWords(
                               detail,
                               maxLines: linesFor(context, 1),
-                              overflow: TextOverflow.ellipsis,
                               style: fc.type.footnote.copyWith(
                                 color: colors.textSecondary,
                               ),

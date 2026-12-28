@@ -386,7 +386,7 @@ class ToneText extends StatelessWidget {
               ),
             ),
           ),
-          wholeWordsIn(style, text),
+          wholeWordsIn(context, style, text),
         ],
       ),
       maxLines: maxLines,

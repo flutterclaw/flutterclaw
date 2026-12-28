@@ -44,13 +44,13 @@ class AddressCard extends ConsumerWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
+          child: WholeWords(
             words.phoneAddress,
             style: context.type.heading.copyWith(color: context.colors.text),
           ),
         ),
         const SizedBox(height: FcSpace.x1),
-        Text(
+        WholeWords(
           network.isPrivateNetwork
               ? words.phoneAddressVpn
               : words.phoneAddressWifi,

@@ -77,7 +77,7 @@ class FailureCard extends ConsumerWidget {
             icon: FcIcon.failed,
             label: words.routinesFailedTitle,
           ),
-          if (advice != null) Text(advice.text, style: context.type.body),
+          if (advice != null) WholeWords(advice.text, style: context.type.body),
           if (said != null)
             NaturalText(
               said,

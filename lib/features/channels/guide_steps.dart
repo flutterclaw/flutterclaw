@@ -48,7 +48,7 @@ List<Widget> guideSteps(
       steps.addAll([
         (
           words.channelsTelegramCreate,
-          words.channelsTelegramCreateText.withWholeCommands,
+          words.channelsTelegramCreateText,
           [link(words.channelsOpenBotFather, 'https://t.me/BotFather')],
         ),
         (
@@ -112,11 +112,7 @@ List<Widget> guideSteps(
           words.channelsSlackSocketText,
           rows(['app_token']),
         ),
-        (
-          words.channelsSlackInvite,
-          words.channelsSlackInviteText.withWholeCommands,
-          [],
-        ),
+        (words.channelsSlackInvite, words.channelsSlackInviteText, []),
       ]);
     case 'signal':
       steps.addAll([

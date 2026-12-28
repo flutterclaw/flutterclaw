@@ -153,9 +153,9 @@ class _AnswerState extends ConsumerState<_Answer> {
       spacing: FcSpace.x2,
       children: [
         if (widget.at case final at?)
-          Text(When.of(context).full(at), style: quiet),
+          WholeWords(When.of(context).full(at), style: quiet),
         if (text == null)
-          Text(widget.instead, style: context.type.body)
+          WholeWords(widget.instead, style: context.type.body)
         else
           SoftSize(
             child: FcMarkdown(

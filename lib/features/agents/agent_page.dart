@@ -314,7 +314,7 @@ class _Portrait extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        TextSpan(text: text),
+                        wholeWordsIn(context, quiet, text),
                       ],
                     ),
                     style: quiet,

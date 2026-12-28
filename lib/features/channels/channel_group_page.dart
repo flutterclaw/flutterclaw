@@ -183,7 +183,7 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
     final needsMention = rules['require_mention'] != false;
     return FcSection(
       footer: channel.id == 'telegram' && !needsMention
-          ? words.channelsTelegramPrivacy.withWholeCommands
+          ? words.channelsTelegramPrivacy
           : null,
       children: [
         FcSwitchRow(

@@ -48,7 +48,7 @@ class _Report extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: FcSpace.x4,
         children: [
-          Text(
+          WholeWords(
             words.settingsReportText,
             style: context.type.callout.copyWith(
               color: context.colors.textSecondary,

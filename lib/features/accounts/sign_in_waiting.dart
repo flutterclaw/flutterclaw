@@ -50,14 +50,14 @@ class SignInWaitingView extends ConsumerWidget {
               Semantics(
                 liveRegion: true,
                 header: true,
-                child: Text(
+                child: WholeWords(
                   words.accountsFinishInBrowser,
                   textAlign: TextAlign.center,
                   style: type.heading.copyWith(color: colors.text),
                 ),
               ),
               const SizedBox(height: FcSpace.x1),
-              Text(
+              WholeWords(
                 code == null
                     ? words.accountsFinishText
                     : words.accountsFinishCode,
@@ -68,7 +68,7 @@ class SignInWaitingView extends ConsumerWidget {
                 const SizedBox(height: FcSpace.x4),
                 FcCard(
                   child: Center(
-                    child: Text(
+                    child: WholeWords(
                       code,
                       textDirection: TextDirection.ltr,
                       style: type.title.copyWith(
