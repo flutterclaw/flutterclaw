@@ -32,6 +32,8 @@ void main() {
     expect(client.frames, hasLength(1));
     expect(ready.type, 'gateway.ready');
     expect(ready.payload.str('skin_etag'), isNotEmpty);
+    expect(ready.payload.str('skin_profile'), 'default');
+    expect(ready.payload['profile_skins'], isEmpty);
     expect(ready.sessionId, anyOf(isNull, isEmpty));
   });
 

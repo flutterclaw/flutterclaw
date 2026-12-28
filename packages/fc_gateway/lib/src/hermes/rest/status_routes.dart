@@ -37,10 +37,17 @@ HttpReply _status(RestContext rest, GatewayRequest request) {
     'auth_flows': ['native_pkce'],
     'peer_access': 0,
     'components': {
-      for (final part in ['gateway', 'dashboard', 'storage', 'platforms'])
+      'gateway': {'status': 'ok', 'state': state},
+      for (final part in ['dashboard', 'storage', 'platforms'])
         part: {'status': 'ok'},
     },
     'overall': 'ok',
+    // Nothing about this phone: what clients read before they sign in.
+    'gateway_platforms': <String, Object?>{},
+    'gateway_exit_reason': null,
+    'config_version': 1,
+    'latest_config_version': 1,
+    'can_update_hermes': false,
   };
   // A bad credential gets the public answer, without a penalty.
   if (!rest.isSignedIn(request)) return HttpReply.json(body);
@@ -58,12 +65,7 @@ HttpReply _status(RestContext rest, GatewayRequest request) {
     'active_agents': running,
     'active_sessions': running,
     'gateway_busy': running > 0 && state == 'running',
-    'gateway_platforms': <String, Object?>{},
-    'gateway_exit_reason': null,
     'gateway_updated_at': runtime.identity.startedAt.toUtc().toIso8601String(),
-    'config_version': 1,
-    'latest_config_version': 1,
-    'can_update_hermes': false,
     'fs_rename': true,
     'gateway_pid': null,
     'gateway_health_url': null,

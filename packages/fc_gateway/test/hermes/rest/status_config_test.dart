@@ -25,8 +25,18 @@ void main() {
       final status = reply.json! as JsonMap;
       expect(status['auth_providers'], ['flutterclaw']);
       expect(status['auth_required'], isTrue);
+      // What a client reads before it signs in, without anything of the owner.
+      expect(status['gateway_platforms'], isEmpty);
+      expect(status['config_version'], status['latest_config_version']);
+      expect(status['can_update_hermes'], isFalse);
+      expect(status['components'], {
+        'gateway': {'status': 'ok', 'state': 'running'},
+        for (final part in ['dashboard', 'storage', 'platforms'])
+          part: {'status': 'ok'},
+      });
       expect(status.keys, isNot(contains('install_id')));
       expect(status.keys, isNot(contains('profiles')));
+      expect(status.keys, isNot(contains('active_sessions')));
     });
 
     test('a signed-in client learns the installation', () async {

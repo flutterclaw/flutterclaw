@@ -17,7 +17,8 @@ abstract final class HermesCode {
 /// A refusal in the form clients match on: [reason] is the message and is
 /// repeated in `data.reason`.
 ///
-/// [field] and [detail] say which check failed; clients print them next to the
+/// [field] and [detail] say which check failed, [fields] every parameter at
+/// fault, which is all that Hermes itself names; clients print them next to the
 /// reason. They must not contain text of an exception.
 RpcError refusal(
   String reason, {
@@ -52,7 +53,12 @@ RpcError invalidParams({
   String? field,
   String? detail,
   List<String> fields = const [],
-}) => refusal('invalid_params', field: field, detail: detail, fields: fields);
+}) => refusal(
+  'invalid_params',
+  field: field,
+  detail: detail,
+  fields: fields.isEmpty ? [?field] : fields,
+);
 
 RpcError notFound({String? field, String? detail}) =>
     refusal('not_found', field: field, detail: detail);

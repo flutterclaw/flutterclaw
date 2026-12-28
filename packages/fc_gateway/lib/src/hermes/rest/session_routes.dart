@@ -18,7 +18,12 @@ void addSessionRoutes(RestContext rest) {
   rest
     ..on('GET', '/api/sessions/{id}', (request, args) {
       final session = _find(rest, request, args);
-      return HttpReply.json(sessionRow(rest.runtime, session));
+      return HttpReply.json({
+        ...sessionRow(rest.runtime, session),
+        // Numbers here and truth values in the lists, as Hermes has them.
+        'archived': session.isArchived ? 1 : 0,
+        'pinned': session.isPinned ? 1 : 0,
+      });
     })
     ..on('GET', '/api/sessions/{id}/mutation-snapshot', (request, args) {
       rest.agentOfRequest(request);
@@ -47,7 +52,7 @@ void addSessionRoutes(RestContext rest) {
       return HttpReply.json({
         'session_id': session.id,
         'profile': session.agentId,
-        'message': messageRow(message),
+        'message': storedMessageRow(message, session.id),
       });
     })
     ..on('GET', '/api/sessions/{id}/timeline', (request, args) {
@@ -125,7 +130,7 @@ HttpReply _messages(
     'messages': [
       for (final message in page.messages)
         {
-          ...messageRow(message),
+          ...storedMessageRow(message, resolved),
           if (preview != null) ...?toolPreview(message, preview),
         },
     ],

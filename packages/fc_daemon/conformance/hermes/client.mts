@@ -85,6 +85,17 @@ await it('steer, queue', async () => {
   check(done.payload.status === 'complete', JSON.stringify(done.payload))
   return `steer: ${steered.status}`
 })
+await it('a waiting message goes next', async () => {
+  const from = c.seen.length, queue = (text: string) => c.submit(chat, text, { queued: true })
+  await c.submit(chat, '[[slowtool]]'); await c.event(chat, 'tool.start', from)
+  await queue('waits'); const picked = await queue('goes first')
+  const row = (await c.request('session.resume', { session_id: chat })).pending.find((p: any) => p.admission_id === picked.admission_id)
+  check(row.controls.includes('send_next'), JSON.stringify(row))
+  await c.request('prompt.send_queued_next', { session_id: chat, admission_id: picked.admission_id })
+  const ends = () => c.seen.slice(from).filter(e => e.type === 'message.complete').map(e => e.payload)
+  await until('all are answered', () => ends().length === 3, 30000)
+  check(ends()[0].status === 'interrupted' && /goes first/.test(ends()[1].text) && /waits/.test(ends()[2].text), JSON.stringify(ends()))
+})
 await it('second client on the same chat', async () => {
   files(); const other = await new Client(phone.base, { token: phone.key }, undefined, { name: 'second', version: '1', kind: 'mobile' }).open()
   const shared = await c.create(); await other.request('session.resume', { session_id: shared, display_projection: true })

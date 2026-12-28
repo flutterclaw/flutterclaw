@@ -6,6 +6,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../auth/client_record.dart';
 import '../../context.dart';
 import '../../server/request.dart';
+import '../encode/names.dart';
 import '../encode/skin.dart';
 import 'event_publisher.dart';
 import 'global_news.dart';
@@ -97,6 +98,9 @@ final class HermesHub {
       'payload': {
         'skin': skin,
         'skin_etag': skinEtag,
+        // All agents of the phone look the same.
+        'skin_profile': rootProfile,
+        'profile_skins': const <String, Object?>{},
         'change_events': true,
         'heartbeat': true,
         'replay_epoch': epoch,

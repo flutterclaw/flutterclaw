@@ -72,6 +72,11 @@ await it('steer and queue', async () => {
   await until('the end', async () => answer.test(await since()) && !await button('Stop').isVisible(), 60000); await sleep(2500); await shot(p, 'after-steer')
   check((await since()).split(answer)[0].split('look left too').length === 2, 'the note is there twice, or not at all')
 })
+await it('a waiting message goes next', async () => {
+  await send('[[slowtool]] hold on'); await until('it works', () => button('Stop').isVisible()); await sleep(2500)
+  await send('this one waits'); await sleep(800); await send('this one goes first'); await sleep(1200); await shot(p, 'two-queued')
+  await button('Next').click({ force: true }); await seen(/Mock reply to: [^|]*this one goes first[^]*Mock reply to: [^|]*this one waits/, 60000); await idle(); await shot(p, 'went-next')
+})
 await it('change a message, branch', async () => {
   await turn('before it'); await idle(); await button('Edit message').click({ force: true }); await sleep(800)
   await p.keyboard.press('Control+A'); await p.keyboard.type('after it'); await p.keyboard.press('Enter'); await seen(/Mock reply to: after it/); await idle(); await shot(p, 'edited')
@@ -107,7 +112,7 @@ await it('model', async () => {
 await it('a second client in the same chat', async () => {
   await turn('the newest chat is this one'); await idle()
   const other = await new Client(phone.base, { token: phone.key }).open(), list = await other.request('session.list', { limit: 20, include_hidden: true })
-  const id = list.sessions[0].id; await other.request('session.resume', { session_id: id })
+  const id = (list.sessions.find((s: any) => s.title === 'A new name') ?? list.sessions[0]).id; await other.request('session.resume', { session_id: id })
   await turn('said on the computer'); await idle(); await other.event(id, 'message.complete')
   await other.turn(id, 'said elsewhere'); await seen(/Mock reply to: said elsewhere/); await shot(p, 'two-clients'); other.close()
 })

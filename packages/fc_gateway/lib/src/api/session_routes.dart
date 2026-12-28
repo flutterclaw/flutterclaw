@@ -42,8 +42,22 @@ final class SessionRoutes {
 
   JsonMap _object(SessionRecord session) => {
     'object': 'hermes.session',
-    'session': sessionRow(session, _scrub),
+    'session': _row(session),
   };
+
+  JsonMap _row(SessionRecord session) {
+    final agent = _runtime.agents.find(session.agentId);
+    return sessionRow(
+      session,
+      _scrub,
+      // A chat without a model of its own is answered by the one of its agent.
+      model:
+          session.model ??
+          (agent == null || session.messageCount == 0
+              ? null
+              : _runtime.models.modelOf(agent)),
+    );
+  }
 
   HttpReply _list(ApiCall call) {
     final query = call.request.query;
@@ -78,7 +92,7 @@ final class SessionRoutes {
     }
     return HttpReply.json({
       'object': 'list',
-      'data': [for (final session in sessions) sessionRow(session, _scrub)],
+      'data': [for (final session in sessions) _row(session)],
       'limit': limit,
       'offset': offset,
       'has_more':

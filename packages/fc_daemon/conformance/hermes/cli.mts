@@ -66,7 +66,7 @@ await it('a conversation', async () => {
   await s.wait('❯', 40000); await sleep(500); await answered('first line'); await answered('second line'); await s.save('cli-conversation')
 })
 await it('conversation: approval', async () => {
-  phone.file('victim/f', 'x'); await s.enter('[[danger]]'); await s.wait('[Aa]llow|[Aa]pprov').finally(() => s.save('cli-approval')); await s.key('enter')
+  phone.file('victim/f', 'x'); await s.enter('[[danger]]'); await s.wait('[Aa]llow|[Aa]pprov').finally(() => s.save('cli-approval')); await sleep(700); await s.key('enter')
   await until('the folder is gone', () => !existsSync(`${phone.work}/victim`))
 })
 await it('conversation: question with choices', async () => {

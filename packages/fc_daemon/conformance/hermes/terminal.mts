@@ -18,7 +18,8 @@ await it('streaming', async () => {
 await it('thinking', async () => { await s.enter('[[reason]]'); await s.wait('The answer is 42[\\s\\S]*' + ready) })
 await it('tool', async () => { await s.enter('[[tools2]]'); await s.wait('Read me\\.[\\s\\S]*' + ready) })
 await it('tool with approval: once, deny', async () => {
-  await s.enter('[[danger]]'); await s.wait('approval required'); await s.save('tui-3-approval'); await s.key('enter')
+  await s.enter('[[danger]]'); await s.wait('approval required'); await s.save('tui-3-approval')
+  await sleep(700); await s.key('enter') // It takes no yes in the first half second.
   await until('the folder is gone', () => !existsSync(`${phone.work}/victim`)); await s.wait(ready)
   files(); await s.enter('[[danger]]'); await s.wait('approval required'); await s.type('4'); await s.wait(ready)
   check(existsSync(`${phone.work}/victim`), 'it ran although it was denied')

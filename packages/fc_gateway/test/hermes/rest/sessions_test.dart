@@ -94,6 +94,12 @@ void main() {
     final id = messages.first['id'];
     final single = await rest.get('/api/sessions/${session.id}/messages/$id');
     expect(single['message'], containsPair('id', id));
+    // A row has all its columns, with numbers for flags.
+    expect(messages.first, containsPair('session_id', session.id));
+    expect(messages.first, containsPair('tool_calls', null));
+    expect(messages.first, containsPair('active', 1));
+    final whole = await rest.get('/api/sessions/${session.id}');
+    expect((whole['archived'], whole['pinned']), (0, 0));
   });
 
   test('a long result of a tool can be asked for later', () async {

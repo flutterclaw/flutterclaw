@@ -1,17 +1,22 @@
 import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import 'api_call.dart';
 import 'path_scrubber.dart';
 
 /// A session as `_session_response` of Hermes writes it.
-JsonMap sessionRow(SessionRecord session, PathScrubber scrub) => {
+JsonMap sessionRow(
+  SessionRecord session,
+  PathScrubber scrub, {
+  required ModelRef? model,
+}) => {
   'id': session.id,
   'source': session.source,
   'user_id': null,
-  'model': session.model?.model,
+  'model': model?.model,
   'title': session.title == null ? null : scrub.text(session.title!),
   'started_at': unixSeconds(session.startedAt),
   'ended_at': unixSeconds(session.endedAt),

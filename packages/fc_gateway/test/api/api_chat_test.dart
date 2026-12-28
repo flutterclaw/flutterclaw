@@ -42,6 +42,8 @@ void main() {
       },
     });
     expect(api.phone.model.requests, hasLength(1));
+    final read = await api.get('/api/sessions/$id');
+    expect(read.json.object('session')!.str('model'), 'fake-model');
   });
 
   test('the stream has the events of Hermes in their order', () async {

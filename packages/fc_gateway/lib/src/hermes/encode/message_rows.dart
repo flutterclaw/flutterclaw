@@ -76,6 +76,30 @@ JsonMap messageRow(MessageRecord message) => withoutNulls({
   'compacted': message.isCompacted ? true : null,
 });
 
+/// [message] as `GET /api/sessions/{id}/messages` lists it: a row with every
+/// column, also the empty ones, and flags as numbers. Clients in languages with
+/// types were written after what Hermes answers and miss a column that is not
+/// there.
+JsonMap storedMessageRow(MessageRecord message, String sessionId) => {
+  'session_id': sessionId,
+  for (final column in _columns) column: null,
+  ...messageRow(message),
+  'observed': 0,
+  'active': message.isActive ? 1 : 0,
+  'compacted': message.isCompacted ? 1 : 0,
+};
+
+const List<String> _columns = [
+  'tool_call_id',
+  'tool_calls',
+  'tool_name',
+  'token_count',
+  'finish_reason',
+  'reasoning',
+  'display_kind',
+  'display_metadata',
+];
+
 /// [messages] ready to draw: one row per bubble or tool call, without what
 /// people are not meant to see. Tool rows carry the arguments of their call,
 /// which is looked up in [earlier] and among the messages before them.
