@@ -21,11 +21,20 @@ import 'src/app/app.dart';
 import 'src/app/native/system_settings.dart';
 import 'src/app/testing/app_stage.dart';
 import 'src/app/testing/glass_bars_stand_in.dart';
+import 'src/app/testing/wallpaper_stand_in.dart';
 import 'src/foundation/platform_themes.dart';
 import 'src/foundation/theme.dart';
 
 export 'src/app/testing/app_stage.dart' show singlePageRouter;
 export 'src/app/testing/obstacles.dart';
+
+final String? _wallpaper = Platform.environment['FC_WALLPAPER'];
+
+/// The colors that Android 14 makes of the wallpaper of `FC_WALLPAPER`.
+final Map<String, int> shownWallpaper = switch (_wallpaper) {
+  final color? => wallpaperOf(Color(int.parse('FF$color', radix: 16))),
+  null => const {},
+};
 
 bool _hasFonts = false;
 bool _hasScripts = false;
@@ -355,7 +364,9 @@ extension FcWidgetTester on WidgetTester {
     SystemSettingsReader.forget();
     messenger
       ..setMockMethodCallHandler(system, (call) async {
-        return call.method == 'get' ? {'nativeBars': nativeBars} : null;
+        return call.method == 'get'
+            ? {'nativeBars': nativeBars, 'wallpaper': shownWallpaper}
+            : null;
       })
       ..setMockMethodCallHandler(chrome, (call) async {
         calls.add(call);
@@ -372,13 +383,15 @@ extension FcWidgetTester on WidgetTester {
   /// Writes what is on the screen to `build/shots/[name].png` below the current
   /// package, for a person to look at. With the environment variable
   /// `FC_LANGUAGE` the folder is `build/shots/<language>`, and its file `cut.txt`
-  /// lists the texts that did not fit and end with an ellipsis.
+  /// lists the texts that did not fit and end with an ellipsis. With
+  /// `FC_WALLPAPER`, such as `3E8E41`, Android has the colors of a wallpaper of
+  /// that color, and the folder is named after it as well.
   Future<File> shoot(String name) async {
     final boundary = renderObject<RenderRepaintBoundary>(
       find.byKey(const ValueKey(#fcStage)),
     );
     final language = Platform.environment['FC_LANGUAGE'];
-    final folder = ['build/shots', ?language].join('/');
+    final folder = ['build/shots', ?language, ?_wallpaper].join('/');
     final file = File('$folder/$name.png');
     // Tests draw shadows as solid shapes unless they are told otherwise.
     debugDisableShadows = false;

@@ -379,3 +379,5 @@ approved images. Other tests fail on literal colors and sizes in features, on te
 without a translation, and on frames requested by an idle screen. `test/app/access_test.dart`
 opens every kind of page at 100 %, 200 % and 310 % text and fails on a target that is too
 small or has no name, on a word torn apart, and on a control that Tab does not reach.
+`FC_WALLPAPER=3E8E41` makes the pictures of Android with the colors a phone would find in a
+wallpaper of that color.
