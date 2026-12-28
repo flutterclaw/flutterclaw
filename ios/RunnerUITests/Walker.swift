@@ -306,22 +306,22 @@ final class Walker {
       to: output.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8)
   }
 
-  /// The screen of a device that is turned is still photographed the other way.
-  private func upright(_ picture: UIImage) throws -> Data {
+  /// As the person sees it who holds the device. A device that is turned is photographed the other
+  /// way, and at best a note in the picture says so, which few programs read.
+  private func upright(_ picture: UIImage) -> Data {
     let window = app.windows.firstMatch.frame
-    let isTurned =
-      (window.width > window.height) != (picture.size.width > picture.size.height)
-    guard isTurned, let points = picture.cgImage else {
-      guard let data = picture.pngData() else { throw Lost(description: "No picture") }
-      return data
-    }
+    let hasNote = (window.width > window.height) == (picture.size.width > picture.size.height)
+    let seen: UIImage =
+      if !hasNote, let points = picture.cgImage {
+        UIImage(cgImage: points, scale: picture.scale, orientation: .left)
+      } else {
+        picture
+      }
     let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    let size = CGSize(width: points.height, height: points.width)
-    return UIGraphicsImageRenderer(size: size, format: format).pngData { context in
-      context.cgContext.translateBy(x: 0, y: size.height)
-      context.cgContext.rotate(by: -.pi / 2)
-      UIImage(cgImage: points).draw(at: .zero)
+    format.scale = seen.scale
+    format.preferredRange = .standard
+    return UIGraphicsImageRenderer(size: seen.size, format: format).pngData { _ in
+      seen.draw(at: .zero)
     }
   }
 
