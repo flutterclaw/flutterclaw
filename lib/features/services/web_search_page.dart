@@ -151,18 +151,17 @@ class _SearchState extends ConsumerState<_Search> with Acting {
             child: FcSection(
               footer: words.servicesSearchTryText(words.servicesSearchTryWord),
               children: [
-                FcRow(
+                FcButtonRow(
                   icon: FcIcon.search,
-                  title: words.servicesSearchTry,
+                  label: words.servicesSearchTry,
                   subtitle: _said(words, answering),
                   subtitleTone: switch (_outcome) {
                     null => null,
                     (by: _, results: _, trouble: _?) => FcTone.danger,
                     _ => FcTone.success,
                   },
-                  disclosure: false,
                   busy: isBusy('try'),
-                  onTap: () => unawaited(_tryOut()),
+                  onPressed: () => unawaited(_tryOut()),
                 ),
               ],
             ),

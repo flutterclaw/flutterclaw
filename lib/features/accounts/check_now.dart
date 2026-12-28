@@ -66,14 +66,13 @@ class _CheckNowState extends ConsumerState<CheckNow> with Acting {
           ? words.accountsCheckAsks
           : words.accountsCheckLimits,
       children: [
-        FcRow(
-          title: words.accountsCheck,
+        FcButtonRow(
+          label: words.accountsCheck,
           icon: FcIcon.retry,
           subtitle: found?.text,
           subtitleTone: found?.tone,
           busy: isBusy(),
-          disclosure: false,
-          onTap: () => unawaited(_check()),
+          onPressed: () => unawaited(_check()),
         ),
         if (page != null)
           FcRow(

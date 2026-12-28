@@ -241,6 +241,8 @@ class FcButtonRow extends StatelessWidget {
   const FcButtonRow({
     required this.label,
     required this.onPressed,
+    this.subtitle,
+    this.subtitleTone,
     this.icon,
     this.destructive = false,
     this.busy = false,
@@ -248,6 +250,10 @@ class FcButtonRow extends StatelessWidget {
   });
 
   final String label;
+
+  /// What came of it, for one that stays where it is.
+  final String? subtitle;
+  final FcTone? subtitleTone;
 
   /// Null disables the row.
   final VoidCallback? onPressed;
@@ -259,6 +265,8 @@ class FcButtonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RowTile(
     title: label,
+    subtitle: subtitle,
+    subtitleTone: subtitleTone,
     icon: icon,
     accent: true,
     destructive: destructive,
