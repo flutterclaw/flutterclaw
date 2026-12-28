@@ -206,7 +206,9 @@ void main() {
       'scp ${'a:' * length}',
       'ssh -L ${'a:' * length} x.example',
       'socat ${'tcp-' * 15000}:x',
-      'python3 -c "${'a.' * length}"',
+      // With a space or it would not be taken for code.
+      'python3 -c "x ${'a.' * length}"',
+      'python3 -c "x ${'1' * length}"',
       'python3 -c "${'http://a ' * 6000}"',
     ]) {
       judgeCommand(command);

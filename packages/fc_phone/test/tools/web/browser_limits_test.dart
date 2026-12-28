@@ -7,10 +7,32 @@ import 'package:test/test.dart';
 
 import 'tool_kit.dart';
 
-Object? _answer(String body, Map<String, Object?> arguments) =>
-    arguments['op'] == 'snapshot'
-    ? {'text': 'button "Buy" [e1]', 'next': 2, 'title': 'Shop'}
-    : {'stale': true};
+/// A page with a field for searching (e1), another field (e2) and a link (e3) that is
+/// a script.
+Object? _answer(String body, Map<String, Object?> arguments) {
+  final ref = (arguments['args']! as Map<String, Object?>)['ref'];
+  return switch (arguments['op']) {
+    'snapshot' => {'text': 'searchbox "Q" [e1]', 'next': 4, 'title': 'Shop'},
+    'look' when ref == 'e3' => {
+      'role': 'link',
+      'name': 'More',
+      'host': 'shop.test',
+      'link': 'javascript:$_code',
+      'linkText': ' JavaScript:$_code',
+    },
+    'look' => {
+      'role': ref == 'e1' ? 'searchbox' : 'field',
+      'name': ref == 'e1' ? 'Q' : 'Name',
+      'type': 'text',
+      'host': 'shop.test',
+      'isEditable': true,
+      'isSearch': ref == 'e1',
+    },
+    _ => {'value': 'x', 'x': 1, 'y': 1, 'hit': 'yes'},
+  };
+}
+
+const String _code = 'return document.cookie';
 
 /// Words in the names of arguments and in their values, at any depth.
 Iterable<String> _namesIn(Object? schema) sync* {
@@ -43,7 +65,6 @@ void main() {
   });
 
   test('a page runs only our own script, whatever a tool is given', () async {
-    const code = 'return document.cookie';
     final kit = ToolKit(
       browserTools(
         addresses: WebAddresses(
@@ -55,16 +76,20 @@ void main() {
     views.pages['https://shop.test/'] = const FakePage(run: _answer);
     await kit.ok('browser_navigate', {'url': 'https://shop.test/'});
     for (final (name, arguments) in <(String, Map<String, Object?>)>[
-      ('browser_navigate', {'url': 'javascript:$code'}),
-      ('browser_snapshot', {'script': code}),
-      ('browser_click', {'ref': code}),
-      ('browser_type', {'ref': 'e1', 'text': code}),
-      ('browser_scroll', {'direction': code}),
+      ('browser_navigate', {'url': 'javascript:$_code'}),
+      ('browser_navigate', {'url': ' javascript:$_code'}),
+      ('browser_snapshot', {'script': _code}),
+      ('browser_click', {'ref': _code}),
+      ('browser_click', {'ref': 'e3'}),
+      ('browser_type', {'ref': 'e1', 'text': _code}),
+      ('browser_scroll', {'direction': _code}),
       (
         'browser_act',
         {
+          'action': 'act',
+          'site': 'shop.test',
           'steps': [
-            {'ref': 'e1', 'name': code, 'text': code},
+            {'ref': 'e2', 'name': 'Name', 'text': _code},
           ],
         },
       ),
@@ -72,9 +97,22 @@ void main() {
       await kit.call(name, arguments);
     }
 
-    final runs = kit.phone.calls.where((call) => call.name == 'webView.run');
-    expect(runs.length, greaterThan(3));
-    expect({for (final run in runs) run.arguments['body']}, {pageScript});
+    final runs = [
+      for (final call in kit.phone.calls)
+        if (call.name == 'webView.run') call.arguments,
+    ];
+    expect({for (final run in runs) run['body']}, {pageScript});
+    // The text did reach both fields, as a value that the script puts in.
+    final filled = <(Object?, Object?)>[];
+    for (final run in runs) {
+      if (run['arguments'] case {
+        'op': 'fill',
+        'args': {'ref': final ref, 'text': final text},
+      }) {
+        filled.add((ref, text));
+      }
+    }
+    expect(filled, [('e1', _code), ('e2', _code)]);
     expect(views.opened.single.history, [Uri.parse('https://shop.test/')]);
   });
 
