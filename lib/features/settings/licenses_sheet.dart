@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart'
+    show AssetBundle, AssetManifest, rootBundle;
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/loaded.dart';
@@ -10,17 +12,36 @@ import '../../words/words.dart';
 /// A package and the licenses it comes with.
 typedef PackageLicenses = ({String name, List<LicenseEntry> entries});
 
+const _sandbox = 'assets/licenses/sandbox.txt';
+
 /// All licenses of what the app is built from, by package.
-Future<List<PackageLicenses>> readLicenses() async {
+Future<List<PackageLicenses>> readLicenses([AssetBundle? bundle]) async {
   final byPackage = <String, List<LicenseEntry>>{};
-  await for (final entry in LicenseRegistry.licenses) {
+  void add(LicenseEntry entry) {
     for (final package in entry.packages) {
       (byPackage[package] ??= []).add(entry);
     }
   }
+
+  await for (final entry in LicenseRegistry.licenses) {
+    add(entry);
+  }
+  (await _sandboxLicenses(bundle ?? rootBundle)).forEach(add);
   final names = byPackage.keys.toList()
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   return [for (final name in names) (name: name, entries: byPackage[name]!)];
+}
+
+/// Of PRoot and what is in it. Only the edition with Linux has them, and the file.
+Future<List<LicenseEntry>> _sandboxLicenses(AssetBundle bundle) async {
+  final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+  if (!manifest.listAssets().contains(_sandbox)) return const [];
+  final text = await bundle.loadString(_sandbox, cache: false);
+  return [
+    for (final part in text.split('\n${'-' * 80}\n'))
+      if (part.split('\n\n') case [final name, ...final paragraphs])
+        LicenseEntryWithLineBreaks([name], paragraphs.join('\n\n')),
+  ];
 }
 
 Future<void> showLicensesSheet(BuildContext context) => showFcSheet<void>(

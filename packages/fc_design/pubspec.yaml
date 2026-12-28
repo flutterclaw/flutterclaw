@@ -41,3 +41,7 @@ flutter:
     - family: FcSymbols
       fonts:
         - asset: assets/fonts/FcSymbols.ttf
+  # Fonts whose license no package brings along. The second is in val_latex_flutter.
+  licenses:
+    - assets/fonts/LICENSE-MaterialSymbols.txt
+    - assets/fonts/LICENSE-LatinModern.txt
