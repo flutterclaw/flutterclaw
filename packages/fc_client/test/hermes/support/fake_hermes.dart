@@ -36,7 +36,10 @@ final class FakeHermes implements HttpRequester {
 
   final List<(String, JsonMap)> calls = [];
   final List<HttpCall> requests = [];
-  final List<HermesFailure> dialFailures = [];
+
+  /// Set while nobody answers at its address. Without this a client whose
+  /// connection breaks has the next one within moments.
+  bool isAway = false;
   int dials = 0;
   int _sequence = 0;
   int _subscriptions = 0;
@@ -81,7 +84,7 @@ final class FakeHermes implements HttpRequester {
   Future<MessageSocket> dial(CancelToken cancel) async {
     dials++;
     await Future<void>.value();
-    if (dialFailures.isNotEmpty) throw dialFailures.removeAt(0);
+    if (isAway) throw const HermesFailure(HermesFailureKind.unreachable);
     final pair = MessageSocketPair();
     attach(pair.server);
     return pair.client;

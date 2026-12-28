@@ -71,7 +71,9 @@ void main() {
   test('an answer without a connection fails instead of waiting', () async {
     final rig = Rig(server: waiting());
     final ask = await arrived(rig);
+    rig.server.isAway = true;
     await rig.server.drop();
+    await until(() => rig.server.dials == 2);
     await settle();
 
     await expectLater(
