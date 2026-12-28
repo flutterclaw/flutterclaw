@@ -48,6 +48,33 @@ void main() {
 
   for (final look in const [glass, cupertino, material]) {
     group(look.name, () {
+      testWidgets('a page that another one covers leaves its bar and its list '
+          'alone', (tester) async {
+        await tester.pumpFcApp(home: const _Titled(), look: look);
+        final list = find.byType(CustomScrollView, skipOffstage: false);
+        final navigator = tester.state<NavigatorState>(
+          find.byType(Navigator).last,
+        );
+        final before = tester.widget(list);
+        unawaited(
+          navigator.push(
+            PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(tester.widget(list), same(before));
+        navigator.pop();
+        await tester.pumpAndSettle();
+        expect(tester.widget(list), same(before));
+
+        // What the page itself says is new at once.
+        tester.state<_TitledState>(find.byType(_Titled)).rename('Later');
+        await tester.pumpAndSettle();
+        expect(find.text('Later'), findsWidgets);
+        expect(find.text('Chats'), findsNothing);
+      });
+
       testWidgets('the page is there behind the keyboard too', (tester) async {
         await tester.pumpFcApp(home: const NumbersPage(), look: look);
         await tester.raiseKeyboard(300);
@@ -546,3 +573,22 @@ List<String> _heard(WidgetTester tester) => [
   for (final stop in tester.semantics.simulatedAccessibilityTraversal())
     stop.label.isEmpty ? stop.tooltip : stop.label,
 ];
+
+class _Titled extends StatefulWidget {
+  const _Titled();
+
+  @override
+  State<_Titled> createState() => _TitledState();
+}
+
+class _TitledState extends State<_Titled> {
+  String _title = 'Chats';
+
+  void rename(String title) => setState(() => _title = title);
+
+  @override
+  Widget build(BuildContext context) => FcPage(
+    title: _title,
+    slivers: const [SliverToBoxAdapter(child: Text('A row'))],
+  );
+}

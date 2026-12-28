@@ -158,6 +158,12 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
 
   final _insets = HeldInsets();
 
+  /// The list and the bar, and what they were made from.
+  PageParts? _parts;
+  DesignLanguage? _language;
+  late Widget _content;
+  Widget? _bar;
+
   ScrollController get _scroll =>
       widget.controller ?? (_ownScroll ??= ScrollController());
 
@@ -383,19 +389,30 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     final fab = _updateRail(pane) || !material ? null : widget.primaryAction;
 
     final color = widget.grouped ? fc.colors.groupedPage : fc.colors.page;
-    final parts = PageParts(
+    final now = PageParts(
       page: widget,
       leading: _leading,
-      back: _back,
+      back: _back == null ? null : _onBack,
       scrolledUnder: _under,
       titleGone: !widget.largeTitle || _titleGone,
       titleKey: _titleKey,
       color: color,
       fab: fab,
     );
+    // A page is also built when another one covers it. Its bar and its list are
+    // left alone then: the picture has enough to do for the other page.
+    if (now != _parts || fc.language != _language) {
+      _parts = now;
+      _language = fc.language;
+      _content = widget.child ?? PageScroll(now, controller: _scroll);
+      _bar = switch (fc.language) {
+        DesignLanguage.material => widget.largeTitle ? null : MaterialBar(now),
+        _ => AppleBar(now),
+      };
+    }
     final native = _claim != null;
 
-    var content = widget.child ?? PageScroll(parts, controller: _scroll);
+    var content = _content;
     content = NotificationListener<ScrollMetricsNotification>(
       onNotification: (note) => _onMetrics(note.metrics, note.depth),
       child: NotificationListener<ScrollNotification>(
@@ -417,12 +434,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     Widget result = PrimaryScrollController(
       controller: _scroll,
       child: EdgeFrame(
-        top: switch (fc.language) {
-          DesignLanguage.material when !widget.largeTitle => MaterialBar(parts),
-          DesignLanguage.material => null,
-          _ when native => null,
-          _ => AppleBar(parts),
-        },
+        top: native ? null : _bar,
         bottom: switch (widget.bottom) {
           // The page itself does not see its bar in the padding around it.
           final bottom? => FcNoticeInset(
@@ -514,6 +526,22 @@ final class PageParts {
 
   /// The main action, if it floats over the content.
   final FcBarItem? fab;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PageParts &&
+      identical(other.page, page) &&
+      other.leading == leading &&
+      other.back == back &&
+      other.scrolledUnder == scrolledUnder &&
+      other.titleGone == titleGone &&
+      other.titleKey == titleKey &&
+      other.color == color &&
+      other.fab == fab;
+
+  @override
+  int get hashCode =>
+      Object.hash(page, back, scrolledUnder, titleGone, color, fab);
 
   /// Space between the edge and the large title, the same as that of the rows
   /// below it.
