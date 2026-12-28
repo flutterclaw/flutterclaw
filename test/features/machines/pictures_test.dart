@@ -165,6 +165,8 @@ void main() {
     _small,
     add,
     then: (tester, app) async {
+      await reveal(tester, find.text(shownWords.machinesScan));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(shownWords.machinesScan));
       await tester.pumpAndSettle();
     },
