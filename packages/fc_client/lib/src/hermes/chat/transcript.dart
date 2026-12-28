@@ -17,7 +17,7 @@ final class RowPage {
 
   /// The number of the first row that says something about its place.
   int? get firstRow =>
-      rows.where((row) => row.part != RowRole.summary).firstOrNull?.rowId;
+      rows.where((row) => row.part.hasPlace).firstOrNull?.rowId;
 
   /// This page and [before], which was read with [older].
   RowPage behind(RowPage before) =>

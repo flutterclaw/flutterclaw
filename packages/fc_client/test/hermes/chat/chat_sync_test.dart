@@ -339,6 +339,12 @@ void main() {
   });
 
   group('Older messages', () {
+    final all = [
+      'me: Hello',
+      'agent: Hi',
+      for (var i = 0; i < 250; i++) ...['me: Question $i', 'agent: Answer $i'],
+    ];
+
     setUp(() {
       for (var i = 0; i < 250; i++) {
         server
@@ -361,15 +367,37 @@ void main() {
           before.skip(1).map(same),
         );
       }
-      expect(viewer.said, [
-        'me: Hello',
-        'agent: Hi',
-        for (var i = 0; i < 250; i++) ...[
-          'me: Question $i',
-          'agent: Answer $i',
-        ],
-      ]);
+      expect(viewer.said, all);
     });
+
+    const summary = {'role': 'user', 'row_kind': 'compaction'};
+    const hidden = {'role': 'assistant', 'display_kind': 'hidden'};
+    for (final (what, row, place) in [
+      ('the last page begins with a row that is not shown', hidden, 1),
+      ('another page begins with a row that is not shown', hidden, 2),
+      ('the last page begins with a summary inside a turn', summary, 1),
+      ('another page begins with a summary inside a turn', summary, 2),
+    ]) {
+      test('all come when $what', () async {
+        final rows = server.rows;
+        for (final (index, row) in rows.indexed) {
+          row['turn_id'] = 'turn-${index ~/ 2}';
+        }
+        // Between a question and its answer.
+        final first = rows.length + 1 - 100 * place;
+        rows.insert(first, {...row, 'turn_id': rows[first]['turn_id']});
+        for (final (index, row) in rows.indexed) {
+          // A summary is made later than what stands around it.
+          row['id'] = row['row_kind'] == null ? index : rows.length;
+        }
+        final chat = await rig.chat();
+        for (var pages = 0; chat.timeline.value.hasOlder; pages++) {
+          expect(pages, lessThan(6));
+          await chat.loadOlder();
+        }
+        expect(Viewer(chat).said, all);
+      });
+    }
 
     test('are loaded once when they are asked for twice', () async {
       final chat = await rig.chat();

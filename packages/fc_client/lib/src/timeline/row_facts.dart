@@ -44,6 +44,10 @@ enum RowRole {
   /// Whether a turn made it.
   bool get isWork => this == agent || this == toolResult || this == failure;
 
+  /// Whether it always has a place in the chat. A summary has none when it
+  /// stands in the middle of a turn.
+  bool get hasPlace => this != summary && this != nothing;
+
   /// Whether it is a part of a turn that nobody else knows by another name.
   bool get isOfNobody => isWork || this == hiddenPrompt || this == wakeUp;
 }

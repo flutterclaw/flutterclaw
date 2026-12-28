@@ -108,9 +108,9 @@ List<RowGroup> groupsOf(List<HermesMessage> rows, {bool isStart = true}) {
 /// pause was told while it was made. A hidden prompt can begin a turn or be a
 /// nudge in it: that is known when the row before it is.
 bool _isInside(List<HermesMessage> rows, int index, {required bool isStart}) {
-  final after = rows.skip(index + 1).firstWhereOrNull(_isOfTurn);
+  final after = rows.skip(index + 1).firstWhereOrNull((r) => r.part.hasPlace);
   if (after?.turnId == null) return false;
-  final before = rows.take(index).lastWhereOrNull(_isOfTurn);
+  final before = rows.take(index).lastWhereOrNull((r) => r.part.hasPlace);
   if (before != null) return before.turnId == after!.turnId;
   return switch (after!.part) {
     RowRole.steering => true,
@@ -118,9 +118,6 @@ bool _isInside(List<HermesMessage> rows, int index, {required bool isStart}) {
     final part => part.isWork,
   };
 }
-
-bool _isOfTurn(HermesMessage row) =>
-    row.part != RowRole.summary && row.part != RowRole.nothing;
 
 bool _hasOnlyChores(HermesMessage row) =>
     row.toolCalls.isNotEmpty &&

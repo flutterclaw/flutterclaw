@@ -1,5 +1,6 @@
 import 'package:fc_hermes/fc_hermes.dart';
 
+import '../../timeline/row_facts.dart';
 import '../../timeline/timeline_book.dart';
 import 'transcript.dart';
 
@@ -31,19 +32,21 @@ final class OlderPages {
     var page = _oldest ?? await _transcript.read();
     while (true) {
       final rows = _book.unseenBefore(page.rows);
-      if (rows.isNotEmpty) _book.showOlder(rows, isStart: page.isStart);
-      if (rows.isNotEmpty || page.isStart) {
+      // What has no place in the chat stays unseen, however often it comes.
+      if (page.isStart || rows.any((row) => row.part.hasPlace)) {
+        if (rows.isNotEmpty) _book.showOlder(rows, isStart: page.isStart);
         isAtStart = page.isStart;
         _oldest = page;
         return;
       }
-      page = await _pageBefore(page);
+      page = await _goBack(RowPage(rows, older: page.older));
     }
   }
 
-  Future<RowPage> _pageBefore(RowPage page) async {
+  /// [page] and the one before it, which tells where a summary stands.
+  Future<RowPage> _goBack(RowPage page) async {
     try {
-      return await _transcript.read(before: page.older);
+      return page.behind(await _transcript.read(before: page.older));
     } on HermesApiError catch (error) {
       if (error.status != 400 || _oldest == null) rethrow;
       // The chat was rewritten, and the place does not exist any more.
