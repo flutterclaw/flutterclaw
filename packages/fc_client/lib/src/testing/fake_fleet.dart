@@ -106,7 +106,7 @@ final class FakeFleet implements Fleet {
     machines.value = [
       for (final machine in machines.value)
         if (machine != moved) machine,
-    ]..insert(to, moved);
+    ]..insert(to.clamp(0, machines.value.length - 1), moved);
   }
 
   @override
