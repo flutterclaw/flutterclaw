@@ -136,6 +136,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         _SettingsRow(
           spot: const NotificationsSpot(),
           icon: FcIcon.notifications,
+          role: FcTileRole.third,
           title: words.settingsNotifications,
           value: permission == NoticePermission.granted
               ? words.settingsOn
@@ -144,12 +145,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         _SettingsRow(
           spot: const VoiceSpot(),
           icon: FcIcon.mic,
+          role: FcTileRole.third,
           title: words.settingsVoice,
           value: voice ?? words.settingsVoiceSystem,
         ),
         _SettingsRow(
           spot: const AppearanceSpot(),
           icon: FcIcon.appearance,
+          role: FcTileRole.third,
           title: words.settingsAppearance,
           value: switch (preferences.appearance.watch(context)) {
             FcAppearance.system => words.settingsSystemDefault,
@@ -168,6 +171,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         _SettingsRow(
           spot: const PrivacySpot(),
           icon: FcIcon.privacy,
+          role: FcTileRole.second,
           title: words.settingsPrivacy,
         ),
         FutureBuilder(
@@ -175,6 +179,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           builder: (context, space) => _SettingsRow(
             spot: const StorageSpot(),
             icon: FcIcon.storage,
+            role: FcTileRole.second,
             title: words.settingsStorage,
             value: switch (space.data) {
               final bytes? => words.bytes(bytes),
@@ -196,6 +201,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       builder: (context, count) => _SettingsRow(
         spot: const AdvancedSpot(),
         icon: FcIcon.advanced,
+        role: FcTileRole.plain,
         title: words.settingsAdvanced,
         value: count == 0 ? null : words.settingsChanged(count),
       ),
@@ -205,12 +211,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         _SettingsRow(
           spot: const HelpSpot(),
           icon: FcIcon.help,
+          role: FcTileRole.plain,
           title: words.settingsHelp,
         ),
         changed,
         _SettingsRow(
           spot: const AboutSpot(),
           icon: FcIcon.info,
+          role: FcTileRole.plain,
           title: words.settingsAbout,
           value: ref.watch(factsProvider).version,
         ),
@@ -286,11 +294,15 @@ class _SettingsRow extends StatelessWidget {
     required this.spot,
     required this.icon,
     required this.title,
+    this.role = FcTileRole.accent,
     this.value,
   });
 
   final Spot spot;
   final FcIcon icon;
+
+  /// One for each group.
+  final FcTileRole role;
   final String title;
   final String? value;
 
@@ -298,6 +310,7 @@ class _SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) => FcRow(
     icon: icon,
     iconTile: !context.fc.isApple,
+    tileRole: role,
     title: title,
     value: value,
     selected: _wayTo(context.shownBeside) == spot,

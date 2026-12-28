@@ -174,7 +174,10 @@ something stands before it, it has a row of its own below them.
 - iOS: continuous corners; rows in grouped lists 26, cards 22, wells 12, composer 28.
   Android: large 16 for cards, segmented groups 20 outside and 4 inside, composer 28.
 - Android: an icon that stands for a thing (a machine, a page of the settings) lies on a
-  circle in the accent container; one that describes an action has no ground.
+  circle in one of the containers of the scheme; one that describes an action has no ground.
+  The groups of a long list differ in that container, so that a place is found again before
+  its name is read. The large symbol of a page about one thing lies on a shape of
+  Material 3 Expressive.
 - What is docked at the bottom on Android has the page behind it, solid, with a short
   fade above. No row shows between it and the navigation bar.
 - A notice stands above what is docked at the bottom of a page and above the floating

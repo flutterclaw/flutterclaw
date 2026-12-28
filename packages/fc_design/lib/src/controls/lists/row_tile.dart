@@ -1,5 +1,6 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../app/strings.dart';
 import '../../foundation/direction.dart';
@@ -9,6 +10,7 @@ import '../../foundation/theme.dart';
 import '../action.dart';
 import '../feedback/spinner.dart';
 import '../feedback/tone_icon.dart';
+import '../ground.dart';
 import '../overlays/menu_region.dart';
 import 'row_layout.dart';
 import 'row_scope.dart';
@@ -29,6 +31,10 @@ final class RowRole {
   final bool? exclusive;
 }
 
+/// Which of its containers Android puts below the icon of a row. A list whose
+/// groups differ in it is a list of places, and not of one more line each.
+enum FcTileRole { accent, second, third, plain }
+
 /// The one implementation of every row of text. `FcRow` and its relatives decide
 /// what stands at its ends and what a tap means.
 class RowTile extends StatelessWidget {
@@ -40,6 +46,7 @@ class RowTile extends StatelessWidget {
     this.icon,
     this.iconTone,
     this.iconTile = false,
+    this.tileRole = FcTileRole.accent,
     this.value,
     this.trailing,
     this.onTap,
@@ -64,6 +71,7 @@ class RowTile extends StatelessWidget {
   final FcIcon? icon;
   final FcTone? iconTone;
   final bool iconTile;
+  final FcTileRole tileRole;
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -216,13 +224,8 @@ class RowTile extends StatelessWidget {
       );
     }
     if (iconTile && enabled) {
-      final tone = fc.colors.tone(FcTone.neutral);
-      return IconTile(
-        icon: icon,
-        color: fc.isApple ? tone.container : fc.colors.accentContainer,
-        ink: fc.isApple ? tone.ink : fc.colors.onAccentContainer,
-        scale: scale,
-      );
+      final (color, ink) = _tileColors(context);
+      return IconTile(icon: icon, color: color, ink: ink, scale: scale);
     }
     return FcIconView(
       icon,
@@ -232,6 +235,35 @@ class RowTile extends StatelessWidget {
           ? (fc.isApple || accent ? fc.colors.accent : quiet)
           : ink,
     );
+  }
+
+  (Color, Color) _tileColors(BuildContext context) {
+    final fc = context.fc;
+    if (fc.isApple) {
+      final tone = fc.colors.tone(FcTone.neutral);
+      return (tone.container, tone.ink);
+    }
+    // The row itself has the color of the container then.
+    if (selected) return (fc.colors.accent, fc.colors.onAccent);
+    final scheme = Theme.of(context).colorScheme;
+    return switch (tileRole) {
+      FcTileRole.accent => (
+        fc.colors.accentContainer,
+        fc.colors.onAccentContainer,
+      ),
+      FcTileRole.second => (
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+      ),
+      FcTileRole.third => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      FcTileRole.plain => (
+        fc.colors.onCard(context.pageBelow).fill,
+        fc.colors.textSecondary,
+      ),
+    };
   }
 
   Widget? _trailing(BuildContext context) {

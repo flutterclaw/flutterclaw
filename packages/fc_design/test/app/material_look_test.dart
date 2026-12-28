@@ -191,4 +191,23 @@ void main() {
       expect(text.style!.color, look.theme.colors.textSecondary);
     }
   });
+
+  testWidgets('the symbol of a chosen row stands out from the row', (
+    tester,
+  ) async {
+    for (final look in [material, dark]) {
+      await tester.pumpFc(
+        FcRow(
+          title: 'Appearance',
+          icon: FcIcon.appearance,
+          iconTile: true,
+          selected: true,
+          onTap: () {},
+        ),
+        look: look,
+      );
+      final icon = tester.widget<FcIconView>(find.byType(FcIconView));
+      expect(icon.color, look.theme.colors.onAccent);
+    }
+  });
 }

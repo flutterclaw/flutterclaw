@@ -19,6 +19,7 @@ class FcRow extends StatelessWidget {
     this.icon,
     this.iconTone,
     this.iconTile = false,
+    this.tileRole = FcTileRole.accent,
     this.value,
     this.trailing,
     this.onTap,
@@ -51,6 +52,9 @@ class FcRow extends StatelessWidget {
   /// Puts the icon on a small tile that says nothing by its color, for a thing
   /// rather than a setting: a machine, a program.
   final bool iconTile;
+
+  /// The color of that tile on Android, from the wallpaper. iOS has one gray.
+  final FcTileRole tileRole;
 
   /// The current setting, at the end of the row.
   final String? value;
@@ -94,6 +98,7 @@ class FcRow extends StatelessWidget {
     icon: icon,
     iconTone: iconTone,
     iconTile: iconTile,
+    tileRole: tileRole,
     value: value,
     trailing: trailing,
     onTap: onTap,
