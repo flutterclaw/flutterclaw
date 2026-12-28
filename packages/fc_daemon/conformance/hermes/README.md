@@ -42,6 +42,7 @@ Look at the pictures: a scenario only knows what it was told to look for.
 | `live.mts` | The other way round: the phone as a client of a real Hermes, with `packages/fc_hermes/live` and `packages/fc_client/live` |
 | `webapp.mts` | The web app |
 | `desktop.mts` | Hermes Desktop |
+| `together.mts` | Hermes Desktop and `hermes --tui` on one chat, and the owner at the phone |
 
 To compare the phone with Hermes, let the same client speak to both and compare what the servers sent. `compare.py` looks at
 names and kinds of fields, codes of errors and the order of events, and never at values. `docs/architecture/hermes.md` explains

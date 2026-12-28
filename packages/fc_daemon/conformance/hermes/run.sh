@@ -32,7 +32,7 @@ nothing=http://127.0.0.1:9 here_only=127.0.0.1,localhost,::1,192.168.1.20
 clean=(env -i "PATH=$HERMES_VENV/bin:$PATH" "HOME=$OUT" LANG=C.UTF-8 "TMPDIR=${TMPDIR:-/tmp}"
   "OUT=$OUT" "DAEMON=$DAEMON" "HERMES_SRC=$HERMES_SRC" "HERMES_VENV=$HERMES_VENV" "ONLY=${ONLY:-}" "PROGRAMS=${PROGRAMS:-}" "TARGET=${TARGET:-phone}" "LONG_CUT=${LONG_CUT:-600}" "MCP_CLIENT=${MCP_CLIENT:-/opt/node-tools}" "MCP_SDK=${MCP_SDK:-}" "MOBILE_PLUGIN=${MOBILE_PLUGIN:-$mobile}" "DART=$dart" "PUB_CACHE=${PUB_CACHE:-$HOME/.pub-cache}"
   "HTTP_PROXY=$nothing" "HTTPS_PROXY=$nothing" "http_proxy=$nothing" "https_proxy=$nothing" "NO_PROXY=$here_only" "no_proxy=$here_only")
-[ $# -gt 0 ] || set -- client terminal cli peers mcp guides live webapp desktop
+[ $# -gt 0 ] || set -- client terminal cli peers mcp guides live webapp desktop together
 failed=0
 for script in "$@"; do
   echo "== $script"
