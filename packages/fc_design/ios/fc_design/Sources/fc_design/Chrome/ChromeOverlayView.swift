@@ -39,11 +39,7 @@ final class ChromeOverlayView: UIView {
   }
 
   override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
-    if isShaded, let next = context.nextFocusedItem,
-      UIFocusSystem.environment(self, contains: next)
-    {
-      return false
-    }
+    if isShaded, context.nextFocusedView?.isDescendant(of: self) == true { return false }
     return super.shouldUpdateFocus(in: context)
   }
 
