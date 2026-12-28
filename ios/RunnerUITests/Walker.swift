@@ -25,6 +25,8 @@ final class Walker {
   private let companion: URL?
   /// What the companion said last.
   private var answer = ""
+  /// The last touch and the screen right before it, until something has come of it.
+  private var touch: (place: CGPoint, before: UIImage)?
   /// What was strange about the last step, although it went well.
   private(set) var remark: String?
 
@@ -91,9 +93,14 @@ final class Walker {
     _ name: String, toTouch: Bool = false, patience: TimeInterval = Walker.patience
   ) throws -> Thing {
     var thing: Thing?
-    try wait(for: "“\(name)” is not there", patience: patience) {
+    func isThere() -> Bool {
       thing = look(for: name, toTouch: toTouch)
       return thing != nil
+    }
+    let early = min(patience, 15)
+    if (try? wait(for: "", patience: early, until: isThere)) == nil {
+      if patience > early { _ = touchAgain() }
+      try wait(for: "“\(name)” is not there", patience: patience - early, until: isThere)
     }
     return thing!
   }
@@ -162,11 +169,18 @@ final class Walker {
     // Bars at both edges cover what is there.
     let free = window.insetBy(dx: 0, dy: window.height * 0.02)
     // A title like “Name and key” is no field “Name”, which may be further down.
-    func isThere() -> Bool { look(for: name, toTouch: true)?.canBeTouched ?? false }
+    func appears(within patience: TimeInterval) -> Bool {
+      let problem = "“\(name)” is not there"
+      return
+        (try? wait(for: problem, patience: patience) {
+          look(for: name, toTouch: true)?.canBeTouched ?? false
+        }) != nil
+    }
+    var isThere = appears(within: 8) || (touchAgain() && appears(within: 8))
     var tries = 0
-    while tries < 8, !isThere() {
-      try? wait(for: "", patience: tries == 0 ? 8 : 1, until: isThere)
-      if !isThere() { drag(-0.3) }
+    while !isThere, tries < 8 {
+      drag(-0.3)
+      isThere = appears(within: 1)
       tries += 1
     }
     var thing = try find(name, toTouch: true, patience: 1)
@@ -216,6 +230,7 @@ final class Walker {
   /// field has it: what is written next would go into the field that had it before.
   private func tap(_ name: String) throws {
     var thing = try reach(name)
+    touch = (thing.middle, XCUIScreen.main.screenshot().image)
     point(thing.middle).tap()
     guard thing.takesText else { return }
     func hasKeyboard() -> Bool {
@@ -233,6 +248,18 @@ final class Walker {
     }
     let keyboard = app.keyboards.firstMatch
     try? wait(for: "", patience: 3) { keyboard.exists }
+  }
+
+  /// A phone that is busy loses a short touch now and then, or takes it for a long one. Somebody who
+  /// sees nothing come of it touches once more. The journal says so, because it could also be our
+  /// fault.
+  private func touchAgain() -> Bool {
+    guard let last = touch else { return false }
+    touch = nil
+    guard Self.looksSame(last.before, XCUIScreen.main.screenshot().image) else { return false }
+    remark = "the last touch had to be repeated"
+    point(last.place).tap()
+    return true
   }
 
   /// The keyboard of a simulator now and then loses all that is typed soon after it has come up, or

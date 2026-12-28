@@ -24,7 +24,8 @@ class JourneyTest {
             for (step in chapter.steps) {
                 try {
                     walker.take(step)
-                    log.appendText("  ${LocalTime.now()} $step\n")
+                    val remark = walker.remark?.let { " ($it)" }.orEmpty()
+                    log.appendText("  ${LocalTime.now()} $step$remark\n")
                 } catch (problem: Exception) {
                     log.appendText("  ${LocalTime.now()} $step FAILED: $problem\n")
                     failures += "${chapter.name}, $step: $problem"

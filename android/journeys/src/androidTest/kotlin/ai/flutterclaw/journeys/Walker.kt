@@ -47,8 +47,12 @@ class Walker(private val companion: String?) {
     /** What the companion said last. */
     private var answer = ""
 
-    /** The screen right before the last touch. */
-    private var before: Bitmap? = null
+    /** The last touch, until something has come of it. */
+    private var touch: Touch? = null
+
+    /** What was strange about the last step, although it went well. */
+    var remark: String? = null
+        private set
 
     /**
      * Nothing that can be touched is smaller than this, unless the edge of the page cuts it off:
@@ -66,6 +70,7 @@ class Walker(private val companion: String?) {
 
     fun take(step: Step) {
         val argument = step.argument.replace("\$answer", answer)
+        remark = null
         when (step.verb) {
             "open" -> {
                 // An app that ends in front of the user again and again looks like one that crashes.
@@ -103,6 +108,8 @@ class Walker(private val companion: String?) {
 
     // Looking
 
+    private class Touch(val place: Point, val before: Bitmap)
+
     private class Thing(val node: AccessibilityNodeInfo, val said: String) {
         val frame = Rect().also(node::getBoundsInScreen)
         val middle = Point(frame.centerX(), frame.centerY())
@@ -111,7 +118,12 @@ class Walker(private val companion: String?) {
     }
 
     private fun find(name: String, patience: Long = PATIENCE): Thing {
-        waitFor("“$name” is not there", patience) { look(name) != null }
+        val late = SystemClock.uptimeMillis() + PATIENCE / 3
+        waitFor("“$name” is not there", patience) {
+            val isThere = look(name) != null
+            if (!isThere && SystemClock.uptimeMillis() > late) touchAgain()
+            isThere
+        }
         return look(name) ?: throw Lost("“$name” did not stay")
     }
 
@@ -178,21 +190,28 @@ class Walker(private val companion: String?) {
      * under the finger. What is not on the screen may be further down.
      */
     private fun reach(name: String): Thing {
+        rested(name, PATIENCE / 3)?.let { return it }
+        if (touchAgain()) rested(name, PATIENCE / 3)?.let { return it }
         repeat(8) {
-            val end = SystemClock.uptimeMillis() + if (it == 0) PATIENCE / 3 else 1_000
-            var last: Thing? = null
-            while (SystemClock.uptimeMillis() < if (last == null) end else end + REST) {
-                // A title like “Name and key” is no field “Name”, which may be further down.
-                val thing = look(name)?.takeIf { found -> found.canBeTouched && !found.isCovered }
-                if (thing != null && thing.middle == last?.middle) return thing
-                last = thing
-                SystemClock.sleep(200)
-            }
-            // Something that never rests, such as an orb that breathes.
-            last?.let { thing -> return thing }
             drag(-0.3)
+            rested(name, 1_000)?.let { return it }
         }
         return find(name)
+    }
+
+    /** Null when nothing that can be touched is called [name] after [patience]. */
+    private fun rested(name: String, patience: Long): Thing? {
+        val end = SystemClock.uptimeMillis() + patience
+        var last: Thing? = null
+        while (SystemClock.uptimeMillis() < if (last == null) end else end + REST) {
+            // A title like “Name and key” is no field “Name”, which may be further down.
+            val thing = look(name)?.takeIf { found -> found.canBeTouched && !found.isCovered }
+            if (thing != null && thing.middle == last?.middle) return thing
+            last = thing
+            SystemClock.sleep(200)
+        }
+        // Something that never rests, such as an orb that breathes.
+        return last
     }
 
     private fun waitFor(problem: String, patience: Long = PATIENCE, isDone: () -> Boolean) {
@@ -208,11 +227,24 @@ class Walker(private val companion: String?) {
     /** The keyboard moves the page when it comes up, so the next step waits for it. */
     private fun tap(name: String) {
         val thing = reach(name)
-        before = automation.takeScreenshot()
+        touch = Touch(thing.middle, automation.takeScreenshot())
         device.click(thing.middle.x, thing.middle.y)
         if (!thing.node.isEditable) return
         val end = SystemClock.uptimeMillis() + REST
         while (keyboardTop() == null && SystemClock.uptimeMillis() < end) SystemClock.sleep(200)
+    }
+
+    /**
+     * A phone that is busy takes a short touch for a long one now and then. Somebody who sees nothing
+     * come of it touches once more. The journal says so, because it could also be our fault.
+     */
+    private fun touchAgain(): Boolean {
+        val last = touch ?: return false
+        touch = null
+        if (!looksSame(last.before, automation.takeScreenshot())) return false
+        remark = "the last touch had to be repeated"
+        device.click(last.place.x, last.place.y)
+        return true
     }
 
     private fun keyboardTop(): Int? =
@@ -306,12 +338,13 @@ class Walker(private val companion: String?) {
      * emulator has drawn it, and the page before it is at rest all that time.
      */
     private fun awaitPage() {
-        val old = before ?: return
-        before = null
+        val old = touch?.before ?: return
         val end = SystemClock.uptimeMillis() + PATIENCE / 3
-        while (SystemClock.uptimeMillis() < end && looksSame(old, automation.takeScreenshot())) {
+        while (looksSame(old, automation.takeScreenshot())) {
+            if (SystemClock.uptimeMillis() > end) return
             SystemClock.sleep(200)
         }
+        touch = null
     }
 
     /** An orb that breathes changes a few points, a page that moves changes most of them. */
