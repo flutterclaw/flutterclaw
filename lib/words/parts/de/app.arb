@@ -32,12 +32,12 @@
   "appMore": "Mehr",
   "appMenu": "Menü",
   "appClear": "Leeren",
-  "appUndo": "Widerrufen",
+  "appUndo": "Rückgängig",
   "appCopy": "Kopieren",
   "appCopied": "Kopiert",
   "appShow": "Anzeigen",
   "appHide": "Verbergen",
-  "appPaste": "Einsetzen",
+  "appPaste": "Einfügen",
   "appRemove": "Entfernen",
   "appSelected": "Ausgewählt",
   "appExpand": "Ausklappen",
@@ -52,5 +52,7 @@
   "appToLatest": "Zur neuesten Nachricht",
   "appOwnerKey": "Zeigt einen neuen Schlüssel für dieses Telefon.",
   "appOwnerBackup": "Erstellt ein Backup deiner Agenten.",
-  "appOwnerErase": "Löscht alles in FlutterClaw."
+  "appOwnerErase": "Löscht alles in FlutterClaw.",
+  "appOwnerAccess": "Lässt andere deine Agenten nutzen.",
+  "appOwnerRestore": "Ersetzt alles durch ein Backup."
 }

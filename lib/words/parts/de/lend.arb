@@ -19,10 +19,10 @@
   "lendDoReadAlarms": "Wecker",
   "lendDoSetAlarm": "Neuer Wecker",
   "lendDoStartTimer": "Neuer Timer",
-  "lendDoCancelAlarm": "Wecker abbrechen",
+  "lendDoCancelAlarm": "Wecker ausschalten",
   "lendDoReadNotifications": "Mitteilungen anderer Apps",
   "lendDoOpenNotification": "Mitteilung öffnen",
-  "lendDoDismissNotification": "Mitteilung verwerfen",
+  "lendDoDismissNotification": "Mitteilung entfernen",
   "lendDoAnswerNotification": "Antwort auf eine Mitteilung",
   "lendDoShowNotice": "Eine Mitteilung auf diesem Telefon",
   "lendDoReadStatus": "Akku, Netzwerk und Speicher",
@@ -43,6 +43,6 @@
   "lendCoversChat": "{half, select, change{8 Stunden lang darf {agent} das ohne Nachfrage ändern, nur in diesem Chat: {what}.} other{8 Stunden lang darf {agent} das ohne Nachfrage nutzen, nur in diesem Chat: {what}.}}",
   "lendCoversAlways": "{half, select, change{Ab jetzt darf {agent} das ohne Nachfrage ändern: {what}. Du kannst es unter „Was Agenten nutzen dürfen“ zurücknehmen.} other{Ab jetzt darf {agent} das ohne Nachfrage nutzen: {what}. Du kannst es unter „Was Agenten nutzen dürfen“ zurücknehmen.}}",
   "lendNever": "Nie erlauben",
-  "lendCoversNever": "{agent} darf das nicht mehr nutzen und fragt auch nicht: {what}. Du kannst das unter „Was Agenten nutzen dürfen“ ändern.",
+  "lendCoversNever": "{agent} darf das nicht mehr nutzen und fragt auch nicht mehr danach: {what}. Du kannst das unter „Was Agenten nutzen dürfen“ ändern.",
   "lendSettings": "Einstellungen öffnen"
 }

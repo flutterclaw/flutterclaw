@@ -25,7 +25,7 @@
   "chatsChooseAgent": "{agent} antwortet. Anderen Agenten wählen",
   "chatsTalk": "Mit {agent} sprechen",
   "chatsEmpty": "Was möchtest du tun?",
-  "chatsEmptyText": "Stell {agent} eine Frage oder gib eine Aufgabe.",
+  "chatsEmptyText": "Stell {agent} eine Frage oder eine Aufgabe.",
   "chatsNoAgent": "Noch kein Agent",
   "chatsNoAgentText": "Ein Agent kann auf diesem Telefon leben oder auf einem Computer, den du schon hast.",
   "chatsNoAgentAction": "Agent einrichten",
@@ -48,8 +48,8 @@
   "chatsUnarchivedDone": "Zurück bei deinen Chats",
   "chatsRenameTitle": "Chat umbenennen",
   "chatsDeleteTitle": "„{title}“ löschen?",
-  "chatsDeleteText": "Der ganze Chat wird von {machine} gelöscht. Das kann nicht widerrufen werden.",
-  "chatsDeleteTextHere": "Der ganze Chat wird gelöscht. Das kann nicht widerrufen werden.",
+  "chatsDeleteText": "Der ganze Chat wird von {machine} gelöscht. Das lässt sich nicht rückgängig machen.",
+  "chatsDeleteTextHere": "Der ganze Chat wird gelöscht. Das lässt sich nicht rückgängig machen.",
   "chatsArchiveEmpty": "Nichts archiviert",
   "chatsArchiveEmptyText": "Archiviere einen Chat, um ihn wegzulegen, ohne ihn zu verlieren."
 }
