@@ -306,6 +306,34 @@ void main() {
       );
     });
 
+    test('keeps its id when the app was closed before the answer', () async {
+      server.methods['session.steer'] = (_) async {
+        // The agent read nothing more, so the server makes a message of it.
+        server
+          ..end('Done')
+          ..store('user', 'Faster', {
+            'display_metadata': {'submission_id': 'made-up'},
+          })
+          ..store('assistant', 'Faster, then');
+        await server.drop();
+        return null;
+      };
+      final id = chat.send(const ChatMessage(text: 'Faster'));
+      await until(() => !server.isRunning);
+      chat.close();
+      await rig.app.restart();
+      final again = Viewer(rig.app.openChat(ChatRig.ref));
+      await again.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'agent: Done',
+        'me: Faster',
+        'agent: Faster, then',
+      ]);
+      expect(again.items[4].id, id);
+    });
+
     test('begins a turn of its own when the last one just ended', () async {
       server.methods['session.steer'] = (_) {
         server.end('Done');

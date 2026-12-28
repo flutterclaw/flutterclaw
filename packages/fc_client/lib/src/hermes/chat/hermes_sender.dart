@@ -112,6 +112,10 @@ final class HermesSender implements ChatSender {
       final parts = FileUploads.partsOf(prompt?.text ?? text, files);
       final isRepeated = _handovers.isRepeated(id);
       if (isRepeated) {
+        final waiting = _chatOf(chat.chatId)?.book.waiting;
+        // The chat does not know that any more when the app was closed. The
+        // machine can have made a name for the note.
+        if (_line.connection.isCanonical) waiting?.setNote(id, isNote: true);
         if (await _hasArrived(chat, id, parts.text)) {
           return _finish(id, cancel);
         }
@@ -120,6 +124,7 @@ final class HermesSender implements ChatSender {
           _handovers.ask(id);
           throw Steering.uncertain;
         }
+        waiting?.setNote(id, isNote: false);
       }
       final isNote =
           mode == SendMode.now &&
