@@ -46,6 +46,40 @@ void main() {
     expect(title.height, lessThan(90));
   });
 
+  for (final scale in const [1.4, 1.7, 2.0, 3.1]) {
+    testWidgets('a title beside its buttons becomes small, text at $scale', (
+      tester,
+    ) async {
+      await tester.pumpFcApp(
+        home: FcPage(
+          title: 'Chats',
+          subtitle: 'All machines',
+          largeTitle: true,
+          titleMenu: [FcAction(label: 'This phone', onSelected: () {})],
+          slivers: [
+            SliverList.builder(
+              itemCount: 40,
+              itemBuilder: (context, index) => Text('Row $index'),
+            ),
+          ],
+        ),
+        look: FcLook(
+          DesignLanguage.material,
+          size: material.size,
+          padding: material.padding,
+          textScale: scale,
+        ),
+      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final title = tester.getRect(find.text('Chats'));
+      final subtitle = tester.getRect(find.text('All machines'));
+      expect(title.top, greaterThanOrEqualTo(material.padding.top));
+      expect(subtitle.bottom, lessThanOrEqualTo(material.padding.top + 64));
+    });
+  }
+
   for (final look in const [glass, cupertino, material]) {
     group(look.name, () {
       testWidgets('a page that another one covers leaves its bar and its list '

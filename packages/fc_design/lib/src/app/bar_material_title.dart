@@ -110,7 +110,7 @@ final class RowTitle {
 
   /// In one line with the buttons.
   double get _bigTop => math.max(FcSpace.x1, (barHeight - big) / 2);
-  double get _smallTop => (barHeight - small - smallSub) / 2;
+  double get _smallTop => math.max(0, (barHeight - small - smallSub) / 2);
 
   /// Of the bar at rest, below the status bar.
   double get height => _bigTop + big + bigSub + FcSpace.x3;
@@ -151,9 +151,11 @@ class RowTitleView extends StatelessWidget {
     double at(double large, double small) => lerpDouble(large, small, done)!;
     final title = at(m.big, m.small);
     final subtitle = at(m.bigSub, m.smallSub);
-    // The tap has some air around the words, and at least 48.
+    final top = at(m._bigTop, m._smallTop);
+    // The tap has some air around the words, and at least 48. Two lines of large text
+    // fill the small bar and leave less.
     final block = title + subtitle;
-    final air = math.max<double>(FcSpace.x1, (48 - block) / 2);
+    final air = math.min(top, math.max<double>(FcSpace.x1, (48 - block) / 2));
     Widget arrow(double size) =>
         FcIconView(FcIcon.down, size: size, color: fc.colors.textSecondary);
     // The words keep their layout and only shrink on the screen, so that no
@@ -176,7 +178,7 @@ class RowTitleView extends StatelessWidget {
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: m.scaler),
       child: Padding(
-        padding: EdgeInsets.only(top: at(m._bigTop, m._smallTop) - air),
+        padding: EdgeInsets.only(top: top - air),
         child: Align(
           alignment: AlignmentDirectional.topStart,
           child: SizedBox(
