@@ -382,19 +382,18 @@ final class TranscriptPosition extends ScrollPositionWithSingleContext
 /// Moves to the end, wherever that is by now.
 final class _SlideToEnd extends DrivenScrollActivity {
   _SlideToEnd(TranscriptPosition super.position, {required super.from})
-    : _position = position,
-      super(
+    : super(
         to: 0,
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeOutCubic,
         vsync: position.context.vsync,
       );
 
-  final TranscriptPosition _position;
-
   @override
   bool applyMoveTo(double value) {
-    _position.setPixels(_position.maxScrollExtent - value);
+    // The list gets another position when the window changes on the way.
+    final position = delegate as TranscriptPosition;
+    position.setPixels(position.maxScrollExtent - value);
     return true;
   }
 

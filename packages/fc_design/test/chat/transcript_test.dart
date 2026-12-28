@@ -221,7 +221,7 @@ void main() {
       chat.change(() => chat.ids = [...chat.ids, 'm60']);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
-      chat.change(() => chat.pixelRatio = 2);
+      chat.change(() => chat.pixelRatio = 1.5);
       await tester.pumpAndSettle();
       expect(end(tester, 60), moreOrLessEquals(bottom, epsilon: 0.01));
     });
@@ -361,6 +361,31 @@ void main() {
         await still('everything goes on', () => chat.heights['m59'] = 1400);
       });
     }
+
+    testWidgets('messages that give way to longer ones', (tester) async {
+      for (var from = 11; from < 20; from++) {
+        final chat = await pump(
+          tester,
+          count: 20,
+          controller: FcTranscriptController(
+            initialPlace: const FcReadingPlace('m10'),
+          ),
+        );
+        final before = top(tester, 10);
+        // As when a message is edited or answered again.
+        chat.change(() {
+          chat.ids = [
+            ...chat.ids.take(from),
+            for (var i = 0; i < 4; i++) 'new $i',
+          ];
+          chat.heights['new 0'] = 2400;
+        });
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'from $from');
+        expect(top(tester, 10), moreOrLessEquals(before, epsilon: 0.01));
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
 
     testWidgets('growth above the screen, inside of the message that is read', (
       tester,
