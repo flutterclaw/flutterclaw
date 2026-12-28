@@ -61,7 +61,14 @@ class NeedsYouLine extends ConsumerWidget {
                 style: context.type.headline,
               ),
             ),
-            FcIconView(FcIcon.next, size: context.fc.isApple ? 15 : 20),
+            FcIconView(
+              FcIcon.next,
+              size: context.fc.isApple
+                  ? MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.6)
+                        .scale(15)
+                  : 20,
+            ),
           ],
         ),
       ),
