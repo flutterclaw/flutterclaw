@@ -98,6 +98,46 @@ final class LaunchTests: XCTestCase {
     }
   }
 
+  @MainActor
+  func testNoLaunchOvertakesOneThatWaits() async throws {
+    let events = EventHub<any SystemEvent>()
+    let launches = Launches(events: events, inbox: nil)
+    launches.open(OpenLink(.chat("1")))
+    let early = events.stream()
+    launches.open(OpenLink(.chat("2")))
+    events.disconnect()
+    withExtendedLifetime(early) {}
+    XCTAssertEqual(launches.take(isVisible: true)?.targetId, "1")
+    var heard = events.stream().makeAsyncIterator()
+    launches.open(OpenLink(.chat("3")))
+    let second = try await heard.next() as? Launched
+    XCTAssertEqual(second?.launch.targetId, "2", "It was not told before the first")
+  }
+
+  /// The app can end before Dart is there, and what somebody shared must outlive that.
+  @MainActor
+  func testAShareStaysInTheInboxUntilDartAsks() async throws {
+    let inbox = ShareInbox(root: root)
+    func share(_ text: String) throws {
+      let ticket = ShareTicket(agentId: nil, text: text, link: nil, files: [])
+      try inbox.commit(ticket, in: try inbox.begin())
+    }
+    try share("first")
+    let ended = Launches(events: EventHub(), inbox: inbox)
+    ended.collectShares()
+
+    let events = EventHub<any SystemEvent>()
+    let launches = Launches(events: events, inbox: inbox)
+    var heard = events.stream().makeAsyncIterator()
+    XCTAssertNil(launches.take(isVisible: false), "Nobody would see the page")
+    XCTAssertEqual(launches.take(isVisible: true)?.text, "first")
+    XCTAssertNil(launches.take(isVisible: true))
+    try share("second")
+    launches.collectShares()
+    let second = try await heard.next() as? Launched
+    XCTAssertEqual(second?.launch.text, "second")
+  }
+
   func testLinkKeyIsMadeOnce() throws {
     let file = SharedFile<String>("key.json", in: root)
     XCTAssertNil(file.read())

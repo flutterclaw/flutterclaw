@@ -24,7 +24,9 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func hasUi() -> Bool { !UIApplication.shared.connectedScenes.isEmpty }
 
-  func takeLaunch() -> NativeLaunch? { native.launches.take() }
+  func takeLaunch() -> NativeLaunch? {
+    native.launches.take(isVisible: UIApplication.shared.applicationState != .background)
+  }
 
   // MARK: Time in the background
 

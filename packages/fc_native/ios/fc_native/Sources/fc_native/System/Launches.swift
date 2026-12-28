@@ -18,7 +18,10 @@ final class Launches {
 
   /// The first purpose nobody read yet. If there are more, they follow as events: a second one can
   /// only come from outside while Dart was still starting.
-  func take() -> NativeLaunch? {
+  ///
+  /// Without a window what was shared goes on waiting for the user.
+  func take(isVisible: Bool) -> NativeLaunch? {
+    if isVisible { waiting += shares() }
     guard !waiting.isEmpty else { return nil }
     let first = waiting.removeFirst()
     for launch in waiting { events.send(Launched(launch: launch)) }
@@ -40,17 +43,23 @@ final class Launches {
     return true
   }
 
-  /// Fetches what the share extension left since the last time.
+  /// Fetches what the share extension left since the last time. Until Dart listens it stays in the
+  /// inbox, where it outlives this process, and `take` fetches it.
   func collectShares() {
-    guard let inbox else { return }
+    guard events.isListening else { return }
+    for launch in shares() { receive(launch) }
+  }
+
+  private func shares() -> [NativeLaunch] {
+    guard let inbox else { return [] }
     inbox.removeAbandonedDrafts()
     let folder = FileManager.default.temporaryDirectory
       .appendingPathComponent("shares", isDirectory: true)
     let tickets = inbox.takeAll(into: folder)
-    guard !tickets.isEmpty else { return }
+    guard !tickets.isEmpty else { return [] }
     UNUserNotificationCenter.current().removeDeliveredNotifications(
       withIdentifiers: [ShareInbox.notificationId])
-    for ticket in tickets { receive(LaunchReader.read(ticket)) }
+    return tickets.map(LaunchReader.read)
   }
 
   private func handle(_ result: LaunchReader.Result) {
@@ -61,7 +70,8 @@ final class Launches {
   }
 
   private func receive(_ launch: NativeLaunch) {
-    if events.isListening {
+    // Not before one that still waits for `take`.
+    if events.isListening, waiting.isEmpty {
       events.send(Launched(launch: launch))
     } else {
       waiting.append(launch)
