@@ -25,5 +25,5 @@
   "noticeStopped": "Vos agents sont arrêtés",
   "noticeStoppedText": "Un problème est survenu sur ce téléphone. Ouvrez l’app pour les redémarrer.",
   "noticeUnreachable": "Vos agents sont injoignables",
-  "noticeUnreachableText": "Android ne laisse pas FlutterClaw démarrer seule pour l’instant. Ouvrez l’app une fois : vos agents seront de nouveau joignables."
+  "noticeUnreachableText": "Android ne laisse pas FlutterClaw démarrer tout seul pour l’instant. Ouvrez l’app une fois : vos agents seront de nouveau joignables."
 }

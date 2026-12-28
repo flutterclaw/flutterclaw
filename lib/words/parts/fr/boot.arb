@@ -6,7 +6,7 @@
   "bootStuckText": "Impossible de lire ou d’écrire ses fichiers. Vérifiez qu’il reste de l’espace sur le téléphone, puis réessayez.",
   "bootLocked": "FlutterClaw est verrouillé. Ouvrez d’abord l’app.",
   "bootLockUnlock": "Déverrouiller",
-  "bootLockReason": "Réserve vos discussions et vos agents à vous seul.",
+  "bootLockReason": "Ne montre vos discussions et vos agents qu’à vous.",
   "bootLockRefused": "Identification non reconnue. Réessayez.",
   "bootLockFailed": "Votre téléphone n’a pas pu vous identifier. Réessayez.",
   "bootLockGoneTitle": "Ce téléphone n’a pas de verrouillage d’écran",

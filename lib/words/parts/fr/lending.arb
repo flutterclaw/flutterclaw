@@ -2,9 +2,9 @@
   "lendingTitle": "Ce que les agents peuvent utiliser",
   "lendingThisPhone": "Ce téléphone",
   "lendingOthers": "Autres machines",
-  "lendingWho": "Les agents de",
+  "lendingWho": "À qui sont les agents",
   "lendingOwnHeader": "Agents de ce téléphone",
-  "lendingOwnNote": "Un agent demande avant de lire des données personnelles, d’envoyer ou de supprimer quelque chose, sauf choix contraire de votre part. Il ajoute seul des évènements, des rappels et des contacts.",
+  "lendingOwnNote": "Un agent demande avant de lire des données personnelles, d’envoyer ou de supprimer quelque chose, sauf choix contraire de votre part. Il ajoute de lui-même des événements, des rappels et des contacts.",
   "lendingAllowed": "Autorisé",
   "lendingLimited": "Limité",
   "lendingDenied": "Non autorisé",
@@ -61,7 +61,7 @@
   "lendingContactsNote": "Les noms sont toujours visibles.",
   "lendingHealthHeader": "Ce que l’on peut voir et ajouter",
   "lendingHealthNone": "Rien tant que vous n’avez pas choisi.",
-  "lendingMetric": "{metric, select, weight{Poids} body_fat{Masse grasse} dietary_energy{Énergie alimentaire} protein{Protéines} carbohydrates{Glucides} fat{Lipides} sugar{Sucres} fiber{Fibres} sodium{Sodium} caffeine{Caféine} water{Eau} mindful_minutes{Minutes de pleine conscience} steps{Pas} walking_running_distance{Distance à pied et en course} cycling_distance{Distance à vélo} flights_climbed{Étages montés} active_energy{Énergie active} resting_energy{Énergie au repos} exercise_minutes{Minutes d’exercice} stand_minutes{Minutes debout} heart_rate{Fréquence cardiaque} resting_heart_rate{Fréquence cardiaque au repos} walking_heart_rate{Fréquence cardiaque à la marche} heart_rate_variability{Variabilité de la fréquence cardiaque} vo2_max{Capacité cardio} respiratory_rate{Fréquence respiratoire} blood_oxygen{Oxygène sanguin} blood_pressure{Tension artérielle} blood_glucose{Glycémie} wrist_temperature{Température au poignet} lean_body_mass{Masse maigre} body_mass_index{Indice de masse corporelle} height{Taille} sleep{Sommeil} workouts{Entraînements} other{{metric}}}",
+  "lendingMetric": "{metric, select, weight{Poids} body_fat{Masse grasse} dietary_energy{Énergie alimentaire} protein{Protéines} carbohydrates{Glucides} fat{Lipides} sugar{Sucres} fiber{Fibres} sodium{Sodium} caffeine{Caféine} water{Eau} mindful_minutes{Minutes de pleine conscience} steps{Pas} walking_running_distance{Distance à pied et en course} cycling_distance{Distance à vélo} flights_climbed{Étages montés} active_energy{Énergie active} resting_energy{Énergie au repos} exercise_minutes{Minutes d’exercice} stand_minutes{Minutes debout} heart_rate{Fréquence cardiaque} resting_heart_rate{Fréquence cardiaque au repos} walking_heart_rate{Fréquence cardiaque à la marche} heart_rate_variability{Variabilité de la fréquence cardiaque} vo2_max{Santé cardiovasculaire} respiratory_rate{Fréquence respiratoire} blood_oxygen{Oxygène sanguin} blood_pressure{Tension artérielle} blood_glucose{Glycémie} wrist_temperature{Température au poignet} lean_body_mass{Masse maigre} body_mass_index{Indice de masse corporelle} height{Taille} sleep{Sommeil} workouts{Entraînements} other{{metric}}}",
   "lendingHistoryAll": "Tous",
   "lendingHistoryRefused": "Non autorisé",
   "lendingHistoryUnanswered": "Sans réponse",
@@ -73,6 +73,6 @@
   "lendingHistoryClearText": "La liste de ce que les agents ont fait est supprimée. Ce qu’ils ont le droit de faire reste.",
   "lendingHistoryClearConfirm": "Effacer l’historique",
   "lendingHistoryEmpty": "Rien pour l’instant",
-  "lendingHistoryEmptyText": "Quand un agent d’une autre machine utilise ce téléphone, c’est inscrit ici pendant 90 jours.",
-  "lendingHistoryEarlier": "Afficher plus tôt"
+  "lendingHistoryEmptyText": "Quand un agent d’une autre machine utilise ce téléphone, cela est noté ici pendant 90 jours.",
+  "lendingHistoryEarlier": "Afficher les entrées plus anciennes"
 }

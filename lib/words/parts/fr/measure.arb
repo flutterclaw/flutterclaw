@@ -1,8 +1,8 @@
 {
-  "measureBytes": "{count} o",
-  "measureKilobytes": "{count} Ko",
-  "measureMegabytes": "{count} Mo",
-  "measureGigabytes": "{count} Go",
+  "measureBytes": "{count} o",
+  "measureKilobytes": "{count} Ko",
+  "measureMegabytes": "{count} Mo",
+  "measureGigabytes": "{count} Go",
   "measureTokens": "{count, plural, one{{formatted} jeton} other{{formatted} jetons}}",
   "measureLessThan": "moins de {amount}",
   "measureEmptyLines": "{count} lignes vides",

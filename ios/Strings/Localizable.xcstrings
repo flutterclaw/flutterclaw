@@ -1697,7 +1697,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A besoin de vous"
+            "value" : "Vous attend"
           }
         },
         "hi" : {
@@ -2173,7 +2173,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’a besoin de vous"
+            "value" : "Rien ne vous attend"
           }
         },
         "hi" : {
@@ -5862,7 +5862,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dernier utilisé, si vous laissez ce champ vide."
+            "value" : "Si vous laissez ce champ vide, le dernier agent utilisé."
           }
         },
         "hi" : {
@@ -6576,7 +6576,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui a besoin de vous, votre prochaine routine et vos agents à portée de main."
+            "value" : "Ce qui vous attend, votre prochaine routine et vos agents à portée de main."
           }
         },
         "hi" : {
