@@ -1210,6 +1210,10 @@ class WordsPl extends Words {
   }
 
   @override
+  String get agentsDeleteLinux =>
+      'What it keeps only in Linux is gone at once.';
+
+  @override
   String agentsDeleted(String name) {
     return 'Usunięto: $name';
   }

@@ -207,6 +207,44 @@ void main() {
       expect(app.thisPhone.agents.all.value, hasLength(3));
     });
 
+    testWidgets('says that its files in Linux do not come back', (
+      tester,
+    ) async {
+      const gone = 'What it keeps only in Linux is gone at once.';
+      Future<String> message() async {
+        await tester.tap(iconed(FcIcon.more));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+        final text = tester
+            .widget<Text>(find.textContaining('You can restore it'))
+            .data!;
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        return text;
+      }
+
+      await app.pump(tester, at: page);
+      for (final state in const [
+        LinuxReady(version: 'Alpine 3.25'),
+        LinuxBroken('proot: execve failed'),
+        LinuxInstalling(0.4),
+      ]) {
+        app.linux.state.value = state;
+        await tester.pumpAndSettle();
+        expect(await message(), endsWith('for 30 days.\n\n$gone'));
+      }
+      for (final state in const [
+        LinuxMissing(downloadBytes: 4 << 20),
+        LinuxUnsupported(),
+      ]) {
+        app.linux.state.value = state;
+        await tester.pumpAndSettle();
+        expect(await message(), endsWith('for 30 days.'));
+      }
+      expect(app.asked, isEmpty);
+    });
+
     testWidgets('the default one is that again when it comes back', (
       tester,
     ) async {

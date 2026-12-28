@@ -1158,6 +1158,10 @@ class WordsKo extends Words {
   }
 
   @override
+  String get agentsDeleteLinux =>
+      'What it keeps only in Linux is gone at once.';
+
+  @override
   String agentsDeleted(String name) {
     return '$name 에이전트를 삭제했어요';
   }

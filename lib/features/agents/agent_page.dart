@@ -11,6 +11,7 @@ import '../../app/parts/attempt.dart';
 import '../../app/parts/link_strip.dart';
 import '../../app/parts/name_in_bar.dart';
 import '../../app/services/app_services.dart';
+import '../../app/services/linux_home.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
@@ -92,12 +93,20 @@ class _AgentViewState extends ConsumerState<_AgentView> with Acting, NameInBar {
     final KnownAgent(:id, :name, :home) = widget.agent;
     final words = context.words;
     final heir = home!.heirOf(id);
+    final hasLinux = switch (ref.read(linuxProvider).state.value) {
+      LinuxUnsupported() || LinuxMissing() => false,
+      // What is being installed can be an update of what is there.
+      LinuxInstalling() || LinuxReady() || LinuxBroken() => true,
+    };
     final isSure = await showFcConfirm(
       context,
       title: words.agentsDeleteTitle(name),
-      message: heir == null
-          ? words.agentsDeleteMore
-          : words.agentsDeleteDefault(heir.name),
+      message: [
+        heir == null
+            ? words.agentsDeleteMore
+            : words.agentsDeleteDefault(heir.name),
+        if (hasLinux) words.agentsDeleteLinux,
+      ].join('\n\n'),
       confirm: words.appDelete,
       destructive: true,
     );

@@ -2038,6 +2038,12 @@ abstract class Words {
   /// **'Its chats, routines, memory and files are deleted too. You can restore it for 30 days. {name} will be the default agent.'**
   String agentsDeleteDefault(String name);
 
+  /// A paragraph of its own below agentsDeleteMore or agentsDeleteDefault, when Linux is installed on this phone. “It” is the agent. Unlike the rest, these files cannot be restored.
+  ///
+  /// In en, this message translates to:
+  /// **'What it keeps only in Linux is gone at once.'**
+  String get agentsDeleteLinux;
+
   /// name is an agent. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:

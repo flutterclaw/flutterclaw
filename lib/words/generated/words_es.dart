@@ -1195,6 +1195,10 @@ class WordsEs extends Words {
   }
 
   @override
+  String get agentsDeleteLinux =>
+      'Lo que guarda solo en Linux se borra enseguida.';
+
+  @override
   String agentsDeleted(String name) {
     return 'Se eliminó $name';
   }

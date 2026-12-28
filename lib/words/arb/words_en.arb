@@ -1155,6 +1155,10 @@
     },
     "description": "The name is that of another agent, which takes the place of the deleted one"
   },
+  "agentsDeleteLinux": "What it keeps only in Linux is gone at once.",
+  "@agentsDeleteLinux": {
+    "description": "A paragraph of its own below agentsDeleteMore or agentsDeleteDefault, when Linux is installed on this phone. “It” is the agent. Unlike the rest, these files cannot be restored."
+  },
   "agentsDeleted": "{name} is deleted",
   "@agentsDeleted": {
     "description": "name is an agent. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",

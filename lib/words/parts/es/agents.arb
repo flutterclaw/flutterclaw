@@ -43,6 +43,7 @@
   "agentsDeleteTitle": "¿Eliminar {name}?",
   "agentsDeleteMore": "También se eliminan sus chats, sus rutinas, su memoria y sus archivos. Puedes restaurarlo durante 30 días.",
   "agentsDeleteDefault": "También se eliminan sus chats, sus rutinas, su memoria y sus archivos. Puedes restaurarlo durante 30 días. {name} será el agente predeterminado.",
+  "agentsDeleteLinux": "Lo que guarda solo en Linux se borra enseguida.",
   "agentsDeleted": "Se eliminó {name}",
   "agentsMoreChats": "Mostrar más",
   "agentsChatUntitled": "Chat sin nombre",
