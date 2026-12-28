@@ -164,6 +164,22 @@ final class HermesChat implements SyncedChat {
     }
   }
 
+  /// The machine was done with the own message [id] when it was sent again. No
+  /// event follows, so only the rows say whether the chat still has it.
+  Future<void> wasFinished(String id) async {
+    try {
+      final outgoing = around.outbox.of(_ref);
+      if (outgoing.value.any((own) => own.id == id)) {
+        await outgoing.changes.firstWhere(
+          (outgoing) => outgoing.every((own) => own.id != id),
+        );
+      }
+      await readAgain();
+    } on Object catch (error) {
+      _log.info('Reading a finished message failed: ${error.runtimeType}');
+    }
+  }
+
   /// The machine gave the chat its id.
   void _named(ChatRef ref) {
     if (_isClosed || ref.isUnborn) return;

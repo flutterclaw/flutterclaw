@@ -305,6 +305,20 @@ void main() {
     expect(server.paramsOf('session.steer'), isEmpty);
   });
 
+  test('A message goes away when the chat lost it before its answer', () async {
+    // The answer to the first attempt was lost, and others went back since.
+    server.methods['prompt.submit'] = (_) => {
+      'admission_id': 'admission-1',
+      'sequence': 1,
+      'status': 'terminal',
+      'outcome': 'completed',
+      'execution_generation': 1,
+    };
+    chat.send(const ChatMessage(text: 'Go'));
+    await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go']);
+    await viewer.sees(['me: Hello', 'agent: Hi']);
+  });
+
   group('Saying something differently', () {
     /// Refuses the first time, after [before].
     void refuseOnce({void Function()? before}) {

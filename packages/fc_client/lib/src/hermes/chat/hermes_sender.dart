@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 import 'package:logging/logging.dart';
@@ -211,8 +213,9 @@ final class HermesSender implements ChatSender {
       _handovers.begin(id, lastRow: before);
       waiting?.setUnclear(id, isUnclear: true);
     }
+    final HermesSubmitResult answer;
     try {
-      await _prompts.submit(
+      answer = await _prompts.submit(
         chat.chatId,
         showsTyped ? typed : parts.text,
         forAgent: showsTyped ? parts.text : null,
@@ -231,6 +234,10 @@ final class HermesSender implements ChatSender {
       rethrow;
     }
     _handovers.end(id);
+    if (answer.admission?.status == AdmissionStatus.finished) {
+      // An earlier attempt had reached the machine.
+      unawaited(_chatOf(chat.chatId)?.wasFinished(id));
+    }
   }
 
   /// Gives [text] to the turn that runs. Returns false if that is over: then it
