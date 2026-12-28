@@ -9,10 +9,11 @@ Version 2 rests on one idea:
 
 > **The phone is a Hermes gateway, and the app is one of its clients.**
 
-The app has no private way into the agent. It speaks `hermes-gateway-v1` to the
-runtime on the phone, the same protocol it speaks to a Hermes server at home. If
-a screen works, an existing Hermes client can do the same thing, and a chat with
-a remote agent looks and behaves like a chat with the local one.
+Conversations have no private way into the agent. The app speaks `hermes-gateway-v1`
+to the runtime on the phone, the same protocol it speaks to a Hermes server at home. If
+a chat works, an existing Hermes client can do the same thing, and a chat with
+a remote agent looks and behaves like a chat with the local one. Only what the owner
+sets up on this phone goes [another way](#processes-and-isolates).
 
 | Document | Content |
 |---|---|

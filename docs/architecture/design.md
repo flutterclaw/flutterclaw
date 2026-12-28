@@ -103,7 +103,7 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   skills, memory, files, what it can use, when it asks. *When it asks* lists
   what the user has allowed this agent for good, and apart from that what one routine may do;
   each row names the thing ("Calendar"), what exactly is allowed, and how to take it back. It
-  also leads to *Rules for all agents*: "as usual", "allow", "ask" or "never" for each set of
+  also leads to *Rules for all agents*: "No rule", "Allow", "Ask" or "Never" for each set of
   tools. A permission without an effect says why. The editor of a routine does not offer what
   would have no effect, shows what all agents may as switched on for good, and the page of a
   routine names all it does without asking, whoever has allowed it.
@@ -112,8 +112,8 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
-- **Settings**: Models and accounts · Machines · This phone · What agents can use ·
-  Notifications · Voice · Appearance · Privacy · Storage and backup · Help · Advanced.
+- **Settings**: This phone · Models and accounts · Usage · Machines · What agents can use ·
+  Notifications · Voice · Appearance · Privacy · Storage and backup · Help · Advanced · About.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - A page about an agent, a machine, a device, an account, a service or a messenger begins with
@@ -283,7 +283,7 @@ of the system and has one *Paste*, in its usual place. For a text on an iPhone t
 of the system itself, which pastes without a question. When the file is gone or too large, or the
 user said no to iOS, a notice says so.
 
-**Failures** are cards with the right remedy: *Update key*, *Choose another model*,
+**Failures** are cards with the right remedy: *Open account*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.
 
 **Voice messages** play where they are: play and pause, a line that shows and moves the
@@ -304,7 +304,7 @@ becomes as small as the room asks.
 ```
  ◉  Molty wants to send a message
  ┌────────────────────────────────────────┐
- │ To Ana · WhatsApp                      │
+ │ To Ana · Telegram                      │
  │ "I'll be there at 7."                  │
  └────────────────────────────────────────┘
  From this phone · Can't be undone
@@ -320,7 +320,7 @@ Android the card has the ground of "needs you" for as long as it waits, and its 
 are the size of a main action. The card closes when the
 machine has confirmed, and says who answered if it was somebody else. If the machine is
 offline the buttons wait; an approval is never queued. A line stays in the chat: "You
-allowed: message to Ana · 14:02".
+allowed it", with what it was about.
 
 ### Questions
 
@@ -376,9 +376,10 @@ approval:
 
 A long text, such as the notes of an event, opens in full with a tap. *More options* has
 "for this chat", which ends after eight hours, "always", and "never", which switches the
-ability off for that agent. *What agents can use* is a page with one row per ability and three values:
-*Off*, *Ask*, *On*, for each agent. Below it is the history: when, who, what. Commands and
-the screen never get *On* from a card.
+ability off for that agent. *What agents can use* shows what the phone allows the app: a tap on what
+was not asked yet lets the system ask, and one on what was refused opens the settings of the phone. Each
+machine, or each of its agents, has a page with one row per ability and three values: *Off*, *Ask*, *On*.
+Below is the history: when, who, what. Commands and the screen never get *On* from a card.
 
 ## Accessibility
 
@@ -386,7 +387,8 @@ the screen never get *On* from a card.
 - They read a page from the bar over the content to what is docked, and a list in its order
   below the edge of the screen too: slivers stand together in an `FcSliverGroup`. On a page that
   is pulled to refresh they meet a button for it after the title. They stop at nothing that has no
-  name, and a button of a row says which row it is about (`NamedButton`).
+  name, and a button of a row says which row it is about (`NamedButton`). A row that was swiped open
+  and the buttons behind it can be pressed by their names too.
 - The Tab key takes the parts of a page in the same order and reaches everything that takes a tap.
   What has the focus shows a ring, or the state layer of Android, and scrolls out from under the
   bars (`FcFocusOrder`). A control with a look of its own is made of `Pressable` and `FocusRing`,

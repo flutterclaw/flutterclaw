@@ -286,7 +286,9 @@ schemas however many tools there are.
 | `automation` | `cronjob_manage` |
 | `messaging` | `send_message` |
 | `media` | `vision_analyze`, `image_generate` |
+| `discovery` | `tool_search`, `tool_describe`, `tool_call` |
 | `phone`, `personal`, `camera`, `screen`, `browser`, `documents` | Supplied by the platform; these are the tools the gateway offers at `/mcp` |
+| `nodes` | `nodes`, from the gateway: devices that help, which joined as nodes of OpenClaw |
 | `mcp-<server>` | Whatever the server offers |
 
 A result longer than 100,000 characters, or 15 % of the context window, is saved
@@ -332,7 +334,8 @@ addresses. `ToolService.allowInRoutine` stores a rule for one routine instead,
 which covers all a tool does there. It ends with the routine and, for a tool of an
 MCP server, when the server describes it differently. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
-answering a notification. Rules are listed in the settings and can be taken back.
+answering a notification. Rules are listed on the page of the agent, under *When it asks*, and can be taken back
+there.
 
 ## Memory and skills
 
@@ -406,8 +409,9 @@ have to wait for a release. The package is updated before each release, see
 [release.md](../release.md).
 
 Neither system lets an app run at an exact minute whenever it likes. The app says
-so where it matters: "About 9:00" on Android, "When you open the app, from 9:00"
-on iOS, and it offers to run the job on a connected machine instead.
+so where a time is chosen: on Android up to ten minutes late, and up to an hour while
+nobody uses the phone; on iOS hours late or not at all while the app is closed, with the
+advice to give what must be on time to an agent on a machine that is always on.
 
 ## Configuration
 

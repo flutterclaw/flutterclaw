@@ -5,7 +5,7 @@ Its last commit is `57fd65b` of 13 June 2026, and it did not follow what OpenCla
 A current OpenClaw could not connect to it: it wants protocol 4 (since 2026.5.12), while version 1 answered with 3,
 looked for the token in the wrong place, sent no `chat` and `tick` events and dropped the binary frames of the Apple apps.
 Version 2 is a new program built on the ideas and the protocol of Hermes Agent, because stability was what the owner asked for.
-OpenClaw is now a second protocol in front of the same agent, in both directions, as of 2026.12.21.
+OpenClaw is now a second protocol in front of the same agent, in both directions, as of 2026.12.22.
 
 This page says what became of each part. How things work is in the other documents, and how to follow the two projects
 from now on is in [upstream.md](upstream.md). Versions are those of the release notes in which we found a change; it can be older.
@@ -69,7 +69,7 @@ and wrote them in Dart. None of its code is in the app.
 
 | What | Why |
 |---|---|
-| **One gateway protocol**, `hermes-gateway-v1`, also between the app and its own agent | There is one way into the agent, and real clients test it for us. A client that was away asks for what it missed, by number |
+| **One gateway protocol**, `hermes-gateway-v1`, also between the app and its own agent | Every conversation goes one way into the agent, and real clients test it for us. A client that was away asks for what it missed, by number |
 | **Admission before work**: a prompt has an id of the sender and is on disk before anybody hears of it | A phone loses its connection all the time. Sending again is safe |
 | **Epoch, revision and generation** | An old tap on *Stop* or an old edit cannot hit newer work |
 | **One loop** for chats, messengers and routines, and calls stored before they run | After a crash it is known what ran. What may have had an effect is not repeated |

@@ -69,6 +69,8 @@ otherwise.
   not know these fields ignore them, and [the app can do without](#rows-and-events). A turn that was
   stopped before it said anything leaves a hidden message with `finish_reason: interrupted`, as
   Hermes stores it behind a tool.
+- **Several questions at once.** `clarify.lock` stores one answer of a request. It can be given anew until
+  the last question has one: people go back to an earlier question. `remaining` lists what is still open.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **Which models see pictures.** `model.options` of Hermes does not say it. Ours is `vision_models` in the row of a provider,
   from model to yes or no, without the models where that would be a guess. It is not in `capabilities`, which the schema
