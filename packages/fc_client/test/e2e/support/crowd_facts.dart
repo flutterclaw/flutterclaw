@@ -9,13 +9,19 @@ String short(String text) =>
     text.length > 90 ? '${text.substring(0, 90)}…' : text;
 
 /// What a chat consists of, independent of how the app writes it down: all
-/// words in their order, and what each tool brought.
-typedef ChatFacts = ({List<String> order, Map<String, String> results});
+/// words in their order, what each tool brought, and what was said at the end of
+/// a turn.
+typedef ChatFacts = ({
+  List<String> order,
+  Map<String, String> results,
+  Set<String> answers,
+});
 
 ChatFacts factsOf(List<MessageRecord> rows) {
   final order = <String>[];
   final results = <String, String>{};
   final calls = <String, String>{};
+  final answers = <String?, String?>{};
   for (final row in rows) {
     if (row.role == 'tool') {
       final word = wordIn(row.text);
@@ -24,13 +30,20 @@ ChatFacts factsOf(List<MessageRecord> rows) {
       continue;
     }
     order.addAll([?wordIn(row.reasoning ?? ''), ?wordIn(row.text)]);
+    if (row.role == 'assistant') {
+      answers[row.turnId] = row.finish == 'stop' ? wordIn(row.text) : null;
+    }
     for (final call in row.toolCalls) {
       final place = wordIn(call.argumentsJson)!;
       order.add(place);
       calls[call.id] = place;
     }
   }
-  return (order: order, results: results);
+  return (
+    order: order,
+    results: results,
+    answers: answers.values.nonNulls.toSet(),
+  );
 }
 
 String tableOf(List<MessageRecord> rows) => [

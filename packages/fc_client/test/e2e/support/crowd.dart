@@ -425,6 +425,11 @@ final class Crowd {
         reason: '${person.name} shows what is stored, in its order',
       );
       expect(person.facts.results, truth.results, reason: person.name);
+      expect(
+        person.facts.answers,
+        containsAll(truth.answers),
+        reason: '${person.name} sees the end of each turn as its answer',
+      );
     }
     for (final person in people) {
       expect(person.lines, other.lines, reason: '${person.name} and a new one');

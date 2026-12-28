@@ -203,6 +203,10 @@ final class Person implements HttpRequester {
           for (final step in item.entries.whereType<ToolStep>())
             '${step.arguments['path']}': ?wordIn(step.output ?? ''),
     },
+    answers: {
+      for (final item in chat.timeline.value.items)
+        if (item is AgentReply) ?wordIn(item.text),
+    },
   );
 
   List<String> get lines => _linesOf(chat.timeline.value);

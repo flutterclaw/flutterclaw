@@ -56,7 +56,10 @@ final class RowReader {
       );
       if (isNote && index > 0) last!.goesOn = last.goesOnIn(stretch);
       last = stretch;
-      if (!stretch.isEmpty) result.add(stretch);
+      // The first word in a turn that nobody typed can be a note to it. Without
+      // that turn it would go on with the one before.
+      final hasNote = index + 1 < groups.length && _isNote(groups[index + 1]);
+      if (!stretch.isEmpty || hasNote) result.add(stretch);
     }
     return result;
   }

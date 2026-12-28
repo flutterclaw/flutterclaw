@@ -117,6 +117,25 @@ void main() {
     ]);
   });
 
+  test('a note to a turn that nobody typed leaves the reply before it', () {
+    server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('Done')
+      ..turnId = 'turn-2'
+      ..hiddenRow('It is time')
+      ..noteRow('Look at this too')
+      ..agentRow('I look', calls: ['a'])
+      ..resultRow('a')
+      ..load();
+    expectSeen([
+      'user: Do it',
+      'reply: Done',
+      'user: Look at this too',
+      'work: "I look", a done',
+    ]);
+  });
+
   test('a note of another device can stand between two of ours', () {
     // A Hermes server makes one row of all notes that the agent reads together.
     server = Server()
