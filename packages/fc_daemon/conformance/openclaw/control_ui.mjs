@@ -86,6 +86,7 @@ await scenario(
       await ui.waitFor("void main() => print('hi');");
       await ui.send('[[reason]]');
       await ui.waitFor('The answer is 42.');
+      await ui.waitFor('First I weigh the options.');
       await ui.shot('markdown');
     },
     async 'text that repeats what was shown'() {
@@ -169,6 +170,12 @@ await scenario(
       await sleep(1500);
       await ui.shot('history');
     },
+    async 'commands of the phone'() {
+      await ui.composer.fill('/und');
+      await ui.waitFor('Take back your last message');
+      await ui.shot('commands');
+      await ui.composer.fill('');
+    },
     async 'a second client at the same time'() {
       const other = await Page.open(site.origin, 'second');
       await other.signIn(recorder.url, phone.token);
@@ -198,6 +205,20 @@ await scenario(
       await sleep(2500);
       await ui.shot('list');
       return ui.page.url().replace(site.origin, '');
+    },
+    async 'the address of a chat, in another browser'() {
+      // It holds the title and a short form of the id, and no key.
+      const address = new URL(ui.page.url()).pathname;
+      const other = await Page.open(site.origin, 'third');
+      await other.signIn(recorder.url, phone.token);
+      await other.waitFor('Approve this browser');
+      await phone.pair();
+      await other.composer.waitFor({ timeout: 40_000 });
+      await other.go(address);
+      await other.waitFor('a second chat [[context]]');
+      await other.shot('address');
+      await other.close();
+      return address;
     },
     async 'reset'() {
       await ui.send('/reset');
@@ -250,6 +271,17 @@ await scenario(
       await ui.shot('restart');
       await ui.send('after the restart');
       await ui.waitFor('Mock reply to: after the restart', { timeout: 60_000 });
+    },
+    async 'the phone is killed while it asks'() {
+      // Deleting was always allowed above.
+      await ui.send('z [[tool terminal {"command":"chmod 777 killed"}]]');
+      await card().waitFor({ timeout: 20_000 });
+      await phone.crash(1500);
+      await sleep(9000);
+      await ui.shot('killed');
+      await card().getByRole('button', { name: /Allow once/ }).first().click();
+      await ui.waitFor("cannot access 'killed'");
+      check((await count("cannot access 'killed'")) === 1, await chat());
     },
     async 'nothing failed in the page'() {
       check(!ui.problems.length, ui.problems.join('\n'));

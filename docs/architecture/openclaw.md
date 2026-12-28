@@ -94,12 +94,16 @@ same release. ✓ ran and passed, – was not run, "no" is not possible.
 | Picture to the agent | ✓ | – | – |
 | History after a new start, second client on the same chat | ✓ | ✓ | – |
 | New chat, list, reset | ✓ | ✓ | delete, archive |
-| Compact, only in chats too short for it: the answer says so | ✓ | ✓ | ✓ |
+| Compact: a long chat, and one too short for it, where the answer says so | short | ✓ | ✓ |
 | Choose a model | ✓ | ✓ | ✓ |
-| Commands of the phone | – | ✓ | – |
+| Commands of the phone | ✓ | ✓ | – |
+| The address of a chat, opened in another browser | ✓ | no | no |
 | Agents, `main` as another name of the first one | ✓ | ✓ | ✓ |
 | Routines | ✓ | – | ✓ |
 | Restart of the phone | ✓ | ✓ | – |
+| The phone is killed while it writes: what was written stays, and nothing runs twice | ✓ | ✓ | – |
+| The phone is killed while it asks: the question is there again and can be answered | ✓ | ✓ | – |
+| The phone is away for three minutes, and something is sent meanwhile | sent later | says it was not sent | no |
 | Skills, messengers, devices | ✓ | – | ✓ |
 
 | Other ways in | Result |
@@ -109,7 +113,9 @@ same release. ✓ ran and passed, – was not run, "no" is not possible.
 | Letting another device in from the command line, with the rights for it | ✓ |
 | `openclaw node run` as a node of the phone: `describe`, `invoke`, a program started by an agent, removed again | ✓ |
 | An app as a node of the phone: status, picture, calendar, place, notification, "no" of its owner, app in the background | ✓ |
-| Restart of the phone: both nodes come back | ✓ |
+| Restart of the phone, and the phone killed: the nodes come back | ✓ |
+| Two nodes of the same name: the command line and the agent are told that the name is not enough, and the start of the id | ✓ |
+| One chat in the TUI of three versions at once: every reply once, a permission answered on the phone gone everywhere | ✓ |
 | Ten minutes in which nothing happens, with the TUI, the Control UI and a node connected. The setup code has run out then | ✓ |
 | Every command for OpenClaw in [connect.md](../connect.md), except `openclaw gateway restart` | ✓ |
 
@@ -154,5 +160,5 @@ What does not work, or not in the same way:
 Not tried: `openclaw gateway restart`, since the computer of the test has no service manager; `tailscale serve`, only that
 the setting is accepted; the official apps for phones, for which a stand-in with their identity was used; the camera,
 places and contacts of a real phone, and its Linux, since the phone here is made up and commands ran in the Bash of the
-computer; shortening a long chat; mobile networks and a locked screen.
+computer; mobile networks and a locked screen.
 <!-- conformance:end -->
