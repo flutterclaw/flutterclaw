@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart'
 import '../foundation/palette.dart';
 import '../foundation/platform_themes.dart';
 import '../foundation/theme.dart';
+import 'first_frame.dart';
 import 'native/native_chrome.dart';
 import 'native/system_scope.dart';
 import 'native/system_settings.dart';
@@ -18,7 +19,17 @@ import 'strings.dart';
 import 'wallpaper_scheme.dart';
 
 /// Whether the app follows the system between light and dark.
-enum FcAppearance { system, light, dark }
+enum FcAppearance {
+  system,
+  light,
+  dark;
+
+  Brightness brightnessIn(BuildContext context) => switch (this) {
+    light => Brightness.light,
+    dark => Brightness.dark,
+    system => MediaQuery.platformBrightnessOf(context),
+  };
+}
 
 /// Root of the app: `CupertinoApp` on iOS and `MaterialApp` on Android, with
 /// our theme below it.
@@ -87,9 +98,7 @@ class _FcAppState extends State<FcApp> {
   final _reader = SystemSettingsReader();
   NativeChrome? _chrome;
 
-  /// Shows the app without the answer of a platform side that never gives one.
-  Timer? _patience;
-  bool _ready = false;
+  late final FirstFrame _first;
 
   /// What was sent last with [SystemSettingsReader.setAppearance].
   ({bool? dark, bool rightToLeft})? _sent;
@@ -98,25 +107,16 @@ class _FcAppState extends State<FcApp> {
   void initState() {
     super.initState();
     _reader.settings.addListener(_onSettings);
-    WidgetsBinding.instance.deferFirstFrame();
     if (defaultTargetPlatform == TargetPlatform.android) {
       // Bars of the system are always transparent; ours lie below them.
       unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     }
-    unawaited(_reader.load().whenComplete(_showFirstFrame));
-    _patience = Timer(const Duration(milliseconds: 500), _showFirstFrame);
-  }
-
-  void _showFirstFrame() {
-    if (_ready) return;
-    _ready = true;
-    _patience?.cancel();
-    WidgetsBinding.instance.allowFirstFrame();
+    _first = FirstFrame.after(_reader.load());
   }
 
   @override
   void dispose() {
-    _showFirstFrame();
+    _first.show();
     _reader
       ..settings.removeListener(_onSettings)
       ..close();
@@ -238,11 +238,7 @@ class _FcAppState extends State<FcApp> {
   Widget _buildApp(BuildContext context) {
     final settings = _reader.settings.value;
     final language = _language(settings);
-    final brightness = switch (widget.appearance) {
-      FcAppearance.light => Brightness.light,
-      FcAppearance.dark => Brightness.dark,
-      FcAppearance.system => MediaQuery.platformBrightnessOf(context),
-    };
+    final brightness = widget.appearance.brightnessIn(context);
     final highContrast =
         MediaQuery.highContrastOf(context) || settings.contrast > 0;
     final reduceMotion =
@@ -285,15 +281,11 @@ class _FcAppState extends State<FcApp> {
       );
     }
 
-    final scheme =
-        (widget.wallpaperColors
-            ? fcWallpaperScheme(
-                settings.wallpaper,
-                brightness,
-                highContrast: highContrast,
-              )
-            : null) ??
-        fcBrandScheme(brightness, highContrast: highContrast);
+    final scheme = fcAndroidScheme(
+      widget.wallpaperColors ? settings.wallpaper : const {},
+      brightness,
+      highContrast: highContrast,
+    );
     final material = fcMaterialTheme(scheme);
     final theme = fcMaterialThemeData(
       material,

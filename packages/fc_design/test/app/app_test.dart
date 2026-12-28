@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/src/app/native/system_settings.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -28,6 +29,7 @@ void main() {
     Locale? locale,
   }) async {
     const channel = MethodChannel('ai.flutterclaw/design/system');
+    SystemSettingsReader.forget();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       channel,
       (call) async => call.method == 'get' ? settings : null,
@@ -140,6 +142,25 @@ void main() {
         appearance: FcAppearance.dark,
       );
       expect(scheme().primary, const Color(0xFFA0B0C0));
+    });
+
+    testWidgets('is on the ground before the app, and in its first build', (
+      tester,
+    ) async {
+      const channel = MethodChannel('ai.flutterclaw/design/system');
+      SystemSettingsReader.forget();
+      final messenger = tester.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(channel, (_) async => {'wallpaper': roles});
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await tester.pumpWidget(const FcFirstGround());
+      await tester.pump();
+      final ground = tester.widget<ColoredBox>(find.byType(ColoredBox));
+      expect(ground.color, const Color(0xFFFAFBFC));
+      await tester.pumpWidget(
+        FcApp(routerConfig: singlePageRouter(probe), title: 'Test'),
+      );
+      expect(scheme().primary, const Color(0xFF102030));
+      expect(inside.colors.page, ground.color);
     });
 
     testWidgets('gives only tones before Android 14', (tester) async {

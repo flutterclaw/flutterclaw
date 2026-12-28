@@ -133,7 +133,8 @@ Tokens live in `fc_design`. Screens use roles, never literal colors.
 
 - **Surfaces.** iOS uses the system backgrounds and grouped backgrounds. Android uses
   the roles of Material, from the wallpaper if the user wants it or from our own
-  scheme.
+  scheme. The first frame waits for them, so that nobody sees other colors for a moment,
+  and the window has the color of the page before the app is there (`FcFirstGround`).
 - **Depth on Android.** What lies higher is lighter: white rows on a gray page in the
   light, gray rows on a page that is nearly black in the dark. Fields, cards and wells
   ask what they lie on (`controls/ground.dart`) and always differ from it by one step.

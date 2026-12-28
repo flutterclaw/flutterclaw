@@ -72,21 +72,33 @@ final class SystemSettingsReader {
 
   static const _channel = MethodChannel('ai.flutterclaw/design/system');
 
-  final ValueNotifier<SystemSettings> _settings = ValueNotifier(
-    const SystemSettings(),
-  );
+  static SystemSettings _last = const SystemSettings();
+
+  /// What the platform has said last. An app that is built later begins with it:
+  /// its first frame cannot wait for another answer.
+  static SystemSettings get last => _last;
+
+  final ValueNotifier<SystemSettings> _settings = ValueNotifier(_last);
   bool _closed = false;
 
   ValueListenable<SystemSettings> get settings => _settings;
 
+  /// Asks before there is an app that follows the changes, for [last].
+  static Future<void> readAhead() async {
+    if (await _read() case final map?) _last = SystemSettings.fromMap(map);
+  }
+
+  static Future<Map<Object?, Object?>?> _read() => askPlatform(
+    _channel.invokeMapMethod<Object?, Object?>('get'),
+    'reading the settings of the system',
+  );
+
+  /// For tests, each of which is a phone of its own.
+  static void forget() => _last = const SystemSettings();
+
   /// Asks for the current values. Completes in any case; without an answer the
   /// defaults stay.
-  Future<void> load() async => _apply(
-    await askPlatform(
-      _channel.invokeMapMethod<Object?, Object?>('get'),
-      'reading the settings of the system',
-    ),
-  );
+  Future<void> load() async => _apply(await _read());
 
   /// Tells the system's own bars, alerts and menus how the app looks, where that
   /// differs from the setting of the phone. A null [dark] follows the phone.
@@ -108,7 +120,7 @@ final class SystemSettingsReader {
 
   void _apply(Map<Object?, Object?>? map) {
     if (map == null || _closed) return;
-    _settings.value = SystemSettings.fromMap(map);
+    _settings.value = _last = SystemSettings.fromMap(map);
   }
 
   Future<void> _onCall(MethodCall call) async {

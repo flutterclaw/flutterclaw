@@ -1,5 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/platform_themes.dart';
+
+/// The colors of the app on Android: from the wallpaper, or our own where
+/// [wallpaper] is empty.
+ColorScheme fcAndroidScheme(
+  Map<String, int> wallpaper,
+  Brightness brightness, {
+  bool highContrast = false,
+}) =>
+    fcWallpaperScheme(wallpaper, brightness, highContrast: highContrast) ??
+    fcBrandScheme(brightness, highContrast: highContrast);
+
 /// The color scheme that Android made from the wallpaper, from what the platform
 /// side read: finished roles from Android 14 on, tones of three accents before
 /// that, nothing before Android 12.

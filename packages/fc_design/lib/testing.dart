@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, Material, MaterialType, Theme;
 
 import 'src/app/app.dart';
+import 'src/app/native/system_settings.dart';
 import 'src/app/testing/app_stage.dart';
 import 'src/app/testing/glass_bars_stand_in.dart';
 import 'src/foundation/platform_themes.dart';
@@ -350,6 +351,7 @@ extension FcWidgetTester on WidgetTester {
     final messenger = binding.defaultBinaryMessenger;
     const system = MethodChannel('ai.flutterclaw/design/system');
     const chrome = MethodChannel('ai.flutterclaw/design/chrome');
+    SystemSettingsReader.forget();
     messenger
       ..setMockMethodCallHandler(system, (call) async {
         return call.method == 'get' ? {'nativeBars': nativeBars} : null;

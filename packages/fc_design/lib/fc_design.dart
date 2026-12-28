@@ -9,6 +9,7 @@ library;
 export 'src/app/app.dart';
 export 'src/app/bar_item.dart';
 export 'src/app/bare_page.dart';
+export 'src/app/first_ground.dart';
 export 'src/app/layout.dart' show FcLayout, FcNavigation;
 export 'src/app/native/glass_surface.dart';
 export 'src/app/native/native_dialogs.dart';

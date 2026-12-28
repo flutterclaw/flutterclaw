@@ -45,13 +45,6 @@ class AppWindow extends StatelessWidget {
   final Preferences preferences;
   final VoidCallback onRetry;
 
-  Brightness _brightnessIn(BuildContext context) =>
-      switch (preferences.appearance.value) {
-        FcAppearance.light => Brightness.light,
-        FcAppearance.dark => Brightness.dark,
-        FcAppearance.system => MediaQuery.platformBrightnessOf(context),
-      };
-
   @override
   Widget build(BuildContext context) => LiveHost(
     child: Builder(
@@ -65,8 +58,9 @@ class AppWindow extends StatelessWidget {
             child: core.parts.wrap(context, child),
           ),
         ),
-        OpeningGoesOn() => ColoredBox(
-          color: FcColors.ios(brightness: _brightnessIn(context)).page,
+        OpeningGoesOn() => FcFirstGround(
+          appearance: preferences.appearance.value,
+          wallpaperColors: preferences.wallpaperColors.value,
         ),
         OpeningFailed() => _Stuck(preferences: preferences, onRetry: onRetry),
       },
