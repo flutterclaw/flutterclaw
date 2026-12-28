@@ -44,6 +44,13 @@ JsonMap? _displayMetadata(MessageRecord message) {
   return message.finish == 'interrupted' ? const {'interrupted': true} : null;
 }
 
+/// How an answer ended, in the words of the OpenAI API, which Hermes stores.
+String? finishWord(String? finish) => switch (finish) {
+  'toolCalls' => 'tool_calls',
+  'contentFilter' => 'content_filter',
+  _ => finish,
+};
+
 /// A stored message, as `session.resume` and `GET /api/sessions/{id}/messages`
 /// return it. `turn_id` and `is_error` are ours: a client that finds them does
 /// not have to guess where a turn ends and which tools have failed.
@@ -68,7 +75,7 @@ JsonMap messageRow(MessageRecord message) => withoutNulls({
   'is_error': message.isError ? true : null,
   'turn_id': message.turnId,
   'reasoning': message.reasoning,
-  'finish_reason': message.finish,
+  'finish_reason': finishWord(message.finish),
   'display_kind': _displayKind(message),
   'display_metadata': _displayMetadata(message),
   'row_kind': message.displayKind == 'compaction' ? 'compaction' : null,

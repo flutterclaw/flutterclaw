@@ -184,6 +184,20 @@ void main() {
     },
   );
 
+  test('how an answer ended is said in the words of Hermes', () async {
+    rest.phone.model.calls('todo_list', const {}, 'Let me look.');
+    rest.phone.model.says('Done.');
+    await rest.phone.ask('What is next?', sessionId: session.id);
+    final page = await rest.get('/api/sessions/${session.id}/messages');
+    expect(
+      [
+        for (final row in (page['messages']! as List<Object?>).cast<JsonMap>())
+          if (row['role'] == 'assistant') row['finish_reason'],
+      ],
+      ['stop', 'tool_calls', 'stop'],
+    );
+  });
+
   test('the timeline lists what was asked', () async {
     final timeline = await rest.get('/api/sessions/${session.id}/timeline');
     final entries = (timeline['entries']! as List<Object?>).cast<JsonMap>();

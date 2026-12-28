@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../hermes/encode/message_rows.dart' show finishWord;
 import 'api_call.dart';
 import 'path_scrubber.dart';
 
@@ -87,9 +88,7 @@ JsonMap messageRow(
     'tool_name': message.toolName,
     'timestamp': unixSeconds(message.at),
     'token_count': message.usage?.output,
-    'finish_reason': message.finish == 'toolCalls'
-        ? 'tool_calls'
-        : message.finish,
+    'finish_reason': finishWord(message.finish),
     'reasoning': reasoning,
     'reasoning_content': reasoning,
     'display_kind': message.displayKind,
