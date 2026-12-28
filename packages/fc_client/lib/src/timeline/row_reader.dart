@@ -177,7 +177,10 @@ final class RowReader {
           )
           ..rows.addAll(rows)
           ..turnId = rows.last.turnId
-          ..followsUses = after?.hadUses ?? false
+          // Nobody knows what the agent did before a page that begins with a
+          // note to it.
+          ..followsUses =
+              after?.hadUses ?? (isCutOff && first.part == RowRole.steering)
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
     for (final (index, row) in rows.indexed) {

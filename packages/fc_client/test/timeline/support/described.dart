@@ -51,7 +51,9 @@ String? _item(TimelineItem item) => switch (item) {
   TodoList() =>
     '${item.id} TODO '
         '${item.entries.map((e) => '${e.state.name}:${e.text}').join(', ')}',
-  ChatFailure() => '${item.id} FAILURE ${item.kind.name}',
+  ChatFailure() =>
+    '${item.id} FAILURE ${item.kind.name}'
+        '${item.canContinue ? ' continue' : ''}${item.canRetry ? ' retry' : ''}',
   AskItem() => null,
   SideItem() => null,
   ChatNotice(kind: NoticeKind.message || NoticeKind.compacted) =>

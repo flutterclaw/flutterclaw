@@ -2,6 +2,7 @@
 /// not tell when a note was read, only the rows do.
 library;
 
+import 'package:fc_client/src/timeline/timeline_book.dart';
 import 'package:test/test.dart';
 
 import '../support/api.dart';
@@ -45,6 +46,11 @@ void main() {
       ..load();
   });
 
+  void expectGoesOn(TimelineBook book) {
+    final failure = book.items.whereType<ChatFailure>().single;
+    expect((failure.canContinue, failure.canRetry), (true, false));
+  }
+
   void expectSeen(List<String> said) {
     expect(_seen(server), said);
     final ids = idsOf(server.book.items);
@@ -53,8 +59,39 @@ void main() {
 
   test('a turn that fails behind it is not sent again after its tools', () {
     server.failureRow();
-    final failure = server.loaded.items.last as ChatFailure;
-    expect((failure.canContinue, failure.canRetry), (true, false));
+    expectGoesOn(server.loaded);
+  });
+
+  test('nor while the page before its notes is missing, nor behind it', () {
+    server
+      ..noteRow('Second')
+      ..failureRow();
+    // The end of the chat begins with the first note.
+    final book = Server(isPhone: true).book
+      ..showEnd(server.rows.sublist(3), isStart: false, asOf: 0);
+    expectGoesOn(book);
+    book.showOlder(server.rows.sublist(0, 3), isStart: true);
+    expectGoesOn(book);
+  });
+
+  test('nor when the phone goes on with it after others had their say', () {
+    server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..call('a')
+      ..agentRow('', calls: ['a'])
+      ..turnId = 'turn-2'
+      ..generation = 2
+      ..start(id: 'two', text: 'And that')
+      ..end('Done')
+      ..turnId = 'turn-1'
+      ..generation = 3
+      ..start()
+      ..done('a')
+      ..end('Too long', status: 'error');
+    expectGoesOn(server.book);
   });
 
   test('all that followed another note goes behind it', () {

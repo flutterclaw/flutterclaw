@@ -160,9 +160,12 @@ final class PageMerger {
   void showOlder(List<HermesMessage> rows, {required bool isStart}) {
     if (rows.isEmpty) return;
     // The first turn can have begun on the page that comes now, and a summary
-    // can stand in the middle of it.
-    final count = _stretches.oldestFirst.takeWhile((s) => s.isSummary).length;
-    final shown = _stretches.oldestFirst.take(count + 1).toList();
+    // can stand in the middle of it. What it did there matters behind its notes.
+    final first = _stretches.oldestFirst.takeWhile((s) => s.isSummary).length;
+    final shown = [
+      ..._stretches.oldestFirst.take(first + 1),
+      ..._stretches.oldestFirst.skip(first + 1).takeWhile((s) => s.isNote),
+    ];
     shown.forEach(_matching.pin);
     _words.link(shown, rows, waiting: _waiting.accepted);
     final all = [...rows, for (final stretch in shown) ...stretch.rows];

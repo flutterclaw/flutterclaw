@@ -88,6 +88,7 @@ final class TurnTracker {
     final live = _live;
     if (live == null || isOver(generation)) return false;
     if (_ownerOf(event, live) case final owner?) {
+      live.hadOldCall();
       final hasChanged =
           event is ToolCompleteEvent &&
           StepWriter(owner, _file).toolDone(event) != null;

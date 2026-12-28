@@ -20,7 +20,7 @@ final class LiveTurn {
     this.generation,
     this.admissionId,
     this._tellsOldCalls = false,
-  }) : _hadUses = earlier.any(_hasUses) {
+  }) : _hadUses = earlier.any((stretch) => stretch.hadUses) {
     _continueIn(stretch);
     _writer.reopen();
     startedAt = _clock.now();
@@ -50,11 +50,12 @@ final class LiveTurn {
   /// is asked, it says what became of calls that were made before.
   bool _tellsOldCalls;
 
-  static bool _hasUses(Stretch stretch) =>
-      stretch.steps.any((step) => step.uses.isNotEmpty);
-
   /// The machine said that the turn begins, or goes on.
   void begins({required bool tellsOldCalls}) => _tellsOldCalls = tellsOldCalls;
+
+  /// The machine said what became of a tool that this turn had used before
+  /// others had their say.
+  void hadOldCall() => _hadUses = true;
 
   /// Events were missed. They can be the ones that said that the model was
   /// asked, and the rows tell what became of older calls.
@@ -92,7 +93,7 @@ final class LiveTurn {
 
   /// The user said something that the turn goes on with in [next].
   void goOnIn(Stretch next) {
-    _hadUses = _hadUses || _hasUses(stretch);
+    _hadUses = _hadUses || stretch.hadUses;
     _writer.end();
     stretch
       ..goesOn = true
@@ -298,7 +299,7 @@ final class LiveTurn {
         surface: event.errorSurface ?? error?.surface,
         reason: event.failureReason ?? error?.code ?? 'unknown',
         message: isEmpty ? null : message,
-        hadEffects: _hadUses || _hasUses(stretch),
+        hadEffects: _hadUses || stretch.hadUses,
       );
     }
     stretch.isOver = true;
@@ -318,7 +319,7 @@ final class LiveTurn {
         surface: failure.surface,
         reason: failure.code ?? 'unknown',
         message: failure.message,
-        hadEffects: _hadUses || _hasUses(stretch),
+        hadEffects: _hadUses || stretch.hadUses,
       );
     }
     _over(now);
