@@ -1,4 +1,5 @@
 import 'package:fc_design/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -237,6 +238,56 @@ void main() {
       expect(banner.bottom - button.bottom, greaterThanOrEqualTo(FcSpace.x2));
     });
   }
+
+  onBoth('words that need one line get one, with any font', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(
+      Row(
+        children: [
+          const Spacer(),
+          FcButton(label: 'साफ़ करें', onPressed: () {}),
+        ],
+      ),
+      look: look,
+    );
+    final words = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.byType(FcButton),
+        matching: find.byType(RichText),
+      ),
+    );
+    // Without an end to its room, centered text is laid out at its own width,
+    // which is rounded, and may break there.
+    expect(words.constraints.maxWidth.isFinite, isTrue);
+  });
+
+  onBoth('its symbol grows with the text', (tester, look) async {
+    Future<(Size, Size)> sizes(double scale) async {
+      await pumpAgain(
+        tester,
+        Center(
+          child: FcIconButton(
+            icon: FcIcon.copy,
+            label: 'Copy',
+            size: FcButtonSize.small,
+            onPressed: () {},
+          ),
+        ),
+        look: FcLook(look.language, textScale: scale),
+      );
+      return (
+        tester.getSize(find.byType(FcIconView)),
+        tester.getSize(find.byType(FcIconButton)),
+      );
+    }
+
+    final (usual, _) = await sizes(1);
+    final (large, target) = await sizes(2);
+    expect(large.height, greaterThan(usual.height * 1.4));
+    expect(target.shortestSide, greaterThanOrEqualTo(look.theme.target));
+  });
 
   onBoth('a quiet button does not stand out', (tester, look) async {
     await tester.pumpFc(

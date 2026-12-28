@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/strings.dart';
 import '../foundation/icons.dart';
+import '../foundation/large_text.dart';
 import '../foundation/palette.dart';
 import '../foundation/theme.dart';
 import '../material/spring_shape.dart';
 import 'button.dart';
+import 'button_label.dart';
 import 'feedback/spinner.dart';
 
 ButtonSizeVariant _variant(FcButtonSize size) => switch (size) {
@@ -93,12 +95,7 @@ class MaterialFcButton extends StatelessWidget {
         ? () {}
         : button.onPressed;
 
-    Widget label = Text(
-      button.label,
-      textAlign: TextAlign.center,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-    );
+    Widget label = ButtonLabel(button.label);
     if (busy) {
       label = Stack(
         alignment: Alignment.center,
@@ -190,6 +187,22 @@ class MaterialFcIconButton extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
+  /// Material's own sizes are for text of the usual size.
+  ButtonStyle? _grown(BuildContext context) {
+    if (symbolSize(context, 1) <= 1) return null;
+    final (container, icon) = switch (button.size) {
+      FcButtonSize.small => (32.0, 20.0),
+      FcButtonSize.regular => (40.0, 24.0),
+      FcButtonSize.large => (56.0, 24.0),
+    };
+    return ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(
+        Size.square(symbolSize(context, container)),
+      ),
+      iconSize: WidgetStatePropertyAll(symbolSize(context, icon)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final FcIconButton(:kind, :selected, :busy) = button;
@@ -216,7 +229,9 @@ class MaterialFcIconButton extends StatelessWidget {
         ink: button.tint?.solid ?? scheme.onSurfaceVariant,
       ),
     };
-    final style = _style(colors).merge(ButtonStyle(sizeVariant: variant));
+    final style = _style(colors)
+        .merge(ButtonStyle(sizeVariant: variant))
+        .merge(_grown(context));
     final icon = busy
         ? const FcSpinner()
         : FcIconView(button.icon, fill: selected ? 1 : 0, label: button.label);

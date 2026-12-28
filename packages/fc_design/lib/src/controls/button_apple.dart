@@ -4,12 +4,14 @@ import 'package:flutter/widgets.dart';
 
 import '../app/strings.dart';
 import '../foundation/icons.dart';
+import '../foundation/large_text.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../foundation/palette.dart';
 import '../foundation/theme.dart';
 import '../material/motion.dart';
 import 'button.dart';
+import 'button_label.dart';
 import 'feedback/spinner.dart';
 import 'pressable.dart';
 
@@ -100,16 +102,7 @@ class AppleButton extends StatelessWidget {
       spacing: 6,
       children: [
         if (icon != null) FcIconView(icon, size: symbol, color: looks.ink),
-        Flexible(
-          child: Text(
-            button.label,
-            style: style,
-            textAlign: TextAlign.center,
-            // Two lines rather than half a word.
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+        Flexible(child: ButtonLabel(button.label, style: style)),
       ],
     );
     if (busy) {
@@ -211,14 +204,12 @@ class AppleIconButton extends StatelessWidget {
         : looks.ink;
     // It grows with the text around it as far as its target allows, so that the
     // layout stays the same.
-    final scale = MediaQuery.textScalerOf(context)
-        .clamp(minScaleFactor: 1, maxScaleFactor: 1.4);
     final diameter = switch (size) {
-      FcButtonSize.small => math.min(scale.scale(30), fc.target),
-      FcButtonSize.regular => math.min(scale.scale(36), fc.target),
-      FcButtonSize.large => 50.0,
+      FcButtonSize.small => math.min(symbolSize(context, 30), fc.target),
+      FcButtonSize.regular => math.min(symbolSize(context, 36), fc.target),
+      FcButtonSize.large => symbolSize(context, 50),
     };
-    final symbol = scale.scale(switch (size) {
+    final symbol = symbolSize(context, switch (size) {
       FcButtonSize.small => 16,
       FcButtonSize.regular => kind == FcButtonKind.plain ? 22 : 18,
       FcButtonSize.large => 24,
