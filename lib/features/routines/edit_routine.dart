@@ -217,7 +217,6 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
           id: 'cancel',
           label: words.appCancel,
           icon: FcIcon.close,
-          showLabel: context.fc.isApple,
           onPressed: () => Navigator.maybePop(context),
         ),
         items: [
@@ -226,7 +225,8 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
               id: 'save',
               label: _isNew ? words.routinesAdd : words.appSave,
               icon: FcIcon.check,
-              showLabel: true,
+              // The title needs the room beside the symbols of iOS.
+              showLabel: !context.fc.isApple,
               prominent: true,
               onPressed: isBusy() || isGone ? null : _save,
             ),

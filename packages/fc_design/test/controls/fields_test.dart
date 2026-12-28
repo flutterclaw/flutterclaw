@@ -307,4 +307,28 @@ void main() {
       );
     });
   });
+
+  testWidgets('a value of iOS stands at the end of its row', (tester) async {
+    var middle = 0.0;
+    Future<Rect> typed(TextDirection direction) async {
+      await tester.pumpFc(
+        const FcSection(
+          children: [FcFieldRow(label: 'Interval', isValue: true)],
+        ),
+        look: FcLook(DesignLanguage.cupertino, direction: direction),
+      );
+      middle = tester.getCenter(find.byType(FcSection)).dx;
+      await tester.enterText(find.byType(EditableText), '30');
+      await tester.pumpAndSettle();
+      final render = tester.state<EditableTextState>(find.byType(EditableText));
+      final box = render.renderEditable;
+      final selected = box.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 2),
+      );
+      return selected.single.toRect().shift(box.localToGlobal(Offset.zero));
+    }
+
+    expect((await typed(TextDirection.ltr)).left, greaterThan(middle));
+    expect((await typed(TextDirection.rtl)).right, lessThan(middle));
+  });
 }

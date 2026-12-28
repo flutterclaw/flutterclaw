@@ -37,6 +37,7 @@ class _Field extends StatelessWidget {
     required this.enabled,
     required this.textCapitalization,
     this.padding = EdgeInsets.zero,
+    this.atEnd = false,
   });
 
   final FieldParts parts;
@@ -55,6 +56,9 @@ class _Field extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final EdgeInsetsGeometry padding;
 
+  /// The text stands at the end edge of the row, whatever its own direction is.
+  final bool atEnd;
+
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
@@ -62,6 +66,11 @@ class _Field extends StatelessWidget {
       text: parts.controller,
       builder: (context, direction) => CupertinoTextField(
         textDirection: direction,
+        textAlign: !atEnd
+            ? TextAlign.start
+            : Directionality.of(context) == TextDirection.ltr
+            ? TextAlign.right
+            : TextAlign.left,
         controller: parts.controller,
         focusNode: parts.focusNode,
         scrollPadding: fieldScrollPadding(context),
@@ -312,6 +321,7 @@ class AppleFieldRow extends StatelessWidget {
       padding: stacked
           ? const EdgeInsets.only(top: 2, bottom: 10)
           : const EdgeInsets.symmetric(vertical: 15),
+      atEnd: row.isValue && !stacked,
     );
     return FcRowSurface(
       padding: EdgeInsetsDirectional.only(

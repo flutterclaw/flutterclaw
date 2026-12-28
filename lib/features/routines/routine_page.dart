@@ -136,7 +136,6 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
             id: 'edit-routine',
             label: words.appEdit,
             icon: FcIcon.edit,
-            showLabel: context.fc.isApple,
             onPressed: () => editRoutine(entry),
           ),
       ],

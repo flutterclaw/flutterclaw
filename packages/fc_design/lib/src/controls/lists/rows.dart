@@ -187,6 +187,7 @@ class FcFieldRow extends StatelessWidget {
     this.pasteButton = false,
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
+    this.isValue = false,
     super.key,
   });
 
@@ -215,6 +216,10 @@ class FcFieldRow extends StatelessWidget {
 
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
+
+  /// Something short, such as a number, among rows with values. On iOS it stands
+  /// at the end of its row like those.
+  final bool isValue;
 
   @override
   Widget build(BuildContext context) => FieldCore(

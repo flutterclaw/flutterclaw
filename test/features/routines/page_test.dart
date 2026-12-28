@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/routine_page.dart';
 
@@ -232,5 +233,26 @@ void main() {
       expect(buttonNamed('Edit'), findsNothing);
       expect(buttonNamed('Run now'), findsOneWidget);
     });
+  });
+
+  testWidgets('the buttons keep their words in one line in any language', (
+    tester,
+  ) async {
+    for (final language in ['de', 'fr', 'ru', 'pt']) {
+      await (TestApp()..fillWithSamples()).pump(
+        tester,
+        at: pagePlace('phone', 'briefing'),
+        look: AppLooks.glass,
+        locale: Locale(language),
+      );
+      final buttons = find.descendant(
+        of: find.byType(ButtonRow),
+        matching: find.byType(FcButton),
+      );
+      expect(buttons, findsNWidgets(2));
+      for (final button in buttons.evaluate()) {
+        expect(button.size!.height, 44, reason: language);
+      }
+    }
   });
 }

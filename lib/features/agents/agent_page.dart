@@ -163,7 +163,6 @@ class _AgentViewState extends ConsumerState<_AgentView> with Acting {
               id: 'edit',
               label: words.appEdit,
               icon: FcIcon.edit,
-              showLabel: context.fc.isApple,
               onPressed: () => showEditAgentSheet(context, (
                 agent: agent,
                 profile: profile,

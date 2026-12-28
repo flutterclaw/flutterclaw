@@ -40,6 +40,7 @@ List<Widget> intervalRows(
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(5),
       ],
+      isValue: true,
       error: error,
       onChanged: (value) =>
           change((now) => now.copyWith(count: int.tryParse(value) ?? 0)),

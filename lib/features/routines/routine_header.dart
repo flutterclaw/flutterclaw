@@ -109,8 +109,23 @@ class RoutineHeader extends StatelessWidget {
             ),
           // Why it failed comes before the button that tries again.
           ?failure,
-          _Buttons(
+          ButtonRow(
             children: [
+              if (canChange && !routine.isDone && routine.timing is! RunByHand)
+                FcButton(
+                  label: routine.isEnabled
+                      ? words.routinesPause
+                      : words.routinesResume,
+                  icon: routine.isEnabled ? FcIcon.pause : FcIcon.play,
+                  kind: FcButtonKind.secondary,
+                  expand: true,
+                  busy: actions.isSwitching(entry),
+                  onPressed: () => actions.setRoutineEnabled(
+                    entry,
+                    enabled: !routine.isEnabled,
+                    undoable: false,
+                  ),
+                ),
               if (canStop(machine, routine))
                 FcButton(
                   label: words.routinesStop,
@@ -128,21 +143,6 @@ class RoutineHeader extends StatelessWidget {
                   expand: true,
                   busy: actions.isStarting(entry),
                   onPressed: () => actions.runRoutine(entry),
-                ),
-              if (canChange && !routine.isDone && routine.timing is! RunByHand)
-                FcButton(
-                  label: routine.isEnabled
-                      ? words.routinesPause
-                      : words.routinesResume,
-                  icon: routine.isEnabled ? FcIcon.pause : FcIcon.play,
-                  kind: FcButtonKind.secondary,
-                  expand: true,
-                  busy: actions.isSwitching(entry),
-                  onPressed: () => actions.setRoutineEnabled(
-                    entry,
-                    enabled: !routine.isEnabled,
-                    undoable: false,
-                  ),
                 ),
             ],
           ),
@@ -185,20 +185,4 @@ class _Status extends StatelessWidget {
     if (text == null) return const SizedBox.shrink();
     return FcStatus(tone: tone, label: text);
   }
-}
-
-/// Side by side, or one below the other when the words are too long for that.
-class _Buttons extends StatelessWidget {
-  const _Buttons({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(1) > 1.3
-      ? Column(spacing: FcSpace.x2, children: children)
-      : Row(
-          spacing: FcSpace.x3,
-          children: [for (final child in children) Expanded(child: child)],
-        );
 }
