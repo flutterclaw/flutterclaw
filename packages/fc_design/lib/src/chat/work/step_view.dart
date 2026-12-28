@@ -201,7 +201,7 @@ class FcWorkStep extends StatelessWidget {
                   else if (step.onOpen != null)
                     FcIconView(
                       FcIcon.next,
-                      size: symbolSize(context, 16),
+                      size: arrowSize(context, material: 16),
                       color: colors.textSecondary,
                     ),
                 ],

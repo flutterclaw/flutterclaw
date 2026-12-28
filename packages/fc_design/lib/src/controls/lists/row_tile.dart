@@ -266,6 +266,9 @@ class RowTile extends StatelessWidget {
     };
   }
 
+  static double _arrowSize(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6).scale(15);
+
   Widget? _trailing(BuildContext context) {
     final fc = context.fc;
     final parts = [
@@ -273,7 +276,7 @@ class RowTile extends StatelessWidget {
       if (disclosure)
         FcIconView(
           FcIcon.next,
-          size: fc.isApple ? 15 : 24,
+          size: fc.isApple ? _arrowSize(context) : 24,
           color: fc.isApple
               ? fc.colors.textTertiary.withValues(alpha: 0.7)
               : fc.colors.textSecondary,

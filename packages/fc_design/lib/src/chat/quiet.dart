@@ -18,6 +18,11 @@ HueColors quietTint(FcColors colors) => HueColors(
 double symbolSize(BuildContext context, double size) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6).scale(size);
 
+/// The size of an arrow behind a line of text. On iOS it is a hint and no button,
+/// as light as those at the end of rows.
+double arrowSize(BuildContext context, {double material = 18}) =>
+    symbolSize(context, context.fc.isApple ? 14 : material);
+
 /// Lines the words of a small button without a ground up with the text above it.
 class FlushText extends StatelessWidget {
   const FlushText({required this.child, this.atEnd = false, super.key});

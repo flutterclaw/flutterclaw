@@ -183,7 +183,7 @@ class _Option extends StatelessWidget {
                   else if (option.confirm)
                     FcIconView(
                       FcIcon.next,
-                      size: symbolSize(context, 18),
+                      size: arrowSize(context),
                       color: colors.textSecondary,
                     ),
                 ],

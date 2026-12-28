@@ -104,6 +104,8 @@ class FoldArrow extends StatelessWidget {
   const FoldArrow({required this.open, this.size = 18, this.color, super.key});
 
   final bool open;
+
+  /// On Android. See [arrowSize].
   final double size;
   final Color? color;
 
@@ -116,7 +118,7 @@ class FoldArrow extends StatelessWidget {
       curve: Curves.easeInOutCubic,
       child: FcIconView(
         FcIcon.next,
-        size: symbolSize(context, size),
+        size: arrowSize(context, material: size),
         color: color ?? context.colors.textSecondary,
       ),
     );
