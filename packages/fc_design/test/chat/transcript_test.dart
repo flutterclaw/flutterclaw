@@ -538,8 +538,7 @@ void main() {
         ids: [for (var i = 0; i < 5; i++) '$i'],
         controller: FcTranscriptController(initialPlace: place),
         itemBuilder: (context, id) => Column(
-          // Beside the button that leads to the end.
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // In the middle, where the button that leads to the end is too.
           children: [
             FcButton(label: 'Message $id', onPressed: () {}),
             // The last one goes on far below its button.
@@ -557,13 +556,19 @@ void main() {
         for (var i = 0; i < 5; i++)
           if (find.text('Message $i').evaluate().isNotEmpty &&
               tester.getRect(find.text('Message $i')).contains(place))
-            'message $i',
+            'Message $i',
         if (tester.getRect(find.byType(JumpButton)).contains(place)) 'the end',
       ].single;
+      if (here != 'the end') {
+        expect(
+          tester.getRect(find.byType(JumpButton)).top,
+          greaterThan(tester.getRect(find.text(here)).bottom),
+        );
+      }
       expect(way, isNot(contains(here)));
       way.add(here);
     }
-    expect(way, [for (var i = 0; i < 5; i++) 'message $i', 'the end']);
+    expect(way, [for (var i = 0; i < 5; i++) 'Message $i', 'the end']);
   });
 
   testWidgets('asks for no frames at rest', (tester) async {

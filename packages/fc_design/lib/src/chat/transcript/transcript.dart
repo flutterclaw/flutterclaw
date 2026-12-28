@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/edge_frame.dart';
 import '../../app/refresh_apple.dart';
 import '../../controls/feedback/spinner.dart';
 import '../../foundation/metrics.dart';
@@ -365,7 +366,7 @@ class _FcTranscriptState extends State<FcTranscript>
           // Tab would meet the button between two messages, or never.
           FocusTraversalGroup(
             policy: FocusTraversalGroup.maybeOf(context),
-            child: list,
+            child: FocusRoom(bottom: JumpButton.room, child: list),
           ),
           Positioned(
             left: insets.left,

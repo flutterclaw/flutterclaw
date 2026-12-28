@@ -199,7 +199,9 @@ EdgeInsets fieldScrollPadding(BuildContext context) =>
 /// The same for what gets the focus of a keyboard, which is not known in a build.
 EdgeInsets focusScrollPadding(BuildContext context) {
   final covered = context.getInheritedWidgetOfExactType<_Covered>();
-  final room = _roomBetween(covered);
+  final float = context.getInheritedWidgetOfExactType<FocusRoom>();
+  final room =
+      _roomBetween(covered) + EdgeInsets.only(bottom: float?.bottom ?? 0);
   final isApple =
       context.getInheritedWidgetOfExactType<FcTheme>()?.data.isApple ?? true;
   if (isApple) return room;
@@ -215,6 +217,18 @@ EdgeInsets focusScrollPadding(BuildContext context) {
 
 /// How far content fades out above what is docked on Android.
 const double shadeAboveDock = FcSpace.x6;
+
+/// Something floats over the end of [child], this high. What gets the focus of a
+/// keyboard stays above it.
+class FocusRoom extends InheritedWidget {
+  const FocusRoom({required this.bottom, required super.child, super.key});
+
+  final double bottom;
+
+  // Looked up at the moment when the focus moves.
+  @override
+  bool updateShouldNotify(FocusRoom oldWidget) => false;
+}
 
 EdgeInsets _roomBetween(_Covered? covered) => EdgeInsets.fromLTRB(
   FcSpace.x5,

@@ -23,6 +23,9 @@ class JumpButton extends StatelessWidget {
 
   static const _size = 40.0;
 
+  /// What it covers at the end of the list, with a gap.
+  static const double room = _size + FcSpace.x2;
+
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
