@@ -108,6 +108,8 @@ class ConnectedPage extends ConsumerWidget {
               art: _Arrived(providerId: providerId, name: company),
               title: words.accountsIsConnected(company),
               text: switch (companyOf(providerId).billing) {
+                // A server that was taken by its whole address may list none.
+                _ when isOwnServer && offered.isEmpty => words.accountsNoModels,
                 _ when paysNothing => words.accountsReady,
                 _ when free != null => words.accountsNeedsCreditOrFree,
                 Billing.credit || Billing.byUse => words.accountsNeedsCredit,

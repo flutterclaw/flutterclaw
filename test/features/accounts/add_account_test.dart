@@ -320,6 +320,9 @@ void main() {
       contains('connect http://192.168.1.20:11434/v1'),
     );
     expect(find.text(words.accountsIsConnected('Mac')), findsOneWidget);
+    // It was taken by its whole address, but it listed nothing to choose.
+    expect(find.text(words.accountsNoModels), findsOneWidget);
+    expect(find.text(words.accountsReady), findsNothing);
   });
 
   testWidgets('a company that is not in the list has a way', (tester) async {
