@@ -53,21 +53,31 @@ void main() {
 
   testWidgets('a line in Korean ends between two words', (tester) async {
     await tester.runAsync(loadFcScripts);
-    var broken = 0;
-    for (var width = 120.0; width < 420; width += 7) {
-      await tester.pumpFc(
-        Center(
-          key: ValueKey(width),
-          child: SizedBox(width: width, child: const NaturalText(_korean)),
+    final texts = {
+      'a text': const NaturalText(_korean),
+      'a part of a text': Builder(
+        builder: (context) => Text.rich(
+          wholeWordsIn(DefaultTextStyle.of(context).style, _korean),
         ),
-      );
-      final breaks = _breaks(tester);
-      if (breaks.isNotEmpty) broken++;
-      for (final (before, after) in breaks) {
-        expect(before, endsWith(' '), reason: '$before|$after');
+      ),
+    };
+    for (final MapEntry(key: name, value: text) in texts.entries) {
+      var broken = 0;
+      for (var width = 120.0; width < 420; width += 7) {
+        await tester.pumpFc(
+          Center(
+            key: ValueKey((name, width)),
+            child: SizedBox(width: width, child: text),
+          ),
+        );
+        final breaks = _breaks(tester);
+        if (breaks.isNotEmpty) broken++;
+        for (final (before, after) in breaks) {
+          expect(before, endsWith(' '), reason: '$name: $before|$after');
+        }
       }
+      expect(broken, greaterThan(15), reason: name);
     }
-    expect(broken, greaterThan(15));
   });
 
   testWidgets('the last line of Japanese is more than a syllable', (

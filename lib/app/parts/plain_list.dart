@@ -29,7 +29,7 @@ class PlainHeader extends StatelessWidget {
       liveRegion: isLive,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
-      child: Text(
+      child: WholeWords(
         text,
         style: (fc.isApple ? fc.type.headline : fc.type.button).copyWith(
           color: fc.isApple ? fc.colors.textSecondary : fc.colors.accent,
@@ -87,7 +87,7 @@ class ListEnd extends StatelessWidget {
     child: Column(
       children: [
         if (text case final text?)
-          Text(
+          WholeWords(
             text,
             textAlign: TextAlign.center,
             style: context.type.callout.copyWith(

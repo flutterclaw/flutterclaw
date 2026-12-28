@@ -88,7 +88,7 @@ class _SignInCardState extends ConsumerState<SignInCard> with Outlives {
         children: [
           Semantics(
             header: true,
-            child: Text(
+            child: WholeWords(
               words.inboxSignInAsk,
               style: context.type.headline.copyWith(color: context.colors.text),
             ),

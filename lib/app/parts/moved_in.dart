@@ -156,7 +156,7 @@ class _Arrived extends StatelessWidget {
                       FcIconView(icon, size: 22, color: fc.colors.accent),
                       const SizedBox(width: FcSpace.x3),
                       Expanded(
-                        child: Text(
+                        child: WholeWords(
                           text,
                           style: fc.type.body.copyWith(color: fc.colors.text),
                         ),

@@ -4,6 +4,7 @@ import '../../controls/button.dart';
 import '../../controls/haptics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import 'button_row.dart';
@@ -180,16 +181,18 @@ class _Consequences extends StatelessWidget {
     if (place == null && undo == null && reason == null) {
       return const SizedBox.shrink();
     }
+    final style = context.type.callout.copyWith(color: colors.textSecondary);
     return Semantics(
       container: true,
       child: Text.rich(
         TextSpan(
           children: [
             if (place case final place?)
-              TextSpan(text: undo == null ? place : '$place · '),
+              wholeWordsIn(style, undo == null ? place : '$place · '),
             if (undo case final undo?)
-              TextSpan(
-                text: switch (undo) {
+              wholeWordsIn(
+                style,
+                switch (undo) {
                   FcUndo.possible => words.canUndo,
                   FcUndo.impossible => words.cannotUndo,
                   FcUndo.unknown => words.undoUnknown,
@@ -202,12 +205,13 @@ class _Consequences extends StatelessWidget {
                     : null,
               ),
             if (reason case final reason?)
-              TextSpan(
-                text: place == null && undo == null ? reason : '\n$reason',
+              wholeWordsIn(
+                style,
+                place == null && undo == null ? reason : '\n$reason',
               ),
           ],
         ),
-        style: context.type.callout.copyWith(color: colors.textSecondary),
+        style: style,
       ),
     );
   }

@@ -30,10 +30,26 @@ String withWholeWords(String text) {
 
 const String _joiner = '\u2060';
 
-/// The space between letters for [shown], which is [text] with joiners. Each of them
-/// gets that space too, so all of them get a little less of it.
-double? spacingOfWholeWords(String text, String shown, double? spacing) =>
+/// A joiner gets the space between letters too, so all of them get a little less.
+double? _spacingOf(String text, String shown, double? spacing) =>
     spacing == null ? null : spacing * text.length / shown.length;
+
+/// Like [WholeWords], for a part of a text in the style [around].
+TextSpan wholeWordsIn(TextStyle around, String text, {TextStyle? style}) {
+  final shown = withWholeWords(text);
+  if (identical(shown, text)) return TextSpan(text: text, style: style);
+  return TextSpan(
+    text: shown,
+    semanticsLabel: text,
+    style: (style ?? const TextStyle()).copyWith(
+      letterSpacing: _spacingOf(
+        text,
+        shown,
+        style?.letterSpacing ?? around.letterSpacing,
+      ),
+    ),
+  );
+}
 
 /// How many characters are too few for a last line.
 const int _fewest = 4;
@@ -115,7 +131,7 @@ class WholeWords extends StatelessWidget {
     return Text.rich(
       TextSpan(text: shown, semanticsLabel: text),
       style: whole.copyWith(
-        letterSpacing: spacingOfWholeWords(text, shown, whole.letterSpacing),
+        letterSpacing: _spacingOf(text, shown, whole.letterSpacing),
       ),
       maxLines: maxLines,
       overflow: overflow,

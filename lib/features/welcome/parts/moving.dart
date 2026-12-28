@@ -13,7 +13,7 @@ class WakingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => isSlow
-      ? Text(
+      ? WholeWords(
           context.words.welcomeWaking,
           textAlign: TextAlign.center,
           style: context.type.callout.copyWith(
@@ -99,7 +99,7 @@ class MovingInView extends StatelessWidget {
           style: context.type.callout.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: FcSpace.x8),
-        Text(
+        WholeWords(
           words.welcomeMovingLeave,
           textAlign: TextAlign.center,
           style: context.type.footnote.copyWith(color: colors.textSecondary),

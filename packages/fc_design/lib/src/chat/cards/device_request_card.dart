@@ -5,6 +5,7 @@ import '../../controls/haptics.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import 'button_row.dart';
@@ -94,14 +95,14 @@ class FcDeviceRequestCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: FcSpace.x1,
           children: [
-            Text(
+            WholeWords(
               goesTo,
               style: type.callout.copyWith(color: colors.textSecondary),
             ),
             if (blocked case final blocked?)
               Padding(
                 padding: const EdgeInsets.only(top: FcSpace.x1),
-                child: Text(
+                child: WholeWords(
                   blocked,
                   style: type.callout.copyWith(color: colors.text),
                 ),

@@ -70,7 +70,7 @@ class ChooseHomeView extends StatelessWidget {
                 Flexible(
                   child: Semantics(
                     liveRegion: true,
-                    child: Text(
+                    child: WholeWords(
                       words.welcomeConnecting(connecting),
                       style: type.body.copyWith(color: colors.textSecondary),
                     ),
@@ -178,12 +178,12 @@ class _Home extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                WholeWords(
                   title,
                   style: fc.type.headline.copyWith(color: colors.text),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                WholeWords(
                   about,
                   style: fc.type.callout.copyWith(color: colors.textSecondary),
                 ),

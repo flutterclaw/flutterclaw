@@ -81,7 +81,7 @@ class CardText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Text(
+    return WholeWords(
       text,
       style: context.type.callout.copyWith(
         color: switch (tone) {

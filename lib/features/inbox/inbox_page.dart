@@ -286,7 +286,7 @@ class _Quiet extends StatelessWidget {
       children: [
         const NeedSign(FcIcon.check, tone: FcTone.success),
         Expanded(
-          child: Text(
+          child: WholeWords(
             context.words.inboxQuietShort,
             style: context.type.body.copyWith(
               color: context.colors.textSecondary,
