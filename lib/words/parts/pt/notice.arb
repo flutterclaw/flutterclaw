@@ -13,7 +13,7 @@
   "noticeNotNeeded": "Nada mais a fazer",
   "noticeRunDone": "Concluído",
   "noticeRunFailed": "Não terminou",
-  "noticeServiceReachable": "Seus agentes podem ser alcançados",
+  "noticeServiceReachable": "Seus agentes estão acessíveis",
   "noticeServiceReachableText": "Você pode parar isso quando quiser.",
   "noticeServiceLinks": "Conectado: {names}",
   "noticeServiceClients": "{count, plural, one{{count} outro dispositivo} many{{count} de outros dispositivos} other{{count} outros dispositivos}}",
@@ -24,6 +24,6 @@
   "noticeServiceTalkingText": "O microfone está ligado.",
   "noticeStopped": "Seus agentes pararam",
   "noticeStoppedText": "Algo deu errado neste celular. Abra o app para iniciá-los de novo.",
-  "noticeUnreachable": "Não é possível alcançar seus agentes",
-  "noticeUnreachableText": "O Android não deixa o FlutterClaw iniciar sozinho agora. Abra o app uma vez para que seus agentes voltem a ser alcançados."
+  "noticeUnreachable": "Seus agentes não estão acessíveis",
+  "noticeUnreachableText": "O Android não deixa o FlutterClaw iniciar sozinho agora. Abra o app uma vez para que seus agentes voltem a ficar acessíveis."
 }

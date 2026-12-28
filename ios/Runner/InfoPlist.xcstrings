@@ -835,7 +835,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que seu agente responda perguntas sobre sua atividade, seu sono e outros dados de saúde."
+            "value" : "Permite que seu agente responda a perguntas sobre sua atividade, seu sono e outros dados de saúde."
           }
         },
         "ru" : {
@@ -1210,7 +1210,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que seu agente responda perguntas sobre onde você está, como o que há por perto."
+            "value" : "Permite que seu agente responda a perguntas sobre onde você está, como o que há por perto."
           }
         },
         "ru" : {
@@ -1460,7 +1460,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que seu agente responda perguntas sobre seus passos e como você se deslocou."
+            "value" : "Permite que seu agente responda a perguntas sobre seus passos e como você se deslocou."
           }
         },
         "ru" : {

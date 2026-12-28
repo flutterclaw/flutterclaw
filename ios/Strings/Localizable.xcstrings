@@ -2459,7 +2459,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir FlutterClaw"
+            "value" : "Abrir o FlutterClaw"
           }
         },
         "ru" : {
@@ -4839,7 +4839,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envia uma pergunta a um agente e dá a resposta a você. Se demorar mais, a resposta fica na conversa."
+            "value" : "Envia uma pergunta a um agente e mostra a resposta. Se demorar mais, a resposta fica na conversa."
           }
         },
         "ru" : {

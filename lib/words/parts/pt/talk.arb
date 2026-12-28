@@ -14,7 +14,7 @@
   "talkHeadphones": "Fones de ouvido desconectados",
   "talkUnreachable": "{machine} não está respondendo",
   "talkPhoneStarting": "Seus agentes estão iniciando",
-  "talkUnreachableHint": "Sua mensagem será enviada quando a resposta voltar.\nToque para falar mais.",
+  "talkUnreachableHint": "Sua mensagem será enviada quando a conexão voltar.\nToque para falar mais.",
   "talkNotSent": "Sua mensagem não foi enviada",
   "talkNotSentHint": "Toque para tentar de novo",
   "talkNoAnswer": "Não há resposta",

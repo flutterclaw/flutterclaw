@@ -6,5 +6,5 @@
   "webSecure": "Conexão segura",
   "webInsecure": "Não seguro",
   "webNowhere": "Nenhuma página",
-  "webShared": "{agent} vê o que você faz aqui e continua com a sessão onde você entrar"
+  "webShared": "{agent} vê o que você faz aqui e mantém a sessão nos sites em que você entrar"
 }
