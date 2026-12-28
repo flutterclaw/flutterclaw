@@ -25,12 +25,16 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
 
   final _navigator = GlobalKey<NavigatorState>();
   final Map<Spot, Spot> _firstNames = {};
+
+  /// What [standIn] has opened, by the list beside it. Nobody has asked for it.
+  final Map<Standing, Spot> _standIns = {};
   Place _place;
 
   Place get place => _place;
   set place(Place next) {
     if (next == _place) return;
     _place = next;
+    _standIns.removeWhere((list, spot) => next.openedFrom(list) != spot);
     notifyListeners();
   }
 
@@ -48,14 +52,37 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
   void select(Destination destination) => place = place.at(destination);
 
   /// Shows [trail] in [destination], and nothing over it.
-  void go(Destination destination, [List<Spot> trail = const []]) =>
-      place = place.uncovered().at(destination, trail);
+  void go(Destination destination, [List<Spot> trail = const []]) {
+    _standIns.remove(Standing.inDestination(destination, 0));
+    place = place.uncovered().at(destination, trail);
+  }
 
   /// Shows [cover] over everything. A second one of the same kind takes the
   /// place of the first.
   void cover(Cover cover) {
     final at = place.covers.indexWhere((other) => other.name == cover.name);
     place = (at < 0 ? place : place.uncovered(at)).covered(cover);
+  }
+
+  /// Opens [spot] beside the list at [from], where nothing was chosen yet.
+  void standIn(Spot spot, {required Standing from}) {
+    if (place.openedFrom(from) != null) return;
+    // What the user has begun to write in a chat stays when the window changes.
+    if (spot is! ChatSpot) _standIns[from] = spot;
+    place = place.opened(spot, from: from);
+  }
+
+  /// [place] without what only stands beside a list. It is what a window with one
+  /// pane shows, and what the app comes back with.
+  Place get chosenPlace {
+    var chosen = place;
+    for (final list in _standIns.keys) {
+      // Unless it has led the user to another page.
+      if (place.openedFrom(list.next) == null) {
+        chosen = chosen.closed(list.next);
+      }
+    }
+    return chosen;
   }
 
   /// The page at [from] is now called [to]. It stays as it is.
@@ -174,10 +201,9 @@ extension PageLinks on BuildContext {
   /// a list next to its detail shows another one, a detail opens on top.
   void open(Spot spot) {
     final navigator = AppNavigator.of(this);
-    navigator.place = navigator.place.opened(
-      spot,
-      from: StandingScope.read(this),
-    );
+    final from = StandingScope.read(this);
+    navigator._standIns.remove(from);
+    navigator.place = navigator.place.opened(spot, from: from);
   }
 
   /// Shows [cover] over everything.

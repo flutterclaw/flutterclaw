@@ -31,6 +31,12 @@ final class Standing {
   final int? cover;
   final int depth;
 
+  /// Where a page opened from this one stands.
+  Standing get next => switch (cover) {
+    final cover? => Standing.inCover(cover, depth + 1),
+    null => Standing.inDestination(destination!, depth + 1),
+  };
+
   @override
   bool operator ==(Object other) =>
       other is Standing &&

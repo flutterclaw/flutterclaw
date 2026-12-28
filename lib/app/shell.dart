@@ -1,8 +1,11 @@
+import 'package:fc_client/fc_client.dart' show ChatRef;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../features/chats/new_chat_bar.dart' show watchUsualAgent;
 import '../words/words.dart';
 import 'navigation/app_navigator.dart';
+import 'navigation/stand_in.dart';
 import 'needs_you.dart';
 import 'pages.dart';
 import 'services/app_services.dart';
@@ -31,6 +34,12 @@ class _AppShellState extends ConsumerState<AppShell> {
       final destination => destination,
     };
     _visited.add(here);
+    if (!FcPanes.isSplit(context) && navigator.place != navigator.chosenPlace) {
+      // The window has one pane now. Nobody asked for what stood beside the list.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => navigator.place = navigator.chosenPlace,
+      );
+    }
     final waiting = ref.watch(needsProvider).watch(context).length;
     final destinations = [
       for (final destination in Destination.values)
@@ -114,9 +123,11 @@ class _DestinationView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.words;
     final navigator = AppNavigator.watch(context);
-    final trail = navigator.place.trailOf(destination);
+    final place = FcPanes.isSplit(context)
+        ? navigator.place
+        : navigator.chosenPlace;
+    final trail = place.trailOf(destination);
     final showsDetails = ref
         .watch(preferencesProvider)
         .showDetails
@@ -142,7 +153,44 @@ class _DestinationView extends ConsumerWidget {
         ),
         _ => null,
       },
-      empty: _NothingOpen(
+      empty: _Beside(destination),
+      onBack: () => navigator.place = navigator.place.closed(
+        Standing.inDestination(destination, trail.length),
+      ),
+    );
+  }
+}
+
+/// Beside the list of [destination] while nothing was chosen from it: a new chat,
+/// the agent the user writes with, or how to choose.
+class _Beside extends ConsumerWidget {
+  const _Beside(this.destination);
+
+  final Destination destination;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.words;
+    final agent = watchUsualAgent(context, ref);
+    // The same ground as the list next to it.
+    final grouped = switch (destination) {
+      Destination.chats || Destination.inbox => false,
+      Destination.routines || Destination.agents || Destination.search => true,
+    };
+    return StandIn(
+      from: Standing.inDestination(destination, 0),
+      open: switch ((destination, agent)) {
+        (Destination.chats, final agent?) => () => ChatSpot(
+          ChatRef.unborn(machineId: agent.machineId, agentId: agent.id),
+        ),
+        (Destination.agents, final agent?) => () => AgentSpot(
+          agent.machineId,
+          agent.id,
+        ),
+        _ => null,
+      },
+      grouped: grouped,
+      nothing: _NothingOpen(
         switch (destination) {
           Destination.chats => words.appNothingOpenChats,
           Destination.inbox => words.appNothingOpenInbox,
@@ -157,16 +205,7 @@ class _DestinationView extends ConsumerWidget {
           Destination.agents => FcIcon.agents,
           Destination.search => FcIcon.search,
         },
-        // The same ground as the list next to it.
-        grouped: switch (destination) {
-          Destination.chats || Destination.inbox => false,
-          Destination.routines ||
-          Destination.agents ||
-          Destination.search => true,
-        },
-      ),
-      onBack: () => navigator.place = navigator.place.closed(
-        Standing.inDestination(destination, trail.length),
+        grouped: grouped,
       ),
     );
   }
@@ -183,23 +222,29 @@ class CoverView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (cover is! SettingsCover) return pageOfCover(cover);
     final navigator = AppNavigator.of(context);
+    final covers = navigator.chosenPlace.covers;
+    // One that is on its way out has no place any more.
+    final trail = FcPanes.isSplit(context) || index >= covers.length
+        ? cover.trail
+        : covers[index].trail;
     return FcPanes(
       list: pageOfCover(cover),
       details: [
-        for (final (depth, spot) in cover.trail.indexed)
+        for (final (depth, spot) in trail.indexed)
           StandingScope(
             key: navigator.keyOf(spot),
             standing: Standing.inCover(index, depth + 1),
             child: pageOf(spot),
           ),
       ],
-      empty: _NothingOpen(
-        context.words.appNothingOpenSettings,
-        FcIcon.settings,
+      empty: StandIn(
+        from: Standing.inCover(index, 0),
+        open: ThisPhoneSpot.new,
         grouped: true,
+        nothing: const SizedBox.shrink(),
       ),
       onBack: () => navigator.place = navigator.place.closed(
-        Standing.inCover(index, cover.trail.length),
+        Standing.inCover(index, trail.length),
       ),
     );
   }

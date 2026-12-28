@@ -192,4 +192,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(navigator.place.trailOf(Destination.chats), isEmpty);
   });
+
+  test('what stands in for a choice gives way to one', () {
+    final navigator = _navigator();
+    const list = Standing.inDestination(Destination.agents, 0);
+    navigator.standIn(const AboutSpot(), from: list);
+    expect(navigator.place.trailOf(Destination.agents), [const AboutSpot()]);
+    expect(navigator.chosenPlace.trailOf(Destination.agents), isEmpty);
+
+    // Something is there already.
+    navigator.standIn(const HelpSpot(), from: list);
+    expect(navigator.place.trailOf(Destination.agents), [const AboutSpot()]);
+
+    // A page opened from it was asked for, and it leads there.
+    navigator.place = navigator.place.opened(
+      const LogSpot(),
+      from: const Standing.inDestination(Destination.agents, 1),
+    );
+    expect(navigator.chosenPlace, navigator.place);
+
+    // The same page is a choice once the user has opened it.
+    navigator.place = const Place();
+    navigator.standIn(const AboutSpot(), from: list);
+    navigator.go(Destination.agents, [const AboutSpot()]);
+    expect(navigator.chosenPlace, navigator.place);
+    navigator.dispose();
+  });
 }

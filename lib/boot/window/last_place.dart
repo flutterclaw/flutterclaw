@@ -44,7 +44,7 @@ final class PlaceKeeper {
 
   void start() => _news = _isVisible.changes.listen((isVisible) {
     if (isVisible) return;
-    _preferences.lastPlace.value = '${_navigator.place.restored.toUri()}';
+    _preferences.lastPlace.value = '${_navigator.chosenPlace.restored.toUri()}';
     _preferences.leftAt.value = _now().millisecondsSinceEpoch;
   });
 

@@ -1,9 +1,13 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/agents/agent_page.dart';
 import 'package:flutterclaw/features/agents/agents_page.dart';
 import 'package:flutterclaw/features/chats/chats_page.dart';
+import 'package:flutterclaw/features/chats/new_chat_bar.dart';
 import 'package:flutterclaw/features/settings/about_page.dart';
 import 'package:flutterclaw/features/settings/settings_page.dart';
+import 'package:flutterclaw/features/this_phone/this_phone_page.dart';
 
 import '../support/app_harness.dart';
 
@@ -149,5 +153,65 @@ void main() {
     }
     app.navigator.place = const Place();
     await tester.pumpAndSettle();
+  });
+
+  group('with room for two panes', () {
+    for (final look in [AppLooks.iPad, AppLooks.tablet]) {
+      testWidgets('there is always something beside a list, ${look.name}', (
+        tester,
+      ) async {
+        final app = TestApp();
+        await app.pump(tester, look: look);
+        final chat = app.navigator.place.trailOf(Destination.chats).single;
+        expect((chat as ChatSpot).chat.isUnborn, isTrue);
+        expect(find.byType(NewChatBar), findsNothing);
+        expect(find.byType(FcComposer), findsOneWidget);
+
+        app.navigator.select(Destination.agents);
+        await tester.pumpAndSettle();
+        expect(app.navigator.place.trailOf(Destination.agents), [
+          const AgentSpot('phone', 'default'),
+        ]);
+        expect(find.byType(AgentPage), findsOneWidget);
+
+        app.navigator.cover(const SettingsCover());
+        await tester.pumpAndSettle();
+        expect(find.byType(ThisPhonePage), findsOneWidget);
+        // Back leaves the settings, and not the page nobody has opened.
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(app.navigator.place.covers, isEmpty);
+      });
+    }
+
+    testWidgets('a narrow window shows the list again', (tester) async {
+      final app = TestApp();
+      await app.pump(
+        tester,
+        look: AppLooks.iPad,
+        at: const Place(covers: [SettingsCover()]),
+      );
+      expect(find.byType(ThisPhonePage), findsOneWidget);
+      tester.view.physicalSize = Size(
+        400 * tester.view.devicePixelRatio,
+        834 * tester.view.devicePixelRatio,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ThisPhonePage), findsNothing);
+      expect(find.byType(SettingsPage), findsOneWidget);
+      expect(app.navigator.place.covers, [const SettingsCover()]);
+
+      // There it opens like any other page.
+      await tester.tap(find.text('This phone').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(ThisPhonePage), findsOneWidget);
+    });
+
+    testWidgets('one pane opens nothing by itself', (tester) async {
+      final app = TestApp();
+      await app.pump(tester, look: AppLooks.glass);
+      expect(app.navigator.place, const Place());
+      expect(find.byType(NewChatBar), findsOneWidget);
+    });
   });
 }

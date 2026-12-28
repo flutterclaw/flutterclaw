@@ -130,6 +130,11 @@ rotation, folding and resizing. Large accessibility text falls back to one pane.
 Beside the rail of Android each pane is a surface with round corners below the status bar,
 and the rail stands on the same ground as they do. No line is between them.
 
+Beside a list there is always a page. While nothing was chosen, Chats has a new chat there,
+with the only composer of the window, Agents the agent the user writes with, and the settings
+*This phone*. Such a page is nobody's choice (`AppNavigator.standIn`): a window with one pane
+shows the list instead, and it does not come back after the app was ended.
+
 ## Color
 
 Tokens live in `fc_design`. Screens use roles, never literal colors.

@@ -9,6 +9,7 @@ import '../../app/parts/home_bar.dart';
 import '../../app/parts/link_line.dart';
 import '../../app/parts/machine_switch.dart';
 import '../../app/services/app_services.dart';
+import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -53,9 +54,18 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
       about: (machines.chosen, choice),
       open: () => choice.open(ref.read(fleetProvider), machines.chosen),
       builder: (context, feed) {
+        // The page beside the list has the place to write.
+        final isSplit = FcPanes.isSplit(context);
         final bar = HomeBar.of(
           context,
           items: [
+            if (isSplit && !FcLayout.of(context).navigation.isAtSide)
+              FcBarItem(
+                id: 'new',
+                label: words.appNewChat,
+                icon: FcIcon.newChat,
+                onPressed: () => startChat(context, ref, agent: choice.agent),
+              ),
             FcBarItem(
               id: 'filter',
               label: words.chatsFilter,
@@ -73,7 +83,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
           leading: bar.leading,
           items: bar.items,
           onRefresh: () => refreshChats(context, feed),
-          bottom: NewChatBar(agent: choice.agent),
+          bottom: isSplit ? null : NewChatBar(agent: choice.agent),
           slivers: [
             SliverToBoxAdapter(
               child: Column(
