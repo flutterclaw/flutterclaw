@@ -239,8 +239,12 @@ final class FakeNotifier implements HostNotifier {
   /// Everything ever shown.
   final List<HostNotice> history = [];
 
+  /// Set for a phone that cannot show anything now.
+  Exception? error;
+
   @override
   void show(HostNotice notice) {
+    if (error case final error?) throw error;
     visible[notice.id] = notice;
     history.add(notice);
   }

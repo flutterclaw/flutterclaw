@@ -286,6 +286,24 @@ void main() {
       expect(engine.host.notifier.visible, isEmpty);
     });
 
+    test('is waited for when it cannot be notified', () async {
+      final tool = _contacts();
+      final engine = _asking(tool)..host.notifier.error = const FormatException('No');
+      final session = await engine.newSession(source: 'telegram');
+      final prompt = await _open(engine, by: _ana, session: session);
+      expect(tool.calls, isEmpty);
+      engine.host.notifier.error = null;
+      engine.host.update(isForeground: false);
+      expect(engine.host.notifier.visible.values.single.promptId, prompt.id);
+      await engine.interactions.approve(
+        prompt.id,
+        ApprovalChoice.once,
+        by: Principal.owner,
+      );
+      await engine.until(() => tool.calls.isNotEmpty);
+      expect(engine.interactions.open(), isEmpty);
+    });
+
     test('is notified when the user leaves the app', () async {
       final engine = _asking(_contacts());
       final prompt = await _open(engine);

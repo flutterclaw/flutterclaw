@@ -100,7 +100,6 @@ final class TestPhone {
     final computer = HeadlessHost(
       secretsFile: '${root.path}/unused',
       version: version,
-      onNotice: (_) {},
       hasShell: true,
     );
     addTearDown(computer.close);
