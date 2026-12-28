@@ -473,6 +473,43 @@ void main() {
       );
     });
 
+    testWidgets('a change of a group that fails is said and stays undone', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'groups': {
+          '-100': {'enabled': true},
+        },
+      };
+      await _open(
+        tester,
+        app,
+        const Place(
+          covers: [
+            SettingsCover([
+              ChannelsSpot(),
+              ChannelSpot('telegram'),
+              ChannelGroupSpot('telegram', '-100'),
+            ]),
+          ],
+        ),
+      );
+      bool answers() => tester
+          .widget<FcSwitchRow>(
+            find.widgetWithText(FcSwitchRow, words.channelsGroupAnswer),
+          )
+          .value;
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await _tap(tester, find.text(words.channelsGroupAnswer));
+      expect(find.text(words.troubleBroken), findsOneWidget);
+      expect(answers(), isTrue);
+
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      await _tap(tester, find.text(words.channelsGroupList));
+      expect(find.text(words.channelsAddPerson), findsNothing);
+    });
+
     testWidgets('a person, a group and the user are added by hand', (
       tester,
     ) async {
