@@ -127,12 +127,14 @@ class Walker(private val companion: String?) {
 
     private fun find(name: String, patience: Long = PATIENCE): Thing {
         val late = SystemClock.uptimeMillis() + PATIENCE / 3
+        var found: Thing? = null
         waitFor("“$name” is not there", patience) {
-            val isThere = look(name) != null
-            if (!isThere && SystemClock.uptimeMillis() > late) touchAgain()
-            isThere
+            // Twice, because while a page moves one look can find what the next one misses.
+            found = look(name)?.let { look(name) }
+            if (found == null && SystemClock.uptimeMillis() > late) touchAgain()
+            found != null
         }
-        return look(name) ?: throw Lost("“$name” did not stay")
+        return found!!
     }
 
     /** What is called [name]: exactly, or at the beginning, or somewhere. Of several the one on top. */
