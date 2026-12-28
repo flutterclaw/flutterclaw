@@ -2,6 +2,10 @@ import Foundation
 import UniformTypeIdentifiers
 
 /// What the other app handed over.
+///
+/// Nobody promises that the providers of the system work on more than one thread, so they stay on the
+/// main one. They read on threads of their own, and nothing large is copied here.
+@MainActor
 struct ShareItems {
   /// Everything that belongs to one share.
   struct Content: Sendable {
@@ -53,7 +57,10 @@ struct ShareItems {
       if url.isFileURL {
         // Some apps hand over a file only by its address.
         let type = UTType(filenameExtension: url.pathExtension) ?? .data
-        var file = try NSItemProvider.copy(url, provider.suggestedName, type, into: folder)
+        let suggestedName = provider.suggestedName
+        var file = try await Task.detached {
+          try NSItemProvider.copy(url, suggestedName, type, into: folder)
+        }.value
         file.path = "\(index)/\(file.path)"
         content.files.append(file)
       } else {
@@ -68,10 +75,11 @@ struct ShareItems {
 }
 
 extension NSItemProvider {
+  @MainActor
   fileprivate func value<Value>(of type: Value.Type) async throws -> Value
   where Value: _ObjectiveCBridgeable & Sendable, Value._ObjectiveCType: NSItemProviderReading {
     try await withCheckedThrowingContinuation { continuation in
-      _ = loadObject(ofClass: type) { value, error in
+      _ = loadObject(ofClass: type) { @Sendable value, error in
         if let value {
           continuation.resume(returning: value)
         } else {
@@ -82,10 +90,11 @@ extension NSItemProvider {
   }
 
   /// The path in the result is relative to `folder`.
+  @MainActor
   fileprivate func copyFile(as type: UTType, into folder: URL) async throws -> ShareTicket.File {
     let suggestedName = suggestedName
     return try await withCheckedThrowingContinuation { continuation in
-      _ = loadFileRepresentation(for: type) { url, _, error in
+      _ = loadFileRepresentation(for: type) { @Sendable url, _, error in
         // The system removes the file as soon as this returns.
         continuation.resume(
           with: Result {
