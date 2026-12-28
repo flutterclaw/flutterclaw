@@ -49,6 +49,16 @@ void main() {
       expect(trail(), [ChatSpot(app().chatNamed('Trip to Lisbon').ref)]);
     });
 
+    testWidgets('a chat is something to press for a screen reader, not a '
+        'picture', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      final row = tester.getSemantics(find.text('Trip to Lisbon'));
+      expect(row.label, contains('Molty'));
+      expect(row, isSemantics(isButton: true, isImage: false));
+      semantics.dispose();
+    });
+
     testWidgets('says what goes on, and where', (tester) async {
       await open(tester);
       expect(find.text('Nova is working'), findsOne);

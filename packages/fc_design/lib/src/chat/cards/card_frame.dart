@@ -109,77 +109,83 @@ class _CardFrameState extends State<CardFrame> {
           FcSpace.x4,
           widget.endsPlain && waits && !fc.isApple ? FcSpace.x1 : FcSpace.x4,
         ),
-        child: _OnCard(
-          stands: stands,
-          builder: (context) => SoftSize(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    if (widget.symbol case final symbol?)
-                      _Symbol(symbol, size: size, stands: stands)
-                    else
-                      AgentOrb(
-                        hue: hue,
-                        size: size,
-                        emoji: widget.emoji,
-                        image: widget.image,
-                        state: waits ? OrbState.needsYou : OrbState.idle,
-                      ),
-                    const SizedBox(width: FcSpace.x3),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        liveRegion: _announces && !fc.isApple,
-                        child: NaturalText.label(
-                          widget.title,
-                          style: fc.type.headline.copyWith(color: colors.text),
+        // Everything is read where it stands: a question before its answers.
+        child: Semantics(
+          explicitChildNodes: true,
+          child: _OnCard(
+            stands: stands,
+            builder: (context) => SoftSize(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      if (widget.symbol case final symbol?)
+                        _Symbol(symbol, size: size, stands: stands)
+                      else
+                        AgentOrb(
+                          hue: hue,
+                          size: size,
+                          emoji: widget.emoji,
+                          image: widget.image,
+                          state: waits ? OrbState.needsYou : OrbState.idle,
                         ),
-                      ),
-                    ),
-                    if (widget.count > 1 && waits)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: FcSpace.x2,
-                        ),
-                        child: _Count(
-                          context.chatStrings.position(
-                            widget.index,
-                            widget.count,
+                      const SizedBox(width: FcSpace.x3),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          liveRegion: _announces && !fc.isApple,
+                          child: NaturalText.label(
+                            widget.title,
+                            style: fc.type.headline.copyWith(
+                              color: colors.text,
+                            ),
                           ),
                         ),
                       ),
+                      if (widget.count > 1 && waits)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: FcSpace.x2,
+                          ),
+                          child: _Count(
+                            context.chatStrings.position(
+                              widget.index,
+                              widget.count,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  for (final part in widget.body)
+                    Padding(
+                      padding: const EdgeInsets.only(top: FcSpace.x3),
+                      child: part,
+                    ),
+                  if (state.text case final text?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: FcSpace.x3),
+                      child: _Outcome(state: state, text: text),
+                    ),
+                  if (state.phase == FcDecisionPhase.offline &&
+                      widget.onReconnect != null)
+                    _Way(context.chatStrings.reconnect, widget.onReconnect!),
+                  if (state.phase == FcDecisionPhase.expired &&
+                      widget.onAskAgain != null)
+                    _Way(context.chatStrings.askAgain, widget.onAskAgain!),
+                  if (waits) ...[
+                    if (widget.expiresAt case final moment?
+                        when state.phase == FcDecisionPhase.waiting)
+                      _Expiry(moment),
+                    const SizedBox(height: FcSpace.x3),
+                    widget.answers(
+                      context,
+                      state.phase == FcDecisionPhase.waiting,
+                    ),
                   ],
-                ),
-                for (final part in widget.body)
-                  Padding(
-                    padding: const EdgeInsets.only(top: FcSpace.x3),
-                    child: part,
-                  ),
-                if (state.text case final text?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: FcSpace.x3),
-                    child: _Outcome(state: state, text: text),
-                  ),
-                if (state.phase == FcDecisionPhase.offline &&
-                    widget.onReconnect != null)
-                  _Way(context.chatStrings.reconnect, widget.onReconnect!),
-                if (state.phase == FcDecisionPhase.expired &&
-                    widget.onAskAgain != null)
-                  _Way(context.chatStrings.askAgain, widget.onAskAgain!),
-                if (waits) ...[
-                  if (widget.expiresAt case final moment?
-                      when state.phase == FcDecisionPhase.waiting)
-                    _Expiry(moment),
-                  const SizedBox(height: FcSpace.x3),
-                  widget.answers(
-                    context,
-                    state.phase == FcDecisionPhase.waiting,
-                  ),
                 ],
-              ],
+              ),
             ),
           ),
         ),

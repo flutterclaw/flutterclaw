@@ -106,7 +106,7 @@ class _ShortBar extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final to in frame.destinations)
+                        for (final (index, to) in frame.destinations.indexed)
                           Expanded(
                             child: NavItem(
                               icon: to.icon,
@@ -114,6 +114,9 @@ class _ShortBar extends StatelessWidget {
                               badge: to.badge,
                               badgeLabel: to.badgeLabel,
                               selected: to.id == frame.selected,
+                              place: MaterialLocalizations.of(
+                                context,
+                              ).tabLabel(tabIndex: index + 1, tabCount: count),
                               form: beside
                                   ? NavItemForm.beside
                                   : NavItemForm.stacked,
@@ -287,11 +290,15 @@ class NavItem extends StatefulWidget {
     required this.onTap,
     this.badge = 0,
     this.badgeLabel,
+    this.place,
     super.key,
   });
 
   final FcIcon icon;
   final String label;
+
+  /// Which of the destinations it is, for screen readers: "Tab 1 of 4".
+  final String? place;
   final int badge;
   final String? badgeLabel;
   final bool selected;
@@ -322,8 +329,11 @@ class _NavItemState extends State<NavItem> {
           PositionedDirectional(
             start: 13,
             top: -6,
-            child: MediaQuery.withNoTextScaling(
-              child: FcBadge(count: widget.badge, label: widget.badgeLabel),
+            // It is read after the name.
+            child: ExcludeSemantics(
+              child: MediaQuery.withNoTextScaling(
+                child: FcBadge(count: widget.badge),
+              ),
             ),
           ),
       ],
@@ -337,6 +347,9 @@ class _NavItemState extends State<NavItem> {
     final stacked = widget.form == NavItemForm.stacked;
     final label = Text(
       widget.label,
+      semanticsLabel: widget.badge == 0
+          ? null
+          : '${widget.label}, ${widget.badgeLabel ?? widget.badge}',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: (stacked ? type.caption : type.button).copyWith(
@@ -408,6 +421,7 @@ class _NavItemState extends State<NavItem> {
       child: Semantics(
         role: SemanticsRole.tab,
         selected: widget.selected,
+        hint: widget.place,
         child: _PillInk(
           pill: _pill,
           onTap: widget.onTap,

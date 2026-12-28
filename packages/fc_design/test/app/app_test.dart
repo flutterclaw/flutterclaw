@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ColorScheme, Theme;
 
+import 'sample/sample_app.dart';
 import 'support.dart';
 
 void main() {
@@ -58,6 +59,22 @@ void main() {
   }
 
   ColorScheme scheme() => Theme.of(inside).colorScheme;
+
+  for (final look in const [material, cupertino]) {
+    testWidgets('a tab says its name before what waits there, ${look.name}', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpFcApp(home: const SampleApp(), look: look);
+      final inbox = find.bySemanticsLabel('Inbox, 2 need you');
+      expect(inbox, findsOneWidget);
+      final data = tester.getSemantics(inbox).getSemanticsData();
+      if (look.language == DesignLanguage.material) {
+        expect(data.hint, 'Tab 2 of 4');
+      }
+      semantics.dispose();
+    });
+  }
 
   testWidgets('follows the brightness of the system, unless told otherwise', (
     tester,

@@ -292,6 +292,26 @@ void main() {
       answers: settled,
     );
 
+    testWidgets('a screen reader hears each question before its answers', (
+      tester,
+    ) async {
+      await tester.pumpChat(page(card(const [trains, sights])));
+      final read = tester.semantics
+          .simulatedAccessibilityTraversal()
+          .map((node) => node.label)
+          .toList();
+      int at(String text) => read.indexWhere((label) => label.contains(text));
+      final order = [
+        at('Which train?'),
+        at('11:39'),
+        at('What do you want to see?'),
+        at('Museums'),
+      ];
+      expect(order, isNot(contains(-1)));
+      expect(order, [...order]..sort());
+      expect(order.toSet(), hasLength(4));
+    });
+
     testWidgets('one tap answers a single choice', (tester) async {
       await tester.pumpChat(page(card(const [trains])));
       expect(find.text('Send answer'), findsNothing);

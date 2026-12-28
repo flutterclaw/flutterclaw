@@ -99,19 +99,23 @@ class _TodoCardState extends State<TodoCard> {
             ),
           ),
           if (isOpen)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: FcSpace.x4,
-                end: FcSpace.x4,
-                bottom: FcSpace.x4,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: FcSpace.x2,
-                children: [
-                  for (final entry in entries)
-                    _Entry(entry, isAtWork: widget.isAtWork),
-                ],
+            // One stop for a screen reader, after the title.
+            Semantics(
+              container: true,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: FcSpace.x4,
+                  end: FcSpace.x4,
+                  bottom: FcSpace.x4,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: FcSpace.x2,
+                  children: [
+                    for (final entry in entries)
+                      _Entry(entry, isAtWork: widget.isAtWork),
+                  ],
+                ),
               ),
             ),
         ],

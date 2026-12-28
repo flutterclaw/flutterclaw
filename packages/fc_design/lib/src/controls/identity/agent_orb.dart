@@ -69,10 +69,11 @@ class AgentOrb extends StatelessWidget {
   /// For screen readers, when no text next to it names the agent.
   final String? label;
 
+  // Not a picture for a screen reader: a row that contains one would be read as a
+  // picture and not as something to press.
   @override
   Widget build(BuildContext context) => Semantics(
     label: label,
-    image: label == null ? null : true,
     child: ExcludeSemantics(
       child: SizedBox.square(dimension: size, child: _LiveOrb(this)),
     ),

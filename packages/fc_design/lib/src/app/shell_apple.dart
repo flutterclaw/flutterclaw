@@ -151,8 +151,11 @@ class _Tab extends StatelessWidget {
                       PositionedDirectional(
                         start: 15,
                         top: -5,
-                        child: MediaQuery.withNoTextScaling(
-                          child: FcBadge(count: to.badge, label: to.badgeLabel),
+                        // It is read after the name.
+                        child: ExcludeSemantics(
+                          child: MediaQuery.withNoTextScaling(
+                            child: FcBadge(count: to.badge),
+                          ),
                         ),
                       ),
                     ],
@@ -161,6 +164,9 @@ class _Tab extends StatelessWidget {
                     maxScaleFactor: 1.3,
                     child: Text(
                       to.label,
+                      semanticsLabel: to.badge == 0
+                          ? null
+                          : '${to.label}, ${to.badgeLabel ?? to.badge}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.type.micro.copyWith(
