@@ -5,6 +5,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../quiet.dart';
 
 /// Why a message has not arrived, and what can be done. The buttons go below the
 /// words together when there is no room.
@@ -29,18 +30,21 @@ class NotSent extends StatelessWidget {
     final colors = context.colors;
     final ink = failed ? colors.tone(FcTone.danger).ink : colors.textSecondary;
     final style = context.type.footnote.copyWith(color: ink);
-    final buttons = Wrap(
-      alignment: WrapAlignment.end,
-      children: [
-        for (final (label, onPressed) in actions)
-          FcButton(
-            label: label,
-            kind: FcButtonKind.plain,
-            size: FcButtonSize.small,
-            tint: AgentTint.of(context),
-            onPressed: onPressed,
-          ),
-      ],
+    final buttons = FlushText(
+      atEnd: true,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        children: [
+          for (final (label, onPressed) in actions)
+            FcButton(
+              label: label,
+              kind: FcButtonKind.plain,
+              size: FcButtonSize.small,
+              tint: AgentTint.of(context),
+              onPressed: onPressed,
+            ),
+        ],
+      ),
     );
     final says = Wrap(
       alignment: WrapAlignment.end,

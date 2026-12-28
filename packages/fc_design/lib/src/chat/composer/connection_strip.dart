@@ -61,7 +61,7 @@ class FcConnectionStrip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 words,
-                FlushStart(child: button),
+                FlushText(child: button),
               ],
             ),
     );

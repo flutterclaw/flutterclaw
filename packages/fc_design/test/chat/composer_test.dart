@@ -131,6 +131,61 @@ void main() {
         );
       });
 
+      testWidgets('a pill without room leaves out the company, and nothing '
+          'that tells models apart', (tester) async {
+        Future<String> shown(String label, double width) async {
+          await tester.pumpChat(
+            Center(
+              child: SizedBox(
+                width: width,
+                child: ComposerPill(FcComposerPill(label: label, onTap: () {})),
+              ),
+            ),
+            look: look,
+          );
+          return tester
+              .renderObject<RenderParagraph>(find.byType(RichText).first)
+              .text
+              .toPlainText();
+        }
+
+        expect(await shown('Claude Sonnet 5.6', 300), 'Claude Sonnet 5.6');
+        expect(await shown('Claude Sonnet 5.6', 120), 'Sonnet 5.6');
+        expect(await shown('Gemini 3 Pro', 90), 'Gemini 3 Pro');
+        expect(await shown('Sonnet · High', 90), 'Sonnet · High');
+      });
+
+      testWidgets('large words of a pill shrink before they are cut', (
+        tester,
+      ) async {
+        await tester.pumpChat(
+          Center(
+            child: SizedBox(
+              width: 130,
+              child: ComposerPill(
+                FcComposerPill(
+                  label: 'Claude Sonnet 5.6',
+                  detail: 'Medium',
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+          look: FcLook(look.language, textScale: 2),
+        );
+        final name = tester.renderObject<RenderParagraph>(
+          find.text('Sonnet 5.6', findRichText: true).last,
+        );
+        expect(name.didExceedMaxLines, isFalse);
+        // And both lines alike.
+        expect(
+          tester
+              .getRect(find.text('Sonnet 5.6', findRichText: true).last)
+              .height,
+          tester.getRect(find.text('Medium', findRichText: true).last).height,
+        );
+      });
+
       testWidgets('steers with a tap and queues with a long press', (
         tester,
       ) async {

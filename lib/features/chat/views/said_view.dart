@@ -123,7 +123,7 @@ class _Aside extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: FcSpace.x8, end: 6),
+    padding: const EdgeInsetsDirectional.only(start: FcSpace.x8),
     child: Text(
       text,
       textAlign: TextAlign.end,

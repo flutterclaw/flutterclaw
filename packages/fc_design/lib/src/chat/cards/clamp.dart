@@ -47,7 +47,7 @@ class _ClampState extends State<Clamp> {
         excluding: !_isCut,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FlushStart(
+          child: FlushText(
             child: FcButton(
               label: _all
                   ? context.chatStrings.showLess

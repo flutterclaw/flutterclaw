@@ -19,19 +19,20 @@ double symbolSize(BuildContext context, double size) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6).scale(size);
 
 /// Lines the words of a small button without a ground up with the text above it.
-class FlushStart extends StatelessWidget {
-  const FlushStart({required this.child, super.key});
+class FlushText extends StatelessWidget {
+  const FlushText({required this.child, this.atEnd = false, super.key});
 
   final Widget child;
+
+  /// For text that ends where a bubble ends.
+  final bool atEnd;
 
   @override
   Widget build(BuildContext context) {
     final padding = context.fc.isApple ? 8.0 : 12.0;
+    final isLeft = atEnd == (Directionality.of(context) == TextDirection.rtl);
     return Transform.translate(
-      offset: Offset(
-        Directionality.of(context) == TextDirection.ltr ? -padding : padding,
-        0,
-      ),
+      offset: Offset(isLeft ? -padding : padding, 0),
       child: child,
     );
   }

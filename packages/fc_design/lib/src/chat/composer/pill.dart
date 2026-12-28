@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../controls/tappable.dart';
@@ -45,14 +47,20 @@ class ComposerPill extends StatelessWidget {
   Widget build(BuildContext context) =>
       LayoutBuilder(builder: (context, room) => _build(context, room.maxWidth));
 
-  /// The name of the model as far as it fits into [room]. Without its first word
-  /// before anything else is cut: "Sonnet 5.6" says more than "Claude Son…".
+  /// Between the words and the arrow.
+  static const double _gap = 2;
+
+  /// The words after the company: "Sonnet 5.6" says more than "Claude Son…", but
+  /// "3 Pro" says less than "Gemini 3…".
+  static final _own = RegExp(r'^\S+ +(?=\p{L}\S* )', unicode: true);
+
+  /// The name of the model as far as it fits into [room]. Without the company
+  /// before anything else is cut.
   String _name(BuildContext context, TextStyle style, double room) {
-    final words = pill.label.split(' ');
-    if (words.length < 3 || !room.isFinite) return pill.label;
+    if (!room.isFinite) return pill.label;
     return widthOfText(context, pill.label, style) <= room
         ? pill.label
-        : words.skip(1).join(' ');
+        : pill.label.replaceFirst(_own, '');
   }
 
   Widget _build(BuildContext context, double room) {
@@ -67,19 +75,36 @@ class ComposerPill extends StatelessWidget {
     final detail = pill.detail;
     final beside = large || detail == null ? null : ' · $detail';
     final symbol = symbolSize(context, 18);
-    final label = Text(
-      _name(
-        context,
-        style,
+    final words =
         room -
-            _start -
-            FcSpace.x1 -
-            symbol -
-            (beside == null ? 0 : widthOfText(context, beside, style)),
+        _start -
+        _gap -
+        FcSpace.x1 -
+        symbol -
+        (beside == null ? 0 : widthOfText(context, beside, style));
+    Text line(String text) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final name = line(_name(context, style, words));
+    // Large text becomes smaller before it is cut, down to the size it has
+    // without that setting, and both lines alike.
+    final label = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: math.max(
+            0,
+            words * MediaQuery.textScalerOf(context).scale(10) / 10,
+          ),
+        ),
+        child: large && detail != null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [name, line(detail)],
+              )
+            : name,
       ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: style,
     );
     final ink = style.color!;
     return Semantics(
@@ -109,23 +134,9 @@ class ComposerPill extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(
-                    child: large && detail != null
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              label,
-                              // Smaller before it is cut.
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(detail, maxLines: 1, style: style),
-                              ),
-                            ],
-                          )
-                        : label,
-                  ),
+                  Flexible(child: label),
                   if (beside != null) Text(beside, maxLines: 1, style: style),
+                  const SizedBox(width: _gap),
                   FcIconView(FcIcon.down, size: symbol, color: ink),
                 ],
               ),
