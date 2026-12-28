@@ -137,17 +137,16 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.binding.hasScheduledFrame, isFalse);
 
-        final node = tester.getSemantics(find.bySemanticsLabel('Row 0').first);
-        SemanticsNode? owner = node;
-        final id = CustomSemanticsAction.getIdentifier(
-          const CustomSemanticsAction(label: 'Refresh'),
-        );
-        while (owner != null &&
-            !(owner.getSemanticsData().customSemanticsActionIds ?? const [])
-                .contains(id)) {
-          owner = owner.parent;
-        }
-        expect(owner, isNotNull);
+        // A screen reader stops at a button of its own, before the first row.
+        final stops = tester.semantics
+            .simulatedAccessibilityTraversal()
+            .toList();
+        final at = stops.indexWhere((stop) => stop.label == 'Refresh');
+        expect(stops[at].flagsCollection.isButton, isTrue);
+        expect(stops[at + 1].label, 'Row 0');
+        if (at > 0) expect(stops.first.label, 'Numbers');
+        tester.semantics.tap(find.semantics.byLabel('Refresh'));
+        expect(refreshed, 2);
       });
 
       testWidgets('is read from the bar to what is docked', (tester) async {

@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../controls/fields/text_field.dart';
@@ -59,7 +58,16 @@ class PageScroll extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: _SearchField(search, margin: parts.marginOf(context)),
                 ),
-              ...page.slivers!,
+              SliverSemantics(
+                // Whoever does not see the page cannot pull it. A screen reader
+                // meets a button here, after the title.
+                container: onRefresh != null,
+                explicitChildNodes: onRefresh != null,
+                button: onRefresh == null ? null : true,
+                label: onRefresh == null ? null : context.strings.refresh,
+                onTap: onRefresh,
+                sliver: FcSliverGroup(slivers: page.slivers!),
+              ),
             ],
           ),
         ),
@@ -68,14 +76,6 @@ class PageScroll extends StatelessWidget {
         ),
       ],
     );
-    if (onRefresh != null) {
-      scroll = Semantics(
-        customSemanticsActions: {
-          CustomSemanticsAction(label: context.strings.refresh): onRefresh,
-        },
-        child: scroll,
-      );
-    }
     scroll = MediaQuery.removePadding(
       context: context,
       removeTop: true,
