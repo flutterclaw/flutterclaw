@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show EditableText, Navigator, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
 import 'package:flutterclaw/local/this_phone.dart';
+import 'package:material_ui/material_ui.dart' show Material;
 
 import '../../support/app_harness.dart';
 
@@ -857,6 +858,44 @@ void main() {
         expect(tester.binding.hasScheduledFrame, isFalse);
       }
       semantics.dispose();
+    });
+  }
+
+  testWidgets('nothing falls when the window gets its size', (tester) async {
+    // As Android starts an app.
+    await _newApp().pump(
+      tester,
+      at: _welcome,
+      look: const FcLook(
+        DesignLanguage.material,
+        reduceMotion: false,
+        size: Size(393, 0),
+      ),
+      settle: false,
+    );
+    await tester.pump(const Duration(seconds: 2));
+    tester.view.physicalSize = const Size(393, 852) * 2;
+    await tester.pump();
+    final title = find.text(shownWords.welcomeOnPhone);
+    final first = tester.getTopLeft(title);
+    // The orb breathes, and never settles.
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.getTopLeft(title), first);
+  });
+
+  for (final look in [AppLooks.material, AppLooks.materialDark]) {
+    testWidgets('the two homes stand out, ${look.name}', (tester) async {
+      await _newApp().pump(tester, at: _welcome, look: look);
+      final home = find.ancestor(
+        of: find.text(shownWords.welcomeOnPhone),
+        matching: find.byType(FcCard),
+      );
+      final surface = tester.widget<Material>(
+        find.descendant(of: home, matching: find.byType(Material)).first,
+      );
+      final colors = tester.element(home).colors;
+      expect(surface.color, isNot(colors.groupedPage));
+      expect(surface.color, colors.card);
     });
   }
 

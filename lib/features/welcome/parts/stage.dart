@@ -60,17 +60,19 @@ class Stage extends StatelessWidget {
         };
     final fixed = isHuge ? null : actions;
     return FcBarePage(
+      grouped: true,
       child: LayoutBuilder(
         builder: (context, window) {
           final isWide =
               window.maxWidth > window.maxHeight * 1.2 && window.maxWidth > 700;
           final height = window.maxHeight - padding.top;
-          final artHeight = isWide ? height : height * share;
+          final artShare = isWide ? 1.0 : share;
+          final artHeight = height * artShare;
           final width = isWide ? window.maxWidth * 0.46 : window.maxWidth;
           final size = math
               .min(artHeight * 0.56, width / (WingedOrb.reach + 0.25))
               .clamp(_smallestOrb, _largestOrb);
-          final art = _Art(height: artHeight, child: orb(size));
+          final art = _Art(height: height, share: artShare, child: orb(size));
           final content = AnimatedSwitcher(
             duration: fc.motion.duration(FcMove.fade),
             layoutBuilder: (current, previous) => Stack(
@@ -175,20 +177,25 @@ class Stage extends StatelessWidget {
   static const double _actionsRoom = 120;
 }
 
-/// Room for the orb, which grows and shrinks on a spring.
+/// Room for the orb: a [share] of the [height], which grows and shrinks on a
+/// spring.
+///
+/// Not so the height itself. Android starts the app in a window without any, and
+/// everything below the orb would fall from the top of the first screen.
 class _Art extends StatelessWidget {
-  const _Art({required this.height, required this.child});
+  const _Art({required this.height, required this.share, required this.child});
 
   final double height;
+  final double share;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => SpringBuilder(
-    value: height,
+    value: share,
     move: FcMove.large,
-    visibleDelta: 0.2,
-    builder: (context, height, child) =>
-        SizedBox(height: math.max(0, height), child: child),
+    visibleDelta: 0.0002,
+    builder: (context, share, child) =>
+        SizedBox(height: math.max(0, height * share), child: child),
     child: Center(child: child),
   );
 }
