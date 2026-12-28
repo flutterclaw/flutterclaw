@@ -22,6 +22,8 @@ extension on ChatHandle {
         AgentReply(:final text, :final live) => 'AGENT ${live?.text ?? text}',
         Work(:final entries) =>
           'WORK ${entries.whereType<ToolStep>().map((s) => '${s.tool} ${s.output}')}',
+        SideItem(:final ask, :final state) =>
+          'SIDE $ask ${state is SideAnswered ? state.text : state.runtimeType}',
         _ => '${item.runtimeType}',
       },
   ].join('\n');
@@ -175,6 +177,42 @@ Future<void> checkChats(Report report, Machine machine, Machine other) async {
       chat.shown,
     );
     return null;
+  });
+  await report.part('questions on the side', () async {
+    List<SideItem> sides(ChatHandle of) => [...of.items.whereType<SideItem>()];
+    String told() => 'in:\n${chat.shown}\nand:\n${watcher.shown}';
+    final before = chat.items.whereType<UserMessage>().length;
+    say('[[slow]] another story');
+    await until('some words', () => chat.shown.contains('word5 '));
+    final reply = await chat.run('/btw what was my first word');
+    check(reply is CommandDone, reply.runtimeType);
+    check(sides(chat).single.state is SideWaiting, 'It does not wait.');
+    await until(
+      'the answer',
+      () => sides(chat).single.state is! SideWaiting,
+      shown: told,
+    );
+    final answer = sides(chat).single.state;
+    check(answer is SideAnswered && answer.text.isNotEmpty, told());
+    check(chat.details.value.isRunning, 'The turn has ended.');
+    await until(
+      'the second client sees it',
+      () => sides(watcher).isNotEmpty,
+      shown: told,
+    );
+    await until('the end', () => !chat.details.value.isRunning);
+    await chat.says('word299');
+    // Without a turn beside it.
+    await chat.run('/side and my last');
+    await until(
+      'the second answer',
+      () => sides(chat).last.state is SideAnswered,
+      shown: told,
+    );
+    check(sides(chat).length == 2, told());
+    check(!chat.details.value.isRunning, 'It seems to work.');
+    check(chat.items.whereType<UserMessage>().length == before + 1, told());
+    return (answer as SideAnswered).text.split('\n').first;
   });
   await report.part('list, rename, pin, archive', () async {
     final feed = machine.chats(const ChatFilter());

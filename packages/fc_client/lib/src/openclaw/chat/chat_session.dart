@@ -14,6 +14,7 @@ import '../../api/models.dart';
 import '../../api/timeline.dart';
 import '../../api/trouble.dart';
 import '../../ports/outbox.dart';
+import '../../timeline/side_book.dart';
 import '../openclaw_access.dart';
 import '../openclaw_asks.dart';
 import '../openclaw_core.dart';
@@ -26,6 +27,7 @@ import 'chat_log.dart';
 import 'chat_page.dart';
 import 'chat_settings.dart';
 import 'outgoing_messages.dart';
+import 'side_questions.dart';
 
 part 'chat_session_actions.dart';
 
@@ -38,6 +40,7 @@ typedef ChatSurroundings = ({
   OpenClawAsks asks,
   Live<List<AgentSummary>> agents,
   ChatSettings settings,
+  SideQuestions sides,
 });
 
 /// An open chat of a gateway.
@@ -58,6 +61,7 @@ abstract base class _ChatSessionBase {
       _around.agents.changes.listen((_) => _publishDetails()),
     ];
     _followOutbox();
+    _followSides();
     if (isUnborn) {
       _refSubscription = _around.core.context.outbox
           .refOf(_ref)
@@ -85,6 +89,7 @@ abstract base class _ChatSessionBase {
   late final List<StreamSubscription<Object?>> _subscriptions;
   StreamSubscription<List<Outgoing>>? _outboxSubscription;
   StreamSubscription<ChatRef>? _refSubscription;
+  StreamSubscription<int>? _sidesSubscription;
   StreamSubscription<ChatUpdate>? _updates;
   StreamSubscription<LinkEvent>? _events;
   late final void Function() _unbind;
@@ -99,6 +104,9 @@ abstract base class _ChatSessionBase {
   String? _rememberedTitle;
   String? _rememberedModel;
   DateTime? _runningSince;
+
+  /// The state of [_sides] that is on the screen.
+  late int _shownSides = _sides.revision.value;
 
   /// Handles that are open.
   int holders = 1;
@@ -129,6 +137,23 @@ abstract base class _ChatSessionBase {
     _onOutbox(waiting.value);
   }
 
+  /// What was asked beside the chat.
+  SideBook get _sides => _around.sides.of(_ref.chatId);
+
+  /// The items of the chat itself, once they are known.
+  List<TimelineItem>? get _itemsNow => switch (_state) {
+    TimelineState.current || TimelineState.remembered => _log_.items,
+    _ => null,
+  };
+
+  void _followSides() {
+    unawaited(_sidesSubscription?.cancel());
+    _sidesSubscription = _sides.revision.changes.listen((_) {
+      _refresh();
+      _publishDetails();
+    });
+  }
+
   void _onOutbox(List<Outgoing> waiting) {
     _outgoing.update(waiting, _around.core.setup.clock.now());
     _refresh();
@@ -143,6 +168,7 @@ abstract base class _ChatSessionBase {
     _ref = ref;
     _log_.sessionKey = ref.chatId;
     _followOutbox();
+    _followSides();
     _bind(_around.core.gateway);
     _publishDetails();
   }
@@ -171,6 +197,9 @@ abstract base class _ChatSessionBase {
 
   void _onUpdate(ChatUpdate update) {
     if (_isClosed) return;
+    if (update case ChatRunUpdate(:final run) when _isAside(run)) {
+      return _log_.leaveOut(run.runId);
+    }
     switch (update) {
       case ChatLoaded(:final history):
         _onLoaded(history);
@@ -196,15 +225,20 @@ abstract base class _ChatSessionBase {
     _publishDetails();
   }
 
+  /// Whether [run] answers a question beside the chat, so that nothing of it
+  /// belongs into the conversation.
+  bool _isAside(RunState run) =>
+      run.sideQuestion != null || _sides.has(run.runId);
+
   void _onLoaded(ChatHistory history) {
     _log_.load(history, keepOlder: _state == TimelineState.current);
     _state = TimelineState.current;
     _trouble = null;
     _thinkingLevel = history.thinkingLevel;
     for (final run in _chat?.runs ?? const <RunState>[]) {
-      _log_.runOf(run);
+      if (!_isAside(run)) _log_.runOf(run);
     }
-    if (history.inFlight case final running?) {
+    if (history.inFlight case final running? when !_sides.has(running.runId)) {
       _runningSince = running.startedAt ?? _runningSince;
     } else if (_log_.activeRun == null) {
       _runningSince = null;
@@ -239,9 +273,17 @@ abstract base class _ChatSessionBase {
     _refresh();
   }
 
-  /// The gateway reports summarizing apart from the runs.
+  /// The gateway reports summarizing and answers beside the chat apart from the
+  /// runs.
   void _onEvent(LinkEvent received) {
     final data = received.event.data;
+    if (received.event.name == 'chat.side_result' &&
+        data.str('sessionKey') == _ref.chatId) {
+      if (ChatEvent.tryParse(data) case final ChatSideResult result) {
+        _around.sides.take(result, items: _itemsNow);
+      }
+      return;
+    }
     if (received.event.name != 'agent' ||
         data.str('stream') != 'compaction' ||
         data.str('sessionKey') != _ref.chatId) {
@@ -278,29 +320,42 @@ abstract base class _ChatSessionBase {
     for (final record in _around.asks.of(_ref.chatId)) {
       _log_.ask(record.ask, record.state, runId: record.runId);
     }
-    _outgoing.arrived(() => _log_.submissions);
+    _outgoing
+      ..arrived(() => _log_.submissions)
+      ..askedAside(_sides.has);
     _log_
       ..usualModel = _row?.model ?? _rememberedModel
       ..pending = _outgoing.pending(_log_.activeRun?.state.runId);
     final changed = _log_.build();
     final old = timeline.value;
     final next = _current();
+    final revision = _sides.revision.value;
     if (changed ||
+        revision != _shownSides ||
         old.state != next.state ||
         old.hasOlder != next.hasOlder ||
         old.isLoadingOlder != next.isLoadingOlder ||
         old.trouble != next.trouble) {
+      _shownSides = revision;
       timeline.value = next;
     }
   }
 
   Timeline _current() => Timeline(
-    items: _log_.items,
+    items: _sides.place(_log_.items),
     hasOlder: _log_.olderOffset != null,
     isLoadingOlder: _isLoadingOlder,
     state: _state,
     trouble: _trouble,
   );
+
+  /// Whether the gateway works on the conversation. It counts what it is asked
+  /// beside it as well.
+  bool _isRunningThere(SessionInfo? row) {
+    if (row == null || !row.hasActiveRun) return false;
+    final runs = row.activeRunIds;
+    return runs.isEmpty || !runs.every(_sides.has);
+  }
 
   ChatDetails _details() {
     final row = _row;
@@ -326,7 +381,7 @@ abstract base class _ChatSessionBase {
       effort: chosen?.effort ?? row?.thinkingLevel ?? _thinkingLevel,
       contextUsed: row?.totalTokens,
       contextLimit: row?.contextTokens,
-      isRunning: _log_.activeRun != null || (row?.hasActiveRun ?? false),
+      isRunning: _log_.activeRun != null || _isRunningThere(row),
       runningSince: _runningSince,
       isReadOnly:
           !isUnborn &&
@@ -401,6 +456,7 @@ abstract base class _ChatSessionBase {
     }
     unawaited(_outboxSubscription?.cancel());
     unawaited(_refSubscription?.cancel());
+    unawaited(_sidesSubscription?.cancel());
     unawaited(_updates?.cancel());
     unawaited(_events?.cancel());
     unawaited(_chat?.close());

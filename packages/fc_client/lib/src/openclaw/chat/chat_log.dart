@@ -153,6 +153,9 @@ final class ChatLog {
     if (at >= 0) _rows[at] = row;
   }
 
+  /// The run [runId] is no part of the conversation.
+  void leaveOut(String runId) => runs.remove(runId)?.dispose();
+
   LiveRun runOf(RunState state) =>
       (runs[state.runId] ??= LiveRun(state))..state = state;
 

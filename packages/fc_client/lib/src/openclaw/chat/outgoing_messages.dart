@@ -47,6 +47,10 @@ final class OutgoingMessages {
     if (_delivered.isNotEmpty) keys().forEach(_delivered.remove);
   }
 
+  /// Drops what was taken for a question beside the chat, which [isAside] knows.
+  void askedAside(bool Function(String id) isAside) =>
+      _delivered.removeWhere((id, _) => isAside(id));
+
   /// Drops what the transcript of an idle chat does not show and will not.
   void settle(DateTime now) => _delivered.removeWhere(
     (_, sent) => now.difference(sent.since) > const Duration(seconds: 30),

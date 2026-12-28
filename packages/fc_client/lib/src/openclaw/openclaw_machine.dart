@@ -19,6 +19,7 @@ import '../ports/managed_machine.dart';
 import '../ports/outbox.dart';
 import 'chat/chat_session.dart';
 import 'chat/chat_settings.dart';
+import 'chat/side_questions.dart';
 import 'openclaw_asks.dart';
 import 'openclaw_catalog.dart';
 import 'openclaw_chats.dart';
@@ -69,6 +70,7 @@ final class OpenClawMachine implements ManagedMachine {
   late final OpenClawModels _models = OpenClawModels(_core, _agents);
   late final OpenClawRoutines _routines = OpenClawRoutines(_core, _agents);
   late final OpenClawSkills _skills = OpenClawSkills(_core);
+  late final SideQuestions _sides = SideQuestions(_core, onSettled: _idleMaybe);
   late final OpenClawChats _chats = OpenClawChats(_core, _sessions);
 
   final Map<String, OpenClawChatSession> _open = {};
@@ -149,6 +151,7 @@ final class OpenClawMachine implements ManagedMachine {
         asks: _asks,
         agents: _agents.all,
         settings: _settings,
+        sides: _sides,
       ),
       ref,
       onClosed: () {
@@ -207,7 +210,11 @@ final class OpenClawMachine implements ManagedMachine {
   }
 
   @override
-  bool get isBusy => _sender.isBusy || _running.isNotEmpty || _lending.isBusy;
+  bool get isBusy =>
+      _sender.isBusy ||
+      _running.isNotEmpty ||
+      _sides.isWaiting ||
+      _lending.isBusy;
 
   @override
   set isForeground(bool value) {
@@ -240,7 +247,7 @@ final class OpenClawMachine implements ManagedMachine {
       final event = received.event;
       if (event.name != 'chat') return;
       final key = event.data.str('sessionKey');
-      if (key == null) return;
+      if (key == null || _sides.has(key, event.data.str('runId'))) return;
       switch (event.data.str('state')) {
         case 'delta' || 'status':
           _running.add(key);
@@ -334,6 +341,7 @@ final class OpenClawMachine implements ManagedMachine {
     for (final feed in _feeds.toList()) {
       feed.close();
     }
+    _sides.close();
     _routines.close();
     _skills.close();
     _models.close();

@@ -33,6 +33,11 @@ version 4.
   drops all that waits there, also what came from a messenger. A usual stop leaves that waiting.
 - **Strangers in a messenger** are in `channels.pairing.*`, for clients that may administer. *Dismiss* turns somebody down
   as on the phone, where they stay silent for 30 days; in the reference they can ask again at once.
+- **A question on the side**, `/btw` or `/side`. The app sends it with `chat.send` around the outbox, also while a run goes on.
+  The answer is `chat.side_result`, which comes once and is in no transcript, so the app shows it on a card between the
+  messages for as long as it runs. The gateway counts the question among the `activeRunIds` of the session; the app does not
+  take that for work on the conversation. After a new connection it asks for the session, and a question that is no longer in
+  that list is lost. The phone's own gateway does not offer `/btw` to clients of OpenClaw.
 - **The Control UI is not bundled.** It is served by whoever runs it and can be
   pointed at the phone.
 
@@ -131,6 +136,7 @@ same release. ✓ ran and passed, – was not run, "no" is not possible.
 | Sign in with a key and with a setup code, wrong key, used code, removed by the gateway | ✓ |
 | Broken connection, message sent twice, restart of the gateway during a run | ✓ |
 | Chats: streaming, thinking, permission, stop, picture, model, history, second client, compact, commands, reset | ✓ |
+| `/btw` during a run and without one, and its answer on a second client | ✓ |
 | Lists, rename, pin, archive, delete, agents, models, routines, skills | ✓ |
 | Lending: the two commands that accept the phone, as the app shows them, and taking it back | ✓ |
 | Android: every command it lends, called by an agent of the gateway | ✓ |

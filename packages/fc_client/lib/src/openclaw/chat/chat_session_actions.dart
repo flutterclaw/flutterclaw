@@ -81,7 +81,9 @@ base mixin _ChatActions on _ChatSessionBase implements ChatHandle {
   }
 
   @override
-  Future<void> stop() => _abort(null);
+  Future<void> stop() =>
+      // Without a run the gateway also stops what it is asked beside the chat.
+      _abort(_sides.isWaiting ? _log_.activeRun?.state.runId : null);
 
   Future<void> _abort(String? runId) async {
     final chat = _chat;
@@ -187,8 +189,19 @@ base mixin _ChatActions on _ChatSessionBase implements ChatHandle {
   }
 
   @override
-  /// Commands are messages here; the gateway answers in the chat.
+  /// Commands are messages here; the gateway answers in the chat. A question
+  /// beside the chat is none. Only the gateway can say what it is about while
+  /// it does not have the chat.
   Future<CommandReply> run(String line) async {
+    final question = SideQuestions.questionIn(line);
+    if (question != null && question.isEmpty) {
+      return CommandFillsComposer('${line.trim()} ');
+    }
+    if (question != null && !isUnborn) {
+      _around.sides.ask(_ref.chatId, question, items: _itemsNow);
+      _refresh();
+      return const CommandDone();
+    }
     send(ChatMessage(text: line.trim()));
     return const CommandDone();
   }

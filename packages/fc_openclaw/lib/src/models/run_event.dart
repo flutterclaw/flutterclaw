@@ -40,6 +40,7 @@ sealed class ChatEvent {
         scope,
         question: question,
         text: text,
+        isError: json.flag('isError'),
       ),
       _ => null,
     };
@@ -96,10 +97,14 @@ final class ChatSideResult extends ChatEvent {
     super.scope, {
     required this.question,
     required this.text,
+    this.isError = false,
   });
 
   final String question;
   final String text;
+
+  /// Whether [text] says why there is no answer.
+  final bool isError;
 }
 
 /// The run is over.
