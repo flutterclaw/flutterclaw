@@ -71,6 +71,10 @@ final class AppPhone {
   /// Settings of the agents, for a new directory.
   Map<String, Object?> config = const {};
 
+  /// Where the gateway of a new directory listens.
+  int hermesPort = 0;
+  int openClawPort = 0;
+
   late final paths = AppPaths(
     support: '${root.path}/support',
     documents: '${root.path}/documents',
@@ -141,7 +145,8 @@ final class AppPhone {
       for (var i = 0; i < 2; i++)
         await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
     ];
-    final ports = [for (final socket in sockets) socket.port];
+    hermesPort = sockets.first.port;
+    openClawPort = sockets.last.port;
     for (final socket in sockets) {
       await socket.close();
     }
@@ -151,8 +156,8 @@ final class AppPhone {
         jsonEncode({
           'gateway': {
             'enabled': false,
-            'port': ports.first,
-            'openclaw_port': ports.last,
+            'port': hermesPort,
+            'openclaw_port': openClawPort,
           },
           ...config,
         }),

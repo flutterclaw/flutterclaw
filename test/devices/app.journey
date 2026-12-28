@@ -1,6 +1,7 @@
 # The app as it leaves the computer, from its first start on. Nothing in it is
 # played: only the model and the people at other computers are, by
-# companion.dart. Chapters build on each other here.
+# companion.dart. Chapters build on each other here. The app opens where it was
+# left a moment ago, so the link leads to the list of chats first.
 # How steps are written: docs/device-tests.md
 
 chapter first start
@@ -49,7 +50,7 @@ tap Send
 see example.com/tickets
 shot permission
 tap Don’t allow
-see There are the tickets
+see Then I leave it
 tap Ask Molty anything
 write Show me the train
 tap Send
@@ -66,35 +67,40 @@ see There are the tickets
 chapter second start
 kill
 open
+link flutterclaw://chats
 tap There are the tickets
 see on the Seine
 shot second-start
 
 chapter routine by hand
 open
+link flutterclaw://chats
 tap Routines
 tap Water the plants
 shot routine-new
 tap Add
 tap Run now
-await Done
+await The plants need water
 shot routine-ran
-tap Done
+tap Open the chat
 see The plants need water
 shot routine-result
 
 chapter killed in an answer
+link flutterclaw://chats
 tap Ask Molty anything
 write Count slowly again
 tap Send
 see number 5
 kill
 open
+link flutterclaw://chats
 tap Count slowly
 shot after-kill
 
 chapter gateway
 open
+link flutterclaw://chats
 tap Settings
 tap This phone
 shot this-phone
@@ -106,6 +112,7 @@ ask hermes/status
 
 chapter guest from a computer
 open
+link flutterclaw://chats
 ask hermes/sign-in
 tap Inbox
 see Which number does the other screen show?
@@ -116,6 +123,7 @@ shot signed-in
 
 chapter guest with another phone
 open
+link flutterclaw://chats
 tap Settings
 tap This phone
 tap Who can use this phone
@@ -135,6 +143,7 @@ shot link
 
 chapter linux
 full: open
+full: link flutterclaw://chats
 full: tap Settings
 full: tap This phone
 full: tap Linux
@@ -143,19 +152,16 @@ full: tap Install
 full: see Remove Linux
 full: shot linux-installed
 full: open
-full: tap Ask Molty anything
-full: see Plan my day
+full: link flutterclaw://chats
 full: tap Ask Molty anything
 full: write Which Linux is this?
 full: tap Send
-full: tap Allow once
 full: see Linux says hello
 full: shot linux-hello
 
 chapter always available
 android: open
-android: tap Ask Molty anything
-android: see Plan my day
+android: link flutterclaw://chats
 android: tap Ask Molty anything
 android: write Remind me in two minutes
 android: tap Send
@@ -165,6 +171,7 @@ android: shell cmd statusbar expand-notifications
 android: see Your agents can be reached
 android: shot notification
 android: shell cmd statusbar collapse
+android: gone Your agents can be reached
 android: shell input keyevent KEYCODE_APP_SWITCH
 android: shot recents
 android: drag up
@@ -180,6 +187,7 @@ chapter lock
 android: shell locksettings set-pin 1234
 ios: ask face/on
 open
+link flutterclaw://chats
 tap Settings
 tap Privacy
 tap Ask for
@@ -197,6 +205,7 @@ ios: ask face/match
 android: see Shows your chats
 android: shell input text 1234
 android: shell input keyevent ENTER
+link flutterclaw://chats
 tap Settings
 tap Privacy
 tap Ask for

@@ -25,18 +25,31 @@ Future<T> _until<T extends Object>(
 /// Somebody at a computer who uses the agents of the phone with a client for
 /// Hermes.
 final class HermesGuest {
-  final _remote = HermesRemote(
-    address: GatewayAddress.parse('http://127.0.0.1:9120'),
-    credentials: MemoryCredentialStore(),
-    identity: const HermesClientIdentity(version: '1'),
-  );
+  HermesGuest({required int port})
+    : _remote = HermesRemote(
+        address: GatewayAddress.parse('http://127.0.0.1:$port'),
+        credentials: MemoryCredentialStore(),
+        identity: const HermesClientIdentity(version: '1'),
+      );
+
+  final HermesRemote _remote;
   String? _session;
+
+  Future<void> close() => _remote.close();
 
   Future<String> status() async => (await _remote.status()).version;
 
   /// Begins to sign in and returns the number that the person at the phone has
   /// to choose. The browser goes on by itself once they have.
   Future<String> signIn() async {
+    // The app has just been opened, and its agents take a moment.
+    await _until('The phone', () async {
+      try {
+        return await status();
+      } on HermesFailure {
+        return null;
+      }
+    });
     final number = Completer<String>();
     unawaited(
       _remote
@@ -51,6 +64,8 @@ final class HermesGuest {
 
   /// Writes to the agent and returns its answer.
   Future<String> say(String text) async {
+    // Whoever writes looks at the screen, where nobody waits for the next attempt.
+    _remote.connection.retryNow();
     await _remote.connection.whenConnected().timeout(_patience);
     final sessions = _remote.gateway.sessions;
     final session = _session ??= (await sessions.create(requestId: newUuid()))
@@ -107,8 +122,13 @@ final class _Browser {
 
 /// Another phone with an app for OpenClaw.
 final class OpenClawGuest {
+  OpenClawGuest({required this.port});
+
+  final int port;
   OpenClawConnection? _connection;
   OpenClawOperator? _operator;
+
+  Future<void> close() async => _connection?.close();
 
   /// Connects with the setup code that the phone shows. Like the apps of
   /// OpenClaw, it joins as a device first and gets its access to the chats with
@@ -124,7 +144,7 @@ final class OpenClawGuest {
         target: GatewayTarget(
           id: 'phone',
           // The addresses in the code are those of the network of a simulator.
-          addresses: [openclaw.GatewayAddress.parse('ws://127.0.0.1:18789')],
+          addresses: [openclaw.GatewayAddress.parse('ws://127.0.0.1:$port')],
         ),
         identity: identity,
         client: ClientIdentity.android(

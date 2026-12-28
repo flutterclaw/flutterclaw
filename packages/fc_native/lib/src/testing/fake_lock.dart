@@ -29,6 +29,9 @@ final class FakeLock implements NativeLock {
   int reveals = 0;
   Completer<NativeUnlock>? _open;
 
+  /// Whether a question is open.
+  bool get isAsking => _open != null;
+
   void answer(NativeUnlock answer) {
     _open!.complete(answer);
     _open = null;

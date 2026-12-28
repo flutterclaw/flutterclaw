@@ -20,7 +20,11 @@ final _space = RegExp(r'[\s,]+');
 
 Future<void> main() async {
   final model = await ModelServer.start(port: _modelPort);
-  final companion = _Companion(model)..prepare();
+  final companion = Companion(
+    model,
+    hermes: HermesGuest(port: 9120),
+    openClaw: OpenClawGuest(port: 18789),
+  );
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, _port);
   stdout.writeln('The companion listens at port $_port');
   await for (final request in server) {
@@ -28,17 +32,24 @@ Future<void> main() async {
   }
 }
 
-final class _Companion {
-  _Companion(this.model);
+final class Companion {
+  Companion(this.model, {required this.hermes, required this.openClaw}) {
+    _teach();
+  }
 
   final ModelServer model;
-  final HermesGuest hermes = HermesGuest();
-  final OpenClawGuest openClaw = OpenClawGuest();
+  final HermesGuest hermes;
+  final OpenClawGuest openClaw;
 
   /// The second half of an answer waits for this.
   Completer<void> _half = Completer();
 
-  void prepare() {
+  void _teach() {
+    model.titles.addAll({
+      'capital of France': 'The capital of France',
+      'Which Linux': 'The Linux on this phone',
+      'Remind me in': 'A reminder for the cat',
+    });
     model.turns.addAll({
       'capital of France': (reply) async {
         await reply.say('It is **Par');
@@ -57,6 +68,7 @@ final class _Companion {
         'target': 'https://example.com/tickets',
       }),
       'example.com/tickets': (reply) => reply.say('There are the tickets.'),
+      'did not allow': (reply) => reply.say('Then I leave it.'),
       'Remind me in': (reply) => reply.call('cronjob_manage', {
         'action': 'create',
         'name': 'Cat',
@@ -77,7 +89,7 @@ final class _Companion {
   Future<void> answer(HttpRequest request) async {
     final response = request.response;
     try {
-      response.write(await _do(request.uri.pathSegments.join('/')));
+      response.write(await take(request.uri.pathSegments.join('/')));
     } on Object catch (problem) {
       response
         ..statusCode = HttpStatus.internalServerError
@@ -86,7 +98,8 @@ final class _Companion {
     await response.close();
   }
 
-  Future<String> _do(String what) async {
+  /// Does what a step asks for, such as `hermes/say`.
+  Future<String> take(String what) async {
     switch (what) {
       case 'go-on':
         _half.complete();

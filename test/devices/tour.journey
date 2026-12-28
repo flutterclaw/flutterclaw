@@ -25,10 +25,13 @@ see 9:30 on Sunday
 phone: drag down
 phone: drag down
 # In the middle of a wide window is the list of chats.
-tablet: drag down Two things to decide
+tablet: drag down Lovely. Book Sintra
+tablet: drag down Find dates that work
 see Tile Museum
 shot chat-table
 phone: drag down
+phone: drag down
+tablet: drag down Tile Museum
 tap Worked for
 shot chat-steps
 
@@ -93,7 +96,10 @@ shot chat-model
 
 chapter new chat
 open
-tap Ask Molty anything
+phone: tap Trip to Lisbon
+phone: see 9:30 on Sunday
+# Not from the bar in the list, which brings the keyboard.
+tap New chat
 see Plan my day
 shot chat-new
 

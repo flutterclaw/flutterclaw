@@ -8,10 +8,13 @@ phone can prove is in [device-checks.md](device-checks.md).
 There are two journeys in `test/devices`:
 
 - **`tour.journey`** shows every important screen, with a life that is made up (`tour_main.dart`). It runs in light, dark, with
-  large text and in a large window. Look at its pictures after a change of the design. `flutter test test/devices` walks through
-  it without a phone, so a text that changes is noticed at once.
+  large text and in a large window. Look at its pictures after a change of the design.
 - **`app.journey`** uses the app as it is, from the first start on: account, chat, permission, a kill in the middle of an
   answer, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
+
+`flutter test test/devices` walks through both without a phone, so a text that changes or a step that no longer fits is noticed
+in two minutes. The pages, the agents and the gateway are the real ones there too. What the system of a phone shows is played,
+and a step that waits for minutes ends its chapter.
 
 ## Steps
 
@@ -21,7 +24,7 @@ beginning, or a part of it.
 | Step | What it does |
 |---|---|
 | `chapter <name>` | Begins a part. After a step that fails, the journey goes on with the next one |
-| `open [welcome]` | Starts the app anew; with `welcome` as if it had just been installed (only in the tour) |
+| `open [welcome]` | Leaves the app and starts it anew; with `welcome` as if it had just been installed (only in the tour) |
 | `tap <name>`, `hold <name>` | Touches something, and moves it into view first |
 | `see <name>`, `gone <name>` | Waits until something is there, or not there any more |
 | `await <name>` | Like `see`, for five minutes |

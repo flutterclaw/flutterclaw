@@ -22,6 +22,9 @@ private const val APP = "ai.flutterclaw.flutterclaw"
 /** Long, because the machines of a build server are slow and shared. */
 private const val PATIENCE = 30_000L
 
+/** How long something may take to come to rest once it is there. */
+private const val REST = 3_000L
+
 /** Why a step could not be taken. */
 class Lost(message: String) : Exception(message) {
     override fun toString() = message.orEmpty()
@@ -56,6 +59,8 @@ class Walker(private val companion: String?) {
         val argument = step.argument.replace("\$answer", answer)
         when (step.verb) {
             "open" -> {
+                // An app that ends in front of the user again and again looks like one that crashes.
+                leave()
                 shell("am force-stop $APP")
                 shell("setprop debug.flutterclaw.tour ${argument.ifEmpty { "samples" }}")
                 shell("am start -W -n $APP/.MainActivity")
@@ -75,7 +80,7 @@ class Walker(private val companion: String?) {
             "turn" ->
                 if (argument == "landscape") device.setOrientationLandscape()
                 else device.setOrientationPortrait()
-            "leave" -> device.pressHome()
+            "leave" -> leave()
             "return" -> shell("am start -n $APP/.MainActivity")
             "kill" -> shell("run-as $APP kill -9 ${shell("pidof $APP").trim()}")
             "link" -> shell("am start -a android.intent.action.VIEW -d $argument")
@@ -157,16 +162,24 @@ class Walker(private val companion: String?) {
             .map { it.toString() }
             .filter { it.isNotEmpty() }
 
-    /** The middle of what is called [name]. What is not on the screen may be further down. */
+    /**
+     * The middle of what is called [name], once it stays where it is: a page that still moves puts
+     * something else under the finger. What is not on the screen may be further down.
+     */
     private fun reach(name: String): Point {
         repeat(8) {
             val end = SystemClock.uptimeMillis() + if (it == 0) PATIENCE / 3 else 1_000
-            while (SystemClock.uptimeMillis() < end) {
+            var last: Point? = null
+            while (SystemClock.uptimeMillis() < if (last == null) end else end + REST) {
                 // A title like “Name and key” is no field “Name”, which may be further down.
-                look(name)?.takeIf { thing -> thing.canBeTouched && !thing.isCovered }
-                    ?.let { thing -> return thing.middle }
+                val place =
+                    look(name)?.takeIf { thing -> thing.canBeTouched && !thing.isCovered }?.middle
+                if (place != null && place == last) return place
+                last = place
                 SystemClock.sleep(200)
             }
+            // Something that never rests, such as an orb that breathes.
+            last?.let { place -> return place }
             drag(-0.3)
         }
         return find(name).middle
@@ -181,6 +194,12 @@ class Walker(private val companion: String?) {
     }
 
     // Doing
+
+    /** Goes to the home screen. The app hears of it a moment later. */
+    private fun leave() {
+        device.pressHome()
+        SystemClock.sleep(1_000)
+    }
 
     private fun write(text: String) {
         val arguments = Bundle()
@@ -215,7 +234,9 @@ class Walker(private val companion: String?) {
         // There can also be a bar with buttons above the keyboard.
         val end = keyboard?.let { it - height / 6 } ?: (height * 0.65).toInt()
         val from = start?.y ?: if (part < 0) end else maxOf(end - (part * height).toInt(), height / 6)
-        device.swipe(x, from, x, from + (part * height).toInt(), 30)
+        // At the edges the finger belongs to the system.
+        val to = (from + (part * height).toInt()).coerceIn(height / 12, height * 11 / 12)
+        device.swipe(x, from, x, to, 30)
     }
 
     private fun ask(path: String): String {

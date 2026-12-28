@@ -23,6 +23,10 @@ final class ModelServer {
 
   /// By a part of the last message. Everything else is answered with "ok".
   final Map<String, Turn> turns = {};
+
+  /// What it calls a chat, by a part of the first message. Everything else is
+  /// "ok" as well.
+  final Map<String, String> titles = {};
   final List<String> asked = [];
 
   /// Requests without the key.
@@ -76,11 +80,12 @@ final class ModelServer {
       ..headers.contentType = ContentType('text', 'event-stream')
       ..bufferOutput = false;
     final reply = ModelReply._(response);
-    final turn = isTurn
-        ? turns.entries.where((turn) => last.contains(turn.key)).firstOrNull
-        : null;
+    T? fitting<T>(Map<String, T> answers) =>
+        answers.entries.where((it) => last.contains(it.key)).firstOrNull?.value;
+    final title = isTurn ? null : fitting(titles);
+    final turn = isTurn ? fitting(turns) : null;
     try {
-      await (turn?.value ?? (reply) => reply.say('ok'))(reply);
+      await (turn ?? (reply) => reply.say(title ?? 'ok'))(reply);
       await reply._end();
       // The app has gone, which is what some tests are about.
     } on IOException {

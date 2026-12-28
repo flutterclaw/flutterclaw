@@ -30,6 +30,8 @@ final class Walker {
     let argument = step.argument.replacingOccurrences(of: "$answer", with: answer)
     switch step.verb {
     case "open":
+      // An app that ends in front of the user again and again looks like one that crashes.
+      if app.state == .runningForeground { try leave() }
       // tour_main.dart reads it: Dart hides the variables of a process on iOS.
       try argument.write(toFile: "/tmp/flutterclaw-tour", atomically: true, encoding: .utf8)
       app.launch()
@@ -50,9 +52,7 @@ final class Walker {
       drag(words.first == "up" ? -0.3 : 0.3, from: start)
     case "turn":
       XCUIDevice.shared.orientation = argument == "landscape" ? .landscapeLeft : .portrait
-    case "leave":
-      XCUIDevice.shared.press(.home)
-      try wait(for: "The app is still in front") { app.state != .runningForeground }
+    case "leave": try leave()
     case "return": app.activate()
     case "kill": app.terminate()
     case "link":
@@ -138,8 +138,9 @@ final class Walker {
     return thing
   }
 
-  /// The middle of what is called `name`, which is moved into view first. A long list does not know
-  /// yet what is further down.
+  /// The middle of what is called `name`, which is moved into view first and has to stay where it
+  /// is: a page that still moves puts something else under the finger. A long list does not know yet
+  /// what is further down.
   private func reach(_ name: String) throws -> XCUICoordinate {
     let window = app.windows.firstMatch.frame
     // Bars at both edges cover what is there.
@@ -159,6 +160,13 @@ final class Walker {
       tries += 1
       thing = try find(name, toTouch: true)
     }
+    // Something that never rests, such as an orb that breathes, is taken where it is.
+    for _ in 0..<8 {
+      RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+      let next = try find(name, toTouch: true)
+      if next.middle == thing.middle { break }
+      thing = next
+    }
     return point(thing.middle.x, thing.middle.y)
   }
 
@@ -177,6 +185,12 @@ final class Walker {
   }
 
   // MARK: - Doing
+
+  /// Goes to the home screen.
+  private func leave() throws {
+    XCUIDevice.shared.press(.home)
+    try wait(for: "The app is still in front") { app.state != .runningForeground }
+  }
 
   private func goBack() throws {
     for name in ["bar.fc.back", "Back", "Close", "Cancel"] {
@@ -203,8 +217,10 @@ final class Walker {
       if field.exists { x = max(field.frame.minX - 5, 3) }
     }
     let start = start ?? CGPoint(x: x, y: part < 0 ? end : max(end - part * window.height, 130))
-    point(start.x, start.y).press(
-      forDuration: 0.05, thenDragTo: point(start.x, start.y + part * window.height))
+    // At the edges the finger belongs to the system.
+    let edge = window.height / 12
+    let target = min(max(start.y + part * window.height, edge), window.height - edge)
+    point(start.x, start.y).press(forDuration: 0.05, thenDragTo: point(start.x, target))
   }
 
   /// Presses a button of a question that iOS asks.

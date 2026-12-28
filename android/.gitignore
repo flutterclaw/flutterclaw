@@ -1,5 +1,5 @@
 gradle-wrapper.jar
-/.gradle
+.gradle/
 /captures/
 /build/
 /gradlew
