@@ -5667,13 +5667,13 @@
   "@inboxOldVersionText": {
     "description": "Below inboxOldVersion. “It” is the data of the old version"
   },
-  "inboxVoiceNote": "This phone could not turn a voice note into text",
+  "inboxVoiceNote": "A voice note has no text",
   "@inboxVoiceNote": {
     "description": "The recognition of the phone lacks the language, or the permission"
   },
-  "inboxVoiceNoteText": "It may not know the language. Choose an account that does it.",
+  "inboxVoiceNoteText": "This phone may not know the language. Choose an account that can write it down.",
   "@inboxVoiceNoteText": {
-    "description": "It: this phone"
+    "description": "The language is the one the voice note was spoken in"
   },
   "inboxSignIn": "{browser} wants to sign in",
   "@inboxSignIn": {

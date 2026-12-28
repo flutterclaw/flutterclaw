@@ -5592,12 +5592,11 @@ class WordsEs extends Words {
       'Si no falta nada, puedes eliminarlos y liberar espacio.';
 
   @override
-  String get inboxVoiceNote =>
-      'Este teléfono no pudo transcribir una nota de voz';
+  String get inboxVoiceNote => 'Una nota de voz sin texto';
 
   @override
   String get inboxVoiceNoteText =>
-      'Puede que no conozca el idioma. Elige una cuenta que lo haga.';
+      'Puede que este teléfono no conozca el idioma. Elige una cuenta que la transcriba.';
 
   @override
   String inboxSignIn(String browser) {

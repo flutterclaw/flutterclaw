@@ -9055,13 +9055,13 @@ abstract class Words {
   /// The recognition of the phone lacks the language, or the permission
   ///
   /// In en, this message translates to:
-  /// **'This phone could not turn a voice note into text'**
+  /// **'A voice note has no text'**
   String get inboxVoiceNote;
 
-  /// It: this phone
+  /// The language is the one the voice note was spoken in
   ///
   /// In en, this message translates to:
-  /// **'It may not know the language. Choose an account that does it.'**
+  /// **'This phone may not know the language. Choose an account that can write it down.'**
   String get inboxVoiceNoteText;
 
   /// browser is something like: Firefox on macOS

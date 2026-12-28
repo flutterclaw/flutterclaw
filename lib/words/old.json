@@ -1,8 +1,76 @@
 {
+  "ar": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "cs": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "de": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "fr": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "hi": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "id": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "it": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "ja": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "ko": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
   "nl": [
-    "agentsRulesAllMore"
+    "agentsRulesAllMore",
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
   ],
   "pl": [
-    "agentsRulesAllMore"
+    "agentsRulesAllMore",
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "pt": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "ru": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "th": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "tr": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "uk": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "vi": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
+  ],
+  "zh": [
+    "inboxVoiceNote",
+    "inboxVoiceNoteText"
   ]
 }

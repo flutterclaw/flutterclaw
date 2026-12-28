@@ -158,7 +158,7 @@ void main() {
     );
     await open(tester);
     // An account does it first, so nothing was lost.
-    final voice = find.textContaining('could not turn a voice note');
+    final voice = find.text(shownWords.inboxVoiceNote);
     expect(voice, findsNothing);
     phone.mediaWork.of(MediaTask.transcribe).value = const MediaSetup(
       chosen: MediaChoice.thisPhone,

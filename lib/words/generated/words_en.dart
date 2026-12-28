@@ -5576,12 +5576,11 @@ class WordsEn extends Words {
       'If nothing is missing, you can delete it and free space.';
 
   @override
-  String get inboxVoiceNote =>
-      'This phone could not turn a voice note into text';
+  String get inboxVoiceNote => 'A voice note has no text';
 
   @override
   String get inboxVoiceNoteText =>
-      'It may not know the language. Choose an account that does it.';
+      'This phone may not know the language. Choose an account that can write it down.';
 
   @override
   String inboxSignIn(String browser) {
