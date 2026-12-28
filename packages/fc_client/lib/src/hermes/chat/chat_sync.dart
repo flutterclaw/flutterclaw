@@ -373,6 +373,10 @@ final class ChatSync {
       ..takeOpenRequests()
       ..endWasRead()
       ..syncChanged();
+    // Nobody can ask for what is older where there is nothing to see.
+    if (book.stretches.isEmpty) {
+      unawaited(loadOlder().onError<Trouble>((_, _) {}));
+    }
   }
 
   /// Shows what the machine has stored at the end of the chat. False if events

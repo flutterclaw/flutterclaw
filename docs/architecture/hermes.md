@@ -125,6 +125,9 @@ its words will be. This is how the app makes one chat of them. The code is in
   to something that it knows, and what it saw stays where the rows have nothing about it. What nobody
   can know any more is said that way: a message that may have arrived is "uncertain", and a tool whose
   result is lost is no longer shown as running.
+- **Older rows.** They come 100 at a time. Those that nobody sees, such as the rows of a turn that had nothing
+  to say, do not count: the app reads on until there is something older to see, and does that by itself when
+  the last rows of a chat are all of this kind.
 - **What others take back.** After `rewind` or `reset` nobody can tell from new rows how many of the old ones
   are gone, so the app reads back to a row that was there before the change. It never takes back what its own
   user has not seen when they asked for it. The change names the version of the chat from before the app read the

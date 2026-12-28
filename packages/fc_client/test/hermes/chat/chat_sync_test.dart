@@ -405,6 +405,17 @@ void main() {
       });
     }
 
+    test('come by themselves when nobody sees the last ones', () async {
+      for (var i = 0; i < 60; i++) {
+        for (final row in [prompt, hidden]) {
+          server.rows.add({...row, 'id': server.rows.length + 1});
+        }
+      }
+      final chat = await rig.chat();
+      await until(() => chat.timeline.value.items.isNotEmpty);
+      expect(Viewer(chat).said.last, 'agent: Answer 249');
+    });
+
     test('are loaded once when they are asked for twice', () async {
       final chat = await rig.chat();
       final pages = server.pagesRead;
