@@ -2,7 +2,7 @@
 <resources>
     <string name="fc_service_text">Ajanınız kullanılabilir</string>
     <string name="fc_service_stop">Durdur</string>
-    <string name="fc_topic_approvals">Yanıtınız gerekiyor</string>
+    <string name="fc_topic_approvals">İzin istekleri</string>
     <string name="fc_topic_questions">Sorular</string>
     <string name="fc_topic_replies">Yanıtlar</string>
     <string name="fc_topic_routines">Rutinler</string>
@@ -13,6 +13,6 @@
     <string name="fc_ask">Sor</string>
     <string name="fc_widget_title">Ajanınız</string>
     <string name="fc_widget_line">Başlamak için uygulamayı açın</string>
-    <string name="fc_widget_description">Ajanlarınızın sizden beklediği ve sırada ne olduğu</string>
+    <string name="fc_widget_description">Ajanlarınızın sizden bekledikleri ve sırada ne olduğu</string>
     <string name="fc_posted_label">Ajanınız için bildirimler</string>
 </resources>

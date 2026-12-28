@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Sağlık verileriniz</string>
-    <string name="health_rationale">FlutterClaw sağlık verilerini yalnızca ajanlarınızdan birine bunlarla ilgili bir şey sorduğunuzda okur; örneğin nasıl uyuduğunuzu veya ne kadar yürüdüğünüzü. Ajanın yanıt vermek için ihtiyaç duyduğu bilgiler seçtiğiniz yapay zekâ sağlayıcısına gider, başka kimseye gitmez. Arka planda hiçbir şey toplanmaz. İzni istediğiniz zaman Health Connect’ten geri alabilirsiniz.</string>
+    <string name="health_rationale">FlutterClaw sağlık verilerinizi yalnızca ajanlarınızdan birine bunlarla ilgili bir şey sorduğunuzda okur; örneğin nasıl uyuduğunuzu veya ne kadar yürüdüğünüzü sorduğunuzda. Ajanın yanıt vermek için ihtiyaç duyduğu bilgiler seçtiğiniz yapay zekâ sağlayıcısına gider, başka kimseye gitmez. Arka planda hiçbir şey toplanmaz. İzni istediğiniz zaman Health Connect’ten geri alabilirsiniz.</string>
 </resources>

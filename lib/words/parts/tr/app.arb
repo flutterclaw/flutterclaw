@@ -52,5 +52,7 @@
   "appToLatest": "En son mesaja git",
   "appOwnerKey": "Bu telefon için yeni bir anahtar gösterir.",
   "appOwnerBackup": "Ajanlarınızın yedeğini alır.",
-  "appOwnerErase": "FlutterClaw’daki her şeyi siler."
+  "appOwnerErase": "FlutterClaw’daki her şeyi siler.",
+  "appOwnerAccess": "Başkalarının ajanlarınızı kullanmasına izin verir.",
+  "appOwnerRestore": "Her şeyin yerine bir yedeği koyar."
 }

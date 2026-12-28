@@ -3,11 +3,11 @@
   "cameraFilming": "{agent} sessiz video çekiyor",
   "cameraFilmingSound": "{agent} video çekiyor ve ses kaydediyor",
   "cameraOpening": "Kamera açılıyor…",
-  "cameraCountdown": "{seconds} sn içinde başlıyor",
+  "cameraCountdown": "{seconds} sn sonra başlıyor",
   "cameraRecording": "Video kaydı, {seconds} sn kaldı",
   "cameraSaving": "Kaydediliyor…",
   "cameraStop": "Durdur",
   "cameraScanTitle": "Kamerayı bir koda doğrultun",
   "cameraClose": "Kapat",
-  "cameraNotAvailable": "Kamera kullanılamıyor. Telefonun ayarlarından FlutterClaw’un kamerayı kullanabildiğini kontrol edin."
+  "cameraNotAvailable": "Kamera kullanılamıyor. Telefonun ayarlarında FlutterClaw’un kamerayı kullanmasına izin verildiğini kontrol edin."
 }

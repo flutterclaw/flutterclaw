@@ -5,7 +5,7 @@
   "linkOffline": "Bağlı değil",
   "linkResting": "Gerektiğinde bağlanır",
   "linkNoNetwork": "Bu telefon çevrimdışı. Mesajlarınız bağlantı gelince gönderilecek.",
-  "linkGone": "{machine} yanıt vermiyor. Mesajınız yeniden bağlandığında gönderilecek.",
+  "linkGone": "{machine} yanıt vermiyor. Yeniden bağlandığında mesajınız gönderilecek.",
   "linkGoneShort": "{machine} yanıt vermiyor.",
   "linkSignedOut": "{machine} oturumunuz kapalı.",
   "linkBlocked": "{machine} şu anda kullanılamıyor.",

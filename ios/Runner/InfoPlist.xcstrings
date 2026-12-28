@@ -603,7 +603,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajanınızın sözünü ettiğiniz kişileri bulmasını sağlar."
+            "value" : "Sözünü ettiğiniz kişileri ajanınızın bulmasını sağlar."
           }
         },
         "uk" : {
@@ -978,7 +978,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajanınızın kilonuz gibi söylediğiniz sağlık verilerini kaydetmesini sağlar."
+            "value" : "Söylediğiniz sağlık verilerini, örneğin kilonuzu, ajanınızın kaydetmesini sağlar."
           }
         },
         "uk" : {
@@ -1228,7 +1228,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajanınızın yakında ne olduğu gibi konumunuzla ilgili soruları yanıtlamasını sağlar."
+            "value" : "Ajanınızın bulunduğunuz yerle ilgili soruları yanıtlamasını sağlar, örneğin yakınınızda neler olduğunu."
           }
         },
         "uk" : {
@@ -1478,7 +1478,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajanınızın adımlarınız ve nasıl hareket ettiğinizle ilgili soruları yanıtlamasını sağlar."
+            "value" : "Ajanınızın adımlarınızla ve nasıl hareket ettiğinizle ilgili soruları yanıtlamasını sağlar."
           }
         },
         "uk" : {
@@ -1853,7 +1853,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İstediğinizde ajanınızın anımsatıcılarınıza bakmasını, eklemesini ve tamamlamasını sağlar."
+            "value" : "İstediğinizde ajanınızın anımsatıcılarınıza bakmasını, yenilerini eklemesini ve bunları tamamlandı olarak işaretlemesini sağlar."
           }
         },
         "uk" : {
@@ -1978,7 +1978,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İstediğinizde ajanınızın anımsatıcılarınıza bakmasını, eklemesini ve tamamlamasını sağlar."
+            "value" : "İstediğinizde ajanınızın anımsatıcılarınıza bakmasını, yenilerini eklemesini ve bunları tamamlandı olarak işaretlemesini sağlar."
           }
         },
         "uk" : {

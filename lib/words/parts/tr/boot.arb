@@ -8,7 +8,7 @@
   "bootLockUnlock": "Kilidi aç",
   "bootLockReason": "Sohbetlerinizi ve ajanlarınızı yalnızca size gösterir.",
   "bootLockRefused": "Tanınmadı. Yeniden deneyin.",
-  "bootLockFailed": "Telefonunuz kimliğinizi soramadı. Yeniden deneyin.",
+  "bootLockFailed": "Telefonunuz kimliğinizi doğrulayamadı. Yeniden deneyin.",
   "bootLockGoneTitle": "Bu telefonda ekran kilidi yok",
   "bootLockGoneText": "FlutterClaw açılmadan önce ekran kilidini ister, bu yüzden şu anda siz olup olmadığınızı anlayamıyor. Yeniden ekran kilidi ayarlayıp geri dönün veya uygulamayı kilitsiz açın.",
   "bootLockSetUp": "Ekran kilidi ayarla",

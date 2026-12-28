@@ -1,10 +1,10 @@
 {
   "talkCode": "Kod sohbette.",
   "talkTable": "{count, plural, =0{Sohbette bir tablo var.} one{Sohbette tek satırlı bir tablo var.} other{Sohbette {count} satırlı bir tablo var.}}",
-  "talkNeedsYou": "Ekranda yanıtınıza ihtiyacım var.",
+  "talkNeedsYou": "Ekrandan yanıt vermeniz gerekiyor.",
   "talkWaits": "Yanıtınız gerekiyor",
   "talkFiles": "{count, plural, one{Dosya sohbette.} other{{count} dosya sohbette.}}",
-  "talkPictures": "{count, plural, one{Bir görselle birlikte gider} other{{count} görselle birlikte gider}}",
+  "talkPictures": "{count, plural, one{Bir görselle birlikte gönderilir} other{{count} görselle birlikte gönderilir}}",
   "talkAddPicture": "Fotoğraf çek",
   "talkSaySomething": "Bir şey söyleyin veya bir soru sorun.",
   "talkInterrupt": "Sözünü kesmek için dokunun",

@@ -30,7 +30,7 @@
   "lendDoRunCommand": "Komut",
   "lendDoReadFile": "Dosya okumak",
   "lendDoWriteFile": "Dosya yazmak",
-  "lendDoSearchFiles": "Dosyalarda aramak",
+  "lendDoSearchFiles": "Dosyalarda arama yapmak",
   "lendDoManageProcess": "Çalışan komut",
   "lendWhat": "{what}: {detail}",
   "lendWhen": "{what} · {time}",
