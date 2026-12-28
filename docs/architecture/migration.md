@@ -61,7 +61,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A paused routine if `HEARTBEAT.md` says more than the template, else nothing |
-| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. A server with headers of its own, or without HTTPS outside the home network, is turned off |
+| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. One that was set to the old SSE transport is tried over HTTP. A server with headers of its own, or without HTTPS outside the home network, is turned off |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Conversations before a reset | Ended sessions that lead to the present one |
@@ -89,6 +89,16 @@ copied. No more than one line of a transcript is in memory at a time.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
 - Temperature and longest answer of an agent. Version 2 has no such settings.
+- A spoken answer to a voice note in a messenger. The agent writes back.
+- The search for pictures on the web, the tool that wrote spreadsheets, and voice calls with
+  Gemini Live. *Talk* is there for speaking, with every model.
+- Creating and switching agents by asking in a chat.
+- Commands of the chat: `/btw`, a question on the side that is not kept; `/export`, which is
+  *Share chat* in the menu of a chat; `/sh`, because agents have a tool for commands in the
+  edition `full`; `/doctor`, because each page says itself what is wrong and offers to fix it.
+- Small things agents could do: react to messages in a messenger or change sent ones, start other
+  apps of Android with any action and extras, open several tabs in the browser, pretend
+  to be another browser, and post a notification at any time.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the

@@ -134,12 +134,25 @@ Repeat 28 and 29 with the oldest iPhone there is.
     also after a restart and after an update of the app.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
 
+## With real accounts and computers
+
+51. Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
+    send a picture both ways, answer a question for a permission there, and turn the network off for a minute while somebody
+    writes. Every message is answered once.
+52. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
+    pictures of yours, and something spoken by each account that has voices.
+53. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
+    lock the phone in the middle of an answer. On Android with *All the time* the computer goes on. When the iPhone stops the app,
+    the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
+    a VPN.
+54. Do the first part of 53 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
+
 ## The night
 
-51. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what
+55. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what
     [energy.md](architecture/energy.md) says, and never missing.
-52. iPhone: set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
+56. iPhone: set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
     morning it has run once.
-53. Then restart the iPhone and leave it locked until a messenger or a routine would have woken the app. After unlocking, all
+57. Then restart the iPhone and leave it locked until a messenger or a routine would have woken the app. After unlocking, all
     settings and accounts are as before.
-54. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.
+58. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.

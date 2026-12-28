@@ -60,6 +60,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   voices of the phone.
 - Services (MCP) that are started by a command or use the old SSE transport. Services with a current HTTP address work.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
+- The search for pictures on the web, and spoken answers to voice notes in messengers. Voice notes are understood, and answered
+  in writing.
 - Creating and switching agents by asking in a chat, the sign-in for ClawHub, and the settings for temperature and longest
   answer.
 

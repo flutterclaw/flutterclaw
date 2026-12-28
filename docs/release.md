@@ -73,7 +73,8 @@ keyPassword=<your password>
 DEVELOPMENT_TEAM = <your team id>
 ```
 
-All plugins are Swift packages, and CocoaPods is not used. A plugin without a `Package.swift` cannot be added. If you
+All plugins are Swift packages, and CocoaPods is not used. A plugin without a `Package.swift` cannot be added. That is why
+`flutter_inappwebview` is a beta: its last stable version has none. Take the first stable one that does. If you
 archive in Xcode instead of with the script, start Xcode from a terminal with
 `BYPASS_PERMISSION_LOCATION_ALWAYS=1 open -a Xcode ios/Runner.xcworkspace` and check the result with
 `scripts/ci/check-ios-app.sh`. Otherwise Apple refuses the app, because it could ask for the location "always".
