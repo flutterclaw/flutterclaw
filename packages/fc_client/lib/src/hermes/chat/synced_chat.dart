@@ -17,6 +17,9 @@ abstract interface class SyncedChat {
   /// and only what it says about the conversation counts.
   void takeEvent(HermesFrame frame, {bool isNews});
 
+  /// Events were missed that the machine cannot repeat.
+  void eventsLost();
+
   /// Everything up to [snapshot] is shown. Takes what waits for the user.
   void takeOpenAsks(HermesSnapshot snapshot);
 

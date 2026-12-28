@@ -1,15 +1,19 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
 import '../../api/chat.dart';
 import '../../api/chat_handle.dart';
 import '../../api/models.dart';
+import '../../api/timeline.dart';
 import '../../api/trouble.dart';
 import '../../ports/outbox.dart';
 import 'chat_settings.dart';
 import 'command_line.dart';
 import 'hermes_chat.dart';
 import 'rewrite_actions.dart';
+import 'side_requests.dart';
 import 'turn_actions.dart';
 
 /// Lines that start with a slash.
@@ -26,6 +30,28 @@ final class ChatCommands {
 
   /// What can follow `/queue` instead of a message.
   static final RegExp _aboutTheLine = RegExp(r'^(list|clear|resume|rm\s+\d+)$');
+
+  /// What [run] does by itself or with a method of its own, and `/model`, which
+  /// opens the menu of models in the app.
+  static const Set<String> _own = {
+    'new',
+    'reset',
+    'clear',
+    'stop',
+    'retry',
+    'undo',
+    'branch',
+    'fork',
+    'compress',
+    'compact',
+    'queue',
+    'q',
+    'steer',
+    'model',
+    'btw',
+    'background',
+    'bg',
+  };
 
   String get _id => _chat.ref.chatId;
 
@@ -54,12 +80,18 @@ final class ChatCommands {
               if (value == command.name) CommandLine.bareName(key),
           ],
           isSkill: command.category?.toLowerCase().contains('skill') ?? false,
+          worksHere:
+              command.runsOnServer ||
+              _own.contains(CommandLine.bareName(command.name)),
         ),
     ];
   }
 
   Future<CommandReply> run(String line) async {
     final (:name, :rest) = CommandLine.parse(line);
+    if (SideRequests.kindOf(name) case final kind?) {
+      return _askAside(kind, name, rest);
+    }
     switch (name.toLowerCase()) {
       case 'new' || 'reset' || 'clear':
         return CommandOpensChat(
@@ -86,6 +118,23 @@ final class ChatCommands {
       default:
         return _runThere(line.trim());
     }
+    return const CommandDone();
+  }
+
+  /// Asks [text] beside the conversation, which goes on as if nobody had.
+  CommandReply _askAside(SideKind kind, String name, String text) {
+    if (text.isEmpty) return CommandFillsComposer('/$name ');
+    final around = _chat.around;
+    if (_chat.ref.isUnborn) {
+      // The machine needs the chat for it.
+      around.handovers.setCommand(
+        _chat.say(ChatMessage(text: '/$name $text')).id,
+      );
+      return const CommandDone();
+    }
+    around.line.requireConnected();
+    unawaited(around.sides.ask(_chat.ref, kind, text, items: _chat.itemsNow));
+    _chat.view.showNow();
     return const CommandDone();
   }
 

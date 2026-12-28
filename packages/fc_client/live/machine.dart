@@ -21,6 +21,7 @@ Future<void> main(List<String> arguments) => runScenarios(arguments, {
   'approvals': _approvals,
   'question': _question,
   'busy': _busy,
+  'aside': _aside,
   'edit-branch': _editAndBranch,
   'files': _files,
   'lists': _lists,
@@ -155,6 +156,55 @@ Future<void> _busy() => User.withMachine((user, machine) async {
     (details) => !details.isRunning,
   );
   chat.close();
+});
+
+/// Asks beside an agent that works, and gives it a task for the background.
+Future<void> _aside() => User.withMachine((user, machine) async {
+  final offered = {
+    for (final it in await machine.newChat('default').commands())
+      if (it.worksHere) it.name,
+  };
+  expect(offered.contains('btw'), '/btw is not offered: $offered');
+  final chat = machine.newChat('default');
+  chat.send(const ChatMessage(text: 'hello'));
+  await user.answered(chat);
+  chat.send(const ChatMessage(text: '[[slowtool]]'));
+  await user.until('it works', chat.timeline, (_) => user.isUsingTool(chat));
+  List<SideItem> sides() => [
+    ...chat.timeline.value.items.whereType<SideItem>(),
+  ];
+  expect(await chat.run('/btw what did I say') is CommandDone, 'Not asked');
+  expect(sides().single.state is SideWaiting, 'It does not wait');
+  await user.until('the answer', chat.timeline, (_) {
+    return sides().single.state is! SideWaiting;
+  });
+  final answer = sides().single.state;
+  expect(
+    answer is SideAnswered && answer.text.isNotEmpty,
+    'The answer is $answer',
+  );
+  expect(chat.details.value.isRunning, 'The turn has ended');
+  await chat.run('/background count the files');
+  await user.until('the result', chat.timeline, (_) {
+    return sides().last.state is! SideWaiting;
+  });
+  final SideItem(:state, chat: own) = sides().last;
+  expect(state is SideAnswered, 'The result is $state');
+  await user.answered(chat);
+  final said = [
+    for (final item in chat.timeline.value.items)
+      if (item is UserMessage) item.text,
+  ];
+  expect(said.join('|') == 'hello|[[slowtool]]', 'Said: $said');
+  expect(sides().length == 2, 'Not on the screen: ${sides().length}');
+  chat.close();
+  final task = machine.openChat(own!.agentId, own.chatId);
+  await user.until(
+    'the chat of the task',
+    task.timeline,
+    (timeline) => timeline.items.whereType<AgentReply>().isNotEmpty,
+  );
+  task.close();
 });
 
 Future<void> _editAndBranch() => User.withMachine((user, machine) async {

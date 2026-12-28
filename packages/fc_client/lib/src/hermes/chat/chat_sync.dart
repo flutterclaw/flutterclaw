@@ -139,6 +139,7 @@ final class ChatSync {
     if (_isClosed) return;
     switch (frame.event) {
       case SessionReplayGapEvent():
+        _chat.eventsLost();
         _startOver();
       case SessionUnavailableEvent(:final reason):
         // The connection has let go of it already.
@@ -147,7 +148,10 @@ final class ChatSync {
         _failed(RpcError(-32000, reason, data: {'reason': reason}));
       case SessionSnapshotEvent(:final snapshot):
         // An older server does not say whether something was missed.
-        if (_isResuming && snapshot.lastSequence == null) _startOver();
+        if (_isResuming && snapshot.lastSequence == null) {
+          _chat.eventsLost();
+          _startOver();
+        }
         _isResuming = false;
         _postponed.stateCame(snapshot.lastSequence);
         final held = _held;

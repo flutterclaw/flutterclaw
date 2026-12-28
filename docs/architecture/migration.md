@@ -94,9 +94,9 @@ copied. No more than one line of a transcript is in memory at a time.
 - The search for pictures on the web, the tool that wrote spreadsheets, and voice calls with
   Gemini Live. *Talk* is there for speaking, with every model.
 - Creating and switching agents by asking in a chat.
-- Commands of the chat: `/btw`, a question on the side that is not kept; `/export`, which is
-  *Share chat* in the menu of a chat; `/sh`, because agents have a tool for commands in the
-  edition `full`; `/doctor`, because each page says itself what is wrong and offers to fix it.
+- Commands of the chat: `/export`, which is *Share chat* in the menu of a chat; `/sh`, because
+  agents have a tool for commands in the edition `full`; `/doctor`, because each page says itself
+  what is wrong and offers to fix it. `/btw`, a question on the side, is there as before.
 - Small things agents could do: react to messages in a messenger or change sent ones, start other
   apps of Android with any action and extras, open several tabs in the browser, pretend
   to be another browser, and post a notification at any time.

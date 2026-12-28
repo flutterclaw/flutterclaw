@@ -12,6 +12,7 @@ import '../../api/timeline.dart';
 import '../../api/trouble.dart';
 import '../../ports/memory.dart';
 import '../../ports/outbox.dart';
+import '../../timeline/side_book.dart';
 import '../../timeline/timeline_book.dart';
 import '../asks/ask_book.dart';
 import '../chats/chat_directory.dart';
@@ -25,6 +26,7 @@ import 'chat_view.dart';
 import 'handovers.dart';
 import 'own_gateway.dart';
 import 'remote_file.dart';
+import 'side_requests.dart';
 import 'synced_chat.dart';
 
 /// What the open chats of one machine share.
@@ -37,6 +39,7 @@ typedef ChatSurroundings = ({
   ChatChoices choices,
   Handovers handovers,
   ChatDirectory directory,
+  SideRequests sides,
   Clock clock,
 });
 
@@ -72,6 +75,7 @@ final class HermesChat implements SyncedChat {
       isRemembered = page.rows.isNotEmpty;
     }
     _followOutbox();
+    _followSides();
   }
 
   static final Logger _log = Logger('fc.client.hermes.chat');
@@ -95,6 +99,7 @@ final class HermesChat implements SyncedChat {
 
   StreamSubscription<List<Outgoing>>? _sending;
   StreamSubscription<ChatRef>? _naming;
+  StreamSubscription<int>? _asides;
 
   /// Those who have the chat on the screen.
   final Set<Object> _viewers = {};
@@ -115,6 +120,13 @@ final class HermesChat implements SyncedChat {
 
   ChatRef get ref => _ref;
   AgentSummary get agent => _agent;
+
+  /// What was asked beside the conversation.
+  SideBook get sides => around.sides.of(_ref.chatId);
+
+  /// The items of the conversation itself, once they are known.
+  List<TimelineItem>? get itemsNow =>
+      isCurrent || _ref.isUnborn || isRemembered ? book.items : null;
 
   @override
   bool get isRunning => facts.isRunning;
@@ -144,6 +156,11 @@ final class HermesChat implements SyncedChat {
     final outgoing = around.outbox.of(_ref);
     _sending = outgoing.changes.listen((_) => _takeOutgoing());
     _takeOutgoing();
+  }
+
+  void _followSides() {
+    unawaited(_asides?.cancel());
+    _asides = sides.revision.changes.listen((_) => view.show());
   }
 
   void _takeOutgoing() {
@@ -187,6 +204,7 @@ final class HermesChat implements SyncedChat {
     _ref = ref;
     if (_viewers.isNotEmpty) around.line.connection.focusedSession = ref.chatId;
     _followOutbox();
+    _followSides();
     _startSync();
   }
 
@@ -204,7 +222,16 @@ final class HermesChat implements SyncedChat {
   void connectionChanged(HermesConnectionState state) =>
       _sync?.connectionChanged(state);
 
-  void receive(HermesFrame frame) => _sync?.receive(frame);
+  void receive(HermesFrame frame) {
+    // It is no part of the conversation, so it does not wait for its rows.
+    if (frame.event case final SideTaskCompleteEvent event) {
+      return around.sides.take(_ref, event, items: itemsNow);
+    }
+    _sync?.receive(frame);
+  }
+
+  @override
+  void eventsLost() => sides.lose();
 
   @override
   void takeState(HermesSnapshot snapshot) {
@@ -438,6 +465,12 @@ final class HermesChat implements SyncedChat {
     view.show();
   }
 
+  /// The message [id] was asked beside the conversation instead.
+  void askedAside(String id) {
+    _withdrawn.add(id);
+    view.show();
+  }
+
   /// The machine gave the message [id] to the turn with the number [generation],
   /// and stores it as [storedAs], if it says so.
   void noteSteering(String id, {int? generation, String? storedAs}) {
@@ -478,6 +511,7 @@ final class HermesChat implements SyncedChat {
     _isClosed = true;
     unawaited(_sending?.cancel());
     unawaited(_naming?.cancel());
+    unawaited(_asides?.cancel());
     for (final viewer in [..._viewers]) {
       setVisible(viewer, isVisible: false);
     }

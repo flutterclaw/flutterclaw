@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../connection/hermes_connection.dart';
 import '../unsupported.dart';
+import '../wire/events/event.dart' show SideTaskCompleteEvent;
 import '../wire/values/admission.dart';
 import '../wire/values/capability.dart';
 import '../wire/values/prompt_card.dart';
@@ -218,6 +219,32 @@ final class HermesPrompts {
       }
       rethrow;
     }
+  }
+
+  /// Asks [question] beside the conversation, which the agent does not hear of,
+  /// also while a turn runs. The answer comes as a [SideTaskCompleteEvent] with
+  /// the returned id.
+  ///
+  /// Sent twice, it is asked twice.
+  Future<String> askAside(String sessionId, String question) =>
+      _startAside('prompt.btw', sessionId, question);
+
+  /// Like [askAside], for a [task] that the agent does in a session of its own.
+  /// The returned id is also the id of that session.
+  Future<String> runInBackground(String sessionId, String task) =>
+      _startAside('prompt.background', sessionId, task);
+
+  Future<String> _startAside(
+    String method,
+    String sessionId,
+    String text,
+  ) async {
+    final answer = await _connection.callSession(
+      method,
+      sessionId,
+      build: (_) => {'text': text},
+    );
+    return answer.requireStr('task_id');
   }
 
   /// Answers an approval. [include] names the jobs to allow if there are

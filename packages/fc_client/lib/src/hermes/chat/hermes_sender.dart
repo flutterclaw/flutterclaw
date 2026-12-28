@@ -16,6 +16,7 @@ import 'file_uploads.dart';
 import 'handovers.dart';
 import 'hermes_chat.dart';
 import 'own_gateway.dart';
+import 'side_requests.dart';
 import 'steering.dart';
 import 'transcript.dart';
 
@@ -170,6 +171,19 @@ final class HermesSender implements ChatSender {
   /// Returns false if there is nothing to tell the agent.
   Future<bool> _runCommand(ChatRef chat, String id, String line) async {
     if (!_handovers.isCommand(id)) return true;
+    final (:name, :rest) = CommandLine.parse(line);
+    if (SideRequests.kindOf(name) case final kind?) {
+      // The machine would not notice that it is asked again.
+      if (!_handovers.isRepeated(id)) {
+        _handovers.begin(id, lastRow: null);
+        await _around.sides.ask(chat, kind, rest);
+      }
+      final open = _chatOf(chat.chatId);
+      open?.askedAside(id);
+      // Nobody hears the answer.
+      if (open == null) _around.sides.of(chat.chatId).lose();
+      return false;
+    }
     final HermesCommandResult result;
     try {
       result = await CommandLine.run(_line, chat.chatId, line);

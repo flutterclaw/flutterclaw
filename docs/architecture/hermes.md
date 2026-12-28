@@ -82,6 +82,14 @@ otherwise.
 - **`/compress`.** The receipt says what became of it, in one sentence (`summary.headline`) without Hermes' line of token
   counts. `--preview` is answered with `lines` and changes nothing. How many of the latest messages stay is the phone's
   choice, so `here [N]` and `--keep N` are refused with `unsupported_control`.
+- **Beside the conversation.** `/btw` and `/background` have methods of their own, `prompt.btw` and
+  `prompt.background`, because a server refuses them in `slash.exec`. The answer is an event (`btw.complete`,
+  `background.complete`) that is no part of the chat and that nobody can ask for again. The app shows it on a card between
+  the messages for as long as it runs, and says that it is lost when the server can no longer repeat its events. A failed
+  one begins with `error:`. The `task_id` of a task in the background is the id of the chat it has, as with Hermes, and the
+  card leads there.
+- **Commands that a client cannot run** have `slash_exec: false` in `commands.catalog`. The app does not offer them, except
+  those it does by itself. The phone says so only of `/btw`.
 - **`hud_origin`** of a prompt is taken and has no effect: the small window of Desktop that it speaks of can only see the screen of
   a computer.
 - **Versions of a file** (`rollback.*`) are not kept. Desktop says so in the history of a file.
@@ -224,6 +232,7 @@ of `apps/shared`; `@modelcontextprotocol/client` 2.6.0 and `mcp` 2.3.0. ✓ ran 
 |---|---|
 | Sign in with a password in the browser, renewal, sign out, access key, wrong key | ✓ |
 | Chats, streaming, tools, approvals, questions, stop, steer, queue, edit, branch, files | ✓ |
+| `/btw` while the agent works, and `/background` with the chat of the task | ✓ |
 | Lists, search, export, agents, models, skills, routines | ✓ |
 | Connection lost or silent, message sent twice, restart and crash of the server | ✓ |
 | Device access: location, calendar, reminders, contacts, and taking it back | ✓ |

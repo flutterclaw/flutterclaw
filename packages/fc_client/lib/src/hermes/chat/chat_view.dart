@@ -23,6 +23,10 @@ final class ChatView {
   );
   final LiveValue<List<String>> suggestions = LiveValue(const []);
 
+  /// What [timeline] was made of.
+  List<TimelineItem>? _items;
+  int? _sides;
+
   Timer? _showing;
   bool _isUrgent = false;
   bool _isClosed = false;
@@ -40,9 +44,12 @@ final class ChatView {
     _showing?.cancel();
     _showing = null;
     if (_isClosed) return;
+    final before = timeline.value;
+    final (items, sides) = (_items, _sides);
     final next = _timelineNow;
-    if (!_chat.book.items.isSameAs(timeline.value.items) ||
-        !_isSameState(timeline.value, next)) {
+    if (sides != _sides ||
+        !_chat.book.items.isSameAs(items!) ||
+        !_isSameState(before, next)) {
       timeline.value = next;
     }
     final facts = _detailsNow;
@@ -57,8 +64,10 @@ final class ChatView {
 
   Timeline get _timelineNow {
     final sync = _chat.sync;
+    final sides = _chat.sides;
+    _sides = sides.revision.value;
     return Timeline(
-      items: _chat.book.items,
+      items: sides.place(_items = _chat.book.items),
       hasOlder: !(sync?.pages.isAtStart ?? true),
       isLoadingOlder: sync?.isLoadingOlder ?? false,
       state: _stateNow,

@@ -17,6 +17,7 @@ import 'handovers.dart';
 import 'hermes_chat.dart';
 import 'hermes_chat_handle.dart';
 import 'hermes_sender.dart';
+import 'side_requests.dart';
 
 /// The open chats of a Hermes machine.
 final class HermesChats implements MachineChats {
@@ -38,6 +39,7 @@ final class HermesChats implements MachineChats {
          choices: ChatChoices(memory, machineId),
          handovers: Handovers(memory, machineId),
          directory: directory,
+         sides: SideRequests(line, clock),
          clock: clock,
        ) {
     directory.openChats = () => [
@@ -100,8 +102,12 @@ final class HermesChats implements MachineChats {
   void _release(HermesChat chat) {
     final left = _holders.update(chat, (count) => count - 1, ifAbsent: () => 0);
     if (left > 0) return;
-    if (chat.hasUnread) {
-      unawaited(chat.readUnread().whenComplete(() => _letGo(chat)));
+    if (chat.hasUnread || chat.sides.isWaiting) {
+      // The machine tells how something ended only to those who listen.
+      unawaited(
+        Future.wait([chat.readUnread(), chat.sides.settled()])
+            .whenComplete(() => _letGo(chat)),
+      );
     } else {
       _letGo(chat);
     }
@@ -120,6 +126,7 @@ final class HermesChats implements MachineChats {
       chat.close();
     }
     _holders.clear();
+    _around.sides.close();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
