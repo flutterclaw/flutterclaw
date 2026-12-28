@@ -358,4 +358,25 @@ void main() {
       }
     }
   });
+
+  test('a page that begins between the results of a step before a note', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..numberedRow({'call_1': 'a', 'call_2': 'b', 'call_3': 'c'})
+      ..numberedResult('call_3')
+      ..numberedResult('call_1')
+      ..numberedResult('call_2')
+      ..noteRow('Faster')
+      ..numberedRow({'call_4': 'd'})
+      ..numberedResult('call_4')
+      ..agentRow('Done')
+      ..load(from: 104);
+    final seen = idsOf(server.book.items).toSet();
+    server.loadOlder();
+    final ids = idsOf(server.book.items);
+    expect(ids.toSet(), hasLength(ids.length));
+    expect(seen.difference(ids.toSet()), isEmpty);
+    expect(_namesIn(server).keys, ['a', 'b', 'c', 'd']);
+  });
 }

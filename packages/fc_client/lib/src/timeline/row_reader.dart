@@ -32,6 +32,17 @@ final class RowReader {
       for (final other in before.followedBy(behind)) other.key,
     });
     final turns = _turnsOf(groups, names, before, behind);
+    // The ids that uses of tools have in the same turns, which can go on behind
+    // a note.
+    final taken = <String, String?>{
+      for (final row in rows)
+        if (row.part == RowRole.toolResult)
+          ?_keys.stepOf(row.rowId): row.toolCallId,
+      for (final other in behind.takeWhile((stretch) => stretch.isNote))
+        for (final MapEntry(key: call, value: (step, index))
+            in other.calls.entries)
+          step.uses[index].id: call,
+    };
     final result = <Stretch>[];
     var last = before.lastOrNull;
     for (final (index, group) in groups.indexed) {
@@ -41,6 +52,7 @@ final class RowReader {
         names[index],
         turn: turns[index],
         after: isNote ? last : null,
+        taken: taken,
       );
       if (isNote && index > 0) last!.goesOn = last.goesOnIn(stretch);
       last = stretch;
@@ -135,11 +147,13 @@ final class RowReader {
     return [for (final start in starts) names[start]!];
   }
 
-  /// [group] is a part of [turn], and goes on with it where [after] ends.
+  /// [group] is a part of [turn], and goes on with it where [after] ends. The
+  /// ids in [taken] belong to the uses of tools with these calls.
   Stretch _stretch(
     RowGroup group,
     String key, {
     required String turn,
+    required Map<String, String?> taken,
     Stretch? after,
   }) {
     final (:rows, :isCutOff) = group;
@@ -163,12 +177,6 @@ final class RowReader {
           ..followsUses = after?.hadUses ?? false
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
-    final taken = {
-      for (final row in rows)
-        if (row.part == RowRole.toolResult)
-          ?_keys.stepOf(row.rowId): row.toolCallId,
-    };
-
     for (final (index, row) in rows.indexed) {
       // It was named before the rows in front of it were known.
       final id = _keys.stepOf(row.rowId);
