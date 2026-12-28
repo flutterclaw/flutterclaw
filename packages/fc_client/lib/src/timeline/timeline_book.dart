@@ -478,5 +478,6 @@ final class TimelineBook {
 
   /// Whether the machine is the gateway of this app, which stores some things
   /// in another way than Hermes does.
+  bool get isOwnGateway => _tracker.isOwnGateway;
   set isOwnGateway(bool value) => _tracker.isOwnGateway = value;
 }

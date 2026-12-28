@@ -111,8 +111,9 @@ its words will be. This is how the app makes one chat of them. The code is in
   come. Then it reads the last rows, back to the message that the agent works on, and asks for the
   events of the running turn until they begin before the end of the rows. Of these events it takes the
   ones that say more than the rows. A tool is known by the id of its call and what it was called with, a
-  text by its number in the turn (`segment`), a thought by its words. Nothing names a turn that nobody typed
-  in the rows of a Hermes server. It begins with the prompt behind the last turn that is stored to its end.
+  text by its number in the turn (`segment`), a thought by its words. Hermes counts only texts, our gateway
+  also thoughts without one. Nothing names a turn that nobody typed in the rows of a Hermes server. It
+  begins with the prompt behind the last turn that is stored to its end.
 - **Names that stay.** Whoever reads must not lose the place, so whatever is on the screen keeps its id
   for good. A turn is called by the `submission_id` of the message that began it. If there is none, it is
   called by its `turn_id`, or by the number of its first row. A step is called by the call before it. When

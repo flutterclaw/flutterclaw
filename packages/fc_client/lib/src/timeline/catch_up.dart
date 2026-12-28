@@ -277,7 +277,7 @@ final class CatchUp {
   }) {
     final rows = book.storedPart(isHidden: isHidden);
     if (rows.isEmpty) return turn;
-    final stored = StoredSteps(rows);
+    final stored = StoredSteps(rows, countsThoughts: book.isOwnGateway);
     // Each step begins when the model is asked, which not all servers say.
     final steps = turn
         .splitBetween(

@@ -218,10 +218,12 @@ final class Server {
     List<String> calls = const [],
     String name = 'terminal',
     bool isInterrupted = false,
+    String? thought,
     String? footer,
   }) => _store({
     'role': 'assistant',
     'content': text,
+    'reasoning': ?thought,
     'finish_reason': calls.isEmpty ? 'stop' : 'tool_calls',
     if (footer != null) 'display_metadata': {'runtime_footer': footer},
     if (isInterrupted) 'display_metadata': {'interrupted': true},

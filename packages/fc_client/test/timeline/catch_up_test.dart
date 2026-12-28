@@ -432,6 +432,31 @@ void main() {
     });
   });
 
+  test('new words that begin like older ones do not hide what was done', () {
+    final server = Server()
+      ..isConnected = false
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      // The server does not count a step without a text.
+      ..agentRow('', calls: ['a'], thought: 'Hm')
+      ..resultRow('a')
+      ..agentRow('I look', calls: ['b'])
+      ..resultRow('b');
+    final seen = server.events.length;
+    server
+      ..step(3)
+      ..tool('c')
+      ..step(4)
+      ..say('I', segment: 1)
+      ..reconnect(seen: seen)
+      ..say(' see', segment: 1);
+    expect(_seen(server), [
+      'user: Do it',
+      'work: (Hm), a done, "I look", b done, c done',
+      'reply: I see',
+    ]);
+  });
+
   test('new words of a turn that nobody typed can begin like older ones', () {
     final server = Server(isPhone: true)
       ..isConnected = false

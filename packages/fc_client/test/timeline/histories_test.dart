@@ -34,7 +34,7 @@ void main() {
   test('nor do those that did so when their rows came late', () {
     for (final seed in [
       649059, 721283, 725859, 726150, 726276, 735879, 736406, 736456, //
-      738271, 742137, 742725, 766329, 775043,
+      738271, 742137, 742725, 766329, 775043, 803082,
     ]) {
       live(seed, isSlow: true);
     }

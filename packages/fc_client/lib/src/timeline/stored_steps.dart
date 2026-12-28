@@ -6,30 +6,26 @@ import 'tool_facts.dart';
 
 /// What [rows] have of a turn.
 final class StoredSteps {
-  StoredSteps(this.rows);
+  StoredSteps(this.rows, {this.countsThoughts = false});
 
   final List<HermesMessage> rows;
 
+  /// Whether the machine also counts a thought without a text as a text.
+  final bool countsThoughts;
+
   static const _sameJson = DeepCollectionEquality();
 
-  /// Whether [said] is in the text that the machine counts as number [segment].
-  /// Some machines count only texts, others also thoughts without one.
-  bool _hasText(int segment, String said) {
-    final steps = rows.where((row) => row.part == RowRole.agent);
-    final texts = [
-      for (final row in steps)
-        if (row.storedText.trim().isNotEmpty) row,
-    ];
-    if (segment < texts.length) return true;
-    final all = steps
-        .where(
-          (row) =>
-              row.storedText.trim().isNotEmpty ||
-              (row.storedReasoning?.trim().isNotEmpty ?? false),
-        )
-        .toList();
-    return segment < all.length &&
-        all[segment].storedText.contains(said.trim());
+  /// Whether the text that the machine counts as number [segment] is there. New
+  /// words can begin like those of any other step, so they do not tell that.
+  bool _hasText(int segment) {
+    final counted = rows.where(
+      (row) =>
+          row.part == RowRole.agent &&
+          (row.storedText.trim().isNotEmpty ||
+              countsThoughts &&
+                  (row.storedReasoning?.trim().isNotEmpty ?? false)),
+    );
+    return segment < counted.length;
   }
 
   /// Whether the call that [event] is about is there. Some models use the id of
@@ -94,13 +90,13 @@ final class StoredSteps {
         // A turn that others got ahead of counts texts that are not here.
         if (segment == null || isUniqueCall(callId)) return hasCall(event);
         return _areCounted
-            ? _hasText(segment, text)
+            ? _hasText(segment)
             : rows.any((row) => _tells(row, frames, thought, text));
       }
     }
     if (segment != null) {
       return _areCounted
-          ? _hasText(segment, text)
+          ? _hasText(segment)
           : rows.any((row) => _tells(row, frames, thought, text));
     }
     return thought.isNotEmpty &&
