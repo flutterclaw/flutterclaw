@@ -163,3 +163,22 @@ shows them, see [performance.md](performance.md).
 The tests are `lifecycle_test.dart` in `fc_runtime` and `idle_test.dart` in
 `fc_gateway` and `fc_channels`. Another test fails when an idle screen requests
 frames.
+
+### The finished app
+
+The workflow `quiet` runs the release build on an emulator of Android 16 and reads what the
+system has counted ([device-tests.md](../device-tests.md)). On 28 December 2026:
+
+| State | Time of the processor | Threads woken | Pictures drawn | Packets |
+|---|---|---|---|---|
+| An open chat, for 120 s | 20 ms | 125 | 0 | 0 |
+| The list of chats, for 120 s | 20 ms | 119 | 0 | 0 |
+| The app was left, for 180 s | 10 ms | 54 | 0 | 0 |
+| Left, but reachable from the network, for 180 s | 10 ms | 86 | 0 | 0 |
+| The same while the phone sleeps, for 180 s | 10 ms | 69 | 0 | 0 |
+| An answer is being written, for 30 s | 15.5 s | 7518 | 515 | 412 |
+
+In none of them the app wrote to the disk, held a wake lock, or ran an alarm or a job. An
+emulator draws with its processor, so the last line says little about a phone. The others say
+that nothing goes on: an open chat took 1810 ms before the cursor stopped to blink after ten
+seconds.

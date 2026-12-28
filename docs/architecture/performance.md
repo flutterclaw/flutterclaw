@@ -87,6 +87,13 @@ step. A chat whose last turn used 200 tools, with results of 400 to 30,000 chara
 opens with five requests and 427 KB; with all of the results it was 2.1 MB. A client
 that asks for everything gets it, as from a Hermes server.
 
+## On an emulator
+
+The workflow `quiet` ([device-tests.md](../device-tests.md)) starts the release build on an
+emulator of Android 16. On 28 December 2026 it took 1340 ms from a cold start to the first
+picture, the median of four, and the app had 138 MB of memory then. What it does while nobody
+uses it is in [energy.md](energy.md#the-finished-app).
+
 ## On a phone
 
 The benchmarks cannot tell what the radio, the scheduler of the phone and the screen
