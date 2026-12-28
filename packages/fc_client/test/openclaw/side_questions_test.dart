@@ -127,6 +127,19 @@ void main() {
     await settle();
   }
 
+  /// The gateway of the test sends no ticks, so the phone hangs up after a minute
+  /// and calls again.
+  Future<void> twoQuietMinutes() async {
+    final before = rig.gateway.peers.length;
+    await rig.time.advance(const Duration(minutes: 2));
+    await rig.until(
+      () =>
+          rig.gateway.peers.length > before && rig.machine.link.value is LinkUp,
+      'the second call',
+    );
+    await settle();
+  }
+
   test('a question and its answer stay where they were asked', () async {
     final chat = await open();
     final run = await ask(chat, '/btw what is it');
@@ -145,8 +158,7 @@ void main() {
     expect(texts(chat)[2], 'what is it > A test.');
     expect(texts(chat).last, contains('Work done.'));
     // Longer than a sent message waits for the transcript.
-    await rig.time.advance(const Duration(minutes: 2));
-    await settle();
+    await twoQuietMinutes();
     expect(texts(chat)[2], 'what is it > A test.');
   });
 
@@ -316,7 +328,7 @@ void main() {
       await end('r1');
       await settle();
       expect(chat.details.value.isRunning, isFalse);
-      await rig.time.advance(const Duration(minutes: 2));
+      await twoQuietMinutes();
       await answer(run);
       expect(texts(chat).last, 'what is it > A test.');
       expect(rig.machine.isBusy, isFalse);
