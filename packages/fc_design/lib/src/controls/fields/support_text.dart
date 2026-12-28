@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/edge_frame.dart' show fieldScrollPadding;
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
@@ -27,21 +30,53 @@ class SupportText extends StatefulWidget {
 }
 
 class _SupportTextState extends State<SupportText> {
+  /// Of several fields that turn wrong at once, the first one is shown.
+  static var _isShowing = false;
+
+  /// Has its whole height already while the page still makes room for it.
+  final _line = GlobalKey();
+
+  /// This is the field that the page has scrolled to.
+  var _isShown = false;
+
   @override
   void didUpdateWidget(SupportText oldWidget) {
     super.didUpdateWidget(oldWidget);
     final error = widget.error;
+    if (error == oldWidget.error) return;
+    _isShown = false;
+    if (error == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isShowing || !mounted) return;
+      _isShowing = _isShown = true;
+      scheduleMicrotask(() => _isShowing = false);
+      _show();
+    });
     // Android reads a live region by itself. iOS has none.
-    if (error != null &&
-        error != oldWidget.error &&
-        context.fc.isApple &&
-        MediaQuery.supportsAnnounceOf(context)) {
+    if (context.fc.isApple && MediaQuery.supportsAnnounceOf(context)) {
       SemanticsService.sendAnnouncement(
         View.of(context),
         error,
         Directionality.of(context),
       );
     }
+  }
+
+  /// The button that was pressed stands above the keyboard and may cover the
+  /// field that is wrong, and nobody looks for a message that cannot be seen.
+  void _show() {
+    final line = _line.currentContext?.findRenderObject();
+    if (!_isShown || line is! RenderBox) return;
+    final motion = context.fc.motion;
+    // With the end of the field it is about.
+    final room =
+        const Offset(0, -FcSpace.x12) &
+        (line.size + const Offset(0, FcSpace.x12));
+    line.showOnScreen(
+      rect: fieldScrollPadding(context).inflateRect(room),
+      duration: motion.duration(FcMove.quick),
+      curve: motion.curve,
+    );
   }
 
   @override
@@ -86,7 +121,10 @@ class _SupportTextState extends State<SupportText> {
       );
     }
     return SoftSize(
+      // The end of the page may have been too near before.
+      onEnd: _show,
       child: Padding(
+        key: _line,
         padding: text == null ? EdgeInsets.zero : widget.padding,
         child: AnimatedSwitcher(
           duration: fc.motion.duration(FcMove.fade),

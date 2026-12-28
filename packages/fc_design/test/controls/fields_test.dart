@@ -1,8 +1,10 @@
+import 'package:fc_design/fc_design.dart' show FcPage;
 import 'package:fc_design/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/support.dart' show AppTester;
 import 'support.dart';
 
 void main() {
@@ -250,5 +252,59 @@ void main() {
     controller.value = own;
     await tester.pumpAndSettle();
     expect(editable(tester).controller, same(own));
+  });
+
+  group('What is wrong with a field comes into view', () {
+    final server = ValueNotifier<String?>(null);
+    final key = ValueNotifier<String?>(null);
+    tearDown(() => server.value = key.value = null);
+
+    Widget field(String label, ValueNotifier<String?> error) =>
+        SliverToBoxAdapter(
+          child: ValueListenableBuilder(
+            valueListenable: error,
+            builder: (context, error, _) => FcSection(
+              children: [FcFieldRow(label: label, error: error)],
+            ),
+          ),
+        );
+
+    Widget form({required double between}) => FcPage(
+      title: 'Your own server',
+      grouped: true,
+      bottom: FcButton(label: 'Connect', onPressed: () {}),
+      slivers: [
+        field('Address', server),
+        SliverToBoxAdapter(child: SizedBox(height: between)),
+        field('Key', key),
+      ],
+    );
+
+    onBoth('from under the button above the keyboard', (tester, look) async {
+      await tester.pumpFcApp(home: form(between: 360), look: look);
+      await tester.raiseKeyboard(300);
+      final button = tester.getRect(find.byType(FcButton)).top;
+      expect(tester.getRect(find.text('Key')).bottom, greaterThan(button));
+
+      key.value = 'It asks for a key';
+      await tester.pumpAndSettle();
+      final line = tester.getRect(find.text('It asks for a key'));
+      expect(line.bottom, lessThan(button));
+      expect(tester.getRect(find.text('Key')).bottom, lessThan(line.top));
+    });
+
+    onBoth('and the first one of several', (tester, look) async {
+      await tester.pumpFcApp(home: form(between: 900), look: look);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await tester.pumpAndSettle();
+      server.value = 'Nothing answers there';
+      key.value = 'It asks for a key';
+      await tester.pumpAndSettle();
+      final area = Offset.zero & look.size;
+      expect(
+        area.contains(tester.getCenter(find.text('Nothing answers there'))),
+        isTrue,
+      );
+    });
   });
 }

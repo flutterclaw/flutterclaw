@@ -57,7 +57,8 @@ works.
 | Red, orange, yellow, green, teal, light blue, blue, violet, pink, gray | Coral, tangerine … (names of the design system) |
 
 Short sentences, verbs on buttons, no exclamation marks, no "please", no "Loading…".
-An error says what happened, what is safe and what to do. Everything is written in
+An error says what happened, what is safe and what to do. What is wrong with a field
+stands below it, and the page moves until it can be seen. Everything is written in
 ICU messages with real plurals; sentences are never glued together. Where one thing is said
 in other words than several, it has a text of its own: the plural form "one" is also that of
 21 in some languages, and Flutter loses `=1` beside `one`. The names of pages and

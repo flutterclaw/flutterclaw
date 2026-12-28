@@ -10,11 +10,16 @@ class SoftSize extends StatelessWidget {
     required this.child,
     this.alignment = AlignmentDirectional.topStart,
     this.clip = Clip.hardEdge,
+    this.onEnd,
     super.key,
   });
 
   final AlignmentGeometry alignment;
   final Clip clip;
+
+  /// Called when a new size is reached that was not reached at once.
+  final VoidCallback? onEnd;
+
   final Widget child;
 
   @override
@@ -27,6 +32,7 @@ class SoftSize extends StatelessWidget {
       curve: motion.curve,
       alignment: alignment,
       clipBehavior: clip,
+      onEnd: onEnd,
       child: child,
     );
   }
