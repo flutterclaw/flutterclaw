@@ -17,7 +17,7 @@ extension FcKeys on WidgetTester {
     // Several controls may have the same name.
     final reached = <String, Set<FocusNode>>{};
     final met = <String, int>{};
-    final refresh = element(find.byType(Navigator).first).strings.refresh;
+    final strings = element(find.byType(Navigator).first).strings;
     final doubtful = <FocusNode, String>{};
     for (var step = 0; step < most; step++) {
       await sendKeyEvent(LogicalKeyboardKey.tab);
@@ -27,8 +27,13 @@ extension FcKeys on WidgetTester {
       final isField = testTextInput.isVisible;
       final counts = <String, int>{};
       for (final control in _controls()) {
-        // The keys have a combination for it.
-        if (isField || control.name == refresh) continue;
+        // The keys have a combination for the first, and pass all messages on their
+        // way to the second, which is gone when they arrive.
+        if (isField ||
+            control.name == strings.refresh ||
+            control.name == strings.toLatest) {
+          continue;
+        }
         counts.update(control.name, (count) => count + 1, ifAbsent: () => 1);
       }
       for (final MapEntry(key: name, value: count) in counts.entries) {

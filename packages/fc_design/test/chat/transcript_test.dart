@@ -1,6 +1,8 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/src/chat/transcript/jump_button.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -500,6 +502,43 @@ void main() {
     chat.change(() => chat.heights['m59'] = 200);
     await tester.pump();
     expect(end(tester, 59), moreOrLessEquals(bottom, epsilon: 0.01));
+  });
+
+  testWidgets('Tab leads through the messages and then to the end', (
+    tester,
+  ) async {
+    const place = FcReadingPlace('0');
+    await tester.pumpFcApp(
+      home: FcTranscript(
+        ids: [for (var i = 0; i < 5; i++) '$i'],
+        controller: FcTranscriptController(initialPlace: place),
+        itemBuilder: (context, id) => Column(
+          // Beside the button that leads to the end.
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FcButton(label: 'Message $id', onPressed: () {}),
+            // The last one goes on far below its button.
+            SizedBox(height: id == '4' ? 1500 : 200),
+          ],
+        ),
+      ),
+    );
+    final way = <String>[];
+    while (!way.contains('the end')) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final place = FocusManager.instance.primaryFocus!.rect.center;
+      final here = [
+        for (var i = 0; i < 5; i++)
+          if (find.text('Message $i').evaluate().isNotEmpty &&
+              tester.getRect(find.text('Message $i')).contains(place))
+            'message $i',
+        if (tester.getRect(find.byType(JumpButton)).contains(place)) 'the end',
+      ].single;
+      expect(way, isNot(contains(here)));
+      way.add(here);
+    }
+    expect(way, [for (var i = 0; i < 5; i++) 'message $i', 'the end']);
   });
 
   testWidgets('asks for no frames at rest', (tester) async {

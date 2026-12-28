@@ -362,7 +362,11 @@ class _FcTranscriptState extends State<FcTranscript>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          list,
+          // Tab would meet the button between two messages, or never.
+          FocusTraversalGroup(
+            policy: FocusTraversalGroup.maybeOf(context),
+            child: list,
+          ),
           Positioned(
             left: insets.left,
             right: insets.right,
