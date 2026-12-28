@@ -190,6 +190,40 @@ void main() {
     expect(tester.findObstacles(target: look.theme.target), isEmpty);
   });
 
+  onBoth('a line that is cut leaves the picture beside it in large text', (
+    tester,
+    look,
+  ) async {
+    const picture = SizedBox.square(key: ValueKey('picture'), dimension: 40);
+    const long = 'The first entry with free places is 9:30 on Sunday';
+    for (final row in const [
+      FcPlainRow(
+        title: 'Lisbon',
+        subtitle: long,
+        maxSubtitleLines: 1,
+        leading: picture,
+      ),
+      FcPlainRow(title: long, subtitle: 'Lisbon', leading: picture),
+      FcRow(
+        title: 'Lisbon',
+        subtitle: long,
+        maxSubtitleLines: 1,
+        leading: picture,
+      ),
+    ]) {
+      // The largest letters of iOS that are not for accessibility.
+      await pumpAgain(
+        tester,
+        row,
+        look: FcLook(look.language, textScale: 1.35),
+      );
+      final cut = tester.getRect(find.byKey(const ValueKey('picture')));
+      for (final text in ['Lisbon', long]) {
+        expect(tester.getRect(find.text(text)).left, greaterThan(cut.right));
+      }
+    }
+  });
+
   onBoth('large text gets as many lines as it needs to say as much', (
     tester,
     look,

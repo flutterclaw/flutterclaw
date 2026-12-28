@@ -131,17 +131,25 @@ class RowTile extends StatelessWidget {
       _ => colors.textSecondary,
     };
 
-    Widget title = NaturalText.label(
-      this.title,
-      maxLines: _lines(context, maxTitleLines),
-      style: fc.type.body.copyWith(color: ink),
+    final titleLines = _lines(context, maxTitleLines);
+    var title = CutLine.of(
+      NaturalText.label(
+        this.title,
+        maxLines: titleLines,
+        style: fc.type.body.copyWith(color: ink),
+      ),
+      lines: titleLines,
     );
-    Widget? subtitle = switch (this.subtitle) {
-      final text? => ToneText(
-        text,
-        tone: enabled ? subtitleTone : null,
-        maxLines: _lines(context, maxSubtitleLines),
-        style: fc.type.callout.copyWith(color: quiet),
+    final subtitleLines = _lines(context, maxSubtitleLines);
+    var subtitle = switch (this.subtitle) {
+      final text? => CutLine.of(
+        ToneText(
+          text,
+          tone: enabled ? subtitleTone : null,
+          maxLines: subtitleLines,
+          style: fc.type.callout.copyWith(color: quiet),
+        ),
+        lines: subtitleLines,
       ),
       null => null,
     };

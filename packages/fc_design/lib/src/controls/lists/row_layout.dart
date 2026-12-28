@@ -136,6 +136,27 @@ class RowLayout
       MediaQuery.textScalerOf(context).scale(10) / 10;
 }
 
+/// A text of a row that has one line at most.
+///
+/// It ends with an ellipsis where its room ends, and none of its words is torn. But
+/// a paragraph of one line says that it needs the width of all its words, and what
+/// leads would stand above it for that.
+class CutLine extends SingleChildRenderObjectWidget {
+  const CutLine({required Widget super.child, super.key});
+
+  /// [text] as it is when it may have more than one of [lines].
+  static Widget of(Widget text, {required int? lines}) =>
+      lines == 1 ? CutLine(child: text) : text;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderCutLine();
+}
+
+class _RenderCutLine extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+}
+
 typedef _Placed = ({Size size, Map<RowSlot, Offset> at, double textStart});
 
 class RenderRowLayout extends RenderBox

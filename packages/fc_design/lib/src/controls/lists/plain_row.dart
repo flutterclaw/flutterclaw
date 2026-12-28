@@ -218,12 +218,15 @@ class FcPlainRow extends StatelessWidget {
     // From here on a time next to the name would leave no room for the name.
     final large = hasLargeText(context);
 
-    final title = NaturalText.label(
-      this.title,
-      maxLines: linesFor(context, maxTitleLines),
-      style: (fc.isApple || unread ? fc.type.headline : fc.type.body).copyWith(
-        color: ink,
+    final titleLines = linesFor(context, maxTitleLines);
+    final title = CutLine.of(
+      NaturalText.label(
+        this.title,
+        maxLines: titleLines,
+        style: (fc.isApple || unread ? fc.type.headline : fc.type.body)
+            .copyWith(color: ink),
       ),
+      lines: titleLines,
     );
     final meta = this.meta == null && !pinned
         ? null
@@ -255,14 +258,18 @@ class FcPlainRow extends StatelessWidget {
       _ when _hasDot && !(fc.isApple && leading != null) => _dotOf(context),
       _ => null,
     };
+    final subtitleLines = linesFor(context, maxSubtitleLines);
     final subtitle = this.subtitle == null
         ? null
-        : ToneText(
-            this.subtitle!,
-            tone: enabled ? subtitleTone : null,
-            icon: subtitleIcon,
-            maxLines: linesFor(context, maxSubtitleLines),
-            style: fc.type.callout.copyWith(color: quiet),
+        : CutLine.of(
+            ToneText(
+              this.subtitle!,
+              tone: enabled ? subtitleTone : null,
+              icon: subtitleIcon,
+              maxLines: subtitleLines,
+              style: fc.type.callout.copyWith(color: quiet),
+            ),
+            lines: subtitleLines,
           );
 
     if (large) {
