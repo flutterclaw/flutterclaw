@@ -42,6 +42,45 @@ void main() {
     expect(now(), isNull);
   });
 
+  testWidgets('one that is taken out of the message does not play on', (
+    tester,
+  ) async {
+    final chat = await open(tester);
+    chat.show(const Timeline(state: TimelineState.current));
+    chat.draft.value = const ChatMessage(text: 'Listen', files: [_voice]);
+    await tester.pumpAndSettle();
+    await tapPlay(tester);
+    // What is written next to it changes nothing.
+    await tester.enterText(field(), 'Listen to this');
+    await tester.pumpAndSettle();
+    expect(now(), const Playing('voice', PlayState.playing));
+    await tester.tap(find.bySemanticsLabel('Remove, Voice message 1'));
+    await tester.pumpAndSettle();
+    expect(now(), isNull);
+    expect(tester.written, 'Listen to this');
+  });
+
+  testWidgets('one whose message is thrown away does not play on', (
+    tester,
+  ) async {
+    final chat = await open(tester);
+    await tapPlay(tester);
+    chat.add(const AgentReply(id: 'more', text: 'I hear you.'));
+    await tester.pumpAndSettle();
+    expect(now(), const Playing('voice', PlayState.playing));
+    chat.show(
+      Timeline(
+        items: [
+          for (final item in chat.items)
+            if (item.id != 'said') item,
+        ],
+        state: TimelineState.current,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(now(), isNull);
+  });
+
   testWidgets('goes on while the screen is off', (tester) async {
     await open(tester);
     await tapPlay(tester);

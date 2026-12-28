@@ -22,6 +22,9 @@ final class _Machine implements RecordingMachine {
   final Exception? error;
   final StreamController<void> end = StreamController.broadcast();
 
+  /// Completes when the next place is found. Null takes no time.
+  Completer<void>? seeking;
+
   @override
   Duration place = Duration.zero;
   @override
@@ -42,6 +45,7 @@ final class _Machine implements RecordingMachine {
   @override
   Future<void> seek(Duration place) async {
     log.add('seek ${place.inSeconds}');
+    await seeking?.future;
     this.place = place;
   }
 
@@ -154,6 +158,28 @@ void main() {
     expect(session.calls.last, 'back');
     await player.play(a);
     expect(now(), const Playing('a', PlayState.playing));
+  });
+
+  test('one that ends does not take the next one with it', () async {
+    await player.play(a);
+    final seeking = machines.single.seeking = Completer<void>();
+    unawaited(player.seek(a, const Duration(seconds: 14)));
+    await pumpEventQueue();
+    final next = player.play(b);
+    machines.first.end.add(null);
+    await pumpEventQueue();
+    expect(now(), const Playing('b', PlayState.loading));
+    seeking.complete();
+    await next;
+    expect(now(), const Playing('b', PlayState.playing));
+    expect(player.placeOf(a), Duration.zero);
+  });
+
+  test('begins anew where only its end was left', () async {
+    await player.seek(a, const Duration(seconds: 14));
+    await player.play(a);
+    expect(log, ['load a.m4a', 'speed 1.0', 'play']);
+    expect(player.placeOf(a), Duration.zero);
   });
 
   test('fetches a file only once', () async {

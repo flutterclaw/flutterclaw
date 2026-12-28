@@ -33,7 +33,10 @@ final class ChatActs {
     required this._chat,
     required this._page,
     required this._ref,
-  }) : stopsBelow = StopPlace(handle, desk);
+  }) : stopsBelow = StopPlace(handle, desk) {
+    desk.controller.addListener(_onFiles);
+    _items = handle.timeline.changes.listen((_) => _onFiles());
+  }
 
   final Machine machine;
   final ChatHandle handle;
@@ -62,6 +65,27 @@ final class ChatActs {
 
   /// Plays voice messages where they are.
   final ChatSounds sounds;
+  late final StreamSubscription<Timeline> _items;
+
+  /// A recording that was sent, removed or thrown away has no button any more that
+  /// would stop it.
+  void _onFiles() {
+    if (sounds.playing case final id? when !_hasFile(id)) sounds.leave();
+  }
+
+  bool _hasFile(String id) {
+    bool isIn(List<ChatFile> files) => files.any((file) => file.id == id);
+    return isIn(desk.files) ||
+        handle.timeline.value.items.any(
+          (item) => switch (item) {
+            UserMessage(:final files) || AgentReply(:final files) => isIn(files),
+            Work(:final entries) => entries.any(
+              (entry) => entry is ToolStep && isIn(entry.files),
+            ),
+            _ => false,
+          },
+        );
+  }
 
   /// The present name of the chat.
   ChatRef get chat => handle.details.value.ref ?? _chat;
@@ -97,6 +121,8 @@ final class ChatActs {
   void close() {
     _isClosed = true;
     repairs.close();
+    unawaited(_items.cancel());
+    desk.controller.removeListener(_onFiles);
     stopsBelow.dispose();
     sounds.dispose();
     if (_speech case final speech? when reading.value != null) {

@@ -52,6 +52,9 @@ final class PhoneRecordings implements Recordings {
   /// A decoder that hangs would keep every other recording waiting.
   static const Duration _patience = Duration(seconds: 15);
 
+  /// Longer than any recording, for one that does not say how long it is.
+  static const Duration _unknown = Duration(days: 1);
+
   final LiveValue<Playing?> _now = LiveValue(null);
   final Mutex _mutex = Mutex();
   final Map<String, Duration> _places = {};
@@ -126,7 +129,11 @@ final class PhoneRecordings implements Recordings {
     final machine = _create();
     try {
       await machine.load(Uri.file(path)).timeout(_patience);
-      if (_places[file.id] case final place?) await machine.seek(place);
+      // At its end there is nothing left to hear.
+      if (_places[file.id] case final place?
+          when place < (machine.length ?? _unknown)) {
+        await machine.seek(place);
+      }
     } on Exception catch (error) {
       unawaited(_dispose(machine));
       if (error is! PlayerException &&
@@ -234,9 +241,12 @@ final class PhoneRecordings implements Recordings {
 
   void _onEnd(_Track track, Playing? last) {
     if (_track != track) return;
-    _wish++;
+    unawaited(track.ending?.cancel());
     // Whoever hears of the end asks for the place at once.
     track.aim = Duration.zero;
+    // The user has gone on to another one, and this one is about to be closed.
+    if (_now.value?.fileId != track.file.id) return;
+    _wish++;
     _now.value = last;
     unawaited(
       _mutex.run(() async {

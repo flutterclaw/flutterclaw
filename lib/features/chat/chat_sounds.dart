@@ -40,9 +40,15 @@ final class ChatSounds extends ChangeNotifier {
     }
   }
 
-  /// The user has gone somewhere else.
+  /// The file of this chat that plays or is held.
+  String? get playing => switch (_player.now.value?.fileId) {
+    final id? when _own.contains(id) => id,
+    _ => null,
+  };
+
+  /// The user has gone somewhere else, or what plays has gone.
   void leave() {
-    if (_own.contains(_player.now.value?.fileId)) unawaited(_player.stop());
+    if (playing != null) unawaited(_player.stop());
   }
 
   Future<void> _play(ChatFile file) async {
