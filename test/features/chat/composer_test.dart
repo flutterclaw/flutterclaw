@@ -276,6 +276,29 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('hears of a question also while a message is changed', (
+    tester,
+  ) async {
+    final chat = app.chatNamed('Trip to Lisbon')
+      ..add(const UserMessage(id: 'e', text: 'In May', canEdit: true));
+    await app.pump(tester, at: chatAt(chat.ref));
+    await tester.longPress(find.text('In May'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(field(), '');
+    app.machine.asks.value = [
+      ...app.machine.asks.value,
+      QuestionAsk(
+        id: 'where',
+        chat: chat.ref,
+        questions: const [Question(id: 'q', text: 'What shall I cook?')],
+      ),
+    ];
+    await tester.pumpAndSettle();
+    expect(find.text('Answer Molty'), findsOneWidget);
+  });
+
   testWidgets('answers a question by writing', (tester) async {
     final chat = app.chatNamed('Trip to Lisbon');
     final ask = QuestionAsk(
