@@ -129,6 +129,8 @@ cd packages/fc_daemon && dart run bin/flutterclaw.dart --help
 | [routines.md](docs/routines.md) | Work at set times, with examples |
 | [automation.md](docs/automation.md) | Use the agents from scripts and other programs |
 | [configuration.md](docs/configuration.md), [tools.md](docs/tools.md) | Every setting and every tool |
+| [privacy.md](docs/privacy.md) | What stays on the phone and what leaves it |
+| [translating.md](docs/translating.md) | How to correct a text in your language |
 
 ## How it is made
 
@@ -138,7 +140,8 @@ system, the screens and the native code. Start with [docs/architecture](docs/arc
 [security](docs/architecture/security.md), [energy](docs/architecture/energy.md), [performance](docs/architecture/performance.md),
 [design](docs/architecture/design.md).
 
-Issues and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) has the commands that CI runs.
+Issues and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) has the commands that CI runs. The translations were
+made by AI: if you speak one of the languages, a correction of a single word helps.
 
 ## Thanks
 
