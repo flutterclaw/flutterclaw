@@ -23,27 +23,61 @@ void main() {
     return (built: built, painted: painted);
   }
 
+  /// A chat of 200 messages in which an answer begins.
+  Future<({FakeChat chat, LiveText live})> openAnswer(
+    WidgetTester tester,
+    FcLook look,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    final chat = app.addLongChat(200);
+    await app.pump(
+      tester,
+      at: chatAt(chat.ref),
+      look: FcLook(
+        look.language,
+        size: look.size,
+        padding: look.padding,
+        reduceMotion: false,
+      ),
+    );
+    final live = LiveText();
+    chat
+      ..update(isRunning: true, runningSince: tester.binding.clock.now())
+      ..add(AgentReply(id: 'live', live: live));
+    await tester.play(const Duration(seconds: 1));
+    return (chat: chat, live: live);
+  }
+
+  Future<void> end(WidgetTester tester, FakeChat chat, LiveText live) async {
+    chat.update(isRunning: false);
+    live.finish();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+  }
+
   for (final look in [AppLooks.material, AppLooks.glass]) {
+    testWidgets('an answer takes a dozen pictures a second, ${look.name}', (
+      tester,
+    ) async {
+      final (:chat, :live) = await openAnswer(tester, look);
+      final pieces = piecesOf(longAnswer * 2).iterator;
+      var pictures = 0;
+      // Five seconds of a display with 60 Hz, and 50 pieces in each.
+      for (var i = 0; i < 300; i++) {
+        if (i % 6 != 0 && pieces.moveNext()) live.add(pieces.current);
+        await tester.binding.delayed(const Duration(microseconds: 16667));
+        if (!tester.binding.hasScheduledFrame) continue;
+        pictures++;
+        await tester.pump();
+      }
+      await end(tester, chat, live);
+      expect(pictures, inInclusiveRange(35, 70));
+    });
+
     testWidgets('an answer paints itself and not the page, ${look.name}', (
       tester,
     ) async {
-      final app = TestApp()..fillWithSamples();
-      final chat = app.addLongChat(200);
-      await app.pump(
-        tester,
-        at: chatAt(chat.ref),
-        look: FcLook(
-          look.language,
-          size: look.size,
-          padding: look.padding,
-          reduceMotion: false,
-        ),
-      );
-      final live = LiveText();
-      chat
-        ..update(isRunning: true, runningSince: DateTime.now())
-        ..add(AgentReply(id: 'live', live: live));
-      await tester.play(const Duration(seconds: 1));
+      final (:chat, :live) = await openAnswer(tester, look);
       // Ends within a block of code, which is the most expensive to go on with.
       live.add(longAnswer.substring(0, 900));
       await tester.play(const Duration(seconds: 1));
@@ -65,10 +99,7 @@ void main() {
         expect(tester.binding.hasScheduledFrame, isFalse, reason: 'after $i');
       }
 
-      chat.update(isRunning: false);
-      live.finish();
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(const SizedBox());
+      await end(tester, chat, live);
     });
   }
 
