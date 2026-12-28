@@ -87,6 +87,7 @@ class FcDeviceRequestCard extends StatelessWidget {
       expiresAt: expiresAt,
       index: index,
       count: count,
+      endsPlain: options.isNotEmpty && blocked == null,
       body: [
         PreviewView(preview),
         Column(
@@ -117,7 +118,8 @@ class FcDeviceRequestCard extends StatelessWidget {
               FcButton(
                 label: words.dontAllow,
                 kind: FcButtonKind.secondary,
-                tint: quietTint(colors),
+                tint: quietTint(context.colors),
+                size: answerSize(context),
                 expand: true,
                 busy: state.answer == FcDecision.deny,
                 onPressed: _answer(enabled, FcDecision.deny, onDeny),
@@ -125,6 +127,7 @@ class FcDeviceRequestCard extends StatelessWidget {
               if (blocked != null)
                 FcButton(
                   label: settingsLabel ?? words.settings,
+                  size: answerSize(context),
                   expand: true,
                   onPressed: enabled ? onSettings : null,
                 )
@@ -132,6 +135,7 @@ class FcDeviceRequestCard extends StatelessWidget {
                 FcButton(
                   label: words.allowOnce,
                   // The color of the app, as on the card for approvals.
+                  size: answerSize(context),
                   expand: true,
                   busy: state.answer == FcDecision.once,
                   onPressed: _answer(enabled, FcDecision.once, onOnce),

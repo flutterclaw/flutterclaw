@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/src/app/wallpaper_scheme.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,6 +100,41 @@ void main() {
           _contrast(colors.accent, colors.onAccent),
           greaterThanOrEqualTo(4.5),
           reason: reason,
+        );
+      }
+    }
+  });
+
+  test('everything can be read on the card that waits, with any wallpaper', () {
+    // Nothing, blue, green, yellow, red.
+    for (final seed in [null, 0xFF4B7BEC, 0xFF3E8E41, 0xFF8A7A00, 0xFFB3403A]) {
+      for (final (brightness, strong) in variants) {
+        final colors = FcColors.material(
+          fcAndroidScheme(
+            {'accent1_500': ?seed},
+            brightness,
+            highContrast: strong,
+          ),
+          highContrast: strong,
+        );
+        final ground = colors.waiting;
+        final roles = colors.onWaiting;
+        for (final (name, ink) in [
+          ('text', roles.text),
+          ('second text', roles.textSecondary),
+          ('accent', roles.accent),
+          ('danger', roles.tone(FcTone.danger).ink),
+        ]) {
+          expect(
+            _contrast(ink, ground),
+            greaterThanOrEqualTo(4.5),
+            reason: '$name $brightness strong=$strong wallpaper=$seed',
+          );
+        }
+        expect(
+          _contrast(roles.text, roles.fill),
+          greaterThanOrEqualTo(4.5),
+          reason: 'button $brightness strong=$strong wallpaper=$seed',
         );
       }
     }

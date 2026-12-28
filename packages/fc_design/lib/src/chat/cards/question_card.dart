@@ -206,6 +206,7 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
                       label: words.skip,
                       kind: FcButtonKind.secondary,
                       tint: quietTint(context.colors),
+                      size: answerSize(context),
                       expand: true,
                       onPressed: enabled ? skip : null,
                     ),
@@ -213,6 +214,7 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
                     FcButton(
                       label: _isOne ? words.sendAnswer : words.sendAnswers,
                       tint: AgentTint.of(context),
+                      size: answerSize(context),
                       expand: true,
                       busy: widget.state.phase == FcDecisionPhase.sending,
                       onPressed:

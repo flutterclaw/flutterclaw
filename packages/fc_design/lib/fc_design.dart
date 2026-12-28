@@ -27,7 +27,7 @@ export 'src/chat/attachments/sound.dart';
 export 'src/chat/attachments/viewer.dart';
 export 'src/chat/attachments/voice_message.dart';
 export 'src/chat/cards/approval_card.dart';
-export 'src/chat/cards/button_row.dart' show ButtonRow;
+export 'src/chat/cards/button_row.dart' show ButtonRow, answerSize;
 export 'src/chat/cards/card_frame.dart' show CardFrame;
 export 'src/chat/cards/decision.dart';
 export 'src/chat/cards/device_request_card.dart';

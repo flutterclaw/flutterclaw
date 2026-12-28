@@ -3,8 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../controls/button.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+
+/// Of the two answers that decide something. Android has a size for the one
+/// action that matters on a page.
+FcButtonSize answerSize(BuildContext context) =>
+    context.fc.isApple ? FcButtonSize.regular : FcButtonSize.large;
 
 /// The answers of a card: next to each other in the same width, or in their own
 /// widths if only that fits, or below each other with the last one on top.
@@ -17,10 +23,14 @@ class ButtonRow extends MultiChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) =>
       _RenderButtonRow(Directionality.of(context), _stackGap(context));
 
-  /// On iOS, and with large text, a button fills its target, so nothing would be
-  /// between two.
-  static double _stackGap(BuildContext context) =>
-      context.fc.isApple || MediaQuery.textScalerOf(context).scale(10) > 13
+  /// On iOS, with large text and in the large size a button fills its target, so
+  /// nothing would be between two.
+  double _stackGap(BuildContext context) =>
+      context.fc.isApple ||
+          MediaQuery.textScalerOf(context).scale(10) > 13 ||
+          children.any(
+            (child) => child is FcButton && child.size == FcButtonSize.large,
+          )
       ? FcSpace.x2
       : 0;
 

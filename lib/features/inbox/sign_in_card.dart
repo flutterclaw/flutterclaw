@@ -71,6 +71,7 @@ class _SignInCardState extends ConsumerState<SignInCard> with Outlives {
           : words.inboxSignIn(browser),
       state: decision,
       expiresAt: request.expiresAt,
+      endsPlain: true,
       body: [
         PreviewView(whereFrom(words, request.address)),
         CardText(words.inboxSignInWho),

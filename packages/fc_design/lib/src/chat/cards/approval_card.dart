@@ -106,6 +106,7 @@ class FcApprovalCard extends StatelessWidget {
       expiresAt: expiresAt,
       onReconnect: onReconnect,
       onAskAgain: onAskAgain,
+      endsPlain: options.isNotEmpty,
       body: [
         PreviewView(preview),
         _Consequences(place: place, undo: undo, reason: reason),
@@ -120,6 +121,7 @@ class FcApprovalCard extends StatelessWidget {
                 label: denyLabel ?? words.dontAllow,
                 kind: FcButtonKind.secondary,
                 tint: quietTint(context.colors),
+                size: answerSize(context),
                 expand: true,
                 busy: state.answer == FcDecision.deny,
                 onPressed: _answer(enabled, FcDecision.deny, onDeny),
@@ -128,6 +130,7 @@ class FcApprovalCard extends StatelessWidget {
                 label: allowLabel ?? words.allowOnce,
                 // The color of the app and not that of the agent: what guards the
                 // user looks the same for every agent.
+                size: answerSize(context),
                 expand: true,
                 busy: state.answer == FcDecision.allow,
                 onPressed: _answer(enabled, FcDecision.allow, onAllow),

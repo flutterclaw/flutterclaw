@@ -4,6 +4,7 @@ import 'package:fc_design/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show FilledButton;
 
 import 'support.dart';
 
@@ -172,6 +173,69 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(calls, ['deny']);
+  });
+
+  testWidgets('on Android it stands out until it is answered', (tester) async {
+    Widget card(FcDecision state, {bool grouped = false}) => FcPage(
+      key: ValueKey((state, grouped)),
+      title: 'Molty',
+      grouped: grouped,
+      child: FcApprovalCard(
+        title: 'Molty wants to pay',
+        preview: const FcFactsPreview([('Amount', '48 euros')]),
+        state: state,
+        onAllow: () {},
+        onDeny: () {},
+      ),
+    );
+    const look = FcLook(DesignLanguage.material);
+    final colors = look.theme.colors;
+    Color ground() => tester
+        .widget<TappableSurface>(
+          find
+              .descendant(
+                of: find.byType(FcApprovalCard),
+                matching: find.byType(TappableSurface),
+              )
+              .first,
+        )
+        .color;
+    await tester.pumpFcApp(home: card(const FcDecision.waiting()), look: look);
+    expect(ground(), colors.waiting);
+    await tester.pumpFcApp(
+      home: card(const FcDecision.answered('Allowed')),
+      look: look,
+    );
+    expect(ground(), colors.well);
+    // Among the white groups of a gray page it is one of them.
+    await tester.pumpFcApp(
+      home: card(const FcDecision.waiting(), grouped: true),
+      look: look,
+    );
+    expect(ground(), colors.card);
+  });
+
+  testWidgets('answers below each other do not touch', (tester) async {
+    const labels = ['Leave everything as it is', 'Write to both of them'];
+    await tester.pumpChat(
+      ButtonRow(
+        children: [
+          for (final label in labels)
+            FcButton(
+              label: label,
+              size: FcButtonSize.large,
+              expand: true,
+              onPressed: () {},
+            ),
+        ],
+      ),
+      look: const FcLook(DesignLanguage.material, size: Size(300, 700)),
+    );
+    final [no, yes] = [
+      for (final label in labels)
+        tester.getRect(find.widgetWithText(FilledButton, label)),
+    ];
+    expect(no.top - yes.bottom, FcSpace.x2);
   });
 
   testWidgets('says to a screen reader once that it waits', (tester) async {

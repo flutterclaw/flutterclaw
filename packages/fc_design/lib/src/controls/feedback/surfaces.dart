@@ -255,6 +255,7 @@ class FcCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.tone,
+    this.ground,
     this.onTap,
     this.semanticLabel,
     super.key,
@@ -267,6 +268,9 @@ class FcCard extends StatelessWidget {
 
   /// Tints the card.
   final FcTone? tone;
+
+  /// In place of the usual color, without a change of what stands on it.
+  final Color? ground;
 
   final VoidCallback? onTap;
 
@@ -298,6 +302,7 @@ class FcCard extends StatelessWidget {
       child: TappableSurface(
         color:
             tone?.container ??
+            ground ??
             (fc.isApple ? fc.colors.card : context.cardColor),
         // White on white needs an edge.
         side:

@@ -32,6 +32,7 @@ final class FcColors {
     required this.onAccentContainer,
     required this.scrim,
     required this.shadow,
+    this.isOnTint = false,
   });
 
   /// The system colors of iOS, resolved for one appearance.
@@ -173,6 +174,10 @@ final class FcColors {
   /// Of the few things that float over scrolling content.
   final Color shadow;
 
+  /// Whether these are the roles on a light card in a color, where red words and
+  /// those that can be tapped have to be darker than on white.
+  final bool isOnTint;
+
   bool get isDark => brightness == Brightness.dark;
 
   /// The roles on something that lies above the page, such as a sheet. In the
@@ -196,6 +201,27 @@ final class FcColors {
   FcColors onCard(Color below) =>
       _with(fill: isDark ? Color.lerp(raised, text, 0.08)! : below);
 
+  /// The ground of a card of Android that waits for an answer on a plain page. In
+  /// the dark a large area in the whole color would be brown.
+  Color get waiting {
+    final container = tone(FcTone.needsYou).container;
+    return isDark ? Color.lerp(well, container, 0.5)! : container;
+  }
+
+  /// The roles on a card with the ground [waiting].
+  FcColors get onWaiting => isDark
+      ? _with(
+          fill: Color.lerp(waiting, tone(FcTone.needsYou).onContainer, 0.14),
+        )
+      : _with(
+          fill: page,
+          accent: Color.lerp(accent, onAccentContainer, _onTint),
+          isOnTint: true,
+        );
+
+  /// How much of the way to the text of a container is enough for 4.5:1.
+  static const double _onTint = 0.3;
+
   FcColors _with({
     Color? page,
     Color? groupedPage,
@@ -203,6 +229,8 @@ final class FcColors {
     Color? raised,
     Color? well,
     Color? fill,
+    Color? accent,
+    bool? isOnTint,
   }) => FcColors(
     brightness: brightness,
     highContrast: highContrast,
@@ -218,17 +246,27 @@ final class FcColors {
     text: text,
     textSecondary: textSecondary,
     textTertiary: textTertiary,
-    accent: accent,
+    accent: accent ?? this.accent,
     onAccent: onAccent,
     accentContainer: accentContainer,
     onAccentContainer: onAccentContainer,
     scrim: scrim,
     shadow: shadow,
+    isOnTint: isOnTint ?? this.isOnTint,
   );
 
   /// The colors of a meaning.
-  ToneColors tone(FcTone tone) =>
-      tone.colors(brightness, highContrast: highContrast);
+  ToneColors tone(FcTone tone) {
+    final colors = tone.colors(brightness, highContrast: highContrast);
+    if (!isOnTint) return colors;
+    return ToneColors(
+      solid: colors.solid,
+      onSolid: colors.onSolid,
+      ink: Color.lerp(colors.ink, colors.onContainer, _onTint)!,
+      container: colors.container,
+      onContainer: colors.onContainer,
+    );
+  }
 
   /// The colors of an agent.
   HueColors hue(AgentHue hue) =>

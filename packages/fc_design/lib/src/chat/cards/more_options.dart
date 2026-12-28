@@ -95,7 +95,11 @@ class MoreOptions extends StatelessWidget {
         ),
       ),
       body: (context) => Padding(
-        padding: const EdgeInsets.only(top: FcSpace.x1),
+        // The frame ends right below the button that opens this.
+        padding: EdgeInsets.only(
+          top: FcSpace.x1,
+          bottom: context.fc.isApple ? 0 : FcSpace.x3,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: FcSpace.x2,

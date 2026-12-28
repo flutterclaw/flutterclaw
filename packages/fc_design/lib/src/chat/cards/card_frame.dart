@@ -34,6 +34,7 @@ class CardFrame extends StatefulWidget {
     this.expiresAt,
     this.onReconnect,
     this.onAskAgain,
+    this.endsPlain = false,
     super.key,
   });
 
@@ -58,6 +59,10 @@ class CardFrame extends StatefulWidget {
   final DateTime? expiresAt;
   final VoidCallback? onReconnect;
   final VoidCallback? onAskAgain;
+
+  /// Whether the answers end with a button without a ground. On Android its
+  /// target is so much higher than its words that the card would look empty below.
+  final bool endsPlain;
 
   @override
   State<CardFrame> createState() => _CardFrameState();
@@ -90,11 +95,22 @@ class _CardFrameState extends State<CardFrame> {
         context.dependOnInheritedWidgetOfExactType<AgentTint>()?.hue ??
         AgentHue.wing;
     final size = symbolSize(context, 32);
+    // On Android the one thing that waits has a ground of its own, like the line
+    // above the chats that counts it. Among groups it is a white card already.
+    final stands = waits && !fc.isApple && !OnGroups.of(context);
     return Semantics(
       container: true,
       explicitChildNodes: true,
       child: FcCard(
+        ground: stands ? colors.waiting : null,
+        padding: EdgeInsets.fromLTRB(
+          FcSpace.x4,
+          FcSpace.x4,
+          FcSpace.x4,
+          widget.endsPlain && waits && !fc.isApple ? FcSpace.x1 : FcSpace.x4,
+        ),
         child: _OnCard(
+          stands: stands,
           builder: (context) => SoftSize(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,7 +119,7 @@ class _CardFrameState extends State<CardFrame> {
                 Row(
                   children: [
                     if (widget.symbol case final symbol?)
-                      _Symbol(symbol, size: size)
+                      _Symbol(symbol, size: size, stands: stands)
                     else
                       AgentOrb(
                         hue: hue,
@@ -173,10 +189,13 @@ class _CardFrameState extends State<CardFrame> {
 }
 
 class _Symbol extends StatelessWidget {
-  const _Symbol(this.icon, {required this.size});
+  const _Symbol(this.icon, {required this.size, required this.stands});
 
   final FcIcon icon;
   final double size;
+
+  /// On a card that has the color of the symbol itself.
+  final bool stands;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +203,10 @@ class _Symbol extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: tone.container, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: stands ? context.colors.fill : tone.container,
+        shape: BoxShape.circle,
+      ),
       child: FcIconView(icon, size: size * 0.56, color: tone.onContainer),
     );
   }
@@ -274,8 +296,10 @@ class _Way extends StatelessWidget {
 /// The roles for what stands on a card. On Android the ground of controls has
 /// nearly the color of the card.
 class _OnCard extends StatelessWidget {
-  const _OnCard({required this.builder});
+  const _OnCard({required this.stands, required this.builder});
 
+  /// On the ground of what needs the user.
+  final bool stands;
   final WidgetBuilder builder;
 
   @override
@@ -283,7 +307,11 @@ class _OnCard extends StatelessWidget {
     final fc = context.fc;
     if (fc.isApple) return Builder(builder: builder);
     return FcTheme(
-      data: fc.copyWith(colors: fc.colors.onCard(context.pageBelow)),
+      data: fc.copyWith(
+        colors: stands
+            ? fc.colors.onWaiting
+            : fc.colors.onCard(context.pageBelow),
+      ),
       child: Builder(builder: builder),
     );
   }
@@ -308,7 +336,10 @@ class _Expiry extends StatelessWidget {
             child: Text(
               context.chatStrings.expiresIn(time),
               style: context.type.footnote.copyWith(
-                color: context.colors.tone(FcTone.needsYou).ink,
+                // On its own color the ink could hardly be read.
+                color: context.fc.isApple
+                    ? context.colors.tone(FcTone.needsYou).ink
+                    : context.colors.tone(FcTone.needsYou).onContainer,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
