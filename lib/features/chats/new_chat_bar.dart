@@ -42,7 +42,8 @@ class NewChatBar extends ConsumerWidget {
                 Expanded(
                   child: _Field(
                     label: words.chatsAsk(who.name),
-                    onTap: () => startChat(context, ref, agent: who),
+                    onTap: () =>
+                        startChat(context, ref, agent: who, isToWrite: true),
                   ),
                 ),
                 AgentTint(
@@ -117,7 +118,7 @@ class _Who extends ConsumerWidget {
     final chosen = await showAgentSheet(context, chosen: agent);
     // Whoever chooses an agent here wants to write to them.
     if (chosen != null && context.mounted) {
-      startChat(context, ref, agent: chosen);
+      startChat(context, ref, agent: chosen, isToWrite: true);
     }
   }
 }

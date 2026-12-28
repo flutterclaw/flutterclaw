@@ -35,12 +35,14 @@ AgentSummary? usualAgentOf(Preferences preferences, Fleet fleet) {
 /// Opens an empty chat with [agent], or with the usual one. The machine hears of
 /// it with the first message.
 ///
-/// With a [message], that is sent at once.
+/// With a [message], that is sent at once. The keyboard comes only when the user
+/// [isToWrite]: it covers what the empty chat proposes.
 void startChat(
   BuildContext context,
   WidgetRef ref, {
   AgentSummary? agent,
   ChatMessage? message,
+  bool isToWrite = false,
 }) {
   final who = agent ?? usualAgent(ref);
   final machine = who == null
@@ -56,5 +58,6 @@ void startChat(
     // What was sent arrives even without a handle.
     (machine.openChat(who.id, chat.chatId)..send(message)).close();
   }
-  AppNavigator.of(context).go(Destination.chats, [ChatSpot(chat)]);
+  AppNavigator.of(context)
+      .go(Destination.chats, [ChatSpot(chat, isToWrite: isToWrite)]);
 }

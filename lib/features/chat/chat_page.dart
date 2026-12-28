@@ -27,9 +27,12 @@ import 'views/read_only_bar.dart';
 
 /// A chat with an agent.
 class ChatPage extends ConsumerStatefulWidget {
-  const ChatPage({required this.chat, super.key});
+  const ChatPage({required this.chat, this.isToWrite = false, super.key});
 
   final ChatRef chat;
+
+  /// Whether the user came here to write, and the keyboard comes with the page.
+  final bool isToWrite;
 
   @override
   ConsumerState<ChatPage> createState() => _ChatPageState();
@@ -202,6 +205,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         key: ObjectKey(_open),
         open: _open!,
         chat: widget.chat,
+        isToWrite: widget.isToWrite,
         isOnlyMachine: machines.length == 1,
         onAgent: _switchTo,
       ),
@@ -213,6 +217,7 @@ class _OpenChatView extends ConsumerWidget {
   const _OpenChatView({
     required this.open,
     required this.chat,
+    required this.isToWrite,
     required this.isOnlyMachine,
     required this.onAgent,
     super.key,
@@ -220,6 +225,7 @@ class _OpenChatView extends ConsumerWidget {
 
   final OpenChat open;
   final ChatRef chat;
+  final bool isToWrite;
   final bool isOnlyMachine;
   final ValueChanged<AgentSummary> onAgent;
 
@@ -282,7 +288,7 @@ class _OpenChatView extends ConsumerWidget {
           ? null
           : details.isReadOnly
           ? ReadOnlyBar(acts: acts)
-          : ChatComposer(acts: acts, chat: chat),
+          : ChatComposer(acts: acts, chat: chat, isToWrite: isToWrite),
       child: isGone
           ? ChatGone(
               machine: machine,

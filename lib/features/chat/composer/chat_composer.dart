@@ -24,10 +24,18 @@ import 'strips.dart';
 /// Where the user writes to the agent, with everything above it that belongs to
 /// the next message.
 class ChatComposer extends ConsumerStatefulWidget {
-  const ChatComposer({required this.acts, required this.chat, super.key});
+  const ChatComposer({
+    required this.acts,
+    required this.chat,
+    this.isToWrite = false,
+    super.key,
+  });
 
   final ChatActs acts;
   final ChatRef chat;
+
+  /// Whether the keyboard comes with the page.
+  final bool isToWrite;
 
   @override
   ConsumerState<ChatComposer> createState() => ChatComposerState();
@@ -285,6 +293,7 @@ class ChatComposerState extends ConsumerState<ChatComposer>
             _acts.open(file, among: desk.files);
           }
         },
+        autofocus: widget.isToWrite,
         enterSends: ref.watch(preferencesProvider).returnSends.watch(context),
         above: _above(details, pending, isEditing: editing != null),
       ),

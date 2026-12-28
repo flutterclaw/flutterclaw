@@ -300,6 +300,10 @@ void main() {
       expect(trail().single, isA<ChatSpot>());
       expect((trail().single as ChatSpot).chat.isUnborn, isTrue);
       expect((trail().single as ChatSpot).chat.agentId, 'default');
+      // It looks like a field, so the keyboard comes with that tap.
+      tester.testTextInput.enterText('Hello');
+      await tester.pump();
+      expect(find.text('Hello'), findsOne);
     });
 
     testWidgets('the settings are one tap away', (tester) async {

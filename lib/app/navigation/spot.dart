@@ -117,9 +117,13 @@ sealed class Spot {
 // Chats.
 
 final class ChatSpot extends Spot {
-  const ChatSpot(this.chat);
+  const ChatSpot(this.chat, {this.isToWrite = false});
 
   final ChatRef chat;
+
+  /// Whether the user has tapped what looks like a field, and expects the
+  /// keyboard. No part of the place: whoever comes back to it reads first.
+  final bool isToWrite;
 
   @override
   String get name => 'chat';

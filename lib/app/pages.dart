@@ -69,7 +69,10 @@ Widget listOf(Destination destination) => switch (destination) {
 };
 
 Widget pageOf(Spot spot) => switch (spot) {
-  ChatSpot(:final chat) => ChatPage(chat: chat),
+  ChatSpot(:final chat, :final isToWrite) => ChatPage(
+    chat: chat,
+    isToWrite: isToWrite,
+  ),
   ChatDetailsSpot(:final chat) => ChatDetailsPage(chat: chat),
   ArchivedChatsSpot() => const ArchivedChatsPage(),
   RoutineSpot(:final machineId, :final routineId) => RoutinePage(
