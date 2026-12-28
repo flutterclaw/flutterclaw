@@ -109,8 +109,27 @@ field a letter takes 2.4 ms and two pictures, and a picture of something that is
 costs what it did. How many of those there are in a second depended on what else the
 computer had to do, so the table leaves them out.
 
+Somebody else repeated four of these rows on the same day, twice each, while the computer
+had more to do. The version from before then draws fewer pictures, but the relation is the
+same: an answer of 50 pieces a second 24 and 25 against 9 pictures a second and 75 and 77 %
+against 33 and 32 % of a processor, one of 500 chats 103 and 86 % against 44 and 46 %.
+
 **Over the budget:** when the list of 500 chats or a chat of 2,000 messages opens, the
-slowest picture takes 32 to 34 ms to build, before and after.
+slowest picture is too expensive. It takes the thread of the interface about 26 ms of the
+processor for the list and 16 ms for the chat, and 26 to 52 ms the first time, without a
+service that reads the screen. No single thing is behind it. A list opens with 13 rows of 90
+widgets and a chat with two long answers of 300, and each is built once. The length of the
+list or of the chat hardly matters: to sort 2,000 messages into lines is 4 % of the picture.
+
+What could be left out is: a page that was left was built again in the same picture. Its
+rows that tell a time and its bar are left alone now, so 1,393 widgets are built instead of
+1,812 when the list opens after the routines on Android, and 966 instead of 1,199 on iOS.
+In the time of the processor that is less than the runs differ among themselves.
+
+**Memory.** Over 50 chats of 200 messages that open and close, the process takes 424 to
+431 MB after each ten of them, and does not grow. Most of it is the program itself and the
+500 chats of the sample. `leaks_test.dart` proves that nothing holds a chat that was closed,
+also when its answer was still arriving.
 
 On an emulator of Android, 30 s of an answer took 14.2 and 15.5 s of its processor before
 these changes, with 463 and 515 pictures, and 2.8 s with 257 pictures after them. Its other
@@ -134,6 +153,7 @@ Counted by tests, so these numbers are the same on every machine. The page is a 
 | A letter in the composer builds | the field and all buttons | the field | `composer_writing_test.dart` |
 | One chat of a list changes: rows built | all that can be seen | 1 | `chat_feed_view_test.dart` |
 | Pictures until a row on Android shows its new text | 14 | 1 | `lists_test.dart` |
+| Rows of the page before that are built when the next one opens | all with a time | 0 | `live_cost_test.dart` |
 
 What was behind it:
 
