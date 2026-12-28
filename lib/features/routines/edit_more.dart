@@ -68,11 +68,7 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
                   agent.name,
                   words.delivery(_form.deliverTo),
                 ),
-          trailing: FcIconView(
-            _isOpen ? FcIcon.up : FcIcon.down,
-            color: context.colors.textSecondary,
-            label: _isOpen ? context.strings.collapse : context.strings.expand,
-          ),
+          trailing: FcRowArrow.fold(isOpen: _isOpen),
           disclosure: false,
           onTap: () => setState(() => _isOpen = !_isOpen),
         ),

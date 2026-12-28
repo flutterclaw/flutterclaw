@@ -233,13 +233,7 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
           first: FcRow(
             title: words.routinesFinished,
             value: words.number(groups.finished.length),
-            trailing: FcIconView(
-              _showsFinished ? FcIcon.up : FcIcon.down,
-              color: context.colors.textSecondary,
-              label: _showsFinished
-                  ? context.strings.collapse
-                  : context.strings.expand,
-            ),
+            trailing: FcRowArrow.fold(isOpen: _showsFinished),
             disclosure: false,
             onTap: () => setState(() => _showsFinished = !_showsFinished),
           ),

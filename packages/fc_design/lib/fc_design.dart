@@ -86,6 +86,7 @@ export 'src/controls/identity/agent_orb.dart';
 export 'src/controls/identity/orb_light.dart';
 export 'src/controls/lists/plain_row.dart';
 export 'src/controls/lists/row.dart';
+export 'src/controls/lists/row_arrow.dart';
 export 'src/controls/lists/row_surface.dart';
 export 'src/controls/lists/row_tile.dart' show FcTileRole;
 export 'src/controls/lists/rows.dart';

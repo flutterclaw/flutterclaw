@@ -101,11 +101,7 @@ class _MaySectionState extends ConsumerState<MaySection> {
           FcRow(
             title: isBare ? words.routinesRefusedAllow : words.routinesMayMore,
             value: isBare ? words.routinesMayNone : null,
-            trailing: FcIconView(
-              FcIcon.down,
-              color: context.colors.textSecondary,
-              label: context.strings.expand,
-            ),
+            trailing: const FcRowArrow.fold(isOpen: false),
             disclosure: false,
             onTap: () => setState(() => _showsAll = true),
           ),

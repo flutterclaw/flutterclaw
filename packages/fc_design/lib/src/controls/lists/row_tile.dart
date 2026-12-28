@@ -14,6 +14,7 @@ import '../feedback/spinner.dart';
 import '../feedback/tone_icon.dart';
 import '../ground.dart';
 import '../overlays/menu_region.dart';
+import 'row_arrow.dart';
 import 'row_layout.dart';
 import 'row_scope.dart';
 import 'row_surface.dart';
@@ -275,14 +276,7 @@ class RowTile extends StatelessWidget {
     final fc = context.fc;
     final parts = [
       if (busy) FcSpinner(color: fc.colors.textSecondary) else ?trailing,
-      if (disclosure)
-        FcIconView(
-          FcIcon.next,
-          size: fc.isApple ? symbolSize(context, 15) : 24,
-          color: fc.isApple
-              ? fc.colors.textTertiary.withValues(alpha: 0.7)
-              : fc.colors.textSecondary,
-        ),
+      if (disclosure) const FcRowArrow(),
     ];
     return switch (parts) {
       [] => null,
