@@ -186,6 +186,47 @@ void main() {
     }
   });
 
+  for (final direction in TextDirection.values) {
+    testWidgets('the wheels of iOS turn with the keys, ${direction.name}', (
+      tester,
+    ) async {
+      await tester.pumpFcApp(
+        home: stage,
+        look: FcLook(DesignLanguage.cupertino, direction: direction),
+      );
+      final chosen = showFcTimePicker(page, initial: const FcTime(7, 30));
+      await tester.pumpAndSettle();
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      final ring = find.descendant(
+        of: find.byType(WheelKeys),
+        matching: find.byType(FocusRing),
+      );
+      for (var step = 0; step < 4 && ring.evaluate().isEmpty; step++) {
+        await press(LogicalKeyboardKey.tab);
+      }
+      expect(ring, findsOneWidget);
+      final first = tester.getRect(ring);
+      await press(LogicalKeyboardKey.arrowDown);
+      await press(LogicalKeyboardKey.arrowRight);
+      expect(tester.getRect(ring).left, greaterThanOrEqualTo(first.right));
+      await press(LogicalKeyboardKey.arrowUp);
+      await press(LogicalKeyboardKey.arrowUp);
+      await tester.tap(find.bySemanticsLabel('Done').last);
+      await tester.pumpAndSettle();
+      // From right to left the wheel of the half of the day is the left one.
+      expect(
+        await chosen,
+        direction == TextDirection.ltr
+            ? const FcTime(8, 28)
+            : const FcTime(17, 30),
+      );
+    });
+  }
+
   group('the dialogs of iOS', () {
     const look = FcLook(DesignLanguage.cupertino);
     const channel = MethodChannel('ai.flutterclaw/design/dialogs');

@@ -8,6 +8,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import 'pickers.dart';
 import 'sheet.dart';
+import 'wheel_keys.dart';
 
 Future<DateTime?> pickAppleDate(
   BuildContext context,
@@ -83,7 +84,7 @@ Future<DateTime?> _pick(
       child: SizedBox(
         // The height of the system's wheels, which do not follow the text size.
         height: 216,
-        child: wheels((value) => shown = value),
+        child: WheelKeys(child: wheels((value) => shown = value)),
       ),
     ),
   );
