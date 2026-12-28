@@ -1,0 +1,133 @@
+/// The fields and events that Hermes does not have. The app reads them, so they
+/// must not get lost; `docs/architecture/hermes.md` lists them. Those of a turn
+/// that is stopped or waits are in `wire/turn_test.dart`, those of an answered
+/// prompt in `questions_test.dart`.
+library;
+
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
+import 'package:test/test.dart';
+
+import '../support/hermes_lab.dart';
+import 'rest/rest_routes.dart';
+
+void main() {
+  group('messages', () {
+    late Lab lab;
+    late Talk client;
+    late String id;
+
+    setUp(() async {
+      lab = await Lab.open();
+      lab.model.otherwise = ScriptedModel.saying('Fine.');
+      await lab.phone.ask('Hello');
+      client = await lab.connect();
+      id = lab.phone.sessionId;
+      await client.call('session.resume', {'session_id': id});
+    });
+
+    Future<List<JsonMap>> messages() async => (await client.call(
+      'session.resume',
+      {'session_id': id},
+    )).objects('messages');
+
+    test('the result of a tool says that it failed', () async {
+      lab.phone.runtime.tools
+        ..register(FakeTool('works'))
+        ..register(
+          FakeTool(
+            'fails',
+            handler: (_, _) async => const ToolResult.error('No such file'),
+          ),
+        );
+      lab.model
+        ..calls('works')
+        ..calls('fails')
+        ..says('It is not there.');
+      await client.ask(id, 'Look');
+      final results = [
+        for (final row in await messages())
+          if (row['role'] == 'tool') (row['tool_name'], row['is_error']),
+      ];
+      expect(results, [('works', null), ('fails', true)]);
+      final told = client.events.where((e) => e.type == 'tool.complete');
+      expect(told.map((e) => e.payload['is_error']), [false, true]);
+    });
+
+    test('a summary says that it is one', () async {
+      for (var i = 0; i < 12; i++) {
+        await lab.phone.ask('Question $i ${'and more ' * 400}');
+      }
+      await lab.phone.runtime.sessions.mutate(
+        SessionMutation(
+          sessionId: id,
+          requestId: 'c',
+          change: const CompactSession(),
+        ),
+        by: Principal.owner,
+      );
+      final kinds = [for (final row in await messages()) ?row['row_kind']];
+      expect(kinds, ['compaction']);
+    });
+
+    test('a message that got another text is announced', () async {
+      lab.phone.host.hears = 'Water the ficus.';
+      final note = await lab.phone.runtime.media.import(
+        Stream.value(latin1.encode('OggS')),
+        name: 'voice.ogg',
+        mimeType: 'audio/ogg',
+      );
+      await lab.phone.ask('', attachments: [note.asVoiceNote()]);
+      final said = (await messages())[2];
+      expect(said['content'], startsWith('Water the ficus.'));
+      final news = await client.event('message.updated');
+      expect(news.payload, {'message_id': said['id']});
+    });
+  });
+
+  test('a routine says who changed it and what it waits for', () async {
+    final clock = ManualClock(DateTime.utc(2027, 1, 4, 9));
+    final rest = await Rest.open(clock: clock);
+    final cron = rest.phone.runtime.cron;
+    final made = await rest.ok(
+      'POST',
+      '/api/cron/jobs',
+      body: {'name': 'News', 'prompt': 'Read the news', 'schedule': '2h'},
+    );
+    expect(made['changed_by'], isNotEmpty);
+    expect(made['changed_at'], isNotNull);
+    expect((made['waiting_reason'], made['waiting_kind']), (null, null));
+
+    rest.phone.host.status = const DeviceStatus(
+      timeZone: 'UTC',
+      batteryPercent: 4,
+      isCharging: false,
+    );
+    clock.advance(const Duration(hours: 3));
+    final job = await rest.get('/api/cron/jobs/${made['id']}');
+    expect(job['waiting_kind'], 'empty_battery');
+    expect(job['waiting_reason'], isNotEmpty);
+    expect(cron.runs('${made['id']}'), isEmpty);
+  });
+
+  test('a routine and its run say that nobody has read the result', () async {
+    final rest = await Rest.open();
+    rest.phone.model.says('Nothing new.');
+    final cron = rest.phone.runtime.cron;
+    final made = await rest.ok(
+      'POST',
+      '/api/cron/jobs',
+      body: {'name': 'News', 'prompt': 'Read the news', 'schedule': '2h'},
+    );
+    final id = '${made['id']}';
+    expect(made['unread_count'], 0);
+    await rest.ok('POST', '/api/cron/jobs/$id/trigger');
+    await rest.phone.until(() => cron.runs(id).single.endedAt != null);
+    expect((await rest.get('/api/cron/jobs/$id'))['unread_count'], 1);
+    final runs = await rest.get('/api/cron/jobs/$id/runs');
+    expect(runs.objects('runs').single['unread'], isTrue);
+  });
+}

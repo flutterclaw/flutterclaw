@@ -20,8 +20,15 @@ final class Rest {
     );
   }
 
-  static Future<Rest> open({JsonMap config = const {}}) async {
-    final phone = await TestRuntime.open(tearDown: addTearDown, config: config);
+  static Future<Rest> open({
+    JsonMap config = const {},
+    Clock clock = const SystemClock(),
+  }) async {
+    final phone = await TestRuntime.open(
+      tearDown: addTearDown,
+      config: config,
+      clock: clock,
+    );
     final gateway = ClawGateway(
       runtime: phone.runtime,
       clients: ClientStore(GatewayDb.memory()),
