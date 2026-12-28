@@ -131,6 +131,8 @@ Text columns are at most 720 wide. Selection, scroll position and draft survive
 rotation, folding and resizing. Large accessibility text falls back to one pane.
 Beside the rail of Android each pane is a surface with round corners below the status bar,
 and the rail stands on the same ground as they do. No line is between them.
+The rail also holds the one floating button: the main action of the list that is open, or
+*New chat* where the list has none. On a phone that action floats over its list.
 
 Beside a list there is always a page. While nothing was chosen, Chats has a new chat there,
 with the only composer of the window, Agents the agent the user writes with, and the settings

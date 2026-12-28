@@ -31,7 +31,7 @@ class PageScroll extends StatelessWidget {
     // The flexible bar of Android is part of the content and covers the status
     // bar itself.
     final flexible = !apple && page.largeTitle;
-    final fab = !apple && page.primaryAction != null ? FcSpace.x12 * 2 : 0.0;
+    final fab = parts.fab == null ? 0.0 : FcSpace.x12 * 2;
 
     Widget scroll = CustomScrollView(
       controller: controller,

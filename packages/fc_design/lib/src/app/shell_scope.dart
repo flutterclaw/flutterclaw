@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'bar_item.dart';
+
 /// What the pages of a shell and its bar tell each other.
 final class ShellController {
   /// Fires when the destination on the screen was chosen again. Its page scrolls
@@ -13,9 +15,57 @@ final class ShellController {
 
   final cover = TabCover();
 
+  final action = RailAction();
+
   void dispose() {
     reselected.dispose();
     cover.dispose();
+    action.dispose();
+  }
+}
+
+/// The main action of the list that is on the screen. The rail of Android has the
+/// place for it: two floating buttons would be next to each other otherwise, and
+/// the one of the list would lie on its last row.
+class RailAction extends ChangeNotifier implements ValueListenable<FcBarItem?> {
+  Object? _owner;
+  FcBarItem? _value;
+  FcBarItem? _told;
+  bool _scheduled = false;
+  bool _disposed = false;
+
+  @override
+  FcBarItem? get value => _value;
+
+  /// Safe to call while widgets are built. Null takes back what [owner] offered.
+  void offer(Object owner, FcBarItem? item) {
+    if (item == null && _owner != owner) return;
+    _owner = item == null ? null : owner;
+    _value = item;
+    if (_scheduled || _looksLike(_told, item)) return;
+    _scheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (_disposed || _looksLike(_told, _value)) return;
+      _told = _value;
+      notifyListeners();
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  /// A page makes a new item each time it is built. The button asks for the
+  /// callback when it is tapped, so only what can be seen counts.
+  static bool _looksLike(FcBarItem? a, FcBarItem? b) =>
+      a?.id == b?.id &&
+      a?.label == b?.label &&
+      a?.icon == b?.icon &&
+      (a?.onPressed == null) == (b?.onPressed == null) &&
+      (a?.menu.isEmpty ?? true) == (b?.menu.isEmpty ?? true);
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 
@@ -104,6 +154,7 @@ class ShellScope extends InheritedWidget {
     required this.controller,
     required this.outer,
     required super.child,
+    this.takesAction = false,
     super.key,
   });
 
@@ -113,12 +164,17 @@ class ShellScope extends InheritedWidget {
   /// it.
   final MediaQueryData outer;
 
+  /// Whether the shell has a place for [ShellController.action].
+  final bool takesAction;
+
   static ShellScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ShellScope>();
 
   @override
   bool updateShouldNotify(ShellScope oldWidget) =>
-      controller != oldWidget.controller || outer != oldWidget.outer;
+      controller != oldWidget.controller ||
+      outer != oldWidget.outer ||
+      takesAction != oldWidget.takesAction;
 }
 
 /// Moves the bar of the shell out of the window while a page covers it, without

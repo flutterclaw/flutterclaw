@@ -174,6 +174,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     if (shell != _shell) {
       _shell?.reselected.removeListener(_onReselected);
       _shell?.cover.remove(this);
+      _shell?.action.offer(this, null);
       _shell = shell?..reselected.addListener(_onReselected);
     }
     final chrome = context.fc.language == DesignLanguage.glass
@@ -197,6 +198,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _shell?.reselected.removeListener(_onReselected);
     _shell?.cover.remove(this);
+    _shell?.action.offer(this, null);
     _claim?.release();
     _chrome?.settled.removeListener(_onSettled);
     _ownScroll?.dispose();
@@ -356,6 +358,17 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     return covers;
   }
 
+  /// Gives the main action of a list to the rail, and returns whether it is there.
+  bool _updateRail(FcPaneScope? pane) {
+    final shell = ShellScope.maybeOf(context);
+    final takes = shell != null && shell.takesAction && (pane?.index ?? 0) == 0;
+    _shell?.action.offer(
+      this,
+      takes && Visibility.of(context) ? widget.primaryAction : null,
+    );
+    return takes && widget.primaryAction != null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
@@ -366,6 +379,8 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     ModalRoute.canPopOf(context);
     _updateClaim(pane);
     final covers = _updateCover(pane, layout);
+    final material = fc.language == DesignLanguage.material;
+    final fab = _updateRail(pane) || !material ? null : widget.primaryAction;
 
     final color = widget.grouped ? fc.colors.groupedPage : fc.colors.page;
     final parts = PageParts(
@@ -376,8 +391,8 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
       titleGone: !widget.largeTitle || _titleGone,
       titleKey: _titleKey,
       color: color,
+      fab: fab,
     );
-    final material = fc.language == DesignLanguage.material;
     final native = _claim != null;
 
     var content = widget.child ?? PageScroll(parts, controller: _scroll);
@@ -415,10 +430,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
           ),
           null => null,
         },
-        float: switch (widget.primaryAction) {
-          final action? when material => PageFab(action, extended: !_under),
-          _ => null,
-        },
+        float: fab == null ? null : PageFab(fab, extended: !_under),
         body: OnGroups(isOn: widget.grouped, child: content),
       ),
     );
@@ -478,6 +490,7 @@ final class PageParts {
     required this.titleGone,
     required this.titleKey,
     required this.color,
+    required this.fab,
   });
 
   final FcPage page;
@@ -495,6 +508,9 @@ final class PageParts {
 
   /// Of the page.
   final Color color;
+
+  /// The main action, if it floats over the content.
+  final FcBarItem? fab;
 
   /// Space between the edge and the large title, the same as that of the rows
   /// below it.

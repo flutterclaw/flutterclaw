@@ -176,7 +176,17 @@ class _Rail extends StatelessWidget {
                               FcSpace.x5,
                               FcSpace.x6,
                             ),
-                            child: _HeaderButton(header, wide: wide),
+                            child: ValueListenableBuilder(
+                              valueListenable: frame.action,
+                              builder: (context, own, _) => _HeaderButton(
+                                own ?? header,
+                                onPressed: own?.onPressed == null
+                                    ? null
+                                    : () =>
+                                          frame.action.value?.onPressed?.call(),
+                                wide: wide,
+                              ),
+                            ),
                           ),
                         for (final to in frame.destinations)
                           Padding(
@@ -233,9 +243,12 @@ class _Rail extends StatelessWidget {
 }
 
 class _HeaderButton extends StatelessWidget {
-  const _HeaderButton(this.item, {required this.wide});
+  const _HeaderButton(this.item, {required this.wide, this.onPressed});
 
   final FcBarItem item;
+
+  /// Instead of that of [item].
+  final VoidCallback? onPressed;
   final bool wide;
 
   @override
@@ -259,10 +272,11 @@ class _HeaderButton extends StatelessWidget {
             ),
     );
     return item.menu.isEmpty
-        ? button(item.onPressed)
+        ? button(onPressed ?? item.onPressed)
         : FcMenu(
             actions: item.menu,
-            builder: (context, open) => button(item.onPressed ?? open),
+            builder: (context, open) =>
+                button(onPressed ?? item.onPressed ?? open),
           );
   }
 }

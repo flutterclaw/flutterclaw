@@ -93,7 +93,8 @@ class FcShell extends StatefulWidget {
 
   final FcAccessory? accessory;
 
-  /// Above the destinations when they are listed at the side: the main action.
+  /// Above the destinations when they are listed at the side: the main action. On
+  /// Android a destination whose list has a main action of its own shows that one.
   final FcBarItem? sidebarHeader;
 
   /// Below the destinations when they are listed at the side: settings.
@@ -219,6 +220,10 @@ class _FcShellState extends State<FcShell> {
     final body = ShellScope(
       controller: _controller,
       outer: media,
+      takesAction:
+          !fc.isApple &&
+          layout.navigation.isAtSide &&
+          widget.sidebarHeader != null,
       child: FcActiveScope(
         active: active,
         child: KeyedSubtree(key: _body, child: widget.body),
@@ -230,6 +235,7 @@ class _FcShellState extends State<FcShell> {
       onSelect: _select,
       layout: layout,
       cover: _controller.cover,
+      action: _controller.action,
       accessory: widget.accessory,
       header: widget.sidebarHeader,
       footer: widget.sidebarFooter,
@@ -257,6 +263,7 @@ final class ShellFrame {
     required this.onSelect,
     required this.layout,
     required this.cover,
+    required this.action,
     required this.accessory,
     required this.header,
     required this.footer,
@@ -269,6 +276,7 @@ final class ShellFrame {
   final ValueChanged<String> onSelect;
   final FcLayout layout;
   final TabCover cover;
+  final RailAction action;
   final FcAccessory? accessory;
   final FcBarItem? header;
   final FcBarItem? footer;

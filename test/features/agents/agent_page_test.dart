@@ -39,6 +39,19 @@ void main() {
       expect(iconed(FcIcon.search), findsOneWidget);
     });
 
+    testWidgets('has the one floating button of a tablet at the side', (
+      tester,
+    ) async {
+      await app.pump(tester, look: AppLooks.tablet);
+      expect(find.text('New chat').hitTestable(), findsOneWidget);
+      app.navigator.place = list;
+      await tester.pumpAndSettle();
+      expect(find.text('New chat').hitTestable(), findsNothing);
+      await tester.tap(find.text('New agent'));
+      await tester.pumpAndSettle();
+      expect(app.navigator.place.covers, const [NewAgentCover()]);
+    });
+
     testWidgets('shows a new name at once', (tester) async {
       await app.pump(tester, at: list);
       await app.thisPhone.agents.save(

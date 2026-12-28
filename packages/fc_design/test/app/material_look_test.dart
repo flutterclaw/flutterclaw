@@ -539,6 +539,68 @@ void main() {
       expect(bar.color, look.theme.colors.groupedPage);
     });
 
+    testWidgets('the one floating button is that of the destination', (
+      tester,
+    ) async {
+      final tapped = <String>[];
+      final selected = ValueNotifier('chats');
+      addTearDown(selected.dispose);
+      FcBarItem item(String label) => FcBarItem(
+        id: label,
+        label: label,
+        icon: FcIcon.add,
+        onPressed: () => tapped.add(label),
+      );
+      Widget panes(String id, {FcBarItem? action}) => FcPanes(
+        list: NumbersPage(title: 'List of $id', primaryAction: action),
+        empty: const NumbersPage(title: 'Detail', largeTitle: false),
+      );
+      await tester.pumpFcApp(
+        home: ValueListenableBuilder(
+          valueListenable: selected,
+          builder: (context, value, _) => FcShell(
+            destinations: const [
+              FcDestination(id: 'chats', label: 'Chats', icon: FcIcon.chats),
+              FcDestination(id: 'agents', label: 'Agents', icon: FcIcon.agents),
+            ],
+            selected: value,
+            onSelect: (id) => selected.value = id,
+            sidebarHeader: item('New chat'),
+            body: IndexedStack(
+              index: value == 'chats' ? 0 : 1,
+              children: [
+                panes('chats'),
+                panes('agents', action: item('New agent')),
+              ],
+            ),
+          ),
+        ),
+        look: wide(Brightness.light),
+      );
+      Future<void> check(String shown, String hidden) async {
+        expect(find.text(hidden).hitTestable(), findsNothing);
+        await tester.tap(find.text(shown));
+        expect(tapped.last, shown);
+        // At the rail and not over the list.
+        expect(tester.getRect(find.text(shown)).right, lessThan(220));
+      }
+
+      await check('New chat', 'New agent');
+      await tester.tap(find.text('Agents'));
+      await tester.pumpAndSettle();
+      await check('New agent', 'New chat');
+      await tester.tap(find.text('Chats'));
+      await tester.pumpAndSettle();
+      await check('New chat', 'New agent');
+
+      // A phone has no rail, so the button floats over the list.
+      await tester.tap(find.text('Agents'));
+      await tester.pumpAndSettle();
+      await tester.resizeTo(const Size(412, 892));
+      expect(find.text('New agent').hitTestable(), findsOneWidget);
+      expect(find.text('New chat'), findsNothing);
+    });
+
     testWidgets('a badge at the rail leaves the labels in line', (
       tester,
     ) async {
