@@ -219,3 +219,10 @@ class FcPaneScope extends InheritedWidget {
       covers != oldWidget.covers ||
       (onBack == null) != (oldWidget.onBack == null);
 }
+
+/// Whether this is in the list that has its page beside it.
+bool isListOfPanes(BuildContext context) =>
+    switch (FcPaneScope.maybeOf(context)) {
+      FcPaneScope(index: 0, split: true) => true,
+      _ => false,
+    };

@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
+import '../../app/layout.dart';
 import '../../app/strings.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
@@ -284,7 +285,10 @@ class RowTile extends StatelessWidget {
     final fc = context.fc;
     final parts = [
       if (busy) FcSpinner(color: fc.colors.textSecondary) else ?trailing,
-      if (disclosure) const FcRowArrow(),
+      // Beside its page a list of the iPad has none, as in the apps of the system:
+      // the chosen row says what is open.
+      if (disclosure && !(fc.isApple && isListOfPanes(context)))
+        const FcRowArrow(),
     ];
     return switch (parts) {
       [] => null,

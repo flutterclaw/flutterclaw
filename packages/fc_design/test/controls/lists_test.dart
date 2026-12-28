@@ -1,5 +1,7 @@
 import 'dart:ui' show Tristate;
 
+import 'package:fc_design/src/app/layout.dart' show FcPaneScope;
+import 'package:fc_design/src/controls/lists/row_arrow.dart';
 import 'package:fc_design/src/controls/lists/row_layout.dart' show RowLayout;
 import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
@@ -34,6 +36,24 @@ void main() {
       tester.getSize(find.byType(FcRow)).height,
       greaterThanOrEqualTo(look.theme.target),
     );
+  });
+
+  testWidgets('beside its page a list of iOS has no arrows', (tester) async {
+    Future<void> show({required bool split, required int index}) => pumpAgain(
+      tester,
+      FcPaneScope(
+        index: index,
+        split: split,
+        child: FcRow(title: 'Model', onTap: () {}),
+      ),
+      look: const FcLook(DesignLanguage.glass),
+    );
+    await show(split: true, index: 0);
+    expect(find.byType(FcRowArrow), findsNothing);
+    await show(split: true, index: 1);
+    expect(find.byType(FcRowArrow), findsOneWidget);
+    await show(split: false, index: 0);
+    expect(find.byType(FcRowArrow), findsOneWidget);
   });
 
   testWidgets('the symbol of iOS belongs to the first line of large text', (

@@ -134,10 +134,11 @@ and the rail stands on the same ground as they do. No line is between them.
 The rail also holds the one floating button: the main action of the list that is open, or
 *New chat* where the list has none. On a phone that action floats over its list.
 
-Beside a list there is always a page. While nothing was chosen, Chats has a new chat there,
-with the only composer of the window, Agents the agent the user writes with, and the settings
-*This phone*. Such a page is nobody's choice (`AppNavigator.standIn`): a window with one pane
-shows the list instead, and it does not come back after the app was ended.
+Beside a list there is always a page. On iOS the rows of such a list have no arrows, as in the
+apps of the system: the chosen one says what is open. While nothing was chosen, Chats has a new
+chat there, with the only composer of the window, Agents the agent the user writes with, and
+the settings *This phone*. Such a page is nobody's choice (`AppNavigator.standIn`): a window
+with one pane shows the list instead, and it does not come back after the app was ended.
 
 ## Color
 
