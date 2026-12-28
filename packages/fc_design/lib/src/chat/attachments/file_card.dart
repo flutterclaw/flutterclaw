@@ -4,7 +4,7 @@ import '../../app/strings.dart';
 import '../../controls/action.dart';
 import '../../controls/button.dart';
 import '../../controls/feedback/surfaces.dart';
-import '../../controls/overlays/menu.dart';
+import '../../controls/overlays/menu_region.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
@@ -36,9 +36,10 @@ class FcFileCard extends StatelessWidget {
     final failure = attachment.failure;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
-      child: FcContextMenu(
+      // A screen reader finds the same behind the button at the end.
+      child: MenuRegion(
         actions: actions,
-        child: FcCard(
+        builder: (context, _) => FcCard(
           padding: const EdgeInsetsDirectional.fromSTEB(
             FcSpace.x3,
             10,

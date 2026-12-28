@@ -127,6 +127,33 @@ void main() {
     });
   }
 
+  testWidgets('a screen reader finds the menu of a file behind its button', (
+    tester,
+  ) async {
+    final actions = [
+      FcAction(label: 'Share', icon: FcIcon.share, onSelected: () {}),
+    ];
+    await tester.pumpChat(
+      Column(
+        children: [
+          FcVoiceMessage(
+            attachment: _file,
+            sound: sound,
+            place: FcVoicePlace.made,
+            actions: actions,
+          ),
+          FcFileCard(
+            attachment: const FcAttachment(id: 'f', name: 'Tickets.pdf'),
+            onOpen: () {},
+            actions: actions,
+          ),
+        ],
+      ),
+    );
+    expect(tester.findObstacles(target: 0), isEmpty);
+    expect(find.semantics.byLabel('More'), findsExactly(2));
+  });
+
   testWidgets('a screen reader and the arrow keys move it', (tester) async {
     final handle = tester.ensureSemantics();
     sound.place = const Duration(seconds: 20);

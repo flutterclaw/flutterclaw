@@ -99,6 +99,7 @@ class ModelCard extends ConsumerWidget {
     return MergeSemantics(
       child: Semantics(
         button: onTap != null,
+        onTap: onTap,
         onTapHint: onTap == null ? null : words.accountsChangeModel,
         child: FcRowSurface(
           padding: const EdgeInsets.all(FcSpace.x4),

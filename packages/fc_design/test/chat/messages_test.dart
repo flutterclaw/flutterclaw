@@ -125,6 +125,15 @@ void main() {
     });
   });
 
+  testWidgets('a screen reader can show all of a long message', (tester) async {
+    await tester.pumpChat(
+      page(FcUserBubble(text: List.filled(20, 'One more line').join('\n'))),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Show all'));
+    await tester.pump();
+    expect(find.text('Show less'), findsOneWidget);
+  });
+
   testWidgets('a message that has not arrived offers what can be done', (
     tester,
   ) async {

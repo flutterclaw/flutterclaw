@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -95,6 +96,42 @@ void main() {
         'Small target: “Close” 47.0 x 47.0',
         startsWith('No name: '),
       ]),
+    );
+  });
+
+  testWidgets('a stop with nothing to say, and a button that does nothing', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            container: true,
+            customSemanticsActions: {
+              const CustomSemanticsAction(label: 'Refresh'): () {},
+            },
+            child: const SizedBox.square(dimension: 48),
+          ),
+          Semantics(
+            container: true,
+            button: true,
+            child: const Text('Plan\n2 of 4 done'),
+          ),
+          // It says that it cannot be used now.
+          Semantics(
+            container: true,
+            button: true,
+            enabled: false,
+            child: const Text('Connect'),
+          ),
+        ],
+      ),
+    );
+    expect(
+      tester.findObstacles(target: 48),
+      unorderedEquals([startsWith('No name: '), 'Does nothing: “Plan”']),
     );
   });
 

@@ -36,8 +36,9 @@ Element _placeOf(RenderObject object) =>
 /// What gets in the way of people who see, hear or move differently, found in what
 /// is on the screen right now. Each is a sentence for the person who repairs it.
 extension FcObstacles on WidgetTester {
-  /// Targets that are too small for a finger or have no name, words torn apart at
-  /// the end of a line, and texts that end with an ellipsis.
+  /// Targets that are too small for a finger, stops of a screen reader that have no
+  /// name, buttons that do nothing for it, words torn apart at the end of a line,
+  /// and texts that end with an ellipsis.
   ///
   /// [target] is the least height and width: 48 on Android, 44 on iOS.
   List<String> findObstacles({required double target}) => [
@@ -52,21 +53,29 @@ extension FcObstacles on WidgetTester {
 
   Iterable<String> _targets(double least) sync* {
     final screen = Offset.zero & view.physicalSize;
+    final stops = semantics.simulatedAccessibilityTraversal().toSet();
     for (final node in _nodes()) {
       if (node.isMergedIntoParent || node.isInvisible) continue;
       final data = node.getSemanticsData();
       final flags = data.flagsCollection;
       if (flags.isHidden) continue;
-      // What only takes a long press is a text that can be selected.
-      if (!data.hasAction(ui.SemanticsAction.tap)) continue;
       final name = [
         data.label,
         data.tooltip,
         data.value,
         data.hint,
       ].firstWhere((text) => text.isNotEmpty, orElse: () => '');
+      if (name.isEmpty && stops.contains(node)) {
+        yield 'No name: ${node.toStringShallow()}';
+      }
+      // What only takes a long press is a text that can be selected.
+      if (!data.hasAction(ui.SemanticsAction.tap)) {
+        if (flags.isButton && flags.isEnabled != ui.Tristate.isFalse) {
+          yield 'Does nothing: “${name.split('\n').first}”';
+        }
+        continue;
+      }
       final place = _areaOf(node, screen);
-      if (name.isEmpty) yield 'No name: ${node.toStringShallow()}';
       // A link in a text is as high as its line.
       if (place == null || flags.isLink) continue;
       final size = place.size / view.devicePixelRatio;

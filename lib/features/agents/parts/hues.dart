@@ -40,7 +40,7 @@ AgentHue freshHue(Set<int> taken) => _forNewAgents.firstWhere(
   orElse: () => _forNewAgents.first,
 );
 
-/// The colors an agent can have, as small orbs.
+/// The colors an agent can have, as small orbs. Stands below a title that says so.
 class HuePicker extends StatelessWidget {
   const HuePicker({required this.value, required this.onChanged, super.key});
 
@@ -51,7 +51,6 @@ class HuePicker extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     explicitChildNodes: true,
-    label: context.words.agentsColor,
     child: LayoutBuilder(
       builder: (context, constraints) {
         // One row, or two of the same length.

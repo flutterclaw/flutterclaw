@@ -158,6 +158,7 @@ class _FcUserBubbleState extends State<FcUserBubble> {
               Semantics(
                 container: true,
                 button: true,
+                onTap: _toggle,
                 child: TappableSurface(
                   color: tint.container,
                   radius: FcSpace.x2,

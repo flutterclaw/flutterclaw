@@ -8,6 +8,7 @@ import '../../app/parts/attempt.dart';
 import '../../app/parts/full_phone.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/moved_in.dart';
+import '../../app/parts/named_button.dart';
 import '../../app/parts/owner.dart';
 import '../../app/parts/restore_backup.dart';
 import '../../app/services/app_services.dart';
@@ -277,12 +278,15 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
             when.date(item.deletedAt),
             when.date(item.goneAt),
           ),
-          trailing: FcButton(
-            label: words.settingsStorageRestore,
-            kind: FcButtonKind.plain,
-            size: FcButtonSize.small,
-            busy: isBusy(item.id),
-            onPressed: () => unawaited(_restoreItem(item, reload)),
+          trailing: NamedButton(
+            about: item.name,
+            child: FcButton(
+              label: words.settingsStorageRestore,
+              kind: FcButtonKind.plain,
+              size: FcButtonSize.small,
+              busy: isBusy(item.id),
+              onPressed: () => unawaited(_restoreItem(item, reload)),
+            ),
           ),
         );
       },

@@ -7,11 +7,11 @@ import 'package:flutter/widgets.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/loaded.dart';
+import '../../app/parts/named_button.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
-import 'parts/named_button.dart';
 import 'parts/revisions.dart';
 import 'parts/skill_shelf.dart';
 

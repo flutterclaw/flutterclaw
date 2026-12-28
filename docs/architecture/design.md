@@ -384,7 +384,8 @@ the screen never get *On* from a card.
 - VoiceOver and TalkBack can do everything. A finished reply is announced once.
 - They read a page from the bar over the content to what is docked, and a list in its order
   below the edge of the screen too: slivers stand together in an `FcSliverGroup`. On a page that
-  is pulled to refresh they meet a button for it after the title.
+  is pulled to refresh they meet a button for it after the title. They stop at nothing that has no
+  name, and a button of a row says which row it is about (`NamedButton`).
 - Text grows to the largest system size; rows stack instead of truncating. A row gives
   its text the whole width before a word is torn: the symbol goes above it, a value or
   button below. A button also goes below at every size when it would leave a long text less
@@ -423,7 +424,7 @@ in English, German, Arabic and Japanese, compact and expanded, and compared with
 approved images. Other tests fail on literal colors and sizes in features, on text
 without a translation, and on frames requested by an idle screen. `test/app/access_test.dart`
 opens every kind of page at 100 %, 200 % and 310 % text and fails on a target that is too
-small or has no name, on a word torn apart, also in Korean, and on a control that Tab does not
-reach. `test/app/whole_words_test.dart` fails on a text that is not drawn by `WholeWords`.
-`FC_WALLPAPER=3E8E41` makes the pictures of Android with the colors a phone would find in a
-wallpaper of that color.
+small, on a stop of a screen reader that has no name or does nothing, on a word torn apart, also
+in Korean, and on a control that Tab does not reach. `test/app/whole_words_test.dart` fails on a
+text that is not drawn by `WholeWords`. `FC_WALLPAPER=3E8E41` makes the pictures of Android with
+the colors a phone would find in a wallpaper of that color.

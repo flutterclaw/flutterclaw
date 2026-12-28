@@ -91,6 +91,8 @@ class _AppleSegmentsState extends State<AppleSegments> {
 
     return FocusableActionDetector(
       enabled: enabled,
+      // The keyboard is on the whole. A screen reader goes to each part.
+      includeFocusSemantics: false,
       shortcuts: {
         const SingleActivator(LogicalKeyboardKey.arrowRight): _MoveIntent(
           rtl ? -1 : 1,

@@ -85,6 +85,15 @@ void main() {
           'Commands': 'Commands, running commands in the sandbox',
         },
       ),
+      (
+        'Restore',
+        const Place(
+          covers: [
+            SettingsCover([StorageSpot()]),
+          ],
+        ),
+        {'Scribe': 'Scribe', 'notes/old-list.md': 'notes/old-list.md'},
+      ),
     ]) {
       for (final look in const [AppLooks.glass, AppLooks.materialLargeText]) {
         testWidgets('$button, ${look.name}', (tester) async {

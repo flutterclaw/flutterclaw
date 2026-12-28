@@ -5,7 +5,7 @@ import '../../controls/action.dart';
 import '../../controls/button.dart';
 import '../../controls/feedback/spinner.dart';
 import '../../controls/feedback/surfaces.dart';
-import '../../controls/overlays/menu.dart';
+import '../../controls/overlays/menu_region.dart';
 import '../../controls/pressable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
@@ -144,9 +144,11 @@ class FcVoiceMessage extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: large ? 420 : 340),
       child: switch (place) {
-        FcVoicePlace.made => FcContextMenu(
+        // A screen reader finds the same behind the button at the end.
+        FcVoicePlace.made => MenuRegion(
           actions: actions,
-          child: FcCard(padding: EdgeInsets.zero, child: content),
+          builder: (context, _) =>
+              FcCard(padding: EdgeInsets.zero, child: content),
         ),
         FcVoicePlace.said || FcVoicePlace.waiting => DecoratedBox(
           decoration: ShapeDecoration(

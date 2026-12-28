@@ -50,6 +50,7 @@ class _TodoCardState extends State<TodoCard> {
             child: Semantics(
               button: true,
               expanded: isOpen,
+              onTap: () => _toggle(isOpen: isOpen),
               child: TappableSurface(
                 color: colors.raised.withValues(alpha: 0),
                 radius: fc.shape.card,

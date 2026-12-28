@@ -85,7 +85,7 @@ Place _settings(Spot? spot) => Place(
 );
 
 /// A key or an address may end a line anywhere: it has no words.
-final _noWords = RegExp(r'https?://|fc_[a-zA-Z0-9]|\w\.\w');
+final _tornCode = RegExp(r'^Torn word: .*(https?://|fc_[a-zA-Z0-9]|\w\.\w)');
 
 /// What is on the screen and takes a tap, by its name.
 Map<String, Rect> _tappable(WidgetTester tester) {
@@ -167,7 +167,8 @@ void main() {
               target: look.theme.target,
             ))
               // A list may shorten what is told in full one tap away.
-              if (!obstacle.startsWith('Cut: ') && !_noWords.hasMatch(obstacle))
+              if (!obstacle.startsWith('Cut: ') &&
+                  !_tornCode.hasMatch(obstacle))
                 obstacle,
           ], isEmpty);
           expect(tester.binding.hasScheduledFrame, isFalse);
@@ -190,7 +191,7 @@ void main() {
           expect([
             for (final obstacle in tester.findObstacles(target: 0))
               if (obstacle.startsWith('Torn word: ') &&
-                  !_noWords.hasMatch(obstacle))
+                  !_tornCode.hasMatch(obstacle))
                 obstacle,
           ], isEmpty);
         });
