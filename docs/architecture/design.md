@@ -191,7 +191,12 @@ something stands before it, it has a row of its own below them.
 Only for controls that float above content on iOS: tab bar, toolbars, composer, menus,
 all drawn by the system from iOS 26 on. Content is never on glass and glass is never
 on glass. Before iOS 26 and with *Reduce Transparency* the same controls are opaque
-with a hairline. We do not imitate glass with shaders.
+with a hairline. We do not imitate glass with shaders. The glass of the composer is a view
+of the system in the middle of ours. It is there only while nothing lies over its page: its
+shadow would show on top of a sheet.
+
+In the sidebar of an iPad the buttons above and below the tabs have their symbols and titles
+in line with those of the tabs, and the selected tab has the accent.
 
 ## Motion
 

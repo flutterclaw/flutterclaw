@@ -2,7 +2,19 @@ import UIKit
 
 /// A button above or below the tabs of the sidebar, which looks like one of them.
 struct ChromeSidebarRow: UIContentConfiguration {
+  /// UIKit gives the two places different edges, and neither is that of the tabs.
+  enum Place {
+    case header, footer
+
+    /// From the edge of the row to the middle of the symbols of the tabs, and to their titles.
+    var symbolCenter: CGFloat { self == .header ? 28 : 46 }
+    var titleStart: CGFloat { symbolCenter + 24 }
+    /// Above and below. The header has the rhythm of the tabs, which follow it.
+    var margin: CGFloat { self == .header ? 0 : 4 }
+  }
+
   var item: ChromeItem
+  var place: Place
   var accent: UIColor?
   /// The way to an entry of the menu, or nothing for the button itself.
   var onTap: @MainActor ([Int]) -> Void
@@ -13,6 +25,7 @@ struct ChromeSidebarRow: UIContentConfiguration {
 
 @MainActor
 private final class ChromeSidebarRowView: UIView, UIContentView {
+  private static let edge: CGFloat = 8
   private let button = UIButton(configuration: .plain())
 
   var configuration: any UIContentConfiguration {
@@ -29,10 +42,10 @@ private final class ChromeSidebarRowView: UIView, UIContentView {
       for: .primaryActionTriggered)
     addSubview(button)
     NSLayoutConstraint.activate([
-      button.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-      button.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-      button.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-      button.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+      button.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.edge),
+      button.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.edge),
+      button.topAnchor.constraint(equalTo: topAnchor, constant: row.place.margin),
+      button.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -row.place.margin),
       button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
     ])
     apply()
@@ -47,11 +60,19 @@ private final class ChromeSidebarRowView: UIView, UIContentView {
     var look = UIButton.Configuration.plain()
     look.title = item.title
     look.titleLineBreakMode = .byTruncatingTail
-    look.image = item.symbol.flatMap { UIImage(systemName: $0) }
-    look.imagePadding = 12
+    let symbol = item.symbol.flatMap {
+      UIImage(systemName: $0, withConfiguration: UIImage.SymbolConfiguration(textStyle: .body))
+    }
+    // Symbols differ in width. Those of the tabs stand in the middle of a column of their own.
+    let half = (symbol?.size.width ?? 0) / 2
+    let place = row.place
+    look.image = symbol
+    look.imagePadding = symbol == nil ? 0 : max(6, place.titleStart - place.symbolCenter - half)
     look.imageColorTransformer = UIConfigurationColorTransformer { _ in row.accent ?? .tintColor }
     look.baseForegroundColor = .label
-    look.contentInsets = .init(top: 8, leading: 12, bottom: 8, trailing: 12)
+    let start = symbol == nil ? place.titleStart : place.symbolCenter - half
+    look.contentInsets = .init(
+      top: 8, leading: max(0, start - Self.edge), bottom: 8, trailing: 12)
     button.configuration = look
     button.isEnabled = item.enabled
     button.isSelected = item.selected

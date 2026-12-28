@@ -28,6 +28,8 @@ final class ChromeHost: NSObject {
   private var accessory: ChromeAccessoryView?
   private var header: ChromeItem?
   private var footer: ChromeItem?
+  /// The tab that the sidebar shows in the accent, once it has been told.
+  private var tinted: String?
 
   /// UIKit reports our own changes like those of the user.
   private var isApplying = false
@@ -88,7 +90,17 @@ final class ChromeHost: NSObject {
     }
     // The frame that Flutter draws next should know about them already.
     container?.view.layoutIfNeeded()
+    tintSidebar()
     publishInsets()
+  }
+
+  /// UIKit asks about the look of a row when the user chooses it. It does not when we have selected
+  /// the tab, or changed the accent.
+  private func tintSidebar() {
+    let shown = controller.sidebar.isHidden ? nil : selected?.spec.id
+    defer { tinted = shown }
+    guard shown != nil, shown != tinted || look.changed else { return }
+    for tab in tabs { controller.sidebar.reconfigureItem(for: tab.tab) }
   }
 
   private var canAnimate: Bool {
@@ -145,11 +157,13 @@ final class ChromeHost: NSObject {
     if controller.mode != mode { controller.mode = mode }
     if header != shell.header || look.changed {
       header = shell.header
-      controller.sidebar.headerContentConfiguration = shell.header.map(row)
+      controller.sidebar.headerContentConfiguration = shell.header.map { row($0, in: .header) }
     }
     if footer != shell.footer || look.changed {
       footer = shell.footer
-      controller.sidebar.bottomBarView = shell.footer.map { row($0).makeContentView() }
+      controller.sidebar.bottomBarView = shell.footer.map {
+        row($0, in: .footer).makeContentView()
+      }
     }
   }
 
@@ -157,8 +171,8 @@ final class ChromeHost: NSObject {
     tab.badge > 0 ? tab.badge.formatted() : nil
   }
 
-  private func row(_ item: ChromeItem) -> ChromeSidebarRow {
-    ChromeSidebarRow(item: item, accent: look.accent) { [weak self] path in
+  private func row(_ item: ChromeItem, in place: ChromeSidebarRow.Place) -> ChromeSidebarRow {
+    ChromeSidebarRow(item: item, place: place, accent: look.accent) { [weak self] path in
       self?.events.send("shellItem", ["id": item.id, "path": path])
     }
   }
@@ -320,6 +334,19 @@ extension ChromeHost: UITabBarControllerDelegate, UITabBarController.Sidebar.Del
       events.send("sidebar", ["shown": shown])
       scheduleInsets()
     }
+  }
+
+  /// The selected tab has the accent, also the one the app starts with: UIKit leaves that one gray.
+  func tabBarController(
+    _ tabBarController: UITabBarController, sidebar: UITabBarController.Sidebar,
+    update item: UITabSidebarItem
+  ) {
+    var content = item.defaultContentConfiguration()
+    if item.configurationState.isSelected, let accent = look.accent {
+      content.textProperties.color = accent
+      content.imageProperties.tintColor = accent
+    }
+    item.contentConfiguration = content
   }
 
   private func report(_ tab: UITab) {
