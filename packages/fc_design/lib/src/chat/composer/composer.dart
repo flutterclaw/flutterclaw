@@ -252,8 +252,10 @@ class _FcComposerState extends State<FcComposer> {
               !_draft.isEmpty ||
               // What appears only with the keyboard cannot be found without sight.
               MediaQuery.accessibleNavigationOf(context) ||
-              // One word per line is all that fits next to two buttons.
-              MediaQuery.textScalerOf(context).scale(10) > 13 ||
+              // Next to two buttons there is room for one large word. The hint
+              // of iOS shrinks instead, so that the page is not covered.
+              (!context.fc.isApple &&
+                  MediaQuery.textScalerOf(context).scale(10) > 13) ||
               FcWidth.of(context) >= FcWidth.medium);
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -271,6 +273,7 @@ class _FcComposerState extends State<FcComposer> {
                 open: open,
                 stacked: stacked,
                 room: room,
+                line: ComposerField.lineHeight(context),
                 field: _field(),
                 plus: _plus(context),
                 tools: hasTools && open > 0.01

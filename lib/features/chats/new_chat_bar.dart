@@ -23,7 +23,6 @@ class NewChatBar extends ConsumerWidget {
     final who = agent ?? watchUsualAgent(context, ref);
     if (who == null) return const SizedBox.shrink();
     final words = context.words;
-    final fc = context.fc;
     return Center(
       heightFactor: 1,
       child: ConstrainedBox(
@@ -70,7 +69,7 @@ class NewChatBar extends ConsumerWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: fc.isApple ? FcSpace.x1 : FcSpace.x2),
+                SizedBox(width: NewChatBarMetrics.end(context)),
               ],
             ),
           ),
@@ -108,7 +107,7 @@ class _Who extends ConsumerWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _choose(context, ref),
       child: SizedBox.square(
-        dimension: NewChatBarMetrics.height(context),
+        dimension: NewChatBarMetrics.height,
         child: Center(child: OrbOf(agent, size: 32)),
       ),
     ),
@@ -139,21 +138,19 @@ class _Field extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: NewChatBarMetrics.height(context),
-        ),
+        constraints: const BoxConstraints(minHeight: NewChatBarMetrics.height),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
           child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: FcSpace.x1,
-              vertical: FcSpace.x2,
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              FcSpace.x1,
+              FcSpace.x2,
+              FcSpace.x2,
+              FcSpace.x2,
             ),
-            child: Text(
+            child: FcOneLine(
               label,
-              maxLines: MediaQuery.textScalerOf(context).scale(10) > 15 ? 2 : 1,
-              overflow: TextOverflow.ellipsis,
               style: context.type.body.copyWith(
                 color: context.colors.textSecondary,
               ),
@@ -165,6 +162,11 @@ class _Field extends StatelessWidget {
   );
 }
 
+/// Those of the composer, which takes its place when it is tapped.
 abstract final class NewChatBarMetrics {
-  static double height(BuildContext context) => context.fc.isApple ? 52 : 56;
+  static const double height = 56;
+
+  /// Behind the round button.
+  static double end(BuildContext context) =>
+      context.fc.isApple ? 6 : FcSpace.x2;
 }

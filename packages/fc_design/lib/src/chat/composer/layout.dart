@@ -21,6 +21,7 @@ class ComposerLayout
     required this.plus,
     required this.tools,
     required this.button,
+    this.line = 0,
     this.room = double.infinity,
     super.key,
   });
@@ -37,6 +38,10 @@ class ComposerLayout
   /// Between the plus and the round button, only while it is stacked.
   final Widget? tools;
   final Widget button;
+
+  /// How high [field] is with one line. In one row the buttons stand in the middle
+  /// of the last line, also when large text makes it higher than they are.
+  final double line;
 
   /// How high it should be at most. The text scrolls then, but one line of it is
   /// always there.
@@ -55,7 +60,13 @@ class ComposerLayout
 
   @override
   RenderComposerLayout createRenderObject(BuildContext context) =>
-      RenderComposerLayout(open, stacked, room, Directionality.of(context));
+      RenderComposerLayout(
+        open,
+        stacked,
+        line,
+        room,
+        Directionality.of(context),
+      );
 
   @override
   void updateRenderObject(
@@ -64,13 +75,20 @@ class ComposerLayout
   ) => renderObject
     ..open = open
     ..stacked = stacked
+    ..line = line
     ..room = room
     ..direction = Directionality.of(context);
 }
 
 class RenderComposerLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<ComposerSlot, RenderBox> {
-  RenderComposerLayout(this._open, this._stacked, this._room, this._direction);
+  RenderComposerLayout(
+    this._open,
+    this._stacked,
+    this._line,
+    this._room,
+    this._direction,
+  );
 
   /// Between the edge of the capsule and its buttons.
   static const double inset = 6;
@@ -89,6 +107,13 @@ class RenderComposerLayout extends RenderBox
   set stacked(bool value) {
     if (_stacked == value) return;
     _stacked = value;
+    markNeedsLayout();
+  }
+
+  double _line;
+  set line(double value) {
+    if (_line == value) return;
+    _line = value;
     markNeedsLayout();
   }
 
@@ -154,7 +179,8 @@ class RenderComposerLayout extends RenderBox
     // A spring that overshoots may not make it lower than what is in it.
     final height = math.max(at(row, column), math.min(row, column));
     if (place != null) {
-      final barTop = height - inset - bar;
+      final barTop =
+          height - inset - bar - at(math.max(0, (_line - bar) / 2), 0);
       final lineTop = at(inset + (row - 2 * inset - text.height) / 2, inset);
       place(plus, inset, barTop + (bar - plusSize.height) / 2, plusSize.width);
       if (tools != null) {

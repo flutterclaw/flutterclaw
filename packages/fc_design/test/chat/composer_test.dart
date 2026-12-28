@@ -375,4 +375,26 @@ void main() {
     await paste();
     expect(controller.text.text, 'from the clipboard');
   });
+
+  testWidgets('with large text it covers no more than a line of the page', (
+    tester,
+  ) async {
+    const look = FcLook(DesignLanguage.cupertino, textScale: 2);
+    await tester.pumpChat(ComposerHost(controller: controller), look: look);
+    double height() => tester.getSize(find.byType(FcGlassSurface)).height;
+    expect(height(), lessThan(80));
+    final hint = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.text('Ask Molty anything'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(hint.didExceedMaxLines, isFalse);
+
+    // The tools come with the keyboard.
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(height(), greaterThan(80));
+    expect(tester.takeException(), isNull);
+  });
 }

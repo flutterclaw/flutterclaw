@@ -29,6 +29,15 @@ class ComposerField extends StatelessWidget {
   static const minLines = 1;
   static const maxLines = 6;
 
+  /// How high it is with one line of text, with the space above and below it.
+  static double lineHeight(BuildContext context) {
+    final fc = context.fc;
+    final body = fc.type.body;
+    final line =
+        MediaQuery.textScalerOf(context).scale(body.fontSize!) * body.height!;
+    return line + 2 * (fc.isApple ? 11 : 12);
+  }
+
   @override
   Widget build(BuildContext context) => RestingCursor(
     controller: controller.text,

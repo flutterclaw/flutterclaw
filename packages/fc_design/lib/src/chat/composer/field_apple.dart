@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../controls/one_line.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/theme.dart';
 import 'field.dart';
@@ -21,11 +22,10 @@ class AppleComposerField extends StatelessWidget {
     // for.
     final hint = ExcludeSemantics(
       child: Padding(
-        padding: padding,
-        child: Text(
+        // Large text fills the line up to the round button.
+        padding: padding.add(const EdgeInsetsDirectional.only(end: 4)),
+        child: FcOneLine(
           parts.hint,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: style.copyWith(color: fc.colors.textSecondary),
         ),
       ),

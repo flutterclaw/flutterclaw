@@ -244,7 +244,9 @@ another machine, and a place for somebody else to read is shared as text from th
 pill shows model and effort. Writing while the agent works steers it; a long press on
 send offers *Tell it now* and *Send when it’s done*. The capsule never reaches the bar at the
 top: longer text scrolls inside of it, and where the keyboard leaves very little, as on a phone
-on its side, everything is in one row and the pill and the lines above it wait. Drafts are kept
+on its side, everything is in one row and the pill and the lines above it wait. Large letters
+must not cover the page: without the keyboard the capsule of iOS stays one row, and the hint
+and the pill shrink to their usual size before they are cut (`FcOneLine`). Drafts are kept
 per chat. A picture gets into its chat also when Android ended the app while the camera was
 open. What another app shares while there is no agent waits on the phone until there is one.
 

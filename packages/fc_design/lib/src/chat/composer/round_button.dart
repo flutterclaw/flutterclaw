@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -49,7 +51,10 @@ class RoundButton extends StatelessWidget {
     final fc = context.fc;
     final tint = AgentTint.of(context);
     final target = fc.target;
-    final size = symbolSize(context, fc.isApple ? 34 : 40);
+    // Not larger than its target, or the row of buttons would grow with it.
+    final size = fc.isApple
+        ? math.min(symbolSize(context, 34), target)
+        : symbolSize(context, 40);
     final ground = quiet ? fc.colors.text : tint.solid;
     final ink = quiet ? fc.colors.page : tint.onSolid;
     final enabled = onPressed != null;

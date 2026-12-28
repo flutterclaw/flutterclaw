@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../../controls/one_line.dart';
 import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
@@ -43,12 +44,18 @@ class ComposerPill extends StatelessWidget {
 
   static const double _start = 10;
 
-  @override
-  Widget build(BuildContext context) =>
-      LayoutBuilder(builder: (context, room) => _build(context, room.maxWidth));
+  /// Above and below two lines.
+  static const double _edge = 2;
 
-  /// Between the words and the arrow.
-  static const double _gap = 2;
+  /// How much it grows with the text of the user. It stands between the keyboard
+  /// and the chat, and says something that is on the page of the chat as well.
+  static const double _most = 1.4;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: _most,
+    child: LayoutBuilder(builder: _build),
+  );
 
   /// The words after the company: "Sonnet 5.6" says more than "Claude Son…", but
   /// "3 Pro" says less than "Gemini 3…".
@@ -63,7 +70,7 @@ class ComposerPill extends StatelessWidget {
         : pill.label.replaceFirst(_own, '');
   }
 
-  Widget _build(BuildContext context, double room) {
+  Widget _build(BuildContext context, BoxConstraints room) {
     final fc = context.fc;
     final colors = fc.colors;
     final tone = pill.tone == null ? null : colors.tone(pill.tone!);
@@ -71,39 +78,69 @@ class ComposerPill extends StatelessWidget {
       color: tone?.onContainer ?? colors.textSecondary,
       fontWeight: FontWeight.w500,
     );
-    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
     final detail = pill.detail;
-    final beside = large || detail == null ? null : ' · $detail';
-    final symbol = symbolSize(context, 18);
-    final words =
-        room -
-        _start -
-        _gap -
-        FcSpace.x1 -
-        symbol -
-        (beside == null ? 0 : widthOfText(context, beside, style));
-    Text line(String text) =>
-        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
-    final name = line(_name(context, style, words));
+    final beside = detail == null ? null : ' · $detail';
+    final arrow = arrowSize(context);
+    // The arrow of Material brings some space of its own.
+    final gap = fc.isApple ? 5.0 : 2.0;
+    final words = math.max(
+      0.0,
+      room.maxWidth - _start - gap - FcSpace.x1 - arrow,
+    );
+    // Two lines where one would cut the name, but only if the user has asked for
+    // large text: then they are as high as the button already is.
+    final isTwo =
+        detail != null &&
+        MediaQuery.textScalerOf(context).scale(10) > 13 &&
+        widthOfText(
+              context,
+              '${pill.label}$beside',
+              style,
+              textScaler: TextScaler.noScaling,
+            ) >
+            words;
+    final name = Text(
+      _name(
+        context,
+        style,
+        words -
+            (beside == null || isTwo ? 0 : widthOfText(context, beside, style)),
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
     // Large text becomes smaller before it is cut, down to the size it has
-    // without that setting, and both lines alike.
-    final label = FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: math.max(
-            0,
-            words * MediaQuery.textScalerOf(context).scale(10) / 10,
+    // without that setting.
+    final label = ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: fc.target - 2 * _edge),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: FcOneLine.roomForLarge(
+              context,
+              BoxConstraints(maxWidth: words),
+            ),
           ),
+          child: isTwo
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    name,
+                    Text(detail, maxLines: 1, style: style),
+                  ],
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: name),
+                    if (beside != null) Text(beside, maxLines: 1, style: style),
+                  ],
+                ),
         ),
-        child: large && detail != null
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [name, line(detail)],
-              )
-            : name,
       ),
     );
     final ink = style.color!;
@@ -125,19 +162,18 @@ class ComposerPill extends StatelessWidget {
             radius: 16,
             onTap: pill.onTap,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 _start,
-                6,
+                isTwo ? _edge : 6,
                 FcSpace.x1,
-                6,
+                isTwo ? _edge : 6,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(child: label),
-                  if (beside != null) Text(beside, maxLines: 1, style: style),
-                  const SizedBox(width: _gap),
-                  FcIconView(FcIcon.down, size: symbol, color: ink),
+                  SizedBox(width: gap),
+                  FcIconView(FcIcon.down, size: arrow, color: ink),
                 ],
               ),
             ),
