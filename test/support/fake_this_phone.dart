@@ -812,7 +812,7 @@ final class FakeAccounts implements Accounts {
         auth: const {ProviderAuth.none},
         isConfigured: true,
         isCustom: true,
-        modelCount: 2,
+        modelCount: modelsBy[name.toLowerCase()]?.length ?? 0,
       ),
     );
   }

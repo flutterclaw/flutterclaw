@@ -48,9 +48,11 @@ class ConnectedPage extends ConsumerWidget {
     final models = accounts.models.watch(context);
     final company = companyName(context, ref, providerId);
     final model = models.model;
-    final isOwnServer = accounts.all
+    final account = accounts.all
         .watch(context)
-        .any((view) => view.id == providerId && view.isCustom);
+        .where((view) => view.id == providerId)
+        .firstOrNull;
+    final isOwnServer = account?.isCustom ?? false;
     // The first start goes on by itself to the next question.
     final isWelcome = AppNavigator.watch(context).place.covers
         .any((cover) => cover is WelcomeCover);
@@ -109,7 +111,9 @@ class ConnectedPage extends ConsumerWidget {
               title: words.accountsIsConnected(company),
               text: switch (companyOf(providerId).billing) {
                 // A server that was taken by its whole address may list none.
-                _ when isOwnServer && offered.isEmpty => words.accountsNoModels,
+                // The count is known at once; the list may still be on its way.
+                _ when isOwnServer && account?.modelCount == 0 =>
+                  words.accountsNoModels,
                 _ when paysNothing => words.accountsReady,
                 _ when free != null => words.accountsNeedsCreditOrFree,
                 Billing.credit || Billing.byUse => words.accountsNeedsCredit,

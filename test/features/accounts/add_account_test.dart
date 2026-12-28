@@ -325,6 +325,34 @@ void main() {
     expect(find.text(words.accountsReady), findsNothing);
   });
 
+  testWidgets('does not say a server lists no model while it is asked', (
+    tester,
+  ) async {
+    final app = _app();
+    app.thisPhone.accounts.modelsBy['mac'] = [
+      model('mac', 'llama', 'Llama', context: 8192),
+    ];
+    await app.pump(tester, at: _add('ollama'), look: tall);
+    await _type(tester, '192.168.1.20:11434/v1');
+    await _type(tester, 'Mac', field: 1);
+    final connected = Completer<void>();
+    final listed = Completer<void>();
+    app.thisPhone.delay = connected.future;
+    await tester.ensureVisible(_connect.first);
+    await tester.tap(_connect.first);
+    await tester.pump();
+    app.thisPhone.delay = listed.future;
+    connected.complete();
+    for (var frames = 0; frames < 20; frames++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(words.accountsIsConnected('Mac')), findsOneWidget);
+    expect(find.text(words.accountsNoModels), findsNothing);
+    listed.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(words.accountsNoModels), findsNothing);
+  });
+
   testWidgets('a company that is not in the list has a way', (tester) async {
     final app = _app();
     await app.pump(tester, at: _add(), look: tall);
