@@ -117,6 +117,18 @@ void main() {
     expect(machine.calls, isEmpty);
   });
 
+  testWidgets('nor what comes after it was locked', (tester) async {
+    final siri = Siri();
+    final asking = siri.desk.take(question());
+    await tester.pump(const Duration(milliseconds: 1));
+    siri.isLocked = true;
+    await tester.pump(const Duration(seconds: 1));
+    await asking;
+    expect(siri.system.answers['r'], (NativeRequestOutcome.continues, ''));
+    // The owner hears of the answer by a notice.
+    expect(siri.waiting, hasLength(1));
+  });
+
   testWidgets('a routine is run', (tester) async {
     final machine = FakeMachine(
       routines: [

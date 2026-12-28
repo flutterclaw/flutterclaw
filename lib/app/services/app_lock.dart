@@ -122,9 +122,10 @@ final class AppLock {
   int _signIns = 0;
   bool _leftForSignIn = false;
 
-  /// When the owner was recognized. Null after they were away, so whoever changes
-  /// the clock gains nothing.
-  DateTime? _provenAt;
+  /// When the owner was recognized, as [Clock.elapsed]. Null after they were away. The
+  /// time of the phone would not do: beside the app on the same screen, anybody can set
+  /// it back.
+  Duration? _provenAt;
 
   /// Counts comings and goings, so that a late answer is not taken for a new one.
   int _visit = 0;
@@ -252,9 +253,7 @@ final class AppLock {
 
   bool get _isFresh {
     final at = _provenAt;
-    if (at == null) return false;
-    final age = _clock.now().difference(at);
-    return !age.isNegative && age < fresh;
+    return at != null && _clock.elapsed() - at < fresh;
   }
 
   /// Turns the lock on or off, for which the user has to prove who they are. Null
@@ -290,7 +289,7 @@ final class AppLock {
     } on NativeException catch (error) {
       _log.warning('Nobody was asked: ${error.code.name}');
     }
-    if (answer == NativeUnlock.yes) _provenAt = _clock.now();
+    if (answer == NativeUnlock.yes) _provenAt = _clock.elapsed();
     if (_isAway) {
       final absence = await _absence();
       if (_isAway && absence != null) {

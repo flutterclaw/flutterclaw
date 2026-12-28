@@ -375,6 +375,19 @@ void main() {
       expect(phone.door, Door.open);
     });
 
+    test(
+      'needs them again after a minute, though the time was set back',
+      () async {
+        final phone = _Phone();
+        await phone.open();
+        phone.clock
+          ..advance(const Duration(minutes: 20))
+          ..jumpTo(phone.clock.now().subtract(const Duration(minutes: 20)));
+        phone.owner.person = NativeUnlock.refused;
+        expect(await phone.lock.confirm(_why), NativeUnlock.refused);
+      },
+    );
+
     test('needs nobody without the lock', () async {
       final phone = _Phone(isOn: false);
       expect(await phone.lock.confirm(_why), NativeUnlock.yes);

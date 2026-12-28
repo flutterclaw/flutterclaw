@@ -110,12 +110,12 @@ final class RequestDesk {
 
       final listening = handle.timeline.changes.listen(look);
       look(handle.timeline.value);
-      final found = await answer.future.timeout(
-        rest(),
-        // The system part of the app says that it is still working.
-        onTimeout: () => (NativeRequestOutcome.continues, ''),
-      );
+      // The system part of the app says that it is still working.
+      const goesOn = (NativeRequestOutcome.continues, '');
+      var found = await answer.future.timeout(rest(), onTimeout: () => goesOn);
       unawaited(listening.cancel());
+      // Closed while the agent was working.
+      if (_isLocked() && found.$1 == NativeRequestOutcome.done) found = goesOn;
       if (found.$1 == NativeRequestOutcome.continues) {
         if (handle.details.value.ref case final chat?) _onSent(chat);
       }

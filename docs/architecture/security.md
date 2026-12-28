@@ -453,13 +453,15 @@ that show something, such as the camera.
   repeating it. Only the owner can send it.
 - A sign-in to the gateway can be refused in a notice but only accepted in the app.
 - Siri and shortcuts start routines. Questions to an agent are refused while the app is
-  locked, because the answer would be read aloud.
+  locked, because the answer would be read aloud. If it was locked after the question, the
+  answer is only in the chat, and a notice tells of it.
 - Clients that have signed in to the gateway, and messengers.
 
 **Asked again.** Some things last longer than the moment in which somebody else has the
 phone. So the open app asks for the owner once more before it shows a new access key or
 setup code, makes a backup, or deletes everything, unless they were recognized less than
-a minute ago and have not left since.
+a minute ago and have not left since. The time of the phone does not matter for that
+either.
 
 **Without a screen lock.** The lock cannot be turned on without one. If the owner removes
 it later, the app stays closed and says why. It offers to set up a new one (Android) and
