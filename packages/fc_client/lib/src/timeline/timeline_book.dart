@@ -380,6 +380,7 @@ final class TimelineBook {
     }
     waiting.setPending(
       line,
+      mark: mark,
       isHeld: _isHeld,
       isIdle: !isRunning && _working == null,
     );

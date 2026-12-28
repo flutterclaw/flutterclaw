@@ -63,6 +63,30 @@ void main() {
     expect(said(server), ['Three', 'Third']);
   });
 
+  test('a message of others is gone although nobody saw its turn begin', () {
+    HermesAdmission admission(String status) => HermesAdmission.fromJson({
+      'admission_id': 'admission-2',
+      'status': status,
+      'input_id': 'two',
+      'text': 'Two',
+    });
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('One', id: 'one')
+      ..agentRow('First')
+      ..load();
+    final book = server.book
+      ..setPending([admission('queued')], isHeld: false)
+      ..setPending([admission('started')], isHeld: false);
+    expect(said(server), ['One', 'First', 'Two']);
+    // What the turn did was missed, and the message was taken back since then.
+    book
+      ..setPending(const [], isHeld: false)
+      ..wasRewound();
+    server.load();
+    expect(said(server), ['One', 'First']);
+  });
+
   test('rows go back to what was said, although none is known yet', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

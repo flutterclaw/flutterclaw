@@ -124,6 +124,7 @@ final class WaitingMessages {
   /// the first one is about to start.
   void setPending(
     List<HermesAdmission> pending, {
+    required int mark,
     required bool isHeld,
     required bool isIdle,
   }) {
@@ -139,6 +140,7 @@ final class WaitingMessages {
         // given to that turn as a note.
         known
           ?..admission = null
+          ..acceptedAt ??= mark
           ..isGone = _begun.contains(id);
         if (admission.isSteering) {
           final note =
