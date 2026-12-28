@@ -46,7 +46,7 @@ For all agents at once, open **When it asks**, **Rules for all agents**, and cho
 What is switched off for one agent stays off, whatever a rule allows. When several rules are about one tool, the
 strictest one counts, and a group says so when another rule decides about it. In a routine nobody can be asked, so
 **Ask** means no there. What you allowed one agent for good stays in its list, with a note while it has no effect: a rule
-for all agents overrules it, its group is off, or its service has changed what it does. Rules for a single tool or a
+for all agents overrules it, its group is off, or its service has changed what the tool does. Rules for a single tool or a
 pattern are listed under **Other rules**. You make them under **Settings**, **Advanced**, `approvals.tools`. A rule that
 makes no sense forbids everything, until you correct or remove it.
 

@@ -91,7 +91,7 @@ tap Trip to Lisbon
 see 9:30 on Sunday
 tap Ask Molty anything
 tap Claude Sonnet 5.6
-see Remembers 1M tokens
+see Reads up to 1M tokens
 shot chat-model
 
 chapter new chat
