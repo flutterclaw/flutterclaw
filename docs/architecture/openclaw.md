@@ -89,7 +89,7 @@ same release. ✓ ran and passed, – was not run, "no" is not possible.
 | Feature | Control UI | TUI | Command line |
 |---|---|---|---|
 | Ask to connect, **Allow** on the phone | ✓ | ✓ | ✓ |
-| Wrong key | – | ✓ | ✓ |
+| Wrong key | ✓ | ✓ | ✓ |
 | Reply | ✓ | ✓ | ✓ |
 | Streaming, Markdown, thinking | ✓ | ✓ | no |
 | Permission, answered on the phone | – | allow | allow, deny |
@@ -106,7 +106,7 @@ same release. ✓ ran and passed, – was not run, "no" is not possible.
 | Agents, `main` as another name of the first one | ✓ | ✓ | ✓ |
 | Routines | ✓ | – | ✓ |
 | Restart of the phone | ✓ | ✓ | – |
-| The phone is killed while it writes: what was written stays, and nothing runs twice | ✓ | ✓ | – |
+| The phone is killed while it writes: the answer is written again and stands there once | ✓ | ✓ | – |
 | The phone is killed while it asks: the question is there again and can be answered | ✓ | ✓ | – |
 | The phone is away for three minutes, and something is sent meanwhile | sent later | says it was not sent | no |
 | Skills, messengers, devices | ✓ | – | ✓ |
