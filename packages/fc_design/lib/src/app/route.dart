@@ -56,6 +56,15 @@ class _MaterialRoute<T> extends PageRoute<T>
 
   @override
   bool get fullscreenDialog => _page.fullscreenDialog;
+
+  /// The transition moves a picture of the page, which is cheaper. While the
+  /// keyboard comes or is there, the page has to be there itself: its field would
+  /// hold still below the keyboard and jump up at the end.
+  @override
+  bool get allowSnapshotting {
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    return (view?.viewInsets.bottom ?? 0) == 0;
+  }
 }
 
 class _AppleRoute<T> extends PageRoute<T>

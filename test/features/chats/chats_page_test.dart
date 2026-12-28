@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/chat/chat_page.dart';
 import 'package:flutterclaw/features/chats/chat_row.dart';
 import 'package:flutterclaw/local/this_phone.dart' show DefaultModels;
 
@@ -304,6 +305,37 @@ void main() {
       tester.testTextInput.enterText('Hello');
       await tester.pump();
       expect(find.text('Hello'), findsOne);
+    });
+
+    testWidgets('the chat is there itself while the keyboard comes', (
+      tester,
+    ) async {
+      await app().pump(
+        tester,
+        look: const FcLook(DesignLanguage.material, reduceMotion: false),
+        settle: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Ask Molty anything'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+      await tester.pump(const Duration(milliseconds: 100));
+      final page = find.byType(ChatPage);
+      expect(
+        ModalRoute.of(tester.element(page))!.animation!.isAnimating,
+        isTrue,
+      );
+      // A picture of the page would hold still below the keyboard.
+      final around = tester.widgetList<SnapshotWidget>(
+        find.ancestor(of: page, matching: find.byType(SnapshotWidget)),
+      );
+      expect(around, isNotEmpty);
+      expect(
+        around.where((picture) => picture.controller.allowSnapshotting),
+        isEmpty,
+      );
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('the settings are one tap away', (tester) async {

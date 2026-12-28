@@ -137,8 +137,14 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (!_isReady) return const SizedBox.shrink();
+  Widget build(BuildContext context) => AnimatedOpacity(
+    // It may be ready only after the page has come.
+    opacity: _isReady ? 1 : 0,
+    duration: context.fc.motion.duration(FcMove.fade),
+    child: _isReady ? _content(context) : const SizedBox.expand(),
+  );
+
+  Widget _content(BuildContext context) {
     final words = context.words;
     final ChatActs(:machine, :handle) = widget.acts;
     final details = handle.details.watch(context);

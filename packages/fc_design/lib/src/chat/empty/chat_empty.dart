@@ -40,10 +40,11 @@ class FcChatEmpty extends StatelessWidget {
   final ImageProvider? image;
   final OrbState state;
 
-  static const double _orb = 112;
-
-  /// Below this there is no room for a large orb, as with the keyboard open.
-  static const double _low = 420;
+  /// The space in which everything is as large as it should be, and the one in
+  /// which the orb is as small as it gets, as with the keyboard on a small phone.
+  /// In between it follows the keyboard, or it would jump on the way.
+  static const double _high = 520;
+  static const double _low = 240;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +56,8 @@ class FcChatEmpty extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = constraints.maxHeight - covered.vertical;
-        final low = height < _low;
+        final room = ((height - _low) / (_high - _low)).clamp(0.0, 1.0);
+        double fit(double least, double most) => least + (most - least) * room;
         return SingleChildScrollView(
           padding: covered.add(
             EdgeInsets.symmetric(horizontal: FcWidth.of(context).margin),
@@ -81,14 +83,14 @@ class FcChatEmpty extends StatelessWidget {
                             Transform.scale(scale: scale, child: child),
                         child: AgentOrb(
                           hue: hue,
-                          size: low ? _orb / 2 : _orb,
+                          size: fit(40, 112),
                           emoji: emoji,
                           image: image,
                           state: state,
                         ),
                       ),
                     ),
-                    SizedBox(height: low ? FcSpace.x3 : FcSpace.x6),
+                    SizedBox(height: fit(FcSpace.x3, FcSpace.x6)),
                     Semantics(
                       header: true,
                       child: Text(
@@ -114,7 +116,7 @@ class FcChatEmpty extends StatelessWidget {
                     if (suggestions.isNotEmpty)
                       Padding(
                         padding: EdgeInsets.only(
-                          top: low ? FcSpace.x4 : FcSpace.x8,
+                          top: fit(FcSpace.x4, FcSpace.x8),
                         ),
                         child: FcSuggestions(suggestions: suggestions),
                       ),
