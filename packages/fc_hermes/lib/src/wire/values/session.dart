@@ -43,10 +43,12 @@ final class HermesSessionRow {
         json.epoch('last_active') ??
         json.epoch('started_at'),
     messageCount: json.integer('message_count') ?? 0,
+    // The first is the surest: a process that died in a turn leaves its clock.
     isRunning:
-        json.flag('running') ||
-        _runningStatus.contains(json.str('status')) ||
-        json.number('turn_started_at') != null,
+        json.boolean('is_running') ??
+        (json.flag('running') ||
+            _runningStatus.contains(json.str('status')) ||
+            json.number('turn_started_at') != null),
     isPinned: _bit(json, 'pinned'),
     isArchived: _bit(json, 'archived'),
     isHidden: _bit(json, 'hidden'),

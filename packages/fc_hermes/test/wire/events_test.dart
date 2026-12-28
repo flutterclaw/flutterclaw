@@ -154,4 +154,13 @@ void main() {
       ApprovalChoice.deny,
     ]);
   });
+
+  test('a chat runs no turn when its server says so', () {
+    bool runs(JsonMap row) =>
+        HermesSessionRow.fromJson({'id': 's', ...row}).isRunning;
+    expect(runs({'turn_started_at': 1735689600}), isTrue);
+    // The clock of a process that died.
+    expect(runs({'turn_started_at': 1735689600, 'is_running': false}), isFalse);
+    expect(runs({'turn_started_at': null, 'is_running': true}), isTrue);
+  });
 }
