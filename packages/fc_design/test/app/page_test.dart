@@ -210,34 +210,40 @@ void main() {
         expect(refreshed, 2);
       });
 
-      testWidgets('is read from the bar to what is docked', (tester) async {
-        await tester.pumpFcApp(
-          home: NumbersPage(
-            largeTitle: false,
-            items: [
-              FcBarItem(
-                id: 'more',
-                icon: FcIcon.more,
-                label: 'More',
-                onPressed: () {},
-              ),
-            ],
-            bottom: const SizedBox(height: 50, child: Text('Docked')),
-          ),
-          look: look,
-        );
-        // What has scrolled under the bar is higher than the bar then.
-        await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
-        await tester.pumpAndSettle();
-        final heard = _heard(tester);
-        final rows = heard.indexWhere((one) => one.startsWith('Row '));
-        expect(rows, heard.indexOf('More') + 1);
-        expect(heard.sublist(rows), [
-          for (final one in heard.sublist(rows))
-            if (one.startsWith('Row ')) one,
-          'Docked',
-        ]);
-      });
+      for (final largeTitle in [false, true]) {
+        testWidgets('is read from the bar to what is docked, '
+            '${largeTitle ? 'large' : 'small'} title', (tester) async {
+          await tester.pumpFcApp(
+            home: NumbersPage(
+              largeTitle: largeTitle,
+              items: [
+                FcBarItem(
+                  id: 'more',
+                  icon: FcIcon.more,
+                  label: 'More',
+                  onPressed: () {},
+                ),
+              ],
+              bottom: const SizedBox(height: 50, child: Text('Docked')),
+            ),
+            look: look,
+          );
+          // What has scrolled under the bar is higher than the bar then.
+          await tester.drag(
+            find.byType(CustomScrollView),
+            const Offset(0, -900),
+          );
+          await tester.pumpAndSettle();
+          final heard = _heard(tester);
+          final rows = heard.indexWhere((one) => one.startsWith('Row '));
+          expect(rows, heard.indexOf('More') + 1);
+          expect(heard.sublist(rows), [
+            for (final one in heard.sublist(rows))
+              if (one.startsWith('Row ')) one,
+            'Docked',
+          ]);
+        });
+      }
 
       testWidgets('goes on in its order below the edge of the screen', (
         tester,

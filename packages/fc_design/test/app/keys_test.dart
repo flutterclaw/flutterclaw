@@ -16,28 +16,37 @@ void main() {
 
   for (final look in const [cupertino, material]) {
     group(look.name, () {
-      Future<void> pumpRows(WidgetTester tester) => tester.pumpFcApp(
-        home: FcPage(
-          title: 'Rows',
-          items: [
-            FcBarItem(
-              id: 'more',
-              icon: FcIcon.more,
-              label: 'More',
-              onPressed: () {},
+      Future<void> pumpRows(WidgetTester tester, {bool largeTitle = false}) =>
+          tester.pumpFcApp(
+            home: FcPage(
+              title: 'Rows',
+              largeTitle: largeTitle,
+              items: [
+                if (largeTitle)
+                  FcBarItem(
+                    id: 'search',
+                    icon: FcIcon.search,
+                    label: 'Search',
+                    onPressed: () {},
+                  ),
+                FcBarItem(
+                  id: 'more',
+                  icon: FcIcon.more,
+                  label: 'More',
+                  onPressed: () {},
+                ),
+              ],
+              bottom: const SizedBox(height: 120, child: Text('Docked')),
+              slivers: [
+                FcSliverSection(
+                  itemCount: 40,
+                  itemBuilder: (context, index) =>
+                      FcRow(title: 'Row $index', onTap: () {}),
+                ),
+              ],
             ),
-          ],
-          bottom: const SizedBox(height: 120, child: Text('Docked')),
-          slivers: [
-            FcSliverSection(
-              itemCount: 40,
-              itemBuilder: (context, index) =>
-                  FcRow(title: 'Row $index', onTap: () {}),
-            ),
-          ],
-        ),
-        look: look,
-      );
+            look: look,
+          );
 
       /// Whether what has the focus lies between the bars.
       void expectInSight(WidgetTester tester) {
@@ -85,6 +94,38 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
         expectInSight(tester);
+      });
+
+      testWidgets('a large title and its buttons come first as well', (
+        tester,
+      ) async {
+        await pumpRows(tester, largeTitle: true);
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+        await tester.pumpAndSettle();
+        final scrolled = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+        final before = scrolled.pixels;
+        for (final icon in [FcIcon.search, FcIcon.more]) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          final button = find.byWidgetPredicate(
+            (widget) => widget is FcIconView && widget.icon == icon,
+          );
+          expect(
+            FocusManager.instance.primaryFocus!.rect.contains(
+              tester.getCenter(button),
+            ),
+            isTrue,
+            reason: '$icon',
+          );
+          expect(scrolled.pixels, before);
+        }
+        for (var step = 0; step < 6; step++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          expectInSight(tester);
+        }
       });
 
       testWidgets('the cross of a chip shows the focus', (tester) async {

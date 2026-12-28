@@ -8,6 +8,7 @@ import '../foundation/sliver_group.dart';
 import '../foundation/theme.dart';
 import 'bar_apple.dart';
 import 'bar_material.dart';
+import 'focus_order.dart';
 import 'page.dart';
 import 'refresh_apple.dart';
 import 'refresh_material.dart';
@@ -41,7 +42,10 @@ class PageScroll extends StatelessWidget {
         if (apple && onRefresh != null)
           AppleRefresh(onRefresh: onRefresh, top: insets.top),
         if (flexible)
-          FlexibleBar(parts, top: insets.top)
+          FocusTraversalOrder(
+            order: const NumericFocusOrder(0),
+            child: FlexibleBar(parts, top: insets.top),
+          )
         else
           SliverPadding(padding: EdgeInsets.only(top: insets.top)),
         _Inset(
@@ -85,6 +89,13 @@ class PageScroll extends StatelessWidget {
       child: scroll,
     );
     if (apple) return AppleScrollbar(controller: controller, child: scroll);
+    if (flexible) {
+      // What has scrolled away is higher than the bar and still comes after it.
+      scroll = FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(requestFocusCallback: FcFocusOrder.move),
+        child: scroll,
+      );
+    }
     if (onRefresh == null) return scroll;
     return MaterialRefresh(
       onRefresh: onRefresh,
