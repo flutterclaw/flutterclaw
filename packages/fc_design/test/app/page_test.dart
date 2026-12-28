@@ -376,4 +376,36 @@ void main() {
       pieces + 1,
     );
   });
+
+  testWidgets('the glass is gone while a sheet lies over it', (tester) async {
+    late void Function() open;
+    await tester.pumpFcApp(
+      home: Builder(
+        builder: (context) {
+          open = () => showFcSheet<void>(
+            context,
+            title: 'Model',
+            builder: (_) => const SizedBox(height: 400),
+          );
+          return const NumbersPage(
+            title: 'First',
+            bottom: FcGlassSurface(child: SizedBox(height: 56)),
+          );
+        },
+      ),
+      look: glass,
+    );
+    final view = find.descendant(
+      of: find.byType(FcGlassSurface),
+      matching: find.byType(BackdropFilter),
+    );
+    expect(view, findsOneWidget);
+    open();
+    await tester.pump();
+    expect(view, findsNothing);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(view, findsOneWidget);
+  });
 }

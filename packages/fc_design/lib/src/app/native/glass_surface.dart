@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../layout.dart';
 import 'native_chrome.dart';
 
 /// Whether the composer stands on the system's glass where there is glass.
@@ -35,8 +36,10 @@ class FcGlassSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = this.radius ?? context.fc.shape.composer;
     // The ticker is off in a hidden tab and below an opaque page. A platform
-    // view must not stay alive there.
-    final shown = TickerMode.valuesOf(context).enabled;
+    // view must not stay alive there, and not below a sheet either: the shadow
+    // of the glass reaches beyond the view and would lie on top of the sheet.
+    final shown =
+        TickerMode.valuesOf(context).enabled && FcActiveScope.of(context);
     final glass =
         fcGlassComposer && shown && NativeChromeScope.maybeOf(context) != null;
     // The same tree in both cases, or the text field in it would start afresh.
