@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -260,26 +261,24 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
           children: [
             Positioned.fill(
               child: _moved
-                  ? ExcludeSemantics(
-                      child: AnimatedBuilder(
-                        animation: Listenable.merge([_offset, _armed]),
-                        builder: (context, _) {
-                          final actions = _side(_offset.value);
-                          return SwipeActions(
-                            offset: _offset.value,
-                            armed: _armed.value,
-                            actions: actions,
-                            buttonWidth: _buttonWidth(actions),
-                            gap: _gap,
-                            onTap: _tap,
-                            // The gap between two segments is not part of the
-                            // row.
-                            top: !context.fc.isApple && !(outer?.first ?? true)
-                                ? 2
-                                : 0,
-                          );
-                        },
-                      ),
+                  ? AnimatedBuilder(
+                      animation: Listenable.merge([_offset, _armed]),
+                      builder: (context, _) {
+                        final actions = _side(_offset.value);
+                        return SwipeActions(
+                          offset: _offset.value,
+                          armed: _armed.value,
+                          actions: actions,
+                          buttonWidth: _buttonWidth(actions),
+                          gap: _gap,
+                          onTap: _tap,
+                          // The gap between two segments is not part of the
+                          // row.
+                          top: !context.fc.isApple && !(outer?.first ?? true)
+                              ? 2
+                              : 0,
+                        );
+                      },
                     )
                   : const SizedBox.shrink(),
             ),
@@ -296,8 +295,8 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
                 // While it is open a tap on the row closes it and does nothing
                 // else.
                 onTap: _moved ? _close : null,
-                child: AbsorbPointer(
-                  absorbing: _moved,
+                child: _TouchShield(
+                  isUp: _moved,
                   child: RowScope(
                     first: outer?.first,
                     last: outer?.last,
@@ -313,4 +312,31 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Keeps touches away from [child], like [AbsorbPointer], and nothing else: for
+/// somebody who opens the row by its name it goes on being a button.
+class _TouchShield extends SingleChildRenderObjectWidget {
+  const _TouchShield({required this.isUp, super.child});
+
+  final bool isUp;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTouchShield()..isUp = isUp;
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTouchShield renderObject,
+  ) => renderObject.isUp = isUp;
+}
+
+final class _RenderTouchShield extends RenderProxyBox {
+  bool isUp = false;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) => isUp
+      ? size.contains(position)
+      : super.hitTest(result, position: position);
 }

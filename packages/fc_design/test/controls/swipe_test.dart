@@ -217,6 +217,25 @@ void main() {
     expect(done, ['archive First', 'pin Second']);
   });
 
+  onBoth('what an open row shows can be pressed by its name', (
+    tester,
+    look,
+  ) async {
+    var opened = 0;
+    await tester.pumpFc(list(onTap: () => opened++), look: look);
+    final rest = left(tester);
+    await tester.drag(find.text('First'), const Offset(-130, 0));
+    await tester.pumpAndSettle();
+    tester.semantics.tap(find.semantics.byLabel('First'));
+    expect(opened, 1);
+    tester.semantics.tap(find.semantics.byLabel('Archive'));
+    await tester.pumpAndSettle();
+    expect(done, ['archive First']);
+    expect(left(tester), closeTo(rest, 0.5));
+    // Behind a closed row there is nothing to press.
+    expect(find.semantics.byLabel('Archive'), findsNothing);
+  });
+
   onBoth('a narrow button shows the short word, a reader hears the long one', (
     tester,
     look,

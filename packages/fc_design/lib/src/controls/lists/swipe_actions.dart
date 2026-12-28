@@ -134,56 +134,65 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final (fill, ink) = _colors(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: action.enabled ? onTap : null,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          if (width < 1) return const SizedBox.shrink();
-          final height = constraints.maxHeight;
-          final radius = math.min(
-            fc.isApple ? fc.shape.group : fc.shape.card,
-            math.min(width, height) / 2,
-          );
-          // Appears once there is room for it.
-          final shown = ((width - 24) / 36).clamp(0.0, 1.0);
-          final icon = action.icon;
-          final tall =
-              icon != null &&
-              height >= MediaQuery.textScalerOf(context).scale(34) + 22;
-          return DecoratedBox(
-            decoration: ShapeDecoration(
-              color: fill,
-              shape: fc.shape.rounded(radius),
-            ),
-            child: Opacity(
-              opacity: shown,
-              child: OverflowBox(
-                maxWidth: math.max(width, this.width),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 2,
-                  children: [
-                    if (icon != null)
-                      FcIconView(icon, size: 22, color: ink, fill: 1),
-                    if (icon == null || tall)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: SwipeActions._padding,
+    final onTap = action.enabled ? this.onTap : null;
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: action.enabled,
+      label: action.label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            if (width < 1) return const SizedBox.shrink();
+            final height = constraints.maxHeight;
+            final radius = math.min(
+              fc.isApple ? fc.shape.group : fc.shape.card,
+              math.min(width, height) / 2,
+            );
+            // Appears once there is room for it.
+            final shown = ((width - 24) / 36).clamp(0.0, 1.0);
+            final icon = action.icon;
+            final tall =
+                icon != null &&
+                height >= MediaQuery.textScalerOf(context).scale(34) + 22;
+            return DecoratedBox(
+              decoration: ShapeDecoration(
+                color: fill,
+                shape: fc.shape.rounded(radius),
+              ),
+              child: Opacity(
+                opacity: shown,
+                child: OverflowBox(
+                  maxWidth: math.max(width, this.width),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 2,
+                    children: [
+                      if (icon != null)
+                        FcIconView(icon, size: 22, color: ink, fill: 1),
+                      if (icon == null || tall)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SwipeActions._padding,
+                          ),
+                          child: FcOneLine(
+                            SwipeActions._wordOf(action),
+                            style: SwipeActions._style(context)
+                                .copyWith(color: ink),
+                          ),
                         ),
-                        child: FcOneLine(
-                          SwipeActions._wordOf(action),
-                          style: SwipeActions._style(context)
-                              .copyWith(color: ink),
-                        ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
