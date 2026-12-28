@@ -43,7 +43,11 @@ repository without activity after 60 days; the *Actions* page turns them on agai
    phone serves it, answers it with an empty list, or refuses it.
 3. OpenClaw has no published schema. After `--pin`, compare the listed files under
    `packages/gateway-protocol/src/schema` with `packages/fc_openclaw/lib` and
-   `packages/fc_gateway/lib/src/openclaw`.
+   `packages/fc_gateway/lib/src/openclaw`. Write new methods into
+   `reference_methods.dart` of the tests of `fc_gateway`, with the scope of the
+   reference. A test then asks what the phone does with each of them. The main
+   branch is ahead of the releases, so the programs of step 4 may not know them
+   yet.
 4. Run the conformance checks against the real programs. They are described in
    [hermes.md](hermes.md#conformance) and [openclaw.md](openclaw.md#conformance).
 5. Update the version and the tables in these two documents, and the changelog.

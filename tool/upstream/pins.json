@@ -36,7 +36,7 @@
   "openclaw": {
     "title": "OpenClaw",
     "repository": "https://github.com/openclaw/openclaw",
-    "commit": "3932cdab22c856d24063b56fe126d1a968ba69b0",
+    "commit": "c7bd9aad5cf54f3a8ef20c73fedc346393948955",
     "version": "2026.12.21",
     "sources": [
       "packages/fc_gateway/lib",
