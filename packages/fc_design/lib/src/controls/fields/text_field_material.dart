@@ -39,6 +39,13 @@ class MaterialFcTextField extends StatelessWidget {
     final fc = context.fc;
     final invalid = field.error != null;
     final isAbove = field.label != null && hasLargeText(context);
+    final height = heightOfField(
+      context,
+      secret: field.secret,
+      lines: field.lines,
+      maxLines: field.maxLines,
+      keyboardType: field.keyboardType,
+    );
     final danger = fc.colors.tone(FcTone.danger);
     OutlineInputBorder border(BorderSide side) => _FilledBorder(
       borderRadius: BorderRadius.circular(fc.shape.field),
@@ -101,9 +108,9 @@ class MaterialFcTextField extends StatelessWidget {
                   : null,
               cursorColor: invalid ? danger.ink : null,
               obscureText: parts.obscured,
-              minLines: field.secret ? 1 : field.lines,
-              maxLines: field.secret ? 1 : (field.maxLines ?? field.lines),
-              keyboardType: field.keyboardType,
+              minLines: height.min,
+              maxLines: height.max,
+              keyboardType: height.keyboardType,
               textInputAction: field.textInputAction,
               textCapitalization: field.textCapitalization,
               autofillHints: field.enabled ? field.autofillHints : null,
@@ -270,6 +277,13 @@ class MaterialFieldRow extends StatelessWidget {
     final fc = context.fc;
     final invalid = row.error != null;
     final isAbove = hasLargeText(context);
+    final height = heightOfField(
+      context,
+      secret: row.secret,
+      lines: row.lines,
+      maxLines: row.maxLines,
+      keyboardType: row.keyboardType,
+    );
     return FcRowSurface(
       padding: EdgeInsets.zero,
       child: Column(
@@ -307,9 +321,9 @@ class MaterialFieldRow extends StatelessWidget {
                   ),
                 ),
                 obscureText: parts.obscured,
-                minLines: row.secret ? 1 : row.lines,
-                maxLines: row.secret ? 1 : (row.maxLines ?? row.lines),
-                keyboardType: row.keyboardType,
+                minLines: height.min,
+                maxLines: height.max,
+                keyboardType: height.keyboardType,
                 textInputAction: row.textInputAction,
                 textCapitalization: row.textCapitalization,
                 autofillHints: row.enabled ? row.autofillHints : null,

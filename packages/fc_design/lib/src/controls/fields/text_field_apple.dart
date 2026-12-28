@@ -79,6 +79,15 @@ class _Field extends StatelessWidget {
     final hintStyle = fc.type.body.copyWith(color: fc.colors.textSecondary);
     final isOneLine = secret || (maxLines ?? lines) == 1;
     final hintLines = linesOfHint(context, isOneLine: isOneLine);
+    final height = isBar
+        ? (min: 1, max: 1, keyboardType: keyboardType)
+        : heightOfField(
+            context,
+            secret: secret,
+            lines: lines,
+            maxLines: maxLines,
+            keyboardType: keyboardType,
+          );
     final field = TypedDirection(
       text: parts.controller,
       builder: (context, direction) => CupertinoTextField(
@@ -98,11 +107,11 @@ class _Field extends StatelessWidget {
         style: style,
         cursorColor: fc.colors.accent,
         obscureText: parts.obscured,
-        minLines: secret ? 1 : lines,
-        maxLines: secret ? 1 : (maxLines ?? lines),
+        minLines: height.min,
+        maxLines: height.max,
         // In the middle, a hint that is longer than the field would start too low.
         textAlignVertical: isOneLine ? null : TextAlignVertical.top,
-        keyboardType: keyboardType,
+        keyboardType: height.keyboardType,
         keyboardAppearance: fc.colors.brightness,
         textInputAction: textInputAction,
         textCapitalization: textCapitalization,

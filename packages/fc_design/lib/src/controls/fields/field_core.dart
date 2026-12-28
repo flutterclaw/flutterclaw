@@ -27,7 +27,7 @@ final class FieldParts {
   /// Buttons at the end of the field: paste, show, hide, clear.
   final List<Widget> tools;
 
-  final List<TextInputFormatter>? formatters;
+  final List<TextInputFormatter> formatters;
 }
 
 /// Owns the controller and the focus of a field if nobody else does, and its
@@ -41,6 +41,7 @@ class FieldCore extends StatefulWidget {
     this.enabled = true,
     this.pasteButton = false,
     this.clearButton = false,
+    this.isOneLine = true,
     this.onChanged,
     this.formatters,
     super.key,
@@ -52,6 +53,9 @@ class FieldCore extends StatefulWidget {
   final bool enabled;
   final bool pasteButton;
   final bool clearButton;
+
+  /// It takes no line breaks, also when it is higher than one line.
+  final bool isOneLine;
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? formatters;
   final Widget Function(BuildContext context, FieldParts parts) builder;
@@ -115,12 +119,17 @@ class _FieldCoreState extends State<FieldCore> {
     if (empty != _empty) setState(() => _empty = empty);
   }
 
+  List<TextInputFormatter> get _formatters => [
+    if (widget.isOneLine) FilteringTextInputFormatter.singleLineFormatter,
+    ...?widget.formatters,
+  ];
+
   void _put(String text) {
     var value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
-    for (final formatter in widget.formatters ?? const <TextInputFormatter>[]) {
+    for (final formatter in _formatters) {
       value = formatter.formatEditUpdate(_controller.value, value);
     }
     _controller.value = value;
@@ -150,7 +159,7 @@ class _FieldCoreState extends State<FieldCore> {
         controller: _controller,
         focusNode: _focus,
         obscured: widget.secret && !_shown,
-        formatters: widget.formatters,
+        formatters: _formatters,
         tools: [
           if (widget.pasteButton && _empty && widget.enabled)
             FcButton(
@@ -182,6 +191,29 @@ class _FieldCoreState extends State<FieldCore> {
       child: field,
     );
   }
+}
+
+/// How high a field is, and which keyboard it brings.
+///
+/// In large text one line grows with what is written, or nobody would see the end of
+/// an address. Enter still does the same: the keyboard is not the one for several
+/// lines.
+({int min, int max, TextInputType? keyboardType}) heightOfField(
+  BuildContext context, {
+  required bool secret,
+  required int lines,
+  required int? maxLines,
+  required TextInputType? keyboardType,
+}) {
+  if (secret) return (min: 1, max: 1, keyboardType: keyboardType);
+  final max = maxLines ?? lines;
+  return max == 1 && hasLargeText(context)
+      ? (
+          min: 1,
+          max: linesFor(context, 2),
+          keyboardType: keyboardType ?? TextInputType.text,
+        )
+      : (min: lines, max: max, keyboardType: keyboardType);
 }
 
 /// How many lines a hint gets that is longer than a field of one line. Null where

@@ -87,6 +87,7 @@ class FcTextField extends StatelessWidget {
     secret: secret,
     enabled: enabled,
     pasteButton: pasteButton,
+    isOneLine: secret || (maxLines ?? lines) == 1,
     onChanged: onChanged,
     formatters: inputFormatters,
     builder: (context, parts) => context.fc.isApple

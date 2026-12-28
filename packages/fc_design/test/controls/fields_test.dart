@@ -371,6 +371,53 @@ void main() {
     }
   });
 
+  onBoth('a long address is whole in large text, and stays one line of text', (
+    tester,
+    look,
+  ) async {
+    const address = 'http://studio.local:9119/of/the/office';
+    final sent = <String>[];
+    for (final (name, field) in [
+      ('text', FcTextField(pasteButton: true, onSubmitted: sent.add)),
+      (
+        'row',
+        FcFieldRow(
+          label: 'Address',
+          pasteButton: true,
+          keyboardType: TextInputType.url,
+          onSubmitted: sent.add,
+        ),
+      ),
+    ]) {
+      await pumpAgain(
+        tester,
+        SizedBox(width: 330, child: Center(child: field)),
+        look: FcLook(look.language, textScale: 2),
+      );
+      sent.clear();
+      clipboard(tester, '$address\n');
+      await tester.tap(find.text('Paste'));
+      await tester.pumpAndSettle();
+      expect(editable(tester).controller.text, address, reason: name);
+      final text = tester.state<EditableTextState>(find.byType(EditableText));
+      expect(text.renderEditable.maxScrollExtent, 0, reason: name);
+      // Return sends it, as in a field of one line.
+      await tester.enterText(find.byType(EditableText), 'http://studio\n:9119');
+      expect(editable(tester).controller.text, 'http://studio:9119');
+      expect(
+        tester.testTextInput.setClientArgs!['inputAction'],
+        'TextInputAction.done',
+        reason: name,
+      );
+      expect(
+        (tester.testTextInput.setClientArgs!['inputType']! as Map)['name'],
+        name == 'row' ? 'TextInputType.url' : 'TextInputType.text',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(sent, ['http://studio:9119'], reason: name);
+    }
+  });
+
   onBoth('a search stays one line high between its symbols', (
     tester,
     look,
