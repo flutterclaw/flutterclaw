@@ -155,6 +155,10 @@ class RenderTranscriptSliver extends RenderSliverList {
         }
         for (var i = 0; i < trailingGarbage && last != null; i++) {
           final next = childAfter(last);
+          // One that has just come has no size, and what follows it is below it.
+          if (!last.hasSize) {
+            last.layout(constraints.asBoxConstraints(), parentUsesSize: true);
+          }
           if (next?.parentData
               case final SliverMultiBoxAdaptorParentData data) {
             data.layoutOffset = childScrollOffset(last)! + last.size.height;
