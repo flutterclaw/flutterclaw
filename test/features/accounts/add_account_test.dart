@@ -61,6 +61,22 @@ void main() {
     expect(app.navigator.place.covers, isEmpty);
   });
 
+  testWidgets('says who reads the chats before anything is connected', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add('openrouter'), look: AppLooks.material);
+    final text = find.text(words.settingsPrivacyCompanyNamed('OpenRouter'));
+    expect(text, findsOneWidget);
+    expect(
+      tester.getBottomLeft(text).dy,
+      lessThan(
+        tester.getTopLeft(find.text(words.accountsSignInWith('OpenRouter'))).dy,
+      ),
+    );
+    expect(app.thisPhone.calls, isEmpty);
+  });
+
   testWidgets('a key that cannot be one is not sent', (tester) async {
     final app = _app();
     await app.pump(tester, at: _add('anthropic'), look: tall);

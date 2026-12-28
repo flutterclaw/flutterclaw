@@ -188,6 +188,7 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
             ),
           )
         else ...[
+          SliverToBoxAdapter(child: _WhatIsSent(company.name)),
           if (_signIn.value case SignInDidNotWork(:final trouble))
             SliverToBoxAdapter(
               child: Inset(
@@ -237,6 +238,30 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
     if (refusal.quote case final quote?)
       context.words.accountsCompanySays(company, quote),
   ].join('\n');
+}
+
+/// Who gets to read the chats. Whoever connects agrees to it, so it stands above
+/// the buttons.
+class _WhatIsSent extends StatelessWidget {
+  const _WhatIsSent(this.company);
+
+  final String company;
+
+  @override
+  Widget build(BuildContext context) => Inset(
+    top: FcSpace.x3,
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: FcSpace.form),
+        child: FcBalancedText(
+          context.words.settingsPrivacyCompanyNamed(company),
+          style: context.type.footnote.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The way without a key.
