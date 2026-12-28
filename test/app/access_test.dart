@@ -10,6 +10,7 @@ final Map<String, Place Function(TestApp app)> _places = {
   'chats': (_) => const Place(),
   'a chat': (app) => _chat(app.chatNamed('Trip to Lisbon')),
   'a chat that asks': (app) => _chat(app.chatNamed('Dentist on Friday')),
+  'a chat with questions': (app) => _chat(app.chatNamed('Dinner for six')),
   'the details of a chat': (app) {
     final chat = app.chatNamed('Trip to Lisbon').ref;
     return _in(Destination.chats, [ChatSpot(chat), ChatDetailsSpot(chat)]);
@@ -91,6 +92,38 @@ const _colorful = [
   'settings', 'lending', 'usage', 'welcome', 'a new account', 'a new agent',
 ];
 
+/// What a screen reader finds on the screen. With [anew] everything is described
+/// again before.
+Future<List<String>> _onScreen(WidgetTester tester, {bool anew = false}) async {
+  if (anew) {
+    void describe(RenderObject object) {
+      object
+        ..markNeedsSemanticsUpdate()
+        ..visitChildren(describe);
+    }
+
+    tester.binding.renderViews.forEach(describe);
+    await tester.pump();
+  }
+  return [
+    for (final stop in tester.semantics.simulatedAccessibilityTraversal())
+      if (!stop.getSemanticsData().flagsCollection.isHidden) stop.label,
+  ];
+}
+
+/// The largest list of the page, if there is more than fits.
+ScrollPosition? _list() {
+  final lists = [
+    for (final element in find.byType(Scrollable).evaluate())
+      ((element as StatefulElement).state as ScrollableState).position,
+  ].where((list) => list.axis == Axis.vertical);
+  if (lists.isEmpty) return null;
+  final list = lists.reduce(
+    (a, b) => b.viewportDimension > a.viewportDimension ? b : a,
+  );
+  return list.maxScrollExtent > list.minScrollExtent ? list : null;
+}
+
 void main() {
   for (final name in _colorful) {
     for (final look in [
@@ -155,6 +188,34 @@ void main() {
           ], isEmpty);
         });
       }
+
+      // In the largest text, where one part of a page is taller than the screen.
+      testWidgets('is heard where it has scrolled to', (tester) async {
+        final look = FcLook(
+          AppLooks.material.language,
+          size: AppLooks.material.size,
+          padding: AppLooks.material.padding,
+          textScale: 3.1,
+        );
+        final app = TestApp()..fillWithSamples();
+        await app.pump(tester, at: at(app), look: look);
+        for (final way in [1, -1]) {
+          while (true) {
+            final list = _list();
+            if (list == null) break;
+            final next = (list.pixels + way * 330).clamp(
+              list.minScrollExtent,
+              list.maxScrollExtent,
+            );
+            if (next == list.pixels) break;
+            list.jumpTo(next);
+            await tester.pump();
+            await tester.pump();
+            final heard = await _onScreen(tester);
+            expect(heard, await _onScreen(tester, anew: true));
+          }
+        }
+      });
 
       for (final look in [AppLooks.cupertino, AppLooks.material]) {
         testWidgets('can be used with the keys alone, ${look.name}', (

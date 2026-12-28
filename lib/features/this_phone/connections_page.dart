@@ -49,6 +49,9 @@ class _Requests extends ConsumerWidget {
     ];
     return SliverList.builder(
       itemCount: needs.length,
+      // A second node around a card would keep its parts from a screen reader as
+      // soon as it is taller than the screen, see `CardFrame`.
+      addSemanticIndexes: false,
       itemBuilder: (context, index) => Inset(
         key: ValueKey(needs[index].id),
         top: index == 0 ? FcSpace.x4 : FcSpace.x3,
