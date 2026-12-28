@@ -109,6 +109,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: _visited.contains(destination)
                   ? FcUnheard(
                       isUnheard: destination != here,
+                      isPage: false,
                       child: _DestinationView(destination),
                     )
                   : const SizedBox.shrink(),

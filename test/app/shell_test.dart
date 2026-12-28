@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -128,6 +129,65 @@ void main() {
     expect(find.semantics.byLabel('Settings'), findsAny);
     semantics.dispose();
   });
+
+  for (final look in [AppLooks.cupertino, AppLooks.material]) {
+    testWidgets(
+      'a screen reader comes back to where it was on '
+      '${look.name}',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final app = TestApp(isAndroid: !look.language.isApple)
+          ..fillWithSamples();
+        await app.pump(tester, look: look);
+        final focused = <Object?>[];
+        tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler(
+          SystemChannels.accessibility,
+          (message) async {
+            if (message case {'type': 'focus', 'nodeId': final id}) {
+              focused.add(id);
+            }
+            return null;
+          },
+        );
+        final reader = tester.binding.accessibilityFocus;
+        addTearDown(() => reader.value = null);
+        SemanticsNode stop(String label) => find.semantics
+            .byPredicate(
+              (node) => '${node.label}${node.tooltip}'.contains(label),
+            )
+            .evaluate()
+            .single;
+
+        Future<void> visit(String label, VoidCallback open) async {
+          focused.clear();
+          reader.value = stop(label).id;
+          open();
+          await tester.pumpAndSettle();
+          expect(focused, isEmpty);
+          unawaited(tester.binding.handlePopRoute());
+          await tester.pumpAndSettle();
+          await tester.pump(const Duration(seconds: 1));
+          expect(focused.last, stop(label).id, reason: label);
+        }
+
+        final chat = app.machine.allChats.firstWhere(
+          (chat) => chat.ref.chatId == 'dentist',
+        );
+        await visit(
+          'Dentist on Friday',
+          () => app.navigator.go(Destination.chats, [ChatSpot(chat.ref)]),
+        );
+        await visit(
+          'Settings',
+          () => app.navigator.cover(const SettingsCover()),
+        );
+        semantics.dispose();
+      },
+      variant: TargetPlatformVariant.only(
+        look.language.isApple ? TargetPlatform.iOS : TargetPlatform.android,
+      ),
+    );
+  }
 
   testWidgets('a screen reader goes on when the window changes behind a menu', (
     tester,
