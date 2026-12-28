@@ -45,6 +45,35 @@ const Set<String> _isFinal = {
   'region_blocked',
 };
 
+/// Why the turn that ended with [message] has no answer, as its last event told
+/// it. Clients draw the card of the failure again from that.
+JsonMap storedFailure(
+  MessageRecord message, {
+  required List<ProviderView> providers,
+}) {
+  final data = message.displayData;
+  final failure = LlmFailure.values.asNameMap()[data.str('failure')];
+  return {
+    'error': message.displayText ?? message.text,
+    'error_surface': failure == null
+        // Nobody failed: the turn was cut off.
+        ? {
+            'layer': 'gateway',
+            'code': data.str('failure') ?? 'unknown',
+            'retryable': true,
+          }
+        : errorSurface(
+            LlmException(
+              failure,
+              message.text,
+              provider: data.str('provider'),
+              model: data.str('model'),
+            ),
+            providers: providers,
+          ),
+  };
+}
+
 /// Which part failed, so that clients offer the settings that help. They name
 /// the provider as [providers] does.
 JsonMap errorSurface(

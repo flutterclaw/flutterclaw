@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import 'media_paths.dart';
+import 'turn_errors.dart';
 
 /// Text of [message] as people see it, with a line for each file. Models put
 /// spaces and empty lines around what they say; people type them on purpose.
@@ -36,7 +37,10 @@ const Set<String> _sharedKinds = {'steer', 'failed_turn'};
 /// Whether people are meant to see [message].
 bool isShown(MessageRecord message) => _displayKind(message) != 'hidden';
 
-JsonMap? _displayMetadata(MessageRecord message) {
+JsonMap? _displayMetadata(MessageRecord message, List<ProviderView> providers) {
+  if (message.displayKind == 'failed_turn') {
+    return storedFailure(message, providers: providers);
+  }
   final submission = message.submissionId;
   if (submission != null) {
     return {'submission_id': submission, 'presentation': 'user'};
@@ -53,8 +57,12 @@ String? finishWord(String? finish) => switch (finish) {
 
 /// A stored message, as `session.resume` and `GET /api/sessions/{id}/messages`
 /// return it. `turn_id` and `is_error` are ours: a client that finds them does
-/// not have to guess where a turn ends and which tools have failed.
-JsonMap messageRow(MessageRecord message) => withoutNulls({
+/// not have to guess where a turn ends and which tools have failed. A failure
+/// names its provider as [providers] does.
+JsonMap messageRow(
+  MessageRecord message, {
+  List<ProviderView> providers = const [],
+}) => withoutNulls({
   'id': message.id,
   'row_id': message.id,
   'role': message.role,
@@ -77,7 +85,7 @@ JsonMap messageRow(MessageRecord message) => withoutNulls({
   'reasoning': message.reasoning,
   'finish_reason': finishWord(message.finish),
   'display_kind': _displayKind(message),
-  'display_metadata': _displayMetadata(message),
+  'display_metadata': _displayMetadata(message, providers),
   'row_kind': message.displayKind == 'compaction' ? 'compaction' : null,
   'active': message.isActive ? null : false,
   'compacted': message.isCompacted ? true : null,
@@ -87,10 +95,14 @@ JsonMap messageRow(MessageRecord message) => withoutNulls({
 /// column, also the empty ones, and flags as numbers. Clients in languages with
 /// types were written after what Hermes answers and miss a column that is not
 /// there.
-JsonMap storedMessageRow(MessageRecord message, String sessionId) => {
+JsonMap storedMessageRow(
+  MessageRecord message,
+  String sessionId,
+  List<ProviderView> providers,
+) => {
   'session_id': sessionId,
   for (final column in _columns) column: null,
-  ...messageRow(message),
+  ...messageRow(message, providers: providers),
   'observed': 0,
   'active': message.isActive ? 1 : 0,
   'compacted': message.isCompacted ? 1 : 0,
@@ -113,6 +125,7 @@ const List<String> _columns = [
 List<JsonMap> displayRows(
   Iterable<MessageRecord> messages, {
   Iterable<MessageRecord> earlier = const [],
+  List<ProviderView> providers = const [],
 }) {
   final calls = <String, ToolCallPart>{
     for (final message in earlier)
@@ -125,13 +138,13 @@ List<JsonMap> displayRows(
     }
     final row = message.role == 'tool'
         ? _toolRow(message, calls[message.toolCallId])
-        : _bubbleRow(message);
+        : _bubbleRow(message, providers);
     if (row != null) rows.add(row);
   }
   return rows;
 }
 
-JsonMap? _bubbleRow(MessageRecord message) {
+JsonMap? _bubbleRow(MessageRecord message, List<ProviderView> providers) {
   if (!isShown(message)) return null;
   final text = messageText(message);
   if (text.trim().isEmpty && (message.reasoning ?? '').isEmpty) return null;
@@ -142,7 +155,7 @@ JsonMap? _bubbleRow(MessageRecord message) {
     'row_id': message.id,
     'reasoning': message.reasoning,
     'display_kind': _displayKind(message),
-    'display_metadata': _displayMetadata(message),
+    'display_metadata': _displayMetadata(message, providers),
   });
 }
 

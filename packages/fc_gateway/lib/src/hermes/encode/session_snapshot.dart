@@ -30,16 +30,17 @@ JsonMap sessionSnapshot(
   final session = snapshot.session;
   final profile = session.agentId;
   final messages = snapshot.messages;
+  final providers = runtime.models.providers;
   return {
     'session_id': session.id,
     'stored_session_id': session.id,
     'messages': [
       for (final message in messages ?? const <MessageRecord>[])
-        messageRow(message),
+        messageRow(message, providers: providers),
     ],
     if (messages == null) 'messages_omitted': true,
     if (withDisplayRows && messages != null)
-      'display_messages': displayRows(messages),
+      'display_messages': displayRows(messages, providers: providers),
     'message_count': session.messageCount,
     'todo_state': snapshot.todos.isEmpty
         ? null

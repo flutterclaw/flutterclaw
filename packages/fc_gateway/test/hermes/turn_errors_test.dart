@@ -1,7 +1,11 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_gateway/src/hermes/encode/turn_errors.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
+
+import '../support/hermes_lab.dart';
 
 void main() {
   ProviderView provider({bool isSignedIn = false}) => ProviderView(
@@ -40,4 +44,35 @@ void main() {
       isNot(contains('provider_label')),
     );
   });
+
+  test(
+    'a chat that is loaded says the same about it as its event did',
+    () async {
+      final lab = await Lab.open();
+      lab.model.otherwise = ScriptedModel.saying('Fine.');
+      await lab.phone.ask('Hello');
+      final client = await lab.connect();
+      final id = lab.phone.sessionId;
+      await client.call('session.resume', {'session_id': id});
+      lab.phone.runtime.tools.register(FakeTool('works'));
+      lab.model
+        ..calls('works')
+        ..fails(LlmFailure.contextOverflow);
+      await client.ask(id, 'Go on');
+
+      final told = client.events.lastWhere((e) => e.type == 'message.complete');
+      final surface = told.payload['error_surface'];
+      expect(surface, containsPair('code', 'context_overflow'));
+      expect(surface, contains('provider'));
+      for (final method in ['session.resume', 'session.history']) {
+        final answer = await client.call(method, {'session_id': id});
+        final row = answer.objects('messages').last;
+        expect(row['display_kind'], 'failed_turn');
+        expect(row.object('display_metadata'), {
+          'error': told.payload['error'],
+          'error_surface': surface,
+        });
+      }
+    },
+  );
 }

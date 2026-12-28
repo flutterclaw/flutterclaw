@@ -30,7 +30,10 @@ void addSessionReadMethods(MethodTable table) {
       family: MethodFamily.shared,
       required: {'session_id': Param.text},
       handler: (call) {
-        final rows = displayRows(allMessages(call.runtime, call.session().id));
+        final rows = displayRows(
+          allMessages(call.runtime, call.session().id),
+          providers: call.runtime.models.providers,
+        );
         return {'count': rows.length, 'messages': rows};
       },
     )

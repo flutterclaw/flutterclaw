@@ -52,7 +52,11 @@ void addSessionRoutes(RestContext rest) {
       return HttpReply.json({
         'session_id': session.id,
         'profile': session.agentId,
-        'message': storedMessageRow(message, session.id),
+        'message': storedMessageRow(
+          message,
+          session.id,
+          rest.runtime.models.providers,
+        ),
       });
     })
     ..on('GET', '/api/sessions/{id}/timeline', (request, args) {
@@ -124,13 +128,14 @@ HttpReply _messages(
       includeCompacted: request.queryBool('include_compacted'),
     ),
   );
+  final providers = rest.runtime.models.providers;
   return conditionalJson(request, {
     'session_id': resolved,
     'profile': found.agentId,
     'messages': [
       for (final message in page.messages)
         {
-          ...storedMessageRow(message, resolved),
+          ...storedMessageRow(message, resolved, providers),
           if (preview != null) ...?toolPreview(message, preview),
         },
     ],

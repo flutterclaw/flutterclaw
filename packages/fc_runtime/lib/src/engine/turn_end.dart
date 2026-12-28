@@ -36,6 +36,7 @@ MessageDraft failureNote(
   required String turnId,
   StopReason? cause,
   LlmException? error,
+  ModelRef? model,
 }) => MessageDraft(
   role: 'assistant',
   at: kernel.now,
@@ -45,8 +46,8 @@ MessageDraft failureNote(
     'failure': failure,
     'can_continue': true,
     'cause': ?cause?.name,
-    'provider': ?error?.provider,
-    'model': ?error?.model,
+    'provider': ?(error?.provider ?? model?.provider),
+    'model': ?(error?.model ?? model?.model),
     'status': ?error?.status,
     'code': ?error?.code,
   },
@@ -233,6 +234,7 @@ final class TurnEnd {
             text: error.message,
             turnId: turn.turnId,
             error: error,
+            model: turn.lastModel,
           ),
         );
       _settle(AdmissionOutcome.failed);

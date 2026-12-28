@@ -111,11 +111,20 @@ its words will be. This is how the app makes one chat of them. The code is in
   to something that it knows, and what it saw stays where the rows have nothing about it. What nobody
   can know any more is said that way: a message that may have arrived is "uncertain", and a tool whose
   result is lost is no longer shown as running.
+- **What others take back.** After `rewind` or `reset` nobody can tell from new rows how many of the old ones
+  are gone, so the app reads back to a row that was there before the change. It never takes back what its own
+  user has not seen: when others said something while the agent was being stopped, the change fails.
+- **Failures.** The row of a failed turn (`failed_turn`) carries `error` and `error_surface` in
+  `display_metadata`, as the event did. A chat that is loaded offers the same way out as one that was watched.
+  After a tool that is "continue" and never "send again".
 - **What waits.** `pending` lists the messages in the line, and the notes to the running turn with
   `steering: true`. The app also remembers its own notes, because a Hermes server lists them only until the
   agent took them over. `pending_steer` is something else: in the result of a turn, a note that the
   agent never read. The gateway of Hermes makes the next message of it, and so does the phone, so a client has
   nothing to do. Hermes hands it back only to its command line and in `/v1/runs`; the phone does not.
+- **Said once.** A prompt has an id, so it can be sent again until an answer comes. A note has none: when the
+  answer to it is lost, the app looks for it in the rows and asks the user if it is not there. What was sent as a
+  prompt never becomes a note.
 - **Long results.** The app asks for 2,048 characters of each result of a tool (`tool_preview_chars`), as
   Desktop does, and reads the message by its number when somebody opens the step. The results that
   clients show as cards come whole.
