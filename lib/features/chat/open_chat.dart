@@ -49,17 +49,18 @@ final class OpenChat {
 
   ChatHandle get handle => acts.handle;
 
-  /// Whether the user looks at it right now.
-  set isVisible(bool value) {
-    texts.isPaused = !value;
-    if (value == acts.isLookedAt.value) return;
-    acts.isLookedAt.value = value;
-    handle.isVisible = value;
-    if (!value) acts.desk.flush();
+  /// [isSeen] says that it is on the screen, so words that arrive are shown.
+  /// [isLookedAt] says that the user is here too: what they see counts as read.
+  void look({required bool isLookedAt, required bool isSeen}) {
+    texts.isPaused = !isSeen;
+    if (isLookedAt == acts.isLookedAt.value) return;
+    acts.isLookedAt.value = isLookedAt;
+    handle.isVisible = isLookedAt;
+    if (!isLookedAt) acts.desk.flush();
   }
 
   void close() {
-    isVisible = false;
+    look(isLookedAt: false, isSeen: false);
     acts.desk.close();
     texts.close();
     acts

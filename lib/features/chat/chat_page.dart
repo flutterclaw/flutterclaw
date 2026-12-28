@@ -132,18 +132,35 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   void _look() {
+    final open = _open;
+    if (open == null) return;
+    final isHere = mounted && _isInFront(open);
     final life = WidgetsBinding.instance.lifecycleState;
-    final isHere =
-        mounted &&
-        isLookedAt(
-          widget.chat,
-          StandingScope.read(context),
-          AppNavigator.of(context).place,
-        );
-    _open?.isVisible =
-        isHere && (life == null || life == AppLifecycleState.resumed);
+    open.look(
+      isLookedAt: isHere && (life == null || life == AppLifecycleState.resumed),
+      // The user can be busy with the app next to this one and still read here.
+      isSeen:
+          isHere &&
+          switch (life) {
+            null ||
+            AppLifecycleState.resumed ||
+            AppLifecycleState.inactive => true,
+            AppLifecycleState.hidden ||
+            AppLifecycleState.paused ||
+            AppLifecycleState.detached => false,
+          },
+    );
     // A recording goes on while the screen is off, but not in another chat.
-    if (!isHere) _open?.acts.sounds.leave();
+    if (!isHere) open.acts.sounds.leave();
+  }
+
+  /// The machine gives a new chat its name, and the place has it before this page
+  /// is built with it. Both names mean this page.
+  bool _isInFront(OpenChat open) {
+    final standing = StandingScope.read(context);
+    final place = AppNavigator.of(context).place;
+    return isLookedAt(widget.chat, standing, place) ||
+        isLookedAt(open.acts.chat, standing, place);
   }
 
   void _onDetails(ChatDetails details) {

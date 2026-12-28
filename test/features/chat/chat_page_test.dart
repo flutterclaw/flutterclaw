@@ -104,6 +104,32 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  // The machine gives a new chat its name while the page is on the screen. The
+  // page took itself for one that nobody looks at, until the user came back.
+  testWidgets('words go on arriving in a chat that has just got its name', (
+    tester,
+  ) async {
+    final chat = await openNew(tester);
+    chat.scripts = const [[]];
+    expect(chat.isVisible, isTrue);
+    await tester.write('Count slowly');
+    expect(chat.ref.isUnborn, isFalse);
+    final live = LiveText('number 1, ');
+    chat
+      ..update(isRunning: true)
+      ..add(AgentReply(id: 'live', live: live));
+    await tester.play(const Duration(milliseconds: 300));
+    for (var i = 2; i <= 5; i++) {
+      live.add('number $i, ');
+      await tester.play(const Duration(milliseconds: 200));
+    }
+    expect(find.textContaining('number 5', findRichText: true), findsOneWidget);
+    expect(chat.isVisible, isTrue);
+    live.finish();
+    chat.update(isRunning: false);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('tells the machine whether the user looks at it', (tester) async {
     final chat = app.chatNamed('Trip to Lisbon');
     await app.pump(tester, at: chatAt(chat.ref));
@@ -120,6 +146,38 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(chat.isVisible, isTrue);
+  });
+
+  testWidgets('words go on arriving next to another app that is in use', (
+    tester,
+  ) async {
+    final chat = app.chatNamed('Trip to Lisbon');
+    final live = LiveText('One');
+    chat
+      ..update(isRunning: true)
+      ..add(AgentReply(id: 'live', live: live));
+    await app.pump(tester, at: chatAt(chat.ref));
+    void become(AppLifecycleState state) =>
+        tester.binding.handleAppLifecycleStateChanged(state);
+
+    become(AppLifecycleState.inactive);
+    live.add(' two');
+    await tester.play(const Duration(milliseconds: 200));
+    expect(find.textContaining('One two', findRichText: true), findsOneWidget);
+    // Nothing is drawn while nobody can see it, and nothing is lost.
+    become(AppLifecycleState.hidden);
+    live.add(' three');
+    await tester.pump(const Duration(milliseconds: 200));
+    become(AppLifecycleState.inactive);
+    become(AppLifecycleState.resumed);
+    await tester.play(const Duration(milliseconds: 200));
+    expect(
+      find.textContaining('One two three', findRichText: true),
+      findsOneWidget,
+    );
+    live.finish();
+    chat.update(isRunning: false);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a chat that only can be read has no message field', (

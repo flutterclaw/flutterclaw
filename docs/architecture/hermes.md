@@ -61,6 +61,14 @@ otherwise.
   voice note are written down before the answer begins, so the phone also sends
   `message.updated` with the `message_id`. That event is ours. Clients that do not know
   it ignore it, and the app reads the end of the chat again.
+- **Turns and rows.** A client of Hermes finds out by itself which stored messages belong to
+  one turn. Ours say it: `turn_id` of a message, and of the answer to `session.resume` while a
+  turn runs; `is_error` of the result of a tool that failed; `row_kind: compaction` of a
+  summary; `user_row_id` in `message.start`. `approval.settled` and `clarify.settled` say how
+  it ended: `reason`, in the words of `request.cancel`, `choice` and `answered_by`. Clients that do
+  not know these fields ignore them, and the app does without them on a Hermes server. A turn that
+  was stopped before it said anything leaves a hidden message with `finish_reason: interrupted`,
+  as Hermes stores it behind a tool.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`

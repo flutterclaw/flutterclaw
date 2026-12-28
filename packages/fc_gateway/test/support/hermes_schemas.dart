@@ -30,6 +30,7 @@ final class HermesSchemas {
     r'|event status\.update\.(?:waits_for|retry_at)'
     r'|event (?:approval|clarify)\.settled\.(?:reason|choice|answered_by)'
     r'|.*messages\[\]\.(?:turn_id|is_error|row_kind)'
+    r'|result session\.resume\.turn_id'
     r')$',
   );
 
