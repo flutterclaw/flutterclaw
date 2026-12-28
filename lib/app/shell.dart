@@ -154,8 +154,12 @@ class _DestinationView extends ConsumerWidget {
         _ => null,
       },
       empty: _Beside(destination),
+      // Twice before the next picture closes two pages.
       onBack: () => navigator.place = navigator.place.closed(
-        Standing.inDestination(destination, trail.length),
+        Standing.inDestination(
+          destination,
+          navigator.place.trailOf(destination).length,
+        ),
       ),
     );
   }
@@ -243,9 +247,13 @@ class CoverView extends StatelessWidget {
         grouped: true,
         nothing: const SizedBox.shrink(),
       ),
-      onBack: () => navigator.place = navigator.place.closed(
-        Standing.inCover(index, trail.length),
-      ),
+      onBack: () {
+        final covers = navigator.place.covers;
+        if (index >= covers.length) return;
+        navigator.place = navigator.place.closed(
+          Standing.inCover(index, covers[index].trail.length),
+        );
+      },
     );
   }
 }

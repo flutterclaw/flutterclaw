@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +70,39 @@ void main() {
     expect(app.navigator.place.covers, [const SettingsCover()]);
     expect(find.byType(SettingsPage), findsOneWidget);
   });
+
+  for (final look in [AppLooks.glass, AppLooks.material]) {
+    testWidgets('back twice before the next picture closes two pages on '
+        '${look.name}', (tester) async {
+      final app = TestApp();
+      await app.pump(tester, look: look);
+      Future<void> twice() async {
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 2; i++) {
+          unawaited(tester.binding.handlePopRoute());
+          await tester.idle();
+        }
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+
+      const pages = [MachinesSpot(), MachineSpot('phone'), ThisPhoneSpot()];
+      app.navigator.place = const Place(covers: [SettingsCover(pages)]);
+      await twice();
+      expect(app.navigator.place.covers, [
+        const SettingsCover([MachinesSpot()]),
+      ]);
+
+      app.navigator.place = const Place(
+        destination: Destination.agents,
+        trails: {Destination.agents: pages},
+      );
+      await twice();
+      expect(app.navigator.place.trailOf(Destination.agents), [
+        const MachinesSpot(),
+      ]);
+    });
+  }
 
   testWidgets('every page and every cover opens on both platforms', (
     tester,
