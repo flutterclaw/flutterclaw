@@ -44,6 +44,9 @@ final class _Turn {
   int steps = 0;
   int segment = 0;
 
+  /// How much it told of the text with the number [segment].
+  int offset = 0;
+
   /// Calls without a result.
   final List<_Call> open = [];
 }
@@ -54,7 +57,12 @@ final class _Turn {
 /// Every text carries a word that no other one has, so that a test can follow
 /// it through whatever happens.
 final class Tape {
-  Tape(this._random, {this.numbersCalls = false, this.isPhone = false});
+  Tape(
+    this._random, {
+    this.numbersCalls = false,
+    this.isPhone = false,
+    this.isQuiet = false,
+  });
 
   final Random _random;
 
@@ -65,6 +73,10 @@ final class Tape {
   /// with its turns, it gives a number to thoughts without a text, it does not
   /// store a reply twice, and its rows say which turn they are of.
   final bool isPhone;
+
+  /// Whether the server was told not to report what is said between tools. Then
+  /// it does not count these texts either.
+  final bool isQuiet;
   final List<Object> entries = [];
   int _turns = 0;
   int _generation = 0;
@@ -309,7 +321,7 @@ final class Tape {
     for (final call in calls) {
       _event('tool.generating', {'name': call.name});
     }
-    if (text != null || isPhone && thought != null) {
+    if (!isQuiet && (text != null || isPhone && thought != null)) {
       _event('message.interim', {
         'text': text ?? '',
         'already_streamed': true,
@@ -474,8 +486,9 @@ final class Tape {
   }
 
   void _stream(_Turn turn, String text, {bool isWhole = true}) {
-    var offset = 0;
-    final whole = turn.segment == 0 || isPhone ? text : '\n\n$text';
+    var offset = isQuiet ? turn.offset : 0;
+    final isFirst = turn.segment == 0 && offset == 0;
+    final whole = isFirst || isPhone ? text : '\n\n$text';
     final pieces = _pieces(whole);
     for (final piece in isWhole ? pieces : pieces.take(1)) {
       _event('message.delta', {
@@ -486,6 +499,7 @@ final class Tape {
       });
       offset += piece.length;
     }
+    turn.offset = offset;
   }
 
   List<String> _pieces(String text) {

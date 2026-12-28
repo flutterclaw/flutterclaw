@@ -45,4 +45,10 @@ void main() {
       live(seed);
     }
   });
+
+  test('nor does one of a server that reports no texts between tools', () {
+    for (var seed = _firstSeed; seed < _firstSeed + 100; seed++) {
+      live(seed, isSlow: seed.isOdd, isQuiet: true);
+    }
+  });
 }

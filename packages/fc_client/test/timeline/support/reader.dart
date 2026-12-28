@@ -16,12 +16,13 @@ import 'outgoing.dart';
 
 /// Somebody looks at the history [seed] while the network and the app come and
 /// go. Fails when an id changes, or when something is lost or shown twice.
-void live(int seed, {bool isSlow = false}) {
+void live(int seed, {bool isSlow = false, bool isQuiet = false}) {
   final random = Random(seed);
   final tape = Tape(
     random,
     numbersCalls: isSlow ? seed % 4 > 1 : seed % 4 == 2,
-    isPhone: seed.isOdd,
+    isPhone: seed.isOdd && !isQuiet,
+    isQuiet: isQuiet,
   );
   for (var i = 0; i < 5; i++) {
     tape.turn();
@@ -115,6 +116,9 @@ final class Reader {
   String _pending = '[]';
   int _catchUps = 0;
   final List<String> log = [];
+
+  /// The turn of which some events never came.
+  int? _hasHole;
 
   /// The id under which each word was seen for the first time.
   final Map<String, String> ids = {};
@@ -306,6 +310,7 @@ final class Reader {
     log.add('(read@$asked..$at from $from)');
     catching.run(book, isStart: _isStart(rows), asOf: mark, apply: _apply);
     _setPending();
+    if (!hasReplay || !catching.isConnected) _hasHole = running;
   }
 
   void _setPending() {
@@ -359,7 +364,9 @@ final class Reader {
     final items = book.items;
     final shown = idsOf(items);
     expect(shown.toSet(), hasLength(shown.length), reason: 'ids are unique');
-    for (final MapEntry(key: word, value: id) in _named(items).entries) {
+    final named = _named(items);
+    _checkTold({for (final word in named.keys) word.split(' ').last});
+    for (final MapEntry(key: word, value: id) in named.entries) {
       final known = ids.putIfAbsent(word, () => id);
       // What looked like one turn turned out to be two. Each of their replies
       // was the reply of that one for a time, and only one can stay it.
@@ -385,6 +392,35 @@ final class Reader {
         }
       }
     }
+  }
+
+  /// All that the running turn did until now is among the words that are [shown].
+  void _checkTold(Set<String> shown) {
+    final generation = book.liveGeneration;
+    if (generation == null || generation == _hasHole) return;
+    final thought = StringBuffer();
+    final told = StringBuffer();
+    for (final entry in tape.entries.take(at)) {
+      if (entry is! HermesFrame || entry.executionGeneration != generation) {
+        continue;
+      }
+      switch (entry.event) {
+        case AgentStepEvent():
+          thought.write(' ');
+          told.write(' ');
+        case MessageDeltaEvent(:final text?):
+          told.write(text);
+        case ReasoningDeltaEvent(:final text):
+          thought.write(text);
+        case ToolStartEvent(:final arguments):
+          told.write(' ${arguments.values.join(' ')} ');
+        default:
+      }
+    }
+    final words = RegExp(r'[a-z]+\d+z')
+        .allMatches('$told $thought')
+        .map((match) => match[0]);
+    expect(shown, containsAll(words.toSet()), reason: 'something is missing');
   }
 
   /// A summary does not go while the items around it stay.

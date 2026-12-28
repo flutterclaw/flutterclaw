@@ -16,6 +16,7 @@ void main() {
       try {
         live(seed);
         live(seed, isSlow: true);
+        live(seed, isSlow: seed.isOdd, isQuiet: true);
         for (final (numbersCalls, isPhone) in [
           (false, false),
           (true, false),
