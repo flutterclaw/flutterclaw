@@ -166,6 +166,49 @@ void main() {
       expect(find.text('This routine is gone'), findsOneWidget);
     });
 
+    // A notification of a result opens this page right after the start of the app.
+    testWidgets('one that cannot be read yet is not called gone', (
+      tester,
+    ) async {
+      final app = TestApp()..fillWithSamples();
+      final book = bookOf(app);
+      final routine = routineOf(app, 'briefing');
+      final link = app.fleet.find('phone')!.link
+        ..value = const LinkConnecting();
+      book
+        ..all.value = const []
+        ..trouble = const Trouble(TroubleKind.unreachable);
+      await app.pump(tester, at: pagePlace('phone', 'briefing'), settle: false);
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byType(FcSkeleton), findsWidgets);
+      expect(find.text('This routine is gone'), findsNothing);
+
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(find.text('This routine is gone'), findsNothing);
+      expect(
+        find.text('The routines on this phone couldn’t be loaded.'),
+        findsOneWidget,
+      );
+
+      book
+        ..trouble = null
+        ..put(routine);
+      link.value = const LinkUp();
+      await tester.pumpAndSettle();
+      expect(find.text('What it does'), findsWidgets);
+    });
+
+    testWidgets('one whose machine refuses can be asked again', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      final book = bookOf(app)..trouble = const Trouble(TroubleKind.timeout);
+      await app.pump(tester, at: pagePlace('phone', 'nope'));
+      expect(find.text('This routine is gone'), findsNothing);
+      book.trouble = null;
+      await tapOn(tester, buttonNamed('Try again'));
+      expect(find.text('This routine is gone'), findsOneWidget);
+    });
+
     testWidgets('what this app cannot edit is said and not offered', (
       tester,
     ) async {

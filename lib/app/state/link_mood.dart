@@ -23,7 +23,13 @@ enum LinkMood {
   offline,
 
   /// Nothing will happen until the user does something.
-  blocked,
+  blocked;
+
+  /// Whether the user has been told that the machine cannot be reached.
+  bool get isAway => switch (this) {
+    fine || brief => false,
+    gone || offline || blocked => true,
+  };
 }
 
 /// The mood of the machine with an id.

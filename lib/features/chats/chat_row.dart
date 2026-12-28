@@ -43,7 +43,7 @@ class ChatRow extends ConsumerWidget {
     final title = chatTitle(words, chat);
     final ask = chat.needsAnswer ? _askOf(context, ref) : null;
     // An agent that nobody can reach is not known to be working.
-    final works = chat.isRunning && !_isGone(_moodOf(context, ref, chat));
+    final works = chat.isRunning && !_moodOf(context, ref, chat).isAway;
     final said = switch (chat) {
       ChatSummary(needsAnswer: true) =>
         ask == null ? words.chatsWaits : whatIsAsked(words, agent.name, ask),
@@ -113,11 +113,6 @@ class ChatRow extends ConsumerWidget {
 LinkMood _moodOf(BuildContext context, WidgetRef ref, ChatSummary chat) =>
     ref.watch(linkMoodProvider(chat.ref.machineId)).watch(context);
 
-bool _isGone(LinkMood mood) => switch (mood) {
-  LinkMood.gone || LinkMood.offline || LinkMood.blocked => true,
-  LinkMood.fine || LinkMood.brief => false,
-};
-
 /// The orb of the agent, with a sign in its corner when the chat was started
 /// somewhere else than in an app.
 class ChatFace extends ConsumerWidget {
@@ -136,7 +131,7 @@ class ChatFace extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isGone = _isGone(_moodOf(context, ref, chat));
+    final isGone = _moodOf(context, ref, chat).isAway;
     final orb = OrbOf(
       agent,
       isLabeled: true,

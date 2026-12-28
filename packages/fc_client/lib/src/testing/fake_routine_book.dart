@@ -27,6 +27,9 @@ final class FakeRoutineBook implements RoutineBook {
   /// What goes wrong the next time the machine is asked.
   Trouble? nextTrouble;
 
+  /// What goes wrong every time, while it is there.
+  Trouble? trouble;
+
   /// While it is there, the machine does not answer before it is completed.
   Completer<void>? gate;
 
@@ -43,7 +46,7 @@ final class FakeRoutineBook implements RoutineBook {
   Future<void> _ask(String call) async {
     calls.add(call);
     await gate?.future;
-    final trouble = nextTrouble;
+    final trouble = nextTrouble ?? this.trouble;
     nextTrouble = null;
     if (trouble != null) throw trouble;
   }

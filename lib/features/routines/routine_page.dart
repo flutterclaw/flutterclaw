@@ -5,12 +5,14 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/agent_look.dart';
+import '../../app/look/machines.dart';
 import '../../app/look/tool_names.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/link_strip.dart';
 import '../../app/parts/timely.dart';
 import '../../app/services/app_services.dart';
+import '../../app/state/link_mood.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import 'actions.dart';
@@ -92,15 +94,16 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
         _deleted;
     if (routine == null) {
       _loads.ensure(machine);
+      final mood = ref.watch(linkMoodProvider(machine.id)).watch(context);
       return ListenableBuilder(
         listenable: _loads,
-        builder: (context, _) => _loads.isPending(machine.id)
-            ? const FcPage(
-                title: '',
-                grouped: true,
-                child: AfterAMoment(child: FcSkeleton.rows(5)),
-              )
-            : _gone(context),
+        builder: (context, _) {
+          final isPending = _loads.isPending(machine);
+          if (isPending && !mood.isAway) return _waiting;
+          return isPending || _loads.hasFailed(machine)
+              ? _unread(context, machine, isAway: mood.isAway)
+              : _gone(context);
+        },
       );
     }
     unawaited(_markRead(machine, routine));
@@ -210,18 +213,38 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
     );
   }
 
-  Widget _gone(BuildContext context) => FcPage(
+  static const Widget _waiting = FcPage(
     title: '',
     grouped: true,
-    child: Center(
-      child: SingleChildScrollView(
-        child: FcEmpty(
-          icon: FcIcon.routines,
-          title: context.words.routinesGoneTitle,
-          text: context.words.routinesGoneText,
-        ),
-      ),
+    child: AfterAMoment(child: FcSkeleton.rows(5)),
+  );
+
+  Widget _gone(BuildContext context) => _instead(
+    FcEmpty(
+      icon: FcIcon.routines,
+      title: context.words.routinesGoneTitle,
+      text: context.words.routinesGoneText,
     ),
+  );
+
+  /// Nobody knows whether it is still there.
+  Widget _unread(
+    BuildContext context,
+    Machine machine, {
+    required bool isAway,
+  }) => _instead(
+    FcEmpty(
+      icon: FcIcon.offline,
+      title: context.words.routinesUnread(machine.nameWithin(context)),
+      action: context.words.appTryAgain,
+      onAction: () => isAway ? machine.retry() : _loads.read(machine),
+    ),
+  );
+
+  Widget _instead(FcEmpty said) => FcPage(
+    title: '',
+    grouped: true,
+    child: Center(child: SingleChildScrollView(child: said)),
   );
 }
 

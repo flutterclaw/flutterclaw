@@ -280,6 +280,71 @@ void main() {
       expect(book.calls, ['refresh', 'refresh']);
     });
 
+    testWidgets('a phone that is still starting is waited for', (tester) async {
+      final app = TestApp();
+      final link = app.fleet.find('phone')!.link
+        ..value = const LinkConnecting();
+      final book = await pumpWithBook(
+        tester,
+        app,
+        at: listPlace,
+        prepare: (book) =>
+            book.nextTrouble = const Trouble(TroubleKind.unreachable),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byType(FcSkeleton), findsOneWidget);
+      expect(find.textContaining('couldn’t be loaded'), findsNothing);
+      link.value = const LinkUp();
+      await tester.pumpAndSettle();
+      expect(find.text('Let an agent do it for you'), findsOneWidget);
+      expect(book.calls, ['refresh', 'refresh']);
+    });
+
+    testWidgets('a machine that comes while it is asked is asked again', (
+      tester,
+    ) async {
+      final app = TestApp();
+      final link = app.fleet.find('phone')!.link
+        ..value = const LinkConnecting();
+      final gate = Completer<void>();
+      final book = await pumpWithBook(
+        tester,
+        app,
+        at: listPlace,
+        prepare: (book) => book
+          ..gate = gate
+          ..nextTrouble = const Trouble(TroubleKind.unreachable),
+        settle: false,
+      );
+      await tester.pump();
+      link.value = const LinkUp();
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Let an agent do it for you'), findsOneWidget);
+      expect(book.calls, ['refresh', 'refresh']);
+    });
+
+    testWidgets('one that does not come is away, not on its way', (
+      tester,
+    ) async {
+      final app = TestApp();
+      app.fleet.find('phone')!.link.value = const LinkConnecting();
+      await pumpWithBook(
+        tester,
+        app,
+        at: listPlace,
+        prepare: (book) =>
+            book.nextTrouble = const Trouble(TroubleKind.unreachable),
+        settle: false,
+      );
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(find.byType(FcSkeleton), findsNothing);
+      expect(find.textContaining('isn’t answering'), findsOneWidget);
+    });
+
     testWidgets('a switch that fails stays where it was and says why', (
       tester,
     ) async {

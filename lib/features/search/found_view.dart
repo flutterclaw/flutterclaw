@@ -331,12 +331,11 @@ String? _limits(
   final titlesOnly = <String>[];
   for (final machine in machines) {
     final name = machine.nameIn(context);
-    switch (ref.watch(linkMoodProvider(machine.id)).watch(context)) {
-      case LinkMood.gone || LinkMood.offline || LinkMood.blocked:
-        gone.add(name);
-      case LinkMood.fine || LinkMood.brief:
-        final info = machine.info.watch(context);
-        if (!info.abilities.contains(Ability.search)) titlesOnly.add(name);
+    if (ref.watch(linkMoodProvider(machine.id)).watch(context).isAway) {
+      gone.add(name);
+    } else {
+      final info = machine.info.watch(context);
+      if (!info.abilities.contains(Ability.search)) titlesOnly.add(name);
     }
   }
   // Many pages without a hit, and the rest was not looked at.

@@ -106,20 +106,17 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
     final groups = RoutineGroups.of(entries);
     final away = <Machine>[];
     final unread = <Machine>[];
+    var isWaiting = false;
     for (final machine in machines) {
-      final mood = ref.watch(linkMoodProvider(machine.id)).watch(context);
-      if (mood == LinkMood.gone ||
-          mood == LinkMood.offline ||
-          mood == LinkMood.blocked) {
+      if (ref.watch(linkMoodProvider(machine.id)).watch(context).isAway) {
         away.add(machine);
-      } else if (_loads.troubleOfMachine(machine.id) != null &&
+      } else if (_loads.isPending(machine)) {
+        isWaiting = true;
+      } else if (_loads.hasFailed(machine) &&
           !entries.any((entry) => entry.machine == machine)) {
         unread.add(machine);
       }
     }
-    final isWaiting =
-        groups.isEmpty &&
-        machines.any((machine) => _loads.isPending(machine.id));
     final shared = RowContext(
       actions: this,
       now: ref.watch(nowProvider),
@@ -148,7 +145,7 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
               onRetry: () => _loads.read(machine),
             ),
           ),
-        if (isWaiting)
+        if (groups.isEmpty && isWaiting)
           const SliverToBoxAdapter(
             child: AfterAMoment(child: FcSkeleton.rows(4)),
           )
