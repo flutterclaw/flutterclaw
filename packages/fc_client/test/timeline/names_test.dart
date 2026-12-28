@@ -269,4 +269,37 @@ void main() {
     final ids = idsOf(server.book.items);
     expect(ids.toSet(), hasLength(ids.length));
   });
+
+  test(
+    'a turn that goes on behind a result that belongs to its first part',
+    () {
+      final server = Server(isPhone: true)
+        ..turnId = 'turn-1'
+        ..userRow('Do it', id: 'one')
+        ..agentRow('', calls: ['a', 'b'])
+        ..turnId = 'turn-2'
+        ..userRow('Hello', id: 'two')
+        ..agentRow('Hi.')
+        // The machine was started again and goes on with the first turn.
+        ..turnId = 'turn-1'
+        ..generation = 3
+        ..resultRow('a', text: 'Error: lost')
+        ..resultRow('b', text: 'Error: lost')
+        ..hiddenRow('Go on.')
+        ..start(id: 'one', text: 'Do it', userRow: 101)
+        ..reconnect(from: 106)
+        // Now the calls are there, and take their results.
+        ..loadOlder()
+        ..step(2)
+        ..call('c');
+      final names = _namesIn(server);
+      expect(names.keys, ['a', 'b', 'c']);
+      server
+        ..agentRow('', calls: ['c'])
+        ..load(from: 106);
+      expect(_namesIn(server), names);
+      final ids = idsOf(server.book.items);
+      expect(ids.toSet(), hasLength(ids.length));
+    },
+  );
 }

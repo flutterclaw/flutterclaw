@@ -109,9 +109,9 @@ final class Stretch {
     final (otherStep, otherIndex) = other.calls.remove(callId)!;
     other.strays.remove(callId);
     final use = step.uses[index] as ToolStep;
-    step.uses[index] = use.withResultOf(
-      otherStep.uses.removeAt(otherIndex) as ToolStep,
-    );
+    final result = otherStep.uses.removeAt(otherIndex) as ToolStep;
+    step.uses[index] = use.withResultOf(result);
+    other.rowSteps.removeWhere((_, id) => id == result.id);
     other.calls.updateAll(
       (_, place) => identical(place.$1, otherStep) && place.$2 > otherIndex
           ? (otherStep, place.$2 - 1)
