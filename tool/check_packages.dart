@@ -17,6 +17,26 @@ Future<void> main(List<String> names) async {
           dir,
   ]..sort((a, b) => a.path.compareTo(b.path));
 
+  // `dart test` gets the packages itself when a pubspec has changed, and fails:
+  // the app in the same workspace needs Flutter for that.
+  final known = File('.dart_tool/package_config.json');
+  final isOld =
+      !known.existsSync() ||
+      ['pubspec.yaml', 'pubspec.lock']
+          .followedBy(packages.map((dir) => '${dir.path}/pubspec.yaml'))
+          .map((path) => File(path).lastModifiedSync())
+          .any(known.lastModifiedSync().isBefore);
+  if (isOld) {
+    final get = await Process.start('flutter', [
+      'pub',
+      'get',
+    ], mode: ProcessStartMode.inheritStdio);
+    if (await get.exitCode != 0) {
+      exitCode = 1;
+      return;
+    }
+  }
+
   var failed = false;
   for (final dir in packages) {
     final usesFlutter = File('${dir.path}/pubspec.yaml')
