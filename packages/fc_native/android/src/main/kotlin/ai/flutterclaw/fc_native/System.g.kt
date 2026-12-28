@@ -2456,8 +2456,9 @@ interface SystemHostApi {
    * Copies the pictures and files on the clipboard to [directory]. Empty when the
    * user has copied a text, even one with pictures in it: what comes first is what
    * was copied. iOS asks the user when another app has put them there. Fails with
-   * `notFound` when none can be read, also because the user said no, and with
-   * `background` while the app is not on the screen.
+   * `notFound` when none can be read, also because the user said no, with `tooLarge`
+   * for more than the app takes, and with `background` while the app is not on the
+   * screen.
    */
   suspend fun clipboardFiles(directory: String): List<NativeFile>
   /**

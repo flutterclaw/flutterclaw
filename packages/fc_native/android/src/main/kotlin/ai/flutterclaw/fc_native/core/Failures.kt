@@ -13,6 +13,8 @@ object Failures {
 
     fun notFound(message: String) = NativeError("notFound", message)
 
+    fun tooLarge(message: String) = NativeError("tooLarge", message)
+
     fun protected(message: String) = NativeError("protected", message)
 
     /** Android refuses to start something while the app is not on screen. */

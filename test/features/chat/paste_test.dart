@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,6 +75,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.written, 'See you at nine');
     expect(find.text('Something went wrong.'), findsNothing);
+  });
+
+  testWidgets('what is too large is said, also when it looks like a text', (
+    tester,
+  ) async {
+    final copied = Copied(tester, text: 'The address of a document');
+    app.outside.nextTrouble = const Trouble(TroubleKind.tooLarge);
+    await app.pump(tester, at: chatAt(newChat()));
+    await openMenu(tester);
+    await tester.tap(find.text('Paste'));
+    await tester.pumpAndSettle();
+    expect(find.text('This is too large.'), findsOneWidget);
+    expect(tester.written, isEmpty);
+    expect(copied.reads, isEmpty);
+  });
+
+  testWidgets('who leaves while a file is read is not disturbed', (
+    tester,
+  ) async {
+    for (final trouble in [null, const Trouble(TroubleKind.notFound)]) {
+      app = TestApp()..fillWithSamples();
+      final copied = Copied(tester, text: 'A caption');
+      final reading = Completer<void>();
+      app.outside
+        ..onClipboard = const [_photo]
+        ..nextTrouble = trouble
+        ..delay = reading.future;
+      final chat = app.chatNamed('Trip to Lisbon').ref;
+      await tester.pumpWidget(const SizedBox.shrink());
+      await app.pump(tester, at: chatAt(chat));
+      await openMenu(tester);
+      await tester.tap(find.text('Paste'));
+      await tester.pumpAndSettle();
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byType(EditableText), findsNothing);
+      reading.complete();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('can’t be pasted'), findsNothing);
+      expect(copied.reads, isEmpty);
+    }
   });
 
   testWidgets('a machine without attachments gets no picture', (tester) async {

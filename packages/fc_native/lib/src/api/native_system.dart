@@ -69,7 +69,8 @@ abstract interface class NativeSystem {
   /// user has copied a text, even one with pictures in it: what comes first is what
   /// was copied. iOS asks the user when another app has put them there. Fails with
   /// [NativeErrorCode.notFound] when none can be read, also because the user said
-  /// no, and with [NativeErrorCode.background] while the app is not on the screen.
+  /// no, with [NativeErrorCode.tooLarge] for more than the app takes, and with
+  /// [NativeErrorCode.background] while the app is not on the screen.
   Future<List<NativeFile>> clipboardFiles(String directory);
 
   /// Puts [text] on the clipboard. With [isSecret], as for a key, it is not shown

@@ -20,6 +20,7 @@ internal class Clipboard(
     private val context: Context,
     private val ui: UiState,
     private val worker: CoroutineDispatcher = Dispatchers.IO,
+    private val readerInto: (File) -> ShareReader = { ShareReader(context, it) },
 ) {
     private val manager get() = context.getSystemService(ClipboardManager::class.java)
 
@@ -44,10 +45,20 @@ internal class Clipboard(
         if (!offersFiles(clip.description) && items.any { !it.text.isNullOrEmpty() }) return emptyList()
         // The address of a web page is not a file.
         val uris = items.mapNotNull { it.uri }.filter { it.scheme in FILE_SCHEMES }
-        if (uris.isEmpty()) return emptyList()
+        if (uris.isEmpty()) {
+            // Such as only the address of a page. Pasting it as a text would do nothing.
+            if (items.all { it.text == null }) throw Failures.notFound("Neither a file nor a text was copied")
+            return emptyList()
+        }
         val type = clip.description.takeIf { it.mimeTypeCount > 0 }?.getMimeType(0)
-        return withContext(worker) { reporting { ShareReader(context, File(directory)).copyAll(uris, type) } }
-            .ifEmpty { throw Failures.notFound("Nothing that was copied can be read") }
+        val reader = readerInto(File(directory))
+        return withContext(worker) { reporting { reader.copyAll(uris, type) } }.ifEmpty {
+            throw if (reader.wasTooMuch) {
+                Failures.tooLarge("What was copied is too large")
+            } else {
+                Failures.notFound("Nothing that was copied can be read")
+            }
+        }
     }
 
     /**

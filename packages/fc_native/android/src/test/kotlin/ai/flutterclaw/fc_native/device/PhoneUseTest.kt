@@ -9,6 +9,7 @@ import ai.flutterclaw.fc_native.SettingsPages
 import ai.flutterclaw.fc_native.core.Permissions
 import ai.flutterclaw.fc_native.core.Settings
 import ai.flutterclaw.fc_native.engine.ActivityCalls
+import ai.flutterclaw.fc_native.engine.ShareReader
 import ai.flutterclaw.fc_native.status.PhoneInfo
 import android.Manifest.permission.READ_MEDIA_IMAGES
 import android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
@@ -110,6 +111,11 @@ class PhoneUseTest : PhoneTest() {
         shadowOf(application.contentResolver).registerInputStreamSupplier(picture) { throw IOException("Gone") }
         assertTrue(clipboard.hasFiles())
         assertEquals("notFound", assertFailsWith<NativeError> { clipboard.files(directory.path) }.code)
+
+        // A long video, for which copying it again is no remedy.
+        shadowOf(application.contentResolver).registerInputStreamSupplier(picture) { "PNG".byteInputStream() }
+        val small = Clipboard(application, native.ui, Dispatchers.Unconfined) { ShareReader(application, it, mostBytes = 2) }
+        assertEquals("tooLarge", assertFailsWith<NativeError> { small.files(directory.path) }.code)
         directory.deleteRecursively()
         Unit
     }
@@ -140,7 +146,6 @@ class PhoneUseTest : PhoneTest() {
         assertEquals(1, filesOf("text/uri-list", file))
         assertEquals(0, filesOf("text/plain", text))
         assertEquals(0, filesOf("text/html", ClipData.Item("Text", "<b>Text</b>")))
-        assertEquals(0, filesOf("text/vnd.android.intent", ClipData.Item(Intent())))
         // A picture with a caption, and a part of a page with a picture in it.
         assertEquals(1, filesOf("image/png text/plain", ClipData.Item("Text", null, uri)))
         assertEquals(0, filesOf("text/html image/png", text, file))
@@ -149,7 +154,12 @@ class PhoneUseTest : PhoneTest() {
         // What cannot be known without a look: a document of plain text, and the address of a page.
         assertEquals(1, filesOf("text/plain", file, isSeen = false))
         val page = ClipData.Item(Uri.parse("https://example.org/"))
-        assertEquals(0, filesOf("text/uri-list", page, isSeen = true))
+        assertEquals("notFound", assertFailsWith<NativeError> { filesOf("text/uri-list", page) }.code)
+        assertTrue(clipboard.hasFiles())
+        // Android calls this a text, but there is none.
+        val intent = ClipData.Item(Intent())
+        assertEquals("notFound", assertFailsWith<NativeError> { filesOf("text/vnd.android.intent", intent) }.code)
+        assertFalse(clipboard.hasFiles())
         directory.deleteRecursively()
         Unit
     }

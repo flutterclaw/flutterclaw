@@ -227,8 +227,9 @@ class ChatComposerState extends ConsumerState<ChatComposer>
       _acts.desk.addFiles(files);
     } on Trouble catch (trouble) {
       final isGone = trouble.kind == TroubleKind.notFound;
+      final isFile = isGone || trouble.kind == TroubleKind.tooLarge;
       // Whatever went wrong, a text can still be pasted.
-      if (!isGone && !await outside.canPasteFiles()) return false;
+      if (!isFile && !await outside.canPasteFiles()) return false;
       if (!mounted) return false;
       final words = context.words;
       FcHaptics.failed();

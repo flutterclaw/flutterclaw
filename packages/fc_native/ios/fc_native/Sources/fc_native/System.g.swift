@@ -2327,8 +2327,9 @@ protocol SystemHostApi {
   /// Copies the pictures and files on the clipboard to [directory]. Empty when the
   /// user has copied a text, even one with pictures in it: what comes first is what
   /// was copied. iOS asks the user when another app has put them there. Fails with
-  /// `notFound` when none can be read, also because the user said no, and with
-  /// `background` while the app is not on the screen.
+  /// `notFound` when none can be read, also because the user said no, with `tooLarge`
+  /// for more than the app takes, and with `background` while the app is not on the
+  /// screen.
   func clipboardFiles(directory: String) async throws -> [NativeFile]
   /// Puts [text] on the clipboard. With [isSecret], as for a key, Android does not
   /// show it in the preview and tells keyboards not to keep it (Android 13 and
@@ -2646,8 +2647,9 @@ class SystemHostApiSetup {
     /// Copies the pictures and files on the clipboard to [directory]. Empty when the
     /// user has copied a text, even one with pictures in it: what comes first is what
     /// was copied. iOS asks the user when another app has put them there. Fails with
-    /// `notFound` when none can be read, also because the user said no, and with
-    /// `background` while the app is not on the screen.
+    /// `notFound` when none can be read, also because the user said no, with `tooLarge`
+    /// for more than the app takes, and with `background` while the app is not on the
+    /// screen.
     let clipboardFilesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.clipboardFiles\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       clipboardFilesChannel.setMessageHandler { message, reply in

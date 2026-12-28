@@ -371,6 +371,7 @@ final class PhoneOutside implements Outside {
         'photo_access_denied' ||
         'photo_access_restricted' => TroubleKind.notAllowed,
         'notFound' => TroubleKind.notFound,
+        'tooLarge' => TroubleKind.tooLarge,
         'unsupported' ||
         'explorer_not_found' ||
         'NO_ACTIVITY' => TroubleKind.unsupported,

@@ -51,7 +51,7 @@ abstract interface class Outside {
 
   /// The pictures and files that the user has copied. Empty when it was a text, even
   /// one with pictures in it. Throws `TroubleKind.notFound` when none can be read,
-  /// also because the user does not allow it.
+  /// also because the user does not allow it, and `TroubleKind.tooLarge`.
   Future<List<ChatFile>> pasteFiles();
 
   /// Puts a key, a password or a code on the clipboard. The system does not show it

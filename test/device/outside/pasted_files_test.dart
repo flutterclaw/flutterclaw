@@ -63,6 +63,7 @@ void main() {
   test('what cannot be read any more is told apart', () async {
     for (final (code, kind) in [
       (NativeErrorCode.notFound, TroubleKind.notFound),
+      (NativeErrorCode.tooLarge, TroubleKind.tooLarge),
       (NativeErrorCode.failed, TroubleKind.broken),
     ]) {
       await expectLater(

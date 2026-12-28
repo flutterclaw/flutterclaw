@@ -28,6 +28,10 @@ internal class ShareReader(
     /** All files of one share together. */
     private val mostBytes: Long = 500L * 1024 * 1024,
 ) {
+    /** Whether something was left out because it is too large. */
+    var wasTooMuch = false
+        private set
+
     fun isShare(intent: Intent) =
         intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE
 
@@ -86,7 +90,10 @@ internal class ShareReader(
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count
-                        if (total > most) throw IOException("The file is too large")
+                        if (total > most) {
+                            wasTooMuch = true
+                            throw IOException("The file is too large")
+                        }
                         output.write(buffer, 0, count)
                     }
                     total

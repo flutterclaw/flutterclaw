@@ -29,6 +29,9 @@ enum NativeErrorCode {
   /// The storage of the phone is full, or nearly.
   noSpace,
 
+  /// It is larger than what the app takes.
+  tooLarge,
+
   /// The phone is locked.
   locked,
 

@@ -278,8 +278,8 @@ open. What another app shares while there is no agent waits on the phone until t
 file that was copied in another app. What comes first is what was copied: a picture can have a
 caption, and a text from a page can have pictures in it. The rest is left out. The menu is that
 of the system and has one *Paste*, in its usual place. For a text on an iPhone this is the item
-of the system itself, which pastes without a question. When the file is gone, or the user said
-no to iOS, a notice says so.
+of the system itself, which pastes without a question. When the file is gone or too large, or the
+user said no to iOS, a notice says so.
 
 **Failures** are cards with the right remedy: *Update key*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.
