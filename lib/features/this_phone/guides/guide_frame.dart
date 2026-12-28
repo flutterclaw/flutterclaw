@@ -158,7 +158,7 @@ class GotIn extends StatelessWidget {
             art: FcIconView(
               FcIcon.done,
               size: 64,
-              color: context.colors.tone(FcTone.success).solid,
+              color: context.colors.tone(FcTone.success).ink,
             ),
             title: words.phoneGotIn(name),
             text: switch (next) {

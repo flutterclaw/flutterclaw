@@ -88,7 +88,7 @@ class _TodoCardState extends State<TodoCard> {
                         ),
                         FcIconView(
                           isOpen ? FcIcon.up : FcIcon.down,
-                          size: 18,
+                          size: context.fc.isApple ? 14 : 18,
                           color: colors.textTertiary,
                         ),
                       ],
@@ -147,10 +147,11 @@ class _Entry extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: FcSpace.x3,
         children: [
+          // In the middle of the first line.
           SizedBox(
             height: MediaQuery.textScalerOf(context)
                 .scale(style.fontSize! * style.height!),
-            child: _Mark(state),
+            child: Center(widthFactor: 1, child: _Mark(state)),
           ),
           Expanded(
             child: NaturalText(
@@ -178,23 +179,25 @@ class _Mark extends StatelessWidget {
 
   final TodoState state;
 
-  static const double _size = 18;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    // Like the symbols of the steps next to it.
+    final size = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: 1.6)
+        .scale(18);
     final tint = AgentTint.of(context).solid;
     return SizedBox.square(
-      dimension: _size,
+      dimension: size,
       child: switch (state) {
         TodoState.done => FcIconView(
           FcIcon.done,
-          size: _size,
-          color: colors.tone(FcTone.success).solid,
+          size: size,
+          color: colors.tone(FcTone.success).ink,
         ),
         TodoState.cancelled => FcIconView(
           FcIcon.close,
-          size: _size,
+          size: size,
           color: colors.textTertiary,
         ),
         TodoState.open => _ring(colors.textTertiary),
