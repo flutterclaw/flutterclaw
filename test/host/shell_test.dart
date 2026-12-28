@@ -36,7 +36,7 @@ void main() {
       sandbox.onRun = (_) => FakeSandbox.result('hello', exitCode: 3);
       final result = await shell.run(
         ShellCommand(
-          owner: ShellOwner.agent('main'),
+          owner: const ShellOwner.agent('main'),
           command: 'ls',
           workspace: '/data/files/agents/main',
           environment: const {'A': 'b'},
