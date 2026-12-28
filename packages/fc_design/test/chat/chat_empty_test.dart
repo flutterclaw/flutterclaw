@@ -45,7 +45,12 @@ void main() {
           child: FcSuggestions(
             suggestions: [
               for (final name in ['One', 'Two', 'Three', 'Four'])
-                FcSuggestion(label: name, icon: FcIcon.chats, onTap: () {}),
+                FcSuggestion(
+                  label: name,
+                  detail: name == 'Three' ? 'With sources from the web' : null,
+                  icon: FcIcon.chats,
+                  onTap: () {},
+                ),
             ],
           ),
         ),
@@ -58,7 +63,17 @@ void main() {
       );
     }
 
+    double heightOf(String name) => tester
+        .getSize(
+          find.ancestor(
+            of: find.text(name),
+            matching: find.byType(TappableSurface),
+          ),
+        )
+        .height;
+
     var (one, two) = await first(const FcLook(DesignLanguage.glass));
+    expect(heightOf('Three'), moreOrLessEquals(heightOf('One')));
     expect(two.top, one.top);
     expect(two.left, greaterThan(one.right));
     (one, two) = await first(const FcLook(DesignLanguage.glass, textScale: 2));

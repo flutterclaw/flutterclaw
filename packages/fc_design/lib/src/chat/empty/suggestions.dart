@@ -89,6 +89,23 @@ class _Card extends StatelessWidget {
   /// With the symbol above the lines.
   final bool isTile;
 
+  static const double _edge = 14;
+  static const double _gap = 10;
+  static const double _symbol = 24;
+
+  /// Room for a name and two lines below it, so that all tiles are the same.
+  static double _tileHeight(BuildContext context) {
+    final type = context.fc.type;
+    final scaler = MediaQuery.textScalerOf(context);
+    double line(TextStyle style) =>
+        scaler.scale(style.fontSize!) * style.height!;
+    return 2 * _edge +
+        symbolSize(context, _symbol) +
+        _gap +
+        line(type.callout) +
+        2 * line(type.footnote);
+  }
+
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
@@ -104,25 +121,30 @@ class _Card extends StatelessWidget {
           side: colors.highContrast ? hairline(context) : BorderSide.none,
           onTap: suggestion.onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: BoxConstraints(
+              minHeight: isTile ? _tileHeight(context) : 52,
+            ),
             child: Padding(
               padding: isTile
-                  ? const EdgeInsets.all(14)
+                  ? const EdgeInsets.all(_edge)
                   : const EdgeInsets.symmetric(
                       horizontal: FcSpace.x4,
                       vertical: 10,
                     ),
               child: Flex(
                 direction: isTile ? Axis.vertical : Axis.horizontal,
+                mainAxisAlignment: isTile
+                    ? MainAxisAlignment.spaceBetween
+                    : MainAxisAlignment.start,
                 crossAxisAlignment: isTile
                     ? CrossAxisAlignment.start
                     : CrossAxisAlignment.center,
-                spacing: isTile ? 10 : FcSpace.x3,
+                spacing: isTile ? _gap : FcSpace.x3,
                 children: [
                   if (suggestion.icon case final icon?)
                     FcIconView(
                       icon,
-                      size: symbolSize(context, isTile ? 24 : 22),
+                      size: symbolSize(context, isTile ? _symbol : 22),
                       color: AgentTint.of(context).solid,
                     ),
                   if (isTile)
