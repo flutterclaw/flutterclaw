@@ -375,6 +375,11 @@ void main() {
           isLocal: true,
         );
         expect(start(moved).router.catalog.modelsOf('den'), isEmpty);
+        // Nor at another path of the same computer.
+        expect(
+          start(provider('/typo')).router.catalog.modelsOf('den'),
+          isEmpty,
+        );
       },
     );
   });

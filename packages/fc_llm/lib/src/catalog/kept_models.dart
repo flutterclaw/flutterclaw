@@ -48,8 +48,9 @@ final class KeptModels {
     }
   }
 
+  // By the whole address: another path there may be nothing, or another server.
   static String _keyOf(ProviderConfig provider) =>
-      '${provider.id} ${provider.host}';
+      '${provider.id} ${provider.baseUrl}';
 
   Map<String, List<ModelInfo>> _load() {
     final String text;

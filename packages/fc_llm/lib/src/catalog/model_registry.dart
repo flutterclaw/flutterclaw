@@ -70,7 +70,7 @@ final class ModelRegistry implements ModelCatalog {
         return rankA != rankB ? rankA - rankB : orderA - orderB;
       });
     final sorted = {for (final id in ids) id: models[id]!};
-    _discovered[(provider.id, provider.host)] = sorted;
+    _discovered[(provider.id, '${provider.baseUrl}')] = sorted;
     if (provider.isCustom || provider.isLocal) {
       _kept.write(provider, sorted.values);
     }
@@ -106,7 +106,7 @@ final class ModelRegistry implements ModelCatalog {
   /// What the provider said, now or before the app was started.
   Map<String, ModelInfo>? _listOf(ProviderConfig? config) => config == null
       ? null
-      : _discovered[(config.id, config.host)] ??
+      : _discovered[(config.id, '${config.baseUrl}')] ??
             (config.isCustom || config.isLocal ? _kept.read(config) : null);
 
   String _kindOf(String provider, ProviderConfig? config) => config != null
