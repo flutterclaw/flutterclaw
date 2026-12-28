@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
@@ -23,9 +24,17 @@ class AppleMenu extends StatelessWidget {
     final all = [for (final section in sections) ...section];
     // Texts line up whether or not their own entry has a mark or a symbol.
     final marks = all.any((entry) => entry.action.selected);
-    final icons = all.any((entry) => entry.action.icon != null);
+    // In the largest letters a word needs the place of its symbol as well.
+    final isHuge = hasHugeText(context);
+    final icons = !isHuge && all.any((entry) => entry.action.icon != null);
     return ConstrainedBox(
-      constraints: BoxConstraints.tightFor(width: large ? 330 : 250),
+      constraints: BoxConstraints.tightFor(
+        width: isHuge
+            ? 420
+            : large
+            ? 330
+            : 250,
+      ),
       child: ApplePanel(
         radius: 32,
         child: SingleChildScrollView(
@@ -119,7 +128,11 @@ class _AppleBack extends StatelessWidget {
         child: Row(
           spacing: FcSpace.x2,
           children: [
-            FcIconView(FcIcon.back, size: 17, color: fc.colors.textSecondary),
+            FcIconView(
+              FcIcon.back,
+              size: symbolSize(context, 17),
+              color: fc.colors.textSecondary,
+            ),
             Expanded(
               child: Text(
                 entry.action.label,
@@ -152,7 +165,9 @@ class _AppleEntry extends StatelessWidget {
         : action.destructive
         ? fc.colors.tone(FcTone.danger).ink
         : fc.colors.text;
-    final scale = MediaQuery.textScalerOf(context);
+    double symbol(double size) => hasHugeText(context)
+        ? symbolSize(context, size)
+        : MediaQuery.textScalerOf(context).scale(size);
     return Semantics(
       container: true,
       button: true,
@@ -168,13 +183,13 @@ class _AppleEntry extends StatelessWidget {
           children: [
             if (marks)
               SizedBox(
-                width: scale.scale(17) + FcSpace.x1,
+                width: symbol(17) + FcSpace.x1,
                 child: action.selected
                     ? Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: FcIconView(
                           FcIcon.check,
-                          size: scale.scale(15),
+                          size: symbol(15),
                           color: ink,
                         ),
                       )
@@ -184,14 +199,10 @@ class _AppleEntry extends StatelessWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: FcSpace.x3),
                 child: SizedBox(
-                  width: scale.scale(20),
+                  width: symbol(20),
                   child: action.icon == null
                       ? null
-                      : FcIconView(
-                          action.icon!,
-                          size: scale.scale(19),
-                          color: ink,
-                        ),
+                      : FcIconView(action.icon!, size: symbol(19), color: ink),
                 ),
               ),
             Expanded(
@@ -215,7 +226,7 @@ class _AppleEntry extends StatelessWidget {
             if (action.children.isNotEmpty)
               FcIconView(
                 FcIcon.next,
-                size: scale.scale(13),
+                size: symbol(13),
                 color: fc.colors.textTertiary,
               ),
           ],

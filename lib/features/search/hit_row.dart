@@ -40,6 +40,37 @@ class HitRow extends StatelessWidget {
             meta,
             style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
           );
+    final mark = SizedBox.square(
+      dimension: leadingSize,
+      child: Center(child: leading),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          spacing: FcSpace.x2,
+          children: [
+            Expanded(
+              child: Marked(
+                title,
+                words: words,
+                maxLines: linesFor(context, 1),
+                style: fc.type.body.copyWith(color: fc.colors.text),
+              ),
+            ),
+            if (!isLarge) ?time,
+          ],
+        ),
+        if (subtitle case final subtitle? when subtitle.isNotEmpty)
+          Marked(
+            subtitle,
+            words: words,
+            maxLines: linesFor(context, 2),
+            style: fc.type.callout.copyWith(color: fc.colors.textSecondary),
+          ),
+        if (isLarge) ?time,
+      ],
+    );
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -49,46 +80,20 @@ class HitRow extends StatelessWidget {
           onTap: onTap,
           selected: selected,
           separatorInset: FcSpace.x4 + leadingSize + FcSpace.x3,
-          child: Row(
-            spacing: FcSpace.x3,
-            children: [
-              SizedBox.square(
-                dimension: leadingSize,
-                child: Center(child: leading),
-              ),
-              Expanded(
-                child: Column(
+          // One word can need the whole width, as in other rows.
+          child: hasHugeText(context)
+              ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: FcSpace.x2,
+                  children: [mark, text],
+                )
+              : Row(
+                  spacing: FcSpace.x3,
                   children: [
-                    Row(
-                      spacing: FcSpace.x2,
-                      children: [
-                        Expanded(
-                          child: Marked(
-                            title,
-                            words: words,
-                            maxLines: linesFor(context, 1),
-                            style: fc.type.body.copyWith(color: fc.colors.text),
-                          ),
-                        ),
-                        if (!isLarge) ?time,
-                      ],
-                    ),
-                    if (subtitle case final subtitle? when subtitle.isNotEmpty)
-                      Marked(
-                        subtitle,
-                        words: words,
-                        maxLines: linesFor(context, 2),
-                        style: fc.type.callout.copyWith(
-                          color: fc.colors.textSecondary,
-                        ),
-                      ),
-                    if (isLarge) ?time,
+                    mark,
+                    Expanded(child: text),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
@@ -21,9 +22,10 @@ class MaterialFcMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final all = [for (final section in sections) ...section];
-    final icons = all.any(
-      (entry) => entry.action.icon != null || entry.action.selected,
-    );
+    // In the largest letters a word needs the place of its symbol as well.
+    final icons =
+        !hasHugeText(context) &&
+        all.any((entry) => entry.action.icon != null || entry.action.selected);
     final groups = [
       if (back case final back?) [_MaterialBack(back)],
       for (final section in sections)
@@ -36,7 +38,10 @@ class MaterialFcMenu extends StatelessWidget {
         : Theme.of(context).colorScheme.surfaceContainerLow;
     return IntrinsicWidth(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 176, maxWidth: 300),
+        constraints: BoxConstraints(
+          minWidth: 176,
+          maxWidth: MediaQuery.textScalerOf(context).scale(300),
+        ),
         child: SingleChildScrollView(
           primary: false,
           clipBehavior: Clip.none,
@@ -129,7 +134,11 @@ class _MaterialBack extends StatelessWidget {
       child: _MaterialRow(
         entry: entry,
         children: [
-          FcIconView(FcIcon.back, size: 20, color: fc.colors.textSecondary),
+          FcIconView(
+            FcIcon.back,
+            size: symbolSize(context, 20),
+            color: fc.colors.textSecondary,
+          ),
           Expanded(
             child: Text(
               entry.action.label,
@@ -177,11 +186,19 @@ class _MaterialEntry extends StatelessWidget {
         children: [
           if (icons)
             SizedBox.square(
-              dimension: 20,
+              dimension: symbolSize(context, 20),
               child: action.icon != null
-                  ? FcIconView(action.icon!, size: 20, color: quiet)
+                  ? FcIconView(
+                      action.icon!,
+                      size: symbolSize(context, 20),
+                      color: quiet,
+                    )
                   : action.selected
-                  ? FcIconView(FcIcon.check, size: 20, color: ink)
+                  ? FcIconView(
+                      FcIcon.check,
+                      size: symbolSize(context, 20),
+                      color: ink,
+                    )
                   : null,
             ),
           Expanded(
@@ -199,9 +216,9 @@ class _MaterialEntry extends StatelessWidget {
             ),
           ),
           if (action.children.isNotEmpty)
-            FcIconView(FcIcon.next, size: 18, color: quiet)
-          else if (action.selected && action.icon != null)
-            FcIconView(FcIcon.check, size: 18, color: ink),
+            FcIconView(FcIcon.next, size: symbolSize(context, 18), color: quiet)
+          else if (action.selected && (action.icon != null || !icons))
+            FcIconView(FcIcon.check, size: symbolSize(context, 18), color: ink),
         ],
       ),
     );

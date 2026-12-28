@@ -179,6 +179,31 @@ void main() {
     expect(chosen, ['39']);
   });
 
+  onBoth('its symbols grow with the text', (tester, look) async {
+    Future<double> symbol(double scale) async {
+      await pumpAgain(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: FcMenu(
+            actions: [
+              FcAction(label: 'Copy', icon: FcIcon.copy, onSelected: () {}),
+            ],
+            builder: (context, open) =>
+                FcButton(label: 'More', onPressed: open),
+          ),
+        ),
+        look: FcLook(look.language, textScale: scale),
+      );
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      return tester.widget<FcIconView>(find.byType(FcIconView)).size!;
+    }
+
+    final usual = await symbol(1);
+    expect(await symbol(2), greaterThan(usual * 1.4));
+  });
+
   onBoth('what is on the page opens it by finger, mouse and screen reader', (
     tester,
     look,

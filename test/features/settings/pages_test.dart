@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart';
 import 'package:fc_native/fc_native.dart' show NativeLockKind, NativeUnlock;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,10 +22,15 @@ Future<TestApp> _open(
   Spot spot, {
   void Function(TestApp app)? arrange,
   bool isAndroid = false,
+  FcLook look = const FcLook(DesignLanguage.material),
 }) async {
   final app = TestApp(isAndroid: isAndroid)..fillWithSamples();
   arrange?.call(app);
-  await app.pump(tester, at: const Place().covered(SettingsCover([spot])));
+  await app.pump(
+    tester,
+    at: const Place().covered(SettingsCover([spot])),
+    look: look,
+  );
   return app;
 }
 
@@ -735,6 +741,31 @@ void main() {
     await _tap(tester, 'Errors');
     expect(find.text('Broke'), findsOneWidget);
     expect(find.text('Started'), findsNothing);
+  });
+
+  testWidgets('the log says all of where a line is from in large letters', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      const LogSpot(),
+      arrange: (app) => app.log.add(
+        LogLine(
+          at: app.now,
+          level: Level.WARNING,
+          source: 'gateway.hermes',
+          text: 'Closed',
+        ),
+      ),
+      look: AppLooks.glassLargestText,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Closed'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.findObstacles(target: 0), isEmpty);
   });
 
   testWidgets('licenses are listed', (tester) async {

@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/search/hit_row.dart';
@@ -204,6 +205,16 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('what was found has the whole line in the largest letters', (
+    tester,
+  ) async {
+    await open(tester, isAndroid: false, look: AppLooks.glassLargestText);
+    await type(tester, 'notif');
+    expect(find.text('Notifications', findRichText: true), findsOne);
+    expect(tester.takeException(), isNull);
+    expect(tester.findObstacles(target: 0), isEmpty);
+  });
 
   testWidgets('a screen reader hears what was found', (tester) async {
     final semantics = tester.ensureSemantics();

@@ -141,26 +141,22 @@ class _Line extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: FcSpace.x1,
           children: [
-            Row(
+            Wrap(
               spacing: FcSpace.x2,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (mark case (final icon, final color, final label))
                   FcIconView(
                     icon,
-                    size: FcSpace.x4,
+                    size: symbolSize(context, FcSpace.x4),
                     color: color,
                     label: label,
                   ),
                 Text(When.of(context).time(line.at), style: quiet),
-                Expanded(
-                  child: Text(
-                    line.source,
-                    style: quiet,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.start,
-                  ),
+                Text(
+                  line.source,
+                  style: quiet,
+                  textDirection: TextDirection.ltr,
                 ),
               ],
             ),
