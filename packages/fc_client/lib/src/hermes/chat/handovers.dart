@@ -98,6 +98,12 @@ final class Handovers {
   void setPrompt(String id, CommandPrompt prompt) =>
       _add(id, {'command': false, 'prompt': prompt.text, 'goal': ?prompt.goal});
 
+  /// The machine has the message [id], but the outbox was not told and is going
+  /// to hand it over once more.
+  bool isFinished(String id) => _of(id)?.flag('finished') ?? false;
+
+  void finish(String id) => _add(id, {'finished': true});
+
   /// It is known what became of the message [id].
   void end(String id) {
     if (_of(id) != null) _memory.setFact(_machineId, _nameOf(id), null);

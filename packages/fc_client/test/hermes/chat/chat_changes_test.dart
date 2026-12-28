@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/models.dart';
 import 'package:fc_client/src/api/trouble.dart';
 import 'package:fc_core/fc_core.dart';
@@ -250,6 +251,34 @@ void main() {
       chat.send(const ChatMessage(text: 'Faster'));
       await until(() => server.rows.length > 150);
       chat.close();
+      await rig.reconnect();
+      await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
+      expect(
+        [for (final sent in server.paramsOf('prompt.submit')) sent['text']],
+        ['Go'],
+      );
+    });
+
+    test('is found once when the connection breaks again meanwhile', () async {
+      server.methods['session.steer'] = (_) async {
+        server
+          ..store('user', 'Faster', {'display_kind': 'steer'})
+          ..end('Done');
+        await server.drop();
+        return null;
+      };
+      chat.send(const ChatMessage(text: 'Faster'));
+      await until(() => !server.isRunning);
+      chat.close();
+      final arrival = Completer<void>();
+      server.slowness = arrival.future;
+      final pages = server.pagesRead;
+      await rig.reconnect();
+      await until(() => server.pagesRead > pages);
+      await server.drop();
+      await until(() => rig.machine.link.value is! LinkUp);
+      server.slowness = null;
+      arrival.complete();
       await rig.reconnect();
       await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
       expect(

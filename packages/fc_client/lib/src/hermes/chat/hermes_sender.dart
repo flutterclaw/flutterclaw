@@ -95,24 +95,26 @@ final class HermesSender implements ChatSender {
   }) => _line.attempt(
     () => _followed(chat, cancel, (state) async {
       await _applyChoice(chat, agreedTo);
+      if (_handovers.isFinished(id)) return _finish(id, cancel);
       final others = _handovers.replacedBy(id);
       for (final other in others) {
         if (await _takeOut(chat, other, state.pending)) continue;
         // The agent works on the message under its old name.
-        if (identical(other, others.first)) return _handovers.end(id);
+        if (identical(other, others.first)) return _finish(id, cancel);
       }
       if (!await _runCommand(chat, id, text, files)) {
-        // Without the connection the outbox does not hear of it, and comes
-        // again with the next one.
-        if (cancel?.isCancelled ?? false) return;
-        _askedAside.remove(id);
-        return _handovers.end(id);
+        // The next start of the app has no card for it, and has to say so.
+        final isAside = _askedAside.contains(id);
+        if (isAside && (cancel?.isCancelled ?? false)) return;
+        return _finish(id, cancel);
       }
       final prompt = _handovers.promptOf(id);
       final parts = FileUploads.partsOf(prompt?.text ?? text, files);
       final isRepeated = _handovers.isRepeated(id);
       if (isRepeated) {
-        if (await _hasArrived(chat, id, parts.text)) return _handovers.end(id);
+        if (await _hasArrived(chat, id, parts.text)) {
+          return _finish(id, cancel);
+        }
         // The agent may still be about to read it.
         if (state.isRunning && !_handovers.wasAsked(id)) {
           _handovers.ask(id);
@@ -154,6 +156,15 @@ final class HermesSender implements ChatSender {
     } else if (!_askedAside.contains(id)) {
       sides.lost(chat, kind, text, items: open?.itemsNow);
     }
+  }
+
+  /// The machine has the message [id]. When the connection broke since it was
+  /// sent, the outbox does not hear of that and hands it over again.
+  void _finish(String id, CancelToken? cancel) {
+    _askedAside.remove(id);
+    cancel != null && cancel.isCancelled
+        ? _handovers.finish(id)
+        : _handovers.end(id);
   }
 
   /// Runs [work] while the session of [chat] is followed, which the server
@@ -276,7 +287,7 @@ final class HermesSender implements ChatSender {
       }
       rethrow;
     }
-    _handovers.end(id);
+    _finish(id, cancel);
     if (answer.admission?.status == AdmissionStatus.finished) {
       // An earlier attempt had reached the machine.
       unawaited(_chatOf(chat.chatId)?.wasFinished(id));
@@ -303,7 +314,7 @@ final class HermesSender implements ChatSender {
         lastRow: () => _lastRow(chat),
         cancel: cancel,
       );
-      if (outcome != NoteOutcome.refused) _handovers.end(id);
+      if (outcome != NoteOutcome.refused) _finish(id, cancel);
       if (outcome == NoteOutcome.delivered) {
         shown == null
             ? ChatPage.addNote(
