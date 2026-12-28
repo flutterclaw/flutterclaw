@@ -3,6 +3,8 @@
 /// would say why.
 library;
 
+import 'channel_logic.dart' show bareNumber, seen;
+
 /// Whether an id is of a person or of a group.
 enum Member { person, group }
 
@@ -12,7 +14,7 @@ final _uuid = RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
 /// The id in [text], which can also be a link that was copied in the messenger.
 /// Null when it can be none of [messenger].
 String? memberId(String messenger, Member member, String text) {
-  final typed = text.trim();
+  final typed = seen(text);
   // Some apps copy a link without its beginning.
   final link = Uri.tryParse(typed.contains('://') ? typed : 'https://$typed');
   final path = typed.contains('/') ? link?.pathSegments : null;
@@ -46,13 +48,15 @@ String? memberId(String messenger, Member member, String text) {
     case ('slack', Member.group):
       final id = switch (path) {
         ['archives', final channel, ...] => channel,
+        // From the browser.
+        ['client', _, final channel, ...] => channel,
         _ => typed,
       };
       return when(RegExp(r'^[CG][A-Z0-9]{7,14}$').hasMatch(id), id);
     case ('signal', Member.person):
       final id = typed.toLowerCase();
       if (_uuid.hasMatch(id)) return id;
-      final number = typed.replaceAll(RegExp(r'[\s()./-]'), '');
+      final number = bareNumber(typed);
       return when(RegExp(r'^\+[1-9]\d{6,14}$').hasMatch(number), number);
     case ('signal', Member.group):
       return when(

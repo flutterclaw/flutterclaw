@@ -29,16 +29,27 @@ enum FieldProblem {
 final _telegramToken = RegExp(r'\d{5,}:[A-Za-z0-9_-]{30,}');
 final _slackToken = RegExp(r'xo(?:x[a-z]|app)-[A-Za-z0-9-]{10,}');
 
+/// Marks that nobody sees: iPhones copy them around the number of a contact.
+final _unseen = RegExp('[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]');
+
+/// What somebody typed or copied, without what cannot be seen.
+String seen(String text) => text.replaceAll(_unseen, '').trim();
+
+/// A phone number without what only makes it easier to read. Between its parts
+/// can also be one of the dashes of a typesetter.
+String bareNumber(String text) =>
+    seen(text).replaceAll(RegExp(r'[\s()./\u2010-\u2015\u2212-]'), '');
+
 /// What is sent for [text]. A token is found inside of what was copied with it,
 /// such as the whole message of BotFather, and a phone number loses its spaces.
 String cleanValue(String channel, String key, String text) {
-  final value = text.trim();
+  final value = seen(text);
   return switch ((channel, key)) {
     ('telegram', 'token') =>
       _telegramToken.firstMatch(value)?.group(0) ?? value,
     ('slack', 'bot_token' || 'app_token') =>
       _slackToken.firstMatch(value)?.group(0) ?? value,
-    ('signal', 'number') => value.replaceAll(RegExp(r'[\s()-]'), ''),
+    ('signal', 'number') => bareNumber(value),
     ('signal', 'url') => switch (readAddress(value)) {
       GoodAddress(:final url) => '$url',
       _ => value,

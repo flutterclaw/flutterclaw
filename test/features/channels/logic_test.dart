@@ -27,6 +27,10 @@ void main() {
       '+34600000000',
     );
     expect(
+      cleanValue('signal', 'number', '\u2068+1.202\u2011555/0100\u2069'),
+      '+12025550100',
+    );
+    expect(
       cleanValue('signal', 'url', '192.168.1.10:8080'),
       'http://192.168.1.10:8080',
     );
@@ -262,6 +266,20 @@ void main() {
       ('slack', Member.group, '#general', null),
       ('signal', Member.person, '+1 (202) 555-0100', '+12025550100'),
       ('signal', Member.person, '2025550100', null),
+      // As an iPhone copies it out of the contacts.
+      (
+        'signal',
+        Member.person,
+        '\u202a+34\u00a0600\u2011000\u2011000\u202c',
+        '+34600000000',
+      ),
+      ('telegram', Member.person, '\u200e123456789\u200e', '123456789'),
+      (
+        'slack',
+        Member.group,
+        'https://app.slack.com/client/T0123ABCD/C0123ABCD',
+        'C0123ABCD',
+      ),
       ('signal', Member.person, uuid.toUpperCase(), uuid),
       ('signal', Member.group, 'group.YWJjZGVm=', 'group.YWJjZGVm='),
       ('signal', Member.group, 'Family', null),
