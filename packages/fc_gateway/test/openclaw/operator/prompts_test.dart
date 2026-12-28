@@ -256,7 +256,7 @@ void main() {
       expect(record['questions'], [
         {
           'questionId': 'q1',
-          'header': '',
+          'header': 'Answer',
           'question': 'Which color?',
           'options': [
             {'label': 'Red'},

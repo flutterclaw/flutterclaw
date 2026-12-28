@@ -346,7 +346,10 @@ final class RunRelay implements RunOutlet {
         run?.approvalOpened(prompt);
       case ClarifyPrompt():
         run?.flush();
-        _hub.broadcast('question.requested', questionRow(prompt, place: place));
+        _hub.broadcast(
+          'question.requested',
+          questionRow(prompt, place: place, say: _runtime.say),
+        );
     }
   }
 

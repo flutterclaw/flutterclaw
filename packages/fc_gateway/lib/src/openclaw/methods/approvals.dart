@@ -5,6 +5,7 @@ import '../auth/scopes.dart';
 import '../encode/prompts.dart';
 import '../wire/errors.dart';
 import '../wire/hub.dart';
+import '../wire/prompt_ledger.dart';
 import '../wire/run_relay.dart';
 import 'method_table.dart';
 
@@ -196,27 +197,27 @@ final class _Questions {
       _interactions.open().whereType<ClarifyPrompt>();
 
   JsonMap list(MethodCall call) => {
-    'questions': [
-      for (final prompt in _open)
-        questionRow(prompt, place: _relay.placeOf(prompt)),
-    ],
+    'questions': [for (final prompt in _open) _row(prompt)],
   };
+
+  JsonMap _row(ClarifyPrompt prompt, {SettledPrompt? settled}) => questionRow(
+    prompt,
+    place: _relay.placeOf(prompt),
+    say: _hub.context.runtime.say,
+    settled: settled,
+  );
 
   JsonMap get(MethodCall call) {
     final id = call.params.requireStr('id');
     for (final prompt in _open) {
       if (prompt.id == id) {
-        return {'question': questionRow(prompt, place: _relay.placeOf(prompt))};
+        return {'question': _row(prompt)};
       }
     }
     final settled = _relay.prompts.find(id);
     return switch (settled?.prompt) {
       final ClarifyPrompt prompt => {
-        'question': questionRow(
-          prompt,
-          place: _relay.placeOf(prompt),
-          settled: settled,
-        ),
+        'question': _row(prompt, settled: settled),
       },
       _ => throw _refused(id, 'was not found', 'QUESTION_NOT_FOUND'),
     };

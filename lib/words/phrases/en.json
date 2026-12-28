@@ -1092,6 +1092,7 @@
   "This is {device}": "Under \"Is this you?\", on a page in the browser",
   "A FlutterClaw agent lives on this phone. To talk to it, add this address as a machine in Hermes Desktop, or open Machines in FlutterClaw to connect another app.": "On a page in a browser or in the app, about the connection of other apps with this phone",
   "{browser} on {system}": "Such as \"Chrome on Windows\"",
+  "Answer": "Before what the user chose, as in \"Answer: Red\". At most 12 characters",
   "A FlutterClaw agent lives on this phone and speaks the OpenClaw protocol. To use it, add this address to your OpenClaw app and accept the device on the phone.": "On a page in a browser or in the app, about the connection of other apps with this phone",
   "Agents": "Name of a page in apps of OpenClaw",
   "Chats": "Name of a page in apps of OpenClaw",

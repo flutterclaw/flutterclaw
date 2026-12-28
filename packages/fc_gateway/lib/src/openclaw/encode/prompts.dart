@@ -238,6 +238,7 @@ int _expiry(OpenPrompt prompt) =>
 JsonMap questionRow(
   ClarifyPrompt prompt, {
   required PromptPlace place,
+  required Phrases say,
   SettledPrompt? settled,
 }) => {
   'id': prompt.id,
@@ -245,7 +246,9 @@ JsonMap questionRow(
     for (final (index, question) in prompt.questions.indexed)
       {
         'questionId': _questionId(index),
-        'header': '',
+        // The Control UI writes it before the answer. Twelve characters are all
+        // that the protocol has room for.
+        'header': _start(say('Answer'), 12),
         'question': question.text,
         'options': [
           for (final choice in question.choices) {'label': choice},
@@ -268,6 +271,9 @@ JsonMap questionOutcome(SettledPrompt settled) => {
   'id': settled.prompt.id,
   ..._questionEnd(settled),
 };
+
+String _start(String text, int max) =>
+    text.length <= max ? text : text.substring(0, max);
 
 JsonMap _questionEnd(SettledPrompt settled) => {
   'status': settled.isCancelled
