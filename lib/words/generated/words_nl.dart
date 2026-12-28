@@ -2292,9 +2292,6 @@ class WordsNl extends Words {
   String get appNothingOpenSearch => 'Kies een resultaat.';
 
   @override
-  String get appNothingOpenSettings => 'Choose what you want to change.';
-
-  @override
   String get appBack => 'Terug';
 
   @override

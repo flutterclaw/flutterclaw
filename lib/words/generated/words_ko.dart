@@ -2220,9 +2220,6 @@ class WordsKo extends Words {
   String get appNothingOpenSearch => '검색 결과를 선택하세요.';
 
   @override
-  String get appNothingOpenSettings => 'Choose what you want to change.';
-
-  @override
   String get appBack => '뒤로';
 
   @override

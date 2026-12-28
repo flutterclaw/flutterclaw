@@ -2275,9 +2275,6 @@ class WordsVi extends Words {
   String get appNothingOpenSearch => 'Chọn một kết quả.';
 
   @override
-  String get appNothingOpenSettings => 'Choose what you want to change.';
-
-  @override
   String get appBack => 'Quay lại';
 
   @override

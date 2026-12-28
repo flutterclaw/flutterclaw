@@ -2315,9 +2315,6 @@ class WordsPl extends Words {
   String get appNothingOpenSearch => 'Wybierz wynik.';
 
   @override
-  String get appNothingOpenSettings => 'Choose what you want to change.';
-
-  @override
   String get appBack => 'Wstecz';
 
   @override

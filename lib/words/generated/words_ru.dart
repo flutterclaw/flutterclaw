@@ -2312,9 +2312,6 @@ class WordsRu extends Words {
   String get appNothingOpenSearch => 'Выберите результат.';
 
   @override
-  String get appNothingOpenSettings => 'Choose what you want to change.';
-
-  @override
   String get appBack => 'Назад';
 
   @override
