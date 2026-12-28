@@ -219,7 +219,7 @@ finished, error.
 machine. A tap opens the details of the chat. iOS shows that with a chevron that points
 sideways, or with the glass around the title from iOS 26 on; Android shows no symbol, as in
 Google's Messages, and the menu has the details as well. In a new chat the title is a menu of
-the agents, with an arrow downward. The menu has details, share, rename.
+the agents, with an arrow downward, on glass as well. The menu has details, share, rename.
 
 **Transcript.** Replies have no bubble and use the full column. What the user wrote is
 in a bubble tinted with the hue of the agent, at most 78 % of the width. Time is shown

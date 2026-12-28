@@ -11,6 +11,12 @@ final class ChromeTitleView: UIButton {
   private var picture: UIImage?
   private var breathes = false
 
+  /// Behind a title with a picture that opens a menu. A button has room for one image only, and that
+  /// is the picture.
+  private let arrow = UIImageView(image: UIImage(systemName: "chevron.down"))
+  private static let arrowEdge: CGFloat = 14
+  private static let arrowGap: CGFloat = 6
+
   /// The entry of the menu that was chosen, or nothing for a tap on the title itself.
   var onTap: (([Int]) -> Void)?
 
@@ -24,6 +30,11 @@ final class ChromeTitleView: UIButton {
     addInteraction(UILargeContentViewerInteraction())
     addAction(UIAction { [weak self] _ in self?.onTap?([]) }, for: .primaryActionTriggered)
     accessibilityIdentifier = "bar.title"
+    arrow.preferredSymbolConfiguration = .init(textStyle: .caption2, scale: .small)
+    arrow.tintColor = .secondaryLabel
+    arrow.contentMode = .center
+    arrow.isHidden = true
+    addSubview(arrow)
     registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
       (view: ChromeTitleView, _) in
       guard let spec = view.spec else { return }
@@ -43,6 +54,7 @@ final class ChromeTitleView: UIButton {
     spec = next
     self.picture = picture
 
+    arrow.isHidden = picture == nil || next.tappable || next.menu.isEmpty
     configuration = makeConfiguration(next, picture)
     isUserInteractionEnabled = next.opens
     accessibilityTraits = next.opens ? [.header, .button] : .header
@@ -79,6 +91,18 @@ final class ChromeTitleView: UIButton {
     didSet {
       if spec?.visible == false, alpha != 0 { super.alpha = 0 }
     }
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard !arrow.isHidden else { return }
+    // The button puts in its glass later than the arrow, and only where it is needed.
+    if subviews.last !== arrow { bringSubviewToFront(arrow) }
+    let size = arrow.intrinsicContentSize
+    let isMirrored = effectiveUserInterfaceLayoutDirection == .rightToLeft
+    arrow.frame = CGRect(
+      x: isMirrored ? Self.arrowEdge : bounds.width - Self.arrowEdge - size.width,
+      y: (bounds.height - size.height) / 2, width: size.width, height: size.height)
   }
 
   // MARK: - Size
@@ -127,7 +151,10 @@ final class ChromeTitleView: UIButton {
       look.image = picture.withRenderingMode(.alwaysOriginal)
       look.imagePadding = 8
       look.titleAlignment = .leading
-      look.contentInsets = .init(top: 6, leading: 6, bottom: 6, trailing: 16)
+      let end =
+        arrow.isHidden
+        ? 16 : Self.arrowGap + arrow.intrinsicContentSize.width + Self.arrowEdge
+      look.contentInsets = .init(top: 6, leading: 6, bottom: 6, trailing: end)
       look.cornerStyle = .capsule
     } else {
       look.titleAlignment = .center

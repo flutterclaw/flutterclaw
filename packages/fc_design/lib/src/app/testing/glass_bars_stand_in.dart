@@ -653,9 +653,11 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tappable = column.titleTappable || column.titleMenu.isNotEmpty;
+    // Glass around a title says that it opens. Only a menu has an arrow as well.
+    final arrow = column.art == null ? tappable : !column.titleTappable;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 8,
+      spacing: column.art == null ? 4 : 8,
       children: [
         if (column.art case final art?) _orb(art),
         Flexible(
@@ -690,13 +692,18 @@ class _Title extends StatelessWidget {
             ],
           ),
         ),
+        if (tappable && arrow)
+          _Symbol('chevron.down', size: 12, color: colors.textSecondary),
       ],
     );
     if (!tappable) return content;
     return _Glass(
       child: Container(
         height: 44,
-        padding: EdgeInsets.only(left: column.art == null ? 16 : 6, right: 16),
+        padding: EdgeInsetsDirectional.only(
+          start: column.art == null ? 16 : 6,
+          end: arrow && column.art != null ? 14 : 16,
+        ),
         child: Center(widthFactor: 1, child: content),
       ),
     );
