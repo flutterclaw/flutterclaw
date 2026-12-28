@@ -6,12 +6,13 @@ import '../../controls/feedback/surfaces.dart';
 import '../../controls/ground.dart';
 import '../../controls/identity/agent_orb.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../../material/soft_size.dart';
 import '../markdown/direction.dart';
-import '../quiet.dart';
 import '../strings.dart';
 import '../transcript/transcript.dart';
 import '../work/seconds.dart';
@@ -98,6 +99,15 @@ class _CardFrameState extends State<CardFrame> {
     // On Android the one thing that waits has a ground of its own, like the line
     // above the chats that counts it. Among groups it is a white card already.
     final stands = waits && !fc.isApple && !OnGroups.of(context);
+    final isAlone = hasHugeText(context);
+    final title = Semantics(
+      header: true,
+      liveRegion: _announces && !fc.isApple,
+      child: NaturalText.label(
+        widget.title,
+        style: fc.type.headline.copyWith(color: colors.text),
+      ),
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -133,16 +143,7 @@ class _CardFrameState extends State<CardFrame> {
                         ),
                       const SizedBox(width: FcSpace.x3),
                       Expanded(
-                        child: Semantics(
-                          header: true,
-                          liveRegion: _announces && !fc.isApple,
-                          child: NaturalText.label(
-                            widget.title,
-                            style: fc.type.headline.copyWith(
-                              color: colors.text,
-                            ),
-                          ),
-                        ),
+                        child: isAlone ? const SizedBox.shrink() : title,
                       ),
                       if (widget.count > 1 && waits)
                         Padding(
@@ -158,6 +159,11 @@ class _CardFrameState extends State<CardFrame> {
                         ),
                     ],
                   ),
+                  if (isAlone)
+                    Padding(
+                      padding: const EdgeInsets.only(top: FcSpace.x2),
+                      child: title,
+                    ),
                   for (final part in widget.body)
                     Padding(
                       padding: const EdgeInsets.only(top: FcSpace.x3),
@@ -269,7 +275,7 @@ class _Outcome extends StatelessWidget {
         children: [
           FcIconView(icon, size: symbolSize(context, 20), color: ink),
           Expanded(
-            child: Text(
+            child: WholeWords(
               text,
               style: context.type.callout.copyWith(color: colors.text),
             ),

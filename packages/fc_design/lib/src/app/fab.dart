@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controls/action.dart';
 import '../controls/overlays/notice.dart';
 import '../foundation/icons.dart';
+import '../foundation/large_text.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../material/motion.dart';
@@ -96,7 +97,7 @@ class _ExtendedFab extends StatelessWidget {
                                   ),
                                   child: Text(
                                     action.label,
-                                    maxLines: 1,
+                                    maxLines: hasLargeText(context) ? 2 : 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context)
                                         .textTheme

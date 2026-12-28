@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Material;
 
 import '../../app/native/native_dialogs.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../../foundation/whole_words.dart';
@@ -19,11 +20,12 @@ class MaterialFcDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final isHuge = hasHugeText(context);
     return DialogPlace(
       width: 560,
       narrowest: 280,
-      margin: const EdgeInsets.symmetric(
-        horizontal: FcSpace.x8,
+      margin: EdgeInsets.symmetric(
+        horizontal: isHuge ? FcSpace.x4 : FcSpace.x8,
         vertical: FcSpace.x6,
       ),
       label: content.title,
@@ -38,7 +40,7 @@ class MaterialFcDialog extends StatelessWidget {
         child: DialogAnswers(
           content: content,
           builder: (context, field, choose) => Padding(
-            padding: const EdgeInsets.all(FcSpace.x6),
+            padding: EdgeInsets.all(isHuge ? FcSpace.x4 : FcSpace.x6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

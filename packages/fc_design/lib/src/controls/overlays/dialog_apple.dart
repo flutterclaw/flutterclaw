@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../app/native/native_dialogs.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/text_width.dart';
@@ -24,6 +25,7 @@ class AppleAlert extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final side = hasHugeText(context) ? _inset : 30.0;
     return DialogPlace(
       width: 320,
       margin: const EdgeInsets.all(FcSpace.x4),
@@ -39,7 +41,7 @@ class AppleAlert extends StatelessWidget {
               Flexible(
                 child: SingleChildScrollView(
                   primary: false,
-                  padding: const EdgeInsets.fromLTRB(30, 22, 30, FcSpace.x5),
+                  padding: EdgeInsets.fromLTRB(side, 22, side, FcSpace.x5),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: FcSpace.x2,

@@ -185,7 +185,10 @@ class FcEmpty extends StatelessWidget {
       child: _NoWiderThan(
         360,
         child: Padding(
-          padding: const EdgeInsets.all(FcSpace.x6),
+          padding: EdgeInsets.symmetric(
+            horizontal: hasHugeText(context) ? FcSpace.x4 : FcSpace.x6,
+            vertical: FcSpace.x6,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
