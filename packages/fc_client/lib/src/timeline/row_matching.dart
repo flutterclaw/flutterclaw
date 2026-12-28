@@ -269,7 +269,9 @@ final class RowMatching {
       final id = row.rowId;
       final key = _keyOf(row);
       if (id == null || key == null) continue;
-      if (end == null ? isBehind : id > end) {
+      final isNews = end == null ? isBehind : id > end;
+      // A note belongs to the turn before it.
+      if (isNews && row.part != RowRole.steering) {
         if (row.part == RowRole.hiddenPrompt) {
           _keys.setStretch(id, stretch.key);
         }

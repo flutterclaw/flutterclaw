@@ -475,6 +475,34 @@ void main() {
     expect(_seen(server), ['work: a done', 'reply: That is all.']);
   });
 
+  test('a turn that nobody typed is found behind a note of others', () {
+    final server = Server()
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..tool('a')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..load()
+      ..noteRow('Faster')
+      ..step(2)
+      ..failureRow()
+      ..end('It did not work.', status: 'error')
+      ..generation = 2
+      ..hiddenRow('It is time')
+      ..start()
+      ..step(1)
+      ..event('tool.generating', {'name': 'terminal'})
+      ..agentRow('', calls: ['b'])
+      ..load()
+      ..call('b');
+    expect(_seen(server).skip(2), [
+      'user: Faster',
+      contains('ChatFailure'),
+      'work: b running',
+    ]);
+  });
+
   test('a turn that nobody typed is not written into one that went on', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'
