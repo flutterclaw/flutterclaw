@@ -191,19 +191,27 @@ of `apps/shared`; `@modelcontextprotocol/client` 2.6.0 and `mcp` 2.3.0. ✓ ran 
 | Steer, queue | ✓ | – | ✓ | – | ✓ |
 | A waiting message goes next | ✓ | – | – | – | ✓ |
 | Edit a message, branch | ✓ | – | – | – | – |
-| Second client on the same chat | ✓ | – | – | – | ✓ |
+| Second client on the same chat | ✓ | – | ✓ | ✓ | ✓ |
 | Network gone for 5 s and for 10 min | ✓ | – | ✓ | – | ✓ |
 | Restart of the phone during a turn | ✓ | – | ✓ | – | ✓ |
 | Go on with an earlier chat | ✓ | – | ✓ | no | ✓ |
-| Pictures and files to the agent | ✓ | – | – | pictures | ✓ |
+| Pictures and files to the agent | ✓ | – | pictures | pictures | ✓ |
 | Pictures and files from the agent | ✓ | – | – | – | ✓ |
 | Slash commands | ✓ | – | ✓ | ✓ | ✓ |
-| Choose a model | ✓ | – | ✓ | – | ✓ |
+| Choose a model, also during an answer | ✓ | – | ✓ | – | ✓ |
 | Agents: create, use, delete | ✓ | – | – | – | ✓ |
 | Agents: choose the active one | – | – | – | – | ✓ |
 | Agents: rename | no | no | no | no | no |
 | Routines | ✓ | page | – | – | ✓ |
 | Skills, usage | ✓ | page | – | – | ✓ |
+
+| Desktop and the TUI on one chat, the owner at the phone | Result |
+|---|---|
+| What one says, stops, renames or changes, the other shows | ✓ |
+| Permission answered in the window, in the terminal, on the phone; a question answered in the terminal | ✓ |
+| Another model during an answer: from the next message on | ✓ |
+| A card, and a message sent while the phone is unreachable, over a cut: asked and answered once | ✓ |
+| Restart while a command waits for permission and a message for its turn: asked again, then both done | ✓ |
 
 | Other ways in | Result |
 |---|---|
@@ -232,6 +240,13 @@ What does not work, or not in the same way:
   writes the interrupted answer again from the start, at most twice.
 - **Desktop's own behavior with remote machines**, the same with a real Hermes: the chat of an agent is not in the list ("No
   chats yet"), a branch of a chat with tools loads until it is opened again, and a message edited in a branch is there twice.
+- **Desktop after a second restart in the same window** reads the chat again but follows it live only from the next message on:
+  it takes up a chat it has lost once for each window. Nothing is lost.
+- **A picture of another client** is a link in Desktop, because it looks for the file on its own computer when its main
+  connection is not the phone. Its own pictures and those of the agent are shown.
+- **A message sent while a tool runs** waits for its turn. A Hermes with the default settings gives it to the turn that runs.
+- **The terminal** does not draw small pictures (`image.render` is refused, the phone does not decode pictures for others),
+  and its status line has no times of the model, no tokens for each second and no count of summaries.
 - **The preview of a chat** is its latest text. Hermes takes the first message.
 - **A session that a program names itself** (`POST /api/sessions` with an `id`) keeps that name as a second one: requests may
   use it, and answers and lists have the id of the phone.
@@ -242,8 +257,10 @@ What does not work, or not in the same way:
 - **The web app** is served by the Hermes of a computer and reaches the phone through it. It shares its screens with
   Desktop, so only the basics were run.
 
-Compared with a real server in the same conversations, only the methods a phone does not have answer with another code
-(`unknown_method`). The same was done with what a new client asks first: status, sign-in, configuration, lists, a new chat and
+Compared with a real server in the same conversations, the methods a phone does not have answer with another code
+(`unknown_method`). Older methods answer wrong parameters with 4000 and a sentence, as the published contract says, where the
+server often sends 4001; when several things are wrong at once, another one may be named. The result of a tool is its text,
+where Hermes sends JSON. The same was done with what a new client asks first: status, sign-in, configuration, lists, a new chat and
 resuming it. There the phone has no `/api/logs`, `/api/system/stats`, `/api/webhooks`, `/api/model/auxiliary`,
 `/api/sessions/stats` and `/api/dashboard`, which answer 404 as on an older Hermes. Hermes also sends `tool_availability`, `api_mode`,
 `credential_hint` and an empty `pending_connection` with a session, `boundary` with an approval, and the looks of its terminal and its themes in
