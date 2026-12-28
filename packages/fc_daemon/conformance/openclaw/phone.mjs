@@ -94,6 +94,13 @@ export class Phone {
     await this.run();
   }
 
+  /** Ends without a goodbye, and starts again. */
+  async crash(pause = 0) {
+    await this.process.kill9();
+    await new Promise((done) => setTimeout(done, pause));
+    await this.run();
+  }
+
   async close() {
     await this.process.end();
   }

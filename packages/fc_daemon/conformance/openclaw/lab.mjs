@@ -104,6 +104,11 @@ export function start(command, args, options = {}) {
       done(code ?? signal);
     }),
   );
+  /** As when the system takes the memory: nothing is written any more. */
+  child.kill9 = async () => {
+    kill(child, 'SIGKILL');
+    await child.gone;
+  };
   child.end = async () => {
     kill(child, 'SIGTERM');
     const timer = setTimeout(() => kill(child, 'SIGKILL'), 8000);

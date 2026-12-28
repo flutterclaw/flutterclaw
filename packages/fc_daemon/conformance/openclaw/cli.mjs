@@ -173,6 +173,18 @@ await scenario(
       const { sessions } = await call('sessions.list');
       check(!sessions.some((session) => session.key === key), 'The chat is still there');
     },
+    async 'a long chat is shortened'() {
+      const long = 'lorem ipsum dolor sit amet '.repeat(150);
+      for (let part = 1; part <= 14; part++) await run('agent', '-m', `part ${part} ${long}`);
+      const key = 'agent:default:main';
+      const done = await call('sessions.compact', { key });
+      check(done.ok && done.compacted, JSON.stringify(done).slice(0, 300));
+      const { messages } = await call('chat.history', { sessionKey: key, limit: 100 });
+      const marks = messages.filter((message) => message.__openclaw?.kind === 'compaction');
+      check(marks.length === 1, `${marks.length} summaries`);
+      shows(await run('agent', '-m', 'after it'), 'Mock reply to: after it');
+      return JSON.stringify(done).slice(0, 200);
+    },
     async 'nodes and devices'() {
       shows(await run('nodes', 'status'), 'Known: 0');
       shows(await run('nodes', 'pending'), 'No pending');
