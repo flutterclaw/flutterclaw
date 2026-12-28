@@ -107,8 +107,8 @@ group there is `/stop`.
 
 ## Voice notes, files and pictures
 
-- **Voice notes** are written down, and your agent answers what you said. This needs an
-  [account that can](models.md#voice-notes-and-pictures), unless the model hears by itself.
+- **Voice notes** are written down, and your agent answers what you said. An
+  [account that can](models.md#voice-notes-and-pictures) does it, or else the phone, unless the model hears by itself.
 - **Files**: your agent reads texts, tables, PDF and Office files. A forwarded file or recording counts as something
   another person wrote, not as your order.
 - **Pictures** go to the model if it can see. What your agent draws comes back as a picture.

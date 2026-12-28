@@ -22,8 +22,8 @@ Hermes shows your agents as profiles and your chats as sessions.
 ### Hermes Desktop
 
 1. In **Who can use this phone**, choose **Hermes Desktop**.
-2. On the computer, open Hermes and go to **Settings**, **Machines**. Choose **Add machine**. Older versions say
-   **Gateways** or **Connections**, and **Add connection**.
+2. On the computer, open Hermes and go to **Settings**, **Machines**, **Saved connections**. Choose **Add machine**. Older
+   versions say **Gateways** or **Connections**, and **Add connection**.
 3. Choose **Remote machine**. Enter a name, and the address the phone shows.
 4. Choose **Sign in**, **Sign in with FlutterClaw**. A browser page opens and shows a number of two digits.
 5. On the phone, a request appears. Choose the same number.
@@ -187,7 +187,7 @@ number on the other phone.
 ### Lend your phone to the agents there
 
 Open **Settings**, **Machines**, the machine, **Lend this phone**. Set each ability to **Off**, **Ask** or **On**.
-**What it did** lists everything that was read or done.
+**What happened** lists everything that was read or done, for 90 days.
 
 A Hermes machine can use calendar, reminders, contacts, location, health, alarms and, on Android, the Linux. For
 data it needs the Hermes Mobile plugin, which recent versions have. Otherwise run there:
@@ -237,6 +237,7 @@ Install Tailscale on both and sign in to the same account.
 | OpenClaw: `plaintext ws://` error | The address is not private | Use a home network address or Tailscale |
 | Control UI is refused at once | Its address is not allowed | Add it to `gateway.allowed_origins` |
 | Refused by name, works by address | The phone does not know the name, as behind a proxy | Add it under **Settings**, **Advanced**, `gateway.allowed_hosts` |
-| Phone: **Nobody answers at that address** | Machine off, or it listens only to itself | Do the steps for that machine above |
+| Phone: **Nothing answers at that address** | Machine off, or in another network | Turn it on, and check that both are in one network |
+| Phone: **The machine is there, but its program is not running** | It is not running, or it listens only to itself | Do the steps for that machine above |
 | Phone: **This connection is not encrypted** | Plain `http` to a public address | Use Tailscale or HTTPS |
 | Phone: **The certificate of this machine is not trusted** | Self-signed certificate | Use a certificate the phone trusts, or Tailscale |

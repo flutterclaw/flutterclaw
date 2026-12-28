@@ -13,8 +13,11 @@ Open **Settings**, **Models and accounts**, **Connect an account**.
 | Nous Portal, Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, Groq, Mistral, Ollama Cloud | A key |
 | Amazon Bedrock | A Bedrock API key, or an access key written as `ID:secret` |
 
-**Create a key** opens the right page of the company. The key you paste stays in the secure storage of the phone
+**Get a key from …** opens the right page of the company. The key you paste stays in the secure storage of the phone
 and is sent only to that company.
+
+Where a company also has a model that costs nothing, as OpenRouter does, the page that says that you are connected
+offers **Use a free model**. It allows fewer messages a day, and whoever runs it may use what you write.
 
 ## Use a computer of your own
 
@@ -44,8 +47,8 @@ Some servers take tools only when they are started for it, for example vLLM with
 - **Default model**: under **Models and accounts**. Every agent uses it.
 - **One agent**: open the agent, **Model**, **A model of its own**.
 - **One chat**: tap **Model and thinking** where you type.
-- **Helper model**: writes titles, summaries and reviews. Set `auxiliary.model` under **Advanced** to use a cheap
-  one.
+- **Model for small tasks**: writes titles, summaries and reviews. Without one, the model of the agent does it. Set a
+  cheap one under **Settings**, **Advanced** (`auxiliary.model`).
 
 The model list says what each model can do, for example **Sees pictures**, **Can’t use tools** or **Free**.
 
@@ -62,13 +65,13 @@ with.
 | Groq, Mistral | yes | no |
 | xAI | no | yes |
 
-A ChatGPT plan pays for chats only and can do neither. To choose the account yourself, set `stt.provider` or
-`image_gen.provider` under **Advanced**. `stt.provider` can also be a server of your own that has
-`/audio/transcriptions`.
+A ChatGPT plan pays for chats only and can do neither. To choose yourself, open **Settings**, **Models and accounts**.
+The choices are under **Voice notes and pictures**. A server of your own that has `/audio/transcriptions` can write down
+voice notes too.
 
-Set it to `local` if recordings must not go to a company. The phone then writes them down itself, as it also does when no
-account can. That takes an iPhone or Android 13 or later, speech recognition that works offline in your language, and the
-permissions the phone asks for when you dictate for the first time. It listens for the language chosen under
+Choose **Only this phone** if recordings must not go to a company. The phone then writes them down itself, as it also does
+when no account can. That takes an iPhone or Android 13 or later, speech recognition that works offline in your language,
+and the permissions the phone asks for when you dictate for the first time. It listens for the language chosen under
 **Voice**. When the phone lacks that language or could not write down a recording, the app says so.
 
 Both cost extra: a minute of speech well below one cent, a picture a few cents.
@@ -94,7 +97,7 @@ less, start a new chat for a new subject, and give [routines](routines.md) a che
 | What you see | What to do |
 |---|---|
 | **Key not accepted** | The key was deleted or has expired. Choose **Replace key** or **Sign in again** |
-| **No credit left** | Add credit at the company, then **Check again** |
-| **Not working** | The company answered with an error. **Check again** later |
+| **No credit left** | Add credit at the company, then choose **Use again** |
+| **Not working** | The company answered with an error. Choose **Check now** later |
 | No server answers at your own address | Check that it listens to the network and that the phone is in it |
 | Your agent forgets the start of a chat | Give the server a larger context window, see above |

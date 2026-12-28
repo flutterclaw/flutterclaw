@@ -23,8 +23,8 @@ ask) or **Never**. With **Never**, a text on the internet could mislead your age
 
 `health` can add entries, such as your weight, only on an iPhone. On Android it only reads.
 
-A picture your agent makes costs a few cents and does not ask. It can make eight for one message at most. Set
-`image_gen.provider` to `off` under **Advanced** if you do not want that.
+A picture your agent makes costs a few cents and does not ask. It can make eight for one message at most. If you do not
+want that, choose **Never** for **Making pictures** under **Settings**, **Models and accounts**.
 
 [Routines](routines.md#what-a-routine-may-do) have nobody to ask and may do less. Other people in a group can use
 almost nothing: web search, reading web pages and questions. Another agent that writes to yours can read what is not

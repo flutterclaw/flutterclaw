@@ -42,8 +42,9 @@ Nobody is there to say yes, so a routine can do less than a chat.
 
 - It can read the web, work with its own files and memory and, in the Android `full` edition, use its Linux.
 - It can look at private things, such as your calendar or where you are, or send something out, only if you allowed
-  that before. Edit the routine and turn it on under **May do without asking**. What a run was refused is at the top
-  there. What you always allow an agent in chats works in its routines too.
+  that before. Edit the routine and turn it on under **May do without asking**. If the phone has to ask you as well,
+  it does so then: when you say no, the switch stays off and says why. What a run was refused is at the top there. What
+  you always allow an agent in chats works in its routines too.
 - After it has read a page or a mail, it opens only addresses that you wrote into the task or that it found on a page or
   in a search. What it left out is on the page of the routine.
 - It cannot buy anything or control other apps.

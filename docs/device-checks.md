@@ -29,11 +29,11 @@ last, and both phones do them at the same time.
    between sentences, the orb moves with the words, Stop is silent at once, and the music comes back at the end and after a call.
 8. Settings, *Voice*: play the sample at 1x and 2x with a stopwatch, also with a voice of high quality. 2x takes about half as
    long. *Language you speak* opens within some seconds and has only languages in which dictating works.
-9. Send a voice note from Telegram. The agent answers what was said. Set `stt.provider` to `local` and switch to flight mode once
-   the note has arrived: the same happens, on Android from version 13 on. Send one of some minutes, write `/stop` and dictate at
-   once: it works without a wait.
-10. On an iPhone, or an Android phone, where offline dictation is missing for the language: with `local` the agent says that it
-    cannot hear, and dictating without a network says that it needs the internet.
+9. Send a voice note from Telegram. The agent answers what was said. Settings, *Models and accounts*, *Voice notes*: choose *Only
+   this phone* and switch to flight mode once the note has arrived: the same happens, on Android from version 13 on. Send one of
+   some minutes, write `/stop` and dictate at once: it works without a wait.
+10. On an iPhone, or an Android phone, where offline dictation is missing for the language: with *Only this phone* the agent
+    says that it cannot hear, and dictating without a network says that it needs the internet.
 
 ### Other apps, web and network
 
@@ -104,7 +104,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
 33. Turn on a Focus. The question of an agent still comes through, a finished answer does not.
 34. Choose the Buddhist calendar under Settings, General, Language & Region, then let an agent create a reminder. The date is right
     in the reminders app.
-35. With `local`, before the first dictation, the agent says that it cannot hear, and no question of the system appears.
+35. With *Only this phone* for voice notes, before the first dictation, the agent says that it cannot hear, and no question
+    of the system appears.
 36. With VoiceOver on, an answer is read with the voice and the speed chosen in the app. A personal voice is not in the list.
 37. Copy the code for a new client on the page *This phone*. A Mac with the same Apple account cannot paste it, and after ten
     minutes the iPhone cannot either.
@@ -113,7 +114,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
 39. Look for machines. The system asks for the local network: refuse, and the page says what to do. Allow it in the settings, and
     the machine appears.
 40. Let an agent open `http://neverssl.com` in its browser. The page appears.
-41. Leave the app while an alert is open ("Delete this chat?") with the lock on. On the way back it is gone and nothing was deleted.
+41. Leave the app while the alert before a chat is deleted is open, with the lock on. On the way back it is gone and nothing was
+    deleted.
 
 ## Only Android
 
@@ -130,9 +132,9 @@ Repeat 28 and 29 with the oldest iPhone there is.
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 47. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
-48. Settings, *When agents can be reached*, *All the time*: restart the phone and unlock it without opening the app. The notice "Your
-    agents can be reached" appears and a messenger is answered. Press *Stop* in it, then connect the charger: it stays off until
-    the app is opened.
+48. Settings, *Advanced*, *When agents can be reached*, *All the time*: restart the phone and unlock it without opening the
+    app. The notice "Your agents can be reached" appears and a messenger is answered. Press *Stop* in it, then connect the
+    charger: it stays off until the app is opened.
 49. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
@@ -143,7 +145,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
     send a picture both ways, answer a question for a permission there, and turn the network off for a minute while somebody
     writes. Every message is answered once.
 52. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
-    pictures of yours, and something spoken by each account that has voices.
+    pictures of yours. Have a voice note written down by each account that can.
 53. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
     lock the phone in the middle of an answer. On Android with *All the time* the computer goes on. When the iPhone stops the app,
     the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over

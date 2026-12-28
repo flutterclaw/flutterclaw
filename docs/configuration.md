@@ -5,8 +5,10 @@ At the end, you know where your data is and what every setting does.
 ## Change a setting
 
 Most of what you want has a page of its own: **Models and accounts**, **This phone**, **Messengers**, **Services**,
-the page of an agent. For the rest, open **Settings**, **Advanced**. It lists the settings by the names Hermes uses,
-and it has a search. A Hermes or OpenClaw client that may **Change agents and settings** can change many of them too.
+the page of an agent. For the rest, open **Settings**, **Advanced**. What many people change stands on top there and is
+called what it does, such as **When agents can be reached**; the others have the names that Hermes uses. The search
+finds both by the names below. A Hermes or OpenClaw client that may **Change agents and settings** can change many of
+them too.
 
 The look of the app, voice and notifications are not in this list. They have their own pages under **Settings**.
 
