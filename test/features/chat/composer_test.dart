@@ -351,6 +351,17 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('a chat may go while its menu is open', (tester) async {
+    await openNew(tester);
+    await tester.tap(find.bySemanticsLabel('Add photos, files and more'));
+    await tester.pumpAndSettle();
+    app.navigator.place = const Place();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Files').last);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a file that is too large cannot be sent', (tester) async {
     app.machine.info.value = MachineInfo(
       name: 'Phone',

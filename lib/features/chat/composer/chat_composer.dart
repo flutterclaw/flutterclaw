@@ -183,14 +183,17 @@ class ChatComposerState extends ConsumerState<ChatComposer>
 
   // Files.
 
-  Future<void> _pick(Future<List<ChatFile>> Function() pick) =>
-      attempt(context, () async {
-        final files = await pick();
-        if (!mounted || files.isEmpty) return;
-        _acts.desk
-          ..addFiles(files)
-          ..controller.focus();
-      });
+  Future<void> _pick(Future<List<ChatFile>> Function() pick) async {
+    // The chat can go while its menu is open.
+    if (!mounted) return;
+    await attempt(context, () async {
+      final files = await pick();
+      if (!mounted || files.isEmpty) return;
+      _acts.desk
+        ..addFiles(files)
+        ..controller.focus();
+    });
+  }
 
   List<FcAction> _addMenu(MachineInfo info) {
     final words = context.words;

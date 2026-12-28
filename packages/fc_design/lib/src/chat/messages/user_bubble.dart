@@ -99,6 +99,11 @@ class _FcUserBubbleState extends State<FcUserBubble> {
   late var _all = FcTranscript.memoryOf(context)?[_key] == true;
   var _selecting = false;
 
+  void _select() {
+    // The message can go while its menu is open.
+    if (mounted) setState(() => _selecting = true);
+  }
+
   Object? get _key => widget.id == null ? null : ('all', widget.id);
 
   bool get _isLong =>
@@ -222,7 +227,7 @@ class _FcUserBubbleState extends State<FcUserBubble> {
                     label: words.selectText,
                     icon: FcIcon.selectText,
                     section: 1,
-                    onSelected: () => setState(() => _selecting = true),
+                    onSelected: _select,
                   ),
               ],
               below: _status(context),

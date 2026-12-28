@@ -100,6 +100,36 @@ void main() {
     expect(find.text('9:41'), findsNothing);
   });
 
+  for (final message in const [
+    FcUserBubble(text: 'Then Sintra.'),
+    FcReply(text: 'Then Sintra.', agent: 'Molty'),
+  ]) {
+    testWidgets('a ${message.runtimeType} may go while its menu is open', (
+      tester,
+    ) async {
+      final isThere = ValueNotifier(true);
+      addTearDown(isThere.dispose);
+      await tester.pumpChat(
+        page(
+          ValueListenableBuilder(
+            valueListenable: isThere,
+            builder: (context, isThere, _) =>
+                isThere ? message : const SizedBox(),
+          ),
+        ),
+      );
+      await tester.longPress(
+        find.textContaining('Sintra', findRichText: true).first,
+      );
+      await tester.pumpAndSettle();
+      isThere.value = false;
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Select text'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final language in [DesignLanguage.glass, DesignLanguage.material]) {
     testWidgets('"Select text" begins with all of the message, '
         '${language.name}', (tester) async {

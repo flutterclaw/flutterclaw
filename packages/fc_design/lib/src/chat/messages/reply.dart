@@ -87,6 +87,11 @@ class FcReply extends StatefulWidget {
 class _FcReplyState extends State<FcReply> {
   var _selecting = false;
 
+  void _select() {
+    // The message can go while its menu is open.
+    if (mounted) setState(() => _selecting = true);
+  }
+
   /// Says to Android that the reply is there. Only for one that arrived here.
   var _arrived = false;
 
@@ -156,7 +161,7 @@ class _FcReplyState extends State<FcReply> {
                     label: words.selectText,
                     icon: FcIcon.selectText,
                     section: 1,
-                    onSelected: () => setState(() => _selecting = true),
+                    onSelected: _select,
                   ),
                 ],
           below: widget.note == null && widget.footer == null
