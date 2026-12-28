@@ -142,22 +142,24 @@ Future<JsonMap> _stage(
 String _baseName(String name) => name.split(RegExp(r'[/\\]')).last;
 
 /// A file of the workspace is used where it is. Anything else must come with
-/// its bytes, because a client's path means nothing on the phone.
+/// its bytes, because a client's path means nothing on the phone. Bytes that
+/// came count more than a file here that happens to have the same path.
 Future<JsonMap> _attachFile(HermesCall call) async {
   final session = call.attachedSession();
   if (call.has('staged_upload')) {
     throw refusal('unsupported_control', field: 'staged_upload');
   }
   final path = call.optText('path') ?? '';
-  if (await _inWorkspace(call, session, path) case final row?) return row;
-  if (await storedFile(call.runtime.media, path) case final file?) {
+  final sent = call.optText('data_url') ?? '';
+  final upload = decodeUpload(sent, maxBytes: maxUploadBytes);
+  if (upload == null && sent.isNotEmpty) throw invalidParams();
+  final own = await _inWorkspace(call, session, path, upload?.bytes);
+  if (own != null) return own;
+  if (upload == null) {
+    final file = await storedFile(call.runtime.media, path);
+    if (file == null) throw invalidParams();
     return _fileRow(name: file.name, path: path, ref: path, uploaded: false);
   }
-  final upload = decodeUpload(
-    call.optText('data_url') ?? '',
-    maxBytes: maxUploadBytes,
-  );
-  if (upload == null) throw invalidParams();
   final wanted = _baseName(call.optText('name') ?? '');
   final name = wanted.isEmpty ? _baseName(path) : wanted;
   final file = await call.runtime.media.import(
@@ -169,16 +171,29 @@ Future<JsonMap> _attachFile(HermesCall call) async {
   return _fileRow(name: file.name, path: stored, ref: stored, uploaded: true);
 }
 
+/// The file of the workspace at [path], unless it is another one than [sent].
 Future<JsonMap?> _inWorkspace(
   HermesCall call,
   SessionRecord session,
   String path,
+  Uint8List? sent,
 ) async {
   if (!path.startsWith('${VirtualWorkspace.root}/')) return null;
   final relative = VirtualWorkspace.relative(path);
   if (relative == null || relative.isEmpty) return null;
   final entry = await entryAt(call.runtime.files, session.agentId, relative);
   if (entry == null || entry.isDirectory) return null;
+  if (sent != null) {
+    if (entry.bytes != sent.length) return null;
+    final here = await call.runtime.files.read(
+      session.agentId,
+      relative,
+      maxBytes: sent.length + 1,
+    );
+    for (var at = 0; at < sent.length; at++) {
+      if (here[at] != sent[at]) return null;
+    }
+  }
   return _fileRow(
     name: entry.name,
     path: VirtualWorkspace.of(relative),

@@ -124,6 +124,32 @@ void main() {
     ]);
   });
 
+  test('bytes that came count more than a file with the same path', () async {
+    await lab.phone.runtime.files.write(
+      'default',
+      'plan.txt',
+      utf8.encode('Of the phone'),
+    );
+    Future<JsonMap> send(String? text) => client.call('file.attach', {
+      'session_id': id,
+      'path': '/workspace/plan.txt',
+      'name': 'plan.txt',
+      if (text != null)
+        'data_url': 'data:text/plain;base64,${base64Encode(utf8.encode(text))}',
+    });
+    for (final own in [null, 'Of the phone']) {
+      final row = await send(own);
+      expect(row['path'], '/workspace/plan.txt');
+      expect(row['uploaded'], isFalse);
+    }
+    // One is as long as the file here.
+    for (final other in ['Of my laptop', 'Of the computer']) {
+      final row = await send(other);
+      expect(row['uploaded'], isTrue);
+      expect(row['path'], startsWith('/media/'));
+    }
+  });
+
   test('what is no file is refused', () async {
     final wrong = <(String, JsonMap)>[
       ('image.attach_bytes', {'content_base64': '***'}),
