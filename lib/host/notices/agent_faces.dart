@@ -5,6 +5,7 @@ import 'package:fc_design/fc_design.dart' show AgentHue;
 import 'package:fc_native/fc_native.dart' show NoticeAgent, NoticeTint;
 import 'package:flutter/foundation.dart' show immutable;
 
+import '../../app/agent_look.dart' show hueIn, hueSetting;
 import '../../app/look/machines.dart';
 import '../../app/state/preferences.dart';
 import '../../local/this_phone.dart' show AgentProfile;
@@ -67,7 +68,7 @@ final class AgentFaces {
       for (final agent in _phoneAgents?.value ?? const <AgentProfile>[]) {
         if (agent.id != agentId) continue;
         found ??= agent.name;
-        hue = AgentHue.values[agent.hue % AgentHue.values.length];
+        hue = hueIn(agent);
       }
     }
     final seed = '$machineId/$agentId';
@@ -76,7 +77,10 @@ final class AgentFaces {
       name: found ?? name ?? agentId,
       hue:
           hue ??
-          AgentHue.parse(_preferences.text('hue_$seed').value, seed: seed),
+          AgentHue.parse(
+            _preferences.text(hueSetting(machineId, agentId)).value,
+            seed: seed,
+          ),
     );
   }
 

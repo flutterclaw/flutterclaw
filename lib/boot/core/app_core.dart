@@ -37,6 +37,7 @@ import '../network/nearby.dart';
 import 'app_works.dart';
 import 'deleted_agents.dart';
 import 'fresh_agents.dart';
+import 'kept_hues.dart';
 import 'late_loans.dart';
 import 'lending_rounds.dart';
 import 'own_machine.dart';
@@ -118,6 +119,7 @@ final class AppCore {
 
   late final LendingStore _store;
   late final DeletedAgents _deleted;
+  late final KeptHues _hues;
 
   /// Completes when this phone can be lent, or cannot be.
   late final Future<void> lending;
@@ -310,6 +312,8 @@ final class AppCore {
       needs: needs,
       lending: services.lending,
     );
+    _hues = KeptHues(phone.agents, preferences)..start();
+    _closers.add(_hues.close);
     _deleted = DeletedAgents(
       phone,
       forget: _forget,
@@ -321,11 +325,14 @@ final class AppCore {
   }
 
   /// Everything is tried, whatever fails.
-  Future<void> _forget(AgentTrace agent) => Future.wait([
-    if (host.shell != null)
-      _around.native.sandbox.stopCommandsIn(agent.workspace),
-    ?parts.phone.webViews?.forget(agent.id),
-  ]);
+  Future<void> _forget(AgentTrace agent) {
+    _hues.forget(agent.id);
+    return Future.wait([
+      if (host.shell != null)
+        _around.native.sandbox.stopCommandsIn(agent.workspace),
+      ?parts.phone.webViews?.forget(agent.id),
+    ]);
+  }
 
   /// The user deletes everything, or the last process did not get to the end of
   /// it. The other machines are gone already.
