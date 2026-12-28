@@ -184,6 +184,14 @@ Future<void> _aside() => User.withMachine((user, machine) async {
     'The answer is $answer',
   );
   expect(chat.details.value.isRunning, 'The turn has ended');
+  chat.send(
+    ChatMessage(text: '/btw what does it say', files: [_hello(user.directory)]),
+  );
+  await user.until('the answer about the file', chat.timeline, (_) {
+    return sides().length == 2 && sides().last.state is! SideWaiting;
+  });
+  final about = sides().last.state;
+  expect(about is SideAnswered, 'The answer about the file is $about');
   await chat.run('/background count the files');
   await user.until('the result', chat.timeline, (_) {
     return sides().last.state is! SideWaiting;
@@ -196,7 +204,7 @@ Future<void> _aside() => User.withMachine((user, machine) async {
       if (item is UserMessage) item.text,
   ];
   expect(said.join('|') == 'hello|[[slowtool]]', 'Said: $said');
-  expect(sides().length == 2, 'Not on the screen: ${sides().length}');
+  expect(sides().length == 3, 'Not on the screen: ${sides().length}');
   chat.close();
   final task = machine.openChat(own!.agentId, own.chatId);
   await user.until(
@@ -205,6 +213,15 @@ Future<void> _aside() => User.withMachine((user, machine) async {
     (timeline) => timeline.items.whereType<AgentReply>().isNotEmpty,
   );
   task.close();
+  final fresh = machine.newChat('default');
+  await fresh.run('/btw who are you');
+  await user.until('a chat that begins with it', fresh.timeline, (timeline) {
+    final items = timeline.items;
+    return items.length == 1 &&
+        items.single is SideItem &&
+        (items.single as SideItem).state is SideAnswered;
+  });
+  fresh.close();
 });
 
 Future<void> _editAndBranch() => User.withMachine((user, machine) async {
@@ -233,25 +250,22 @@ Future<void> _editAndBranch() => User.withMachine((user, machine) async {
   chat.close();
 });
 
-Future<void> _files() => User.withMachine((user, machine) async {
-  final file = File('${user.directory.path}/hello.txt')
+LocalFile _hello(Directory directory) {
+  final file = File('${directory.path}/hello.txt')
     ..writeAsStringSync('hello from the phone');
-  final chat = machine.newChat('default');
-  chat.send(
-    ChatMessage(
-      text: 'read this',
-      files: [
-        LocalFile(
-          id: 'hello',
-          path: file.path,
-          name: 'hello.txt',
-          mimeType: 'text/plain',
-          size: file.lengthSync(),
-          read: (path) => File(path).openRead(),
-        ),
-      ],
-    ),
+  return LocalFile(
+    id: 'hello',
+    path: file.path,
+    name: 'hello.txt',
+    mimeType: 'text/plain',
+    size: file.lengthSync(),
+    read: (path) => File(path).openRead(),
   );
+}
+
+Future<void> _files() => User.withMachine((user, machine) async {
+  final chat = machine.newChat('default');
+  chat.send(ChatMessage(text: 'read this', files: [_hello(user.directory)]));
   await user.answered(chat);
   final message = chat.timeline.value.items.whereType<UserMessage>().single;
   expect(message.files.length == 1, 'The file is not at the message');

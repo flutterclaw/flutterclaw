@@ -234,7 +234,7 @@ of `apps/shared`; `@modelcontextprotocol/client` 2.6.0 and `mcp` 2.3.0. ✓ ran 
 |---|---|
 | Sign in with a password in the browser, renewal, sign out, access key, wrong key | ✓ |
 | Chats, streaming, tools, approvals, questions, stop, steer, queue, edit, branch, files | ✓ |
-| `/btw` while the agent works, and `/background` with the chat of the task | ✓ |
+| `/btw` while the agent works, with a file and as the first thing in a chat, and `/background` with the chat of the task | ✓ |
 | Lists, search, export, agents, models, skills, routines | ✓ |
 | Connection lost or silent, message sent twice, restart and crash of the server | ✓ |
 | Device access: location, calendar, reminders, contacts, and taking it back | ✓ |

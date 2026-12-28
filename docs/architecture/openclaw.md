@@ -137,7 +137,8 @@ same release. ✓ ran and passed, – was not run, "no" is not possible.
 | Sign in with a key and with a setup code, wrong key, used code, removed by the gateway | ✓ |
 | Broken connection, message sent twice, restart of the gateway during a run | ✓ |
 | Chats: streaming, thinking, permission, stop, picture, model, history, second client, compact, commands, reset | ✓ |
-| `/btw` during a run and without one, and its answer on a second client | ✓ |
+| `/btw` during a run and without one, with a picture, and its answer on a second client | ✓ |
+| `/btw` as the first thing in a chat: the gateway refuses it, and the card says so | ✓ |
 | Lists, rename, pin, archive, delete, agents, models, routines, skills | ✓ |
 | Lending: the two commands that accept the phone, as the app shows them, and taking it back | ✓ |
 | Android: every command it lends, called by an agent of the gateway | ✓ |

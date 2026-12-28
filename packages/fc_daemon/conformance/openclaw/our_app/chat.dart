@@ -214,6 +214,57 @@ Future<void> checkChats(Report report, Machine machine, Machine other) async {
     check(chat.items.whereType<UserMessage>().length == before + 1, told());
     return (answer as SideAnswered).text.split('\n').first;
   });
+  await report.part(
+    'a question with a picture, and as the beginning',
+    () async {
+      final file = File('${Directory.systemTemp.path}/aside.png')
+        ..writeAsBytesSync(base64Decode(_picture));
+      final before = chat.items.whereType<UserMessage>().length;
+      say('[[slow]] one more story');
+      await until('some words', () => chat.details.value.isRunning);
+      chat.send(
+        ChatMessage(
+          text: '/btw what is in it',
+          files: [
+            LocalFile(
+              id: 'aside',
+              name: 'aside.png',
+              mimeType: 'image/png',
+              path: file.path,
+              size: file.lengthSync(),
+              read: (path) => File(path).openRead(),
+            ),
+          ],
+        ),
+      );
+      SideItem last(ChatHandle of) => of.items.whereType<SideItem>().last;
+      await until(
+        'its answer',
+        () =>
+            last(chat).ask == 'what is in it' &&
+            last(chat).state is SideAnswered,
+        shown: () => 'in:\n${chat.shown}',
+      );
+      await until('the end', () => !chat.details.value.isRunning);
+      check(
+        chat.items.whereType<UserMessage>().length == before + 1,
+        'It is in the chat:\n${chat.shown}',
+      );
+      final fresh = machine.newChat('main');
+      await fresh.run('/btw who are you');
+      await until(
+        'what became of it',
+        () =>
+            fresh.items.whereType<SideItem>().isNotEmpty &&
+            last(fresh).state is! SideWaiting,
+        shown: () => 'in:\n${fresh.shown}',
+      );
+      check(fresh.items.length == 1, fresh.shown);
+      final said = fresh.shown;
+      fresh.close();
+      return said;
+    },
+  );
   await report.part('list, rename, pin, archive', () async {
     final feed = machine.chats(const ChatFilter());
     ChatSummary? row() =>
