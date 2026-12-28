@@ -111,7 +111,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   come. Then it reads the last rows, back to the message that the agent works on, and asks for the
   events of the running turn until they begin before the end of the rows. Of these events it takes the
   ones that say more than the rows. A tool is known by the id of its call and what it was called with, a
-  text by its number in the turn (`segment`), a thought by its words.
+  text by its number in the turn (`segment`), a thought by its words. Nothing names a turn that nobody typed
+  in the rows of a Hermes server. It begins with the prompt behind the last turn that is stored to its end.
 - **Names that stay.** Whoever reads must not lose the place, so whatever is on the screen keeps its id
   for good. A turn is called by the `submission_id` of the message that began it. If there is none, it is
   called by its `turn_id`, or by the number of its first row. A step is called by the call before it. When
@@ -123,7 +124,9 @@ its words will be. This is how the app makes one chat of them. The code is in
   result is lost is no longer shown as running.
 - **What others take back.** After `rewind` or `reset` nobody can tell from new rows how many of the old ones
   are gone, so the app reads back to a row that was there before the change. It never takes back what its own
-  user has not seen when they asked for it: when anybody said something while the agent stopped, the change fails.
+  user has not seen when they asked for it. The change names the version of the chat from before the app read the
+  rows again, and fails when anybody said something since then, or when the connection broke so that these rows
+  are not shown yet.
 - **Failures.** The row of a failed turn (`failed_turn`) carries `error` and `error_surface` in
   `display_metadata`, as the event did. A chat that is loaded offers the same way out as one that was watched.
   After a tool that is "continue" and never "send again".
