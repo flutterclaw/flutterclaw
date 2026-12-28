@@ -81,6 +81,8 @@ class FcBanner extends StatelessWidget {
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
+                  // The target of the button has space of its own above its words.
+                  runSpacing: FcSpace.x1 - inset,
                   children: [
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: inset),
