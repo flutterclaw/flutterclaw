@@ -226,6 +226,7 @@ class _FcPanesState extends State<FcPanes> {
           : _insets.of(
               MediaQuery.of(context),
               active: FcActiveScope.of(context),
+              direction: Directionality.of(context),
             );
       final padding = media.padding;
       final ltr = Directionality.of(context) == TextDirection.ltr;

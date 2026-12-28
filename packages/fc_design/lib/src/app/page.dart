@@ -508,7 +508,11 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     }
     if (native) {
       return MediaQuery(
-        data: _insets.of(MediaQuery.of(context), active: _active),
+        data: _insets.of(
+          MediaQuery.of(context),
+          active: _active,
+          direction: Directionality.of(context),
+        ),
         child: result,
       );
     }

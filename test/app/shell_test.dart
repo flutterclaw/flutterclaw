@@ -91,6 +91,35 @@ void main() {
     expect(tester.getSize(find.byType(FcPanes).first).height, 800);
   });
 
+  testWidgets('the panes change sides with the language, also behind a menu', (
+    tester,
+  ) async {
+    final app = TestApp(isAndroid: false)..fillWithSamples();
+    await app.pump(
+      tester,
+      look: AppLooks.all.firstWhere((look) => look.name == 'glass_light_1210'),
+    );
+    app.navigator.go(Destination.chats, [
+      ChatSpot(app.machine.allChats.first.ref),
+    ]);
+    await tester.pumpAndSettle();
+    double listWidth() =>
+        tester.getSize(find.textContaining('Dentist on Friday').first).width;
+    final before = listWidth();
+    unawaited(
+      showFcActions(
+        tester.element(find.byType(FcPage).last),
+        actions: [FcAction(label: 'Rename', onSelected: () {})],
+      ),
+    );
+    await tester.pumpAndSettle();
+    app.preferences.language.value = const Locale('ar');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // The time beside it is as wide as the language makes it.
+    expect(listWidth(), closeTo(before, 20));
+  });
+
   testWidgets('a screen reader follows into the settings', (tester) async {
     final semantics = tester.ensureSemantics();
     final app = TestApp()..fillWithSamples();

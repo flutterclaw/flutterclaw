@@ -388,7 +388,8 @@ Below is the history: when, who, what. Commands and the screen never get *On* fr
   below the edge of the screen too: slivers stand together in an `FcSliverGroup`. On a page that
   is pulled to refresh they meet a button for it after the title. They stop at nothing that has no
   name, and a button of a row says which row it is about (`NamedButton`). A row that was swiped open
-  and the buttons behind it can be pressed by their names too.
+  and the buttons behind it can be pressed by their names too. When a page closes, they go on
+  where they were on the page behind it (`FcUnheard`).
 - The Tab key takes the parts of a page in the same order and reaches everything that takes a tap.
   What has the focus shows a ring and scrolls out from under the bars, and on Android also out from
   under the floating button and the fade above what is docked (`FcFocusOrder`). A control with a look

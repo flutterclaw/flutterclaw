@@ -6,19 +6,27 @@ import 'package:flutter/widgets.dart';
 /// the window then. Below a sheet or another page it keeps that room, or it would
 /// jump while the other one moves over it and away again.
 final class HeldInsets {
-  ({EdgeInsets insets, Size window})? _held;
+  ({EdgeInsets insets, Size window, TextDirection direction})? _held;
   bool _active = false;
 
   /// In front again, but the bars are still those of the other page.
   bool _returning = false;
 
   /// The insets of the window, or for what is not in front the ones it had.
-  MediaQueryData of(MediaQueryData media, {required bool active}) {
+  MediaQueryData of(
+    MediaQueryData media, {
+    required bool active,
+    required TextDirection direction,
+  }) {
     if (active && !_active) _returning = _held != null;
     _active = active;
     final held = _held;
     if ((!active || _returning) && held?.window == media.size) {
-      final insets = held!.insets;
+      final was = held!.insets;
+      // The sidebar goes to the other side with the language.
+      final insets = held.direction == direction
+          ? was
+          : was.copyWith(left: was.right, right: was.left);
       return media.copyWith(
         viewPadding: insets,
         padding: insets.copyWith(
@@ -26,7 +34,13 @@ final class HeldInsets {
         ),
       );
     }
-    if (active) _held = (insets: media.viewPadding, window: media.size);
+    if (active) {
+      _held = (
+        insets: media.viewPadding,
+        window: media.size,
+        direction: direction,
+      );
+    }
     return media;
   }
 
