@@ -272,7 +272,7 @@ final class RowReader {
                 : StepNames.after(after.names),
           )
           ..rows.addAll(rows)
-          ..turnId = rows.last.turnId
+          ..turnId = first.part == RowRole.summary ? null : rows.last.turnId
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
 

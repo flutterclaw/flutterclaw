@@ -226,7 +226,9 @@ final class TurnTracker {
     DateTime? startedAt,
     String? message,
   }) {
-    if (turnId != null && last.turnId != null) return last.turnId == turnId;
+    if (turnId != null && (last.turnId != null || last.isSummary)) {
+      return last.turnId == turnId;
+    }
     // What looks like its answer can be stored long before it ends. But the next
     // turn can begin in the same moment as the last one ended.
     final stored = last.rows.lastOrNull?.timestamp;
@@ -335,6 +337,7 @@ final class TurnTracker {
     }
     if (live == null || isOver(generation)) return false;
     if (_wasShown(live, event)) return true;
+    _returnToReply(live, event);
     live.complete(
       event,
       storesStop: !isOwnGateway || event.assistantRowId != null,
@@ -346,14 +349,46 @@ final class TurnTracker {
     return true;
   }
 
+  /// Notes that were given behind the last word of the agent wait there without
+  /// an answer, so the turn ends in the stretch that said it.
+  void _returnToReply(LiveTurn live, MessageCompleteEvent event) {
+    final last = _stretches.indexOf(live.stretch);
+    var index = last;
+    while (index > 0 && _stretches[index].isUnanswered) {
+      index--;
+    }
+    if (index < 0 || index == last) return;
+    final before = _stretches[index];
+    final said = before.steps.lastOrNull?.text?.text;
+    if (!before.goesOn || said == null || said != event.text.trim()) return;
+    for (final note in _stretches.from(index + 1)) {
+      note
+        ..isRunning = false
+        ..goesOn = false
+        ..isOver = true
+        ..changedAt = countUp()
+        ..touch();
+    }
+    before.goesOn = false;
+    live.moveTo(before);
+  }
+
   /// The rows had the whole turn already when its events were joined, so the
   /// stretch that waited for more is one too many.
   bool _wasShown(LiveTurn live, MessageCompleteEvent event) {
     final row = event.assistantRowId ?? event.userRowId;
     final extra = live.stretch;
-    if (row == null || extra.head != null || extra.rows.isNotEmpty) {
-      return false;
+    if (row == null) return false;
+    // Notes that nobody read any more are stored behind the reply.
+    if (extra.isUnanswered && event.assistantRowId != null) {
+      final place = _stretches.placeOf(row);
+      if (place == null) return false;
+      live.vanished();
+      extra.isOver = true;
+      _end(live, at: countUp());
+      return true;
     }
+    if (extra.head != null || extra.rows.isNotEmpty) return false;
     // Tools that the rows had were found there.
     if (extra.steps.any((step) => step.uses.isNotEmpty)) return false;
     final place = _stretches.placeOf(row);
@@ -375,6 +410,8 @@ final class TurnTracker {
     // The machine can go on with an older message behind this one.
     final first = stretch.firstRow;
     if (first != null && first != row) return;
+    final end = _stretches.lastRowBefore(stretch);
+    if (end != null && row < end) return;
     final place = _stretches.placeOf(row);
     if (place != null && _stretches[place.$1] != stretch) return;
     final head = stretch.head;

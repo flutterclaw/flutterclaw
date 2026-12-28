@@ -47,7 +47,7 @@ void main() {
           'name': 'default',
           'is_default': true,
           'display_name': 'Molty',
-          'emoji': '🦞',
+          'ui_meta': {'emoji': '🦞'},
         },
       ],
     };

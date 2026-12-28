@@ -15,6 +15,13 @@ void main() {
     for (var seed = _first; seed < _first + _count; seed++) {
       try {
         live(seed);
+        for (final (numbersCalls, isPhone) in [
+          (false, false),
+          (true, false),
+          (false, true),
+        ]) {
+          watched(seed, numbersCalls: numbersCalls, isPhone: isPhone);
+        }
       } on Object catch (error, stack) {
         failed++;
         final lines = '$error'.split('\n');

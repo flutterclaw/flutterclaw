@@ -1,0 +1,215 @@
+/// What a chat shows after the rows were read, and events followed that go on
+/// from somewhere in the middle of them.
+library;
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart';
+import 'package:test/test.dart';
+
+import '../support/api.dart';
+import 'support/described.dart';
+import 'support/server.dart';
+
+/// Everything of the chat in short lines.
+List<String> _seen(Server server) => [
+  for (final item in server.book.items)
+    switch (item) {
+      UserMessage(:final text) => 'user: $text',
+      AgentReply(:final live, :final text) => 'reply: ${live?.text ?? text}',
+      Work(:final entries) => 'work: ${entries.map(_entry).join(', ')}',
+      ChatNotice(:final kind) => 'notice: ${kind.name}',
+      _ => '$item',
+    },
+];
+
+String _entry(WorkEntry entry) => switch (entry) {
+  ToolStep(:final target, :final state) => '$target ${state.name}',
+  Thought(:final text) => '($text)',
+  Interim(:final text) => '"$text"',
+  Helper(:final goal) => goal,
+};
+
+void main() {
+  test('a turn is not written into the summary that was made for it', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Hello', id: 'one')
+      ..agentRow('Hi')
+      ..generation = 2
+      ..turnId = 'turn-2'
+      ..hiddenRow('It is time')
+      ..summaryRow()
+      ..reconnect()
+      ..step(1)
+      ..say('It works')
+      ..call('a');
+    const seen = [
+      'user: Hello',
+      'reply: Hi',
+      'notice: compacted',
+      'work: "It works", a running',
+    ];
+    expect(_seen(server), seen);
+    final before = idsOf(server.book.items);
+    server
+      ..agentRow('It works', calls: ['a'])
+      ..load();
+    expect(_seen(server), seen);
+    expect(idsOf(server.book.items), before);
+  });
+
+  test('a summary stands in front of the turn it was made in', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Hello', id: 'one')
+      ..agentRow('Hi')
+      ..load()
+      ..generation = 2
+      ..turnId = 'turn-2'
+      ..hiddenRow('It is time')
+      ..start()
+      ..step(1)
+      ..say('It works')
+      ..call('a')
+      ..summaryRow()
+      ..load();
+    expect(_seen(server), [
+      'user: Hello',
+      'reply: Hi',
+      'notice: compacted',
+      'work: "It works", a running',
+    ]);
+  });
+
+  test('a stopped reply is not repeated behind a note that nobody read', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('I look', isInterrupted: true)
+      ..noteRow('By the way')
+      ..reconnect()
+      ..end('I look', status: 'interrupted', userRow: 101, row: 102);
+    expect(_seen(server), ['user: Do it', 'reply: I look', 'user: By the way']);
+    expect(server.book.isRunning, isFalse);
+  });
+
+  test('a reply is there once when notes came behind it', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('Done.')
+      ..interim('Done.')
+      ..call('a', name: 'memory')
+      ..note('note-1', 'By the way')
+      ..note('note-2', 'One more thing')
+      ..done('a', name: 'memory')
+      ..step(2)
+      ..end('Done.', userRow: 101, row: 102);
+    expect(_seen(server), [
+      'user: Do it',
+      'work: a done',
+      'reply: Done.',
+      'user: By the way',
+      'user: One more thing',
+    ]);
+    expect(server.book.isRunning, isFalse);
+  });
+
+  test('a reply is there once when the end of its first copy was missed', () {
+    final server = Server()
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('Done. That')
+      ..isConnected = false
+      ..say(' was all.')
+      ..isConnected = true
+      ..call('a', name: 'memory')
+      ..done('a', name: 'memory')
+      ..end('Done. That was all.', userRow: 101, row: 104);
+    expect(_seen(server), [
+      'user: Do it',
+      'work: a done',
+      'reply: Done. That was all.',
+    ]);
+  });
+
+  test('the result of a tool behind the answer is not lost', () {
+    final server = Server()
+      ..userRow('Do it', id: 'one')
+      ..agentRow('Done.', calls: ['a'], name: 'memory')
+      ..isConnected = false
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('Done.')
+      ..call('a', name: 'memory')
+      ..done('a', name: 'memory')
+      ..end('Done.', userRow: 101, row: 102)
+      ..reconnect(seen: 0, news: 2);
+    expect(_seen(server), ['user: Do it', 'work: a done', 'reply: Done.']);
+  });
+
+  group('a model that only numbers its calls', () {
+    JsonMap call(String command) => {
+      'tool_id': 'call_0',
+      'name': 'terminal',
+      'args': {'command': command},
+    };
+
+    test('has called another tool when the first one was missed to end', () {
+      final server = Server()
+        ..userRow('Do it', id: 'one')
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..event('tool.start', call('a'))
+        ..event('tool.start', call('b'))
+        ..event('tool.complete', {...call('b'), 'result': 'of b'});
+      final steps = server.book.items
+          .whereType<Work>()
+          .single
+          .entries
+          .whereType<ToolStep>();
+      expect([for (final step in steps) step.target], ['a', 'b']);
+      expect([for (final step in steps) step.output], [null, 'of b']);
+    });
+  });
+
+  test(
+    'a turn that goes on behind others shows what follows its last calls',
+    () {
+      final server = Server(isPhone: true)
+        ..turnId = 'turn-1'
+        ..userRow('Do it', id: 'one')
+        ..agentRow('', calls: ['a'])
+        ..turnId = 'turn-2'
+        ..userRow('Something else', id: 'two')
+        ..agentRow('Sure.')
+        ..generation = 3
+        ..turnId = 'turn-1'
+        ..resultRow('a', text: 'Error: lost')
+        ..hiddenRow('Go on.')
+        ..isConnected = false
+        ..interim('I try again')
+        ..call('b')
+        ..isConnected = true;
+      server.book.setPending([
+        HermesAdmission.fromJson({
+          'admission_id': 'admission-3',
+          'status': 'started',
+          'input_id': 'one',
+          'execution_generation': 3,
+        }),
+      ], isHeld: false);
+      server.reconnect(seen: 0);
+      expect(_seen(server), [
+        'user: Do it',
+        'work: a failed',
+        'user: Something else',
+        'reply: Sure.',
+        'work: "I try again", b running',
+      ]);
+    },
+  );
+}

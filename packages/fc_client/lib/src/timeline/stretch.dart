@@ -34,6 +34,13 @@ final class Stretch {
   /// What it starts with. Null when that is hidden or not loaded yet.
   TimelineItem? head;
 
+  /// It only says that older messages were summarized. That can happen in the
+  /// middle of a turn, but no turn goes on in it.
+  bool get isSummary => switch (head) {
+    ChatNotice(:final kind) => kind == NoticeKind.compacted,
+    _ => false,
+  };
+
   /// It goes on with a turn, after something the user said to that.
   bool get isNote => switch (head) {
     UserMessage(:final wasSteering) => wasSteering,
@@ -169,8 +176,10 @@ final class Stretch {
         _ => null,
       };
 
-  /// The number of its last row, as far as it is known.
+  /// The number of its last row, as far as it is known. That of a summary says
+  /// when it was made, and nothing about its place.
   int? get lastRow {
+    if (isSummary) return null;
     final stored = rows.lastOrNull?.rowId;
     final reply = steps.lastOrNull?.text?.rowId;
     if (stored == null || reply == null) return stored ?? reply ?? firstRow;
@@ -271,7 +280,14 @@ final class Stretch {
     final before = steps
         .getRange(0, steps.lastIndexOf(reply))
         .lastWhereOrNull((step) => step.text != null);
-    return before?.text?.text == said.text ? before : null;
+    final text = before?.text;
+    if (text == null) return null;
+    // Its end was missed when no row has it and nobody told it as a whole.
+    final isPart = text.rowId == null && !text.isInterim;
+    final isSame = isPart
+        ? said.text.startsWith(text.text)
+        : said.text == text.text;
+    return isSame ? before : null;
   }
 
   /// Nothing is known of it yet.

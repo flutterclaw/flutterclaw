@@ -39,6 +39,28 @@ void live(int seed) {
   }
 }
 
+/// Somebody saw everything of the history [seed]. Fails when the chat looks
+/// different after it is loaded.
+void watched(int seed, {required bool numbersCalls, required bool isPhone}) {
+  final tape = Tape(Random(seed), numbersCalls: numbersCalls, isPhone: isPhone);
+  for (var i = 0; i < 4; i++) {
+    tape.turn();
+  }
+  final reader = Reader(tape, Random(seed), readsAll: true);
+  while (!reader.isAtEnd) {
+    reader.watch();
+  }
+  reader.readUntold();
+  expect(
+    neutral(described(reader.book.items)),
+    neutral(loaded(tape)),
+    reason: 'seed $seed',
+  );
+  final before = idsOf(reader.book.items);
+  reader.refresh();
+  expect(idsOf(reader.book.items), before, reason: 'seed $seed');
+}
+
 /// Turns nobody typed get their name from the turn that was seen or from the
 /// row that was loaded first. The server does not say which turn a row is of.
 ///
@@ -93,7 +115,7 @@ final class Reader {
   bool get isAtEnd => at >= tape.entries.length;
 
   void watch() {
-    if (readsAll) findNotes();
+    if (readsAll) readUntold();
     final entry = tape.entries[at++];
     _setPending();
     if (entry is Restart) catchUp();
@@ -107,9 +129,21 @@ final class Reader {
   }
 
   /// No event tells what became of a note that the agent did not read before
-  /// the turn was over. The chat reads the rows after each turn.
-  void findNotes() {
-    if (!book.isRunning && book.waiting.unreadNotes.isNotEmpty) refresh();
+  /// the turn was over, or where a summary has its place. The chat reads the
+  /// rows after each turn, and when they changed while nothing runs. Here it
+  /// does so only for these two, so that all else has to come from the events.
+  void readUntold() {
+    if (book.isRunning) return;
+    final summaries = tape
+        .rowsAt(at)
+        .where((row) => row.part == RowRole.summary)
+        .length;
+    final shown = book.items.where(
+      (item) => item is ChatNotice && item.kind == NoticeKind.compacted,
+    );
+    if (shown.length < summaries || book.waiting.unreadNotes.isNotEmpty) {
+      refresh();
+    }
   }
 
   void _apply(HermesFrame frame) => book.apply(
@@ -178,7 +212,7 @@ final class Reader {
   void show(List<HermesMessage> page, {required int asOf}) {
     // Older pages until nothing is missing in between.
     var rows = page;
-    final all = tape.rowsAt(tape.entries.length);
+    final all = tape.rowsAt(at);
     while (!book.reaches(rows)) {
       final first = all.indexWhere((row) => row.rowId == rows.first.rowId);
       if (first == 0) break;
@@ -193,7 +227,7 @@ final class Reader {
   void loadOlder() {
     final first = book.stretches.firstRow;
     if (first == null || first == 101) return;
-    final all = tape.rowsAt(tape.entries.length);
+    final all = tape.rowsAt(at);
     final end = all.indexWhere((row) => row.rowId == first);
     final start = max(0, end - 1 - random.nextInt(8));
     book.showOlder(all.sublist(start, end), isStart: start == 0);
@@ -317,6 +351,7 @@ final class Reader {
         expect(id, known, reason: word);
       }
     }
+    _checkSummaries(items);
     for (final work in items.whereType<Work>()) {
       expect(work.isRunning && !book.isRunning, isFalse);
       for (final step in work.entries.whereType<ToolStep>()) {
@@ -330,6 +365,25 @@ final class Reader {
       }
     }
   }
+
+  /// A summary that was between two items does not go while these stay.
+  void _checkSummaries(List<TimelineItem> items) {
+    final places = {for (final (index, item) in items.indexed) item.id: index};
+    for (var i = 1; i < _before.length - 1; i++) {
+      final id = _before[i].id;
+      final last = places[_before[i - 1].id];
+      final next = places[_before[i + 1].id];
+      if (_isSummary(_before[i]) && last != null && next == last + 1) {
+        fail('$id is gone');
+      }
+    }
+    _before = [...items];
+  }
+
+  List<TimelineItem> _before = const [];
+
+  static bool _isSummary(TimelineItem item) =>
+      item is ChatNotice && item.kind == NoticeKind.compacted;
 
   /// The id of each word that is on the screen.
   Map<String, String> _named(List<TimelineItem> items) {

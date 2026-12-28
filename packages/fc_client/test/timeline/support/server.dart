@@ -21,6 +21,9 @@ final class Server {
 
   /// The number of the turn that runs.
   int generation = 1;
+
+  /// The turn whose rows are stored, as our gateway says it in each of them.
+  String? turnId;
   final List<HermesMessage> rows = [];
   DateTime now = DateTime.utc(2026, 12, 27, 12);
 
@@ -124,6 +127,7 @@ final class Server {
       HermesMessage.fromJson({
         'id': id,
         'timestamp': now.millisecondsSinceEpoch / 1000,
+        'turn_id': ?turnId,
         ...row,
       }),
     );
@@ -141,6 +145,18 @@ final class Server {
 
   int noteRow(String text) =>
       _store({'role': 'user', 'content': text, 'display_kind': 'steer'});
+
+  /// A summary, which stands before the last row although it is newer.
+  void summaryRow() {
+    _store({
+      'role': 'user',
+      'content': 'What was said',
+      'display_kind': 'hidden',
+      'row_kind': 'compaction',
+    });
+    final summary = rows.removeLast();
+    rows.insert(rows.length - 1, summary);
+  }
 
   int failureRow() => _store({
     'role': 'assistant',
@@ -190,10 +206,12 @@ final class Server {
   /// The connection is back. The rows from [from] on are read, and the events
   /// behind the first [seen] ones are told again. Null stands for a server that
   /// does not know them any more. When it [wasIdle], the turn that they tell of
-  /// began only afterwards.
+  /// began only afterwards. The last [news] of the events came after the machine
+  /// had said what runs.
   void reconnect({
     int from = 101,
     int? seen,
+    int news = 0,
     DateTime? startedAt,
     bool wasIdle = false,
   }) {
@@ -204,8 +222,8 @@ final class Server {
       frames: seen == null ? const [] : events.sublist(seen),
       running: wasIdle
           ? null
-          : (generation: generation, turnId: null, startedAt: startedAt),
-      position: wasIdle ? seen : events.length,
+          : (generation: generation, turnId: turnId, startedAt: startedAt),
+      position: wasIdle ? seen : events.length - news,
     ).run(book, isStart: from == 101, asOf: book.mark, apply: apply);
   }
 

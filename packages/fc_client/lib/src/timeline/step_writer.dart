@@ -174,7 +174,7 @@ final class StepWriter extends TextWriter {
   /// [isOld].
   bool toolStarted(ToolStartEvent event, {DateTime? at, bool isOld = false}) {
     // The rows can have had it before. A number can stand for another call.
-    final known = _useOf(event.callId);
+    final known = _knownUse(event.callId, event.name, event.arguments);
     if (known != null &&
         (known.state == StepState.running || isUniqueCall(event.callId))) {
       return false;
@@ -255,7 +255,7 @@ final class StepWriter extends TextWriter {
     DateTime? at,
     bool isOld = false,
   }) {
-    if (_useOf(event.callId) == null) {
+    if (_knownUse(event.callId, event.name, event.arguments) == null) {
       _called(
         event.callId,
         event.name,
@@ -310,6 +310,19 @@ final class StepWriter extends TextWriter {
     null => null,
     (final step, final index) => step.uses[index] as ToolStep,
   };
+
+  /// The use of [callId], unless the model started again with its numbers and
+  /// the events between that one and this call were missed.
+  ToolStep? _knownUse(String callId, String calledName, JsonMap calledWith) {
+    final use = _useOf(callId);
+    if (use == null || calledWith.isEmpty || isUniqueCall(callId)) return use;
+    final (:name, :arguments) = unwrapCall(calledName, calledWith);
+    final target = targetOf(arguments);
+    final isOther =
+        use.tool != name ||
+        use.target != null && target != null && use.target != target;
+    return isOther ? null : use;
+  }
 
   /// The tool was called in another stretch, or before the first row.
   void _useElsewhere(

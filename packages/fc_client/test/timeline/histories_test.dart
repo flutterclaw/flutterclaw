@@ -1,9 +1,5 @@
-import 'dart:math';
-
 import 'package:test/test.dart';
 
-import 'support/described.dart';
-import 'support/generated.dart';
 import 'support/reader.dart';
 
 /// Change it to try others: `dart run -DSEED=600 test/timeline/histories_test.dart`.
@@ -18,30 +14,18 @@ void main() {
   ]) {
     test('a chat that was watched looks like the same chat loaded: $name', () {
       for (var seed = 0; seed < 150; seed++) {
-        final tape = Tape(
-          Random(seed),
-          numbersCalls: numbersCalls,
-          isPhone: isPhone,
-        );
-        for (var i = 0; i < 4; i++) {
-          tape.turn();
-        }
-        final reader = Reader(tape, Random(seed), readsAll: true);
-        while (!reader.isAtEnd) {
-          reader.watch();
-        }
-        reader.findNotes();
-        expect(
-          neutral(described(reader.book.items)),
-          neutral(loaded(tape)),
-          reason: 'seed $seed',
-        );
-        final before = idsOf(reader.book.items);
-        reader.refresh();
-        expect(idsOf(reader.book.items), before, reason: 'seed $seed');
+        watched(seed, numbersCalls: numbersCalls, isPhone: isPhone);
       }
     });
   }
+
+  // Each of them showed something wrong when nothing else did.
+  test('neither do the histories that did so once', () {
+    [
+      789, 5715, 10361, 10935, 11043, 12095, 14230, 14589, 14761, //
+      15862, 17061, 18205, 18446, 18447, 28145, 29807, 30981, 33340, 35577,
+    ].forEach(live);
+  });
 
   test('no history changes an id, loses a message or shows one twice', () {
     for (var seed = _firstSeed; seed < _firstSeed + 600; seed++) {

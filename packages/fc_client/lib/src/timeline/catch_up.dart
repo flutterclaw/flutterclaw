@@ -180,7 +180,17 @@ final class CatchUp {
     if (end is! MessageCompleteEvent || !_endsTurn(frame)) return false;
     final last = _rows.lastOrNull?.rowId;
     if (last == null) return false;
-    if (end.assistantRowId case final reply?) return reply <= last;
+    if (end.assistantRowId case final reply?) {
+      if (reply > last) return false;
+      // The answer can have come before tools that only tidy up.
+      final index = _rows.indexWhere((row) => row.rowId == reply);
+      if (index < 0) return true;
+      final results = {
+        for (final row in _rows.skip(index))
+          if (row.part == RowRole.toolResult) row.toolCallId,
+      };
+      return _rows[index].toolCalls.every((call) => results.contains(call.id));
+    }
     final said = end.userRowId;
     if (said == null) return false;
     // It has no answer. So the reason has to be there, or what came next.
@@ -219,7 +229,7 @@ final class CatchUp {
       event is ToolGeneratingEvent;
 
   /// The events of the turn that runs in [book] without what its rows have.
-  static Iterable<HermesFrame> _unstored(
+  Iterable<HermesFrame> _unstored(
     List<HermesFrame> turn,
     TimelineBook book, {
     bool isHidden = false,
@@ -235,13 +245,25 @@ final class CatchUp {
               before.event is ToolCompleteEvent && _isWriting(after.event),
         )
         .toList();
-    final last = stored.hasUnusedCalls(turn)
+    final last = stored.hasUnusedCalls(turn) && !_hasResultsOf(rows.last)
         ? steps.length
         : steps.lastIndexWhere(stored.hasStep);
     return [
       for (final (index, step) in steps.indexed)
         ...index > last ? step : step.whereNot((f) => stored.tells(f.event)),
     ];
+  }
+
+  /// Whether the machine told what became of all calls in [row]. When it was
+  /// started again in between, it did so behind what others said.
+  bool _hasResultsOf(HermesMessage row) {
+    final results = {
+      for (final other in _rows)
+        if (other.part == RowRole.toolResult) other.toolCallId,
+    };
+    return row.toolCalls.every(
+      (call) => isUniqueCall(call.id) && results.contains(call.id),
+    );
   }
 }
 

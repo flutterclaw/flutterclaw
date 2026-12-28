@@ -107,10 +107,13 @@ final class RowMatching {
   }) {
     var previous = before;
     var end = before?.lastRow;
+    // The last row that is known to be over, also when nothing is known of what
+    // came right before.
+    var over = end;
     final groups = _reader.groupsOf(rows, isStart: false);
     for (final stretch in shown) {
       if (stretch.rows.isEmpty && !stretch.isNote) {
-        _linkByTurn(stretch, groups, behind: end);
+        _linkByTurn(stretch, groups, behind: over);
       }
       final last = _link(stretch, groups);
       if (last == null && stretch.head == null && stretch.rows.isEmpty) {
@@ -118,6 +121,7 @@ final class RowMatching {
       }
       previous = stretch;
       end = last ?? stretch.lastRow;
+      over = end ?? over;
     }
   }
 
@@ -179,7 +183,7 @@ final class RowMatching {
     final linked = <String>{};
     var isFound = false;
     int? last;
-    for (final (:rows, :isCutOff) in groups) {
+    for (final (index, (:rows, :isCutOff)) in groups.indexed) {
       if (isFound && _beginsAnew(rows.first)) break;
       final owner = _keys.stretchOf(rows.first.rowId);
       if (owner != null && owner != stretch.key) continue;
@@ -194,7 +198,11 @@ final class RowMatching {
         if (step == null || !linked.add(step)) continue;
         if (!isFound && known == null) {
           final isStart = !isCutOff || key != null;
-          _keys.setStretch((isStart ? rows.first : row).rowId!, stretch.key);
+          final start = _startBefore(groups, index, stretch, step);
+          _keys.setStretch(
+            (start ?? (isStart ? rows.first : row)).rowId!,
+            stretch.key,
+          );
         }
         isFound = true;
         last = rows.last.rowId;
@@ -204,6 +212,31 @@ final class RowMatching {
       if (key == stretch.key) last = rows.last.rowId;
     }
     return last;
+  }
+
+  /// The first row of the turn that [stretch] is, when only its later [step] is
+  /// known, and that behind a note in `groups[index]`: what the user said to the
+  /// turn was not seen, and what came before it belongs to the stretch as well.
+  HermesMessage? _startBefore(
+    List<RowGroup> groups,
+    int index,
+    Stretch stretch,
+    String step,
+  ) {
+    bool isNote(int index) => groups[index].rows.first.part == RowRole.steering;
+    if (stretch.head != null ||
+        step.isEmpty ||
+        step == stretch.steps.first.id ||
+        !isNote(index)) {
+      return null;
+    }
+    var start = index;
+    while (start > 0 && isNote(start)) {
+      start--;
+    }
+    final first = groups[start].rows.first;
+    final isFree = _keys.stretchOf(first.rowId) == null;
+    return isFree && first.part == RowRole.hiddenPrompt ? first : null;
   }
 
   /// Whether nothing before [row] can be of the same turn.

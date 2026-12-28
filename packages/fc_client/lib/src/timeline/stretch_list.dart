@@ -147,7 +147,7 @@ final class StretchList {
   /// Whether the turn that ends with [last] is another one than [turnId]. Where
   /// nobody says of which turn something is, it is so when that is over.
   bool isOther(Stretch last, {String? turnId}) =>
-      turnId != null && last.turnId != null
+      turnId != null && (last.turnId != null || last.isSummary)
       ? last.turnId != turnId
       : isTurnOver(last);
 
@@ -207,6 +207,14 @@ final class StretchList {
   int? get lastRow {
     for (final stretch in _all.reversed) {
       if (stretch.lastRow case final row?) return row;
+    }
+    return null;
+  }
+
+  /// The number of the last row in front of [stretch], as far as it is known.
+  int? lastRowBefore(Stretch stretch) {
+    for (var i = indexOf(stretch) - 1; i >= 0; i--) {
+      if (_all[i].lastRow case final row?) return row;
     }
     return null;
   }

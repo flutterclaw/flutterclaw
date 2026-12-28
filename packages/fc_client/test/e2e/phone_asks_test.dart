@@ -128,10 +128,11 @@ void main() {
       AskOutcome.accepted,
     );
     await turnEnds();
-    expect(told.states, ['open', 'answered elsewhere']);
+    // The gateway of a phone says what was decided, and on which device.
+    expect(told.states, ['open', 'once by FlutterClaw']);
     expect(toldThere.states, ['open', 'once']);
     expect(await chat.decide(ask, ApprovalChoice.deny), AskOutcome.tooLate);
-    expect(told.states, ['open', 'answered elsewhere']);
+    expect(told.states, ['open', 'once by FlutterClaw']);
   });
 
   group('nobody answers', () {

@@ -66,9 +66,11 @@ final class PageMerger {
     if (_stretches.lastRow == null || isKnown) return true;
     // Something can be missing before a row in the middle of a turn.
     if (!_matching.hasStart([rows.first])) return false;
-    final from = _stretches.countBefore(first);
-    if (from == _stretches.length) return false;
-    final start = _stretches[from].firstRow;
+    final next = _stretches
+        .from(_stretches.countBefore(first))
+        .where((stretch) => !stretch.isSummary)
+        .firstOrNull;
+    final start = next?.firstRow;
     return start != null && first <= start;
   }
 
@@ -157,8 +159,10 @@ final class PageMerger {
         // The machine had not stored it yet when it answered.
         final isKept = isNewer || lost.contains(old);
         if (!isKept) continue;
+        // What runs without a row is newer than all of them.
+        final isLast = old.isRunning && old.rows.isEmpty && !old.isNote;
         result.insert(
-          _behind(result, parts, index),
+          isLast ? result.length : _behind(result, parts, index),
           isNewer ? old : old.emptied(),
         );
         continue;
@@ -242,15 +246,16 @@ final class PageMerger {
     return turn;
   }
 
-  /// Behind the turn that came before `shown[index]`, and behind the notes to
-  /// that which nobody read.
+  /// Behind the turn that came before `shown[index]`, behind the notes to that
+  /// which nobody read, and behind a summary of it.
   static int _behind(List<Stretch> result, List<Stretch> shown, int index) {
     for (var i = index - 1; i >= 0; i--) {
       var place = result.indexWhere((s) => s.key == shown[i].key);
       if (place < 0) continue;
       do {
         place++;
-      } while (place < result.length && result[place].isUnanswered);
+      } while (place < result.length &&
+          (result[place].isUnanswered || result[place].isSummary));
       return place;
     }
     return result.length;
@@ -267,7 +272,7 @@ final class PageMerger {
     kept.forEach(_matching.pin);
     var rows = [for (final stretch in kept) ...stretch.rows];
     if (rows.length > limit) rows = rows.sublist(rows.length - limit);
-    final first = kept.firstOrNull;
+    final first = kept.where((stretch) => stretch.rows.isNotEmpty).firstOrNull;
     // Whoever reads them again does not know what was before them.
     if (first != null && (!first.isNamed || rows.length == limit)) {
       _matching.pinRows(first, rows);
