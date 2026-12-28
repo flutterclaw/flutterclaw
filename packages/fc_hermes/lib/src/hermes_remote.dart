@@ -44,11 +44,8 @@ final class HermesRemote {
     api = HermesApi(transport);
     connection = HermesConnection(
       dial: SocketDialer(
-        address: address,
-        client: _requester.client,
-        transport: _requester,
+        requester: _requester,
         authenticator: authenticator,
-        userAgent: _requester.userAgent,
       ).dial,
       identity: identity,
       device: device,

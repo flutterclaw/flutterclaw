@@ -9,6 +9,7 @@ import 'gateway_address.dart';
 import 'network_failure.dart';
 import 'request_abort.dart';
 import 'transport.dart';
+import 'websocket_upgrade.dart';
 
 /// A request body that is produced while it is sent.
 final class UploadBody {
@@ -54,8 +55,22 @@ final class IoRequester implements HermesTransport {
   final HttpClient _client;
   bool _isClosed = false;
 
-  /// Used for sockets too, so that they share proxies and certificates.
-  HttpClient get client => _client;
+  /// Where the last request came from. A connection that is given up while it
+  /// opens ends with an error, and errors do not cross from one zone to another:
+  /// [close] has to be in this one, or nobody could catch it.
+  Zone _zone = Zone.current;
+
+  /// Opens a socket with the proxies and certificates of the requests. See
+  /// [upgradeToWebSocket].
+  Future<MessageSocket> connect(Uri url, {List<String> protocols = const []}) {
+    _zone = Zone.current;
+    return upgradeToWebSocket(
+      _client,
+      url,
+      protocols: protocols,
+      headers: {HttpHeaders.userAgentHeader: userAgent},
+    );
+  }
 
   /// Throws a [HermesFailure] if no answer was received.
   @override
@@ -190,6 +205,7 @@ final class IoRequester implements HermesTransport {
         detail: 'The client was closed',
       );
     }
+    _zone = Zone.current;
     final request = await _client.openUrl(
       call.method,
       address.resolve(call.path, call.query),
@@ -214,6 +230,6 @@ final class IoRequester implements HermesTransport {
   @override
   void close() {
     _isClosed = true;
-    _client.close(force: true);
+    _zone.run(() => _client.close(force: true));
   }
 }

@@ -69,6 +69,46 @@ void main() {
     expect(site.paths.last, 'POST /auth/native/logout');
   });
 
+  test('closing gives up a connection that is still being opened', () async {
+    // It never answers: whoever comes after the first two waits for ever.
+    final server = await RawServerSocket.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+      backlog: 1,
+    );
+    addTearDown(server.close);
+    final full = [
+      for (var i = 0; i < 4; i++)
+        await RawSocket.startConnect(server.address, server.port),
+    ];
+    addTearDown(() {
+      for (final task in full) {
+        task.socket.ignore();
+        task.cancel();
+      }
+    });
+    for (final hasKey in [false, true]) {
+      final silent = HermesRemote(
+        address: GatewayAddress.parse('http://127.0.0.1:${server.port}'),
+        credentials: MemoryCredentialStore()
+          ..credentials = hasKey
+              ? const AccessKeyCredentials('key')
+              : SignInCredentials.fromAnswer(site.issueTokens()),
+        identity: const HermesClientIdentity(version: '2.0.0'),
+      );
+      final escaped = <Object>[];
+      runZonedGuarded(
+        silent.connection.start,
+        (error, _) => escaped.add(error),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(silent.connection.state, isA<HermesConnecting>());
+      await silent.close();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(escaped, isEmpty, reason: hasKey ? 'the socket' : 'the ticket');
+    }
+  });
+
   test('a refusal and a wrong code change nothing', () async {
     await expectLater(
       remote.signIn(

@@ -1,11 +1,7 @@
-import 'dart:io';
-
 import 'package:fc_core/fc_core.dart';
 
 import '../connection/failure.dart';
-import '../http/gateway_address.dart';
-import '../http/transport.dart';
-import '../http/websocket_upgrade.dart';
+import '../http/io_requester.dart';
 import 'authenticated_transport.dart';
 import 'authenticator.dart';
 import 'credentials.dart';
@@ -17,24 +13,14 @@ import 'server_probe.dart';
 /// a single use goes into the subprotocol. Only the access key of servers on
 /// their own machine is sent as a query, because they know nothing else.
 final class SocketDialer {
-  SocketDialer({
-    required this._address,
-    required this._client,
-    required this._transport,
-    required this._authenticator,
-    required this._userAgent,
-  });
+  SocketDialer({required this._requester, required this._authenticator});
 
   static const String protocol = 'hermes-gateway-v1';
   static const String _ticketPrefix = 'hermes-gateway-ticket.';
 
-  final GatewayAddress _address;
-  final HttpClient _client;
-
   /// Without credentials.
-  final HermesTransport _transport;
+  final IoRequester _requester;
   final HermesAuthenticator _authenticator;
-  final String _userAgent;
 
   /// Fits [HermesConnection]'s `dial`.
   Future<MessageSocket> dial(CancelToken cancel) async {
@@ -84,7 +70,7 @@ final class SocketDialer {
   }
 
   Future<String> _mintTicket() async {
-    final reply = await AuthenticatedTransport(_transport, _authenticator).send(
+    final reply = await AuthenticatedTransport(_requester, _authenticator).send(
       HttpCall('POST', '/api/auth/ws-ticket'),
       timeout: const Duration(seconds: 10),
     );
@@ -103,13 +89,11 @@ final class SocketDialer {
   }
 
   Future<MessageSocket> _upgrade({String? ticket, String? token}) =>
-      upgradeToWebSocket(
-        _client,
-        _address.socket({'token': ?token}),
+      _requester.connect(
+        _requester.address.socket({'token': ?token}),
         protocols: [
           if (ticket != null) ...[protocol, '$_ticketPrefix$ticket'],
         ],
-        headers: {HttpHeaders.userAgentHeader: _userAgent},
       );
 
   /// A refused upgrade is an empty 403 whatever the reason, so ask the server
@@ -132,7 +116,7 @@ final class SocketDialer {
       return HermesFailure(HermesFailureKind.signInNeeded, status: status);
     }
     try {
-      final server = await HermesServerProbe.read(_transport);
+      final server = await HermesServerProbe.read(_requester);
       if (status == 404 || status == 426) {
         return HermesFailure(HermesFailureKind.serverTooOld, status: status);
       }
@@ -143,7 +127,7 @@ final class SocketDialer {
         return HermesFailure(HermesFailureKind.serverBusy, status: status);
       }
       // Throws if it is the sign-in that is no longer accepted.
-      await AuthenticatedTransport(_transport, _authenticator).send(
+      await AuthenticatedTransport(_requester, _authenticator).send(
         HttpCall('GET', '/api/auth/me'),
         timeout: HermesServerProbe.timeout,
       );
