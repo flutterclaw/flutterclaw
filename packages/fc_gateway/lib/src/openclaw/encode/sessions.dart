@@ -170,6 +170,9 @@ final class SessionRows {
     'contextTokens': model?.contextWindow,
     'thinkingLevel': ThinkingLevels.nameOf(effort),
     ...ThinkingLevels.describe(model, null),
+    // The thinking is always sent. Without this the Control UI hides it, also
+    // from somebody who has switched it on there.
+    'reasoningDefault': 'on',
     // Whoever writes while a run goes on is heard after it.
     'effectiveQueueMode': 'followup',
   };

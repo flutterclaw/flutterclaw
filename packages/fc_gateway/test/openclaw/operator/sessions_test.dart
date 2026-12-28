@@ -91,6 +91,18 @@ void main() {
     expect(failed['endedAt'], isA<int>());
   });
 
+  test('a chat says that its thinking is shown', () async {
+    // The Control UI hides the thinking of a chat that says nothing about it.
+    final before = await wire.call('chat.history', {'sessionKey': 'main'});
+    expect(before['sessionInfo'], containsPair('reasoningDefault', 'on'));
+    model.says('42', reasoning: 'I weigh the options.');
+    await say('main', 'How many?', id: 'r1');
+    final row = rows(await wire.call('sessions.list')).single;
+    expect(row, containsPair('reasoningDefault', 'on'));
+    final page = await wire.call('chat.history', {'sessionKey': 'main'});
+    expect(jsonEncode(page['messages']), contains('I weigh the options.'));
+  });
+
   test('sessions.list filters and pages', () async {
     await say('one', 'cats', id: 'r1');
     await say('two', 'dogs', id: 'r2');
