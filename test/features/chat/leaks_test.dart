@@ -60,24 +60,32 @@ void main() {
     await tester.play(const Duration(seconds: 1));
     expect(seen, hasLength(15));
     // The test itself lets go of the last picture when the first one returns.
-    await tester.runAsync(_collect);
-    await tester.runAsync(_collect);
+    // How soon the old part of memory is looked at depends on the computer, so
+    // it is asked again while something is left. What is held stays for good.
+    for (var tries = 0; tries < 30; tries++) {
+      await tester.runAsync(_collect);
+      if (tries > 0 && left().isEmpty) break;
+    }
     expect(left(), isEmpty);
     await tester.pumpWidget(const SizedBox());
   });
 }
 
-/// Returns when all of memory was looked at a few times. Many small objects,
-/// because large ones do not make the young part of it be collected, and what is
-/// dead in there still holds what is old.
+/// Returns when memory was looked at a few times. Many small objects, because
+/// large ones do not make the young part of it be collected, and what is dead in
+/// there still holds what is old. Large ones too, which are born old: enough of
+/// them make the old part be collected.
 Future<void> _collect() async {
   final now = reachabilityBarrier;
   var kept = <Object>[];
+  final large = <List<int>>[];
   while (reachabilityBarrier < now + 3) {
     for (var i = 0; i < 100000; i++) {
       kept.add([Object()]);
     }
     if (kept.length > 3000000) kept = [];
+    large.add(List.filled(100000, 0));
+    if (large.length > 100) large.removeAt(0);
     await Future<void>.delayed(Duration.zero);
   }
 }
