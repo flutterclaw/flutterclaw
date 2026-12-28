@@ -206,7 +206,7 @@ final class RowMatching {
         if (step == null || !linked.add(step)) continue;
         if (!isFound && known == null) {
           final isStart = !isCutOff || key != null;
-          final start = _startBefore(groups, index, stretch, step);
+          final start = _startBefore(groups, index, stretch, row);
           _keys.setStretch(
             (start ?? (isStart ? rows.first : row)).rowId!,
             stretch.key,
@@ -224,22 +224,20 @@ final class RowMatching {
     return last;
   }
 
-  /// The first row of the turn that [stretch] is, when only its later [step] is
-  /// known, and that behind a note in `groups[index]`: what the user said to the
-  /// turn was not seen, and what came before it belongs to the stretch as well.
+  /// The first row of the turn that [stretch] is, when only a later step of it
+  /// is known by [row], and that behind a note in `groups[index]`: what the user
+  /// said to the turn was not seen, and what came before it belongs to the
+  /// stretch as well.
   HermesMessage? _startBefore(
     List<RowGroup> groups,
     int index,
     Stretch stretch,
-    String step,
+    HermesMessage row,
   ) {
     bool isNote(int index) => groups[index].rows.first.part == RowRole.steering;
-    if (stretch.head != null ||
-        step.isEmpty ||
-        step == stretch.steps.first.id ||
-        !isNote(index)) {
-      return null;
-    }
+    if (stretch.head != null || !isNote(index)) return null;
+    final step = _callerOf(stretch, row)?.step.id ?? _stepOf(stretch, row);
+    if (step == stretch.steps.first.id) return null;
     var start = index;
     while (start > 0 && isNote(start)) {
       start--;
@@ -294,13 +292,8 @@ final class RowMatching {
         if (place == null || !isUniqueCall(callId!)) return null;
         return place.$1.uses[place.$2].id;
       case RowRole.agent:
-        for (final (index, call) in row.toolCalls.indexed) {
-          final place = stretch.calls[call.id];
-          if (place == null || !_isSameUse(place, call)) continue;
-          // Without its first call, the step got another name here. A result
-          // alone says nothing about the step.
-          final isWhole = index == 0 && !stretch.strays.contains(call.id);
-          return isWhole ? place.$1.id : '';
+        if (_callerOf(stretch, row) case (:final step, :final isWhole)?) {
+          return isWhole ? step.id : '';
         }
         final last = stretch.steps.lastOrNull;
         if (last?.text?.rowId == id) return last!.id;
@@ -308,6 +301,22 @@ final class RowMatching {
       default:
         return null;
     }
+  }
+
+  /// The step of [stretch] that made a call of [row]. Without its first call, it
+  /// got another name here, and a result alone says nothing about the step. Then
+  /// it is not [isWhole].
+  static ({Step step, bool isWhole})? _callerOf(
+    Stretch stretch,
+    HermesMessage row,
+  ) {
+    for (final (index, call) in row.toolCalls.indexed) {
+      final place = stretch.calls[call.id];
+      if (place == null || !_isSameUse(place, call)) continue;
+      final isWhole = index == 0 && !stretch.strays.contains(call.id);
+      return (step: place.$1, isWhole: isWhole);
+    }
+    return null;
   }
 
   /// Whether [row] is the first step of a turn that nobody typed. No name of

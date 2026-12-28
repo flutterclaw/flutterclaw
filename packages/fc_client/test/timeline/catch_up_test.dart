@@ -659,6 +659,30 @@ void main() {
     ]);
   });
 
+  test('what a turn that nobody typed did before a note is found, too', () {
+    // The model uses the numbers of its calls again.
+    final server = Server()
+      ..hiddenRow('It is time')
+      ..start()
+      ..step(1)
+      ..numberedTool('call_0', 'a')
+      ..numberedRow({'call_0': 'a'})
+      ..numberedResult('call_0')
+      ..noteRow('Faster')
+      ..step(2)
+      ..numberedTool('call_1', 'b')
+      ..numberedTool('call_0', 'c')
+      ..numberedRow({'call_1': 'b', 'call_0': 'c'})
+      ..step(3)
+      ..numberedTool('call_1', 'd')
+      ..load();
+    expect(_seen(server), [
+      'work: a done',
+      'user: Faster',
+      'work: b done, c done, d done',
+    ]);
+  });
+
   test('a turn that nobody typed is not written into one that went on', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'
