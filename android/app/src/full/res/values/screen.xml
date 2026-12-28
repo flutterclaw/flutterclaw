@@ -9,7 +9,7 @@
     <color name="control_stop">#FFC6BFFF</color>
     <color name="control_stop_text">#FF211A4D</color>
     <color name="control_stop_pressed">#33000000</color>
-    <color name="touch_mark">#667361E4</color>
+    <color name="touch_mark">#666753D4</color>
 
     <style name="ControlBar" parent="DeviceTheme" />
 
