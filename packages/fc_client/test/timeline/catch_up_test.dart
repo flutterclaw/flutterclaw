@@ -453,6 +453,28 @@ void main() {
     expect(_seen(server), ['work: "I look", a done', 'reply: I see']);
   });
 
+  test('an answer to nobody can be stored before all of it was told', () {
+    final server = Server(isPhone: true)
+      ..isConnected = false
+      ..turnId = 'turn-1'
+      ..hiddenRow('It is time')
+      ..start()
+      ..step(1)
+      ..tool('a')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a');
+    // The machine does not know the start of it any more.
+    final seen = server.events.length;
+    server
+      ..step(2)
+      ..say('That is', segment: 0)
+      ..agentRow('That is all.')
+      ..reconnect(seen: seen);
+    expect(_seen(server), ['work: a done', 'reply: That is all.']);
+    server.end('That is all.');
+    expect(_seen(server), ['work: a done', 'reply: That is all.']);
+  });
+
   test('a turn that nobody typed is not written into one that went on', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

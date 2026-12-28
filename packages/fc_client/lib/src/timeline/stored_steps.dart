@@ -109,21 +109,25 @@ final class StoredSteps {
         );
   }
 
-  /// Whether [row] has the [thought], the [text] and the calls of [step]. All of
-  /// it was told before it was stored, but the start can be missing here. What is
-  /// written now can begin like something older.
-  static bool _tells(
+  /// Whether [row] has the [thought], the [text] and the calls of [step]. Words
+  /// are told before they are stored, so only their start can be missing here.
+  /// Of an answer, the end can be told later. What is written now can begin like
+  /// something older.
+  bool _tells(
     HermesMessage row,
     List<HermesFrame> step,
     String thought,
     String text,
-  ) =>
-      row.part == RowRole.agent &&
-      row.storedText.trim().endsWith(text) &&
-      (row.storedReasoning ?? '').trim().endsWith(thought) &&
-      step.every(
-        (frame) => frame.event is! ToolStartEvent || _calls(row, frame.event),
-      );
+  ) {
+    final isAnswer = identical(row, rows.last) && row.toolCalls.isEmpty;
+    final stored = row.storedText.trim();
+    return row.part == RowRole.agent &&
+        (isAnswer ? stored.contains(text) : stored.endsWith(text)) &&
+        (row.storedReasoning ?? '').trim().endsWith(thought) &&
+        step.every(
+          (frame) => frame.event is! ToolStartEvent || _calls(row, frame.event),
+        );
+  }
 
   /// What the model thinks and says in [step], as far as it is told there.
   static ({String thought, String text, int? segment}) _wordsOf(
