@@ -311,5 +311,33 @@ void main() {
         expect(chat.draft.value.text, 'Hey');
       },
     );
+
+    test('fails when others said something until the agent stopped', () async {
+      chat.send(const ChatMessage(text: 'Go'));
+      await until(() => server.isRunning);
+      await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go']);
+      server.methods['session.interrupt'] = (_) {
+        server
+          ..end('Done')
+          ..submit({'submission_id': 'other', 'text': 'From somewhere else'})
+          ..end('Seen');
+        return {'status': 'interrupted'};
+      };
+      await expectLater(
+        chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
+        throwsA(
+          isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
+        ),
+      );
+      expect(server.paramsOf('session.mutate'), isEmpty);
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'agent: Done',
+        'me: From somewhere else',
+        'agent: Seen',
+      ]);
+    });
   });
 }

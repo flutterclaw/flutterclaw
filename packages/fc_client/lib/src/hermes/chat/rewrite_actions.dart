@@ -2,6 +2,7 @@ import 'package:fc_hermes/fc_hermes.dart';
 
 import '../../api/chat.dart';
 import '../../api/chat_handle.dart';
+import '../../api/timeline.dart';
 import '../../api/trouble.dart';
 import '../line.dart';
 import 'hermes_chat.dart';
@@ -18,6 +19,11 @@ final class RewriteActions {
   static const Trouble _notThere = Trouble(
     TroubleKind.notFound,
     detail: 'The machine does not have this message',
+  );
+
+  static const Trouble _unseen = Trouble(
+    TroubleKind.changed,
+    detail: 'Something was said that the user has not seen yet',
   );
 
   final HermesChat _chat;
@@ -58,8 +64,16 @@ final class RewriteActions {
     return last.text;
   }
 
-  /// Removes the message [itemId] and everything behind it.
-  Future<void> _goBackTo(String itemId) => _chat.now(() async {
+  /// Removes the message [itemId] and everything behind it, as far as the user
+  /// has seen that.
+  Future<void> _goBackTo(String itemId) {
+    final seen = {
+      for (final item in _chat.book.items.whereType<UserMessage>()) item.id,
+    };
+    return _chat.now(() => _removeFrom(itemId, seen: seen));
+  }
+
+  Future<void> _removeFrom(String itemId, {required Set<String> seen}) async {
     if (!_line.connection.isCanonical) throw const HermesUnsupported('rewind');
     if (!_chat.isCurrent) throw const Trouble(TroubleKind.notReady);
     await _makeIdle();
@@ -68,6 +82,10 @@ final class RewriteActions {
     await _chat.readAgain();
     final row = _chat.book.messageOf(itemId)?.rowId;
     if (row == null) throw _notThere;
+    // It takes a while until the agent stops, and others may say something.
+    if (_saidAfter(itemId).any((said) => !seen.contains(said.id))) {
+      throw _unseen;
+    }
     final last = _chat.book.stretches.lastRow;
     await _chat.onNewest(
       () => _gateway.sessions.changes.rewind(_id, rowId: row),
@@ -78,7 +96,15 @@ final class RewriteActions {
       },
     );
     await _chat.readAgain();
-  });
+  }
+
+  Iterable<UserMessage> _saidAfter(String itemId) => _chat
+      .book
+      .stretches
+      .oldestFirst
+      .map((stretch) => stretch.head)
+      .skipWhile((head) => head?.id != itemId)
+      .whereType();
 
   /// The machine only goes back while it neither works on something nor has
   /// something to do.
