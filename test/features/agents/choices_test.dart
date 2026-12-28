@@ -40,6 +40,13 @@ void main() {
         agent('otto').copyWith(fallbacks: const [first, second]),
       );
       await tester.pumpAndSettle();
+      // Quiet inside of a row, as everywhere.
+      final more = tester.widgetList<FcIconButton>(
+        find.byWidgetPredicate(
+          (w) => w is FcIconButton && w.icon == FcIcon.more,
+        ),
+      );
+      expect(more.map((button) => button.quiet), [isTrue, isTrue]);
       await tester.reach(iconed(FcIcon.more).first);
       await tester.tap(find.text('Move down'));
       await tester.pumpAndSettle();
