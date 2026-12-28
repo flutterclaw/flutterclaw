@@ -216,7 +216,9 @@ otherwise a button takes the reader to it.
 **Composer.** One capsule: plus, text, and one round button that means *talk*, *send* or
 *stop*, never two of them. After *send* the button ignores taps for 700 ms, so a double
 tap cannot stop the answer. Plus offers photos, camera, files and commands;
-everything becomes a chip first and nothing is sent by itself. Below the text, a quiet
+everything becomes a chip first and nothing is sent by itself. It offers no location: an
+agent asks the phone for the place itself when it needs it, with your permission, also from
+another machine, and a place for somebody else to read is shared as text from the map app. Below the text, a quiet
 pill shows model and effort. Writing while the agent works steers it; a long press on
 send offers *Tell it now* and *Send when it’s done*. Drafts are kept per chat. A picture
 gets into its chat also when Android ended the app while the camera was open. What another
