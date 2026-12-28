@@ -218,15 +218,25 @@ class ChatComposerState extends ConsumerState<ChatComposer>
     ];
   }
 
+  /// False when a text was copied.
   Future<bool> _pasteFiles() async {
-    final List<ChatFile> files;
+    final outside = ref.read(outsideProvider);
     try {
-      files = await ref.read(outsideProvider).pasteFiles();
-    } on Trouble {
-      return false;
+      final files = await outside.pasteFiles();
+      if (files.isEmpty || !mounted) return false;
+      _acts.desk.addFiles(files);
+    } on Trouble catch (trouble) {
+      final isGone = trouble.kind == TroubleKind.notFound;
+      // Whatever went wrong, a text can still be pasted.
+      if (!isGone && !await outside.canPasteFiles()) return false;
+      if (!mounted) return false;
+      final words = context.words;
+      FcHaptics.failed();
+      showFcNotice(
+        context,
+        isGone ? words.chatPasteFailed : words.trouble(trouble),
+      );
     }
-    if (files.isEmpty || !mounted) return false;
-    _acts.desk.addFiles(files);
     return true;
   }
 
@@ -291,6 +301,7 @@ class ChatComposerState extends ConsumerState<ChatComposer>
               : null,
           onLongPaste: canAttach ? _keepPasted : null,
           onPaste: canAttach ? _pasteFiles : null,
+          canPaste: canAttach ? ref.read(outsideProvider).canPasteFiles : null,
           onInsertContent: canAttach ? _insert : null,
           onOpenAttachment: (attachment) {
             if (desk.fileOf(attachment.id) case final file?) {

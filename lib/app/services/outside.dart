@@ -45,7 +45,13 @@ abstract interface class Outside {
 
   Future<List<ChatFile>> pickFiles({bool several = true});
 
-  /// Pictures and files on the clipboard. Text is not among them.
+  /// Whether [pasteFiles] has something to paste. The system neither asks the user
+  /// for this nor tells them.
+  Future<bool> canPasteFiles();
+
+  /// The pictures and files that the user has copied. Empty when it was a text, even
+  /// one with pictures in it. Throws `TroubleKind.notFound` when none can be read,
+  /// also because the user does not allow it.
   Future<List<ChatFile>> pasteFiles();
 
   /// Puts a key, a password or a code on the clipboard. The system does not show it

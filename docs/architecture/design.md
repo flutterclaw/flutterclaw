@@ -265,6 +265,13 @@ and the pill shrink to their usual size before they are cut (`FcOneLine`). Draft
 per chat. A picture gets into its chat also when Android ended the app while the camera was
 open. What another app shares while there is no agent waits on the phone until there is one.
 
+**Paste**, from the menu of a long press or with the keys of a keyboard, adds a picture or a
+file that was copied in another app. What comes first is what was copied: a picture can have a
+caption, and a text from a page can have pictures in it. The rest is left out. The menu is that
+of the system and has one *Paste*, in its usual place. For a text on an iPhone this is the item
+of the system itself, which pastes without a question. When the file is gone, or the user said
+no to iOS, a notice says so.
+
 **Failures** are cards with the right remedy: *Update key*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.
 

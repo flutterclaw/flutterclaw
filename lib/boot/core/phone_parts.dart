@@ -159,6 +159,7 @@ PhoneMaker realPhone({
       openSettings: () => native.system.openSettings(NativeSettingsPage.app),
       limits: native.system.backgroundLimits,
       lastExit: native.system.lastExit,
+      canPaste: native.system.hasClipboardFiles,
       pasted: native.system.clipboardFiles,
       copySecret: (text) => native.system.copyText(text, isSecret: true),
       browser: PluginBrowserSheet(),

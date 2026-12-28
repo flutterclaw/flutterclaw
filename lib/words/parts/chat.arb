@@ -287,6 +287,10 @@
   },
   "chatCommandsShown": "Commands",
   "chatPastedText": "Pasted text",
+  "chatPasteFailed": "This can’t be pasted. Copy it again, and allow pasting if you are asked.",
+  "@chatPasteFailed": {
+    "description": "About a picture or file that was copied in another app. It is gone, or the user said no when iOS asked whether this app may paste"
+  },
   "chatQueued": "{count, plural, one{1 message waits} other{{count} messages wait}}",
   "@chatQueued": {
     "description": "Messages that are sent when the agent has finished",

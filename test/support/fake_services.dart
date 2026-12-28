@@ -240,6 +240,8 @@ final class FakeOutside implements Outside {
 
   /// What the user chooses next. Empty when they change their mind.
   List<ChatFile> chosen = const [];
+
+  /// Pictures and files that the user has copied.
   List<ChatFile> onClipboard = const [];
 
   /// Thrown by the next call.
@@ -318,7 +320,13 @@ final class FakeOutside implements Outside {
   }
 
   @override
-  Future<List<ChatFile>> pasteFiles() async => onClipboard;
+  Future<bool> canPasteFiles() async => onClipboard.isNotEmpty;
+
+  @override
+  Future<List<ChatFile>> pasteFiles() async {
+    await _check('paste files');
+    return onClipboard;
+  }
 
   /// The last secret that was copied. It is not among [calls].
   String? copiedSecret;

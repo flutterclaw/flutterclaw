@@ -139,6 +139,8 @@ to show. Once iOS suspends the app nobody does, and then the words are true.
    when a turn is over, or when a note goes to a running turn, and not when somebody only looked. A
    kill in the middle of an answer costs the words of the step under way. If only the app was
    killed, the machine tells them again; if the agent was, it writes that step anew.
+10. **Nobody listens to the clipboard.** The composer asks what kind of thing was copied when the
+    menu of its text opens.
 
 ## What is left when nothing happens
 

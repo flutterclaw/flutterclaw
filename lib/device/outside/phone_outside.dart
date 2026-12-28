@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_native/fc_native.dart'
-    show NativeBackgroundLimits, NativeExit, NativeFile;
+    show NativeBackgroundLimits, NativeException, NativeExit, NativeFile;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
@@ -37,6 +37,7 @@ final class PhoneOutside implements Outside {
     required this._pickers,
     this._limits,
     this._lastExit,
+    this._canPaste,
     this._pasted,
     this._copySecret,
     this._note,
@@ -69,6 +70,9 @@ final class PhoneOutside implements Outside {
   final Future<NativeExit?> Function()? _lastExit;
   final BrowserSheet _browser;
   final SystemPickers _pickers;
+
+  /// Whether [_pasted] would find something. Null where nobody can tell.
+  final Future<bool> Function()? _canPaste;
 
   /// Copies the pictures and files on the clipboard to a directory. Null where
   /// nobody can read them.
@@ -213,6 +217,16 @@ final class PhoneOutside implements Outside {
   );
 
   @override
+  Future<bool> canPasteFiles() async {
+    try {
+      return await _canPaste?.call() ?? false;
+    } on Exception catch (error) {
+      _log.info('No answer about the clipboard: ${error.runtimeType}');
+      return false;
+    }
+  }
+
+  @override
   Future<List<ChatFile>> pasteFiles() => _tried('paste', () async {
     final read = _pasted;
     if (read == null) return const [];
@@ -343,6 +357,7 @@ final class PhoneOutside implements Outside {
     } on Exception catch (error) {
       final code = switch (error) {
         PlatformException(:final code) => code,
+        NativeException(:final code) => code.name,
         ShareSheetOpen() => 'already_active',
         MissingPluginException() => 'unsupported',
         _ => '${error.runtimeType}',
@@ -355,6 +370,7 @@ final class PhoneOutside implements Outside {
         'camera_access_restricted' ||
         'photo_access_denied' ||
         'photo_access_restricted' => TroubleKind.notAllowed,
+        'notFound' => TroubleKind.notFound,
         'unsupported' ||
         'explorer_not_found' ||
         'NO_ACTIVITY' => TroubleKind.unsupported,

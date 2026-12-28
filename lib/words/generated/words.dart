@@ -5986,6 +5986,12 @@ abstract class Words {
   /// **'Pasted text'**
   String get chatPastedText;
 
+  /// About a picture or file that was copied in another app. It is gone, or the user said no when iOS asked whether this app may paste
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be pasted. Copy it again, and allow pasting if you are asked.'**
+  String get chatPasteFailed;
+
   /// Messages that are sent when the agent has finished
   ///
   /// In en, this message translates to:

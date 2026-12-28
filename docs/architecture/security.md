@@ -451,6 +451,9 @@ is safer without them, and the edition of Google Play has no sandbox at all.
   is in front. A key is marked as a secret, so Android does not show it and good keyboards
   do not keep it. On an iPhone it stays on the device and is gone after ten minutes. On
   Android, copy something else afterwards.
+- The app reads what was copied in another app only when the user pastes it, and an agent
+  only with its tool for that. To offer *Paste*, the app asks what kind of thing it is. For
+  this no system asks the user or shows a notice.
 
 ## The lock of the app
 

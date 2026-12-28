@@ -37,8 +37,10 @@ last, and both phones do them at the same time.
 
 ### Other apps, web and network
 
-11. Copy a picture, a file and a text selected on a web page, and paste each into a chat. The first two arrive with a picture and
-    a name, the text as text. iOS asks first.
+11. Copy a picture, a file and a text selected on a web page, and paste each into a chat: into an empty one with a long press on
+    the text field and *Paste*, and with the keys of a keyboard. The first two arrive with a picture and a name, the text as
+    text, also if there are pictures in it. The menu offers *Paste* once, and nothing asks or tells before you press it. Then iOS
+    asks, but not for the text from the menu. Say no once: the app says that it can’t be pasted, and *Paste* works the next time.
 12. Let an agent open a page and hand it to you. Sign in and close it. Another agent is not signed in there. Then connect a model
     provider in the browser tab and take three minutes for it. The app is still there and takes the answer.
 13. Show the code of an OpenClaw computer as a picture and scan it with the camera app of the phone, with FlutterClaw closed and

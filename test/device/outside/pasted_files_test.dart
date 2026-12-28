@@ -23,6 +23,7 @@ void main() {
 
   PhoneOutside create(
     Future<List<NativeFile>> Function(String)? pasted, {
+    Future<bool> Function()? canPaste,
     Future<void> Function(String text)? copySecret,
   }) {
     final files = TemporaryFiles(base: () async => directory);
@@ -35,6 +36,7 @@ void main() {
       openSettings: () async {},
       browser: _Nobody(),
       pickers: _Nobody(),
+      canPaste: canPaste,
       pasted: pasted,
       copySecret: copySecret,
       measure: (path) async => (3, 2),
@@ -42,7 +44,32 @@ void main() {
   }
 
   test('nothing where nobody can read them', () async {
+    expect(await create(null).canPasteFiles(), isFalse);
     expect(await create(null).pasteFiles(), isEmpty);
+  });
+
+  test('a phone that does not know has nothing to paste', () async {
+    var knows = true;
+    final outside = create(
+      null,
+      canPaste: () async =>
+          knows || (throw const NativeException.unsupported()),
+    );
+    expect(await outside.canPasteFiles(), isTrue);
+    knows = false;
+    expect(await outside.canPasteFiles(), isFalse);
+  });
+
+  test('what cannot be read any more is told apart', () async {
+    for (final (code, kind) in [
+      (NativeErrorCode.notFound, TroubleKind.notFound),
+      (NativeErrorCode.failed, TroubleKind.broken),
+    ]) {
+      await expectLater(
+        create((_) => throw NativeException(code, 'No')).pasteFiles(),
+        throwsA(isA<Trouble>().having((trouble) => trouble.kind, 'kind', kind)),
+      );
+    }
   });
 
   test('what was copied becomes files of ours', () async {

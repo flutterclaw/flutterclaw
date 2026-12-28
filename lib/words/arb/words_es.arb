@@ -976,6 +976,7 @@
   "chatSendAfterThis": "Enviar cuando termine",
   "chatCommandsShown": "Comandos",
   "chatPastedText": "Texto pegado",
+  "chatPasteFailed": "Esto no se puede pegar. Cópialo de nuevo y, si te preguntan, permite pegarlo.",
   "chatQueued": "{count, plural, one{1 mensaje en espera} other{{count} mensajes en espera}}",
   "chatPaused": "En pausa",
   "chatResume": "Reanudar",

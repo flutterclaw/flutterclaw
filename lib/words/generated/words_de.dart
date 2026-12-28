@@ -3709,6 +3709,10 @@ class WordsDe extends Words {
   String get chatPastedText => 'Eingefügter Text';
 
   @override
+  String get chatPasteFailed =>
+      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+
+  @override
   String chatQueued(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -25,7 +25,7 @@ import 'shown_language.dart';
 
 export 'package:fc_client/fc_client.dart';
 export 'package:fc_client/testing.dart';
-export 'package:fc_design/testing.dart' show FcLook, FcWidgetTester;
+export 'package:fc_design/testing.dart' show Copied, FcLook, FcWidgetTester;
 export 'package:flutterclaw/app/navigation/app_navigator.dart';
 
 export 'fake_services.dart';

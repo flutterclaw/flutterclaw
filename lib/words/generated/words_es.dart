@@ -3696,6 +3696,10 @@ class WordsEs extends Words {
   String get chatPastedText => 'Texto pegado';
 
   @override
+  String get chatPasteFailed =>
+      'Esto no se puede pegar. Cópialo de nuevo y, si te preguntan, permite pegarlo.';
+
+  @override
   String chatQueued(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
