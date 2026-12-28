@@ -82,12 +82,16 @@ final class ChatSync {
   bool isGone = false;
   Trouble? trouble;
 
+  /// The next state of the chat comes behind events that are not here yet.
+  bool get _awaitsState =>
+      _isResuming || _line.connection.isCatchingUp(sessionId);
+
   /// Everything is shown that the machine has told until now.
-  bool get isFollowing => _held == null && !_isResuming;
+  bool get isFollowing => _held == null && !_awaitsState;
 
   /// Calls [action] as soon as everything is shown that it has told until now.
   void postpone(void Function() action) =>
-      _postponed.add(action, after: _isResuming ? null : _held?.lastSequence);
+      _postponed.add(action, after: _awaitsState ? null : _held?.lastSequence);
 
   bool get _isConnected => _line.connection.state is HermesConnected;
 

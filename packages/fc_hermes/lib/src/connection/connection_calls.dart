@@ -216,6 +216,10 @@ extension HermesCalls on HermesConnection {
     }
   }, cancel);
 
+  /// Whether events of the session [sessionId] that have arrived are kept back,
+  /// because it is being brought up to date.
+  bool isCatchingUp(String sessionId) => _sessions[sessionId]?.isHeld ?? false;
+
   /// Completes when every event of the session [sessionId] that has arrived is in
   /// [HermesConnection.frames]. While the session is brought up to date they are
   /// kept back, and the answer to a request can get ahead of them.

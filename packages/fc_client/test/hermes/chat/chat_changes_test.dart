@@ -206,6 +206,35 @@ void main() {
       ]);
     });
 
+    test('is a note, also while the chat asks for its state again', () async {
+      server.call('look');
+      const known = ['me: Hello', 'agent: Hi', 'me: Go'];
+      await viewer.sees([...known, 'work: "On it", look running…']);
+      final arrival = Completer<void>();
+      server
+        ..methods['session.mutate'] = ((_) =>
+            throw refusal('revision_conflict'))
+        ..methods['session.resume'] = (_) async {
+          await arrival.future;
+          return server.state;
+        };
+      final asked = server.paramsOf('session.resume').length;
+      final compacting = expectLater(chat.compact(), throwsA(isA<Trouble>()));
+      await until(() => server.paramsOf('session.resume').length > asked);
+      server.answer('look');
+      chat.send(const ChatMessage(text: 'Faster'));
+      await handedOver();
+      arrival.complete();
+      await compacting;
+      server.write('It is there', segment: 1);
+      await viewer.sees([
+        ...known,
+        'work: "On it", look done',
+        'agent: It is there…',
+        'me: Faster',
+      ]);
+    });
+
     test('is given to it once when the connection breaks before', () async {
       chat.close();
       final arrival = Completer<void>();
