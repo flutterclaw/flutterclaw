@@ -4,6 +4,7 @@ import 'dart:ui' show clampDouble;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'quiet_metrics.dart';
 import 'reading_spot.dart';
 
 /// What the position asks the list about while that is being laid out.
@@ -34,7 +35,8 @@ abstract interface class TranscriptItemBox implements RenderBox {
 /// At the end it stays at the end in the same frame in which something grows.
 /// Anywhere else it keeps what is being read where it is, whatever changes its
 /// size above or below.
-final class TranscriptPosition extends ScrollPositionWithSingleContext {
+final class TranscriptPosition extends ScrollPositionWithSingleContext
+    with QuietMetrics {
   TranscriptPosition({
     required super.physics,
     required super.context,

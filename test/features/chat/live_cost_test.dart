@@ -57,6 +57,14 @@ void main() {
       expect(words.built, inInclusiveRange(1, 25));
       expect(words.painted, inInclusiveRange(1, 160));
 
+      // The tree for assistive technology is there in every test. It learns how
+      // long the chat is with the next words and not in a picture of its own.
+      for (var i = 0; i < 100; i++) {
+        live.add('and more of it, line $i\n');
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(tester.binding.hasScheduledFrame, isFalse, reason: 'after $i');
+      }
+
       chat.update(isRunning: false);
       live.finish();
       await tester.pumpAndSettle();
