@@ -215,7 +215,9 @@ final class RowMatching {
         isFound = true;
         last = rows.last.rowId;
         if (known == null && step.isNotEmpty) _keys.setStep(row.rowId!, step);
-        break;
+        // A result can go to the part that made the call. Then the group begins
+        // with the step behind it.
+        if (row.part != RowRole.toolResult) break;
       }
       if (key == stretch.key) last = rows.last.rowId;
     }

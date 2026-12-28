@@ -253,7 +253,7 @@ void main() {
       if (isWatched) {
         server
           ..load(from: 106)
-          ..start()
+          ..start(id: 'one', text: 'Do it', userRow: 101)
           ..step(2)
           ..say('I try again')
           ..call('b');
@@ -265,7 +265,7 @@ void main() {
       if (isWatched) {
         server
           ..done('b')
-          ..end('Done');
+          ..end('Done', userRow: 101, row: 109);
       } else {
         server.load(from: 106);
       }
@@ -274,11 +274,46 @@ void main() {
       for (final from in [103, 102, 101]) {
         server.load(from: from);
         final all = idsOf(server.book.items);
-        expect(all, containsAllInOrder(ids), reason: 'from $from');
+        expect(all.skip(all.length - ids.length), ids, reason: 'from $from');
         expect(all.toSet(), hasLength(all.length), reason: 'from $from');
       }
     });
   }
+
+  test('a turn that goes on, of which a page began between lost calls', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('I look', calls: ['a', 'b'])
+      ..turnId = 'turn-2'
+      ..userRow('Something else', id: 'two')
+      ..agentRow('Sure.')
+      ..turnId = 'turn-1'
+      ..generation = 3
+      // Nobody knows any more what became of the calls.
+      ..resultRow('a')
+      ..resultRow('b')
+      ..hiddenRow('Go on.')
+      ..load(from: 106)
+      ..start(id: 'one', text: 'Do it', userRow: 101)
+      ..numberedTool(Server.idOf('a'))
+      ..numberedTool(Server.idOf('b'))
+      ..step(2)
+      ..say('I try again')
+      ..call('c')
+      ..loadOlder(from: 105)
+      ..agentRow('I try again', calls: ['c'])
+      ..done('c')
+      ..resultRow('c')
+      ..agentRow('Done.')
+      ..end('Done.', userRow: 101, row: 110);
+    final names = _namesIn(server);
+    server.load();
+    for (final step in ['I try again', 'c']) {
+      expect(names[step], isNotNull);
+      expect(_namesIn(server)[step], names[step]);
+    }
+  });
 
   test('a turn of nobody that is told again behind a part of it', () {
     final server = Server(isPhone: true)

@@ -418,14 +418,16 @@ final class TurnTracker {
   /// The row of the message the turn in [stretch] began with is known now.
   void _nameRow(Stretch stretch, int row, String? submissionId) {
     if (!stretch.isTurnStart) return;
-    // The machine can go on with an older message behind this one.
+    final head = stretch.head;
+    // The machine can go on with an older message behind this one. Rows that say
+    // their turn find it without that.
+    if (head == null && stretch.turnId != null) return;
     final first = stretch.firstRow;
     if (first != null && first != row) return;
     final end = _stretches.lastRowBefore(stretch);
     if (end != null && row < end) return;
     final place = _stretches.placeOf(row);
     if (place != null && _stretches[place.$1] != stretch) return;
-    final head = stretch.head;
     if (head is UserMessage) {
       stretch.head = head.withRow(row);
       _stretches.touch(stretch);
