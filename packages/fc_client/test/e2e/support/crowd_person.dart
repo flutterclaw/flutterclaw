@@ -205,8 +205,10 @@ final class Person implements HttpRequester {
     },
   );
 
-  List<String> get lines => [
-    for (final item in chat.timeline.value.items)
+  List<String> get lines => _linesOf(chat.timeline.value);
+
+  static List<String> _linesOf(Timeline timeline) => [
+    for (final item in timeline.items)
       ...switch (item) {
         UserMessage(:final text, :final send, :final wasSteering) => [
           'me${wasSteering ? ' (note)' : ''}: $text ${send.runtimeType}',
@@ -241,15 +243,28 @@ final class Person implements HttpRequester {
       },
   ];
 
-  String get picture => [
-    chat.timeline.value.state.name,
+  String get picture => _pictureOf(chat.timeline.value);
+
+  String _pictureOf(Timeline timeline) => [
+    timeline.state.name,
     'limit $limit slowness $_slowness',
-    ...lines,
-    for (final item in chat.timeline.value.items) '    ${item.id}',
+    ..._linesOf(timeline),
+    for (final item in timeline.items) '    ${item.id}',
   ].join('\n');
 
+  /// What was on the screen before.
+  Timeline? _last;
+
   void _check(Timeline timeline) {
-    void wrong(String what) => _crowd.report('$name: $what\n$picture');
+    final last = _last;
+    _last = timeline;
+    void wrong(String what) => _crowd.report(
+      [
+        '$name: $what',
+        _pictureOf(timeline),
+        if (last != null) 'BEFORE\n${_pictureOf(last)}',
+      ].join('\n'),
+    );
     final ids = <String>{};
     for (final item in timeline.items) {
       if (!ids.add(item.id)) wrong('the id ${item.id} is there twice');
