@@ -139,18 +139,24 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
       pages: [
         fcPage(
           key: const ValueKey('home'),
-          child: _InWindow(child: Builder(builder: home)),
+          child: FcUnheard(
+            isUnheard: place.covers.isNotEmpty,
+            child: _InWindow(child: Builder(builder: home)),
+          ),
         ),
         for (final (index, cover) in place.covers.indexed)
           fcPage(
             key: ValueKey(index),
             fullscreenDialog: true,
-            child: _InWindow(
-              child: _CoverPage(
-                key: ValueKey(cover.name),
-                cover: cover,
-                index: index,
-                builder: buildCover,
+            child: FcUnheard(
+              isUnheard: index < place.covers.length - 1,
+              child: _InWindow(
+                child: _CoverPage(
+                  key: ValueKey(cover.name),
+                  cover: cover,
+                  index: index,
+                  builder: buildCover,
+                ),
               ),
             ),
           ),

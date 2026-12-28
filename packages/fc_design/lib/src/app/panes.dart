@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
@@ -11,6 +10,7 @@ import 'native/native_chrome.dart';
 import 'pane_material.dart';
 import 'route.dart';
 import 'shell_scope.dart';
+import 'unheard.dart';
 
 /// A list and what was chosen from it: side by side when there is room, one at a
 /// time when there is not.
@@ -167,7 +167,7 @@ class _FcPanesState extends State<FcPanes> {
     onBack: onBack,
     child: key == null
         ? child
-        : _SemanticsReset(key: key, covered: covered, child: child),
+        : FcUnheard(key: key, isUnheard: covered, child: child),
   );
 
   @override
@@ -343,45 +343,6 @@ class _FcPanesState extends State<FcPanes> {
       );
     },
   );
-}
-
-/// Forgets what a screen reader was told about a page once another one covers it,
-/// and when it moves to another place in the tree.
-///
-/// Flutter 3.50 leaves a page connected to the nodes around it while another one or
-/// a menu covers it. When the page then moves, those nodes are gone and the next
-/// update of the semantics fails.
-class _SemanticsReset extends SingleChildRenderObjectWidget {
-  const _SemanticsReset({required this.covered, super.key, super.child});
-
-  final bool covered;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderSemanticsReset(covered);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderSemanticsReset renderObject,
-  ) => renderObject.covered = covered;
-}
-
-class _RenderSemanticsReset extends RenderProxyBox {
-  _RenderSemanticsReset(this._covered);
-
-  bool _covered;
-  set covered(bool value) {
-    if (value == _covered) return;
-    _covered = value;
-    if (value) clearSemantics();
-  }
-
-  @override
-  void detach() {
-    clearSemantics();
-    super.detach();
-  }
 }
 
 /// The hairline between two panes of iOS. Android has the ground between them.

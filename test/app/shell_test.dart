@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/agents/agent_page.dart';
@@ -87,6 +88,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(FcPanes).first).height, 800);
+  });
+
+  testWidgets('a screen reader follows into the settings', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final app = TestApp()..fillWithSamples();
+    await app.pump(
+      tester,
+      look: AppLooks.all.firstWhere(
+        (look) => look.name == 'material_light_200',
+      ),
+    );
+    FakeChat chat(String id) => app.fleet.machines.value
+        .expand((machine) => machine.allChats)
+        .firstWhere((chat) => chat.ref.chatId == id);
+    app.navigator.go(Destination.inbox, [ChatSpot(chat('dinner').ref)]);
+    await tester.pumpAndSettle();
+    [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+    unawaited(tester.binding.handlePopRoute());
+    await tester.pumpAndSettle();
+    final gone = chat('lisbon')
+      ..show(const Timeline(state: TimelineState.gone));
+    gone.machine
+      ..allChats.remove(gone)
+      ..chatChanged(gone);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    // The inbox loses the focus and is covered in the same frame.
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(app.navigator.place.covers, [const SettingsCover()]);
+    expect(find.semantics.byLabel('Settings'), findsAny);
+    semantics.dispose();
   });
 
   testWidgets('a screen reader goes on when the window changes behind a menu', (

@@ -18,6 +18,7 @@ export 'src/app/panes.dart';
 export 'src/app/route.dart';
 export 'src/app/shell.dart';
 export 'src/app/strings.dart';
+export 'src/app/unheard.dart';
 // Chat: Markdown, messages, work, cards, composer, transcript, voice.
 export 'src/chat/attachments/attachment.dart';
 export 'src/chat/attachments/chip.dart';

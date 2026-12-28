@@ -107,7 +107,10 @@ class _AppShellState extends ConsumerState<AppShell> {
             TickerMode(
               enabled: destination == here,
               child: _visited.contains(destination)
-                  ? _DestinationView(destination)
+                  ? FcUnheard(
+                      isUnheard: destination != here,
+                      child: _DestinationView(destination),
+                    )
                   : const SizedBox.shrink(),
             ),
         ],
