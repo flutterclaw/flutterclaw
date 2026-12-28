@@ -381,7 +381,9 @@ the screen never get *On* from a card.
 - VoiceOver and TalkBack can do everything. A finished reply is announced once.
 - Text grows to the largest system size; rows stack instead of truncating. A row gives
   its text the whole width before a word is torn: the symbol goes above it, a value or
-  button below. A limit on the lines of a row counts in the usual size and grows with
+  button below. A button also goes below at every size when it would leave a long text less
+  than half of the row, and a description of several lines goes on below a value that
+  stands beside the title. A limit on the lines of a row counts in the usual size and grows with
   the letters; so do hints of fields. Symbols grow up to 1.6 times, those that stand
   alone inside of their target, and stand at the first line of a text that has several. A
   title of a page that is too long for the bar takes two smaller lines, and with the largest

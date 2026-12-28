@@ -201,6 +201,87 @@ void main() {
     expect(value.left, closeTo(title.left, 1));
   });
 
+  onBoth('a long text gets the whole row and not a narrow column', (
+    tester,
+    look,
+  ) async {
+    const width = 361.0;
+    Future<(Rect text, Rect end)> show(
+      String text, {
+      String? value,
+      String? button,
+      double scale = 1,
+    }) async {
+      await pumpAgain(
+        tester,
+        SizedBox(
+          width: width,
+          child: FcRow(
+            icon: FcIcon.files,
+            title: 'Files',
+            subtitle: text,
+            value: value,
+            trailing: button == null
+                ? const FcRowArrow.choice()
+                : FcButton(
+                    label: button,
+                    kind: FcButtonKind.plain,
+                    size: FcButtonSize.small,
+                    onPressed: () {},
+                  ),
+          ),
+        ),
+        look: FcLook(look.language, textScale: scale),
+      );
+      expect(tester.takeException(), isNull);
+      return (
+        tester.getRect(find.text(text)),
+        tester.getRect(find.text(value ?? button!)),
+      );
+    }
+
+    const long = 'Read, write and search the files of its own';
+    // Below a value, which stays beside the title together with its arrow.
+    Rect text;
+    Rect end;
+    for (final value in ['The same as usual', 'On']) {
+      (text, end) = await show(long, value: value);
+      expect(text.top, greaterThan(end.center.dy));
+      expect(text.width, greaterThan(width / 2));
+      expect(
+        end.center.dy,
+        closeTo(tester.getCenter(find.text('Files')).dy, 3),
+      );
+      expect(
+        tester.getCenter(find.byType(FcRowArrow)).dy,
+        closeTo(end.center.dy, 1),
+      );
+    }
+    // Above a button.
+    (text, end) = await show(long, button: 'Restore this file');
+    expect(text.bottom, lessThan(end.top));
+    expect(text.width, greaterThan(width / 2));
+    final symbol = tester.getRect(find.byType(FcIconView).first);
+    expect(symbol.bottom, lessThan(end.top));
+    // Few words stay beside both, which stand in the middle.
+    for (final (value, button) in [
+      ('The same as usual', null),
+      (null, 'Restore this file'),
+    ]) {
+      (text, end) = await show('Its own', value: value, button: button);
+      expect(text.right, lessThan(end.left));
+      expect(end.center.dy, lessThan(text.top + 4));
+      expect(
+        end.center.dy,
+        greaterThan(tester.getCenter(find.text('Files')).dy),
+      );
+    }
+    // A button whose word is longer than half of the row.
+    (text, end) = await show('Its own', button: 'Wiederherstellen', scale: 1.8);
+    expect(text.bottom, lessThan(end.top));
+    expect(tester.findObstacles(target: 0), isEmpty);
+  });
+
   onBoth('large text gets the width of the row before a word is torn', (
     tester,
     look,
