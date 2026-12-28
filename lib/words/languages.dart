@@ -42,6 +42,7 @@ abstract final class AppLanguages {
     'en': {'AU', 'CA', 'GB', 'IE', 'IN', 'NZ', 'SG', 'US', 'ZA'},
     'es': {'419', 'MX', 'US'},
     'fr': {'CA', 'CH'},
+    'it': {'CH'},
     'pt': {'PT'},
     'zh': {'HK', 'TW'},
   };

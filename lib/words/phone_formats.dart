@@ -11,7 +11,7 @@ import 'clock.dart';
 /// agent: it carries the names and patterns of its language along, which only
 /// the isolate of the screens has.
 final class PhoneFormats implements LocalFormats {
-  PhoneFormats._(this._locale, this._symbols, this._patterns);
+  PhoneFormats._(this._region, this._locale, this._symbols, this._patterns);
 
   /// For [locale], as `Words.localeName` has it.
   static Future<PhoneFormats> of(
@@ -21,7 +21,7 @@ final class PhoneFormats implements LocalFormats {
     // Brings the names of days and months for every language.
     await GlobalMaterialLocalizations.delegate.load(_localeOf(locale));
     final format = DateFormat('', locale);
-    return PhoneFormats._(format.locale, format.dateSymbols, {
+    return PhoneFormats._(locale, format.locale, format.dateSymbols, {
       for (final skeleton in const ['E', 'yMMMEd'])
         skeleton: DateFormat(skeleton, locale).pattern!,
       _time: clockFormat(locale, is24Hours: is24Hours).pattern!,
@@ -30,6 +30,11 @@ final class PhoneFormats implements LocalFormats {
 
   static const String _time = 'time';
 
+  /// What the numbers follow. More regions have numbers of their own than names
+  /// of days.
+  final String _region;
+
+  /// What the days and times follow: [_region], or only its language.
   final String _locale;
   final DateSymbols _symbols;
   final Map<String, String> _patterns;
@@ -55,7 +60,7 @@ final class PhoneFormats implements LocalFormats {
 
   @override
   String number(num value) =>
-      NumberFormat.decimalPattern(_locale).format(value);
+      NumberFormat.decimalPattern(_region).format(value);
 
   /// Whether this isolate can write dates in this language.
   bool get _isKnownHere {

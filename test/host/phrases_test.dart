@@ -32,6 +32,23 @@ void main() {
     expect(await _elsewhere(german, written), written(german));
   });
 
+  test('numbers are those of the region, also where its days are not '
+      'known', () async {
+    for (final (locale, number) in [
+      ('de_AT', '12\u00a0300,5'),
+      ('de_CH', "12'300.5"),
+      ('it_CH', "12'300.5"),
+    ]) {
+      final formats = await PhoneFormats.of(locale, is24Hours: true);
+      List<String> written(PhoneFormats formats) => [
+        formats.day(wall),
+        formats.number(12300.5),
+      ];
+      expect(formats.number(12300.5), number, reason: locale);
+      expect(await _elsewhere(formats, written), written(formats));
+    }
+  });
+
   test('follow the language and the clock', () async {
     var locale = 'en';
     var is24Hours = true;
