@@ -70,15 +70,6 @@
   "@settingsSystemDefault": {
     "description": "Choice: the app does what the phone does, for the voice, light or dark, and the language. An adjective or adverb. Not the same word as Routines"
   },
-  "settingsChanged": "{count, plural, one{1 changed} other{{count} changed}}",
-  "@settingsChanged": {
-    "description": "How many advanced settings differ from the default",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "settingsNoAccountTitle": "Connect an AI account",
   "settingsNoAccountText": "Agents on this phone can’t answer without one.",
   "settingsAccountProblemTitle": "{name} needs attention",

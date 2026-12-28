@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "Додатково",
   "settingsAbout": "Про застосунок",
   "settingsSystemDefault": "Автоматично",
-  "settingsChanged": "{count, plural, one{Змінено: {count}} few{Змінено: {count}} many{Змінено: {count}} other{Змінено: {count}}}",
   "settingsNoAccountTitle": "Підключіть обліковий запис ШІ",
   "settingsNoAccountText": "Без нього агенти на цьому телефоні не можуть відповідати.",
   "settingsAccountProblemTitle": "{name} потребує уваги",

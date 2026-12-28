@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "고급",
   "settingsAbout": "정보",
   "settingsSystemDefault": "자동",
-  "settingsChanged": "{count, plural, other{{count}개 변경됨}}",
   "settingsNoAccountTitle": "AI 계정을 연결하세요",
   "settingsNoAccountText": "계정이 없으면 이 휴대폰의 에이전트가 답할 수 없어요.",
   "settingsAccountProblemTitle": "{name} 점검 필요",

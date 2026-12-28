@@ -9402,16 +9402,6 @@ class WordsJa extends Words {
   String get settingsSystemDefault => '自動';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件変更',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'AIアカウントを接続';
 
   @override

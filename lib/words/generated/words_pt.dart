@@ -9763,18 +9763,6 @@ class WordsPt extends Words {
   String get settingsSystemDefault => 'Automático';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count alterados',
-      many: '$count alterados',
-      one: '$count alterado',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Conecte uma conta de IA';
 
   @override

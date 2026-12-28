@@ -19,7 +19,6 @@
   "settingsAdvanced": "詳細設定",
   "settingsAbout": "このアプリについて",
   "settingsSystemDefault": "自動",
-  "settingsChanged": "{count, plural, other{{count}件変更}}",
   "settingsNoAccountTitle": "AIアカウントを接続",
   "settingsNoAccountText": "アカウントがないと、このスマートフォンのエージェントは応答できません。",
   "settingsAccountProblemTitle": "{name}は対応が必要です",

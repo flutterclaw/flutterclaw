@@ -19,7 +19,6 @@
   "settingsAdvanced": "Nâng cao",
   "settingsAbout": "Giới thiệu",
   "settingsSystemDefault": "Tự động",
-  "settingsChanged": "{count, plural, other{Đã đổi {count}}}",
   "settingsNoAccountTitle": "Kết nối tài khoản AI",
   "settingsNoAccountText": "Không có tài khoản AI, trợ lý trên điện thoại này không trả lời được.",
   "settingsAccountProblemTitle": "{name} cần chú ý",

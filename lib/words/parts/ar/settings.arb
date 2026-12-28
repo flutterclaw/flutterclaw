@@ -19,7 +19,6 @@
   "settingsAdvanced": "متقدم",
   "settingsAbout": "حول",
   "settingsSystemDefault": "تلقائي",
-  "settingsChanged": "{count, plural, zero{لا تغييرات} one{تغيير واحد} two{تغييران} few{{count} تغييرات} many{{count} تغييرًا} other{{count} تغيير}}",
   "settingsNoAccountTitle": "اربط حساب ذكاء اصطناعي",
   "settingsNoAccountText": "لا يمكن للوكلاء على هذا الهاتف الرد من دونه.",
   "settingsAccountProblemTitle": "يتطلب {name} الانتباه",

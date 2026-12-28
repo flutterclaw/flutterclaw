@@ -15370,12 +15370,6 @@ abstract class Words {
   /// **'Automatic'**
   String get settingsSystemDefault;
 
-  /// How many advanced settings differ from the default
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 changed} other{{count} changed}}'**
-  String settingsChanged(int count);
-
   /// No description provided for @settingsNoAccountTitle.
   ///
   /// In en, this message translates to:

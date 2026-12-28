@@ -9826,19 +9826,6 @@ class WordsPl extends Words {
   String get settingsSystemDefault => 'Automatycznie';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count zmienionego',
-      many: '$count zmienionych',
-      few: '$count zmienione',
-      one: '1 zmienione',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Połącz konto AI';
 
   @override

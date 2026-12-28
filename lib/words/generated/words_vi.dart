@@ -9630,16 +9630,6 @@ class WordsVi extends Words {
   String get settingsSystemDefault => 'Tự động';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Đã đổi $count',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Kết nối tài khoản AI';
 
   @override

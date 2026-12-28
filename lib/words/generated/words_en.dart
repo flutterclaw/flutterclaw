@@ -9667,17 +9667,6 @@ class WordsEn extends Words {
   String get settingsSystemDefault => 'Automatic';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count changed',
-      one: '1 changed',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Connect an AI account';
 
   @override

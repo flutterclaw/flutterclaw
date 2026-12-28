@@ -9270,16 +9270,6 @@ class WordsZh extends Words {
   String get settingsSystemDefault => '自动';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已更改 $count 项',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => '连接 AI 账户';
 
   @override

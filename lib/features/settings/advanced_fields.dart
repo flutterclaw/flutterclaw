@@ -172,12 +172,6 @@ Iterable<SettingField> settingFieldsFor({
   return isAndroid ? all : all.where((field) => field.path != 'energy.mode');
 }
 
-/// How many settings differ from the standard.
-int changedCount(PhoneSettings settings, {required bool isAndroid}) =>
-    settingFieldsFor(isAndroid: isAndroid)
-        .where((field) => field.isChangedIn(settings))
-        .length;
-
 Iterable<SettingField> _fieldsOf(Map<String, Object?> schema) sync* {
   final groups = schema['properties']! as Map<String, Object?>;
   for (final MapEntry(key: name, value: group) in groups.entries) {

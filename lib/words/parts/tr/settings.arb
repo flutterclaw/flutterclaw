@@ -19,7 +19,6 @@
   "settingsAdvanced": "Gelişmiş",
   "settingsAbout": "Hakkında",
   "settingsSystemDefault": "Otomatik",
-  "settingsChanged": "{count, plural, one{1 değişiklik} other{{count} değişiklik}}",
   "settingsNoAccountTitle": "Yapay zekâ hesabı bağlayın",
   "settingsNoAccountText": "Bu telefondaki ajanlar hesap olmadan yanıt veremez.",
   "settingsAccountProblemTitle": "{name}: ilgilenmeniz gerekiyor",

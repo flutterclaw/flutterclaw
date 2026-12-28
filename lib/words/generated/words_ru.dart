@@ -9818,19 +9818,6 @@ class WordsRu extends Words {
   String get settingsSystemDefault => 'Автоматически';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Изменено $count',
-      many: 'Изменено $count',
-      few: 'Изменено $count',
-      one: 'Изменена $count',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Подключите аккаунт ИИ';
 
   @override

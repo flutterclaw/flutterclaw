@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "Lanjutan",
   "settingsAbout": "Tentang",
   "settingsSystemDefault": "Otomatis",
-  "settingsChanged": "{count, plural, other{{count} diubah}}",
   "settingsNoAccountTitle": "Hubungkan akun AI",
   "settingsNoAccountText": "Tanpa akun, agen di ponsel ini tidak bisa menjawab.",
   "settingsAccountProblemTitle": "{name} perlu diperhatikan",

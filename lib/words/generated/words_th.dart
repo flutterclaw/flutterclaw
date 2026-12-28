@@ -9564,16 +9564,6 @@ class WordsTh extends Words {
   String get settingsSystemDefault => 'อัตโนมัติ';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'เปลี่ยนแล้ว $count รายการ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'เชื่อมต่อบัญชี AI';
 
   @override

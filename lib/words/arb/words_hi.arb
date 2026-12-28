@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "उन्नत",
   "settingsAbout": "ऐप के बारे में",
   "settingsSystemDefault": "अपने आप",
-  "settingsChanged": "{count, plural, one{{count} बदली गई} other{{count} बदली गईं}}",
   "settingsNoAccountTitle": "AI अकाउंट कनेक्ट करें",
   "settingsNoAccountText": "इसके बिना इस फ़ोन के एजेंट जवाब नहीं दे सकते।",
   "settingsAccountProblemTitle": "{name} पर ध्यान देना ज़रूरी",

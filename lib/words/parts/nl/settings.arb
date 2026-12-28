@@ -19,7 +19,6 @@
   "settingsAdvanced": "Geavanceerd",
   "settingsAbout": "Over",
   "settingsSystemDefault": "Automatisch",
-  "settingsChanged": "{count, plural, one{{count} gewijzigd} other{{count} gewijzigd}}",
   "settingsNoAccountTitle": "Koppel een AI-account",
   "settingsNoAccountText": "Zonder account kunnen agents op deze telefoon niet antwoorden.",
   "settingsAccountProblemTitle": "{name} vraagt aandacht",

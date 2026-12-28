@@ -9847,21 +9847,6 @@ class WordsAr extends Words {
   String get settingsSystemDefault => 'تلقائي';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تغيير',
-      many: '$count تغييرًا',
-      few: '$count تغييرات',
-      two: 'تغييران',
-      one: 'تغيير واحد',
-      zero: 'لا تغييرات',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'اربط حساب ذكاء اصطناعي';
 
   @override

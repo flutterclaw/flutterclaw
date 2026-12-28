@@ -9791,19 +9791,6 @@ class WordsCs extends Words {
   String get settingsSystemDefault => 'Automaticky';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count změn',
-      many: '$count změny',
-      few: '$count změny',
-      one: '$count změna',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Připojte účet AI';
 
   @override

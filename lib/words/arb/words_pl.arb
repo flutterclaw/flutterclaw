@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "Zaawansowane",
   "settingsAbout": "O aplikacji",
   "settingsSystemDefault": "Automatycznie",
-  "settingsChanged": "{count, plural, one{1 zmienione} few{{count} zmienione} many{{count} zmienionych} other{{count} zmienionego}}",
   "settingsNoAccountTitle": "Połącz konto AI",
   "settingsNoAccountText": "Bez niego agenci na tym telefonie nie mogą odpowiadać.",
   "settingsAccountProblemTitle": "{name} wymaga uwagi",

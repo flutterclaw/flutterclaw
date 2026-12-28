@@ -9411,16 +9411,6 @@ class WordsKo extends Words {
   String get settingsSystemDefault => '자동';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 변경됨',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'AI 계정을 연결하세요';
 
   @override

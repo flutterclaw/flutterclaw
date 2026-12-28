@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "Дополнительно",
   "settingsAbout": "О приложении",
   "settingsSystemDefault": "Автоматически",
-  "settingsChanged": "{count, plural, one{Изменена {count}} few{Изменено {count}} many{Изменено {count}} other{Изменено {count}}}",
   "settingsNoAccountTitle": "Подключите аккаунт ИИ",
   "settingsNoAccountText": "Без него агенты на этом телефоне не могут отвечать.",
   "settingsAccountProblemTitle": "{name}: требует внимания",

@@ -9820,19 +9820,6 @@ class WordsUk extends Words {
   String get settingsSystemDefault => 'Автоматично';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Змінено: $count',
-      many: 'Змінено: $count',
-      few: 'Змінено: $count',
-      one: 'Змінено: $count',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Підключіть обліковий запис ШІ';
 
   @override

@@ -19,7 +19,6 @@
   "settingsAdvanced": "Erweitert",
   "settingsAbout": "Info",
   "settingsSystemDefault": "Automatisch",
-  "settingsChanged": "{count, plural, one{{count} geändert} other{{count} geändert}}",
   "settingsNoAccountTitle": "KI-Konto verbinden",
   "settingsNoAccountText": "Ohne Konto können Agenten auf diesem Telefon nicht antworten.",
   "settingsAccountProblemTitle": "{name}: Bitte prüfen",

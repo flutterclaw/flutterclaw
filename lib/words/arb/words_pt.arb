@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "Avançado",
   "settingsAbout": "Sobre",
   "settingsSystemDefault": "Automático",
-  "settingsChanged": "{count, plural, one{{count} alterado} many{{count} alterados} other{{count} alterados}}",
   "settingsNoAccountTitle": "Conecte uma conta de IA",
   "settingsNoAccountText": "Os agentes deste celular não conseguem responder sem uma.",
   "settingsAccountProblemTitle": "{name} requer atenção",

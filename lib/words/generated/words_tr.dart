@@ -9700,17 +9700,6 @@ class WordsTr extends Words {
   String get settingsSystemDefault => 'Otomatik';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count değişiklik',
-      one: '1 değişiklik',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Yapay zekâ hesabı bağlayın';
 
   @override

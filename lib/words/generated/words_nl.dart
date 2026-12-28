@@ -9713,17 +9713,6 @@ class WordsNl extends Words {
   String get settingsSystemDefault => 'Automatisch';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gewijzigd',
-      one: '$count gewijzigd',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Koppel een AI-account';
 
   @override

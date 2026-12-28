@@ -9715,17 +9715,6 @@ class WordsIt extends Words {
   String get settingsSystemDefault => 'Automatico';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count modificate',
-      one: '$count modificata',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Collega un account IA';
 
   @override

@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "高级",
   "settingsAbout": "关于",
   "settingsSystemDefault": "自动",
-  "settingsChanged": "{count, plural, other{已更改 {count} 项}}",
   "settingsNoAccountTitle": "连接 AI 账户",
   "settingsNoAccountText": "没有账户，本机上的智能体无法回答。",
   "settingsAccountProblemTitle": "{name} 需要检查",

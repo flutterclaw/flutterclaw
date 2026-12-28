@@ -9,7 +9,6 @@ import '../../app/services/notices.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import '../this_phone/parts/phone_state.dart';
-import 'advanced_fields.dart';
 import 'attention_section.dart';
 import 'usage_summary.dart';
 import 'voice_preferences.dart';
@@ -193,19 +192,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   Widget _more(BuildContext context) {
     final words = context.words;
-    final settings = ref.watch(thisPhoneProvider).settings;
-    final changed = LiveBuilder(
-      live: settings.all,
-      select: (_) =>
-          changedCount(settings, isAndroid: ref.watch(factsProvider).isAndroid),
-      builder: (context, count) => _SettingsRow(
-        spot: const AdvancedSpot(),
-        icon: FcIcon.advanced,
-        role: FcTileRole.plain,
-        title: words.settingsAdvanced,
-        value: count == 0 ? null : words.settingsChanged(count),
-      ),
-    );
     return FcSection(
       children: [
         _SettingsRow(
@@ -214,7 +200,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           role: FcTileRole.plain,
           title: words.settingsHelp,
         ),
-        changed,
+        _SettingsRow(
+          spot: const AdvancedSpot(),
+          icon: FcIcon.advanced,
+          role: FcTileRole.plain,
+          title: words.settingsAdvanced,
+        ),
         _SettingsRow(
           spot: const AboutSpot(),
           icon: FcIcon.info,

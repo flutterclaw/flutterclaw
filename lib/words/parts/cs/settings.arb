@@ -19,7 +19,6 @@
   "settingsAdvanced": "Pokročilé",
   "settingsAbout": "O aplikaci",
   "settingsSystemDefault": "Automaticky",
-  "settingsChanged": "{count, plural, one{{count} změna} few{{count} změny} many{{count} změny} other{{count} změn}}",
   "settingsNoAccountTitle": "Připojte účet AI",
   "settingsNoAccountText": "Bez něj agenti v tomto telefonu nemohou odpovídat.",
   "settingsAccountProblemTitle": "{name} vyžaduje pozornost",

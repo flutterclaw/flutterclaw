@@ -9735,17 +9735,6 @@ class WordsDe extends Words {
   String get settingsSystemDefault => 'Automatisch';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count geändert',
-      one: '$count geändert',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'KI-Konto verbinden';
 
   @override

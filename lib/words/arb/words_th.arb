@@ -2529,7 +2529,6 @@
   "settingsAdvanced": "ขั้นสูง",
   "settingsAbout": "เกี่ยวกับ",
   "settingsSystemDefault": "อัตโนมัติ",
-  "settingsChanged": "{count, plural, other{เปลี่ยนแล้ว {count} รายการ}}",
   "settingsNoAccountTitle": "เชื่อมต่อบัญชี AI",
   "settingsNoAccountText": "ถ้าไม่มีบัญชี เอเจนต์บนโทรศัพท์เครื่องนี้จะตอบไม่ได้",
   "settingsAccountProblemTitle": "{name} ต้องตรวจสอบ",

@@ -9700,17 +9700,6 @@ class WordsEs extends Words {
   String get settingsSystemDefault => 'Automático';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cambios',
-      one: '1 cambio',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Conecta una cuenta de IA';
 
   @override

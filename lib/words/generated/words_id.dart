@@ -9658,16 +9658,6 @@ class WordsId extends Words {
   String get settingsSystemDefault => 'Otomatis';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count diubah',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'Hubungkan akun AI';
 
   @override

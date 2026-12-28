@@ -9680,17 +9680,6 @@ class WordsHi extends Words {
   String get settingsSystemDefault => 'अपने आप';
 
   @override
-  String settingsChanged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count बदली गईं',
-      one: '$count बदली गई',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get settingsNoAccountTitle => 'AI अकाउंट कनेक्ट करें';
 
   @override

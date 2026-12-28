@@ -19,7 +19,6 @@
   "settingsAdvanced": "Avanzate",
   "settingsAbout": "Informazioni",
   "settingsSystemDefault": "Automatico",
-  "settingsChanged": "{count, plural, one{{count} modificata} other{{count} modificate}}",
   "settingsNoAccountTitle": "Collega un account IA",
   "settingsNoAccountText": "Senza, gli agenti di questo telefono non possono rispondere.",
   "settingsAccountProblemTitle": "{name} è da controllare",
