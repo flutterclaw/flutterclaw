@@ -52,8 +52,8 @@ final class Stretch {
   bool get isUnanswered => isNote && steps.isEmpty && failure == null;
 
   /// Whether its first row says how everything in it is named, whatever is
-  /// before that.
-  bool get isNamed => head != null && !isNote;
+  /// before that. An event can have told the head before its row was loaded.
+  bool get isNamed => head != null && !isNote && !isCutOff;
 
   /// Whether a turn can begin with it. When it is the first of a turn and does
   /// not, the beginning is on an older page.

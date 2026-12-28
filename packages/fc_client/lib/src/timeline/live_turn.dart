@@ -53,6 +53,10 @@ final class LiveTurn {
   static bool _hasUses(Stretch stretch) =>
       stretch.steps.any((step) => step.uses.isNotEmpty);
 
+  /// Events were missed. They can be the ones that said that the model was
+  /// asked, and the rows tell what became of older calls.
+  void missedEvents() => _tellsOldCalls = false;
+
   /// Goes on in [next], which has a part of what was in the last one.
   void moveTo(Stretch next) => _continueIn(next);
 

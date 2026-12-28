@@ -245,9 +245,12 @@ final class CatchUp {
               before.event is ToolCompleteEvent && _isWriting(after.event),
         )
         .toList();
-    final last = stored.hasUnusedCalls(turn) && !_hasResultsOf(rows.last)
-        ? steps.length
-        : steps.lastIndexWhere(stored.hasStep);
+    final hasUnusedCalls =
+        stored.hasUnusedCalls(turn) && !_hasResultsOf(rows.last);
+    final last = steps.lastIndexWhere(
+      (step) =>
+          stored.hasStep(step) || hasUnusedCalls && !stored.isBehind(step),
+    );
     return [
       for (final (index, step) in steps.indexed)
         ...index > last ? step : step.whereNot((f) => stored.tells(f.event)),
@@ -314,6 +317,14 @@ final class _StoredSteps {
   bool hasUnusedCalls(List<HermesFrame> frames) =>
       rows.last.toolCalls.isNotEmpty &&
       !frames.any((frame) => _calls(rows.last, frame.event));
+
+  /// Whether the model was asked for [step] after it had made everything that is
+  /// there. It counts how often it was asked in the turn.
+  bool isBehind(List<HermesFrame> step) => switch (step.first.event) {
+    AgentStepEvent(:final iteration) =>
+      iteration > rows.where((row) => row.part == RowRole.agent).length,
+    _ => false,
+  };
 
   /// Whether the step that [frames] tell of is there. A thought alone can only
   /// be the end of a stored one.

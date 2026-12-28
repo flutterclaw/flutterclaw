@@ -37,6 +37,10 @@ enum RowRole {
   /// Nothing to show and nothing to take notice of.
   nothing;
 
+  /// Whether a turn can begin with it.
+  bool get canStartTurn =>
+      this == user || this == hiddenPrompt || this == wakeUp;
+
   /// Whether a turn made it.
   bool get isWork => this == agent || this == toolResult || this == failure;
 
@@ -118,8 +122,9 @@ extension RowFacts on HermesMessage {
     return text;
   }
 
-  /// The turn that stored it. Only the gateway of this app says that.
-  String? get turnId => raw.text('turn_id');
+  /// The turn that stored it. Only the gateway of this app says that. A summary
+  /// can be made in the middle of a turn, but is no part of it.
+  String? get turnId => part == RowRole.summary ? null : raw.text('turn_id');
 
   String? get storedReasoning => raw.text('display_reasoning') ?? reasoning;
 

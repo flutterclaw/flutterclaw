@@ -60,8 +60,8 @@ final class RowMatching {
       if (head is UserMessage && head.rowId == null && _words.says(row, head)) {
         return true;
       }
-      // What comes before a note belongs to the same turn.
-      hasStart = hasStart || key != null && row.part != RowRole.steering;
+      // What comes before a note or a summary can belong to the same turn.
+      hasStart = hasStart || key != null && row.part.canStartTurn;
       if (hasStart && _stepOf(stretch, row) != null) return true;
     }
     return false;

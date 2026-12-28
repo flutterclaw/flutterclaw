@@ -247,6 +247,7 @@ final class TimelineBook {
   /// on as it is; if they know more, it has to be joined again. It has to be in
   /// any case when its events are going to come [again].
   void loseTrack({bool again = false}) {
+    _tracker.live?.missedEvents();
     _pages.isUncertain = isRunning;
     _pages.isLost = isRunning && again;
   }

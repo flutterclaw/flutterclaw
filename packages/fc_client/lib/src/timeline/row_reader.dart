@@ -176,8 +176,7 @@ final class RowReader {
       final part = row.part;
       if (part == RowRole.nothing) continue;
       if (part == RowRole.summary && _isInside(rows, index)) continue;
-      // A summary is stored where the rows that it stands for end.
-      final own = part == RowRole.summary ? null : row.turnId;
+      final own = row.turnId;
       final isBehindSummary = group.lastOrNull?.part == RowRole.summary;
       final isOther = turn == null ? isBehindSummary : own != turn;
       if (own != null && isOther) close();
@@ -272,7 +271,7 @@ final class RowReader {
                 : StepNames.after(after.names),
           )
           ..rows.addAll(rows)
-          ..turnId = first.part == RowRole.summary ? null : rows.last.turnId
+          ..turnId = rows.last.turnId
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
 

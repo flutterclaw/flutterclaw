@@ -1,0 +1,185 @@
+/// Nothing on the screen gets another id, whatever is loaded later. The list of
+/// a chat would build it anew, close it and jump.
+library;
+
+import 'package:fc_core/fc_core.dart';
+import 'package:test/test.dart';
+
+import '../support/api.dart';
+import 'support/described.dart';
+import 'support/server.dart';
+
+/// The ids of the texts and tools in the work of the agent.
+Map<String, String> _namesIn(Server server) => {
+  for (final work in server.book.items.whereType<Work>())
+    for (final entry in work.entries)
+      switch (entry) {
+        ToolStep(:final target) => target ?? '',
+        Thought(:final text) || Interim(:final text) => text,
+        Helper(:final goal) => goal,
+      }: entry.id,
+};
+
+void main() {
+  test('a page that begins inside a turn does not cut off what was seen', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('I look')
+      ..call('a')
+      ..agentRow('I look', calls: ['a'])
+      ..done('a')
+      ..resultRow('a')
+      ..step(2)
+      ..call('b')
+      ..agentRow('', calls: ['b'])
+      // It stands in the middle of the turn, so it is no beginning.
+      ..summaryRow(before: 104);
+    // Nobody saw its end.
+    server.book.stopRunning();
+    expect(server.book.reaches(server.rows.sublist(2)), isFalse);
+    expect(server.book.reaches(server.rows), isTrue);
+  });
+
+  test('a tool after a gap has the name that its row gives it', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..isConnected = false
+      // Only this says that the model was asked, so that the call is no old one.
+      ..step(1)
+      ..reconnect()
+      ..call('a')
+      ..done('a')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..step(2)
+      ..say('I look on')
+      ..call('b');
+    final names = _namesIn(server);
+    server
+      ..agentRow('I look on', calls: ['b'])
+      ..load();
+    expect(_namesIn(server), names);
+    expect(idsOf(server.book.items), idsOf(server.loaded.items));
+  });
+
+  test('a turn keeps its names when it goes on before its start is loaded', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..agentRow('I look on', calls: ['b'])
+      // The page begins with the result of the first tool.
+      ..load(from: 103)
+      // Something that nobody typed comes first.
+      ..generation = 2
+      ..turnId = 'turn-2'
+      ..start()
+      ..step(1)
+      ..say('It is time.')
+      ..hiddenRow('What time is it?')
+      ..agentRow('It is time.')
+      ..end('It is time.', userRow: 105, row: 106);
+    final names = _namesIn(server);
+    expect(names.keys, contains('I look on'));
+    server
+      ..generation = 3
+      ..turnId = 'turn-1'
+      ..resultRow('b', text: 'Error: lost')
+      ..hiddenRow('Go on.')
+      // This says what the user had said, whose row is not here.
+      ..start(id: 'one', text: 'Do it')
+      ..load();
+    expect(_namesIn(server), containsPair('I look on', names['I look on']));
+  });
+
+  group('a summary that was made in a turn', () {
+    test('does not get the name of that turn when it goes on', () {
+      final server = Server(isPhone: true)
+        ..turnId = 'turn-1'
+        ..userRow('Do it', id: 'one')
+        ..agentRow('', calls: ['a'])
+        ..turnId = 'turn-2'
+        ..userRow('Something else', id: 'two')
+        ..agentRow('Sure.')
+        ..turnId = 'turn-3'
+        ..userRow('One more thing', id: 'three')
+        ..agentRow('Fine.')
+        ..load()
+        ..generation = 4
+        ..turnId = 'turn-1'
+        ..resultRow('a', text: 'Error: lost')
+        ..hiddenRow('Go on.')
+        ..start(id: 'one', text: 'Do it')
+        ..step(2)
+        ..say('I try again')
+        ..call('b')
+        ..agentRow('I try again', calls: ['b'])
+        ..summaryRow(before: 105);
+      final names = _namesIn(server);
+      server.load();
+      expect(_namesIn(server), names);
+    });
+
+    test('is not taken for its beginning', () {
+      final server = Server(isPhone: true)
+        ..turnId = 'turn-1'
+        ..userRow('Hello', id: 'one')
+        ..agentRow('Hi.')
+        ..turnId = 'turn-2'
+        ..userRow('Do it', id: 'two')
+        ..agentRow('Done.')
+        ..load()
+        ..generation = 3
+        ..turnId = 'turn-3'
+        ..start(id: 'three', text: 'Something else')
+        ..step(1)
+        ..say('I look')
+        ..call('a')
+        // The rows are read when only the summary is there.
+        ..summaryRow(before: 103)
+        ..load();
+      final last = server.book.items.last;
+      expect((last as Work).id, startsWith('three'));
+      expect(
+        server.book.items.whereType<UserMessage>().map((said) => said.text),
+        ['Hello', 'Do it', 'Something else'],
+      );
+    });
+  });
+
+  test('a model that numbers its calls goes on in the next step', () {
+    JsonMap call(String id, String command) => {
+      'tool_id': id,
+      'name': 'terminal',
+      'args': {'command': command},
+    };
+    final server = Server()
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..event('tool.start', call('call_0', 'a'))
+      ..numberedRow({'call_0': 'a'})
+      ..isConnected = false
+      ..event('tool.complete', call('call_0', 'a'));
+    final seen = server.events.length;
+    // The rows are older than this, and end with the call of the first tool.
+    server
+      ..step(2)
+      ..reconnect(seen: seen)
+      ..event('tool.start', call('call_1', 'b'))
+      ..event('tool.complete', call('call_1', 'b'))
+      ..numberedResult('call_0')
+      ..noteRow('By the way')
+      ..numberedRow({'call_1': 'b'})
+      ..load();
+    expect(_namesIn(server).keys, ['a', 'b']);
+    final ids = idsOf(server.book.items);
+    expect(ids.toSet(), hasLength(ids.length));
+  });
+}

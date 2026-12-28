@@ -54,7 +54,7 @@ final class Server {
 
   /// The message [id] starts a turn, or one goes on that nobody typed.
   void start({String? id, String? text}) => event('message.start', {
-    'turn_id': 'turn-${id ?? generation}',
+    'turn_id': turnId ?? 'turn-${id ?? generation}',
     'user_text': ?text,
     'user_submission_id': ?id,
   });
@@ -146,9 +146,9 @@ final class Server {
   int noteRow(String text) =>
       _store({'role': 'user', 'content': text, 'display_kind': 'steer'});
 
-  /// A summary, which stands before the last row although it is newer. Our
-  /// gateway marks it in another way than Hermes does.
-  void summaryRow() {
+  /// A summary, which stands before the last row, or before the row [before],
+  /// although it is newer. Our gateway marks it in another way than Hermes does.
+  void summaryRow({int? before}) {
     _store({
       'role': 'user',
       'content': 'What was said',
@@ -159,7 +159,8 @@ final class Server {
         '_compressed_summary': 1,
     });
     final summary = rows.removeLast();
-    rows.insert(rows.length - 1, summary);
+    final place = rows.indexWhere((row) => row.rowId == before);
+    rows.insert(place < 0 ? rows.length - 1 : place, summary);
   }
 
   int failureRow() => _store({
@@ -197,6 +198,31 @@ final class Server {
     'tool_call_id': idOf(command),
     'tool_name': name,
     'content': text,
+  });
+
+  /// The step of a model that only numbers its [calls], and what they run.
+  int numberedRow(Map<String, String> calls) => _store({
+    'role': 'assistant',
+    'content': '',
+    'finish_reason': 'tool_calls',
+    'tool_calls': [
+      for (final MapEntry(key: id, value: command) in calls.entries)
+        {
+          'id': id,
+          'type': 'function',
+          'function': {
+            'name': 'terminal',
+            'arguments': '{"command":"$command"}',
+          },
+        },
+    ],
+  });
+
+  int numberedResult(String id) => _store({
+    'role': 'tool',
+    'tool_call_id': id,
+    'tool_name': 'terminal',
+    'content': 'ok',
   });
 
   // What the chat does.
