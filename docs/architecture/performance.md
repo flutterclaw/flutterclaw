@@ -105,10 +105,12 @@ Before and after the changes below took turns, three times each; this is the med
 | Nothing happens, in the list or in a chat | 0 | 0 | 0 % | 0 % |
 
 A letter takes 1.1 ms to build instead of 2.0 ms. What has not changed: with 10 KB in the
-field a letter takes 2.4 ms and two pictures, and scrolling costs what it did.
+field a letter takes 2.4 ms and two pictures, and a picture of something that is scrolled
+costs what it did. How many of those there are in a second depended on what else the
+computer had to do, so the table leaves them out.
 
 **Over the budget:** when the list of 500 chats or a chat of 2,000 messages opens, the
-slowest picture takes 32 ms to build, before and after.
+slowest picture takes 32 to 34 ms to build, before and after.
 
 An emulator has measured the app only before these changes: 14.2 and 15.5 s of its
 processor for 30 s of an answer, with 463 and 515 pictures, which is about 16 a second.
