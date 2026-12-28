@@ -16,7 +16,8 @@ as they would use a phone. Every scenario ends with `ok` or `FAIL`; what was not
 - The plugin `hermes-mobile-app-connector` of Hermes for the data of a phone in `live.mts`: `MOBILE_PLUGIN`.
 - `@modelcontextprotocol/client` from npm, and the Python package `mcp` if `venv` does not have it.
 
-Tested with Hermes Agent 1.0.6 (2026.9.24, commit 8ec821ac), Electron 44, `@modelcontextprotocol/client` 2.6.0 and `mcp` 2.3.0,
+Tested with Hermes Agent 1.0.6 (2026.9.24, commit 8ec821ac; `client`, `terminal`, `cli`, `webapp` and `machine` of `live` also
+with d7af4140), Electron 44, `@modelcontextprotocol/client` 2.6.0 and `mcp` 2.3.0,
 with 16 GB of memory. With less, or beside other heavy work, the page of Desktop can end with "Target crashed": run it alone.
 
 ## Run it

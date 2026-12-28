@@ -7,7 +7,7 @@ both directions, for people who have an OpenClaw gateway or its clients.
 2. **The phone is an operator client and a node** of an OpenClaw gateway: it shows
    its sessions and offers its capabilities through `node.invoke`.
 
-The reference is OpenClaw 2026.12.22 and its main branch of 28 December 2026 (`c7bd9aad`), gateway protocol
+The reference is OpenClaw 2026.12.22 and its main branch of 28 December 2026 (`0866a234`), gateway protocol
 version 4.
 
 ## Decisions

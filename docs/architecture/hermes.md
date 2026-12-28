@@ -9,7 +9,7 @@ Hermes.
    shows its chats, answers its approvals, and lends it the phone.
 
 The reference is Hermes Agent `main` as of December 2026 (1.0.6, commit
-`8ec821ac`). The contract is `hermes-gateway-v1`: JSON-RPC 2.0 over a WebSocket at
+`d7af4140`). The contract is `hermes-gateway-v1`: JSON-RPC 2.0 over a WebSocket at
 `/api/ws`, with a REST surface on the same origin. Hermes publishes it as an
 OpenRPC document, against which our messages are validated in tests.
 
@@ -130,6 +130,11 @@ its words will be. This is how the app makes one chat of them. The code is in
 - **Failures.** The row of a failed turn (`failed_turn`) carries `error` and `error_surface` in
   `display_metadata`, as the event did. A chat that is loaded offers the same way out as one that was watched.
   After a tool that is "continue" and never "send again".
+- **A message that no agent got.** Hermes keeps it as `content_refused` with a notice in `display_metadata`. When the turn
+  was stopped before it began, the app shows a stopped answer, otherwise a refusal with that notice.
+- **The line below an answer.** With `display.runtime_footer` a server adds one such as `model · 5% · ~/dir`. The event has it
+  at the end of `text` and in `runtime_footer`, the row only in `display_metadata`. The app takes it out of the text and shows
+  it below, so that it is not copied, shared or read aloud. The phone adds no such line to its own answers.
 - **What waits.** `pending` lists the messages in the line, and the notes to the running turn with
   `steering: true`. The app also remembers its own notes, because a Hermes server lists them only until the
   agent took them over. `pending_steer` is something else: in the result of a turn, a note that the
@@ -189,6 +194,10 @@ TUI and CLI, and lets our client use a real Hermes. The tables below are kept up
 28 December 2026, against the headless daemon on Linux with a scripted model. Clients: Hermes Agent 1.0.6 (2026.9.24, commit
 `8ec821ac`): Desktop (Electron 44), web app, `hermes --tui`, `hermes chat`, `hermes peer` and the TypeScript client
 of `apps/shared`; `@modelcontextprotocol/client` 2.6.0 and `mcp` 2.3.0. ✓ ran and passed, – was not run, "no" is not possible.
+
+On `d7af4140`, later the same day, only these ran again: `client`, `terminal`, `cli`, `webapp`, and `machine` of `live` with the
+line below the answers turned on. They passed, with a network gone for 8 s in place of 10 minutes. Desktop, `hermes peer`, MCP and
+the other programs of `live` ran on `8ec821ac` only.
 
 | Feature | Desktop | Web app | TUI | `hermes chat` | TypeScript |
 |---|---|---|---|---|---|

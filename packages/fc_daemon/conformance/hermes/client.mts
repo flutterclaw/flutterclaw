@@ -155,12 +155,14 @@ await it('pictures and files to the agent', async () => {
   const done = await c.turn(s, 'What is this?', { attachments: [{ path: image.path, mime: image.mime }] })
   // The model of this test cannot see, so it is told the name.
   check(done.text.includes('(1 pictures)') || done.text.includes('"dot.png" (image/png'), done.text)
-  // A file of the client, and one with the same path where the agent works.
-  files(); const path = `${process.env.TARGET === 'hermes' ? phone.work : '/workspace'}/readme.txt`
-  const attach = (text: string) => c.request('file.attach', { session_id: s, path, name: 'readme.txt', data_url: `data:text/plain;base64,${btoa(text)}` })
-  check((await attach('Read me.\n')).path.endsWith('/readme.txt') && (await attach('Not me.\n')).uploaded, 'the file of the agent came instead')
   const back = await c.raw('GET', `/api/media?path=${encodeURIComponent(image.path)}&session_id=${s}`)
   return `the picture again: ${back.status}`
+})
+await it('a file with the path of another one', async () => {
+  files(); const s = await c.create(), path = `${process.env.TARGET === 'hermes' ? phone.work : '/workspace'}/readme.txt`
+  const attach = (text: string) => c.request('file.attach', { session_id: s, path, name: 'readme.txt', data_url: `data:text/plain;base64,${btoa(text)}` })
+  const same = await attach('Read me.\n'), other = await attach('Not me.\n')
+  check(!same.uploaded && other.uploaded, `the same bytes: ${JSON.stringify(same)}, others: ${JSON.stringify(other)}`)
 })
 await it('slash commands', async () => {
   const s = await c.create(); const catalog = await c.request('commands.catalog', { session_id: s })
