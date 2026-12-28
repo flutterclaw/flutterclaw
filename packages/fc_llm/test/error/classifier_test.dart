@@ -423,6 +423,28 @@ void main() {
       LlmFailure.toolsUnsupported,
     ),
     (
+      'Gemini, a model outside of the free plan',
+      429,
+      _openAi(
+        'You exceeded your current quota, please check your plan and billing '
+        'details.\n* Quota exceeded for metric: generativelanguage.googleapis'
+        '.com/generate_content_free_tier_requests, limit: 0, model: '
+        'gemini-3-pro\nPlease retry in 32.4s.',
+      ),
+      LlmFailure.modelEntitlement,
+    ),
+    (
+      'Gemini, the free plan used up for now',
+      429,
+      _openAi(
+        'You exceeded your current quota, please check your plan and billing '
+        'details.\n* Quota exceeded for metric: generativelanguage.googleapis'
+        '.com/generate_content_free_tier_requests, limit: 10, model: '
+        'gemini-3-flash\nPlease retry in 12.1s.',
+      ),
+      LlmFailure.rateLimit,
+    ),
+    (
       'no tools while thinking',
       400,
       _openAi('Function calling is not supported when thinking is enabled'),

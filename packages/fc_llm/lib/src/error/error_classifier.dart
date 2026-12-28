@@ -211,6 +211,7 @@ LlmFailure _status429(ProviderError error, String text, String code) {
       text.contains('enforced_spend_limit_reached')) {
     return LlmFailure.billing;
   }
+  if (_notInPlan.hasMatch(text)) return LlmFailure.modelEntitlement;
   if (_has(text, sizes.requestAboveRate)) return LlmFailure.contextOverflow;
   if (_has(text, words.overloaded)) return LlmFailure.overloaded;
   if (error.upstreamProvider != null) return LlmFailure.upstreamRateLimit;
@@ -227,6 +228,12 @@ LlmFailure _status429(ProviderError error, String text, String code) {
       ? LlmFailure.billing
       : LlmFailure.rateLimit;
 }
+
+/// Google counts a model that a plan does not include as a limit of zero, and
+/// still says when to try again.
+final RegExp _notInPlan = RegExp(
+  r'quota exceeded for metric: [^\s,]+, limit: 0\b',
+);
 
 LlmFailure _status5xx(String text, String code) {
   if (_has(text, words.invalidParameter)) return LlmFailure.formatError;
