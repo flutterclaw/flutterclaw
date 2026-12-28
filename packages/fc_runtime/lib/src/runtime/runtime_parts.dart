@@ -104,6 +104,7 @@ final class RuntimeParts {
     _prompts.start();
     _deliveries.start();
     _cron.start();
+    _kernel.store.settleCopy();
     _housekeeping.start();
     // The keychain can be slow, or locked. Only the list of accounts after the
     // loss of the database depends on it.

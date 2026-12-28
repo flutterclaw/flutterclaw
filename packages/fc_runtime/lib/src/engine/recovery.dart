@@ -45,6 +45,7 @@ final class Recovery {
   /// next start decides then.
   void run() {
     _kernel.store.sessions.deleteTemporary();
+    if (_kernel.store.isCopy) _kernel.store.transaction(_settleCopy);
     final orphans = _kernel.store.admissions.orphans(
       epoch: _kernel.identity.authorityEpoch,
     );
@@ -67,10 +68,40 @@ final class Recovery {
     }
   }
 
+  /// What was under way in a copy has gone on where the copy was made. Turns end
+  /// here, and what waited goes on only when the user says so.
+  void _settleCopy() {
+    final store = _kernel.store;
+    store.subagents.closeAll();
+    for (final id in store.admissions.openSessions()) {
+      final session = store.sessions.require(id);
+      // In the others nobody sees that something waits.
+      final hasUser =
+          session.chatId == null &&
+          session.source != SessionSource.subagent &&
+          session.source != SessionSource.cron;
+      var waits = false;
+      for (final admission in store.admissions.open(id)) {
+        final hasBegun = store.admissions.turnIdOf(admission.id) != null;
+        if (admission.status == AdmissionStatus.unknown) {
+          continue;
+        } else if (!hasBegun && hasUser) {
+          waits = true;
+        } else if (!hasUser || !_hadEffects(admission)) {
+          end(admission, isExplained: true);
+        }
+      }
+      if (waits) store.sessions.update(id, {'queue_held': 1});
+    }
+  }
+
+  bool _hadEffects(Admission admission) => _kernel.store.admissions
+      .unfinishedCalls(admission.id)
+      .any((call) => call.hasEffects);
+
   void _decide(Admission orphan) {
     final admissions = _kernel.store.admissions;
-    final unfinished = admissions.unfinishedCalls(orphan.id);
-    if (unfinished.any((call) => call.hasEffects)) {
+    if (_hadEffects(orphan)) {
       final session = _kernel.store.sessions.require(orphan.sessionId);
       if (session.source == SessionSource.subagent ||
           session.source == SessionSource.cron) {

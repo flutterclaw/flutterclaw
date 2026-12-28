@@ -203,6 +203,13 @@ finished. Put into an empty data directory as `state.db`, it is what the next st
 copy may carry damage that nobody has met yet, so whoever brings one back asks
 `isSoundDatabase` first, which reads all of it.
 
+What was under way in a copy has gone on where the copy was made, so the first start with
+one does none of it again. Turns end and offer "Continue", messages that waited in a chat
+are held until the user lets them go on, those from messengers are dropped, and answers that
+were to be sent count as unknown. A routine goes on with its next time; one that has none is
+paused, and the user is told. The copies that the phone makes itself, for iCloud or Google,
+do not say that they are copies: with those a start is like one after a crash.
+
 ## The prompt
 
 The system prompt and the list of tools are built once per session and stored.

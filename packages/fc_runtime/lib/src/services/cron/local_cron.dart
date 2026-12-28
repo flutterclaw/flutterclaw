@@ -82,6 +82,7 @@ final class LocalCron implements CronService {
         }),
       );
     _runs.start();
+    if (_kernel.store.isCopy) _skipPast();
     _followZone();
     _tick();
   }
@@ -322,6 +323,40 @@ final class LocalCron implements CronService {
     });
     _changed(job);
     if (run != null) _runs.launch(job, run);
+  }
+
+  /// What was due in a copy may have run where the copy was made.
+  void _skipPast() {
+    final now = _kernel.now;
+    final reason = _kernel.say(
+      'It was due before the backup was restored, and may have run already.',
+    );
+    final cron = _kernel.store.cron;
+    for (final job in cron.due(now)) {
+      DateTime? next;
+      try {
+        next = _next(job, after: now);
+      } on FormatException {
+        // It is paused with the reason below.
+      }
+      if (next == null) {
+        _pause(job, reason);
+        continue;
+      }
+      _kernel.store.transaction(() {
+        cron.save(job.copyWith(nextRunAt: next));
+        final due = job.nextRunAt!;
+        final run = cron.beginRun(
+          id: randomHex(8),
+          jobId: job.id,
+          requestId: 'at:${due.millisecondsSinceEpoch}',
+          scheduledFor: due,
+          now: now,
+        );
+        if (run == null) return;
+        cron.endRun(run.id, status: CronResult.missed, now: now, error: reason);
+      });
+    }
   }
 
   /// Whether catching up would only double the run that is about to come: a

@@ -67,6 +67,7 @@ final class LocalDeliveries implements DeliveryLedger {
     if (_isStarted) return;
     _isStarted = true;
     _isAbandoned = false;
+    if (_kernel.store.isCopy) _kernel.store.deliveries.markAllSending();
     _reportInterrupted();
     _wakes = _kernel.host.wakes.wakes.listen((_) => flush());
     flush();

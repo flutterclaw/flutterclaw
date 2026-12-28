@@ -93,6 +93,15 @@ final class StateStore {
   /// that is written meanwhile. The file is worthless if the stream is cancelled.
   Stream<double> copyTo(String path) => _db.copyTo(path);
 
+  /// Whether this was a copy when it was opened, such as a backup that was
+  /// brought back. What was under way in it has gone on where it was made.
+  late final bool isCopy = meta.read(StateDb.copyMark) != null;
+
+  /// Nothing of the copy is under way any more.
+  void settleCopy() {
+    if (isCopy) meta.write(StateDb.copyMark, null);
+  }
+
   /// Runs any statement, so that a test can make the database fail. Nobody else
   /// can open the file meanwhile.
   @visibleForTesting

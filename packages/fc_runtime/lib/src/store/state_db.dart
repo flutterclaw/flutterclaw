@@ -266,14 +266,22 @@ final class StateDb {
   /// Refreshes the statistics of the query planner, when they are out of date.
   void optimize() => _db.execute('PRAGMA optimize');
 
+  /// In a copy, until the runtime has settled what was under way in it.
+  static const String copyMark = 'store.is_copy';
+
   /// Copies the database to the new file [path] while it stays in use. What is
-  /// written meanwhile gets into the copy. Cancelling the stream or closing the
+  /// written meanwhile gets into the copy, and the copy says that it is one,
+  /// with [copyMark]. Cancelling the stream or closing the
   /// database ends it; the file is then worthless.
   Stream<double> copyTo(String path) async* {
     final target = sqlite3.open(path);
     try {
       target.execute('PRAGMA synchronous = NORMAL');
       yield* _db.backup(target, nPage: _pagesPerStep);
+      target.execute(
+        "INSERT OR REPLACE INTO state_meta (key, value) VALUES (?, '1')",
+        [copyMark],
+      );
       // One file is easier to handle than one with a log.
       target.execute('PRAGMA journal_mode = DELETE');
     } finally {

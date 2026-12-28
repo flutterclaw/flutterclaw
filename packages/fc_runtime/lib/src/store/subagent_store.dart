@@ -115,6 +115,13 @@ final class SubagentStore {
     [status, result, id],
   );
 
+  /// Ends what was under way, and nobody is told the results.
+  void closeAll() => _db.run(
+    'UPDATE subagents SET reported = 1, status = CASE '
+    "WHEN status IN ('queued', 'running') THEN 'interrupted' ELSE status END "
+    "WHERE status IN ('queued', 'running') OR reported = 0",
+  );
+
   void markReported(String id) =>
       _db.run('UPDATE subagents SET reported = 1 WHERE id = ?', [id]);
 

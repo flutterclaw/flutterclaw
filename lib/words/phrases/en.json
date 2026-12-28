@@ -729,6 +729,7 @@
   "The schedule is not valid.": "Why a routine did not run or did not finish",
   "The previous run was still going.": "Why a routine did not run or did not finish",
   "The phone could not run it in time. The next run follows in a moment.": "Why a routine did not run or did not finish",
+  "It was due before the backup was restored, and may have run already.": "Why a routine did not run or is paused: a backup was restored. It means the routine",
   "Once: {time}": "The schedule of a routine that runs one time",
   "Every {length}": "The schedule of a routine. length is short, such as “30 min” or “2 h”. Use the form that fits a number and a short sign",
   "Only when somebody starts it": "The schedule of a routine that never runs by itself",

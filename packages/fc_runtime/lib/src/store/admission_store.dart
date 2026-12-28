@@ -302,6 +302,15 @@ WHERE admission_id = ?''',
       admissionFromRow(row),
   ];
 
+  /// Sessions with prompts that wait or run.
+  List<String> openSessions() => [
+    for (final row in _db.select(
+      'SELECT DISTINCT target_session_id AS id FROM session_admissions '
+      "WHERE status IN ('queued', 'started')",
+    ))
+      row.str('id'),
+  ];
+
   /// How often an earlier process already continued this prompt.
   int resumesOf(String id) => _db
       .selectOne(

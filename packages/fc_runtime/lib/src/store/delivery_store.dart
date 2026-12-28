@@ -130,6 +130,11 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
     [now.epochSeconds, now.epochSeconds, now.epochSeconds, id],
   );
 
+  /// Takes everything that waits for something that may have arrived.
+  void markAllSending() => _db.run(
+    "UPDATE deliveries SET status = 'sending' WHERE status = 'pending'",
+  );
+
   /// Messages that were on their way when an earlier process ended. They may
   /// have arrived.
   int markInterrupted({required DateTime now}) => _db.run(
