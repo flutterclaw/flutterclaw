@@ -28,7 +28,10 @@ final class CommandBook {
 
   /// The commands that fit [typed], which comes without its slash.
   Future<List<FcCompletion>> find(String typed, Words words) async {
-    final all = await _get();
+    final all = [
+      for (final option in await _get())
+        if (option.worksHere) option,
+    ];
     final wanted = typed.toLowerCase();
     bool begins(CommandOption option) => [
       option.name,

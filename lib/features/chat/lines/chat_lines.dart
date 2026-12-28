@@ -165,6 +165,8 @@ final class ChatLines {
           );
         case ChatNotice():
           lines.add(NoticeLine(item.id, item));
+        case SideItem():
+          lines.add(SideLine(item.id, item));
       }
     }
     for (final ask in missing) {
@@ -190,7 +192,13 @@ final class ChatLines {
         last is! AgentReply &&
         last is! ChatFailure;
     if (isStarting) {
-      lines.add(
+      // What the turn brings will stand before what was asked beside it.
+      var at = lines.length;
+      while (at > 0 && lines[at - 1] is SideLine) {
+        at--;
+      }
+      lines.insert(
+        at,
         StartLine(_startId ??= 'start ${++_starts}', details.runningSince),
       );
     } else {
@@ -221,7 +229,10 @@ final class ChatLines {
   static TimelineItem? _lastOf(List<TimelineItem> items) {
     for (final item in items.reversed) {
       switch (item) {
-        case UserMessage(send: Queued()) || TodoList() || ChatNotice():
+        case UserMessage(send: Queued()) ||
+            TodoList() ||
+            ChatNotice() ||
+            SideItem():
           continue;
         case UserMessage() ||
             AgentReply() ||

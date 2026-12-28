@@ -597,6 +597,66 @@
       }
     }
   },
+  "chatSideAnswering": "Answering on the side",
+  "@chatSideAnswering": {
+    "description": "Title of a card in a chat. The user asked something with /btw: a question that is not a part of the conversation. The answer is on its way"
+  },
+  "chatSideAnswered": "Answered on the side",
+  "@chatSideAnswered": {
+    "description": "Title of the same card when the answer is there"
+  },
+  "chatSideFailed": "This could not be answered",
+  "@chatSideFailed": {
+    "description": "Title of the same card when it did not work. The reason follows"
+  },
+  "chatSideLost": "The answer did not arrive",
+  "@chatSideLost": {
+    "description": "Title of the same card when the connection broke before the answer came"
+  },
+  "chatSideLostMore": "The connection was lost in the meantime. Ask again if you still need it.",
+  "@chatSideLostMore": {
+    "description": "Below chatSideLost"
+  },
+  "chatSideWorking": "Working in the background",
+  "@chatSideWorking": {
+    "description": "Title of a card in a chat. The user gave the agent a task with /background: it is done beside the conversation, in a chat of its own"
+  },
+  "chatSideDone": "Done in the background",
+  "@chatSideDone": {
+    "description": "Title of the same card with the result of the task"
+  },
+  "chatSideTaskFailed": "This did not work",
+  "@chatSideTaskFailed": {
+    "description": "Title of the same card when the task failed. The reason follows"
+  },
+  "chatSideTaskLost": "The result did not arrive",
+  "@chatSideTaskLost": {
+    "description": "Title of the same card when the connection broke before the task ended"
+  },
+  "chatSideTaskLostMore": "The connection was lost in the meantime. The chat of the task shows how far it got.",
+  "@chatSideTaskLostMore": {
+    "description": "Below chatSideTaskLost, above the button chatSideOpen"
+  },
+  "chatSideTaskUnknown": "The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.",
+  "@chatSideTaskUnknown": {
+    "description": "Below chatSideTaskLost, when it is not known whether the machine ever got the task"
+  },
+  "chatSideEmpty": "There was no answer.",
+  "@chatSideEmpty": {
+    "description": "In place of the answer, when it had no words"
+  },
+  "chatSideGoOn": "You can go on writing. This is not kept in the chat.",
+  "@chatSideGoOn": {
+    "description": "Small print on the card while the answer or the result is on its way"
+  },
+  "chatSideKept": "Not kept in this chat",
+  "@chatSideKept": {
+    "description": "Small print on the card: question and answer are gone when the app is started again"
+  },
+  "chatSideOpen": "Open its chat",
+  "@chatSideOpen": {
+    "description": "Button on the card of a task: opens the chat in which it was done"
+  },
   "chatFailNoAccount": "No AI account is connected",
   "chatFailNoAccountMore": "{agent} needs one to think. Your message is safe.",
   "@chatFailNoAccountMore": {

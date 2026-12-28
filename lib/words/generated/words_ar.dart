@@ -4006,6 +4006,55 @@ class WordsAr extends Words {
   }
 
   @override
+  String get chatSideAnswering => 'Answering on the side';
+
+  @override
+  String get chatSideAnswered => 'Answered on the side';
+
+  @override
+  String get chatSideFailed => 'This could not be answered';
+
+  @override
+  String get chatSideLost => 'The answer did not arrive';
+
+  @override
+  String get chatSideLostMore =>
+      'The connection was lost in the meantime. Ask again if you still need it.';
+
+  @override
+  String get chatSideWorking => 'Working in the background';
+
+  @override
+  String get chatSideDone => 'Done in the background';
+
+  @override
+  String get chatSideTaskFailed => 'This did not work';
+
+  @override
+  String get chatSideTaskLost => 'The result did not arrive';
+
+  @override
+  String get chatSideTaskLostMore =>
+      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+
+  @override
+  String get chatSideTaskUnknown =>
+      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+
+  @override
+  String get chatSideEmpty => 'There was no answer.';
+
+  @override
+  String get chatSideGoOn =>
+      'You can go on writing. This is not kept in the chat.';
+
+  @override
+  String get chatSideKept => 'Not kept in this chat';
+
+  @override
+  String get chatSideOpen => 'Open its chat';
+
+  @override
   String get chatFailNoAccount => 'لا يوجد حساب ذكاء اصطناعي مرتبط';
 
   @override

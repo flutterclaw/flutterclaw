@@ -28,7 +28,8 @@ final class Pending {
             Work() ||
             TodoList() ||
             ChatFailure() ||
-            ChatNotice():
+            ChatNotice() ||
+            SideItem():
           break;
       }
     }

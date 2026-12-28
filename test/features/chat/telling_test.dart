@@ -212,6 +212,18 @@ void main() {
       expect((await it.commandOf('/SHRINK now'))?.name, 'compact');
     });
 
+    test('are not offered when only another program has them', () async {
+      final it = CommandBook(
+        () async => const [
+          CommandOption(name: 'compact'),
+          CommandOption(name: 'copy', worksHere: false),
+        ],
+      );
+      expect((await it.find('co', words)).single.label, '/compact');
+      // The machine says what is wrong with it.
+      expect((await it.commandOf('/copy'))?.name, 'copy');
+    });
+
     test('are left to the machine when nobody knows them', () async {
       expect((await book(fails: true).commandOf('/compact'))?.name, 'compact');
       final none = CommandBook(() async => const []);

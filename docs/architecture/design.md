@@ -302,6 +302,13 @@ allowed: message to Ana · 14:02".
 One tap answers a single choice. Several questions share a card and are sent together.
 *Other* opens a field, and writing in the composer answers as well.
 
+### On the side
+
+What was asked with `/btw`, or given to the background with `/background`, stands on a card of its
+own after the turn during which it was asked, and stays there while the conversation goes on below. The card says
+how far it is, then has the answer, or why there is none. A line in small print says that it is
+not kept in the chat. A task leads to the chat it was done in. The composer stays free all the time.
+
 ## Connections
 
 Nothing is shown for the first two seconds of an interruption, then a small

@@ -52,6 +52,7 @@ String? _item(TimelineItem item) => switch (item) {
         '${item.entries.map((e) => '${e.state.name}:${e.text}').join(', ')}',
   ChatFailure() => '${item.id} FAILURE ${item.kind.name}',
   AskItem() => null,
+  SideItem() => null,
   ChatNotice(kind: NoticeKind.message || NoticeKind.compacted) =>
     '${item.id} NOTICE ${item.kind.name}',
   ChatNotice() => null,

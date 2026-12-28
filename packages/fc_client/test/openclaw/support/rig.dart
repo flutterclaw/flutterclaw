@@ -12,6 +12,7 @@ import 'package:fc_client/src/ports/outbox.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
+import '../../support/viewer.dart' show describeSide;
 import 'fake_gateway.dart';
 import 'fake_ports.dart';
 import 'fake_time.dart';
@@ -181,6 +182,7 @@ String describeItem(TimelineItem item) => switch (item) {
   ChatFailure() => '${item.id} ${item.kind.name}',
   ChatNotice() => '${item.id} ${item.kind.name}',
   TodoList() => item.id,
+  SideItem(:final ask, :final state) => '$ask > ${describeSide(state)}',
 };
 
 String describeEntry(WorkEntry entry) => switch (entry) {

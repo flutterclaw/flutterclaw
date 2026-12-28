@@ -3955,6 +3955,55 @@ class WordsEs extends Words {
   }
 
   @override
+  String get chatSideAnswering => 'Respondiendo aparte';
+
+  @override
+  String get chatSideAnswered => 'Respondido aparte';
+
+  @override
+  String get chatSideFailed => 'No se pudo responder';
+
+  @override
+  String get chatSideLost => 'La respuesta no llegó';
+
+  @override
+  String get chatSideLostMore =>
+      'Mientras tanto se perdió la conexión. Vuelve a preguntar si todavía lo necesitas.';
+
+  @override
+  String get chatSideWorking => 'Trabajando en segundo plano';
+
+  @override
+  String get chatSideDone => 'Listo en segundo plano';
+
+  @override
+  String get chatSideTaskFailed => 'No funcionó';
+
+  @override
+  String get chatSideTaskLost => 'El resultado no llegó';
+
+  @override
+  String get chatSideTaskLostMore =>
+      'Mientras tanto se perdió la conexión. El chat de la tarea muestra hasta dónde llegó.';
+
+  @override
+  String get chatSideTaskUnknown =>
+      'Mientras tanto se perdió la conexión. Revisa tus chats antes de volver a pedirla: puede que la tarea ya esté hecha.';
+
+  @override
+  String get chatSideEmpty => 'No hubo respuesta.';
+
+  @override
+  String get chatSideGoOn =>
+      'Puedes seguir escribiendo. Esto no se guarda en el chat.';
+
+  @override
+  String get chatSideKept => 'No se guarda en este chat';
+
+  @override
+  String get chatSideOpen => 'Abrir su chat';
+
+  @override
   String get chatFailNoAccount => 'No hay ninguna cuenta de IA conectada';
 
   @override

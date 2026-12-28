@@ -5,6 +5,15 @@ import 'package:test/test.dart';
 
 import '../hermes/support/rig.dart' show until;
 
+/// What became of something that was asked beside a chat.
+String describeSide(SideState state) => switch (state) {
+  SideWaiting() => 'waiting',
+  SideAnswered(:final text) => text,
+  SideFailed(:final trouble) =>
+    'failed: ${trouble.detail ?? trouble.kind.name}',
+  SideLost() => 'lost',
+};
+
 /// What somebody sees who watches a chat, and whether that made sense all the
 /// time.
 final class Viewer {
@@ -51,6 +60,8 @@ final class Viewer {
         ChatFailure(:final kind) => 'failure: ${kind.name}',
         ChatNotice(:final kind, :final text) => 'notice: ${kind.name} $text',
         TodoList(:final entries) => 'todos: ${entries.length}',
+        SideItem(:final kind, :final ask, :final state) =>
+          '${kind.name}: ${ask ?? '-'} > ${describeSide(state)}',
       },
   ];
 

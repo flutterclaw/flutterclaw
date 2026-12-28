@@ -12,6 +12,7 @@ import 'failure_view.dart';
 import 'made_files.dart';
 import 'notice_view.dart';
 import 'said_view.dart';
+import 'side_view.dart';
 import 'todo_card.dart';
 import 'work_view.dart';
 
@@ -46,6 +47,7 @@ class LineView extends StatelessWidget {
     ),
     final FailureLine line => FailureView(line),
     NoticeLine(:final notice) => NoticeView(notice),
+    SideLine(:final side) => SideView(side),
     NextLine(:final texts) => _Next(texts),
     OlderFailedLine() => const _OlderFailed(),
   };

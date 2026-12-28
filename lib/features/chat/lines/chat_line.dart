@@ -167,6 +167,19 @@ final class NoticeLine extends ChatLine {
   List<Object?> get _facts => [notice];
 }
 
+/// What was asked beside the conversation.
+final class SideLine extends ChatLine {
+  const SideLine(super.id, this.side);
+
+  final SideItem side;
+
+  @override
+  bool get isNews => side.state is! SideWaiting;
+
+  @override
+  List<Object?> get _facts => [side];
+}
+
 /// What the user could say next, in the words of the machine.
 final class NextLine extends ChatLine {
   const NextLine(super.id, this.texts);

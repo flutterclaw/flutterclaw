@@ -33,7 +33,8 @@ List<ChatFile> filesOf(Timeline timeline) {
       TodoList() ||
       AskItem() ||
       ChatFailure() ||
-      ChatNotice() => const <ChatFile>[],
+      ChatNotice() ||
+      SideItem() => const <ChatFile>[],
     };
     for (final file in found) {
       files.putIfAbsent(file.id, () => file);

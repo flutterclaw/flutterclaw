@@ -6382,6 +6382,96 @@ abstract class Words {
   /// **'{model} answers from here on'**
   String chatModelNow(String model);
 
+  /// Title of a card in a chat. The user asked something with /btw: a question that is not a part of the conversation. The answer is on its way
+  ///
+  /// In en, this message translates to:
+  /// **'Answering on the side'**
+  String get chatSideAnswering;
+
+  /// Title of the same card when the answer is there
+  ///
+  /// In en, this message translates to:
+  /// **'Answered on the side'**
+  String get chatSideAnswered;
+
+  /// Title of the same card when it did not work. The reason follows
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be answered'**
+  String get chatSideFailed;
+
+  /// Title of the same card when the connection broke before the answer came
+  ///
+  /// In en, this message translates to:
+  /// **'The answer did not arrive'**
+  String get chatSideLost;
+
+  /// Below chatSideLost
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost in the meantime. Ask again if you still need it.'**
+  String get chatSideLostMore;
+
+  /// Title of a card in a chat. The user gave the agent a task with /background: it is done beside the conversation, in a chat of its own
+  ///
+  /// In en, this message translates to:
+  /// **'Working in the background'**
+  String get chatSideWorking;
+
+  /// Title of the same card with the result of the task
+  ///
+  /// In en, this message translates to:
+  /// **'Done in the background'**
+  String get chatSideDone;
+
+  /// Title of the same card when the task failed. The reason follows
+  ///
+  /// In en, this message translates to:
+  /// **'This did not work'**
+  String get chatSideTaskFailed;
+
+  /// Title of the same card when the connection broke before the task ended
+  ///
+  /// In en, this message translates to:
+  /// **'The result did not arrive'**
+  String get chatSideTaskLost;
+
+  /// Below chatSideTaskLost, above the button chatSideOpen
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost in the meantime. The chat of the task shows how far it got.'**
+  String get chatSideTaskLostMore;
+
+  /// Below chatSideTaskLost, when it is not known whether the machine ever got the task
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.'**
+  String get chatSideTaskUnknown;
+
+  /// In place of the answer, when it had no words
+  ///
+  /// In en, this message translates to:
+  /// **'There was no answer.'**
+  String get chatSideEmpty;
+
+  /// Small print on the card while the answer or the result is on its way
+  ///
+  /// In en, this message translates to:
+  /// **'You can go on writing. This is not kept in the chat.'**
+  String get chatSideGoOn;
+
+  /// Small print on the card: question and answer are gone when the app is started again
+  ///
+  /// In en, this message translates to:
+  /// **'Not kept in this chat'**
+  String get chatSideKept;
+
+  /// Button on the card of a task: opens the chat in which it was done
+  ///
+  /// In en, this message translates to:
+  /// **'Open its chat'**
+  String get chatSideOpen;
+
   /// No description provided for @chatFailNoAccount.
   ///
   /// In en, this message translates to:

@@ -1,9 +1,12 @@
 import 'package:meta/meta.dart';
 
 import 'asks.dart';
+import 'chat.dart';
 import 'files.dart';
 import 'live_text.dart';
 import 'trouble.dart';
+
+part 'side_item.dart';
 
 /// Everything a chat shows, from old to new. A new object for every change.
 ///

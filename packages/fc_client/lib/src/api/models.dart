@@ -62,6 +62,7 @@ final class CommandOption {
     this.category,
     this.aliases = const [],
     this.isSkill = false,
+    this.worksHere = true,
   });
 
   /// Without the slash.
@@ -73,4 +74,8 @@ final class CommandOption {
   final String? category;
   final List<String> aliases;
   final bool isSkill;
+
+  /// The machine only does it in a program of its own, such as its terminal, and
+  /// refuses it here. It is no message to the agent either.
+  final bool worksHere;
 }
