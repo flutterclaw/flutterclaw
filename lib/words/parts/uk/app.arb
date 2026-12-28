@@ -1,7 +1,7 @@
 {
   "appChats": "Чати",
   "appInbox": "Вхідні",
-  "appInboxBadge": "{count, plural, one{{count} потребує вас} few{{count} потребують вас} many{{count} потребують вас} other{{count} потребують вас}}",
+  "appInboxBadge": "{count, plural, one{{count} чекає на вас} few{{count} чекають на вас} many{{count} чекають на вас} other{{count} чекають на вас}}",
   "appRoutines": "Сценарії",
   "appAgents": "Агенти",
   "appSearch": "Пошук",
@@ -25,7 +25,7 @@
   "appSave": "Зберегти",
   "appDelete": "Видалити",
   "appRename": "Перейменувати",
-  "appShare": "Поширити",
+  "appShare": "Поділитися",
   "appEdit": "Змінити",
   "appAdd": "Додати",
   "appTryAgain": "Повторити",
@@ -52,5 +52,7 @@
   "appToLatest": "Перейти до останнього повідомлення",
   "appOwnerKey": "Показує новий ключ для цього телефона.",
   "appOwnerBackup": "Створює резервну копію ваших агентів.",
-  "appOwnerErase": "Видаляє все у FlutterClaw."
+  "appOwnerErase": "Видаляє все у FlutterClaw.",
+  "appOwnerAccess": "Дає іншим доступ до ваших агентів.",
+  "appOwnerRestore": "Замінює все резервною копією."
 }

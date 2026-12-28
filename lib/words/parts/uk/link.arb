@@ -7,7 +7,7 @@
   "linkNoNetwork": "Телефон не в мережі. Повідомлення буде надіслано, коли він повернеться в мережу.",
   "linkGone": "{machine}: немає відповіді. Повідомлення буде надіслано, коли з’єднання відновиться.",
   "linkGoneShort": "{machine}: немає відповіді.",
-  "linkSignedOut": "Ви вийшли з облікового запису на {machine}.",
+  "linkSignedOut": "{machine}: вхід не виконано.",
   "linkBlocked": "{machine}: зараз недоступно.",
   "linkSignIn": "Увійти",
   "linkFix": "Виправити з’єднання",
@@ -19,9 +19,9 @@
   "linkLookAgain": "Перевірити ще раз",
   "linkPhoneStillFull": "Місця досі немає.",
   "linkPhoneHasSpace": "Місце знову є. Агенти можуть продовжити.",
-  "linkAllMachines": "Усі машини",
-  "linkAddMachine": "Підключити машину",
-  "linkManageMachines": "Керувати машинами",
-  "linkMachinesGone": "{count, plural, one{{count} машина не підключена.} few{{count} машини не підключені.} many{{count} машин не підключено.} other{{count} машини не підключено.}}",
+  "linkAllMachines": "Усі пристрої",
+  "linkAddMachine": "Підключити пристрій",
+  "linkManageMachines": "Керувати пристроями",
+  "linkMachinesGone": "{count, plural, one{Не підключено {count} пристрій.} few{Не підключено {count} пристрої.} many{Не підключено {count} пристроїв.} other{Не підключено {count} пристрою.}}",
   "linkMachinesShow": "Показати"
 }
