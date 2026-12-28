@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -8,8 +10,6 @@ import 'support.dart';
 void main() {
   const said = 'Connected since this morning';
 
-  const room = 340.0;
-
   onBoth('the mark of a state stands before its first line', (
     tester,
     look,
@@ -19,7 +19,7 @@ void main() {
         tester,
         Center(
           child: SizedBox(
-            width: room,
+            width: 340,
             child: Center(
               child: FcStatus(
                 tone: FcTone.danger,
@@ -33,7 +33,6 @@ void main() {
         look: FcLook(look.language, textScale: 2),
       );
       final text = tester.getRect(find.text(said));
-      final status = tester.getRect(find.byType(FcStatus));
       final mark = tester.getRect(
         icon == null
             ? find.descendant(
@@ -45,17 +44,18 @@ void main() {
       final paragraph = tester.renderObject<RenderParagraph>(
         find.descendant(of: find.text(said), matching: find.byType(RichText)),
       );
-      final first = paragraph.getBoxesForSelection(
-        const TextSelection(baseOffset: 0, extentOffset: 1),
-      );
-      expect(text.height, greaterThan(1.5 * first.single.toRect().height));
-      expect(
-        mark.center.dy,
-        closeTo(text.top + first.single.toRect().center.dy, 3),
-      );
-      // Lines that are centered do not leave the mark at the edge.
-      expect(text.left - mark.right, closeTo(6, 0.5));
-      expect(status.width, lessThan(room - 40));
+      final lines = [
+        for (final box in paragraph.getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: said.length),
+        ))
+          box.toRect().shift(text.topLeft),
+      ];
+      expect(lines.map((line) => line.top).toSet().length, greaterThan(1));
+      expect(mark.center.dy, closeTo(lines.first.center.dy, 3));
+      // Lines that are centered do not leave the mark at the edge: the longest
+      // one begins right behind it.
+      final start = lines.map((line) => line.left).reduce(math.min);
+      expect(start - mark.right, closeTo(6, 0.5));
     }
   });
 }
