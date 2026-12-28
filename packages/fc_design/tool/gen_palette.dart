@@ -13,8 +13,12 @@ import 'dart:math' as math;
 
 const _file = 'lib/src/foundation/palette.g.dart';
 
-/// The darkest and lightest surfaces that text in a solid color is put on.
+/// What stands on a solid color.
 const _paper = _Rgb(255, 255, 255);
+
+/// The surfaces that text in a solid color is put on and that it stands out from
+/// least: the page behind groups of rows in the light, a row in the dark.
+const _gray = _Rgb(241, 241, 244);
 const _night = _Rgb(28, 28, 30);
 
 const _hues = [
@@ -221,9 +225,9 @@ String _variants(
   })
   write,
 ) => [
-  write('light', _paper, dark: false, strong: false),
+  write('light', _gray, dark: false, strong: false),
   write('dark', _night, dark: true, strong: false),
-  write('lightStrong', _paper, dark: false, strong: true),
+  write('lightStrong', _gray, dark: false, strong: true),
   write('darkStrong', _night, dark: true, strong: true),
 ].join(', ');
 

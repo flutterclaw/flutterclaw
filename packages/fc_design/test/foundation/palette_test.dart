@@ -32,11 +32,13 @@ void main() {
           greaterThanOrEqualTo(text),
           reason: reason,
         );
-        expect(
-          _contrast(tint.solid, colors.page),
-          greaterThanOrEqualTo(text),
-          reason: reason,
-        );
+        for (final surface in [colors.page, colors.groupedPage]) {
+          expect(
+            _contrast(tint.solid, surface),
+            greaterThanOrEqualTo(text),
+            reason: '$reason on $surface',
+          );
+        }
         expect(
           _contrast(tint.container, tint.onContainer),
           greaterThanOrEqualTo(7),
@@ -47,13 +49,34 @@ void main() {
     }
   });
 
+  test('text in the color of the app can be read on every page of Android', () {
+    for (final (brightness, strong) in variants) {
+      final colors = FcColors.material(
+        fcBrandScheme(brightness, highContrast: strong),
+        highContrast: strong,
+      );
+      for (final surface in [colors.page, colors.groupedPage, colors.card]) {
+        for (final ink in [
+          colors.accent,
+          for (final tone in FcTone.values) colors.tone(tone).ink,
+        ]) {
+          expect(
+            _contrast(ink, surface),
+            greaterThanOrEqualTo(4.5),
+            reason: '$ink on $surface, $brightness strong=$strong',
+          );
+        }
+      }
+    }
+  });
+
   test('every tone can be read as text and inside of its card', () {
     for (final (brightness, strong) in variants) {
       final colors = FcColors.ios(brightness: brightness, highContrast: strong);
       for (final tone in FcTone.values) {
         final shades = colors.tone(tone);
         final reason = '$tone $brightness strong=$strong';
-        for (final surface in [colors.page, colors.card]) {
+        for (final surface in [colors.page, colors.card, colors.groupedPage]) {
           expect(
             _contrast(shades.ink, surface),
             greaterThanOrEqualTo(4.5),
