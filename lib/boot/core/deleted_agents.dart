@@ -16,8 +16,17 @@ final Logger _log = Logger('app.agents');
 /// What did not work is written down and tried again when the agents change, and
 /// after the next start. An agent that was deleted a moment before the app ended
 /// is noticed then as well.
+///
+/// An agent can have the id of a deleted one: it is the same, taken back, or a new
+/// one with the same name. What holds its work is tried once more when it appears.
+/// Later it would be its own work that is lost.
 final class DeletedAgents {
-  DeletedAgents(this._phone, {required this._forget, required this._notes});
+  DeletedAgents(
+    this._phone, {
+    required this._forget,
+    required this._notes,
+    this._holdsWork = const {},
+  });
 
   static const String setting = 'boot.agents';
 
@@ -26,6 +35,9 @@ final class DeletedAgents {
   /// By the name of what is forgotten. Each is done once for an agent, whatever
   /// happens to the others: a new one with the same id must not lose its own.
   final Map<String, Future<void> Function(String agentId)> _forget;
+
+  /// Those of [_forget] with things that nobody can bring back.
+  final Set<String> _holdsWork;
   final Preference<String?> _notes;
 
   /// The ids of all agents.
@@ -47,6 +59,9 @@ final class DeletedAgents {
     // There is always one, so an empty list is one that is not known.
     if (now.isEmpty) return;
     _owe(_known.difference(now));
+    for (final id in _known.intersection(now)) {
+      _owed[id]?.removeAll(_holdsWork);
+    }
     _known = now;
     _write();
     for (final id in _owed.keys.toList()) {

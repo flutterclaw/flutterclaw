@@ -324,6 +324,7 @@ final class AppCore {
         if (parts.phone.webViews case final webViews?)
           'sign-ins': webViews.forget,
       },
+      holdsWork: const {'linux'},
       notes: preferences.text(DeletedAgents.setting),
     )..start();
     _closers.add(_deleted.close);
