@@ -19,6 +19,16 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+const _groupPlace = Place(
+  covers: [
+    SettingsCover([
+      ChannelsSpot(),
+      ChannelSpot('telegram'),
+      ChannelGroupSpot('telegram', '-100'),
+    ]),
+  ],
+);
+
 Future<void> _open(
   WidgetTester tester,
   TestApp app,
@@ -482,19 +492,7 @@ void main() {
           '-100': {'enabled': true},
         },
       };
-      await _open(
-        tester,
-        app,
-        const Place(
-          covers: [
-            SettingsCover([
-              ChannelsSpot(),
-              ChannelSpot('telegram'),
-              ChannelGroupSpot('telegram', '-100'),
-            ]),
-          ],
-        ),
-      );
+      await _open(tester, app, _groupPlace);
       bool answers() => tester
           .widget<FcSwitchRow>(
             find.widgetWithText(FcSwitchRow, words.channelsGroupAnswer),
@@ -508,6 +506,70 @@ void main() {
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
       await _tap(tester, find.text(words.channelsGroupList));
       expect(find.text(words.channelsAddPerson), findsNothing);
+    });
+
+    testWidgets('a second tap on “Everybody” does not forget the list', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'groups': {
+          '-100': {
+            'enabled': true,
+            'allow_from': ['7', '8'],
+          },
+        },
+      };
+      await _open(tester, app, _groupPlace);
+      await _tap(tester, find.text(words.channelsGroupEverybody));
+      await _tap(tester, find.text(words.channelsGroupEverybody));
+      await _tap(tester, find.text(words.channelsGroupList));
+      expect(app.thisPhone.channels.settings['telegram']!['groups'], {
+        '-100': {
+          'enabled': true,
+          'allow_from': ['7', '8'],
+        },
+      });
+    });
+
+    testWidgets('a group stays on its page until it is removed', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'groups': {
+          '-100': {'enabled': true},
+        },
+      };
+      await _open(tester, app, _groupPlace);
+      Future<Completer<void>> remove() async {
+        await _tap(tester, find.text(words.channelsGroupRemove));
+        final saved = Completer<void>();
+        app.thisPhone.delay = saved.future;
+        await tester.tap(find.text(words.appRemove));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text(words.channelsGroupGone), findsNothing);
+        expect(find.text(words.channelsGroupAnswer), findsOneWidget);
+        return saved;
+      }
+
+      var saved = await remove();
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
+      saved.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(words.troubleBroken), findsOneWidget);
+      expect(find.text(words.channelsGroupAnswer), findsOneWidget);
+
+      saved = await remove();
+      saved.complete();
+      await tester.pump();
+      expect(find.text(words.channelsGroupGone), findsNothing);
+      await tester.pumpAndSettle();
+      expect(
+        app.navigator.place.covers.single.trail.last,
+        const ChannelSpot('telegram'),
+      );
     });
 
     testWidgets('a person, a group and the user are added by hand', (

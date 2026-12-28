@@ -173,7 +173,7 @@
   "channelsGroupMention": "Solo si lo mencionan",
   "channelsGroupMentionText": "Si no, responde a todos los mensajes.",
   "channelsGroupSameAgent": "El mismo agente que en los mensajes directos. Puedes elegir otro para este grupo.",
-  "channelsGroupOwnAgent": "Este agente solo responde en este grupo.",
+  "channelsGroupOwnAgent": "Elegiste este agente para este grupo. Los demás chats conservan el suyo.",
   "channelsGroupEverybody": "Todas las personas del grupo",
   "channelsGroupList": "Solo personas de la lista",
   "channelsGroupListText": "Los propietarios siempre pueden escribir.",

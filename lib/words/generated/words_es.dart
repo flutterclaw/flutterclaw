@@ -3224,7 +3224,7 @@ class WordsEs extends Words {
 
   @override
   String get channelsGroupOwnAgent =>
-      'Este agente solo responde en este grupo.';
+      'Elegiste este agente para este grupo. Los demás chats conservan el suyo.';
 
   @override
   String get channelsGroupEverybody => 'Todas las personas del grupo';

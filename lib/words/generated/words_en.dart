@@ -3210,7 +3210,8 @@ class WordsEn extends Words {
       'The same agent as in direct messages. You can choose another one for this group.';
 
   @override
-  String get channelsGroupOwnAgent => 'This agent answers in this group only.';
+  String get channelsGroupOwnAgent =>
+      'You chose this agent for this group. Other chats keep theirs.';
 
   @override
   String get channelsGroupEverybody => 'Everybody in the group';

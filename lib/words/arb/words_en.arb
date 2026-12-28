@@ -3154,7 +3154,7 @@
   "@channelsGroupSameAgent": {
     "description": "Below the name of the agent that answers in the group"
   },
-  "channelsGroupOwnAgent": "This agent answers in this group only.",
+  "channelsGroupOwnAgent": "You chose this agent for this group. Other chats keep theirs.",
   "@channelsGroupOwnAgent": {
     "description": "Below the name of the agent that answers in the group"
   },

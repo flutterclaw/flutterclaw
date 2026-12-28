@@ -5305,7 +5305,7 @@ abstract class Words {
   /// Below the name of the agent that answers in the group
   ///
   /// In en, this message translates to:
-  /// **'This agent answers in this group only.'**
+  /// **'You chose this agent for this group. Other chats keep theirs.'**
   String get channelsGroupOwnAgent;
 
   /// Choice: who may write to the agent in a group

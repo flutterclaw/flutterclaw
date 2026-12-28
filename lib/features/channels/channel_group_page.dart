@@ -73,16 +73,22 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
   /// Who was on the list before everybody could write, for a change of mind.
   Object? _listBefore;
 
+  /// What the page shows while the group is being removed, and as it leaves.
+  Map<String, Object?>? _removed;
+
   @override
   ChannelView get channel => widget.channel;
 
   void _set(String rule, Object? value) =>
       unawaited(change((now) => now.withRule(widget.id, rule, value)));
 
-  static List<String> _peopleIn(Access now, String group) => [
-    if (now.groups[group]?['allow_from'] case final List<Object?> people)
+  static List<String> _peopleOf(Map<String, Object?>? rules) => [
+    if (rules?['allow_from'] case final List<Object?> people)
       for (final id in people) '$id',
   ];
+
+  static List<String> _peopleIn(Access now, String group) =>
+      _peopleOf(now.groups[group]);
 
   Future<void> _chooseAgent(Object? usual) async {
     final picked = await pickAnsweringAgent(context);
@@ -107,7 +113,7 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
     );
   }
 
-  Future<void> _remove() async {
+  Future<void> _remove(Map<String, Object?> rules) async {
     final words = context.words;
     final sure = await showFcConfirm(
       context,
@@ -116,9 +122,12 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
       confirm: words.appRemove,
       destructive: true,
     );
-    if (!sure || !mounted) return;
+    if (!sure || !mounted || _removed != null) return;
+    setState(() => _removed = rules);
     final isGone = await change((now) => now.withoutGroup(widget.id));
-    if (isGone && mounted) context.leave();
+    if (!mounted) return;
+    if (isGone) return context.leave();
+    setState(() => _removed = null);
   }
 
   @override
@@ -131,7 +140,7 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
       slivers: [
         accessSliver((context, settings) {
           final access = Access(settings);
-          final rules = access.groups[widget.id];
+          final rules = access.groups[widget.id] ?? _removed;
           if (rules == null) return _gone(words);
           return SliverMainAxisGroup(
             slivers: [
@@ -147,7 +156,7 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
               ),
               SliverToBoxAdapter(child: _who(rules)),
               if (rules['allow_from'] is List<Object?>)
-                SliverToBoxAdapter(child: _people(access)),
+                SliverToBoxAdapter(child: _people(access, rules)),
               SliverToBoxAdapter(
                 child: FcSection(
                   children: [
@@ -155,7 +164,8 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
                       label: words.channelsGroupRemove,
                       icon: FcIcon.delete,
                       destructive: true,
-                      onPressed: () => unawaited(_remove()),
+                      busy: _removed != null,
+                      onPressed: () => unawaited(_remove(rules)),
                     ),
                   ],
                 ),
@@ -201,6 +211,8 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
           title: words.channelsGroupEverybody,
           selected: list == null,
           onTap: () {
+            // A second tap must not forget it.
+            if (list == null) return;
             _listBefore = list;
             _set('allow_from', null);
           },
@@ -219,9 +231,9 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
     );
   }
 
-  Widget _people(Access access) {
+  Widget _people(Access access, Map<String, Object?> rules) {
     final words = context.words;
-    final people = _peopleIn(access, widget.id);
+    final people = _peopleOf(rules);
     return FcSection(
       header: words.channelsPeople,
       footer: people.isEmpty ? words.channelsGroupNobody : null,

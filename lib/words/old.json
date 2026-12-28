@@ -1,75 +1,93 @@
 {
   "ar": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "cs": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "de": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "fr": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "hi": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "id": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "it": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "ja": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "ko": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "nl": [
     "agentsRulesAllMore",
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "pl": [
     "agentsRulesAllMore",
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "pt": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "ru": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "th": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "tr": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "uk": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "vi": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "zh": [
+    "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ]
