@@ -33,6 +33,7 @@ final class FcColors {
     required this.scrim,
     required this.shadow,
     this.isOnTint = false,
+    this.isFromScheme = false,
   });
 
   /// The system colors of iOS, resolved for one appearance.
@@ -122,6 +123,7 @@ final class FcColors {
         onAccentContainer: scheme.onPrimaryContainer,
         scrim: scheme.scrim.withValues(alpha: 0.32),
         shadow: scheme.shadow.withValues(alpha: 0.2),
+        isFromScheme: true,
       );
 
   final Brightness brightness;
@@ -177,6 +179,10 @@ final class FcColors {
   /// Whether these are the roles on a light card in a color, where red words and
   /// those that can be tapped have to be darker than on white.
   final bool isOnTint;
+
+  /// Whether these are the roles of a color scheme, whose grays have a tint that
+  /// may come from the wallpaper.
+  final bool isFromScheme;
 
   bool get isDark => brightness == Brightness.dark;
 
@@ -253,11 +259,12 @@ final class FcColors {
     scrim: scrim,
     shadow: shadow,
     isOnTint: isOnTint ?? this.isOnTint,
+    isFromScheme: isFromScheme,
   );
 
   /// The colors of a meaning.
   ToneColors tone(FcTone tone) {
-    final colors = tone.colors(brightness, highContrast: highContrast);
+    final colors = _toneOf(tone);
     if (!isOnTint) return colors;
     return ToneColors(
       solid: colors.solid,
@@ -267,6 +274,33 @@ final class FcColors {
       onContainer: colors.onContainer,
     );
   }
+
+  ToneColors _toneOf(FcTone tone) {
+    final colors = tone.colors(brightness, highContrast: highContrast);
+    if (!isFromScheme) return colors;
+    return switch (tone) {
+      // Our own gray would be a foreign color among those of a wallpaper.
+      FcTone.neutral => ToneColors(
+        solid: colors.solid,
+        onSolid: colors.onSolid,
+        ink: textSecondary,
+        container: fill,
+        onContainer: text,
+      ),
+      // As strong as Material has it: a page with the colors of a red wallpaper is
+      // as light as our own.
+      FcTone.danger when !isDark && !highContrast => ToneColors(
+        solid: colors.solid,
+        onSolid: colors.onSolid,
+        ink: colors.ink,
+        container: _dangerContainer,
+        onContainer: colors.onContainer,
+      ),
+      _ => colors,
+    };
+  }
+
+  static const _dangerContainer = Color(0xFFFFDAD6);
 
   /// The colors of an agent.
   HueColors hue(AgentHue hue) =>

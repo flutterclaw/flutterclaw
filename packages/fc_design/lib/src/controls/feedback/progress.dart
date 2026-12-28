@@ -31,7 +31,11 @@ class FcProgress extends StatelessWidget {
             : WavyProgress(
                 value: value,
                 color: color,
-                track: fc.colors.accentContainer,
+                // Only the accent has a container that fits. Next to the color of
+                // an agent that of a wallpaper would be a second one.
+                track: this.color == null
+                    ? fc.colors.accentContainer
+                    : fc.colors.fill,
               ),
       ),
     );

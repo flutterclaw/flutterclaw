@@ -168,6 +168,51 @@ void main() {
     }
   });
 
+  test('grays and failures of Android fit any wallpaper', () {
+    for (final seed in [null, 0xFF4B7BEC, 0xFF3E8E41, 0xFF8A7A00, 0xFFC8506A]) {
+      for (final (brightness, strong) in variants) {
+        final scheme = fcAndroidScheme(
+          {'accent1_500': ?seed},
+          brightness,
+          highContrast: strong,
+        );
+        final colors = FcColors.material(scheme, highContrast: strong);
+        final reason = '$brightness strong=$strong wallpaper=$seed';
+        final gray = colors.tone(FcTone.neutral);
+        expect(gray.container, scheme.surfaceContainerHighest, reason: reason);
+        expect(
+          _contrast(gray.ink, gray.container),
+          greaterThanOrEqualTo(4.5),
+          reason: reason,
+        );
+        expect(
+          _contrast(gray.onContainer, gray.container),
+          greaterThanOrEqualTo(7),
+          reason: reason,
+        );
+
+        final failed = colors.tone(FcTone.danger);
+        expect(
+          _contrast(failed.onContainer, failed.container),
+          greaterThanOrEqualTo(7),
+          reason: reason,
+        );
+        expect(
+          _contrast(failed.ink, failed.container),
+          greaterThanOrEqualTo(3),
+          reason: reason,
+        );
+        if (brightness == Brightness.light && !strong) {
+          expect(
+            _contrast(failed.container, colors.groupedPage),
+            greaterThan(1.08),
+            reason: reason,
+          );
+        }
+      }
+    }
+  });
+
   test('an agent without a stored hue always gets the same one', () {
     expect(AgentHue.parse('coral', seed: 'x'), AgentHue.coral);
     expect(AgentHue.parse('plaid', seed: 'vera'), AgentHue.forSeed('vera'));
