@@ -117,6 +117,7 @@ final class HermesMethod {
     required this.family,
     required this.needsAdmin,
     required this.isOrdered,
+    required this.isAnsweredFirst,
     required this.handler,
   });
 
@@ -127,6 +128,9 @@ final class HermesMethod {
 
   /// Whether calls that name the same session wait for each other.
   final bool isOrdered;
+
+  /// Whether the client hears the answer before any event of what it caused.
+  final bool isAnsweredFirst;
   final MethodHandler handler;
 }
 
@@ -148,7 +152,9 @@ final class MethodTable {
   /// contract and `shared` for the others. [needsAdmin] refuses callers that may
   /// not change settings with `permission_denied`. A method that names a
   /// session waits for earlier calls about the same session unless [isOrdered]
-  /// is false, which suits what has to overtake a slow one.
+  /// is false, which suits what has to overtake a slow one. [isAnsweredFirst]
+  /// is for a call after which a client drops the answer when an event has
+  /// already told it that the matter is closed.
   void add(
     String name, {
     Map<String, Param> required = const {},
@@ -156,6 +162,7 @@ final class MethodTable {
     MethodFamily family = MethodFamily.canonical,
     bool needsAdmin = false,
     bool isOrdered = true,
+    bool isAnsweredFirst = false,
     required MethodHandler handler,
   }) {
     if (_methods.containsKey(name)) {
@@ -167,6 +174,7 @@ final class MethodTable {
       family: family,
       needsAdmin: needsAdmin,
       isOrdered: isOrdered,
+      isAnsweredFirst: isAnsweredFirst,
       handler: handler,
     );
   }

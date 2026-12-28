@@ -14,23 +14,24 @@ const int maxToolText = 64 << 10;
 
 /// `message.start`. A turn nobody typed shows no message. The number of the row
 /// is ours: a turn can go on after others had their say, and then its message is
-/// further up.
+/// further up. As in Hermes, pictures stand beside the text and other files in
+/// it: a terminal shows only the text.
 JsonMap startPayload(TurnStarted turn) {
   if (turn.isHidden) return {'turn_id': turn.turnId};
   final isLong = turn.text.length > maxPromptEcho;
+  final (pictures, files) = (<String>[], <String>[]);
+  for (final file in turn.attachments) {
+    final isImage = file.mimeType.startsWith('image/');
+    (isImage ? pictures : files).add(
+      MediaPaths.reference(MediaPaths.ofAttachment(file), isImage: isImage),
+    );
+  }
   return {
     'user_submission_id': turn.submissionId,
     'user_row_id': ?turn.userMessageId,
-    'user_text': isLong ? '' : turn.text,
+    'user_text': isLong ? '' : withFileLines(turn.text, files),
     if (isLong) 'user_prompt_deferred': true,
-    if (turn.attachments.isNotEmpty)
-      'user_attachment_refs': [
-        for (final file in turn.attachments)
-          MediaPaths.reference(
-            MediaPaths.ofAttachment(file),
-            isImage: file.mimeType.startsWith('image/'),
-          ),
-      ],
+    if (pictures.isNotEmpty) 'user_attachment_refs': pictures,
     'turn_id': turn.turnId,
   };
 }

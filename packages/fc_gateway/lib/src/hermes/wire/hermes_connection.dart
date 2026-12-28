@@ -55,8 +55,9 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   int _openRequests = 0;
   bool _isOver = false;
 
-  /// What waits while the client reads an answer; null when nothing does.
-  List<WireFrame>? _held;
+  /// What waits until the client has read an answer, while [_holds] is not 0.
+  final List<WireFrame> _held = [];
+  int _holds = 0;
 
   /// By session id, while requests about it run.
   final Map<String, Mutex> _lanes = {};
@@ -122,8 +123,15 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   /// once too much waits; nobody waits for it.
   @override
   void deliver(WireFrame frame) {
+    if (_holds > 0) {
+      _held.add(frame);
+    } else {
+      _send(frame);
+    }
+  }
+
+  void _send(WireFrame frame) {
     if (_isOver) return;
-    if (_held case final held?) return held.add(frame);
     switch (_socket) {
       case final GatewaySocket socket:
         socket.sendBytes(frame.bytes);
@@ -134,11 +142,13 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
 
   @override
   void letItRead() {
-    if (_isOver || _held != null) return;
-    final held = _held = [];
+    if (_isOver) return;
+    _holds++;
     Timer(HermesClient.readingTime, () {
-      _held = null;
-      held.forEach(deliver);
+      if (--_holds > 0) return;
+      _held
+        ..forEach(_send)
+        ..clear();
     });
   }
 
@@ -217,6 +227,27 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
     if (current == null) return signOut();
     _caller = current;
     final afterwards = <void Function()>[];
+    if (_hub.methods[method]?.isAnsweredFirst ?? false) {
+      _holds++;
+      final answer = await _outcome(id, method, params, afterwards);
+      _send(_frame(answer));
+      letItRead();
+      _holds--;
+    } else {
+      _write(await _outcome(id, method, params, afterwards));
+    }
+    for (final action in afterwards) {
+      action();
+    }
+  }
+
+  /// Runs a request. Returns its answer, or its refusal.
+  Future<JsonMap> _outcome(
+    Object? id,
+    String method,
+    JsonMap params,
+    List<void Function()> afterwards,
+  ) async {
     try {
       final runtime = _hub.context.runtime;
       final home = _profile == null
@@ -230,16 +261,16 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
         home: home,
         afterwards: afterwards,
       );
-      _write({'jsonrpc': '2.0', 'id': id, 'result': result});
+      return {'jsonrpc': '2.0', 'id': id, 'result': result};
     } on RpcError catch (error) {
-      _refuse(id, error);
+      return _refusal(id, error);
     } on Object catch (error, stack) {
       // The text of the error may quote what the user wrote.
       _log.severe('$method failed: ${error.runtimeType}', null, stack);
-      _refuse(id, const RpcError(RpcError.internalErrorCode, 'internal error'));
-    }
-    for (final action in afterwards) {
-      action();
+      return _refusal(
+        id,
+        const RpcError(RpcError.internalErrorCode, 'internal error'),
+      );
     }
   }
 
@@ -256,7 +287,9 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
     }
   }
 
-  void _refuse(Object? id, RpcError error) => _write({
+  void _refuse(Object? id, RpcError error) => _write(_refusal(id, error));
+
+  static JsonMap _refusal(Object? id, RpcError error) => {
     'jsonrpc': '2.0',
     'id': id,
     'error': {
@@ -264,10 +297,12 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
       'message': error.message,
       'data': ?error.data,
     },
-  });
+  };
 
-  void _write(JsonMap message) =>
-      deliver(WireFrame(_hub.publisher.veil(jsonEncode(message))));
+  void _write(JsonMap message) => deliver(_frame(message));
+
+  WireFrame _frame(JsonMap message) =>
+      WireFrame(_hub.publisher.veil(jsonEncode(message)));
 
   @override
   void signOut() => unawaited(close(4401, 'Signed out'));

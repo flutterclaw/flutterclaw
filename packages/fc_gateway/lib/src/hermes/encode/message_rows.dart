@@ -203,7 +203,8 @@ String callContext(JsonMap arguments) {
       return _short(value);
     }
   }
-  return switch (arguments.values.whereType<String>().firstOrNull) {
+  final asked = arguments.objects('questions').firstOrNull?.str('question');
+  return switch (asked ?? arguments.values.whereType<String>().firstOrNull) {
     final String value => _short(value),
     null => '',
   };

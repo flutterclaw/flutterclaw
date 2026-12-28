@@ -249,6 +249,39 @@ void main() {
     expectLike('clarify_batch');
   });
 
+  test('the last answer is accepted before the question is closed', () async {
+    // A terminal writes the question and its answer into the chat only while
+    // it still shows the card.
+    await open(takesRequests: true);
+    lab.model
+      ..calls('clarify', {
+        'questions': [
+          {'question': 'Which one?'},
+        ],
+      })
+      ..says('I see.');
+    final receipt = await client.submit(
+      id,
+      'Ask me',
+      more: {'clarify_batch': true},
+    );
+    final asked = await client.serverRequest();
+    client.frames.clear();
+    await client.call('clarify.lock', {
+      'request_id': asked['id'],
+      'question_id': asked.object('params')!.objects('questions').single['qid'],
+      'answer': 'red',
+    });
+    final done = await client.event('tool.complete');
+    expect(done.payload['context'], 'Which one?');
+    await client.restOf(receipt);
+    expect(client.frames.first.object('result'), {
+      'status': 'ok',
+      'remaining': isEmpty,
+    });
+    expect(client.frames[1].object('params')!['type'], 'request.cancel');
+  });
+
   test('a turn the user stops', () async {
     await open();
     lab.model.hangs(first: 'Once upon a time');

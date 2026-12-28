@@ -108,6 +108,20 @@ void main() {
     expect(prompt.text, isNot(contains('/media/')));
     final snapshot = await client.call('session.resume', {'session_id': id});
     expect('${snapshot.objects('messages').first}', contains('/notes.txt'));
+    // A terminal that looks on shows the text and nothing else.
+    await attach();
+    await client.ask(id, 'And ${row['ref_text']} with this');
+    final start = client.events.lastWhere((e) => e.type == 'message.start');
+    expect(
+      start.payload['user_text'],
+      allOf(
+        startsWith('And notes.txt with this\n\n@file:/media/'),
+        endsWith('/notes.txt'),
+      ),
+    );
+    expect(start.payload['user_attachment_refs'], [
+      startsWith('@image:/media/'),
+    ]);
   });
 
   test('what is no file is refused', () async {

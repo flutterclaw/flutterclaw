@@ -63,6 +63,7 @@ void addInteractionMethods(
       'clarify.respond',
       required: {...prompt, 'answer': Param.text},
       isOrdered: false,
+      isAnsweredFirst: true,
       handler: (call) => questions().clarify(
         call.attachedSession(),
         generation: call.whole('execution_generation'),
@@ -76,6 +77,7 @@ void addInteractionMethods(
       required: {'request_id': Param.text, 'question_id': Param.text},
       optional: {'answer': Param.any},
       isOrdered: false,
+      isAnsweredFirst: true,
       handler: (call) => questions().lock(
         requestId: call.text('request_id'),
         questionId: call.text('question_id'),
