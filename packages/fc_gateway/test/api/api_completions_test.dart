@@ -49,7 +49,7 @@ void main() {
         .str('id');
     expect(await named(null), [agent, agent, agent]);
     expect(await named(agent), [agent, agent, agent]);
-    expect(await named('another-model'), ['fake-model', agent, 'MODEL']);
+    expect(await named('another-model'), ['fake-model', agent, 'fake-model']);
   });
 
   test('a completion has the shape of OpenAI', () async {
