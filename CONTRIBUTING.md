@@ -48,9 +48,9 @@ OpenClaw](docs/architecture/upstream.md) says how to catch up.
 
 ## Translations
 
-The texts of a language are in `lib/words/parts/<language>/` and `lib/words/phrases/<language>.json`. `dart run
-tool/words.dart --check de` tells what is missing in German and which translations are older than their English
-text. When a translation in `lib/words/old.json` is still right, take it out of the list.
+The texts of a language are in `lib/words/parts/<language>/` and `lib/words/phrases/<language>.json`. [Translating
+FlutterClaw](docs/translating.md) says how the app speaks, which word it uses for which thing, and how to check a
+translation. Corrections from people who grew up with a language are very welcome.
 
 ## Before You PR
 
