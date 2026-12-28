@@ -58,8 +58,8 @@ void main() {
       return words.cronSchedule('0 8 $days * *', when);
     }
 
-    expect(said('fr', '1'), 'Chaque mois le 1er, 08:00');
-    expect(said('fr', '1,21'), 'Chaque mois les 1er et 21, 08:00');
+    expect(said('fr', '1'), 'Chaque mois le 1er à 08:00');
+    expect(said('fr', '1,21'), 'Chaque mois les 1er et 21 à 08:00');
     expect(said('de', '1,15'), 'Monatlich am 1. und 15. um 08:00');
     expect(said('ja', '1,15'), contains('1日'));
   });
