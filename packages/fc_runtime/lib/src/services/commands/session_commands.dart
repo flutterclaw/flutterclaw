@@ -217,9 +217,10 @@ Future<CommandOutcome> _compress(CommandCall call) async {
     MutationStatus.confirmationRequired =>
       receipt.confirmMessage ??
           call.say('This needs a confirmation in the app.'),
-    MutationStatus.applied => call.say('Messages summarized: {count}', {
-      'count': removed,
-    }),
+    MutationStatus.applied || MutationStatus.deferred => call.say(
+      'Messages summarized: {count}',
+      {'count': removed},
+    ),
   };
   final target = receipt.targetSessionId;
   return target == null || target == call.session.id

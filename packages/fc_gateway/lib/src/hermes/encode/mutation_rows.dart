@@ -88,6 +88,7 @@ JsonMap _listing(ChangeListing change) => {
 
 String _statusName(MutationStatus status) => switch (status) {
   MutationStatus.applied => 'applied',
+  MutationStatus.deferred => 'deferred',
   MutationStatus.preview => 'preview',
   MutationStatus.noop => 'noop',
   MutationStatus.confirmationRequired => 'confirm_required',

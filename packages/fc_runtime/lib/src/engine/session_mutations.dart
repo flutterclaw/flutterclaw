@@ -119,11 +119,12 @@ final class SessionMutations {
     }
     final isBusy =
         _kernel.turns.isRunning(session.id) || _kernel.turns.isHeld(session.id);
-    final previews = switch (mutation.change) {
+    final canWait = switch (mutation.change) {
       CompactSession(:final previewOnly) => previewOnly,
+      ChangeModel() => true,
       _ => false,
     };
-    if (isBusy && !previews) {
+    if (isBusy && !canWait) {
       throw RuntimeRefusal(
         RefusalReason.sessionBusy,
         detail: 'A turn is running in this session.',
@@ -150,15 +151,13 @@ final class SessionMutations {
       case ResetSession():
         return _reset(session, change, events);
       case ChangeModel(:final model, :final effort):
-        // Another model has no use for the cached prompt, so this is the moment
-        // to build it again with the right name in it.
-        _store.sessions.unfreeze(session.id);
         return _receipt(
           _store.sessions.update(session.id, {
             'model': model?.toString(),
             'reasoning_effort': ?effort?.name,
           }),
           change,
+          status: _fromNow(session.id),
         );
       case ChangeEffort(:final effort):
         return _receipt(
@@ -166,6 +165,7 @@ final class SessionMutations {
             'reasoning_effort': effort?.name,
           }),
           change,
+          status: _fromNow(session.id),
         );
       case ChangeWorkspace(:final path):
         final root = _kernel.agents.find(session.agentId)?.workspace;
@@ -180,6 +180,12 @@ final class SessionMutations {
         throw StateError('A compaction is not one transaction');
     }
   }
+
+  /// How a choice for the next turn is told: a turn keeps the model it began with.
+  MutationStatus _fromNow(String sessionId) =>
+      _kernel.turns.isRunning(sessionId)
+      ? MutationStatus.deferred
+      : MutationStatus.applied;
 
   static MutationReceipt _receipt(
     SessionRecord session,

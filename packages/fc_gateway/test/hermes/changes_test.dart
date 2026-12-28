@@ -183,6 +183,27 @@ void main() {
     }
     // A name can change at any time.
     await lab.change(client, id, 'rename', {'title': 'Now'});
+    // So can the model: the answer goes on, and the next one comes from it.
+    final other = {'model': 'other-model', 'provider': 'fake'};
+    final picked = await lab.change(client, id, 'model', other, {
+      'expected_generation': 3,
+    });
+    expect(picked, {...picked, ...other, 'status': 'deferred'});
+    final told = await client.event(
+      'session.updated',
+      where: (event) => event.payload['operation'] == 'model',
+    );
+    expect(told.payload, isNot(contains('status')));
+    expect(
+      await lab.change(
+        client,
+        id,
+        'reasoning',
+        {'effort': 'high'},
+        {'expected_generation': 3},
+      ),
+      containsPair('status', 'deferred'),
+    );
     await client.call('session.interrupt', {
       'session_id': id,
       'execution_generation': 3,

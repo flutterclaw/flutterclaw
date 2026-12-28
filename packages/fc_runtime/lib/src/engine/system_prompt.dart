@@ -55,8 +55,9 @@ FrozenPrompt freezePrompt(
 }) {
   final frame = kernel.store.sessions.frame(session.id);
   final audience = audienceOf(session, by);
+  // The prompt names the model, and another one has no use for what is cached.
   final agentDigest = digestOf(
-    '${agent.revision}\u0000${kernel.promptSources.identityOf(agent)}',
+    '${agent.revision}\u0000${kernel.promptSources.identityOf(agent)}\u0000$model',
   );
   var system = frame.system;
   var names = frame.toolNames;

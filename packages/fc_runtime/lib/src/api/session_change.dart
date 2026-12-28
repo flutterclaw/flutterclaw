@@ -85,6 +85,7 @@ final class ResetSession extends SessionChange {
   bool get needsGeneration => true;
 }
 
+/// While a turn runs this counts from the next one.
 final class ChangeModel extends SessionChange {
   const ChangeModel(this.model, {this.effort});
 
@@ -96,6 +97,7 @@ final class ChangeModel extends SessionChange {
   bool get needsGeneration => true;
 }
 
+/// While a turn runs this counts from the next one.
 final class ChangeEffort extends SessionChange {
   const ChangeEffort(this.effort);
 
@@ -131,7 +133,15 @@ final class SessionMutation {
   final int? expectedGeneration;
 }
 
-enum MutationStatus { applied, preview, noop, confirmationRequired }
+enum MutationStatus {
+  applied,
+
+  /// Stored for the next turn. The one that runs goes on as it began.
+  deferred,
+  preview,
+  noop,
+  confirmationRequired,
+}
 
 /// What a mutation did.
 @immutable
@@ -156,6 +166,10 @@ final class MutationReceipt {
   final int generation;
   final SessionChange change;
   final MutationStatus status;
+
+  /// Whether the session is another one now.
+  bool get isStored =>
+      status == MutationStatus.applied || status == MutationStatus.deferred;
 
   /// The session to continue in, after a branch, a reset or a compaction that
   /// moved the conversation.

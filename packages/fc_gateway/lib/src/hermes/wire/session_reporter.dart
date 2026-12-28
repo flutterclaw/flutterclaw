@@ -382,19 +382,20 @@ final class SessionReporter {
 
   void _mutated(SessionMutated event) {
     final change = event.receipt.change;
-    if (event.receipt.status != MutationStatus.applied) return;
+    if (!event.receipt.isStored) return;
     if (change is ChangeModel ||
         change is ChangeEffort ||
         change is ChangeWorkspace) {
       _publishSettings();
     }
     final session = event.session;
+    // Without the remark `deferred`: with it, clients wait for another event.
     _publish('session.updated', {
       ...mutationRow(
         event.receipt,
         session: session,
         agent: _runtime.agents.find(event.agentId),
-      ),
+      )..remove('status'),
       'session_id': _feed.sessionId,
     });
   }

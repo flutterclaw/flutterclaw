@@ -159,6 +159,47 @@ void main() {
       expect(engine.sessions.find(session.id)!.title, 'While it runs');
     });
 
+    test('of the model during a turn counts from the next one', () async {
+      final session = await engine.newSession();
+      final gate = Completer<void>();
+      engine.llm.fallback = (request) async* {
+        await request.cancel.race(gate.future);
+        yield LlmCompleted(
+          message: LlmMessage.assistant('Done.'),
+          finish: LlmFinish.stop,
+          usage: const LlmUsage(input: 1, output: 1, calls: 1),
+          model: request.models.first,
+        );
+      };
+      await engine.submit(session.id, 'One');
+      await engine.until(() => engine.llm.requests.length == 1);
+      const other = ModelRef('fake', 'other-model');
+      final model = await change(
+        session.id,
+        const ChangeModel(other),
+        generation: 1,
+      );
+      final effort = await change(
+        session.id,
+        const ChangeEffort(ReasoningEffort.high),
+      );
+      expect(
+        [model.status, effort.status],
+        [MutationStatus.deferred, MutationStatus.deferred],
+      );
+      await engine.submit(session.id, 'Two');
+      gate.complete();
+      await engine.until(() => engine.count<TurnCompleted>() == 2);
+      final [first, second] = engine.llm.requests;
+      expect(first.models.first, fakeModel);
+      expect(second.models.first, other);
+      expect(second.effort, ReasoningEffort.high);
+      expect(first.system.context, contains('fake-model'));
+      expect(second.system.context, contains('other-model'));
+      final later = await change(session.id, const ChangeModel(null));
+      expect(later.status, MutationStatus.applied);
+    });
+
     test('of the history by a client must name what it is based on', () async {
       const client = Principal(
         id: 'client:1',
