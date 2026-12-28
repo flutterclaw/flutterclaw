@@ -6,6 +6,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../action.dart';
+import '../one_line.dart';
 
 /// The buttons in the space that the row has left.
 class SwipeActions extends StatelessWidget {
@@ -139,10 +140,8 @@ class _ActionButton extends StatelessWidget {
                     if (icon == null || tall)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(
+                        child: FcOneLine(
                           action.short ?? action.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: fc.type.caption.copyWith(
                             color: ink,
                             fontWeight: FontWeight.w600,

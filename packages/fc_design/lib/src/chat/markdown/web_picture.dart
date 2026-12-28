@@ -8,6 +8,7 @@ import 'package:markdown/markdown.dart' as md;
 import '../../controls/button.dart';
 import '../../controls/feedback/surfaces.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../quiet.dart';
@@ -108,10 +109,33 @@ class _WebPictureState extends State<_WebPicture> {
     final fc = context.fc;
     final words = context.chatStrings;
     final quiet = fc.type.footnote.copyWith(color: fc.colors.textSecondary);
+    final button = _step == _Step.failed
+        ? FcIconButton(
+            icon: FcIcon.link,
+            label: words.openLink,
+            tint: quietTint(fc.colors),
+            onPressed: () =>
+                unawaited(openLink(context, widget.address, widget.label)),
+          )
+        : FcButton(
+            label: words.loadImage,
+            kind: FcButtonKind.plain,
+            size: FcButtonSize.small,
+            tint: AgentTint.of(context),
+            busy: _step == _Step.loading,
+            onPressed: _load,
+          );
+    // Large words need the whole width.
+    final isBelow = hasLargeText(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: FcCard(
-        padding: const EdgeInsetsDirectional.fromSTEB(FcSpace.x3, 2, 2, 2),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          FcSpace.x3,
+          2,
+          isBelow ? FcSpace.x3 : 2,
+          2,
+        ),
         child: Row(
           spacing: FcSpace.x3,
           children: [
@@ -128,7 +152,7 @@ class _WebPictureState extends State<_WebPicture> {
                   children: [
                     Text(
                       widget.label,
-                      maxLines: 2,
+                      maxLines: linesFor(context, 2),
                       overflow: TextOverflow.ellipsis,
                       style: fc.type.callout.copyWith(color: fc.colors.text),
                     ),
@@ -138,27 +162,12 @@ class _WebPictureState extends State<_WebPicture> {
                           : placeOf(widget.address),
                       style: quiet,
                     ),
+                    if (isBelow) FlushText(child: button),
                   ],
                 ),
               ),
             ),
-            if (_step == _Step.failed)
-              FcIconButton(
-                icon: FcIcon.link,
-                label: words.openLink,
-                tint: quietTint(fc.colors),
-                onPressed: () =>
-                    unawaited(openLink(context, widget.address, widget.label)),
-              )
-            else
-              FcButton(
-                label: words.loadImage,
-                kind: FcButtonKind.plain,
-                size: FcButtonSize.small,
-                tint: AgentTint.of(context),
-                busy: _step == _Step.loading,
-                onPressed: _load,
-              ),
+            if (!isBelow) button,
           ],
         ),
       ),

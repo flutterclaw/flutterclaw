@@ -182,7 +182,7 @@ class AttentionSection extends StatelessWidget {
                       child: NaturalText.label(
                         readableError(routine.lastError) ??
                             words.routinesLastFailed,
-                        maxLines: 3,
+                        maxLines: linesFor(context, 3),
                         style: context.type.callout.copyWith(color: danger.ink),
                       ),
                     ),

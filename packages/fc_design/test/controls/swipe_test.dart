@@ -64,6 +64,17 @@ void main() {
     expect(left(tester), closeTo(rest, 0.5));
   });
 
+  onBoth('large words of a button become smaller before they are cut', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(list(), look: FcLook(look.language, textScale: 2));
+    await tester.drag(find.text('First'), const Offset(-130, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Archive'), findsOneWidget);
+    expect(tester.findObstacles(target: 0), isEmpty);
+  });
+
   onBoth('the row stays under the finger', (tester, look) async {
     await tester.pumpFc(list(), look: look);
     final rest = left(tester);

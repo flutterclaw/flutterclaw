@@ -8,6 +8,7 @@ import '../../controls/feedback/surfaces.dart';
 import '../../controls/overlays/menu.dart';
 import '../../controls/pressable.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
@@ -115,7 +116,7 @@ class FcVoiceMessage extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     failure ?? attachment.name,
-                    maxLines: failure == null ? 1 : 3,
+                    maxLines: linesFor(context, failure == null ? 1 : 3),
                     overflow: TextOverflow.ellipsis,
                     style: fc.type.footnote.copyWith(
                       color: failure == null ? ink : danger.ink,

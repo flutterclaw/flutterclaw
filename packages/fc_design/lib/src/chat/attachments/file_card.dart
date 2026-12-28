@@ -6,6 +6,7 @@ import '../../controls/button.dart';
 import '../../controls/feedback/surfaces.dart';
 import '../../controls/overlays/menu.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
@@ -68,7 +69,7 @@ class FcFileCard extends StatelessWidget {
                   children: [
                     Text(
                       attachment.name,
-                      maxLines: 2,
+                      maxLines: linesFor(context, 2),
                       overflow: TextOverflow.ellipsis,
                       style: fc.type.callout.copyWith(
                         color: fc.colors.text,

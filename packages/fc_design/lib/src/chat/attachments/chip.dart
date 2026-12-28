@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/strings.dart';
 import '../../controls/feedback/progress.dart';
+import '../../controls/one_line.dart';
 import '../../controls/pressable.dart';
 import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
@@ -51,7 +52,13 @@ class FcAttachmentChip extends StatelessWidget {
             ),
           )
         : ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 220, minHeight: height),
+            constraints: BoxConstraints(
+              maxWidth: math.min(
+                MediaQuery.textScalerOf(context).scale(220),
+                MediaQuery.widthOf(context) - 2 * FcSpace.x6,
+              ),
+              minHeight: height,
+            ),
             child: Padding(
               padding: EdgeInsetsDirectional.only(
                 start: FcSpace.x3,
@@ -71,10 +78,8 @@ class FcAttachmentChip extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        FcOneLine(
                           attachment.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: fc.type.callout.copyWith(color: colors.text),
                         ),
                         if (attachment.failure ?? attachment.detail

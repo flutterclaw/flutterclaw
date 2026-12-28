@@ -97,7 +97,7 @@ class _ExtendedFab extends StatelessWidget {
                                   ),
                                   child: Text(
                                     action.label,
-                                    maxLines: hasLargeText(context) ? 2 : 1,
+                                    maxLines: linesFor(context, 1),
                                     overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context)
                                         .textTheme
@@ -261,10 +261,12 @@ class _FabMenuEntry extends StatelessWidget {
                             size: 24,
                             color: scheme.onPrimaryContainer,
                           ),
-                        Text(
-                          entry.label,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(color: scheme.onPrimaryContainer),
+                        Flexible(
+                          child: Text(
+                            entry.label,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(color: scheme.onPrimaryContainer),
+                          ),
                         ),
                       ],
                     ),

@@ -78,8 +78,6 @@ class ComposerPill extends StatelessWidget {
       color: tone?.onContainer ?? colors.textSecondary,
       fontWeight: FontWeight.w500,
     );
-    final detail = pill.detail;
-    final beside = detail == null ? null : ' · $detail';
     final arrow = arrowSize(context);
     // The arrow of Material brings some space of its own.
     final gap = fc.isApple ? 5.0 : 2.0;
@@ -87,18 +85,19 @@ class ComposerPill extends StatelessWidget {
       0.0,
       room.maxWidth - _start - gap - FcSpace.x1 - arrow,
     );
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    double usual(String text) =>
+        widthOfText(context, text, style, textScaler: TextScaler.noScaling);
+    // Half of a level says nothing, and the name of the model can use its place.
+    final detail = switch (pill.detail) {
+      final level? when large && usual(level) > words => null,
+      final level => level,
+    };
+    final beside = detail == null ? null : ' · $detail';
     // Two lines where one would cut the name, but only if the user has asked for
     // large text: then they are as high as the button already is.
     final isTwo =
-        detail != null &&
-        MediaQuery.textScalerOf(context).scale(10) > 13 &&
-        widthOfText(
-              context,
-              '${pill.label}$beside',
-              style,
-              textScaler: TextScaler.noScaling,
-            ) >
-            words;
+        detail != null && large && usual('${pill.label}$beside') > words;
     final name = Text(
       _name(
         context,

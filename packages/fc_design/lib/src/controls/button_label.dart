@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/large_text.dart';
 import '../foundation/whole_words.dart';
 
-/// The words of a button: two lines rather than half a word.
+/// The words of a button: two lines rather than half a word, more in large text.
 class ButtonLabel extends StatelessWidget {
   const ButtonLabel(this.text, {this.style, super.key});
 
@@ -20,7 +21,7 @@ class ButtonLabel extends StatelessWidget {
       text,
       style: style,
       textAlign: TextAlign.center,
-      maxLines: 2,
+      maxLines: linesFor(context, 2),
     ),
   );
 }
