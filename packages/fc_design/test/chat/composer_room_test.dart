@@ -54,6 +54,7 @@ void main() {
     FcLook look,
     double keyboard, {
     List<Widget> above = const [],
+    bool isWriting = true,
   }) async {
     await tester.pumpFcApp(
       home: FcPage(
@@ -75,6 +76,7 @@ void main() {
       ),
       look: look,
     );
+    if (!isWriting) return;
     await tester.tap(field);
     tester.view.viewInsets = FakeViewPadding(
       bottom: keyboard * tester.view.devicePixelRatio,
@@ -104,6 +106,19 @@ void main() {
           reason: '$lines lines',
         );
       }
+    });
+  }
+
+  for (final (height, isLow) in [(393.0, true), (768.0, false)]) {
+    testWidgets('a wide window that is $height high shows '
+        '${isLow ? 'only the text' : 'all buttons'} at rest', (tester) async {
+      await open(
+        tester,
+        FcLook(DesignLanguage.glass, size: Size(852, height)),
+        0,
+        isWriting: false,
+      );
+      expect(find.bySemanticsLabel('Dictate'), isLow ? findsNothing : findsOne);
     });
   }
 

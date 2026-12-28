@@ -252,6 +252,9 @@ class _FcComposerState extends State<FcComposer> {
     );
   }
 
+  /// From here on a wide capsule shows its buttons before anybody has touched it.
+  static const double _roomAtRest = 360;
+
   Widget _capsule(double room, {required bool isLow}) => ListenableBuilder(
     listenable: _look,
     builder: (context, _) {
@@ -269,7 +272,8 @@ class _FcComposerState extends State<FcComposer> {
               // of iOS shrinks instead, so that the page is not covered.
               (!context.fc.isApple &&
                   MediaQuery.textScalerOf(context).scale(10) > 13) ||
-              FcWidth.of(context) >= FcWidth.medium);
+              // On a phone on its side they would hide half of the page.
+              FcWidth.of(context) >= FcWidth.medium && room >= _roomAtRest);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
