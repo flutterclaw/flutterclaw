@@ -396,15 +396,20 @@ final class Reader {
 
   /// All that the running turn did until now is among the words that are
   /// [shown]. Of a step that began before the first event that came, the
-  /// beginning can be missing.
+  /// beginning can be missing. What comes before the first row that is here is
+  /// on another page.
   void _checkTold(Set<String> shown) {
     final generation = book.liveGeneration;
     if (generation == null) return;
+    final first = book.stretches.firstRow;
+    final page = tape.entries.indexWhere(
+      (entry) => entry is HermesMessage && entry.rowId == first,
+    );
     final thought = StringBuffer();
     final told = StringBuffer();
     final steps = tape.entries
         .take(at)
-        .skip(_firstTold)
+        .skip(max(_firstTold, page))
         .whereType<HermesFrame>()
         .where((frame) => frame.executionGeneration == generation)
         .skipWhile((frame) => frame.event is! AgentStepEvent);
