@@ -1341,7 +1341,13 @@ final class FakeStorage implements Storage {
   Future<StorageFacts> facts() async => _read(sizes);
 
   @override
-  Future<List<TrashItem>> trash() async => _read([...thrownAway]);
+  Future<List<TrashItem>> trash() async {
+    if (trashTrouble case final trouble?) throw trouble;
+    return _read([...thrownAway]);
+  }
+
+  /// Thrown by a look into the trash, which only agents that work can show.
+  Trouble? trashTrouble;
 
   /// Thrown by every look at what is stored or used, until set back to null.
   Trouble? readTrouble;

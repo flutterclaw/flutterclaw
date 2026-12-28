@@ -21,7 +21,12 @@ Future<bool> bringBackBackup(BuildContext context, WidgetRef ref) async {
   final transfers = ref.read(transfersProvider);
   final run = transfers.restore;
   if (run.value is TransferIdle) {
-    final file = await _chooseBackup(context, ref);
+    if (transfers.isChoosing) return false;
+    transfers.isChoosing = true;
+    final file = await _chooseBackup(
+      context,
+      ref,
+    ).whenComplete(() => transfers.isChoosing = false);
     if (file == null || !context.mounted) return false;
     transfers
       ..restored = file

@@ -11,6 +11,7 @@ import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 import 'package:flutterclaw/app/state/preferences.dart' show LockAfter;
 import 'package:flutterclaw/local/this_phone.dart';
+import 'package:flutterclaw/words/words.dart' show MeasureWords;
 import 'package:logging/logging.dart' show Level;
 
 import '../../support/app_harness.dart';
@@ -369,6 +370,8 @@ void main() {
         ..oldVersionKeptUntil.value = app.now.add(const Duration(days: 20)),
     );
     expect(find.textContaining('Keep it until'), findsOneWidget);
+    // The row in the overview, and the section about it.
+    expect(find.text(shownWords.settingsStorageOld), findsNWidgets(2));
     await tester.shoot('settings/old_version');
     app.thisPhone.storage.oldVersionKeptUntil.value = app.now;
     await tester.pumpAndSettle();
@@ -401,6 +404,75 @@ void main() {
 
     await _tap(tester, 'Delete old data');
     expect(find.textContaining('lost for good'), findsOneWidget);
+
+    // What is being deleted cannot be moved.
+    final gate = Completer<void>();
+    app.thisPhone.delay = gate.future;
+    await tester.tap(find.text('Delete old data').last);
+    await tester.pump(const Duration(milliseconds: 500));
+    final move = find.widgetWithText(FcButtonRow, 'Move them now');
+    expect(tester.widget<FcButtonRow>(move).onPressed, isNull);
+    gate.complete();
+    await tester.pumpAndSettle();
+  });
+
+  group('a phone whose agents do not start', () {
+    void breakIt(TestApp app) {
+      const trouble = Trouble(TroubleKind.storageFull);
+      app.thisPhone
+        ..state.value = const PhoneBroken(
+          'SQLITE_FULL',
+          isStorageFull: true,
+          missingBytes: 330100000,
+        )
+        ..storage.trashTrouble = trouble;
+    }
+
+    testWidgets('shows its space, and takes a backup', (tester) async {
+      final app = await _open(tester, const StorageSpot(), arrange: breakIt);
+      final words = shownWords;
+      expect(find.text(words.settingsStorageLinux), findsOneWidget);
+      final missing = words.bytesToFree(330100000);
+      expect(find.textContaining(missing), findsOneWidget);
+      await tester.shoot('settings/storage_broken');
+      // Only agents that work can write one.
+      await _tap(tester, words.settingsStorageBackUp);
+      expect(find.text(words.settingsStorageCreate), findsNothing);
+      await _tap(tester, words.settingsStorageBringBack);
+      expect(app.outside.calls, hasLength(1));
+      await _tap(tester, words.appTryAgain);
+      expect(app.thisPhone.calls, ['restart']);
+    });
+
+    testWidgets('shows the trash once they do', (tester) async {
+      final app = await _open(tester, const StorageSpot(), arrange: breakIt);
+      expect(find.text('Empty trash'), findsNothing);
+      app.thisPhone
+        ..storage.trashTrouble = null
+        ..state.value = const PhoneReady();
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Empty trash');
+      expect(find.text(shownWords.appTryAgain), findsNothing);
+    });
+  });
+
+  testWidgets('two taps on “Restore a backup” open one choice of a file', (
+    tester,
+  ) async {
+    final app = await _open(tester, const StorageSpot());
+    final row = find.text(shownWords.settingsStorageBringBack);
+    final files = Completer<void>();
+    app.outside.delay = files.future;
+    await tester.tap(row);
+    await tester.tap(row);
+    await tester.pump(const Duration(seconds: 1));
+    files.complete();
+    await tester.pumpAndSettle();
+    expect(app.outside.calls, hasLength(1));
+    // Whoever chose none can choose again.
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(app.outside.calls, hasLength(2));
   });
 
   group('a full phone', () {

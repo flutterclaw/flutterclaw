@@ -15,12 +15,14 @@ import '../../app/state/live_watch.dart';
 import '../../app/state/transfer_run.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import '../this_phone/parts/phone_state.dart';
 import 'backup_sheets.dart';
 import 'damaged_copy_section.dart';
 import 'old_version_section.dart';
 import 'storage_bar.dart';
 
-typedef _Figures = ({StorageFacts facts, List<TrashItem> trash});
+/// The trash is null while the agents of this phone do not work: they keep it.
+typedef _Figures = ({StorageFacts facts, List<TrashItem>? trash});
 
 /// Space, backup, deleted things.
 class StoragePage extends ConsumerStatefulWidget {
@@ -34,8 +36,11 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
   late final Storage _storage = ref.read(thisPhoneProvider).storage;
   late final Transfers _transfers = ref.read(transfersProvider);
 
-  Future<_Figures> _load() async =>
-      (facts: await _storage.facts(), trash: await _storage.trash());
+  Future<_Figures> _load() async {
+    final facts = await _storage.facts();
+    final isReady = ref.read(thisPhoneProvider).state.value is PhoneReady;
+    return (facts: facts, trash: isReady ? await _storage.trash() : null);
+  }
 
   Future<void> _backUp() async {
     final reason = context.words.appOwnerBackup;
@@ -87,19 +92,24 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
+    final phone = ref.watch(thisPhoneProvider).state.watch(context);
+    final isReady = phone is PhoneReady;
     return FcPage(
       title: words.settingsStorage,
       grouped: true,
       slivers: [
         const SliverToBoxAdapter(child: FullPhoneBanner()),
+        // A phone that cannot start is mended here: with more space, or with a
+        // backup.
+        const SliverToBoxAdapter(child: PhoneObstacle()),
         Loaded.sliver(
+          about: isReady,
           load: _load,
           builder: (context, figures, reload) => SliverMainAxisGroup(
             slivers: [
               SliverToBoxAdapter(child: _Space(figures.facts)),
-              SliverToBoxAdapter(child: _backupSection(context, reload)),
-              if (ref.watch(thisPhoneProvider).state.watch(context)
-                  case PhoneReady(:final movedIn?))
+              SliverToBoxAdapter(child: _backupSection(phone, reload)),
+              if (phone case PhoneReady(:final movedIn?))
                 SliverToBoxAdapter(
                   child: FcSection(
                     children: [
@@ -113,12 +123,15 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
                 ),
               if (_storage.data.watch(context).damagedCopy case final copy?)
                 SliverToBoxAdapter(child: DamagedCopySection(copy)),
-              ..._trash(context, figures, reload),
-              if (figures.facts.oldVersion case final bytes?)
+              if (figures.trash case final trash?)
+                _trash(context, trash, figures.facts.trash, reload),
+              if (figures.facts.oldVersion case final bytes?
+                  when isReady || figures.facts.isOldVersionWaiting)
                 SliverToBoxAdapter(
                   child: OldVersionSection(
                     bytes: bytes,
                     isWaiting: figures.facts.isOldVersionWaiting,
+                    canDelete: isReady,
                     onChanged: reload,
                   ),
                 ),
@@ -130,7 +143,7 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
     );
   }
 
-  Widget _backupSection(BuildContext context, Future<void> Function() reload) {
+  Widget _backupSection(PhoneState phone, Future<void> Function() reload) {
     final words = context.words;
     Widget row(
       TransferRun run, {
@@ -138,6 +151,7 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
       required String title,
       required String Function(String percent) running,
       required String done,
+      required bool isPossible,
       required VoidCallback onTap,
     }) => ValueListenableBuilder(
       valueListenable: run,
@@ -151,6 +165,8 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
           TransferFailed(:final trouble) => words.trouble(trouble),
         },
         subtitleTone: state is TransferFailed ? FcTone.danger : null,
+        // How far one is, and how it ended, can always be seen.
+        enabled: isPossible || state is! TransferIdle,
         onTap: onTap,
       ),
     );
@@ -163,6 +179,7 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
           title: words.settingsStorageBackUp,
           running: words.settingsStorageBackingUp,
           done: words.settingsStorageBackupReady,
+          isPossible: phone is PhoneReady,
           onTap: _backUp,
         ),
         row(
@@ -171,6 +188,7 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
           title: words.settingsStorageBringBack,
           running: words.settingsStorageRestoring,
           done: words.settingsStorageRestoreDone,
+          isPossible: phone is PhoneReady || phone is PhoneBroken,
           onTap: () => unawaited(_bringBack(reload)),
         ),
       ],
@@ -211,72 +229,64 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
     );
   }
 
-  List<Widget> _trash(
+  Widget _trash(
     BuildContext context,
-    _Figures figures,
+    List<TrashItem> items,
+    int bytes,
     Future<void> Function() reload,
   ) {
     final words = context.words;
     final when = When.of(context);
-    final items = figures.trash;
     if (items.isEmpty) {
-      return [
-        SliverToBoxAdapter(
-          child: FcSection(
-            header: words.settingsStorageTrash,
-            footer: words.settingsStorageTrashNote,
-            children: [
-              FcRow(
-                icon: FcIcon.delete,
-                title: words.settingsStorageTrashEmpty,
-              ),
-            ],
-          ),
+      return SliverToBoxAdapter(
+        child: FcSection(
+          header: words.settingsStorageTrash,
+          footer: words.settingsStorageTrashNote,
+          children: [
+            FcRow(icon: FcIcon.delete, title: words.settingsStorageTrashEmpty),
+          ],
         ),
-      ];
+      );
     }
-    return [
-      FcSliverSection(
-        header: words.settingsStorageTrash,
-        footer: words.settingsStorageTrashNote,
-        itemCount: items.length + 1,
-        itemBuilder: (context, index) {
-          if (index == items.length) {
-            return FcButtonRow(
-              label: words.settingsStorageEmptyTrash,
-              icon: FcIcon.delete,
-              destructive: true,
-              busy: isBusy('empty'),
-              onPressed: () =>
-                  unawaited(_emptyTrash(figures.facts.trash, reload)),
-            );
-          }
-          final item = items[index];
-          final kind = switch (item.kind) {
-            TrashKind.agent => (FcIcon.agents, words.settingsStorageKindAgent),
-            TrashKind.skill => (FcIcon.skill, words.settingsStorageKindSkill),
-            TrashKind.file => (FcIcon.files, words.settingsStorageKindFile),
-          };
-          return FcRow(
-            key: ValueKey(item.id),
-            icon: kind.$1,
-            title: item.name,
-            subtitle: words.settingsStorageDeletedOn(
-              kind.$2,
-              when.date(item.deletedAt),
-              when.date(item.goneAt),
-            ),
-            trailing: FcButton(
-              label: words.settingsStorageRestore,
-              kind: FcButtonKind.plain,
-              size: FcButtonSize.small,
-              busy: isBusy(item.id),
-              onPressed: () => unawaited(_restoreItem(item, reload)),
-            ),
+    return FcSliverSection(
+      header: words.settingsStorageTrash,
+      footer: words.settingsStorageTrashNote,
+      itemCount: items.length + 1,
+      itemBuilder: (context, index) {
+        if (index == items.length) {
+          return FcButtonRow(
+            label: words.settingsStorageEmptyTrash,
+            icon: FcIcon.delete,
+            destructive: true,
+            busy: isBusy('empty'),
+            onPressed: () => unawaited(_emptyTrash(bytes, reload)),
           );
-        },
-      ),
-    ];
+        }
+        final item = items[index];
+        final kind = switch (item.kind) {
+          TrashKind.agent => (FcIcon.agents, words.settingsStorageKindAgent),
+          TrashKind.skill => (FcIcon.skill, words.settingsStorageKindSkill),
+          TrashKind.file => (FcIcon.files, words.settingsStorageKindFile),
+        };
+        return FcRow(
+          key: ValueKey(item.id),
+          icon: kind.$1,
+          title: item.name,
+          subtitle: words.settingsStorageDeletedOn(
+            kind.$2,
+            when.date(item.deletedAt),
+            when.date(item.goneAt),
+          ),
+          trailing: FcButton(
+            label: words.settingsStorageRestore,
+            kind: FcButtonKind.plain,
+            size: FcButtonSize.small,
+            busy: isBusy(item.id),
+            onPressed: () => unawaited(_restoreItem(item, reload)),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -307,6 +317,12 @@ class _Space extends StatelessWidget {
         const LinuxSpot(),
       ),
       (words.settingsStorageTrash, facts.trash, color(AgentHue.graphite), null),
+      (
+        words.settingsStorageOld,
+        facts.oldVersion ?? 0,
+        color(AgentHue.orchid),
+        null,
+      ),
     ];
     return FcSection(
       children: [

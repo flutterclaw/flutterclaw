@@ -253,10 +253,14 @@ final class FakeOutside implements Outside {
   ValueChanged<String>? onCode;
   ScannerObstacle? obstacle;
 
+  /// Until then the user is in the other app.
+  Future<void>? delay;
+
   Future<void> _check(String call) async {
     calls.add(call);
     final trouble = nextTrouble;
     nextTrouble = null;
+    if (delay case final delay?) await delay;
     if (trouble != null) throw trouble;
   }
 

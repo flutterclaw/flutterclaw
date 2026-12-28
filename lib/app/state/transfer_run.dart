@@ -51,6 +51,10 @@ final class Transfers {
   /// Another try with the data of version 1.
   final TransferRun oldVersion = TransferRun();
 
+  /// The user is choosing the file to restore. On some phones the page takes
+  /// taps until the files appear.
+  bool isChoosing = false;
+
   /// What [restore] is about.
   LocalFile? restored;
 

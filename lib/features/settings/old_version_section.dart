@@ -16,6 +16,7 @@ class OldVersionSection extends ConsumerStatefulWidget {
   const OldVersionSection({
     required this.bytes,
     required this.isWaiting,
+    required this.canDelete,
     required this.onChanged,
     super.key,
   });
@@ -24,6 +25,9 @@ class OldVersionSection extends ConsumerStatefulWidget {
 
   /// It could not be brought over, and that can be tried again.
   final bool isWaiting;
+
+  /// Only agents that work show that nothing of it is needed any more.
+  final bool canDelete;
   final Future<void> Function() onChanged;
 
   @override
@@ -100,9 +104,9 @@ class _OldVersionSectionState extends ConsumerState<OldVersionSection>
               FcButtonRow(
                 label: words.settingsStorageOldMove,
                 busy: isRunning,
-                onPressed: () => unawaited(_moveIn()),
+                onPressed: isBusy() ? null : () => unawaited(_moveIn()),
               ),
-            if (!isRunning)
+            if (widget.canDelete && !isRunning)
               FcButtonRow(
                 label: words.settingsStorageOldDelete,
                 destructive: true,
