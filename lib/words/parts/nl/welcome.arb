@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} is niet meer beschikbaar",
   "welcomeNoteChannelAbout": "De chats ervan kun je nog lezen.",
   "welcomeNoteService": "De dienst {service} kan niet meer worden gebruikt",
-  "welcomeNoteServiceAbout": "Het is een programma dat op deze telefoon zou moeten draaien. Diensten met een webadres werken wel.",
+  "welcomeNoteServiceAbout": "Het is een programma, en deze app kan het niet draaien. Diensten met een webadres werken wel.",
   "welcomeNoteOff": "{name} staat uit",
   "welcomeNoteOffAddress": "Het adres is niet versleuteld, dus anderen kunnen lezen wat je verstuurt.",
   "welcomeNoteOffHeaders": "Vereist een manier van inloggen die deze versie niet heeft.",

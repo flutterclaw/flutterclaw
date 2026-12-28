@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} không còn dùng được",
   "welcomeNoteChannelAbout": "Bạn vẫn đọc được các đoạn chat ở đó.",
   "welcomeNoteService": "Không dùng được dịch vụ {service} nữa",
-  "welcomeNoteServiceAbout": "Đó là một chương trình phải chạy trên điện thoại này. Dịch vụ có địa chỉ web thì dùng được.",
+  "welcomeNoteServiceAbout": "Đó là một chương trình mà ứng dụng này không chạy được. Dịch vụ có địa chỉ web thì dùng được.",
   "welcomeNoteOff": "{name} đang tắt",
   "welcomeNoteOffAddress": "Địa chỉ này không được mã hóa, nên người khác có thể đọc những gì bạn gửi.",
   "welcomeNoteOffHeaders": "Cần một kiểu đăng nhập mà phiên bản này không có.",

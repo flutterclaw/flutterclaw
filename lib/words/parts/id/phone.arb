@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Ruang terpakai",
   "phoneLinuxRemove": "Hapus Linux",
   "phoneLinuxRemoveAsk": "Hapus Linux?",
-  "phoneLinuxRemoveWhy": "Agen tidak bisa menjalankan program lagi, dan yang mereka pasang akan dihapus. File mereka tetap ada.",
-  "phoneLinuxFilesStay": "File agen Anda bukan bagiannya.",
+  "phoneLinuxRemoveWhy": "Agen tidak bisa menjalankan program lagi. Yang mereka pasang, dan yang mereka simpan hanya di Linux, akan dihapus. File di halaman mereka tetap ada.",
+  "phoneLinuxFilesStay": "File di halaman agen Anda tidak termasuk di dalamnya.",
   "phoneLinuxNotHere": "Tidak ada di iPhone dan iPad",
   "phoneLinuxNotHereWhy": "iOS tidak mengizinkan aplikasi menjalankan program lain. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.",
   "phoneLinuxCannot": "Tidak bisa di ponsel ini",
-  "phoneLinuxCannotWhy": "Ponsel ini tidak bisa menjalankannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan."
+  "phoneLinuxCannotWhy": "Ponsel ini tidak bisa menjalankannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.",
+  "phoneLinuxLeftOut": "Tidak ada di edisi ini",
+  "phoneLinuxLeftOutWhy": "Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan."
 }

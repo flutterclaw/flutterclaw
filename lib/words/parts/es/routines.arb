@@ -240,7 +240,7 @@
   "routinesEndsNever": "Nunca",
   "routinesEndsAfter": "{count, plural, one{Después de 1 ejecución} other{Después de {count} ejecuciones}}",
   "routinesEndsTitle": "¿Después de cuántas ejecuciones termina?",
-  "routinesEndsSoFar": "{done, plural, one{1 ejecución hasta ahora} other{{done} ejecuciones hasta ahora}}",
+  "routinesEndsSoFar": "{done, plural, one{1 hasta ahora} other{{done} hasta ahora}}",
   "routinesChanged": "Último cambio por",
   "routinesEndsNumber": "Después de cierto número de ejecuciones…"
 }

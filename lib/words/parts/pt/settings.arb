@@ -252,7 +252,7 @@
   "settingsAdvancedChangedOnly": "Alterado",
   "settingsAdvancedLooksLike": "Deve ser algo como {example}.",
   "settingsAdvancedNotSet": "Não definido",
-  "settingsAdvancedEmptyList": "Nenhum",
+  "settingsAdvancedEmptyList": "Vazio",
   "settingsAdvancedDefault": "Padrão: {value}",
   "settingsAdvancedReset": "Restaurar padrão",
   "settingsAdvancedSave": "Salvar",

@@ -4,7 +4,7 @@
   "lendingOthers": "其他主机",
   "lendingWho": "谁的智能体",
   "lendingOwnHeader": "本机上的智能体",
-  "lendingOwnNote": "智能体在读取个人信息、发送或删除内容前会先询问，除非你另有设置。添加日程、提醒事项和联系人则会自行完成。",
+  "lendingOwnNote": "智能体在读取个人信息、发送或删除内容前会先询问，除非你另有设置。添加日程、提醒事项和联系人时不会询问。",
   "lendingAllowed": "已允许",
   "lendingLimited": "部分允许",
   "lendingDenied": "未允许",

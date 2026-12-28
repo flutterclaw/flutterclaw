@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} 已不再可用",
   "welcomeNoteChannelAbout": "相关对话仍可查看。",
   "welcomeNoteService": "服务 {service} 无法再使用",
-  "welcomeNoteServiceAbout": "它是一个需要在本机上运行的程序。带网址的服务可以使用。",
+  "welcomeNoteServiceAbout": "它是一个程序，本应用无法运行它。带网址的服务可以使用。",
   "welcomeNoteOff": "{name} 已关闭",
   "welcomeNoteOffAddress": "它的地址未加密，别人可能读到你发送的内容。",
   "welcomeNoteOffHeaders": "它需要本版本不支持的登录方式。",

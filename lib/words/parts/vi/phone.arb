@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Dung lượng đã dùng",
   "phoneLinuxRemove": "Gỡ Linux",
   "phoneLinuxRemoveAsk": "Gỡ Linux?",
-  "phoneLinuxRemoveWhy": "Trợ lý không chạy được chương trình nữa, và những gì đã cài trong đó sẽ bị xóa. Tệp của trợ lý vẫn còn.",
-  "phoneLinuxFilesStay": "Tệp của trợ lý không nằm trong đó.",
+  "phoneLinuxRemoveWhy": "Trợ lý không chạy được chương trình nữa. Những gì trợ lý đã cài và những gì chỉ lưu trong Linux sẽ bị xóa. Các tệp trên trang của trợ lý vẫn còn.",
+  "phoneLinuxFilesStay": "Các tệp trên trang của trợ lý không nằm trong đó.",
   "phoneLinuxNotHere": "Không có trên iPhone và iPad",
   "phoneLinuxNotHereWhy": "iOS không cho ứng dụng chạy chương trình khác. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.",
   "phoneLinuxCannot": "Không có trên điện thoại này",
-  "phoneLinuxCannotWhy": "Điện thoại này không chạy được Linux. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết."
+  "phoneLinuxCannotWhy": "Điện thoại này không chạy được Linux. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.",
+  "phoneLinuxLeftOut": "Không có trong bản này",
+  "phoneLinuxLeftOutWhy": "Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết."
 }

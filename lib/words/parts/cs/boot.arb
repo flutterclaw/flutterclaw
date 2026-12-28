@@ -8,7 +8,7 @@
   "bootLockUnlock": "Odemknout",
   "bootLockReason": "Vaše chaty a agenty uvidíte jen vy.",
   "bootLockRefused": "Ověření se nezdařilo. Zkuste to znovu.",
-  "bootLockFailed": "Telefon se nemohl zeptat. Zkuste to znovu.",
+  "bootLockFailed": "Telefon nemohl ověřit, že jste to vy. Zkuste to znovu.",
   "bootLockGoneTitle": "Tento telefon nemá zámek obrazovky",
   "bootLockGoneText": "FlutterClaw ho před otevřením vyžaduje, takže teď nemůže ověřit, že jste to vy. Nastavte znovu zámek obrazovky a vraťte se, nebo otevřete aplikaci bez něj.",
   "bootLockSetUp": "Nastavit zámek obrazovky",

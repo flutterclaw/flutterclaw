@@ -2,7 +2,7 @@
   "toolsetFiles": "Dosyalar",
   "toolsetFilesMore": "Kendi dosyalarını okur, yazar ve içlerinde arama yapar",
   "toolsetWeb": "Web araması",
-  "toolsetWebMore": "Web’de arama yapar ve sayfaları okur",
+  "toolsetWebMore": "Web’de arama yapar, sayfaları okur ve web sitelerine veri gönderir",
   "toolsetBrowser": "Tarayıcı",
   "toolsetBrowserMore": "Web sitelerinde tıklar ve yazar",
   "toolsetMemory": "Hafıza",

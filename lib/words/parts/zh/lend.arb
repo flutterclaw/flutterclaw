@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{machine} 上的 {agent}",
   "lendSomebodyOn": "{machine}上的某个智能体",
-  "lendGoesTo": "结果会发给 {machine} 及其使用的 AI 提供商。",
+  "lendGoesTo": "它看到的内容会发给 {machine} 及其使用的 AI 提供商。",
   "lendPrintsTo": "命令输出的内容会发给 {machine} 及其使用的 AI 提供商。",
   "lendStaysHere": "这会更改本机上的内容。{machine} 会得知是否成功。",
   "lendBlocked": "手机不允许 FlutterClaw 执行此操作。你可以在手机设置中更改。",

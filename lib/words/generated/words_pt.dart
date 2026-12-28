@@ -264,13 +264,13 @@ class WordsPt extends Words {
   String get accountsModelSees => 'Vê imagens';
 
   @override
-  String get accountsModelVeryLong => 'Memória muito longa';
+  String get accountsModelVeryLong => 'Lê conversas muito longas';
 
   @override
-  String get accountsModelLong => 'Memória longa';
+  String get accountsModelLong => 'Lê conversas longas';
 
   @override
-  String get accountsModelShort => 'Memória curta';
+  String get accountsModelShort => 'Só lê conversas curtas';
 
   @override
   String get accountsModelThinks => 'Pensa antes de responder';
@@ -825,7 +825,7 @@ class WordsPt extends Words {
       'Um novo endereço exige a chave de novo.';
 
   @override
-  String get accountsMemory => 'Memória dos modelos';
+  String get accountsMemory => 'Conversa mais longa';
 
   @override
   String get accountsMemoryText =>
@@ -1037,7 +1037,7 @@ class WordsPt extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return 'Sem conexão com $company, ou isso não é possível lá.';
+    return '$company não pode fazer isso.';
   }
 
   @override
@@ -1191,16 +1191,16 @@ class WordsPt extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'As conversas, a memória e os arquivos dele também são excluídos. Você pode restaurar em até 30 dias.';
+      'As conversas, as rotinas, a memória e os arquivos dele também são excluídos. Você pode restaurar em até 30 dias.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'As conversas, a memória e os arquivos dele também são excluídos. Você pode restaurar em até 30 dias. $name passará a ser o agente padrão.';
+    return 'As conversas, as rotinas, a memória e os arquivos dele também são excluídos. Você pode restaurar em até 30 dias. $name passará a ser o agente padrão.';
   }
 
   @override
   String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+      'O que ele guarda só no Linux é apagado na hora.';
 
   @override
   String agentsDeleted(String name) {
@@ -1313,14 +1313,14 @@ class WordsPt extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Antes de enviar, excluir ou comprar algo, e antes de ver qualquer coisa pessoal.';
+      'Antes de enviar, excluir ou comprar algo, e antes de ver algo pessoal neste celular.';
 
   @override
   String get agentsAskSmart => 'Em caso de dúvida';
 
   @override
   String get agentsAskSmartMore =>
-      'Um segundo modelo verifica cada passo. Ele permite o que é claramente inofensivo, e você decide o resto.';
+      'Um segundo modelo verifica primeiro e permite o que é claramente inofensivo. Você decide o resto.';
 
   @override
   String get agentsAskNever => 'Nunca';
@@ -1606,12 +1606,12 @@ class WordsPt extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '$name não escreve nada aqui por conta própria, porque “Memória” está desativado. Mesmo assim, lê isto antes de cada conversa.';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '$name não lê isto, porque está desativado nas configurações avançadas.';
   }
 
   @override
@@ -1637,11 +1637,11 @@ class WordsPt extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'Isto parece uma senha ou uma instrução. Senhas nunca são guardadas aqui, e instruções ficam em “Personalidade”.';
+      'Isto parece uma senha ou uma instrução. Senhas não devem ficar aqui, e instruções ficam em “Personalidade”.';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return '$name mudou esta habilidade nesse meio-tempo. Salve de novo para substituí-la pela sua.';
   }
 
   @override
@@ -1671,7 +1671,7 @@ class WordsPt extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Para comprar algo, o agente sempre precisa da sua permissão. O que uma rotina pode fazer sem perguntar é definido na própria rotina.';
+      'Ele não pergunta para escrever nos próprios arquivos, para adicionar ou alterar eventos, contatos e lembretes, nem para ler dos serviços que você conectou. Comprar algo sempre precisa da sua permissão. As rotinas têm as próprias configurações.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1687,7 +1687,7 @@ class WordsPt extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return 'O que $name sempre pode fazer';
   }
 
   @override
@@ -1699,43 +1699,43 @@ class WordsPt extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name faz estas coisas sem perguntar a você, inclusive em rotinas.';
+    return 'Isto vale só para $name, nas suas conversas e nas rotinas desse agente, até você revogar.';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      'Depois de ler páginas da web ou mensagens de outras pessoas, ele ainda pergunta antes de enviar ou excluir algo.';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return 'O que $name pode fazer em rotinas';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return 'Cada permissão vale só na rotina dela. Se você revogar uma, $name não pode mais fazer isso lá: em uma rotina não há a quem perguntar.';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return 'Permitido: $what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return 'Isto não vale agora, porque a regra para todos os agentes diz “$rule”.';
   }
 
   @override
   String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+      'Isto não vale agora, porque está desativado em “O que pode usar”.';
 
   @override
   String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+      'Isto não vale mais, porque o serviço mudou o que faz.';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => 'Só nas conversas';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1760,7 +1760,7 @@ class WordsPt extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      'Permissão revogada. Uma regra para todos os agentes ainda permite isso.';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1771,45 +1771,46 @@ class WordsPt extends Words {
   String get agentsRuleOnlyInOne => 'Só em uma rotina';
 
   @override
-  String get agentsRulesAll => 'Para todos os agentes';
+  String get agentsRulesAll => 'Regras para todos os agentes';
 
   @override
   String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+      'Nenhuma ainda. Vale o que você definiu para cada agente.';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst =>
+      'Elas têm prioridade sobre tudo o que está acima.';
 
   @override
   String get agentsRulesAllMore =>
-      'Uma regra vale para todos os agentes deste celular. Se houver várias sobre a mesma ferramenta, vale a mais rigorosa.';
+      'Uma regra vale para todos os agentes deste celular. O que está desativado em um deles continua desativado. Se várias regras se aplicarem, vale a mais rigorosa. Nas rotinas não há a quem perguntar, então lá “Perguntar” significa não.';
 
   @override
   String get agentsRulesOther => 'Outras regras';
 
   @override
   String get agentsRulesOtherMore =>
-      'Regras sobre uma única ferramenta ou um padrão de nomes. Você as cria nas configurações avançadas.';
+      'Você as cria nas configurações avançadas, para uma ferramenta ou para várias de uma vez.';
 
   @override
   String get agentsRuleUsual => 'Sem regra';
 
   @override
-  String get agentsRuleUsualMore => 'Cada agente tem seu próprio ajuste';
+  String get agentsRuleUsualMore => 'Vale o que está definido em cada agente';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return 'Outra regra é mais rigorosa: $rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return 'Outra regra decide: $rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return 'Não dá para saber do que trata “$rule”, então nada é permitido.';
   }
 
   @override
@@ -1855,7 +1856,7 @@ class WordsPt extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name continua perguntando antes de ver qualquer coisa pessoal.';
+    return '$name ainda pergunta antes de ver algo pessoal, a menos que você sempre permita.';
   }
 
   @override
@@ -1911,7 +1912,7 @@ class WordsPt extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '$name não usa nenhuma das próprias habilidades, porque “Habilidades” está desativado.';
   }
 
   @override
@@ -2152,7 +2153,7 @@ class WordsPt extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name guarda aqui o que escreve, baixa ou recebe de você. Fica só neste celular.';
+    return '$name guarda aqui o que escreve, baixa ou recebe de você. Os arquivos ficam neste celular. O que $name lê deles vai para o modelo que usa.';
   }
 
   @override
@@ -2440,7 +2441,7 @@ class WordsPt extends Words {
   String get askAllowedElsewhere => 'Permissão dada em outro dispositivo';
 
   @override
-  String get askDeniedElsewhere => 'Permissão negada em outro dispositivo';
+  String get askDeniedElsewhere => 'Recusado em outro dispositivo';
 
   @override
   String get askSettledElsewhere => 'Respondido em outro dispositivo';
@@ -2557,7 +2558,7 @@ class WordsPt extends Words {
 
   @override
   String get bootLockFailed =>
-      'O celular não conseguiu pedir a confirmação. Tente de novo.';
+      'O celular não conseguiu verificar se é você. Tente de novo.';
 
   @override
   String get bootLockGoneTitle => 'Este celular não tem bloqueio de tela';
@@ -2936,7 +2937,7 @@ class WordsPt extends Words {
   String get channelsCopyManifest => 'Copiar o manifesto';
 
   @override
-  String get channelsOpenSlack => 'Abrir apps do Slack';
+  String get channelsOpenSlack => 'Abrir a página de apps do Slack';
 
   @override
   String get channelsSlackInstall => 'Instalar o app e copiar o token do bot';
@@ -3322,7 +3323,8 @@ class WordsPt extends Words {
       'O mesmo agente das mensagens diretas. Você pode escolher outro para este grupo.';
 
   @override
-  String get channelsGroupOwnAgent => 'Este agente responde só neste grupo.';
+  String get channelsGroupOwnAgent =>
+      'Você escolheu este agente para este grupo. As outras conversas mantêm o delas.';
 
   @override
   String get channelsGroupEverybody => 'Todo mundo no grupo';
@@ -3984,53 +3986,53 @@ class WordsPt extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => 'Respondendo à parte';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => 'Respondido à parte';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => 'Não foi possível responder';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => 'A resposta não chegou';
 
   @override
   String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+      'A conexão caiu nesse meio-tempo. Pergunte de novo se ainda precisar.';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => 'Trabalhando em segundo plano';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => 'Concluído em segundo plano';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => 'Não deu certo';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => 'O resultado não chegou';
 
   @override
   String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+      'A conexão caiu nesse meio-tempo. A conversa da tarefa mostra até onde ela chegou.';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      'A conexão caiu nesse meio-tempo. Olhe suas conversas antes de pedir de novo: a tarefa pode já ter sido feita.';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => 'Não houve resposta.';
 
   @override
   String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+      'Você pode continuar escrevendo. Isto não fica guardado na conversa.';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => 'Não fica guardado nesta conversa';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => 'Abrir a conversa';
 
   @override
   String get chatFailNoAccount => 'Nenhuma conta de IA conectada';
@@ -4086,11 +4088,11 @@ class WordsPt extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return '$provider atingiu o limite';
+    return 'O limite em $provider foi atingido';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'O provedor de IA atingiu o limite';
+  String get chatFailLimitUnnamed => 'O limite do provedor de IA foi atingido';
 
   @override
   String get chatFailLimitMore => 'Isso passa sozinho depois de um tempo.';
@@ -5757,12 +5759,11 @@ class WordsPt extends Words {
       'Se não faltar nada, você pode excluí-los e liberar espaço.';
 
   @override
-  String get inboxVoiceNote =>
-      'Este celular não conseguiu transcrever uma mensagem de voz';
+  String get inboxVoiceNote => 'Uma mensagem de voz sem texto';
 
   @override
   String get inboxVoiceNoteText =>
-      'Talvez ele não conheça o idioma. Escolha uma conta que faça isso.';
+      'Talvez este celular não conheça o idioma. Escolha uma conta que transcreva mensagens de voz.';
 
   @override
   String inboxSignIn(String browser) {
@@ -6118,7 +6119,7 @@ class WordsPt extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'A resposta vai para $machine e para o provedor de IA usado lá.';
+    return 'O que ele vê vai para $machine e para o provedor de IA usado lá.';
   }
 
   @override
@@ -6185,7 +6186,7 @@ class WordsPt extends Words {
 
   @override
   String get lendingOwnNote =>
-      'Um agente pergunta antes de ler algo pessoal, de enviar algo ou de excluir, a não ser que você tenha escolhido outra coisa. Eventos, lembretes e contatos ele adiciona por conta própria.';
+      'Um agente pergunta antes de ler algo pessoal, enviar algo ou excluir, a não ser que você tenha escolhido outra coisa. Eventos, lembretes e contatos ele adiciona sem perguntar.';
 
   @override
   String get lendingAllowed => 'Permitido';
@@ -7996,11 +7997,11 @@ class WordsPt extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Os agentes não podem mais executar programas, e o que eles instalaram é excluído. Os arquivos deles ficam.';
+      'Os agentes não podem mais executar programas. O que eles instalaram e o que guardam só no Linux é excluído. Os arquivos nas páginas deles ficam.';
 
   @override
   String get phoneLinuxFilesStay =>
-      'Os arquivos dos seus agentes não fazem parte dele.';
+      'Os arquivos nas páginas dos seus agentes não fazem parte dele.';
 
   @override
   String get phoneLinuxNotHere => 'Não disponível no iPhone nem no iPad';
@@ -8017,11 +8018,11 @@ class WordsPt extends Words {
       'Este celular não consegue executá-lo. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => 'Não disponível nesta edição';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'O Google Play não deixa um app executar programas que não vêm com ele. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam.';
 
   @override
   String get pickModel => 'Modelo';
@@ -8956,16 +8957,17 @@ class WordsPt extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule =>
+      'Uma regra para todos os agentes permite isto.';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '$agent não pode fazer isto, porque está desativado em “O que pode usar”.';
   }
 
   @override
   String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+      'Não está disponível no momento. Talvez o serviço a que pertence não esteja conectado.';
 
   @override
   String get routinesFailNoAccount =>
@@ -9101,9 +9103,9 @@ class WordsPt extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       done,
       locale: localeName,
-      other: '$done execuções até agora',
-      many: '$done de execuções até agora',
-      one: '$done execução até agora',
+      other: '$done até agora',
+      many: '$done até agora',
+      one: '$done até agora',
     );
     return '$_temp0';
   }
@@ -10541,7 +10543,7 @@ class WordsPt extends Words {
   String get settingsAdvancedNotSet => 'Não definido';
 
   @override
-  String get settingsAdvancedEmptyList => 'Nenhum';
+  String get settingsAdvancedEmptyList => 'Vazio';
 
   @override
   String settingsAdvancedDefault(String value) {
@@ -10879,7 +10881,8 @@ class WordsPt extends Words {
   String get toolsetWeb => 'Pesquisa na web';
 
   @override
-  String get toolsetWebMore => 'Pesquisar na web e ler páginas';
+  String get toolsetWebMore =>
+      'Pesquisar na web, ler páginas e enviar dados a sites';
 
   @override
   String get toolsetBrowser => 'Navegador';
@@ -11610,7 +11613,7 @@ class WordsPt extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'É um programa que precisaria rodar neste celular. Serviços com endereço web funcionam.';
+      'É um programa, e este app não pode executá-lo. Serviços com endereço web funcionam.';
 
   @override
   String welcomeNoteOff(String name) {

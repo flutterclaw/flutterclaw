@@ -6,7 +6,7 @@
   "askAllowedBy": "Zgoda od: {who}",
   "askDeniedBy": "Odmowa od: {who}",
   "askAllowedElsewhere": "Zezwolono na innym urządzeniu",
-  "askDeniedElsewhere": "Nie zezwolono na innym urządzeniu",
+  "askDeniedElsewhere": "Odmówiono na innym urządzeniu",
   "askSettledElsewhere": "Odpowiedź udzielona na innym urządzeniu",
   "askSettled": "Odpowiedź udzielona",
   "askSettledQuestion": "Udzielono odpowiedzi lub pominięto",

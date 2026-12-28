@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel}: 더 이상 사용할 수 없어요",
   "welcomeNoteChannelAbout": "채팅은 읽을 수 있어요.",
   "welcomeNoteService": "{service} 서비스는 더 이상 사용할 수 없어요",
-  "welcomeNoteServiceAbout": "이 휴대폰에서 실행해야 하는 프로그램이에요. 웹 주소가 있는 서비스는 사용할 수 있어요.",
+  "welcomeNoteServiceAbout": "프로그램이라서 이 앱에서 실행할 수 없어요. 웹 주소가 있는 서비스는 사용할 수 있어요.",
   "welcomeNoteOff": "{name}: 꺼짐",
   "welcomeNoteOffAddress": "주소가 암호화되지 않아서 내가 보내는 내용을 다른 사람이 읽을 수 있어요.",
   "welcomeNoteOffHeaders": "이 버전에 없는 로그인 방식이 필요해요.",

@@ -4,7 +4,7 @@
   "lendingOthers": "Jiné počítače",
   "lendingWho": "Čí agenti",
   "lendingOwnHeader": "Agenti v tomto telefonu",
-  "lendingOwnNote": "Agent se ptá, než si přečte něco osobního, něco odešle nebo smaže, pokud nemáte zvoleno jinak. Události, připomínky a kontakty přidává sám.",
+  "lendingOwnNote": "Agent se ptá, než si přečte něco osobního, něco odešle nebo smaže, pokud nemáte zvoleno jinak. Události, připomínky a kontakty přidává bez ptaní.",
   "lendingAllowed": "Povoleno",
   "lendingLimited": "Omezeno",
   "lendingDenied": "Nepovoleno",

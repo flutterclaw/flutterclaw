@@ -4,7 +4,7 @@
   "lendingOthers": "Outras máquinas",
   "lendingWho": "Agentes de quem",
   "lendingOwnHeader": "Agentes deste celular",
-  "lendingOwnNote": "Um agente pergunta antes de ler algo pessoal, de enviar algo ou de excluir, a não ser que você tenha escolhido outra coisa. Eventos, lembretes e contatos ele adiciona por conta própria.",
+  "lendingOwnNote": "Um agente pergunta antes de ler algo pessoal, enviar algo ou excluir, a não ser que você tenha escolhido outra coisa. Eventos, lembretes e contatos ele adiciona sem perguntar.",
   "lendingAllowed": "Permitido",
   "lendingLimited": "Limitado",
   "lendingDenied": "Não permitido",

@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{agent} di {machine}",
   "lendSomebodyOn": "Agen di {machine}",
-  "lendGoesTo": "Jawabannya dikirim ke {machine} dan penyedia AI yang dipakainya.",
+  "lendGoesTo": "Yang dilihat agen dikirim ke {machine} dan penyedia AI yang dipakai di sana.",
   "lendPrintsTo": "Output perintah ini dikirim ke {machine} dan penyedia AI yang dipakainya.",
   "lendStaysHere": "Ini mengubah sesuatu di ponsel ini. {machine} diberi tahu apakah berhasil.",
   "lendBlocked": "Ponsel tidak mengizinkan FlutterClaw melakukan ini. Anda bisa mengubahnya di pengaturan ponsel.",

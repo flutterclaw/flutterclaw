@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Gebruikte opslag",
   "phoneLinuxRemove": "Linux verwijderen",
   "phoneLinuxRemoveAsk": "Linux verwijderen?",
-  "phoneLinuxRemoveWhy": "Agents kunnen geen programma’s meer draaien, en wat ze hebben geïnstalleerd wordt verwijderd. Hun bestanden blijven.",
-  "phoneLinuxFilesStay": "De bestanden van je agents horen er niet bij.",
+  "phoneLinuxRemoveWhy": "Agents kunnen geen programma’s meer draaien. Wat ze hebben geïnstalleerd en wat ze alleen in Linux bewaren, wordt verwijderd. De bestanden op hun pagina’s blijven.",
+  "phoneLinuxFilesStay": "De bestanden op de pagina’s van je agents horen er niet bij.",
   "phoneLinuxNotHere": "Niet op iPhone en iPad",
   "phoneLinuxNotHereWhy": "iOS laat apps geen andere programma’s draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.",
   "phoneLinuxCannot": "Niet op deze telefoon",
-  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben."
+  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.",
+  "phoneLinuxLeftOut": "Niet in deze editie",
+  "phoneLinuxLeftOutWhy": "Google Play laat een app geen programma’s draaien die er niet in zijn meegeleverd. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben."
 }

@@ -23,7 +23,7 @@
   "askCoversAnything": "bu türden her şey",
   "askRunsOn": "Çalıştığı yer: {place}",
   "askRunsInSandbox": "Korumalı alanda çalışır",
-  "askOn": "{machine} üzerinde",
+  "askOn": "Makine: {machine}",
   "askQuestions": "{count, plural, one{{agent} bir soru soruyor} other{{agent} {count} soru soruyor}}",
   "askYourAnswer": "Yanıtladınız",
   "askSkipped": "Soruyu atladınız"

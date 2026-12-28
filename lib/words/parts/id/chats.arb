@@ -21,7 +21,7 @@
   "chatsShowAll": "Tampilkan semua chat",
   "chatsNoneFound": "Tidak ada chat di sini",
   "chatsNoneFoundText": "Tidak ada chat yang cocok dengan filter ini.",
-  "chatsAsk": "Tanyakan apa saja kepada {agent}",
+  "chatsAsk": "Tanya {agent} apa saja",
   "chatsChooseAgent": "{agent} yang menjawab. Pilih agen lain",
   "chatsTalk": "Bicara dengan {agent}",
   "chatsEmpty": "Apa yang ingin Anda lakukan?",

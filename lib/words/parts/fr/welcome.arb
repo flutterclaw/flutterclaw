@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} n’est plus disponible",
   "welcomeNoteChannelAbout": "Ses discussions restent lisibles.",
   "welcomeNoteService": "Le service {service} n’est plus utilisable",
-  "welcomeNoteServiceAbout": "C’est un programme qui devrait tourner sur ce téléphone. Les services avec une adresse web fonctionnent.",
+  "welcomeNoteServiceAbout": "C’est un programme, et cette app ne peut pas l’exécuter. Les services avec une adresse web fonctionnent.",
   "welcomeNoteOff": "Désactivé : {name}",
   "welcomeNoteOffAddress": "Son adresse n’est pas chiffrée : d’autres pourraient lire ce que vous envoyez.",
   "welcomeNoteOffHeaders": "Demande une connexion que cette version ne propose pas.",

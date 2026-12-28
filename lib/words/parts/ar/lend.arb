@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{agent} على {machine}",
   "lendSomebodyOn": "وكيل على {machine}",
-  "lendGoesTo": "تُرسل الإجابة إلى {machine} وإلى مزوّد الذكاء الاصطناعي الذي يستخدمه.",
+  "lendGoesTo": "ما يراه الوكيل يُرسل إلى {machine} وإلى مزوّد الذكاء الاصطناعي الذي يستخدمه.",
   "lendPrintsTo": "يُرسل ناتج الأمر إلى {machine} وإلى مزوّد الذكاء الاصطناعي الذي يستخدمه.",
   "lendStaysHere": "هذا يغيّر شيئًا على هذا الهاتف، ويُبلَّغ {machine} بما إذا نجح ذلك.",
   "lendBlocked": "لا يسمح الهاتف لـ FlutterClaw بفعل هذا. يمكنك تغيير ذلك في إعدادات الهاتف.",

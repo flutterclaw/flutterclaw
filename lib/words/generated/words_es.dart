@@ -9046,8 +9046,8 @@ class WordsEs extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       done,
       locale: localeName,
-      other: '$done ejecuciones hasta ahora',
-      one: '1 ejecución hasta ahora',
+      other: '$done hasta ahora',
+      one: '1 hasta ahora',
     );
     return '$_temp0';
   }
@@ -10480,7 +10480,7 @@ class WordsEs extends Words {
   String get settingsAdvancedNotSet => 'Sin definir';
 
   @override
-  String get settingsAdvancedEmptyList => 'Ninguno';
+  String get settingsAdvancedEmptyList => 'Vacío';
 
   @override
   String settingsAdvancedDefault(String value) {

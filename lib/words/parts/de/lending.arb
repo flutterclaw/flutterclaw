@@ -4,7 +4,7 @@
   "lendingOthers": "Andere Rechner",
   "lendingWho": "Wessen Agenten",
   "lendingOwnHeader": "Agenten auf diesem Telefon",
-  "lendingOwnNote": "Ein Agent fragt, bevor er etwas Persönliches liest, etwas sendet oder löscht, außer du hast es anders festgelegt. Termine, Erinnerungen und Kontakte fügt er selbst hinzu.",
+  "lendingOwnNote": "Ein Agent fragt, bevor er etwas Persönliches liest, etwas sendet oder löscht, außer du hast es anders festgelegt. Termine, Erinnerungen und Kontakte fügt er ohne Nachfrage hinzu.",
   "lendingAllowed": "Erlaubt",
   "lendingLimited": "Eingeschränkt",
   "lendingDenied": "Nicht erlaubt",

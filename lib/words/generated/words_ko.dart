@@ -257,13 +257,13 @@ class WordsKo extends Words {
   String get accountsModelSees => '이미지를 볼 수 있음';
 
   @override
-  String get accountsModelVeryLong => '매우 큰 메모리';
+  String get accountsModelVeryLong => '매우 긴 채팅 가능';
 
   @override
-  String get accountsModelLong => '큰 메모리';
+  String get accountsModelLong => '긴 채팅 가능';
 
   @override
-  String get accountsModelShort => '작은 메모리';
+  String get accountsModelShort => '짧은 채팅만 가능';
 
   @override
   String get accountsModelThinks => '답하기 전에 생각함';
@@ -795,7 +795,7 @@ class WordsKo extends Words {
   String get accountsServerKeyAgain => '새 주소에는 키를 다시 입력해야 해요.';
 
   @override
-  String get accountsMemory => '모델의 메모리';
+  String get accountsMemory => '가장 긴 채팅';
 
   @override
   String get accountsMemoryText =>
@@ -997,7 +997,7 @@ class WordsKo extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company: 연결되어 있지 않거나 이 작업을 할 수 없어요.';
+    return '$company: 이 작업을 할 수 없어요.';
   }
 
   @override
@@ -1150,16 +1150,15 @@ class WordsKo extends Words {
   }
 
   @override
-  String get agentsDeleteMore => '채팅, 메모리, 파일도 삭제돼요. 30일 동안 복원할 수 있어요.';
+  String get agentsDeleteMore => '채팅, 루틴, 메모리, 파일도 삭제돼요. 30일 동안 복원할 수 있어요.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return '채팅, 메모리, 파일도 삭제돼요. 30일 동안 복원할 수 있어요. 앞으로는 $name 에이전트가 기본 에이전트가 돼요.';
+    return '채팅, 루틴, 메모리, 파일도 삭제돼요. 30일 동안 복원할 수 있어요. 앞으로는 $name 에이전트가 기본 에이전트가 돼요.';
   }
 
   @override
-  String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+  String get agentsDeleteLinux => 'Linux에만 보관한 것은 바로 완전히 삭제돼요.';
 
   @override
   String agentsDeleted(String name) {
@@ -1266,14 +1265,14 @@ class WordsKo extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      '무언가를 보내거나 삭제하거나 구매하기 전, 그리고 개인적인 내용을 보기 전에 물어봐요.';
+      '무언가를 보내거나 삭제하거나 구매하기 전, 그리고 이 휴대폰의 개인적인 내용을 보기 전에 물어봐요.';
 
   @override
   String get agentsAskSmart => '확실하지 않을 때';
 
   @override
   String get agentsAskSmartMore =>
-      '두 번째 모델이 모든 단계를 확인해요. 분명히 해가 없는 일은 허용하고, 나머지는 내가 직접 결정해요.';
+      '두 번째 모델이 먼저 살펴보고, 분명히 해가 없는 일은 허용해요. 나머지는 내가 직접 결정해요.';
 
   @override
   String get agentsAskNever => '묻지 않음';
@@ -1511,7 +1510,7 @@ class WordsKo extends Words {
   String get agentsEffortMaxMore => '필요한 만큼 오래 생각, 비용이 가장 많이 듦';
 
   @override
-  String get agentsSteps => '한 작업에 들이는 시간';
+  String get agentsSteps => '한 작업에 쓰는 단계 수';
 
   @override
   String agentsStepsCount(int count) {
@@ -1552,12 +1551,12 @@ class WordsKo extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '“메모리”가 꺼져 있어서 $name 에이전트가 스스로 여기에 적지 않아요. 채팅을 시작하기 전에는 여전히 매번 읽어요.';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '고급 설정에서 꺼져 있어서 $name 에이전트가 이 내용을 읽지 않아요.';
   }
 
   @override
@@ -1581,11 +1580,11 @@ class WordsKo extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      '비밀번호나 지침인 것 같아요. 비밀번호는 여기에 절대 보관하지 않아요. 지침은 “성격”에 적으세요.';
+      '비밀번호나 지침인 것 같아요. 비밀번호는 여기에 적지 마세요. 지침은 “성격”에 적으세요.';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return '그사이 $name 에이전트가 이 스킬을 변경했어요. 내 것으로 바꾸려면 다시 저장하세요.';
   }
 
   @override
@@ -1615,7 +1614,7 @@ class WordsKo extends Words {
 
   @override
   String get agentsAskFooter =>
-      '무언가를 구매하려면 항상 내 허락이 필요해요. 루틴이 묻지 않고 할 수 있는 일은 해당 루틴에서 설정해요.';
+      '자기 파일에 쓰거나, 일정, 연락처, 미리 알림을 추가하거나 변경하거나, 연결한 서비스에서 읽을 때는 묻지 않아요. 무언가를 구매하려면 항상 내 허락이 필요해요. 루틴에는 별도의 설정이 있어요.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1631,7 +1630,7 @@ class WordsKo extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return '$name 에이전트에게 항상 허용한 일';
   }
 
   @override
@@ -1642,43 +1641,41 @@ class WordsKo extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name 에이전트는 루틴에서도 이 일을 묻지 않고 해요.';
+    return '$name 에이전트에게만 적용돼요. 허용을 취소할 때까지 내 채팅과 이 에이전트의 루틴에서 유효해요.';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      '웹페이지나 다른 사람의 메시지를 읽은 뒤에는, 무언가를 보내거나 삭제하기 전에 여전히 물어봐요.';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return '$name 에이전트에게 루틴에서 허용한 일';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return '각 허용은 해당 루틴에서만 적용돼요. 취소하면 $name 에이전트가 그 루틴에서 더 이상 할 수 없어요. 루틴에서는 아무에게도 물어볼 수 없기 때문이에요.';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return '허용한 작업: $what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return '모든 에이전트에 적용되는 규칙이 “$rule”이므로 지금은 적용되지 않아요.';
   }
 
   @override
-  String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+  String get agentsRuleToolsOff => '“사용할 수 있는 항목”에서 꺼져 있어서 지금은 적용되지 않아요.';
 
   @override
-  String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+  String get agentsRuleChanged => '서비스가 하는 일이 바뀌어서 이 허용은 더 이상 적용되지 않아요.';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => '채팅에서만';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1703,7 +1700,7 @@ class WordsKo extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      '허용을 취소했어요. 모든 에이전트에 적용되는 규칙에서는 여전히 허용돼 있어요.';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1714,44 +1711,44 @@ class WordsKo extends Words {
   String get agentsRuleOnlyInOne => '루틴에서만';
 
   @override
-  String get agentsRulesAll => '모든 에이전트에 적용';
+  String get agentsRulesAll => '모든 에이전트에 적용되는 규칙';
 
   @override
-  String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+  String get agentsRulesAllNone => '아직 없어요. 에이전트마다 각자의 설정을 따라요.';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst => '위의 모든 설정보다 우선해요.';
 
   @override
   String get agentsRulesAllMore =>
-      '규칙은 이 휴대폰의 모든 에이전트에 적용돼요. 한 도구에 규칙이 여러 개면 가장 엄격한 것이 적용돼요.';
+      '규칙은 이 휴대폰의 모든 에이전트에 적용돼요. 에이전트별로 꺼 둔 것은 계속 꺼져 있어요. 규칙이 여러 개 해당하면 가장 엄격한 것이 적용돼요. 루틴에서는 아무에게도 물어볼 수 없으므로 “묻기”는 허용하지 않는다는 뜻이에요.';
 
   @override
   String get agentsRulesOther => '기타 규칙';
 
   @override
-  String get agentsRulesOtherMore => '특정 도구나 패턴에 대한 규칙이에요. 고급 설정에서 만들어요.';
+  String get agentsRulesOtherMore =>
+      '도구 하나 또는 여러 개에 한꺼번에 적용하는 규칙이에요. 고급 설정에서 만들어요.';
 
   @override
-  String get agentsRuleUsual => '에이전트별 설정';
+  String get agentsRuleUsual => '규칙 없음';
 
   @override
   String get agentsRuleUsualMore => '에이전트마다 각자의 설정을 따라요';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return '더 엄격한 다른 규칙이 있음: $rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return '다른 규칙이 적용됨: $rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return '“$rule” 규칙이 무엇에 대한 것인지 알 수 없어서 아무것도 허용되지 않아요.';
   }
 
   @override
@@ -1797,7 +1794,7 @@ class WordsKo extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name 에이전트는 개인적인 내용을 보기 전에는 여전히 물어봐요.';
+    return '“항상 허용”으로 설정하지 않았다면, $name 에이전트는 개인적인 내용을 보기 전에 여전히 물어봐요.';
   }
 
   @override
@@ -1847,7 +1844,7 @@ class WordsKo extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '“스킬”이 꺼져 있어서 $name 에이전트가 스킬을 전혀 사용하지 않아요.';
   }
 
   @override
@@ -2080,7 +2077,7 @@ class WordsKo extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name 에이전트가 작성하거나 내려받은 파일, 내가 준 파일을 여기에 보관해요. 이 휴대폰에만 있어요.';
+    return '$name 에이전트가 작성하거나 내려받은 파일, 내가 준 파일을 여기에 보관해요. 파일은 이 휴대폰에 있어요. 그중 $name 에이전트가 읽는 내용은 사용하는 모델로 전송돼요.';
   }
 
   @override
@@ -2844,7 +2841,7 @@ class WordsKo extends Words {
   String get channelsCopyManifest => '매니페스트 복사';
 
   @override
-  String get channelsOpenSlack => 'Slack 앱 열기';
+  String get channelsOpenSlack => 'Slack 앱 페이지 열기';
 
   @override
   String get channelsSlackInstall => '설치하고 봇 토큰 복사하기';
@@ -3732,7 +3729,7 @@ class WordsKo extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'AI 제공업체가 $time까지 혼잡해요';
+    return 'AI 제공업체가 혼잡해요. 다음 시도: $time';
   }
 
   @override
@@ -3740,7 +3737,7 @@ class WordsKo extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'AI 제공업체의 한도에 도달했어요. $time에 풀려요';
+    return 'AI 제공업체의 한도에 도달했어요. 다음 시도: $time';
   }
 
   @override
@@ -3857,53 +3854,51 @@ class WordsKo extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => '채팅과 별도로 답하는 중';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => '채팅과 별도로 답했어요';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => '답하지 못했어요';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => '답변이 도착하지 않았어요';
 
   @override
-  String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+  String get chatSideLostMore => '그사이 연결이 끊겼어요. 아직 필요하면 다시 물어보세요.';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => '백그라운드에서 작업 중';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => '백그라운드에서 완료했어요';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => '처리하지 못했어요';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => '결과가 도착하지 않았어요';
 
   @override
   String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+      '그사이 연결이 끊겼어요. 어디까지 진행됐는지는 작업 채팅에서 볼 수 있어요.';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      '그사이 연결이 끊겼어요. 작업이 이미 처리됐을 수 있으니, 다시 요청하기 전에 채팅을 확인하세요.';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => '답변이 없었어요.';
 
   @override
-  String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+  String get chatSideGoOn => '계속 메시지를 보낼 수 있어요. 이 내용은 채팅에 남지 않아요.';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => '이 채팅에 남지 않음';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => '작업 채팅 열기';
 
   @override
   String get chatFailNoAccount => '연결된 AI 계정이 없어요';
@@ -4299,7 +4294,7 @@ class WordsKo extends Words {
   String get chatThinkingLevel => '생각 수준';
 
   @override
-  String get chatMemory => '이 채팅의 여유 공간';
+  String get chatMemory => '이 채팅의 공간';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -5950,7 +5945,7 @@ class WordsKo extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return '답은 $machine에 전달되고, 그곳에서 사용하는 AI 제공업체에도 전달돼요.';
+    return '에이전트가 보는 내용은 $machine에 전달되고, 그곳에서 사용하는 AI 제공업체에도 전달돼요.';
   }
 
   @override
@@ -6601,7 +6596,7 @@ class WordsKo extends Words {
 
   @override
   String machinesMoveWhere(String name) {
-    return '$name 머신은 이제 어디에 있나요?';
+    return '$name 머신의 새 주소는?';
   }
 
   @override
@@ -7746,10 +7741,10 @@ class WordsKo extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      '에이전트가 더 이상 프로그램을 실행할 수 없고, 에이전트가 설치한 것은 삭제돼요. 에이전트의 파일은 그대로 남아요.';
+      '에이전트가 더 이상 프로그램을 실행할 수 없어요. 에이전트가 설치한 것과 Linux에만 보관한 것은 삭제돼요. 에이전트 페이지에 있는 파일은 그대로 남아요.';
 
   @override
-  String get phoneLinuxFilesStay => '에이전트의 파일은 여기에 포함되지 않아요.';
+  String get phoneLinuxFilesStay => '에이전트 페이지에 있는 파일은 여기에 포함되지 않아요.';
 
   @override
   String get phoneLinuxNotHere => 'iPhone과 iPad에서는 사용할 수 없음';
@@ -7766,11 +7761,11 @@ class WordsKo extends Words {
       '이 휴대폰에서는 실행할 수 없어요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => '이 에디션에서는 사용할 수 없음';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
 
   @override
   String get pickModel => '모델';
@@ -8663,16 +8658,16 @@ class WordsKo extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule => '모든 에이전트에 적용되는 규칙에서 허용된 일이에요.';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '“사용할 수 있는 항목”에서 꺼져 있어서 $agent 에이전트가 할 수 없어요.';
   }
 
   @override
   String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+      '지금은 찾을 수 없어요. 이 항목을 제공하는 서비스가 연결되어 있지 않을 수 있어요.';
 
   @override
   String get routinesFailNoAccount => '연결된 AI 계정이 없어요. 계정을 연결한 다음 다시 실행하세요.';
@@ -10457,7 +10452,7 @@ class WordsKo extends Words {
   String get talkUnsupported => '여기에서는 대화할 수 없어요';
 
   @override
-  String get talkUnsupportedText => '이 휴대폰에서는 내가 쓰는 언어의 음성을 인식할 수 없어요.';
+  String get talkUnsupportedText => '이 휴대폰은 내 언어의 음성을 인식할 수 없어요.';
 
   @override
   String get talkWrite => '대신 입력하기';
@@ -10484,7 +10479,7 @@ class WordsKo extends Words {
   String get toolsetWeb => '웹 검색';
 
   @override
-  String get toolsetWebMore => '웹 검색 및 페이지 읽기';
+  String get toolsetWebMore => '웹 검색, 페이지 읽기, 웹사이트로 데이터 보내기';
 
   @override
   String get toolsetBrowser => '브라우저';
@@ -11155,7 +11150,7 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      '이 휴대폰에서 실행해야 하는 프로그램이에요. 웹 주소가 있는 서비스는 사용할 수 있어요.';
+      '프로그램이라서 이 앱에서 실행할 수 없어요. 웹 주소가 있는 서비스는 사용할 수 있어요.';
 
   @override
   String welcomeNoteOff(String name) {

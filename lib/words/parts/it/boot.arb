@@ -8,7 +8,7 @@
   "bootLockUnlock": "Sblocca",
   "bootLockReason": "Mostra chat e agenti solo a te.",
   "bootLockRefused": "Riconoscimento non riuscito. Riprova.",
-  "bootLockFailed": "Il telefono non è riuscito a chiedere lo sblocco. Riprova.",
+  "bootLockFailed": "Il telefono non è riuscito a verificare la tua identità. Riprova.",
   "bootLockGoneTitle": "Questo telefono non ha un blocco schermo",
   "bootLockGoneText": "FlutterClaw lo richiede prima di aprirsi, quindi ora non può sapere se sei tu. Imposta di nuovo un blocco schermo e torna qui, oppure apri l’app senza blocco.",
   "bootLockSetUp": "Imposta blocco schermo",

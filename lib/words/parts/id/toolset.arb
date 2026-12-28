@@ -2,7 +2,7 @@
   "toolsetFiles": "File",
   "toolsetFilesMore": "Membaca, menulis, dan mencari di filenya sendiri",
   "toolsetWeb": "Pencarian web",
-  "toolsetWebMore": "Mencari di web dan membaca halaman",
+  "toolsetWebMore": "Mencari di web, membaca halaman, dan mengirim data ke situs web",
   "toolsetBrowser": "Browser",
   "toolsetBrowserMore": "Mengklik dan mengetik di situs web",
   "toolsetMemory": "Memori",

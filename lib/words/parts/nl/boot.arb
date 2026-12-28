@@ -8,7 +8,7 @@
   "bootLockUnlock": "Ontgrendelen",
   "bootLockReason": "Zo zie alleen jij je chats en agents.",
   "bootLockRefused": "Dat werd niet herkend. Probeer het opnieuw.",
-  "bootLockFailed": "Je telefoon kon het niet vragen. Probeer het opnieuw.",
+  "bootLockFailed": "Je telefoon kon niet controleren of jij het bent. Probeer het opnieuw.",
   "bootLockGoneTitle": "Deze telefoon heeft geen schermvergrendeling",
   "bootLockGoneText": "FlutterClaw vraagt erom voordat het opent, dus nu kan het niet controleren of jij het bent. Stel weer een schermvergrendeling in en kom terug, of open de app zonder.",
   "bootLockSetUp": "Vergrendeling instellen",

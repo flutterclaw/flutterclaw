@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel}は利用できなくなりました",
   "welcomeNoteChannelAbout": "チャットは読むことができます。",
   "welcomeNoteService": "サービス「{service}」は使えなくなりました",
-  "welcomeNoteServiceAbout": "このスマートフォンで実行する必要があるプログラムです。ウェブアドレスのあるサービスは使えます。",
+  "welcomeNoteServiceAbout": "プログラムのため、このアプリでは実行できません。ウェブアドレスのあるサービスは使えます。",
   "welcomeNoteOff": "{name}はオフです",
   "welcomeNoteOffAddress": "接続が暗号化されないアドレスのため、送る内容を他人に読まれるおそれがあります。",
   "welcomeNoteOffHeaders": "このバージョンにはないサインイン方法が必要です。",

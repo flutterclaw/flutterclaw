@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "사용 중인 저장 공간",
   "phoneLinuxRemove": "Linux 제거",
   "phoneLinuxRemoveAsk": "Linux를 제거할까요?",
-  "phoneLinuxRemoveWhy": "에이전트가 더 이상 프로그램을 실행할 수 없고, 에이전트가 설치한 것은 삭제돼요. 에이전트의 파일은 그대로 남아요.",
-  "phoneLinuxFilesStay": "에이전트의 파일은 여기에 포함되지 않아요.",
+  "phoneLinuxRemoveWhy": "에이전트가 더 이상 프로그램을 실행할 수 없어요. 에이전트가 설치한 것과 Linux에만 보관한 것은 삭제돼요. 에이전트 페이지에 있는 파일은 그대로 남아요.",
+  "phoneLinuxFilesStay": "에이전트 페이지에 있는 파일은 여기에 포함되지 않아요.",
   "phoneLinuxNotHere": "iPhone과 iPad에서는 사용할 수 없음",
   "phoneLinuxNotHereWhy": "iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.",
   "phoneLinuxCannot": "이 휴대폰에서는 사용할 수 없음",
-  "phoneLinuxCannotWhy": "이 휴대폰에서는 실행할 수 없어요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요."
+  "phoneLinuxCannotWhy": "이 휴대폰에서는 실행할 수 없어요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.",
+  "phoneLinuxLeftOut": "이 에디션에서는 사용할 수 없음",
+  "phoneLinuxLeftOutWhy": "Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요."
 }

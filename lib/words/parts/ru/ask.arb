@@ -6,7 +6,7 @@
   "askAllowedBy": "{who}: разрешено",
   "askDeniedBy": "{who}: не разрешено",
   "askAllowedElsewhere": "Разрешено на другом устройстве",
-  "askDeniedElsewhere": "Не разрешено на другом устройстве",
+  "askDeniedElsewhere": "Отказано на другом устройстве",
   "askSettledElsewhere": "Ответ дан на другом устройстве",
   "askSettled": "Ответ дан",
   "askSettledQuestion": "Ответ дан, или вопрос пропущен",

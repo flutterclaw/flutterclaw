@@ -2,7 +2,7 @@
   "toolsetFiles": "Tệp",
   "toolsetFilesMore": "Đọc, ghi và tìm trong tệp của riêng trợ lý",
   "toolsetWeb": "Tìm trên web",
-  "toolsetWebMore": "Tìm kiếm trên web và đọc trang",
+  "toolsetWebMore": "Tìm kiếm trên web, đọc trang và gửi dữ liệu đến các trang web",
   "toolsetBrowser": "Trình duyệt",
   "toolsetBrowserMore": "Bấm và nhập chữ trên trang web",
   "toolsetMemory": "Bộ nhớ",

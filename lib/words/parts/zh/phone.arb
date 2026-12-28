@@ -197,7 +197,7 @@
   "phonePausedMeansHot": "手机降温后定时任务会自动开始。智能体仍会回复你。",
   "phoneLinuxTitle": "让你的智能体运行程序",
   "phoneLinuxWhat": "本应用内置的小型 Linux 系统，智能体可在其中运行程序。",
-  "phoneLinuxFor": "它们用它做什么",
+  "phoneLinuxFor": "智能体用它做什么",
   "phoneLinuxForCode": "编写并运行脚本",
   "phoneLinuxForFiles": "转换和整理文件",
   "phoneLinuxForTools": "安装任务所需的工具",
@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "占用空间",
   "phoneLinuxRemove": "移除 Linux",
   "phoneLinuxRemoveAsk": "移除 Linux？",
-  "phoneLinuxRemoveWhy": "智能体将无法再运行程序，它们安装的内容会被删除。它们的文件会保留。",
-  "phoneLinuxFilesStay": "智能体的文件不属于其中。",
+  "phoneLinuxRemoveWhy": "智能体将无法再运行程序。它们安装的内容，以及只保存在 Linux 中的内容，都会被删除。它们页面上的文件会保留。",
+  "phoneLinuxFilesStay": "智能体页面上的文件不属于其中。",
   "phoneLinuxNotHere": "iPhone 和 iPad 不支持",
   "phoneLinuxNotHereWhy": "iOS 不允许应用运行其他程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。",
   "phoneLinuxCannot": "本机不支持",
-  "phoneLinuxCannotWhy": "本机无法运行它。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。"
+  "phoneLinuxCannotWhy": "本机无法运行它。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。",
+  "phoneLinuxLeftOut": "此版本不含 Linux",
+  "phoneLinuxLeftOutWhy": "Google Play 不允许应用运行非自带的程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。"
 }

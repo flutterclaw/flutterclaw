@@ -53,7 +53,7 @@
   "lendingSystemBlocks": "Het systeem staat FlutterClaw nog niet toe dit te gebruiken.",
   "lendingSystemAllow": "Toestaan",
   "lendingPrecise": "Exacte locatie",
-  "lendingPreciseNote": "Als dit uit staat, wordt alleen het gebied gedeeld, binnen een paar kilometer.",
+  "lendingPreciseNote": "Als dit uitstaat, wordt alleen het gebied gedeeld, binnen een paar kilometer.",
   "lendingCalendars": "Agenda’s",
   "lendingAllCalendars": "Alle agenda’s",
   "lendingContactsHeader": "Wat de agent van een persoon mag zien",

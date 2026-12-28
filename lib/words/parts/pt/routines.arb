@@ -207,6 +207,9 @@
   "routinesProblemNoMonths": "Escolha pelo menos um mês.",
   "routinesMayMedia": "Reproduz conteúdo da internet neste celular.",
   "routinesMayNoAccess": "Ainda não consegue fazer isso. Primeiro peça isso a {agent} em uma conversa, para que o celular solicite o acesso a você.",
+  "routinesMayByRule": "Uma regra para todos os agentes permite isto.",
+  "routinesMayOff": "{agent} não pode fazer isto, porque está desativado em “O que pode usar”.",
+  "routinesMayGone": "Não está disponível no momento. Talvez o serviço a que pertence não esteja conectado.",
   "routinesFailNoAccount": "Nenhuma conta de IA conectada. Conecte uma e execute de novo.",
   "routinesFailRefusedAccount": "O provedor de IA não aceita mais o login. Entre de novo ou troque a chave e execute a rotina outra vez.",
   "routinesFailCredit": "Acabaram os créditos no provedor de IA. Adicione créditos lá ou escolha outro modelo para esta rotina.",
@@ -237,7 +240,7 @@
   "routinesEndsNever": "Nunca",
   "routinesEndsAfter": "{count, plural, one{Após {count} execução} many{Após {count} de execuções} other{Após {count} execuções}}",
   "routinesEndsTitle": "Terminar após quantas execuções?",
-  "routinesEndsSoFar": "{done, plural, one{{done} execução até agora} many{{done} de execuções até agora} other{{done} execuções até agora}}",
+  "routinesEndsSoFar": "{done, plural, one{{done} até agora} many{{done} até agora} other{{done} até agora}}",
   "routinesChanged": "Última alteração por",
   "routinesEndsNumber": "Após um número de execuções…"
 }

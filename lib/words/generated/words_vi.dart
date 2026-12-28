@@ -266,13 +266,13 @@ class WordsVi extends Words {
   String get accountsModelSees => 'Xem được hình ảnh';
 
   @override
-  String get accountsModelVeryLong => 'Bộ nhớ rất lớn';
+  String get accountsModelVeryLong => 'Đọc được đoạn chat rất dài';
 
   @override
-  String get accountsModelLong => 'Bộ nhớ lớn';
+  String get accountsModelLong => 'Đọc được đoạn chat dài';
 
   @override
-  String get accountsModelShort => 'Bộ nhớ ngắn';
+  String get accountsModelShort => 'Chỉ đọc được đoạn chat ngắn';
 
   @override
   String get accountsModelThinks => 'Suy nghĩ trước khi trả lời';
@@ -822,7 +822,7 @@ class WordsVi extends Words {
   String get accountsServerKeyAgain => 'Địa chỉ mới cần nhập lại khóa.';
 
   @override
-  String get accountsMemory => 'Bộ nhớ của mô hình';
+  String get accountsMemory => 'Đoạn chat dài nhất';
 
   @override
   String get accountsMemoryText =>
@@ -1030,7 +1030,7 @@ class WordsVi extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company chưa được kết nối, hoặc không làm được việc này.';
+    return '$company không làm được việc này.';
   }
 
   @override
@@ -1186,16 +1186,16 @@ class WordsVi extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'Đoạn chat, bộ nhớ và tệp của trợ lý cũng bị xóa. Bạn có thể khôi phục trong 30 ngày.';
+      'Đoạn chat, việc tự động, bộ nhớ và tệp của trợ lý cũng bị xóa. Bạn có thể khôi phục trong 30 ngày.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'Đoạn chat, bộ nhớ và tệp của trợ lý cũng bị xóa. Bạn có thể khôi phục trong 30 ngày. $name sẽ là trợ lý mặc định.';
+    return 'Đoạn chat, việc tự động, bộ nhớ và tệp của trợ lý cũng bị xóa. Bạn có thể khôi phục trong 30 ngày. $name sẽ là trợ lý mặc định.';
   }
 
   @override
   String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+      'Những gì trợ lý chỉ lưu trong Linux sẽ mất hẳn ngay lập tức.';
 
   @override
   String agentsDeleted(String name) {
@@ -1302,14 +1302,14 @@ class WordsVi extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Trước khi gửi, xóa hoặc mua gì đó, và trước khi xem bất cứ nội dung cá nhân nào.';
+      'Trước khi gửi, xóa hoặc mua gì đó, và trước khi xem nội dung cá nhân trên điện thoại này.';
 
   @override
   String get agentsAskSmart => 'Khi chưa chắc chắn';
 
   @override
   String get agentsAskSmartMore =>
-      'Một mô hình thứ hai kiểm tra từng bước. Mô hình đó cho phép những gì rõ ràng vô hại, còn lại do bạn quyết định.';
+      'Một mô hình thứ hai xem xét trước và cho phép những gì rõ ràng vô hại. Phần còn lại do bạn quyết định.';
 
   @override
   String get agentsAskNever => 'Không bao giờ';
@@ -1592,12 +1592,12 @@ class WordsVi extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '$name không tự ghi gì vào đây vì “Bộ nhớ” đang tắt. $name vẫn đọc nội dung này trước mỗi đoạn chat.';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '$name không đọc phần này vì phần này đã tắt trong cài đặt nâng cao.';
   }
 
   @override
@@ -1621,11 +1621,11 @@ class WordsVi extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'Nội dung này trông giống mật khẩu hoặc chỉ dẫn. Mật khẩu không bao giờ được lưu ở đây, còn chỉ dẫn thì hãy ghi trong mục “Tính cách”.';
+      'Nội dung này trông giống mật khẩu hoặc chỉ dẫn. Không nên ghi mật khẩu ở đây, còn chỉ dẫn thì hãy ghi trong mục “Tính cách”.';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return '$name đã sửa kỹ năng này trong lúc đó. Lưu lần nữa để thay bằng bản của bạn.';
   }
 
   @override
@@ -1655,7 +1655,7 @@ class WordsVi extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Trợ lý luôn phải được bạn cho phép trước khi mua bất cứ thứ gì. Những gì một việc tự động được làm mà không hỏi được đặt ngay trong việc tự động đó.';
+      'Trợ lý không hỏi khi ghi vào tệp của riêng mình, khi thêm hoặc thay đổi sự kiện, liên hệ và lời nhắc, hoặc khi đọc từ các dịch vụ bạn đã kết nối. Mua bất cứ thứ gì cũng luôn cần bạn cho phép. Mỗi việc tự động có cài đặt riêng.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1671,7 +1671,7 @@ class WordsVi extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return 'Những việc $name luôn được làm';
   }
 
   @override
@@ -1683,43 +1683,43 @@ class WordsVi extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name làm những việc này mà không hỏi bạn, kể cả trong việc tự động.';
+    return 'Chỉ áp dụng cho $name, trong đoạn chat của bạn và trong việc tự động của trợ lý này, cho đến khi bạn thu hồi.';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      'Sau khi đã đọc trang web hoặc tin nhắn của người khác, trợ lý vẫn hỏi trước khi gửi hoặc xóa gì đó.';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return 'Những việc $name được làm trong việc tự động';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return 'Mỗi quyền chỉ áp dụng trong việc tự động của quyền đó. Nếu bạn thu hồi, $name không làm được việc này ở đó nữa: khi việc tự động đang chạy, không có ai để hỏi.';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return 'Được phép: $what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return 'Hiện không có hiệu lực, vì quy tắc cho mọi trợ lý là “$rule”.';
   }
 
   @override
   String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+      'Hiện không có hiệu lực, vì đã tắt trong “Được phép dùng”.';
 
   @override
   String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+      'Không còn hiệu lực, vì dịch vụ đã thay đổi việc mà công cụ này làm.';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => 'Chỉ trong đoạn chat';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1744,7 +1744,7 @@ class WordsVi extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      'Đã thu hồi. Một quy tắc cho mọi trợ lý vẫn cho phép việc này.';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1755,45 +1755,46 @@ class WordsVi extends Words {
   String get agentsRuleOnlyInOne => 'Chỉ trong một việc tự động';
 
   @override
-  String get agentsRulesAll => 'Cho mọi trợ lý';
+  String get agentsRulesAll => 'Quy tắc cho mọi trợ lý';
 
   @override
   String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+      'Chưa có. Áp dụng cài đặt riêng của từng trợ lý.';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst =>
+      'Các quy tắc này được ưu tiên hơn mọi cài đặt ở trên.';
 
   @override
   String get agentsRulesAllMore =>
-      'Quy tắc áp dụng cho mọi trợ lý trên điện thoại này. Nếu có nhiều quy tắc về một công cụ, quy tắc chặt nhất được áp dụng.';
+      'Quy tắc áp dụng cho mọi trợ lý trên điện thoại này. Những gì đã tắt cho một trợ lý thì vẫn tắt. Nếu có nhiều quy tắc phù hợp, quy tắc chặt nhất được áp dụng. Khi việc tự động đang chạy, không có ai để hỏi, nên ở đó “Hỏi” nghĩa là không được phép.';
 
   @override
   String get agentsRulesOther => 'Quy tắc khác';
 
   @override
   String get agentsRulesOtherMore =>
-      'Quy tắc cho một công cụ riêng lẻ hoặc một mẫu tên. Bạn tạo các quy tắc này trong cài đặt nâng cao.';
+      'Bạn tạo các quy tắc này trong cài đặt nâng cao, cho một công cụ hoặc cho nhiều công cụ cùng lúc.';
 
   @override
-  String get agentsRuleUsual => 'Như thường lệ';
+  String get agentsRuleUsual => 'Chưa đặt';
 
   @override
-  String get agentsRuleUsualMore => 'Mỗi trợ lý theo cài đặt riêng';
+  String get agentsRuleUsualMore => 'Áp dụng cài đặt riêng của từng trợ lý';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return 'Một quy tắc khác chặt hơn: $rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return 'Do một quy tắc khác quyết định: $rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return 'Không thể biết “$rule” nói về điều gì, nên không việc nào được phép.';
   }
 
   @override
@@ -1839,7 +1840,7 @@ class WordsVi extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name vẫn hỏi trước khi xem bất cứ nội dung cá nhân nào.';
+    return '$name vẫn hỏi trước khi xem bất cứ nội dung cá nhân nào, trừ khi bạn chọn luôn cho phép.';
   }
 
   @override
@@ -1893,7 +1894,7 @@ class WordsVi extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '$name không dùng kỹ năng nào vì “Kỹ năng” đang tắt.';
   }
 
   @override
@@ -2132,7 +2133,7 @@ class WordsVi extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name giữ ở đây những gì viết ra, tải về hoặc nhận từ bạn. Các tệp này chỉ có trên điện thoại này.';
+    return '$name giữ ở đây những gì viết ra, tải về hoặc nhận từ bạn. Các tệp nằm trên điện thoại này. Những gì $name đọc trong đó được gửi đến mô hình của trợ lý.';
   }
 
   @override
@@ -2533,7 +2534,7 @@ class WordsVi extends Words {
 
   @override
   String get bootLockFailed =>
-      'Điện thoại không hiện được yêu cầu xác thực. Hãy thử lại.';
+      'Điện thoại không xác minh được đó là bạn. Hãy thử lại.';
 
   @override
   String get bootLockGoneTitle => 'Điện thoại này không có khóa màn hình';
@@ -3811,7 +3812,7 @@ class WordsVi extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'Nhà cung cấp AI bận đến $time';
+    return 'Nhà cung cấp AI đang bận. Lần thử tới: $time';
   }
 
   @override
@@ -3819,7 +3820,7 @@ class WordsVi extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'Đã hết hạn mức của nhà cung cấp AI cho đến $time';
+    return 'Đã hết hạn mức của nhà cung cấp AI. Lần thử tới: $time';
   }
 
   @override
@@ -3936,53 +3937,53 @@ class WordsVi extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => 'Đang trả lời riêng';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => 'Đã trả lời riêng';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => 'Không trả lời được câu này';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => 'Không nhận được câu trả lời';
 
   @override
   String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+      'Kết nối đã bị mất trong lúc đó. Hãy hỏi lại nếu bạn vẫn cần.';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => 'Đang làm trong nền';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => 'Đã làm xong trong nền';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => 'Không thành công';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => 'Không nhận được kết quả';
 
   @override
   String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+      'Kết nối đã bị mất trong lúc đó. Đoạn chat của công việc cho biết đã làm đến đâu.';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      'Kết nối đã bị mất trong lúc đó. Hãy xem các đoạn chat của bạn trước khi yêu cầu lại: công việc có thể đã được làm xong.';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => 'Không có câu trả lời.';
 
   @override
   String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+      'Bạn có thể nhắn tiếp. Nội dung này không được giữ lại trong đoạn chat.';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => 'Không được giữ lại trong đoạn chat này';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => 'Mở đoạn chat đó';
 
   @override
   String get chatFailNoAccount => 'Chưa kết nối tài khoản AI nào';
@@ -6062,7 +6063,7 @@ class WordsVi extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'Câu trả lời được gửi đến $machine và nhà cung cấp AI mà máy đó dùng.';
+    return 'Những gì trợ lý thấy được gửi đến $machine và nhà cung cấp AI mà máy đó dùng.';
   }
 
   @override
@@ -7911,10 +7912,11 @@ class WordsVi extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Trợ lý không chạy được chương trình nữa, và những gì đã cài trong đó sẽ bị xóa. Tệp của trợ lý vẫn còn.';
+      'Trợ lý không chạy được chương trình nữa. Những gì trợ lý đã cài và những gì chỉ lưu trong Linux sẽ bị xóa. Các tệp trên trang của trợ lý vẫn còn.';
 
   @override
-  String get phoneLinuxFilesStay => 'Tệp của trợ lý không nằm trong đó.';
+  String get phoneLinuxFilesStay =>
+      'Các tệp trên trang của trợ lý không nằm trong đó.';
 
   @override
   String get phoneLinuxNotHere => 'Không có trên iPhone và iPad';
@@ -7931,11 +7933,11 @@ class WordsVi extends Words {
       'Điện thoại này không chạy được Linux. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => 'Không có trong bản này';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.';
 
   @override
   String get pickModel => 'Mô hình';
@@ -8844,16 +8846,17 @@ class WordsVi extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule =>
+      'Một quy tắc cho mọi trợ lý cho phép việc này.';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '$agent không làm được việc này vì đã tắt trong “Được phép dùng”.';
   }
 
   @override
   String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+      'Hiện không có. Có thể dịch vụ chứa công cụ này chưa được kết nối.';
 
   @override
   String get routinesFailNoAccount =>
@@ -10726,7 +10729,8 @@ class WordsVi extends Words {
   String get toolsetWeb => 'Tìm trên web';
 
   @override
-  String get toolsetWebMore => 'Tìm kiếm trên web và đọc trang';
+  String get toolsetWebMore =>
+      'Tìm kiếm trên web, đọc trang và gửi dữ liệu đến các trang web';
 
   @override
   String get toolsetBrowser => 'Trình duyệt';
@@ -11424,7 +11428,7 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Đó là một chương trình phải chạy trên điện thoại này. Dịch vụ có địa chỉ web thì dùng được.';
+      'Đó là một chương trình mà ứng dụng này không chạy được. Dịch vụ có địa chỉ web thì dùng được.';
 
   @override
   String welcomeNoteOff(String name) {

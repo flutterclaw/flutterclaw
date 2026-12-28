@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Espaço usado",
   "phoneLinuxRemove": "Remover o Linux",
   "phoneLinuxRemoveAsk": "Remover o Linux?",
-  "phoneLinuxRemoveWhy": "Os agentes não podem mais executar programas, e o que eles instalaram é excluído. Os arquivos deles ficam.",
-  "phoneLinuxFilesStay": "Os arquivos dos seus agentes não fazem parte dele.",
+  "phoneLinuxRemoveWhy": "Os agentes não podem mais executar programas. O que eles instalaram e o que guardam só no Linux é excluído. Os arquivos nas páginas deles ficam.",
+  "phoneLinuxFilesStay": "Os arquivos nas páginas dos seus agentes não fazem parte dele.",
   "phoneLinuxNotHere": "Não disponível no iPhone nem no iPad",
   "phoneLinuxNotHereWhy": "O iOS não deixa apps executarem outros programas. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam.",
   "phoneLinuxCannot": "Não disponível neste celular",
-  "phoneLinuxCannotWhy": "Este celular não consegue executá-lo. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam."
+  "phoneLinuxCannotWhy": "Este celular não consegue executá-lo. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam.",
+  "phoneLinuxLeftOut": "Não disponível nesta edição",
+  "phoneLinuxLeftOutWhy": "O Google Play não deixa um app executar programas que não vêm com ele. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam."
 }

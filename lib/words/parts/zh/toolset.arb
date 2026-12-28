@@ -2,7 +2,7 @@
   "toolsetFiles": "文件",
   "toolsetFilesMore": "读取、写入和搜索它自己的文件",
   "toolsetWeb": "联网搜索",
-  "toolsetWebMore": "联网搜索和阅读网页",
+  "toolsetWebMore": "联网搜索、阅读网页，以及向网站发送数据",
   "toolsetBrowser": "浏览器",
   "toolsetBrowserMore": "在网站上点击和输入",
   "toolsetMemory": "记忆",

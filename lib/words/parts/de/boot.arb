@@ -8,7 +8,7 @@
   "bootLockUnlock": "Entsperren",
   "bootLockReason": "Zeigt deine Chats und Agenten nur dir.",
   "bootLockRefused": "Das wurde nicht erkannt. Versuch es erneut.",
-  "bootLockFailed": "Dein Telefon konnte nicht nachfragen. Versuch es erneut.",
+  "bootLockFailed": "Dein Telefon konnte nicht prüfen, ob du es bist. Versuch es erneut.",
   "bootLockGoneTitle": "Dieses Telefon hat keine Displaysperre",
   "bootLockGoneText": "FlutterClaw fragt vor dem Öffnen danach und kann deshalb jetzt nicht prüfen, ob du es bist. Richte wieder eine Displaysperre ein und komm zurück, oder öffne die App ohne Sperre.",
   "bootLockSetUp": "Displaysperre einrichten",

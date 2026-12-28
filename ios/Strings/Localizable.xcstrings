@@ -5196,7 +5196,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapas concluídas: %lld de %lld"
+            "value" : "Passos concluídos: %lld de %lld"
           }
         },
         "ru" : {

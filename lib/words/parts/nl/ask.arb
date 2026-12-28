@@ -6,7 +6,7 @@
   "askAllowedBy": "{who} heeft het toegestaan",
   "askDeniedBy": "{who} heeft het niet toegestaan",
   "askAllowedElsewhere": "Toegestaan op een ander apparaat",
-  "askDeniedElsewhere": "Niet toegestaan op een ander apparaat",
+  "askDeniedElsewhere": "Geweigerd op een ander apparaat",
   "askSettledElsewhere": "Beantwoord op een ander apparaat",
   "askSettled": "Beantwoord",
   "askSettledQuestion": "Beantwoord of overgeslagen",

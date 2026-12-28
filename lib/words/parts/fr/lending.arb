@@ -4,7 +4,7 @@
   "lendingOthers": "Autres machines",
   "lendingWho": "À qui sont les agents",
   "lendingOwnHeader": "Agents de ce téléphone",
-  "lendingOwnNote": "Un agent demande avant de lire des données personnelles, d’envoyer ou de supprimer quelque chose, sauf choix contraire de votre part. Il ajoute de lui-même des événements, des rappels et des contacts.",
+  "lendingOwnNote": "Un agent demande avant de lire des données personnelles, d’envoyer ou de supprimer quelque chose, sauf choix contraire de votre part. Il ajoute sans demander des événements, des rappels et des contacts.",
   "lendingAllowed": "Autorisé",
   "lendingLimited": "Limité",
   "lendingDenied": "Non autorisé",

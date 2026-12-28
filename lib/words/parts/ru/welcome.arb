@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} больше не доступен",
   "welcomeNoteChannelAbout": "Его чаты можно читать.",
   "welcomeNoteService": "Сервисом {service} больше нельзя пользоваться",
-  "welcomeNoteServiceAbout": "Это программа, которая должна была бы работать на этом телефоне. Сервисы с веб-адресом работают.",
+  "welcomeNoteServiceAbout": "Это программа, и это приложение не может её запустить. Сервисы с веб-адресом работают.",
   "welcomeNoteOff": "{name}: выключено",
   "welcomeNoteOffAddress": "Адрес не зашифрован, поэтому другие могли бы прочитать то, что вы отправляете.",
   "welcomeNoteOffHeaders": "Нужен способ входа, которого в этой версии нет.",

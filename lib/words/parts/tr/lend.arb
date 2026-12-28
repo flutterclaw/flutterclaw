@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{machine} üzerinde {agent}",
   "lendSomebodyOn": "{machine} üzerinde bir ajan",
-  "lendGoesTo": "Yanıt {machine} makinesine ve kullandığı yapay zekâ sağlayıcısına gider.",
+  "lendGoesTo": "Ajanın gördükleri {machine} makinesine ve kullandığı yapay zekâ sağlayıcısına gider.",
   "lendPrintsTo": "Komutun çıktısı {machine} makinesine ve kullandığı yapay zekâ sağlayıcısına gider.",
   "lendStaysHere": "Bu işlem bu telefonda bir şeyi değiştirir. {machine} işe yarayıp yaramadığını öğrenir.",
   "lendBlocked": "Telefon, FlutterClaw’un bunu yapmasına izin vermiyor. Bunu telefonun ayarlarından değiştirebilirsiniz.",

@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{agent} na {machine}",
   "lendSomebodyOn": "Agent na {machine}",
-  "lendGoesTo": "Odpověď půjde na počítač {machine} a k poskytovateli AI, kterého používá.",
+  "lendGoesTo": "Co agent uvidí, půjde na počítač {machine} a k poskytovateli AI, kterého používá.",
   "lendPrintsTo": "To, co příkaz vypíše, půjde na počítač {machine} a k poskytovateli AI, kterého používá.",
   "lendStaysHere": "Tohle něco změní v tomto telefonu. Počítač {machine} se dozví, jestli se to povedlo.",
   "lendBlocked": "Telefon to aplikaci FlutterClaw nedovoluje. Změnit to můžete v nastavení telefonu.",

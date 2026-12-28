@@ -173,7 +173,7 @@
   "channelsGroupMention": "仅在被提及时",
   "channelsGroupMentionText": "否则它会回复每一条消息。",
   "channelsGroupSameAgent": "与私信中是同一个智能体。可以为此群组另选一个。",
-  "channelsGroupOwnAgent": "此智能体仅在此群组中回复。",
+  "channelsGroupOwnAgent": "你为此群组选择了这个智能体。其他对话仍使用各自的智能体。",
   "channelsGroupEverybody": "群内所有人",
   "channelsGroupList": "仅名单中的人",
   "channelsGroupListText": "所有者始终可以发消息。",

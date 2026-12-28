@@ -70,7 +70,7 @@
   "channelsSlackCreate": "앱 만들기",
   "channelsSlackCreateText": "앱의 구성을 담은 매니페스트를 복사하세요. Slack에서 Create New App을 누르고 From a manifest를 선택한 다음 워크스페이스를 고르세요. JSON 탭을 열어 붙여넣고 Next와 Create를 차례로 누르세요.",
   "channelsCopyManifest": "매니페스트 복사",
-  "channelsOpenSlack": "Slack 앱 열기",
+  "channelsOpenSlack": "Slack 앱 페이지 열기",
   "channelsSlackInstall": "설치하고 봇 토큰 복사하기",
   "channelsSlackInstallText": "Install App에서 Install to Workspace를 누르세요. 그다음 Bot User OAuth Token을 복사하세요. 비밀번호처럼 다루세요.",
   "channelsSlackSocket": "앱 수준 토큰 만들기",

@@ -8,7 +8,7 @@
   "bootLockUnlock": "Desbloquear",
   "bootLockReason": "Mostra suas conversas e agentes só a você.",
   "bootLockRefused": "Não foi possível reconhecer você. Tente de novo.",
-  "bootLockFailed": "O celular não conseguiu pedir a confirmação. Tente de novo.",
+  "bootLockFailed": "O celular não conseguiu verificar se é você. Tente de novo.",
   "bootLockGoneTitle": "Este celular não tem bloqueio de tela",
   "bootLockGoneText": "O FlutterClaw exige o bloqueio antes de abrir, então agora não há como saber se é você. Configure de novo um bloqueio de tela e volte, ou abra o app sem ele.",
   "bootLockSetUp": "Configurar bloqueio de tela",

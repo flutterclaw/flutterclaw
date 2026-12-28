@@ -2,7 +2,7 @@
   "toolsetFiles": "Fichiers",
   "toolsetFilesMore": "Lire ses propres fichiers, en écrire et y chercher",
   "toolsetWeb": "Recherche web",
-  "toolsetWebMore": "Chercher sur le web et lire des pages",
+  "toolsetWebMore": "Chercher sur le web, lire des pages et envoyer des données à des sites",
   "toolsetBrowser": "Navigateur",
   "toolsetBrowserMore": "Cliquer et saisir du texte sur des sites",
   "toolsetMemory": "Mémoire",

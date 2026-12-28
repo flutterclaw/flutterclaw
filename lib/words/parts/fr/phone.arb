@@ -193,8 +193,8 @@
   "phonePausedEmpty": "La batterie est presque vide.",
   "phonePausedHot": "Le téléphone est trop chaud.",
   "phoneSavingMeans": "Ils font moins de choses à la fois : une longue tâche peut donc prendre plus de temps.",
-  "phonePausedMeansEmpty": "Les routines démarrent seules quand le téléphone est en charge. Les agents vous répondent toujours.",
-  "phonePausedMeansHot": "Les routines démarrent seules quand le téléphone a refroidi. Les agents vous répondent toujours.",
+  "phonePausedMeansEmpty": "Les routines démarrent seules quand le téléphone est en charge. Les agents vous répondent quand même.",
+  "phonePausedMeansHot": "Les routines démarrent seules quand le téléphone a refroidi. Les agents vous répondent quand même.",
   "phoneLinuxTitle": "Laissez vos agents lancer des programmes",
   "phoneLinuxWhat": "Un petit système Linux dans cette app, où les agents exécutent des programmes.",
   "phoneLinuxFor": "Ce qu’ils en font",
@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Stockage utilisé",
   "phoneLinuxRemove": "Retirer Linux",
   "phoneLinuxRemoveAsk": "Retirer Linux ?",
-  "phoneLinuxRemoveWhy": "Les agents ne pourront plus exécuter de programmes, et ce qu’ils ont installé sera supprimé. Leurs fichiers restent.",
-  "phoneLinuxFilesStay": "Les fichiers de vos agents n’en font pas partie.",
+  "phoneLinuxRemoveWhy": "Les agents ne pourront plus exécuter de programmes. Ce qu’ils ont installé et ce qu’ils gardent seulement dans Linux sera supprimé. Les fichiers de leurs pages restent.",
+  "phoneLinuxFilesStay": "Les fichiers des pages de vos agents n’en font pas partie.",
   "phoneLinuxNotHere": "Pas sur iPhone et iPad",
   "phoneLinuxNotHereWhy": "iOS ne laisse pas les apps exécuter d’autres programmes. Connectez un ordinateur avec Hermes ou OpenClaw : les agents y ont tout ce qu’il leur faut.",
   "phoneLinuxCannot": "Pas sur ce téléphone",
-  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Connectez un ordinateur avec Hermes ou OpenClaw : les agents y ont tout ce qu’il leur faut."
+  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Connectez un ordinateur avec Hermes ou OpenClaw : les agents y ont tout ce qu’il leur faut.",
+  "phoneLinuxLeftOut": "Pas dans cette édition",
+  "phoneLinuxLeftOutWhy": "Google Play ne laisse pas une app exécuter des programmes qui ne sont pas fournis avec elle. Connectez un ordinateur avec Hermes ou OpenClaw : les agents y ont tout ce qu’il leur faut."
 }

@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Kullanılan depolama",
   "phoneLinuxRemove": "Linux’u kaldır",
   "phoneLinuxRemoveAsk": "Linux kaldırılsın mı?",
-  "phoneLinuxRemoveWhy": "Ajanlar artık program çalıştıramaz ve kurdukları silinir. Dosyaları kalır.",
-  "phoneLinuxFilesStay": "Ajanlarınızın dosyaları bunun parçası değil.",
+  "phoneLinuxRemoveWhy": "Ajanlar artık program çalıştıramaz. Kurdukları ve yalnızca Linux’ta tuttukları silinir. Sayfalarındaki dosyalar kalır.",
+  "phoneLinuxFilesStay": "Ajanlarınızın sayfalarındaki dosyalar bunun parçası değil.",
   "phoneLinuxNotHere": "iPhone ve iPad’de yok",
   "phoneLinuxNotHereWhy": "iOS, uygulamaların başka programlar çalıştırmasına izin vermez. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.",
   "phoneLinuxCannot": "Bu telefonda yok",
-  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir."
+  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.",
+  "phoneLinuxLeftOut": "Google Play sürümünde yok",
+  "phoneLinuxLeftOutWhy": "Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir."
 }

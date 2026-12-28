@@ -255,13 +255,13 @@ class WordsZh extends Words {
   String get accountsModelSees => '能看图片';
 
   @override
-  String get accountsModelVeryLong => '超长记忆';
+  String get accountsModelVeryLong => '能读超长对话';
 
   @override
-  String get accountsModelLong => '长记忆';
+  String get accountsModelLong => '能读长对话';
 
   @override
-  String get accountsModelShort => '短记忆';
+  String get accountsModelShort => '只能读短对话';
 
   @override
   String get accountsModelThinks => '先思考再回答';
@@ -783,7 +783,7 @@ class WordsZh extends Words {
   String get accountsServerKeyAgain => '更换地址后需要重新输入密钥。';
 
   @override
-  String get accountsMemory => '模型的记忆';
+  String get accountsMemory => '最长对话';
 
   @override
   String get accountsMemoryText => '模型能记住多少文本。用于 FlutterClaw 不认识的模型。';
@@ -975,7 +975,7 @@ class WordsZh extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company 未连接，或不支持此功能。';
+    return '$company 不支持此功能。';
   }
 
   @override
@@ -1127,16 +1127,15 @@ class WordsZh extends Words {
   }
 
   @override
-  String get agentsDeleteMore => '它的对话、记忆和文件也会一并删除。30 天内可以恢复。';
+  String get agentsDeleteMore => '它的对话、定时任务、记忆和文件也会一并删除。30 天内可以恢复。';
 
   @override
   String agentsDeleteDefault(String name) {
-    return '它的对话、记忆和文件也会一并删除。30 天内可以恢复。$name 将成为默认智能体。';
+    return '它的对话、定时任务、记忆和文件也会一并删除。30 天内可以恢复。$name 将成为默认智能体。';
   }
 
   @override
-  String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+  String get agentsDeleteLinux => '它只保存在 Linux 中的内容会立即彻底删除。';
 
   @override
   String agentsDeleted(String name) {
@@ -1242,13 +1241,13 @@ class WordsZh extends Words {
   String get agentsAskAlways => '总是';
 
   @override
-  String get agentsAskAlwaysMore => '在发送、删除或购买任何东西之前，以及查看任何个人信息之前。';
+  String get agentsAskAlwaysMore => '在发送、删除或购买任何东西之前，以及查看本机上的个人信息之前。';
 
   @override
   String get agentsAskSmart => '拿不准时';
 
   @override
-  String get agentsAskSmartMore => '由第二个模型检查每一步。明显无害的直接放行，其余由你决定。';
+  String get agentsAskSmartMore => '先由第二个模型检查，明显无害的直接放行，其余由你决定。';
 
   @override
   String get agentsAskNever => '从不';
@@ -1522,12 +1521,12 @@ class WordsZh extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '“记忆”已关闭，因此 $name 不会自行在此记录。它仍会在每次对话前阅读这里的内容。';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '$name 不会读取这部分内容，因为它已在高级设置中关闭。';
   }
 
   @override
@@ -1550,11 +1549,11 @@ class WordsZh extends Words {
   }
 
   @override
-  String get agentsMemoryRefused => '这看起来像密码或指令。这里从不保存密码，指令应写在“性格”中。';
+  String get agentsMemoryRefused => '这看起来像密码或指令。密码不应放在这里，指令应写在“性格”中。';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return '$name 在此期间更改了此技能。再次保存会用你的版本替换它。';
   }
 
   @override
@@ -1583,7 +1582,8 @@ class WordsZh extends Words {
   }
 
   @override
-  String get agentsAskFooter => '购买任何东西始终需要你的许可。定时任务可以不经询问做哪些事，在该任务中设置。';
+  String get agentsAskFooter =>
+      '写入自己的文件，添加或更改日程、联系人和提醒事项，以及读取你连接的服务时，它不会询问。购买任何东西始终需要你的许可。定时任务有各自的设置。';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1599,7 +1599,7 @@ class WordsZh extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return '$name 始终可以做的事';
   }
 
   @override
@@ -1610,43 +1610,40 @@ class WordsZh extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name 做这些事不会问你，在定时任务中也一样。';
+    return '仅对 $name 有效，适用于你的对话和它的定时任务，直到你收回为止。';
   }
 
   @override
-  String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+  String get agentsRulesStrangers => '在读取网页或他人消息之后，它在发送或删除内容前仍会询问。';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return '$name 在定时任务中可以做的事';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return '每一项仅在对应的定时任务中有效。如果收回，$name 就不能再在那里做这件事：定时任务运行时无人可问。';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return '已允许：$what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return '目前无效，因为适用于所有智能体的规则设为“$rule”。';
   }
 
   @override
-  String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+  String get agentsRuleToolsOff => '目前无效，因为已在“可用功能”中关闭。';
 
   @override
-  String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+  String get agentsRuleChanged => '已失效，因为该服务更改了这个工具的作用。';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => '仅限对话中';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1670,8 +1667,7 @@ class WordsZh extends Words {
   String get agentsRuleTakenBack => '已收回';
 
   @override
-  String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+  String get agentsRuleStillAllowed => '已收回。但有一条适用于所有智能体的规则仍允许此操作。';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1682,43 +1678,43 @@ class WordsZh extends Words {
   String get agentsRuleOnlyInOne => '仅限某个定时任务中';
 
   @override
-  String get agentsRulesAll => '适用于所有智能体';
+  String get agentsRulesAll => '所有智能体的规则';
 
   @override
-  String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+  String get agentsRulesAllNone => '暂无。以每个智能体各自的设置为准。';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst => '这些规则优先于上面的所有设置。';
 
   @override
-  String get agentsRulesAllMore => '规则适用于本机上的每个智能体。同一个工具有多条规则时，以最严格的为准。';
+  String get agentsRulesAllMore =>
+      '规则适用于本机上的每个智能体。已对某个智能体关闭的功能仍保持关闭。多条规则同时适用时，以最严格的为准。定时任务运行时无人可问，因此“询问”在那里等于不允许。';
 
   @override
   String get agentsRulesOther => '其他规则';
 
   @override
-  String get agentsRulesOtherMore => '针对单个工具或某种模式的规则。可在高级设置中创建。';
+  String get agentsRulesOtherMore => '这些规则在高级设置中创建，可针对一个或同时针对多个工具。';
 
   @override
-  String get agentsRuleUsual => '跟随智能体';
+  String get agentsRuleUsual => '无规则';
 
   @override
-  String get agentsRuleUsualMore => '按每个智能体各自的设置';
+  String get agentsRuleUsualMore => '以每个智能体各自的设置为准';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return '另一条规则更严格：$rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return '由另一条规则决定：$rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return '无法判断“$rule”指的是什么，因此什么都不允许。';
   }
 
   @override
@@ -1763,7 +1759,7 @@ class WordsZh extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name 查看任何个人信息前仍会询问。';
+    return '$name 查看任何个人信息前仍会询问，除非你设为始终允许。';
   }
 
   @override
@@ -1812,7 +1808,7 @@ class WordsZh extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '“技能”已关闭，因此 $name 不会使用任何技能。';
   }
 
   @override
@@ -2044,7 +2040,7 @@ class WordsZh extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name 在这里保存它写的、下载的或你给它的内容。这些文件只保存在本机上。';
+    return '$name 在这里保存它写的、下载的或你给它的内容。这些文件在本机上。$name 从中读取的内容会发送给它的模型。';
   }
 
   @override
@@ -3157,7 +3153,7 @@ class WordsZh extends Words {
   String get channelsGroupSameAgent => '与私信中是同一个智能体。可以为此群组另选一个。';
 
   @override
-  String get channelsGroupOwnAgent => '此智能体仅在此群组中回复。';
+  String get channelsGroupOwnAgent => '你为此群组选择了这个智能体。其他对话仍使用各自的智能体。';
 
   @override
   String get channelsGroupEverybody => '群内所有人';
@@ -3667,7 +3663,7 @@ class WordsZh extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'AI 提供商繁忙，预计 $time 恢复';
+    return 'AI 提供商繁忙。下次重试：$time';
   }
 
   @override
@@ -3675,7 +3671,7 @@ class WordsZh extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return '已达到 AI 提供商的使用上限，预计 $time 恢复';
+    return '已达到 AI 提供商的使用上限。下次重试：$time';
   }
 
   @override
@@ -3792,53 +3788,49 @@ class WordsZh extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => '正在另行回答';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => '已另行回答';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => '无法回答这个问题';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => '未收到回答';
 
   @override
-  String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+  String get chatSideLostMore => '期间连接中断了。如果仍需要，请重新提问。';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => '正在后台处理';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => '已在后台完成';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => '操作未成功';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => '未收到结果';
 
   @override
-  String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+  String get chatSideTaskLostMore => '期间连接中断了。可以在该任务的对话中查看进展。';
 
   @override
-  String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+  String get chatSideTaskUnknown => '期间连接中断了。再次提出之前，请先查看你的对话：任务可能已经完成。';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => '没有回答。';
 
   @override
-  String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+  String get chatSideGoOn => '你可以继续输入。此内容不会保留在对话中。';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => '不会保留在此对话中';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => '打开任务对话';
 
   @override
   String get chatFailNoAccount => '尚未连接 AI 账户';
@@ -3891,11 +3883,11 @@ class WordsZh extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return '$provider 已达到使用上限';
+    return '已达到 $provider 的使用上限';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'AI 提供商已达到使用上限';
+  String get chatFailLimitUnnamed => '已达到 AI 提供商的使用上限';
 
   @override
   String get chatFailLimitMore => '过一段时间会自动恢复。';
@@ -5530,10 +5522,10 @@ class WordsZh extends Words {
   String get inboxOldVersionText => '确认没有遗漏后，可以删除这些数据以释放空间。';
 
   @override
-  String get inboxVoiceNote => '本机未能将语音消息转为文字';
+  String get inboxVoiceNote => '有条语音消息未转成文字';
 
   @override
-  String get inboxVoiceNoteText => '它可能不支持这种语言。请选择一个可以转写的账户。';
+  String get inboxVoiceNoteText => '本机可能不支持这种语言。请选择一个可以将语音消息转为文字的账户。';
 
   @override
   String inboxSignIn(String browser) {
@@ -5874,7 +5866,7 @@ class WordsZh extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return '结果会发给 $machine 及其使用的 AI 提供商。';
+    return '它看到的内容会发给 $machine 及其使用的 AI 提供商。';
   }
 
   @override
@@ -5936,7 +5928,7 @@ class WordsZh extends Words {
 
   @override
   String get lendingOwnNote =>
-      '智能体在读取个人信息、发送或删除内容前会先询问，除非你另有设置。添加日程、提醒事项和联系人则会自行完成。';
+      '智能体在读取个人信息、发送或删除内容前会先询问，除非你另有设置。添加日程、提醒事项和联系人时不会询问。';
 
   @override
   String get lendingAllowed => '已允许';
@@ -7584,7 +7576,7 @@ class WordsZh extends Words {
   String get phoneLinuxWhat => '本应用内置的小型 Linux 系统，智能体可在其中运行程序。';
 
   @override
-  String get phoneLinuxFor => '它们用它做什么';
+  String get phoneLinuxFor => '智能体用它做什么';
 
   @override
   String get phoneLinuxForCode => '编写并运行脚本';
@@ -7633,10 +7625,11 @@ class WordsZh extends Words {
   String get phoneLinuxRemoveAsk => '移除 Linux？';
 
   @override
-  String get phoneLinuxRemoveWhy => '智能体将无法再运行程序，它们安装的内容会被删除。它们的文件会保留。';
+  String get phoneLinuxRemoveWhy =>
+      '智能体将无法再运行程序。它们安装的内容，以及只保存在 Linux 中的内容，都会被删除。它们页面上的文件会保留。';
 
   @override
-  String get phoneLinuxFilesStay => '智能体的文件不属于其中。';
+  String get phoneLinuxFilesStay => '智能体页面上的文件不属于其中。';
 
   @override
   String get phoneLinuxNotHere => 'iPhone 和 iPad 不支持';
@@ -7653,11 +7646,11 @@ class WordsZh extends Words {
       '本机无法运行它。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => '此版本不含 Linux';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Play 不允许应用运行非自带的程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。';
 
   @override
   String get pickModel => '模型';
@@ -8002,7 +7995,7 @@ class WordsZh extends Words {
 
   @override
   String routinesMonthDay(int day) {
-    return '$day 日';
+    return '$day日';
   }
 
   @override
@@ -8542,16 +8535,15 @@ class WordsZh extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule => '适用于所有智能体的规则允许此操作。';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '$agent 无法这样做，因为已在“可用功能”中关闭。';
   }
 
   @override
-  String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+  String get routinesMayGone => '目前不可用。它所属的服务可能未连接。';
 
   @override
   String get routinesFailNoAccount => '未连接 AI 账户。请连接后重新运行。';
@@ -10317,7 +10309,7 @@ class WordsZh extends Words {
   String get toolsetWeb => '联网搜索';
 
   @override
-  String get toolsetWebMore => '联网搜索和阅读网页';
+  String get toolsetWebMore => '联网搜索、阅读网页，以及向网站发送数据';
 
   @override
   String get toolsetBrowser => '浏览器';
@@ -10980,7 +10972,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get welcomeNoteServiceAbout => '它是一个需要在本机上运行的程序。带网址的服务可以使用。';
+  String get welcomeNoteServiceAbout => '它是一个程序，本应用无法运行它。带网址的服务可以使用。';
 
   @override
   String welcomeNoteOff(String name) {

@@ -268,13 +268,13 @@ class WordsTr extends Words {
   String get accountsModelSees => 'Görselleri görür';
 
   @override
-  String get accountsModelVeryLong => 'Çok geniş hafıza';
+  String get accountsModelVeryLong => 'Çok uzun sohbetleri okur';
 
   @override
-  String get accountsModelLong => 'Geniş hafıza';
+  String get accountsModelLong => 'Uzun sohbetleri okur';
 
   @override
-  String get accountsModelShort => 'Sınırlı hafıza';
+  String get accountsModelShort => 'Yalnızca kısa sohbetleri okur';
 
   @override
   String get accountsModelThinks => 'Yanıtlamadan önce düşünür';
@@ -832,7 +832,7 @@ class WordsTr extends Words {
       'Yeni adres için anahtarı yeniden girmeniz gerekir.';
 
   @override
-  String get accountsMemory => 'Modellerin hafızası';
+  String get accountsMemory => 'En uzun sohbet';
 
   @override
   String get accountsMemoryText =>
@@ -1042,7 +1042,7 @@ class WordsTr extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company bağlı değil veya bunu yapamıyor.';
+    return '$company bunu yapamıyor.';
   }
 
   @override
@@ -1197,16 +1197,16 @@ class WordsTr extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'Sohbetleri, hafızası ve dosyaları da silinir. 30 gün boyunca geri yükleyebilirsiniz.';
+      'Sohbetleri, rutinleri, hafızası ve dosyaları da silinir. 30 gün boyunca geri yükleyebilirsiniz.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'Sohbetleri, hafızası ve dosyaları da silinir. 30 gün boyunca geri yükleyebilirsiniz. Yeni varsayılan ajan: $name.';
+    return 'Sohbetleri, rutinleri, hafızası ve dosyaları da silinir. 30 gün boyunca geri yükleyebilirsiniz. Yeni varsayılan ajan: $name.';
   }
 
   @override
   String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+      'Yalnızca Linux’ta tuttukları hemen ve kalıcı olarak silinir.';
 
   @override
   String agentsDeleted(String name) {
@@ -1315,14 +1315,14 @@ class WordsTr extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Bir şey göndermeden, silmeden veya satın almadan önce ve kişisel herhangi bir şeye bakmadan önce.';
+      'Bir şey göndermeden, silmeden veya satın almadan önce ve bu telefonda kişisel herhangi bir şeye bakmadan önce.';
 
   @override
   String get agentsAskSmart => 'Emin olmadığında';
 
   @override
   String get agentsAskSmartMore =>
-      'Her adımı ikinci bir model denetler. Açıkça zararsız olana izin verir, gerisine siz karar verirsiniz.';
+      'Önce ikinci bir model bakar ve açıkça zararsız olana izin verir. Gerisine siz karar verirsiniz.';
 
   @override
   String get agentsAskNever => 'Hiçbir zaman';
@@ -1609,12 +1609,12 @@ class WordsTr extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '“Hafıza” kapalı olduğu için $name buraya kendisi bir şey yazmaz. Yine de her sohbetten önce burayı okur.';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return 'Gelişmiş ayarlarda kapatıldığı için $name bunu okumuyor.';
   }
 
   @override
@@ -1639,11 +1639,11 @@ class WordsTr extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'Bu bir parolaya veya talimata benziyor. Parolalar burada asla tutulmaz, talimatların yeri ise “Kişilik” bölümüdür.';
+      'Bu bir parolaya veya talimata benziyor. Parolaların yeri burası değildir, talimatların yeri ise “Kişilik” bölümüdür.';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return 'Bu arada $name bu beceriyi değiştirdi. Yerine sizinkini koymak için yeniden kaydedin.';
   }
 
   @override
@@ -1673,7 +1673,7 @@ class WordsTr extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Bir şey satın almak için her zaman izniniz gerekir. Bir rutinin sormadan neler yapabileceği rutinin içinde ayarlanır.';
+      'Kendi dosyalarına yazmak, etkinlik, kişi ve anımsatıcı eklemek veya değiştirmek ya da bağladığınız hizmetlerden okumak için sormaz. Bir şey satın almak için her zaman izniniz gerekir. Rutinlerin kendi ayarları vardır.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1689,7 +1689,7 @@ class WordsTr extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return '$name neleri her zaman yapabilir';
   }
 
   @override
@@ -1701,43 +1701,43 @@ class WordsTr extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name bunları rutinlerde de size sormadan yapar.';
+    return 'Bu, siz geri alana kadar yalnızca $name için, sohbetlerinizde ve onun rutinlerinde geçerlidir.';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      'Web sayfalarını veya başkalarının mesajlarını okuduktan sonra, bir şey göndermeden veya silmeden önce yine de sorar.';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return '$name rutinlerde neleri yapabilir';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return 'Bunların her biri yalnızca kendi rutininde geçerlidir. Birini geri alırsanız $name bunu orada artık yapamaz: bir rutinde kimseye sorulamaz.';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return 'İzin verilen: $what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return 'Bu şu anda geçerli değil, çünkü tüm ajanlar için geçerli kural: “$rule”.';
   }
 
   @override
   String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+      'Bu şu anda geçerli değil, çünkü “Neleri kullanabilir” bölümünde kapalı.';
 
   @override
   String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+      'Bu artık geçerli değil, çünkü hizmet yaptığı işi değiştirdi.';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => 'Yalnızca sohbetlerde';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1762,7 +1762,7 @@ class WordsTr extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      'Geri alındı. Tüm ajanlar için geçerli bir kural buna hâlâ izin veriyor.';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1773,45 +1773,45 @@ class WordsTr extends Words {
   String get agentsRuleOnlyInOne => 'Yalnızca bir rutinde';
 
   @override
-  String get agentsRulesAll => 'Tüm ajanlar için';
+  String get agentsRulesAll => 'Tüm ajanlar için kurallar';
 
   @override
   String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+      'Henüz yok. Her ajan için ayarladıklarınız geçerlidir.';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst => 'Bunlar yukarıdaki her şeyden önce gelir.';
 
   @override
   String get agentsRulesAllMore =>
-      'Her kural bu telefondaki tüm ajanlar için geçerlidir. Bir araç için birden fazla kural varsa en katısı geçerli olur.';
+      'Her kural bu telefondaki tüm ajanlar için geçerlidir. Bir ajan için kapatılmış olan kapalı kalır. Birden fazla kural uyuyorsa en katısı geçerli olur. Rutinlerde kimseye sorulamaz, bu yüzden orada “Sorsun” izin yok demektir.';
 
   @override
   String get agentsRulesOther => 'Diğer kurallar';
 
   @override
   String get agentsRulesOtherMore =>
-      'Tek bir araçla veya bir kalıpla ilgili kurallar. Bunları gelişmiş ayarlarda oluşturursunuz.';
+      'Bunları gelişmiş ayarlarda, tek bir araç veya aynı anda birkaç araç için oluşturursunuz.';
 
   @override
-  String get agentsRuleUsual => 'Her zamanki gibi';
+  String get agentsRuleUsual => 'Kural yok';
 
   @override
-  String get agentsRuleUsualMore => 'Her ajanın kendi ayarı var';
+  String get agentsRuleUsualMore => 'Her ajanın kendi ayarı geçerlidir';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return 'Başka bir kural daha katı: $rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return 'Başka bir kural belirliyor: $rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return '“$rule” kuralının neyle ilgili olduğu anlaşılmıyor, bu yüzden hiçbir şeye izin verilmiyor.';
   }
 
   @override
@@ -1857,7 +1857,7 @@ class WordsTr extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name kişisel herhangi bir şeye bakmadan önce yine de sorar.';
+    return 'Her zaman izin vermediyseniz $name, kişisel herhangi bir şeye bakmadan önce yine de sorar.';
   }
 
   @override
@@ -1912,7 +1912,7 @@ class WordsTr extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '“Beceriler” kapalı olduğu için $name hiçbir becerisini kullanmıyor.';
   }
 
   @override
@@ -2151,7 +2151,7 @@ class WordsTr extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name yazdıklarını, indirdiklerini ve sizden aldıklarını burada tutar. Bunlar yalnızca bu telefonda bulunur.';
+    return '$name yazdıklarını, indirdiklerini ve sizden aldıklarını burada tutar. Dosyalar bu telefonda bulunur. $name bunlardan okuduklarını kendi modeline gönderir.';
   }
 
   @override
@@ -2502,7 +2502,7 @@ class WordsTr extends Words {
 
   @override
   String askOn(String machine) {
-    return '$machine üzerinde';
+    return 'Makine: $machine';
   }
 
   @override
@@ -2936,7 +2936,7 @@ class WordsTr extends Words {
   String get channelsCopyManifest => 'Manifesti kopyala';
 
   @override
-  String get channelsOpenSlack => 'Slack uygulamalarını aç';
+  String get channelsOpenSlack => 'Slack uygulamaları sayfasını aç';
 
   @override
   String get channelsSlackInstall => 'Yükleyin ve bot tokenini kopyalayın';
@@ -3320,7 +3320,8 @@ class WordsTr extends Words {
       'Özel mesajlardakiyle aynı ajan. Bu grup için başka bir ajan seçebilirsiniz.';
 
   @override
-  String get channelsGroupOwnAgent => 'Bu ajan yalnızca bu grupta yanıt verir.';
+  String get channelsGroupOwnAgent =>
+      'Bu ajanı bu grup için seçtiniz. Diğer sohbetlerin ajanı değişmez.';
 
   @override
   String get channelsGroupEverybody => 'Gruptaki herkes';
@@ -3971,53 +3972,53 @@ class WordsTr extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => 'Ayrı olarak yanıtlanıyor';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => 'Ayrı olarak yanıtlandı';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => 'Bu yanıtlanamadı';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => 'Yanıt ulaşmadı';
 
   @override
   String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+      'Bu arada bağlantı kesildi. Hâlâ gerekiyorsa yeniden sorun.';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => 'Arka planda çalışıyor';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => 'Arka planda tamamlandı';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => 'Bu iş yapılamadı';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => 'Sonuç ulaşmadı';
 
   @override
   String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+      'Bu arada bağlantı kesildi. Görevin sohbeti ne kadar ilerlediğini gösterir.';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      'Bu arada bağlantı kesildi. Yeniden istemeden önce sohbetlerinize bakın: görev yapılmış olabilir.';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => 'Yanıt verilmedi.';
 
   @override
   String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+      'Yazmaya devam edebilirsiniz. Bu, sohbette saklanmaz.';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => 'Bu sohbette saklanmaz';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => 'Sohbetini aç';
 
   @override
   String get chatFailNoAccount => 'Bağlı bir yapay zekâ hesabı yok';
@@ -4074,11 +4075,12 @@ class WordsTr extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return '$provider sınırına ulaştı';
+    return '$provider: sınıra ulaşıldı';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'Yapay zekâ sağlayıcısı sınırına ulaştı';
+  String get chatFailLimitUnnamed =>
+      'Yapay zekâ sağlayıcısının sınırına ulaşıldı';
 
   @override
   String get chatFailLimitMore => 'Bir süre sonra kendiliğinden geçer.';
@@ -5741,11 +5743,11 @@ class WordsTr extends Words {
       'Eksik bir şey yoksa bunları silip yer açabilirsiniz.';
 
   @override
-  String get inboxVoiceNote => 'Bu telefon bir sesli notu yazıya dökemedi';
+  String get inboxVoiceNote => 'Bir sesli notun metni yok';
 
   @override
   String get inboxVoiceNoteText =>
-      'Bu dili bilmiyor olabilir. Bunu yapabilen bir hesap seçin.';
+      'Bu telefon bu dili bilmiyor olabilir. Sesli notları yazıya döken bir hesap seçin.';
 
   @override
   String inboxSignIn(String browser) {
@@ -6102,7 +6104,7 @@ class WordsTr extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'Yanıt $machine makinesine ve kullandığı yapay zekâ sağlayıcısına gider.';
+    return 'Ajanın gördükleri $machine makinesine ve kullandığı yapay zekâ sağlayıcısına gider.';
   }
 
   @override
@@ -6169,7 +6171,7 @@ class WordsTr extends Words {
 
   @override
   String get lendingOwnNote =>
-      'Siz başka türlü seçmediyseniz ajan, kişisel bir şeyi okumadan, bir şey göndermeden veya silmeden önce sorar. Etkinlik, anımsatıcı ve kişi eklemeyi kendi başına yapar.';
+      'Siz başka türlü seçmediyseniz ajan, kişisel bir şeyi okumadan, bir şey göndermeden veya silmeden önce sorar. Etkinlik, anımsatıcı ve kişileri sormadan ekler.';
 
   @override
   String get lendingAllowed => 'İzin verildi';
@@ -7961,11 +7963,11 @@ class WordsTr extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Ajanlar artık program çalıştıramaz ve kurdukları silinir. Dosyaları kalır.';
+      'Ajanlar artık program çalıştıramaz. Kurdukları ve yalnızca Linux’ta tuttukları silinir. Sayfalarındaki dosyalar kalır.';
 
   @override
   String get phoneLinuxFilesStay =>
-      'Ajanlarınızın dosyaları bunun parçası değil.';
+      'Ajanlarınızın sayfalarındaki dosyalar bunun parçası değil.';
 
   @override
   String get phoneLinuxNotHere => 'iPhone ve iPad’de yok';
@@ -7982,11 +7984,11 @@ class WordsTr extends Words {
       'Bu telefon onu çalıştıramıyor. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => 'Google Play sürümünde yok';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.';
 
   @override
   String get pickModel => 'Model';
@@ -8906,16 +8908,17 @@ class WordsTr extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule =>
+      'Tüm ajanlar için geçerli bir kural buna izin veriyor.';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '$agent bunu yapamaz, çünkü “Neleri kullanabilir” bölümünde kapalı.';
   }
 
   @override
   String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+      'Şu anda mevcut değil. Ait olduğu hizmet bağlı olmayabilir.';
 
   @override
   String get routinesFailNoAccount =>
@@ -10808,7 +10811,8 @@ class WordsTr extends Words {
   String get toolsetWeb => 'Web araması';
 
   @override
-  String get toolsetWebMore => 'Web’de arama yapar ve sayfaları okur';
+  String get toolsetWebMore =>
+      'Web’de arama yapar, sayfaları okur ve web sitelerine veri gönderir';
 
   @override
   String get toolsetBrowser => 'Tarayıcı';
@@ -11523,7 +11527,7 @@ class WordsTr extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Bu telefonda çalışması gereken bir program. Web adresi olan hizmetler çalışır.';
+      'Bu bir program ve bu uygulama onu çalıştıramaz. Web adresi olan hizmetler çalışır.';
 
   @override
   String welcomeNoteOff(String name) {

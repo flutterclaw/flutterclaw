@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{agent} trên {machine}",
   "lendSomebodyOn": "Một trợ lý trên {machine}",
-  "lendGoesTo": "Câu trả lời được gửi đến {machine} và nhà cung cấp AI mà máy đó dùng.",
+  "lendGoesTo": "Những gì trợ lý thấy được gửi đến {machine} và nhà cung cấp AI mà máy đó dùng.",
   "lendPrintsTo": "Kết quả lệnh in ra được gửi đến {machine} và nhà cung cấp AI mà máy đó dùng.",
   "lendStaysHere": "Việc này thay đổi dữ liệu trên điện thoại này. {machine} sẽ biết việc này có thành công hay không.",
   "lendBlocked": "Điện thoại không cho phép FlutterClaw làm việc này. Bạn có thể đổi trong phần cài đặt điện thoại.",

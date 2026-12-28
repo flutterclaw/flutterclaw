@@ -52,7 +52,7 @@
   "machinesTypeInstead": "직접 입력",
   "machinesAt": "주소",
   "machinesMove": "주소 변경",
-  "machinesMoveWhere": "{name} 머신은 이제 어디에 있나요?",
+  "machinesMoveWhere": "{name} 머신의 새 주소는?",
   "machinesMoveWhy": "채팅, 임시 저장 글, 보내지 않은 메시지는 그대로예요.",
   "machinesMoved": "주소를 변경했어요",
   "machinesMoveProve": "새 주소에서 한 번 더 로그인하세요. {name}의 채팅은 그대로이며, 다른 머신이 응답하면 아무것도 바뀌지 않아요.",

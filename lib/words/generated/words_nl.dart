@@ -267,13 +267,13 @@ class WordsNl extends Words {
   String get accountsModelSees => 'Ziet afbeeldingen';
 
   @override
-  String get accountsModelVeryLong => 'Zeer lang geheugen';
+  String get accountsModelVeryLong => 'Leest heel lange chats';
 
   @override
-  String get accountsModelLong => 'Lang geheugen';
+  String get accountsModelLong => 'Leest lange chats';
 
   @override
-  String get accountsModelShort => 'Kort geheugen';
+  String get accountsModelShort => 'Leest alleen korte chats';
 
   @override
   String get accountsModelThinks => 'Denkt na voordat het antwoordt';
@@ -830,7 +830,7 @@ class WordsNl extends Words {
       'Voor een nieuw adres is de sleutel opnieuw nodig.';
 
   @override
-  String get accountsMemory => 'Geheugen van de modellen';
+  String get accountsMemory => 'Langste chat';
 
   @override
   String get accountsMemoryText =>
@@ -1040,7 +1040,7 @@ class WordsNl extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company is niet gekoppeld of kan dit niet.';
+    return '$company kan dit niet.';
   }
 
   @override
@@ -1195,16 +1195,16 @@ class WordsNl extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'De chats, het geheugen en de bestanden van de agent worden ook verwijderd. Je kunt de agent 30 dagen lang herstellen.';
+      'De chats, routines, het geheugen en de bestanden van de agent worden ook verwijderd. Je kunt de agent 30 dagen lang herstellen.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'De chats, het geheugen en de bestanden van de agent worden ook verwijderd. Je kunt de agent 30 dagen lang herstellen. $name wordt de standaardagent.';
+    return 'De chats, routines, het geheugen en de bestanden van de agent worden ook verwijderd. Je kunt de agent 30 dagen lang herstellen. $name wordt de standaardagent.';
   }
 
   @override
   String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+      'Wat de agent alleen in Linux bewaart, is meteen weg.';
 
   @override
   String agentsDeleted(String name) {
@@ -1313,14 +1313,14 @@ class WordsNl extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Voordat er iets wordt verstuurd, verwijderd of gekocht, en voordat de agent naar iets persoonlijks kijkt.';
+      'Voordat de agent iets verstuurt, verwijdert of koopt, en voordat die iets persoonlijks op deze telefoon bekijkt.';
 
   @override
   String get agentsAskSmart => 'Bij twijfel';
 
   @override
   String get agentsAskSmartMore =>
-      'Een tweede model controleert elke stap. Het staat toe wat duidelijk onschuldig is, en over de rest beslis jij.';
+      'Een tweede model kijkt er eerst naar en staat toe wat duidelijk onschuldig is. Over de rest beslis jij.';
 
   @override
   String get agentsAskNever => 'Nooit';
@@ -1605,12 +1605,12 @@ class WordsNl extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '$name schrijft hier niets uit zichzelf, omdat ‘Geheugen’ uitstaat. $name leest dit nog wel vóór elke chat.';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '$name leest dit niet, omdat het in de geavanceerde instellingen uitstaat.';
   }
 
   @override
@@ -1635,11 +1635,11 @@ class WordsNl extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'Dit lijkt op een wachtwoord of een instructie. Wachtwoorden worden hier nooit bewaard, en instructies horen onder ‘Persoonlijkheid’.';
+      'Dit lijkt op een wachtwoord of een instructie. Wachtwoorden horen hier niet, en instructies horen onder ‘Persoonlijkheid’.';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return '$name heeft deze vaardigheid intussen gewijzigd. Sla nog eens op om die te vervangen door jouw versie.';
   }
 
   @override
@@ -1669,7 +1669,7 @@ class WordsNl extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Om iets te kopen is altijd jouw toestemming nodig. Wat een routine zonder vragen mag doen, stel je in de routine in.';
+      'De agent vraagt niets om in de eigen bestanden te schrijven, om afspraken, contacten en herinneringen toe te voegen of te wijzigen, of om te lezen uit diensten die je hebt gekoppeld. Om iets te kopen is altijd jouw toestemming nodig. Routines hebben eigen instellingen.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1685,7 +1685,7 @@ class WordsNl extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return 'Wat $name altijd mag doen';
   }
 
   @override
@@ -1697,43 +1697,43 @@ class WordsNl extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name doet dit zonder je te vragen, ook in routines.';
+    return 'Dit geldt alleen voor $name, in je chats en in de routines van deze agent, tot je het intrekt.';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      'Nadat de agent webpagina’s of berichten van anderen heeft gelezen, vraagt die nog steeds eerst voordat er iets wordt verstuurd of verwijderd.';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return 'Wat $name in routines mag doen';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return 'Elk hiervan geldt alleen in de eigen routine. Trek je er een in, dan kan $name dit daar niet meer doen: in een routine kan aan niemand iets worden gevraagd.';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return 'Toegestaan: $what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return 'Dit geldt nu niet, omdat de regel voor alle agents ‘$rule’ is.';
   }
 
   @override
   String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+      'Dit geldt nu niet, omdat het uitstaat onder ‘Wat de agent mag gebruiken’.';
 
   @override
   String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+      'Dit geldt niet meer, omdat de dienst heeft gewijzigd wat deze tool doet.';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => 'Alleen in chats';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1758,7 +1758,7 @@ class WordsNl extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      'Ingetrokken. Een regel voor alle agents staat het nog steeds toe.';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1769,45 +1769,45 @@ class WordsNl extends Words {
   String get agentsRuleOnlyInOne => 'Alleen in een routine';
 
   @override
-  String get agentsRulesAll => 'Voor alle agents';
+  String get agentsRulesAll => 'Regels voor alle agents';
 
   @override
   String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+      'Nog geen. Wat je voor elke agent hebt ingesteld, geldt.';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst => 'Ze gaan vóór alles wat hierboven staat.';
 
   @override
   String get agentsRulesAllMore =>
-      'Een regel geldt voor elke agent op deze telefoon. Zijn er meerdere voor één tool, dan geldt de strengste.';
+      'Een regel geldt voor elke agent op deze telefoon. Wat bij een van hen uitstaat, blijft uit. Passen er meerdere regels, dan geldt de strengste. In routines kan aan niemand iets worden gevraagd, dus ‘Vragen’ betekent daar nee.';
 
   @override
   String get agentsRulesOther => 'Andere regels';
 
   @override
   String get agentsRulesOtherMore =>
-      'Regels over één tool of een patroon. Je maakt ze in de geavanceerde instellingen.';
+      'Je maakt ze in de geavanceerde instellingen, voor één tool of voor meerdere tegelijk.';
 
   @override
-  String get agentsRuleUsual => 'Zoals gewoonlijk';
+  String get agentsRuleUsual => 'Geen regel';
 
   @override
-  String get agentsRuleUsualMore => 'Elke agent heeft een eigen instelling';
+  String get agentsRuleUsualMore => 'Wat bij elke agent is ingesteld, geldt';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return 'Een andere regel is strenger: $rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return 'Een andere regel bepaalt dit: $rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return 'Niemand kan zien waar ‘$rule’ over gaat, dus er is niets toegestaan.';
   }
 
   @override
@@ -1853,7 +1853,7 @@ class WordsNl extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name vraagt nog steeds eerst voordat iets persoonlijks wordt bekeken.';
+    return '$name vraagt nog steeds eerst voordat iets persoonlijks wordt bekeken, tenzij je dat altijd toestaat.';
   }
 
   @override
@@ -1908,7 +1908,7 @@ class WordsNl extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '$name gebruikt geen van de vaardigheden, omdat ‘Vaardigheden’ uitstaat.';
   }
 
   @override
@@ -2148,7 +2148,7 @@ class WordsNl extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name bewaart hier wat de agent schrijft, downloadt of van jou krijgt. Dit staat alleen op deze telefoon.';
+    return '$name bewaart hier wat de agent schrijft, downloadt of van jou krijgt. De bestanden staan op deze telefoon. Wat $name ervan leest, gaat naar het model van de agent.';
   }
 
   @override
@@ -2435,7 +2435,7 @@ class WordsNl extends Words {
   String get askAllowedElsewhere => 'Toegestaan op een ander apparaat';
 
   @override
-  String get askDeniedElsewhere => 'Niet toegestaan op een ander apparaat';
+  String get askDeniedElsewhere => 'Geweigerd op een ander apparaat';
 
   @override
   String get askSettledElsewhere => 'Beantwoord op een ander apparaat';
@@ -2550,7 +2550,7 @@ class WordsNl extends Words {
 
   @override
   String get bootLockFailed =>
-      'Je telefoon kon het niet vragen. Probeer het opnieuw.';
+      'Je telefoon kon niet controleren of jij het bent. Probeer het opnieuw.';
 
   @override
   String get bootLockGoneTitle =>
@@ -2930,7 +2930,7 @@ class WordsNl extends Words {
   String get channelsCopyManifest => 'Manifest kopiëren';
 
   @override
-  String get channelsOpenSlack => 'Slack-apps openen';
+  String get channelsOpenSlack => 'Pagina voor Slack-apps openen';
 
   @override
   String get channelsSlackInstall => 'Installeer en kopieer de bot-token';
@@ -3318,7 +3318,7 @@ class WordsNl extends Words {
 
   @override
   String get channelsGroupOwnAgent =>
-      'Deze agent antwoordt alleen in deze groep.';
+      'Je hebt deze agent voor deze groep gekozen. Andere chats houden hun eigen agent.';
 
   @override
   String get channelsGroupEverybody => 'Iedereen in de groep';
@@ -3842,7 +3842,7 @@ class WordsNl extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'De AI-aanbieder heeft het druk tot $time';
+    return 'De AI-aanbieder heeft het druk. Volgende poging: $time';
   }
 
   @override
@@ -3850,7 +3850,7 @@ class WordsNl extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'De limiet van de AI-aanbieder is bereikt tot $time';
+    return 'De limiet van de AI-aanbieder is bereikt. Volgende poging: $time';
   }
 
   @override
@@ -3970,53 +3970,53 @@ class WordsNl extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => 'Antwoordt tussendoor';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => 'Tussendoor beantwoord';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => 'Dit kon niet worden beantwoord';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => 'Het antwoord is niet aangekomen';
 
   @override
   String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+      'De verbinding is intussen verbroken. Vraag het opnieuw als je het nog nodig hebt.';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => 'Bezig op de achtergrond';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => 'Klaar op de achtergrond';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => 'Dit is niet gelukt';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => 'Het resultaat is niet aangekomen';
 
   @override
   String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+      'De verbinding is intussen verbroken. De chat van de taak laat zien hoe ver die kwam.';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      'De verbinding is intussen verbroken. Kijk in je chats voordat je er opnieuw om vraagt: de taak is misschien al gedaan.';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => 'Er was geen antwoord.';
 
   @override
   String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+      'Je kunt verder schrijven. Dit wordt niet in de chat bewaard.';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => 'Wordt niet in deze chat bewaard';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => 'Chat van de taak openen';
 
   @override
   String get chatFailNoAccount => 'Er is geen AI-account gekoppeld';
@@ -4073,11 +4073,11 @@ class WordsNl extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return '$provider heeft de limiet bereikt';
+    return 'De limiet bij $provider is bereikt';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'De AI-aanbieder heeft de limiet bereikt';
+  String get chatFailLimitUnnamed => 'De limiet van de AI-aanbieder is bereikt';
 
   @override
   String get chatFailLimitMore => 'Dit gaat na een tijdje vanzelf voorbij.';
@@ -4609,7 +4609,7 @@ class WordsNl extends Words {
 
   @override
   String chatsEmptyText(String agent) {
-    return 'Stel $agent een vraag of geef iets te doen.';
+    return 'Stel $agent een vraag of geef een opdracht.';
   }
 
   @override
@@ -5738,12 +5738,11 @@ class WordsNl extends Words {
       'Als er niets ontbreekt, kun je ze verwijderen en ruimte vrijmaken.';
 
   @override
-  String get inboxVoiceNote =>
-      'Deze telefoon kon een spraakbericht niet omzetten in tekst';
+  String get inboxVoiceNote => 'Een spraakbericht heeft geen tekst';
 
   @override
   String get inboxVoiceNoteText =>
-      'Misschien kent de telefoon de taal niet. Kies een account dat dit doet.';
+      'Misschien kent deze telefoon de taal niet. Kies een account dat spraakberichten omzet in tekst.';
 
   @override
   String inboxSignIn(String browser) {
@@ -6099,7 +6098,7 @@ class WordsNl extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'Het antwoord gaat naar $machine en de AI-aanbieder die daar wordt gebruikt.';
+    return 'Wat de agent ziet, gaat naar $machine en de AI-aanbieder die daar wordt gebruikt.';
   }
 
   @override
@@ -6358,7 +6357,7 @@ class WordsNl extends Words {
 
   @override
   String get lendingPreciseNote =>
-      'Als dit uit staat, wordt alleen het gebied gedeeld, binnen een paar kilometer.';
+      'Als dit uitstaat, wordt alleen het gebied gedeeld, binnen een paar kilometer.';
 
   @override
   String get lendingCalendars => 'Agenda’s';
@@ -7964,11 +7963,11 @@ class WordsNl extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Agents kunnen geen programma’s meer draaien, en wat ze hebben geïnstalleerd wordt verwijderd. Hun bestanden blijven.';
+      'Agents kunnen geen programma’s meer draaien. Wat ze hebben geïnstalleerd en wat ze alleen in Linux bewaren, wordt verwijderd. De bestanden op hun pagina’s blijven.';
 
   @override
   String get phoneLinuxFilesStay =>
-      'De bestanden van je agents horen er niet bij.';
+      'De bestanden op de pagina’s van je agents horen er niet bij.';
 
   @override
   String get phoneLinuxNotHere => 'Niet op iPhone en iPad';
@@ -7985,11 +7984,11 @@ class WordsNl extends Words {
       'Deze telefoon kan het niet draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => 'Niet in deze editie';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Play laat een app geen programma’s draaien die er niet in zijn meegeleverd. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.';
 
   @override
   String get pickModel => 'Model';
@@ -8918,16 +8917,16 @@ class WordsNl extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule => 'Een regel voor alle agents staat dit toe.';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '$agent kan dit niet, omdat het uitstaat onder ‘Wat de agent mag gebruiken’.';
   }
 
   @override
   String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+      'Dit is er nu niet. Misschien is de dienst waar het bij hoort niet gekoppeld.';
 
   @override
   String get routinesFailNoAccount =>
@@ -9818,7 +9817,7 @@ class WordsNl extends Words {
 
   @override
   String get settingsNotifyShowContentNote =>
-      'Als dit uit staat, noemt een melding de agent, maar niet wat die zegt of vraagt.';
+      'Als dit uitstaat, noemt een melding de agent, maar niet wat die zegt of vraagt.';
 
   @override
   String get settingsVoiceSample =>
@@ -10649,7 +10648,7 @@ class WordsNl extends Words {
 
   @override
   String get settingsSetRoutinesText =>
-      'Als dit uit staat, start geen enkele routine op deze telefoon vanzelf.';
+      'Als dit uitstaat, start geen enkele routine op deze telefoon vanzelf.';
 
   @override
   String get settingsSetReach => 'Wanneer agents bereikbaar zijn';
@@ -10831,7 +10830,8 @@ class WordsNl extends Words {
   String get toolsetWeb => 'Zoeken op het web';
 
   @override
-  String get toolsetWebMore => 'Op het web zoeken en pagina’s lezen';
+  String get toolsetWebMore =>
+      'Op het web zoeken, pagina’s lezen en gegevens naar websites sturen';
 
   @override
   String get toolsetBrowser => 'Browser';
@@ -11547,7 +11547,7 @@ class WordsNl extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Het is een programma dat op deze telefoon zou moeten draaien. Diensten met een webadres werken wel.';
+      'Het is een programma, en deze app kan het niet draaien. Diensten met een webadres werken wel.';
 
   @override
   String welcomeNoteOff(String name) {

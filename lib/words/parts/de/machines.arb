@@ -39,7 +39,7 @@
   "machinesWhere": "Wo ist dein Rechner?",
   "machinesWhereWhy": "Ein Computer oder Server mit Hermes oder OpenClaw oder ein anderes Telefon mit dieser App.",
   "machinesAddress": "Adresse, Link oder Code",
-  "machinesAddressHint": "192.168.1.20 oder studio.ts.net",
+  "machinesAddressHint": "192.168.1.20, studio.ts.net",
   "machinesContinue": "Weiter",
   "machinesScan": "Code scannen",
   "machinesScanWhy": "Richte die Kamera auf den Code auf dem anderen Bildschirm.",

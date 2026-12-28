@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Zajęte miejsce",
   "phoneLinuxRemove": "Usuń system Linux",
   "phoneLinuxRemoveAsk": "Usunąć system Linux?",
-  "phoneLinuxRemoveWhy": "Agenci nie będą już mogli uruchamiać programów, a to, co zainstalowali, zostanie usunięte. Ich pliki zostaną.",
-  "phoneLinuxFilesStay": "Pliki agentów nie są jego częścią.",
+  "phoneLinuxRemoveWhy": "Agenci nie będą już mogli uruchamiać programów. To, co zainstalowali i co przechowują tylko w Linuksie, zostanie usunięte. Pliki na ich stronach zostaną.",
+  "phoneLinuxFilesStay": "Pliki na stronach Twoich agentów nie są jego częścią.",
   "phoneLinuxNotHere": "Niedostępny na iPhonie i iPadzie",
   "phoneLinuxNotHereWhy": "iOS nie pozwala aplikacjom uruchamiać innych programów. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują.",
   "phoneLinuxCannot": "Niedostępny na tym telefonie",
-  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują."
+  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują.",
+  "phoneLinuxLeftOut": "Niedostępny w tej wersji aplikacji",
+  "phoneLinuxLeftOutWhy": "Google Play nie pozwala aplikacjom uruchamiać programów, które nie są do nich dołączone. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują."
 }

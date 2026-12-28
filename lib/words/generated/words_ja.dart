@@ -257,13 +257,13 @@ class WordsJa extends Words {
   String get accountsModelSees => '画像を認識';
 
   @override
-  String get accountsModelVeryLong => '非常に大きいメモリ';
+  String get accountsModelVeryLong => '非常に長いチャットに対応';
 
   @override
-  String get accountsModelLong => '大きいメモリ';
+  String get accountsModelLong => '長いチャットに対応';
 
   @override
-  String get accountsModelShort => '小さいメモリ';
+  String get accountsModelShort => '短いチャットのみ対応';
 
   @override
   String get accountsModelThinks => '考えてから回答';
@@ -797,7 +797,7 @@ class WordsJa extends Words {
   String get accountsServerKeyAgain => '新しいアドレスには、キーの再入力が必要です。';
 
   @override
-  String get accountsMemory => 'モデルのメモリ';
+  String get accountsMemory => '最も長いチャット';
 
   @override
   String get accountsMemoryText =>
@@ -999,7 +999,7 @@ class WordsJa extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$companyは接続されていないか、この機能に対応していません。';
+    return '$companyはこの機能に対応していません。';
   }
 
   @override
@@ -1152,16 +1152,15 @@ class WordsJa extends Words {
   }
 
   @override
-  String get agentsDeleteMore => 'チャット、メモリ、ファイルも削除されます。30日間は復元できます。';
+  String get agentsDeleteMore => 'チャット、ルーティン、メモリ、ファイルも削除されます。30日間は復元できます。';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'チャット、メモリ、ファイルも削除されます。30日間は復元できます。$nameがデフォルトのエージェントになります。';
+    return 'チャット、ルーティン、メモリ、ファイルも削除されます。30日間は復元できます。$nameがデフォルトのエージェントになります。';
   }
 
   @override
-  String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+  String get agentsDeleteLinux => 'Linux内だけに保存されているものは、すぐに完全に削除されます。';
 
   @override
   String agentsDeleted(String name) {
@@ -1267,14 +1266,15 @@ class WordsJa extends Words {
   String get agentsAskAlways => '毎回';
 
   @override
-  String get agentsAskAlwaysMore => '送信、削除、購入の前と、個人的な情報を見る前に確認します。';
+  String get agentsAskAlwaysMore =>
+      '何かを送信、削除、購入する前と、このスマートフォンの個人的な情報を見る前に確認します。';
 
   @override
   String get agentsAskSmart => '迷ったとき';
 
   @override
   String get agentsAskSmartMore =>
-      '2つ目のモデルがすべてのステップをチェックします。明らかに無害なものは許可し、それ以外はあなたが判断します。';
+      '先に2つ目のモデルがチェックし、明らかに無害なものは許可します。それ以外はあなたが判断します。';
 
   @override
   String get agentsAskNever => '確認しない';
@@ -1292,7 +1292,7 @@ class WordsJa extends Words {
   String get agentsTypeHelper => '日常のお手伝い';
 
   @override
-  String get agentsTypeHelperMore => 'いろいろなことを手伝います';
+  String get agentsTypeHelperMore => 'いろいろ手伝います';
 
   @override
   String get agentsTypeHelperName => 'ピップ';
@@ -1320,7 +1320,7 @@ class WordsJa extends Words {
   String get agentsTypePlanner => '計画';
 
   @override
-  String get agentsTypePlannerMore => '予定やリストを整理します';
+  String get agentsTypePlannerMore => '予定やリストを整えます';
 
   @override
   String get agentsTypePlannerName => 'ジュノ';
@@ -1550,12 +1550,12 @@ class WordsJa extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '「メモリ」がオフのため、$nameが自分でここに書き込むことはありません。チャットのたびに最初に読むことは変わりません。';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '詳細設定でオフになっているため、$nameはこれを読みません。';
   }
 
   @override
@@ -1579,11 +1579,11 @@ class WordsJa extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'パスワードか指示のようです。パスワードはここには保存しません。指示は「性格」に書いてください。';
+      'パスワードか指示のようです。パスワードはここに書かないでください。指示は「性格」に書いてください。';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return 'その間に$nameがこのスキルを変更しました。もう一度保存すると、あなたの内容に置き換わります。';
   }
 
   @override
@@ -1613,7 +1613,7 @@ class WordsJa extends Words {
 
   @override
   String get agentsAskFooter =>
-      '何かを購入するときは、必ずあなたの許可が必要です。ルーティンで確認なしに実行できることは、ルーティンで設定します。';
+      '自分のファイルへの書き込み、予定、連絡先、リマインダーの追加や変更、接続したサービスからの読み取りは、確認なしで行います。何かを購入するときは、必ずあなたの許可が必要です。ルーティンには別の設定があります。';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1629,7 +1629,7 @@ class WordsJa extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return '$nameに常に許可していること';
   }
 
   @override
@@ -1640,43 +1640,41 @@ class WordsJa extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$nameはこれらを確認せずに実行します。ルーティンでも同じです。';
+    return '取り消すまで、$nameにのみ適用されます。あなたのチャットでも、$nameのルーティンでも有効です。';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      'ウェブページやほかの人からのメッセージを読んだ後は、何かを送信または削除する前に、引き続き確認します。';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return '$nameにルーティンで許可していること';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return 'それぞれの許可は、そのルーティンでのみ有効です。取り消すと、$nameはそのルーティンで実行できなくなります。ルーティンでは誰にも確認できないためです。';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return '許可した内容：$what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return '全エージェント共通のルールが「$rule」のため、現在この許可は適用されません。';
   }
 
   @override
-  String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+  String get agentsRuleToolsOff => '「使えるもの」でオフになっているため、現在この許可は適用されません。';
 
   @override
-  String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+  String get agentsRuleChanged => 'サービス側で動作の内容が変わったため、この許可は無効になりました。';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => 'チャット内のみ';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1701,7 +1699,7 @@ class WordsJa extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      '許可を取り消しました。全エージェント共通のルールで、引き続き許可されています。';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1712,44 +1710,44 @@ class WordsJa extends Words {
   String get agentsRuleOnlyInOne => '特定のルーティン内のみ';
 
   @override
-  String get agentsRulesAll => 'すべてのエージェント';
+  String get agentsRulesAll => '全エージェント共通のルール';
 
   @override
-  String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+  String get agentsRulesAllNone => 'まだありません。エージェントごとの設定に従います。';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst => '上のすべての設定より優先されます。';
 
   @override
   String get agentsRulesAllMore =>
-      'ルールは、このスマートフォンのすべてのエージェントに適用されます。1つのツールに複数のルールがある場合は、最も厳しいものが適用されます。';
+      'ルールは、このスマートフォンのすべてのエージェントに適用されます。個々のエージェントでオフにしたものは、オフのままです。複数のルールが当てはまる場合は、最も厳しいものが適用されます。ルーティンでは誰にも確認できないため、「毎回確認」は「許可しない」と同じ意味になります。';
 
   @override
   String get agentsRulesOther => 'その他のルール';
 
   @override
-  String get agentsRulesOtherMore => '個々のツールやパターンに対するルールです。詳細設定で作成します。';
+  String get agentsRulesOtherMore =>
+      '1つのツール、または複数のツールをまとめて対象にするルールです。詳細設定で作成します。';
 
   @override
-  String get agentsRuleUsual => '通常どおり';
+  String get agentsRuleUsual => 'ルールなし';
 
   @override
   String get agentsRuleUsualMore => 'エージェントごとの設定に従います';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return 'より厳しい別のルールがあります：$rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return '別のルールが適用されます：$rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return '「$rule」が何についてのルールかわからないため、何も許可されません。';
   }
 
   @override
@@ -1795,7 +1793,7 @@ class WordsJa extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '個人的な情報を見る前には、$nameはこれまでどおり確認します。';
+    return '「常に許可」にしていない限り、$nameは個人的な情報を見る前に引き続き確認します。';
   }
 
   @override
@@ -1823,11 +1821,11 @@ class WordsJa extends Words {
   String get agentsLacksPermission => 'このスマートフォンで許可されていません。設定を開いてください。';
 
   @override
-  String get agentsLacksConsent => 'すべてのエージェント向けのルールで禁止されています。ルールを確認してください。';
+  String get agentsLacksConsent => '全エージェント共通のルールで禁止されています。ルールを確認してください。';
 
   @override
   String get agentsLacksConsentPart =>
-      'すべてのエージェント向けのルールで一部が禁止されています。ルールを確認してください。';
+      '全エージェント共通のルールで一部が禁止されています。ルールを確認してください。';
 
   @override
   String get agentsLacksOther => '現在は使用できません';
@@ -1845,7 +1843,7 @@ class WordsJa extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '「スキル」がオフのため、$nameはスキルを一切使いません。';
   }
 
   @override
@@ -2079,7 +2077,7 @@ class WordsJa extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$nameが書いたもの、ダウンロードしたもの、あなたが渡したものをここに保管します。データはこのスマートフォンにしかありません。';
+    return '$nameが書いたもの、ダウンロードしたもの、あなたが渡したものをここに保管します。ファイルはこのスマートフォンにあります。そのうち$nameが読んだ内容は、使用しているモデルに送られます。';
   }
 
   @override
@@ -2474,7 +2472,7 @@ class WordsJa extends Words {
   String get bootLockRefused => '認識できませんでした。もう一度お試しください。';
 
   @override
-  String get bootLockFailed => 'スマートフォンで認証を開始できませんでした。もう一度お試しください。';
+  String get bootLockFailed => 'スマートフォンで本人確認ができませんでした。もう一度お試しください。';
 
   @override
   String get bootLockGoneTitle => '画面ロックが設定されていません';
@@ -2843,7 +2841,7 @@ class WordsJa extends Words {
   String get channelsCopyManifest => 'マニフェストをコピー';
 
   @override
-  String get channelsOpenSlack => 'Slackのアプリを開く';
+  String get channelsOpenSlack => 'Slackアプリのページを開く';
 
   @override
   String get channelsSlackInstall => 'インストールしてボットトークンをコピー';
@@ -3215,7 +3213,8 @@ class WordsJa extends Words {
       'ダイレクトメッセージと同じエージェントです。このグループには別のエージェントを選べます。';
 
   @override
-  String get channelsGroupOwnAgent => 'このエージェントはこのグループだけで返答します。';
+  String get channelsGroupOwnAgent =>
+      'このグループには、このエージェントを選びました。ほかのチャットのエージェントは変わりません。';
 
   @override
   String get channelsGroupEverybody => 'グループの全員';
@@ -3729,7 +3728,7 @@ class WordsJa extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'AIプロバイダが混み合っています（$timeまで）';
+    return 'AIプロバイダが混み合っています。次の試行：$time';
   }
 
   @override
@@ -3737,7 +3736,7 @@ class WordsJa extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'AIプロバイダの上限に達しています（$timeまで）';
+    return 'AIプロバイダの上限に達しています。次の試行：$time';
   }
 
   @override
@@ -3854,53 +3853,50 @@ class WordsJa extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => 'チャットとは別に回答中';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => 'チャットとは別に回答しました';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => '回答できませんでした';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => '回答が届きませんでした';
 
   @override
-  String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+  String get chatSideLostMore => '途中で接続が切れました。まだ必要な場合は、もう一度質問してください。';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => 'バックグラウンドで作業中';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => 'バックグラウンドで完了しました';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => 'うまくいきませんでした';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => '結果が届きませんでした';
 
   @override
-  String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+  String get chatSideTaskLostMore => '途中で接続が切れました。どこまで進んだかは、タスクのチャットで確認できます。';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      '途中で接続が切れました。タスクはすでに実行された可能性があります。もう一度頼む前に、チャットを確認してください。';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => '回答はありませんでした。';
 
   @override
-  String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+  String get chatSideGoOn => 'このままメッセージを続けられます。これはチャットに残りません。';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => 'このチャットには残りません';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => 'タスクのチャットを開く';
 
   @override
   String get chatFailNoAccount => 'AIアカウントが接続されていません';
@@ -4295,7 +4291,7 @@ class WordsJa extends Words {
   String get chatThinkingLevel => '思考';
 
   @override
-  String get chatMemory => 'このチャットのメモリ使用量';
+  String get chatMemory => 'このチャットの容量';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -5592,7 +5588,7 @@ class WordsJa extends Words {
   String get inboxOldVersionText => '足りないものがなければ、削除して空き容量を増やせます。';
 
   @override
-  String get inboxVoiceNote => 'このスマートフォンはボイスメッセージを文字起こしできませんでした';
+  String get inboxVoiceNote => '文字起こしできなかったボイスメッセージがあります';
 
   @override
   String get inboxVoiceNoteText =>
@@ -5946,7 +5942,7 @@ class WordsJa extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return '回答は$machineと、そのマシンが使うAIプロバイダに送られます。';
+    return 'エージェントが見た内容は、$machineと、そのマシンが使うAIプロバイダに送られます。';
   }
 
   @override
@@ -6595,7 +6591,7 @@ class WordsJa extends Words {
 
   @override
   String machinesMoveWhere(String name) {
-    return '$nameは今どこにありますか？';
+    return '$nameは今どこですか？';
   }
 
   @override
@@ -7741,10 +7737,10 @@ class WordsJa extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'エージェントはプログラムを実行できなくなり、インストールしたものは削除されます。ファイルは残ります。';
+      'エージェントはプログラムを実行できなくなります。インストールしたものと、Linux内だけに保存されているものは削除されます。エージェントのページにあるファイルは残ります。';
 
   @override
-  String get phoneLinuxFilesStay => 'エージェントのファイルは含まれません。';
+  String get phoneLinuxFilesStay => 'エージェントのページにあるファイルは含まれません。';
 
   @override
   String get phoneLinuxNotHere => 'iPhoneとiPadでは利用不可';
@@ -7761,11 +7757,11 @@ class WordsJa extends Words {
       'このスマートフォンでは実行できません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => 'このエディションでは利用不可';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。';
 
   @override
   String get pickModel => 'モデル';
@@ -8657,16 +8653,15 @@ class WordsJa extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule => '全エージェント共通のルールで許可されています。';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '「使えるもの」でオフになっているため、$agentはこれを実行できません。';
   }
 
   @override
-  String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+  String get routinesMayGone => '現在は見つかりません。提供元のサービスが接続されていない可能性があります。';
 
   @override
   String get routinesFailNoAccount => 'AIアカウントが接続されていません。接続してから、もう一度実行してください。';
@@ -9435,7 +9430,7 @@ class WordsJa extends Words {
   String get settingsLookDark => 'ダーク';
 
   @override
-  String get settingsNotifyAsk => 'エージェントからの通知を受け取る';
+  String get settingsNotifyAsk => 'エージェントからの通知';
 
   @override
   String get settingsNotifyAskText =>
@@ -9964,7 +9959,7 @@ class WordsJa extends Words {
   String get settingsUsageByModel => 'モデル別';
 
   @override
-  String get settingsUsageHere => 'このスマートフォンのエージェントのみを集計しています。';
+  String get settingsUsageHere => 'このスマートフォンのエージェントのみの集計です。';
 
   @override
   String settingsUsageLately(String cost, int days) {
@@ -10472,7 +10467,7 @@ class WordsJa extends Words {
   String get toolsetWeb => 'ウェブ検索';
 
   @override
-  String get toolsetWebMore => 'ウェブの検索とページの閲覧';
+  String get toolsetWebMore => 'ウェブの検索、ページの閲覧、ウェブサイトへのデータの送信';
 
   @override
   String get toolsetBrowser => 'ブラウザ';
@@ -11145,7 +11140,7 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'このスマートフォンで実行する必要があるプログラムです。ウェブアドレスのあるサービスは使えます。';
+      'プログラムのため、このアプリでは実行できません。ウェブアドレスのあるサービスは使えます。';
 
   @override
   String welcomeNoteOff(String name) {

@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{machine} पर {agent}",
   "lendSomebodyOn": "{machine} का एक एजेंट",
-  "lendGoesTo": "जवाब {machine} और उसके AI प्रोवाइडर के पास जाता है।",
+  "lendGoesTo": "एजेंट जो देखता है, वह {machine} और उसके AI प्रोवाइडर के पास जाता है।",
   "lendPrintsTo": "यह जो आउटपुट देता है, वह {machine} और उसके AI प्रोवाइडर के पास जाता है।",
   "lendStaysHere": "इससे इस फ़ोन पर कुछ बदलता है। {machine} को पता चलता है कि यह हो पाया या नहीं।",
   "lendBlocked": "फ़ोन FlutterClaw को यह करने की अनुमति नहीं देता। आप इसे फ़ोन की सेटिंग में बदल सकते हैं।",

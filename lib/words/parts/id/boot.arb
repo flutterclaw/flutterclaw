@@ -8,7 +8,7 @@
   "bootLockUnlock": "Buka kunci",
   "bootLockReason": "Menampilkan chat dan agen Anda hanya kepada Anda.",
   "bootLockRefused": "Tidak dikenali. Coba lagi.",
-  "bootLockFailed": "Ponsel tidak bisa menampilkan permintaan verifikasi. Coba lagi.",
+  "bootLockFailed": "Ponsel tidak bisa memastikan bahwa ini Anda. Coba lagi.",
   "bootLockGoneTitle": "Ponsel ini tidak punya kunci layar",
   "bootLockGoneText": "FlutterClaw memintanya sebelum dibuka, jadi sekarang tidak bisa memastikan bahwa ini Anda. Pasang lagi kunci layar lalu kembali, atau buka aplikasi tanpa kunci.",
   "bootLockSetUp": "Pasang kunci layar",

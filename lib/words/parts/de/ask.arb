@@ -6,7 +6,7 @@
   "askAllowedBy": "Erlaubt von {who}",
   "askDeniedBy": "Nicht erlaubt von {who}",
   "askAllowedElsewhere": "Auf einem anderen Gerät erlaubt",
-  "askDeniedElsewhere": "Auf einem anderen Gerät nicht erlaubt",
+  "askDeniedElsewhere": "Auf einem anderen Gerät abgelehnt",
   "askSettledElsewhere": "Auf einem anderen Gerät beantwortet",
   "askSettled": "Beantwortet",
   "askSettledQuestion": "Beantwortet oder übersprungen",

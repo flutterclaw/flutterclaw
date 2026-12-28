@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{agent} auf {machine}",
   "lendSomebodyOn": "Ein Agent auf {machine}",
-  "lendGoesTo": "Die Antwort geht an {machine} und den dort verwendeten KI-Anbieter.",
+  "lendGoesTo": "Was der Agent sieht, geht an {machine} und den dort verwendeten KI-Anbieter.",
   "lendPrintsTo": "Was er ausgibt, geht an {machine} und den dort verwendeten KI-Anbieter.",
   "lendStaysHere": "Das ändert etwas auf diesem Telefon. {machine} erfährt, ob es geklappt hat.",
   "lendBlocked": "Das Telefon erlaubt FlutterClaw das nicht. Du kannst das in den Einstellungen des Telefons ändern.",

@@ -8,7 +8,7 @@
   "bootLockUnlock": "ロックを解除",
   "bootLockReason": "チャットとエージェントをあなただけに表示します。",
   "bootLockRefused": "認識できませんでした。もう一度お試しください。",
-  "bootLockFailed": "スマートフォンで認証を開始できませんでした。もう一度お試しください。",
+  "bootLockFailed": "スマートフォンで本人確認ができませんでした。もう一度お試しください。",
   "bootLockGoneTitle": "画面ロックが設定されていません",
   "bootLockGoneText": "FlutterClawは開く前に画面ロックでの認証を行うため、現在は本人かどうかを確認できません。画面ロックを設定し直して戻るか、ロックなしで開いてください。",
   "bootLockSetUp": "画面ロックを設定",

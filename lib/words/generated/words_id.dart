@@ -269,13 +269,13 @@ class WordsId extends Words {
   String get accountsModelSees => 'Melihat gambar';
 
   @override
-  String get accountsModelVeryLong => 'Memori sangat panjang';
+  String get accountsModelVeryLong => 'Membaca chat sangat panjang';
 
   @override
-  String get accountsModelLong => 'Memori panjang';
+  String get accountsModelLong => 'Membaca chat panjang';
 
   @override
-  String get accountsModelShort => 'Memori pendek';
+  String get accountsModelShort => 'Hanya membaca chat pendek';
 
   @override
   String get accountsModelThinks => 'Berpikir sebelum menjawab';
@@ -828,7 +828,7 @@ class WordsId extends Words {
   String get accountsServerKeyAgain => 'Alamat baru butuh kunci lagi.';
 
   @override
-  String get accountsMemory => 'Memori model';
+  String get accountsMemory => 'Chat terpanjang';
 
   @override
   String get accountsMemoryText =>
@@ -1036,7 +1036,7 @@ class WordsId extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company tidak terhubung, atau tidak bisa melakukannya.';
+    return '$company tidak bisa melakukannya.';
   }
 
   @override
@@ -1191,16 +1191,16 @@ class WordsId extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'Chat, memori, dan filenya juga dihapus. Anda bisa memulihkannya selama 30 hari.';
+      'Chat, rutinitas, memori, dan filenya juga dihapus. Anda bisa memulihkannya selama 30 hari.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'Chat, memori, dan filenya juga dihapus. Anda bisa memulihkannya selama 30 hari. $name akan menjadi agen bawaan.';
+    return 'Chat, rutinitas, memori, dan filenya juga dihapus. Anda bisa memulihkannya selama 30 hari. $name akan menjadi agen bawaan.';
   }
 
   @override
   String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+      'Yang disimpannya hanya di Linux langsung hilang.';
 
   @override
   String agentsDeleted(String name) {
@@ -1307,14 +1307,14 @@ class WordsId extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Sebelum mengirim, menghapus, atau membeli sesuatu, dan sebelum melihat hal pribadi.';
+      'Sebelum mengirim, menghapus, atau membeli sesuatu, dan sebelum melihat hal pribadi di ponsel ini.';
 
   @override
   String get agentsAskSmart => 'Saat ragu';
 
   @override
   String get agentsAskSmartMore =>
-      'Model kedua memeriksa setiap langkah. Yang jelas tidak berbahaya diizinkan, sisanya Anda yang putuskan.';
+      'Model kedua melihatnya dulu dan mengizinkan yang jelas tidak berbahaya. Sisanya Anda yang memutuskan.';
 
   @override
   String get agentsAskNever => 'Tidak pernah';
@@ -1599,12 +1599,12 @@ class WordsId extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '$name tidak menulis sendiri di sini, karena “Memori” dinonaktifkan. Isinya tetap dibaca sebelum setiap chat.';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '$name tidak membaca ini, karena dinonaktifkan di pengaturan lanjutan.';
   }
 
   @override
@@ -1628,11 +1628,11 @@ class WordsId extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'Ini tampak seperti kata sandi atau perintah. Kata sandi tidak pernah disimpan di sini, dan perintah masuk ke “Kepribadian”.';
+      'Ini tampak seperti kata sandi atau perintah. Kata sandi tidak seharusnya ada di sini, dan perintah ditulis di “Kepribadian”.';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return '$name baru saja mengubah keahlian ini. Simpan lagi untuk menggantinya dengan versi Anda.';
   }
 
   @override
@@ -1662,7 +1662,7 @@ class WordsId extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Untuk membeli sesuatu, izin Anda selalu diperlukan. Yang boleh dilakukan rutinitas tanpa bertanya diatur di rutinitas itu.';
+      'Agen tidak bertanya untuk menulis di filenya sendiri, untuk menambah atau mengubah acara, kontak, dan pengingat, atau untuk membaca dari layanan yang Anda hubungkan. Untuk membeli sesuatu, izin Anda selalu diperlukan. Rutinitas punya pengaturan sendiri.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1678,7 +1678,7 @@ class WordsId extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return 'Yang selalu boleh dilakukan $name';
   }
 
   @override
@@ -1690,43 +1690,43 @@ class WordsId extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name melakukan ini tanpa bertanya kepada Anda, juga dalam rutinitas.';
+    return 'Ini hanya berlaku untuk $name, di chat Anda dan dalam rutinitasnya, sampai Anda mencabut izinnya.';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      'Setelah membaca halaman web atau pesan dari orang lain, agen tetap bertanya sebelum mengirim atau menghapus sesuatu.';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return 'Yang boleh dilakukan $name dalam rutinitas';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return 'Masing-masing hanya berlaku dalam rutinitasnya. Jika Anda mencabut salah satunya, $name tidak bisa lagi melakukannya di sana: dalam rutinitas tidak ada yang bisa ditanya.';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return 'Diizinkan: $what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return 'Saat ini tidak berlaku, karena aturan untuk semua agen adalah “$rule”.';
   }
 
   @override
   String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+      'Saat ini tidak berlaku, karena dinonaktifkan di “Yang bisa dipakai”.';
 
   @override
   String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+      'Sudah tidak berlaku, karena layanan itu mengubah fungsinya.';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => 'Hanya di chat';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1751,7 +1751,7 @@ class WordsId extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      'Izin dicabut. Aturan untuk semua agen masih mengizinkannya.';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1762,45 +1762,46 @@ class WordsId extends Words {
   String get agentsRuleOnlyInOne => 'Hanya dalam satu rutinitas';
 
   @override
-  String get agentsRulesAll => 'Untuk semua agen';
+  String get agentsRulesAll => 'Aturan untuk semua agen';
 
   @override
   String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+      'Belum ada. Yang berlaku adalah pengaturan Anda untuk setiap agen.';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst =>
+      'Aturan ini didahulukan dari semua yang di atas.';
 
   @override
   String get agentsRulesAllMore =>
-      'Aturan berlaku untuk setiap agen di ponsel ini. Jika ada beberapa aturan untuk satu alat, yang paling ketat yang berlaku.';
+      'Aturan berlaku untuk setiap agen di ponsel ini. Yang dinonaktifkan untuk salah satu agen tetap nonaktif. Jika ada beberapa aturan yang cocok, yang paling ketat yang berlaku. Dalam rutinitas tidak ada yang bisa ditanya, jadi “Tanya” di sana berarti tidak.';
 
   @override
   String get agentsRulesOther => 'Aturan lain';
 
   @override
   String get agentsRulesOtherMore =>
-      'Aturan untuk satu alat atau pola. Dibuat di pengaturan lanjutan.';
+      'Anda membuatnya di pengaturan lanjutan, untuk satu alat atau beberapa sekaligus.';
 
   @override
-  String get agentsRuleUsual => 'Seperti biasa';
+  String get agentsRuleUsual => 'Tanpa aturan';
 
   @override
-  String get agentsRuleUsualMore => 'Setiap agen punya pengaturannya sendiri';
+  String get agentsRuleUsualMore => 'Pengaturan setiap agen yang berlaku';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return 'Aturan lain lebih ketat: $rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return 'Aturan lain yang menentukan: $rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return 'Tidak jelas “$rule” mengatur apa, jadi tidak ada yang diizinkan.';
   }
 
   @override
@@ -1846,7 +1847,7 @@ class WordsId extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name tetap bertanya sebelum melihat hal pribadi.';
+    return '$name tetap bertanya sebelum melihat hal pribadi, kecuali jika Anda selalu mengizinkannya.';
   }
 
   @override
@@ -1902,7 +1903,7 @@ class WordsId extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '$name tidak memakai satu pun keahliannya, karena “Keahlian” dinonaktifkan.';
   }
 
   @override
@@ -2141,7 +2142,7 @@ class WordsId extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name menyimpan di sini yang ditulis, diunduh, atau diterima dari Anda. Hanya ponsel ini yang memilikinya.';
+    return '$name menyimpan di sini yang ditulis, diunduh, atau diterima dari Anda. File ada di ponsel ini. Isi yang dibaca $name dikirim ke modelnya.';
   }
 
   @override
@@ -2544,7 +2545,7 @@ class WordsId extends Words {
 
   @override
   String get bootLockFailed =>
-      'Ponsel tidak bisa menampilkan permintaan verifikasi. Coba lagi.';
+      'Ponsel tidak bisa memastikan bahwa ini Anda. Coba lagi.';
 
   @override
   String get bootLockGoneTitle => 'Ponsel ini tidak punya kunci layar';
@@ -3825,7 +3826,7 @@ class WordsId extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'Penyedia AI sibuk sampai $time';
+    return 'Penyedia AI sedang sibuk. Dicoba lagi: $time';
   }
 
   @override
@@ -3833,7 +3834,7 @@ class WordsId extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'Batas penyedia AI tercapai sampai $time';
+    return 'Batas penyedia AI sudah tercapai. Dicoba lagi: $time';
   }
 
   @override
@@ -3950,53 +3951,53 @@ class WordsId extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => 'Menjawab di luar chat';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => 'Dijawab di luar chat';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => 'Ini tidak bisa dijawab';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => 'Jawabannya tidak sampai';
 
   @override
   String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+      'Koneksi sempat terputus. Tanyakan lagi jika Anda masih membutuhkannya.';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => 'Bekerja di latar belakang';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => 'Selesai di latar belakang';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => 'Ini tidak berhasil';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => 'Hasilnya tidak sampai';
 
   @override
   String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+      'Koneksi sempat terputus. Chat tugas ini menunjukkan sudah sejauh mana pengerjaannya.';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      'Koneksi sempat terputus. Periksa chat Anda sebelum memintanya lagi: tugas ini mungkin sudah dikerjakan.';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => 'Tidak ada jawaban.';
 
   @override
   String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+      'Anda bisa terus menulis. Ini tidak disimpan di chat.';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => 'Tidak disimpan di chat ini';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => 'Buka chat-nya';
 
   @override
   String get chatFailNoAccount => 'Belum ada akun AI yang terhubung';
@@ -4052,11 +4053,11 @@ class WordsId extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return '$provider sudah mencapai batasnya';
+    return 'Batas di $provider sudah tercapai';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'Penyedia AI sudah mencapai batasnya';
+  String get chatFailLimitUnnamed => 'Batas penyedia AI sudah tercapai';
 
   @override
   String get chatFailLimitMore =>
@@ -4155,7 +4156,7 @@ class WordsId extends Words {
 
   @override
   String chatHint(String agent) {
-    return 'Tanyakan apa saja kepada $agent';
+    return 'Tanya $agent apa saja';
   }
 
   @override
@@ -4571,7 +4572,7 @@ class WordsId extends Words {
 
   @override
   String chatsAsk(String agent) {
-    return 'Tanyakan apa saja kepada $agent';
+    return 'Tanya $agent apa saja';
   }
 
   @override
@@ -6081,7 +6082,7 @@ class WordsId extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'Jawabannya dikirim ke $machine dan penyedia AI yang dipakainya.';
+    return 'Yang dilihat agen dikirim ke $machine dan penyedia AI yang dipakai di sana.';
   }
 
   @override
@@ -7932,10 +7933,11 @@ class WordsId extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Agen tidak bisa menjalankan program lagi, dan yang mereka pasang akan dihapus. File mereka tetap ada.';
+      'Agen tidak bisa menjalankan program lagi. Yang mereka pasang, dan yang mereka simpan hanya di Linux, akan dihapus. File di halaman mereka tetap ada.';
 
   @override
-  String get phoneLinuxFilesStay => 'File agen Anda bukan bagiannya.';
+  String get phoneLinuxFilesStay =>
+      'File di halaman agen Anda tidak termasuk di dalamnya.';
 
   @override
   String get phoneLinuxNotHere => 'Tidak ada di iPhone dan iPad';
@@ -7952,11 +7954,11 @@ class WordsId extends Words {
       'Ponsel ini tidak bisa menjalankannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => 'Tidak ada di edisi ini';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
 
   @override
   String get pickModel => 'Model';
@@ -8871,16 +8873,16 @@ class WordsId extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule => 'Aturan untuk semua agen mengizinkan ini.';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '$agent tidak bisa melakukannya, karena dinonaktifkan di “Yang bisa dipakai”.';
   }
 
   @override
   String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+      'Saat ini tidak tersedia. Layanan asalnya mungkin tidak terhubung.';
 
   @override
   String get routinesFailNoAccount =>
@@ -10760,7 +10762,8 @@ class WordsId extends Words {
   String get toolsetWeb => 'Pencarian web';
 
   @override
-  String get toolsetWebMore => 'Mencari di web dan membaca halaman';
+  String get toolsetWebMore =>
+      'Mencari di web, membaca halaman, dan mengirim data ke situs web';
 
   @override
   String get toolsetBrowser => 'Browser';
@@ -11462,7 +11465,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Layanan ini berupa program yang harus dijalankan di ponsel ini. Layanan dengan alamat web tetap berfungsi.';
+      'Layanan ini berupa program, dan aplikasi ini tidak bisa menjalankannya. Layanan dengan alamat web bisa dipakai.';
 
   @override
   String welcomeNoteOff(String name) {

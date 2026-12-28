@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "使用中のストレージ",
   "phoneLinuxRemove": "Linuxを削除",
   "phoneLinuxRemoveAsk": "Linuxを削除しますか？",
-  "phoneLinuxRemoveWhy": "エージェントはプログラムを実行できなくなり、インストールしたものは削除されます。ファイルは残ります。",
-  "phoneLinuxFilesStay": "エージェントのファイルは含まれません。",
+  "phoneLinuxRemoveWhy": "エージェントはプログラムを実行できなくなります。インストールしたものと、Linux内だけに保存されているものは削除されます。エージェントのページにあるファイルは残ります。",
+  "phoneLinuxFilesStay": "エージェントのページにあるファイルは含まれません。",
   "phoneLinuxNotHere": "iPhoneとiPadでは利用不可",
   "phoneLinuxNotHereWhy": "iOSでは、アプリがほかのプログラムを実行することはできません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。",
   "phoneLinuxCannot": "このスマートフォンでは利用不可",
-  "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。"
+  "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。",
+  "phoneLinuxLeftOut": "このエディションでは利用不可",
+  "phoneLinuxLeftOutWhy": "Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。"
 }

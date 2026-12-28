@@ -25,7 +25,7 @@
   "talkNotAllowedText": "{agent} 에이전트와 대화하려면 이 앱의 마이크와 음성 인식을 허용하세요.",
   "talkOpenSettings": "설정 열기",
   "talkUnsupported": "여기에서는 대화할 수 없어요",
-  "talkUnsupportedText": "이 휴대폰에서는 내가 쓰는 언어의 음성을 인식할 수 없어요.",
+  "talkUnsupportedText": "이 휴대폰은 내 언어의 음성을 인식할 수 없어요.",
   "talkWrite": "대신 입력하기",
   "talkBusy": "마이크가 사용 중이에요",
   "talkBusyText": "통화 중이거나 다른 앱에서 사용하고 있어요.",

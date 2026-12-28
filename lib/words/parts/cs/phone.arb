@@ -128,7 +128,7 @@
   "phoneAgentSwitch": "Agenti smějí psát vašim",
   "phoneAgentSwitchWhy": "Jen s klíčem. Vaši agenti jim mohou říct, co je v jejich souborech, ale nic osobního z tohoto telefonu. Než něco změní, zeptají se vás.",
   "phoneAgentName": "Řekněte, kdo to je.",
-  "phoneNameLabel": "Jméno",
+  "phoneNameLabel": "Název",
   "phoneAgentHint": "Vera na mém serveru",
   "phoneMakeKey": "Vytvořit klíč",
   "phoneAgentHermes": "Pokud běží na Hermes, napište toto na jeho počítači.",
@@ -212,10 +212,12 @@
   "phoneLinuxSpace": "Využité úložiště",
   "phoneLinuxRemove": "Odebrat Linux",
   "phoneLinuxRemoveAsk": "Odebrat Linux?",
-  "phoneLinuxRemoveWhy": "Agenti už nebudou moct spouštět programy a to, co nainstalovali, se smaže. Jejich soubory zůstanou.",
-  "phoneLinuxFilesStay": "Soubory vašich agentů k němu nepatří.",
+  "phoneLinuxRemoveWhy": "Agenti už nebudou moct spouštět programy. Co nainstalovali a co mají uložené jen v Linuxu, se smaže. Soubory na jejich stránkách zůstanou.",
+  "phoneLinuxFilesStay": "Soubory na stránkách vašich agentů k němu nepatří.",
   "phoneLinuxNotHere": "Na iPhonu a iPadu není",
   "phoneLinuxNotHereWhy": "iOS nedovoluje aplikacím spouštět jiné programy. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.",
   "phoneLinuxCannot": "V tomto telefonu to nejde",
-  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují."
+  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.",
+  "phoneLinuxLeftOut": "V této verzi aplikace není",
+  "phoneLinuxLeftOutWhy": "Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují."
 }

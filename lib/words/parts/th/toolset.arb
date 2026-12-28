@@ -2,11 +2,11 @@
   "toolsetFiles": "ไฟล์",
   "toolsetFilesMore": "อ่าน เขียน และค้นหาไฟล์ของตัวเอง",
   "toolsetWeb": "ค้นหาบนเว็บ",
-  "toolsetWebMore": "ค้นหาบนเว็บและอ่านหน้าเว็บ",
+  "toolsetWebMore": "ค้นหาบนเว็บ อ่านหน้าเว็บ และส่งข้อมูลไปยังเว็บไซต์",
   "toolsetBrowser": "เบราว์เซอร์",
   "toolsetBrowserMore": "คลิกและพิมพ์บนเว็บไซต์",
   "toolsetMemory": "ความจำ",
-  "toolsetMemoryMore": "จำสิ่งต่าง ๆ และค้นหาแชทก่อนหน้า",
+  "toolsetMemoryMore": "จำสิ่งต่าง ๆ และค้นหาแชทก่อนหน้า",
   "toolsetSkills": "ทักษะ",
   "toolsetSkillsMore": "ทำตามคำแนะนำ และเขียนคำแนะนำของตัวเอง",
   "toolsetPlanning": "การวางแผน",
@@ -50,7 +50,7 @@
   "toolsetDoAsk": "ถามคำถามคุณ",
   "toolsetDoGetHelp": "ทำงานกับผู้ช่วย",
   "toolsetDoGetAttention": "ใช้ไฟฉายและการสั่น",
-  "toolsetDoShare": "แชร์สิ่งต่าง ๆ",
+  "toolsetDoShare": "แชร์สิ่งต่าง ๆ",
   "toolsetDoGetFiles": "ขอไฟล์จากคุณ",
   "toolsetDoFindTools": "หาเครื่องมือ"
 }

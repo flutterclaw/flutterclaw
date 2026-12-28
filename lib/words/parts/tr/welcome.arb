@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} artık kullanılamıyor",
   "welcomeNoteChannelAbout": "Sohbetleri okunmak üzere duruyor.",
   "welcomeNoteService": "{service} hizmeti artık kullanılamıyor",
-  "welcomeNoteServiceAbout": "Bu telefonda çalışması gereken bir program. Web adresi olan hizmetler çalışır.",
+  "welcomeNoteServiceAbout": "Bu bir program ve bu uygulama onu çalıştıramaz. Web adresi olan hizmetler çalışır.",
   "welcomeNoteOff": "{name} kapalı",
   "welcomeNoteOffAddress": "Adresi şifrelenmemiş, bu yüzden gönderdiklerinizi başkaları okuyabilir.",
   "welcomeNoteOffHeaders": "Bu sürümde bulunmayan bir oturum açma yöntemi gerektiriyor.",

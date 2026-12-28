@@ -6,7 +6,7 @@
   "askAllowedBy": "{who}: povoleno",
   "askDeniedBy": "{who}: nepovoleno",
   "askAllowedElsewhere": "Povoleno na jiném zařízení",
-  "askDeniedElsewhere": "Nepovoleno na jiném zařízení",
+  "askDeniedElsewhere": "Odmítnuto na jiném zařízení",
   "askSettledElsewhere": "Zodpovězeno na jiném zařízení",
   "askSettled": "Zodpovězeno",
   "askSettledQuestion": "Zodpovězeno nebo přeskočeno",

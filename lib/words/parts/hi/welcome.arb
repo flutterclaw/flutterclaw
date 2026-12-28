@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} अब उपलब्ध नहीं है",
   "welcomeNoteChannelAbout": "उसकी चैट पढ़ने के लिए मौजूद हैं।",
   "welcomeNoteService": "{service} सेवा अब इस्तेमाल नहीं हो सकती",
-  "welcomeNoteServiceAbout": "यह एक ऐसा प्रोग्राम है जिसे इस फ़ोन पर चलना पड़ता। वेब पते वाली सेवाएँ काम करती हैं।",
+  "welcomeNoteServiceAbout": "यह एक प्रोग्राम है और यह ऐप इसे नहीं चला सकता। वेब पते वाली सेवाएँ काम करती हैं।",
   "welcomeNoteOff": "{name} बंद है",
   "welcomeNoteOffAddress": "इसका पता एन्क्रिप्टेड नहीं है, इसलिए दूसरे लोग आपका भेजा हुआ पढ़ सकते हैं।",
   "welcomeNoteOffHeaders": "इसे ऐसे साइन इन की ज़रूरत है जो इस वर्शन में नहीं है।",

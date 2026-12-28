@@ -146,7 +146,7 @@ class WordsUk extends Words {
 
   @override
   String get accountsPhoneBroken =>
-      'Агентами на цьому телефоні не можна користуватися.';
+      'Агенти на цьому телефоні зараз недоступні.';
 
   @override
   String get accountsPhoneBrokenText =>
@@ -269,13 +269,13 @@ class WordsUk extends Words {
   String get accountsModelSees => 'Бачить зображення';
 
   @override
-  String get accountsModelVeryLong => 'Дуже велика пам’ять';
+  String get accountsModelVeryLong => 'Читає дуже довгі чати';
 
   @override
-  String get accountsModelLong => 'Велика пам’ять';
+  String get accountsModelLong => 'Читає довгі чати';
 
   @override
-  String get accountsModelShort => 'Мала пам’ять';
+  String get accountsModelShort => 'Читає лише короткі чати';
 
   @override
   String get accountsModelThinks => 'Міркує перед відповіддю';
@@ -834,11 +834,11 @@ class WordsUk extends Words {
       'Для нової адреси ключ потрібно ввести знову.';
 
   @override
-  String get accountsMemory => 'Пам’ять моделей';
+  String get accountsMemory => 'Найдовший чат';
 
   @override
   String get accountsMemoryText =>
-      'Скільки тексту модель може тримати в пам’яті. Це для моделей, яких FlutterClaw не знає.';
+      'Скільки тексту модель може враховувати одразу. Це для моделей, яких FlutterClaw не знає.';
 
   @override
   String get accountsMemoryAuto => 'Автоматично';
@@ -1048,7 +1048,7 @@ class WordsUk extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company: не підключено або немає такої можливості.';
+    return '$company цього не вміє.';
   }
 
   @override
@@ -1203,16 +1203,16 @@ class WordsUk extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'Чати, пам’ять і файли агента теж буде видалено. Відновити його можна протягом 30 днів.';
+      'Чати, сценарії, пам’ять і файли агента теж буде видалено. Відновити його можна протягом 30 днів.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'Чати, пам’ять і файли агента теж буде видалено. Відновити його можна протягом 30 днів. Агентом за замовчуванням стане $name.';
+    return 'Чати, сценарії, пам’ять і файли агента теж буде видалено. Відновити його можна протягом 30 днів. Агентом за замовчуванням стане $name.';
   }
 
   @override
   String get agentsDeleteLinux =>
-      'What it keeps only in Linux is gone at once.';
+      'Те, що він зберігає лише в Linux, зникне одразу.';
 
   @override
   String agentsDeleted(String name) {
@@ -1313,7 +1313,7 @@ class WordsUk extends Words {
   String get agentsAbilities => 'Чим може користуватися';
 
   @override
-  String get agentsAbilitiesAll => 'Усім';
+  String get agentsAbilitiesAll => 'Усе';
 
   @override
   String agentsAbilitiesSome(int count, int all) {
@@ -1328,14 +1328,14 @@ class WordsUk extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Перш ніж щось надіслати, видалити чи купити та перш ніж переглянути щось особисте.';
+      'Перш ніж щось надіслати, видалити чи купити та перш ніж переглянути щось особисте на цьому телефоні.';
 
   @override
   String get agentsAskSmart => 'Коли є сумнів';
 
   @override
   String get agentsAskSmartMore =>
-      'Друга модель перевіряє кожен крок. Явно безпечне вона дозволяє, а про решту вирішуєте ви.';
+      'Спершу дію перевіряє друга модель і дозволяє те, що явно безпечне. Про решту вирішуєте ви.';
 
   @override
   String get agentsAskNever => 'Ніколи';
@@ -1498,7 +1498,7 @@ class WordsUk extends Words {
 
   @override
   String agentsCreate(String name) {
-    return 'Створити $name';
+    return 'Створити: $name';
   }
 
   @override
@@ -1620,12 +1620,12 @@ class WordsUk extends Words {
 
   @override
   String agentsMemoryOff(String name) {
-    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+    return '$name нічого не записує сюди самостійно, бо «Пам’ять» вимкнено. Але, як і раніше, читає це перед кожним чатом.';
   }
 
   @override
   String agentsMemoryUnread(String name) {
-    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+    return '$name не читає цього: у налаштуваннях, у розділі «Додатково», це вимкнено.';
   }
 
   @override
@@ -1652,11 +1652,11 @@ class WordsUk extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'Це схоже на пароль чи вказівку. Паролі тут ніколи не зберігаються, а вказівкам місце в розділі «Характер».';
+      'Це схоже на пароль чи вказівку. Паролям тут не місце, а вказівки додавайте в розділі «Характер».';
 
   @override
   String agentsSkillChanged(String name) {
-    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+    return 'Тим часом агент $name змінив цю навичку. Збережіть ще раз, щоб замінити її своєю версією.';
   }
 
   @override
@@ -1686,7 +1686,7 @@ class WordsUk extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Щоб щось купити, агенту завжди потрібен ваш дозвіл. Що сценарій може робити без запиту, задається в сценарії.';
+      'Агент не запитує, щоб писати у власні файли, додавати чи змінювати події, контакти й нагадування та читати дані з підключених вами сервісів. Щоб щось купити, йому завжди потрібен ваш дозвіл. Сценарії мають власні налаштування.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1702,7 +1702,7 @@ class WordsUk extends Words {
 
   @override
   String agentsRulesAlways(String name) {
-    return 'What $name may always do';
+    return 'Що $name може робити завжди';
   }
 
   @override
@@ -1714,43 +1714,43 @@ class WordsUk extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name робить це без запиту, зокрема й у сценаріях.';
+    return 'Це діє лише для агента $name, у ваших чатах і в його сценаріях, доки ви це не відкличете.';
   }
 
   @override
   String get agentsRulesStrangers =>
-      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+      'Після читання вебсторінок чи повідомлень від інших він усе одно запитує, перш ніж щось надіслати чи видалити.';
 
   @override
   String agentsRulesRoutines(String name) {
-    return 'What $name may do in routines';
+    return 'Що $name може робити в сценаріях';
   }
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
+    return 'Кожен із цих дозволів діє лише у своєму сценарії. Якщо ви відкличете якийсь із них, $name більше не зможе робити це там: у сценарії немає кого запитати.';
   }
 
   @override
   String agentsRuleAllowed(String what) {
-    return 'Allowed: $what';
+    return 'Дозволено: $what';
   }
 
   @override
   String agentsRuleOverruled(String rule) {
-    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
+    return 'Зараз це не діє, бо в правилі для всіх агентів вказано «$rule».';
   }
 
   @override
   String get agentsRuleToolsOff =>
-      'This doesn’t count now, because it is turned off under “What it can use”.';
+      'Зараз це не діє, бо вимкнено в розділі «Чим може користуватися».';
 
   @override
   String get agentsRuleChanged =>
-      'This doesn’t count any more, because the service has changed what it does.';
+      'Це більше не діє, бо сервіс змінив те, що він робить.';
 
   @override
-  String get agentsRuleInChats => 'Only in chats';
+  String get agentsRuleInChats => 'Лише в чатах';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1775,7 +1775,7 @@ class WordsUk extends Words {
 
   @override
   String get agentsRuleStillAllowed =>
-      'Taken back. A rule for all agents still allows it.';
+      'Дозвіл відкликано. Правило для всіх агентів і далі це дозволяє.';
 
   @override
   String agentsRuleOnlyIn(String routine) {
@@ -1786,45 +1786,45 @@ class WordsUk extends Words {
   String get agentsRuleOnlyInOne => 'Лише в сценарії';
 
   @override
-  String get agentsRulesAll => 'Для всіх агентів';
+  String get agentsRulesAll => 'Правила для всіх агентів';
 
   @override
   String get agentsRulesAllNone =>
-      'None yet. What you have set for each agent counts.';
+      'Поки немає. Діє те, що ви налаштували для кожного агента.';
 
   @override
-  String get agentsRulesFirst => 'They come before everything above.';
+  String get agentsRulesFirst => 'Вони важливіші за все, що вказано вище.';
 
   @override
   String get agentsRulesAllMore =>
-      'Правило діє для кожного агента на цьому телефоні. Якщо для одного інструмента є кілька правил, діє найсуворіше.';
+      'Правило діє для кожного агента на цьому телефоні. Те, що в агента вимкнено, лишається вимкненим. Якщо підходить кілька правил, діє найсуворіше. У сценаріях немає кого запитати, тому «Питати» там означає «ні».';
 
   @override
   String get agentsRulesOther => 'Інші правила';
 
   @override
   String get agentsRulesOtherMore =>
-      'Правила для окремого інструмента чи шаблону. Їх створюють у налаштуваннях, у розділі «Додатково».';
+      'Їх створюють у налаштуваннях, у розділі «Додатково», для одного інструмента чи одразу для кількох.';
 
   @override
-  String get agentsRuleUsual => 'Як зазвичай';
+  String get agentsRuleUsual => 'Без правила';
 
   @override
-  String get agentsRuleUsualMore => 'Кожен агент має власне налаштування';
+  String get agentsRuleUsualMore => 'Діє те, що налаштовано в кожного агента';
 
   @override
   String agentsRuleStricter(String rule) {
-    return 'Another rule is stricter: $rule';
+    return 'Інше правило суворіше: $rule';
   }
 
   @override
   String agentsRuleElsewhere(String rule) {
-    return 'Another rule decides: $rule';
+    return 'Вирішує інше правило: $rule';
   }
 
   @override
   String agentsRuleUnreadable(String rule) {
-    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+    return 'Незрозуміло, чого стосується «$rule», тому нічого не дозволено.';
   }
 
   @override
@@ -1870,7 +1870,7 @@ class WordsUk extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name усе одно запитує, перш ніж переглянути щось особисте.';
+    return '$name усе одно запитує, перш ніж переглянути щось особисте, якщо ви не дозволили це назавжди.';
   }
 
   @override
@@ -1926,7 +1926,7 @@ class WordsUk extends Words {
 
   @override
   String agentsSkillsSetOff(String name) {
-    return '$name uses none of its skills, because “Skills” is turned off.';
+    return '$name не користується своїми навичками, бо «Навички» вимкнено.';
   }
 
   @override
@@ -2168,7 +2168,7 @@ class WordsUk extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name зберігає тут те, що пише, завантажує чи отримує від вас. Ці файли є лише на цьому телефоні.';
+    return '$name зберігає тут те, що пише, завантажує чи отримує від вас. Файли містяться на цьому телефоні. Те, що $name із них читає, надсилається моделі цього агента.';
   }
 
   @override
@@ -2574,7 +2574,8 @@ class WordsUk extends Words {
   String get bootLockRefused => 'Не розпізнано. Спробуйте ще раз.';
 
   @override
-  String get bootLockFailed => 'Телефон не зміг запитати. Спробуйте ще раз.';
+  String get bootLockFailed =>
+      'Телефон не зміг перевірити, чи це ви. Спробуйте ще раз.';
 
   @override
   String get bootLockGoneTitle => 'На телефоні немає блокування екрана';
@@ -2956,7 +2957,7 @@ class WordsUk extends Words {
   String get channelsCopyManifest => 'Копіювати маніфест';
 
   @override
-  String get channelsOpenSlack => 'Відкрити застосунки Slack';
+  String get channelsOpenSlack => 'Відкрити сторінку застосунків Slack';
 
   @override
   String get channelsSlackInstall => 'Установіть і скопіюйте токен бота';
@@ -3341,7 +3342,8 @@ class WordsUk extends Words {
       'Той самий агент, що й в особистих повідомленнях. Для цієї групи можна вибрати іншого.';
 
   @override
-  String get channelsGroupOwnAgent => 'Цей агент відповідає лише в цій групі.';
+  String get channelsGroupOwnAgent =>
+      'Ви вибрали цього агента для цієї групи. В інших чатах агенти ті самі, що й раніше.';
 
   @override
   String get channelsGroupEverybody => 'Усі в групі';
@@ -3448,7 +3450,7 @@ class WordsUk extends Words {
 
   @override
   String channelsFaultOther(String messenger) {
-    return '$messenger не пояснив причини. Спробуйте ще раз або перегляньте його налаштування.';
+    return '$messenger не пояснив причини. Спробуйте ще раз або перевірте налаштування.';
   }
 
   @override
@@ -3883,7 +3885,7 @@ class WordsUk extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'Постачальник ШІ зайнятий до $time';
+    return 'Постачальник ШІ зайнятий. Наступна спроба: $time';
   }
 
   @override
@@ -3891,7 +3893,7 @@ class WordsUk extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'Ліміт постачальника ШІ вичерпано до $time';
+    return 'Ліміт постачальника ШІ вичерпано. Наступна спроба: $time';
   }
 
   @override
@@ -4014,53 +4016,52 @@ class WordsUk extends Words {
   }
 
   @override
-  String get chatSideAnswering => 'Answering on the side';
+  String get chatSideAnswering => 'Готується окрема відповідь';
 
   @override
-  String get chatSideAnswered => 'Answered on the side';
+  String get chatSideAnswered => 'Окрема відповідь';
 
   @override
-  String get chatSideFailed => 'This could not be answered';
+  String get chatSideFailed => 'Відповісти не вдалося';
 
   @override
-  String get chatSideLost => 'The answer did not arrive';
+  String get chatSideLost => 'Відповідь не надійшла';
 
   @override
   String get chatSideLostMore =>
-      'The connection was lost in the meantime. Ask again if you still need it.';
+      'Тим часом зв’язок перервався. Запитайте ще раз, якщо відповідь досі потрібна.';
 
   @override
-  String get chatSideWorking => 'Working in the background';
+  String get chatSideWorking => 'Працює у фоні';
 
   @override
-  String get chatSideDone => 'Done in the background';
+  String get chatSideDone => 'Виконано у фоні';
 
   @override
-  String get chatSideTaskFailed => 'This did not work';
+  String get chatSideTaskFailed => 'Не вийшло';
 
   @override
-  String get chatSideTaskLost => 'The result did not arrive';
+  String get chatSideTaskLost => 'Результат не надійшов';
 
   @override
   String get chatSideTaskLostMore =>
-      'The connection was lost in the meantime. The chat of the task shows how far it got.';
+      'Тим часом зв’язок перервався. Що вже зроблено, видно в чаті завдання.';
 
   @override
   String get chatSideTaskUnknown =>
-      'The connection was lost in the meantime. Look in your chats before you ask for it again: the task may have been done.';
+      'Тим часом зв’язок перервався. Перш ніж просити знову, перегляньте свої чати: можливо, завдання вже виконано.';
 
   @override
-  String get chatSideEmpty => 'There was no answer.';
+  String get chatSideEmpty => 'Відповіді не було.';
 
   @override
-  String get chatSideGoOn =>
-      'You can go on writing. This is not kept in the chat.';
+  String get chatSideGoOn => 'Можна писати далі. Це не зберігається в чаті.';
 
   @override
-  String get chatSideKept => 'Not kept in this chat';
+  String get chatSideKept => 'Не зберігається в цьому чаті';
 
   @override
-  String get chatSideOpen => 'Open its chat';
+  String get chatSideOpen => 'Відкрити чат завдання';
 
   @override
   String get chatFailNoAccount => 'Не підключено обліковий запис ШІ';
@@ -4097,7 +4098,7 @@ class WordsUk extends Words {
   }
 
   @override
-  String get chatUpdateAccount => 'Відкрити обліковий запис';
+  String get chatUpdateAccount => 'Перейти до облікового запису';
 
   @override
   String chatFailCredit(String provider) {
@@ -5788,12 +5789,11 @@ class WordsUk extends Words {
       'Якщо нічого не бракує, їх можна видалити й звільнити місце.';
 
   @override
-  String get inboxVoiceNote =>
-      'Телефон не зміг перетворити голосове повідомлення на текст';
+  String get inboxVoiceNote => 'Голосове повідомлення лишилося без тексту';
 
   @override
   String get inboxVoiceNoteText =>
-      'Можливо, він не знає цієї мови. Виберіть обліковий запис, який це вміє.';
+      'Можливо, цей телефон не знає мови. Виберіть обліковий запис, який перетворює голосові повідомлення на текст.';
 
   @override
   String inboxSignIn(String browser) {
@@ -5942,7 +5942,7 @@ class WordsUk extends Words {
 
   @override
   String get inboxHelperWho =>
-      'Усі агенти на цьому телефоні можуть користуватися цим, доки ви не скасуєте доступ у розділі «Хто може користуватися цим телефоном».';
+      'Усі агенти на цьому телефоні можуть користуватися цим, доки ви не скасуєте доступ у розділі «Доступ до телефона».';
 
   @override
   String get inboxHelperCommands =>
@@ -6148,7 +6148,7 @@ class WordsUk extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'Відповідь отримають пристрій «$machine» і постачальник ШІ, яким він користується.';
+    return 'Те, що побачить агент, отримають пристрій «$machine» і постачальник ШІ, яким він користується.';
   }
 
   @override
@@ -6215,7 +6215,7 @@ class WordsUk extends Words {
 
   @override
   String get lendingOwnNote =>
-      'Агент запитує, перш ніж прочитати щось особисте, щось надіслати чи видалити, якщо ви не вибрали інакше. Події, нагадування й контакти він додає сам.';
+      'Агент запитує, перш ніж прочитати щось особисте, щось надіслати чи видалити, якщо ви не вибрали інакше. Події, нагадування й контакти він додає без запиту.';
 
   @override
   String get lendingAllowed => 'Дозволено';
@@ -6782,7 +6782,7 @@ class WordsUk extends Words {
   String get machinesAddress => 'Адреса, посилання чи код';
 
   @override
-  String get machinesAddressHint => '192.168.1.20 або studio.ts.net';
+  String get machinesAddressHint => '192.168.1.20';
 
   @override
   String get machinesContinue => 'Продовжити';
@@ -7086,7 +7086,7 @@ class WordsUk extends Words {
 
   @override
   String get machinesFindPhoneOpen =>
-      'На іншому телефоні відкрийте налаштування, далі «Цей телефон», потім «Хто може користуватися цим телефоном».';
+      'На іншому телефоні відкрийте налаштування, далі «Цей телефон», потім «Доступ до телефона».';
 
   @override
   String get machinesFindPhoneReach =>
@@ -7312,7 +7312,7 @@ class WordsUk extends Words {
   String get phoneOutside => 'Ззовні';
 
   @override
-  String get phoneWho => 'Хто може користуватися цим телефоном';
+  String get phoneWho => 'Доступ до телефона';
 
   @override
   String get phoneWhoHere => 'Лише цей телефон';
@@ -7696,11 +7696,11 @@ class WordsUk extends Words {
   String get phoneMakeCommand => 'Створити команду';
 
   @override
-  String get phoneTerminalPaste => 'Вставте її в термінал на комп’ютері.';
+  String get phoneTerminalPaste => 'Вставте команду в термінал на комп’ютері.';
 
   @override
   String get phoneTerminalPasteWindows =>
-      'Вставте її в PowerShell на комп’ютері.';
+      'Вставте команду в PowerShell на комп’ютері.';
 
   @override
   String get phoneTerminalLabel => 'Hermes у терміналі';
@@ -7751,7 +7751,7 @@ class WordsUk extends Words {
   String get phoneAgentName => 'Вкажіть, хто це.';
 
   @override
-  String get phoneNameLabel => 'Ім’я';
+  String get phoneNameLabel => 'Назва';
 
   @override
   String get phoneAgentHint => 'Віра на моєму сервері';
@@ -8036,10 +8036,11 @@ class WordsUk extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Агенти більше не зможуть запускати програми, а все встановлене ними буде видалено. Їхні файли лишаться.';
+      'Агенти більше не зможуть запускати програми. Усе, що вони встановили й що зберігають лише в Linux, буде видалено. Файли на їхніх сторінках лишаться.';
 
   @override
-  String get phoneLinuxFilesStay => 'Файли ваших агентів не є його частиною.';
+  String get phoneLinuxFilesStay =>
+      'Файли на сторінках ваших агентів сюди не входять.';
 
   @override
   String get phoneLinuxNotHere => 'Недоступно на iPhone та iPad';
@@ -8056,11 +8057,11 @@ class WordsUk extends Words {
       'Цей телефон не може його запустити. Підключіть комп’ютер із Hermes або OpenClaw: агенти там мають усе потрібне.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in this edition';
+  String get phoneLinuxLeftOut => 'Недоступно в цій версії';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+      'Google Play не дозволяє застосункам запускати програми, які до них не входять. Підключіть комп’ютер із Hermes або OpenClaw: агенти там мають усе потрібне.';
 
   @override
   String get pickModel => 'Модель';
@@ -8084,7 +8085,7 @@ class WordsUk extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Пам’ятає $size токенів';
+    return 'Уміщує $size токенів';
   }
 
   @override
@@ -9007,16 +9008,16 @@ class WordsUk extends Words {
   }
 
   @override
-  String get routinesMayByRule => 'A rule for all agents allows this.';
+  String get routinesMayByRule => 'Це дозволяє правило для всіх агентів.';
 
   @override
   String routinesMayOff(String agent) {
-    return '$agent can’t do this, because it is turned off under “What it can use”.';
+    return '$agent не може цього робити, бо це вимкнено в розділі «Чим може користуватися».';
   }
 
   @override
   String get routinesMayGone =>
-      'It isn’t there at the moment. The service it belongs to may not be connected.';
+      'Зараз цього немає. Можливо, сервіс, якому це належить, не підключений.';
 
   @override
   String get routinesFailNoAccount =>
@@ -10939,7 +10940,8 @@ class WordsUk extends Words {
   String get toolsetWeb => 'Пошук в інтернеті';
 
   @override
-  String get toolsetWebMore => 'Шукати в інтернеті й читати сторінки';
+  String get toolsetWebMore =>
+      'Шукати в інтернеті, читати сторінки й надсилати дані на сайти';
 
   @override
   String get toolsetBrowser => 'Браузер';
@@ -11415,10 +11417,10 @@ class WordsUk extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString спогаду',
-      many: '$countString спогадів',
-      few: '$countString спогади',
-      one: '$countString спогад',
+      other: '$countString запису в пам’яті',
+      many: '$countString записів у пам’яті',
+      few: '$countString записи в пам’яті',
+      one: '$countString запис у пам’яті',
     );
     return '$_temp0';
   }
@@ -11582,10 +11584,14 @@ class WordsUk extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count спогаду тепер у нотатках агента, де його можна знайти.',
-      many: '$count спогадів тепер у нотатках агента, де їх можна знайти.',
-      few: '$count спогади тепер у нотатках агента, де їх можна знайти.',
-      one: '$count спогад тепер у нотатках агента, де його можна знайти.',
+      other:
+          '$count запису з пам’яті тепер у нотатках агента, де його можна знайти.',
+      many:
+          '$count записів із пам’яті тепер у нотатках агента, де їх можна знайти.',
+      few:
+          '$count записи з пам’яті тепер у нотатках агента, де їх можна знайти.',
+      one:
+          '$count запис із пам’яті тепер у нотатках агента, де його можна знайти.',
     );
     return '$_temp0';
   }
@@ -11682,7 +11688,7 @@ class WordsUk extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Це програма, яка мала б працювати на цьому телефоні. Сервіси з вебадресою працюють.';
+      'Це програма, і цей застосунок не може її запустити. Сервіси з вебадресою працюють.';
 
   @override
   String welcomeNoteOff(String name) {

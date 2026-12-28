@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} už není k dispozici",
   "welcomeNoteChannelAbout": "Chaty z této aplikace si můžete přečíst.",
   "welcomeNoteService": "Službu {service} už nelze používat",
-  "welcomeNoteServiceAbout": "Je to program, který by musel běžet v tomto telefonu. Služby s webovou adresou fungují.",
+  "welcomeNoteServiceAbout": "Je to program a tato aplikace ho nemůže spustit. Služby s webovou adresou fungují.",
   "welcomeNoteOff": "{name}: vypnuto",
   "welcomeNoteOffAddress": "Adresa není šifrovaná, takže by ostatní mohli číst, co posíláte.",
   "welcomeNoteOffHeaders": "Vyžaduje přihlášení, které tato verze nemá.",

@@ -8,7 +8,7 @@
   "bootLockUnlock": "Mở khóa",
   "bootLockReason": "Chỉ cho bạn xem các đoạn chat và trợ lý của mình.",
   "bootLockRefused": "Không nhận dạng được. Hãy thử lại.",
-  "bootLockFailed": "Điện thoại không hiện được yêu cầu xác thực. Hãy thử lại.",
+  "bootLockFailed": "Điện thoại không xác minh được đó là bạn. Hãy thử lại.",
   "bootLockGoneTitle": "Điện thoại này không có khóa màn hình",
   "bootLockGoneText": "FlutterClaw yêu cầu khóa màn hình trước khi mở, nên giờ không thể biết có đúng là bạn không. Hãy đặt lại khóa màn hình rồi quay lại, hoặc mở ứng dụng mà không cần khóa.",
   "bootLockSetUp": "Đặt khóa màn hình",

@@ -52,7 +52,7 @@
   "machinesTypeInstead": "入力する",
   "machinesAt": "アドレス",
   "machinesMove": "アドレスを変更",
-  "machinesMoveWhere": "{name}は今どこにありますか？",
+  "machinesMoveWhere": "{name}は今どこですか？",
   "machinesMoveWhy": "このマシンのチャット、下書き、未送信のメッセージは残ります。",
   "machinesMoved": "アドレスを変更しました",
   "machinesMoveProve": "新しいアドレスでもう一度サインインしてください。{name}のチャットは残ります。別のマシンが応答した場合は、何も変わりません。",

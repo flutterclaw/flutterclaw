@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "Aplikacja {channel} nie jest już dostępna",
   "welcomeNoteChannelAbout": "Czaty stamtąd można czytać.",
   "welcomeNoteService": "Nie można już używać usługi {service}",
-  "welcomeNoteServiceAbout": "To program, który musiałby działać na tym telefonie. Usługi z adresem internetowym działają.",
+  "welcomeNoteServiceAbout": "To program, a ta aplikacja nie może go uruchomić. Usługi z adresem internetowym działają.",
   "welcomeNoteOff": "{name}: wyłączono",
   "welcomeNoteOffAddress": "Połączenie nie jest szyfrowane, więc inni mogliby czytać to, co wysyłasz.",
   "welcomeNoteOffHeaders": "Wymaga logowania, którego ta wersja nie obsługuje.",

@@ -36,7 +36,7 @@
   "lendWhen": "{what} · {time}",
   "lendAgentOn": "{machine}の{agent}",
   "lendSomebodyOn": "{machine}のエージェント",
-  "lendGoesTo": "回答は{machine}と、そのマシンが使うAIプロバイダに送られます。",
+  "lendGoesTo": "エージェントが見た内容は、{machine}と、そのマシンが使うAIプロバイダに送られます。",
   "lendPrintsTo": "出力は{machine}と、そのマシンが使うAIプロバイダに送られます。",
   "lendStaysHere": "このスマートフォンの内容が変更されます。{machine}には成否が伝わります。",
   "lendBlocked": "このスマートフォンでは、FlutterClawにこの操作が許可されていません。スマートフォンの設定で変更できます。",

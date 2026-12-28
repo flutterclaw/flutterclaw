@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "لم يعد {channel} متوفرًا",
   "welcomeNoteChannelAbout": "محادثاته موجودة للقراءة.",
   "welcomeNoteService": "لم يعد من الممكن استخدام الخدمة {service}",
-  "welcomeNoteServiceAbout": "إنها برنامج كان يجب أن يعمل على هذا الهاتف. الخدمات ذات عنوان الويب تعمل.",
+  "welcomeNoteServiceAbout": "إنها برنامج، ولا يستطيع هذا التطبيق تشغيله. الخدمات ذات عنوان الويب تعمل.",
   "welcomeNoteOff": "{name} متوقف",
   "welcomeNoteOffAddress": "عنوانه غير مشفّر، لذا يمكن للآخرين قراءة ما ترسله.",
   "welcomeNoteOffHeaders": "يحتاج إلى تسجيل دخول لا يتوفر في هذا الإصدار.",

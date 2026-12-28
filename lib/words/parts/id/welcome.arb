@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} sudah tidak tersedia",
   "welcomeNoteChannelAbout": "Chatnya masih bisa dibaca.",
   "welcomeNoteService": "Layanan {service} tidak bisa dipakai lagi",
-  "welcomeNoteServiceAbout": "Layanan ini berupa program yang harus dijalankan di ponsel ini. Layanan dengan alamat web tetap berfungsi.",
+  "welcomeNoteServiceAbout": "Layanan ini berupa program, dan aplikasi ini tidak bisa menjalankannya. Layanan dengan alamat web bisa dipakai.",
   "welcomeNoteOff": "{name} nonaktif",
   "welcomeNoteOffAddress": "Alamatnya tidak terenkripsi, jadi orang lain bisa membaca apa yang Anda kirim.",
   "welcomeNoteOffHeaders": "Butuh cara masuk yang tidak dimiliki versi ini.",
