@@ -443,4 +443,25 @@ void main() {
     await phone.storage.eraseEverything();
     expect(phone.state.value, isA<PhoneReady>());
   });
+
+  test('a backup mends a phone whose agent does not start any more', () async {
+    final test = await _usedPhone();
+    final path = await _backUp(test, password: 'x');
+    await test.close();
+    File('${test.files.home}/state.db').deleteSync();
+    Directory('${test.files.home}/state.db').createSync();
+    final phone = await test.open();
+    expect(phone.state.value, isA<PhoneBroken>());
+    // The space is told all the same, and what only the agent knows is not.
+    expect((await phone.storage.facts()).total, greaterThan(0));
+    await expectLater(
+      phone.storage.trash(),
+      throwsTrouble(TroubleKind.notReady),
+    );
+    expect(await phone.storage.needsPassword(path), isTrue);
+    await phone.storage.bringBack(path, password: 'x').drain<void>();
+    expect(phone.state.value, isA<PhoneReady>());
+    expect(phone.agents.all.value, hasLength(2));
+    expect(await _chats(test), 1);
+  });
 }
