@@ -67,10 +67,16 @@ class _FcSelectableState extends State<FcSelectable> {
 
   void _selectAll() {
     _hadSelection = false;
+    // Without a mouse the region is new, and at the end of its first frame the
+    // paragraphs only tell it that they are there.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.selecting) {
-        _region.currentState?.selectAll(SelectionChangedCause.toolbar);
-      }
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) {
+          if (mounted && widget.selecting) {
+            _region.currentState?.selectAll(SelectionChangedCause.toolbar);
+          }
+        })
+        ..scheduleFrame();
     });
   }
 

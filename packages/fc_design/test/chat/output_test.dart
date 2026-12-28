@@ -157,6 +157,7 @@ void main() {
       await tester.pumpChat(
         const FcSelectable(selecting: true, child: FcMarkdown(text: text)),
       );
+      await tester.pumpAndSettle();
       final plain = text.replaceAll('`', '');
       expect(find.bySemanticsLabel(plain), findsOneWidget);
       Actions.invoke(

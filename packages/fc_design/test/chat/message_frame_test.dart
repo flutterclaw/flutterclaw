@@ -100,6 +100,36 @@ void main() {
     expect(find.text('9:41'), findsNothing);
   });
 
+  for (final language in [DesignLanguage.glass, DesignLanguage.material]) {
+    testWidgets('"Select text" begins with all of the message, '
+        '${language.name}', (tester) async {
+      final copied = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text']);
+          }
+          return null;
+        },
+      );
+      await tester.pumpChat(
+        page(const FcReply(text: 'Two days.\n\nThen Sintra.', agent: 'Molty')),
+        look: FcLook(language),
+      );
+      await tester.longPress(find.textContaining('Sintra', findRichText: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Select text'));
+      await tester.pumpAndSettle();
+      Actions.invoke(
+        tester.element(find.byType(FcMarkdown)),
+        CopySelectionTextIntent.copy,
+      );
+      await tester.pumpAndSettle();
+      expect(copied, ['Two days.\n\nThen Sintra.']);
+    });
+  }
+
   testWidgets('a message of files has its time and its menu', (tester) async {
     await tester.pumpChat(
       page(
