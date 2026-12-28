@@ -93,7 +93,7 @@ void main() {
       expect(told(WorkPauseReason.network), 'Waiting for the network');
       expect(
         told(WorkPauseReason.limit, DateTime(2026, 3, 18, 14, 5)),
-        'The limit of the AI provider is reached until 14:05',
+        'The limit of the AI provider is reached. Next try: 14:05',
       );
       expect(
         told(WorkPauseReason.provider, DateTime(2026, 3, 18, 9, 41, 20)),
