@@ -1,4 +1,6 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/widgets.dart' show RichText, Size, TextSelection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
 
@@ -48,5 +50,36 @@ void main() {
     );
     await _open(tester, app, const AccountsSpot());
     expect(find.textContaining('Free up 331 MB'), findsOneWidget);
+  });
+
+  testWidgets('the largest letters break no word of the headline', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(
+      tester,
+      at: const Place().covered(const SettingsCover([PrivacySpot()])),
+      look: const FcLook(
+        DesignLanguage.glass,
+        size: Size(375, 812),
+        textScale: 3.1,
+      ),
+      // With the real letters: how wide they are decides.
+      picture: true,
+    );
+    final headline = find.text(shownWords.settingsPrivacyHeadline);
+    final text = tester.renderObject<RenderParagraph>(
+      find.descendant(of: headline, matching: find.byType(RichText)),
+    );
+    final said = shownWords.settingsPrivacyHeadline;
+    for (final word in RegExp(r'\S+').allMatches(said)) {
+      final lines = text
+          .getBoxesForSelection(
+            TextSelection(baseOffset: word.start, extentOffset: word.end),
+          )
+          .map((box) => box.top)
+          .toSet();
+      expect(lines, hasLength(1), reason: word[0]);
+    }
   });
 }
