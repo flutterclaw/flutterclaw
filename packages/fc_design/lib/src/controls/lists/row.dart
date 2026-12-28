@@ -82,7 +82,7 @@ class FcRow extends StatelessWidget {
   /// Opens on a long press and on a right click.
   final List<FcAction> menu;
 
-  /// Null for as many as it takes.
+  /// Null for as many as it takes. Large text gets more of them.
   final int? maxTitleLines;
   final int? maxSubtitleLines;
 

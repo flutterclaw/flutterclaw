@@ -13,7 +13,6 @@ import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'approval_words.dart';
 import 'known_agent.dart';
-import 'large_text.dart';
 import 'model_names.dart';
 import 'revisions.dart';
 import 'skill_shelf.dart';
@@ -112,7 +111,7 @@ class _OwnAgentRowsState extends ConsumerState<OwnAgentRows> {
               subtitle: soul == null || soul.isEmpty
                   ? null
                   : words.agentsPersonalityQuote(soul),
-              maxSubtitleLines: linesFor(context, 2),
+              maxSubtitleLines: 2,
               value: soul != null && soul.isEmpty
                   ? words.agentsPersonalityNone
                   : null,

@@ -190,6 +190,6 @@ class _MachineRow extends ConsumerWidget {
 
 /// Who lives there. Next to large text a name would get no room.
 Widget? _facesOf(BuildContext context, List<AgentSummary> agents) =>
-    agents.isEmpty || MediaQuery.textScalerOf(context).scale(10) > 15
+    agents.isEmpty || hasLargeText(context)
     ? null
     : Faces(agents, ground: context.colors.card, size: 32);

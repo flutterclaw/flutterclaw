@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
@@ -16,7 +17,8 @@ import 'row_scope.dart';
 import 'row_tile.dart';
 
 /// A row without a group around it, for long lists such as the chats. Full width,
-/// one line for the title and up to two for the subtitle.
+/// one line for the title and up to two for the subtitle, and more of both when the
+/// user has large text.
 class FcPlainRow extends StatelessWidget {
   const FcPlainRow({
     required this.title,
@@ -35,6 +37,7 @@ class FcPlainRow extends StatelessWidget {
     this.last = false,
     this.enabled = true,
     this.menu = const [],
+    this.maxTitleLines = 1,
     this.maxSubtitleLines = 2,
     this.semanticLabel,
     super.key,
@@ -82,6 +85,9 @@ class FcPlainRow extends StatelessWidget {
   /// Opens on a long press and on a right click.
   final List<FcAction> menu;
 
+  /// More than one where the end of the title matters: in many languages the verb
+  /// stands there, so a request is not understood without it.
+  final int maxTitleLines;
   final int maxSubtitleLines;
 
   /// In place of the texts, for screen readers.
@@ -210,11 +216,11 @@ class FcPlainRow extends StatelessWidget {
         ? selectedInk.withValues(alpha: 0.8)
         : colors.textSecondary;
     // From here on a time next to the name would leave no room for the name.
-    final large = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final large = hasLargeText(context);
 
     final title = NaturalText.label(
       this.title,
-      maxLines: large ? 2 : 1,
+      maxLines: linesFor(context, maxTitleLines),
       style: (fc.isApple || unread ? fc.type.headline : fc.type.body).copyWith(
         color: ink,
       ),
@@ -255,7 +261,7 @@ class FcPlainRow extends StatelessWidget {
             this.subtitle!,
             tone: enabled ? subtitleTone : null,
             icon: subtitleIcon,
-            maxLines: maxSubtitleLines,
+            maxLines: linesFor(context, maxSubtitleLines),
             style: fc.type.callout.copyWith(color: quiet),
           );
 

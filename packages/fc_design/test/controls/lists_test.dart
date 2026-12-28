@@ -156,6 +156,61 @@ void main() {
     expect(value.left, closeTo(title.left, 1));
   });
 
+  onBoth('large text gets the width of the row before a word is torn', (
+    tester,
+    look,
+  ) async {
+    const title = 'Benachrichtigungen';
+    Future<(Rect, Rect, Rect)> places(double scale) async {
+      await pumpAgain(
+        tester,
+        FcSwitchRow(
+          title: title,
+          icon: FcIcon.message,
+          value: true,
+          onChanged: (_) {},
+        ),
+        look: FcLook(look.language, textScale: scale),
+      );
+      return (
+        tester.getRect(find.text(title)),
+        tester.getRect(find.byType(FcIconView).first),
+        tester.getRect(find.byType(FcSwitch)),
+      );
+    }
+
+    var (text, icon, toggle) = await places(1);
+    expect(icon.right, lessThan(text.left));
+    expect(text.right, lessThan(toggle.left));
+    (text, icon, toggle) = await places(2);
+    expect(icon.bottom, lessThanOrEqualTo(text.top));
+    expect(icon.left, closeTo(text.left, 8));
+    expect(text.bottom, lessThanOrEqualTo(toggle.top));
+    expect(tester.findObstacles(target: look.theme.target), isEmpty);
+  });
+
+  onBoth('large text gets as many lines as it needs to say as much', (
+    tester,
+    look,
+  ) async {
+    Future<int> linesAt(double scale) async {
+      await pumpAgain(
+        tester,
+        const FcPlainRow(
+          title: 'Molty wants to add an event to your calendar',
+          maxTitleLines: 2,
+          subtitle: 'This phone',
+        ),
+        look: FcLook(look.language, textScale: scale),
+      );
+      return tester.widget<Text>(find.textContaining('Molty wants')).maxLines!;
+    }
+
+    expect(await linesAt(1), 2);
+    expect(await linesAt(2), 4);
+    expect(await linesAt(3), 6);
+  });
+
   onBoth('a long list only builds what can be seen', (tester, look) async {
     final built = <int>{};
     await tester.pumpFc(

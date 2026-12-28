@@ -1,7 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import 'large_text.dart';
 import 'named_button.dart';
 
 /// A rule with the button that ends it: beside the words or, where letters are

@@ -6,7 +6,6 @@ import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
 import '../../words/words.dart';
 import 'parts/known_agent.dart';
-import 'parts/large_text.dart';
 import 'parts/revisions.dart';
 import 'parts/set_turned_off.dart';
 import 'parts/skill_editor.dart';
@@ -188,7 +187,7 @@ class _SkillRow extends StatelessWidget {
       title: skill.title,
       subtitle: problem ?? skill.description,
       subtitleTone: problem == null ? null : FcTone.needsYou,
-      maxSubtitleLines: linesFor(context, 2),
+      maxSubtitleLines: 2,
       onTap: onOpen,
       disclosure: skill.needsLook ? null : false,
       value: onSwitch == null && !skill.needsLook && !skill.isEnabled

@@ -9,7 +9,6 @@ import 'changes.dart';
 import 'face.dart';
 import 'hues.dart';
 import 'known_agent.dart';
-import 'large_text.dart';
 import 'save_button.dart';
 
 /// Changes name, emoji, color and description of an agent of this phone.

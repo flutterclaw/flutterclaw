@@ -6,7 +6,6 @@ import '../../../app/navigation/app_navigator.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'known_agent.dart';
-import 'large_text.dart';
 import 'revisions.dart';
 import 'save_button.dart';
 import 'skill_id.dart';

@@ -32,7 +32,7 @@ class HitRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
-    final isLarge = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final isLarge = hasLargeText(context);
     final meta = this.meta;
     final time = meta == null
         ? null
@@ -67,7 +67,7 @@ class HitRow extends StatelessWidget {
                           child: Marked(
                             title,
                             words: words,
-                            maxLines: isLarge ? 3 : 1,
+                            maxLines: linesFor(context, 1),
                             style: fc.type.body.copyWith(color: fc.colors.text),
                           ),
                         ),
@@ -78,7 +78,7 @@ class HitRow extends StatelessWidget {
                       Marked(
                         subtitle,
                         words: words,
-                        maxLines: 2,
+                        maxLines: linesFor(context, 2),
                         style: fc.type.callout.copyWith(
                           color: fc.colors.textSecondary,
                         ),

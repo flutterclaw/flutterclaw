@@ -102,6 +102,7 @@ export 'src/controls/toggles.dart';
 export 'src/foundation/colors.dart';
 export 'src/foundation/direction.dart';
 export 'src/foundation/icons.dart';
+export 'src/foundation/large_text.dart';
 export 'src/foundation/metrics.dart';
 export 'src/foundation/motion.dart';
 export 'src/foundation/palette.dart';

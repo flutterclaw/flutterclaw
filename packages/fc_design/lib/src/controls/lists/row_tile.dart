@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart' show Theme;
 import '../../app/strings.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
-import '../action.dart';
 import '../../foundation/whole_words.dart';
+import '../action.dart';
 import '../feedback/spinner.dart';
 import '../feedback/tone_icon.dart';
 import '../ground.dart';
@@ -131,14 +132,14 @@ class RowTile extends StatelessWidget {
 
     Widget title = NaturalText.label(
       this.title,
-      maxLines: maxTitleLines,
+      maxLines: _lines(context, maxTitleLines),
       style: fc.type.body.copyWith(color: ink),
     );
     Widget? subtitle = switch (this.subtitle) {
       final text? => ToneText(
         text,
         tone: enabled ? subtitleTone : null,
-        maxLines: maxSubtitleLines,
+        maxLines: _lines(context, maxSubtitleLines),
         style: fc.type.callout.copyWith(color: quiet),
       ),
       null => null,
@@ -199,6 +200,9 @@ class RowTile extends StatelessWidget {
       ),
     );
   }
+
+  static int? _lines(BuildContext context, int? most) =>
+      most == null ? null : linesFor(context, most);
 
   Widget? _leading(
     BuildContext context, {
@@ -267,9 +271,6 @@ class RowTile extends StatelessWidget {
     };
   }
 
-  static double _arrowSize(BuildContext context) =>
-      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6).scale(15);
-
   Widget? _trailing(BuildContext context) {
     final fc = context.fc;
     final parts = [
@@ -277,7 +278,7 @@ class RowTile extends StatelessWidget {
       if (disclosure)
         FcIconView(
           FcIcon.next,
-          size: fc.isApple ? _arrowSize(context) : 24,
+          size: fc.isApple ? symbolSize(context, 15) : 24,
           color: fc.isApple
               ? fc.colors.textTertiary.withValues(alpha: 0.7)
               : fc.colors.textSecondary,

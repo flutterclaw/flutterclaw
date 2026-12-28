@@ -18,7 +18,6 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/agent_now.dart';
 import 'parts/known_agent.dart';
-import 'parts/large_text.dart';
 
 /// The agents of all machines.
 class AgentsPage extends ConsumerStatefulWidget {
@@ -252,7 +251,8 @@ class _AgentRow extends ConsumerWidget {
         subtitle: now.text(words) ?? agent.description,
         subtitleTone: now.tone,
         maxTitleLines: 2,
-        maxSubtitleLines: linesFor(context, 1),
+        // What it is doing now names a chat, which stands at the end.
+        maxSubtitleLines: now.text(words) == null ? 1 : 2,
         selected: context.showsBeside(spot),
         onTap: () => context.open(spot),
         menu: [

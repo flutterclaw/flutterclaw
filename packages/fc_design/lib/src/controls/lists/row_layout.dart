@@ -77,8 +77,10 @@ final class RowMetrics {
 ///
 /// The value stands at the end of the title's line if both fit there, and below
 /// the title if not, which is what happens with long values, long words and large
-/// text. No combination of rows and columns can decide that without building
-/// twice.
+/// text. With very large text, and when a word would be torn apart, the text gets
+/// the whole width: what leads stands above it, and if that is not enough, the
+/// control at the end stands below. No combination of rows and columns can decide
+/// that without building twice.
 class RowLayout
     extends SlottedMultiChildRenderObjectWidget<RowSlot, RenderBox> {
   const RowLayout({
@@ -119,6 +121,7 @@ class RowLayout
     metrics: metrics,
     separator: separator,
     textDirection: Directionality.of(context),
+    textScale: _scaleOf(context),
   );
 
   @override
@@ -126,7 +129,11 @@ class RowLayout
       renderObject
         ..metrics = metrics
         ..separator = separator
-        ..textDirection = Directionality.of(context);
+        ..textDirection = Directionality.of(context)
+        ..textScale = _scaleOf(context);
+
+  static double _scaleOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) / 10;
 }
 
 typedef _Placed = ({Size size, Map<RowSlot, Offset> at, double textStart});
@@ -137,6 +144,7 @@ class RenderRowLayout extends RenderBox
     required this._metrics,
     required this._separator,
     required this._textDirection,
+    required this._textScale,
   });
 
   RowMetrics _metrics;
@@ -160,10 +168,28 @@ class RenderRowLayout extends RenderBox
     markNeedsLayout();
   }
 
+  double _textScale;
+  set textScale(double value) {
+    if (value == _textScale) return;
+    _textScale = value;
+    markNeedsLayout();
+  }
+
+  /// From here on every row is stacked, so that those of a list look alike.
+  static const double _alwaysStacked = 2.5;
+
+  /// Below, no word of the app is wider than a row, and measuring them all would
+  /// cost every list for nothing.
+  static const double _wordsFit = 1.3;
+
+  /// What is narrower, such as an arrow, takes no room from the text worth having.
+  static const double _slim = 24;
+
   /// Where the text starts, from the edge at which lines start.
   var _textStart = 0.0;
 
   static const double _valueGap = 12;
+  static const double _stackGap = 8;
 
   _Placed _place(
     BoxConstraints constraints,
@@ -197,6 +223,25 @@ class RenderRowLayout extends RenderBox
     }
     final trailingAt = end;
     if (trailingSize.width > 0) end -= _valueGap;
+
+    // Large text: is there room for its words?
+    var above = 0.0;
+    var below = 0.0;
+    if (_textScale > _wordsFit && (leading != null || trailing != null)) {
+      final word = [title, ?value, ?subtitle]
+          .map((text) => text.getMinIntrinsicWidth(double.infinity))
+          .reduce(math.max);
+      if (leadingSize.width > 0 &&
+          (_textScale > _alwaysStacked || word > end - start)) {
+        above = leadingSize.height + _stackGap;
+        start = m.start;
+        leadingAt = start;
+      }
+      if (trailingSize.width > _slim && word > end - start) {
+        below = trailingSize.height + _stackGap;
+        end = width - m.end;
+      }
+    }
     final room = math.max<double>(0, end - start);
 
     // The title and the value.
@@ -214,6 +259,8 @@ class RenderRowLayout extends RenderBox
     }
     final titleLimit = BoxConstraints(maxWidth: titleRoom);
     final titleSize = layout(title, titleLimit);
+    // Otherwise the value stands in the middle of both lines.
+    final onFirstLine = subtitle == null || _textScale > _wordsFit;
     var text = titleSize.height;
     var valueY = 0.0;
     if (value != null && !beside) {
@@ -224,35 +271,42 @@ class RenderRowLayout extends RenderBox
     var subtitleSize = Size.zero;
     if (subtitle != null) {
       subtitleY = text + m.lineGap;
-      subtitleSize = layout(subtitle, titleLimit);
+      // Large text needs the width below the value too.
+      subtitleSize = layout(
+        subtitle,
+        onFirstLine ? BoxConstraints(maxWidth: room) : titleLimit,
+      );
       text = subtitleY + subtitleSize.height;
     }
 
     final height = constraints.constrainHeight(
       [
         m.minHeight,
-        text + 2 * m.vertical,
+        above + text + below + 2 * m.vertical,
         leadingSize.height + 2 * 8,
         trailingSize.height,
       ].reduce(math.max),
     );
-    final textTop = (height - text) / 2;
+    final top = (height - above - text - below) / 2;
+    final textTop = top + above;
     if (value != null && beside) {
-      if (subtitle == null) {
+      if (onFirstLine) {
         // On the same line as the title, whatever the sizes of the two are.
         final a = baseline(title, titleLimit);
         final b = baseline(
           value,
           BoxConstraints(maxWidth: valueSize.width + 0.5),
         );
-        valueY = a == null || b == null ? (text - valueSize.height) / 2 : a - b;
+        valueY = a == null || b == null
+            ? (titleSize.height - valueSize.height) / 2
+            : a - b;
       } else {
         valueY = (text - valueSize.height) / 2;
       }
     }
     double middle(Size size) => (height - size.height) / 2;
-    var leadingY = middle(leadingSize);
-    if (leading != null && text > m.topAlignFrom) {
+    var leadingY = above > 0 ? top : middle(leadingSize);
+    if (leading != null && above == 0 && text > m.topAlignFrom) {
       // In the middle of the first line, two thirds of the way to its baseline.
       final line = (baseline(title, titleLimit) ?? 0) * 0.66;
       leadingY = (textTop + line - leadingSize.height / 2).clamp(8.0, leadingY);
@@ -278,7 +332,15 @@ class RenderRowLayout extends RenderBox
         if (subtitle != null)
           RowSlot.subtitle: at(start, textTop + subtitleY, subtitleSize),
         if (trailing != null)
-          RowSlot.trailing: at(trailingAt, middle(trailingSize), trailingSize),
+          RowSlot.trailing: at(
+            trailingAt,
+            below > 0
+                ? textTop + text + _stackGap
+                : above > 0
+                ? textTop + (text - trailingSize.height) / 2
+                : middle(trailingSize),
+            trailingSize,
+          ),
       },
     );
   }

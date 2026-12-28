@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/colors.dart';
+import '../foundation/large_text.dart';
 import '../foundation/palette.dart';
 import '../foundation/theme.dart';
+
+export '../foundation/large_text.dart' show symbolSize;
 
 /// Colors for controls that stand next to text and must not compete with it.
 HueColors quietTint(FcColors colors) => HueColors(
@@ -12,11 +15,6 @@ HueColors quietTint(FcColors colors) => HueColors(
   onContainer: colors.text,
   orb: [colors.textSecondary],
 );
-
-/// The size of a symbol next to text. It grows with the text, but not as much:
-/// a symbol is recognized before a word can be read.
-double symbolSize(BuildContext context, double size) =>
-    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6).scale(size);
 
 /// The size of an arrow behind a line of text. On iOS it is a hint and no button,
 /// as light as those at the end of rows.

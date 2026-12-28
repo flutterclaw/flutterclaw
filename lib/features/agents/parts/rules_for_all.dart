@@ -13,7 +13,6 @@ import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'changes.dart';
-import 'large_text.dart';
 import 'rule_row.dart';
 
 /// Leads to the rules that hold for every agent of this phone, and says which there
@@ -44,7 +43,7 @@ class RulesForAll extends ConsumerWidget {
                       words.ruleChoice(ToolRules.read(about, effect).effect),
                     ),
                 ].join('\n'),
-          maxSubtitleLines: linesFor(context, 6),
+          maxSubtitleLines: 6,
           onTap: () => showFcSheet<void>(
             context,
             title: words.agentsRulesAll,
