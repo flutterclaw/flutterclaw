@@ -185,6 +185,61 @@ void main() {
     expect(ids, hasLength(idsOf(server.loaded.items).length));
   });
 
+  test('a turn that goes on where nothing is to be seen of it yet', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..hiddenRow('Go on.')
+      ..generation = 2
+      // The page has only the last row, and that is not for people.
+      ..reconnect(from: 104)
+      ..start(id: 'one', text: 'Do it', userRow: 101)
+      ..step(2)
+      ..say('I look')
+      ..call('b');
+    final names = _namesIn(server);
+    expect(names.keys, ['I look', 'b']);
+    server
+      ..agentRow('I look', calls: ['b'])
+      ..load();
+    expect(_namesIn(server).keys, ['a', 'I look', 'b']);
+    expect(_namesIn(server), containsPair('I look', names['I look']));
+    expect(_namesIn(server), containsPair('b', names['b']));
+    final ids = idsOf(server.book.items);
+    expect(ids.toSet(), hasLength(ids.length));
+  });
+
+  test('a turn of nobody that is told again behind a part of it', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..hiddenRow('It is time')
+      ..start()
+      ..step(1)
+      ..say('I look')
+      ..call('a')
+      ..call('b')
+      ..agentRow('I look', calls: ['a', 'b'])
+      ..done('a')
+      ..resultRow('a')
+      ..done('b')
+      ..resultRow('b')
+      ..step(2)
+      ..call('c')
+      ..agentRow('', calls: ['c'])
+      ..load();
+    final names = _namesIn(server);
+    server
+      ..restartApp(count: 2)
+      ..reconnect(from: 104, seen: 0);
+    final ids = idsOf(server.book.items);
+    expect(ids.toSet(), hasLength(ids.length));
+    expect(_namesIn(server)['c'], names['c']);
+    server.loadOlder();
+    expect(_namesIn(server), names);
+  });
+
   test('a model that numbers its calls goes on in the next step', () {
     JsonMap call(String id, String command) => {
       'tool_id': id,

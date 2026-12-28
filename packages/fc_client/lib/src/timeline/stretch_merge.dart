@@ -15,16 +15,21 @@ void mergeStretch(Stretch stored, Stretch shown) {
     ..head = stored.isResumed ? null : _head(stored.head, shown.head)
     ..at = shown.at ?? stored.at
     ..duration = shown.duration ?? stored.duration
-    ..failure = _failure(stored.failure, shown.failure);
+    ..failure = _failure(stored.failure, shown.failure)
+    ..todos = shown.todos
+    ..isOver = shown.isOver;
+  mergePart(stored, shown);
+}
+
+/// The same for [shown] that turned out to be a part of [stored], such as the
+/// end of a turn whose beginning was not known.
+void mergePart(Stretch stored, Stretch shown) {
   if (stored.asks.isEmpty) stored.asks.addAll(shown.asks);
   if (stored.notices.isEmpty) stored.notices.addAll(shown.notices);
   if (stored.laterNotices.isEmpty) {
     stored.laterNotices.addAll(shown.laterNotices);
   }
-  stored
-    ..latestTodos ??= shown.latestTodos
-    ..todos = shown.todos
-    ..isOver = shown.isOver;
+  stored.latestTodos ??= shown.latestTodos;
 
   final steps = {for (final step in shown.steps) step.id: step};
   for (final step in stored.steps) {

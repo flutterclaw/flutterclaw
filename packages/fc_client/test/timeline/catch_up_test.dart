@@ -318,6 +318,37 @@ void main() {
     ]);
   });
 
+  test('a note behind the answer is found although nobody told of it', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..agentRow('Done.')
+      ..isConnected = false;
+    final seen = server.events.length;
+    // The rows were read before the turn was over, and its end came then.
+    server
+      ..end('Done.', userRow: 101, row: 102)
+      ..reconnect(seen: seen, news: 1)
+      ..noteRow('By the way')
+      ..turnId = 'turn-2'
+      ..generation = 2
+      ..userRow('Something else', id: 'two')
+      ..start(id: 'two', text: 'Something else')
+      ..agentRow('Sure.')
+      ..end('Sure.', userRow: 104, row: 105);
+    // This page would leave a gap that nobody sees.
+    expect(server.book.reaches(server.rows.sublist(3)), isFalse);
+    server.load();
+    expect(_seen(server), [
+      'user: Do it',
+      'reply: Done.',
+      'user: By the way',
+      'user: Something else',
+      'reply: Sure.',
+    ]);
+  });
+
   test('a step is there once when the page begins behind others of it', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

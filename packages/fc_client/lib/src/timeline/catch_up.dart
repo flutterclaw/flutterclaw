@@ -60,6 +60,7 @@ final class CatchUp {
       asOf: asOf,
       isRunning: running != null,
     );
+    if (isOver) book.doubtEnd();
     final start = running == null || isOver ? null : _startIn(frames);
     HermesFrame? restarted;
     if (running != null && !isOver) {
@@ -88,9 +89,7 @@ final class CatchUp {
       final isRetold =
           _hasFirstStep(rest) &&
           (isHidden
-              ? first == restarted &&
-                    book.storedPart(isHidden: true).length ==
-                        book.storedPart().length
+              ? first == restarted && _isWhole(book)
               : !book.isOvertaken(
                   first.event as MessageStartEvent,
                   startedAt: first == start ? running?.startedAt : null,
@@ -101,6 +100,15 @@ final class CatchUp {
         apply,
       );
     }
+  }
+
+  /// Whether the rows have no more and no less than the turn that nobody typed
+  /// and that runs. With a part of it, nobody can tell which of its steps the
+  /// first row is about.
+  static bool _isWhole(TimelineBook book) {
+    final rows = book.storedPart(isHidden: true);
+    return rows.length == book.storedPart().length &&
+        (rows.firstOrNull?.part.canStartTurn ?? true);
   }
 
   static bool _startsTurn(HermesFrame frame) =>
@@ -390,9 +398,12 @@ final class _StoredSteps {
     MessageInterimEvent() ||
     ToolGeneratingEvent() ||
     ToolStartEvent() => true,
-    ToolCompleteEvent(:final callId) => rows.any(
-      (row) => row.part == RowRole.toolResult && row.toolCallId == callId,
-    ),
+    // A call that no row has was made before the first of them.
+    ToolCompleteEvent(:final callId) =>
+      rows.any(
+            (row) => row.part == RowRole.toolResult && row.toolCallId == callId,
+          ) ||
+          !rows.any((row) => row.toolCalls.any((call) => call.id == callId)),
     _ => false,
   };
 }

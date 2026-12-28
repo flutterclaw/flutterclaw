@@ -34,32 +34,48 @@ void splitStretch(Stretch stretch, Stretch next, {required Stretch stored}) {
     ..touch();
 }
 
-/// Puts the steps of [stretch] and of [note], which goes on with the turn, where
-/// the rows have them: [before] and [behind] the note. It was read earlier or
-/// later than it seemed.
-void placeNote(
-  Stretch stretch,
-  Stretch note, {
-  required Stretch before,
-  required Stretch behind,
-}) {
-  final late = _stepsOf(behind, stretch);
-  final early = _stepsOf(before, note);
-  if (late.isEmpty && early.isEmpty) return;
-  _moveSteps(late, from: stretch, to: note);
-  _moveSteps(early, from: note, to: stretch, atEnd: true);
-  stretch.touch();
-  note.touch();
+/// Puts the steps of [parts], what was watched of a turn, where the rows have
+/// them: a note was read earlier or later than it seemed. The rows can lack the
+/// end of the turn, so what follows a step goes with it.
+void placeSteps(List<Stretch> parts, List<Stretch> stored) {
+  final places = {
+    for (final stretch in stored)
+      for (final step in stretch.steps) step.id: stretch.key,
+  };
+  final byKey = {for (final part in parts) part.key: part};
+  final early = <_Move>[];
+  final late = <_Move>[];
+  for (final (index, part) in parts.indexed) {
+    if (!part.isWatched) continue;
+    var place = part;
+    final moved = <Stretch, List<Step>>{};
+    for (final step in part.steps) {
+      place = byKey[places[step.id]] ?? place;
+      if (place != part) moved.putIfAbsent(place, () => []).add(step);
+    }
+    for (final MapEntry(key: other, value: steps) in moved.entries) {
+      final isLate = parts.indexOf(other) > index;
+      (isLate ? late : early).add((from: part, to: other, steps: steps));
+    }
+  }
+  void move(_Move move, {required bool atEnd}) {
+    final (:from, :to, :steps) = move;
+    _moveSteps(steps, from: from, to: to, atEnd: atEnd);
+    from.touch();
+    to
+      ..changedAt ??= from.changedAt
+      ..touch();
+  }
+
+  for (final early in early) {
+    move(early, atEnd: true);
+  }
+  for (final late in late.reversed) {
+    move(late, atEnd: false);
+  }
 }
 
-/// Those in [shown] that [stored] has.
-List<Step> _stepsOf(Stretch stored, Stretch shown) {
-  final ids = {for (final step in stored.steps) step.id};
-  return [
-    for (final step in shown.steps)
-      if (ids.contains(step.id)) step,
-  ];
-}
+typedef _Move = ({Stretch from, Stretch to, List<Step> steps});
 
 void _moveSteps(
   List<Step> steps, {

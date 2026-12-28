@@ -56,11 +56,13 @@ final class Server {
   // What a turn says.
 
   /// The message [id] starts a turn, or one goes on that nobody typed.
-  void start({String? id, String? text}) => event('message.start', {
-    'turn_id': turnId ?? 'turn-${id ?? generation}',
-    'user_text': ?text,
-    'user_submission_id': ?id,
-  });
+  void start({String? id, String? text, int? userRow}) =>
+      event('message.start', {
+        'turn_id': turnId ?? 'turn-${id ?? generation}',
+        'user_text': ?text,
+        'user_submission_id': ?id,
+        'user_row_id': ?userRow,
+      });
 
   void step(int number) => event('agent.step', {'iteration': number});
 
@@ -235,6 +237,15 @@ final class Server {
     final page = rows.where((row) => row.rowId! >= from).toList();
     book.showEnd(page, isStart: from == 101, asOf: book.mark);
   }
+
+  /// Reads those from [from] on that come before what is here.
+  void loadOlder({int from = 101}) => book.showOlder(
+    book.unseenBefore([
+      for (final row in rows)
+        if (row.rowId! >= from && row.rowId! <= book.stretches.firstRow!) row,
+    ]),
+    isStart: from == 101,
+  );
 
   /// The connection is back. The rows from [from] on are read, and the events
   /// behind the first [seen] ones are told again. Null stands for a server that

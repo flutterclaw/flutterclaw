@@ -37,6 +37,15 @@ void main() {
     expect(shown().first, 'row:107');
   });
 
+  test('stays when a page begins with another one that was made later', () {
+    server.summaryRow(before: 103);
+    server.book.showEnd(server.rows, isStart: true, asOf: 0);
+    expect(shown().sublist(2, 5), ['row:107', 'row:108', 'two']);
+    final end = server.rows.sublist(3);
+    server.book.showEnd(end, isStart: false, asOf: server.book.mark);
+    expect(shown().sublist(2, 5), ['row:107', 'row:108', 'two']);
+  });
+
   test('is there once when older rows come', () {
     server.book.showEnd(server.rows.sublist(2), isStart: false, asOf: 0);
     expect(server.book.stretches.firstRow, 103);

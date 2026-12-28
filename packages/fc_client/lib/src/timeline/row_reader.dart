@@ -275,7 +275,7 @@ final class RowReader {
             head: head,
             at: first.timestamp,
             turn: turn,
-            names: isIncomplete
+            names: isIncomplete || _isStartTaken(rows, key)
                 ? StepNames.cutOff(key, row: first.rowId)
                 : after == null
                 ? null
@@ -328,6 +328,22 @@ final class RowReader {
       if (!took.isNegative) stretch.duration = took;
     }
     return stretch;
+  }
+
+  /// Whether a later one of [rows] has the name of the first step of [key]. That
+  /// was seen first when the machine went on with a turn, and nobody knew that
+  /// there was something before it.
+  bool _isStartTaken(List<HermesMessage> rows, String key) {
+    final start = StepNames(key).place;
+    final steps = rows.skipWhile((row) => row.part != RowRole.agent);
+    if (steps.skip(1).any((row) => _keys.stepOf(row.rowId) == start)) {
+      return true;
+    }
+    return steps
+        .skipWhile((row) => row.toolCalls.isEmpty)
+        .skip(1)
+        .skipWhile((row) => row.part == RowRole.toolResult)
+        .any((row) => _keys.stepOf(row.rowId) == StepNames(key).nextUse);
   }
 
   /// The id of the message in [row]: the one it had here, the one it was sent

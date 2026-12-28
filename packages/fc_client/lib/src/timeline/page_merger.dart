@@ -64,7 +64,7 @@ final class PageMerger {
           !watched.isCutOff && watched.rows.any((row) => row.rowId == first);
       if (!isWhole && !_matching.finds(watched, rows)) return false;
     }
-    if (_stretches.lastRow == null || isKnown) return true;
+    if (_stretches.firstRow == null || isKnown) return true;
     // Something can be missing before a row in the middle of a turn.
     if (!_matching.hasStart([rows.first])) return false;
     final next = _stretches
@@ -98,11 +98,13 @@ final class PageMerger {
     var from = place?.$1 ?? (reaches(rows) ? _stretches.countBefore(first) : 0);
     final before = [if (place != null) ..._stretches[from].rows.take(place.$2)];
     final isCutOff = place == null ? !isStart : _stretches[from].isCutOff;
-    // Those that are shown already come again.
+    // Those that are shown already come again, but the page can begin with the
+    // last of several.
+    final summaries = {for (final row in rows.takeWhile(_isSummary)) row.rowId};
     while (before.isEmpty &&
         from > 0 &&
-        rows.first.rowId != first &&
-        _stretches[from - 1].isSummary) {
+        _stretches[from - 1].isSummary &&
+        _stretches[from - 1].rows.any((row) => summaries.contains(row.rowId))) {
       from--;
     }
     final shown = _stretches.from(from);
@@ -121,6 +123,7 @@ final class PageMerger {
       before: _stretches.oldestFirst.take(from).toList(),
     );
     _replace(from, shown, next, asOf: asOf);
+    _stretches.knowEnd(rows);
   }
 
   /// The part of [rows] that comes before everything that is here.
@@ -171,7 +174,11 @@ final class PageMerger {
       if (stored == null) {
         // The machine had not stored it yet when it answered.
         final isKept = isNewer || lost.contains(old);
-        if (!isKept) continue;
+        if (!isKept) {
+          final whole = _ownerOf(old.rows.firstOrNull, next);
+          if (whole != null) mergePart(whole, old);
+          continue;
+        }
         // What runs without a row is newer than all of them.
         final isLast = old.isRunning && old.rows.isEmpty && !old.isNote;
         result.insert(
@@ -205,23 +212,25 @@ final class PageMerger {
     }
   }
 
+  static Stretch? _ownerOf(HermesMessage? row, List<Stretch> stretches) =>
+      row == null
+      ? null
+      : stretches.firstWhereOrNull(
+          (stretch) => stretch.rows.any((other) => other.rowId == row.rowId),
+        );
+
   /// Parts what was watched where [stored] has a note of the user or the end of
   /// a turn that was not seen.
   List<Stretch> _split(List<Stretch> shown, List<Stretch> stored) {
     final result = <Stretch>[];
-    final known = {for (final stretch in shown) stretch.key: stretch};
+    final known = {for (final stretch in shown) stretch.key};
     for (final stretch in shown) {
       var last = stretch;
       result.add(last);
       var index = stored.indexWhere((other) => other.key == last.key);
       while (index >= 0 && index < stored.length - 1 && last.isWatched) {
         final behind = stored[index + 1];
-        if (known[behind.key] case final next?) {
-          if (stored[index].goesOn) {
-            placeNote(last, next, before: stored[index], behind: behind);
-          }
-          break;
-        }
+        if (known.contains(behind.key)) break;
         if (!stored[index].goesOn && !last.hasStepOf(behind)) break;
         final next = Stretch(
           behind.key,
@@ -236,6 +245,7 @@ final class PageMerger {
         index++;
       }
     }
+    placeSteps(result, stored);
     return result;
   }
 

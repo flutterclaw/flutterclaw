@@ -260,6 +260,10 @@ final class TimelineBook {
     return prompt > 0 ? rows.sublist(prompt) : rows;
   }
 
+  /// The last turn ended while its rows were on their way. They can lack what
+  /// was stored behind its answer, so the next ones have to reach back to it.
+  void doubtEnd() => stretches.last?.changedAt = _tracker.countUp();
+
   /// Events were missed. The next rows decide whether the turn that runs can go
   /// on as it is; if they know more, it has to be joined again. It has to be in
   /// any case when its events are going to come [again].

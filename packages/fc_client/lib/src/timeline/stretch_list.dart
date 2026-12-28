@@ -1,3 +1,8 @@
+import 'dart:math';
+
+import 'package:collection/collection.dart';
+import 'package:fc_hermes/fc_hermes.dart';
+
 import '../api/timeline.dart';
 import 'item_list.dart';
 import 'same_item.dart';
@@ -211,10 +216,17 @@ final class StretchList {
   /// were stored.
   int? get lastRow {
     for (final stretch in _all.reversed) {
-      if (stretch.lastRow case final row?) return row;
+      if (stretch.lastRow case final row?) return max(row, _end ?? 0);
     }
-    return null;
+    return _end;
   }
+
+  /// The last row that was read. There can be nothing to see of it.
+  int? _end;
+
+  /// [rows] were read, the end of the chat.
+  void knowEnd(List<HermesMessage> rows) =>
+      _end = rows.map((row) => row.rowId).nonNulls.maxOrNull ?? _end;
 
   /// The number of the last row in front of [stretch], as far as it is known.
   int? lastRowBefore(Stretch stretch) {

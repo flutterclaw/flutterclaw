@@ -341,6 +341,33 @@ void main() {
     });
   });
 
+  test('what became of a call stays when its turn is loaded further', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..load()
+      // This is what the phone remembers of its name.
+      ..restartApp(count: 1)
+      ..isConnected = true
+      ..agentRow('', calls: ['b'])
+      ..turnId = 'turn-2'
+      ..userRow('Something else', id: 'two')
+      ..agentRow('Sure.')
+      ..turnId = 'turn-1'
+      ..resultRow('b', text: 'Error: lost')
+      ..failureRow();
+    final end = server.rows.sublist(4);
+    server.book.showEnd(end, isStart: false, asOf: server.book.mark);
+    server.loadOlder(from: 104);
+    expect(_seen(server).first, 'work: b failed');
+    server.loadOlder(from: 103);
+    expect(_seen(server).first, 'work: null done, b failed');
+    server.loadOlder();
+    expect(_seen(server).take(2), ['user: Do it', 'work: a done, b failed']);
+  });
+
   group('a wait', () {
     WorkPause? pauseOf(Server server) =>
         server.book.items.whereType<Work>().singleOrNull?.waitsFor;
