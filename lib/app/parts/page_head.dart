@@ -44,7 +44,10 @@ class PageHead extends StatelessWidget {
             child: FcBalancedText(
               key: nameKey,
               title,
-              style: fc.type.title.copyWith(color: fc.colors.text),
+              // A title grows less than the text below it, like those of the
+              // system: a name is one word, which would be torn.
+              style: (hasHugeText(context) ? fc.type.headline : fc.type.title)
+                  .copyWith(color: fc.colors.text),
             ),
           ),
           if (subtitle case final subtitle? when subtitle.isNotEmpty) ...[

@@ -369,7 +369,8 @@ the screen never get *On* from a card.
   button below. A limit on the lines of a row counts in the usual size and grows with
   the letters; so do hints of fields. Symbols grow up to 1.6 times, those that stand
   alone inside of their target, and stand at the first line of a text that has several. A
-  title of a page that is too long for the bar takes two smaller lines.
+  title of a page that is too long for the bar takes two smaller lines, and with the largest
+  letters the name a page begins with has the size of a headline, so that it is not torn.
 - Targets below a message, the handle of a sheet and the cross on an attachment are as
   large as others for a finger and a screen reader, also where they look smaller.
 - Korean lines end between words, and the last line of a Japanese or Chinese text has at
