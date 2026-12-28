@@ -70,7 +70,7 @@ Budgets for a phone of the middle class. **No phone has measured any of this yet
 |---|---|
 | A picture is built and painted in 8 ms | Half of a frame at 60 Hz, a whole one at 120 Hz |
 | The page shows itself without the agents, the network or a font | They come when they come |
-| While an answer arrives, at most a dozen pictures a second | The orb and the words share 8, the others are for what appears. On an emulator each costs 30 ms of the processor and wakes threads 15 times |
+| While an answer arrives, at most a dozen pictures a second | The orb and the words share 8, the others are for what appears. On an emulator each costs 11 ms of the processor and wakes threads 15 times |
 | Nothing happens: no picture and no timer | [energy.md](energy.md) |
 
 `tool/bench.dart` goes through what people do most, with 500 chats and with chats of 200
@@ -112,9 +112,9 @@ computer had to do, so the table leaves them out.
 **Over the budget:** when the list of 500 chats or a chat of 2,000 messages opens, the
 slowest picture takes 32 to 34 ms to build, before and after.
 
-An emulator has measured the app only before these changes: 14.2 and 15.5 s of its
-processor for 30 s of an answer, with 463 and 515 pictures, which is about 16 a second.
-Its newest numbers are in [energy.md](energy.md#the-finished-app).
+On an emulator of Android, 30 s of an answer took 14.2 and 15.5 s of its processor before
+these changes, with 463 and 515 pictures, and 2.8 s with 257 pictures after them. Its other
+numbers are in [energy.md](energy.md#the-finished-app).
 
 ### What one picture costs
 
@@ -197,9 +197,9 @@ that asks for everything gets it, as from a Hermes server.
 ## On an emulator
 
 The workflow `quiet` ([device-tests.md](../device-tests.md)) starts the release build on an
-emulator of Android 16. On 28 December 2026 it took 1340 ms from a cold start to the first
-picture, the median of four, and the app had 138 MB of memory then. What it does while nobody
-uses it is in [energy.md](energy.md#the-finished-app).
+emulator of Android 16. On 28 December 2026 it took 1446 ms from a cold start to the first
+picture, the median of five from 1152 to 1635 ms, and the app had 141 MB of memory then. What
+it does while nobody uses it is in [energy.md](energy.md#the-finished-app).
 
 ## On a phone
 

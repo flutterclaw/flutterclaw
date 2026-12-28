@@ -174,12 +174,12 @@ system has counted ([device-tests.md](../device-tests.md)). On 28 December 2026:
 
 | State | Time of the processor | Threads woken | Pictures drawn | Packets |
 |---|---|---|---|---|
-| An open chat, for 120 s | 20 ms | 125 | 0 | 0 |
-| The list of chats, for 120 s | 20 ms | 119 | 0 | 0 |
-| The app was left, for 180 s | 10 ms | 54 | 0 | 0 |
-| Left, but reachable from the network, for 180 s | 10 ms | 86 | 0 | 0 |
+| An open chat, for 120 s | 10 ms | 111 | 0 | 0 |
+| The list of chats, for 120 s | 20 ms | 117 | 0 | 0 |
+| The app was left, for 180 s | 0 ms | 55 | 0 | 0 |
+| Left, but reachable from the network, for 180 s | 0 ms | 75 | 0 | 0 |
 | The same while the phone sleeps, for 180 s | 10 ms | 69 | 0 | 0 |
-| An answer is being written, for 30 s | 15.5 s | 7518 | 515 | 412 |
+| An answer is being written, for 30 s | 2.8 s | 3755 | 257 | 311 |
 
 In none of them the app wrote to the disk, held a wake lock, or ran an alarm or a job. An
 emulator draws with its processor, so the last line says little about a phone. The others say
