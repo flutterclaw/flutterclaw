@@ -20,6 +20,7 @@ import 'path_scrubber.dart';
 import 'run_book.dart';
 import 'session_headers.dart';
 import 'turn_desk.dart';
+import 'turn_frames.dart';
 
 /// `/v1/chat/completions`, the format of OpenAI, answered by the agent.
 ///
@@ -102,7 +103,7 @@ final class CompletionRoutes {
     final now = _context.clock.now();
     final frames = CompletionFrames(
       id: 'chatcmpl-${newUuidHex().substring(3)}',
-      model: body.str('model') ?? call.agent.name,
+      model: ModelLabel(call.agent.name, asked: body.str('model')),
       created: now.millisecondsSinceEpoch ~/ 1000,
     );
     final run = Run(

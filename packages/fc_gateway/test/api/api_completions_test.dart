@@ -26,6 +26,32 @@ void main() {
     String? key,
   }) => api.post('/v1/chat/completions', body, headers: headers, key: key);
 
+  test('the model is the one that answered', () async {
+    Future<List<String?>> named(String? model) async {
+      api.phone.model
+        ..says('one')
+        ..says('two');
+      final body = {'messages': asks('hello')['messages'], 'model': ?model};
+      final whole = (await complete(body)).json.str('model');
+      final stream = await api.stream(
+        'POST',
+        '/v1/chat/completions',
+        body: {...body, 'stream': true},
+      );
+      await stream.done;
+      final events = stream.events;
+      return [whole, events.first.str('model'), events.last.str('model')];
+    }
+
+    final agent = (await api.get('/v1/models')).json
+        .objects('data')
+        .first
+        .str('id');
+    expect(await named(null), [agent, agent, agent]);
+    expect(await named(agent), [agent, agent, agent]);
+    expect(await named('another-model'), ['fake-model', agent, 'MODEL']);
+  });
+
   test('a completion has the shape of OpenAI', () async {
     api.phone.model.says('Mock reply.', reasoning: 'Thinking.');
     final reply = await complete(asks('hello api'));
@@ -34,7 +60,6 @@ void main() {
     final json = reply.json;
     expect(json.str('id'), matches(r'^chatcmpl-[0-9a-f]{29}$'));
     expect(json.str('object'), 'chat.completion');
-    expect(json.str('model'), 'hermes-agent');
     expect(json.objects('choices').single, {
       'index': 0,
       'message': {

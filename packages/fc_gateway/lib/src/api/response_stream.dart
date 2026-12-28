@@ -8,6 +8,7 @@ import 'delta_joiner.dart';
 import 'path_scrubber.dart';
 import 'response_items.dart';
 import 'sse_body.dart';
+import 'turn_frames.dart';
 import 'turn_result.dart';
 
 /// A turn as the events of a streamed response.
@@ -29,7 +30,7 @@ final class ResponseStream {
   final SseBody _body;
   final String id;
   final int createdAt;
-  final String model;
+  final ModelLabel model;
   final PathScrubber _scrub;
   late final DeltaJoiner _text;
   final StringBuffer _said = StringBuffer();
@@ -46,7 +47,7 @@ final class ResponseStream {
         id: id,
         status: 'in_progress',
         createdAt: createdAt,
-        model: model,
+        model: model.planned,
         output: const [],
       ),
     });
@@ -162,7 +163,7 @@ final class ResponseStream {
       id: id,
       status: responseStatus(result),
       createdAt: createdAt,
-      model: model,
+      model: model.after(result),
       output: [..._tools, messageItem(said)],
       result: result,
     );

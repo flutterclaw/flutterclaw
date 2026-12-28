@@ -15,6 +15,25 @@ void main() {
   String textOf(JsonMap response) =>
       response.objects('output').last.objects('content').single.str('text')!;
 
+  test('the model is the one that answered', () async {
+    api.phone.model
+      ..says('one')
+      ..says('two');
+    final body = {'input': 'hello', 'model': 'another-model'};
+    expect((await respond(body)).json.str('model'), 'fake-model');
+    final stream = await api.stream(
+      'POST',
+      '/v1/responses',
+      body: {...body, 'stream': true},
+    );
+    await stream.done;
+    expect(
+      stream.events.first.object('response')!.str('model'),
+      isNot('another-model'),
+    );
+    expect(stream.events.last.object('response')!.str('model'), 'fake-model');
+  });
+
   test('a response is stored, read, continued and deleted', () async {
     api.phone.model
       ..says('first')

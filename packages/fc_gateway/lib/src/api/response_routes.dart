@@ -119,7 +119,7 @@ final class ResponseRoutes {
       rethrow;
     }
     final createdAt = _context.clock.now().millisecondsSinceEpoch ~/ 1000;
-    final model = body.str('model') ?? call.agent.name;
+    final model = ModelLabel(call.agent.name, asked: body.str('model'));
 
     void keep(JsonMap response, String reply) {
       if (!request.isStored) return;
@@ -170,7 +170,7 @@ final class ResponseRoutes {
       id: responseId,
       status: responseStatus(result),
       createdAt: createdAt,
-      model: model,
+      model: model.after(result),
       output: [
         ...toolItems(turnMessages(_runtime, turn.admission), scrub),
         messageItem(text),

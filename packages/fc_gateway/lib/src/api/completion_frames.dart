@@ -20,7 +20,7 @@ final class CompletionFrames {
   static const String _toolMark = '\u{2699}\u{FE0F}';
 
   final String id;
-  final String model;
+  final ModelLabel model;
 
   /// Unix seconds.
   final int created;
@@ -53,7 +53,7 @@ final class CompletionFrames {
   /// The last chunk, with the usage and, when the answer is not whole, why.
   String finish(TurnResult result) => encodeSse(
     jsonEncode({
-      ..._head('chat.completion.chunk'),
+      ..._head('chat.completion.chunk', result),
       'choices': [
         {
           'index': 0,
@@ -71,7 +71,7 @@ final class CompletionFrames {
 
   /// The answer to a request without `stream`.
   JsonMap completion(TurnResult result, {required String text}) => {
-    ..._head('chat.completion'),
+    ..._head('chat.completion', result),
     'choices': [
       {
         'index': 0,
@@ -132,11 +132,11 @@ final class CompletionFrames {
     'error_code': 'agent_incomplete',
   };
 
-  JsonMap _head(String object) => {
+  JsonMap _head(String object, [TurnResult? result]) => {
     'id': id,
     'object': object,
     'created': created,
-    'model': model,
+    'model': result == null ? model.planned : model.after(result),
   };
 
   String _chunk(JsonMap delta) => encodeSse(

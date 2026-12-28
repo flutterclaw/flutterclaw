@@ -65,6 +65,23 @@ JsonMap usageBlock(LlmUsage usage) => {
   if (usage.cacheWrite > 0) 'cache_write_tokens': usage.cacheWrite,
 };
 
+/// The names an answer gives its model. The model is that of the agent whatever
+/// a request asks for, so one that names another reads what really answered.
+final class ModelLabel {
+  ModelLabel(this._agent, {String? asked})
+    : _isOther = asked != null && asked != _agent;
+
+  final String _agent;
+  final bool _isOther;
+
+  /// While the turn runs.
+  String get planned => _agent;
+
+  /// Once it is over.
+  String after(TurnResult result) =>
+      _isOther ? result.model?.model ?? _agent : _agent;
+}
+
 /// What answered: provider and model, as far as they are known.
 JsonMap runtimeBlock(ModelRef? model) => {
   'provider': model?.provider ?? '',
