@@ -436,7 +436,7 @@
   },
   "chatWaitsForYou": "Waiting for you",
   "@chatWaitsForYou": {
-    "description": "In place of chatSoFar when the agent has done no step yet. The subject is the agent"
+    "description": "In place of chatSoFar when the agent has done no step yet, and the title of a task in the background that asks the user something in its own chat. The subject is the agent, or the task"
   },
   "chatWaitsProvider": "The AI provider is busy",
   "chatWaitsProviderUntil": "The AI provider is busy. Next try: {time}",

@@ -14,6 +14,7 @@ const _question = SideItem(
   kind: SideKind.question,
   ask: 'Is Sintra open on Mondays?',
 );
+const _task = ChatRef(machineId: 'phone', agentId: 'a', chatId: 'c');
 const _answer = 'Yes, the **palace** opens at 9:30.\n\n- The park too';
 
 SideItem _item(
@@ -220,6 +221,40 @@ void main() {
     expect(find.byType(SideView), findsNothing);
   });
 
+  testWidgets('a task that waits for the user says so, and leads there', (
+    tester,
+  ) async {
+    final other = app.machine.addChat(
+      chatId: 'task',
+      items: const [AgentReply(id: 'r', text: 'All about the train')],
+    );
+    final waiting = _item(
+      const SideWaiting(),
+      kind: SideKind.task,
+      ask: 'Compare every way to Sintra',
+      chat: other.ref,
+    );
+    await show(tester, waiting);
+    expect(find.text('Working in the background'), findsOneWidget);
+    expect(find.text('Open its chat'), findsNothing);
+    app.machine.addAsk(ApprovalAsk(id: 'p', chat: other.ref));
+    await tester.play(const Duration(milliseconds: 500));
+    expect(
+      find.descendant(
+        of: find.byType(SideView),
+        matching: find.text('Waiting for you'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Working in the background'), findsNothing);
+    await tester.tap(find.text('Open its chat'));
+    await tester.play(const Duration(seconds: 1));
+    expect(
+      find.textContaining('All about the train', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
   group('looks right', () {
     for (final look in _looks) {
       for (final (name, items) in [
@@ -242,7 +277,7 @@ void main() {
               kind: SideKind.task,
               ask: 'Compare every way to Sintra',
               state: SideAnswered('The train is the best way.'),
-              chat: ChatRef(machineId: 'phone', agentId: 'a', chatId: 'c'),
+              chat: _task,
             ),
             const SideItem(
               id: 's4',
@@ -252,8 +287,26 @@ void main() {
             ),
           ],
         ),
+        (
+          'waiting',
+          [
+            const SideItem(
+              id: 's5',
+              kind: SideKind.task,
+              ask: 'Compare every way to Sintra',
+              chat: ChatRef(machineId: 'phone', agentId: 'a', chatId: 'd'),
+            ),
+            const SideItem(
+              id: 's6',
+              kind: SideKind.task,
+              ask: 'Mail the plan to Ben',
+              chat: _task,
+            ),
+          ],
+        ),
       ]) {
         testWidgets('$name, ${look.name}', (tester) async {
+          app.machine.addAsk(const ApprovalAsk(id: 'p', chat: _task));
           for (final item in [
             const UserMessage(id: 'm1', text: 'What do I need for the tram?'),
             const AgentReply(

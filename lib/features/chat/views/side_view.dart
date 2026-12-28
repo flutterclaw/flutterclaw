@@ -2,6 +2,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
 import 'chat_scope.dart';
 
@@ -23,6 +24,13 @@ class SideView extends StatelessWidget {
     final quiet = type.callout.copyWith(color: colors.textSecondary);
     final isWaiting = side.state is SideWaiting;
     final said = _said(words);
+    // What a task asks for is asked in its own chat.
+    final waitsForUser =
+        _isTask &&
+        isWaiting &&
+        ChatScope.of(context).acts.machine.asks
+            .watch(context)
+            .any((ask) => ask.chat.chatId == side.chat?.chatId);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -33,7 +41,13 @@ class SideView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: FcSpace.x2,
             children: [
-              _Title(_title(words), icon: isWaiting ? null : _icon),
+              _Title(
+                waitsForUser ? words.chatWaitsForYou : _title(words),
+                icon: waitsForUser
+                    ? FcIcon.question
+                    : (isWaiting ? null : _icon),
+                needsUser: waitsForUser,
+              ),
               if (side.ask case final ask?)
                 NaturalText(
                   ask,
@@ -48,7 +62,9 @@ class SideView extends StatelessWidget {
                 isWaiting ? words.chatSideGoOn : words.chatSideKept,
                 style: quiet,
               ),
-              if (side.chat case final chat? when !isWaiting)
+              // A Hermes server shows that chat only when the task is over. A
+              // machine on which the task can ask the user has it at once.
+              if (side.chat case final chat? when !isWaiting || waitsForUser)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FcButton(
@@ -97,12 +113,13 @@ class SideView extends StatelessWidget {
 
 /// How far it is. A screen reader hears when that changes.
 class _Title extends StatefulWidget {
-  const _Title(this.text, {required this.icon});
+  const _Title(this.text, {required this.icon, required this.needsUser});
 
   final String text;
 
   /// Null while something goes on.
   final FcIcon? icon;
+  final bool needsUser;
 
   @override
   State<_Title> createState() => _TitleState();
@@ -117,7 +134,10 @@ class _TitleState extends State<_Title> {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.colors.textSecondary;
+    final colors = context.colors;
+    final color = widget.needsUser
+        ? colors.tone(FcTone.needsYou).ink
+        : colors.textSecondary;
     final style = context.type.callout.copyWith(color: color);
     final size = MediaQuery.textScalerOf(context).scale(18);
     return Semantics(

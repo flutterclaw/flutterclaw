@@ -6178,7 +6178,7 @@ abstract class Words {
   /// **'{steps, plural, one{1 step so far} other{{steps} steps so far}}'**
   String chatSoFar(int steps);
 
-  /// In place of chatSoFar when the agent has done no step yet. The subject is the agent
+  /// In place of chatSoFar when the agent has done no step yet, and the title of a task in the background that asks the user something in its own chat. The subject is the agent, or the task
   ///
   /// In en, this message translates to:
   /// **'Waiting for you'**
