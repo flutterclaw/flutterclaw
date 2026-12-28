@@ -68,6 +68,7 @@ void main() {
       ('Send /newbot, or “/setprivacy”.', 'Send /+newbot, or “/+setprivacy”.'),
       ('開き、/newbotを送信', '開+き、/+newbot+を送+信'),
       ('9d0c-ab12', '9d0c-+ab12'),
+      ('7d9f0c52-ba5b', '7d9f0c52-+ba5b'),
     ]) {
       expect(shown(text), whole);
     }

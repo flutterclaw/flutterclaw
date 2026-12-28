@@ -8,10 +8,9 @@ import 'outside_parts.dart';
 
 /// The part of the id of a request that two people can compare. The other side
 /// shows all of it, as `openclaw devices list` does, so this is its beginning
-/// as it stands there: two groups of a UUID, which never break apart. The joiner
-/// belongs to the sign before it, so that nothing of the code is cut off.
+/// as it stands there: two groups of a UUID.
 String _codeOf(Words words, String id) =>
-    words.revealed(id.split('-').take(2).join('-')).replaceAll('-', '-\u200D');
+    words.revealed(id.split('-').take(2).join('-'));
 
 /// An OpenClaw app wants to use the agents of this phone.
 class PairingCard extends ConsumerStatefulWidget {
