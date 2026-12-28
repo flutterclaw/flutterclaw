@@ -14,6 +14,7 @@ import '../wire/session_book.dart';
 import '../wire/session_keys.dart';
 import 'chat_history.dart';
 import 'method_table.dart';
+import 'session_finder.dart';
 
 /// Adds the methods that show conversations or listen to them.
 void registerSessionReads(MethodTable table, OpenClawHub hub) {
@@ -30,7 +31,7 @@ void registerSessionReads(MethodTable table, OpenClawHub hub) {
     ..add('sessions.groups.list', sessions.groups, scope: scope)
     ..add(
       'sessions.resolve',
-      sessions.resolve,
+      SessionFinder(hub).resolve,
       scope: scope,
       isAdvertised: false,
     )
@@ -281,52 +282,6 @@ final class _SessionReads {
       'results': results.take(limit).toList(),
       if (results.length > limit) 'truncated': true,
     };
-  }
-
-  /// Finds a conversation by key, id, or label.
-  JsonMap resolve(MethodCall call) {
-    final params = call.params;
-    final agentId = agentFilter(_runtime, params.str('agentId', min: 1));
-    final key = params.str('key')?.trim() ?? '';
-    final sessionId = params.str('sessionId')?.trim() ?? '';
-    final label = params.str('label')?.trim() ?? '';
-    if ([key, sessionId, label].where((e) => e.isNotEmpty).length != 1) {
-      throw OpenClawError.invalid(
-        key.isEmpty && sessionId.isEmpty && label.isEmpty
-            ? 'Either key, sessionId, or label is required'
-            : 'Provide either key, sessionId, or label (not multiple)',
-      );
-    }
-    final SessionTarget? found;
-    if (key.isNotEmpty) {
-      found = _relay.book.target(key, agentId: agentId);
-    } else if (sessionId.isNotEmpty) {
-      found = _relay.book.targetOfId(sessionId);
-    } else {
-      final matches = [
-        for (final session
-            in _runtime.sessions
-                .list(SessionQuery(agentId: agentId, limit: _maxLimit))
-                .sessions)
-          if (session.title == label) session,
-      ];
-      if (matches.length > 1) {
-        final keys = matches.map(_relay.book.keyOf).join(', ');
-        throw OpenClawError.invalid(
-          'Multiple sessions found with label: $label ($keys)',
-        );
-      }
-      found = matches.isEmpty ? null : _relay.book.targetOf(matches.single);
-    }
-    if (found == null || found.record == null) {
-      if (params.flag('allowMissing')) return const {'ok': false};
-      throw OpenClawError.invalid(
-        label.isEmpty
-            ? 'No session found: ${key.isEmpty ? sessionId : key}'
-            : 'No session found with label: $label',
-      );
-    }
-    return {'ok': true, 'key': found.key, 'agentId': found.agentId};
   }
 
   /// The programs that run for a conversation: the phone keeps none running

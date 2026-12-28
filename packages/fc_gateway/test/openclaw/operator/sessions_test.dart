@@ -375,6 +375,65 @@ void main() {
     );
   });
 
+  test('the address of a chat in the Control UI finds it', () async {
+    const id = '11111111-2222-4333-8444-555555555555';
+    const other = '11111111-9999-4333-8444-555555555555';
+    Future<void> chat(String id, String label) async {
+      final key = 'agent:default:dashboard:$id';
+      await say(key, 'hello', id: id);
+      await wire.call('sessions.patch', {'key': key, 'label': label});
+    }
+
+    await chat(id, 'A garden, in spring');
+    // As a browser that never saw the chat asks for `/a-garden-in-spring-1…`.
+    final garden = {
+      'key': 'agent:default:dashboard:$id',
+      'agentId': 'default',
+      'displayName': 'A garden, in spring',
+    };
+    Future<JsonMap> find(JsonMap params) => wire.call('sessions.resolve', {
+      'agentId': 'default',
+      'allowMissing': true,
+      ...params,
+    });
+    expect(await find({'shortId': '11111111'}), {'ok': true, ...garden});
+    expect(await find({'shortId': 'ffffffff'}), {'ok': false});
+
+    await chat(other, 'Taxes');
+    final two = await find({'shortId': '11111111'});
+    expect(two['ok'], isFalse);
+    expect(two['candidates'], unorderedMatches([garden, isA<Object>()]));
+    expect(
+      await find({'shortId': '11111111', 'slugHint': 'a-garden-in-spring'}),
+      {'ok': true, ...garden},
+    );
+    // One that was put away still opens.
+    final open = await wire.call('sessions.describe', {'key': garden['key']});
+    await wire.call('sessions.patch', {
+      'key': garden['key'],
+      'archived': true,
+      'expectedSessionId': (open['session']! as JsonMap)['sessionId'],
+    });
+    expect(await find({'shortId': '111111112222'}), {'ok': true, ...garden});
+
+    expect(
+      await find({
+        'reference': {'key': 'agent:default:taxes', 'slug': 'taxes'},
+      }),
+      containsPair('key', 'agent:default:dashboard:$other'),
+    );
+    expect(
+      await find({
+        'reference': {'key': garden['key']},
+      }),
+      {'ok': true, ...garden},
+    );
+    expect(
+      await why('sessions.resolve', {'shortId': 'spring'}),
+      'shortId must be 8-32 hexadecimal characters',
+    );
+  });
+
   test('sessions.abort works by key and by run', () async {
     final gate = model.waits();
     await wire.call('sessions.send', {
