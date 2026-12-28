@@ -22,6 +22,7 @@ import 'src/app/native/system_settings.dart';
 import 'src/app/testing/app_stage.dart';
 import 'src/app/testing/glass_bars_stand_in.dart';
 import 'src/app/testing/obstacles.dart';
+import 'src/app/testing/repaint.dart';
 import 'src/app/testing/wallpaper_stand_in.dart';
 import 'src/foundation/platform_themes.dart';
 import 'src/foundation/theme.dart';
@@ -398,7 +399,7 @@ extension FcWidgetTester on WidgetTester {
     final file = File('$folder/$name.png');
     // Tests draw shadows as solid shapes unless they are told otherwise.
     debugDisableShadows = false;
-    _repaint(boundary);
+    repaintAll(boundary);
     await pump();
     await runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 2);
@@ -408,7 +409,7 @@ extension FcWidgetTester on WidgetTester {
       file.writeAsBytesSync(data!.buffer.asUint8List());
     });
     debugDisableShadows = true;
-    _repaint(boundary);
+    repaintAll(boundary);
     if (language != null) {
       final cut = [
         for (final text in shownTexts(boundary))
@@ -419,18 +420,6 @@ extension FcWidgetTester on WidgetTester {
           .writeAsStringSync(cut.join(), mode: FileMode.append);
     }
     return file;
-  }
-
-  static void _repaint(RenderObject object) {
-    object.markNeedsPaint();
-    // A box keeps the shadows it was first painted with, until it gets another
-    // decoration.
-    if (object case RenderDecoratedBox(:final decoration)) {
-      object
-        ..decoration = const BoxDecoration()
-        ..decoration = decoration;
-    }
-    object.visitChildren(_repaint);
   }
 }
 
