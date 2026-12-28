@@ -78,7 +78,8 @@ final class ChatActs {
     return isIn(desk.files) ||
         handle.timeline.value.items.any(
           (item) => switch (item) {
-            UserMessage(:final files) || AgentReply(:final files) => isIn(files),
+            UserMessage(:final files) ||
+            AgentReply(:final files) => isIn(files),
             Work(:final entries) => entries.any(
               (entry) => entry is ToolStep && isIn(entry.files),
             ),
