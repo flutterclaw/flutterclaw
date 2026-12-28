@@ -432,6 +432,41 @@ void main() {
     });
   });
 
+  test('a turn that nobody typed is not written into one that went on', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..turnId = 'turn-2'
+      ..userRow('Something else', id: 'two')
+      ..agentRow('Sure.')
+      // The phone was started again, and goes on with the first message.
+      ..turnId = 'turn-1'
+      ..hiddenRow('Go on.')
+      ..load()
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..tool('a')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..isConnected = false;
+    final seen = server.events.length;
+    // The rows were read before that failed, and then the next turn began.
+    server
+      ..end('It did not work.', status: 'error', userRow: 101)
+      ..generation = 2
+      ..turnId = 'turn-3'
+      ..start()
+      ..step(1)
+      ..call('b')
+      ..generation = 1
+      ..turnId = 'turn-1'
+      ..reconnect(seen: seen, news: 4);
+    expect(_seen(server).where((line) => line.startsWith('work')), [
+      'work: a done',
+      'work: b running',
+    ]);
+  });
+
   test('a note behind the answer is found although nobody told of it', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

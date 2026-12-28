@@ -117,18 +117,19 @@ final class CatchUp {
   }
 
   /// The row with which the turn begins that [start] tells of and that nobody
-  /// typed, if it is stored. The rows do not say so. But turns are stored in the
-  /// order in which they are told, so what is behind the last one that is there
-  /// to the end is of the next one.
+  /// typed, if it is stored and does not say its turn itself. Turns are stored in
+  /// the order in which they are told, so what is behind the last one that is
+  /// there to the end is of the next one.
   int? _promptOf(HermesFrame start) {
     final over = _frames.lastIndexWhere(_isStoredEnd);
     if (over < 0) return null;
     final next = _frames.skip(over).firstWhereOrNull(_startsTurn);
     if (!identical(next, start)) return null;
     final end = _frames[over].event as MessageCompleteEvent;
-    final prompt = _rows.lastWhereOrNull((row) => row.part.canStartTurn)?.rowId;
+    final prompt = _rows.lastWhereOrNull((row) => row.part.canStartTurn);
+    final row = prompt?.turnId == null ? prompt?.rowId : null;
     final last = end.assistantRowId ?? end.userRowId;
-    return prompt != null && prompt > last! ? prompt : null;
+    return row != null && row > last! ? row : null;
   }
 
   /// Whether the rows have no more and no less than the turn that nobody typed
