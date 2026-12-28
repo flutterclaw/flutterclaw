@@ -31,8 +31,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   `/background` gives a task a chat of its own.
 - **Outside the app.** Share text and files to an agent from any app. Ask, talk or run a routine with Siri and Shortcuts, from
   widgets, Control Center, or a quick settings tile on Android. Answer and approve from the notification.
-- **Pictures, files and voice notes** with every model: what a model cannot hear is written down first, by one of your accounts
-  or on the phone. Agents read PDF and Office files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
+- **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another
+  app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
+  files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
 - **A lock for the app** with Face ID, fingerprint or the screen lock, and a private screen among the recent apps.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
