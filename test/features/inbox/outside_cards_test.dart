@@ -109,6 +109,8 @@ void main() {
           expiresAt: all.first.expiresAt,
         ),
       ];
+      // The right one: a wrong one opens a dialog, which covers the page.
+      connections().signInNumber = '27';
       await showSignIn(tester);
       final number = find.text('27');
       expect(number, findsNWidgets(2));
@@ -116,12 +118,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 50));
       expect(number, findsOneWidget, reason: 'the first is gone');
-      await tester.tap(number, warnIfMissed: false);
+      // The next one has moved up to where the first was, and can be hit.
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(number);
       await tester.pump(const Duration(milliseconds: 50));
       expect(app().thisPhone.calls, hasLength(1));
       await tester.pump(const Duration(milliseconds: 700));
       await tapIt(tester, '27');
       expect(app().thisPhone.calls, hasLength(2));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
     });
 
     testWidgets('can be refused', (tester) async {
