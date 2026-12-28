@@ -14,7 +14,7 @@ abstract interface class MusicMachine {
   Future<void> play();
   Future<void> pause();
 
-  /// Emits once, when it has ended or broken off.
+  /// Emits once, when it has ended, or an error when it has broken off.
   Stream<void> get ended;
 
   Future<void> close();
@@ -94,7 +94,11 @@ final class PluginMusicMachine implements RecordingMachine {
             event.processingState == ProcessingState.completed ||
             event.errorCode != null,
       )
-      .map((_) {})
+      .map((event) {
+        if (event.errorCode case final code?) {
+          throw PlayerException(code, event.errorMessage, null);
+        }
+      })
       .take(1)
       .asBroadcastStream();
 

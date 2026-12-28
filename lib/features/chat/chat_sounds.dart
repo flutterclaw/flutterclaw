@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart' show Trouble;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/parts/attempt.dart' show troubleOf;
 import '../../app/services/app_services.dart';
 import '../../app/services/recordings.dart';
 import '../../app/state/preferences.dart';
@@ -15,7 +15,7 @@ final class ChatSounds extends ChangeNotifier {
     : _player = ref.read(recordingsProvider),
       _speed = ref.read(preferencesProvider).playSpeed {
     _changes = [
-      _player.now.changes.listen((_) => notifyListeners()),
+      _player.now.changes.listen((_) => _onChange()),
       _speed.changes.listen((_) => notifyListeners()),
     ];
   }
@@ -32,6 +32,14 @@ final class ChatSounds extends ChangeNotifier {
   FcSound? of(ChatFile file) =>
       file.mimeType.startsWith('audio/') ? _ChatSound(this, file) : null;
 
+  void _onChange() {
+    notifyListeners();
+    if (_player.now.value case Playing(:final fileId, state: PlayState.broken)
+        when _own.contains(fileId) && _page.mounted) {
+      _say(_page.words.chatSoundUnknown);
+    }
+  }
+
   /// The user has gone somewhere else.
   void leave() {
     if (_own.contains(_player.now.value?.fileId)) unawaited(_player.stop());
@@ -43,16 +51,19 @@ final class ChatSounds extends ChangeNotifier {
       await _player.play(file);
     } on RecordingUnavailable catch (error) {
       if (!_page.mounted) return;
-      FcHaptics.failed();
-      showFcNotice(_page, switch (error.obstacle) {
+      _say(switch (error.obstacle) {
         RecordingObstacle.busy => _page.words.chatSoundBusy,
         RecordingObstacle.unknown => _page.words.chatSoundUnknown,
       });
-    } on Trouble catch (trouble) {
-      if (!_page.mounted) return;
-      FcHaptics.failed();
-      showFcNotice(_page, _page.words.trouble(trouble));
+    } on Exception catch (error, trace) {
+      final trouble = troubleOf(error, trace);
+      if (_page.mounted) _say(_page.words.trouble(trouble));
     }
+  }
+
+  void _say(String problem) {
+    FcHaptics.failed();
+    showFcNotice(_page, problem);
   }
 
   @override
@@ -87,7 +98,7 @@ final class _ChatSound implements FcSound {
       switch (state) {
         PlayState.loading => FcSoundState.loading,
         PlayState.playing => FcSoundState.playing,
-        PlayState.paused => FcSoundState.still,
+        PlayState.paused || PlayState.broken => FcSoundState.still,
       },
     _ => FcSoundState.still,
   };

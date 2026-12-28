@@ -54,6 +54,10 @@ enum PlayState {
   loading,
   playing,
   paused,
+
+  /// It broke off, because the rest of the file is damaged. The next [Recordings.play]
+  /// begins anew.
+  broken,
 }
 
 /// How fast recordings are played, for all of them.

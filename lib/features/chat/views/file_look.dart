@@ -7,6 +7,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' show basenameWithoutExtension;
 
 import '../../../words/words.dart';
 
@@ -26,7 +27,10 @@ FcAttachment attachmentOf(
   return FcAttachment(
     id: file.id,
     // An ending that is written backward would hide what it is.
-    name: words.revealed(file.name),
+    name: words.revealed(
+      // What plays where it is needs no name of a file.
+      sound == null ? file.name : basenameWithoutExtension(file.name),
+    ),
     kind: kind,
     image: kind != FcAttachmentKind.image
         ? null

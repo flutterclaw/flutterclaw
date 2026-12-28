@@ -31,6 +31,9 @@ class FcIconView extends StatelessWidget {
   /// nothing in between, and only destinations have a filled glyph.
   final double fill;
 
+  /// Players draw these solid on both platforms.
+  static const _solid = {FcIcon.play, FcIcon.pause, FcIcon.stop};
+
   /// Read by screen readers.
   final String? label;
 
@@ -42,7 +45,7 @@ class FcIconView extends StatelessWidget {
       data,
       size: size,
       color: color,
-      fill: apple ? null : fill,
+      fill: apple ? null : (_solid.contains(icon) ? 1 : fill),
       semanticLabel: label,
     );
     // The font of Material knows which symbols point along the text; that of

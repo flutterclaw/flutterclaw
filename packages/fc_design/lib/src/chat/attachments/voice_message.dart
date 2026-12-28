@@ -273,6 +273,7 @@ class _Speed extends StatelessWidget {
                 radius: FcSpace.x2,
                 child: Text(
                   words.speedOf(sound.speed),
+                  textDirection: TextDirection.ltr,
                   style: fc.type.footnote.copyWith(
                     color: tint.solid.withValues(
                       alpha: press.pressed ? 0.6 : 1,

@@ -232,8 +232,16 @@ app shares while there is no agent waits on the phone until there is one.
 **Failures** are cards with the right remedy: *Update key*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.
 
+**Voice messages** play where they are: play and pause, a line that shows and moves the
+place, what is left, and the speed, which holds for all of them. One plays at a time. It is
+held by a call, another app, dictation and talking, and goes on only when the user says so;
+it ends with the chat and with the lock. There is no waveform, because nobody knows the
+levels, and nothing is drawn while nothing plays.
+
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
-suggestions that fit what this agent can use.
+suggestions that fit what this agent can use. The bar below the list of chats opens it with
+the keyboard; the page is there itself while both move, not a picture of it, and the orb
+becomes as small as the room asks.
 
 ### Approvals
 

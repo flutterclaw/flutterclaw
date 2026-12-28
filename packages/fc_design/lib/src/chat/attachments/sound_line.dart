@@ -174,6 +174,8 @@ class _SoundLineState extends State<SoundLine> {
       decreasedValue: canMove ? at(_sound.place - _leap) : null,
       onIncrease: canMove ? () => _move(_leap) : null,
       onDecrease: canMove ? () => _move(-_leap) : null,
+      // It moves on without telling, which would interrupt the recording.
+      onDidGainAccessibilityFocus: () => setState(() {}),
       excludeSemantics: true,
       child: FocusableActionDetector(
         enabled: canMove,

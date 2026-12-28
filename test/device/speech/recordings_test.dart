@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fc_client/fc_client.dart' show LocalFile, Trouble, TroubleKind;
 import 'package:fc_client/testing.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,6 +128,32 @@ void main() {
     expect(log.last, 'close');
     expect(session.calls.last, 'back');
     expect(player.placeOf(a), Duration.zero);
+  });
+
+  test('is at the beginning again as soon as it tells of the end', () async {
+    await player.play(a);
+    machines.single.place = const Duration(seconds: 14);
+    final places = <Duration>[];
+    final heard = player.now.changes.listen(
+      (_) => places.add(player.placeOf(a)),
+    );
+    machines.single.end.add(null);
+    await pumpEventQueue();
+    await heard.cancel();
+    expect(places, [Duration.zero]);
+  });
+
+  test('says so when it breaks off, and begins anew after that', () async {
+    await player.play(a);
+    machines.single
+      ..place = const Duration(seconds: 5)
+      ..end.addError(PlayerException(0, '', 0));
+    await pumpEventQueue();
+    expect(now(), const Playing('a', PlayState.broken));
+    expect(player.placeOf(a), Duration.zero);
+    expect(session.calls.last, 'back');
+    await player.play(a);
+    expect(now(), const Playing('a', PlayState.playing));
   });
 
   test('fetches a file only once', () async {
@@ -266,6 +293,36 @@ void main() {
     expect(now(), const Playing('a', PlayState.playing));
     expect(log.where((line) => line == 'play'), hasLength(1));
     unawaited(slow.bytes.close());
+  });
+
+  test('is quiet about one that was given up and then fails', () async {
+    final slow = _Slow('slow');
+    final first = player.play(slow);
+    await pumpEventQueue();
+    await player.play(a);
+    slow.bytes.addError(const Trouble(TroubleKind.unreachable));
+    unawaited(slow.bytes.close());
+    await first;
+    expect(now(), const Playing('a', PlayState.playing));
+  });
+
+  test('a file that is gone from this phone is not called damaged', () async {
+    final gone = LocalFile(
+      id: 'gone',
+      name: 'gone.m4a',
+      mimeType: 'audio/mp4',
+      path: '${directory.path}/gone.m4a',
+      size: 3,
+      read: (_) => const Stream<List<int>>.empty(),
+    );
+    await expectLater(
+      player.play(gone),
+      throwsA(
+        isA<Trouble>().having((e) => e.kind, 'kind', TroubleKind.notFound),
+      ),
+    );
+    expect(now(), isNull);
+    expect(machines, isEmpty);
   });
 
   test('a pause on the way keeps it silent', () async {

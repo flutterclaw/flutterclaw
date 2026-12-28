@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:fc_client/fc_client.dart' show LiveValue, LocalFile;
+import 'package:fc_client/fc_client.dart'
+    show LiveValue, LocalFile, Trouble, TroubleKind;
 import 'package:fc_core/fc_core.dart';
 import 'package:just_audio/just_audio.dart'
     show PlayerException, PlayerInterruptedException;
@@ -91,7 +92,9 @@ final class PhoneRecordings implements Recordings {
       final path = isOpen ? null : await _pathOf(file, () => wish == _wish);
       await _mutex.run(() => _start(file, path, wish));
     } on Object {
-      if (wish == _wish) _now.value = null;
+      // Nobody wants to hear about what was given up.
+      if (wish != _wish) return;
+      _now.value = null;
       rethrow;
     }
   }
@@ -135,10 +138,10 @@ final class PhoneRecordings implements Recordings {
     if (machine.length case final length?) _lengths[file.id] = length;
     final track = _track = _Track(file, machine);
     track.ending = machine.ended.listen(
-      (_) => _onEnd(track),
+      (_) => _onEnd(track, null),
       onError: (Object error) {
         _log.warning('playing: ${error.runtimeType}');
-        _onEnd(track);
+        _onEnd(track, Playing(file.id, PlayState.broken));
       },
     );
   }
@@ -151,6 +154,10 @@ final class PhoneRecordings implements Recordings {
     final String original;
     if (file is LocalFile) {
       original = file.path;
+      // The player says of a file that is gone only that it is none.
+      if (!File(original).existsSync()) {
+        throw const Trouble(TroubleKind.notFound);
+      }
     } else {
       original = await _files.reserve(plainName(file.name));
       final sink = File(original).openWrite();
@@ -197,7 +204,9 @@ final class PhoneRecordings implements Recordings {
   }
 
   void _hush() {
-    if (_now.value case Playing(:final state) when state != PlayState.paused) {
+    if (_now.value case Playing(
+      state: PlayState.loading || PlayState.playing,
+    )) {
       unawaited(pause());
     }
   }
@@ -220,10 +229,12 @@ final class PhoneRecordings implements Recordings {
   Future<void> _applySpeed() async =>
       _track?.machine.setSpeed(_speed.value.factor);
 
-  void _onEnd(_Track track) {
+  void _onEnd(_Track track, Playing? last) {
     if (_track != track) return;
     _wish++;
-    _now.value = null;
+    // Whoever hears of the end asks for the place at once.
+    track.aim = Duration.zero;
+    _now.value = last;
     unawaited(
       _mutex.run(() async {
         if (_track != track) return;

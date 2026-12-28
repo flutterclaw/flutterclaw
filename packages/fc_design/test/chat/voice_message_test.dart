@@ -160,6 +160,29 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a screen reader that comes to the line hears where it is now', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpChat(message());
+    sound.play();
+    await tester.pump();
+    sound.place = const Duration(seconds: 40);
+    await tester.pump(const Duration(seconds: 1));
+    tester.semantics.performAction(
+      find.semantics.byAction(SemanticsAction.increase),
+      SemanticsAction.didGainAccessibilityFocus,
+    );
+    await tester.pump();
+    expect(
+      tester.getSemantics(find.byType(SoundLine)).value,
+      '40 s of 1 min 40 s',
+    );
+    sound.pause();
+    await tester.pumpAndSettle();
+    handle.dispose();
+  });
+
   testWidgets('every part of it is large enough for a finger', (tester) async {
     final handle = tester.ensureSemantics();
     for (final look in _looks) {

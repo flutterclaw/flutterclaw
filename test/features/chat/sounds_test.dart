@@ -1,0 +1,90 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/recordings.dart';
+import 'package:flutterclaw/words/words.dart';
+
+import 'support.dart';
+
+const _voice = FakeFile(
+  id: 'voice',
+  name: 'Voice message 1.m4a',
+  mimeType: 'audio/mp4',
+  duration: Duration(seconds: 14),
+);
+
+void main() {
+  TestApp? made;
+  TestApp app() => made ??= TestApp()..fillWithSamples();
+  setUp(() => made = null);
+
+  Future<FakeChat> open(WidgetTester tester) async {
+    final chat = app().chatNamed('Trip to Lisbon')
+      ..add(const UserMessage(id: 'said', text: '', files: [_voice]));
+    await app().pump(tester, at: chatAt(chat.ref));
+    return chat;
+  }
+
+  Future<void> tapPlay(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Play, Voice message 1'));
+    await tester.pump();
+  }
+
+  Playing? now() => app().recordings.now.value;
+
+  testWidgets('a recording plays where it is, and stops with the chat', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapPlay(tester);
+    expect(now(), const Playing('voice', PlayState.playing));
+    app().navigator.go(Destination.chats, const []);
+    await tester.pumpAndSettle();
+    expect(now(), isNull);
+  });
+
+  testWidgets('goes on while the screen is off', (tester) async {
+    await open(tester);
+    await tapPlay(tester);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    expect(now(), const Playing('voice', PlayState.playing));
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('says so when the rest of it is damaged', (tester) async {
+    await open(tester);
+    await tapPlay(tester);
+    app().recordings.now.value = const Playing('voice', PlayState.broken);
+    await tester.pumpAndSettle();
+    expect(find.text(shownWords.chatSoundUnknown), findsOne);
+    expect(find.bySemanticsLabel('Play, Voice message 1'), findsOne);
+    await tester.pump(const Duration(seconds: 12));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('says why it cannot play one', (tester) async {
+    await open(tester);
+    app().recordings.nextTrouble = const Trouble(TroubleKind.notFound);
+    await tapPlay(tester);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(shownWords.trouble(const Trouble(TroubleKind.notFound))),
+      findsOne,
+    );
+    await tester.pump(const Duration(seconds: 12));
+    await tester.pumpAndSettle();
+  });
+}
