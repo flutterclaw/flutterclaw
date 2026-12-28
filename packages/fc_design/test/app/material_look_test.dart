@@ -360,40 +360,46 @@ void main() {
     expect(tester.getRect(find.text(title).first).right, lessThan(320));
   });
 
-  testWidgets('a filled button in a bar ends where the rows do', (
-    tester,
-  ) async {
-    await tester.pumpFcApp(
-      home: FcPage(
-        title: 'Edit',
-        grouped: true,
-        items: [
-          FcBarItem(
-            id: 'save',
-            label: 'Save',
-            icon: FcIcon.done,
-            prominent: true,
-            showLabel: true,
-            onPressed: () {},
-          ),
-        ],
-        slivers: const [
-          SliverToBoxAdapter(
-            child: FcSection(children: [FcRow(title: 'One')]),
-          ),
-        ],
-      ),
-      look: material,
-    );
-    final save = find.ancestor(
-      of: find.text('Save'),
-      matching: find.byType(Material),
-    );
-    final row = find.ancestor(
-      of: find.text('One'),
-      matching: find.byType(MaterialRowSurface),
-    );
-    expect(tester.getTopRight(save.first).dx, tester.getTopRight(row.first).dx);
+  testWidgets('a bar begins and ends where the rows do', (tester) async {
+    for (final width in [393.0, 640.0]) {
+      await tester.pumpFcApp(
+        home: FcPage(
+          title: 'Edit',
+          grouped: true,
+          items: [
+            FcBarItem(
+              id: 'save',
+              label: 'Save',
+              icon: FcIcon.done,
+              prominent: true,
+              showLabel: true,
+              onPressed: () {},
+            ),
+          ],
+          slivers: const [
+            SliverToBoxAdapter(
+              child: FcSection(children: [FcRow(title: 'One')]),
+            ),
+          ],
+        ),
+        look: FcLook(DesignLanguage.material, size: Size(width, 852)),
+      );
+      final save = tester.getRect(
+        find
+            .ancestor(of: find.text('Save'), matching: find.byType(Material))
+            .first,
+      );
+      final row = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('One'),
+              matching: find.byType(MaterialRowSurface),
+            )
+            .first,
+      );
+      expect(save.right, row.right);
+      expect(tester.getTopLeft(find.text('Edit')).dx, row.left);
+    }
   });
 
   testWidgets('a word in a bar has no ground when it can do nothing', (

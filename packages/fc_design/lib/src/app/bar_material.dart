@@ -70,14 +70,15 @@ class _BarRow extends StatelessWidget {
     final leading = parts.leading;
     final back = parts.back;
     final items = parts.page.items;
-    // A symbol has air of its own around it. A filled button has none, and ends
-    // where the rows below it do.
+    // A symbol has air of its own around it. A title and a filled button have
+    // none: they begin and end where the rows below them do.
     final isFilled =
         items.isNotEmpty && items.last.prominent && items.last.showLabel;
+    final toRows = parts.marginOf(context) - FcSpace.x1;
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: FcSpace.x1,
-        end: isFilled ? FcSpace.x3 : FcSpace.x1,
+        end: isFilled ? toRows : FcSpace.x1,
       ),
       child: Row(
         children: [
@@ -92,9 +93,7 @@ class _BarRow extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                start: leading == null && back == null
-                    ? FcSpace.x3
-                    : FcSpace.x1,
+                start: leading == null && back == null ? toRows : FcSpace.x1,
                 end: FcSpace.x2,
               ),
               child: title,
