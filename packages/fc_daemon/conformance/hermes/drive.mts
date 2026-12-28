@@ -21,7 +21,10 @@ export function drive(p: Page) {
     // A click on the page that is open hides the list of chats.
     if (name === 'Chats' && !(await text()).includes('New chat')) { await p.getByText(name, { exact: true }).first().click(); await sleep(1500) }
   }
-  async function chatWith(name: string) { await area('Chats'); await label(name).first().click(); await sleep(2500) }
+  // An agent without a name of its own has that of its machine, which is above it and folds the list.
+  let added = ''
+  const card = (name: string) => label(name).nth(name === added ? 1 : 0)
+  async function chatWith(name: string) { await area('Chats'); await card(name).click(); await sleep(2500) }
   /** One of the pages about an agent. */
   async function about(name: string, section: string) {
     await area('Agents'); await label(name).last().click(); await sleep(1500)
@@ -47,6 +50,7 @@ export function drive(p: Page) {
     await cdp.detach()
   }
   async function machine(name: string, address: string) {
+    added = name
     await until('the machines', async () => {
       await p.getByText('Settings', { exact: true }).first().click({ timeout: 2000 }).catch(() => {})
       return p.getByText('Machines', { exact: true }).first().click({ timeout: 2000 }).then(() => true, () => false)
@@ -54,8 +58,8 @@ export function drive(p: Page) {
     await p.getByText('Add machine', { exact: true }).click(); await p.getByText('Remote machine', { exact: true }).last().click()
     await p.getByPlaceholder('Homelab', { exact: true }).fill(name); await p.getByLabel('Machine URL').fill(address); await p.keyboard.press('Tab'); await sleep(2500)
   }
-  const saved = async (name: string) => { await button('Save connection').click(); await seen(new RegExp(`${name} \\|[^|]*(v2\\.0\\.0|v1\\.0\\.6)[^|]*\\| Connected`), 30000) }
+  const saved = async (name: string) => { await button('Save connection').click(); await seen(new RegExp(`${name} \\|[^|]*(v2\\.0\\.0|vgit\\.\\w+)[^|]*\\| Connected`), 30000) }
   /** What is asked for is on the screen, and the app complains about nothing. */
   const calm = async () => { const bad = await complaints(); check(!bad.length, bad.join('; ')) }
-  return { text, dialog, seen, label, button, clear, area, chatWith, about, composer, send, turn, idle, complaints, calm, drop, machine, saved }
+  return { text, dialog, seen, label, button, clear, area, card, chatWith, about, composer, send, turn, idle, complaints, calm, drop, machine, saved }
 }

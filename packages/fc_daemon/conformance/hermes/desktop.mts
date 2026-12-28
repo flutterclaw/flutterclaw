@@ -18,7 +18,7 @@ const agent = isPhone ? 'FlutterClaw' : 'My phone'
 files()
 const app = await desktop('desktop'), p = app.page
 
-const { text, dialog, seen, label, button, clear, area, chatWith, about, composer, send, turn, idle, complaints, calm, drop, machine, saved } = drive(p)
+const { text, dialog, seen, label, button, clear, area, card, chatWith, about, composer, send, turn, idle, complaints, calm, drop, machine, saved } = drive(p)
 
 if (isPhone) await it('sign in with the browser and the number on the phone', async () => {
   await machine('My phone', phone.base); await button('Sign in').click(); await button(/Sign in with FlutterClaw/).click(); await shot(p, 'sign-in')
@@ -83,7 +83,7 @@ await it('change a message, branch', async () => {
   check(!(await text()).includes('Mock reply to: before it'), 'the old answer is still there')
   await button('Branch in new chat').click({ force: true }); await seen(/Branched from/); await sleep(1000)
   // Desktop goes on loading a branch of a chat with tools until it is opened again, with a real Hermes as well.
-  await label(agent).first().click(); await sleep(2000); await label(isPhone ? 'Bot Chat (2)' : 'Bot Chat #2').first().click(); await sleep(2000)
+  await card(agent).click(); await sleep(2000); await label(isPhone ? 'Bot Chat (2)' : 'Bot Chat #2').first().click(); await sleep(2000)
   await turn('in the branch'); await idle(); await shot(p, 'branch')
 })
 await it('pictures and files to the agent', async () => {
