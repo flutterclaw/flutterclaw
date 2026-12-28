@@ -229,6 +229,24 @@ void main() {
         expect(refreshed, 2);
       });
 
+      testWidgets('says its title once while it becomes small', (tester) async {
+        await tester.pumpFcApp(home: const NumbersPage(), look: look);
+        final scrolled = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+        for (var step = 0; step < 12; step++) {
+          scrolled.jumpTo(step * 10);
+          await tester.pumpAndSettle();
+          expect(
+            _heard(tester).where((one) => one == 'Numbers'),
+            // The system says the words in its bars itself.
+            look.language == DesignLanguage.glass
+                ? hasLength(lessThan(2))
+                : hasLength(1),
+          );
+        }
+      });
+
       for (final largeTitle in [false, true]) {
         testWidgets('is read from the bar to what is docked, '
             '${largeTitle ? 'large' : 'small'} title', (tester) async {
