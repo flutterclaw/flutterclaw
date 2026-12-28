@@ -61,12 +61,14 @@ The rules of time zones come with the package `timezone`. Update it with
 ## 4. Sign
 
 **Android.** Use the key of version 1. Android updates an app only when both have the same key: with another one, everybody would
-have to remove the app first, and with it all their agents and chats. The certificate of that key has this SHA-256, and
-`build-release.sh` stops when yours has another:
+have to remove the app first, and with it all their agents and chats. The certificate of the releases since 1.0.8 has this
+SHA-256, and `build-release.sh` stops when yours has another:
 
 ```text
 175fac6a5c90659f9c44497699cb98d8124035dbd7ddc82c3c2a7669cb94b8b1
 ```
+
+The APKs up to 1.0.7 had the debug key of Android, so whoever still has one of them cannot update it.
 
 Keep the key and its password in two safe places. Write `android/key.properties`, which git ignores.
 

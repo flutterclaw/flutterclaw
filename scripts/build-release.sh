@@ -36,7 +36,7 @@ done
 cd "$(dirname "$0")/.."
 out=build/release
 
-# The certificate of all releases since 1.0. Android updates an app only with one of the same.
+# The certificate of the releases since 1.0.8. Android updates an app only with one of the same.
 certificate=175fac6a5c90659f9c44497699cb98d8124035dbd7ddc82c3c2a7669cb94b8b1
 
 # Stops when android/key.properties names a key with another certificate.
