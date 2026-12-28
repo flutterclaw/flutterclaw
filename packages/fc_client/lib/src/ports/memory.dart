@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:fc_core/fc_core.dart';
 
 import '../api/chat.dart';
@@ -59,4 +60,11 @@ final class RememberedPage {
 
   /// Whatever else is needed to show the chat, such as its title and model.
   final JsonMap facts;
+
+  bool isSameAs(RememberedPage? other) =>
+      other != null &&
+      _sameJson.equals(rows, other.rows) &&
+      _sameJson.equals(facts, other.facts);
+
+  static const _sameJson = DeepCollectionEquality();
 }

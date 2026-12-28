@@ -5,6 +5,7 @@ library;
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/timeline.dart';
 import 'package:fc_client/src/api/trouble.dart';
+import 'package:fc_client/src/ports/memory.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
@@ -213,6 +214,43 @@ void main() {
       await viewer.sees([...said, 'me: And now?', 'agent: Now this']);
       expect(again.timeline.value.state, TimelineState.current);
       expect(idsOf(again).take(2), ids);
+    });
+
+    test('is written when a turn is over, not while it runs', () async {
+      final chat = await rig.chat();
+      final viewer = Viewer(chat);
+      const other = RememberedPage(rows: [], facts: {'untouched': true});
+      rig.app.memory.savePage(ChatRig.ref, other);
+      server
+        ..submit({'submission_id': 'm1', 'text': 'Count'})
+        ..write('One, ');
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Count',
+        'agent: One, …',
+      ]);
+      server.write('two.');
+      await until(() => viewer.said.last == 'agent: One, two.…');
+      expect(rig.app.memory.page(ChatRig.ref)?.facts, other.facts);
+      server.end('One, two.');
+      await until(() => rig.app.memory.page(ChatRig.ref)?.rows.length == 4);
+    });
+
+    test('is not written again when a chat was only looked at', () async {
+      (await rig.chat()).close();
+      final again = await rig.chat();
+      // It stays, because nothing is put in its place.
+      const other = RememberedPage(rows: [], facts: {'untouched': true});
+      rig.app.memory.savePage(ChatRig.ref, other);
+      again.close();
+      expect(rig.app.memory.page(ChatRig.ref)?.facts, other.facts);
+
+      final changed = await rig.chat();
+      server.store('user', 'More');
+      await rig.reconnect();
+      await until(() => changed.timeline.value.items.length == 3);
+      expect(rig.app.memory.page(ChatRig.ref)?.rows, hasLength(3));
     });
 
     test('goes away when the machine does not have it any more', () async {

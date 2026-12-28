@@ -47,7 +47,7 @@ typedef ChatSurroundings = ({
 final class HermesChat implements SyncedChat {
   HermesChat(this.around, this._ref, this._agent)
     : temporaryId = _ref.isUnborn ? _ref.chatId : null {
-    final page = _ref.isUnborn ? null : around.memory.page(_ref);
+    final page = _kept = _ref.isUnborn ? null : around.memory.page(_ref);
     book = TimelineBook(
       file: _fileOf,
       clock: around.clock,
@@ -108,6 +108,9 @@ final class HermesChat implements SyncedChat {
 
   /// What is shown was remembered from the last time.
   bool isRemembered = false;
+
+  /// What the phone has of this chat for the next time.
+  RememberedPage? _kept;
   bool _isClosed = false;
 
   ChatRef get ref => _ref;
@@ -265,7 +268,9 @@ final class HermesChat implements SyncedChat {
         page.rows.isEmpty &&
         book.items.isNotEmpty &&
         book.waiting.unreadNotes.isEmpty;
-    if (!isMissing) around.memory.savePage(_ref, page);
+    // Looking at a chat is no reason to write.
+    if (isMissing || page.isSameAs(_kept)) return;
+    around.memory.savePage(_ref, _kept = page);
   }
 
   Future<void> readAgain() async => _sync?.readNow();

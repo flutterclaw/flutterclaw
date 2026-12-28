@@ -132,6 +132,12 @@ to show. Once iOS suspends the app nobody does, and then the words are true.
 8. **Nobody waits, nothing is connected.** In the background a machine is let go after
    half a minute with nothing to do, and at once when the system runs out of memory. A
    chat that was deleted there is not waited for.
+9. **Text that is being written stays in memory.** Every write to flash costs energy and wears it. The
+   runtime stores a step when it is done, not each piece of it. The app keeps the end of a chat
+   for the next start: the last 60 messages, some 50 KB in a chat full of tools. It writes them once
+   when a turn is over, or when a note goes to a running turn, and not when somebody only looked. A
+   kill in the middle of an answer costs the words of the step under way. If only the app was
+   killed, the machine tells them again; if the agent was, it writes that step anew.
 
 ## What is left when nothing happens
 
