@@ -89,7 +89,7 @@ Future<CommandOutcome> _new(CommandCall call) async {
       NewSession(
         requestId: 'command-${randomHex(8)}',
         agentId: session.agentId,
-        source: session.source,
+        source: SessionSource.ofChatBeside(session.source),
         title: title,
         workspace: session.workspace,
         projectId: session.projectId,

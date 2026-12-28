@@ -68,6 +68,32 @@ void main() {
     expect(lab.phone.transcript(id), hasLength(2));
   });
 
+  test('a question beside the chat ends with the app', () async {
+    lab.model.hangs();
+    await client.call('prompt.btw', {'session_id': id, 'text': 'And now?'});
+    await lab.phone.until(() => lab.model.requests.length == 2);
+    await lab.reopen(isCrash: true);
+    await pumpEventQueue();
+    expect(chats().map((chat) => chat.id), [id]);
+    expect(lab.model.requests, hasLength(2), reason: 'nobody hears an answer');
+  });
+
+  test('a task from the chat of a routine is a chat of the user', () async {
+    final routine = await lab.phone.runtime.sessions.create(
+      const NewSession(requestId: 'run', source: SessionSource.cron),
+      by: Principal.owner,
+    );
+    await client.call('session.resume', {'session_id': routine.id});
+    lab.model.says('Done.');
+    final started = await client.call('prompt.background', {
+      'session_id': routine.id,
+      'text': 'Look for hotels',
+    });
+    await client.event('background.complete');
+    final chat = chats().singleWhere((chat) => chat.id == started['task_id']);
+    expect(chat.source, SessionSource.app, reason: 'lists show it');
+  });
+
   test('files go along, also those that only the text names', () async {
     final note = await client.call('file.attach', {
       'session_id': id,

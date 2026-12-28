@@ -18,6 +18,12 @@ abstract final class SessionSource {
   static const String cron = 'cron';
   static const String subagent = 'subagent';
   static const String tool = 'tool';
+
+  /// The source of a chat that a person begins from a chat of [source]. In the
+  /// chat of a routine or a subagent nobody waits to be asked, and lists leave
+  /// it out.
+  static String ofChatBeside(String source) =>
+      source == cron || source == subagent ? app : source;
 }
 
 /// A conversation, without its messages.
@@ -322,6 +328,7 @@ final class NewSession {
     this.workspace,
     this.projectId,
     this.isHidden = false,
+    this.isTemporary = false,
     this.maxTurns,
     this.toolsets,
     this.skills = const [],
@@ -346,6 +353,10 @@ final class NewSession {
   final String? workspace;
   final String? projectId;
   final bool isHidden;
+
+  /// Whether nobody needs the session once the process has ended. The next start
+  /// deletes it and does not go on with what it did.
+  final bool isTemporary;
   final int? maxTurns;
 
   /// Null means the agent's own toolsets.

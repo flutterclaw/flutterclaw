@@ -43,7 +43,7 @@ Future<JsonMap> _background(HermesCall call) async {
     NewSession(
       requestId: newUuidHex(),
       agentId: session.agentId,
-      source: session.source,
+      source: SessionSource.ofChatBeside(session.source),
       title: _title(text),
       model: session.model,
       effort: session.effort,
@@ -78,6 +78,7 @@ Future<JsonMap> _aside(HermesCall call) async {
       model: session.model,
       effort: session.effort,
       isHidden: true,
+      isTemporary: true,
       toolsets: const [],
     ),
     (id, submissionId) => PromptSubmission(

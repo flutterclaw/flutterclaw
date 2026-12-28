@@ -252,6 +252,15 @@ void main() {
       expect(f.sessions.find(session.id)!.endedAt, isNull);
     });
 
+    test('a chat begun from a routine is one of the user', () async {
+      session = await f.sessions.create(
+        const NewSession(requestId: 'run', source: SessionSource.cron),
+        by: Principal.owner,
+      );
+      final outcome = await run('/new') as CommandSession;
+      expect(f.sessions.find(outcome.sessionId)!.source, SessionSource.app);
+    });
+
     test('starts a chat over under its key', () async {
       session = await f.sessions.create(
         const NewSession(

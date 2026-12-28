@@ -90,6 +90,7 @@ final class LocalSessions implements SessionService {
         workspace: path,
         projectId: session.projectId,
         isHidden: session.isHidden,
+        isTemporary: session.isTemporary,
         maxTurns: session.maxTurns,
         toolsets: session.toolsets,
         skills: session.skills,

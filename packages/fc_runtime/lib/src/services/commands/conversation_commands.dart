@@ -89,7 +89,7 @@ Future<CommandOutcome> _background(CommandCall call) async {
     NewSession(
       requestId: 'command-$id',
       agentId: call.agent.id,
-      source: call.session.source,
+      source: SessionSource.ofChatBeside(call.session.source),
       title: shorten(oneLine(call.arguments), 60),
       model: call.session.model,
       effort: call.session.effort,

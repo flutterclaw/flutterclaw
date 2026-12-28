@@ -98,6 +98,7 @@ INSERT INTO sessions (
         session.effort?.name,
         jsonEncode(
           withoutNulls({
+            'temporary': session.isTemporary ? true : null,
             'max_turns': session.maxTurns,
             'toolsets': session.toolsets,
             'skills': session.skills.isEmpty ? null : session.skills,
@@ -143,6 +144,7 @@ INSERT INTO sessions (
       'toolsets': session.toolsets,
       'skills': session.skills.isEmpty ? null : session.skills,
       'hidden': session.isHidden ? true : null,
+      'temporary': session.isTemporary ? true : null,
     }),
   );
 
@@ -438,6 +440,17 @@ FROM sessions WHERE id = ?''',
     );
     return require(newId);
   });
+
+  /// Deletes what an earlier process has left of temporary sessions.
+  void deleteTemporary() {
+    // No JSON function, which would refuse all of them for a damaged one.
+    final rows = _db.select(
+      "SELECT id FROM sessions WHERE options LIKE '%\"temporary\":true%'",
+    );
+    for (final row in rows) {
+      delete(row.str('id'));
+    }
+  }
 
   /// Deletes a session with its messages, and the subagent sessions below it.
   /// Returns every id that is gone.

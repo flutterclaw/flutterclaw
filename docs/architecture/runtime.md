@@ -188,6 +188,9 @@ the calls that had not begun: what it wanted may be out of date.
 
 A system kill in the background is normal on iOS and does not count as a crash.
 
+A session with `NewSession.isTemporary`, such as that of a question beside a chat, does
+not go on: whoever asked is gone. The start deletes it.
+
 A damaged `state.db` is moved aside as `state.db.damaged-<time>`, never deleted,
 and the runtime starts with a new one. `ClawRuntime.data` names that file, and it says
 when the phone has no space left to store anything.

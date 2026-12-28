@@ -44,6 +44,7 @@ final class Recovery {
   /// Decides about all of them. Throws when the store cannot be written; the
   /// next start decides then.
   void run() {
+    _kernel.store.sessions.deleteTemporary();
     final orphans = _kernel.store.admissions.orphans(
       epoch: _kernel.identity.authorityEpoch,
     );
