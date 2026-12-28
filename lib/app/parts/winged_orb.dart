@@ -33,6 +33,9 @@ class WingedOrb extends StatefulWidget {
   /// Width with wings, in diameters of the orb.
   static const double reach = 2.9;
 
+  /// How far the wings go up from the middle of the orb, in its diameters.
+  static const double rise = 0.8;
+
   @override
   State<WingedOrb> createState() => _WingedOrbState();
 }

@@ -69,10 +69,19 @@ class Stage extends StatelessWidget {
           final artShare = isWide ? 1.0 : share;
           final artHeight = height * artShare;
           final width = isWide ? window.maxWidth * 0.46 : window.maxWidth;
-          final size = math
+          double sizeIn(double width) => math
               .min(artHeight * 0.56, width / (WingedOrb.reach + 0.25))
               .clamp(_smallestOrb, _largestOrb);
-          final art = _Art(height: height, share: artShare, child: orb(size));
+          var mark = orb(sizeIn(width));
+          // Not so wide that the way back lies on the wings.
+          if (onBack != null &&
+              !isWide &&
+              mark.hasWings &&
+              artHeight / 2 - mark.size * WingedOrb.rise <
+                  FcSpace.x1 + fc.target) {
+            mark = orb(sizeIn(width - 2 * (FcSpace.x2 + fc.target)));
+          }
+          final art = _Art(height: height, share: artShare, child: mark);
           final content = AnimatedSwitcher(
             duration: fc.motion.duration(FcMove.fade),
             layoutBuilder: (current, previous) => Stack(

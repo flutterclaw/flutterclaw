@@ -1,6 +1,8 @@
-import 'package:fc_design/fc_design.dart' show DesignLanguage;
+import 'package:fc_design/fc_design.dart'
+    show DesignLanguage, FcIconButton, FcIconView;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/parts/winged_orb.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
@@ -158,6 +160,40 @@ void main() {
         ),
       ).pump(tester, at: _welcome, look: look, picture: true);
       await shoot(tester, 'broken', look);
+    });
+  }
+
+  for (final (name, look) in [
+    for (final look in [
+      ...AppLooks.all,
+      AppLooks.smallest,
+      AppLooks.glassLargestText,
+    ])
+      (_nameOf(look), look),
+    for (final look in _mirrored) (look.name, look),
+    for (final MapEntry(:key, :value) in _unusual.entries) (key, value),
+  ]) {
+    testWidgets('the way back is beside the wings, $name', (tester) async {
+      final app = TestApp(isAndroid: !look.theme.isApple)..fillWithSamples();
+      await app.pump(tester, at: _welcome, look: look, picture: true);
+      await tester.shoot('welcome/again $name');
+      final orb = tester.widget<WingedOrb>(find.byType(WingedOrb));
+      final middle = tester.getCenter(find.byType(WingedOrb));
+      final wings = Rect.fromLTRB(
+        middle.dx - orb.size * WingedOrb.reach / 2,
+        middle.dy - orb.size * WingedOrb.rise,
+        middle.dx + orb.size * WingedOrb.reach / 2,
+        middle.dy + orb.size / 2,
+        // Round feathers do not fill the corners.
+      ).deflate(4);
+      final button = find.byType(FcIconButton).first;
+      final back = tester.getRect(
+        // Android draws nothing around the symbol.
+        look.theme.isApple
+            ? button
+            : find.descendant(of: button, matching: find.byType(FcIconView)),
+      );
+      expect(back.overlaps(wings), isFalse, reason: '$back on $wings');
     });
   }
 
