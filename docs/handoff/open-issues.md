@@ -426,7 +426,7 @@ fc_gateway test/hermes/wire/turn_test.dart: two approval tests fail because appr
 - Restored backup with a damaged database inside replaces the good data: quick_check from fc_runtime before the exchange. [small, runtime]
 - A share while no agent answers for 30 s is lost (low). Chat deleted elsewhere while awaited keeps the list open in background (low).
 - Not examined: UI work > 4 ms (perf), disk full at every single write.
-- docs/device-checks.md: steps without numbers from others between numbered ones. [final docs]
+- (done) docs/device-checks.md: one ordered list of 54 steps, only what tests and emulators do not prove.
 - The player's lock while loading, web views at PhoneOnDevice.close() [lib/device]
 
 ## 21:31, from security (finished; all written in docs/architecture/security.md)
@@ -453,7 +453,7 @@ Every section above this line can be ignored from now on, except the doubtful po
 
 ## 21:58, from wiring (finished): needs given to finish_settings (points 14, 15). Not verified: real Brave, Tavily, Slack, Discord; a really full disk; dictation permission on a phone.
 
-## 28 Dec 00:56, voice finished. Points for reviewers of Swift/Kotlin: Native.hearing has no way to cancel a recognition (goes on up to 5 min after /stop, next recording waits); iOS error 1110 "No speech detected" undocumented; `languages()` of hearing is being added by finish_core, "works offline in this language" needed by finish_settings. Never proven: a signed IPA with check-ios-app.sh; speech recognition on iOS at all. flutter_inappwebview is pinned to 6.2.0-beta.3 (6.1.5 has no Swift package): say so in the final report/docs/release.md.
+## 28 Dec 00:56, voice finished. Points for reviewers of Swift/Kotlin: (done: Native.hearing.cancel gives up a recognition on both platforms, and the next recording begins); iOS error 1110 "No speech detected" undocumented; `languages()` of hearing is being added by finish_core, "works offline in this language" needed by finish_settings. Never proven: a signed IPA with check-ios-app.sh; speech recognition on iOS at all. flutter_inappwebview is pinned to 6.2.0-beta.3 (6.1.5 has no Swift package): say so in the final report/docs/release.md.
 
 ## 28 Dec 01:08, rev_chat finished. Open:
 - lib/features/inbox/outside_parts.dart does not use AnswerGuard (double tap allows the next one) -> finish_settings or review-interaction
