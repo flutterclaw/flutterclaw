@@ -371,21 +371,27 @@ void main() {
     });
 
     const summary = {'role': 'user', 'row_kind': 'compaction'};
+    const prompt = {'role': 'user', 'display_kind': 'hidden'};
     const hidden = {'role': 'assistant', 'display_kind': 'hidden'};
-    for (final (what, row, place) in [
-      ('the last page begins with a row that is not shown', hidden, 1),
-      ('another page begins with a row that is not shown', hidden, 2),
-      ('the last page begins with a summary inside a turn', summary, 1),
-      ('another page begins with a summary inside a turn', summary, 2),
+    for (final (what, added, place) in [
+      ('the last page begins with a row that is not shown', [hidden], 1),
+      ('another page begins with a row that is not shown', [hidden], 2),
+      ('the last page begins with a summary inside a turn', [summary], 1),
+      ('another page begins with a summary inside a turn', [summary], 2),
+      ('the last page begins with a silent turn', [prompt, hidden], 1),
+      ('another page begins with a silent turn', [prompt, hidden], 2),
     ]) {
       test('all come when $what', () async {
         final rows = server.rows;
         for (final (index, row) in rows.indexed) {
           row['turn_id'] = 'turn-${index ~/ 2}';
         }
-        // Between a question and its answer.
-        final first = rows.length + 1 - 100 * place;
-        rows.insert(first, {...row, 'turn_id': rows[first]['turn_id']});
+        // One row comes between a question and its answer, two make a turn.
+        final first = rows.length + added.length - 100 * place;
+        final turn = added.length == 1 ? rows[first]['turn_id'] : 'silent';
+        rows.insertAll(first, [
+          for (final row in added) {...row, 'turn_id': turn},
+        ]);
         for (final (index, row) in rows.indexed) {
           // A summary is made later than what stands around it.
           row['id'] = row['row_kind'] == null ? index : rows.length;

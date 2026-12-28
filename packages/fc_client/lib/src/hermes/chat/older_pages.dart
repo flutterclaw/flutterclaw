@@ -1,6 +1,5 @@
 import 'package:fc_hermes/fc_hermes.dart';
 
-import '../../timeline/row_facts.dart';
 import '../../timeline/timeline_book.dart';
 import 'transcript.dart';
 
@@ -19,10 +18,15 @@ final class OlderPages {
 
   /// The end of the chat was read as far back as [page] goes, and is shown.
   void noteEnd(RowPage page) {
+    // Rows before it in a page have no place in the chat.
     final first = _book.stretches.firstRow;
-    if (first == null || first == page.firstRow) isAtStart = page.isStart;
-    final known = _oldest?.firstRow;
-    final isUsable = known != null && first != null && known >= first;
+    if (first == null || page.has(first)) isAtStart = page.isStart;
+    final oldest = _oldest;
+    final known = oldest?.firstRow;
+    final isUsable =
+        first != null &&
+        known != null &&
+        (known >= first || oldest!.has(first));
     if (isUsable && known <= (page.firstRow ?? known)) return;
     _oldest = page;
   }
@@ -32,9 +36,10 @@ final class OlderPages {
     var page = _oldest ?? await _transcript.read();
     while (true) {
       final rows = _book.unseenBefore(page.rows);
+      if (rows.isNotEmpty) _book.showOlder(rows, isStart: page.isStart);
       // What has no place in the chat stays unseen, however often it comes.
-      if (page.isStart || rows.any((row) => row.part.hasPlace)) {
-        if (rows.isNotEmpty) _book.showOlder(rows, isStart: page.isStart);
+      final hasMore = _book.unseenBefore(rows).length < rows.length;
+      if (page.isStart || hasMore) {
         isAtStart = page.isStart;
         _oldest = page;
         return;

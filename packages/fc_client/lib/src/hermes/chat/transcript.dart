@@ -19,6 +19,8 @@ final class RowPage {
   int? get firstRow =>
       rows.where((row) => row.part.hasPlace).firstOrNull?.rowId;
 
+  bool has(int row) => rows.any((other) => other.rowId == row);
+
   /// This page and [before], which was read with [older].
   RowPage behind(RowPage before) =>
       RowPage([...before.rows, ...rows], older: before.older);
