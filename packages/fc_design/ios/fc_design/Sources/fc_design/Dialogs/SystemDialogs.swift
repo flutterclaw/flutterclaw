@@ -179,9 +179,13 @@ final class SystemDialogs {
 /// Answers Dart exactly once.
 @MainActor
 final class Reply {
-  private var result: FlutterResult?
+  /// Unsafe only for `deinit`. Everybody who holds this is on the main thread.
+  nonisolated(unsafe) private var result: FlutterResult?
 
   init(_ result: @escaping FlutterResult) { self.result = result }
+
+  /// The window went away with the dialog, and nothing told us.
+  deinit { result?(nil) }
 
   func send(_ value: Any?) {
     result?(value)
