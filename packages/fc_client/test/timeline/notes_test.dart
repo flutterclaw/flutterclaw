@@ -110,4 +110,26 @@ void main() {
       'work: "I look", b done, c running',
     ]);
   });
+
+  test('a note of another device can stand between two of ours', () {
+    // A Hermes server makes one row of all notes that the agent reads together.
+    server = Server()
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..call('a')
+      ..agentRow('', calls: ['a'])
+      ..note('two', 'First')
+      ..note('three', 'Third')
+      ..done('a')
+      ..resultRow('a')
+      ..step(2);
+    expectSeen(['user: Do it', 'work: a done', 'user: First\nThird']);
+    final ids = idsOf(server.book.items);
+    server
+      ..noteRow('First\nSecond\nThird')
+      ..load();
+    expectSeen(['user: Do it', 'work: a done', 'user: First\nSecond\nThird']);
+    expect(idsOf(server.book.items), ids);
+  });
 }

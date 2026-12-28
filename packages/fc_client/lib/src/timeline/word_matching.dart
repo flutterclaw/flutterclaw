@@ -122,8 +122,17 @@ final class WordMatching {
     return message.wasSteering ? _hasPart(words, wanted) : words == wanted;
   }
 
-  static bool _hasPart(String words, String part) =>
-      '\n$words\n'.contains('\n$part\n');
+  /// Whether the lines of [part] are in [words], in their order. When the agent
+  /// read several notes together, those of others can stand between ours.
+  static bool _hasPart(String words, String part) {
+    final lines = words.split('\n').iterator;
+    return part.split('\n').every((wanted) {
+      while (lines.moveNext()) {
+        if (lines.current == wanted) return true;
+      }
+      return false;
+    });
+  }
 
   String _wordsOf(HermesMessage row) =>
       userText(row.storedText, anchor: '', file: _file).text;
