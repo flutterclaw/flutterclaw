@@ -84,9 +84,14 @@ final class TimelineBook {
 
   /// Whether [rows] continue what is here, so that nothing is missing between
   /// them and what stays. [pending] is the line of the machine at that time, if
-  /// it is not the last one that [setPending] got.
-  bool reaches(List<HermesMessage> rows, {List<HermesAdmission>? pending}) =>
-      _pages.reaches(rows) &&
+  /// it is not the last one that [setPending] got. The turn that runs here can
+  /// be one that [isOver] by then.
+  bool reaches(
+    List<HermesMessage> rows, {
+    List<HermesAdmission>? pending,
+    bool isOver = false,
+  }) =>
+      _pages.reaches(rows, isOver: isOver) &&
       // Without any row, only what was said shows how far back that was.
       (stretches.firstRow != null ||
           waiting.areIn(rows, pending: pending ?? _pending));

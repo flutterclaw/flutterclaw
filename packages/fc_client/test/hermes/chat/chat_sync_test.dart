@@ -191,6 +191,41 @@ void main() {
     });
   });
 
+  test('The first turn of a chat is there from its start, although the rest of '
+      'it is long and was missed', () async {
+    server.rows.clear();
+    final chat = await rig.chat();
+    final viewer = Viewer(chat);
+    chat.send(const ChatMessage(text: 'Go'));
+    await until(() => server.isRunning);
+    server.call('look');
+    await viewer.sees(['me: Go', 'work: look running…']);
+    server.isCut = true;
+    await server.drop();
+    server.answer('look');
+    final tools = [for (var i = 0; i < 60; i++) 'tool$i'];
+    for (final tool in tools) {
+      server
+        ..call(tool)
+        ..answer(tool);
+    }
+    // Somebody else had their say, and nobody can repeat what was missed.
+    server
+      ..end('Done')
+      ..submit({'submission_id': 'other', 'text': 'Next'})
+      ..end('Seen')
+      ..forgetEvents()
+      ..isCut = false;
+    await rig.reconnect();
+    await viewer.sees([
+      'me: Go',
+      'work: look done, ${tools.map((tool) => '$tool done').join(', ')}',
+      'agent: Done',
+      'me: Next',
+      'agent: Seen',
+    ]);
+  });
+
   group('What was seen the last time', () {
     test('is shown at once, and stays when the machine answers', () async {
       final chat = await rig.chat();

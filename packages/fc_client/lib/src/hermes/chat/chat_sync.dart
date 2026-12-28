@@ -311,7 +311,12 @@ final class ChatSync {
     final mark = book.mark;
     final (:page, :repeated, :running) = await _end.readTo(
       from,
-      reach: (rows) => book.reaches(rows, pending: from.pending),
+      reach: (rows) => book.reaches(
+        rows,
+        pending: from.pending,
+        isOver:
+            !from.isRunning || from.executionGeneration != book.liveGeneration,
+      ),
     );
     // The connection broke, and events were lost.
     if (_isClosed || !identical(held, _held)) return;

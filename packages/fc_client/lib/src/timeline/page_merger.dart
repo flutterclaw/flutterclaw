@@ -53,8 +53,9 @@ final class PageMerger {
   void wasRewound() => _rewoundFrom ??= _stretches.lastRow;
 
   /// Whether [rows] continue what is here, so that nothing is missing between
-  /// them and what stays.
-  bool reaches(List<HermesMessage> page) {
+  /// them and what stays. When the turn that runs here [isOver] on the machine,
+  /// its rows have to be among them.
+  bool reaches(List<HermesMessage> page, {bool isOver = false}) {
     final rows = page.skipWhile(_isSummary).toList();
     final first = rows.firstOrNull?.rowId;
     if (first == null) return true;
@@ -63,7 +64,7 @@ final class PageMerger {
     if (!isKnown && !_matching.hasStart(rows)) return false;
     // What was only watched can lack something, so rows have to replace it. A
     // note that was not seen has its place somewhere in the turn that runs.
-    final needsRunning = isUncertain || _hasNewNote(rows);
+    final needsRunning = isOver || isUncertain || _hasNewNote(rows);
     final watched = _stretches.oldestFirst
         .where((s) => s.changedAt != null || needsRunning && s.isRunning)
         .firstOrNull;
