@@ -391,7 +391,7 @@ void main() {
       'execution_generation': 1,
     };
     chat.send(const ChatMessage(text: 'Go'));
-    await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go']);
+    await viewer.saw(['me: Hello', 'agent: Hi', 'me: Go']);
     await viewer.sees(['me: Hello', 'agent: Hi']);
   });
 }

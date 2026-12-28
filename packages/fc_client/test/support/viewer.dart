@@ -29,12 +29,16 @@ final class Viewer {
   /// Every id that was seen, with what it stood for.
   final Map<String, Type> _seen = {};
 
+  /// Every state of the chat, as [said] tells it.
+  final Set<String> _states = {};
+
   List<TimelineItem> get items => chat.timeline.value.items;
 
   AgentSummary get agent => chat.details.value.agent;
 
   void _look(Timeline timeline) {
     changes++;
+    _states.add(_tell(timeline.items).join('|'));
     final ids = [for (final item in timeline.items) item.id];
     expect(ids.toSet(), hasLength(ids.length), reason: 'ids twice in $ids');
     for (final item in timeline.items) {
@@ -47,7 +51,9 @@ final class Viewer {
   }
 
   /// The chat in few words, such as `me: Hello` and `agent: Hi`.
-  List<String> get said => [
+  List<String> get said => _tell(items);
+
+  static List<String> _tell(List<TimelineItem> items) => [
     for (final item in items)
       switch (item) {
         UserMessage(:final text, :final send) =>
@@ -90,6 +96,15 @@ final class Viewer {
       );
     } on TestFailure {
       expect(said, expected);
+    }
+  }
+
+  /// Like [sees], for a state that is over again when somebody looks for it.
+  Future<void> saw(List<String> expected) async {
+    try {
+      await until(() => _states.contains(expected.join('|')));
+    } on TestFailure {
+      expect(_states, contains(expected.join('|')));
     }
   }
 }
