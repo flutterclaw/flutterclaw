@@ -82,7 +82,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
             footer: isAlone ? words.agentsConnectMore : null,
             children: [
               FcRow(
-                icon: FcIcon.connection,
+                icon: FcIcon.computer,
                 title: words.agentsConnect,
                 onTap: () => context.cover(const AddMachineCover()),
               ),
