@@ -57,6 +57,38 @@ void main() {
       expect(told.map((e) => e.payload['is_error']), [false, true]);
     });
 
+    test('a tool says what came of it, and not again what it does', () async {
+      // Terminal clients put both below each other.
+      const long =
+          'cp -r pictures/of/the/holidays/in/the/mountains '
+          'backup/pictures/of/the/holidays/in/the/mountains';
+      const summaries = {
+        'date': 'date',
+        long:
+            'cp -r pictures/of/the/holidays/in/the/mountains '
+            'backup/pictures/of/the/holiday…',
+        'ls': 'Exit code 2',
+      };
+      lab.phone.runtime.tools.register(
+        FakeTool(
+          'run',
+          handler: (call, _) async =>
+              ToolResult(text: '-', summary: summaries[call['command']]),
+        ),
+      );
+      for (final command in summaries.keys) {
+        lab.model.calls('run', {'command': command});
+      }
+      lab.model.says('Done.');
+      await client.ask(id, 'Look');
+      final told = client.events.where((e) => e.type == 'tool.complete');
+      expect(told.map((e) => e.payload['summary']), [
+        null,
+        null,
+        'Exit code 2',
+      ]);
+    });
+
     test('a summary says that it is one', () async {
       for (var i = 0; i < 12; i++) {
         await lab.phone.ask('Question $i ${'and more ' * 400}');

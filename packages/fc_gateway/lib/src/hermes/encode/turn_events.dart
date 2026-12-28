@@ -56,19 +56,31 @@ JsonMap toolStartPayload(ToolStarted call) => _toolCall(
 JsonMap toolCompletePayload(ToolCompleted call) {
   final diff = call.result.data['diff'];
   final image = call.result.media.where((part) => part.isImage).firstOrNull;
+  final said = _toolCall(
+    callId: call.callId,
+    name: call.toolName,
+    arguments: call.arguments,
+  );
   return {
-    ..._toolCall(
-      callId: call.callId,
-      name: call.toolName,
-      arguments: call.arguments,
-    ),
+    ...said,
     'is_error': call.result.isError,
     'result': _boundedResult(call.result),
     'duration_s': call.duration.inMicroseconds / Duration.microsecondsPerSecond,
     'inline_diff': diff is String ? _cut(diff, maxToolText) : null,
     'image_path': image == null ? null : MediaPaths.ofPart(image),
-    'summary': ?call.result.summary,
+    'summary': ?_news(call.result.summary, said['context']! as String),
   };
+}
+
+/// What [summary] tells beyond the words that already stand for the call.
+/// Terminal clients show both, one below the other.
+String? _news(String? summary, String context) {
+  if (summary == null) return null;
+  String whole(String text) => text.replaceFirst(RegExp(r'(…|\.\.\.)$'), '');
+  final (told, named) = (whole(summary), whole(context));
+  final isSaid =
+      named.startsWith(told) || named != context && told.startsWith(named);
+  return isSaid ? null : summary;
 }
 
 JsonMap _toolCall({
