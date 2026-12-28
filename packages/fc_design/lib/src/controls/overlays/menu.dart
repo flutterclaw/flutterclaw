@@ -5,6 +5,7 @@ import '../../foundation/theme.dart';
 import '../action.dart';
 import 'menu_region.dart';
 import 'menu_route.dart';
+import 'notice_center.dart';
 import 'overlay.dart';
 
 /// Opens a menu that grows out of the control that opened it.
@@ -26,10 +27,11 @@ class FcMenu extends StatelessWidget {
   ) async {
     if (actions.isEmpty) return;
     if (context.fc.isApple && FcNativeDialogs.hasMenus) {
+      final notices = NoticeCenter.of(context)..menus.value += 1;
       final path = await FcNativeDialogs.menu(
         items: _native(actions),
         anchor: FcNativeDialogs.anchorOf(context),
-      );
+      ).whenComplete(() => notices.menus.value -= 1);
       if (path == null || path.isEmpty) return;
       var chosen = actions[path.first];
       for (final index in path.skip(1)) {

@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:fc_design/src/app/native/native_dialogs.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -249,5 +253,45 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(undone, 1);
+  });
+
+  testWidgets('it waits while a menu of the system is open', (tester) async {
+    const channel = MethodChannel('ai.flutterclaw/design/dialogs');
+    final closed = Completer<List<int>?>();
+    FcNativeDialogs.debugAvailable = true;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (_) => closed.future,
+    );
+    addTearDown(() {
+      FcNativeDialogs.debugAvailable = null;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
+    });
+    await tester.pumpFc(
+      stage(
+        FcNoticeInset(
+          child: FcMenu(
+            actions: [FcAction(label: 'One', onSelected: () {})],
+            builder: (context, open) => FcButton(label: 'Add', onPressed: open),
+          ),
+        ),
+      ),
+      look: const FcLook(DesignLanguage.glass),
+    );
+    showFcNotice(page, 'Agent deleted', action: 'Undo', onAction: () {});
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 20));
+    closed.complete(null);
+    await tester.pumpAndSettle();
+    expect(find.text('Undo').hitTestable(), findsOne);
+
+    await tester.pump(const Duration(seconds: 20));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
   });
 }
