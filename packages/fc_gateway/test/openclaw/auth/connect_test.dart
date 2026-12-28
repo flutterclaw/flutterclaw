@@ -100,6 +100,10 @@ void main() {
       expect(again['recoveryScope'], first['recoveryScope']);
       expect((await auth({'password': lab.key}))['method'], 'password');
       await auth({'token': lab.key}, version: 2);
+      // A command that signs in with the key does not end what a terminal on
+      // the same computer has stored.
+      final stored = await auth({'deviceToken': token});
+      expect(stored['method'], 'device-token');
       expect(lab.clients.findDevice(device.deviceId)!.canAdminister, isTrue);
     });
 

@@ -220,6 +220,31 @@ void main() {
       expect(owner(node), client.id);
     });
 
+    test('keep their token until they come with the one offered', () {
+      final client = store.saveDevice(
+        device,
+        label: 'Mac',
+        canApprove: true,
+        canAdminister: false,
+      );
+      String offer() => store.offerDeviceToken(client.id, asNode: false);
+      final first = offer();
+      final node = store.offerDeviceToken(client.id, asNode: true);
+      final unused = offer();
+      final second = offer();
+      // Every program of a computer signs in with the same key.
+      expect(owner(first), client.id);
+      expect(owner(unused), isNull);
+      expect(owner(second), client.id);
+      expect(owner(first), isNull);
+      expect(owner(node), client.id);
+      final third = offer();
+      expect(owner(second), client.id);
+      store.revokeDeviceToken(client.id, asNode: false);
+      expect(owner(second), isNull);
+      expect(owner(third), isNull);
+    });
+
     test('are stored once, with the roles of all approvals', () {
       final first = store.saveDevice(
         device,

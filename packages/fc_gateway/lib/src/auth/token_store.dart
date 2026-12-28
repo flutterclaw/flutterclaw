@@ -105,6 +105,29 @@ final class TokenStore {
     );
   }
 
+  /// Issues a token of a device that may still use the one it has: that one
+  /// ends when the device comes with the new one. Of tokens nobody came with
+  /// only the newest stays.
+  String issueBeside(String clientId, TokenPurpose purpose) =>
+      _db.transaction(() {
+        // There are at most two: the one in use, and one offered in its place.
+        final kept =
+            _db.selectOne(
+                  'SELECT grant_id FROM tokens WHERE client_id = ?1 '
+                  'AND purpose = ?2 ORDER BY grant_id IN (SELECT parent_grant '
+                  'FROM tokens WHERE client_id = ?1 AND purpose = ?2) DESC '
+                  'LIMIT 1',
+                  [clientId, purpose.name],
+                )?['grant_id']
+                as String?;
+        _db.run(
+          'DELETE FROM tokens WHERE client_id = ? AND purpose = ? '
+          'AND grant_id <> ?',
+          [clientId, purpose.name, kept],
+        );
+        return issue(clientId, purpose, parent: kept);
+      });
+
   StoredToken? find(String token) {
     if (!isAcceptable(token)) return null;
     final row = _db.selectOne('SELECT * FROM tokens WHERE hash = ?', [
@@ -129,6 +152,14 @@ final class TokenStore {
   void confirm(StoredToken token) {
     final parent = token.parent;
     if (parent == null || !_confirmed.add(token.grant)) return;
+    if (token.purpose case TokenPurpose.operator || TokenPurpose.node) {
+      // A device has no requests under way with the one before.
+      _db.run('DELETE FROM tokens WHERE client_id = ? AND grant_id = ?', [
+        token.clientId,
+        parent,
+      ]);
+      return;
+    }
     _db.run(
       'UPDATE tokens SET retired_at = ? WHERE client_id = ? AND grant_id = ? '
       'AND retired_at IS NULL',

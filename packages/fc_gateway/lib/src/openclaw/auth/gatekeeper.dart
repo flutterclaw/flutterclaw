@@ -329,18 +329,10 @@ final class Gatekeeper {
     String? token,
   }) {
     final issued =
-        token ?? _clients.issueDeviceToken(device.id, asNode: connect.isNode);
+        token ?? _clients.offerDeviceToken(device.id, asNode: connect.isNode);
     // Counts as the first use, so that the list of the owner shows when and
     // from where.
-    final current = _clients
-        .verify(
-          issued,
-          purposes: {
-            connect.isNode ? TokenPurpose.node : TokenPurpose.operator,
-          },
-          address: peer.address,
-        )!
-        .client;
+    final current = _clients.noteUse(device.id, address: peer.address);
     final caller = Caller.of(current, isOnThisPhone: peer.isOnThisPhone);
     return AdmittedClient(
       caller: caller,

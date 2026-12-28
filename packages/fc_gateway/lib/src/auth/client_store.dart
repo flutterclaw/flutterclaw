@@ -251,6 +251,15 @@ final class ClientStore {
     });
   }
 
+  /// Issues the token of a device that came with something else, such as the
+  /// access key. The token it has works until it comes with the new one: other
+  /// programs of the same computer share it, and the answer may get lost.
+  String offerDeviceToken(String clientId, {required bool asNode}) =>
+      _tokens.issueBeside(
+        _require(clientId).id,
+        asNode ? TokenPurpose.node : TokenPurpose.operator,
+      );
+
   /// Ends what a device may do in one role. The other role keeps working.
   void revokeDeviceToken(String clientId, {required bool asNode}) =>
       _tokens.remove(
@@ -277,6 +286,10 @@ final class ClientStore {
       stored.expiresAt,
     );
   }
+
+  /// Notes that a client was let in, for the list of the owner.
+  ClientRecord noteUse(String id, {String? address}) =>
+      _touch(_require(id), _clock.now(), address: address);
 
   /// Remembers what a client says it is, such as "Hermes Desktop 1.0.6".
   ClientRecord noteApp(String id, String app) {
