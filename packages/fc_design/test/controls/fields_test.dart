@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart' show FcPage;
 import 'package:fc_design/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +86,68 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'Hello');
     await tester.pump();
     expect(begins(), TextDirection.ltr);
+  });
+
+  onBoth('codes, numbers and their hints run from left to right', (
+    tester,
+    look,
+  ) async {
+    /// The left edges of the characters.
+    List<double> edges(
+      List<TextBox> Function(TextSelection) boxes,
+      int length,
+    ) => [
+      for (var at = 0; at < length; at++)
+        boxes(TextSelection(baseOffset: at, extentOffset: at + 1)).single.left,
+    ];
+    final arabic = FcLook(look.language, direction: TextDirection.rtl);
+    for (final (code, field) in [
+      (
+        '0 9 * * 1-5',
+        const FcTextField(hint: '0 9 * * 1-5', autocorrect: false),
+      ),
+      (
+        '-100123',
+        const FcTextField(hint: '-100123', keyboardType: TextInputType.phone),
+      ),
+      (
+        'sk-ant-…',
+        const FcSection(
+          children: [
+            FcFieldRow(label: 'Key', hint: 'sk-ant-…', autocorrect: false),
+          ],
+        ),
+      ),
+    ]) {
+      await pumpAgain(tester, field, look: arabic);
+      await tester.pumpAndSettle();
+      final middle = tester.getCenter(find.byType(EditableText)).dx;
+      final typed = tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .renderEditable;
+      // Material shows the hint of a field with a label only while it is typed in.
+      await tester.tap(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      final hint = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(code),
+          matching: find.byType(RichText),
+          matchRoot: true,
+        ),
+      );
+      final shown = edges(hint.getBoxesForSelection, code.length);
+      expect(shown, [...shown]..sort());
+      expect(hint.localToGlobal(Offset(shown.last, 0)).dx, greaterThan(middle));
+
+      await tester.enterText(find.byType(EditableText), code);
+      await tester.pumpAndSettle();
+      final written = edges(typed.getBoxesForSelection, code.length);
+      expect(written, [...written]..sort());
+      expect(
+        typed.localToGlobal(Offset(written.last, 0)).dx,
+        greaterThan(middle),
+      );
+    }
   });
 
   onBoth('paste is offered while it is empty and trims a key', (

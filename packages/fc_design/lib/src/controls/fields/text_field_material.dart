@@ -15,6 +15,7 @@ import '../../foundation/whole_words.dart';
 import '../ground.dart';
 import '../lists/row_surface.dart';
 import '../lists/rows.dart';
+import 'code_field.dart';
 import 'field_core.dart';
 import 'support_text.dart';
 import 'text_field.dart';
@@ -37,6 +38,7 @@ class MaterialFcTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final around = Directionality.of(context);
     final invalid = field.error != null;
     final isAbove = field.label != null && hasLargeText(context);
     final height = heightOfField(
@@ -71,7 +73,9 @@ class MaterialFcTextField extends StatelessWidget {
           child: TypedDirection(
             text: parts.controller,
             builder: (context, direction) => TextField(
-              textDirection: direction,
+              textDirection:
+                  direction ?? (field.isCode ? TextDirection.ltr : null),
+              textAlign: field.isCode ? startEdge(around) : TextAlign.start,
               controller: parts.controller,
               focusNode: parts.focusNode,
               scrollPadding: fieldScrollPadding(context),
@@ -80,6 +84,9 @@ class MaterialFcTextField extends StatelessWidget {
                 // Where the text will begin, not in the middle of a tall field.
                 alignLabelWithHint: !field.secret && field.lines > 1,
                 hintText: field.hint,
+                hintTextDirection: field.isCode
+                    ? directionOfCodeHint(field.hint, around)
+                    : null,
                 hintMaxLines: linesOfHint(
                   context,
                   isOneLine:
@@ -275,6 +282,7 @@ class MaterialFieldRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final around = Directionality.of(context);
     final invalid = row.error != null;
     final isAbove = hasLargeText(context);
     final height = heightOfField(
@@ -298,7 +306,9 @@ class MaterialFieldRow extends StatelessWidget {
             child: TypedDirection(
               text: parts.controller,
               builder: (context, direction) => TextField(
-                textDirection: direction,
+                textDirection:
+                    direction ?? (row.isCode ? TextDirection.ltr : null),
+                textAlign: row.isCode ? startEdge(around) : TextAlign.start,
                 controller: parts.controller,
                 focusNode: parts.focusNode,
                 scrollPadding: fieldScrollPadding(context),
@@ -306,6 +316,9 @@ class MaterialFieldRow extends StatelessWidget {
                   labelText: isAbove ? null : row.label,
                   alignLabelWithHint: !row.secret && row.lines > 1,
                   hintText: row.hint,
+                  hintTextDirection: row.isCode
+                      ? directionOfCodeHint(row.hint, around)
+                      : null,
                   hintMaxLines: linesOfHint(
                     context,
                     isOneLine: row.secret || (row.maxLines ?? row.lines) == 1,

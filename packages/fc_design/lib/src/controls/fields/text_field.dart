@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../foundation/icons.dart';
 import '../../foundation/theme.dart';
+import 'code_field.dart';
 import 'field_core.dart';
 import 'text_field_apple.dart';
 import 'text_field_material.dart';
@@ -79,6 +80,13 @@ class FcTextField extends StatelessWidget {
 
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
+
+  /// See [holdsCode].
+  bool get isCode => holdsCode(
+    secret: secret,
+    autocorrect: autocorrect,
+    keyboardType: keyboardType,
+  );
 
   @override
   Widget build(BuildContext context) => FieldCore(

@@ -16,9 +16,11 @@ import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../ground.dart';
 import '../lists/row_surface.dart';
 import '../lists/rows.dart';
+import 'code_field.dart';
 import 'field_core.dart';
 import 'support_text.dart';
 import 'text_field.dart';
@@ -40,6 +42,7 @@ class _Field extends StatelessWidget {
     required this.autofocus,
     required this.enabled,
     required this.textCapitalization,
+    this.isCode = false,
     this.padding = EdgeInsets.zero,
     this.atEnd = false,
     this.isBar = false,
@@ -59,6 +62,7 @@ class _Field extends StatelessWidget {
   final bool autofocus;
   final bool enabled;
   final TextCapitalization textCapitalization;
+  final bool isCode;
   final EdgeInsetsGeometry padding;
 
   /// The text stands at the end edge of the row, whatever its own direction is.
@@ -88,49 +92,57 @@ class _Field extends StatelessWidget {
             maxLines: maxLines,
             keyboardType: keyboardType,
           );
+    final around = Directionality.of(context);
+    final hintDirection = isCode ? directionOfCodeHint(hint, around) : around;
     final field = TypedDirection(
       text: parts.controller,
-      builder: (context, direction) => CupertinoTextField(
-        textDirection: direction,
-        textAlign: !atEnd
-            ? TextAlign.start
-            : Directionality.of(context) == TextDirection.ltr
-            ? TextAlign.right
-            : TextAlign.left,
-        controller: parts.controller,
-        focusNode: parts.focusNode,
-        scrollPadding: fieldScrollPadding(context),
-        decoration: null,
-        padding: padding,
-        placeholder: hintLines == null ? hint : null,
-        placeholderStyle: hintStyle,
-        style: style,
-        cursorColor: fc.colors.accent,
-        obscureText: parts.obscured,
-        minLines: height.min,
-        maxLines: height.max,
-        // In the middle, a hint that is longer than the field would start too low.
-        textAlignVertical: isOneLine ? null : TextAlignVertical.top,
-        keyboardType: height.keyboardType,
-        keyboardAppearance: fc.colors.brightness,
-        textInputAction: textInputAction,
-        textCapitalization: textCapitalization,
-        autofillHints: enabled ? autofillHints : null,
-        autocorrect: autocorrect && !secret,
-        enableSuggestions: !secret,
-        enableIMEPersonalizedLearning: !secret,
-        smartDashesType: autocorrect && !secret
-            ? null
-            : SmartDashesType.disabled,
-        smartQuotesType: autocorrect && !secret
-            ? null
-            : SmartQuotesType.disabled,
-        inputFormatters: parts.formatters,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        autofocus: autofocus,
-        enabled: enabled,
-        clearButtonMode: OverlayVisibilityMode.never,
+      builder: (context, direction) => Directionality(
+        // Its hint has no direction of its own.
+        textDirection: hintDirection,
+        child: CupertinoTextField(
+          textDirection: direction ?? (isCode ? TextDirection.ltr : around),
+          textAlign: atEnd
+              ? around == TextDirection.ltr
+                    ? TextAlign.right
+                    : TextAlign.left
+              : isCode
+              ? startEdge(around)
+              : TextAlign.start,
+          controller: parts.controller,
+          focusNode: parts.focusNode,
+          scrollPadding: fieldScrollPadding(context),
+          decoration: null,
+          padding: padding.resolve(around),
+          placeholder: hintLines == null ? hint : null,
+          placeholderStyle: hintStyle,
+          style: style,
+          cursorColor: fc.colors.accent,
+          obscureText: parts.obscured,
+          minLines: height.min,
+          maxLines: height.max,
+          // In the middle, a hint that is longer than the field would start too low.
+          textAlignVertical: isOneLine ? null : TextAlignVertical.top,
+          keyboardType: height.keyboardType,
+          keyboardAppearance: fc.colors.brightness,
+          textInputAction: textInputAction,
+          textCapitalization: textCapitalization,
+          autofillHints: enabled ? autofillHints : null,
+          autocorrect: autocorrect && !secret,
+          enableSuggestions: !secret,
+          enableIMEPersonalizedLearning: !secret,
+          smartDashesType: autocorrect && !secret
+              ? null
+              : SmartDashesType.disabled,
+          smartQuotesType: autocorrect && !secret
+              ? null
+              : SmartQuotesType.disabled,
+          inputFormatters: parts.formatters,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          autofocus: autofocus,
+          enabled: enabled,
+          clearButtonMode: OverlayVisibilityMode.never,
+        ),
       ),
     );
     if (hint == null || hintLines == null) return field;
@@ -162,6 +174,8 @@ class _Field extends StatelessWidget {
                       return Text(
                         hint!,
                         maxLines: isBar ? 1 : hintLines,
+                        textDirection: hintDirection,
+                        textAlign: startEdge(around),
                         overflow: TextOverflow.ellipsis,
                         style: styleToFit(
                           context,
@@ -210,7 +224,7 @@ class AppleTextField extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(FcSpace.x4, 0, FcSpace.x4, 6),
             // The field itself says its name to screen readers.
             child: ExcludeSemantics(
-              child: Text(
+              child: WholeWords(
                 label,
                 style: fc.type.callout.copyWith(
                   color: fc.colors.textSecondary,
@@ -272,6 +286,7 @@ class AppleTextField extends StatelessWidget {
                     autofocus: field.autofocus,
                     enabled: field.enabled,
                     textCapitalization: field.textCapitalization,
+                    isCode: field.isCode,
                     // The whole height takes the tap.
                     padding: EdgeInsetsDirectional.fromSTEB(
                       field.icon == null ? FcSpace.x4 : FcSpace.x3,
@@ -400,7 +415,7 @@ class AppleFieldRow extends StatelessWidget {
         row.lines > 1 ||
         !_hintFits(context, scale, room);
     final label = ExcludeSemantics(
-      child: Text(
+      child: WholeWords(
         row.label,
         style: (stacked ? fc.type.callout : fc.type.body).copyWith(
           color: stacked ? fc.colors.textSecondary : fc.colors.text,
@@ -422,6 +437,7 @@ class AppleFieldRow extends StatelessWidget {
       autofocus: row.autofocus,
       enabled: row.enabled,
       textCapitalization: row.textCapitalization,
+      isCode: row.isCode,
       padding: stacked
           ? const EdgeInsets.only(top: 2, bottom: 10)
           : const EdgeInsets.symmetric(vertical: 15),

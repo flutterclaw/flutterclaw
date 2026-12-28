@@ -5,6 +5,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../fields/code_field.dart';
 import '../fields/field_core.dart';
 import '../fields/text_field_apple.dart';
 import '../fields/text_field_material.dart';
@@ -225,6 +226,13 @@ class FcFieldRow extends StatelessWidget {
   /// Something short, such as a number, among rows with values. On iOS it stands
   /// at the end of its row like those.
   final bool isValue;
+
+  /// See [holdsCode].
+  bool get isCode => holdsCode(
+    secret: secret,
+    autocorrect: autocorrect,
+    keyboardType: keyboardType,
+  );
 
   @override
   Widget build(BuildContext context) => FieldCore(
