@@ -271,22 +271,27 @@ final class Walker {
 
   /// The keyboard of a simulator now and then loses all that is typed soon after it has come up, or
   /// takes long. Somebody who sees nothing appear touches the field once more and types again. The
-  /// journal says so, because it could also be our fault.
+  /// journal says so, because it could also be our fault. What only took long arrives after all, so
+  /// an empty field is cleared of it first.
   private func write(_ text: String) throws {
     let field = self.field
     try wait(for: "Nothing takes text") { field.exists }
     let before = field.value as? String
+    let isEmpty = before?.isEmpty ?? true || before == field.placeholderValue
     // A field can also go away with the last letter.
     func hasChanged() -> Bool { !field.exists || (field.value as? String) != before }
     for (count, patience) in [5.0, 15, 25].enumerated() {
+      var clear = ""
       if count > 0 {
         remark = "typed \(count + 1) times"
         // In a text this would move the cursor.
-        if before?.isEmpty ?? true {
+        if isEmpty {
           point(CGPoint(x: field.frame.midX, y: field.frame.midY)).tap()
+          // Keys arrive in their order, so this also deletes what is still on its way.
+          clear = String(repeating: XCUIKeyboardKey.delete.rawValue, count: text.count * count)
         }
       }
-      app.typeText(text)
+      app.typeText(clear + text)
       if (try? wait(for: "", patience: patience, until: hasChanged)) != nil { return }
     }
     throw Lost(description: "Nothing takes text")
