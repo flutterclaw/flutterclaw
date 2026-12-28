@@ -360,6 +360,42 @@ void main() {
     expect(tester.getRect(find.text(title).first).right, lessThan(320));
   });
 
+  testWidgets('a filled button in a bar ends where the rows do', (
+    tester,
+  ) async {
+    await tester.pumpFcApp(
+      home: FcPage(
+        title: 'Edit',
+        grouped: true,
+        items: [
+          FcBarItem(
+            id: 'save',
+            label: 'Save',
+            icon: FcIcon.done,
+            prominent: true,
+            showLabel: true,
+            onPressed: () {},
+          ),
+        ],
+        slivers: const [
+          SliverToBoxAdapter(
+            child: FcSection(children: [FcRow(title: 'One')]),
+          ),
+        ],
+      ),
+      look: material,
+    );
+    final save = find.ancestor(
+      of: find.text('Save'),
+      matching: find.byType(Material),
+    );
+    final row = find.ancestor(
+      of: find.text('One'),
+      matching: find.byType(MaterialRowSurface),
+    );
+    expect(tester.getTopRight(save.first).dx, tester.getTopRight(row.first).dx);
+  });
+
   for (final look in [material, dark]) {
     testWidgets('a menu is lighter than the composer, ${look.name}', (
       tester,

@@ -65,10 +65,18 @@ class _BarRow extends StatelessWidget {
     final leading = parts.leading;
     final back = parts.back;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: FcSpace.x1),
+      padding: EdgeInsetsDirectional.only(
+        start: FcSpace.x1,
+        end: isFilled ? FcSpace.x3 : FcSpace.x1,
+      ),
       child: Row(
         children: [
           if (leading != null)
+    final items = parts.page.items;
+    // A symbol has air of its own around it. A filled button has none, and ends
+    // where the rows below it do.
+    final isFilled =
+        items.isNotEmpty && items.last.prominent && items.last.showLabel;
             MaterialBarButton(leading)
           else if (back != null)
             IconButton(
@@ -87,7 +95,7 @@ class _BarRow extends StatelessWidget {
               child: title,
             ),
           ),
-          for (final item in parts.page.items) MaterialBarButton(item),
+          for (final item in items) MaterialBarButton(item),
         ],
       ),
     );
