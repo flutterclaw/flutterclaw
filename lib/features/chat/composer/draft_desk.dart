@@ -27,6 +27,7 @@ final class DraftDesk {
       if (!_isTouched && editing.value == null) return _put(draft);
       // A picture that was lost with the app can arrive while the user writes.
       addFiles(draft.files.where((file) => !_files.containsKey(file.id)));
+      _goOn();
     });
   }
 
@@ -49,6 +50,7 @@ final class DraftDesk {
   /// What the user had begun before they went on to change [editing].
   ChatMessage? _aside;
   bool _isTouched = false;
+  bool _isSending = false;
   bool _isPutting = false;
   late ({String text, List<String> ids}) _seen;
 
@@ -117,10 +119,26 @@ final class DraftDesk {
 
   /// To be called before something is sent. The chat forgets the draft with every
   /// message, also with one that did not come from the composer.
-  void onSending() => _touch();
+  void onSending() {
+    _isSending = true;
+    _touch();
+  }
 
   /// To be called afterwards: what is left in the composer is still a draft.
-  void onSent() => _save();
+  void onSent() {
+    _isSending = false;
+    _save();
+  }
+
+  /// Somebody else has added words to the draft that is in the composer: a talk
+  /// that ended in the middle of a sentence, or an answer in a notification.
+  void _goOn() {
+    final now = controller.text.text;
+    final next = _handle.draft.value.text;
+    if (_isSending || _saving != null || editing.value != null) return;
+    if (next.length <= now.length || !next.startsWith(now)) return;
+    _put(ChatMessage(text: next, files: files));
+  }
 
   void _put(ChatMessage message) {
     _isPutting = true;

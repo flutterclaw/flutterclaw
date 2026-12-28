@@ -244,6 +244,33 @@ void main() {
     expect(place.trailOf(Destination.chats), [spot]);
     expect(scene.chat.draft.value.text, 'Half a thought');
     expect(scene.chat.sent, isEmpty);
+    expect(find.text('Half a thought').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('also after something was written there', (tester) async {
+    final scene = _Scene()..chat.scripts = const [];
+    final spot = ChatSpot(scene.chat.ref);
+    await scene.app.pump(
+      tester,
+      at: Place(
+        trails: {
+          Destination.chats: [spot],
+        },
+      ),
+      look: AppLooks.material,
+    );
+    await tester.enterText(find.byType(EditableText), 'Good morning');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Send'));
+    await tester.pumpAndSettle();
+    expect(scene.chat.sent.single.text, 'Good morning');
+    scene.app.navigator.cover(TalkCover(scene.chat.ref));
+    await _pass(tester);
+    scene.speech.listening!.text.value = 'Half a thought';
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Keyboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Half a thought').hitTestable(), findsOneWidget);
   });
 
   testWidgets('Keyboard opens the chat when it was not there', (tester) async {

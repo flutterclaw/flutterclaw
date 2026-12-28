@@ -74,6 +74,41 @@ void main() {
     desk.flush();
   });
 
+  testWidgets('what a talk or a notification adds is in the composer', (
+    tester,
+  ) async {
+    chat.scripts = const [];
+    final desk = open();
+    void say(String text) {
+      desk.onSending();
+      chat.send(ChatMessage(text: text));
+      desk.onSent();
+    }
+
+    say('First');
+    await tester.pump();
+    chat.saveDraft(const ChatMessage(text: 'Half a thought'));
+    await tester.pump();
+    expect(desk.message.text, 'Half a thought');
+    say('Second');
+    await tester.pump();
+    expect(desk.message.text, 'Half a thought');
+    chat.saveDraft(const ChatMessage(text: 'Half a thought\n\nand a half'));
+    await tester.pump();
+    expect(desk.message.text, 'Half a thought\n\nand a half');
+
+    // What the machine is asked again is no draft, though it is kept as one.
+    desk.controller.clear();
+    desk
+      ..flush()
+      ..onSending();
+    chat.saveDraft(const ChatMessage(text: 'First'));
+    await tester.pump();
+    expect(desk.message.isEmpty, isTrue);
+    desk.onSent();
+    expect(chat.draft.value.isEmpty, isTrue);
+  });
+
   testWidgets('what is taken back stands above what was written', (
     tester,
   ) async {
