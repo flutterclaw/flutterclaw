@@ -753,6 +753,70 @@ void main() {
     expect([for (final item in chat.timeline.value.items) item.id], before);
   });
 
+  test(
+    'a chat that starts over is empty, though its session goes on',
+    () async {
+      JsonMap row(String id, int seq, JsonMap message) => {
+        ...message,
+        '__openclaw': {'id': id, 'seq': seq},
+      };
+      rig.transcripts[key] = [
+        row('a', 1, {'role': 'user', 'content': 'before'}),
+        row('b', 2, {'role': 'assistant', 'content': 'an answer'}),
+      ];
+      final chat = await open();
+      // A message of this phone, and what its run asked.
+      final id = chat.send(const ChatMessage(text: 'and this')).substring(2);
+      await rig.until(() => rig.requests('chat.send').isNotEmpty, 'sent');
+      await rig.event('session.message', {
+        'sessionKey': key,
+        'messageId': 'c',
+        'messageSeq': 3,
+        'message': {
+          'role': 'user',
+          'content': 'and this',
+          'idempotencyKey': '$id:user',
+        },
+      });
+      final now = rig.gateway.nowMs;
+      await rig.event('exec.approval.requested', {
+        'id': 'ap-1',
+        'createdAtMs': now,
+        'expiresAtMs': now + 600000,
+        'request': {
+          'command': 'ls',
+          'host': 'gateway',
+          'allowedDecisions': ['allow-once', 'deny'],
+          'sessionKey': key,
+          'agentId': 'main',
+          'runId': id,
+        },
+      });
+      await rig.event('exec.approval.resolved', {
+        'id': 'ap-1',
+        'decision': 'deny',
+      });
+      await settle();
+      const command = {'role': 'user', 'content': '/reset'};
+      // The message arrives first, and then the word that the chat is reset.
+      await rig.event('session.message', {
+        'sessionKey': key,
+        'messageId': 'd',
+        'messageSeq': 4,
+        'message': command,
+      });
+      expect(chat.timeline.value.items, hasLength(5));
+      rig.transcripts[key] = [row('d', 4, command)];
+      await rig.event('sessions.changed', {
+        'sessionKey': key,
+        'reason': 'reset',
+      });
+      await settle();
+      final item = chat.timeline.value.items.single as UserMessage;
+      expect(item.text, '/reset');
+    },
+  );
+
   test('a closed chat is no longer subscribed', () async {
     final chat = await open();
     chat.close();

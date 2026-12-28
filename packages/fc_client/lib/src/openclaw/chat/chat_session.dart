@@ -278,6 +278,7 @@ abstract base class _ChatSessionBase {
     for (final record in _around.asks.of(_ref.chatId)) {
       _log_.ask(record.ask, record.state, runId: record.runId);
     }
+    _outgoing.arrived(() => _log_.submissions);
     _log_
       ..usualModel = _row?.model ?? _rememberedModel
       ..pending = _outgoing.pending(_log_.activeRun?.state.runId);

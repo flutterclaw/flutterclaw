@@ -41,6 +41,12 @@ final class OutgoingMessages {
   /// Whether the gateway holds the message [id] and has not started with it.
   bool isQueued(String id) => _delivered.containsKey(id);
 
+  /// Drops what the transcript shows. A reset hides it there again, and it must
+  /// not look like a message on its way then.
+  void arrived(Iterable<String> Function() keys) {
+    if (_delivered.isNotEmpty) keys().forEach(_delivered.remove);
+  }
+
   /// Drops what the transcript of an idle chat does not show and will not.
   void settle(DateTime now) => _delivered.removeWhere(
     (_, sent) => now.difference(sent.since) > const Duration(seconds: 30),

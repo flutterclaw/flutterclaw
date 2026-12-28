@@ -44,6 +44,9 @@ final class ChatLog {
   final Map<String, ({AskItem item, String? runId})> _asks = {};
   final Map<String, ChatFailure> failures = {};
 
+  /// Runs that the transcript had and does not show any more.
+  final Set<String> _gone = {};
+
   /// The model of the chat, to mark replies of another one.
   String? usualModel;
   bool isCompacting = false;
@@ -56,6 +59,12 @@ final class ChatLog {
 
   List<ChatMessage> get rows => _rows;
 
+  /// What names the messages of the user in the transcript.
+  Iterable<String> get submissions => [
+    for (final row in _rows)
+      if (row.role == ChatRole.user) submissionKey(row),
+  ];
+
   bool isActive(String runId) => runs[runId]?.isActive ?? false;
 
   /// The run that goes on, if any.
@@ -67,7 +76,9 @@ final class ChatLog {
   }
 
   /// Takes over the newest page of the transcript. With [keepOlder], entries
-  /// that were loaded before stay if the page reaches back to them.
+  /// that were loaded before stay if the page reaches back to them. A page with
+  /// nothing before it is the whole chat: a reset hides what came earlier, and
+  /// neither the session nor the count of positions starts anew.
   void load(ChatHistory history, {bool keepOlder = false}) {
     final page = history.messages;
     final first = page.firstOrNull?.seq;
@@ -75,6 +86,7 @@ final class ChatLog {
     final overlaps =
         keepOlder &&
         isSameSession &&
+        history.nextOffset != null &&
         first != null &&
         _rows.any((r) => r.seq != null && r.seq! >= first) &&
         _rows.any((r) => r.seq != null && r.seq! < first);
@@ -93,7 +105,9 @@ final class ChatLog {
     _total = history.total;
     sessionId = history.sessionId;
     if (!isSameSession) failures.clear();
+    _gone.addAll(_turnRuns);
     _rows = [...older, ...page];
+    _gone.removeAll(_turnRuns);
     _ids
       ..clear()
       ..addAll([for (final row in _rows) ?row.id]);
@@ -104,6 +118,10 @@ final class ChatLog {
       return true;
     });
   }
+
+  Iterable<String> get _turnRuns => [
+    for (final turn in splitTurns(_rows, isActive)) turn.run,
+  ];
 
   /// Puts an older page in front.
   void prepend(ChatHistory history) {
@@ -277,8 +295,10 @@ final class ChatLog {
         next.addAll(alone(message.key));
       }
     }
-    for (final left in asks.values) {
-      next.addAll(left);
+    for (final MapEntry(key: run, value: left) in asks.entries) {
+      // What was asked in a run that is gone is history as well.
+      final isGone = _gone.contains(run);
+      next.addAll(left.where((ask) => !isGone || ask.state is AskOpen));
     }
     return _adopt(next);
   }
