@@ -17,15 +17,26 @@ final class StoredSteps {
 
   /// Whether the text that the machine counts as number [segment] is there. New
   /// words can begin like those of any other step, so they do not tell that.
-  bool _hasText(int segment) {
-    final counted = rows.where(
-      (row) =>
-          row.part == RowRole.agent &&
-          (row.storedText.trim().isNotEmpty ||
-              countsThoughts &&
-                  (row.storedReasoning?.trim().isNotEmpty ?? false)),
-    );
-    return segment < counted.length;
+  /// [offset] is where they begin in the text if nothing told its end.
+  bool _hasText(int segment, int? offset) {
+    final told = rows
+        .where(
+          (row) =>
+              row.part == RowRole.agent &&
+              (row.storedText.trim().isNotEmpty ||
+                  countsThoughts &&
+                      (row.storedReasoning?.trim().isNotEmpty ?? false)),
+        )
+        .skip(segment);
+    if (told.isEmpty) return false;
+    if (offset == null || told.first.toolCalls.isEmpty) return true;
+    // The machine did not report it. Then it did not count it either, and the
+    // offset goes on behind it, with an empty line in between.
+    final whole = [
+      if (segment > 0) '',
+      for (final row in told) row.storedText.trim(),
+    ].join('\n\n');
+    return offset < whole.length;
   }
 
   /// Whether the call that [event] is about is there. Some models use the id of
@@ -60,7 +71,7 @@ final class StoredSteps {
   /// Whether the model did [step] after the last thing that is there. Its words
   /// tell that, and as long as it has none, how often it was asked.
   bool isBehind(List<HermesFrame> step) {
-    final (:thought, :text, segment: _) = _wordsOf(step);
+    final (:thought, :text, segment: _, offset: _) = _wordsOf(step);
     final last = rows.last;
     if (text.isNotEmpty) return !last.storedText.contains(text);
     if (thought.isNotEmpty) {
@@ -82,7 +93,7 @@ final class StoredSteps {
   /// Whether the step that [frames] tell of is there. A thought alone can only
   /// be the end of a stored one.
   bool hasStep(List<HermesFrame> frames) {
-    final (:thought, :text, :segment) = _wordsOf(frames);
+    final (:thought, :text, :segment, :offset) = _wordsOf(frames);
     for (final HermesFrame(:event) in frames) {
       if (event
           case ToolStartEvent(:final callId) ||
@@ -90,13 +101,13 @@ final class StoredSteps {
         // A turn that others got ahead of counts texts that are not here.
         if (segment == null || isUniqueCall(callId)) return hasCall(event);
         return _areCounted
-            ? _hasText(segment)
+            ? _hasText(segment, offset)
             : rows.any((row) => _tells(row, frames, thought, text));
       }
     }
     if (segment != null) {
       return _areCounted
-          ? _hasText(segment)
+          ? _hasText(segment, offset)
           : rows.any((row) => _tells(row, frames, thought, text));
     }
     return thought.isNotEmpty &&
@@ -125,20 +136,25 @@ final class StoredSteps {
         );
   }
 
-  /// What the model thinks and says in [step], as far as it is told there.
-  static ({String thought, String text, int? segment}) _wordsOf(
+  /// What the model thinks and says in [step], as far as it is told there. The
+  /// offset is null when the end of the text was told.
+  static ({String thought, String text, int? segment, int? offset}) _wordsOf(
     List<HermesFrame> step,
   ) {
     final thought = StringBuffer();
     final said = StringBuffer();
     int? number;
+    int? start;
+    var isOver = false;
     for (final HermesFrame(:event) in step) {
       switch (event) {
-        case MessageDeltaEvent(:final segment?, :final text?):
+        case MessageDeltaEvent(:final segment?, :final text?, :final offset):
           number = segment;
+          start ??= offset;
           said.write(text);
         case MessageInterimEvent(:final segment?, :final text):
           number = segment;
+          isOver = true;
           said
             ..clear()
             ..write(text);
@@ -147,7 +163,12 @@ final class StoredSteps {
         default:
       }
     }
-    return (thought: '$thought'.trim(), text: '$said'.trim(), segment: number);
+    return (
+      thought: '$thought'.trim(),
+      text: '$said'.trim(),
+      segment: number,
+      offset: isOver ? null : start,
+    );
   }
 
   /// Whether [event] says nothing new about a step that is there.

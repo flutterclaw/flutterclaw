@@ -66,8 +66,11 @@ final class Server {
 
   void step(int number) => event('agent.step', {'iteration': number});
 
-  void say(String text, {int? segment}) =>
-      event('message.delta', {'text': text, 'segment': ?segment});
+  void say(String text, {int? segment, int? offset}) => event('message.delta', {
+    'text': text,
+    'segment': ?segment,
+    'offset': ?offset,
+  });
 
   void interim(String text, {int? segment}) => event('message.interim', {
     'text': text,

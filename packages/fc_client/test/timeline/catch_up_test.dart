@@ -457,6 +457,59 @@ void main() {
     ]);
   });
 
+  test('new words are there when the server does not count the texts', () {
+    // It was told not to report what is said between tools.
+    Server away() => Server()
+      ..isConnected = false
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('I lo', segment: 0, offset: 0)
+      ..say('ok', segment: 0, offset: 4)
+      ..agentRow('I look', calls: ['a'])
+      ..tool('a')
+      ..resultRow('a')
+      ..step(2)
+      ..say('\n\nAgain', segment: 0, offset: 6)
+      ..agentRow('Again', calls: ['b'])
+      ..tool('b')
+      ..resultRow('b');
+    for (var seen = 0; seen <= away().events.length; seen++) {
+      final server = away()
+        ..step(3)
+        ..say('\n\nHere', segment: 0, offset: 13)
+        ..reconnect(seen: seen)
+        ..say(' it is', segment: 0, offset: 19);
+      expect(_seen(server), [
+        'user: Do it',
+        'work: "I look", a done, "Again", b done',
+        'reply: Here it is',
+      ], reason: 'told again from $seen');
+    }
+  });
+
+  test('a text that was said before is not counted again', () {
+    final server = Server()
+      ..isConnected = false
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..agentRow('I look', calls: ['a'])
+      ..resultRow('a')
+      ..agentRow('I look', calls: ['b'])
+      ..resultRow('b');
+    final seen = server.events.length;
+    server
+      ..step(3)
+      ..say('\n\nHere', segment: 1, offset: 8)
+      ..reconnect(seen: seen)
+      ..say(' it is', segment: 1, offset: 14);
+    expect(_seen(server), [
+      'user: Do it',
+      'work: "I look", a done, "I look", b done',
+      'reply: Here it is',
+    ]);
+  });
+
   test('new words of a turn that nobody typed can begin like older ones', () {
     final server = Server(isPhone: true)
       ..isConnected = false
