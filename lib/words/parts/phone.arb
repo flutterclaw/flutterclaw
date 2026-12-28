@@ -666,7 +666,10 @@
   },
   "phoneLinuxRemove": "Remove Linux",
   "phoneLinuxRemoveAsk": "Remove Linux?",
-  "phoneLinuxRemoveWhy": "Agents can’t run programs any more, and what they installed is deleted. Their files stay.",
+  "phoneLinuxRemoveWhy": "Agents can’t run programs any more. What they installed, and what they keep only in Linux, is deleted. The files on their pages stay.",
+  "@phoneLinuxRemoveWhy": {
+    "description": "What agents keep only in Linux are the home folders of the system there. The files on their pages are those under agentsFiles"
+  },
   "phoneLinuxFilesStay": "The files of your agents are not part of it.",
   "phoneLinuxNotHere": "Not on iPhone and iPad",
   "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",

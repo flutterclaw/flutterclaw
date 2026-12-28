@@ -7899,7 +7899,7 @@ class WordsEs extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Los agentes ya no podrán ejecutar programas, y se eliminará lo que instalaron. Sus archivos se conservan.';
+      'Los agentes ya no podrán ejecutar programas. Se eliminará lo que instalaron y lo que guardan solo en Linux. Los archivos de sus páginas se conservan.';
 
   @override
   String get phoneLinuxFilesStay =>

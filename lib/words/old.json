@@ -30,6 +30,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -63,6 +64,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -94,6 +96,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -126,6 +129,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -161,6 +165,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -190,6 +195,7 @@
     "chatWaitsLimitUntil",
     "chatWaitsProviderUntil",
     "lendGoesTo",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -218,6 +224,7 @@
     "inboxVoiceNote",
     "inboxVoiceNoteText",
     "lendGoesTo",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -246,6 +253,7 @@
     "chatWaitsProviderUntil",
     "inboxVoiceNote",
     "lendGoesTo",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -274,6 +282,7 @@
     "chatWaitsLimitUntil",
     "chatWaitsProviderUntil",
     "lendGoesTo",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -307,6 +316,7 @@
     "inboxVoiceNote",
     "inboxVoiceNoteText",
     "lendGoesTo",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -338,6 +348,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -367,6 +378,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -399,6 +411,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -430,6 +443,7 @@
     "chatWaitsProviderUntil",
     "inboxVoiceNote",
     "inboxVoiceNoteText",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -462,6 +476,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -494,6 +509,7 @@
     "inboxVoiceNoteText",
     "lendGoesTo",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -521,6 +537,7 @@
     "chatWaitsLimitUntil",
     "chatWaitsProviderUntil",
     "lendGoesTo",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ],
@@ -548,6 +565,7 @@
     "chatWaitsProviderUntil",
     "inboxVoiceNote",
     "lendingOwnNote",
+    "phoneLinuxRemoveWhy",
     "toolsetWebMore",
     "welcomeNoteServiceAbout"
   ]

@@ -7875,7 +7875,7 @@ class WordsEn extends Words {
 
   @override
   String get phoneLinuxRemoveWhy =>
-      'Agents can’t run programs any more, and what they installed is deleted. Their files stay.';
+      'Agents can’t run programs any more. What they installed, and what they keep only in Linux, is deleted. The files on their pages stay.';
 
   @override
   String get phoneLinuxFilesStay =>

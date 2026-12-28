@@ -186,6 +186,19 @@ void main() {
     ),
   );
   picture(
+    'linux remove',
+    _small,
+    const [LinuxSpot()],
+    prepare: (app) => app.linux.state.value = const LinuxReady(
+      version: 'Alpine 3.25',
+      bytes: 212000000,
+    ),
+    then: (tester, app) async {
+      await tester.tap(find.text(shownWords.phoneLinuxRemove));
+      await tester.pumpAndSettle();
+    },
+  );
+  picture(
     'linux broken',
     _small,
     const [LinuxSpot()],

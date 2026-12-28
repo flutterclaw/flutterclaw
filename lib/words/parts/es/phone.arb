@@ -212,7 +212,7 @@
   "phoneLinuxSpace": "Espacio usado",
   "phoneLinuxRemove": "Quitar Linux",
   "phoneLinuxRemoveAsk": "¿Quitar Linux?",
-  "phoneLinuxRemoveWhy": "Los agentes ya no podrán ejecutar programas, y se eliminará lo que instalaron. Sus archivos se conservan.",
+  "phoneLinuxRemoveWhy": "Los agentes ya no podrán ejecutar programas. Se eliminará lo que instalaron y lo que guardan solo en Linux. Los archivos de sus páginas se conservan.",
   "phoneLinuxFilesStay": "Los archivos de tus agentes no están incluidos.",
   "phoneLinuxNotHere": "No disponible en iPhone ni iPad",
   "phoneLinuxNotHereWhy": "iOS no permite que las apps ejecuten otros programas. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.",
