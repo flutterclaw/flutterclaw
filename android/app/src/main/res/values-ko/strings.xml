@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">내 건강 데이터</string>
-    <string name="health_rationale">FlutterClaw는 잠을 잘 잤는지, 얼마나 걸었는지처럼 내가 에이전트에게 건강에 대해 물어볼 때만 건강 데이터를 읽어요. 에이전트가 답하는 데 필요한 내용은 내가 선택한 AI 제공업체로만 전송되고, 다른 누구에게도 전송되지 않아요. 백그라운드에서는 아무것도 수집하지 않아요. 권한은 헬스 커넥트에서 언제든지 취소할 수 있어요.</string>
+    <string name="health_rationale">FlutterClaw는 잠을 잘 잤는지, 얼마나 걸었는지처럼 내가 에이전트에게 건강에 대해 물어볼 때만 건강 데이터를 읽어요. 에이전트가 답하는 데 필요한 내용은 내가 선택한 AI 제공업체로 전송되고, 내 컴퓨터에는 건강 데이터를 빌려준 경우에만 전송돼요. 다른 누구에게도 전송되지 않아요. 백그라운드에서는 아무것도 수집하지 않아요. 권한은 헬스 커넥트에서 언제든지 취소할 수 있어요.</string>
 </resources>

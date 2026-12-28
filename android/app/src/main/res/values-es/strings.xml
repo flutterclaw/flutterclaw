@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Tus datos de salud</string>
-    <string name="health_rationale">FlutterClaw lee datos de salud solo cuando le preguntas por ellos a uno de tus agentes, por ejemplo cómo dormiste o cuánto caminaste. Lo que el agente necesita para responder se envía al proveedor de IA que elegiste, y a nadie más. No se recopila nada en segundo plano. Puedes retirar el permiso en cualquier momento en Health Connect (“Salud conectada” en algunos teléfonos).</string>
+    <string name="health_rationale">FlutterClaw lee datos de salud solo cuando le preguntas por ellos a uno de tus agentes, por ejemplo cómo dormiste o cuánto caminaste. Lo que el agente necesita para responder se envía al proveedor de IA que elegiste, y a uno de tus propios equipos solo si le prestas tus datos de salud. Nadie más los recibe. No se recopila nada en segundo plano. Puedes retirar el permiso en cualquier momento en Health Connect (“Salud conectada” en algunos teléfonos).</string>
 </resources>

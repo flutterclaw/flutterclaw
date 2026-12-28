@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Twoje dane o zdrowiu</string>
-    <string name="health_rationale">FlutterClaw czyta dane o zdrowiu tylko wtedy, gdy pytasz o nie któregoś ze swoich agentów, na przykład o sen albo o dystans pokonany pieszo. To, czego agent potrzebuje do odpowiedzi, trafia do wybranego przez Ciebie dostawcy AI i do nikogo innego. W tle nic nie jest zbierane. Uprawnienie możesz w każdej chwili cofnąć w Health Connect.</string>
+    <string name="health_rationale">FlutterClaw czyta dane o zdrowiu tylko wtedy, gdy pytasz o nie któregoś ze swoich agentów, na przykład o sen albo o dystans pokonany pieszo. To, czego agent potrzebuje do odpowiedzi, trafia do wybranego przez Ciebie dostawcy AI, a do jednego z Twoich komputerów tylko wtedy, gdy użyczysz mu danych o zdrowiu. Nikt inny tego nie dostaje. W tle nic nie jest zbierane. Uprawnienie możesz w każdej chwili cofnąć w Health Connect.</string>
 </resources>

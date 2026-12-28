@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Seus dados de saúde</string>
-    <string name="health_rationale">O FlutterClaw lê dados de saúde somente quando você pergunta sobre eles a um dos seus agentes, por exemplo como você dormiu ou quanto caminhou. O que o agente precisa para responder vai para o provedor de IA que você escolheu, e para mais ninguém. Nada é coletado em segundo plano. Você pode retirar a permissão no Health Connect a qualquer momento.</string>
+    <string name="health_rationale">O FlutterClaw lê dados de saúde somente quando você pergunta sobre eles a um dos seus agentes, por exemplo como você dormiu ou quanto caminhou. O que o agente precisa para responder vai para o provedor de IA que você escolheu, e para um dos seus próprios computadores somente se você emprestar a ele seus dados de saúde. Ninguém mais recebe isso. Nada é coletado em segundo plano. Você pode retirar a permissão no Health Connect a qualquer momento.</string>
 </resources>

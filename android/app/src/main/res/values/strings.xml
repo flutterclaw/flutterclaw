@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name" translatable="false">FlutterClaw</string>
     <string name="health_title">Your health data</string>
-    <string name="health_rationale">FlutterClaw reads health data only when you ask one of your agents about it, for example how you slept or how far you walked. What the agent needs for its answer goes to the AI provider you chose, and to nobody else. Nothing is collected in the background. You can take the permission back in Health Connect at any time.</string>
+    <string name="health_rationale">FlutterClaw reads health data only when you ask one of your agents about it, for example how you slept or how far you walked. What the agent needs for its answer goes to the AI provider you chose, and to one of your own machines only if you lend it your health data. Nobody else gets it. Nothing is collected in the background. You can take the permission back in Health Connect at any time.</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Vaše údaje o zdraví</string>
-    <string name="health_rationale">FlutterClaw čte údaje o zdraví, jen když se na ně zeptáte některého ze svých agentů, například jak jste spali nebo kolik jste toho nachodili. To, co agent potřebuje k odpovědi, jde poskytovateli AI, kterého jste si vybrali, a nikomu jinému. Na pozadí se nic neshromažďuje. Oprávnění můžete kdykoli odebrat v Health Connect.</string>
+    <string name="health_rationale">FlutterClaw čte údaje o zdraví, jen když se na ně zeptáte některého ze svých agentů, například jak jste spali nebo kolik jste toho nachodili. To, co agent potřebuje k odpovědi, jde poskytovateli AI, kterého jste si vybrali, a některému z vašich počítačů jen tehdy, když mu údaje o zdraví půjčíte. Nikdo jiný to nedostane. Na pozadí se nic neshromažďuje. Oprávnění můžete kdykoli odebrat v Health Connect.</string>
 </resources>

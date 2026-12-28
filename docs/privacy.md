@@ -43,8 +43,10 @@ Calendar, contacts, reminders, location, photos, camera, microphone, health data
 after you allowed it in the system's question. Even then, what is private, costs money or cannot be undone is asked for in the app,
 with what exactly is going to happen. You can take back every permission, in the app and in the settings of the system.
 
-Health data is read only when you ask for something that needs it. It goes to the model that answers you and to nobody else. It is
-never used for advertising and never sold. On an iPhone an agent can also add an entry, such as your weight, when you ask for it.
+Health data is read only when you ask for something that needs it, to answer that. It goes to the model that answers you, and to one
+of your Hermes machines if you lend it the values that you choose. Nobody else gets it. It is never used for advertising and never
+sold. On Android it can be steps, distance, exercise, heart rate, sleep, burned energy, oxygen saturation and weight. On an iPhone it can
+also be other measurements, such as height, blood pressure, blood sugar, breathing and what you ate and drank. On an iPhone an agent can also add an entry, such as your weight, when you ask for it.
 On Android the app only reads health data and cannot change it.
 
 ## People who write to your agents
@@ -59,6 +61,9 @@ everything**. Do that before you remove the app from an iPhone: iOS keeps the Ke
 company before is deleted by the rules of that company.
 
 ## Changes and questions
+
+If an answer is offensive or harmful, **Report this answer** in its menu writes a mail to us with the answer and the name of the
+model. You see all of it, and nothing is sent before you send the mail.
 
 Changes of this page are recorded in the [history of the file](https://github.com/flutterclaw/flutterclaw/commits/master/docs/privacy.md).
 Questions: contact@flutterclaw.ai
