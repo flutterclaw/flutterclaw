@@ -1,4 +1,3 @@
-import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -156,11 +155,7 @@ void main() {
         AppLooks.material,
         AppLooks.glassLargeText,
         AppLooks.materialLargeText,
-        const FcLook(
-          DesignLanguage.glass,
-          textScale: 3.1,
-          padding: EdgeInsets.only(top: 59, bottom: 34),
-        ),
+        AppLooks.glassLargestText,
       ]) {
         testWidgets('has nothing in the way, ${look.name}', (tester) async {
           final app = TestApp(isAndroid: !look.theme.isApple)

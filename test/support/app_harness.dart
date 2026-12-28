@@ -224,6 +224,13 @@ abstract final class AppLooks {
     textScale: 2,
     padding: _iPhone,
   );
+
+  /// As large as iOS makes it. Not one of [all]: few pages have a test for it.
+  static const glassLargestText = FcLook(
+    DesignLanguage.glass,
+    textScale: 3.1,
+    padding: _iPhone,
+  );
   static const materialLargeText = FcLook(
     DesignLanguage.material,
     size: Size(412, 915),

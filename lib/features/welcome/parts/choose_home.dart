@@ -154,48 +154,56 @@ class _Home extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final colors = fc.colors;
+    final symbol = DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.accentContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(FcSpace.x3),
+        child: FcIconView(
+          icon,
+          size: symbolSize(context, 24),
+          color: colors.onAccentContainer,
+        ),
+      ),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        WholeWords(title, style: fc.type.headline.copyWith(color: colors.text)),
+        const SizedBox(height: 2),
+        WholeWords(
+          about,
+          style: fc.type.callout.copyWith(color: colors.textSecondary),
+        ),
+      ],
+    );
     return FcCard(
       onTap: onTap,
       semanticLabel: '$title. $about',
-      child: Row(
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.accentContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(FcSpace.x3),
-              child: FcIconView(
-                icon,
-                size: 24,
-                color: colors.onAccentContainer,
-              ),
-            ),
-          ),
-          const SizedBox(width: FcSpace.x4),
-          Expanded(
-            child: Column(
+      // One word can need the whole width.
+      child: hasHugeText(context)
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: FcSpace.x3,
+              children: [symbol, text],
+            )
+          : Row(
               children: [
-                WholeWords(
-                  title,
-                  style: fc.type.headline.copyWith(color: colors.text),
-                ),
-                const SizedBox(height: 2),
-                WholeWords(
-                  about,
-                  style: fc.type.callout.copyWith(color: colors.textSecondary),
-                ),
+                symbol,
+                const SizedBox(width: FcSpace.x4),
+                Expanded(child: text),
+                if (fc.isApple) ...[
+                  const SizedBox(width: FcSpace.x2),
+                  FcIconView(
+                    FcIcon.next,
+                    size: symbolSize(context, 16),
+                    color: colors.textTertiary,
+                  ),
+                ],
               ],
             ),
-          ),
-          if (fc.isApple) ...[
-            const SizedBox(width: FcSpace.x2),
-            FcIconView(FcIcon.next, size: 16, color: colors.textTertiary),
-          ],
-        ],
-      ),
     );
   }
 }

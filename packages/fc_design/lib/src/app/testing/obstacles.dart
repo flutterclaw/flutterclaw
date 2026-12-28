@@ -6,6 +6,33 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../controls/lists/row_arrow.dart';
+import 'glass_bars_stand_in.dart';
+
+/// The texts that are painted below [object]. Those of a button that says its name
+/// itself are not in the tree of a screen reader, but they are seen.
+Iterable<RenderParagraph> shownTexts(RenderObject object) sync* {
+  if (object is RenderParagraph &&
+      object.hasSize &&
+      Visibility.of(_placeOf(object))) {
+    yield object;
+  }
+  final below = <RenderObject>[];
+  switch (object) {
+    case RenderExcludeSemantics() || RenderSemanticsAnnotations():
+      object.visitChildren(below.add);
+    default:
+      // Leaves out what is kept and not painted.
+      object.visitChildrenForSemantics(below.add);
+  }
+  for (final child in below) {
+    yield* shownTexts(child);
+  }
+}
+
+Element _placeOf(RenderObject object) =>
+    (object.debugCreator! as DebugCreator).element;
+
 /// What gets in the way of people who see, hear or move differently, found in what
 /// is on the screen right now. Each is a sentence for the person who repairs it.
 extension FcObstacles on WidgetTester {
@@ -15,7 +42,7 @@ extension FcObstacles on WidgetTester {
   /// [target] is the least height and width: 48 on Android, 44 on iOS.
   List<String> findObstacles({required double target}) => [
     ..._targets(target),
-    for (final text in _paragraphs(_root)) ...[
+    for (final text in shownTexts(_root)) ...[
       if (_tornWord(text) case final word?) 'Torn word: $word',
       if (text.didExceedMaxLines) 'Cut: ${_said(text)}',
     ],
@@ -38,7 +65,7 @@ extension FcObstacles on WidgetTester {
         data.value,
         data.hint,
       ].firstWhere((text) => text.isNotEmpty, orElse: () => '');
-      final place = _placeOf(node, screen);
+      final place = _areaOf(node, screen);
       if (name.isEmpty) yield 'No name: ${node.toStringShallow()}';
       // A link in a text is as high as its line.
       if (place == null || flags.isLink) continue;
@@ -66,7 +93,7 @@ extension FcObstacles on WidgetTester {
   }
 
   /// Null when an edge may cut it: then it is larger than it looks.
-  static Rect? _placeOf(SemanticsNode node, Rect screen) {
+  static Rect? _areaOf(SemanticsNode node, Rect screen) {
     bool isInside(Rect inner, Rect outer) =>
         inner.left > outer.left + 0.01 &&
         inner.top > outer.top + 0.01 &&
@@ -82,15 +109,6 @@ extension FcObstacles on WidgetTester {
       }
     }
     return isInside(rect, screen) ? rect : null;
-  }
-
-  static Iterable<RenderParagraph> _paragraphs(RenderObject object) sync* {
-    if (object is RenderParagraph && object.hasSize) yield object;
-    final below = <RenderObject>[];
-    object.visitChildrenForSemantics(below.add);
-    for (final child in below) {
-      yield* _paragraphs(child);
-    }
   }
 
   static String _said(RenderParagraph text) =>
@@ -157,13 +175,23 @@ extension FcObstacles on WidgetTester {
   static bool _isInWord(String text, int at) =>
       _letters.hasMatch(text[at - 1]) && _letters.hasMatch(text[at]);
 
+  /// Symbols are characters of their fonts that no language uses.
+  static final _symbol = RegExp(r'^\p{Co}+$', unicode: true);
+
+  static final _emoji = RegExp(
+    r'^[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200D\uFE0F]+$',
+    unicode: true,
+  );
+
   /// So that thin letters have pixels that are not mixed with what is behind.
   static const double _fine = 4;
 
   /// Texts that stand out less from what is behind them than [normal], measured in
-  /// the pixels of the screen. Large text needs [large]. What takes no touches,
-  /// like a hint that lets them through, is not seen. What fades out at the edge of
-  /// a list is measured again in the middle of it.
+  /// the pixels of the screen. Large text and symbols need [large]. An emoji has
+  /// colors of its own, the arrow of a row says nothing that its words do not, and
+  /// the bars of iOS 26 are drawn by the system. What takes no touches, like a hint
+  /// that lets them through, is not seen. What fades out at the edge of a list is
+  /// measured again in the middle of it.
   Future<List<String>> findFaintText({
     double normal = 4.5,
     double large = 3,
@@ -172,7 +200,11 @@ extension FcObstacles on WidgetTester {
     final faint = await _faintTexts(normal, large);
     for (final text in faint.keys) {
       if (!text.attached) continue;
-      final place = (text.debugCreator! as DebugCreator).element;
+      final place = _placeOf(text);
+      if (place.findAncestorWidgetOfExactType<FcRowArrow>() != null ||
+          GlassBarsStandIn.isBar(place)) {
+        continue;
+      }
       if (Scrollable.maybeOf(place) != null) {
         await Scrollable.ensureVisible(place, alignment: 0.5);
         await pumpAndSettle();
@@ -203,8 +235,9 @@ extension FcObstacles on WidgetTester {
       image.dispose();
     });
     final found = <RenderParagraph, double>{};
-    for (final text in only == null ? _paragraphs(stage) : [only]) {
-      if (_said(text).trim().isEmpty) continue;
+    for (final text in only == null ? shownTexts(stage) : [only]) {
+      final said = _said(text).trim();
+      if (said.isEmpty || _emoji.hasMatch(said)) continue;
       final rect = MatrixUtils.transformRect(
         text.getTransformTo(stage),
         Offset.zero & text.size,
@@ -242,7 +275,8 @@ extension FcObstacles on WidgetTester {
       final style = text.text.style;
       final size = text.textScaler.scale(style?.fontSize ?? 14);
       final isBold = (style?.fontWeight?.value ?? 400) >= 700;
-      final least = size >= 24 || (isBold && size >= 18.6) ? large : normal;
+      final isLarge = size >= 24 || (isBold && size >= 18.6);
+      final least = isLarge || _symbol.hasMatch(said) ? large : normal;
       if (best < least - 0.05) found[text] = best;
     }
     return found;

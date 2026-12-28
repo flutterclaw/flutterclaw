@@ -22,6 +22,10 @@ class GlassBarsStandIn extends StatelessWidget {
 
   final Widget child;
 
+  /// Whether [context] is in one of the bars and not in the app behind them.
+  static bool isBar(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<_Bars>() != null;
+
   static Widget _glassView(BuildContext context, double radius) =>
       _Glass(radius: radius, child: const SizedBox.expand());
 

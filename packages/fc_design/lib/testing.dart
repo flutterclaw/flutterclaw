@@ -21,13 +21,14 @@ import 'src/app/app.dart';
 import 'src/app/native/system_settings.dart';
 import 'src/app/testing/app_stage.dart';
 import 'src/app/testing/glass_bars_stand_in.dart';
+import 'src/app/testing/obstacles.dart';
 import 'src/app/testing/wallpaper_stand_in.dart';
 import 'src/foundation/platform_themes.dart';
 import 'src/foundation/theme.dart';
 
 export 'src/app/testing/app_stage.dart' show singlePageRouter;
 export 'src/app/testing/copied.dart';
-export 'src/app/testing/obstacles.dart';
+export 'src/app/testing/obstacles.dart' show FcObstacles;
 
 final String? _wallpaper = Platform.environment['FC_WALLPAPER'];
 
@@ -408,22 +409,15 @@ extension FcWidgetTester on WidgetTester {
     debugDisableShadows = true;
     _repaint(boundary);
     if (language != null) {
-      final cut = [for (final text in _cutTexts(boundary)) '$name\t$text\n'];
+      final cut = [
+        for (final text in shownTexts(boundary))
+          if (text.didExceedMaxLines)
+            '$name\t${text.text.toPlainText().replaceAll('\n', ' ')}\n',
+      ];
       File('$folder/cut.txt')
           .writeAsStringSync(cut.join(), mode: FileMode.append);
     }
     return file;
-  }
-
-  static Iterable<String> _cutTexts(RenderObject object) sync* {
-    if (object is RenderParagraph && object.didExceedMaxLines) {
-      yield object.text.toPlainText().replaceAll('\n', ' ');
-    }
-    final below = <RenderObject>[];
-    object.visitChildrenForSemantics(below.add);
-    for (final child in below) {
-      yield* _cutTexts(child);
-    }
   }
 
   static void _repaint(RenderObject object) {
