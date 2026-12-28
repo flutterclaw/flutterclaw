@@ -1,8 +1,8 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-/// Stands above cards that are not rows. On iOS it looks like the header of a
-/// group of rows, because both follow each other on the same page.
+/// Stands above cards that are not rows. It looks like the header of a group of
+/// rows, because both follow each other on the same page.
 class GroupHeading extends StatelessWidget {
   const GroupHeading(this.text, {super.key});
 
@@ -10,20 +10,18 @@ class GroupHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final type = context.type;
+    final fc = context.fc;
     return Semantics(
       header: true,
-      child: context.fc.isApple
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-              child: Text(
-                text,
-                style: type.headline.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-              ),
-            )
-          : Text(text, style: type.heading),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
+        child: Text(
+          text,
+          style: fc.isApple
+              ? fc.type.headline.copyWith(color: fc.colors.textSecondary)
+              : fc.type.button.copyWith(color: fc.colors.accent),
+        ),
+      ),
     );
   }
 }
