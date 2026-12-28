@@ -182,51 +182,63 @@ class FcEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     return Center(
-      child: _NoWiderThan(
-        360,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: hasHugeText(context) ? FcSpace.x4 : FcSpace.x6,
-            vertical: FcSpace.x6,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (art != null)
-                art!
-              else if (icon != null)
-                fc.isApple
-                    ? FcIconView(icon!, size: 52, color: fc.colors.textTertiary)
-                    : FcEmblem(icon!),
-              if (art != null || icon != null)
-                const SizedBox(height: FcSpace.x4),
-              Semantics(
-                header: true,
-                child: FcBalancedText(
-                  title,
-                  style: fc.isApple && isQuiet
-                      ? fc.type.heading.copyWith(color: fc.colors.textSecondary)
-                      : fc.type.title.copyWith(color: fc.colors.text),
-                ),
-              ),
-              if (text case final text?) ...[
-                const SizedBox(height: FcSpace.x2),
-                FcBalancedText(
-                  text,
-                  style: fc.type.callout.copyWith(
-                    color: fc.colors.textSecondary,
+      // Where the letters need more than there is between the bars.
+      child: SingleChildScrollView(
+        primary: false,
+        padding: MediaQuery.paddingOf(context),
+        child: _NoWiderThan(
+          // As many letters in a line whatever their size.
+          36 * MediaQuery.textScalerOf(context).scale(10),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: hasHugeText(context) ? FcSpace.x4 : FcSpace.x6,
+              vertical: FcSpace.x6,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (art != null)
+                  art!
+                else if (icon != null)
+                  fc.isApple
+                      ? FcIconView(
+                          icon!,
+                          size: 52,
+                          color: fc.colors.textTertiary,
+                        )
+                      : FcEmblem(icon!),
+                if (art != null || icon != null)
+                  const SizedBox(height: FcSpace.x4),
+                Semantics(
+                  header: true,
+                  child: FcBalancedText(
+                    title,
+                    style: fc.isApple && isQuiet
+                        ? fc.type.heading.copyWith(
+                            color: fc.colors.textSecondary,
+                          )
+                        : fc.type.title.copyWith(color: fc.colors.text),
                   ),
                 ),
+                if (text case final text?) ...[
+                  const SizedBox(height: FcSpace.x2),
+                  FcBalancedText(
+                    text,
+                    style: fc.type.callout.copyWith(
+                      color: fc.colors.textSecondary,
+                    ),
+                  ),
+                ],
+                if (action case final action?) ...[
+                  const SizedBox(height: FcSpace.x5),
+                  FcButton(
+                    label: action,
+                    kind: FcButtonKind.secondary,
+                    onPressed: onAction,
+                  ),
+                ],
               ],
-              if (action case final action?) ...[
-                const SizedBox(height: FcSpace.x5),
-                FcButton(
-                  label: action,
-                  kind: FcButtonKind.secondary,
-                  onPressed: onAction,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
