@@ -26,8 +26,6 @@ class LinkArt extends StatelessWidget {
   final LinkStage stage;
   final FcIcon machineIcon;
 
-  static const double _tile = 72;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -37,10 +35,13 @@ class LinkArt extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _Tile(icon: FcIcon.phone, isLit: stage != LinkStage.apart),
+          FcEmblem(
+            FcIcon.phone,
+            isSmall: true,
+            isLit: stage != LinkStage.apart,
+          ),
           SizedBox(
-            width: _tile + FcSpace.x4,
-            height: _tile,
+            width: 88,
             child: Center(
               child: switch (stage) {
                 LinkStage.reaching => FcSpinner(size: 28, color: colors.accent),
@@ -73,7 +74,11 @@ class LinkArt extends StatelessWidget {
               },
             ),
           ),
-          _Tile(icon: machineIcon, isLit: stage == LinkStage.joined),
+          FcEmblem(
+            machineIcon,
+            isSmall: true,
+            isLit: stage == LinkStage.joined,
+          ),
         ],
       ),
     );
@@ -90,34 +95,4 @@ class _Dot extends StatelessWidget {
     decoration: ShapeDecoration(color: color, shape: const CircleBorder()),
     child: const SizedBox.square(dimension: FcSpace.x2),
   );
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.isLit});
-
-  final FcIcon icon;
-  final bool isLit;
-
-  @override
-  Widget build(BuildContext context) {
-    final fc = context.fc;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: isLit ? fc.colors.accentContainer : fc.colors.fill,
-        shape: fc.shape.rounded(fc.shape.card),
-      ),
-      child: SizedBox.square(
-        dimension: LinkArt._tile,
-        child: Center(
-          child: FcIconView(
-            icon,
-            size: 34,
-            color: isLit
-                ? fc.colors.onAccentContainer
-                : fc.colors.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
 }
