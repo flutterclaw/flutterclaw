@@ -174,9 +174,14 @@ final class TestApp {
           languageOverride: look.language,
           // Turns the pages around also where the words are not Arabic.
           wrap: look.direction == TextDirection.rtl
-              ? (context, child) => Directionality(
+              ? (context, child) => Semantics(
+                  // Or a screen reader still goes from left to right.
+                  container: true,
                   textDirection: look.direction,
-                  child: stage(context, child),
+                  child: Directionality(
+                    textDirection: look.direction,
+                    child: stage(context, child),
+                  ),
                 )
               : stage,
         );
