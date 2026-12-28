@@ -14,7 +14,11 @@ final class ShareModel: ObservableObject {
 
   @Published var comment = ""
   @Published var agentId: String?
-  @Published private(set) var phase = Phase.editing
+  @Published private(set) var phase = Phase.editing {
+    didSet { onPhase?(phase) }
+  }
+
+  var onPhase: ((Phase) -> Void)?
 
   /// Nil while the other app still hands over.
   @Published private(set) var content: ShareItems.Content?
@@ -51,7 +55,8 @@ final class ShareModel: ObservableObject {
 
   var agent: Directory.Agent? { agents.first { $0.id == agentId } }
 
-  /// The user may send at once: what is still on its way is waited for.
+  /// The user may send at once: what is still on its way is waited for, which can take minutes when
+  /// it comes from the cloud.
   var canSend: Bool {
     guard phase == .editing else { return false }
     guard let content else { return true }
@@ -60,11 +65,21 @@ final class ShareModel: ObservableObject {
 
   func send() {
     guard canSend, let inbox, let draft else { return }
+    let isKnown = content != nil
     phase = .sending
+    let end = Self.stayAwake()
     Task {
+      defer { end() }
       await loading?.value
+      // Cancelled in the meantime.
+      guard self.draft != nil else { return }
       guard let content, !(content.isEmpty && comment.isEmpty) else {
         fail()
+        return
+      }
+      // Nobody saw yet that a part is missing.
+      guard isKnown || content.failures == 0 else {
+        phase = .editing
         return
       }
       do {
@@ -84,10 +99,24 @@ final class ShareModel: ObservableObject {
   }
 
   func close() {
+    // It is in the inbox already, and the sheet closes in a moment.
+    guard phase != .sending || draft != nil else { return }
     loading?.cancel()
     if let draft { inbox?.discard(draft) }
     draft = nil
     onClose(phase == .saved)
+  }
+
+  /// The system stops an extension soon after the user leaves the other app, also in the middle of
+  /// a film. This asks for the seconds it needs to finish. Call the result at the end.
+  private static func stayAwake() -> () -> Void {
+    let isDone = DispatchSemaphore(value: 0)
+    ProcessInfo.processInfo.performExpiringActivity(withReason: "Share") { @Sendable isExpired in
+      // The time lasts as long as this does not return. Then it is called again, or at once when
+      // there is none.
+      if isExpired { isDone.signal() } else { isDone.wait() }
+    }
+    return { isDone.signal() }
   }
 
   private func fail() {

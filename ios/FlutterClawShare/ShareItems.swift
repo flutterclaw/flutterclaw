@@ -30,10 +30,11 @@ struct ShareItems {
     texts = items.compactMap { $0.attributedContentText?.string }
   }
 
-  /// Copies files into `folder`, one after the other to keep the memory low.
+  /// Copies files into `folder`, which is there, one after the other to keep the memory low.
   func load(into folder: URL) async -> Content {
     var content = Content()
     for (index, provider) in providers.enumerated() {
+      guard !Task.isCancelled else { return content }
       do {
         try await load(provider, into: folder.appendingPathComponent("\(index)"), &content, index)
       } catch {
@@ -108,9 +109,10 @@ extension NSItemProvider {
   fileprivate static func copy(
     _ url: URL, _ suggestedName: String?, _ type: UTType, into folder: URL
   ) throws -> ShareTicket.File {
-    let name = Self.name(url, suggestedName)
+    let name = FileName.of(url, suggested: suggestedName)
     let target = folder.appendingPathComponent(name, isDirectory: false)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    // Only the last folder: a share that was cancelled in the meantime does not come back.
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
     try FileManager.default.copyItem(at: url, to: target)
     let size = try target.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
     return ShareTicket.File(
@@ -118,14 +120,5 @@ extension NSItemProvider {
       mimeType: type.preferredMIMEType ?? "application/octet-stream",
       size: size,
       path: name)
-  }
-
-  /// The name the other app gave, which often lacks the extension.
-  private static func name(_ url: URL, _ suggestedName: String?) -> String {
-    guard let suggestedName, !suggestedName.isEmpty else { return url.lastPathComponent }
-    let name = suggestedName.replacingOccurrences(of: "/", with: "-")
-    let ending = url.pathExtension
-    let isComplete = ending.isEmpty || name.lowercased().hasSuffix(".\(ending.lowercased())")
-    return isComplete ? name : "\(name).\(ending)"
   }
 }

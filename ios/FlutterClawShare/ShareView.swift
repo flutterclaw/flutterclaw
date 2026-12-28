@@ -32,17 +32,22 @@ struct ShareView: View {
     return Text("Send to an agent")
   }
 
+  private var cancel: some ToolbarContent {
+    ToolbarItem(placement: .cancellationAction) {
+      Button("Cancel", role: .cancel) { model.close() }
+    }
+  }
+
   @ToolbarContentBuilder
   private var toolbar: some ToolbarContent {
     switch model.phase {
     case .editing:
-      ToolbarItem(placement: .cancellationAction) {
-        Button("Cancel", role: .cancel) { model.close() }
-      }
+      cancel
       ToolbarItem(placement: .confirmationAction) {
         Button("Send") { model.send() }.disabled(!model.canSend)
       }
     case .sending:
+      cancel
       ToolbarItem(placement: .confirmationAction) { ProgressView() }
     case .saved, .failed:
       ToolbarItem(placement: .confirmationAction) {

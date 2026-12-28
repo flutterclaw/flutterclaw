@@ -17,6 +17,8 @@ final class ShareViewController: UIViewController {
       agentId: suggestion?.recipients?.first?.customIdentifier,
       onClose: { [weak self] in self?.close(isSent: $0) }
     )
+    // Otherwise a swipe takes away what is still on its way. Cancel does so on purpose.
+    model.onPhase = { [weak self] in self?.isModalInPresentation = $0 == .sending }
     let host = UIHostingController(rootView: ShareView(model: model))
     addChild(host)
     host.view.frame = view.bounds

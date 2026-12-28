@@ -46,7 +46,7 @@ enum PastedFiles {
   nonisolated private static func take(
     _ url: URL, _ suggested: String?, _ type: UTType, into folder: URL
   ) throws -> NativeFile {
-    let name = Self.name(url, suggested)
+    let name = FileName.of(url, suggested: suggested)
     let target = folder.appendingPathComponent(name, isDirectory: false)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try FileManager.default.copyItem(at: url, to: target)
@@ -54,13 +54,5 @@ enum PastedFiles {
     return NativeFile(
       path: target.path, name: name,
       mimeType: type.preferredMIMEType ?? "application/octet-stream", size: Int64(size))
-  }
-
-  /// The name the other app gave, which often lacks the extension.
-  nonisolated static func name(_ url: URL, _ suggested: String?) -> String {
-    guard let suggested, !suggested.isEmpty else { return url.lastPathComponent }
-    let name = suggested.replacingOccurrences(of: "/", with: "-")
-    let ending = url.pathExtension
-    return ending.isEmpty || name.hasSuffix(".\(ending)") ? name : "\(name).\(ending)"
   }
 }

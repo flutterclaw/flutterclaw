@@ -26,8 +26,22 @@ final class PastedFilesTests: XCTestCase {
 
   func testCopiesKeepTheirName() {
     let copy = URL(fileURLWithPath: "/tmp/a.pdf")
-    XCTAssertEqual(PastedFiles.name(copy, "Trip/May"), "Trip-May.pdf")
-    XCTAssertEqual(PastedFiles.name(copy, nil), "a.pdf")
+    XCTAssertEqual(FileName.of(copy, suggested: "Trip/May"), "Trip-May.pdf")
+    XCTAssertEqual(FileName.of(copy, suggested: "Trip.PDF"), "Trip.PDF")
+    XCTAssertEqual(FileName.of(copy, suggested: nil), "a.pdf")
+    XCTAssertEqual(FileName.of(URL(fileURLWithPath: "/tmp/a"), suggested: "Trip"), "Trip")
+  }
+
+  func testLongNamesFitInTheFileSystem() throws {
+    let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"
+    for letter in ["a", "\u{62A5}", family] {
+      let long = String(repeating: letter, count: 300)
+      let name = FileName.of(URL(fileURLWithPath: "/tmp/a.pdf"), suggested: long)
+      XCTAssertTrue(name.hasSuffix("\(letter).pdf"), "No character is cut in two")
+      let file = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+      try Data().write(to: file)
+      try FileManager.default.removeItem(at: file)
+    }
   }
 
   @MainActor
