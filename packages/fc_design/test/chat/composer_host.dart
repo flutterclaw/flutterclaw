@@ -10,6 +10,7 @@ class ComposerHost extends StatefulWidget {
     this.complete,
     this.onLongPaste,
     this.onPaste,
+    this.canPaste,
     this.dictation,
     this.add = const [],
     super.key,
@@ -21,6 +22,7 @@ class ComposerHost extends StatefulWidget {
   final FcComplete? complete;
   final FcAttachment? Function(String text)? onLongPaste;
   final Future<bool> Function()? onPaste;
+  final Future<bool> Function()? canPaste;
   final FcDictation? dictation;
   final List<FcAction> add;
 
@@ -58,6 +60,7 @@ class ComposerHostState extends State<ComposerHost> {
       complete: widget.complete,
       onLongPaste: widget.onLongPaste,
       onPaste: widget.onPaste,
+      canPaste: widget.canPaste,
     ),
   );
 }

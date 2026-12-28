@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,6 +13,7 @@ class ComposerField extends StatelessWidget {
     required this.controller,
     required this.hint,
     required this.formatters,
+    required this.menu,
     this.autofocus = false,
     this.insertion,
     super.key,
@@ -23,6 +22,9 @@ class ComposerField extends StatelessWidget {
   final FcComposerController controller;
   final String hint;
   final List<TextInputFormatter> formatters;
+
+  /// Has to stay the same function, or an open menu opens again.
+  final EditableTextContextMenuBuilder menu;
   final bool autofocus;
   final ContentInsertionConfiguration? insertion;
 
@@ -89,13 +91,12 @@ class LongPaste extends TextInputFormatter {
 class PasteFirst extends Action<PasteTextIntent> {
   PasteFirst(this.paste);
 
-  final Future<void> Function(PasteTextIntent intent, VoidCallback asText)
-  paste;
+  final void Function(VoidCallback asText) paste;
 
   @override
   void invoke(PasteTextIntent intent) {
     // What the field itself does. It is gone once this has returned.
     final field = callingAction;
-    unawaited(paste(intent, () => field?.invoke(intent)));
+    paste(() => field?.invoke(intent));
   }
 }

@@ -23,6 +23,7 @@ import 'field.dart';
 import 'keys.dart';
 import 'layout.dart';
 import 'look.dart';
+import 'paste_menu.dart';
 import 'pill.dart';
 import 'role.dart';
 import 'round_button.dart';
@@ -54,6 +55,7 @@ class FcComposer extends StatefulWidget {
     this.complete,
     this.onLongPaste,
     this.onPaste,
+    this.canPaste,
     this.onInsertContent,
     this.onOpenAttachment,
     this.above = const [],
@@ -107,9 +109,14 @@ class FcComposer extends StatefulWidget {
   /// answer, leaves it in the text.
   final FcAttachment? Function(String text)? onLongPaste;
 
-  /// Asked on Command V or Control V before text is pasted: whether it has taken
-  /// something else, like a picture.
+  /// Asked before text is pasted, with Command V or Control V or from the menu of the
+  /// field: whether it has taken something else, like a picture.
   final Future<bool> Function()? onPaste;
+
+  /// Asked when that menu opens: whether [onPaste] would take something. It must not
+  /// read what was copied, or the system asks the user before they want to paste.
+  /// Without it the menu offers only text.
+  final Future<bool> Function()? canPaste;
 
   /// A picture from the keyboard of Android.
   final ValueChanged<KeyboardInsertedContent>? onInsertContent;
@@ -190,10 +197,13 @@ class _FcComposerState extends State<FcComposer> {
     return true;
   }
 
-  Future<void> _paste(PasteTextIntent intent, VoidCallback asText) async {
+  Future<void> _paste(VoidCallback asText) async {
     if (await widget.onPaste?.call() ?? false) return;
     if (mounted) asText();
   }
+
+  Widget _menu(BuildContext context, EditableTextState field) =>
+      PasteMenu(field, paste: _paste, canPaste: widget.canPaste);
 
   @override
   Widget build(BuildContext context) {
@@ -321,6 +331,7 @@ class _FcComposerState extends State<FcComposer> {
         controller: widget.controller,
         hint: widget.hint,
         autofocus: widget.autofocus,
+        menu: _menu,
         formatters: [if (widget.onLongPaste != null) _longPaste],
         insertion: widget.onInsertContent == null
             ? null

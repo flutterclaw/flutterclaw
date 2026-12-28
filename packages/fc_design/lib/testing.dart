@@ -26,6 +26,7 @@ import 'src/foundation/platform_themes.dart';
 import 'src/foundation/theme.dart';
 
 export 'src/app/testing/app_stage.dart' show singlePageRouter;
+export 'src/app/testing/copied.dart';
 export 'src/app/testing/obstacles.dart';
 
 final String? _wallpaper = Platform.environment['FC_WALLPAPER'];
@@ -456,6 +457,9 @@ class _Stage extends StatelessWidget {
       disableAnimations: look.reduceMotion,
       padding: look.padding,
       viewPadding: look.padding,
+      supportsShowingSystemContextMenu: View.of(context)
+          .platformDispatcher
+          .supportsShowingSystemContextMenu,
     );
     Widget page = ColoredBox(
       color: fc.colors.page,

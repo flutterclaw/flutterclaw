@@ -62,6 +62,7 @@ class AppleComposerField extends StatelessWidget {
               inputFormatters: parts.formatters,
               autofocus: parts.autofocus,
               contentInsertionConfiguration: parts.insertion,
+              contextMenuBuilder: parts.menu,
             ),
           ),
         ],

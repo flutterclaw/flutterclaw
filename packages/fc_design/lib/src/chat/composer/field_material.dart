@@ -44,6 +44,7 @@ class MaterialComposerField extends StatelessWidget {
           inputFormatters: field.formatters,
           autofocus: field.autofocus,
           contentInsertionConfiguration: field.insertion,
+          contextMenuBuilder: field.menu,
         ),
       ),
     );
