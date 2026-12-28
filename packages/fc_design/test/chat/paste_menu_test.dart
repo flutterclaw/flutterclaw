@@ -182,6 +182,39 @@ void main() {
         expect(itemsOf(tester), items);
       });
 
+      testWidgets('pastes what is there when it is pressed', (tester) async {
+        final copied = Copied(tester, text: 'copied');
+        await tester.pumpChat(composer(copied), look: look);
+        await open(tester);
+        copied
+          ..text = null
+          ..hasPicture = true;
+        await tester.tap(find.text('Paste'));
+        await tester.pumpAndSettle();
+        expect(copied.reads, ['picture']);
+
+        await open(tester);
+        copied
+          ..text = 'copied'
+          ..hasPicture = false;
+        await tester.tap(find.text('Paste'));
+        await tester.pumpAndSettle();
+        expect(controller.text.text, 'copied');
+      });
+
+      testWidgets('leaves no handle below a picture', (tester) async {
+        final copied = Copied(tester, hasPicture: true);
+        await tester.pumpChat(composer(copied), look: look);
+        await open(tester);
+        final overlay = tester
+            .state<EditableTextState>(field)
+            .selectionOverlay!;
+        if (!look.language.isApple) expect(overlay.handlesAreVisible, isTrue);
+        await tester.tap(find.text('Paste'));
+        await tester.pumpAndSettle();
+        expect(overlay.handlesAreVisible, isFalse);
+      });
+
       testWidgets('is a button for a screen reader', (tester) async {
         final copied = Copied(tester, hasPicture: true);
         await tester.pumpChat(composer(copied), look: look);

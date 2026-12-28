@@ -55,7 +55,7 @@ class _PasteMenuState extends State<PasteMenu> {
   void _paste() {
     final field = widget.field;
     // The system closes its own menu, and expects it to be there until then.
-    if (!SystemContextMenu.isSupportedByField(field)) field.hideToolbar(false);
+    if (!SystemContextMenu.isSupportedByField(field)) field.hideToolbar();
     widget.paste(
       () => unawaited(field.pasteText(SelectionChangedCause.toolbar)),
     );
