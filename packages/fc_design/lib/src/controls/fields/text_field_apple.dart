@@ -10,6 +10,7 @@ import '../../app/edge_frame.dart';
 import '../../app/strings.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
@@ -41,6 +42,7 @@ class _Field extends StatelessWidget {
     required this.textCapitalization,
     this.padding = EdgeInsets.zero,
     this.atEnd = false,
+    this.isBar = false,
   });
 
   final FieldParts parts;
@@ -61,6 +63,9 @@ class _Field extends StatelessWidget {
 
   /// The text stands at the end edge of the row, whatever its own direction is.
   final bool atEnd;
+
+  /// It stays one line high, between its symbols.
+  final bool isBar;
 
   @override
   Widget build(BuildContext context) {
@@ -142,11 +147,26 @@ class _Field extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: padding,
-                  child: Text(
-                    hint!,
-                    maxLines: hintLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: style.merge(hintStyle),
+                  child: LayoutBuilder(
+                    builder: (context, room) {
+                      final usual = style.merge(hintStyle);
+                      return Text(
+                        hint!,
+                        maxLines: isBar ? 1 : hintLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: styleToFit(
+                          context,
+                          isBar ? hint! : longestWordOf(hint!),
+                          usual,
+                          room.maxWidth,
+                        ),
+                        // On the line of what is written there.
+                        strutStyle: StrutStyle.fromTextStyle(
+                          usual,
+                          forceStrutHeight: true,
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -223,7 +243,7 @@ class AppleTextField extends StatelessWidget {
                     ),
                     child: FcIconView(
                       icon,
-                      size: 20,
+                      size: symbolSize(context, 20),
                       color: fc.colors.textSecondary,
                     ),
                   ),
@@ -295,7 +315,7 @@ class AppleSearchField extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: FcSpace.x3),
             child: FcIconView(
               FcIcon.search,
-              size: 18,
+              size: symbolSize(context, 18),
               color: fc.colors.textSecondary,
             ),
           ),
@@ -316,6 +336,7 @@ class AppleSearchField extends StatelessWidget {
               enabled: true,
               textCapitalization: TextCapitalization.none,
               padding: const EdgeInsetsDirectional.fromSTEB(6, 11, 6, 11),
+              isBar: true,
             ),
           ),
           ...parts.tools,

@@ -349,7 +349,7 @@ void main() {
         ),
       ),
       ('row', const FcFieldRow(label: 'Address', hint: hint)),
-      ('search', const FcSearchField(hint: hint)),
+      ('search', const FcSearchField(hint: 'Chats, agents')),
     ]) {
       await pumpAgain(
         tester,
@@ -359,8 +359,9 @@ void main() {
       expect(tester.findObstacles(target: 0), isEmpty, reason: name);
       final height = tester.getSize(find.byWidget(field)).height;
       // A tap anywhere on the words begins to write.
+      final words = find.text(name == 'search' ? 'Chats, agents' : hint);
       await tester.tapAt(
-        tester.getRect(find.text(hint)).bottomLeft + const Offset(8, -8),
+        tester.getRect(words).bottomLeft + const Offset(8, -8),
       );
       await tester.pumpAndSettle();
       expect(editable(tester).focusNode.hasFocus, isTrue, reason: name);
@@ -368,5 +369,51 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getSize(find.byWidget(field)).height, height, reason: name);
     }
+  });
+
+  onBoth('a search stays one line high between its symbols', (
+    tester,
+    look,
+  ) async {
+    // As wide as it may be in the font of tests, where all letters are square.
+    const hint = 'Chats and agents';
+    for (final scale in [2.0, 3.1]) {
+      await pumpAgain(
+        tester,
+        const SizedBox(
+          width: 361,
+          child: Center(child: FcSearchField(hint: hint)),
+        ),
+        look: FcLook(look.language, textScale: scale),
+      );
+      expect(tester.findObstacles(target: 0), isEmpty, reason: '$scale');
+      final field = tester.getRect(find.byType(FcSearchField));
+      final said = tester.getRect(find.text(hint));
+      // It is smaller and stands on the line of what is typed.
+      expect(said.center.dy, closeTo(field.center.dy, 8), reason: '$scale');
+      await tester.enterText(find.byType(EditableText), 'Molty');
+      await tester.pumpAndSettle();
+      final typed = tester.getRect(find.byType(EditableText));
+      expect(typed.center.dy, closeTo(field.center.dy, 3), reason: '$scale');
+    }
+  });
+
+  testWidgets('an address is whole beside the button that pastes', (
+    tester,
+  ) async {
+    await tester.pumpFc(
+      const SizedBox(
+        width: 361,
+        child: Center(
+          child: FcTextField(
+            icon: FcIcon.link,
+            hint: '192.168.1.20 or studio.ts.net',
+            pasteButton: true,
+          ),
+        ),
+      ),
+      look: const FcLook(DesignLanguage.glass, textScale: 2),
+    );
+    expect(tester.findObstacles(target: 0), isEmpty);
   });
 }

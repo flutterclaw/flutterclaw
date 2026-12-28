@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
+import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../../foundation/whole_words.dart';
 import '../ground.dart';
@@ -206,23 +208,48 @@ class MaterialFcSearchField extends StatelessWidget {
   final FcSearchField field;
   final FieldParts parts;
 
+  static const _padding = EdgeInsetsDirectional.only(
+    start: FcSpace.x4,
+    end: FcSpace.x1,
+  );
+  static const double _symbol = 24;
+
+  static TextStyle _style(BuildContext context) =>
+      Theme.of(context).textTheme.bodyLarge!;
+
+  /// Of what is typed. The hint can be smaller, and the page would move.
+  static double _lineHeight(BuildContext context) {
+    final style = _style(context);
+    return MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+        style.height!;
+  }
+
   @override
-  Widget build(BuildContext context) => InputDecorationTheme(
-    data: InputDecorationTheme.of(context)
-        .copyWith(hintMaxLines: linesOfHint(context, isOneLine: true)),
-    child: SearchBar(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) => SearchBar(
       controller: parts.controller,
       focusNode: parts.focusNode,
       scrollPadding: fieldScrollPadding(context),
       hintText: field.hint,
-      leading: const FcIconView(FcIcon.search),
+      // It stays one line high, between its symbols.
+      hintStyle: WidgetStatePropertyAll(
+        styleToFit(
+          context,
+          field.hint,
+          _style(context)
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          // The library puts the padding around all and around the text again.
+          room.maxWidth - _symbol - 2 * _padding.horizontal,
+        ),
+      ),
+      leading: const FcIconView(FcIcon.search, size: _symbol),
       trailing: parts.tools,
       elevation: const WidgetStatePropertyAll(0),
       backgroundColor: WidgetStatePropertyAll(context.fieldColor),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsetsDirectional.only(start: FcSpace.x4, end: FcSpace.x1),
+      padding: const WidgetStatePropertyAll(_padding),
+      constraints: BoxConstraints(
+        minHeight: math.max(48, _lineHeight(context)),
       ),
-      constraints: const BoxConstraints(minHeight: 48),
       onChanged: field.onChanged,
       onSubmitted: field.onSubmitted,
       autoFocus: field.autofocus,
