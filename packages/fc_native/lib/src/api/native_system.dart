@@ -61,9 +61,15 @@ abstract interface class NativeSystem {
 
   Future<void> openSettings(NativeSettingsPage page);
 
-  /// Copies the pictures and files on the clipboard to [directory] and leaves
-  /// text out. iOS asks the user when another app has put them there. Fails with
-  /// [NativeErrorCode.background] while the app is not on the screen.
+  /// Whether [clipboardFiles] would find something. Reads only what kinds of things
+  /// were copied, so that no system asks the user or shows a notice.
+  Future<bool> hasClipboardFiles();
+
+  /// Copies the pictures and files on the clipboard to [directory]. Empty when the
+  /// user has copied a text, even one with pictures in it: what comes first is what
+  /// was copied. iOS asks the user when another app has put them there. Fails with
+  /// [NativeErrorCode.notFound] when none can be read, also because the user said
+  /// no, and with [NativeErrorCode.background] while the app is not on the screen.
   Future<List<NativeFile>> clipboardFiles(String directory);
 
   /// Puts [text] on the clipboard. With [isSecret], as for a key, it is not shown
@@ -177,6 +183,10 @@ final class PlatformSystem implements NativeSystem {
   @override
   Future<void> openSettings(NativeSettingsPage page) =>
       calling(() => _api.openSettings(page));
+
+  @override
+  Future<bool> hasClipboardFiles() =>
+      calling(_api.hasClipboardFiles, absent: () => false);
 
   @override
   Future<List<NativeFile>> clipboardFiles(String directory) =>

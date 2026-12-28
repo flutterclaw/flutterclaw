@@ -2624,8 +2624,30 @@ class SystemHostApi {
     );
   }
 
-  /// Copies the pictures and files on the clipboard to [directory] and leaves
-  /// text out. iOS asks the user when another app has put them there. Fails with
+  /// Whether [clipboardFiles] would find something. Reads only what kinds of things
+  /// were copied, so that no system asks the user or shows a notice.
+  Future<bool> hasClipboardFiles() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.hasClipboardFiles$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Copies the pictures and files on the clipboard to [directory]. Empty when the
+  /// user has copied a text, even one with pictures in it: what comes first is what
+  /// was copied. iOS asks the user when another app has put them there. Fails with
+  /// `notFound` when none can be read, also because the user said no, and with
   /// `background` while the app is not on the screen.
   Future<List<NativeFile>> clipboardFiles(String directory) async {
     final pigeonVar_channelName =

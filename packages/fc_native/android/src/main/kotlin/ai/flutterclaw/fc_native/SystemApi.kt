@@ -59,6 +59,8 @@ internal class SystemApi(
 
     override fun openSettings(page: NativeSettingsPage) = settingsPages.open(page)
 
+    override fun hasClipboardFiles() = reporting { clipboard.hasFiles() }
+
     override suspend fun clipboardFiles(directory: String) = clipboard.files(directory)
 
     override fun copyText(text: String, isSecret: Boolean) = reporting { clipboard.copy(text, isSecret) }

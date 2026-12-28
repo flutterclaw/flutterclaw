@@ -24,6 +24,30 @@ final class PastedFilesTests: XCTestCase {
     XCTAssertEqual(FileKind.best(of: [.plainText, .fileURL]), .plainText)
   }
 
+  func testWhatComesFirstWasCopied() {
+    XCTAssertFalse(FileKind.leads([]))
+    XCTAssertFalse(FileKind.leads([[.url]]))
+    XCTAssertFalse(FileKind.leads([[.html, .utf8PlainText]]))
+    XCTAssertTrue(FileKind.leads([[.png]]))
+    XCTAssertTrue(FileKind.leads([[.plainText, .fileURL]]))
+    // A part of a page, then the pictures in it.
+    XCTAssertFalse(FileKind.leads([[.html, .utf8PlainText], [.png]]))
+    // A picture, then its caption.
+    XCTAssertTrue(FileKind.leads([[.png], [.utf8PlainText]]))
+    XCTAssertTrue(FileKind.leads([[.url], [.jpeg]]))
+  }
+
+  @MainActor
+  func testAPictureOnTheClipboardIsSeen() {
+    let board = UIPasteboard.withUniqueName()
+    defer { UIPasteboard.remove(withName: board.name) }
+    XCTAssertFalse(PastedFiles.exist(on: board))
+    board.setData(Data([1]), forPasteboardType: UTType.png.identifier)
+    XCTAssertTrue(PastedFiles.exist(on: board))
+    board.string = "text"
+    XCTAssertFalse(PastedFiles.exist(on: board))
+  }
+
   func testCopiesKeepTheirName() {
     let copy = URL(fileURLWithPath: "/tmp/a.pdf")
     XCTAssertEqual(FileName.of(copy, suggested: "Trip/May"), "Trip-May.pdf")

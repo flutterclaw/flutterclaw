@@ -51,6 +51,7 @@ void main() {
       expect(languages.offline, isNull);
       expect(await native.system.takeLaunch(), isNull);
       expect(await native.system.isServiceRunning(), isFalse);
+      expect(await native.system.hasClipboardFiles(), isFalse);
     });
 
     test('the rest fails with one kind of error', () async {

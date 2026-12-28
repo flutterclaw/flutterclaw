@@ -3,6 +3,16 @@ import UniformTypeIdentifiers
 
 /// Tells files from texts and links among the things that another app hands over.
 enum FileKind {
+  /// Whether a file is what was copied, and not a text with pictures in it. The first thing that is
+  /// one of the two decides, so that a picture can have a caption. `items` has the types of each.
+  static func leads(_ items: [[UTType]]) -> Bool {
+    for types in items {
+      if best(of: types) != nil { return true }
+      if types.contains(where: { $0.conforms(to: .plainText) }) { return false }
+    }
+    return false
+  }
+
   /// What to take of one thing that is offered in `types`, the best form first. Nil when it is a text
   /// or a link, which are more useful as such than as a file.
   static func best(of types: [UTType]) -> UTType? {

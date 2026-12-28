@@ -17,12 +17,14 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
 import android.os.PowerManager
 import android.os.VibratorManager
 import android.provider.Settings as SystemSettings
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -104,6 +106,50 @@ class PhoneUseTest : PhoneTest() {
         assertEquals("image/png" to 3L, file.mimeType to file.size)
         assertTrue(File(file.path).startsWith(directory))
         assertEquals("PNG", File(file.path).readText())
+
+        shadowOf(application.contentResolver).registerInputStreamSupplier(picture) { throw IOException("Gone") }
+        assertTrue(clipboard.hasFiles())
+        assertEquals("notFound", assertFailsWith<NativeError> { clipboard.files(directory.path) }.code)
+        directory.deleteRecursively()
+        Unit
+    }
+
+    @Test
+    fun `what comes first was copied`() = runBlocking {
+        val directory = Files.createTempDirectory("pasted").toFile()
+        val clipboard = Clipboard(application, native.ui, Dispatchers.Unconfined)
+        val manager = application.getSystemService(ClipboardManager::class.java)
+        val uri = Uri.parse("content://org.other/2")
+        shadowOf(application.contentResolver).registerInputStreamSupplier(uri) { "file".byteInputStream() }
+        open()
+        assertFalse(clipboard.hasFiles())
+
+        suspend fun filesOf(types: String, vararg items: ClipData.Item, isSeen: Boolean? = null): Int {
+            val clip = ClipData("", types.split(' ').toTypedArray(), items.first())
+            items.drop(1).forEach(clip::addItem)
+            manager.setPrimaryClip(clip)
+            val files = clipboard.files(directory.path).size
+            assertEquals(isSeen ?: (files > 0), clipboard.hasFiles(), types)
+            return files
+        }
+        val file = ClipData.Item(uri)
+        val text = ClipData.Item("Text")
+        assertEquals(1, filesOf("image/png", file))
+        assertEquals(2, filesOf("image/png application/pdf", file, file))
+        assertEquals(1, filesOf("text/csv", file))
+        assertEquals(1, filesOf("text/uri-list", file))
+        assertEquals(0, filesOf("text/plain", text))
+        assertEquals(0, filesOf("text/html", ClipData.Item("Text", "<b>Text</b>")))
+        assertEquals(0, filesOf("text/vnd.android.intent", ClipData.Item(Intent())))
+        // A picture with a caption, and a part of a page with a picture in it.
+        assertEquals(1, filesOf("image/png text/plain", ClipData.Item("Text", null, uri)))
+        assertEquals(0, filesOf("text/html image/png", text, file))
+        // An app describes its text in a form of its own as well.
+        assertEquals(0, filesOf("application/x-notes text/plain", ClipData.Item("Text", null, uri)))
+        // What cannot be known without a look: a document of plain text, and the address of a page.
+        assertEquals(1, filesOf("text/plain", file, isSeen = false))
+        val page = ClipData.Item(Uri.parse("https://example.org/"))
+        assertEquals(0, filesOf("text/uri-list", page, isSeen = true))
         directory.deleteRecursively()
         Unit
     }

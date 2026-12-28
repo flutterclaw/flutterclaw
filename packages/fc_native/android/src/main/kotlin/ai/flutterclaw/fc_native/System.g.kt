@@ -2448,8 +2448,15 @@ interface SystemHostApi {
   /** Fails with `unsupported` where the system has no such page. */
   fun openSettings(page: NativeSettingsPage)
   /**
-   * Copies the pictures and files on the clipboard to [directory] and leaves
-   * text out. iOS asks the user when another app has put them there. Fails with
+   * Whether [clipboardFiles] would find something. Reads only what kinds of things
+   * were copied, so that no system asks the user or shows a notice.
+   */
+  fun hasClipboardFiles(): Boolean
+  /**
+   * Copies the pictures and files on the clipboard to [directory]. Empty when the
+   * user has copied a text, even one with pictures in it: what comes first is what
+   * was copied. iOS asks the user when another app has put them there. Fails with
+   * `notFound` when none can be read, also because the user said no, and with
    * `background` while the app is not on the screen.
    */
   suspend fun clipboardFiles(directory: String): List<NativeFile>
@@ -2783,6 +2790,21 @@ interface SystemHostApi {
             val wrapped: List<Any?> = try {
               api.openSettings(pageArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.hasClipboardFiles$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.hasClipboardFiles())
             } catch (exception: Throwable) {
               SystemPigeonUtils.wrapError(exception)
             }

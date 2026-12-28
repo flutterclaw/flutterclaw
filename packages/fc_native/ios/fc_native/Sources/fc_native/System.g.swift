@@ -2321,8 +2321,13 @@ protocol SystemHostApi {
   func lastExit() throws -> NativeExit?
   /// Fails with `unsupported` where the system has no such page.
   func openSettings(page: NativeSettingsPage) throws
-  /// Copies the pictures and files on the clipboard to [directory] and leaves
-  /// text out. iOS asks the user when another app has put them there. Fails with
+  /// Whether [clipboardFiles] would find something. Reads only what kinds of things
+  /// were copied, so that no system asks the user or shows a notice.
+  func hasClipboardFiles() throws -> Bool
+  /// Copies the pictures and files on the clipboard to [directory]. Empty when the
+  /// user has copied a text, even one with pictures in it: what comes first is what
+  /// was copied. iOS asks the user when another app has put them there. Fails with
+  /// `notFound` when none can be read, also because the user said no, and with
   /// `background` while the app is not on the screen.
   func clipboardFiles(directory: String) async throws -> [NativeFile]
   /// Puts [text] on the clipboard. With [isSecret], as for a key, Android does not
@@ -2623,8 +2628,25 @@ class SystemHostApiSetup {
     } else {
       openSettingsChannel.setMessageHandler(nil)
     }
-    /// Copies the pictures and files on the clipboard to [directory] and leaves
-    /// text out. iOS asks the user when another app has put them there. Fails with
+    /// Whether [clipboardFiles] would find something. Reads only what kinds of things
+    /// were copied, so that no system asks the user or shows a notice.
+    let hasClipboardFilesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.hasClipboardFiles\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      hasClipboardFilesChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.hasClipboardFiles()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      hasClipboardFilesChannel.setMessageHandler(nil)
+    }
+    /// Copies the pictures and files on the clipboard to [directory]. Empty when the
+    /// user has copied a text, even one with pictures in it: what comes first is what
+    /// was copied. iOS asks the user when another app has put them there. Fails with
+    /// `notFound` when none can be read, also because the user said no, and with
     /// `background` while the app is not on the screen.
     let clipboardFilesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.clipboardFiles\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

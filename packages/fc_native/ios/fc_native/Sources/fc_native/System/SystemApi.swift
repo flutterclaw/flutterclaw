@@ -76,6 +76,8 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func openSettings(page: NativeSettingsPage) throws { try SettingsPage.open(page) }
 
+  func hasClipboardFiles() -> Bool { PastedFiles.exist() }
+
   func clipboardFiles(directory: String) async throws -> [NativeFile] {
     try await NativeError.wrap {
       try await PastedFiles.copy(into: URL(fileURLWithPath: directory, isDirectory: true))

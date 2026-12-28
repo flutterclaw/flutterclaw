@@ -166,6 +166,9 @@ final class FakeSystem implements NativeSystem {
   List<NativeFile> clipboard = const [];
 
   @override
+  Future<bool> hasClipboardFiles() async => clipboard.isNotEmpty;
+
+  @override
   Future<List<NativeFile>> clipboardFiles(String directory) async => clipboard;
 
   /// What was copied last.

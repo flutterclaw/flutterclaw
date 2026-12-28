@@ -494,8 +494,14 @@ abstract class SystemHostApi {
   /// Fails with `unsupported` where the system has no such page.
   void openSettings(NativeSettingsPage page);
 
-  /// Copies the pictures and files on the clipboard to [directory] and leaves
-  /// text out. iOS asks the user when another app has put them there. Fails with
+  /// Whether [clipboardFiles] would find something. Reads only what kinds of things
+  /// were copied, so that no system asks the user or shows a notice.
+  bool hasClipboardFiles();
+
+  /// Copies the pictures and files on the clipboard to [directory]. Empty when the
+  /// user has copied a text, even one with pictures in it: what comes first is what
+  /// was copied. iOS asks the user when another app has put them there. Fails with
+  /// `notFound` when none can be read, also because the user said no, and with
   /// `background` while the app is not on the screen.
   @async
   List<NativeFile> clipboardFiles(String directory);
