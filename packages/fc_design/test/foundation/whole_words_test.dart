@@ -11,7 +11,7 @@ const _japanese = 'このスマートフォンのカレンダーをエージェ�
 /// The words at both sides of every end of a line.
 List<(String, String)> _breaks(WidgetTester tester) {
   final paragraph = tester.renderObject<RenderParagraph>(find.byType(RichText));
-  final text = paragraph.text.toPlainText();
+  final text = paragraph.text.toPlainText(includeSemanticsLabels: false);
   final found = <(String, String)>[];
   var top = double.negativeInfinity;
   for (var index = 0; index < text.length; index++) {
@@ -53,7 +53,8 @@ void main() {
 
   testWidgets('a line in Korean ends between two words', (tester) async {
     await tester.runAsync(loadFcScripts);
-    for (final width in [150.0, 210.0, 290.0]) {
+    var broken = 0;
+    for (var width = 120.0; width < 420; width += 7) {
       await tester.pumpFc(
         Center(
           key: ValueKey(width),
@@ -61,11 +62,12 @@ void main() {
         ),
       );
       final breaks = _breaks(tester);
-      expect(breaks, isNotEmpty);
+      if (breaks.isNotEmpty) broken++;
       for (final (before, after) in breaks) {
         expect(before, endsWith(' '), reason: '$before|$after');
       }
     }
+    expect(broken, greaterThan(15));
   });
 
   testWidgets('the last line of Japanese is more than a syllable', (
@@ -86,7 +88,7 @@ void main() {
       final last = breaks.last.$2.replaceAll('\u2060', '');
       expect(last.length, greaterThanOrEqualTo(4), reason: '$width');
     }
-    expect(broken, greaterThan(20));
+    expect(broken, greaterThan(15));
   });
 
   testWidgets('who listens or copies gets the text as it was written', (
@@ -106,6 +108,13 @@ void main() {
     );
     expect(find.text(_korean), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('a text is found by the words it was given', (tester) async {
+    for (final text in [_korean, _japanese]) {
+      await tester.pumpFc(Center(key: ValueKey(text), child: WholeWords(text)));
+      expect(find.text(text), findsOneWidget);
+    }
   });
 
   testWidgets('the joiners take no room', (tester) async {

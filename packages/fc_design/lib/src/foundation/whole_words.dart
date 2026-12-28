@@ -98,20 +98,27 @@ class WholeWords extends StatelessWidget {
     final shown = SelectionContainer.maybeOf(context) == null
         ? withWholeWords(text)
         : text;
-    var style = this.style;
-    final isJoined = !identical(shown, text);
-    if (isJoined) {
-      final whole = DefaultTextStyle.of(context).style.merge(style);
-      style = whole.copyWith(
-        letterSpacing: spacingOfWholeWords(text, shown, whole.letterSpacing),
+    final overflow = maxLines == null ? null : TextOverflow.ellipsis;
+    if (identical(shown, text)) {
+      return Text(
+        text,
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+        textAlign: textAlign,
+        textDirection: textDirection,
       );
     }
-    return Text(
-      shown,
-      semanticsLabel: isJoined ? text : null,
-      style: style,
+    final whole = DefaultTextStyle.of(context).style.merge(style);
+    // The words without joiners stay with the ones that are shown: screen readers
+    // say them, and tests find them.
+    return Text.rich(
+      TextSpan(text: shown, semanticsLabel: text),
+      style: whole.copyWith(
+        letterSpacing: spacingOfWholeWords(text, shown, whole.letterSpacing),
+      ),
       maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      overflow: overflow,
       textAlign: textAlign,
       textDirection: textDirection,
     );

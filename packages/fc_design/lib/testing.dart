@@ -483,11 +483,14 @@ class _Stage extends StatelessWidget {
             data: media,
             child: FcTheme(
               data: fc,
-              child: Navigator(
-                onGenerateRoute: (settings) => PageRouteBuilder<void>(
-                  settings: settings,
-                  transitionDuration: Duration.zero,
-                  pageBuilder: (context, _, _) => page,
+              child: _OnStage(
+                page: page,
+                child: Navigator(
+                  onGenerateRoute: (settings) => PageRouteBuilder<void>(
+                    settings: settings,
+                    transitionDuration: Duration.zero,
+                    pageBuilder: (context, _, _) => _OnStage.of(context),
+                  ),
                 ),
               ),
             ),
@@ -496,4 +499,18 @@ class _Stage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The page of the newest `pumpFc`. A route is made only once, so it asks for the page
+/// here.
+class _OnStage extends InheritedWidget {
+  const _OnStage({required this.page, required super.child});
+
+  final Widget page;
+
+  static Widget of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_OnStage>()!.page;
+
+  @override
+  bool updateShouldNotify(_OnStage old) => page != old.page;
 }

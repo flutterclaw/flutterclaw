@@ -100,7 +100,7 @@ extension FcObstacles on WidgetTester {
   /// line of this screen can be has to end somewhere.
   String? _tornWord(RenderParagraph paragraph) {
     final longest = view.physicalSize.width / view.devicePixelRatio - _margins;
-    final text = paragraph.text.toPlainText();
+    final text = paragraph.text.toPlainText(includeSemanticsLabels: false);
     final whole = TextSelection(baseOffset: 0, extentOffset: text.length);
     final boxes = paragraph.getBoxesForSelection(whole);
     if (boxes.isEmpty) return null;
