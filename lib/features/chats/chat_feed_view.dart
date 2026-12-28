@@ -93,6 +93,21 @@ class _ChatsSliverState extends ConsumerState<ChatsSliver> {
   final _rows = <ChatRef, ChatRow>{};
   DateTime? _rowsUntil;
 
+  /// Where the clock or its time zone was changed meanwhile, no row is right.
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: _rows.clear);
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
   @override
   void didUpdateWidget(ChatsSliver oldWidget) {
     super.didUpdateWidget(oldWidget);

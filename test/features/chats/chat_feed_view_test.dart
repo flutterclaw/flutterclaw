@@ -140,6 +140,34 @@ void main() {
     expect(find.text('Now'), findsNothing);
   });
 
+  testWidgets('every time is looked at again when the user comes back', (
+    tester,
+  ) async {
+    final chats = some(3);
+    feed.state.value = ChatFeedState(chats: chats);
+    await show(tester);
+    await tester.pumpAndSettle();
+    final built = <String?>[];
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget case ChatRow(:final chat)) built.add(chat.title);
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    // The phone may be in another time zone now.
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    debugOnRebuildDirtyWidget = null;
+    expect(built, unorderedEquals([for (final chat in chats) chat.title]));
+  });
+
   testWidgets('rows learn what can be done when their machine connects', (
     tester,
   ) async {
