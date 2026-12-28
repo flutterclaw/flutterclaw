@@ -8,9 +8,9 @@ decides.
 
 | Mode | Android | iOS | Who it is for |
 |---|---|---|---|
-| **When open** | No service | Default | Chats in the app, remote machines |
-| **Always available** | Foreground service of the type `connectedDevice`, no permanent wake lock | Not possible | Channels, clients that connect to the phone |
-| **While charging** | The service starts with the charger | Background processing when the system allows it | Routines, maintenance |
+| **While the app is open** | No service | Default | Chats in the app, remote machines |
+| **All the time** | Foreground service of the type `connectedDevice`, no permanent wake lock | Not possible | Channels, clients that connect to the phone |
+| **While the phone charges** | The service starts with the charger | Background processing when the system allows it | Routines, maintenance |
 
 iOS does not let an app keep a connection open in the background. We say so instead
 of playing silent audio to stay alive, which drains the battery and is against
