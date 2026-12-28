@@ -43,7 +43,7 @@
   "lendingDid": "สิ่งที่เกิดขึ้น",
   "lendingDidNothing": "ยังไม่มี",
   "lendingShowAll": "แสดงทั้งหมด",
-  "lendingAllowTitle": "อนุญาตให้เข้าถึง {ability} ใช่ไหม",
+  "lendingAllowTitle": "อนุญาตให้เข้าถึง{ability}ใช่ไหม",
   "lendingAllowText": "จากนั้น {system} จะถามคุณว่าให้ FlutterClaw ใช้ได้หรือไม่",
   "lendingContinue": "ดำเนินการต่อ",
   "lendingOnTitle": "{ability}: ไม่ต้องถามเลยใช่ไหม",

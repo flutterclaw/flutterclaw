@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "Kde žije váš agent?",
-  "welcomeAbout": "Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce.",
+  "welcomeAbout": "Agent je asistent AI. Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce.",
   "welcomeOnPhone": "V tomto telefonu",
-  "welcomeOnPhoneAbout": "Běží s vaším vlastním účtem AI.",
+  "welcomeOnPhoneAbout": "S účtem AI. Některé jsou zdarma.",
   "welcomeOnComputer": "Na mém počítači nebo serveru",
   "welcomeOnComputerAbout": "S Hermes Agent nebo OpenClaw.",
   "welcomeLookAround": "Nejdřív se porozhlédnout",

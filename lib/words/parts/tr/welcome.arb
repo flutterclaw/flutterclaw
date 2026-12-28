@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "Ajanınız nerede yaşayacak?",
-  "welcomeAbout": "Sizin için önemli olanları hatırlar, araçlarınızı kullanır ve işleri halleder.",
+  "welcomeAbout": "Ajan, bir yapay zekâ asistanıdır. Sizin için önemli olanları hatırlar, araçlarınızı kullanır ve işleri halleder.",
   "welcomeOnPhone": "Bu telefonda",
-  "welcomeOnPhoneAbout": "Kendi yapay zekâ hesabınızla çalışır.",
+  "welcomeOnPhoneAbout": "Bir yapay zekâ hesabıyla. Bazıları ücretsizdir.",
   "welcomeOnComputer": "Bilgisayarımda veya sunucumda",
   "welcomeOnComputerAbout": "Hermes Agent veya OpenClaw ile.",
   "welcomeLookAround": "Önce etrafa göz at",

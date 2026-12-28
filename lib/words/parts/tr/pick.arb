@@ -5,7 +5,7 @@
   "pickModelEmpty": "Henüz model yok.",
   "pickModelAccounts": "Hesap bağla",
   "pickModelDefault": "Ajanın modeli",
-  "pickModelContext": "{size} hatırlar",
+  "pickModelContext": "En fazla {size} okur",
   "pickModelNoImages": "Görselleri göremez",
   "pickEffort": "Düşünme",
   "pickEffortNone": "Kapalı",

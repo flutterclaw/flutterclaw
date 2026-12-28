@@ -5,7 +5,7 @@
   "pickModelEmpty": "لا يوجد نموذج بعد.",
   "pickModelAccounts": "ربط حساب",
   "pickModelDefault": "نموذج الوكيل",
-  "pickModelContext": "يتذكر {size}",
+  "pickModelContext": "يقرأ حتى {size}",
   "pickModelNoImages": "لا يرى الصور",
   "pickEffort": "التفكير",
   "pickEffortNone": "متوقف",

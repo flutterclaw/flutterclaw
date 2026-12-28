@@ -442,7 +442,7 @@ class WordsUk extends Words {
 
   @override
   String get accountsAddText =>
-      'Агентам потрібна модель, щоб думати. Увійдіть, вставте ключ або скористайтеся власним комп’ютером.';
+      'Щоб думати, агентам потрібна модель, а її надає постачальник ШІ. Ніде не маєте облікового запису? Виберіть постачальника, якого можна безкоштовно спробувати.';
 
   @override
   String get accountsBySignIn => 'Через браузер';
@@ -469,7 +469,7 @@ class WordsUk extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'Підключити власний сервер';
 
   @override
   String accountsConnectCompany(String company) {
@@ -834,14 +834,14 @@ class WordsUk extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'Якщо на балансі облікового запису ще немає коштів, поповніть його перед початком або скористайтеся безкоштовною моделлю нижче.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'Скористатися безкоштовною моделлю';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return 'Модель $model безкоштовна. З нею можна надсилати менше повідомлень на день, а той, у кого вона працює, може використовувати те, що ви пишете.';
   }
 
   @override
@@ -853,7 +853,7 @@ class WordsUk extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Скільки тексту модель може враховувати одразу. Це для моделей, яких FlutterClaw не знає.';
+      'Скільки тексту чату модель може враховувати одразу. Це для моделей, яких FlutterClaw не знає.';
 
   @override
   String get accountsMemoryAuto => 'Автоматично';
@@ -1227,7 +1227,7 @@ class WordsUk extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'Те, що він зберігає лише в Linux, зникне одразу.';
+      'Те, що він зберігає лише в Linux, буде видалено одразу, і відновити це не можна.';
 
   @override
   String agentsDeleted(String name) {
@@ -1762,7 +1762,7 @@ class WordsUk extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'Це більше не діє, бо сервіс змінив те, що він робить.';
+      'Це більше не діє, бо сервіс змінив те, що робить цей інструмент.';
 
   @override
   String get agentsRuleInChats => 'Лише в чатах';
@@ -1983,7 +1983,7 @@ class WordsUk extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'Назва';
 
   @override
   String get agentsSkillNameHint => 'Тижневий звіт';
@@ -2193,7 +2193,7 @@ class WordsUk extends Words {
   String get agentsFilesBring => 'Додати файли';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'Назва';
 
   @override
   String get agentsFolderNew => 'Нова папка';
@@ -3687,7 +3687,7 @@ class WordsUk extends Words {
   String get chatCannotUndo => 'Дію не можна скасувати';
 
   @override
-  String get chatUndoUnknown => 'Можливо, дію не можна скасувати';
+  String get chatUndoUnknown => 'Можливо, це не вдасться скасувати';
 
   @override
   String get chatAskAgain => 'Попросити повторити';
@@ -3763,7 +3763,7 @@ class WordsUk extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'Це не вдається вставити. Скопіюйте ще раз і дозвольте вставлення, якщо з’явиться запит.';
 
   @override
   String chatQueued(int count) {
@@ -3997,7 +3997,7 @@ class WordsUk extends Words {
   String get chatBranch => 'Продовжити в новому чаті';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'Поскаржитися на цю відповідь';
 
   @override
   String get chatCut => 'Неповна';
@@ -4135,7 +4135,7 @@ class WordsUk extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Поповніть там баланс або виберіть модель з іншого облікового запису.';
+      'Поповніть там баланс або виберіть модель, безкоштовну чи з іншого облікового запису.';
 
   @override
   String get chatOpenBilling => 'Перейти до оплати';
@@ -4501,7 +4501,7 @@ class WordsUk extends Words {
   String get chatThinkingLevel => 'Міркування';
 
   @override
-  String get chatMemory => 'Місце в цьому чаті';
+  String get chatMemory => 'Наскільки заповнений цей чат';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -8081,7 +8081,7 @@ class WordsUk extends Words {
       'Цей телефон не може його запустити. Підключіть комп’ютер із Hermes або OpenClaw: агенти там мають усе потрібне.';
 
   @override
-  String get phoneLinuxLeftOut => 'Недоступно в цій версії';
+  String get phoneLinuxLeftOut => 'Немає в застосунку з Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8109,7 +8109,7 @@ class WordsUk extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Уміщує $size';
+    return 'Читає до $size';
   }
 
   @override
@@ -9028,14 +9028,14 @@ class WordsUk extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'Телефон не дозволяє FlutterClaw це робити. Дозвольте це в налаштуваннях телефона.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'Ще не підключено жодного месенджера. Підключіть його в налаштуваннях, у розділі «Цей телефон».';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'Потрібно для цього прикладу';
 
   @override
   String get routinesMayByRule => 'Це дозволяє правило для всіх агентів.';
@@ -9047,7 +9047,7 @@ class WordsUk extends Words {
 
   @override
   String get routinesMayGone =>
-      'Зараз цього немає. Можливо, сервіс, якому це належить, не підключений.';
+      'Зараз цього інструмента немає. Можливо, його сервіс не підключений.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11263,13 +11263,14 @@ class WordsUk extends Words {
 
   @override
   String get welcomeAbout =>
-      'Він пам’ятає важливе для вас, користується вашими інструментами й виконує справи.';
+      'Агент — це ШІ-асистент. Він пам’ятає важливе для вас, користується вашими інструментами й виконує справи.';
 
   @override
   String get welcomeOnPhone => 'На цьому телефоні';
 
   @override
-  String get welcomeOnPhoneAbout => 'Працює з вашим обліковим записом ШІ.';
+  String get welcomeOnPhoneAbout =>
+      'З обліковим записом ШІ. Деякі безкоштовні.';
 
   @override
   String get welcomeOnComputer => 'На моєму комп’ютері чи сервері';

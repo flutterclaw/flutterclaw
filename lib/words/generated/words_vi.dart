@@ -436,7 +436,7 @@ class WordsVi extends Words {
 
   @override
   String get accountsAddText =>
-      'Trợ lý cần một mô hình để suy nghĩ. Hãy đăng nhập, dán khóa hoặc dùng máy tính của bạn.';
+      'Trợ lý cần một mô hình để suy nghĩ, và mô hình đến từ nhà cung cấp AI. Chưa có tài khoản ở đâu cả? Hãy chọn một nơi cho dùng thử miễn phí.';
 
   @override
   String get accountsBySignIn => 'Bằng trình duyệt';
@@ -463,7 +463,7 @@ class WordsVi extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'Kết nối máy chủ của riêng bạn';
 
   @override
   String accountsConnectCompany(String company) {
@@ -823,14 +823,14 @@ class WordsVi extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'Nếu tài khoản chưa có số dư, hãy nạp tiền trước khi bắt đầu, hoặc dùng mô hình miễn phí bên dưới.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'Dùng mô hình miễn phí';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model không tốn tiền. Mô hình này cho ít tin nhắn hơn mỗi ngày, và bên vận hành có thể sử dụng những gì bạn viết.';
   }
 
   @override
@@ -841,7 +841,7 @@ class WordsVi extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Lượng văn bản một mô hình ghi nhớ được. Dùng cho mô hình mà FlutterClaw không biết.';
+      'Lượng văn bản của đoạn chat mà mô hình đọc được trong một lần. Dùng cho mô hình mà FlutterClaw không biết.';
 
   @override
   String get accountsMemoryAuto => 'Tự động';
@@ -1210,7 +1210,7 @@ class WordsVi extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'Những gì trợ lý chỉ lưu trong Linux sẽ mất hẳn ngay lập tức.';
+      'Những gì trợ lý chỉ lưu trong Linux sẽ bị xóa ngay và không khôi phục được.';
 
   @override
   String agentsDeleted(String name) {
@@ -1951,7 +1951,7 @@ class WordsVi extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'Tên';
 
   @override
   String get agentsSkillNameHint => 'Báo cáo tuần';
@@ -2158,7 +2158,7 @@ class WordsVi extends Words {
   String get agentsFilesBring => 'Thêm tệp';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'Tên';
 
   @override
   String get agentsFolderNew => 'Thư mục mới';
@@ -3699,7 +3699,7 @@ class WordsVi extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'Không dán được nội dung này. Hãy sao chép lại, và cho phép dán nếu được hỏi.';
 
   @override
   String chatQueued(int count) {
@@ -3918,7 +3918,7 @@ class WordsVi extends Words {
   String get chatBranch => 'Tiếp tục trong đoạn chat mới';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'Báo cáo câu trả lời này';
 
   @override
   String get chatCut => 'Chưa đầy đủ';
@@ -4056,7 +4056,7 @@ class WordsVi extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Hãy nạp thêm tiền ở đó, hoặc chọn mô hình của tài khoản khác.';
+      'Hãy nạp thêm tiền ở đó, hoặc chọn mô hình miễn phí hay mô hình của tài khoản khác.';
 
   @override
   String get chatOpenBilling => 'Mở thanh toán';
@@ -4418,7 +4418,7 @@ class WordsVi extends Words {
   String get chatThinkingLevel => 'Suy luận';
 
   @override
-  String get chatMemory => 'Dung lượng của đoạn chat này';
+  String get chatMemory => 'Đoạn chat này đã đầy đến đâu';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -7957,7 +7957,7 @@ class WordsVi extends Words {
       'Điện thoại này không chạy được Linux. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.';
 
   @override
-  String get phoneLinuxLeftOut => 'Không có trong bản này';
+  String get phoneLinuxLeftOut => 'Không có trong ứng dụng từ Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -7985,7 +7985,7 @@ class WordsVi extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Nhớ được $size';
+    return 'Đọc được tối đa $size';
   }
 
   @override
@@ -8866,14 +8866,14 @@ class WordsVi extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'Điện thoại này không cho FlutterClaw làm việc này. Hãy cho phép trong phần cài đặt của điện thoại.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'Chưa kết nối ứng dụng nhắn tin nào. Hãy kết nối trong phần cài đặt, ở mục “Điện thoại này”.';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'Ví dụ này cần quyền này';
 
   @override
   String get routinesMayByRule =>
@@ -8886,7 +8886,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesMayGone =>
-      'Hiện không có. Có thể dịch vụ chứa công cụ này chưa được kết nối.';
+      'Hiện không có công cụ này. Có thể dịch vụ chứa công cụ này chưa được kết nối.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11051,13 +11051,13 @@ class WordsVi extends Words {
 
   @override
   String get welcomeAbout =>
-      'Trợ lý nhớ những điều quan trọng với bạn, dùng công cụ của bạn và làm được việc.';
+      'Đây là trợ lý AI. Trợ lý nhớ những điều quan trọng với bạn, dùng công cụ của bạn và làm được việc.';
 
   @override
   String get welcomeOnPhone => 'Trên điện thoại này';
 
   @override
-  String get welcomeOnPhoneAbout => 'Chạy bằng tài khoản AI của bạn.';
+  String get welcomeOnPhoneAbout => 'Dùng tài khoản AI. Một số miễn phí.';
 
   @override
   String get welcomeOnComputer => 'Trên máy tính hoặc máy chủ';

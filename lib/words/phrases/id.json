@@ -729,6 +729,7 @@
   "The schedule is not valid.": "Jadwalnya tidak valid.",
   "The previous run was still going.": "Rutinitas masih berjalan dari jadwal sebelumnya.",
   "The phone could not run it in time. The next run follows in a moment.": "Ponsel tidak sempat menjalankannya pada waktunya. Jadwal berikutnya segera menyusul.",
+  "It was due before the backup was restored, and may have run already.": "Jadwalnya sebelum cadangan dipulihkan, dan mungkin sudah dijalankan.",
   "Once: {time}": "Sekali: {time}",
   "Every {length}": "Setiap {length}",
   "Only when somebody starts it": "Hanya saat seseorang memulainya",

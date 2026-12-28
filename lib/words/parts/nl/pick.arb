@@ -5,7 +5,7 @@
   "pickModelEmpty": "Er is nog geen model.",
   "pickModelAccounts": "Account koppelen",
   "pickModelDefault": "Model van de agent",
-  "pickModelContext": "Onthoudt {size}",
+  "pickModelContext": "Leest maximaal {size}",
   "pickModelNoImages": "Kan geen afbeeldingen zien",
   "pickEffort": "Redeneren",
   "pickEffortNone": "Uit",

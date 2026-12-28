@@ -439,7 +439,7 @@ class WordsIt extends Words {
 
   @override
   String get accountsAddText =>
-      'Agli agenti serve un modello per pensare. Accedi, incolla una chiave o usa il tuo computer.';
+      'Agli agenti serve un modello per pensare, e lo offre un fornitore di IA. Non hai ancora nessun account? Scegli un fornitore che si può provare gratis.';
 
   @override
   String get accountsBySignIn => 'Con il browser';
@@ -466,7 +466,7 @@ class WordsIt extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'Collega il tuo server';
 
   @override
   String accountsConnectCompany(String company) {
@@ -829,14 +829,14 @@ class WordsIt extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'Se il tuo account non ha ancora credito, ricaricalo prima di iniziare o usa il modello gratuito qui sotto.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'Usa un modello gratuito';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model non costa nulla. Consente meno messaggi al giorno, e chi lo gestisce può usare ciò che scrivi.';
   }
 
   @override
@@ -848,7 +848,7 @@ class WordsIt extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Quanto testo un modello può tenere a mente. Vale per i modelli che FlutterClaw non conosce.';
+      'Quanto testo di una chat un modello può considerare in una volta. Vale per i modelli che FlutterClaw non conosce.';
 
   @override
   String get accountsMemoryAuto => 'Automatica';
@@ -1217,7 +1217,7 @@ class WordsIt extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'Ciò che conserva solo in Linux va perso subito.';
+      'Ciò che conserva solo in Linux viene eliminato subito e non si può ripristinare.';
 
   @override
   String agentsDeleted(String name) {
@@ -1682,7 +1682,7 @@ class WordsIt extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Non chiede il permesso per scrivere nei propri file, per aggiungere o modificare eventi, contatti e promemoria, né per leggere dai servizi che hai collegato. Per acquistare qualcosa serve sempre il tuo permesso. Le routine hanno impostazioni proprie.';
+      'Senza chiedere, può scrivere nei propri file, aggiungere o modificare eventi, contatti e promemoria e leggere dai servizi che hai collegato. Per acquistare qualcosa serve sempre il tuo permesso. Le routine hanno impostazioni proprie.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1743,7 +1743,7 @@ class WordsIt extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'Non vale più, perché il servizio ha cambiato ciò che fa.';
+      'Non vale più, perché il servizio ha cambiato ciò che fa questo strumento.';
 
   @override
   String get agentsRuleInChats => 'Solo nelle chat';
@@ -1964,7 +1964,7 @@ class WordsIt extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'Nome';
 
   @override
   String get agentsSkillNameHint => 'Resoconto settimanale';
@@ -2173,7 +2173,7 @@ class WordsIt extends Words {
   String get agentsFilesBring => 'Aggiungi file';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'Nome';
 
   @override
   String get agentsFolderNew => 'Nuova cartella';
@@ -3725,7 +3725,7 @@ class WordsIt extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'Impossibile incollare questo elemento. Copialo di nuovo e consenti di incollare se ti viene chiesto.';
 
   @override
   String chatQueued(int count) {
@@ -3949,7 +3949,7 @@ class WordsIt extends Words {
   String get chatBranch => 'Continua in una nuova chat';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'Segnala questa risposta';
 
   @override
   String get chatCut => 'Incompleta';
@@ -4088,7 +4088,7 @@ class WordsIt extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Ricarica il credito lì o scegli un modello di un altro account.';
+      'Ricarica il credito lì o scegli un modello gratuito o di un altro account.';
 
   @override
   String get chatOpenBilling => 'Apri fatturazione';
@@ -4454,7 +4454,7 @@ class WordsIt extends Words {
   String get chatThinkingLevel => 'Ragionamento';
 
   @override
-  String get chatMemory => 'Spazio in questa chat';
+  String get chatMemory => 'Quanto è piena questa chat';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -8015,7 +8015,7 @@ class WordsIt extends Words {
       'Questo telefono non può eseguirlo. Collega un computer con Hermes o OpenClaw: gli agenti che ci vivono hanno tutto il necessario.';
 
   @override
-  String get phoneLinuxLeftOut => 'Non in questa edizione';
+  String get phoneLinuxLeftOut => 'Non nell’app di Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8043,7 +8043,7 @@ class WordsIt extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Ricorda $size';
+    return 'Legge fino a $size';
   }
 
   @override
@@ -8938,14 +8938,14 @@ class WordsIt extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'Questo telefono non permette a FlutterClaw di farlo. Consentilo nelle impostazioni del telefono.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'Nessuna app di messaggistica è ancora collegata. Collegane una nelle impostazioni, in “Questo telefono”.';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'Serve a questo esempio';
 
   @override
   String get routinesMayByRule =>
@@ -8958,7 +8958,7 @@ class WordsIt extends Words {
 
   @override
   String get routinesMayGone =>
-      'Al momento non è disponibile. Forse il servizio a cui appartiene non è collegato.';
+      'Al momento questo strumento non è disponibile. Forse il suo servizio non è collegato.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11162,13 +11162,13 @@ class WordsIt extends Words {
 
   @override
   String get welcomeAbout =>
-      'Ricorda ciò che conta per te, usa i tuoi strumenti e porta a termine le cose.';
+      'Un agente è un assistente IA. Ricorda ciò che conta per te, usa i tuoi strumenti e porta a termine le cose.';
 
   @override
   String get welcomeOnPhone => 'Su questo telefono';
 
   @override
-  String get welcomeOnPhoneAbout => 'Funziona con il tuo account IA.';
+  String get welcomeOnPhoneAbout => 'Con un account IA. Alcuni sono gratuiti.';
 
   @override
   String get welcomeOnComputer => 'Sul mio computer o server';

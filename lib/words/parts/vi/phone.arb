@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOS không cho ứng dụng chạy chương trình khác. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.",
   "phoneLinuxCannot": "Không có trên điện thoại này",
   "phoneLinuxCannotWhy": "Điện thoại này không chạy được Linux. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.",
-  "phoneLinuxLeftOut": "Không có trong bản này",
+  "phoneLinuxLeftOut": "Không có trong ứng dụng từ Google Play",
   "phoneLinuxLeftOutWhy": "Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết."
 }

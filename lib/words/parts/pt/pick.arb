@@ -5,7 +5,7 @@
   "pickModelEmpty": "Ainda não há modelos.",
   "pickModelAccounts": "Conectar uma conta",
   "pickModelDefault": "Modelo do agente",
-  "pickModelContext": "Memória de {size}",
+  "pickModelContext": "Lê até {size}",
   "pickModelNoImages": "Não vê imagens",
   "pickEffort": "Raciocínio",
   "pickEffortNone": "Desativado",

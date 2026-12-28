@@ -439,7 +439,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsAddText =>
-      'Agenti k přemýšlení potřebují model. Přihlaste se, vložte klíč nebo použijte vlastní počítač.';
+      'Agenti k přemýšlení potřebují model a ten pochází od poskytovatele AI. Nemáte nikde účet? Vyberte poskytovatele, kterého lze vyzkoušet zdarma.';
 
   @override
   String get accountsBySignIn => 'Přes prohlížeč';
@@ -466,7 +466,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'Připojit vlastní server';
 
   @override
   String accountsConnectCompany(String company) {
@@ -830,14 +830,14 @@ class WordsCs extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'Pokud na účtu ještě nemáte kredit, nejdřív ho dobijte, nebo použijte bezplatný model níže.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'Použít bezplatný model';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model nic nestojí. Denně tak lze poslat méně zpráv a provozovatel modelu může použít to, co píšete.';
   }
 
   @override
@@ -848,7 +848,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Kolik textu model udrží v paměti. Platí pro modely, které FlutterClaw nezná.';
+      'Kolik textu z chatu dokáže model zpracovat najednou. Platí pro modely, které FlutterClaw nezná.';
 
   @override
   String get accountsMemoryAuto => 'Automaticky';
@@ -1216,7 +1216,8 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsDeleteLinux => 'Co má uložené jen v Linuxu, zmizí hned.';
+  String get agentsDeleteLinux =>
+      'Co má uložené jen v Linuxu, se smaže hned a nelze to obnovit.';
 
   @override
   String agentsDeleted(String name) {
@@ -1750,7 +1751,7 @@ class WordsCs extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'Už to neplatí, protože služba změnila, co dělá.';
+      'Už to neplatí, protože služba změnila, co tento nástroj dělá.';
 
   @override
   String get agentsRuleInChats => 'Jen v chatech';
@@ -1970,7 +1971,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'Název';
 
   @override
   String get agentsSkillNameHint => 'Týdenní přehled';
@@ -2180,7 +2181,7 @@ class WordsCs extends Words {
   String get agentsFilesBring => 'Přidat soubory';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'Název';
 
   @override
   String get agentsFolderNew => 'Nová složka';
@@ -3672,7 +3673,7 @@ class WordsCs extends Words {
   String get chatCannotUndo => 'Nelze vrátit zpět';
 
   @override
-  String get chatUndoUnknown => 'Možná nelze vrátit zpět';
+  String get chatUndoUnknown => 'Možná to nepůjde vrátit zpět';
 
   @override
   String get chatAskAgain => 'Požádat o nový pokus';
@@ -3748,7 +3749,7 @@ class WordsCs extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'Tohle nelze vložit. Zkopírujte to znovu, a když se telefon zeptá, vložení povolte.';
 
   @override
   String chatQueued(int count) {
@@ -3982,7 +3983,7 @@ class WordsCs extends Words {
   String get chatBranch => 'Pokračovat v novém chatu';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'Nahlásit tuto odpověď';
 
   @override
   String get chatCut => 'Neúplná';
@@ -4119,7 +4120,7 @@ class WordsCs extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Dobijte tam kredit, nebo vyberte model z jiného účtu.';
+      'Dobijte tam kredit, nebo vyberte model, který je zdarma nebo z jiného účtu.';
 
   @override
   String get chatOpenBilling => 'Otevřít platby';
@@ -4485,7 +4486,7 @@ class WordsCs extends Words {
   String get chatThinkingLevel => 'Uvažování';
 
   @override
-  String get chatMemory => 'Místo v tomto chatu';
+  String get chatMemory => 'Zaplnění tohoto chatu';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -8055,7 +8056,7 @@ class WordsCs extends Words {
       'Tento telefon ho nezvládne spustit. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.';
 
   @override
-  String get phoneLinuxLeftOut => 'V této verzi aplikace není';
+  String get phoneLinuxLeftOut => 'V aplikaci z Google Play není';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8083,7 +8084,7 @@ class WordsCs extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Paměť: $size';
+    return 'Přečte až $size';
   }
 
   @override
@@ -9001,14 +9002,14 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'Tento telefon to aplikaci FlutterClaw nedovoluje. Povolte to v nastavení telefonu.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'Zatím není připojena žádná komunikační aplikace. Připojte ji v nastavení, v části „Tento telefon“.';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'Tento příklad to potřebuje';
 
   @override
   String get routinesMayByRule => 'Povoluje to pravidlo pro všechny agenty.';
@@ -9020,7 +9021,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayGone =>
-      'Momentálně to chybí. Služba, ke které to patří, možná není připojená.';
+      'Tento nástroj tu momentálně není. Jeho služba možná není připojená.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11225,13 +11226,13 @@ class WordsCs extends Words {
 
   @override
   String get welcomeAbout =>
-      'Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce.';
+      'Agent je asistent AI. Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce.';
 
   @override
   String get welcomeOnPhone => 'V tomto telefonu';
 
   @override
-  String get welcomeOnPhoneAbout => 'Běží s vaším vlastním účtem AI.';
+  String get welcomeOnPhoneAbout => 'S účtem AI. Některé jsou zdarma.';
 
   @override
   String get welcomeOnComputer => 'Na mém počítači nebo serveru';

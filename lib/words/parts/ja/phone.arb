@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOSでは、アプリがほかのプログラムを実行することはできません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。",
   "phoneLinuxCannot": "このスマートフォンでは利用不可",
   "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。",
-  "phoneLinuxLeftOut": "このエディションでは利用不可",
+  "phoneLinuxLeftOut": "Google Playのアプリには含まれていません",
   "phoneLinuxLeftOutWhy": "Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。"
 }

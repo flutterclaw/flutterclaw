@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "لا يسمح iOS للتطبيقات بتشغيل برامج أخرى. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجون إليه.",
   "phoneLinuxCannot": "غير متوفر على هذا الهاتف",
   "phoneLinuxCannotWhy": "لا يستطيع هذا الهاتف تشغيله. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجون إليه.",
-  "phoneLinuxLeftOut": "غير متوفر في نسخة Google Play",
+  "phoneLinuxLeftOut": "غير متوفر في التطبيق من Google Play",
   "phoneLinuxLeftOutWhy": "لا يسمح Google Play للتطبيق بتشغيل برامج لا تأتي معه. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجون إليه."
 }

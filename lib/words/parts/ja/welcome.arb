@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "エージェントを置く場所は？",
-  "welcomeAbout": "大切なことを覚え、あなたのツールを使って、用事を片づけます。",
+  "welcomeAbout": "エージェントはAIアシスタントです。大切なことを覚え、あなたのツールを使って、用事を片づけます。",
   "welcomeOnPhone": "このスマートフォン",
-  "welcomeOnPhoneAbout": "お手持ちのAIアカウントで動きます。",
+  "welcomeOnPhoneAbout": "AIアカウントを使います。無料のものもあります。",
   "welcomeOnComputer": "自分のコンピュータやサーバー",
   "welcomeOnComputerAbout": "Hermes AgentまたはOpenClawを使います。",
   "welcomeLookAround": "まず見てみる",

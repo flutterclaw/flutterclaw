@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "เอเจนต์ของคุณอยู่ที่ไหน",
-  "welcomeAbout": "เอเจนต์จำสิ่งที่สำคัญต่อคุณ ใช้เครื่องมือของคุณ และทำงานให้เสร็จ",
+  "welcomeAbout": "เอเจนต์คือผู้ช่วย AI ที่จำสิ่งที่สำคัญต่อคุณ ใช้เครื่องมือของคุณ และทำงานให้เสร็จ",
   "welcomeOnPhone": "บนโทรศัพท์เครื่องนี้",
-  "welcomeOnPhoneAbout": "ทำงานด้วยบัญชี AI ของคุณเอง",
+  "welcomeOnPhoneAbout": "ใช้บัญชี AI ซึ่งบางรายใช้ฟรี",
   "welcomeOnComputer": "บนคอมพิวเตอร์หรือเซิร์ฟเวอร์ของฉัน",
   "welcomeOnComputerAbout": "ด้วย Hermes Agent หรือ OpenClaw",
   "welcomeLookAround": "สำรวจดูก่อน",

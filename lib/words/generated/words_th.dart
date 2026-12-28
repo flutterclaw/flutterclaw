@@ -427,7 +427,7 @@ class WordsTh extends Words {
 
   @override
   String get accountsAddText =>
-      'เอเจนต์ต้องมีโมเดลสำหรับคิด ลงชื่อเข้าใช้ วางคีย์ หรือใช้คอมพิวเตอร์ของคุณเอง';
+      'เอเจนต์ต้องมีโมเดลสำหรับคิด ซึ่งมาจากผู้ให้บริการ AI ถ้ายังไม่มีบัญชีที่ใดเลย ให้เลือกรายที่ทดลองใช้ฟรีได้';
 
   @override
   String get accountsBySignIn => 'ด้วยเบราว์เซอร์';
@@ -454,7 +454,7 @@ class WordsTh extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'เชื่อมต่อเซิร์ฟเวอร์ของคุณเอง';
 
   @override
   String accountsConnectCompany(String company) {
@@ -813,14 +813,14 @@ class WordsTh extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'ถ้าบัญชีของคุณยังไม่มีเครดิต ให้เติมก่อนเริ่มใช้ หรือใช้โมเดลฟรีด้านล่าง';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'ใช้โมเดลฟรี';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model ไม่มีค่าใช้จ่าย แต่ส่งข้อความต่อวันได้น้อยกว่า และผู้ที่ให้บริการโมเดลนี้อาจนำสิ่งที่คุณเขียนไปใช้';
   }
 
   @override
@@ -832,7 +832,7 @@ class WordsTh extends Words {
 
   @override
   String get accountsMemoryText =>
-      'โมเดลจำข้อความได้มากเท่าใดในคราวเดียว ค่านี้ใช้กับโมเดลที่ FlutterClaw ไม่รู้จัก';
+      'โมเดลอ่านข้อความของแชทได้มากเท่าใดในคราวเดียว ค่านี้ใช้กับโมเดลที่ FlutterClaw ไม่รู้จัก';
 
   @override
   String get accountsMemoryAuto => 'อัตโนมัติ';
@@ -962,7 +962,7 @@ class WordsTh extends Words {
 
   @override
   String accountsKeyRemove(String key) {
-    return 'เอา $key ออก';
+    return 'เอา$key ออก';
   }
 
   @override
@@ -1198,7 +1198,7 @@ class WordsTh extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'สิ่งที่เอเจนต์เก็บไว้เฉพาะใน Linux จะหายไปทันที';
+      'สิ่งที่เอเจนต์เก็บไว้เฉพาะใน Linux จะถูกลบทันทีและกู้คืนไม่ได้';
 
   @override
   String agentsDeleted(String name) {
@@ -1936,7 +1936,7 @@ class WordsTh extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'ชื่อ';
 
   @override
   String get agentsSkillNameHint => 'รายงานประจำสัปดาห์';
@@ -2143,7 +2143,7 @@ class WordsTh extends Words {
   String get agentsFilesBring => 'เพิ่มไฟล์';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'ชื่อ';
 
   @override
   String get agentsFolderNew => 'โฟลเดอร์ใหม่';
@@ -3672,7 +3672,7 @@ class WordsTh extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'วางสิ่งนี้ไม่ได้ คัดลอกอีกครั้ง และอนุญาตให้วางถ้าระบบถาม';
 
   @override
   String chatQueued(int count) {
@@ -3891,7 +3891,7 @@ class WordsTh extends Words {
   String get chatBranch => 'คุยต่อในแชทใหม่';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'รายงานคำตอบนี้';
 
   @override
   String get chatCut => 'ไม่สมบูรณ์';
@@ -4028,7 +4028,7 @@ class WordsTh extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'เติมเครดิตที่นั่น หรือเลือกโมเดลของบัญชีอื่น';
+      'เติมเครดิตที่นั่น หรือเลือกโมเดลฟรีหรือโมเดลของบัญชีอื่น';
 
   @override
   String get chatOpenBilling => 'เปิดหน้าชำระเงิน';
@@ -4383,7 +4383,7 @@ class WordsTh extends Words {
   String get chatThinkingLevel => 'การคิด';
 
   @override
-  String get chatMemory => 'ที่ว่างในแชทนี้';
+  String get chatMemory => 'แชทนี้เต็มแค่ไหน';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -6263,7 +6263,7 @@ class WordsTh extends Words {
 
   @override
   String lendingAllowTitle(String ability) {
-    return 'อนุญาตให้เข้าถึง $ability ใช่ไหม';
+    return 'อนุญาตให้เข้าถึง$abilityใช่ไหม';
   }
 
   @override
@@ -7901,7 +7901,7 @@ class WordsTh extends Words {
       'โทรศัพท์เครื่องนี้รันไม่ได้ เชื่อมต่อคอมพิวเตอร์ที่มี Hermes หรือ OpenClaw เอเจนต์ที่นั่นมีทุกอย่างที่ต้องใช้';
 
   @override
-  String get phoneLinuxLeftOut => 'ไม่มีในรุ่นนี้';
+  String get phoneLinuxLeftOut => 'ไม่มีในแอปจาก Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -7929,7 +7929,7 @@ class WordsTh extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'จำได้ $size';
+    return 'อ่านได้สูงสุด $size';
   }
 
   @override
@@ -8804,14 +8804,14 @@ class WordsTh extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'โทรศัพท์เครื่องนี้ไม่ให้ FlutterClaw ทำสิ่งนี้ อนุญาตได้ในการตั้งค่าของโทรศัพท์';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'ยังไม่ได้เชื่อมต่อแอปส่งข้อความ เชื่อมต่อได้ในการตั้งค่า ในหัวข้อ “โทรศัพท์เครื่องนี้”';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'ตัวอย่างนี้ต้องใช้';
 
   @override
   String get routinesMayByRule => 'กฎสำหรับเอเจนต์ทุกตัวอนุญาตสิ่งนี้';
@@ -8823,7 +8823,7 @@ class WordsTh extends Words {
 
   @override
   String get routinesMayGone =>
-      'ไม่มีในขณะนี้ บริการของสิ่งนี้อาจไม่ได้เชื่อมต่ออยู่';
+      'ไม่มีเครื่องมือนี้ในขณะนี้ บริการของเครื่องมืออาจไม่ได้เชื่อมต่ออยู่';
 
   @override
   String get routinesFailNoAccount =>
@@ -10976,13 +10976,13 @@ class WordsTh extends Words {
 
   @override
   String get welcomeAbout =>
-      'เอเจนต์จำสิ่งที่สำคัญต่อคุณ ใช้เครื่องมือของคุณ และทำงานให้เสร็จ';
+      'เอเจนต์คือผู้ช่วย AI ที่จำสิ่งที่สำคัญต่อคุณ ใช้เครื่องมือของคุณ และทำงานให้เสร็จ';
 
   @override
   String get welcomeOnPhone => 'บนโทรศัพท์เครื่องนี้';
 
   @override
-  String get welcomeOnPhoneAbout => 'ทำงานด้วยบัญชี AI ของคุณเอง';
+  String get welcomeOnPhoneAbout => 'ใช้บัญชี AI ซึ่งบางรายใช้ฟรี';
 
   @override
   String get welcomeOnComputer => 'บนคอมพิวเตอร์หรือเซิร์ฟเวอร์ของฉัน';

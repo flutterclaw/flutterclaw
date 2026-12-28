@@ -442,7 +442,7 @@ class WordsRu extends Words {
 
   @override
   String get accountsAddText =>
-      'Агентам нужна модель, чтобы думать. Войдите, вставьте ключ или используйте свой компьютер.';
+      'Чтобы думать, агентам нужна модель, а её даёт провайдер ИИ. Нигде нет аккаунта? Выберите провайдера, которого можно попробовать бесплатно.';
 
   @override
   String get accountsBySignIn => 'Через браузер';
@@ -469,7 +469,7 @@ class WordsRu extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'Подключить свой сервер';
 
   @override
   String accountsConnectCompany(String company) {
@@ -835,14 +835,14 @@ class WordsRu extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'Если на балансе аккаунта пока нет средств, пополните его до начала работы или используйте бесплатную модель ниже.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'Использовать бесплатную модель';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return 'Модель $model бесплатна. С ней можно отправлять меньше сообщений в день, а тот, у кого она работает, может использовать то, что вы пишете.';
   }
 
   @override
@@ -853,7 +853,7 @@ class WordsRu extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Сколько текста модель может учитывать сразу. Это используется для моделей, которых FlutterClaw не знает.';
+      'Сколько текста чата модель может учитывать сразу. Это используется для моделей, которых FlutterClaw не знает.';
 
   @override
   String get accountsMemoryAuto => 'Автоматически';
@@ -1227,7 +1227,7 @@ class WordsRu extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'То, что он хранит только в Linux, пропадёт сразу.';
+      'То, что он хранит только в Linux, удаляется сразу, и восстановить это нельзя.';
 
   @override
   String agentsDeleted(String name) {
@@ -1762,7 +1762,7 @@ class WordsRu extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'Это больше не действует, потому что сервис изменил то, что он делает.';
+      'Это больше не действует, потому что сервис изменил то, что делает этот инструмент.';
 
   @override
   String get agentsRuleInChats => 'Только в чатах';
@@ -1981,7 +1981,7 @@ class WordsRu extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'Название';
 
   @override
   String get agentsSkillNameHint => 'Отчёт за неделю';
@@ -2192,7 +2192,7 @@ class WordsRu extends Words {
   String get agentsFilesBring => 'Добавить файлы';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'Название';
 
   @override
   String get agentsFolderNew => 'Новая папка';
@@ -3687,7 +3687,7 @@ class WordsRu extends Words {
   String get chatCannotUndo => 'Нельзя отменить';
 
   @override
-  String get chatUndoUnknown => 'Возможно, нельзя отменить';
+  String get chatUndoUnknown => 'Возможно, это нельзя будет отменить';
 
   @override
   String get chatAskAgain => 'Попросить повторить';
@@ -3763,7 +3763,7 @@ class WordsRu extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'Это не удаётся вставить. Скопируйте ещё раз и разрешите вставку, если появится запрос.';
 
   @override
   String chatQueued(int count) {
@@ -3997,7 +3997,7 @@ class WordsRu extends Words {
   String get chatBranch => 'Продолжить в новом чате';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'Пожаловаться на этот ответ';
 
   @override
   String get chatCut => 'Ответ неполный';
@@ -4134,7 +4134,7 @@ class WordsRu extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Пополните баланс у провайдера или выберите модель другого аккаунта.';
+      'Пополните там баланс или выберите модель, бесплатную или из другого аккаунта.';
 
   @override
   String get chatOpenBilling => 'Перейти к оплате';
@@ -4503,7 +4503,7 @@ class WordsRu extends Words {
   String get chatThinkingLevel => 'Рассуждения';
 
   @override
-  String get chatMemory => 'Место в этом чате';
+  String get chatMemory => 'Насколько заполнен этот чат';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -8081,7 +8081,7 @@ class WordsRu extends Words {
       'Этот телефон не может его запустить. Подключите компьютер с Hermes или OpenClaw: у агентов там есть всё нужное.';
 
   @override
-  String get phoneLinuxLeftOut => 'Недоступно в этой версии';
+  String get phoneLinuxLeftOut => 'Нет в приложении из Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8109,7 +8109,7 @@ class WordsRu extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Вмещает $size';
+    return 'Читает до $size';
   }
 
   @override
@@ -9027,14 +9027,14 @@ class WordsRu extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'Телефон не разрешает FlutterClaw это делать. Разрешите это в настройках телефона.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'Пока не подключён ни один мессенджер. Подключите его в настройках, в разделе «Этот телефон».';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'Нужно для этого примера';
 
   @override
   String get routinesMayByRule => 'Это разрешает правило для всех агентов.';
@@ -9046,7 +9046,7 @@ class WordsRu extends Words {
 
   @override
   String get routinesMayGone =>
-      'Сейчас этого нет. Возможно, сервис, к которому это относится, не подключён.';
+      'Сейчас этого инструмента нет. Возможно, его сервис не подключён.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11254,14 +11254,13 @@ class WordsRu extends Words {
 
   @override
   String get welcomeAbout =>
-      'Он помнит то, что важно для вас, пользуется вашими инструментами и доводит дела до конца.';
+      'Агент — это ИИ-ассистент. Он помнит то, что важно для вас, пользуется вашими инструментами и доводит дела до конца.';
 
   @override
   String get welcomeOnPhone => 'На этом телефоне';
 
   @override
-  String get welcomeOnPhoneAbout =>
-      'Работает с вашим собственным аккаунтом ИИ.';
+  String get welcomeOnPhoneAbout => 'С аккаунтом ИИ. Некоторые бесплатны.';
 
   @override
   String get welcomeOnComputer => 'На моём компьютере или сервере';

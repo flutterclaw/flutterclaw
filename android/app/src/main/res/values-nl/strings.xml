@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Je gezondheidsgegevens</string>
-    <string name="health_rationale">FlutterClaw leest gezondheidsgegevens alleen als je een van je agents ernaar vraagt, bijvoorbeeld hoe je hebt geslapen of hoe ver je hebt gelopen. Wat de agent nodig heeft voor het antwoord, gaat naar de AI-aanbieder die jij hebt gekozen, en naar een van je eigen computers alleen als je die je gezondheidsgegevens leent. Niemand anders krijgt het. Er wordt niets op de achtergrond verzameld. Je kunt de toestemming altijd intrekken in Health Connect.</string>
+    <string name="health_rationale">FlutterClaw leest gezondheidsgegevens alleen als je een van je agents ernaar vraagt, bijvoorbeeld hoe je hebt geslapen of hoe ver je hebt gelopen. Wat de agent nodig heeft voor het antwoord, gaat naar de AI-aanbieder die jij hebt gekozen, en naar een van je eigen computers alleen als je die je gezondheidsgegevens leent. Het antwoord gaat ook naar de berichtenapp of het apparaat waarmee je de vraag stelde. Niemand anders krijgt het. Er wordt niets op de achtergrond verzameld. Je kunt de toestemming altijd intrekken in Health Connect.</string>
 </resources>

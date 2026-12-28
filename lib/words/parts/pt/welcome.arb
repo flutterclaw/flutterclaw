@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "Onde vive seu agente?",
-  "welcomeAbout": "Ele lembra o que importa para você, usa suas ferramentas e faz as coisas acontecerem.",
+  "welcomeAbout": "Um agente é um assistente de IA. Ele lembra o que importa para você, usa suas ferramentas e faz as coisas acontecerem.",
   "welcomeOnPhone": "Neste celular",
-  "welcomeOnPhoneAbout": "Funciona com sua própria conta de IA.",
+  "welcomeOnPhoneAbout": "Com uma conta de IA. Algumas são grátis.",
   "welcomeOnComputer": "No meu computador ou servidor",
   "welcomeOnComputerAbout": "Com Hermes Agent ou OpenClaw.",
   "welcomeLookAround": "Só dar uma olhada",

@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOS, uygulamaların başka programlar çalıştırmasına izin vermez. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.",
   "phoneLinuxCannot": "Bu telefonda yok",
   "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.",
-  "phoneLinuxLeftOut": "Google Play sürümünde yok",
+  "phoneLinuxLeftOut": "Google Play’deki uygulamada yok",
   "phoneLinuxLeftOutWhy": "Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir."
 }

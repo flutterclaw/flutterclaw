@@ -441,7 +441,7 @@ class WordsTr extends Words {
 
   @override
   String get accountsAddText =>
-      'Ajanların düşünmek için bir modele ihtiyacı var. Oturum açın, bir anahtar yapıştırın veya kendi bilgisayarınızı kullanın.';
+      'Ajanların düşünmek için bir modele ihtiyacı var ve bu model bir yapay zekâ sağlayıcısından gelir. Hiçbir yerde hesabınız yok mu? Ücretsiz denenebilen birini seçin.';
 
   @override
   String get accountsBySignIn => 'Tarayıcınızla';
@@ -468,7 +468,7 @@ class WordsTr extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'Kendi sunucunuzu bağlayın';
 
   @override
   String accountsConnectCompany(String company) {
@@ -832,14 +832,14 @@ class WordsTr extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'Hesabınızda henüz bakiye yoksa başlamadan önce yükleyin veya aşağıdaki ücretsiz modeli kullanın.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'Ücretsiz bir model kullan';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model ücretsizdir. Günde daha az mesaja izin verir ve modeli çalıştıran taraf yazdıklarınızı kullanabilir.';
   }
 
   @override
@@ -851,7 +851,7 @@ class WordsTr extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Bir modelin aklında tutabileceği metin miktarı. FlutterClaw’un tanımadığı modeller için kullanılır.';
+      'Bir modelin bir sohbetten aynı anda ne kadar metni işleyebildiği. FlutterClaw’un tanımadığı modeller için kullanılır.';
 
   @override
   String get accountsMemoryAuto => 'Otomatik';
@@ -1221,7 +1221,7 @@ class WordsTr extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'Yalnızca Linux’ta tuttukları hemen ve kalıcı olarak silinir.';
+      'Yalnızca Linux’ta tuttukları hemen silinir ve geri yüklenemez.';
 
   @override
   String agentsDeleted(String name) {
@@ -1749,7 +1749,7 @@ class WordsTr extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'Bu artık geçerli değil, çünkü hizmet yaptığı işi değiştirdi.';
+      'Bu artık geçerli değil, çünkü hizmet bu aracın yaptığı işi değiştirdi.';
 
   @override
   String get agentsRuleInChats => 'Yalnızca sohbetlerde';
@@ -1968,7 +1968,7 @@ class WordsTr extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'Ad';
 
   @override
   String get agentsSkillNameHint => 'Haftalık rapor';
@@ -2176,7 +2176,7 @@ class WordsTr extends Words {
   String get agentsFilesBring => 'Dosya ekle';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'Ad';
 
   @override
   String get agentsFolderNew => 'Yeni klasör';
@@ -3653,7 +3653,7 @@ class WordsTr extends Words {
   String get chatCannotUndo => 'Geri alınamaz';
 
   @override
-  String get chatUndoUnknown => 'Geri alınamayabilir';
+  String get chatUndoUnknown => 'Bunu geri alamayabilirsiniz';
 
   @override
   String get chatAskAgain => 'Yeniden denemesini iste';
@@ -3729,7 +3729,7 @@ class WordsTr extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'Bu yapıştırılamıyor. Yeniden kopyalayın ve sorulursa yapıştırmaya izin verin.';
 
   @override
   String chatQueued(int count) {
@@ -3953,7 +3953,7 @@ class WordsTr extends Words {
   String get chatBranch => 'Yeni sohbette devam et';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'Bu yanıtı bildir';
 
   @override
   String get chatCut => 'Tamamlanmadı';
@@ -4092,7 +4092,7 @@ class WordsTr extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Oraya bakiye yükleyin veya başka bir hesaptan model seçin.';
+      'Oraya bakiye yükleyin veya ücretsiz ya da başka bir hesaptan bir model seçin.';
 
   @override
   String get chatOpenBilling => 'Ödeme sayfasını aç';
@@ -8008,7 +8008,7 @@ class WordsTr extends Words {
       'Bu telefon onu çalıştıramıyor. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.';
 
   @override
-  String get phoneLinuxLeftOut => 'Google Play sürümünde yok';
+  String get phoneLinuxLeftOut => 'Google Play’deki uygulamada yok';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8036,7 +8036,7 @@ class WordsTr extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '$size hatırlar';
+    return 'En fazla $size okur';
   }
 
   @override
@@ -8928,14 +8928,14 @@ class WordsTr extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'Bu telefon, FlutterClaw’un bunu yapmasına izin vermiyor. Telefonun ayarlarından izin verin.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'Henüz bağlı mesajlaşma uygulaması yok. Ayarlarda “Bu telefon” bölümünden bir tane bağlayın.';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'Bu örnek için gerekli';
 
   @override
   String get routinesMayByRule =>
@@ -8948,7 +8948,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesMayGone =>
-      'Şu anda mevcut değil. Ait olduğu hizmet bağlı olmayabilir.';
+      'Bu araç şu anda yok. Ait olduğu hizmet bağlı olmayabilir.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11135,13 +11135,14 @@ class WordsTr extends Words {
 
   @override
   String get welcomeAbout =>
-      'Sizin için önemli olanları hatırlar, araçlarınızı kullanır ve işleri halleder.';
+      'Ajan, bir yapay zekâ asistanıdır. Sizin için önemli olanları hatırlar, araçlarınızı kullanır ve işleri halleder.';
 
   @override
   String get welcomeOnPhone => 'Bu telefonda';
 
   @override
-  String get welcomeOnPhoneAbout => 'Kendi yapay zekâ hesabınızla çalışır.';
+  String get welcomeOnPhoneAbout =>
+      'Bir yapay zekâ hesabıyla. Bazıları ücretsizdir.';
 
   @override
   String get welcomeOnComputer => 'Bilgisayarımda veya sunucumda';

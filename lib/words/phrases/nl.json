@@ -729,6 +729,7 @@
   "The schedule is not valid.": "Het schema is niet geldig.",
   "The previous run was still going.": "De vorige uitvoering liep nog.",
   "The phone could not run it in time. The next run follows in a moment.": "De telefoon kon de routine niet op tijd uitvoeren. De volgende uitvoering volgt zo.",
+  "It was due before the backup was restored, and may have run already.": "De routine had moeten draaien voordat de back-up werd hersteld, en is misschien al uitgevoerd.",
   "Once: {time}": "Eén keer: {time}",
   "Every {length}": "Elke {length}",
   "Only when somebody starts it": "Alleen als iemand hem start",

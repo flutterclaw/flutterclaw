@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Dữ liệu sức khỏe của bạn</string>
-    <string name="health_rationale">FlutterClaw chỉ đọc dữ liệu sức khỏe khi bạn hỏi một trợ lý của mình về dữ liệu đó, ví dụ bạn đã ngủ thế nào hoặc đã đi bộ bao xa. Những gì trợ lý cần để trả lời được gửi đến nhà cung cấp AI bạn đã chọn, và chỉ gửi đến một máy tính của chính bạn nếu bạn cho máy đó mượn dữ liệu sức khỏe. Không ai khác nhận được. Không có gì được thu thập trong nền. Bạn có thể thu hồi quyền trong Health Connect bất cứ lúc nào.</string>
+    <string name="health_rationale">FlutterClaw chỉ đọc dữ liệu sức khỏe khi bạn hỏi một trợ lý của mình về dữ liệu đó, ví dụ bạn đã ngủ thế nào hoặc đã đi bộ bao xa. Những gì trợ lý cần để trả lời được gửi đến nhà cung cấp AI bạn đã chọn, và chỉ gửi đến một máy tính của chính bạn nếu bạn cho máy đó mượn dữ liệu sức khỏe. Câu trả lời cũng được gửi đến ứng dụng nhắn tin hoặc thiết bị mà bạn dùng để hỏi. Không ai khác nhận được. Không có gì được thu thập trong nền. Bạn có thể thu hồi quyền trong Health Connect bất cứ lúc nào.</string>
 </resources>

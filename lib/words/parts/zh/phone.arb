@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOS 不允许应用运行其他程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。",
   "phoneLinuxCannot": "本机不支持",
   "phoneLinuxCannotWhy": "本机无法运行它。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。",
-  "phoneLinuxLeftOut": "此版本不含 Linux",
+  "phoneLinuxLeftOut": "Google Play 上的应用不包含此功能",
   "phoneLinuxLeftOutWhy": "Google Play 不允许应用运行非自带的程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。"
 }

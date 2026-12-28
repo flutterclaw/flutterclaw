@@ -431,7 +431,7 @@ class WordsAr extends Words {
 
   @override
   String get accountsAddText =>
-      'يحتاج الوكلاء إلى نموذج ليفكروا به. سجّل الدخول، أو الصق مفتاحًا، أو استخدم الكمبيوتر الخاص بك.';
+      'يحتاج الوكلاء إلى نموذج ليفكروا به، ويأتي النموذج من مزوّد ذكاء اصطناعي. ليس لديك حساب في أي مكان؟ اختر مزوّدًا تجربته مجانية.';
 
   @override
   String get accountsBySignIn => 'عبر المتصفح';
@@ -458,7 +458,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'ربط خادمك الخاص';
 
   @override
   String accountsConnectCompany(String company) {
@@ -821,14 +821,14 @@ class WordsAr extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'إذا لم يكن في حسابك رصيد بعد، فأضف رصيدًا قبل أن تبدأ، أو استخدم النموذج المجاني أدناه.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'استخدام نموذج مجاني';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return 'النموذج $model مجاني. يسمح بعدد أقل من الرسائل في اليوم، وقد تستخدم الجهة التي تشغّله ما تكتبه.';
   }
 
   @override
@@ -840,7 +840,7 @@ class WordsAr extends Words {
 
   @override
   String get accountsMemoryText =>
-      'مقدار النص الذي يستطيع النموذج استيعابه. يُستخدم هذا للنماذج التي لا يعرفها FlutterClaw.';
+      'مقدار نص المحادثة الذي يستطيع النموذج استيعابه دفعة واحدة. يُستخدم هذا للنماذج التي لا يعرفها FlutterClaw.';
 
   @override
   String get accountsMemoryAuto => 'تلقائي';
@@ -1210,7 +1210,7 @@ class WordsAr extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'أما ما يحفظه في Linux فقط فيُحذف نهائيًا على الفور.';
+      'أما ما يحفظه في Linux فقط فيُحذف على الفور ولا يمكن استعادته.';
 
   @override
   String agentsDeleted(String name) {
@@ -1751,7 +1751,7 @@ class WordsAr extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'لم يعد هذا ساريًا، لأن الخدمة غيّرت ما تفعله.';
+      'لم يعد هذا ساريًا، لأن الخدمة غيّرت ما تفعله هذه الأداة.';
 
   @override
   String get agentsRuleInChats => 'في المحادثات فقط';
@@ -1968,7 +1968,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'الاسم';
 
   @override
   String get agentsSkillNameHint => 'تقرير أسبوعي';
@@ -2180,7 +2180,7 @@ class WordsAr extends Words {
   String get agentsFilesBring => 'إضافة ملفات';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'الاسم';
 
   @override
   String get agentsFolderNew => 'مجلد جديد';
@@ -3676,7 +3676,7 @@ class WordsAr extends Words {
   String get chatCannotUndo => 'لا يمكن التراجع عنه';
 
   @override
-  String get chatUndoUnknown => 'ربما لا يمكن التراجع عنه';
+  String get chatUndoUnknown => 'قد لا تتمكن من التراجع عن هذا';
 
   @override
   String get chatAskAgain => 'اطلب منه المحاولة مجددًا';
@@ -3752,7 +3752,7 @@ class WordsAr extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'تعذّر لصق هذا. انسخه مجددًا، واسمح باللصق إذا سُئلت.';
 
   @override
   String chatQueued(int count) {
@@ -3996,7 +3996,7 @@ class WordsAr extends Words {
   String get chatBranch => 'المتابعة في محادثة جديدة';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'الإبلاغ عن هذه الإجابة';
 
   @override
   String get chatCut => 'غير مكتملة';
@@ -4133,7 +4133,7 @@ class WordsAr extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'أضف رصيدًا هناك، أو اختر نموذجًا من حساب آخر.';
+      'أضف رصيدًا هناك، أو اختر نموذجًا مجانيًا أو من حساب آخر.';
 
   @override
   String get chatOpenBilling => 'فتح الفوترة';
@@ -4500,7 +4500,7 @@ class WordsAr extends Words {
   String get chatThinkingLevel => 'التفكير';
 
   @override
-  String get chatMemory => 'المساحة في هذه المحادثة';
+  String get chatMemory => 'مدى امتلاء هذه المحادثة';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -8078,7 +8078,7 @@ class WordsAr extends Words {
       'لا يستطيع هذا الهاتف تشغيله. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجون إليه.';
 
   @override
-  String get phoneLinuxLeftOut => 'غير متوفر في نسخة Google Play';
+  String get phoneLinuxLeftOut => 'غير متوفر في التطبيق من Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8106,7 +8106,7 @@ class WordsAr extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'يتذكر $size';
+    return 'يقرأ حتى $size';
   }
 
   @override
@@ -9040,14 +9040,14 @@ class WordsAr extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'لا يسمح هذا الهاتف لـ FlutterClaw بفعل هذا. اسمح به في إعدادات الهاتف.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'لا يوجد تطبيق مراسلة مرتبط بعد. اربط واحدًا في الإعدادات، ضمن «هذا الهاتف».';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'يحتاج هذا المثال إلى ذلك';
 
   @override
   String get routinesMayByRule => 'تسمح بهذا قاعدة لكل الوكلاء.';
@@ -9059,7 +9059,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesMayGone =>
-      'غير متوفر حاليًا. ربما لم تكن الخدمة التي ينتمي إليها مرتبطة.';
+      'هذه الأداة غير متوفرة حاليًا. ربما لم تكن خدمتها مرتبطة.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11296,13 +11296,14 @@ class WordsAr extends Words {
   String get welcomeTitle => 'أين يعيش وكيلك؟';
 
   @override
-  String get welcomeAbout => 'يتذكر ما يهمك، ويستخدم أدواتك، وينجز الأمور.';
+  String get welcomeAbout =>
+      'الوكيل مساعد يعمل بالذكاء الاصطناعي. يتذكر ما يهمك، ويستخدم أدواتك، وينجز الأمور.';
 
   @override
   String get welcomeOnPhone => 'على هذا الهاتف';
 
   @override
-  String get welcomeOnPhoneAbout => 'يعمل بحساب الذكاء الاصطناعي الخاص بك.';
+  String get welcomeOnPhoneAbout => 'بحساب ذكاء اصطناعي. بعضها مجاني.';
 
   @override
   String get welcomeOnComputer => 'على كمبيوتري أو خادمي';

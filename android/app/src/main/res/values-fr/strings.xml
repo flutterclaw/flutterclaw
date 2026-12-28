@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Vos données de santé</string>
-    <string name="health_rationale">FlutterClaw ne lit les données de santé que lorsque vous interrogez l’un de vos agents à ce sujet, par exemple sur votre sommeil ou sur la distance parcourue à pied. Ce dont l’agent a besoin pour répondre est envoyé au fournisseur d’IA que vous avez choisi, et à l’un de vos propres ordinateurs seulement si vous lui prêtez vos données de santé. Personne d’autre ne le reçoit. Rien n’est collecté en arrière-plan. Vous pouvez retirer l’autorisation dans Santé Connect à tout moment.</string>
+    <string name="health_rationale">FlutterClaw ne lit les données de santé que lorsque vous interrogez l’un de vos agents à ce sujet, par exemple sur votre sommeil ou sur la distance parcourue à pied. Ce dont l’agent a besoin pour répondre est envoyé au fournisseur d’IA que vous avez choisi, et à l’un de vos propres ordinateurs seulement si vous lui prêtez vos données de santé. La réponse est aussi envoyée à la messagerie ou à l’appareil depuis lequel vous avez posé la question. Personne d’autre ne le reçoit. Rien n’est collecté en arrière-plan. Vous pouvez retirer l’autorisation dans Santé Connect à tout moment.</string>
 </resources>

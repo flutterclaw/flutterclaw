@@ -5,7 +5,7 @@
   "pickModelEmpty": "モデルはまだありません。",
   "pickModelAccounts": "アカウントを接続",
   "pickModelDefault": "エージェントのモデル",
-  "pickModelContext": "{size}を記憶",
+  "pickModelContext": "最大{size}を読み取り",
   "pickModelNoImages": "画像を認識できません",
   "pickEffort": "思考",
   "pickEffortNone": "オフ",

@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOS ไม่ให้แอปเรียกใช้โปรแกรมอื่น เชื่อมต่อคอมพิวเตอร์ที่มี Hermes หรือ OpenClaw เอเจนต์ที่นั่นมีทุกอย่างที่ต้องใช้",
   "phoneLinuxCannot": "ไม่มีบนโทรศัพท์เครื่องนี้",
   "phoneLinuxCannotWhy": "โทรศัพท์เครื่องนี้รันไม่ได้ เชื่อมต่อคอมพิวเตอร์ที่มี Hermes หรือ OpenClaw เอเจนต์ที่นั่นมีทุกอย่างที่ต้องใช้",
-  "phoneLinuxLeftOut": "ไม่มีในรุ่นนี้",
+  "phoneLinuxLeftOut": "ไม่มีในแอปจาก Google Play",
   "phoneLinuxLeftOutWhy": "Google Play ไม่ให้แอปเรียกใช้โปรแกรมที่ไม่ได้มาพร้อมแอป เชื่อมต่อคอมพิวเตอร์ที่มี Hermes หรือ OpenClaw เอเจนต์ที่นั่นมีทุกอย่างที่ต้องใช้"
 }

@@ -729,6 +729,7 @@
   "The schedule is not valid.": "Расписание недействительно.",
   "The previous run was still going.": "Предыдущий запуск ещё не закончился.",
   "The phone could not run it in time. The next run follows in a moment.": "Телефон не успел запустить сценарий вовремя. Следующий запуск вот-вот начнётся.",
+  "It was due before the backup was restored, and may have run already.": "Сценарий должен был запуститься до восстановления резервной копии и, возможно, уже выполнялся.",
   "Once: {time}": "Один раз: {time}",
   "Every {length}": "С интервалом {length}",
   "Only when somebody starts it": "Только вручную",

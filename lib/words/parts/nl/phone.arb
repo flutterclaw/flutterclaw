@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOS laat apps geen andere programma’s draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.",
   "phoneLinuxCannot": "Niet op deze telefoon",
   "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.",
-  "phoneLinuxLeftOut": "Niet in deze editie",
+  "phoneLinuxLeftOut": "Niet in de app van Google Play",
   "phoneLinuxLeftOutWhy": "Google Play laat een app geen programma’s draaien die er niet in zijn meegeleverd. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben."
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">你的健康数据</string>
-    <string name="health_rationale">只有当你向某个智能体询问相关情况时（例如睡得怎么样或走了多远），FlutterClaw 才会读取健康数据。智能体回答所需的内容会发送给你选择的 AI 提供商；只有当你把健康数据借给自己的某台电脑时，才会发送给那台电脑。其他任何人都不会收到。不会在后台收集任何数据。你可以随时在 Health Connect 中撤销该权限。</string>
+    <string name="health_rationale">只有当你向某个智能体询问相关情况时（例如睡得怎么样或走了多远），FlutterClaw 才会读取健康数据。智能体回答所需的内容会发送给你选择的 AI 提供商；只有当你把健康数据借给自己的某台电脑时，才会发送给那台电脑。回答也会发送到你提问时使用的通讯应用或设备。其他任何人都不会收到。不会在后台收集任何数据。你可以随时在 Health Connect 中撤销该权限。</string>
 </resources>

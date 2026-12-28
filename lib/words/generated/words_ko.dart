@@ -419,7 +419,7 @@ class WordsKo extends Words {
 
   @override
   String get accountsAddText =>
-      '에이전트가 생각하려면 모델이 필요해요. 로그인하거나, 키를 붙여넣거나, 내 컴퓨터를 사용하세요.';
+      '에이전트가 생각하려면 모델이 필요하고, 모델은 AI 제공업체에서 제공해요. 아직 계정이 하나도 없나요? 무료로 체험할 수 있는 곳을 선택하세요.';
 
   @override
   String get accountsBySignIn => '브라우저로 로그인';
@@ -446,7 +446,7 @@ class WordsKo extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => '내 서버 연결';
 
   @override
   String accountsConnectCompany(String company) {
@@ -796,14 +796,14 @@ class WordsKo extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      '계정에 아직 크레딧이 없다면 시작하기 전에 충전하거나 아래의 무료 모델을 사용하세요.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => '무료 모델 사용';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model 모델은 무료예요. 하루에 보낼 수 있는 메시지가 더 적고, 내가 쓴 내용을 모델 운영자가 이용할 수 있어요.';
   }
 
   @override
@@ -814,7 +814,7 @@ class WordsKo extends Words {
 
   @override
   String get accountsMemoryText =>
-      '모델이 한 번에 기억할 수 있는 글의 양이에요. FlutterClaw가 모르는 모델에 적용돼요.';
+      '모델이 채팅 내용을 한 번에 얼마나 읽을 수 있는지예요. FlutterClaw가 모르는 모델에 적용돼요.';
 
   @override
   String get accountsMemoryAuto => '자동';
@@ -1173,7 +1173,7 @@ class WordsKo extends Words {
   }
 
   @override
-  String get agentsDeleteLinux => 'Linux에만 보관한 것은 바로 완전히 삭제돼요.';
+  String get agentsDeleteLinux => 'Linux에만 보관한 것은 바로 삭제되고 복원할 수 없어요.';
 
   @override
   String agentsDeleted(String name) {
@@ -1687,7 +1687,7 @@ class WordsKo extends Words {
   String get agentsRuleToolsOff => '“사용할 수 있는 항목”에서 꺼져 있어서 지금은 적용되지 않아요.';
 
   @override
-  String get agentsRuleChanged => '서비스가 하는 일이 바뀌어서 이 허용은 더 이상 적용되지 않아요.';
+  String get agentsRuleChanged => '서비스에서 이 도구가 하는 일을 바꿔서 이 허용은 더 이상 적용되지 않아요.';
 
   @override
   String get agentsRuleInChats => '채팅에서만';
@@ -1898,7 +1898,7 @@ class WordsKo extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => '이름';
 
   @override
   String get agentsSkillNameHint => '주간 보고';
@@ -2102,7 +2102,7 @@ class WordsKo extends Words {
   String get agentsFilesBring => '파일 추가';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => '이름';
 
   @override
   String get agentsFolderNew => '새 폴더';
@@ -3615,8 +3615,7 @@ class WordsKo extends Words {
   String get chatPastedText => '붙여넣은 텍스트';
 
   @override
-  String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+  String get chatPasteFailed => '붙여넣을 수 없어요. 다시 복사하고, 붙여넣기를 허용할지 물으면 허용하세요.';
 
   @override
   String chatQueued(int count) {
@@ -3835,7 +3834,7 @@ class WordsKo extends Words {
   String get chatBranch => '새 채팅에서 계속';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => '이 답변 신고';
 
   @override
   String get chatCut => '중간에 끊김';
@@ -3968,7 +3967,8 @@ class WordsKo extends Words {
   String get chatFailCreditUnnamed => 'AI 제공업체에 크레딧이 남아 있지 않아요';
 
   @override
-  String get chatFailCreditMore => '그곳에서 크레딧을 충전하거나 다른 계정의 모델을 선택하세요.';
+  String get chatFailCreditMore =>
+      '그곳에서 크레딧을 충전하거나, 무료 모델 또는 다른 계정의 모델을 선택하세요.';
 
   @override
   String get chatOpenBilling => '결제 페이지 열기';
@@ -4318,7 +4318,7 @@ class WordsKo extends Words {
   String get chatThinkingLevel => '생각 수준';
 
   @override
-  String get chatMemory => '이 채팅의 공간';
+  String get chatMemory => '이 채팅이 찬 정도';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -7785,7 +7785,7 @@ class WordsKo extends Words {
       '이 휴대폰에서는 실행할 수 없어요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
 
   @override
-  String get phoneLinuxLeftOut => '이 에디션에서는 사용할 수 없음';
+  String get phoneLinuxLeftOut => 'Google Play에서 받은 앱에는 없음';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -7813,7 +7813,7 @@ class WordsKo extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '$size 기억';
+    return '최대 $size까지 읽음';
   }
 
   @override
@@ -8678,14 +8678,13 @@ class WordsKo extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      '이 휴대폰에서 FlutterClaw가 이 일을 하도록 허용되어 있지 않아요. 휴대폰 설정에서 허용하세요.';
 
   @override
-  String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+  String get routinesMayNoMessenger => '아직 연결된 메신저가 없어요. 설정의 “이 휴대폰”에서 연결하세요.';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => '이 예시에 필요해요';
 
   @override
   String get routinesMayByRule => '모든 에이전트에 적용되는 규칙에서 허용된 일이에요.';
@@ -8697,7 +8696,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesMayGone =>
-      '지금은 찾을 수 없어요. 이 항목을 제공하는 서비스가 연결되어 있지 않을 수 있어요.';
+      '지금은 이 도구를 찾을 수 없어요. 이 도구를 제공하는 서비스가 연결되어 있지 않을 수 있어요.';
 
   @override
   String get routinesFailNoAccount => '연결된 AI 계정이 없어요. 계정을 연결한 다음 다시 실행하세요.';
@@ -10785,13 +10784,13 @@ class WordsKo extends Words {
   String get welcomeTitle => '에이전트는 어디에 있나요?';
 
   @override
-  String get welcomeAbout => '중요한 것을 기억하고, 내 도구를 사용해 일을 해내요.';
+  String get welcomeAbout => '에이전트는 AI 비서예요. 중요한 것을 기억하고, 내 도구를 사용해 일을 해내요.';
 
   @override
   String get welcomeOnPhone => '이 휴대폰에';
 
   @override
-  String get welcomeOnPhoneAbout => '내 AI 계정으로 실행돼요.';
+  String get welcomeOnPhoneAbout => 'AI 계정을 사용해요. 무료 계정도 있어요.';
 
   @override
   String get welcomeOnComputer => '내 컴퓨터나 서버에';

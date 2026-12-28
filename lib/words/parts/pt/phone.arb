@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "O iOS não deixa apps executarem outros programas. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam.",
   "phoneLinuxCannot": "Não disponível neste celular",
   "phoneLinuxCannotWhy": "Este celular não consegue executá-lo. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam.",
-  "phoneLinuxLeftOut": "Não disponível nesta edição",
+  "phoneLinuxLeftOut": "Não disponível no app do Google Play",
   "phoneLinuxLeftOutWhy": "O Google Play não deixa um app executar programas que não vêm com ele. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam."
 }

@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOS не позволяет приложениям запускать другие программы. Подключите компьютер с Hermes или OpenClaw: у агентов там есть всё нужное.",
   "phoneLinuxCannot": "Недоступно на этом телефоне",
   "phoneLinuxCannotWhy": "Этот телефон не может его запустить. Подключите компьютер с Hermes или OpenClaw: у агентов там есть всё нужное.",
-  "phoneLinuxLeftOut": "Недоступно в этой версии",
+  "phoneLinuxLeftOut": "Нет в приложении из Google Play",
   "phoneLinuxLeftOutWhy": "Google Play не позволяет приложениям запускать программы, которые в них не входят. Подключите компьютер с Hermes или OpenClaw: у агентов там есть всё нужное."
 }

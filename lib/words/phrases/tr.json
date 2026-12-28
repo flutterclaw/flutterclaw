@@ -729,6 +729,7 @@
   "The schedule is not valid.": "Zamanlama geçerli değil.",
   "The previous run was still going.": "Önceki çalıştırma hâlâ sürüyordu.",
   "The phone could not run it in time. The next run follows in a moment.": "Telefon zamanında çalıştıramadı. Sıradaki çalıştırma birazdan başlar.",
+  "It was due before the backup was restored, and may have run already.": "Yedek geri yüklenmeden önce çalışması gerekiyordu ve zaten çalışmış olabilir.",
   "Once: {time}": "Bir kez: {time}",
   "Every {length}": "{length} arayla",
   "Only when somebody starts it": "Yalnızca biri başlatınca",

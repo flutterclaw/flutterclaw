@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "Wo lebt dein Agent?",
-  "welcomeAbout": "Er merkt sich, was dir wichtig ist, nutzt deine Werkzeuge und erledigt Aufgaben für dich.",
+  "welcomeAbout": "Ein Agent ist ein KI-Assistent. Er merkt sich, was dir wichtig ist, nutzt deine Werkzeuge und erledigt Aufgaben für dich.",
   "welcomeOnPhone": "Auf diesem Telefon",
-  "welcomeOnPhoneAbout": "Läuft mit deinem eigenen KI-Konto.",
+  "welcomeOnPhoneAbout": "Mit einem KI-Konto. Einige sind kostenlos.",
   "welcomeOnComputer": "Auf meinem Computer oder Server",
   "welcomeOnComputerAbout": "Mit Hermes Agent oder OpenClaw.",
   "welcomeLookAround": "Erst umsehen",

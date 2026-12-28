@@ -729,6 +729,7 @@
   "The schedule is not valid.": "الجدول غير صالح.",
   "The previous run was still going.": "كان التشغيل السابق لا يزال مستمرًا.",
   "The phone could not run it in time. The next run follows in a moment.": "تعذّر على الهاتف تشغيله في موعده. يأتي التشغيل التالي بعد لحظة.",
+  "It was due before the backup was restored, and may have run already.": "كان موعده قبل استعادة النسخة الاحتياطية، وربما جرى تشغيله بالفعل.",
   "Once: {time}": "مرة واحدة: {time}",
   "Every {length}": "كل {length}",
   "Only when somebody starts it": "فقط عندما يشغّله أحد",

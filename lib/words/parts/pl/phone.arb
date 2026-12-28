@@ -218,6 +218,6 @@
   "phoneLinuxNotHereWhy": "iOS nie pozwala aplikacjom uruchamiać innych programów. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują.",
   "phoneLinuxCannot": "Niedostępny na tym telefonie",
   "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują.",
-  "phoneLinuxLeftOut": "Niedostępny w tej wersji aplikacji",
+  "phoneLinuxLeftOut": "Niedostępny w aplikacji z Google Play",
   "phoneLinuxLeftOutWhy": "Google Play nie pozwala aplikacjom uruchamiać programów, które nie są do nich dołączone. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują."
 }

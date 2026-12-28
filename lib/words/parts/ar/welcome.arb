@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "أين يعيش وكيلك؟",
-  "welcomeAbout": "يتذكر ما يهمك، ويستخدم أدواتك، وينجز الأمور.",
+  "welcomeAbout": "الوكيل مساعد يعمل بالذكاء الاصطناعي. يتذكر ما يهمك، ويستخدم أدواتك، وينجز الأمور.",
   "welcomeOnPhone": "على هذا الهاتف",
-  "welcomeOnPhoneAbout": "يعمل بحساب الذكاء الاصطناعي الخاص بك.",
+  "welcomeOnPhoneAbout": "بحساب ذكاء اصطناعي. بعضها مجاني.",
   "welcomeOnComputer": "على كمبيوتري أو خادمي",
   "welcomeOnComputerAbout": "مع Hermes Agent أو OpenClaw.",
   "welcomeLookAround": "ألقِ نظرة أولًا",

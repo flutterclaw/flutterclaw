@@ -729,6 +729,7 @@
   "The schedule is not valid.": "शेड्यूल मान्य नहीं है।",
   "The previous run was still going.": "रूटीन पिछली बार से अब भी चल रहा था।",
   "The phone could not run it in time. The next run follows in a moment.": "फ़ोन इसे समय पर नहीं चला सका। यह थोड़ी देर में फिर चलेगा।",
+  "It was due before the backup was restored, and may have run already.": "इसे बैकअप रीस्टोर होने से पहले चलना था, और शायद यह पहले ही चल चुका है।",
   "Once: {time}": "एक बार: {time}",
   "Every {length}": "हर {length}",
   "Only when somebody starts it": "सिर्फ़ किसी के शुरू करने पर",

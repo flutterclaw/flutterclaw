@@ -413,7 +413,8 @@ class WordsZh extends Words {
   String get accountsSearch => '搜索 AI 提供商';
 
   @override
-  String get accountsAddText => '智能体需要模型才能思考。登录、粘贴密钥，或使用你自己的电脑。';
+  String get accountsAddText =>
+      '智能体需要模型才能思考，模型由 AI 提供商提供。还没有任何账户？选择一个可免费试用的提供商。';
 
   @override
   String get accountsBySignIn => '使用浏览器登录';
@@ -440,7 +441,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => '连接你自己的服务器';
 
   @override
   String accountsConnectCompany(String company) {
@@ -650,7 +651,7 @@ class WordsZh extends Words {
 
   @override
   String get accountsCostOpenai =>
-      '智能体的用量由你向 OpenAI 付费。ChatGPT 套餐不包含这部分：套餐请通过“ChatGPT 套餐”连接。';
+      '智能体的用量由你向 OpenAI 付费。ChatGPT 套餐不包含这部分：套餐请通过“ChatGPT plan”连接。';
 
   @override
   String get accountsCostOpenrouter => '需要先在 OpenRouter 充值。部分模型免费。';
@@ -783,15 +784,14 @@ class WordsZh extends Words {
   String get accountsNeedsCredit => '如果账户还没有余额，请先充值。';
 
   @override
-  String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+  String get accountsNeedsCreditOrFree => '如果账户还没有余额，请先充值，或使用下方的免费模型。';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => '使用免费模型';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model 不收费。它每天允许的消息较少，且运营方可能会使用你写的内容。';
   }
 
   @override
@@ -801,7 +801,7 @@ class WordsZh extends Words {
   String get accountsMemory => '最长对话';
 
   @override
-  String get accountsMemoryText => '模型能记住多少文本。用于 FlutterClaw 不认识的模型。';
+  String get accountsMemoryText => '模型一次能读取对话中的多少文本。用于 FlutterClaw 不认识的模型。';
 
   @override
   String get accountsMemoryAuto => '自动';
@@ -1150,7 +1150,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get agentsDeleteLinux => '它只保存在 Linux 中的内容会立即彻底删除。';
+  String get agentsDeleteLinux => '它只保存在 Linux 中的内容会立即删除，且无法恢复。';
 
   @override
   String agentsDeleted(String name) {
@@ -1862,7 +1862,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => '名称';
 
   @override
   String get agentsSkillNameHint => '周报';
@@ -2065,7 +2065,7 @@ class WordsZh extends Words {
   String get agentsFilesBring => '添加文件';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => '名称';
 
   @override
   String get agentsFolderNew => '新建文件夹';
@@ -3549,8 +3549,7 @@ class WordsZh extends Words {
   String get chatPastedText => '粘贴的文本';
 
   @override
-  String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+  String get chatPasteFailed => '无法粘贴。请重新复制；如果系统询问，请允许粘贴。';
 
   @override
   String chatQueued(int count) {
@@ -3769,7 +3768,7 @@ class WordsZh extends Words {
   String get chatBranch => '在新对话中继续';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => '举报此回答';
 
   @override
   String get chatCut => '回答不完整';
@@ -3900,7 +3899,7 @@ class WordsZh extends Words {
   String get chatFailCreditUnnamed => 'AI 提供商的余额已用完';
 
   @override
-  String get chatFailCreditMore => '请到那里充值，或选择另一个账户的模型。';
+  String get chatFailCreditMore => '请到那里充值，或选择免费模型或另一个账户的模型。';
 
   @override
   String get chatOpenBilling => '打开账单';
@@ -4249,7 +4248,7 @@ class WordsZh extends Words {
   String get chatThinkingLevel => '思考';
 
   @override
-  String get chatMemory => '此对话的容量';
+  String get chatMemory => '此对话的已用容量';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -7670,7 +7669,7 @@ class WordsZh extends Words {
       '本机无法运行它。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。';
 
   @override
-  String get phoneLinuxLeftOut => '此版本不含 Linux';
+  String get phoneLinuxLeftOut => 'Google Play 上的应用不包含此功能';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -7698,7 +7697,7 @@ class WordsZh extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '可记住 $size';
+    return '最多可读取 $size';
   }
 
   @override
@@ -8554,15 +8553,13 @@ class WordsZh extends Words {
   String get routinesMayMedia => '它会在本机上播放来自互联网的内容。';
 
   @override
-  String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+  String get routinesMayRefused => '本机不允许 FlutterClaw 这样做。请在手机的设置中允许。';
 
   @override
-  String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+  String get routinesMayNoMessenger => '尚未连接通讯应用。请在设置的“本机”中连接一个。';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => '此示例需要它';
 
   @override
   String get routinesMayByRule => '适用于所有智能体的规则允许此操作。';
@@ -8573,7 +8570,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get routinesMayGone => '目前不可用。它所属的服务可能未连接。';
+  String get routinesMayGone => '此工具目前不可用。它所属的服务可能未连接。';
 
   @override
   String get routinesFailNoAccount => '未连接 AI 账户。请连接后重新运行。';
@@ -10612,13 +10609,13 @@ class WordsZh extends Words {
   String get welcomeTitle => '你的智能体住在哪里？';
 
   @override
-  String get welcomeAbout => '它记得对你重要的事，会用你的工具，把事情办妥。';
+  String get welcomeAbout => '智能体是一种 AI 助手。它记得对你重要的事，会用你的工具，把事情办妥。';
 
   @override
   String get welcomeOnPhone => '在这部手机上';
 
   @override
-  String get welcomeOnPhoneAbout => '使用你自己的 AI 账户运行。';
+  String get welcomeOnPhoneAbout => '使用 AI 账户。有些是免费的。';
 
   @override
   String get welcomeOnComputer => '在我的电脑或服务器上';

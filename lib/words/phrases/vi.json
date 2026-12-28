@@ -729,6 +729,7 @@
   "The schedule is not valid.": "Lịch chạy không hợp lệ.",
   "The previous run was still going.": "Lần chạy trước vẫn đang diễn ra.",
   "The phone could not run it in time. The next run follows in a moment.": "Điện thoại không chạy được đúng giờ. Lần chạy tiếp theo sẽ diễn ra ngay sau đây.",
+  "It was due before the backup was restored, and may have run already.": "Đã đến giờ chạy từ trước khi khôi phục bản sao lưu, và có thể đã chạy rồi.",
   "Once: {time}": "Một lần: {time}",
   "Every {length}": "Cứ {length} một lần",
   "Only when somebody starts it": "Chỉ khi có người cho chạy",

@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "你的智能体住在哪里？",
-  "welcomeAbout": "它记得对你重要的事，会用你的工具，把事情办妥。",
+  "welcomeAbout": "智能体是一种 AI 助手。它记得对你重要的事，会用你的工具，把事情办妥。",
   "welcomeOnPhone": "在这部手机上",
-  "welcomeOnPhoneAbout": "使用你自己的 AI 账户运行。",
+  "welcomeOnPhoneAbout": "使用 AI 账户。有些是免费的。",
   "welcomeOnComputer": "在我的电脑或服务器上",
   "welcomeOnComputerAbout": "通过 Hermes Agent 或 OpenClaw。",
   "welcomeLookAround": "先随便看看",

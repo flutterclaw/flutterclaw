@@ -729,6 +729,7 @@
   "The schedule is not valid.": "A programação não é válida.",
   "The previous run was still going.": "A execução anterior ainda estava em andamento.",
   "The phone could not run it in time. The next run follows in a moment.": "O celular não conseguiu executar a tempo. A próxima execução vem daqui a pouco.",
+  "It was due before the backup was restored, and may have run already.": "Estava prevista para antes da restauração do backup e talvez já tenha sido executada.",
   "Once: {time}": "Uma vez: {time}",
   "Every {length}": "A cada {length}",
   "Only when somebody starts it": "Só quando alguém iniciar",

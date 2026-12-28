@@ -729,6 +729,7 @@
   "The schedule is not valid.": "Harmonogram jest nieprawidłowy.",
   "The previous run was still going.": "Poprzednie uruchomienie jeszcze trwało.",
   "The phone could not run it in time. The next run follows in a moment.": "Telefon nie mógł uruchomić rutyny na czas. Następne uruchomienie nastąpi za chwilę.",
+  "It was due before the backup was restored, and may have run already.": "Rutyna miała zadziałać przed przywróceniem kopii zapasowej i mogła już zostać uruchomiona.",
   "Once: {time}": "Jednorazowo: {time}",
   "Every {length}": "Co {length}",
   "Only when somebody starts it": "Tylko po ręcznym uruchomieniu",

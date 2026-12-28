@@ -729,6 +729,7 @@
   "The schedule is not valid.": "일정이 올바르지 않아요.",
   "The previous run was still going.": "이전 실행이 아직 진행 중이었어요.",
   "The phone could not run it in time. The next run follows in a moment.": "휴대폰이 제시간에 실행하지 못했어요. 곧 다음 실행이 이어져요.",
+  "It was due before the backup was restored, and may have run already.": "백업을 복원하기 전에 실행될 예정이었고, 이미 실행됐을 수 있어요.",
   "Once: {time}": "한 번: {time}",
   "Every {length}": "{length}마다",
   "Only when somebody starts it": "누군가 시작할 때만",

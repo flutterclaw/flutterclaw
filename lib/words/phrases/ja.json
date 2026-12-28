@@ -729,6 +729,7 @@
   "The schedule is not valid.": "スケジュールが正しくありません。",
   "The previous run was still going.": "前回の実行がまだ続いていました。",
   "The phone could not run it in time. The next run follows in a moment.": "スマートフォンが予定の時刻に実行できませんでした。まもなく次の実行が始まります。",
+  "It was due before the backup was restored, and may have run already.": "バックアップを復元する前に実行される予定だったため、すでに実行された可能性があります。",
   "Once: {time}": "1回のみ：{time}",
   "Every {length}": "{length}ごと",
   "Only when somebody starts it": "誰かが開始したときのみ",

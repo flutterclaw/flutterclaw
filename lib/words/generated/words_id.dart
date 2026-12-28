@@ -440,7 +440,7 @@ class WordsId extends Words {
 
   @override
   String get accountsAddText =>
-      'Agen butuh model untuk berpikir. Masuk, tempel kunci, atau pakai komputer Anda sendiri.';
+      'Agen butuh model untuk berpikir, dan model berasal dari penyedia AI. Belum punya akun di mana pun? Pilih yang gratis dicoba.';
 
   @override
   String get accountsBySignIn => 'Lewat browser';
@@ -467,7 +467,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'Hubungkan server Anda sendiri';
 
   @override
   String accountsConnectCompany(String company) {
@@ -829,14 +829,14 @@ class WordsId extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'Jika akun Anda belum punya saldo, isi dulu sebelum mulai, atau pakai model gratis di bawah.';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'Pakai model gratis';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model tidak dikenai biaya. Jumlah pesan per hari lebih sedikit, dan pihak yang menjalankannya bisa memakai apa yang Anda tulis.';
   }
 
   @override
@@ -847,7 +847,7 @@ class WordsId extends Words {
 
   @override
   String get accountsMemoryText =>
-      'Seberapa banyak teks yang bisa diingat model. Ini dipakai untuk model yang tidak dikenal FlutterClaw.';
+      'Seberapa banyak teks chat yang bisa dibaca model sekaligus. Ini dipakai untuk model yang tidak dikenal FlutterClaw.';
 
   @override
   String get accountsMemoryAuto => 'Otomatis';
@@ -1215,7 +1215,7 @@ class WordsId extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'Yang disimpannya hanya di Linux langsung hilang.';
+      'Yang disimpannya hanya di Linux langsung dihapus dan tidak bisa dipulihkan.';
 
   @override
   String agentsDeleted(String name) {
@@ -1738,7 +1738,7 @@ class WordsId extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'Sudah tidak berlaku, karena layanan itu mengubah fungsinya.';
+      'Sudah tidak berlaku, karena layanan itu mengubah fungsi alat ini.';
 
   @override
   String get agentsRuleInChats => 'Hanya di chat';
@@ -1959,7 +1959,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'Nama';
 
   @override
   String get agentsSkillNameHint => 'Laporan mingguan';
@@ -2167,7 +2167,7 @@ class WordsId extends Words {
   String get agentsFilesBring => 'Tambah file';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'Nama';
 
   @override
   String get agentsFolderNew => 'Folder baru';
@@ -3712,7 +3712,7 @@ class WordsId extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'Ini tidak bisa ditempel. Salin lagi, dan izinkan menempel jika ditanya.';
 
   @override
   String chatQueued(int count) {
@@ -3932,7 +3932,7 @@ class WordsId extends Words {
   String get chatBranch => 'Lanjutkan di chat baru';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'Laporkan jawaban ini';
 
   @override
   String get chatCut => 'Tidak lengkap';
@@ -4070,7 +4070,7 @@ class WordsId extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Isi saldo di sana, atau pilih model dari akun lain.';
+      'Isi saldo di sana, atau pilih model yang gratis atau dari akun lain.';
 
   @override
   String get chatOpenBilling => 'Buka tagihan';
@@ -4433,7 +4433,7 @@ class WordsId extends Words {
   String get chatThinkingLevel => 'Penalaran';
 
   @override
-  String get chatMemory => 'Ruang di chat ini';
+  String get chatMemory => 'Seberapa penuh chat ini';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -7978,7 +7978,7 @@ class WordsId extends Words {
       'Ponsel ini tidak bisa menjalankannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
 
   @override
-  String get phoneLinuxLeftOut => 'Tidak ada di edisi ini';
+  String get phoneLinuxLeftOut => 'Tidak ada di aplikasi dari Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
@@ -8006,7 +8006,7 @@ class WordsId extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Mengingat $size';
+    return 'Membaca hingga $size';
   }
 
   @override
@@ -8893,14 +8893,14 @@ class WordsId extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'Ponsel ini tidak mengizinkan FlutterClaw melakukannya. Izinkan di pengaturan ponsel.';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'Belum ada aplikasi perpesanan yang terhubung. Hubungkan di pengaturan, di bagian “Ponsel ini”.';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'Contoh ini membutuhkannya';
 
   @override
   String get routinesMayByRule => 'Aturan untuk semua agen mengizinkan ini.';
@@ -8912,7 +8912,7 @@ class WordsId extends Words {
 
   @override
   String get routinesMayGone =>
-      'Saat ini tidak tersedia. Layanan asalnya mungkin tidak terhubung.';
+      'Alat ini sedang tidak tersedia. Layanan asalnya mungkin tidak terhubung.';
 
   @override
   String get routinesFailNoAccount =>
@@ -11089,13 +11089,13 @@ class WordsId extends Words {
 
   @override
   String get welcomeAbout =>
-      'Agen mengingat hal yang penting bagi Anda, memakai alat Anda, dan menyelesaikan pekerjaan.';
+      'Agen adalah asisten AI. Agen mengingat hal yang penting bagi Anda, memakai alat Anda, dan menyelesaikan pekerjaan.';
 
   @override
   String get welcomeOnPhone => 'Di ponsel ini';
 
   @override
-  String get welcomeOnPhoneAbout => 'Berjalan dengan akun AI Anda sendiri.';
+  String get welcomeOnPhoneAbout => 'Dengan akun AI. Sebagian gratis.';
 
   @override
   String get welcomeOnComputer => 'Di komputer atau server saya';

@@ -435,7 +435,7 @@ class WordsHi extends Words {
 
   @override
   String get accountsAddText =>
-      'एजेंटों को सोचने के लिए मॉडल चाहिए। साइन इन करें, कुंजी चिपकाएँ या अपना कंप्यूटर इस्तेमाल करें।';
+      'एजेंटों को सोचने के लिए मॉडल चाहिए, और वह किसी AI प्रोवाइडर से मिलता है। कहीं भी अकाउंट नहीं है? ऐसा प्रोवाइडर चुनें जिसे मुफ़्त आज़माया जा सके।';
 
   @override
   String get accountsBySignIn => 'आपके ब्राउज़र से';
@@ -462,7 +462,7 @@ class WordsHi extends Words {
   }
 
   @override
-  String get accountsConnectOwnServer => 'Connect your own server';
+  String get accountsConnectOwnServer => 'अपना सर्वर कनेक्ट करें';
 
   @override
   String accountsConnectCompany(String company) {
@@ -825,14 +825,14 @@ class WordsHi extends Words {
 
   @override
   String get accountsNeedsCreditOrFree =>
-      'If your account has no credit yet, add some before you start, or use the free model below.';
+      'अगर आपके अकाउंट में अभी क्रेडिट नहीं है, तो शुरू करने से पहले जोड़ें, या नीचे दिया गया मुफ़्त मॉडल इस्तेमाल करें।';
 
   @override
-  String get accountsUseFree => 'Use a free model';
+  String get accountsUseFree => 'मुफ़्त मॉडल इस्तेमाल करें';
 
   @override
   String accountsUseFreeText(String model) {
-    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+    return '$model का कोई पैसा नहीं लगता। इसमें एक दिन में कम मैसेज भेजे जा सकते हैं, और इसे जो भी चलाता है, वह आपका लिखा हुआ इस्तेमाल कर सकता है।';
   }
 
   @override
@@ -843,7 +843,7 @@ class WordsHi extends Words {
 
   @override
   String get accountsMemoryText =>
-      'कोई मॉडल कितना टेक्स्ट याद रख सकता है। यह उन मॉडल के लिए इस्तेमाल होता है जिन्हें FlutterClaw नहीं जानता।';
+      'कोई मॉडल चैट का कितना टेक्स्ट एक साथ पढ़ सकता है। यह उन मॉडल के लिए इस्तेमाल होता है जिन्हें FlutterClaw नहीं जानता।';
 
   @override
   String get accountsMemoryAuto => 'अपने आप';
@@ -1213,7 +1213,7 @@ class WordsHi extends Words {
 
   @override
   String get agentsDeleteLinux =>
-      'जो यह सिर्फ़ Linux में रखता है, वह तुरंत हमेशा के लिए मिट जाता है।';
+      'जो यह सिर्फ़ Linux में रखता है, वह तुरंत मिटा दिया जाता है और उसे रीस्टोर नहीं किया जा सकता।';
 
   @override
   String agentsDeleted(String name) {
@@ -1737,7 +1737,7 @@ class WordsHi extends Words {
 
   @override
   String get agentsRuleChanged =>
-      'यह अब लागू नहीं है, क्योंकि सेवा जो करती थी, वह बदल गया है।';
+      'यह अब लागू नहीं है, क्योंकि सेवा ने बदल दिया है कि यह टूल क्या करता है।';
 
   @override
   String get agentsRuleInChats => 'सिर्फ़ चैट में';
@@ -1956,7 +1956,7 @@ class WordsHi extends Words {
   }
 
   @override
-  String get agentsSkillName => 'Name';
+  String get agentsSkillName => 'नाम';
 
   @override
   String get agentsSkillNameHint => 'साप्ताहिक रिपोर्ट';
@@ -2165,7 +2165,7 @@ class WordsHi extends Words {
   String get agentsFilesBring => 'फ़ाइलें जोड़ें';
 
   @override
-  String get agentsFileName => 'Name';
+  String get agentsFileName => 'नाम';
 
   @override
   String get agentsFolderNew => 'नया फ़ोल्डर';
@@ -3636,7 +3636,7 @@ class WordsHi extends Words {
   String get chatCannotUndo => 'पहले जैसा नहीं किया जा सकता';
 
   @override
-  String get chatUndoUnknown => 'शायद पहले जैसा न किया जा सके';
+  String get chatUndoUnknown => 'शायद आप इसे पहले जैसा न कर पाएँ';
 
   @override
   String get chatAskAgain => 'फिर कोशिश करने को कहें';
@@ -3712,7 +3712,7 @@ class WordsHi extends Words {
 
   @override
   String get chatPasteFailed =>
-      'This can’t be pasted. Copy it again, and allow pasting if you are asked.';
+      'इसे चिपकाया नहीं जा सकता। इसे फिर से कॉपी करें, और पूछे जाने पर चिपकाने की अनुमति दें।';
 
   @override
   String chatQueued(int count) {
@@ -3936,7 +3936,7 @@ class WordsHi extends Words {
   String get chatBranch => 'नई चैट में जारी रखें';
 
   @override
-  String get chatReport => 'Report this answer';
+  String get chatReport => 'इस जवाब की रिपोर्ट करें';
 
   @override
   String get chatCut => 'अधूरा';
@@ -4074,7 +4074,7 @@ class WordsHi extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'वहाँ क्रेडिट जोड़ें या किसी दूसरे अकाउंट का मॉडल चुनें।';
+      'वहाँ क्रेडिट जोड़ें, या कोई मुफ़्त मॉडल या किसी दूसरे अकाउंट का मॉडल चुनें।';
 
   @override
   String get chatOpenBilling => 'बिलिंग खोलें';
@@ -4437,7 +4437,7 @@ class WordsHi extends Words {
   String get chatThinkingLevel => 'रीज़निंग';
 
   @override
-  String get chatMemory => 'इस चैट में जगह';
+  String get chatMemory => 'यह चैट कितनी भरी है';
 
   @override
   String chatMemoryUsed(String used, String limit) {
@@ -8014,7 +8014,7 @@ class WordsHi extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '$size याद रखता है';
+    return '$size तक पढ़ता है';
   }
 
   @override
@@ -8907,14 +8907,14 @@ class WordsHi extends Words {
 
   @override
   String get routinesMayRefused =>
-      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+      'यह फ़ोन FlutterClaw को यह करने की अनुमति नहीं देता। फ़ोन की सेटिंग में इसकी अनुमति दें।';
 
   @override
   String get routinesMayNoMessenger =>
-      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+      'अभी कोई मैसेजिंग ऐप कनेक्ट नहीं है। सेटिंग में “यह फ़ोन” में जाकर कनेक्ट करें।';
 
   @override
-  String get routinesMayNeeded => 'This example needs it';
+  String get routinesMayNeeded => 'इस उदाहरण के लिए यह ज़रूरी है';
 
   @override
   String get routinesMayByRule => 'सभी एजेंटों का एक नियम इसकी अनुमति देता है।';
@@ -8926,7 +8926,7 @@ class WordsHi extends Words {
 
   @override
   String get routinesMayGone =>
-      'यह अभी मौजूद नहीं है। शायद इसकी सेवा कनेक्ट नहीं है।';
+      'यह टूल अभी मौजूद नहीं है। शायद इसकी सेवा कनेक्ट नहीं है।';
 
   @override
   String get routinesFailNoAccount =>
@@ -11104,13 +11104,13 @@ class WordsHi extends Words {
 
   @override
   String get welcomeAbout =>
-      'यह आपकी ज़रूरी बातें याद रखता है, आपके टूल इस्तेमाल करता है और काम पूरे करता है।';
+      'एजेंट एक AI असिस्टेंट है। यह आपकी ज़रूरी बातें याद रखता है, आपके टूल इस्तेमाल करता है और काम पूरे करता है।';
 
   @override
   String get welcomeOnPhone => 'इस फ़ोन पर';
 
   @override
-  String get welcomeOnPhoneAbout => 'आपके अपने AI अकाउंट से चलता है।';
+  String get welcomeOnPhoneAbout => 'AI अकाउंट के साथ। कुछ मुफ़्त हैं।';
 
   @override
   String get welcomeOnComputer => 'मेरे कंप्यूटर या सर्वर पर';

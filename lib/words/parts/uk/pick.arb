@@ -5,7 +5,7 @@
   "pickModelEmpty": "Моделей ще немає.",
   "pickModelAccounts": "Підключити обліковий запис",
   "pickModelDefault": "Модель агента",
-  "pickModelContext": "Уміщує {size}",
+  "pickModelContext": "Читає до {size}",
   "pickModelNoImages": "Не бачить зображень",
   "pickEffort": "Міркування",
   "pickEffortNone": "Вимк.",

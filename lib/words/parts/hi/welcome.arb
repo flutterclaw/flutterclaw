@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "आपका एजेंट कहाँ रहता है?",
-  "welcomeAbout": "यह आपकी ज़रूरी बातें याद रखता है, आपके टूल इस्तेमाल करता है और काम पूरे करता है।",
+  "welcomeAbout": "एजेंट एक AI असिस्टेंट है। यह आपकी ज़रूरी बातें याद रखता है, आपके टूल इस्तेमाल करता है और काम पूरे करता है।",
   "welcomeOnPhone": "इस फ़ोन पर",
-  "welcomeOnPhoneAbout": "आपके अपने AI अकाउंट से चलता है।",
+  "welcomeOnPhoneAbout": "AI अकाउंट के साथ। कुछ मुफ़्त हैं।",
   "welcomeOnComputer": "मेरे कंप्यूटर या सर्वर पर",
   "welcomeOnComputerAbout": "Hermes Agent या OpenClaw के साथ।",
   "welcomeLookAround": "पहले घूमकर देखें",

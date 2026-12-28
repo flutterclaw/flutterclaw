@@ -729,6 +729,7 @@
   "The schedule is not valid.": "กำหนดเวลาไม่ถูกต้อง",
   "The previous run was still going.": "รอบก่อนหน้ายังทำงานอยู่",
   "The phone could not run it in time. The next run follows in a moment.": "โทรศัพท์ทำไม่ทันเวลา รอบถัดไปจะเริ่มในอีกสักครู่",
+  "It was due before the backup was restored, and may have run already.": "ถึงกำหนดตั้งแต่ก่อนกู้คืนข้อมูลสำรอง และอาจทำงานไปแล้ว",
   "Once: {time}": "ครั้งเดียว: {time}",
   "Every {length}": "ทุก {length}",
   "Only when somebody starts it": "เฉพาะเมื่อมีคนเริ่ม",

@@ -1,8 +1,8 @@
 {
   "welcomeTitle": "Де живе ваш агент?",
-  "welcomeAbout": "Він пам’ятає важливе для вас, користується вашими інструментами й виконує справи.",
+  "welcomeAbout": "Агент — це ШІ-асистент. Він пам’ятає важливе для вас, користується вашими інструментами й виконує справи.",
   "welcomeOnPhone": "На цьому телефоні",
-  "welcomeOnPhoneAbout": "Працює з вашим обліковим записом ШІ.",
+  "welcomeOnPhoneAbout": "З обліковим записом ШІ. Деякі безкоштовні.",
   "welcomeOnComputer": "На моєму комп’ютері чи сервері",
   "welcomeOnComputerAbout": "З Hermes Agent або OpenClaw.",
   "welcomeLookAround": "Спершу роздивитися",
