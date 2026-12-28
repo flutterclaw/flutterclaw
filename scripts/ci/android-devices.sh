@@ -7,7 +7,7 @@
 #   scripts/ci/android-devices.sh tour <light|dark|large|tablet>...
 #   scripts/ci/android-devices.sh app <play|full>
 #
-# Everything it finds goes to build/devices.
+# Everything it finds goes to build/devices. With MODE=release the app is the one that people get.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=$PWD/build/devices
@@ -27,7 +27,7 @@ build() {
   # Maven Central sometimes refuses the machines of GitHub for a moment.
   local try
   for try in 1 2 3; do
-    flutter build apk --debug --no-pub --flavor "$1" --target-platform android-x64 -t "$2" && break
+    flutter build apk "--${MODE:-debug}" --no-pub --flavor "$1" --target-platform android-x64 -t "$2" && break
     [ $try -lt 3 ]
     sleep 60
   done
@@ -70,7 +70,7 @@ boot() {
 
 # prepare <play|full> <light|dark|large|tablet>: the app and how the system looks.
 prepare() {
-  adb install -r -g "build/app/outputs/flutter-apk/app-$1-debug.apk" > /dev/null
+  adb install -r -g "build/app/outputs/flutter-apk/app-$1-${MODE:-debug}.apk" > /dev/null
   adb install -r -g "$(find build/journeys -name '*-androidTest.apk')" > /dev/null
   adb shell cmd uimode night "$([ "$2" = dark ] && echo yes || echo no)"
   adb shell settings put system font_scale "$([ "$2" = large ] && echo 1.5 || echo 1.0)"

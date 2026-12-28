@@ -1,0 +1,15 @@
+# Between the measurements of scripts/ci/android-quiet.sh, which begins with
+# two chapters of app.journey. How steps are written: docs/device-tests.md
+
+chapter a long answer
+link flutterclaw://chats
+see Filter
+tap Ask Molty anything
+write Count slowly
+tap Send
+see number 5
+
+chapter enough
+tap Stop
+see Stopped
+leave

@@ -18,6 +18,11 @@ There are three journeys in `test/devices`:
 noticed in two minutes. The pages, the agents and the gateway are the real ones there too. What the system of a phone shows is played,
 and a step that waits for minutes ends its chapter.
 
+`.github/workflows/quiet.yml` measures on an Android emulator, with the app as people get it, how fast it starts and what it
+costs while nobody uses it: time of the processor, threads that wake up, pictures that are drawn, writes, packets, wake locks,
+alarms. The table is in the summary of the run. It fails only when something is far beyond what is normal. What the numbers mean
+is in [architecture/performance.md](architecture/performance.md).
+
 ## Steps
 
 A journey is a text file with one step a line. Things are called by what a screen reader says: the name itself, or its
@@ -56,6 +61,12 @@ scripts/ci/android-devices.sh tour light                  # or dark, large, tabl
 ```
 
 With `build lib/main.dart` (Android: `build full lib/main.dart`), `app` (Android: `app full`) walks through the other two journeys.
+
+```sh
+MODE=release scripts/ci/android-devices.sh build full lib/main.dart
+scripts/ci/android-devices.sh start 36
+scripts/ci/android-quiet.sh full
+```
 
 The results are in `build/devices`. The emulator crashes now and then while an app draws, so the Android tour takes every chapter
 by itself and goes on with a new emulator.

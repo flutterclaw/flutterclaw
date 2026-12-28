@@ -108,6 +108,7 @@ real() {
     > "$system" 2> /dev/null &
   log=$!
   walk "$id" "$1" "$1" "ios phone" || failed=1
+  [ "$1" != app ] || quiet "$id" | tee "$out/quiet.txt" || true
   kill $log || true
   xcrun simctl shutdown "$id"
   if grep -n "test-key" "$system"; then
@@ -119,6 +120,28 @@ real() {
     failed=1
   fi
   return $failed
+}
+
+# quiet <simulator>: what the app costs while nobody uses it. A simulator runs it as a program of
+# the Mac, which counts how often it wakes up.
+quiet() {
+  xcrun simctl launch "$1" ai.flutterclaw.flutterclaw
+  sleep 20
+  count "$1" "In front of a person who does nothing"
+  xcrun simctl launch "$1" com.apple.Preferences
+  # After half a minute with nothing to do the app lets go of what it holds.
+  sleep 45
+  count "$1" "Behind another app"
+}
+
+# count <simulator> <name>: before and after a minute.
+count() {
+  local pid
+  pid=$(xcrun simctl spawn "$1" launchctl list | awk '/UIKitApplication:ai.flutterclaw.flutterclaw/ { print $1 }')
+  echo "$2: time, context switches, wake-ups while idle"
+  top -l 1 -pid "$pid" -stats time,csw,idlew | tail -1
+  sleep 60
+  top -l 1 -pid "$pid" -stats time,csw,idlew | tail -1
 }
 
 # The data of version 1, where version 1 kept it.
