@@ -43,10 +43,17 @@ void main() {
       tester,
     ) async {
       await app.pump(tester, look: AppLooks.tablet);
-      expect(find.text('New chat').hitTestable(), findsOneWidget);
+      // Above the places of the app, and not on the page of an agent beside it.
+      final side = tester.getTopRight(find.text('Routines')).dx;
+      bool isAtSide(String label) => [
+        for (final found in find.text(label).hitTestable().evaluate())
+          (found.renderObject! as RenderBox).localToGlobal(Offset.zero).dx,
+      ].any((start) => start < side);
+      expect(isAtSide('New chat'), isTrue);
       app.navigator.place = list;
       await tester.pumpAndSettle();
-      expect(find.text('New chat').hitTestable(), findsNothing);
+      expect(isAtSide('New chat'), isFalse);
+      expect(isAtSide('New agent'), isTrue);
       await tester.tap(find.text('New agent'));
       await tester.pumpAndSettle();
       expect(app.navigator.place.covers, const [NewAgentCover()]);
