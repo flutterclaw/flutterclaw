@@ -824,14 +824,14 @@ class WordsEs extends Words {
       'Con una dirección nueva hay que volver a poner la clave.';
 
   @override
-  String get accountsMemory => 'Memoria de los modelos';
+  String get accountsMemory => 'Chat más largo';
 
   @override
   String get accountsMemoryText =>
       'Cuánto texto puede tener en mente un modelo. Se aplica a los modelos que FlutterClaw no conoce.';
 
   @override
-  String get accountsMemoryAuto => 'Automática';
+  String get accountsMemoryAuto => 'Automático';
 
   @override
   String get accountsMemoryAutoText => 'Un cálculo prudente';

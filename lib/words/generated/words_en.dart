@@ -817,7 +817,7 @@ class WordsEn extends Words {
   String get accountsServerKeyAgain => 'A new address needs the key again.';
 
   @override
-  String get accountsMemory => 'Memory of the models';
+  String get accountsMemory => 'Longest chat';
 
   @override
   String get accountsMemoryText =>

@@ -1438,10 +1438,10 @@ abstract class Words {
   /// **'A new address needs the key again.'**
   String get accountsServerKeyAgain;
 
-  /// How much text a model can keep in mind, its context window
+  /// How much text the models of the user’s own server can take in: their context window. Next to it stands accountsMemoryAuto or accountsMemoryPages. Not “memory”: that is what an agent remembers
   ///
   /// In en, this message translates to:
-  /// **'Memory of the models'**
+  /// **'Longest chat'**
   String get accountsMemory;
 
   /// No description provided for @accountsMemoryText.
@@ -1450,7 +1450,7 @@ abstract class Words {
   /// **'How much text a model can keep in mind. This is used for models that FlutterClaw does not know.'**
   String get accountsMemoryText;
 
-  /// Choice for the memory of a model: the app decides
+  /// Choice for accountsMemory: the app decides
   ///
   /// In en, this message translates to:
   /// **'Automatic'**
