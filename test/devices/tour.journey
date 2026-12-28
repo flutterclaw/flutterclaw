@@ -13,7 +13,7 @@ shot chats-filter
 chapter answer
 open
 tap Trip to Lisbon
-see 9:30 on Sunday
+see Lovely. Book Sintra
 shot chat
 phone: back
 see Filter
@@ -21,7 +21,7 @@ see Filter
 chapter table
 open
 tap Trip to Lisbon
-see 9:30 on Sunday
+see Lovely. Book Sintra
 phone: drag down
 phone: drag down
 # In the middle of a wide window is the list of chats.
@@ -69,7 +69,7 @@ shot chat-working
 chapter composer
 open
 tap Trip to Lisbon
-see 9:30 on Sunday
+see Lovely. Book Sintra
 tap Ask Molty anything
 write What about a day at the beach instead? Ben has not decided yet, and the children would love it.
 shot composer-keyboard
@@ -80,7 +80,7 @@ shot composer-sent
 chapter attach
 open
 tap Trip to Lisbon
-see 9:30 on Sunday
+see Lovely. Book Sintra
 tap Add photos, files and more
 see Files
 shot composer-add
@@ -88,7 +88,7 @@ shot composer-add
 chapter model
 open
 tap Trip to Lisbon
-see 9:30 on Sunday
+see Lovely. Book Sintra
 tap Ask Molty anything
 tap Claude Sonnet 5.6
 see Reads up to 1M tokens
@@ -102,7 +102,7 @@ ios: tablet: shot chat-model-closed
 chapter new chat
 open
 phone: tap Trip to Lisbon
-phone: see 9:30 on Sunday
+phone: see Lovely. Book Sintra
 # Not from the bar in the list, which brings the keyboard.
 tap New chat
 see Plan my day
