@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/app/pane_material.dart';
 import 'package:fc_design/src/controls/ground.dart';
@@ -214,6 +215,40 @@ void main() {
     }
   });
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the last row scrolls free of the button, $scale', (
+      tester,
+    ) async {
+      await tester.pumpFcApp(
+        home: NumbersPage(
+          primaryAction: FcBarItem(
+            id: 'new',
+            label: 'New routine',
+            icon: FcIcon.add,
+            onPressed: () {},
+          ),
+        ),
+        look: FcLook(
+          DesignLanguage.material,
+          size: const Size(412, 892),
+          padding: const EdgeInsets.only(top: 40, bottom: 24),
+          textScale: scale,
+        ),
+      );
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -6000),
+        9000,
+      );
+      await tester.pumpAndSettle();
+      final button = tester.getRect(find.byType(FcIconView).last);
+      expect(
+        tester.getRect(find.text('Row 59')).bottom,
+        lessThan(button.top - FcSpace.x4),
+      );
+    });
+  }
+
   testWidgets('a destination appears instead of jumping onto the screen', (
     tester,
   ) async {
@@ -319,6 +354,7 @@ void main() {
       expect(light(ground), greaterThan(light(look.theme.colors.raised)));
     });
   }
+
   group('Panes in a wide window', () {
     FcLook wide(Brightness brightness) => FcLook(
       DesignLanguage.material,
