@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/strings.dart';
 import '../../controls/action.dart';
 import '../../controls/button.dart';
+import '../../controls/one_line.dart';
 import '../../controls/overlays/menu.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
@@ -199,10 +200,14 @@ class _Tools extends StatelessWidget {
     ];
     final time = frame.time == null
         ? null
-        : IgnorePointer(
-            child: Text(
-              frame.time!,
-              style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
+        : Flexible(
+            child: IgnorePointer(
+              child: FcOneLine(
+                frame.time!,
+                style: fc.type.footnote.copyWith(
+                  color: fc.colors.textSecondary,
+                ),
+              ),
             ),
           );
     // The symbols line up with the text, and their targets reach beyond it, into
