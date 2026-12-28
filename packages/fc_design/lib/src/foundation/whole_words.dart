@@ -4,12 +4,23 @@ import 'package:flutter/widgets.dart';
 ///
 /// Flutter breaks Korean between any two syllables, like Chinese, but Korean has
 /// spaces and its readers expect whole words. And the last line of a Japanese or
-/// Chinese text may be one character long, which looks like a mistake.
+/// Chinese text may be one character long, which looks like a mistake, as does a
+/// line that begins with the dot between two facts.
 ///
 /// Invisible joiners prevent that. They are only for the eye: what is read aloud,
-/// copied or compared needs the text without them. Text in other languages is
+/// copied or compared needs the text without them. Text that needs none is
 /// returned as it is.
-String withWholeWords(String text) {
+String withWholeWords(String text) => _joinedSyllables(
+  text.contains(_dot) ? text.replaceAll(_dot, _dotAtEnd) : text,
+);
+
+/// Between two facts, as in "Telegram · 9:00".
+const String _dot = ' · ';
+
+/// It stays with the word before it.
+const String _dotAtEnd = '\u00A0· ';
+
+String _joinedSyllables(String text) {
   // Almost all text ends here, after one look at its characters.
   var first = 0;
   while (first < text.length && text.codeUnitAt(first) < _firstEastern) {

@@ -80,6 +80,25 @@ void main() {
     }
   });
 
+  testWidgets('no line begins with the dot between two facts', (tester) async {
+    const facts = 'One account for hundreds of models · Free to try · No card';
+    var ends = 0;
+    for (var width = 120.0; width < 420; width += 7) {
+      await tester.pumpFc(
+        Center(
+          key: ValueKey(width),
+          child: SizedBox(width: width, child: const NaturalText(facts)),
+        ),
+      );
+      expect(find.text(facts), findsOneWidget);
+      for (final (before, after) in _breaks(tester)) {
+        expect(after.trimLeft(), isNot(startsWith('·')), reason: '$width');
+        if (before.endsWith('· ')) ends++;
+      }
+    }
+    expect(ends, greaterThan(5));
+  });
+
   testWidgets('the last line of Japanese is more than a syllable', (
     tester,
   ) async {
