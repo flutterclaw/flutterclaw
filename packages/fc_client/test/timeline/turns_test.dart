@@ -404,4 +404,32 @@ void main() {
       );
     });
   });
+
+  for (final (moment, asOf) in [('before', null), ('while', 0)]) {
+    test('A remark that came $moment the messages were read does not part the '
+        'turn that runs', () {
+      final server = Server(isPhone: true)
+        ..turnId = 'turn-1'
+        ..isConnected = false
+        ..userRow('Go', id: 'm1')
+        ..start(id: 'm1', text: 'Go')
+        ..step(1)
+        ..agentRow('', calls: ['ls'])
+        ..call('ls');
+      server.book.addNotice(NoticeKind.message, 'A remark');
+      server.reconnect(seen: 0, asOf: asOf);
+      expect(_seen(server).take(2), ['user: Go', 'work: ls running']);
+      server
+        ..done('ls')
+        ..step(2)
+        ..end('Done');
+      expect(_seen(server).take(3), [
+        'user: Go',
+        'work: ls done',
+        'reply: Done',
+      ]);
+      expect(server.book.items[2].id, 'm1:reply');
+      expect(server.book.items.last, isA<ChatNotice>());
+    });
+  }
 }

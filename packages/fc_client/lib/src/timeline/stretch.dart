@@ -315,6 +315,14 @@ final class Stretch {
       laterNotices.isEmpty &&
       failure == null;
 
+  /// It has nothing of the conversation.
+  bool get isOnlyRemarks =>
+      !isRunning &&
+      head == null &&
+      steps.isEmpty &&
+      rows.isEmpty &&
+      failure == null;
+
   /// Nothing more is missing in it.
   bool get isSettled =>
       !isRunning && (failure != null || replyStep?.text?.live == null);

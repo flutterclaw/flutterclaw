@@ -189,6 +189,11 @@ final class PageMerger {
       final changedAt = old.changedAt;
       final isNewer = old.isRunning || (changedAt != null && changedAt > asOf);
       if (stored == null) {
+        // What the machine asked or remarked before any message was here.
+        if (old.isOnlyRemarks && next.isNotEmpty) {
+          mergePart(next.last, old);
+          continue;
+        }
         // The machine had not stored it yet when it answered.
         final isKept = isNewer || lost.contains(old);
         if (!isKept) {

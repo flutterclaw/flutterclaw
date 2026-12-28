@@ -253,13 +253,14 @@ final class Server {
   /// behind the first [seen] ones are told again. Null stands for a server that
   /// does not know them any more. When it [wasIdle], the turn that they tell of
   /// began only afterwards. The last [news] of the events came after the machine
-  /// had said what runs.
+  /// had said what runs. The rows are as they were at [asOf].
   void reconnect({
     int from = 101,
     int? seen,
     int news = 0,
     DateTime? startedAt,
     bool wasIdle = false,
+    int? asOf,
   }) {
     isConnected = true;
     book.loseTrack(again: seen != null);
@@ -270,7 +271,7 @@ final class Server {
           ? null
           : (generation: generation, turnId: turnId, startedAt: startedAt),
       position: wasIdle ? seen : events.length - news,
-    ).run(book, isStart: from == 101, asOf: book.mark, apply: apply);
+    ).run(book, isStart: from == 101, asOf: asOf ?? book.mark, apply: apply);
   }
 
   /// The machine was started again and does not know what became of [id].
