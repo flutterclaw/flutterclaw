@@ -225,9 +225,11 @@ everything becomes a chip first and nothing is sent by itself. It offers no loca
 agent asks the phone for the place itself when it needs it, with your permission, also from
 another machine, and a place for somebody else to read is shared as text from the map app. Below the text, a quiet
 pill shows model and effort. Writing while the agent works steers it; a long press on
-send offers *Tell it now* and *Send when it’s done*. Drafts are kept per chat. A picture
-gets into its chat also when Android ended the app while the camera was open. What another
-app shares while there is no agent waits on the phone until there is one.
+send offers *Tell it now* and *Send when it’s done*. The capsule never reaches the bar at the
+top: longer text scrolls inside of it, and where the keyboard leaves very little, as on a phone
+on its side, everything is in one row and the pill and the lines above it wait. Drafts are kept
+per chat. A picture gets into its chat also when Android ended the app while the camera was
+open. What another app shares while there is no agent waits on the phone until there is one.
 
 **Failures** are cards with the right remedy: *Update key*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.

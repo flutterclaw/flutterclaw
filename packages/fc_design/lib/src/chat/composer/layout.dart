@@ -21,6 +21,7 @@ class ComposerLayout
     required this.plus,
     required this.tools,
     required this.button,
+    this.room = double.infinity,
     super.key,
   });
 
@@ -37,6 +38,10 @@ class ComposerLayout
   final Widget? tools;
   final Widget button;
 
+  /// How high it should be at most. The text scrolls then, but one line of it is
+  /// always there.
+  final double room;
+
   @override
   Iterable<ComposerSlot> get slots => ComposerSlot.values;
 
@@ -50,7 +55,7 @@ class ComposerLayout
 
   @override
   RenderComposerLayout createRenderObject(BuildContext context) =>
-      RenderComposerLayout(open, stacked, Directionality.of(context));
+      RenderComposerLayout(open, stacked, room, Directionality.of(context));
 
   @override
   void updateRenderObject(
@@ -59,12 +64,13 @@ class ComposerLayout
   ) => renderObject
     ..open = open
     ..stacked = stacked
+    ..room = room
     ..direction = Directionality.of(context);
 }
 
 class RenderComposerLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<ComposerSlot, RenderBox> {
-  RenderComposerLayout(this._open, this._stacked, this._direction);
+  RenderComposerLayout(this._open, this._stacked, this._room, this._direction);
 
   /// Between the edge of the capsule and its buttons.
   static const double inset = 6;
@@ -86,6 +92,13 @@ class RenderComposerLayout extends RenderBox
     markNeedsLayout();
   }
 
+  double _room;
+  set room(double value) {
+    if (_room == value) return;
+    _room = value;
+    markNeedsLayout();
+  }
+
   TextDirection _direction;
   set direction(TextDirection value) {
     if (_direction == value) return;
@@ -94,7 +107,7 @@ class RenderComposerLayout extends RenderBox
   }
 
   double _layout(
-    double width,
+    BoxConstraints constraints,
     Size Function(RenderBox child, BoxConstraints constraints) measure,
     void Function(RenderBox child, double start, double top, double width)?
     place,
@@ -103,6 +116,7 @@ class RenderComposerLayout extends RenderBox
     final button = childForSlot(ComposerSlot.button)!;
     final field = childForSlot(ComposerSlot.field)!;
     final tools = childForSlot(ComposerSlot.tools);
+    final width = constraints.maxWidth;
     const loose = BoxConstraints();
     final plusSize = measure(plus, loose);
     final buttonSize = measure(button, loose);
@@ -113,13 +127,24 @@ class RenderComposerLayout extends RenderBox
     final fieldWidth = _stacked
         ? math.max(0.0, width - 2 * _margin)
         : math.max(0.0, between - FcSpace.x1);
-    final text = measure(field, BoxConstraints.tightFor(width: fieldWidth));
     final toolsSize = tools == null
         ? Size.zero
         : measure(tools, BoxConstraints(maxWidth: between));
     final bar = math.max(
       math.max(plusSize.height, buttonSize.height),
       toolsSize.height,
+    );
+    final most =
+        math.min(_room, constraints.maxHeight) -
+        2 * inset -
+        (_stacked ? bar : 0);
+    final text = measure(
+      field,
+      BoxConstraints(
+        minWidth: fieldWidth,
+        maxWidth: fieldWidth,
+        maxHeight: math.max(bar, most),
+      ),
     );
 
     final row = math.max(bar, text.height) + 2 * inset;
@@ -155,7 +180,7 @@ class RenderComposerLayout extends RenderBox
   void performLayout() {
     final width = constraints.maxWidth;
     final height = _layout(
-      width,
+      constraints,
       (child, inner) {
         child.layout(inner, parentUsesSize: true);
         return child.size;
@@ -175,11 +200,7 @@ class RenderComposerLayout extends RenderBox
   Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
     Size(
       constraints.maxWidth,
-      _layout(
-        constraints.maxWidth,
-        (child, inner) => child.getDryLayout(inner),
-        null,
-      ),
+      _layout(constraints, (child, inner) => child.getDryLayout(inner), null),
     ),
   );
 

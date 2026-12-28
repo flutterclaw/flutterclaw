@@ -57,7 +57,15 @@ class EdgeFrame extends StatelessWidget {
           child: _Body(media: media, rides: _ridesKeyboard, child: body),
         ),
         if (bottom case final bottom?)
-          LayoutId(id: _Slot.bottom, child: bottom),
+          LayoutId(
+            id: _Slot.bottom,
+            child: LayoutBuilder(
+              builder: (context, constraints) => BottomRoom(
+                height: (constraints as _BottomConstraints).room,
+                child: bottom,
+              ),
+            ),
+          ),
         if (float case final float?) LayoutId(id: _Slot.float, child: float),
         if (top case final top?) LayoutId(id: _Slot.top, child: top),
       ],
@@ -114,6 +122,22 @@ class _Covered extends InheritedWidget {
       top != old.top || bottom != old.bottom;
 }
 
+/// How high something at the bottom of a page can be before it reaches the bar at
+/// the top. A phone on its side with the keyboard leaves very little.
+class BottomRoom extends InheritedWidget {
+  const BottomRoom({required this.height, required super.child, super.key});
+
+  final double height;
+
+  /// Without a limit outside of a page.
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BottomRoom>()?.height ??
+      double.infinity;
+
+  @override
+  bool updateShouldNotify(BottomRoom oldWidget) => height != oldWidget.height;
+}
+
 /// The room a text field needs around its cursor, so that it scrolls out from
 /// under the bars and not only above the keyboard.
 EdgeInsets fieldScrollPadding(BuildContext context) {
@@ -145,6 +169,27 @@ class _BodyConstraints extends BoxConstraints {
 
   @override
   int get hashCode => Object.hash(super.hashCode, top, bottom);
+}
+
+/// Tells the bar at the bottom about the one at the top. It may be higher than
+/// [room]: what is covered at its top is better than buttons that are not there.
+class _BottomConstraints extends BoxConstraints {
+  _BottomConstraints(BoxConstraints all, {required double top})
+    : room = math.max(0, all.maxHeight - top),
+      super(
+        minWidth: all.minWidth,
+        maxWidth: all.maxWidth,
+        maxHeight: all.maxHeight,
+      );
+
+  final double room;
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is _BottomConstraints && other.room == room;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, room);
 }
 
 class _Delegate extends MultiChildLayoutDelegate {
@@ -181,7 +226,10 @@ class _Delegate extends MultiChildLayoutDelegate {
     }
     var bar = 0.0;
     if (hasChild(_Slot.bottom)) {
-      bar = layoutChild(_Slot.bottom, loose).height;
+      bar = layoutChild(
+        _Slot.bottom,
+        _BottomConstraints(loose, top: top),
+      ).height;
       positionChild(_Slot.bottom, Offset(0, size.height - below - bar));
     }
     if (hasChild(_Slot.float)) {

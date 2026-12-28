@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
+import '../../app/edge_frame.dart' show BottomRoom;
 import '../../app/strings.dart';
 import '../../controls/feedback/spinner.dart';
 import '../../controls/tappable.dart';
@@ -10,6 +13,74 @@ import '../../foundation/theme.dart';
 import '../../material/soft_size.dart';
 import '../quiet.dart';
 import '../work/foldable.dart';
+
+/// The place of the composer in a page, with the lines [above] it.
+class ComposerFrame extends StatelessWidget {
+  const ComposerFrame({required this.above, required this.builder, super.key});
+
+  final List<Widget> above;
+
+  /// Builds the capsule. It should not be higher than [room]. With [isLow] there is
+  /// none for buttons below the text, as on a phone that lies on its side while the
+  /// keyboard is there.
+  final Widget Function(
+    BuildContext context,
+    double room, {
+    required bool isLow,
+  })
+  builder;
+
+  static const double _gap = FcSpace.x2;
+
+  @override
+  Widget build(BuildContext context) {
+    final sides = MediaQuery.paddingOf(context);
+    final room = math.max(0.0, BottomRoom.of(context) - 2 * _gap);
+    final isLow = room < 100 + MediaQuery.textScalerOf(context).scale(44);
+    final lines = isLow ? const <Widget>[] : above;
+    // Many large lines would push the capsule below the keyboard.
+    const share = 0.4;
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        // The capsule is as wide as the text of the messages.
+        constraints: const BoxConstraints(
+          maxWidth: FcSpace.column + 2 * FcSpace.x4,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            FcSpace.x4 + sides.left,
+            _gap,
+            FcSpace.x4 + sides.right,
+            _gap,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: room * share),
+                child: SingleChildScrollView(
+                  reverse: true,
+                  primary: false,
+                  clipBehavior: Clip.none,
+                  child: ComposerDock(children: lines),
+                ),
+              ),
+              Flexible(
+                child: builder(
+                  context,
+                  lines.isEmpty ? room : room * (1 - share),
+                  isLow: isLow,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// The surface above the composer that holds its lines.
 class ComposerDock extends StatelessWidget {

@@ -184,74 +184,53 @@ class _FcComposerState extends State<FcComposer> {
   @override
   Widget build(BuildContext context) {
     final dictation = widget.dictation;
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        // The capsule is as wide as the text of the messages.
-        constraints: const BoxConstraints(
-          maxWidth: FcSpace.column + 2 * FcSpace.x4,
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            FcSpace.x4 + MediaQuery.paddingOf(context).left,
-            FcSpace.x2,
-            FcSpace.x4 + MediaQuery.paddingOf(context).right,
-            FcSpace.x2,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ComposerDock(children: widget.above),
-              Completing(
-                key: _completing,
-                text: widget.controller.text,
-                focusNode: widget.controller.focusNode,
-                complete: widget.complete,
-                onSend: _send,
-                child: FcGlassSurface(
-                  child: ComposerKeys(
-                    controller: widget.controller,
-                    enterSends: widget.enterSends,
-                    complete: (event) =>
-                        _completing.currentState?.handle(event) ?? false,
-                    onSend: ({required after}) =>
-                        _send(after ? FcSendMode.queue : null),
-                    onStop: widget.working ? widget.onStop : null,
-                    child: Stack(
-                      children: [
-                        // Keeps its text and the keyboard below the dictation.
-                        Visibility(
-                          visible: dictation == null,
-                          maintainState: true,
-                          maintainAnimation: true,
-                          maintainSize: true,
-                          child: ExcludeFocus(
-                            excluding: dictation != null,
-                            // Around the text and the buttons it is still the
-                            // field for whoever touches it.
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              excludeFromSemantics: true,
-                              onTap: widget.controller.focusNode.requestFocus,
-                              child: _capsule(),
-                            ),
-                          ),
-                        ),
-                        if (dictation != null) DictationView(dictation),
-                      ],
+    return ComposerFrame(
+      above: widget.above,
+      builder: (context, room, {required isLow}) => Completing(
+        key: _completing,
+        text: widget.controller.text,
+        focusNode: widget.controller.focusNode,
+        complete: widget.complete,
+        onSend: _send,
+        child: FcGlassSurface(
+          child: ComposerKeys(
+            controller: widget.controller,
+            enterSends: widget.enterSends,
+            complete: (event) =>
+                _completing.currentState?.handle(event) ?? false,
+            onSend: ({required after}) =>
+                _send(after ? FcSendMode.queue : null),
+            onStop: widget.working ? widget.onStop : null,
+            child: Stack(
+              children: [
+                // Keeps its text and the keyboard below the dictation.
+                Visibility(
+                  visible: dictation == null,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: ExcludeFocus(
+                    excluding: dictation != null,
+                    // Around the text and the buttons it is still the
+                    // field for whoever touches it.
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: widget.controller.focusNode.requestFocus,
+                      child: _capsule(room, isLow: isLow),
                     ),
                   ),
                 ),
-              ),
-            ],
+                if (dictation != null) DictationView(dictation),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _capsule() => ListenableBuilder(
+  Widget _capsule(double room, {required bool isLow}) => ListenableBuilder(
     listenable: Listenable.merge([
       widget.controller,
       widget.controller.focusNode,
@@ -260,6 +239,7 @@ class _FcComposerState extends State<FcComposer> {
       final hasTools = widget.pill != null || widget.onDictate != null;
       final stacked =
           hasTools &&
+          !isLow &&
           (widget.controller.focusNode.hasFocus ||
               !_draft.isEmpty ||
               // What appears only with the keyboard cannot be found without sight.
@@ -275,21 +255,24 @@ class _FcComposerState extends State<FcComposer> {
             controller: widget.controller,
             onOpen: widget.onOpenAttachment,
           ),
-          SpringBuilder(
-            value: stacked ? 1 : 0,
-            move: FcMove.regular,
-            builder: (context, open, _) => ComposerLayout(
-              open: open,
-              stacked: stacked,
-              field: _field(),
-              plus: _plus(context),
-              tools: hasTools && open > 0.01
-                  ? Opacity(
-                      opacity: ((open - 0.4) / 0.6).clamp(0, 1),
-                      child: _tools(context),
-                    )
-                  : null,
-              button: _button(context),
+          Flexible(
+            child: SpringBuilder(
+              value: stacked ? 1 : 0,
+              move: FcMove.regular,
+              builder: (context, open, _) => ComposerLayout(
+                open: open,
+                stacked: stacked,
+                room: room,
+                field: _field(),
+                plus: _plus(context),
+                tools: hasTools && open > 0.01
+                    ? Opacity(
+                        opacity: ((open - 0.4) / 0.6).clamp(0, 1),
+                        child: _tools(context),
+                      )
+                    : null,
+                button: _button(context),
+              ),
             ),
           ),
         ],
