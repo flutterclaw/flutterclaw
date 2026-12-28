@@ -340,6 +340,14 @@ void main() {
     final large = FcLook(look.language, textScale: 2);
     for (final (name, field) in [
       ('text', const FcTextField(hint: hint, pasteButton: true)),
+      (
+        'label',
+        const FcTextField(
+          label: 'Address, link or code',
+          hint: hint,
+          pasteButton: true,
+        ),
+      ),
       ('row', const FcFieldRow(label: 'Address', hint: hint)),
       ('search', const FcSearchField(hint: hint)),
     ]) {

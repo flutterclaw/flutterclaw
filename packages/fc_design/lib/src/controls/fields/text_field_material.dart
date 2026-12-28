@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/edge_frame.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../ground.dart';
 import '../lists/row_surface.dart';
 import '../lists/rows.dart';
@@ -34,6 +36,7 @@ class MaterialFcTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final invalid = field.error != null;
+    final isAbove = field.label != null && hasLargeText(context);
     final danger = fc.colors.tone(FcTone.danger);
     OutlineInputBorder border(BorderSide side) => _FilledBorder(
       borderRadius: BorderRadius.circular(fc.shape.field),
@@ -50,7 +53,9 @@ class MaterialFcTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (isAbove) _LabelAbove(field.label!),
         Semantics(
+          label: isAbove ? field.label : null,
           validationResult: invalid
               ? SemanticsValidationResult.invalid
               : SemanticsValidationResult.none,
@@ -62,7 +67,7 @@ class MaterialFcTextField extends StatelessWidget {
               focusNode: parts.focusNode,
               scrollPadding: fieldScrollPadding(context),
               decoration: InputDecoration(
-                labelText: field.label,
+                labelText: isAbove ? null : field.label,
                 // Where the text will begin, not in the middle of a tall field.
                 alignLabelWithHint: !field.secret && field.lines > 1,
                 hintText: field.hint,
@@ -124,6 +129,33 @@ class MaterialFcTextField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The label of a field in large text. Inside of the field it has one line, which
+/// also covers the place of the hint.
+class _LabelAbove extends StatelessWidget {
+  const _LabelAbove(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      FcSpace.x4,
+      FcSpace.x2,
+      FcSpace.x4,
+      FcSpace.x1,
+    ),
+    // The field says it.
+    child: ExcludeSemantics(
+      child: WholeWords(
+        text,
+        style: context.type.callout.copyWith(
+          color: context.colors.textSecondary,
+        ),
+      ),
+    ),
+  );
 }
 
 /// An outline that does not make the label float into its line: the field is
@@ -210,12 +242,15 @@ class MaterialFieldRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final invalid = row.error != null;
+    final isAbove = hasLargeText(context);
     return FcRowSurface(
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (isAbove) _LabelAbove(row.label),
           Semantics(
+            label: isAbove ? row.label : null,
             validationResult: invalid
                 ? SemanticsValidationResult.invalid
                 : SemanticsValidationResult.none,
@@ -227,7 +262,7 @@ class MaterialFieldRow extends StatelessWidget {
                 focusNode: parts.focusNode,
                 scrollPadding: fieldScrollPadding(context),
                 decoration: InputDecoration(
-                  labelText: row.label,
+                  labelText: isAbove ? null : row.label,
                   alignLabelWithHint: !row.secret && row.lines > 1,
                   hintText: row.hint,
                   hintMaxLines: linesOfHint(
