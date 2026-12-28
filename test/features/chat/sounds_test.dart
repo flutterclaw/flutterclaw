@@ -77,14 +77,22 @@ void main() {
 
   testWidgets('says why it cannot play one', (tester) async {
     await open(tester);
-    app().recordings.nextTrouble = const Trouble(TroubleKind.notFound);
-    await tapPlay(tester);
-    await tester.pumpAndSettle();
-    expect(
-      find.text(shownWords.trouble(const Trouble(TroubleKind.notFound))),
-      findsOne,
-    );
-    await tester.pump(const Duration(seconds: 12));
-    await tester.pumpAndSettle();
+    for (final (problem, words) in [
+      (
+        const Trouble(TroubleKind.notFound),
+        shownWords.trouble(const Trouble(TroubleKind.notFound)),
+      ),
+      (
+        const Trouble(TroubleKind.storageFull),
+        shownWords.trouble(const Trouble(TroubleKind.storageFull)),
+      ),
+    ]) {
+      app().recordings.nextTrouble = problem;
+      await tapPlay(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(words), findsOne, reason: '$problem');
+      await tester.pump(const Duration(seconds: 12));
+      await tester.pumpAndSettle();
+    }
   });
 }

@@ -183,6 +183,24 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets(
+    'its symbols are solid, and the speed reads the same everywhere',
+    (tester) async {
+      await tester.pumpChat(
+        message(),
+        look: const FcLook(
+          DesignLanguage.material,
+          direction: TextDirection.rtl,
+        ),
+      );
+      expect(tester.widget<Icon>(find.byType(Icon).first).fill, 1);
+      final speed = tester.renderObject<RenderParagraph>(
+        find.textContaining('×', findRichText: true).last,
+      );
+      expect(speed.textDirection, TextDirection.ltr);
+    },
+  );
+
   testWidgets('every part of it is large enough for a finger', (tester) async {
     final handle = tester.ensureSemantics();
     for (final look in _looks) {

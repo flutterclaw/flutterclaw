@@ -145,6 +145,35 @@ void main() {
     expect(calls, ['retry']);
   });
 
+  for (final look in [
+    const FcLook(DesignLanguage.cupertino),
+    const FcLook(DesignLanguage.material),
+    const FcLook(DesignLanguage.material, direction: TextDirection.rtl),
+  ]) {
+    testWidgets('its last button ends where the bubble ends, ${look.name}', (
+      tester,
+    ) async {
+      await tester.pumpChat(
+        page(
+          FcUserBubble(
+            text: 'Hello, how are you today, and what is new?',
+            state: FcSendState.failed,
+            onRetry: () {},
+            onDiscard: () {},
+          ),
+        ),
+        look: look,
+      );
+      final message = tester.getRect(find.byType(FcUserBubble));
+      final button = tester.getRect(find.text('Discard'));
+      if (look.direction == TextDirection.rtl) {
+        expect(button.left, moreOrLessEquals(message.left, epsilon: 1));
+      } else {
+        expect(button.right, moreOrLessEquals(message.right, epsilon: 1));
+      }
+    });
+  }
+
   testWidgets('copies a message from its menu', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

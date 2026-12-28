@@ -9,6 +9,7 @@ import 'package:just_audio/just_audio.dart'
 import 'package:logging/logging.dart';
 
 import '../../app/services/recordings.dart';
+import '../../local/node/trouble_of.dart' show isStorageFull, storageFull;
 import '../camera/temp_files.dart';
 import '../everyday/music_machine.dart';
 import '../outside/handed_files.dart';
@@ -91,10 +92,11 @@ final class PhoneRecordings implements Recordings {
       await _silence();
       final path = isOpen ? null : await _pathOf(file, () => wish == _wish);
       await _mutex.run(() => _start(file, path, wish));
-    } on Object {
+    } on Object catch (error) {
       // Nobody wants to hear about what was given up.
       if (wish != _wish) return;
       _now.value = null;
+      if (isStorageFull(error)) throw storageFull(null);
       rethrow;
     }
   }
@@ -166,12 +168,13 @@ final class PhoneRecordings implements Recordings {
           if (!isWanted()) break;
           sink.add(piece);
         }
-      } on Object {
+        // Says only now whether everything could be written.
         await sink.close();
+      } on Object {
+        await sink.close().then((_) {}, onError: (_) {});
         await discard(original);
         rethrow;
       }
-      await sink.close();
       if (!isWanted()) {
         await discard(original);
         return null;

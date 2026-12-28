@@ -306,6 +306,22 @@ void main() {
     expect(now(), const Playing('a', PlayState.playing));
   });
 
+  test('says that the phone is full', () async {
+    final slow = _Slow('slow');
+    final playing = player.play(slow);
+    slow.bytes.addError(
+      const FileSystemException('write', '', OSError('No space left', 28)),
+    );
+    unawaited(slow.bytes.close());
+    await expectLater(
+      playing,
+      throwsA(
+        isA<Trouble>().having((e) => e.kind, 'kind', TroubleKind.storageFull),
+      ),
+    );
+    expect(now(), isNull);
+  });
+
   test('a file that is gone from this phone is not called damaged', () async {
     final gone = LocalFile(
       id: 'gone',
