@@ -206,7 +206,9 @@ of the system in the middle of ours. It is there only while nothing lies over it
 shadow would show on top of a sheet.
 
 In the sidebar of an iPad the buttons above and below the tabs have their symbols and titles
-in line with those of the tabs, and the selected tab has the accent.
+in line with those of the tabs. The system gives the selected tab the accent. With a keyboard
+attached, it is gray while the focus is somewhere else, and that stays so: it says where the
+focus is.
 
 ## Motion
 
