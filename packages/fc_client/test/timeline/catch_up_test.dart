@@ -510,6 +510,80 @@ void main() {
     ]);
   });
 
+  group('when the rows end with a call whose events are lost,', () {
+    late Server server;
+    late int seen;
+
+    /// What became of the call is not stored yet.
+    void begin({bool isTyped = true}) {
+      server = Server()..isConnected = false;
+      if (isTyped) {
+        server
+          ..userRow('Do it', id: 'one')
+          ..start(id: 'one', text: 'Do it');
+      } else {
+        server
+          ..hiddenRow('It is time')
+          ..start();
+      }
+      server
+        ..step(1)
+        ..agentRow('I look', calls: ['a'], thought: 'The task')
+        ..tool('a');
+      seen = server.events.length;
+    }
+
+    test('a step without words is new when no row has its call', () {
+      begin(isTyped: false);
+      server
+        ..step(2)
+        ..tool('b')
+        ..reconnect(seen: seen);
+      expect(_seen(server), ['work: (The task), "I look", a done, b done']);
+    });
+
+    test('what follows a new step is new', () {
+      begin(isTyped: false);
+      server
+        ..step(2)
+        ..tool('b')
+        ..step(3)
+        ..event('reasoning.delta', {'text': 'The'})
+        ..reconnect(seen: seen);
+      expect(_seen(server), [
+        'work: (The task), "I look", a done, b done, (The)',
+      ]);
+    });
+
+    test('new words can begin like the last ones', () {
+      begin();
+      server
+        ..step(2)
+        ..say('I', segment: 1)
+        ..reconnect(seen: seen)
+        ..say(' see', segment: 1);
+      expect(_seen(server), [
+        'user: Do it',
+        'work: (The task), "I look", a done',
+        'reply: I see',
+      ]);
+    });
+
+    test('a new thought can begin like the last one', () {
+      begin();
+      server
+        ..step(2)
+        ..event('reasoning.delta', {'text': 'The'})
+        ..reconnect(seen: seen)
+        ..event('reasoning.delta', {'text': ' file'})
+        ..call('b');
+      expect(_seen(server), [
+        'user: Do it',
+        'work: (The task), "I look", a done, (The file), b running',
+      ]);
+    });
+  });
+
   test('new words of a turn that nobody typed can begin like older ones', () {
     final server = Server(isPhone: true)
       ..isConnected = false

@@ -286,12 +286,11 @@ final class CatchUp {
               before.event is ToolCompleteEvent && _isWriting(after.event),
         )
         .toList();
-    final hasUnusedCalls =
-        stored.hasUnusedCalls(turn) && !_hasResultsOf(rows.last);
-    final last = steps.lastIndexWhere(
-      (step) =>
-          stored.hasStep(step) || hasUnusedCalls && !stored.isBehind(step),
-    );
+    var last = steps.lastIndexWhere(stored.hasStep);
+    if (stored.hasUnusedCalls(turn) && !_hasResultsOf(rows.last)) {
+      final next = steps.indexWhere(stored.isBehind, last + 1);
+      last = (next < 0 ? steps.length : next) - 1;
+    }
     return [
       for (final (index, step) in steps.indexed)
         ...index > last ? step : step.whereNot((f) => stored.tells(f.event)),

@@ -43,6 +43,9 @@ final class StoredSteps {
   /// a call again, so what it was called with has to be the same.
   bool hasCall(HermesEvent event) => rows.any((row) => _calls(row, event));
 
+  static bool _isCall(HermesEvent event) =>
+      event is ToolStartEvent || event is ToolCompleteEvent;
+
   static bool _calls(HermesMessage row, HermesEvent event) => switch (event) {
     ToolStartEvent(:final callId, :final arguments) ||
     ToolCompleteEvent(:final callId, :final arguments) => row.toolCalls.any(
@@ -68,19 +71,27 @@ final class StoredSteps {
         },
       );
 
-  /// Whether the model did [step] after the last thing that is there. Its words
-  /// tell that, and as long as it has none, how often it was asked.
+  /// Whether the model did [step], which is not known, after the last thing that
+  /// is there. Then it has a call that nothing in the turn has, or the machine
+  /// counts it as a later one. If that says nothing, its words tell.
   bool isBehind(List<HermesFrame> step) {
-    final (:thought, :text, segment: _, offset: _) = _wordsOf(step);
+    final (:thought, :text, :segment, :offset) = _wordsOf(step);
+    final isNew =
+        rows.first.part.canStartTurn &&
+        step.any((frame) => _isCall(frame.event) && !hasCall(frame.event));
+    if (isNew) return true;
     final last = rows.last;
-    if (text.isNotEmpty) return !last.storedText.contains(text);
-    if (thought.isNotEmpty) {
-      return !(last.storedReasoning?.contains(thought) ?? false);
+    if (text.isNotEmpty) {
+      return segment != null && _areCounted
+          ? !_hasText(segment, offset)
+          : !last.storedText.contains(text);
     }
     final steps = rows.where((row) => row.part == RowRole.agent).length;
     return switch (step.first.event) {
-      AgentStepEvent(:final iteration) => _areCounted && iteration > steps,
-      _ => false,
+      AgentStepEvent(:final iteration) when _areCounted => iteration > steps,
+      _ =>
+        thought.isNotEmpty &&
+            !(last.storedReasoning?.contains(thought) ?? false),
     };
   }
 

@@ -117,8 +117,8 @@ final class Reader {
   int _catchUps = 0;
   final List<String> log = [];
 
-  /// The turn of which some events never came.
-  int? _hasHole;
+  /// Events of the turn that runs that came before this place are lost.
+  int _firstTold = 0;
 
   /// The id under which each word was seen for the first time.
   final Map<String, String> ids = {};
@@ -310,7 +310,7 @@ final class Reader {
     log.add('(read@$asked..$at from $from)');
     catching.run(book, isStart: _isStart(rows), asOf: mark, apply: _apply);
     _setPending();
-    if (!hasReplay || !catching.isConnected) _hasHole = running;
+    _firstTold = hasReplay && catching.isConnected ? 0 : from;
   }
 
   void _setPending() {
@@ -394,17 +394,22 @@ final class Reader {
     }
   }
 
-  /// All that the running turn did until now is among the words that are [shown].
+  /// All that the running turn did until now is among the words that are
+  /// [shown]. Of a step that began before the first event that came, the
+  /// beginning can be missing.
   void _checkTold(Set<String> shown) {
     final generation = book.liveGeneration;
-    if (generation == null || generation == _hasHole) return;
+    if (generation == null) return;
     final thought = StringBuffer();
     final told = StringBuffer();
-    for (final entry in tape.entries.take(at)) {
-      if (entry is! HermesFrame || entry.executionGeneration != generation) {
-        continue;
-      }
-      switch (entry.event) {
+    final steps = tape.entries
+        .take(at)
+        .skip(_firstTold)
+        .whereType<HermesFrame>()
+        .where((frame) => frame.executionGeneration == generation)
+        .skipWhile((frame) => frame.event is! AgentStepEvent);
+    for (final HermesFrame(:event) in steps) {
+      switch (event) {
         case AgentStepEvent():
           thought.write(' ');
           told.write(' ');
