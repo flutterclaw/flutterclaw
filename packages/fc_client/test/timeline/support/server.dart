@@ -24,6 +24,9 @@ final class Server {
 
   /// The turn whose rows are stored, as our gateway says it in each of them.
   String? turnId;
+
+  /// The place in the line that the turn had, if it has one of its own.
+  String? admissionId;
   final List<HermesMessage> rows = [];
   DateTime now = DateTime.utc(2026, 12, 27, 12);
 
@@ -37,7 +40,7 @@ final class Server {
       'session_id': 's',
       'seq': events.length + 1,
       'execution_generation': generation,
-      'admission_id': 'admission-$generation',
+      'admission_id': admissionId ?? 'admission-$generation',
       'payload': payload,
     })!;
     events.add(frame);
@@ -266,10 +269,11 @@ final class Server {
     }),
   ], isHeld: false);
 
-  /// The app is ended, and starts again with what it remembers.
-  void restartApp() {
+  /// The app is ended, and starts again with the last [count] rows and the names
+  /// that it remembers.
+  void restartApp({int count = 50}) {
     isConnected = false;
-    final known = book.lastRows(50);
+    final known = book.lastRows(count);
     final keys = book.keys.toJson(known);
     final notes = book.waiting.unreadNotes;
     book = _bookWith(keys: KeyBook.fromJson(keys))

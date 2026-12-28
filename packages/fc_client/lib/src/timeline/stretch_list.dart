@@ -197,9 +197,11 @@ final class StretchList {
     return true;
   }
 
-  /// The row before which older ones are missing.
+  /// The row before which older ones are missing. Summaries can stand in front
+  /// of it, whose numbers are higher.
   int? get firstRow {
     for (final stretch in _all) {
+      if (stretch.isSummary) continue;
       if (stretch.rows.firstOrNull case final row?) return row.rowId;
     }
     return null;

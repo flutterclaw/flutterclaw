@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:collection/collection.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
 import 'key_book.dart';
@@ -47,7 +48,7 @@ final class PageMerger {
   /// Whether [rows] continue what is here, so that nothing is missing between
   /// them and what stays.
   bool reaches(List<HermesMessage> page) {
-    final rows = _fromPlace(page);
+    final rows = page.skipWhile(_isSummary).toList();
     final first = rows.firstOrNull?.rowId;
     if (first == null) return true;
     final isKnown = _stretches.placeOf(first) != null;
@@ -83,33 +84,32 @@ final class PageMerger {
         .containsAll(notes);
   }
 
-  /// [rows] without a summary at their beginning. Its number says nothing about
-  /// its place, and the older rows bring it again.
-  static List<HermesMessage> _fromPlace(List<HermesMessage> rows) {
-    final first = rows.indexWhere((row) => row.part != RowRole.summary);
-    return first > 0 ? rows.sublist(first) : rows;
-  }
+  /// The number of a summary says when it was made, and nothing about its place:
+  /// that is right before the row behind it.
+  static bool _isSummary(HermesMessage row) => row.part == RowRole.summary;
 
   void showEnd(
-    List<HermesMessage> page, {
+    List<HermesMessage> rows, {
     required bool isStart,
     required int asOf,
   }) {
-    final behind = _fromPlace(page);
-    final isKnown = _stretches.placeOf(behind.firstOrNull?.rowId) != null;
-    final rows = isStart && !isKnown ? page : behind;
-    final place = rows.isEmpty ? null : _stretches.placeOf(rows.first.rowId);
-    final from =
-        place?.$1 ??
-        (reaches(rows) ? _stretches.countBefore(rows.firstOrNull?.rowId) : 0);
+    final first = rows.skipWhile(_isSummary).firstOrNull?.rowId;
+    final place = _stretches.placeOf(first);
+    var from = place?.$1 ?? (reaches(rows) ? _stretches.countBefore(first) : 0);
+    final before = [if (place != null) ..._stretches[from].rows.take(place.$2)];
+    final isCutOff = place == null ? !isStart : _stretches[from].isCutOff;
+    // Those that are shown already come again.
+    while (before.isEmpty &&
+        from > 0 &&
+        rows.first.rowId != first &&
+        _stretches[from - 1].isSummary) {
+      from--;
+    }
     final shown = _stretches.from(from);
     shown.forEach(_matching.pin);
     if (isUncertain) _matching.linkLast(_tracker.live?.stretch, rows);
     _words.link(shown, rows, waiting: _waiting.accepted);
-    final all = [
-      if (place != null) ...shown.first.rows.take(place.$2),
-      ...rows,
-    ];
+    final all = [...before, ...rows];
     _matching.linkWatched(
       shown,
       all,
@@ -117,24 +117,37 @@ final class PageMerger {
     );
     final next = _reader.read(
       all,
-      isStart: place == null ? isStart : !shown.first.isCutOff,
+      isStart: !isCutOff,
       before: _stretches.oldestFirst.take(from).toList(),
     );
     _replace(from, shown, next, asOf: asOf);
   }
 
+  /// The part of [rows] that comes before everything that is here.
+  List<HermesMessage> unseenBefore(List<HermesMessage> rows) {
+    final known = rows.indexWhere(
+      (row) => _stretches.placeOf(row.rowId) != null,
+    );
+    if (known >= 0) return rows.sublist(0, known);
+    final first = _stretches.firstRow;
+    final last = rows.lastWhereOrNull((row) => !_isSummary(row))?.rowId;
+    return first == null || last == null || last < first ? rows : const [];
+  }
+
   void showOlder(List<HermesMessage> rows, {required bool isStart}) {
     if (rows.isEmpty) return;
-    // The first turn can have begun on the page that comes now.
-    final shown = [?_stretches.first];
+    // The first turn can have begun on the page that comes now, and a summary
+    // can stand in the middle of it.
+    final count = _stretches.oldestFirst.takeWhile((s) => s.isSummary).length;
+    final shown = _stretches.oldestFirst.take(count + 1).toList();
     shown.forEach(_matching.pin);
     _words.link(shown, rows, waiting: _waiting.accepted);
-    final all = [...rows, ...?shown.firstOrNull?.rows];
+    final all = [...rows, for (final stretch in shown) ...stretch.rows];
     _matching.linkWatched(shown, all);
     final next = _reader.read(
       all,
       isStart: isStart,
-      behind: _stretches.oldestFirst.skip(1).toList(),
+      behind: _stretches.oldestFirst.skip(shown.length).toList(),
     );
     // What was seen after the last rows is not in the older ones.
     _replace(0, shown, next, asOf: -1);

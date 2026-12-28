@@ -113,7 +113,7 @@ final class RowMatching {
     final groups = _reader.groupsOf(rows, isStart: false);
     for (final stretch in shown) {
       if (stretch.rows.isEmpty && !stretch.isNote) {
-        _linkByTurn(stretch, groups, behind: over);
+        _linkByTurn(stretch, groups, behind: over, shown: shown);
       }
       final last = _link(stretch, groups);
       if (last == null && stretch.head == null && stretch.rows.isEmpty) {
@@ -132,6 +132,7 @@ final class RowMatching {
     Stretch stretch,
     List<RowGroup> groups, {
     required int? behind,
+    required List<Stretch> shown,
   }) {
     final turn = stretch.turnId;
     if (turn == null ||
@@ -148,9 +149,11 @@ final class RowMatching {
           first,
     ];
     final own = behind == null ? starts.lastOrNull : starts.firstOrNull;
-    if (own != null && _keys.stretchOf(own.rowId) == null) {
-      _keys.setStretch(own.rowId!, stretch.key);
-    }
+    if (own == null) return;
+    // The name it had can be that of something that is not shown any more.
+    final name = _keys.stretchOf(own.rowId);
+    if (shown.any((other) => other.key == name)) return;
+    _keys.setStretch(own.rowId!, stretch.key);
   }
 
   static bool _isSameUse((Step, int) place, HermesToolCall call) {

@@ -161,8 +161,9 @@ final class RowReader {
     void close({bool isInside = false}) {
       if (group.isEmpty) return;
       result.add((rows: group, isCutOff: isCutOff));
+      // A summary does not tell what the turn behind it began with.
+      isCutOff = isCutOff && group.last.part == RowRole.summary;
       group = [];
-      isCutOff = false;
       hasEnding = false;
       hasFailed = false;
       hasAnswer = false;
@@ -175,7 +176,9 @@ final class RowReader {
     for (final (index, row) in rows.indexed) {
       final part = row.part;
       if (part == RowRole.nothing) continue;
-      if (part == RowRole.summary && _isInside(rows, index)) continue;
+      if (part == RowRole.summary && _isInside(rows, index, isStart: isStart)) {
+        continue;
+      }
       final own = row.turnId;
       final isBehindSummary = group.lastOrNull?.part == RowRole.summary;
       final isOther = turn == null ? isBehindSummary : own != turn;
@@ -228,14 +231,22 @@ final class RowReader {
   }
 
   /// Whether the summary at [index] stands in the middle of a turn, where its
-  /// pause was told while it was made.
-  static bool _isInside(List<HermesMessage> rows, int index) {
+  /// pause was told while it was made. A hidden prompt can begin a turn or be a
+  /// nudge in it: that is known when the row before it is.
+  static bool _isInside(
+    List<HermesMessage> rows,
+    int index, {
+    required bool isStart,
+  }) {
     final after = rows.skip(index + 1).firstWhereOrNull(_isOfTurn);
     if (after?.turnId == null) return false;
     final before = rows.take(index).lastWhereOrNull(_isOfTurn);
-    return before == null
-        ? after!.part.isWork || after.part == RowRole.steering
-        : before.turnId == after!.turnId;
+    if (before != null) return before.turnId == after!.turnId;
+    return switch (after!.part) {
+      RowRole.steering => true,
+      RowRole.hiddenPrompt => !isStart,
+      final part => part.isWork,
+    };
   }
 
   static bool _isOfTurn(HermesMessage row) =>

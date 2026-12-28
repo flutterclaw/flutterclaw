@@ -153,6 +153,38 @@ void main() {
     });
   });
 
+  test('a turn that goes on has one name, whatever its rows were before', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('', calls: ['a'])
+      ..turnId = 'turn-2'
+      ..userRow('Something else', id: 'two')
+      ..agentRow('Sure.')
+      // Two parts of the turn are shown, and nothing is in the second one yet.
+      ..load(from: 102)
+      ..generation = 3
+      ..turnId = 'turn-1'
+      ..resultRow('a', text: 'Error: lost')
+      ..hiddenRow('Go on.')
+      ..start(id: 'one', text: 'Do it')
+      ..load(from: 102)
+      ..restartApp(count: 3)
+      ..step(2)
+      ..say('I try again')
+      ..call('b');
+    // The first part is another one now, as its beginning is there.
+    server.reconnect(seen: 0);
+    final names = _namesIn(server);
+    expect(names.keys, contains('I try again'));
+    server
+      ..agentRow('I try again', calls: ['b'])
+      ..load();
+    expect(_namesIn(server), names);
+    final ids = idsOf(server.book.items);
+    expect(ids, hasLength(idsOf(server.loaded.items).length));
+  });
+
   test('a model that numbers its calls goes on in the next step', () {
     JsonMap call(String id, String command) => {
       'tool_id': id,

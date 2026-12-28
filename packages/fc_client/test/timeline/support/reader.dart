@@ -230,7 +230,10 @@ final class Reader {
     final all = tape.rowsAt(at);
     final end = all.indexWhere((row) => row.rowId == first);
     final start = max(0, end - 1 - random.nextInt(8));
-    book.showOlder(all.sublist(start, end), isStart: start == 0);
+    book.showOlder(
+      book.unseenBefore(all.sublist(start, end + 1)),
+      isStart: start == 0,
+    );
   }
 
   void loadAll() {
@@ -329,6 +332,8 @@ final class Reader {
     }
     book.waiting.addNotes(asJsonMap(jsonDecode(notes))!.objects('notes'));
     _pending = '[]';
+    // What was before the remembered rows is not there until they are read.
+    _before = const [];
     // What was not remembered can come back under another name.
     final remembered = _named(book.items);
     ids.removeWhere((word, _) => !remembered.containsKey(word));
@@ -366,12 +371,12 @@ final class Reader {
     }
   }
 
-  /// A summary that was between two items does not go while these stay.
+  /// A summary does not go while the items around it stay.
   void _checkSummaries(List<TimelineItem> items) {
     final places = {for (final (index, item) in items.indexed) item.id: index};
-    for (var i = 1; i < _before.length - 1; i++) {
+    for (var i = 0; i < _before.length - 1; i++) {
       final id = _before[i].id;
-      final last = places[_before[i - 1].id];
+      final last = i == 0 ? -1 : places[_before[i - 1].id];
       final next = places[_before[i + 1].id];
       if (_isSummary(_before[i]) && last != null && next == last + 1) {
         fail('$id is gone');

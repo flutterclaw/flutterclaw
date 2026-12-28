@@ -272,4 +272,74 @@ void main() {
       ]);
     },
   );
+
+  test('what runs is not looked for in the turn that ended before it', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..agentRow('Done.')
+      ..isConnected = false;
+    // The machine says this, and then the turn ends and another one begins.
+    server.book.setPending([
+      HermesAdmission.fromJson({
+        'admission_id': 'admission-1',
+        'status': 'started',
+        'input_id': 'one',
+        'execution_generation': 1,
+      }),
+    ], isHeld: false);
+    final seen = server.events.length;
+    server
+      ..end('Done.', userRow: 101, row: 102)
+      ..generation = 2
+      ..turnId = 'turn-2'
+      ..start()
+      ..step(1)
+      ..event('reasoning.delta', {'text': 'I look'})
+      ..event('message.interim', {'text': '', 'segment': 0});
+    final news = server.events.length - seen;
+    server
+      ..generation = 1
+      ..turnId = 'turn-1'
+      ..reconnect(seen: seen, news: news)
+      ..generation = 2
+      ..turnId = 'turn-2'
+      ..hiddenRow('It is time')
+      ..call('a')
+      ..done('a')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..load();
+    expect(_seen(server), [
+      'user: Do it',
+      'reply: Done.',
+      'work: (I look), a done',
+    ]);
+  });
+
+  test('a step is there once when the page begins behind others of it', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..agentRow('', calls: ['b'])
+      ..resultRow('b')
+      ..isConnected = false
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..tool('a')
+      ..step(2)
+      ..tool('b');
+    final seen = server.events.length;
+    // Its tool has not started, so no event tells which one it is.
+    server
+      ..step(3)
+      ..say('I look on')
+      ..agentRow('I look on', calls: ['c'])
+      ..reconnect(from: 104, seen: seen)
+      ..call('c');
+    expect(_seen(server).last, 'work: b done, "I look on", c running');
+  });
 }

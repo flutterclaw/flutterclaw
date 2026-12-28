@@ -1,0 +1,77 @@
+/// A summary of the chat is a row like others, but its number says when it was
+/// made and not where it stands.
+library;
+
+import 'package:test/test.dart';
+
+import 'support/described.dart';
+import 'support/server.dart';
+
+void main() {
+  late Server server;
+  List<String> shown() => idsOf(server.book.items);
+
+  /// Three turns with a summary in front of the second one.
+  setUp(() {
+    server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Hello', id: 'one')
+      ..agentRow('Hi.')
+      ..turnId = 'turn-2'
+      ..userRow('Do it', id: 'two')
+      ..agentRow('Done.')
+      ..turnId = 'turn-3'
+      ..userRow('Thank you', id: 'three')
+      ..agentRow('Sure.')
+      ..summaryRow(before: 103);
+  });
+
+  test('stays at the beginning of a page that is read again', () {
+    final end = server.rows.sublist(2);
+    server.book.showEnd(end, isStart: false, asOf: 0);
+    expect(shown(), ['row:107', 'two', 'two:reply', 'three', 'three:reply']);
+    server.book.showEnd(end, isStart: false, asOf: server.book.mark);
+    expect(shown().first, 'row:107');
+    // The page begins right behind it.
+    server.book.showEnd(server.rows.sublist(3), isStart: false, asOf: 0);
+    expect(shown().first, 'row:107');
+  });
+
+  test('is there once when older rows come', () {
+    server.book.showEnd(server.rows.sublist(2), isStart: false, asOf: 0);
+    expect(server.book.stretches.firstRow, 103);
+    // A page touches the one that was read before.
+    final older = server.book.unseenBefore(server.rows.sublist(0, 4));
+    expect(older.map((row) => row.rowId), [101, 102]);
+    server.book.showOlder(older, isStart: true);
+    expect(shown(), idsOf(server.loaded.items));
+    expect(shown().indexOf('row:107'), 2);
+  });
+
+  test('comes with the older rows when it was not on the page', () {
+    server.book.showEnd(server.rows.sublist(3), isStart: false, asOf: 0);
+    expect(shown().first, 'two');
+    final older = server.book.unseenBefore(server.rows.sublist(2, 4));
+    expect(older.map((row) => row.rowId), [107]);
+    server.book.showOlder(older, isStart: false);
+    expect(shown(), ['row:107', 'two', 'two:reply', 'three', 'three:reply']);
+  });
+
+  test('is not shown before it is known that it is in the middle of a turn, '
+      'where it is no line', () {
+    server
+      ..turnId = 'turn-4'
+      ..userRow('Look', id: 'four')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a', text: 'Error: lost')
+      ..hiddenRow('Go on.')
+      ..agentRow('Here it is.')
+      ..summaryRow(before: 111);
+    expect(server.rows[10].rowId, 113);
+    server.book.showEnd(server.rows.sublist(10), isStart: false, asOf: 0);
+    expect(shown(), hasLength(1));
+    server.book.showOlder(server.rows.sublist(0, 10), isStart: true);
+    expect(shown(), isNot(contains('row:113')));
+    expect(shown(), contains('row:107'));
+  });
+}

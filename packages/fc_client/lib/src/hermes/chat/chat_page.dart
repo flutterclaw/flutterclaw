@@ -7,6 +7,7 @@ import '../../timeline/key_book.dart';
 import '../../timeline/timeline_book.dart';
 import '../../timeline/waiting_message.dart';
 import 'chat_facts.dart';
+import 'transcript.dart';
 
 /// The end of a chat as this phone remembers it, to be on the screen before the
 /// machine has answered.
@@ -19,7 +20,7 @@ abstract final class ChatPage {
     required bool isAtStart,
   }) {
     final rows = book.lastRows(_rows);
-    final firstRow = rows.firstOrNull?.rowId;
+    final firstRow = RowPage(rows).firstRow;
     return RememberedPage(
       rows: [for (final row in rows) row.raw],
       facts: {

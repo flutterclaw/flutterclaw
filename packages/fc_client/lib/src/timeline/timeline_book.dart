@@ -119,6 +119,11 @@ final class TimelineBook {
             false),
   );
 
+  /// The part of [rows] that comes before everything that is here. It is empty
+  /// when they are all known, and [showOlder] takes it when they touch.
+  List<HermesMessage> unseenBefore(List<HermesMessage> rows) =>
+      _pages.unseenBefore(rows);
+
   /// Adds [rows], which come right before those that are here.
   void showOlder(List<HermesMessage> rows, {required bool isStart}) {
     final calls = _tracker.endedCalls;
@@ -177,24 +182,36 @@ final class TimelineBook {
         generation: generation,
         turnId: turnId,
         startedAt: startedAt,
-        message: _answered,
-        admissionId: _working?.id,
+        message: _answeredBy(generation),
+        admissionId: _workingOn(generation)?.id,
       );
 
-  /// What the machine works on, as far as `pending` says that.
+  /// What the machine works on, as far as `pending` says that. It can be older
+  /// than the last events, so its turn can be over.
   HermesAdmission? get _working => _pending
       .where(
         (admission) =>
             admission.status == AdmissionStatus.started &&
-            !admission.isSteering,
+            !admission.isSteering &&
+            !_tracker.isOver(admission.executionGeneration),
       )
       .firstOrNull;
 
-  /// The message that the machine works on.
-  String? get _answered => switch (_working?.submissionId) {
-    null => null,
-    final started => keys.nameOf(started),
-  };
+  /// The same, unless it is known to be about another turn than the one with the
+  /// number [generation].
+  HermesAdmission? _workingOn(int? generation) {
+    final working = _working;
+    final own = working?.executionGeneration;
+    final isOther = own != null && generation != null && own != generation;
+    return isOther ? null : working;
+  }
+
+  /// The message that the turn with the number [generation] answers.
+  String? _answeredBy(int? generation) =>
+      switch (_workingOn(generation)?.submissionId) {
+        null => null,
+        final started => keys.nameOf(started),
+      };
 
   /// Whether others had their say since the machine began with what [start]
   /// tells of from its first step. When the turn began at [startedAt], everything
@@ -228,7 +245,7 @@ final class TimelineBook {
     final live = _tracker.live;
     if (live == null) return const [];
     final first = stretches.startOfTurn(live.stretch);
-    final message = _answered;
+    final message = _answeredBy(live.generation);
     final rows = [
       // The machine went on with it after others had their say.
       if (message != null && first.key != message && first.head?.id != message)

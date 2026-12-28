@@ -318,21 +318,52 @@ final class _StoredSteps {
       rows.last.toolCalls.isNotEmpty &&
       !frames.any((frame) => _calls(rows.last, frame.event));
 
-  /// Whether the model was asked for [step] after it had made everything that is
-  /// there. It counts how often it was asked in the turn.
-  bool isBehind(List<HermesFrame> step) => switch (step.first.event) {
-    AgentStepEvent(:final iteration) =>
-      iteration > rows.where((row) => row.part == RowRole.agent).length,
-    _ => false,
-  };
+  /// Whether the model did [step] after the last thing that is there. Its words
+  /// tell that, and as long as it has none, how often it was asked.
+  bool isBehind(List<HermesFrame> step) {
+    final (:thought, :text, segment: _) = _wordsOf(step);
+    final last = rows.last;
+    if (text.isNotEmpty) return !last.storedText.contains(text);
+    if (thought.isNotEmpty) {
+      return !(last.storedReasoning?.contains(thought) ?? false);
+    }
+    final steps = rows.where((row) => row.part == RowRole.agent).length;
+    return switch (step.first.event) {
+      AgentStepEvent(:final iteration) =>
+        rows.first.part.canStartTurn && iteration > steps,
+      _ => false,
+    };
+  }
 
   /// Whether the step that [frames] tell of is there. A thought alone can only
   /// be the end of a stored one.
   bool hasStep(List<HermesFrame> frames) {
+    final (:thought, :text, :segment) = _wordsOf(frames);
+    for (final HermesFrame(:event) in frames) {
+      if (event
+          case ToolStartEvent(:final callId) ||
+              ToolCompleteEvent(:final callId)) {
+        // A turn that others got ahead of counts texts that are not here.
+        return segment == null || isUniqueCall(callId)
+            ? hasCall(event)
+            : _hasText(segment, text);
+      }
+    }
+    if (segment != null) return _hasText(segment, text);
+    return thought.isNotEmpty &&
+        rows.any(
+          (row) => row.storedReasoning?.trim().endsWith(thought) ?? false,
+        );
+  }
+
+  /// What the model thinks and says in [step], as far as it is told there.
+  static ({String thought, String text, int? segment}) _wordsOf(
+    List<HermesFrame> step,
+  ) {
     final thought = StringBuffer();
     final said = StringBuffer();
     int? number;
-    for (final HermesFrame(:event) in frames) {
+    for (final HermesFrame(:event) in step) {
       switch (event) {
         case MessageDeltaEvent(:final segment?, :final text?):
           number = segment;
@@ -342,20 +373,12 @@ final class _StoredSteps {
           said
             ..clear()
             ..write(text);
-        case ToolStartEvent(:final callId) || ToolCompleteEvent(:final callId):
-          // A turn that others got ahead of counts texts that are not here.
-          return number == null || isUniqueCall(callId)
-              ? hasCall(event)
-              : _hasText(number, '$said');
         case ReasoningDeltaEvent(:final text):
           thought.write(text);
         default:
       }
     }
-    if (number != null) return _hasText(number, '$said');
-    final end = thought.toString().trim();
-    return end.isNotEmpty &&
-        rows.any((row) => row.storedReasoning?.trim().endsWith(end) ?? false);
+    return (thought: '$thought'.trim(), text: '$said'.trim(), segment: number);
   }
 
   /// Whether [event] says nothing new about a step that is there.

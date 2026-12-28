@@ -90,7 +90,8 @@ final class WaitingMessage {
 
   /// Whether [turn] has read it when [calls] of its calls are over.
   bool isReadAfter(int calls, {String? turn}) => switch (callsBefore) {
-    final before? => isSteering && !isEarly && isFor(turn) && before < calls,
+    final before? =>
+      isSteering && !isEarly && !isLost && isFor(turn) && before < calls,
     null => false,
   };
 

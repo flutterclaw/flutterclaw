@@ -113,7 +113,9 @@ final class WaitingMessages {
         if (admission.isSteering) {
           final note =
               known ?? WaitingMessage(id: id, text: admission.text ?? '');
-          note.isSteering = true;
+          note
+            ..isSteering = true
+            ..isLost = false;
           if (known == null) _entries.add(note);
         }
         continue;

@@ -197,6 +197,46 @@ void main() {
     });
   });
 
+  test('a note that a turn lost does not come back when that goes on', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..admissionId = 'admission-of-one'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..call('a')
+      ..agentRow('', calls: ['a'])
+      ..load()
+      ..note('note', 'By the way')
+      // The machine was started again, and had something else to do first.
+      ..generation = 2
+      ..turnId = 'turn-2'
+      ..admissionId = null
+      ..start(id: 'two', text: 'Something else')
+      ..userRow('Something else', id: 'two')
+      ..agentRow('Sure.')
+      ..end('Sure.', userRow: 103, row: 104)
+      ..load();
+    UserMessage note() => server.book.items.whereType<UserMessage>().firstWhere(
+      (said) => said.id == 'note',
+    );
+    expect(note().send, isA<NotSent>());
+    server
+      ..generation = 3
+      ..turnId = 'turn-1'
+      ..admissionId = 'admission-of-one'
+      ..resultRow('a', text: 'Error: lost')
+      ..hiddenRow('Go on.')
+      ..start(id: 'one', text: 'Do it')
+      ..done('a', result: 'Error: lost', isError: true)
+      ..step(2)
+      ..tool('b')
+      ..step(3)
+      ..say('Done.');
+    expect(server.book.items.last, note());
+    expect(note().send, isA<NotSent>());
+  });
+
   group('the next turn', () {
     test('is not written into one that was stopped without a word', () {
       final server = Server(isPhone: true)

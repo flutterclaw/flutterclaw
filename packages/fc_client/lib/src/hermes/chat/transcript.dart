@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
+import '../../timeline/row_facts.dart';
 import '../line.dart';
 
 /// A part of a stored conversation, from old to new.
@@ -14,7 +15,9 @@ final class RowPage {
 
   bool get isStart => older == null;
 
-  int? get firstRow => rows.firstOrNull?.rowId;
+  /// The number of the first row that says something about its place.
+  int? get firstRow =>
+      rows.where((row) => row.part != RowRole.summary).firstOrNull?.rowId;
 
   /// This page and [before], which was read with [older].
   RowPage behind(RowPage before) =>
