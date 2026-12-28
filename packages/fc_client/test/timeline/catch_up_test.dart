@@ -555,33 +555,37 @@ void main() {
       ]);
     });
 
-    test('new words can begin like the last ones', () {
-      begin();
-      server
-        ..step(2)
-        ..say('I', segment: 1)
-        ..reconnect(seen: seen)
-        ..say(' see', segment: 1);
-      expect(_seen(server), [
-        'user: Do it',
-        'work: (The task), "I look", a done',
-        'reply: I see',
-      ]);
-    });
+    for (final isTyped in [true, false]) {
+      final where = isTyped ? '' : ' in a turn that nobody typed';
 
-    test('a new thought can begin like the last one', () {
-      begin();
-      server
-        ..step(2)
-        ..event('reasoning.delta', {'text': 'The'})
-        ..reconnect(seen: seen)
-        ..event('reasoning.delta', {'text': ' file'})
-        ..call('b');
-      expect(_seen(server), [
-        'user: Do it',
-        'work: (The task), "I look", a done, (The file), b running',
-      ]);
-    });
+      test('new words can begin like the last ones$where', () {
+        begin(isTyped: isTyped);
+        server
+          ..step(2)
+          ..say('I', segment: 1)
+          ..reconnect(seen: seen)
+          ..say(' see', segment: 1);
+        expect(_seen(server), [
+          if (isTyped) 'user: Do it',
+          'work: (The task), "I look", a done',
+          'reply: I see',
+        ]);
+      });
+
+      test('a new thought can begin like the last one$where', () {
+        begin(isTyped: isTyped);
+        server
+          ..step(2)
+          ..event('reasoning.delta', {'text': 'The'})
+          ..reconnect(seen: seen)
+          ..event('reasoning.delta', {'text': ' file'})
+          ..call('b');
+        expect(_seen(server), [
+          if (isTyped) 'user: Do it',
+          'work: (The task), "I look", a done, (The file), b running',
+        ]);
+      });
+    }
   });
 
   test('new words of a turn that nobody typed can begin like older ones', () {

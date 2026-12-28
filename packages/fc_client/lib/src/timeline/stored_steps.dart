@@ -72,26 +72,19 @@ final class StoredSteps {
       );
 
   /// Whether the model did [step], which is not known, after the last thing that
-  /// is there. Then it has a call that nothing in the turn has, or the machine
-  /// counts it as a later one. If that says nothing, its words tell.
+  /// is there. All of a step is told before it is stored, so one with a text or
+  /// a call would be known by that. Thoughts are not always stored, so the number
+  /// of the step says more than they do, if it was counted in this turn.
   bool isBehind(List<HermesFrame> step) {
-    final (:thought, :text, :segment, :offset) = _wordsOf(step);
-    final isNew =
+    final words = _wordsOf(step);
+    final hasNewCall =
         rows.first.part.canStartTurn &&
         step.any((frame) => _isCall(frame.event) && !hasCall(frame.event));
-    if (isNew) return true;
-    final last = rows.last;
-    if (text.isNotEmpty) {
-      return segment != null && _areCounted
-          ? !_hasText(segment, offset)
-          : !last.storedText.contains(text);
-    }
+    if (hasNewCall || words.segment != null) return true;
     final steps = rows.where((row) => row.part == RowRole.agent).length;
     return switch (step.first.event) {
       AgentStepEvent(:final iteration) when _areCounted => iteration > steps,
-      _ =>
-        thought.isNotEmpty &&
-            !(last.storedReasoning?.contains(thought) ?? false),
+      _ => words.thought.isNotEmpty,
     };
   }
 
