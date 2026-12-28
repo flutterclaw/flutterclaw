@@ -64,6 +64,9 @@ boot() {
     fi
     sleep 1
   done
+  # Every app that wants to know of the start is started now, one after the other, and meanwhile a
+  # tap can get lost.
+  timeout 180 adb shell am wait-for-broadcast-idle > /dev/null 2>&1 || true
   adb shell cmd overlay enable-exclusive --category \
     com.android.internal.systemui.navbar.gestural || true
 }

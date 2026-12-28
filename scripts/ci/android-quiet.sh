@@ -50,7 +50,8 @@ watch() {
 }
 
 steps app "first start,answer"
-watch 10 120 "An open chat"
+# The cursor of the composer blinks for ten seconds.
+watch 15 120 "An open chat"
 adb shell am start -a android.intent.action.VIEW -d flutterclaw://chats > /dev/null
 watch 10 120 "The list of chats"
 steps quiet "a long answer"
