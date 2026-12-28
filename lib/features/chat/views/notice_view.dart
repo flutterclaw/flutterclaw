@@ -53,7 +53,11 @@ class NoticeView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: FcSpace.x3,
             children: [
-              FcIconView(icon, size: 20, color: context.colors.textSecondary),
+              FcIconView(
+                icon,
+                size: symbolSize(context, 20),
+                color: context.colors.textSecondary,
+              ),
               Expanded(child: FcMarkdown(text: text)),
             ],
           ),

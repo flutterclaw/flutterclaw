@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/icons.dart';
+import '../foundation/large_text.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../foundation/theme.dart';
@@ -292,7 +293,7 @@ class _Stacked extends StatelessWidget {
                             if (index == segments.selected)
                               FcIconView(
                                 FcIcon.check,
-                                size: 18,
+                                size: symbolSize(context, 18),
                                 color: onChoose == null
                                     ? fc.colors.textTertiary
                                     : fc.colors.accent,

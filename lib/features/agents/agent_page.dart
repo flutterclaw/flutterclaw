@@ -309,7 +309,7 @@ class _Portrait extends ConsumerWidget {
                             ),
                             child: FcIconView(
                               icon,
-                              size: 16,
+                              size: symbolSize(context, 16),
                               color: fc.colors.textSecondary,
                             ),
                           ),

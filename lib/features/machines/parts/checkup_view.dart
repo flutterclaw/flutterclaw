@@ -107,13 +107,13 @@ class _StepRow extends StatelessWidget {
       trailing: switch (result) {
         CheckResult.ok => FcIconView(
           FcIcon.done,
-          size: 22,
+          size: symbolSize(context, 22),
           color: colors.tone(FcTone.success).ink,
           label: words.machinesCheckOk,
         ),
         CheckResult.failed => FcIconView(
           FcIcon.failed,
-          size: 22,
+          size: symbolSize(context, 22),
           color: colors.tone(FcTone.danger).solid,
           label: words.machinesCheckFailed,
         ),

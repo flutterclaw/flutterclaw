@@ -420,6 +420,35 @@ void main() {
     }
   });
 
+  testWidgets('symbols of iOS grow with the text beside them', (tester) async {
+    for (final (name, control, usual) in [
+      (
+        'one of a group',
+        FcCheckRow.single(title: 'Dark', selected: true, onTap: () {}),
+        20.0,
+      ),
+      (
+        'a choice that is stacked',
+        FcChoice(
+          options: const {1: 'Only while it is used', 2: 'Every time it asks'},
+          value: 1,
+          onChanged: (_) {},
+        ),
+        18.0,
+      ),
+      ('a field', const FcTextField(hint: 'Name', icon: FcIcon.agents), 20.0),
+      ('a search', const FcSearchField(hint: 'Skills'), 18.0),
+    ]) {
+      await pumpAgain(
+        tester,
+        SizedBox(width: 340, child: control),
+        look: const FcLook(DesignLanguage.glass, textScale: 2),
+      );
+      final symbol = tester.widget<FcIconView>(find.byType(FcIconView));
+      expect(symbol.size, closeTo(usual * 1.6, 0.01), reason: name);
+    }
+  });
+
   onBoth('a name is in the order of its own language', (tester, look) async {
     const arabic = 'مساعد البحث والترجمة للمكتب الكبير في وسط المدينة القديمة';
     await tester.pumpFc(

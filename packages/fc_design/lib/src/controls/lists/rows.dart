@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../fields/field_core.dart';
@@ -158,9 +159,13 @@ class _AppleMark extends StatelessWidget {
       ? CheckCircle(value: selected)
       // Keeps its place, so that no text moves when the choice does.
       : SizedBox.square(
-          dimension: 20,
+          dimension: symbolSize(context, 20),
           child: selected
-              ? FcIconView(FcIcon.check, size: 20, color: context.colors.accent)
+              ? FcIconView(
+                  FcIcon.check,
+                  size: symbolSize(context, 20),
+                  color: context.colors.accent,
+                )
               : null,
         );
 }

@@ -156,7 +156,7 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
           trailing: canRename
               ? FcIconView(
                   FcIcon.edit,
-                  size: 18,
+                  size: symbolSize(context, 18),
                   color: context.colors.textTertiary,
                   label: words.appRename,
                 )

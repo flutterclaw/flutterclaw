@@ -238,7 +238,7 @@ class _Found extends StatelessWidget {
                 if (listing.isVerified)
                   FcIconView(
                     FcIcon.check,
-                    size: 14,
+                    size: symbolSize(context, 14),
                     color: colors.accent,
                     label: words.agentsSkillVerified,
                   ),

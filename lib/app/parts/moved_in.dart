@@ -153,7 +153,11 @@ class _Arrived extends StatelessWidget {
                   width: width,
                   child: Row(
                     children: [
-                      FcIconView(icon, size: 22, color: fc.colors.accent),
+                      FcIconView(
+                        icon,
+                        size: symbolSize(context, 22),
+                        color: fc.colors.accent,
+                      ),
                       const SizedBox(width: FcSpace.x3),
                       Expanded(
                         child: WholeWords(

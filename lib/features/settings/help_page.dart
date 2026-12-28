@@ -125,7 +125,7 @@ class _Question extends StatelessWidget {
     final title = WholeWords(question, style: context.type.headline);
     final mark = FcIconView(
       isOpen ? FcIcon.up : FcIcon.down,
-      size: FcSpace.x5,
+      size: symbolSize(context, FcSpace.x5),
       color: context.colors.textSecondary,
     );
     return FcRowSurface(
