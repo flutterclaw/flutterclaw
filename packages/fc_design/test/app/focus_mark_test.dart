@@ -257,6 +257,40 @@ void main() {
     expect(await tester.findKeyGaps(), isEmpty);
   });
 
+  testWidgets('a control that goes once it is used leaves no error', (
+    tester,
+  ) async {
+    var isThere = true;
+    await tester.pumpFcApp(
+      home: StatefulBuilder(
+        builder: (context, setState) => FcPage(
+          title: 'Controls',
+          items: [
+            if (isThere)
+              FcBarItem(
+                id: 'done',
+                icon: FcIcon.check,
+                label: 'Done',
+                showLabel: true,
+                onPressed: () => setState(() => isThere = false),
+              ),
+          ],
+          slivers: const [],
+        ),
+      ),
+    );
+    for (var presses = 0; presses < 10; presses++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      if (Focus.of(tester.element(find.text('Done'))).hasPrimaryFocus) break;
+    }
+    expect(Focus.of(tester.element(find.text('Done'))).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('Done'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('comes with a key, goes with a finger, and moves nothing', (
     tester,
   ) async {

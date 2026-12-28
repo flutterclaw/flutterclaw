@@ -272,10 +272,12 @@ class _RenderOutlined extends RenderProxyBox {
     super.paint(context, offset);
     if (_Watch.instance.shown != _look.state) return;
     final focused = FocusManager.instance.primaryFocus?.context;
-    final box = _look.state.widget.isWhole ? this : focused?.findRenderObject();
-    if (focused == null || box is! RenderBox || !box.attached || !box.hasSize) {
-      return;
-    }
+    // A control that has just gone still has the focus here, and allows no
+    // lookups.
+    final own = (focused as Element?)?.renderObject;
+    if (focused == null || own == null || !own.attached) return;
+    final box = _look.state.widget.isWhole ? this : own;
+    if (box is! RenderBox || !box.hasSize) return;
     final ink = _look.shape == null ? _inkOf(focused, box) : null;
     if (ink == null && _look.shape == null) return;
     final places =
