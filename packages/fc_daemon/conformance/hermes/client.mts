@@ -68,9 +68,12 @@ await it('question with choices', async () => {
 })
 await it('stop', async () => {
   const from = c.seen.length
+  const runs = async () => (await c.http('GET', `/api/sessions/${chat}`)).is_running
   await c.submit(chat, '[[slow]]'); const first = await c.event(chat, 'message.delta', from)
+  check(await runs() === true, 'the details do not say that it runs')
   await c.request('session.interrupt', { session_id: chat, execution_generation: first.execution_generation })
   const done = (await c.event(chat, 'message.complete', from, 5000)).payload
+  await until('the details say that it ended', async () => await runs() === false)
   check(done.status === 'interrupted', JSON.stringify(done))
 })
 await it('steer, queue', async () => {
@@ -152,6 +155,10 @@ await it('pictures and files to the agent', async () => {
   const done = await c.turn(s, 'What is this?', { attachments: [{ path: image.path, mime: image.mime }] })
   // The model of this test cannot see, so it is told the name.
   check(done.text.includes('(1 pictures)') || done.text.includes('"dot.png" (image/png'), done.text)
+  // A file of the client, and one with the same path where the agent works.
+  files(); const path = `${process.env.TARGET === 'hermes' ? phone.work : '/workspace'}/readme.txt`
+  const attach = (text: string) => c.request('file.attach', { session_id: s, path, name: 'readme.txt', data_url: `data:text/plain;base64,${btoa(text)}` })
+  check((await attach('Read me.\n')).path.endsWith('/readme.txt') && (await attach('Not me.\n')).uploaded, 'the file of the agent came instead')
   const back = await c.raw('GET', `/api/media?path=${encodeURIComponent(image.path)}&session_id=${s}`)
   return `the picture again: ${back.status}`
 })

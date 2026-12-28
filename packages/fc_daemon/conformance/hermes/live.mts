@@ -15,7 +15,7 @@ updates: {check: false}
 telemetry: {shared_metrics: {enabled: false, send: false, offer_version: 2}}
 ${more}`
 const homes = {
-  home: hermesHome('live', config(9120, 'plugins: {enabled: [hermes-mobile-app-connector], disabled: [google, qqbot, weixin]}\n')),
+  home: hermesHome('live', config(9120, 'plugins: {enabled: [hermes-mobile-app-connector], disabled: [google, qqbot, weixin]}\ndisplay: {runtime_footer: {enabled: true, fields: [model, context_pct, cwd]}}\n')),
   'home-auth': hermesHome('live-auth', config(9121, 'plugins: {enabled: [], disabled: [google, hermes-mobile-app-connector, qqbot, weixin]}\n')),
 }
 // The phone's calendar and the like need this plugin of Hermes on the server.

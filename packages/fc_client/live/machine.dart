@@ -18,6 +18,7 @@ import 'support/user.dart';
 Future<void> main(List<String> arguments) => runScenarios(arguments, {
   'wrong-key': _wrongKey,
   'chat': _chat,
+  'footer': _footer,
   'approvals': _approvals,
   'question': _question,
   'busy': _busy,
@@ -63,6 +64,30 @@ Future<void> _chat() => User.withMachine((user, machine) async {
   );
   expect(again.timeline.value.items.first is UserMessage, 'No first message');
   again.close();
+});
+
+/// The gateway of the scenarios ends each answer with a line about the model.
+Future<void> _footer() => User.withMachine((user, machine) async {
+  AgentReply last(ChatHandle chat) =>
+      chat.timeline.value.items.whereType<AgentReply>().last;
+  final chat = machine.newChat('default');
+  chat.send(const ChatMessage(text: 'say hi'));
+  await user.answered(chat);
+  final watched = last(chat);
+  final footer = watched.footer;
+  expect(footer != null && footer.contains('mock-1'), 'The footer: $footer');
+  expect(!watched.text.contains(footer!), 'It is in the text: $watched');
+  final ref = chat.details.value.ref!;
+  chat.close();
+  // As on another phone, which has only the stored rows.
+  await User.withMachine((other, machine) async {
+    final again = machine.openChat(ref.agentId, ref.chatId);
+    await other.answered(again);
+    final loaded = last(again);
+    expect(loaded.text == watched.text, 'Loaded: ${loaded.text}');
+    expect(loaded.footer == footer, 'Loaded: ${loaded.footer}');
+    again.close();
+  });
 });
 
 Future<void> _approvals() => User.withMachine((user, machine) async {
