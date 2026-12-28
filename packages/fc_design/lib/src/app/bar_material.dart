@@ -99,9 +99,10 @@ class _SmallTitle extends StatelessWidget {
     final colors = context.colors;
     // Android marks what drops down. A title that leads to a page has no symbol.
     final hasMenu = page.onTitleTap == null && page.titleMenu.isNotEmpty;
-    // Two lines have to fit into the fixed height of the bar.
+    // Two lines have to fit into the fixed height of the bar, those of Hindi and Korean too,
+    // which are taller than ours.
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.4,
+      maxScaleFactor: page.subtitle == null ? 1.4 : 1.3,
       child: TitleTap(
         page: page,
         builder: (context, onTap) => Semantics(
