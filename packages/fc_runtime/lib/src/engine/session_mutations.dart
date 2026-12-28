@@ -15,6 +15,7 @@ import 'parts.dart';
 import 'receipt_codec.dart';
 import 'recovery.dart';
 import 'subagents.dart';
+import 'titles.dart';
 
 /// [path] as an absolute path inside the [root] of an agent. A relative path
 /// starts there. File tools check links again when they use it.
@@ -343,10 +344,14 @@ final class SessionMutations {
         .abandon(session.id, fromMessageId: message.id);
     if (ended > 0) events.add(() => _kernel.turns.announce(session.id));
     final removed = _store.messages.rewind(session.id, message.id);
+    // A name of our making goes with the last thing it could be made of.
+    final isNameless =
+        session.titleIsAutomatic && !Titles(_kernel).hasOpening(session.id);
     return _receipt(
       _store.sessions.update(session.id, {
         // Unknown until the next call.
         'context_tokens': 0,
+        if (isNameless) ...{'title': null, 'title_source': null},
       }, rewritesHistory: true),
       change,
       removedMessages: removed,

@@ -36,6 +36,9 @@ final class Titles {
     }
   }
 
+  /// Whether something is left that a name could be made of.
+  bool hasOpening(String sessionId) => _openingOf(sessionId) != null;
+
   static bool _wants(SessionRecord? session) =>
       session != null &&
       session.title == null &&

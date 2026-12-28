@@ -772,6 +772,33 @@ void main() {
     expect(engine.sessions.find(session.id)!.preview, chat.preview);
   });
 
+  test('that name goes with the message when it is taken back', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(
+        replies: [FakeLlm.fail(LlmFailure.billing)],
+        fallback: FakeLlm.say('Sure.'),
+      ),
+    );
+    final session = await engine.newSession(title: null);
+    await engine.ask(session.id, 'Book a flight to Rome');
+    await engine.settled();
+    final first = engine.sessions
+        .messages(session.id, const MessageQuery())
+        .messages
+        .first;
+    await engine.sessions.mutate(
+      SessionMutation(
+        sessionId: session.id,
+        requestId: 'take back',
+        change: RewindSession(first.id),
+      ),
+      by: Principal.owner,
+    );
+    await engine.ask(session.id, 'Plan a week in Lisbon');
+    await engine.settled();
+    expect(engine.sessions.find(session.id)!.title, isNot(contains('Rome')));
+  });
+
   test(
     'so does a chat whose first answer the end of the app cut off',
     () async {
