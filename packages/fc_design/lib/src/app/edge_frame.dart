@@ -8,6 +8,10 @@ import '../foundation/metrics.dart';
 ///
 /// [body] finds the space they cover in `MediaQuery.paddingOf`, already in the
 /// frame in which a bar changes its height.
+///
+/// Each part is painted by itself. Any widget below a [LayoutBuilder] that is
+/// built again makes all that is in the same layer be painted again, and that
+/// would be the whole page for every few words of an answer.
 class EdgeFrame extends StatelessWidget {
   /// For a page. [bottom] rides on the keyboard, and [body] ends where the
   /// keyboard begins, so that a field in it can scroll into view.
@@ -54,20 +58,28 @@ class EdgeFrame extends StatelessWidget {
       children: [
         LayoutId(
           id: _Slot.body,
-          child: _Body(media: media, rides: _ridesKeyboard, child: body),
+          child: RepaintBoundary(
+            child: _Body(media: media, rides: _ridesKeyboard, child: body),
+          ),
         ),
         if (bottom case final bottom?)
           LayoutId(
             id: _Slot.bottom,
-            child: LayoutBuilder(
-              builder: (context, constraints) => BottomRoom(
-                height: (constraints as _BottomConstraints).room,
-                child: bottom,
+            child: RepaintBoundary(
+              child: LayoutBuilder(
+                builder: (context, constraints) => BottomRoom(
+                  height: (constraints as _BottomConstraints).room,
+                  child: bottom,
+                ),
               ),
             ),
           ),
         if (float case final float?) LayoutId(id: _Slot.float, child: float),
-        if (top case final top?) LayoutId(id: _Slot.top, child: top),
+        if (top case final top?)
+          LayoutId(
+            id: _Slot.top,
+            child: RepaintBoundary(child: top),
+          ),
       ],
     );
   }

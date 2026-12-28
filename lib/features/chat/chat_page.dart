@@ -200,14 +200,25 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (_open == null) _begin(machine);
     return AgentTint(
       hue: hueOf(context, ref, machineId: id, agentId: widget.chat.agentId),
-      child: _OpenChatView(
+      child: LiveBuilder(
         // Another chat has nothing in common with this one.
         key: ObjectKey(_open),
-        open: _open!,
-        chat: widget.chat,
-        isToWrite: widget.isToWrite,
-        isOnlyMachine: machines.length == 1,
-        onAgent: _switchTo,
+        live: _open!.handle.timeline,
+        // Every step of the agent changes the timeline, and hardly one of them
+        // the bars around it.
+        select: (timeline) => (
+          state: timeline.state,
+          hasItems: timeline.items.isNotEmpty,
+          trouble: timeline.trouble,
+        ),
+        builder: (context, shown) => _OpenChatView(
+          open: _open!,
+          shown: shown,
+          chat: widget.chat,
+          isToWrite: widget.isToWrite,
+          isOnlyMachine: machines.length == 1,
+          onAgent: _switchTo,
+        ),
       ),
     );
   }
@@ -216,14 +227,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 class _OpenChatView extends ConsumerWidget {
   const _OpenChatView({
     required this.open,
+    required this.shown,
     required this.chat,
     required this.isToWrite,
     required this.isOnlyMachine,
     required this.onAgent,
-    super.key,
   });
 
   final OpenChat open;
+
+  /// What the page itself has to know about the timeline.
+  final ({TimelineState state, bool hasItems, Trouble? trouble}) shown;
   final ChatRef chat;
   final bool isToWrite;
   final bool isOnlyMachine;
@@ -235,15 +249,7 @@ class _OpenChatView extends ConsumerWidget {
     final acts = open.acts;
     final machine = acts.machine;
     final details = open.handle.details.watch(context);
-    final (state, hasItems, trouble) = switch (open.handle.timeline.watch(
-      context,
-    )) {
-      Timeline(:final state, :final items, :final trouble) => (
-        state,
-        items.isNotEmpty,
-        trouble,
-      ),
-    };
+    final (:state, :hasItems, :trouble) = shown;
     final agent = details.agent;
     final isNew = details.ref == null && chat.isUnborn && !hasItems;
     final isGone = state == TimelineState.gone;

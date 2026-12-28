@@ -1,5 +1,5 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 
 /// What goes on around the message field: messages that wait for their turn,
 /// helpers at work, and a question that can be answered by writing.
@@ -71,4 +71,16 @@ final class Pending {
 
   /// The only thing that is asked, if an answer in words is good enough.
   final QuestionAsk? question;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Pending &&
+      other.isHeld == isHeld &&
+      other.question == question &&
+      listEquals(other.queued, queued) &&
+      listEquals(other.helpers, helpers);
+
+  @override
+  int get hashCode =>
+      Object.hash(isHeld, question, queued.length, helpers.length);
 }

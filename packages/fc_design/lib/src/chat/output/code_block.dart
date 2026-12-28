@@ -12,7 +12,7 @@ import 'well_header.dart';
 
 /// Code in a well, with its language and a button that copies it. Wide lines
 /// scroll sideways.
-class FcCodeBlock extends StatelessWidget {
+class FcCodeBlock extends StatefulWidget {
   const FcCodeBlock({
     required this.code,
     this.language = '',
@@ -36,13 +36,27 @@ class FcCodeBlock extends StatelessWidget {
   /// Remembers inside of a transcript whether everything is shown.
   final Object? id;
 
+  @override
+  State<FcCodeBlock> createState() => _FcCodeBlockState();
+}
+
+class _FcCodeBlockState extends State<FcCodeBlock> {
+  /// The same widget while more code arrives, so that its button is not built
+  /// again for every line.
+  WellHeader? _head;
+
+  WellHeader _headFor(String label) => _head?.label == label
+      ? _head!
+      : _head = WellHeader(label: label, copy: () => widget.code);
+
   Widget _code(String code) => SideScroll(
     padding: const EdgeInsets.fromLTRB(FcSpace.x3, 0, FcSpace.x3, FcSpace.x3),
-    child: CodeText(code: code, language: language),
+    child: CodeText(code: code, language: widget.language),
   );
 
   @override
   Widget build(BuildContext context) {
+    final FcCodeBlock(:code, :language, :title, :preview, :id) = widget;
     final words = context.chatStrings;
     final label =
         title ??
@@ -53,7 +67,7 @@ class FcCodeBlock extends StatelessWidget {
       container: true,
       child: CodeWell(
         child: LastingHead(
-          head: WellHeader(label: label, copy: () => code),
+          head: _headFor(label),
           body: preview == null
               ? _code(code)
               : Excerpt(

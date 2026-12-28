@@ -256,46 +256,57 @@ class ChatComposerState extends ConsumerState<ChatComposer>
     final words = context.words;
     final ChatActs(:machine, :handle, :desk) = _acts;
     final details = handle.details.watch(context);
-    final pending = Pending.of(
-      handle.timeline.watch(context),
-      _asksHere(machine.asks.watch(context)),
-    );
+    final asks = _asksHere(machine.asks.watch(context));
     final info = machine.info.watch(context);
+    final mood = ref.watch(linkMoodProvider(machine.id)).watch(context);
+    final model = modelOf(machine.models.menu.watch(context), details);
+    final pill = _pill(details, info);
     final canAttach = info.can(Ability.attachments);
     onWorking(isWorking: details.isRunning);
-    return ValueListenableBuilder(
-      valueListenable: desk.editing,
-      builder: (context, editing, _) => FcComposer(
-        controller: composer,
-        hint: pending.question != null
-            ? words.chatHintAnswer(details.agent.name)
-            : words.chatHint(details.agent.name),
-        onSend: _send,
-        working: details.isRunning && editing == null,
-        canSteer: info.can(Ability.steer),
-        canQueue: info.can(Ability.queue),
-        onStop: _acts.stop,
-        onTalk: () => context.cover(TalkCover(details.ref ?? widget.chat)),
-        onDictate: startDictating,
-        dictation: dictation,
-        add: _addMenu(info),
-        pill: _pill(details, info),
-        complete: info.can(Ability.commands)
-            ? (query) => query.kind == FcCompletionKind.command
-                  ? _commands.find(query.text, words)
-                  : const []
-            : null,
-        onLongPaste: canAttach ? _keepPasted : null,
-        onPaste: canAttach ? _pasteFiles : null,
-        onInsertContent: canAttach ? _insert : null,
-        onOpenAttachment: (attachment) {
-          if (desk.fileOf(attachment.id) case final file?) {
-            _acts.open(file, among: desk.files);
-          }
-        },
-        autofocus: widget.isToWrite,
-        enterSends: ref.watch(preferencesProvider).returnSends.watch(context),
-        above: _above(details, pending, isEditing: editing != null),
+    // A step of the agent changes the conversation and nothing here.
+    return LiveBuilder(
+      live: handle.timeline,
+      select: (timeline) => Pending.of(timeline, asks),
+      builder: (context, pending) => ValueListenableBuilder(
+        valueListenable: desk.editing,
+        builder: (context, editing, _) => FcComposer(
+          controller: composer,
+          hint: pending.question != null
+              ? words.chatHintAnswer(details.agent.name)
+              : words.chatHint(details.agent.name),
+          onSend: _send,
+          working: details.isRunning && editing == null,
+          canSteer: info.can(Ability.steer),
+          canQueue: info.can(Ability.queue),
+          onStop: _acts.stop,
+          onTalk: () => context.cover(TalkCover(details.ref ?? widget.chat)),
+          onDictate: startDictating,
+          dictation: dictation,
+          add: _addMenu(info),
+          pill: pill,
+          complete: info.can(Ability.commands)
+              ? (query) => query.kind == FcCompletionKind.command
+                    ? _commands.find(query.text, words)
+                    : const []
+              : null,
+          onLongPaste: canAttach ? _keepPasted : null,
+          onPaste: canAttach ? _pasteFiles : null,
+          onInsertContent: canAttach ? _insert : null,
+          onOpenAttachment: (attachment) {
+            if (desk.fileOf(attachment.id) case final file?) {
+              _acts.open(file, among: desk.files);
+            }
+          },
+          autofocus: widget.isToWrite,
+          enterSends: ref.watch(preferencesProvider).returnSends.watch(context),
+          above: _above(
+            details,
+            pending,
+            mood: mood,
+            model: model,
+            isEditing: editing != null,
+          ),
+        ),
       ),
     );
   }
@@ -304,12 +315,12 @@ class ChatComposerState extends ConsumerState<ChatComposer>
   List<Widget> _above(
     ChatDetails details,
     Pending pending, {
+    required LinkMood mood,
+    required ModelOption? model,
     required bool isEditing,
   }) {
     final words = context.words;
     final machine = _acts.machine;
-    final mood = ref.watch(linkMoodProvider(machine.id)).watch(context);
-    final model = modelOf(machine.models.menu.watch(context), details);
     return [
       if (pending.helpers.isNotEmpty)
         HelpersStrip(pending.helpers, acts: _acts),
