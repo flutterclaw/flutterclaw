@@ -262,6 +262,22 @@ void main() {
       expect(handle['execution_state'], isNot('running'));
     });
 
+    test('is answered well before the end of the turn is told', () async {
+      lab.model.hangs(first: 'I');
+      final receipt = await client.submit(id, 'one');
+      await client.event('message.delta');
+      final since = Stopwatch()..start();
+      final answer = await client.call('session.interrupt', {
+        'session_id': id,
+        'execution_generation': 1,
+      });
+      expect(answer['execution_state'], 'running');
+      await client.endOf(receipt);
+      // The terminal client of Hermes shows "[interrupted]" only when the two
+      // do not reach it in one piece. A timer may be early by a millisecond.
+      expect(since.elapsedMilliseconds, greaterThanOrEqualTo(55));
+    });
+
     test('can hold what waits until the user lets it go', () async {
       lab.model
         ..hangs(first: 'I')

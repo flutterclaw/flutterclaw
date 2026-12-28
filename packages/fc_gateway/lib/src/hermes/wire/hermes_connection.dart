@@ -55,6 +55,9 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   int _openRequests = 0;
   bool _isOver = false;
 
+  /// What waits while the client reads an answer; null when nothing does.
+  List<WireFrame>? _held;
+
   /// By session id, while requests about it run.
   final Map<String, Mutex> _lanes = {};
 
@@ -120,12 +123,23 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   @override
   void deliver(WireFrame frame) {
     if (_isOver) return;
+    if (_held case final held?) return held.add(frame);
     switch (_socket) {
       case final GatewaySocket socket:
         socket.sendBytes(frame.bytes);
       case final socket:
         socket.send(frame.text);
     }
+  }
+
+  @override
+  void letItRead() {
+    if (_isOver || _held != null) return;
+    final held = _held = [];
+    Timer(HermesClient.readingTime, () {
+      _held = null;
+      held.forEach(deliver);
+    });
   }
 
   void _onMessage(String text) {

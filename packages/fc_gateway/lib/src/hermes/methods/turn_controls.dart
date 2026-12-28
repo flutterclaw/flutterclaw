@@ -60,20 +60,23 @@ void stopTurn(
 /// last turn may be named again, which does nothing.
 ///
 /// The answer goes first: clients mark a reply as interrupted only when they
-/// hear that it was still running before they hear that it ended.
+/// hear that it was still running before they hear that it ended. An agent on a
+/// computer takes a moment to stop. Ours ends at once, and what arrives in one
+/// piece is one moment for a client, whatever its order.
 JsonMap _interrupt(HermesCall call) {
   final session = call.session();
   final generation = call.whole('execution_generation');
   if (session.generation != generation) throw refusal('stale_generation');
   if (session.isRunning) {
-    call.afterAnswer(
-      () => stopTurn(
+    call.afterAnswer(() {
+      call.client.letItRead();
+      stopTurn(
         call.runtime,
         session.id,
         generation: generation,
         holdQueue: call.flag('hold_queue'),
-      ),
-    );
+      );
+    });
   }
   return sessionHandle(call.runtime, session);
 }

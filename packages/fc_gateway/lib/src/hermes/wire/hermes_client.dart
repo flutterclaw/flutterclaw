@@ -30,6 +30,10 @@ final class ClientLabel {
 
 /// The connection a request came over, as far as methods need to know it.
 abstract interface class HermesClient {
+  /// Longer than a busy client needs to get to an answer, and too short for a
+  /// person to notice.
+  static const Duration readingTime = Duration(milliseconds: 60);
+
   /// As it is now: the owner can change what a client may do at any time.
   Caller get caller;
 
@@ -49,4 +53,8 @@ abstract interface class HermesClient {
 
   /// Takes what the client says about itself. Null leaves a fact as it is.
   void declare({ClientLabel? label, bool? takesRequests, bool? namesFiles});
+
+  /// Holds back what follows for [readingTime], so that the client has dealt
+  /// with the answer it just got before it hears more.
+  void letItRead();
 }
