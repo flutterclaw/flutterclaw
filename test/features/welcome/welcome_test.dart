@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show EditableText, Navigator, SizedBox;
+import 'package:flutter/widgets.dart'
+    show EditableText, Locale, Navigator, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -547,6 +549,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.navigator.place, const Place());
       expect(app.preferences.isWelcomed.value, isTrue);
+    });
+
+    testWidgets('what came is in two columns if each has its line there', (
+      tester,
+    ) async {
+      final report = MigrationReport(
+        finishedAt: DateTime(2026, 3, 18),
+        counts: const MigrationCounts(agents: 3, chats: 128, memories: 57),
+      );
+      for (final (language, first, second, hasTwo) in [
+        ('en', '3 agents', '128 chats', true),
+        ('de', '3 Agenten', '128 Chats', false),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await _newApp(state: PhoneReady(movedIn: report)).pump(
+          tester,
+          at: _welcome,
+          look: AppLooks.glass,
+          locale: Locale(language),
+        );
+        expect(
+          tester.getCenter(find.text(second)).dy ==
+              tester.getCenter(find.text(first)).dy,
+          hasTwo,
+          reason: language,
+        );
+        expect(tester.findObstacles(target: 0), isEmpty, reason: language);
+      }
     });
 
     testWidgets('a missing key can be entered there', (tester) async {

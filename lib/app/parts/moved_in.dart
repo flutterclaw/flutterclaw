@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fc_client/fc_client.dart' show MachineKind, Routine;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
@@ -127,19 +129,22 @@ class MovedInView extends ConsumerWidget {
   }
 }
 
-/// How much of everything there is, in two columns.
+/// How much of everything there is: in two columns, if each has its line there.
 class _Arrived extends StatelessWidget {
   const _Arrived(this.things);
 
   final List<(FcIcon, String)> things;
 
-  /// Room for one column at the usual size of text.
-  static const double _column = 140;
-
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
-    final needed = MediaQuery.textScalerOf(context).scale(_column);
+    final symbol = symbolSize(context, 22);
+    final style = fc.type.body.copyWith(color: fc.colors.text);
+    final longest = [
+      for (final (_, text) in things) widthOfText(context, text, style),
+    ].reduce(math.max);
+    // The last space is between the columns.
+    final needed = symbol + FcSpace.x3 + longest + FcSpace.x2;
     return FcCard(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -153,18 +158,9 @@ class _Arrived extends StatelessWidget {
                   width: width,
                   child: Row(
                     children: [
-                      FcIconView(
-                        icon,
-                        size: symbolSize(context, 22),
-                        color: fc.colors.accent,
-                      ),
+                      FcIconView(icon, size: symbol, color: fc.colors.accent),
                       const SizedBox(width: FcSpace.x3),
-                      Expanded(
-                        child: WholeWords(
-                          text,
-                          style: fc.type.body.copyWith(color: fc.colors.text),
-                        ),
-                      ),
+                      Expanded(child: WholeWords(text, style: style)),
                     ],
                   ),
                 ),
