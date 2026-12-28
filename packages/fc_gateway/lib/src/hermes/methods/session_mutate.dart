@@ -57,7 +57,12 @@ Future<JsonMap> _mutate(HermesCall call) async {
   );
   if (change is BranchSession) _openBranch(call, receipt.targetSessionId);
   return {
-    ...mutationRow(receipt, session: sessions.find(id), agent: call.agent),
+    ...mutationRow(
+      receipt,
+      call.runtime.say,
+      session: sessions.find(id),
+      agent: call.agent,
+    ),
     if (target != null) ...{
       'target_message': messageRow(target),
       'new_head_id': _headOf(call.runtime, id),

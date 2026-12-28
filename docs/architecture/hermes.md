@@ -77,6 +77,11 @@ otherwise.
   itself sends only the first.
 - **A waiting message.** It can be cancelled and it can go next (`prompt.send_queued_next`, `send_next` in its `controls`).
   It can neither be edited in its place nor be given to the turn that runs, and `controls` does not name those two.
+- **Another model during a turn.** A model or an effort that is chosen while an answer comes is stored and answered with
+  `status: deferred`: the turn that runs keeps what it began with, the next one takes the new choice.
+- **`/compress`.** The receipt says what became of it, in one sentence (`summary.headline`) without Hermes' line of token
+  counts. `--preview` is answered with `lines` and changes nothing. How many of the latest messages stay is the phone's
+  choice, so `here [N]` and `--keep N` are refused with `unsupported_control`.
 - **`hud_origin`** of a prompt is taken and has no effect: the small window of Desktop that it speaks of can only see the screen of
   a computer.
 - **Versions of a file** (`rollback.*`) are not kept. Desktop says so in the history of a file.

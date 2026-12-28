@@ -23,7 +23,8 @@ String operationName(SessionChange change) => switch (change) {
 /// The receipt of a change: the answer to `session.mutate` and the payload of
 /// `session.updated`. [session] is how the session is afterwards.
 JsonMap mutationRow(
-  MutationReceipt receipt, {
+  MutationReceipt receipt,
+  Phrases say, {
   SessionRecord? session,
   AgentProfile? agent,
 }) {
@@ -52,8 +53,7 @@ JsonMap mutationRow(
       CompactSession() => {
         'target_session_id': target ?? receipt.sessionId,
         'message_count': receipt.messageCount,
-        'summary': receipt.summary,
-        if (change.previewOnly) 'preview': true,
+        ..._summary(receipt, say),
       },
       ResetSession() => {
         'target_session_id': target ?? receipt.sessionId,
@@ -67,6 +67,32 @@ JsonMap mutationRow(
       ChangeEffort(:final effort) => {'effort': effort?.name},
       ChangeWorkspace() => {
         'cwd': session == null ? null : sessionFolder(session, agent),
+      },
+    },
+  };
+}
+
+/// What became of a summary, in the words a client prints. What the summary
+/// itself says is a message of the chat.
+JsonMap _summary(MutationReceipt receipt, Phrases say) {
+  final replaced = receipt.removedMessages ?? 0;
+  // After the change, with the summary itself.
+  final kept = (receipt.messageCount ?? 1) - 1;
+  return switch (receipt.status) {
+    MutationStatus.preview => {
+      'lines': [
+        say('Messages that would be summarized: {count}', {'count': replaced}),
+      ],
+      'head_count': replaced,
+      'tail_count': kept,
+      'message_count': replaced + kept,
+    },
+    final status => {
+      'summary': {
+        'noop': status == MutationStatus.noop,
+        'headline': status == MutationStatus.noop
+            ? say('There is nothing to summarize yet.')
+            : say('Messages summarized: {count}', {'count': replaced}),
       },
     },
   };

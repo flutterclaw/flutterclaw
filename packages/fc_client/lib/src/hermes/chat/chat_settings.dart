@@ -57,12 +57,15 @@ final class ChatSettings {
     final change = await _chat.now(
       () => _chat.onNewest(() => _changes.compress(_id, focus: focus)),
     );
-    if (change.status != 'noop') return;
     // Nothing else in the chat would tell that it was tried.
-    _chat.tell(
-      NoticeKind.message,
-      change.raw.object('summary')?.text('headline') ??
-          'There is nothing to summarize yet.',
-    );
+    final told = switch (change.status) {
+      'noop' =>
+        change.raw.object('summary')?.text('headline') ??
+            'There is nothing to summarize yet.',
+      // It was asked for with `/compress --preview`.
+      'preview' => change.raw.list('lines').whereType<String>().join('\n'),
+      _ => null,
+    };
+    if (told != null) _chat.tell(NoticeKind.message, told);
   }
 }

@@ -142,6 +142,52 @@ void main() {
     expect(wrong.data['field'], 'target_message_id');
   });
 
+  test('a summary, or only what it would do', () async {
+    // The latest messages are kept as they are; these are too long for that.
+    for (var i = 0; i < 2; i++) {
+      await say(id, 'Tell me about Rome. ' * 5000, 'It is old. ' * 5000);
+    }
+    const now = {'expected_generation': 4};
+    final typed = {'focus': 'the hotel --preview'};
+    final preview = await lab.change(client, id, 'compress', typed, now);
+    expect(preview, {
+      ...preview,
+      'status': 'preview',
+      'lines': ['Messages that would be summarized: 7'],
+      'head_count': 7,
+      'tail_count': 1,
+      'message_count': 8,
+    });
+    expect(lab.phone.transcript(id), hasLength(8));
+    for (final (words, reason) in [
+      ('--aggressive', 'unsupported_compress_options'),
+      ('here 3', 'unsupported_control'),
+      ('--keep=2', 'unsupported_control'),
+    ]) {
+      final refused = await client.refusalOf(
+        'session.mutate',
+        lab.mutation(id, 'compress', {'focus': words}, now),
+      );
+      expect(refused.reason, reason, reason: words);
+    }
+    lab.model.says('## Goal\nA trip to Rome.');
+    final done = await lab.change(client, id, 'compress', {
+      'focus': 'the hotel',
+    }, now);
+    expect(done['summary'], {
+      'noop': false,
+      'headline': 'Messages summarized: 7',
+    });
+    final again = await lab.change(client, id, 'compress', const {}, {
+      'expected_generation': done['execution_generation'],
+    });
+    expect(again['status'], 'noop');
+    expect(again['summary'], {
+      'noop': true,
+      'headline': 'There is nothing to summarize yet.',
+    });
+  });
+
   test('starting over, and the clients of the old one go along', () async {
     final answer = await lab.change(client, id, 'reset', const {}, now);
     final next = answer.str('target_session_id')!;

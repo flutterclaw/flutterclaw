@@ -393,6 +393,7 @@ final class SessionReporter {
     _publish('session.updated', {
       ...mutationRow(
         event.receipt,
+        _runtime.say,
         session: session,
         agent: _runtime.agents.find(event.agentId),
       )..remove('status'),

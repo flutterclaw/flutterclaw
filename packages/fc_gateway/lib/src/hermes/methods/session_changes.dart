@@ -163,6 +163,10 @@ RewindSession _rewind(_Payload fields) {
 
 CompactSession _compress(_Payload fields) {
   fields.allow({'focus', 'preview', 'partial', 'keep_last'});
+  // What was typed after `/compress` comes in one piece, options and all.
+  if (fields.length == 1 && fields.has('focus') && !fields.isNull('focus')) {
+    return _typedCompress(fields.text('focus'));
+  }
   // The runtime always keeps the latest messages and chooses how many.
   if (fields.optFlag('partial') ||
       (fields.has('keep_last') && !fields.isNull('keep_last'))) {
@@ -176,6 +180,33 @@ CompactSession _compress(_Payload fields) {
   );
 }
 
+CompactSession _typedCompress(String typed) {
+  final words = typed.split(RegExp(r'\s+')).where((word) => word.isNotEmpty);
+  final options = {for (final word in words) word.toLowerCase()};
+  if (options.contains('--aggressive')) {
+    throw refusal('unsupported_compress_options');
+  }
+  final focus = [
+    for (final word in words)
+      if (!_previewOptions.contains(word.toLowerCase())) word,
+  ].join(' ');
+  if (_upToHere.hasMatch(focus)) {
+    throw refusal('unsupported_control', field: 'payload.partial');
+  }
+  return CompactSession(
+    focus: focus.isEmpty ? null : focus,
+    previewOnly: options.any(_previewOptions.contains),
+  );
+}
+
+const Set<String> _previewOptions = {'--preview', '--dry-run', '--dryrun'};
+
+/// The forms that name how many of the latest messages stay.
+final RegExp _upToHere = RegExp(
+  r'^(?:(?:up to )?here(?: |$)|--keep[ =]|-k )',
+  caseSensitive: false,
+);
+
 ResetSession _reset(_Payload fields) {
   fields.allow(const {});
   return const ResetSession();
@@ -187,6 +218,7 @@ final class _Payload {
   final JsonMap _values;
 
   bool get isEmpty => _values.isEmpty;
+  int get length => _values.length;
 
   void allow(Set<String> names) {
     if (_values.keys.any((key) => !names.contains(key))) throw invalidParams();
