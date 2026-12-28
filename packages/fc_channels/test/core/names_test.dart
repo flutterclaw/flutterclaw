@@ -84,6 +84,19 @@ void main() {
     expect(bench.view.names, isEmpty);
   });
 
+  test('people are unclaimed until the owner is known', () async {
+    final bench = await open();
+    Future<void> set(Object? owners) =>
+        bench.hub.configure(bench.channel.id, settings: {'owners': owners});
+    expect(bench.view.unclaimed, isEmpty);
+    await set(null);
+    expect(bench.view.unclaimed, ['ana', 'ben']);
+    await set(<String>[]);
+    expect(bench.view.unclaimed, isEmpty, reason: 'none of them is the owner');
+    await set(['ana']);
+    expect(bench.view.unclaimed, isEmpty);
+  });
+
   test('the rules of a group can be set one by one', () async {
     final bench = await open();
     final work = await bench.phone.runtime.agents.create(

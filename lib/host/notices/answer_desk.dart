@@ -49,6 +49,7 @@ final class AnswerDesk {
     required this._onSent,
     required this._onRunHidden,
     required this._confirm,
+    required this._isLocked,
     required this._run,
   });
 
@@ -73,6 +74,10 @@ final class AnswerDesk {
 
   /// Until then the phone gives the press with this receipt to the next process.
   final Future<void> Function(String receipt) _confirm;
+
+  /// Whether the app asks who holds the phone before it opens. Nothing is allowed
+  /// without that.
+  final bool Function() _isLocked;
   final String _run;
   final Set<String> _busy = {};
 
@@ -119,6 +124,16 @@ final class AnswerDesk {
       ),
       _ => event.id,
     };
+    if (event.buttonId == NoticeButtons.allow && _isLocked()) {
+      // The notice is from before the lock was turned on. It comes back with a
+      // button that opens the app, where the request waits.
+      _board.forget(event.id);
+      _needs
+        ..answering(what)
+        ..notAnswered(what);
+      opened.add(load.place);
+      return _confirm(event.receipt);
+    }
     if (event.buttonId != NoticeButtons.reply || load.askId != null) {
       if (!_busy.add(what)) return _confirm(event.receipt);
     }

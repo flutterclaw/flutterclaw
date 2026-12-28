@@ -8,6 +8,7 @@ final class RunReport {
     this.answer,
     this.failure,
     this.refused = const {},
+    this.refusedSites = const {},
     this.isRead = true,
   });
 
@@ -20,13 +21,18 @@ final class RunReport {
       final ChatFailure failure => failure,
       _ => null,
     },
-    refused: {
-      for (final work in timeline.items.whereType<Work>())
-        for (final step in work.entries.whereType<ToolStep>())
-          for (final said in [step.output, step.message, step.summary])
-            if (said != null) ?refusedToolIn(said),
-    },
+    refused: {for (final said in _results(timeline)) ?refusedToolIn(said)},
+    refusedSites: {for (final said in _results(timeline)) ?refusedSiteIn(said)},
   );
+
+  static Iterable<String> _results(Timeline timeline) => [
+    for (final work in timeline.items.whereType<Work>())
+      for (final step in work.entries.whereType<ToolStep>()) ...[
+        ?step.output,
+        ?step.message,
+        ?step.summary,
+      ],
+  ];
 
   /// What an agent answers when there is nothing to tell. Nobody gets it.
   static const String silence = '[SILENT]';
@@ -40,20 +46,33 @@ final class RunReport {
   /// The tools it wanted to use and that nobody was there to allow.
   final Set<String> refused;
 
+  /// Where it wanted to open addresses that it had put together itself.
+  final Set<String> refusedSites;
+
   /// False when the chat could not be read.
   final bool isRead;
 
   bool get isSilent => answer?.text.trim() == silence;
 }
 
-/// The words of `ToolPolicy` in fc_runtime.
+/// The words of `ToolPolicy` in fc_runtime. They count only where a result
+/// begins with them: a page or a mail may say the same, to have the user allow
+/// something.
 final RegExp _refusal = RegExp(
-  r'Nobody is here to allow (\S+)\. The user can allow it for this routine',
+  r'^Nobody is here to allow (\S+)\. The user can allow it for this routine',
 );
 
 /// The tool that [output] says a routine was not allowed to use. Null for every
 /// other output, also for what no permission would change.
 String? refusedToolIn(String output) => _refusal.firstMatch(output)?[1];
+
+/// The words of `OwnRequestRule` in fc_runtime, at the beginning as well.
+final RegExp _siteRefusal = RegExp(
+  r'^Nobody is here to allow an address at (\S+) that you have put together',
+);
+
+/// The site that [output] says a routine was not allowed to send something to.
+String? refusedSiteIn(String output) => _siteRefusal.firstMatch(output)?[1];
 
 /// Reads [chat] once, as the machine has it now.
 Future<RunReport> readRun(Machine machine, ChatRef chat) async {

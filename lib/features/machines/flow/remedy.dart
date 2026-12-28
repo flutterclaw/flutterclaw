@@ -56,6 +56,7 @@ Remedy remedyFor(Trouble trouble, {MachineKind? kind}) {
     TroubleKind.changed ||
     TroubleKind.unsupported ||
     TroubleKind.tooLarge ||
+    TroubleKind.storageFull ||
     TroubleKind.refusedByMachine ||
     TroubleKind.broken => const TryAgain(),
     TroubleKind.unreachable when program != null => const TryAgain(),
@@ -64,6 +65,8 @@ Remedy remedyFor(Trouble trouble, {MachineKind? kind}) {
     TroubleKind.notAnAddress ||
     TroubleKind.notAGateway ||
     TroubleKind.certificate ||
+    TroubleKind.thisPhone ||
+    TroubleKind.otherMachine ||
     TroubleKind.notAllowed => const FindAddress(),
     TroubleKind.refused => switch (kind) {
       // Starts the gateway even if it is no service of the computer yet, and

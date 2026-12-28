@@ -1,7 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import 'announce.dart';
 import 'mark.dart';
 
 /// The mark of who is being connected, what this step does, and a line about

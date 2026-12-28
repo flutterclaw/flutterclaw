@@ -186,6 +186,7 @@ JsonMap _hello(HermesCall call) {
   var budget = wanted as int?;
   final replay = <JsonMap>[];
   final requests = <String, Object?>{};
+  final forgotten = <String>[];
   for (final MapEntry(key: sessionId, value: seen) in watermarks.entries) {
     final profile = profiles[sessionId];
     if (seen is! int || seen < 0 || (profile != null && profile is! String)) {
@@ -212,6 +213,7 @@ JsonMap _hello(HermesCall call) {
     for (final request in window.objects('open_requests')) {
       requests.putIfAbsent('${request['id']}', () => request);
     }
+    if (!call.client.sessions.isKept(sessionId)) forgotten.add(sessionId);
     final events = window.list('events');
     if (budget != null && events.isNotEmpty) {
       final spent = utf8.encode(jsonEncode(events)).length;
@@ -224,6 +226,7 @@ JsonMap _hello(HermesCall call) {
       'error': null,
     });
   }
+  call.afterAnswer(() => forgotten.forEach(call.client.sessions.reclaimed));
   return {
     'capabilities_result': _capabilities,
     'skin_etag': skinEtag,

@@ -61,6 +61,7 @@ class NoticeButton {
     required this.isDestructive,
     required this.needsUnlock,
     required this.replyHint,
+    required this.opensApp,
   });
 
   String id;
@@ -73,6 +74,10 @@ class NoticeButton {
 
   /// Makes the button a text field with this hint.
   String? replyHint;
+
+  /// Does nothing but what a tap on the notice does. For what has to be decided in the
+  /// app.
+  bool opensApp;
 }
 
 class NoticeSpec {

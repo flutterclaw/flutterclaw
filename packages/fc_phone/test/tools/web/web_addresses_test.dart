@@ -113,6 +113,11 @@ void main() {
     expect(await allows('http://nas/'), isFalse);
     allowed = {'nas'};
     expect(await allows('http://NAS/'), isTrue);
+    allowed = WebAddresses.hostsOf(['nas:80', '[fd00:0::1]:5000']);
+    expect(await allows('http://nas/'), isTrue);
+    expect(await allows('http://nas:5000/'), isFalse);
+    expect(await allows('http://[fd00::1]:5000/'), isTrue);
+    expect(await allows('http://[fd00::1]/'), isFalse);
     allowed = {};
     expect(await allows('http://nas:5000/'), isFalse);
   });
@@ -135,7 +140,8 @@ void main() {
         'http://192.168.1.20:8080/films?x=1',
         'https://printer.local/',
         'fd00::1',
-        '[fd00::2]:81',
+        '[FD00:0:0::2]:81',
+        'router:80',
         '',
         '://',
         7,
@@ -145,7 +151,8 @@ void main() {
         '192.168.1.20:8080',
         'printer.local',
         'fd00::1',
-        'fd00::2:81',
+        '[fd00::2]:81',
+        'router:80',
       },
     );
     expect(WebAddresses.hostsOf(null), isEmpty);

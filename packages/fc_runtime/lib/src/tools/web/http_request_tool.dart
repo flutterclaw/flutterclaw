@@ -14,7 +14,7 @@ import 'web_page.dart';
 
 /// `http_request`: calls to web services.
 final class HttpRequestTool extends Tool
-    implements HasVariableRisk, NamesTargets {
+    implements HasVariableRisk, NamesTargets, OpensAddresses {
   HttpRequestTool(this._http);
 
   static const int _maxBytes = 2 * 1024 * 1024;
@@ -87,6 +87,31 @@ final class HttpRequestTool extends Tool
   };
 
   @override
+  List<WebRequest> requestsOf(JsonMap arguments) => [
+    if (riskOf(arguments) == ToolRisk.read)
+      if (webUrlIn(arguments.str('url')) case final address?)
+        WebRequest(
+          address,
+          additions: [
+            for (final MapEntry(:key, :value) in _headersOf(arguments).entries)
+              if (!_isUsual(key, value)) '$key: $value',
+          ],
+        ),
+  ];
+
+  /// Only which kind of answer is wanted, in the words everybody uses. A header
+  /// can hold anything else as well.
+  static bool _isUsual(String header, String value) =>
+      header.trim().toLowerCase() == 'accept' &&
+      _usualTypes.contains(value.trim().toLowerCase());
+
+  static const Set<String> _usualTypes = {
+    '*/*', 'application/json', 'application/vnd.github+json', //
+    'application/xml', 'application/rss+xml', 'application/atom+xml',
+    'text/html', 'text/plain', 'text/markdown', 'text/csv', 'text/xml',
+  };
+
+  @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final method = _methodOf(arguments);
     final url = arguments.str('url')?.trim() ?? '';
@@ -112,7 +137,7 @@ final class HttpRequestTool extends Tool
       scope: isLasting ? '$method $host' : null,
       scopeLabel: !isLasting
           ? null
-          : say('{method} requests to {host}', {
+          : say('sending {method} requests to {host}', {
               'method': method,
               'host': host,
             }),
@@ -139,6 +164,7 @@ final class HttpRequestTool extends Tool
       method,
       url,
       cancel: context.cancel,
+      keepsToSite: context.keepsToSite,
       headers: headers,
       body: body == null ? null : utf8.encode(body),
       timeout: Duration(

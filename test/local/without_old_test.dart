@@ -52,6 +52,7 @@ void main() {
     final facts = await again.storage.facts();
     expect(facts.oldVersion, greaterThan(0));
     expect(facts.isOldVersionWaiting, isTrue);
+    expect(phone.storage.oldVersionKeptUntil.value, isNull);
   });
 
   test('a second try that fails changes nothing', () async {

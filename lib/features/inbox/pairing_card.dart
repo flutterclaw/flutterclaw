@@ -6,6 +6,13 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'outside_parts.dart';
 
+/// The part of the id of a request that two people can compare. The other side
+/// shows all of it, as `openclaw devices list` does, so this is its beginning
+/// as it stands there: two groups of a UUID, which never break apart.
+String _codeOf(Words words, String id) => words
+    .revealed(id.split('-').take(2).join('-'))
+    .replaceAll('-', '\u2060-\u2060');
+
 /// An OpenClaw app wants to use the agents of this phone.
 class PairingCard extends ConsumerStatefulWidget {
   const PairingCard(this.request, {super.key});
@@ -17,6 +24,9 @@ class PairingCard extends ConsumerStatefulWidget {
 }
 
 class _PairingCardState extends ConsumerState<PairingCard> with Outlives {
+  @override
+  String get cardId => 'pairing ${widget.request.id}';
+
   /// More than answering requests is never given by itself, whatever was asked.
   late Powers _powers = Powers(canApprove: widget.request.canApprove);
 
@@ -54,7 +64,7 @@ class _PairingCardState extends ConsumerState<PairingCard> with Outlives {
       ?device.platform,
     ].map(words.revealed).join(' · ');
     return CardFrame(
-      id: 'pairing ${request.id}',
+      id: cardId,
       symbol: FcIcon.phone,
       title: isNode ? words.inboxPairingNode(name) : words.inboxPairing(name),
       state: decision,
@@ -63,7 +73,7 @@ class _PairingCardState extends ConsumerState<PairingCard> with Outlives {
         PreviewView(
           whereFrom(words, request.address, [
             if (kind.isNotEmpty) (words.inboxDevice, kind),
-            (words.inboxRequestCode, words.revealed(request.id)),
+            (words.inboxRequestCode, _codeOf(words, request.id)),
           ]),
         ),
         CardText(switch (request.reason) {

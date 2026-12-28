@@ -102,7 +102,7 @@ final class TurnActions {
     final message = _contentOf(itemId);
     if (_chat.book.waiting.releaseLost(itemId)) {
       _chat.book.waiting.remove(itemId);
-      _chat.show();
+      _chat.view.show();
       return message;
     }
     if (admission?.status != AdmissionStatus.queued || message == null) {

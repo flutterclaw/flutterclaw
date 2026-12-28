@@ -8,6 +8,5 @@ String cameraLine(Phrases say, CameraSide side) => switch (side) {
 };
 
 /// How many pictures are looked at.
-String picturesLine(Phrases say, int limit) => limit == 1
-    ? say('1 picture')
-    : say('Up to {count} pictures', {'count': limit});
+String picturesLine(Phrases say, int limit) =>
+    limit == 1 ? say('1 photo') : say('Up to {count} photos', {'count': limit});

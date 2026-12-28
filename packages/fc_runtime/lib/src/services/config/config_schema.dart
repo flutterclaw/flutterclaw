@@ -56,9 +56,9 @@ JsonMap configSchemaIn(Phrases say) => {
     },
     'providers': {
       'type': 'object',
-      'title': say('Model providers'),
+      'title': say('AI providers'),
       'description': say(
-        'Keys are kept in the keychain of the phone, never here.',
+        'Keys are kept in the secure storage of the phone, never here.',
       ),
       'propertyNames': _idSchema,
       'additionalProperties': {
@@ -133,7 +133,7 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'integer',
           'title': say('Model calls per turn'),
           'description': say(
-            'After this many calls the agent stops and says how far it came.',
+            'After this many calls the agent stops and says how far it got.',
           ),
           'minimum': 1,
           'maximum': 500,
@@ -153,15 +153,15 @@ JsonMap configSchemaIn(Phrases say) => {
     },
     'approvals': {
       'type': 'object',
-      'title': say('Approvals'),
+      'title': say('Permissions'),
       'properties': {
         'mode': {
           'type': 'string',
-          'title': say('Who approves'),
+          'title': say('Who gives permission'),
           'description': say(
-            'manual asks you. smart lets a model approve what is harmless and '
-            'asks you about the rest. off asks only before money is spent '
-            'and about tools whose rule is ask.',
+            'manual asks you. smart lets a model allow what is harmless and asks '
+            'you about the rest. off asks only before money is spent and about '
+            'tools whose rule is ask.',
           ),
           'enum': ['manual', 'smart', 'off'],
           'default': 'manual',
@@ -170,8 +170,7 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'integer',
           'title': say('Time to answer'),
           'description': say(
-            'After this many seconds without an answer the request is '
-            'denied.',
+            'When nobody answers for this many seconds, it counts as a no.',
           ),
           'minimum': 10,
           'maximum': 86400,
@@ -335,7 +334,7 @@ JsonMap configSchemaIn(Phrases say) => {
       'properties': {
         'enabled': {
           'type': 'boolean',
-          'title': say('Write down voice notes'),
+          'title': say('Turn voice notes into text'),
           'description': say(
             'When this is off, agents are told that there is a voice note they '
             'cannot hear.',
@@ -344,12 +343,11 @@ JsonMap configSchemaIn(Phrases say) => {
         },
         'provider': {
           'type': 'string',
-          'title': say('Who writes them down'),
+          'title': say('Who turns them into text'),
           'description': say(
             'Id of an AI provider, such as openai, groq, mistral, gemini or '
-            'openrouter. local uses only the recognition of the phone. auto '
-            'takes the first connected account that can, and the phone after '
-            'that.',
+            'openrouter. local uses only the speech recognition of the phone. auto '
+            'takes the first connected account that can, and the phone after that.',
           ),
           'default': 'auto',
         },
@@ -357,7 +355,7 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'string',
           'title': say('Language you speak'),
           'description': say(
-            'Two letters, such as de. Empty finds out by itself.',
+            'Two letters, such as en. If it is empty, the language is detected.',
           ),
           'pattern': r'^([A-Za-z]{2,3})?$',
           'patternDescription': 'must be a language code such as en, or empty',
@@ -366,13 +364,13 @@ JsonMap configSchemaIn(Phrases say) => {
       },
       'additionalProperties': {
         'type': 'object',
-        'title': say('A provider'),
+        'title': say('An AI provider'),
         'properties': {
           'model': {
             'type': 'string',
             'title': say('Model'),
             'description': say(
-              'Which model of this provider writes down recordings. Without '
+              'Which model of this AI provider turns recordings into text. Without '
               'it, a good one is chosen.',
             ),
           },
@@ -397,7 +395,7 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'string',
           'title': say('Model'),
           'description': say(
-            'Which model of this provider makes pictures. Without it, a good '
+            'Which model of this AI provider makes pictures. Without it, a good '
             'one is chosen.',
           ),
         },
@@ -474,7 +472,9 @@ JsonMap configSchemaIn(Phrases say) => {
     'channels': {
       'type': 'object',
       'title': say('Messengers'),
-      'description': say('Bot tokens are kept in the keychain, never here.'),
+      'description': say(
+        'Bot tokens are kept in the secure storage of the phone, never here.',
+      ),
       'propertyNames': _idSchema,
       'additionalProperties': {
         'type': 'object',
@@ -517,16 +517,16 @@ JsonMap configSchemaIn(Phrases say) => {
             ..._senders,
             'title': say('Your own accounts'),
             'description': say(
-              'Ids of your accounts in this messenger. Only they can approve '
-              'actions from a chat.',
+              'Ids of your accounts in this messenger. Only they can give permission '
+              'from a chat.',
             ),
           },
           'groups': {
             'type': 'object',
             'title': say('Groups'),
             'description': say(
-              'Groups the agent answers in, by chat id. It asks you when it '
-              'is addressed in another one.',
+              'Groups the agent answers in, by chat id. It asks you when it is '
+              'mentioned in another one.',
             ),
             'additionalProperties': {
               'type': 'object',
@@ -541,7 +541,7 @@ JsonMap configSchemaIn(Phrases say) => {
                 },
                 'require_mention': {
                   'type': 'boolean',
-                  'title': say('Only when addressed'),
+                  'title': say('Only when mentioned'),
                   'description': say(
                     'The agent answers only messages that mention it or reply '
                     'to it. On unless you turn it off.',
@@ -609,7 +609,7 @@ JsonMap configSchemaIn(Phrases say) => {
         'openclaw_port': {
           ..._port,
           'title': say('Port for OpenClaw clients'),
-          'description': say('Those clients try 18789 by themselves.'),
+          'description': say('Those apps try 18789 by themselves.'),
           'default': 18789,
         },
         'allowed_hosts': {
@@ -646,6 +646,39 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('Port of the API server'),
           'description': say('Those programs try 8642 by themselves.'),
           'default': 8642,
+        },
+        'nodes': {
+          'type': 'object',
+          'title': say('Devices that help'),
+          'properties': {
+            'commands': {
+              'type': 'object',
+              'title': say('Commands'),
+              'properties': {
+                'allow': {
+                  'type': 'array',
+                  'title': say(
+                    'Commands that are allowed besides the usual ones',
+                  ),
+                  'description': say(
+                    'Names of OpenClaw such as camera.snap or screen.record, '
+                    'which agents may not use otherwise.',
+                  ),
+                  'items': {'type': 'string'},
+                  'default': const <Object?>[],
+                },
+                'deny': {
+                  'type': 'array',
+                  'title': say('Commands that are never run'),
+                  'description': say(
+                    'Names of OpenClaw. They are refused on every device.',
+                  ),
+                  'items': {'type': 'string'},
+                  'default': const <Object?>[],
+                },
+              },
+            },
+          },
         },
       },
     },

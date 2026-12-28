@@ -37,6 +37,10 @@ final class Stretch {
     _ => false,
   };
 
+  /// It is a note, and nothing has happened since. Perhaps the turn was over
+  /// before anybody read it.
+  bool get isUnanswered => isNote && steps.isEmpty && failure == null;
+
   /// Whether its first row says how everything in it is named, whatever is
   /// before that.
   bool get isNamed => head != null && !isNote;
@@ -132,6 +136,13 @@ final class Stretch {
 
   /// The turn went on after it, so nothing in it is the reply.
   bool goesOn = false;
+
+  /// Whether the turn goes on in [next], which is not so when that is a note
+  /// behind the end.
+  bool goesOnIn(Stretch next) =>
+      next.isNote &&
+      !isRunning &&
+      (!hasEnding || endsWithTools || !next.isUnanswered);
 
   /// The machine said that the turn ended here. When it was stopped before it
   /// said anything, nothing else shows that.

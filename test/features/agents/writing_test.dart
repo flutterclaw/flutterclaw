@@ -96,7 +96,7 @@ void main() {
 
     testWidgets('something to start from', (tester) async {
       await app.pump(tester, at: at(const [PersonalitySpot('phone', 'nova')]));
-      await tester.reach('Teacher');
+      await tester.reach('Learning');
       expect(find.text('Start from'), findsNothing);
       expect(find.textContaining('You are Nova'), findsOneWidget);
     });

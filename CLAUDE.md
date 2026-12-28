@@ -21,7 +21,7 @@ dart run tool/check_packages.dart             # format, analyze and test every p
 dart run tool/check_packages.dart fc_runtime  # only one
 dart analyze --fatal-infos lib test           # the app
 flutter test                                  # tests of the app
-dart run tool/words.dart                      # after a change of lib/words/parts/*.arb
+dart run tool/words.dart                      # after a change of a text, in lib/words/parts/*.arb or in say('…')
 dart run tool/reference.dart --write          # after a change of settings or tools: the tables in docs/
 dart run tool/upstream.dart                   # what changed in Hermes and OpenClaw since our versions
 flutter run --flavor full                     # Android; `play` is the edition for Google Play
@@ -66,8 +66,9 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
 
 ## Rules
 
-- **Protocols.** `hermes-gateway-v1` and OpenClaw's protocol 4 are given by the reference servers. Never invent a field or an
-  error; what a phone cannot do is refused the way the protocol says. The encoders of `fc_gateway` and the decoders of `fc_hermes`
+- **Protocols.** `hermes-gateway-v1` and OpenClaw's protocol 4 are given by the reference servers. Never invent a method or
+  an error; what a phone cannot do is refused the way the protocol says. A field of ours is an exception that other clients can
+  ignore, and `hermes.md` lists it. The encoders of `fc_gateway` and the decoders of `fc_hermes`
   and `fc_openclaw` share no code on purpose.
 - **Only `fc_runtime` writes** its database, the configuration and the files of the agents.
 - **Durable first, and never twice.** Accepted work is on disk before anybody hears of it. After a crash, what may have had an
@@ -87,7 +88,9 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
   `.watch(context)`. Screens hold no protocol and no plugin.
 - Screens use `fc_design` and nothing from `material_ui`, `cupertino_ui` or raw colors, sizes and durations. Both platforms get their own
   look from the same widget. Amber is reserved for "needs you".
-- Texts: `lib/words/parts/<area>.arb`, keys begin with the name of the file. Simple words, sentence case, no exclamation marks; what happens and what to do.
+- Texts: `lib/words/parts/<area>.arb`, keys begin with the name of the file; in packages `say('Text with {name}', {...})` with a literal.
+  Simple words, sentence case, no exclamation marks; what happens and what to do. After a change the translations of that text are old:
+  `lib/words/old.json` lists them.
 - Every control works with 200 % text, a screen reader, right-to-left languages, without motion and in dark mode.
 
 ## Tests

@@ -14,7 +14,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 /// message, so of those only the kind is told.
 Trouble troubleOf(Object error, {bool isOnline = true}) => switch (error) {
   final Trouble trouble => trouble,
-  _ when isStorageFull(error) => storageFull,
+  _ when isStorageFull(error) => storageFull(missingBytesOf(error)),
   final RuntimeRefusal refusal => refused(
     refusal,
     _kindOfRefusal(refusal.reason),
@@ -63,10 +63,17 @@ Trouble refused(RuntimeRefusal refusal, TroubleKind kind) {
   );
 }
 
-const Trouble storageFull = Trouble(
-  TroubleKind.tooLarge,
+/// The phone has no space left. [missingBytes] is how much it needs, if that is
+/// known.
+Trouble storageFull(int? missingBytes) => Trouble(
+  TroubleKind.storageFull,
   detail: 'The phone has no space left.',
+  missingBytes: missingBytes,
 );
+
+/// How much space [error] says has to be freed.
+int? missingBytesOf(Object error) =>
+    error is MigrationPostponed ? error.missingBytes : null;
 
 /// Whether [error] means that the phone has no space left.
 bool isStorageFull(Object error) => switch (error) {

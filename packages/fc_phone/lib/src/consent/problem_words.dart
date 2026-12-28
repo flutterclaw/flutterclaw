@@ -13,7 +13,7 @@ String problemInWords(Phrases say, Object error) => switch (error) {
     ),
     Obstacle.needsScreen => say('The app was not open.'),
     Obstacle.switchedOff => say(
-      'Something it needs is switched off in the settings of the phone.',
+      'Something it needs is turned off in the settings of the phone.',
     ),
     Obstacle.busy => say('Something else was in the way.'),
     Obstacle.dismissed => say('You closed it.'),

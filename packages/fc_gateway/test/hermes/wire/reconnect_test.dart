@@ -246,6 +246,9 @@ void main() {
     });
     final answer = hello.objects('per_session_replay').single;
     expect(answer['snapshot_required'], isTrue);
+    // Desktop opens its chat again on this, and not on the answer.
+    final gone = await client.event('session.reclaimed');
+    expect(gone.payload['stored_session_id'], id);
     final snapshot = await client.call('session.resume', {'session_id': id});
     expect(snapshot.integer('message_count'), greaterThan(2));
     expect(snapshot['running'], isFalse);

@@ -71,7 +71,7 @@ class RunsTest : PhoneTest() {
 
     @Test
     fun `it is known whether the user is asked something`() {
-        val button = NoticeButton("b", "Stop", isDestructive = false, needsUnlock = false)
+        val button = NoticeButton("b", "Stop", isDestructive = false, needsUnlock = false, opensApp = false)
         fun isAsked() = OpenQuestions.areShown(application)
         native.runs.show(run.copy(buttons = listOf(button)))
         assertFalse(isAsked())

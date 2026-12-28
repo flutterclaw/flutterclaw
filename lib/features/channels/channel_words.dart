@@ -19,10 +19,10 @@ extension ChannelTexts on Words {
   String channelState(ChannelView channel) => switch (channel.state) {
     _ when !channel.isEnabled => channelsPaused,
     _ when channel.fault == ChannelFault.agentMissing => channelsNoAgent,
+    _ when channel.needsOwner => channelsAttention,
     'connected' => channelsConnected,
     'connecting' => channelsConnecting,
     'reconnecting' => channelsReconnecting,
-    'needs_attention' => channelsAttention,
     _ => channelsOff,
   };
 
@@ -37,15 +37,6 @@ extension ChannelTexts on Words {
     _ => null,
   };
 
-  /// Who has the [id] that decides about their rights. Anybody can take any
-  /// name, so the id stands next to it.
-  String channelPerson(String? name, String id) {
-    final called = revealed(name?.trim() ?? '');
-    return called.isEmpty || called == revealed(id)
-        ? revealed(id)
-        : channelsNamed(called, revealed(id));
-  }
-
   String? channelProblem(FieldProblem? problem) => switch (problem) {
     null => null,
     FieldProblem.telegramToken => channelsNotTelegramToken,
@@ -59,7 +50,7 @@ extension ChannelTexts on Words {
 
 FcTone channelTone(ChannelView channel) => switch (channel.state) {
   _ when !channel.isEnabled => FcTone.neutral,
+  _ when channel.needsOwner => FcTone.danger,
   'connected' => FcTone.success,
-  'needs_attention' => FcTone.danger,
   _ => FcTone.neutral,
 };

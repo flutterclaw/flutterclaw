@@ -50,7 +50,9 @@ abstract interface class VoiceListener {
 /// The one of [offered] that comes closest to [wanted], or null when none is in
 /// the same language.
 String? closestLanguage(String wanted, Iterable<String> offered) {
-  String plain(String tag) => tag.replaceAll('_', '-').toLowerCase();
+  // Recognizers say `cmn` for Mandarin, voices say `zh`.
+  String plain(String tag) =>
+      tag.replaceAll('_', '-').toLowerCase().replaceFirst(_mandarin, 'zh');
   final [language, ...places] = plain(wanted).split('-');
   String? best;
   var most = 0;
@@ -63,3 +65,5 @@ String? closestLanguage(String wanted, Iterable<String> offered) {
   }
   return best;
 }
+
+final RegExp _mandarin = RegExp(r'^cmn\b');

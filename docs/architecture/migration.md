@@ -29,8 +29,19 @@ steps as a backup that is brought back, and an attempt that fails changes nothin
 `LocalRuntime.open`, from one isolate of one process only: two migrations at the same
 time would remove each other's temporary directory.
 
-After 30 days of use the app offers to delete the old directory. It never does so by
-itself.
+The old directory stays. The page about storage shows from the first day how large it is
+and until when it is better kept: 30 days after the migration. It can be deleted at any
+time, after a question that says what is lost. When the 30 days are over, the inbox offers
+it once. The app never deletes it by itself.
+
+Two things need the user, so "What moved in" does not only tell them:
+
+- Version 1 did not know which account of a messenger is the user's own. The people who
+  were let in come over as people who may write, and `owners` stays unset. For each such
+  messenger the app asks which of them is the user, and the page of the messenger asks as
+  well until there is an answer, even if that is "none of these".
+- Routines that ran every day and now run only on the days in their schedule are named,
+  and a tap opens them.
 
 ## Time and space
 
@@ -46,7 +57,7 @@ copied. No more than one line of a transcript is in memory at a time.
 |---|---|
 | `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
-| `config.json`: `channels` | `channels.<id>`, with the people who were let in. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
+| `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A paused routine if `HEARTBEAT.md` says more than the template, else nothing |
@@ -63,7 +74,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like) and the copies of transcripts in `sessions/` |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
-| `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
+| `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
 ## What is not brought over
 

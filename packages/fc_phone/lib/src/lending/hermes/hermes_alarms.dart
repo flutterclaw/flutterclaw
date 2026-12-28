@@ -52,6 +52,7 @@ final class HermesAlarms {
         ),
     ]),
     cancel: call.cancel,
+    begin: call.begin,
   );
 
   Future<DeviceData> create(CreateAlarm operation, HermesCall call) {
@@ -105,6 +106,7 @@ final class HermesAlarms {
         return _created(alarm, call.borrower);
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 
@@ -136,6 +138,7 @@ final class HermesAlarms {
         call.borrower,
       ),
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 
@@ -161,6 +164,7 @@ final class HermesAlarms {
           return const DoneData();
         },
         cancel: call.cancel,
+        begin: call.begin,
       );
 
   DeviceData _created(PhoneAlarm? alarm, Borrower borrower) {

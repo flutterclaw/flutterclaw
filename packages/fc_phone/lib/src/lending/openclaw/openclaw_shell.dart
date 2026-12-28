@@ -6,9 +6,9 @@ import '../../consent/borrower.dart';
 import '../shell/borrowed_shell.dart';
 import 'openclaw_desk.dart';
 
-/// `system.run` and `system.which`, in the sandbox.
+/// `system.run`, what comes before it, and `system.which`, in the sandbox.
 final class OpenClawShell {
-  const OpenClawShell(this._desk, this._shell);
+  const OpenClawShell(this._desk, this._shell, this._wasAllowed);
 
   static const Duration _usual = Duration(minutes: 2);
   static const Duration _longest = Duration(hours: 1);
@@ -19,13 +19,29 @@ final class OpenClawShell {
 
   final OpenClawDesk _desk;
   final BorrowedShell _shell;
+  final bool Function(RunRequest run) _wasAllowed;
 
   void offer(Offer offer) {
+    offer(NodeOperations.systemRunPrepare, LentAction.runCommand, _prepare);
     offer(NodeOperations.systemRun, LentAction.runCommand, _run);
     offer(NodeOperations.systemWhich, LentAction.runCommand, _which);
   }
 
-  Future<RunResult> _run(RunRequest request, NodeInvocation invocation) {
+  /// Nothing runs and nothing is told but what came in, so nobody is asked: the
+  /// card comes with the command itself.
+  Future<PreparedRun> _prepare(RunRequest request, NodeInvocation _) async {
+    _scriptOf(request);
+    if (!_shell.isReady) {
+      throw NodeCommandException(
+        NodeArea.shell.unavailable,
+        BorrowedShell.isMissing,
+      );
+    }
+    return PreparedRun(request);
+  }
+
+  /// Throws if the phone would not run it, whatever the user says.
+  static String _scriptOf(RunRequest request) {
     final RunRequest(:argv, :environment, :cwd) = request;
     final command = _commandOf(argv);
     final size =
@@ -46,6 +62,12 @@ final class OpenClawShell {
         'the command, its folder or its environment cannot be used',
       );
     }
+    return command;
+  }
+
+  Future<RunResult> _run(RunRequest request, NodeInvocation invocation) {
+    final RunRequest(:environment, :cwd) = request;
+    final command = _scriptOf(request);
     final wanted = request.timeout ?? _usual;
     final timeout = wanted > _longest ? _longest : wanted;
     return _desk.pass(
@@ -78,8 +100,9 @@ final class OpenClawShell {
         if (cwd != null) 'cd ${_quoted(cwd)}',
         for (final MapEntry(:key, :value) in environment.entries)
           '$key=${_quoted(value)}',
-        command,
+        request.shellLine ?? command,
       ].join('\n'),
+      isAllowed: _wasAllowed(request),
     );
   }
 

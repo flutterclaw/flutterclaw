@@ -19,14 +19,14 @@ void main() {
 
     testWidgets('the same as the others', (tester) async {
       await app.pump(tester, at: page);
-      await tester.reach('Same as the others');
+      await tester.reach('Default model');
       expect(agent('otto').model, isNull);
       expect(app.asked, ['save otto']);
     });
 
     testWidgets('one of its own', (tester) async {
       await app.pump(tester, at: at(const [AgentModelSpot('phone', 'nova')]));
-      await tester.reach('One of its own');
+      await tester.reach('A model of its own');
       await tester.reach(find.text('Claude Haiku 5.5').last);
       expect('${agent('nova').model}', 'anthropic/claude-haiku-5-5');
     });
@@ -225,7 +225,7 @@ void main() {
 
     testWidgets('is made from a type and says hello in a chat', (tester) async {
       await app.pump(tester, at: cover);
-      await tester.reach('Researcher');
+      await tester.reach('Research');
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(find.text('What is Iris for?'), findsOneWidget);
@@ -245,8 +245,8 @@ void main() {
     testWidgets('a name the user has typed stays', (tester) async {
       await app.pump(tester, at: cover);
       await tester.enterText(find.byType(EditableText).first, 'Kepler');
-      await tester.reach('Researcher');
-      await tester.reach('Teacher');
+      await tester.reach('Research');
+      await tester.reach('Learning');
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(find.textContaining('You are Kepler'), findsOneWidget);
@@ -254,15 +254,18 @@ void main() {
       // Another type replaces a text nobody has touched.
       await app.leave(tester);
       expect(app.navigator.place.covers, isNotEmpty);
-      await tester.reach('Writer');
+      await tester.reach('Writing');
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('Finds words, and shortens yours'), findsOneWidget);
+      expect(
+        find.text('Writes for you, and makes your texts shorter'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('can be tried again after a failure', (tester) async {
       await app.pump(tester, at: cover);
-      await tester.reach('Writer');
+      await tester.reach('Writing');
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.notReady);

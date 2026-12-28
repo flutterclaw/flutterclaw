@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/parts/attempt.dart';
+import '../../../app/parts/owner.dart';
 import '../../../app/parts/steps.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
@@ -44,7 +45,9 @@ class _AgentGuideState extends ConsumerState<AgentGuide>
     final name = _name.text.trim();
     if (name.isEmpty) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    final reason = context.words.appOwnerKey;
     await act(() async {
+      if (!await isOwner(context, ref, reason: reason)) return;
       final key = await connections.createKey(
         name,
         isForAgent: true,

@@ -82,7 +82,7 @@ List<SlashCommand> infoCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'approve',
-      description: say('Allow what the agent asks about'),
+      description: say('Allow what the agent asks for'),
       arguments: '[session | always]',
     ),
     _approve,
@@ -90,7 +90,7 @@ List<SlashCommand> infoCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'deny',
-      description: say('Don\'t allow what the agent asks about'),
+      description: say('Don’t allow what the agent asks for'),
     ),
     (call) => _answer(call, ApprovalChoice.deny),
   ),
@@ -124,7 +124,7 @@ Future<CommandOutcome> _status(CommandCall call) async {
         say('Nothing is running.'),
       if (waiting > 0)
         snapshot.queueHeld
-            ? say('In the queue: {count}. Go on with /queue resume.', {
+            ? say('In the queue: {count}. Continue with /queue resume.', {
                 'count': waiting,
               })
             : say('In the queue: {count}', {'count': waiting}),

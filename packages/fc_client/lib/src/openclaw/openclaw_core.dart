@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_openclaw/fc_openclaw.dart';
 import 'package:logging/logging.dart';
 
+import '../api/fleet.dart' show SignInWay;
 import '../api/live.dart';
 import '../api/machine.dart';
 import '../api/trouble.dart';
@@ -42,7 +43,7 @@ final class OpenClawSetup {
 /// The connection of one machine and what everything else of it shares.
 final class OpenClawCore {
   OpenClawCore(this.record, this.context, this.setup)
-    : secrets = OpenClawSecrets(context.keys, record.id),
+    : secrets = OpenClawSecrets(context.keys, record.keyId),
       _name = record.name {
     final remembered = context.memory.fact(record.id, 'info');
     info = LiveValue(
@@ -54,6 +55,8 @@ final class OpenClawCore {
             ?Ability.values.asNameMap()[name],
         },
         maxUploadBytes: remembered?.integer('maxUploadBytes'),
+        address: record.address,
+        signInWays: const [SignInWay.key, SignInWay.approval],
       ),
     );
     media = GatewayMedia(_mediaAccess, httpClient: setup.httpClient);
@@ -77,6 +80,10 @@ final class OpenClawCore {
   bool _isForeground = true;
   bool _isOnline = true;
   bool _isClosed = false;
+
+  /// Whether somebody signs in at this moment. The connection can be up before
+  /// the key that opened it is stored, so nobody may read the key until then.
+  final LiveValue<bool> isSigningIn = LiveValue(false);
 
   /// Who is asked before the connection may rest.
   bool Function() isBusy = () => false;
@@ -198,8 +205,11 @@ final class OpenClawCore {
     if (credential is! SharedToken && credential is! SharedPassword) {
       // Asking for more than the pairing gave would need a new approval.
       final identity = await DeviceIdentity.load(secrets);
-      final held = await DeviceTokenStore(secrets)
-          .read(gatewayId: id, deviceId: identity.deviceId, role: 'operator');
+      final held = await DeviceTokenStore(secrets).read(
+        gatewayId: record.keyId,
+        deviceId: identity.deviceId,
+        role: 'operator',
+      );
       scopes =
           OperatorScope.covers(held?.scopes ?? const [], OperatorScope.admin)
           ? fullScopes
@@ -236,7 +246,7 @@ final class OpenClawCore {
     return OpenClawConnection(
       target: GatewayTarget(
         addresses: reachableAt,
-        id: id,
+        id: record.keyId,
         tlsFingerprint: tlsFingerprint ?? remembered.tlsFingerprint,
       ),
       identity: identity,
@@ -253,16 +263,8 @@ final class OpenClawCore {
   }
 
   /// See [MachineInfo.warning].
-  set warning(Trouble? warning) {
-    final old = info.value;
-    info.value = MachineInfo(
-      name: old.name,
-      version: old.version,
-      abilities: old.abilities,
-      maxUploadBytes: old.maxUploadBytes,
-      warning: warning,
-    );
-  }
+  set warning(Trouble? warning) =>
+      info.value = info.value.copyWith(warning: () => warning);
 
   ClientIdentity _client() => context.isAndroid
       ? ClientIdentity.android(
@@ -322,12 +324,11 @@ final class OpenClawCore {
   void _updateInfo(GatewayHello? hello) {
     final old = info.value;
     final name = _name ?? _hostOf(record.address);
-    final next = MachineInfo(
+    final next = old.copyWith(
       name: name,
-      version: hello?.server.version ?? old.version,
-      abilities: hello == null ? old.abilities : openClawAbilities(hello),
-      maxUploadBytes: hello?.policy.maxAttachmentBytes ?? old.maxUploadBytes,
-      warning: old.warning,
+      version: hello?.server.version,
+      abilities: hello == null ? null : openClawAbilities(hello),
+      maxUploadBytes: hello?.policy.maxAttachmentBytes,
     );
     info.value = next;
     if (hello != null) {
@@ -360,7 +361,7 @@ final class OpenClawCore {
     if (bearer == null) {
       final identity = await DeviceIdentity.load(secrets);
       bearer = (await DeviceTokenStore(secrets).read(
-        gatewayId: id,
+        gatewayId: record.keyId,
         deviceId: identity.deviceId,
         role: 'operator',
       ))?.value;
@@ -384,5 +385,6 @@ final class OpenClawCore {
     await drop();
     link.close();
     info.close();
+    isSigningIn.close();
   }
 }

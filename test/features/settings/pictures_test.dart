@@ -113,7 +113,7 @@ void main() {
     ('sheet agent', AdvancedSpot(), 'Default agent'),
     ('sheet ask', AdvancedSpot(), 'When agents ask you'),
     ('sheet map', AdvancedSpot(), 'Rules by tool'),
-    ('sheet moved', StorageSpot(), 'What came from version 1'),
+    ('sheet moved', StorageSpot(), 'Moved from version 1'),
     ('sheet backup', StorageSpot(), 'Back up'),
     ('sheet voice', VoiceSpot(), 'Language you speak'),
   ];

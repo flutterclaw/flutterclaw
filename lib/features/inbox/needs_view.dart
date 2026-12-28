@@ -7,12 +7,10 @@ import 'package:flutter/widgets.dart';
 import '../../app/look/asks.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/needs_you.dart';
-import '../../app/parts/announce.dart';
 import '../../app/parts/answering.dart';
 import '../../app/parts/need_card.dart';
 import '../../app/services/app_services.dart';
 import '../../words/words.dart';
-import 'ask_fate.dart';
 import 'need_row.dart';
 
 /// What waits for the user. One is open and can be answered, the others are one
@@ -35,7 +33,9 @@ class _NeedsViewState extends ConsumerState<NeedsView> {
   /// for something else must not allow anything.
   Timer? _settling;
 
-  final Set<AskFate> _asked = {};
+  /// Machines say that a request is over first and why a moment later.
+  static const Duration _reason = Duration(milliseconds: 400);
+  final Set<Timer> _telling = {};
 
   /// Whether the next card has just opened by itself. VoiceOver has lost its
   /// place then and is told what is there now.
@@ -70,7 +70,7 @@ class _NeedsViewState extends ConsumerState<NeedsView> {
     for (final need in oldWidget.needs) {
       if (ids.contains(need.id)) continue;
       // Nobody has to be told what they just did.
-      if (!_answered.remove(need.id)) unawaited(_tell(need));
+      if (!_answered.remove(need.id)) _tell(need);
     }
     final before = _placeIn(oldWidget.needs, _open);
     if (!ids.contains(_open)) {
@@ -91,17 +91,17 @@ class _NeedsViewState extends ConsumerState<NeedsView> {
   @override
   void dispose() {
     _settling?.cancel();
-    for (final asked in [..._asked]) {
-      asked.stop();
+    for (final timer in _telling) {
+      timer.cancel();
     }
     super.dispose();
   }
 
   /// Says what became of a request that disappeared under the eyes of the user.
-  Future<void> _tell(Need need) async {
+  void _tell(Need need) {
     if (!_isLookedAt) return;
-    final words = context.words;
     if (need is! AskNeed) {
+      final words = context.words;
       // The others are one line without buttons, and nobody was reading them.
       if (need.id != _open) return;
       // This is the middle of a frame.
@@ -110,15 +110,24 @@ class _NeedsViewState extends ConsumerState<NeedsView> {
       });
       return;
     }
-    final ask = need.ask;
+    late final Timer timer;
+    timer = Timer(_reason, () {
+      _telling.remove(timer);
+      if (_isLookedAt) _tellFateOf(need.ask);
+    });
+    _telling.add(timer);
+  }
+
+  void _tellFateOf(Ask ask) {
+    final words = context.words;
     final machine = ref.read(fleetProvider).find(ask.chat.machineId);
     if (machine == null) return;
     final agents = machine.agents.all.value;
     final agent = agents.where((a) => a.id == ask.chat.agentId).firstOrNull;
     final title = whatIsAsked(words, agent?.name ?? ask.chat.agentId, ask);
-    final fate = await _fateOf(machine, ask);
-    if (!mounted) return;
-    final said = switch (fate) {
+    final isExpired = ask.expiresAt?.isAfter(ref.read(nowProvider)()) == false;
+    final said = switch (machine.fateOf(ask) ??
+        (isExpired ? const AskOver() : null)) {
       // Nobody else: it was answered here.
       AskAnswered(by: null) => null,
       AskAnswered(:final choice?, :final by?) => switch ((
@@ -146,19 +155,6 @@ class _NeedsViewState extends ConsumerState<NeedsView> {
         AppLifecycleState.resumed || null => true,
         _ => false,
       };
-
-  Future<AskState?> _fateOf(Machine machine, Ask ask) async {
-    // Its time was up. That needs no question to the machine.
-    if (ask.expiresAt?.isAfter(ref.read(nowProvider)()) == false) {
-      return const AskOver();
-    }
-    if (!machine.link.value.isUp) return null;
-    final asked = AskFate(machine, ask);
-    _asked.add(asked);
-    final fate = await asked.found;
-    _asked.remove(asked);
-    return fate;
-  }
 
   bool _onAnswering(Need need, Answering answering) {
     answering.isSent ? _answered.add(need.id) : _answered.remove(need.id);

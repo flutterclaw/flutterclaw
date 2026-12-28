@@ -28,6 +28,7 @@ export 'src/services/config/config_schema.dart'
 export 'src/services/config/schema_check.dart' show SchemaIssue, checkSchema;
 export 'src/services/cron/cron_expression.dart';
 export 'src/services/cron/schedule_text.dart' show parseScheduleText;
+export 'src/store/state_db.dart' show isSoundDatabase;
 export 'src/tools/files/workspace_path.dart';
 export 'src/tools/net/address_guard.dart';
 export 'src/tools/net/safe_http.dart'
@@ -40,3 +41,5 @@ export 'src/tools/net/safe_http.dart'
         SafeHttpResponse;
 export 'src/tools/pipeline/untrusted.dart' show wrapUntrusted;
 export 'src/tools/text_window.dart' show movedIn;
+export 'src/tools/web/search_problem.dart';
+export 'src/tools/web/web_search_tool.dart' show WebSecrets;

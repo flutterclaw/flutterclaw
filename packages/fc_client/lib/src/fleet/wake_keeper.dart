@@ -81,6 +81,17 @@ final class WakeKeeper {
     }
   }
 
+  /// Ends the grace of all machines that have nothing to do. Does nothing while
+  /// the app is on the screen, where the Inbox needs them.
+  void restNow() {
+    if (_isForeground) return;
+    final now = _clock.elapsed();
+    for (final watched in _machines.values) {
+      if (watched.restsAt > now) watched.restsAt = now;
+    }
+    _review();
+  }
+
   /// There is something to do for the machine, or it has just finished.
   void need(String machineId, {bool wakes = true}) {
     final watched = _machines[machineId];

@@ -13,6 +13,7 @@ final class LendingRequest {
     this.from,
     this.to,
     this.chatId,
+    this.isAllowed = false,
   });
 
   final Borrower borrower;
@@ -28,6 +29,10 @@ final class LendingRequest {
 
   /// The chat it comes from, if the machine tells.
   final String? chatId;
+
+  /// Whether the user has already said yes to exactly this, somewhere else in
+  /// the app. It spares the card; what is switched off stays off.
+  final bool isAllowed;
 }
 
 enum LendingAnswer {

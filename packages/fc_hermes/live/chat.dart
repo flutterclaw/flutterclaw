@@ -207,10 +207,12 @@ Future<void> _sessions() => _withChat((chat) async {
   expect(file.content.contains('first message'), 'Bad export');
   await sessions.usage(chat.id);
   await sessions.contextBreakdown(chat.id);
+  // Chats in the memory of the gateway are not in it, so it can be empty.
+  final stored = await sessions.listStored(limit: 3);
+  expect(stored.sessions.every((row) => row.id != chat.id), 'It is live');
   await sessions.changes.rewind(chat.id, rowId: next.messages.single.rowId!);
   final after = await sessions.transcript(chat.id);
   expect(after.messages.isEmpty, 'Rewind left ${after.messages.length} rows');
-  expect((await sessions.listStored(limit: 3)).sessions.isNotEmpty, 'No list');
   expect(
     (await sessions.listLive()).any((row) => row.id == chat.id),
     'The session is not live',

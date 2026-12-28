@@ -184,8 +184,10 @@ class _AgentsOf extends ConsumerWidget {
         PhoneReady() => null,
         PhoneStarting() => (text: words.linkPhoneStarting, button: null),
         PhoneMovingIn() => (text: words.linkPhoneMovingIn, button: null),
-        PhoneBroken(:final isStorageFull) => (
-          text: isStorageFull ? words.linkPhoneFull : words.linkPhoneBroken,
+        PhoneBroken(:final isStorageFull, :final missingBytes) => (
+          text: isStorageFull
+              ? words.storageFull(missingBytes)
+              : words.linkPhoneBroken,
           button: button(words.appTryAgain, phone.restart),
         ),
       };

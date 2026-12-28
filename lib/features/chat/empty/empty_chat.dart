@@ -101,7 +101,7 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
         label: words.chatIdeaPhoto,
         detail: words.chatIdeaPhotoMore,
         icon: FcIcon.photos,
-        onTap: () => _with(outside.pickPhotos),
+        onTap: () => _with(() => outside.pickPhotos(chat: widget.acts.chat)),
       ),
       Idea.search => FcSuggestion(
         label: words.chatIdeaSearch,

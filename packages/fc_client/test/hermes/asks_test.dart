@@ -7,6 +7,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart' hide ApprovalChoice;
 import 'package:test/test.dart';
 
+import '../support/told_asks.dart';
 import 'support/fake_hermes.dart';
 import 'support/rig.dart';
 
@@ -148,6 +149,53 @@ void main() {
     await until(() => book.all.value.isEmpty);
     await settle();
     expect(server.methodNames, contains('session.detach'));
+  });
+
+  group('without opening the chat the machine knows that a request', () {
+    late Rig rig;
+    late ApprovalAsk ask;
+    setUp(() async {
+      rig = Rig(server: waiting());
+      ask = await arrived(rig);
+      expect(rig.machine.fateOf(ask), isNull);
+    });
+    Future<String> fate() async {
+      await until(() => rig.machine.asks.value.isEmpty);
+      await settle();
+      return switch (rig.machine.fateOf(ask)) {
+        null => 'unknown',
+        final state => ToldAsk.describe(state),
+      };
+    }
+
+    test('was allowed here', () async {
+      await rig.machine.decide(ask, ApprovalChoice.once);
+      expect(await fate(), 'once');
+    });
+
+    test('was answered elsewhere', () async {
+      rig.server.publish('s1', 'approval.settled', {'prompt_id': 'p1'});
+      expect(await fate(), 'answered elsewhere');
+    });
+
+    test('ended with its turn', () async {
+      rig.server
+        ..publish('s1', 'approval.settled', {'prompt_id': 'p1'})
+        ..publish('s1', 'approval.cancelled', {
+          'request_ids': ['p1'],
+          'reason': 'interrupted',
+        });
+      expect(await fate(), 'not needed');
+    });
+
+    test('ended while nobody listened', () async {
+      rig.server
+        ..live.clear()
+        ..prompts.clear()
+        ..running.clear();
+      await rig.server.drop();
+      expect(await fate(), 'unknown');
+    });
   });
 
   test('a chat that stops waiting takes its request away', () async {

@@ -6,6 +6,7 @@ import '../api/live.dart';
 import '../api/machine.dart';
 import '../api/trouble.dart';
 import '../ports/memory.dart';
+import '../ports/stepped_sign_in.dart';
 import 'line.dart';
 import 'link_mapping.dart';
 import 'reach.dart';
@@ -91,7 +92,7 @@ final class HermesAccess {
     required SignInState Function() done,
     String? key,
     OpenBrowser? openBrowser,
-  }) => HermesSignIn(
+  }) => SteppedSignIn(
     (tell, cancel) async {
       if (_remote case final remote?) {
         await giveCredentials(

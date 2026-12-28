@@ -11,18 +11,18 @@ final class LockTests: XCTestCase {
     var time: Int64 = 1000
     let absences = Absences { time }
     XCTAssertNil(absences.last)
-    absences.didEnterBackground(isErrand: false)
+    absences.didEnterBackground()
     time += 61_000
     XCTAssertEqual(absences.last?.millis, 61_000)
     XCTAssertEqual(absences.last?.isErrand, false)
-    absences.didEnterBackground(isErrand: true)
+    absences.didEnterBackground()
     XCTAssertEqual(absences.last?.millis, 0)
-    XCTAssertEqual(absences.last?.isErrand, true)
+    XCTAssertEqual(absences.last?.isErrand, false)
   }
 
   func testTheClockOfThePhoneRuns() {
     let absences = Absences()
-    absences.didEnterBackground(isErrand: false)
+    absences.didEnterBackground()
     XCTAssertLessThan(absences.last?.millis ?? .max, 60_000)
   }
 

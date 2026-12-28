@@ -28,6 +28,7 @@ export 'src/chat/cards/button_row.dart' show ButtonRow;
 export 'src/chat/cards/card_frame.dart' show CardFrame;
 export 'src/chat/cards/decision.dart';
 export 'src/chat/cards/device_request_card.dart';
+export 'src/chat/cards/more_options.dart' show FcApprovalOption;
 export 'src/chat/cards/preview.dart';
 export 'src/chat/cards/question.dart';
 export 'src/chat/cards/question_card.dart';
@@ -63,6 +64,7 @@ export 'src/chat/work/thought.dart' show FcThought;
 export 'src/chat/work/work.dart' show FcWork;
 // Controls: buttons, fields, lists, overlays, feedback, the orb.
 export 'src/controls/action.dart';
+export 'src/controls/announce.dart';
 export 'src/controls/button.dart';
 export 'src/controls/chip.dart';
 export 'src/controls/choice.dart';

@@ -12,11 +12,17 @@ abstract interface class DeviceCapabilities {
   /// Throws [CapabilityUnavailable] if the user or the system does not allow
   /// it now, and [CapabilityFailed] if it did not work. Both messages reach
   /// the agent, so they should say what the user can do.
+  ///
+  /// An operation that changes something awaits [begin] after the last question
+  /// to the user and before its first effect. If the app ends before that, the
+  /// request can be carried out when it comes again; after it, nobody can know
+  /// and it is never repeated. What [begin] throws means: do nothing.
   Future<DeviceData> execute(
     DeviceOperation operation,
     DeviceSharing sharing,
-    CancelToken cancel,
-  );
+    CancelToken cancel, {
+    required Future<void> Function() begin,
+  });
 }
 
 /// Not possible at the moment, and nothing was changed.

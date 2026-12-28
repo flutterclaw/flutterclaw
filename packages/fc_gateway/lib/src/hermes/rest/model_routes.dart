@@ -55,7 +55,9 @@ Future<HttpReply> _set(RestContext rest, GatewayRequest request) async {
       );
   if ((body.string('api_key') ?? '').isNotEmpty || isNew) {
     throw RestError.badRequest(
-      rest.runtime.say('Add providers and keys in FlutterClaw on the phone.'),
+      rest.runtime.say(
+        'Add AI providers and keys in FlutterClaw on the phone.',
+      ),
     );
   }
   final runtime = rest.runtime;
@@ -118,7 +120,7 @@ ModelRef _configured(ClawRuntime runtime, String provider, String model) {
   );
   if (!isReady) {
     throw RestError.badRequest(
-      runtime.say('This provider is not set up on the phone.'),
+      runtime.say('This AI provider is not set up on the phone.'),
     );
   }
   return modelNamed(runtime, model, provider: provider) ??

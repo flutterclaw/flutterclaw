@@ -115,22 +115,33 @@ final class StretchList {
   Stretch startOfTurn(Stretch last) {
     var index = indexOf(last);
     if (index < 0) return last;
-    while (index > 0 && _all[index - 1].goesOn) {
+    while (index > 0 && _all[index].isNote) {
       index--;
     }
     return _all[index];
   }
 
   /// The stretches of the turn that began with [message].
-  Iterable<Stretch> turnOf(String message) sync* {
-    var index = _all.indexWhere(
+  Iterable<Stretch> turnOf(String message) {
+    final index = _all.indexWhere(
       (stretch) => stretch.key == message || stretch.head?.id == message,
     );
-    if (index < 0) return;
-    while (_all[index].goesOn && index < _all.length - 1) {
-      yield _all[index++];
+    if (index < 0) return const [];
+    final behind = _all.skip(index + 1).takeWhile((stretch) => stretch.isNote);
+    return [_all[index], ...behind];
+  }
+
+  /// Whether the turn that ends with [last] is over, so that what follows
+  /// without a word of the user is something new.
+  bool isTurnOver(Stretch last) {
+    // Rows do not tell that a turn was stopped before it said anything, unless
+    // there is a note behind it that nobody read.
+    if (!last.isUnanswered) return last.hasEnding;
+    var index = indexOf(last);
+    while (index > 0 && _all[index].isUnanswered && !_all[index].isOver) {
+      index--;
     }
-    yield _all[index];
+    return _all[index].hasEnding || _all[index].isOver;
   }
 
   /// Takes [entries] as the to-do list of the chat.

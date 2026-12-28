@@ -148,7 +148,7 @@ final class RowMatching {
     final linked = <String>{};
     var isFound = false;
     int? last;
-    for (final (:rows, :isCutOff, goesOn: _) in groups) {
+    for (final (:rows, :isCutOff) in groups) {
       if (isFound && _beginsAnew(rows.first)) break;
       final owner = _keys.stretchOf(rows.first.rowId);
       if (owner != null && owner != stretch.key) continue;

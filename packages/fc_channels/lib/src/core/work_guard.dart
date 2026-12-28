@@ -3,7 +3,7 @@ import 'package:logging/logging.dart';
 
 final Logger _log = Logger('fc.channels.lease');
 
-/// Keeps the processor awake while messages are on their way in.
+/// Keeps the phone awake while messages are on their way in.
 ///
 /// Without it the phone could fall asleep between a message and the end of the
 /// short wait for the next part, and answer minutes later. All work that

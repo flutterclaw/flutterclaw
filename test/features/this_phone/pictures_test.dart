@@ -84,6 +84,10 @@ void main() {
       joinVpn(app);
     },
   );
+  picture('helper', AppLooks.all, const [
+    ConnectionsSpot(),
+    HelperSpot('tab-1'),
+  ], prepare: (app) => app.thisPhone.connections.helpers.value = [helper]);
   picture(
     'connections below',
     [..._small, AppLooks.tablet],
@@ -134,7 +138,7 @@ void main() {
     _small,
     const [ConnectionsSpot()],
     then: guide('Hermes in the terminal', (tester) async {
-      await tester.tap(find.text('Make the line'));
+      await tester.tap(find.text('Make the command'));
       await tester.pumpAndSettle();
     }),
   );

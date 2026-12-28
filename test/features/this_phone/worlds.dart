@@ -93,6 +93,7 @@ const helper = NodeSummary(
   platform: 'android',
   isConnected: true,
   commands: ['camera.snap'],
+  sensitive: {'camera.snap': true, 'camera.clip': false},
 );
 
 /// Brings [what] to the middle, where no bar covers it.

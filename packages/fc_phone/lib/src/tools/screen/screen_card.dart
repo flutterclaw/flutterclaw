@@ -22,13 +22,13 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
   final app = appsNamed(apps ?? const [], name).singleOrNull;
   return card(
     say,
-    say('Operate an app on the screen'),
+    say('Use an app on the screen'),
     operation: 'open_app',
     explanation: app == null && !isCurrent
         ? unknownToPhone(say)
         : say(
-            'It sees and operates this app until its answer is done. You can '
-            'watch and stop it.',
+            'It sees and uses this app until its answer is complete. You can watch '
+            'and stop it.',
           ),
     lines: [
       if (isCurrent)
@@ -39,7 +39,7 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
       detail(
         say,
         args.require('task', max: 200),
-        (text) => say('What for: {text}', {'text': text}),
+        (text) => say('Reason: {text}', {'text': text}),
       ),
     ],
   );
@@ -71,14 +71,16 @@ ToolActionSummary screenCard(
     switch (action) {
       'look' => say('Look at the screen'),
       'tap' => say('Tap on the screen'),
-      'long_press' => say('Press long on the screen'),
+      'long_press' => say('Press and hold on the screen'),
       'type' => say('Type on the screen'),
-      'swipe' => say('Swipe over the screen'),
+      'swipe' => say('Swipe on the screen'),
       'scroll' => say('Scroll on the screen'),
       _ => say('Press a key'),
     },
     operation: action,
-    explanation: say('It does this in an app you allowed in this turn.'),
+    explanation: say(
+      'It does this in an app you have allowed for this answer.',
+    ),
     lines: [
       if (element != null && !element.isSecret && element.label.isNotEmpty)
         say('On {name}', {'name': quoted(element.label)}),
@@ -89,7 +91,7 @@ ToolActionSummary screenCard(
       ),
     ],
     body: text,
-    always: (scope: 'act', label: say('operating the apps you allowed')),
+    always: (scope: 'act', label: say('using the apps you allowed')),
   );
 }
 

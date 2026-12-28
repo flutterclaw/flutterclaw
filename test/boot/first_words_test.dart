@@ -43,11 +43,12 @@ void main() {
     await phone.open();
     await phone.endProcess();
     File('${phone.paths.phone.home}/$name').writeAsStringSync('no database');
+    File('${phone.paths.phone.home}/$name-wal').writeAsStringSync('the newest');
     await phone.open();
     await tester.show(phone);
     await tester.see(findText(englishWords.bootDamagedTitle));
     await tester.touch(findText(englishWords.bootDamagedShare));
-    expect(phone.outside.calls, ['share $name']);
+    expect(phone.outside.calls, ['share $name $name-wal']);
     await tester.leave();
     await phone.endProcess();
 

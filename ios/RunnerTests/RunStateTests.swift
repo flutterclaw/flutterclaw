@@ -16,7 +16,7 @@ final class RunStateTests: XCTestCase {
       buttons: (0..<buttons).map {
         NoticeButton(
           id: "\($0)", label: "Button", isDestructive: false, needsUnlock: true,
-          replyHint: $0 == 0 ? "Answer" : nil)
+          replyHint: $0 == 0 ? "Answer" : nil, opensApp: false)
       },
       payload: "p", tint: NoticeTint(light: 0xFF11_2233, dark: 0xFF44_5566))
   }

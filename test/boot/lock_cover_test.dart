@@ -299,11 +299,12 @@ void main() {
   });
 
   testWidgets('news are not read aloud behind the door', (tester) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        FakeAccessibilityFeatures.allOn;
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final app = _locked(person: NativeUnlock.yes, isAndroid: false);
     await app.pump(tester, look: AppLooks.glass, hasDoor: true);
+    // The window has set its own features. It clears them at the end.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(supportsAnnounce: true);
+    await tester.pump();
     BuildContext inside() => app.navigator.state!.context;
     expect(MediaQuery.supportsAnnounceOf(inside()), isTrue);
     app.owner

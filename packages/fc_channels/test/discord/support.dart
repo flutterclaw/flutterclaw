@@ -39,6 +39,12 @@ final class RecordingLink implements ChannelLink {
     if (!_connected.isCompleted) _connected.complete();
   }
 
+  /// Everything the adapter said about it, in order.
+  final List<ChannelProblem?> limits = [];
+
+  @override
+  void limited(ChannelProblem? problem) => limits.add(problem);
+
   @override
   Future<void> receive(ChannelEvent event) {
     events.add(event);

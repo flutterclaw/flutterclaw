@@ -93,7 +93,7 @@ final class TerminalTool extends Tool
         action: shownCommand(arguments, say),
         explanation: say('Runs a command in the Linux sandbox.'),
         scope: 'shell',
-        scopeLabel: say('commands in the sandbox'),
+        scopeLabel: say('running commands in the sandbox'),
         facts: const ActionFacts(runsOn: ShellExecutor.placeName),
       );
 

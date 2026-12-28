@@ -63,11 +63,12 @@ class _SearchState extends ConsumerState<_Search> with Acting {
   Future<void> _tryOut() async {
     final by = _web.state.value.answering;
     if (by == null) return;
+    final word = context.words.servicesSearchTryWord;
     setState(() => _outcome = null);
     await act(() async {
       final _Outcome outcome;
       try {
-        final results = await _web.tryOut();
+        final results = await _web.tryOut(word);
         outcome = (by: by, results: results, trouble: null);
       } on Trouble catch (trouble) {
         if (mounted) {
@@ -148,7 +149,7 @@ class _SearchState extends ConsumerState<_Search> with Acting {
         if (answering != null)
           SliverToBoxAdapter(
             child: FcSection(
-              footer: words.servicesSearchTryText,
+              footer: words.servicesSearchTryText(words.servicesSearchTryWord),
               children: [
                 FcRow(
                   icon: FcIcon.search,
@@ -177,7 +178,10 @@ class _SearchState extends ConsumerState<_Search> with Acting {
   /// Who searches now, or how the last search went.
   String _said(Words words, SearchService answering) => switch (_outcome) {
     null => words.servicesSearchNow(words.searchService(answering)),
-    (:final trouble?, by: _, results: _) => words.searchTrouble(trouble),
+    (:final trouble?, :final by, results: _) => words.searchTrouble(
+      trouble,
+      by,
+    ),
     (:final by, :final results, trouble: _) => words.servicesSearchFound(
       results ?? 0,
       words.searchService(by),

@@ -33,6 +33,9 @@ final class ReplyWatch {
   final Map<ChatRef, bool> _awaited = {};
   final Set<ChatRef> _announced = {};
 
+  /// The chats of the last list.
+  Set<ChatRef> _listed = const {};
+
   void attach(Fleet fleet) {
     _fleet = fleet;
     foregroundChanged();
@@ -99,6 +102,17 @@ final class ReplyWatch {
         _board.dismiss(NoticeMaker.idOfReply(ref));
       }
     }
+    if (isAnswer) {
+      final listed = {for (final chat in state.chats) chat.ref};
+      // It was deleted there, and nobody answers in it any more. One that was
+      // never in the list may be an old one, further down.
+      final gone = _listed.difference(listed);
+      gone.forEach(_awaited.remove);
+      for (final chat in gone.where(_announced.remove).toList()) {
+        _board.dismiss(NoticeMaker.idOfReply(chat));
+      }
+      _listed = listed;
+    }
     // Nothing to wait for: the connection is not needed for this.
     if (isAnswer && _awaited.isEmpty && _announced.isEmpty) _close();
   }
@@ -108,6 +122,7 @@ final class ReplyWatch {
     _news = null;
     _feed?.close();
     _feed = null;
+    _listed = const {};
   }
 
   void close() => _close();

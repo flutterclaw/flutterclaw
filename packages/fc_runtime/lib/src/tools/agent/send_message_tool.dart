@@ -117,7 +117,7 @@ final class SendMessageTool extends Tool
       scope: chat?.address,
       scopeLabel: chat == null
           ? null
-          : say('messages to {name}', {'name': name}),
+          : say('sending messages to {name}', {'name': name}),
       facts: ActionFacts(
         operation: arguments.str('action') ?? 'send',
         content: content,

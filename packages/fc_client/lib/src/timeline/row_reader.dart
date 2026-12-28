@@ -17,9 +17,6 @@ typedef RowGroup = ({
 
   /// Something can be missing before them.
   bool isCutOff,
-
-  /// The same turn goes on behind them.
-  bool goesOn,
 });
 
 /// Turns rows of a transcript into stretches.
@@ -52,6 +49,7 @@ final class RowReader {
         turn: turns[index],
         after: isNote ? last : null,
       );
+      if (isNote && index > 0) last!.goesOn = last.goesOnIn(stretch);
       last = stretch;
       if (!stretch.isEmpty) result.add(stretch);
     }
@@ -63,7 +61,7 @@ final class RowReader {
   List<String> _namesOf(List<RowGroup> groups, Set<String> taken) {
     final owners = <String, int>{for (final name in taken) name: -1};
     final known = [
-      for (final (:rows, isCutOff: _, goesOn: _) in groups)
+      for (final (:rows, isCutOff: _) in groups)
         rows.map((row) => _keys.stretchOf(row.rowId)).nonNulls.firstOrNull,
     ];
     bool beginsLikeThat(int index) =>
@@ -157,15 +155,15 @@ final class RowReader {
     final calls = <String>{};
     final open = <String>{};
 
-    void close({bool goesOn = false}) {
+    void close({bool isInside = false}) {
       if (group.isEmpty) return;
-      result.add((rows: group, isCutOff: isCutOff, goesOn: goesOn));
+      result.add((rows: group, isCutOff: isCutOff));
       group = [];
       isCutOff = false;
       hasEnding = false;
       hasFailed = false;
       hasAnswer = false;
-      if (goesOn) return;
+      if (isInside) return;
       calls.clear();
       open.clear();
     }
@@ -175,7 +173,9 @@ final class RowReader {
         case RowRole.nothing:
           continue;
         case RowRole.steering:
-          close(goesOn: true);
+          close(isInside: true);
+          // Only what the agent does now can still be of this turn.
+          hasEnding = true;
         case RowRole.user ||
             RowRole.wakeUp ||
             RowRole.notice ||
@@ -184,7 +184,7 @@ final class RowReader {
         case RowRole.hiddenPrompt:
           // In the middle of a turn it is a nudge that belongs to the turn.
           // After an answer it starts something new.
-          if (hasEnding || group.isEmpty) close();
+          if (hasEnding) close();
         case RowRole.failure:
           hasEnding = true;
           hasFailed = true;
@@ -226,7 +226,7 @@ final class RowReader {
     required String turn,
     Stretch? after,
   }) {
-    final (:rows, :isCutOff, :goesOn) = group;
+    final (:rows, :isCutOff) = group;
     final first = rows.first;
     final head = _headOf(first);
     final isIncomplete = isCutOff && head == null;
@@ -243,7 +243,6 @@ final class RowReader {
                 : StepNames.after(after.names),
           )
           ..rows.addAll(rows)
-          ..goesOn = goesOn
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
 

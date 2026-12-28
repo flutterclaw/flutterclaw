@@ -40,7 +40,7 @@ class PhoneGate extends ConsumerWidget {
         grouped: true,
         slivers: const [SliverToBoxAdapter(child: FcSkeleton.rows(4))],
       ),
-      PhoneBroken(:final isStorageFull) => FcPage(
+      PhoneBroken(:final isStorageFull, :final missingBytes) => FcPage(
         title: title,
         grouped: true,
         slivers: [
@@ -51,7 +51,7 @@ class PhoneGate extends ConsumerWidget {
                 icon: FcIcon.warning,
                 title: words.accountsPhoneBroken,
                 text: isStorageFull
-                    ? words.accountsPhoneFull
+                    ? words.storageFull(missingBytes)
                     : words.accountsPhoneBrokenText,
                 action: words.appTryAgain,
                 onAction: () => attempt(context, phone.restart),

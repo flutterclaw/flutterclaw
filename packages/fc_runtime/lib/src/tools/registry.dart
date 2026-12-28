@@ -16,6 +16,7 @@ import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
 import '../kernel/refuse.dart';
 import '../mcp/mcp.dart' show McpToolSource;
+import 'addresses/given_addresses.dart';
 import 'builtin_tools.dart';
 import 'call_resolver.dart';
 import 'discovery/batch_tool.dart';
@@ -45,7 +46,8 @@ final class LocalTools implements ToolService, ToolBox {
   late final SafeHttp _http = _givenHttp ?? SafeHttp();
   late final ToolSessionStates _states = ToolSessionStates(_kernel);
   late final ResultShaper _shaper = ResultShaper(_kernel);
-  late final ToolPolicy _policy = ToolPolicy(_kernel, _states);
+  late final GivenAddresses _given = GivenAddresses(_kernel, _toolsFor);
+  late final ToolPolicy _policy = ToolPolicy(_kernel, _states, _given);
   late final ToolExecutor _executor = ToolExecutor(
     _kernel,
     _states,
@@ -355,6 +357,7 @@ final class LocalTools implements ToolService, ToolBox {
   @override
   void forgetSession(String sessionId) {
     _states.forget(sessionId);
+    _given.forget(sessionId);
     // A conversation that only starts over may still refer to its files.
     if (_kernel.store.sessions.find(sessionId) == null) {
       _shaper.spill.forget(sessionId);

@@ -75,12 +75,18 @@ void main() {
     final isSet = next(web.state, (state) => state.server == server);
     await web.setServer(server);
     expect((await isSet).answering, SearchService.ownServer);
-    expect(await web.tryOut(), 3);
+    expect(await web.tryOut('weather'), 3);
 
     await web.choose(SearchService.brave);
     await expectLater(
-      web.tryOut(),
-      throwsTrouble(TroubleKind.refusedByMachine, detail: isNotEmpty),
+      web.tryOut('weather'),
+      throwsA(
+        isA<Trouble>().having(
+          (trouble) => trouble.reason,
+          'reason',
+          SearchProblem.keyMissing.name,
+        ),
+      ),
     );
   });
 }

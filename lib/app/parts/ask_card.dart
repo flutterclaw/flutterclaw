@@ -104,7 +104,7 @@ class _AskCardState extends ConsumerState<AskCard> {
     final title = words.wants(agent, deed, tool: ask.toolName);
     if (widget.state case AskAnswered(:final choice, :final by, :final at)) {
       return FcReceipt(
-        text: '${_settled(choice, by)} · $title',
+        text: '${_settled(choice, by)} · ${_commandOf(ask) ?? title}',
         icon: choice == ApprovalChoice.deny ? FcIcon.close : FcIcon.check,
         tone: choice == ApprovalChoice.deny ? FcTone.neutral : FcTone.success,
         time: at == null ? null : When.of(context).time(at),
@@ -154,6 +154,22 @@ class _AskCardState extends ConsumerState<AskCard> {
       onOption: (id) => decide(ApprovalChoice.values.byName(id)),
     );
   }
+
+  /// The beginning of a command, for the line that stays. Of everything else the
+  /// title says what it was.
+  String? _commandOf(ApprovalAsk ask) {
+    final lines = ask.action.trim().split('\n');
+    if (ask.subject != ApprovalSubject.command || lines.first.isEmpty) {
+      return null;
+    }
+    final first = lines.first.characters;
+    final isCut = lines.length > 1 || first.length > _commandLength;
+    return context.words.revealed(
+      '${first.take(_commandLength)}${isCut ? '…' : ''}',
+    );
+  }
+
+  static const _commandLength = 80;
 
   /// What is allowed besides this one time.
   String _covers(ApprovalAsk ask) {
@@ -209,7 +225,7 @@ class _AskCardState extends ConsumerState<AskCard> {
     }
     if (ask.recipients.isNotEmpty) {
       return FcMessagePreview(
-        to: words.revealed(ask.recipients.join(', ')),
+        to: words.revealed(words.row(ask.recipients)),
         text: [?title, words.revealed(details ?? ask.action)].join('\n'),
       );
     }
@@ -306,7 +322,14 @@ class _AskCardState extends ConsumerState<AskCard> {
             question.id: _said(question, answers?[question.id] ?? const []),
         },
       ),
-      _ => (_state(machine), const <String, FcAnswer>{}),
+      _ => (
+        _state(machine),
+        {
+          for (final question in ask.questions)
+            if (ask.given[question.id] case final values?)
+              question.id: _said(question, values),
+        },
+      ),
     };
     return FcQuestionCard(
       id: '${machine.id}/${ask.id}',

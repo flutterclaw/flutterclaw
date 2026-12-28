@@ -1,5 +1,5 @@
 {
-  "cameraTakingPicture": "{agent} is taking a picture",
+  "cameraTakingPicture": "{agent} is taking a photo",
   "@cameraTakingPicture": {
     "description": "Title over the camera while an agent takes a picture on its own",
     "placeholders": {
@@ -28,6 +28,7 @@
   "cameraOpening": "Opening the camera…",
   "cameraCountdown": "Starting in {seconds} s",
   "@cameraCountdown": {
+    "description": "Before a photo or a video. seconds is a number, s the short sign for seconds",
     "placeholders": {
       "seconds": {
         "type": "int"
@@ -36,6 +37,7 @@
   },
   "cameraRecording": "Recording, {seconds} s left",
   "@cameraRecording": {
+    "description": "A video is being recorded; so many seconds are left",
     "placeholders": {
       "seconds": {
         "type": "int"

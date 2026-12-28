@@ -26,8 +26,12 @@
   "bootNotReached": "No funcionó. Abre la app e inténtalo de nuevo.",
   "bootNeedsAnswer": "{agent} necesita una respuesta tuya. Abre la app.",
   "bootRoutineRuns": "Se está ejecutando. Encontrarás el resultado en la app.",
-  "bootWaiting": "{count, plural, =1{1 cosa te espera} other{{count} cosas te esperan}}",
+  "bootWaiting": "{count, plural, one{1 cosa te espera} other{{count} cosas te esperan}}",
   "bootQuiet": "No hay nada pendiente",
+  "bootShareWaitsTitle": "Lo que compartiste está esperando",
+  "bootShareWaitsText": "Ahora no hay ningún agente que pueda recibirlo. Se abrirá en un chat nuevo en cuanto haya uno.",
+  "bootShareIncompleteTitle": "No llegó todo",
+  "bootShareIncompleteText": "No se pudieron leer algunos archivos. Vuelve a la otra app y compártelos de nuevo.",
   "bootAsk": "Preguntar",
   "bootTalk": "Hablar"
 }

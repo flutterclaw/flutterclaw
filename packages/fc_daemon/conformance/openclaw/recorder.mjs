@@ -54,7 +54,7 @@ export async function startRecorder(upstream, name) {
       const frame = isBinary ? undefined : JSON.parse(String(data));
       const line = { at: Date.now(), connection, from, frame };
       frames.push(line);
-      file.write(`${JSON.stringify(line)}\n`);
+      if (file.writable) file.write(`${JSON.stringify(line)}\n`);
     };
     client.on('message', (data, binary) => {
       keep('client', data, binary);
@@ -71,7 +71,7 @@ export async function startRecorder(upstream, name) {
     gateway.on('close', (code, reason) => {
       const line = { at: Date.now(), connection, from: 'gateway', close: code, reason: `${reason}` };
       frames.push(line);
-      file.write(`${JSON.stringify(line)}\n`);
+      if (file.writable) file.write(`${JSON.stringify(line)}\n`);
       client.close(sendable(code), reason);
     });
     client.on('error', () => gateway.terminate());

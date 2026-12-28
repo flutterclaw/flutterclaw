@@ -8,6 +8,7 @@ import '../../words/words.dart';
 import 'flow/connect_flow.dart';
 import 'parts/door_step.dart';
 import 'parts/getting_in_step.dart';
+import 'parts/gone.dart';
 
 /// Signs in to a machine whose sign-in has ended.
 class SignInAgain extends ConsumerStatefulWidget {
@@ -34,6 +35,10 @@ class _SignInAgainState extends ConsumerState<SignInAgain> {
     if (oldWidget.machineId != widget.machineId) _begin();
   }
 
+  Future<void> _signIn(Uri page) => ref
+      .read(lockProvider)
+      .signIn(() => ref.read(outsideProvider).browse(page));
+
   void _begin() {
     _flow?.dispose();
     final machine = ref.read(fleetProvider).find(widget.machineId);
@@ -42,7 +47,7 @@ class _SignInAgainState extends ConsumerState<SignInAgain> {
         : (ConnectFlow.again(
             machine,
             fleet: ref.read(fleetProvider),
-            browse: ref.read(outsideProvider).browse,
+            browse: _signIn,
           )..addListener(_onStep));
   }
 
@@ -66,7 +71,6 @@ class _SignInAgainState extends ConsumerState<SignInAgain> {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    // Removed on another page, or by a link to a machine that never was.
     final isHere = ref
         .watch(fleetProvider)
         .machines
@@ -74,22 +78,7 @@ class _SignInAgainState extends ConsumerState<SignInAgain> {
         .any((machine) => machine.id == widget.machineId);
     final flow = _flow;
     if (flow == null || !isHere) {
-      return FcPage(
-        title: words.linkSignIn,
-        leading: FcBarItem(
-          id: 'close',
-          label: words.appClose,
-          icon: FcIcon.close,
-          onPressed: context.leave,
-        ),
-        child: SingleChildScrollView(
-          child: FcEmpty(
-            icon: FcIcon.computer,
-            title: words.machinesGone,
-            text: words.machinesGoneWhy,
-          ),
-        ),
-      );
+      return MachineGonePage(title: words.linkSignIn, onClose: context.leave);
     }
     return ListenableBuilder(
       listenable: flow,

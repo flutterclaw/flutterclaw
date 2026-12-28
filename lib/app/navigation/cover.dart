@@ -21,6 +21,11 @@ sealed class Cover {
         ('add-account', [final provider]) => AddAccountCover(provider),
         ('add-machine', []) => const AddMachineCover(),
         ('add-machine', [final input]) => AddMachineCover(input),
+        ('move-machine', [final machine]) => MoveMachineCover(machine),
+        ('move-machine', [final machine, final input]) => MoveMachineCover(
+          machine,
+          input,
+        ),
         ('sign-in-again', [final machine]) => SignInAgainCover(machine),
         ('new-agent', []) => const NewAgentCover(),
         ('find-skills', [final agent]) => FindSkillsCover(agent),
@@ -132,6 +137,23 @@ final class AddMachineCover extends Cover {
 
   @override
   String toString() => name;
+}
+
+/// Gives a known machine another address. [input] is one that was found.
+final class MoveMachineCover extends Cover {
+  const MoveMachineCover(this.machineId, [this.input]);
+
+  final String machineId;
+  final String? input;
+
+  @override
+  String get name => 'move-machine';
+
+  @override
+  List<String> get arguments => [machineId, ?input];
+
+  @override
+  String toString() => '$name $machineId';
 }
 
 final class SignInAgainCover extends Cover {

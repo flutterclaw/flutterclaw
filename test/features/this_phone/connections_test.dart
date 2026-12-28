@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart' show FcCheckRow;
+import 'package:fc_native/fc_native.dart' show NativeUnlock;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/this_phone/connections_page.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
@@ -167,6 +169,37 @@ void main() {
     });
   });
 
+  group('a device that helps', () {
+    const page = [ConnectionsSpot(), HelperSpot('tab-1')];
+
+    testWidgets('takes photos only while that is allowed', (tester) async {
+      connections().helpers.value = [helper];
+      await show(tester, page);
+      await tapOn(tester, find.text('Record videos'));
+      expect(calls().last, 'allow helper tab-1 camera.clip true');
+      await tapOn(tester, find.text('Take photos'));
+      expect(calls().last, 'allow helper tab-1 camera.snap false');
+      expect(connections().helpers.value.single.sensitive, {
+        'camera.snap': false,
+        'camera.clip': true,
+      });
+    });
+
+    testWidgets('is left when it is removed', (tester) async {
+      connections().helpers.value = [helper];
+      await show(tester, page);
+      await tapOn(tester, find.text('Remove'));
+      await tapOn(tester, find.text('Remove').last);
+      expect(calls(), contains('remove helper tab-1'));
+      expect(find.byType(ConnectionsPage), findsOneWidget);
+    });
+
+    testWidgets('that is gone meanwhile says so', (tester) async {
+      await show(tester, page);
+      expect(find.text('No access any more'), findsOneWidget);
+    });
+  });
+
   group('a connection', () {
     const page = [ConnectionsSpot(), ConnectionSpot('client-2')];
 
@@ -243,6 +276,17 @@ void main() {
       await tapOn(tester, find.text('Make a new key'));
       expect(calls(), contains('renew client-3'));
       expect(find.textContaining('fc_renewed'), findsOneWidget);
+    });
+
+    testWidgets('of a locked app gets a new key only from the owner', (
+      tester,
+    ) async {
+      app.lockAgainst(NativeUnlock.cancelled);
+      await show(tester, const [ConnectionsSpot(), ConnectionSpot('client-3')]);
+      await tapOn(tester, find.text('New key'));
+      await tapOn(tester, find.text('Make a new key'));
+      expect(app.owner.asked, hasLength(1));
+      expect(calls(), isEmpty);
     });
 
     testWidgets('gets another name', (tester) async {

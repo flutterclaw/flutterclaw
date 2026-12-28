@@ -28,8 +28,8 @@ import org.robolectric.annotation.Config
 class NoticesTest : PhoneTest() {
     private val manager = application.getSystemService(NotificationManager::class.java)
     private val lola = NoticeAgent("lola", "Lola", listOf(0xFF7FB2FF, 0xFF6A4BE0, 0xFF2A1466), 0xFF445566)
-    private val allow = NoticeButton("allow", "Allow", isDestructive = false, needsUnlock = true)
-    private val reply = NoticeButton("reply", "Reply", isDestructive = false, needsUnlock = false, "Answer Lola")
+    private val allow = NoticeButton("allow", "Allow", isDestructive = false, needsUnlock = true, opensApp = false)
+    private val reply = NoticeButton("reply", "Reply", isDestructive = false, needsUnlock = false, "Answer Lola", opensApp = false)
 
     private fun spec(id: String = "n1", buttons: List<NoticeButton> = listOf(allow, reply), thread: String? = null) =
         NoticeSpec(
@@ -140,6 +140,19 @@ class NoticesTest : PhoneTest() {
         buildActivity(NoticeButtonActivity::class.java, started).create()
         val events = listen(native.noticeEvents.events)
         assertEquals("allow", (events.heard.single() as NoticePressed).buttonId)
+    }
+
+    @Test
+    fun `a button for the app does what a tap does and answers nothing`() {
+        native.notices.show(spec(buttons = listOf(allow.copy(opensApp = true))))
+        val events = listen(native.noticeEvents.events)
+        shown("n1")!!.actions.single().actionIntent.send()
+        settle()
+        val intent = shadow.nextStartedActivity
+        assertEquals(TestActivity::class.java.name, intent.component?.className)
+        open(intent)
+        settle()
+        assertEquals(listOf<Any>(NoticeOpened("n1", "{\"id\":\"n1\"}")), events.heard)
     }
 
     @Test

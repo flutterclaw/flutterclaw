@@ -55,6 +55,12 @@ enum TroubleKind {
   /// This phone was turned away.
   rejected,
 
+  /// The address leads to this phone, whose agents are in the app already.
+  thisPhone,
+
+  /// Another machine than the one that was expected answers there.
+  otherMachine,
+
   /// The program on the machine is too old for this app.
   machineTooOld,
 
@@ -79,6 +85,10 @@ enum TroubleKind {
   /// The file or the message is too large.
   tooLarge,
 
+  /// Nothing can be stored any more: this phone has no space left.
+  /// `Trouble.missingBytes` has how much it needs, if that is known.
+  storageFull,
+
   /// The machine refused, for a reason of its own.
   refusedByMachine,
 
@@ -99,6 +109,7 @@ final class Trouble implements Exception {
     this.missing,
     this.reason,
     this.reasonDetails = const [],
+    this.missingBytes,
   });
 
   final TroubleKind kind;
@@ -131,6 +142,9 @@ final class Trouble implements Exception {
   /// What [reason] is about, such as the names of missing rights.
   final List<String> reasonDetails;
 
+  /// How much space has to be freed.
+  final int? missingBytes;
+
   static const _lists = ListEquality<String>();
 
   @override
@@ -144,6 +158,7 @@ final class Trouble implements Exception {
       other.question == question &&
       other.missing == missing &&
       other.reason == reason &&
+      other.missingBytes == missingBytes &&
       _lists.equals(other.reasonDetails, reasonDetails);
 
   @override
@@ -156,6 +171,7 @@ final class Trouble implements Exception {
     question,
     missing,
     reason,
+    missingBytes,
     _lists.hash(reasonDetails),
   );
 

@@ -35,6 +35,7 @@ export 'src/node/shapes/media_shapes.dart';
 export 'src/node/shapes/personal_shapes.dart'
     hide contactsToJson, eventsToJson, remindersToJson;
 export 'src/node/shapes/place_shapes.dart';
+export 'src/node/shapes/run_shapes.dart';
 export 'src/node/shapes/system_shapes.dart';
 export 'src/operator/catalog_api.dart';
 export 'src/operator/chat.dart';

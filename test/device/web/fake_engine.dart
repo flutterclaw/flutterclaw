@@ -28,8 +28,8 @@ final class FakeEngine implements WebEngine {
   Future<void> route(Uri? proxy) async => _call('route $proxy');
 
   @override
-  Future<EnginePage> open(PageListener listener) async {
-    _call('open');
+  Future<EnginePage> open(PageListener listener, Set<String> homeHosts) async {
+    _call(['open', ...homeHosts].join(' '));
     await opening?.future;
     final page = FakePage(listener);
     pages.add(page);

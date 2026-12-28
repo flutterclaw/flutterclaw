@@ -269,13 +269,14 @@ final class _CountedCapabilities implements DeviceCapabilities {
   Future<DeviceData> execute(
     DeviceOperation operation,
     DeviceSharing sharing,
-    CancelToken cancel,
-  ) async {
+    CancelToken cancel, {
+    required Future<void> Function() begin,
+  }) async {
     _lending
       .._requests += 1
       .._onActivity();
     try {
-      return await _inner.execute(operation, sharing, cancel);
+      return await _inner.execute(operation, sharing, cancel, begin: begin);
     } finally {
       _lending
         .._requests -= 1

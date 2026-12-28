@@ -6,12 +6,20 @@ import '../files/content_type.dart';
 import '../files/workspace_files.dart';
 import '../net/safe_http.dart';
 import '../tool_failure.dart';
+import '../tool_traits.dart';
 import '../web/web_page.dart';
 
 const int _maxBytes = 15 * 1024 * 1024;
 
 bool isRemoteImage(String source) =>
     RegExp('^https?://', caseSensitive: false).hasMatch(source.trim());
+
+/// What [loadImage] asks servers for to get the images at [sources].
+List<WebRequest> imageRequests(Iterable<String?> sources) => [
+  for (final source in sources)
+    if (source != null && isRemoteImage(source))
+      if (webUrlIn(source) case final address?) WebRequest(address),
+];
 
 /// Loads an image from the workspace or the web and stores it, so that it can
 /// be shown to a model.
@@ -30,6 +38,7 @@ Future<MediaPart> loadImage(
       'GET',
       url,
       cancel: context.cancel,
+      keepsToSite: context.keepsToSite,
       headers: const {'Accept': 'image/*'},
     );
     final body = await response.read(maxBytes: _maxBytes);

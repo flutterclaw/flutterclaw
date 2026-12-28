@@ -20,12 +20,12 @@
   "chatsArchived": "Chats archivados",
   "chatsShowAll": "Mostrar todos los chats",
   "chatsNoneFound": "Aquí no hay chats",
-  "chatsNoneFoundText": "Nada coincide con este filtro.",
+  "chatsNoneFoundText": "Ningún chat coincide con este filtro.",
   "chatsAsk": "Pregúntale a {agent}",
   "chatsChooseAgent": "Responde {agent}. Elegir otro agente",
   "chatsTalk": "Hablar con {agent}",
-  "chatsEmpty": "¿En qué piensas?",
-  "chatsEmptyText": "Hazle una pregunta a {agent} o encárgale algo que tengas pendiente.",
+  "chatsEmpty": "¿Qué te gustaría hacer?",
+  "chatsEmptyText": "Hazle una pregunta a {agent} o encárgale algo.",
   "chatsNoAgent": "Aún no hay ningún agente",
   "chatsNoAgentText": "Un agente puede vivir en este teléfono o en un equipo que ya tengas.",
   "chatsNoAgentAction": "Configurar un agente",
@@ -38,7 +38,7 @@
   "chatsUnknown": "Nada que mostrar",
   "chatsUnknownText": "Puede que haya chats en un equipo que ahora no está conectado.",
   "chatsPin": "Fijar",
-  "chatsUnpin": "No fijar",
+  "chatsUnpin": "Desfijar",
   "chatsMarkRead": "Marcar como leído",
   "chatsMarkUnread": "Marcar como no leído",
   "chatsRead": "Leído",
@@ -51,5 +51,5 @@
   "chatsDeleteText": "El chat completo se elimina de {machine}. No se puede deshacer.",
   "chatsDeleteTextHere": "El chat completo se elimina. No se puede deshacer.",
   "chatsArchiveEmpty": "No hay nada archivado",
-  "chatsArchiveEmptyText": "Archiva un chat para quitarlo de en medio sin perderlo."
+  "chatsArchiveEmptyText": "Archiva un chat para guardarlo sin perderlo."
 }

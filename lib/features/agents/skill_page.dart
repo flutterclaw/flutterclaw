@@ -266,7 +266,8 @@ class _About extends StatelessWidget {
         SkillOrigin.machine => null,
       },
       if (skill.version.isNotEmpty) words.agentsSkillVersion(skill.version),
-      if (skill.lastUsedAt case final at?) words.agentsRuleUsed(when.full(at)),
+      if (skill.lastUsedAt case final at?)
+        words.agentsRuleUsed(when.within.full(at)),
     ].nonNulls;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

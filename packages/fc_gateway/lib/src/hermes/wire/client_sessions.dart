@@ -119,6 +119,27 @@ final class ClientSessions {
     }
   }
 
+  /// Whether the events of a session are still there. They are gone after a
+  /// restart.
+  bool isKept(String sessionId) => _publisher.feeds[sessionId] != null;
+
+  /// Tells the client that nothing is left of the session it had open. Desktop
+  /// opens it again then, and sees the turn that went on after a restart. From
+  /// the missing events alone it does not.
+  void reclaimed(String sessionId) => _viewer.deliver(
+    WireFrame.event(
+      jsonEncode({
+        'type': 'session.reclaimed',
+        'session_id': '',
+        'payload': {
+          'session_id': sessionId,
+          'stored_session_id': sessionId,
+          'reason': 'lru_evict',
+        },
+      }),
+    ),
+  );
+
   /// The open questions of a session that the client answers with a call.
   List<JsonMap> questionRows(String sessionId) =>
       _publisher.questions.rowsFor(_viewer, sessionId);

@@ -22,6 +22,7 @@ final class ResponseStream {
     _text = DeltaJoiner(
       _delta,
       window: runtime.energy.state.limits.textInterval,
+      paths: _scrub.stream(),
     );
   }
 
@@ -57,7 +58,9 @@ final class ResponseStream {
   void _on(RuntimeEvent event) {
     switch (event) {
       case TextStreamed():
-        _text.add(_scrub.text(event.text), segment: event.segment);
+        _text.add(event.text, segment: event.segment);
+      case SegmentSealed():
+        _text.seal();
       case ToolStarted():
         _toolItem(
           'fc',
@@ -107,7 +110,7 @@ final class ResponseStream {
   }
 
   void _toolItem(String kind, JsonMap item) {
-    _text.flush();
+    _text.seal();
     _tools.add(item);
     final index = _items++;
     final itemId = _itemId(kind);
@@ -130,7 +133,7 @@ final class ResponseStream {
   }
 
   JsonMap _end(TurnResult result) {
-    _text.flush();
+    _text.seal();
     if (_said.isEmpty && result.text.isNotEmpty) {
       _delta(_scrub.text(result.text));
     }

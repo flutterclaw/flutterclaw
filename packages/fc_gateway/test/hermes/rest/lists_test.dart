@@ -107,9 +107,9 @@ void main() {
       expect(after.object('latest_execution')!['status'], 'cancelled');
       expect(after['last_status'], 'cancelled');
       final runs = await rest.get('/api/cron/jobs/$id/runs');
-      expect(runs.objects('runs').single['execution_outcome'], {
-        'status': 'cancelled',
-      });
+      final row = runs.objects('runs').single;
+      expect(row['execution_outcome'], {'status': 'cancelled'});
+      expect(row['ended_at'], greaterThanOrEqualTo(row.number('started_at')!));
     });
 
     test('refuse what the phone cannot run', () async {

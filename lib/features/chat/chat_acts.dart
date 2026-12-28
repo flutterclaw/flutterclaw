@@ -58,6 +58,9 @@ final class ChatActs {
 
   late final Repairs repairs = Repairs(this, _page, _ref);
 
+  /// The present name of the chat.
+  ChatRef get chat => handle.details.value.ref ?? _chat;
+
   Words get _words => _page.words;
   AgentSummary get _agent => handle.details.value.agent;
   bool can(Ability ability) => machine.info.value.can(ability);

@@ -52,8 +52,8 @@ final class TelegramError extends TelegramReply {
     if (status == 409) {
       return const ChannelProblem.needsOwner(
         'A webhook is set for this bot, so another service receives its '
-        'messages. Turn on "Take the bot over", or create a separate bot for this '
-        'phone in @BotFather.',
+        'messages. Turn on "Use the bot only here", or create a separate bot '
+        'for this phone in @BotFather.',
         fault: ChannelFault.webhookSet,
       );
     }

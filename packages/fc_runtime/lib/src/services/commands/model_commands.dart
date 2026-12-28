@@ -42,9 +42,7 @@ List<SlashCommand> modelCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'yolo',
-      description: say(
-        'Turn off or on that the agent asks before risky actions',
-      ),
+      description: say('Turn the questions before risky actions off or on'),
       category: 'Configuration',
       needsOwner: true,
     ),
@@ -209,8 +207,8 @@ Future<CommandOutcome> _reasoning(CommandCall call) async {
 }
 
 String effortLine(CommandCall call, ReasoningEffort? effort) => effort == null
-    ? call.say('Reasoning: as the model does it by default')
-    : call.say('Reasoning: {level}', {'level': effort.name});
+    ? call.say('Thinking: as the model does it by default')
+    : call.say('Thinking: {level}', {'level': effort.name});
 
 Future<CommandOutcome> _approvals(CommandCall call) async {
   if (call.verb.isEmpty) return _approvalReply(call, call.agent);

@@ -73,9 +73,11 @@ List<Widget> monthRows(
       title: words.routinesMonths,
       value: months.length == 12
           ? words.routinesEveryMonth
-          : words.list([
-              for (final month in months) words.monthName(month, short: true),
-            ]),
+          : words.begin(
+              words.list([
+                for (final month in months) words.monthName(month, short: true),
+              ]),
+            ),
       onTap: () => chooseSeveral(
         context,
         title: words.routinesMonths,
@@ -126,7 +128,7 @@ Widget _monthList(
   children: [
     for (final month in ScheduleDraft.everyMonth)
       FcCheckRow.multiple(
-        title: context.words.monthName(month),
+        title: context.words.begin(context.words.monthName(month)),
         selected: chosen.contains(month),
         onTap: () => onTap(month),
       ),

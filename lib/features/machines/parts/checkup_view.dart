@@ -68,7 +68,8 @@ class CheckupView extends StatelessWidget {
                   problem,
                   kind: machine.kind,
                   onRetry: examination.start,
-                  onUse: (address) => context.cover(AddMachineCover(address)),
+                  onUse: (address) =>
+                      context.cover(MoveMachineCover(machine.id, address)),
                   onFind: () => showFindGuide(context, kind: machine.kind),
                   onSignIn: () => context.cover(SignInAgainCover(machine.id)),
                 ),

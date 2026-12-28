@@ -86,7 +86,17 @@ final class TestApp {
     preferences,
     setUpScreenLock: facts.isAndroid ? () async => lockSetUps++ : null,
   );
+
+  /// The owner has turned the lock on and opened the app a while ago. Now
+  /// [person] holds the phone.
+  void lockAgainst(NativeUnlock person) {
+    lock;
+    preferences.isLocked.value = true;
+    owner.person = person;
+  }
+
   late final FakeFleet fleet;
+  final FakeNearby nearby = FakeNearby();
   late final LendingDesk lending;
 
   /// Behind [lending], for a test that writes its history.
@@ -110,6 +120,7 @@ final class TestApp {
     preferences: preferences,
     lock: lock,
     fleet: fleet,
+    nearby: nearby,
     thisPhone: thisPhone,
     phone: phone,
     lending: lending,

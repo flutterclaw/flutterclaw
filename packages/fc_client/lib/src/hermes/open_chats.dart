@@ -4,6 +4,7 @@ import '../ports/memory.dart';
 import '../ports/outbox.dart';
 import 'asks/ask_book.dart';
 import 'chat/hermes_chats.dart';
+import 'chats/chat_directory.dart';
 import 'line.dart';
 import 'machine_chats.dart';
 
@@ -14,6 +15,7 @@ MachineChats openChatsOf({
   required AskBook asks,
   required ClientMemory memory,
   required Outbox outbox,
+  required ChatDirectory directory,
   required Clock clock,
 }) => HermesChats(
   machineId: machineId,
@@ -21,5 +23,6 @@ MachineChats openChatsOf({
   asks: asks,
   memory: memory,
   outbox: outbox,
+  directory: directory,
   clock: clock,
 );

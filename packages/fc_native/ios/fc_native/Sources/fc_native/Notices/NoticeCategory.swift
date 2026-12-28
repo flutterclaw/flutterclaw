@@ -10,6 +10,9 @@ struct NoticeCategory {
   /// Tells our categories from those of plugins.
   static let prefix = "fc."
 
+  /// Begins the names of buttons that only open the app.
+  static let opening = "open."
+
   let identifier: String
   private let buttons: [NoticeButton]
   private let hiddenText: String
@@ -21,7 +24,7 @@ struct NoticeCategory {
     for button in notice.buttons {
       parts += [
         button.id, button.label, button.isDestructive ? "1" : "0", button.needsUnlock ? "1" : "0",
-        button.replyHint ?? "\u{0}",
+        button.replyHint ?? "\u{0}", button.opensApp ? "1" : "0",
       ]
     }
     let digest = SHA256.hash(data: Data(parts.joined(separator: "\u{1}").utf8))
@@ -39,8 +42,12 @@ struct NoticeCategory {
   }
 
   private static func action(_ button: NoticeButton) -> UNNotificationAction {
-    // Never `.foreground`: answering must not interrupt what the user does. The app is woken and
-    // finishes the work in the background.
+    if button.opensApp {
+      return UNNotificationAction(
+        identifier: opening + button.id, title: button.label, options: .foreground)
+    }
+    // Otherwise never `.foreground`: answering must not interrupt what the user does. The app is
+    // woken and finishes the work in the background.
     var options: UNNotificationActionOptions = []
     if button.isDestructive { options.insert(.destructive) }
     if button.needsUnlock { options.insert(.authenticationRequired) }

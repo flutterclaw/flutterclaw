@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
+import '../addresses/own_requests.dart';
 import '../pipeline/shown_text.dart';
 import 'command_finding.dart';
 
@@ -13,7 +14,14 @@ enum FreshReason {
   strangerWouldStay,
 
   /// Somebody besides the owner wants to write what lasts.
-  otherPersonWouldStay;
+  otherPersonWouldStay,
+
+  /// What a stranger wrote is still in the conversation.
+  strangerInChat,
+
+  /// The call sends what the agent has put together itself, and a stranger may
+  /// have told it what.
+  ownRequest;
 
   String text(Phrases say) => switch (this) {
     strangerInTurn => say(
@@ -27,7 +35,30 @@ enum FreshReason {
       'Somebody else asks for it, and the agent will follow what is written '
       'here in later chats too, so you are asked.',
     ),
+    strangerInChat => say(
+      'Text from a stranger is in this chat, so you are asked again.',
+    ),
+    ownRequest => aboutOwnRequests(say),
   };
+}
+
+/// The card about addresses the agent has put together itself. For a command it
+/// says so about the command, which is [shown], with what is in the addresses
+/// in words that can be read.
+ToolActionSummary shownRequests(
+  ToolActionSummary? shown,
+  List<OwnRequest> own,
+  Phrases say,
+) {
+  final card = shownAction(cardOf(own, say), const [], say);
+  if (shown == null) return card;
+  return ToolActionSummary(
+    action: shown.action,
+    explanation: '${card.action}\n${card.explanation}',
+    scope: card.scope,
+    scopeLabel: card.scopeLabel,
+    facts: shown.facts,
+  );
 }
 
 /// What the user reads about a call: what the tool says about itself, with

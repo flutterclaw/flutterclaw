@@ -94,6 +94,8 @@ List<ChatFile> _files(
   return [
     for (final (index, part) in result.parts.whereType<ImagePart>().indexed)
       ?media.image(part, sessionKey: sessionKey, fallbackId: '$callId:$index'),
+    for (final part in result.parts.whereType<FilePart>())
+      ?media.media(part.media, sessionKey: sessionKey),
     for (final entry in result.media)
       ?media.media(entry, sessionKey: sessionKey),
   ];

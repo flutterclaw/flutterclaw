@@ -43,11 +43,14 @@ final class HermesDesk {
 
 /// One request of an agent, with what it was told it may use.
 final class HermesCall {
-  const HermesCall(this.borrower, this.sharing, this.cancel);
+  const HermesCall(this.borrower, this.sharing, this.cancel, this.begin);
 
   final Borrower borrower;
   final DeviceSharing sharing;
   final CancelToken cancel;
+
+  /// See [DeviceCapabilities.execute].
+  final Future<void> Function() begin;
 }
 
 /// Carries out the operations of the mobile connector, each through the gate.
@@ -70,15 +73,16 @@ final class HermesCapabilities implements DeviceCapabilities {
   Future<DeviceData> execute(
     DeviceOperation operation,
     DeviceSharing sharing,
-    CancelToken cancel,
-  ) => _activity.during(() async {
+    CancelToken cancel, {
+    required Future<void> Function() begin,
+  }) => _activity.during(() async {
     final borrower = _borrowerOf(sharing);
     if (borrower == null) {
       throw const CapabilityUnavailable(
         'The user is changing what they share. Try again in a moment.',
       );
     }
-    final call = HermesCall(borrower, sharing, cancel);
+    final call = HermesCall(borrower, sharing, cancel, begin);
     try {
       return await switch (operation) {
         ReadEvents() => _calendar.read(operation, call),

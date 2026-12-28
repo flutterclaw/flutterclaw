@@ -96,6 +96,9 @@ final class Preferences {
   /// The user has gone through the first start, or skipped it.
   late final Preference<bool> isWelcomed = _flag('welcomed', false);
 
+  /// The phone itself could not turn the last voice note into text.
+  late final Preference<bool> hasMissedVoice = _flag('missed_voice', false);
+
   /// Where the user was, and when they left.
   late final Preference<String?> lastPlace = _text('last_place');
   late final Preference<int> leftAt = Preference._(

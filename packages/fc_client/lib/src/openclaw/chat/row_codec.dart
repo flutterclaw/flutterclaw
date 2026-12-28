@@ -16,6 +16,21 @@ JsonMap rowOf(ChatMessage message) => withoutNulls({
   'toolCallId': message.toolCallId,
   'toolName': message.toolName,
   'isError': message.isError ? true : null,
+  'errorMessage': message.errorMessage,
+  'openclawRunError': switch (message.failure) {
+    null => null,
+    final failure => withoutNulls({
+      'runId': message.runId,
+      'summary': failure.message,
+      'cause': withoutNulls({
+        'failoverReason': failure.reason,
+        'provider': failure.provider,
+        'model': failure.model,
+        'httpStatus': failure.httpStatus,
+      }),
+    }),
+  },
+  'openclawAbort': message.wasAborted ? {'aborted': true} : null,
   '__openclaw': withoutNulls({
     'id': message.id,
     'seq': message.seq,
@@ -23,19 +38,19 @@ JsonMap rowOf(ChatMessage message) => withoutNulls({
     'kind': message.kind,
     'media': message.media.isEmpty
         ? null
-        : [
-            for (final media in message.media)
-              withoutNulls({
-                'url': media.url,
-                'contentType': media.contentType,
-                'kind': media.kind,
-                'fileName': media.fileName,
-                'sizeBytes': media.sizeBytes,
-                'width': media.width,
-                'height': media.height,
-              }),
-          ],
+        : [for (final media in message.media) _mediaOf(media)],
   }),
+});
+
+JsonMap _mediaOf(ChatMedia media) => withoutNulls({
+  'url': media.url,
+  'contentType': media.contentType,
+  'kind': media.kind,
+  'fileName': media.fileName,
+  'sizeBytes': media.sizeBytes,
+  'width': media.width,
+  'height': media.height,
+  'durationMs': media.durationMs,
 });
 
 /// The longest text of a tool result that is remembered.
@@ -53,10 +68,22 @@ JsonMap? _partOf(ChatPart part) => switch (part) {
     'name': name,
     'arguments': _small(arguments),
   },
-  ImagePart(:final url, :final mimeType) =>
+  ImagePart(:final url) =>
     url == null
         ? null
-        : withoutNulls({'type': 'image', 'url': url, 'mimeType': mimeType}),
+        : withoutNulls({
+            'type': 'image',
+            'url': url,
+            'mimeType': part.mimeType,
+            'fileName': part.name,
+            'sizeBytes': part.sizeBytes,
+            'width': part.width,
+            'height': part.height,
+          }),
+  FilePart(:final media) => {
+    'type': 'attachment',
+    'attachment': _mediaOf(media),
+  },
 };
 
 /// [value] without long texts, such as the content of a file that was written.

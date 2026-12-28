@@ -50,6 +50,7 @@ final class HermesReminders {
           );
         },
         cancel: call.cancel,
+        begin: call.begin,
       );
 
   ReminderSearch _search(ReadReminders operation) {
@@ -116,6 +117,7 @@ final class HermesReminders {
         return ReminderData(_item(reminder, 2000));
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 
@@ -183,6 +185,7 @@ final class HermesReminders {
         return ReminderData(_item(changed, 2000));
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 
@@ -208,6 +211,7 @@ final class HermesReminders {
           );
         },
         cancel: call.cancel,
+        begin: call.begin,
       );
 
   Future<Reminder> _existing(String id) async =>

@@ -23,6 +23,13 @@ final class ChatMessageAdded extends ChatUpdate {
   final ChatMessage message;
 }
 
+/// An entry of the transcript is not what it was. It keeps its id and its place.
+final class ChatMessageChanged extends ChatUpdate {
+  const ChatMessageChanged(this.message);
+
+  final ChatMessage message;
+}
+
 /// A run went on.
 sealed class ChatRunUpdate extends ChatUpdate {
   const ChatRunUpdate(this.run);

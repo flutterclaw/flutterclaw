@@ -96,6 +96,8 @@ final class HostTool {
     this.actionRisks = const {},
     this.actions = const {},
     this.isOwnerOnly = false,
+    this.addressArgument,
+    this.pageTextArgument,
   });
 
   /// Its risk is that of the worst call.
@@ -112,6 +114,15 @@ final class HostTool {
   /// Whether the tool is about the owner alone. People the owner lets write to
   /// the agent do not get it, whatever its risk is.
   final bool isOwnerOnly;
+
+  /// The argument with the web address the tool loads, if it does that. The
+  /// server gets all of it, so the agent may not put anything into it unasked
+  /// after it read text of strangers.
+  final String? addressArgument;
+
+  /// In the same way the argument with words that go to the web page that is
+  /// open. The site is then what [HostToolProvider.describe] names in its facts.
+  final String? pageTextArgument;
   final bool isAvailable;
   final String? unavailableReason;
 }

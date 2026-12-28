@@ -192,7 +192,7 @@ void main() {
       at: at(const [FileSpot('phone', 'default', 'long.txt')]),
     );
     expect(find.byType(FcBanner), findsOneWidget);
-    expect(find.textContaining('These are the first'), findsOneWidget);
+    expect(find.textContaining('This is only the beginning'), findsOneWidget);
   });
 
   testWidgets('a folder that cannot be read', (tester) async {

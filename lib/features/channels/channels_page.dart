@@ -110,7 +110,10 @@ class _ConnectedRow extends StatelessWidget {
       title: channel.name,
       // Where all is well, whom one writes to says more than that it is so.
       subtitle:
-          account != null && channel.isEnabled && channel.state == 'connected'
+          account != null &&
+              channel.isEnabled &&
+              channel.state == 'connected' &&
+              !channel.needsOwner
           ? words.revealed(account)
           : state,
       subtitleTone: channelTone(channel),

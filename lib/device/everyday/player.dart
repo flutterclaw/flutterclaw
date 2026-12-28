@@ -43,20 +43,41 @@ final class PhonePlayer implements Player {
   final Mutex _mutex = Mutex();
   _Music? _music;
 
+  /// The sound that is on its way. Nobody waits in the queue behind it: what
+  /// comes later completes this with the reason, and it is given up at once.
+  Completer<Never>? _coming;
+
   @override
   Future<void> play(Uri source, {String? title, String? artist}) =>
       guard('play this', () {
         if (!const {'file', 'http', 'https'}.contains(source.scheme)) {
           throw const PhoneFailed('Only files and addresses of the web play.');
         }
-        return _mutex.run(() => _play(source));
+        _giveUp('Something else was played instead.');
+        final coming = _coming = Completer()..future.ignore();
+        return _mutex.run(() => _play(source, coming)).whenComplete(() {
+          if (_coming == coming) _coming = null;
+        });
       });
 
-  Future<void> _play(Uri source) async {
+  void _giveUp(String reason) {
+    _coming?.completeError(PhoneFailed(reason));
+    _coming = null;
+  }
+
+  Future<void> _play(Uri source, Completer<Never> coming) async {
     await _end(_music);
+    // Given up before it was its turn.
+    if (coming.isCompleted) await coming.future;
     final music = _Music(_create());
     try {
-      await music.machine.load(source).timeout(_patience);
+      await Future.any([
+        music.machine.load(source).timeout(_patience),
+        coming.future,
+      ]);
+    } on PhoneFailed {
+      unawaited(_close(music));
+      rethrow;
     } on TimeoutException {
       await _close(music);
       throw const PhoneFailed('It could not be loaded in time.');
@@ -74,6 +95,8 @@ final class PhonePlayer implements Player {
       await _close(music);
       rethrow;
     }
+    // From here on it can be stopped in good order.
+    if (_coming == coming) _coming = null;
     _music = music;
     void onEnd() => unawaited(_mutex.run(() => _end(music)));
     music.ending = music.machine.ended.listen(
@@ -136,8 +159,18 @@ final class PhonePlayer implements Player {
   /// Goes to the music of the app while there is some. Otherwise Android gives
   /// it to whatever app is playing, and iOS to nobody.
   @override
-  Future<void> press(MediaKey key) =>
-      guard('press this key', () => _mutex.run(() => _press(key)));
+  Future<void> press(MediaKey key) => guard('press this key', () {
+    if (_coming == null || key == MediaKey.play) {
+      return _mutex.run(() => _press(key));
+    }
+    if (key == MediaKey.next || key == MediaKey.previous) throw _noOther;
+    _giveUp('It was stopped before it began.');
+    return _mutex.run(() => _end(_music));
+  });
+
+  static const PhoneFailed _noOther = PhoneFailed(
+    'There is nothing before or after this.',
+  );
 
   Future<void> _press(MediaKey key) async {
     final music = _music;
@@ -152,7 +185,7 @@ final class PhonePlayer implements Player {
       case MediaKey.stop:
         await _end(music);
       case MediaKey.next || MediaKey.previous:
-        throw const PhoneFailed('There is nothing before or after this.');
+        throw _noOther;
     }
   }
 
@@ -173,6 +206,7 @@ final class PhonePlayer implements Player {
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
+    _giveUp('The app was closed.');
     await _mutex.run(() => _end(_music));
   }
 

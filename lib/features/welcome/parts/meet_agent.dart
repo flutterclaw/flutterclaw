@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
+import '../../agents/parts/hues.dart';
 import 'balanced_text.dart';
 import 'first_agent.dart';
 
@@ -163,7 +164,7 @@ class _Hues extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
-    label: context.words.welcomeColor,
+    label: context.words.agentsColor,
     child: Column(
       children: [
         for (var start = 0; start < AgentHue.values.length; start += _perRow)
@@ -201,7 +202,7 @@ class _Hue extends StatelessWidget {
       button: true,
       inMutuallyExclusiveGroup: true,
       checked: isChosen,
-      label: context.words.colorOf(hue),
+      label: context.words.hue(hue),
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(

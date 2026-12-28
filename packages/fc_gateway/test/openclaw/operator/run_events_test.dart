@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart' show TurnStarted;
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
+import '../../support/pieces.dart';
 import '../openclaw_lab.dart';
 
 void main() {
@@ -204,6 +207,46 @@ void main() {
     expect(jsonEncode(last['content']), isNot(contains('Let me look')));
   });
 
+  test('a message is told again when the words of its voice note are written '
+      'down', () async {
+    final phone = lab.phone;
+    await wire.call('sessions.messages.subscribe', {'key': 'main'});
+    model.says('Hi.');
+    await send('hi');
+    await end(wire);
+    final heard = Completer<void>();
+    model.media.onTranscribe = (_) async {
+      await heard.future;
+      return const Transcription('Water the ficus.');
+    };
+    final gate = model.waits();
+    final note = await phone.voiceNote();
+    await phone.submit(
+      '',
+      sessionId: phone.events.whereType<TurnStarted>().single.sessionId,
+      attachments: [note],
+    );
+    bool isUser(JsonMap p) => (p['message']! as JsonMap)['role'] == 'user';
+    final first = await wire.event(
+      'session.message',
+      (p) => p['messageSeq'] == 3 && isUser(p),
+    );
+    expect(jsonEncode(first['message']), isNot(contains('ficus')));
+    heard.complete();
+    final again = await wire.event(
+      'session.message',
+      (p) => jsonEncode(p['message']).contains('Water the ficus.'),
+    );
+    expect(again['messageId'], first['messageId']);
+    expect(again['messageSeq'], first['messageSeq']);
+    final [before, after] = [
+      for (final p in [first, again]) (p['message']! as JsonMap)['__openclaw'],
+    ];
+    expect(after, before);
+    await gate.reached;
+    gate.open();
+  });
+
   test('a stopped run ends once, with what it had said', () async {
     final gate = model.waits(first: 'Once upon');
     await send('story');
@@ -253,6 +296,30 @@ void main() {
     expect(reply['runIds'], unorderedEquals(['r1', 'r2']));
     expect(await end(wire), containsPair('state', 'aborted'));
     expect(await end(wire, 'r2'), containsPair('state', 'aborted'));
+  });
+
+  test('a path split over pieces never reaches a client', () async {
+    final workspace = lab.phone.runtime.agents.defaultAgent.workspace;
+    model.answers(
+      inPieces(
+        'Saved at $workspace/a.txt, as you asked. See $workspace',
+        reasoning: 'It goes to $workspace',
+        first: 'Saved at '.length + 10,
+      ),
+    );
+    await send('save');
+    await end(wire);
+
+    String joined(String stream) => [
+      for (final frame in wire.events)
+        if (frame['payload']
+            case {'stream': final name, 'data': final JsonMap data}
+            when name == stream)
+          data['delta'] ?? '',
+    ].join();
+    expect(jsonEncode(wire.events.toList()), isNot(contains(workspace)));
+    expect(joined('assistant'), 'Saved at a.txt, as you asked. See .');
+    expect(joined('thinking'), 'It goes to .');
   });
 
   test('a failure says what kind it is, without internals', () async {

@@ -86,11 +86,7 @@ final class TranscriptFeed {
   List<MessageRecord> tell(SessionRecord session, {String? runId}) {
     if (!_tails.containsKey(session.id)) return const [];
     final key = _book.keyOf(session);
-    final to = [
-      for (final MapEntry(key: connection, value: listening)
-          in _listeners.entries)
-        if (_wantsMessages(listening, key)) connection,
-    ];
+    final to = _listOf((listening) => _wantsMessages(listening, key));
     if (to.isEmpty) {
       // Nobody loaded anything they could miss.
       _tails.remove(session.id);
@@ -118,20 +114,50 @@ final class TranscriptFeed {
     for (final (index, message) in page.messages.indexed) {
       if (startsRun(message)) run = message.submissionId;
       if (!isShown(message)) continue;
-      final seq = first + index;
-      final event = {
-        'sessionKey': key,
-        'agentId': session.agentId,
-        'sessionId': session.id,
-        'messageId': '${message.id}',
-        'messageSeq': seq,
-        'updatedAt': message.at.millisecondsSinceEpoch,
-        'message': transcriptRow(message, seq: seq, runId: run, scrub: _scrub),
-      };
-      _send(to, 'session.message', event);
+      _message(to, session, message, seq: first + index, runId: run);
     }
     return page.messages;
   }
+
+  /// Sends a message once more that has changed after it was told, in the run
+  /// [runId]. As in OpenClaw, it keeps its id and its position.
+  void tellAgain(String sessionId, int messageId, {required String runId}) {
+    final session = _runtime.sessions.find(sessionId);
+    if (session == null || (_tails[sessionId] ?? 0) < messageId) return;
+    final key = _book.keyOf(session);
+    final to = _listOf((listening) => _wantsMessages(listening, key));
+    if (to.isEmpty) return;
+    final page = _runtime.sessions.messages(
+      sessionId,
+      const MessageQuery(limit: _maxNews),
+    );
+    final index = page.messages.indexWhere((row) => row.id == messageId);
+    if (index < 0 || !isShown(page.messages[index])) return;
+    final message = page.messages[index];
+    _message(
+      to,
+      session,
+      message,
+      seq: page.total - page.messages.length + 1 + index,
+      runId: startsRun(message) ? message.submissionId : runId,
+    );
+  }
+
+  void _message(
+    List<OpenClawConnection> to,
+    SessionRecord session,
+    MessageRecord message, {
+    required int seq,
+    required String? runId,
+  }) => _send(to, 'session.message', {
+    'sessionKey': _book.keyOf(session),
+    'agentId': session.agentId,
+    'sessionId': session.id,
+    'messageId': '${message.id}',
+    'messageSeq': seq,
+    'updatedAt': message.at.millisecondsSinceEpoch,
+    'message': transcriptRow(message, seq: seq, runId: runId, scrub: _scrub),
+  });
 
   /// Announces a change of the list. [what] says which: `reason`, or `phase`
   /// and `runId` for the course of a run.

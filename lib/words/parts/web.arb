@@ -9,6 +9,7 @@
   },
   "webAskedBy": "{agent} asks you to continue on this page",
   "@webAskedBy": {
+    "description": "Above a web page that an agent has handed to the user",
     "placeholders": {
       "agent": {
         "type": "String"

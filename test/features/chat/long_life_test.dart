@@ -270,7 +270,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.bySemanticsLabel('This image can’t be shown'), findsNothing);
+    expect(find.bySemanticsLabel('This picture can’t be shown'), findsNothing);
     final shown = tester.widgetList<Image>(find.byType(Image));
     final wanted = [
       for (final image in shown)

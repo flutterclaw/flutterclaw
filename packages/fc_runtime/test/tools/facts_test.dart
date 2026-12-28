@@ -150,7 +150,7 @@ void main() {
     });
     expect(action.facts.operation, 'POST');
     expect(action.facts.site, 'api.example.com');
-    expect(action.scopeLabel, 'POST requests to api.example.com');
+    expect(action.scopeLabel, 'sending POST requests to api.example.com');
   });
 
   test('web_extract names the site when there is one', () async {

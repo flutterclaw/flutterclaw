@@ -31,14 +31,37 @@ works.
 | Chat | Session, thread, conversation |
 | Machine: "This phone", "Studio Mac" | Gateway, node, host, server |
 | Routine | Cron job, automation, task |
-| Needs you | Pending approval |
+| Needs you: an agent waits for an answer. Waiting for you: a person or a result does | Pending approval |
 | Allow once, Don't allow | Approve, deny, grant |
 | What agents can use | Permissions matrix, capabilities |
 | Skill, memory, model | the same |
+| AI provider: "OpenAI", "Your own server" | Company, vendor, model provider |
+| Account, connect an account | Login, add a provider |
+| Messenger | Channel, integration |
+| Service | MCP server, plugin, connector (once, as a subtitle) |
+| Default, default model, reset to default | Standard, usual |
+| Needs attention: something is wrong and stays wrong until the user looks at it | Needs a look, trouble |
+| Connect: a machine, a messenger, a service, an account | Add, link, pair |
+| Turn on, turn off | Switch on, enable, activate |
+| Permission, allow | Approval, consent, "your yes" |
+| Right away: without waiting. At the same time: together | At once |
+| Continue | Go on, proceed |
+| Restart | Start anew |
+| Move: the data of the old version into the new one. Restore: a backup, or something from the trash | Bring over, move in, take over, bring back |
+| Others could read what you send | Read along |
+| Picture: any image. Photo: what a camera took | Image |
+| Tell it now: a message for an agent that still works | Steer |
+| Turn a recording into text | Write down, transcribe |
+| Secure storage | Keychain, safe |
+| Email, flashlight, canceled, track | E-mail, torch, cancelled, title (of a song) |
+| Red, orange, yellow, green, teal, light blue, blue, violet, pink, gray | Coral, tangerine … (names of the design system) |
 
 Short sentences, verbs on buttons, no exclamation marks, no "please", no "Loading…".
 An error says what happened, what is safe and what to do. Everything is written in
-ICU messages with real plurals; sentences are never glued together. The technical
+ICU messages with real plurals; sentences are never glued together. The names of pages and
+buttons stand in quotation marks inside a text, and a text that quotes another says so in
+its description. `Words.list` and `Words.row` put lists together, and `When.within` writes a
+day as it stands in a sentence. The technical
 word of Hermes or OpenClaw appears once, as a subtitle, where a person following
 their manuals would look for it ("Device Access", "Setup code").
 
@@ -162,10 +185,12 @@ otherwise a button takes the reader to it.
 
 **Composer.** One capsule: plus, text, and one round button that means *talk*, *send* or
 *stop*, never two of them. After *send* the button ignores taps for 700 ms, so a double
-tap cannot stop the answer. Plus offers photos, camera, files, location and commands;
+tap cannot stop the answer. Plus offers photos, camera, files and commands;
 everything becomes a chip first and nothing is sent by itself. Below the text, a quiet
 pill shows model and effort. Writing while the agent works steers it; a long press on
-send offers *Steer now* and *Send after this*. Drafts are kept per chat.
+send offers *Tell it now* and *Send when it’s done*. Drafts are kept per chat. A picture
+gets into its chat also when Android ended the app while the camera was open. What another
+app shares while there is no agent waits on the phone until there is one.
 
 **Failures** are cards with the right remedy: *Update key*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.
@@ -205,7 +230,8 @@ Nothing is shown for the first two seconds of an interruption, then a small
 "Studio Mac isn't answering. Your message will be sent when it's back." Messages wait in
 the outbox and can be edited until then. *Fix connection* checks network, address,
 certificate, sign-in and version in that order and offers one button for the first
-problem it finds.
+problem it finds. If the machine answers at another port or needs encryption, that button
+changes its address; its chats stay.
 
 ## First start
 
@@ -213,7 +239,8 @@ problem it finds.
    *Look around first*.
 2. Phone: choose an account, sign in or paste a key, done. The model is chosen for you.
    Computer: one field that takes an address, a setup code or a scanned code; the app
-   finds out whether it is Hermes or OpenClaw and asks only what is missing.
+   finds out whether it is Hermes or OpenClaw and asks only what is missing. Machines that
+   announce themselves in the network (OpenClaw, and this app on another phone) are listed.
 3. The first chat, with the composer focused.
 
 No permission is asked for. Notifications are offered when the first answer takes longer
@@ -234,8 +261,9 @@ approval:
                 More options
 ```
 
-*More options* has "for this chat", "always" and "never", which switches the ability off
-for that agent. *What agents can use* is a page with one row per ability and three values:
+A long text, such as the notes of an event, opens in full with a tap. *More options* has
+"for this chat", which ends after eight hours, "always", and "never", which switches the
+ability off for that agent. *What agents can use* is a page with one row per ability and three values:
 *Off*, *Ask*, *On*, for each agent. Below it is the history: when, who, what. Commands and
 the screen never get *On* from a card.
 

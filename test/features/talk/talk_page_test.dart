@@ -241,7 +241,7 @@ void main() {
     final scene = _Scene()..app.outside.chosen = const [file];
     await scene.pump(tester);
     await _pass(tester);
-    await tester.tap(find.bySemanticsLabel('Take a picture'));
+    await tester.tap(find.bySemanticsLabel('Take a photo'));
     await _pass(tester);
     expect(find.text('Goes with one picture'), findsOneWidget);
     expect(scene.speech.isListening, isTrue);
@@ -254,7 +254,7 @@ void main() {
       ..app.outside.nextTrouble = const Trouble(TroubleKind.notAllowed);
     await scene.pump(tester);
     await _pass(tester);
-    await tester.tap(find.bySemanticsLabel('Take a picture'));
+    await tester.tap(find.bySemanticsLabel('Take a photo'));
     await _pass(tester);
     expect(scene.speech.isListening, isTrue);
     await tester.pump(const Duration(seconds: 10));

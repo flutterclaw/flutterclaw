@@ -13,11 +13,17 @@ import 'package:fc_core/fc_core.dart';
 final class FakeKeys implements KeyStore {
   final Map<String, String> entries = {};
 
+  /// For a keychain that takes its time.
+  Future<void> Function(String name)? beforeWrite;
+
   @override
   Future<String?> read(String name) async => entries[name];
 
   @override
-  Future<void> write(String name, String value) async => entries[name] = value;
+  Future<void> write(String name, String value) async {
+    await beforeWrite?.call(name);
+    entries[name] = value;
+  }
 
   @override
   Future<void> delete(String name) async => entries.remove(name);

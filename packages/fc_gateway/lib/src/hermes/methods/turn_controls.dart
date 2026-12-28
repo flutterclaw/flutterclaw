@@ -113,6 +113,7 @@ Future<JsonMap> _correct(HermesCall call, {required bool isRedirect}) async {
     'text': text,
     'execution_generation': generation,
     'authority_epoch': call.runtime.identity.authorityEpoch,
+    'submission_id': ?receipt.submissionId,
     // The client may send the text as its next prompt instead.
     if (!receipt.accepted) 'delivered': false,
   };

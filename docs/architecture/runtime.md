@@ -191,7 +191,9 @@ when the phone has no space left to store anything.
 
 `data.copyTo` writes a copy of `state.db` while the agent works, through the backup
 interface of SQLite. The copy is one file that has everything stored until it was
-finished. Put into an empty data directory as `state.db`, it is what the next start opens.
+finished. Put into an empty data directory as `state.db`, it is what the next start opens. The
+copy may carry damage that nobody has met yet, so whoever brings one back asks
+`isSoundDatabase` first, which reads all of it.
 
 ## The prompt
 
@@ -227,6 +229,11 @@ A tool of the platform can state the risk of each value of its argument
 same way an action can say that it needs the screen, that it brings text of others,
 or that it can run next to other calls. The platform is told when a turn that used
 its tools has ended, so that it can close what it opened.
+
+A tool that opens web addresses says which ones are in its arguments (`OpensAddresses`; for
+a tool of the platform `addressArgument` and `pageTextArgument`). Without that, nobody is
+asked about what the agent put into them: see *Addresses the agent puts together* in
+[security.md](security.md).
 
 Commands of the `terminal` tool start in the workspace of the agent, which they
 see at `/workspace`; nothing else of the app is shown to them. That holds for
@@ -294,7 +301,8 @@ Fields with * are our own; clients of Hermes ignore them.
 
 "Always" stores a rule for one kind of action, such as "messages to Ana on
 Telegram". The tool says how far it reaches, and one recipient, site or app never
-covers another. `ToolService.allowInRoutine` stores a rule for one routine instead,
+covers another. The rule `web_address` for a site is shared by all tools that open web
+addresses. `ToolService.allowInRoutine` stores a rule for one routine instead,
 which covers all a tool does there. It ends with the routine and, for a tool of an
 MCP server, when the server describes it differently. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or

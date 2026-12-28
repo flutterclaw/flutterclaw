@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../api/agent.dart';
 import '../api/refusal.dart';
+import '../store/state_store.dart';
 import 'kernel.dart';
 
 /// A refusal because of what the caller sent.
@@ -22,11 +23,20 @@ const String noSpaceLeft = 'The phone has no space left.';
 RuntimeRefusal storageRefusal(FileSystemException error, String detail) =>
     RuntimeRefusal(
       RefusalReason.storageUnavailable,
-      // ENOSPC, and EDQUOT on Linux and on Apple systems.
-      detail: const {28, 69, 122}.contains(error.osError?.errorCode)
-          ? noSpaceLeft
-          : detail,
+      detail: isOutOfSpace(error) ? noSpaceLeft : detail,
     );
+
+/// Whether [error] means that nothing more fits on the phone, in the database or
+/// in a file.
+bool isOutOfSpace(Object error) => switch (error) {
+  // ENOSPC, and EDQUOT on Linux and on Apple systems.
+  FileSystemException(:final osError) => const {
+    28,
+    69,
+    122,
+  }.contains(osError?.errorCode),
+  _ => StateStore.isFullError(error),
+};
 
 /// The agent [id], which may be `default`.
 AgentProfile requireAgent(Kernel kernel, String id) =>

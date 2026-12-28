@@ -2,11 +2,11 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
 import '../../app/parts/timely.dart';
 import '../../words/words.dart';
 import 'actions.dart';
-import 'agent_orb.dart';
 import 'clock_place.dart';
 import 'facts.dart';
 import 'groups.dart';
@@ -28,7 +28,7 @@ class RoutineHeader extends StatelessWidget {
   });
 
   final RoutineEntry entry;
-  final AgentSummary? agent;
+  final AgentSummary agent;
   final RoutineActing<StatefulWidget> actions;
   final ClockPlace place;
   final DateTime Function() now;
@@ -42,7 +42,6 @@ class RoutineHeader extends StatelessWidget {
     final routine = entry.routine;
     final machine = entry.machine;
     final canChange = changesRoutines(machine);
-    final name = agent?.name ?? routine.agentId;
     final margin = FcWidth.of(context).margin;
     final hasFailed = failure != null;
     final note = !canChange
@@ -60,11 +59,12 @@ class RoutineHeader extends StatelessWidget {
             spacing: FcSpace.x2,
             children: [
               ExcludeSemantics(
-                child: RoutineOrb(
-                  agent: agent,
-                  agentId: routine.agentId,
+                child: OrbOf(
+                  agent,
                   size: FcSpace.x12 + FcSpace.x4,
-                  isRunning: routine.lastResult == RoutineResult.running,
+                  state: routine.lastResult == RoutineResult.running
+                      ? OrbState.working
+                      : OrbState.idle,
                 ),
               ),
               Semantics(
@@ -80,7 +80,7 @@ class RoutineHeader extends StatelessWidget {
                 ),
               ),
               Text(
-                words.routinesAgentOn(name, machine.nameIn(context)),
+                words.routinesAgentOn(agent.name, machine.nameIn(context)),
                 textAlign: TextAlign.center,
                 style: context.type.callout.copyWith(
                   color: context.colors.textSecondary,

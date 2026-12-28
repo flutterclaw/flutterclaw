@@ -820,6 +820,29 @@ void main() {
       third.close();
     });
 
+    test('knows damage in the middle of a file, which opening does not', () {
+      final path = '${home.path}/state.db';
+      final store = StateStore.open(home.path);
+      for (var i = 0; i < 200; i++) {
+        store.meta.write('key $i', 'value ' * 50);
+      }
+      store.close();
+      expect(isSoundDatabase(path), isTrue);
+
+      final file = File(path).openSync(mode: FileMode.append);
+      final middle = file.lengthSync() ~/ 2;
+      file
+        ..setPositionSync(middle)
+        ..writeFromSync(List.filled(4096, 0x55))
+        ..closeSync();
+      expect(isSoundDatabase(path), isFalse);
+
+      for (final content in ['no database at all ' * 99, 'x', '']) {
+        File(path).writeAsStringSync(content);
+        expect(isSoundDatabase(path), isFalse, reason: content);
+      }
+    });
+
     test('sets a damaged database aside instead of deleting it', () {
       File('${home.path}/state.db').writeAsStringSync('not a database' * 99);
       expect(

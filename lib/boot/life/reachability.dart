@@ -110,7 +110,7 @@ final class Reachability {
     ];
     return names.isEmpty
         ? words.noticeServiceNoLinks
-        : words.noticeServiceLinks(names.join(', '));
+        : words.noticeServiceLinks(words.row(names));
   }
 
   Future<void> close() async {

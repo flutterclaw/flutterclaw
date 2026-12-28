@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
+import '../../app/look/node_offers.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/mark.dart';
@@ -14,10 +15,10 @@ import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import '../accounts/account_facts.dart';
 import '../accounts/health_words.dart';
+import '../channels/channel_refusal.dart';
 import '../chats/chat_deeds.dart';
 import '../chats/chat_row.dart';
 import 'need_row.dart';
-import 'node_offers.dart';
 import 'updates.dart';
 
 /// News in one or two lines. A tap leads to the place where more is said or
@@ -116,14 +117,26 @@ class UpdateRow extends ConsumerWidget {
             size: ChatFace.size,
           ),
           title: words.inboxChannel(channel.name),
-          text: channel.detail ?? words.inboxChannelText,
+          text: words.channelAttention(channel),
           onTap: () => context.cover(SettingsCover([ChannelSpot(channel.id)])),
         ),
         HelperUpdate(:final helper) => row(
           leading: const NeedSign(FcIcon.connection, tone: FcTone.neutral),
           title: words.inboxHelper(words.revealed(helper.name)),
-          text: offersOf(words, helper.commands).join(', '),
+          text: words.row(offersOf(words, helper.commands)),
           onTap: () => context.cover(const SettingsCover([ConnectionsSpot()])),
+        ),
+        VoiceNoteUpdate() => row(
+          leading: const NeedSign(FcIcon.mic, tone: FcTone.neutral),
+          title: words.inboxVoiceNote,
+          text: words.inboxVoiceNoteText,
+          onTap: () => context.cover(const SettingsCover([AccountsSpot()])),
+        ),
+        OldVersionUpdate() => row(
+          leading: const NeedSign(FcIcon.storage, tone: FcTone.neutral),
+          title: words.inboxOldVersion,
+          text: words.inboxOldVersionText,
+          onTap: () => context.cover(const SettingsCover([StorageSpot()])),
         ),
       },
     );

@@ -118,6 +118,7 @@ bool isSameAsk(Ask a, Ask b) => switch ((a, b)) {
     a.id == b.id &&
         a.expiresAt == b.expiresAt &&
         a.questions.length == b.questions.length &&
+        _deep.equals(a.given, b.given) &&
         IterableZip([a.questions, b.questions]).every(
           (pair) =>
               pair[0].id == pair[1].id &&

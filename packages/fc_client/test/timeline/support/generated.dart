@@ -4,12 +4,14 @@ import 'dart:math';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
-/// The user sends [text] to the turn that runs.
+/// The user sends [text] to the turn that runs, which has the number
+/// [generation].
 final class Note {
-  const Note(this.id, this.text);
+  const Note(this.id, this.text, {required this.generation});
 
   final String id;
   final String text;
+  final int generation;
 }
 
 /// The server ends and starts again: all connections are lost, and nobody can
@@ -27,14 +29,16 @@ typedef _Call = ({
 });
 
 final class _Turn {
-  _Turn(this.number, {required this.isHidden, required this.userRow});
+  _Turn(this.number, {required this.submission, required this.userRow});
 
   final int number;
-  final bool isHidden;
+
+  /// Null when nobody typed what it does.
+  final String? submission;
   final int userRow;
 
   String get id => 'turn-$number';
-  String get submission => 'submission-$number';
+  String get admission => 'admission-$number';
 
   /// How often the model was asked, and how many texts it made.
   int steps = 0;
@@ -77,8 +81,12 @@ final class Tape {
   /// What each turn answers, unless nobody typed it.
   final Map<int, String> submissions = {};
 
+  /// The name of each turn, which it keeps when the server goes on with it.
+  final Map<int, String> _admissions = {};
+
   /// From when to when the user had to say what becomes of a turn.
-  final List<({int from, int to, String submission})> _open = [];
+  final List<({int from, int to, String admission, String submission})> _open =
+      [];
 
   void _event(String type, JsonMap payload) => entries.add(
     HermesFrame.decode({
@@ -86,6 +94,7 @@ final class Tape {
       'session_id': 's',
       'seq': entries.length,
       'execution_generation': _generation,
+      'admission_id': _admissions[_generation],
       'payload': payload,
     })!,
   );
@@ -109,28 +118,29 @@ final class Tape {
 
   bool _chance(double part) => _random.nextDouble() < part;
 
-  /// One turn, from the message to its end.
-  void turn({bool canRestart = true}) {
-    _claim();
+  /// One turn, from the message to its end. [note] is one that came too late for
+  /// the turn before and starts its own.
+  void turn({bool canRestart = true, ({String id, String text})? note}) {
+    _claim('admission-${++_turns}');
     // Some turns are not started by a message.
-    final isHidden = _turns > 0 && _chance(0.12);
-    final said = '${_new('user')} do it';
+    final isHidden = note == null && _turns > 1 && _chance(0.12);
+    final said = note?.text ?? '${_new('user')} do it';
+    final submission = isHidden ? null : note?.id ?? 'submission-$_turns';
     final turn = _Turn(
-      ++_turns,
-      isHidden: isHidden,
+      _turns,
+      submission: submission,
       userRow: _store({
         'role': 'user',
         'content': said,
         if (isHidden) 'display_kind': 'hidden',
-        if (!isHidden)
-          'display_metadata': {'submission_id': 'submission-$_turns'},
+        if (!isHidden) 'display_metadata': {'submission_id': submission},
       }),
     );
-    if (!isHidden) submissions[_generation] = turn.submission;
+    if (submission != null) submissions[_generation] = submission;
     void start() => _event('message.start', {
       'turn_id': turn.id,
       if (!isHidden) 'user_text': said,
-      if (!isHidden) 'user_submission_id': turn.submission,
+      'user_submission_id': ?submission,
     });
 
     start();
@@ -138,13 +148,18 @@ final class Tape {
     if (!_work(turn, isCut: isCut)) return;
     entries.add(const Restart());
     cutOff.addAll(turn.open.map((call) => call.target));
-    if (!isHidden && _chance(0.4)) {
+    if (submission != null && _chance(0.4)) {
       final from = entries.length;
       // The user says something else before the turn can go on.
       this.turn(canRestart: false);
-      _claim();
-      submissions[_generation] = turn.submission;
-      _open.add((from: from, to: entries.length, submission: turn.submission));
+      _claim(turn.admission);
+      submissions[_generation] = submission;
+      _open.add((
+        from: from,
+        to: entries.length,
+        admission: turn.admission,
+        submission: submission,
+      ));
       final lost = [
         for (final call in turn.open)
           (
@@ -163,8 +178,8 @@ final class Tape {
         _complete(call);
       }
     } else {
-      _claim();
-      if (!isHidden) submissions[_generation] = turn.submission;
+      _claim(turn.admission);
+      if (submission != null) submissions[_generation] = submission;
       start();
       for (final call in turn.open) {
         _start(call);
@@ -176,8 +191,8 @@ final class Tape {
     _work(turn);
   }
 
-  void _claim() {
-    _generation++;
+  void _claim(String admission) {
+    _admissions[++_generation] = admission;
     startedAt[_generation] = DateTime.fromMillisecondsSinceEpoch(
       _seconds * 1000 + 500,
       isUtc: true,
@@ -289,6 +304,11 @@ final class Tape {
     final isStopped = _chance(0.15);
     final reply = '${_new('reply')} that is\n\nall there is';
     _stream(turn, reply, isWhole: !isStopped);
+    // Too late for this turn, because the agent uses no tools any more.
+    final notes = <String>[];
+    while (isPhone && _chance(0.1)) {
+      notes.add(_note());
+    }
     final row = _store({
       'role': 'assistant',
       'content': reply,
@@ -296,12 +316,17 @@ final class Tape {
       'finish_reason': isStopped ? 'interrupted' : 'stop',
       if (isStopped) 'display_metadata': {'interrupted': true},
     });
+    if (isStopped) _storeNotes(notes);
     _end(turn, {
       'text': reply,
       'reasoning': ?thought,
       'status': isStopped ? 'interrupted' : 'complete',
       'outcome': isStopped ? 'cancelled' : 'completed',
     }, row: row);
+    if (isStopped) return;
+    for (final (index, text) in notes.indexed) {
+      this.turn(note: (id: 'steer:${turn.id}:$index', text: text));
+    }
   }
 
   /// The model answers, does something nobody needs to hear about, and has
@@ -337,18 +362,18 @@ final class Tape {
   void _end(_Turn turn, JsonMap payload, {int? row}) =>
       _event('message.complete', {
         ...payload,
-        'admission_id': 'admission-${turn.number}',
+        'admission_id': turn.admission,
         'persisted_turn': {
           'user_row_id': turn.userRow,
           'final_assistant_row_id': ?row,
-          if (!turn.isHidden) 'submission_id': turn.submission,
+          'submission_id': ?turn.submission,
         },
       });
 
   /// The user says something while a tool works.
   String _note() {
     final text = '${_new('note')} by the way';
-    entries.add(Note('sent-$_word', text));
+    entries.add(Note('sent-$_word', text, generation: _generation));
     return text;
   }
 
@@ -459,16 +484,16 @@ final class Tape {
   List<HermesAdmission> pendingAt(int end) => [
     if (runningAt(end) case final generation?)
       HermesAdmission.fromJson({
-        'admission_id': 'admission-of-$generation',
+        'admission_id': _admissions[generation],
         'status': 'started',
         'input_id': ?submissions[generation],
         'text': 'The message of $generation',
         'execution_generation': generation,
       }),
-    for (final (:from, :to, :submission) in _open)
+    for (final (:from, :to, :admission, :submission) in _open)
       if (from <= end && end < to)
         HermesAdmission.fromJson({
-          'admission_id': 'admission-of-$submission',
+          'admission_id': admission,
           'status': 'unknown',
           'input_id': submission,
           'text': '$submission was cut off',

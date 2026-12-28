@@ -38,10 +38,16 @@ final class GatewayLink {
   }) {
     _lastActivity = _clock.elapsed();
     _subscription = _socket.messages.listen(
-      _onMessage,
+      (text) {
+        _lastActivity = _clock.elapsed();
+        _lane.add(text);
+      },
       onDone: () async {
         final close = await _socket.done;
-        _finish(close.code, close.reason, isLocal: false);
+        // What arrived before the end is still handed over before it.
+        _lane.afterwards(
+          () => _finish(close.code, close.reason, isLocal: false),
+        );
       },
     );
   }
@@ -65,6 +71,7 @@ final class GatewayLink {
   final TimerFactory _timers;
 
   late final StreamSubscription<String> _subscription;
+  late final JsonLane _lane = JsonLane(_onMessage);
   final Map<String, _Pending> _pending = {};
   final Completer<ConnectChallenge> _challenge = Completer();
   final Completer<LinkClose> _closed = Completer();
@@ -174,16 +181,15 @@ final class GatewayLink {
   void close(String reason, {int code = localClose}) =>
       _finish(code, reason, isLocal: true);
 
-  void _onMessage(String text) {
+  void _onMessage(JsonMessage message) {
     if (!isOpen) return;
-    _lastActivity = _clock.elapsed();
-    switch (GatewayFrame.tryDecode(text)) {
+    switch (GatewayFrame.tryParse(message.value)) {
       case final GatewayResponse response:
         _onResponse(response);
       case final GatewayEvent event:
         _onGatewayEvent(event);
       case null:
-        _log.fine('Skipped a frame of ${text.length} characters');
+        _log.fine('Skipped a frame of ${message.length} characters');
     }
   }
 
@@ -307,6 +313,7 @@ final class GatewayLink {
     if (_closed.isCompleted) return;
     _watchdog?.cancel();
     unawaited(_subscription.cancel());
+    _lane.close();
     _closed.complete((
       code: code,
       reason: reason,

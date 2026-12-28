@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native.hearing
 
+import ai.flutterclaw.fc_native.HeardLanguages
 import ai.flutterclaw.fc_native.HearingHostApi
 import ai.flutterclaw.fc_native.core.Permissions
 import android.Manifest
@@ -36,6 +37,8 @@ internal class Hearing(
         if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return null
         return turns.withLock { withTimeoutOrNull(LIMIT) { hear(File(path), language) } }
     }
+
+    override suspend fun languages(): HeardLanguages = Languages(context).find()
 
     /** Main thread, as the recognition wants it. */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)

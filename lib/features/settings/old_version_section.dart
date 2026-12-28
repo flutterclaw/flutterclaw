@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
 import '../../app/state/transfer_run.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -74,9 +75,12 @@ class _OldVersionSectionState extends ConsumerState<OldVersionSection>
       builder: (context, state, _) {
         final isRunning = state is TransferRunning;
         return FcSection(
-          footer: widget.isWaiting
-              ? words.settingsStorageOldWaiting
-              : words.settingsStorageOldNote,
+          footer: switch (_storage.oldVersionKeptUntil.watch(context)) {
+            _ when widget.isWaiting => words.settingsStorageOldWaiting,
+            final day? when day.isAfter(ref.read(nowProvider)()) =>
+              words.settingsStorageOldKeep(When.of(context).within.day(day)),
+            _ => words.settingsStorageOldNote,
+          },
           children: [
             FcRow(
               icon: FcIcon.history,

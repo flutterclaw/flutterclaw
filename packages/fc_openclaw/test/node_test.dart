@@ -203,7 +203,8 @@ void main() {
       await settle();
       expect(results(), isEmpty);
       invoke('2', 'camera.snap');
-      await settle();
+      // The long one before it is decoded elsewhere.
+      await until(() => results().isNotEmpty);
       expect(results().single['id'], '2');
     });
   });
@@ -275,8 +276,9 @@ void main() {
       await open();
       Future<void> search(String id, String key) {
         final params = {'query': 'a' * 5000000};
+        final answers = results().length;
         invoke(id, 'contacts.search', key: key, params: params);
-        return settle();
+        return until(() => results().length > answers);
       }
 
       await search('1', 'k1');

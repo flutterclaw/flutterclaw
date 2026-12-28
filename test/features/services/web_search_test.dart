@@ -115,15 +115,32 @@ void main() {
     expect(find.text('192.168.1.10'), findsOneWidget);
   });
 
-  testWidgets('what the service said against the key is shown', (tester) async {
+  testWidgets('a key that is refused is said in words of the app', (
+    tester,
+  ) async {
+    final app = _app(_braveWithKey);
+    await app.pump(tester, at: _page, look: tall);
+    app.thisPhone.nextTrouble = Trouble(
+      TroubleKind.refusedByMachine,
+      detail: 'Brave Search refused the key.',
+      reason: SearchProblem.keyRefused.name,
+    );
+    await _tap(tester, find.text(words.servicesSearchTry));
+    expect(_said(words.servicesSearchRefusedKey('Brave')), findsOneWidget);
+  });
+
+  testWidgets('what nobody foresaw is quoted', (tester) async {
     final app = _app(_braveWithKey);
     await app.pump(tester, at: _page, look: tall);
     app.thisPhone.nextTrouble = const Trouble(
       TroubleKind.refusedByMachine,
-      detail: 'Brave answered 401.',
+      detail: 'It broke.',
     );
     await _tap(tester, find.text(words.servicesSearchTry));
-    expect(_said(words.servicesDetails('Brave answered 401.')), findsOneWidget);
+    expect(
+      find.textContaining(words.servicesDetails('It broke.')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('without its key, the choice goes back to automatic', (

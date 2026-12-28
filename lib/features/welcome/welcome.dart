@@ -10,6 +10,7 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/moved_in.dart';
 import '../../app/parts/restore_backup.dart';
+import '../../app/parts/winged_orb.dart';
 import '../../app/parts/without_old.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
@@ -25,7 +26,6 @@ import 'parts/meet_agent.dart';
 import 'parts/moving.dart';
 import 'parts/stage.dart';
 import 'parts/step_look.dart';
-import 'parts/winged_orb.dart';
 import 'welcome_step.dart';
 
 /// The first start.
@@ -337,16 +337,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   }
 
   Widget _view(BuildContext context, WelcomeStep step) => switch (step) {
-    Waking() =>
-      _isSlow
-          ? Text(
-              context.words.welcomeWaking,
-              textAlign: TextAlign.center,
-              style: context.type.callout.copyWith(
-                color: context.colors.textSecondary,
-              ),
-            )
-          : const SizedBox.shrink(),
+    Waking() => WakingView(isSlow: _isSlow),
     ChooseHome() => ChooseHomeView(
       onPhone: _choosePhone,
       onComputer: _addMachine,
@@ -374,6 +365,11 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       heading: MovedHeading.new,
       onAddAccount: (id) => context.cover(AddAccountCover(id)),
       onSettings: (trail) => context.cover(SettingsCover(trail)),
+      onRoutine: (routine) {
+        final navigator = AppNavigator.of(context);
+        _finish(null);
+        navigator.go(Destination.routines, [routine]);
+      },
     ),
     CannotStart(:final reason) => CannotStartView(reason),
   };

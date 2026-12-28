@@ -8,6 +8,7 @@ import '../../app/parts/attempt.dart';
 import '../../app/parts/full_phone.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/moved_in.dart';
+import '../../app/parts/owner.dart';
 import '../../app/parts/restore_backup.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
@@ -37,6 +38,8 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
       (facts: await _storage.facts(), trash: await _storage.trash());
 
   Future<void> _backUp() async {
+    final reason = context.words.appOwnerBackup;
+    if (!await isOwner(context, ref, reason: reason) || !mounted) return;
     await showBackupSheet(
       context,
       storage: _storage,
@@ -198,6 +201,8 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
                 leaveFor(() => navigator.cover(AddAccountCover(id))),
             onSettings: (trail) =>
                 leaveFor(() => navigator.cover(SettingsCover(trail))),
+            onRoutine: (routine) =>
+                leaveFor(() => navigator.go(Destination.routines, [routine])),
           ),
         );
       },

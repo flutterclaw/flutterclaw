@@ -507,13 +507,10 @@ void main() {
     final tapping = await kit.card('screen', {'action': 'tap', 'element': 2});
     final unknown = await kit.card('screen', {..._open, 'app': 'Bank'});
 
-    expect(
-      opening.facts.content,
-      '“Chat”\nApp com.chat\nWhat for: Answer Vera',
-    );
+    expect(opening.facts.content, '“Chat”\nApp com.chat\nReason: Answer Vera');
     expect(opening.scope, isNull);
     expect(tapping.facts.content, 'On “Send”');
-    expect(tapping.scopeLabel, 'operating the apps you allowed');
+    expect(tapping.scopeLabel, 'using the apps you allowed');
     expect(unknown.explanation, startsWith('The phone could not look this up'));
   });
 

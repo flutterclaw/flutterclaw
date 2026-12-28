@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 
+import '../addresses/web_address.dart';
 import 'address_guard.dart';
 import 'safe_http_response.dart';
 
@@ -72,6 +73,9 @@ final class SafeHttp {
   /// [credentials] are headers such as `Authorization`. Like every header
   /// except a few harmless ones they are only sent to the origin of [url],
   /// never along a redirect to another one.
+  ///
+  /// With [keepsToSite] a redirect to another site ends the request, because
+  /// what is sent is meant for one site alone.
   Future<SafeHttpResponse> send(
     String method,
     Uri url, {
@@ -81,6 +85,7 @@ final class SafeHttp {
     List<int>? body,
     Reach reach = const PublicReach(),
     bool followRedirects = true,
+    bool keepsToSite = false,
     Duration timeout = const Duration(seconds: 30),
   }) async {
     final deadline = cancel.child();
@@ -97,6 +102,7 @@ final class SafeHttp {
           body: body,
           reach: reach,
           followRedirects: followRedirects,
+          keepsToSite: keepsToSite,
           cancel: deadline,
           lifetime: cancel,
         ),
@@ -121,6 +127,7 @@ final class SafeHttp {
     required List<int>? body,
     required Reach reach,
     required bool followRedirects,
+    required bool keepsToSite,
     required CancelToken cancel,
     required CancelToken lifetime,
   }) async {
@@ -160,6 +167,15 @@ final class SafeHttp {
         next = current.resolve(location);
       } on FormatException {
         throw SafeHttpException('${_shown(url)} redirects to a broken URL.');
+      }
+      if (keepsToSite && WebAddress.siteOf(next) != WebAddress.siteOf(url)) {
+        // Without the address: what somebody else has put together from ours
+        // must not look like one that was given.
+        throw SafeHttpException(
+          '${_shown(url)} sends the request on to ${next.host}, another site. '
+          'It was not followed there, because the address was allowed for one '
+          'site only.',
+        );
       }
       final staysHome = _originOf(next) == _originOf(current);
       final keepsMethod =

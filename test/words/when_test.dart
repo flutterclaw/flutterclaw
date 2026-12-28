@@ -37,6 +37,20 @@ void main() {
     );
   });
 
+  test('inside a sentence', () {
+    final said = when.within;
+    expect(said.full(DateTime(2026, 3, 17, 9)), 'yesterday, 09:00');
+    expect(said.day(DateTime(2026, 3, 18)), 'today');
+    expect(said.day(DateTime(2026, 3, 20)), 'Friday');
+  });
+
+  test('a day that stands alone begins with a capital letter', () {
+    final spanish = When(lookupWords(const Locale('es')), now, is24Hours: true);
+    final monday = DateTime(2026, 3, 23, 9);
+    expect(spanish.full(monday), 'Lunes, 09:00');
+    expect(spanish.within.full(monday), 'lunes, 09:00');
+  });
+
   test('periods', () {
     expect(
       when.span(DateTime(2026, 3, 18, 9), DateTime(2026, 3, 18, 10)),
@@ -44,7 +58,7 @@ void main() {
     );
     expect(
       when.span(DateTime(2026, 3, 18, 22), DateTime(2026, 3, 19, 1)),
-      'Today, 22:00 – Tomorrow, 01:00',
+      'Today, 22:00 – tomorrow, 01:00',
     );
     expect(when.span(DateTime(2026, 3, 19), DateTime(2026, 3, 20)), 'Tomorrow');
     expect(

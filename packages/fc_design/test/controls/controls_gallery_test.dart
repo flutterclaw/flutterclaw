@@ -137,6 +137,12 @@ class _Buttons extends StatelessWidget {
               FcChip(label: 'All', selected: true, onTap: () {}),
               FcChip(label: 'Working', icon: FcIcon.timer, onTap: () {}),
               FcChip(
+                label: 'Lobster',
+                leading: const AgentOrb(hue: AgentHue.coral, size: 24),
+                selected: true,
+                onTap: () {},
+              ),
+              FcChip(
                 label: 'Molty',
                 leading: const AgentOrb(hue: AgentHue.wing, size: 24),
                 onTap: () {},

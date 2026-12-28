@@ -212,6 +212,21 @@ void main() {
     );
   });
 
+  test('only the gateway of this app keeps the beat of an interval', () {
+    DateTime? countsFrom(Map<String, Object?> more) => routineOf(
+      HermesCronJob.fromJson({
+        ...job(),
+        'created_at': '2026-05-01T09:00:00+02:00',
+        ...more,
+      }),
+      machineId: 'm1',
+      agentId: 'default',
+    ).countsFrom;
+
+    expect(countsFrom({}), isNull);
+    expect(countsFrom({'unread_count': 0}), DateTime.utc(2026, 5, 1, 7));
+  });
+
   test('a result that did not arrive is a failure, and says why', () {
     final routine = routineOf(
       HermesCronJob.fromJson({

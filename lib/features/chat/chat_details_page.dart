@@ -15,7 +15,6 @@ import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import '../chats/chat_deeds.dart';
 import 'change_model.dart';
-import 'chat_facts.dart';
 import 'composer/strips.dart' show modelNameOf;
 import 'details/chat_files.dart';
 import 'details/room.dart';
@@ -36,6 +35,7 @@ class ChatDetailsPage extends ConsumerStatefulWidget {
 class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
     with Acting<ChatDetailsPage> {
   ChatHandle? _handle;
+  Machine? _machine;
 
   ChatRef get _chat => widget.chat;
 
@@ -66,6 +66,12 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
     if (machine == null) {
       return FcPage(title: words.chatAboutChat, child: const MachineGone());
     }
+    if (machine != _machine) {
+      // It has another address now, and its old connection is closed.
+      _handle?.close();
+      _handle = null;
+      _machine = machine;
+    }
     final handle = _handle ??= machine.openChat(_chat.agentId, _chat.chatId);
     final timeline = handle.timeline.watch(context);
     if (timeline.state == TimelineState.gone) {
@@ -76,9 +82,8 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
     }
     final details = handle.details.watch(context);
     final info = machine.info.watch(context);
-    final summary =
-        ref.watch(chatSummaryProvider(_chat)).watch(context) ??
-        ChatSummary(ref: _chat, title: details.title);
+    final known = details.summary;
+    final summary = known ?? ChatSummary(ref: _chat, title: details.title);
     return AgentTint(
       hue: hueOf(
         context,
@@ -118,7 +123,7 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
                   agentId: _chat.agentId,
                 ),
               ),
-              _facts(summary),
+              if (known != null) _facts(known),
               _deeds(machine, summary, info),
             ],
           ),

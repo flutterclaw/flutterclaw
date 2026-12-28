@@ -8,23 +8,24 @@ import '../../api/agents.dart';
 import '../../api/chat.dart';
 import '../../api/chat_handle.dart';
 import '../../api/files.dart';
-import '../../api/live.dart';
 import '../../api/timeline.dart';
 import '../../api/trouble.dart';
 import '../../ports/memory.dart';
 import '../../ports/outbox.dart';
 import '../../timeline/timeline_book.dart';
 import '../asks/ask_book.dart';
-import '../chats/chat_rows.dart';
+import '../chats/chat_directory.dart';
 import '../line.dart';
 import 'chat_asks.dart';
 import 'chat_choices.dart';
 import 'chat_facts.dart';
 import 'chat_page.dart';
 import 'chat_sync.dart';
+import 'chat_view.dart';
 import 'handovers.dart';
 import 'own_gateway.dart';
 import 'remote_file.dart';
+import 'synced_chat.dart';
 
 /// What the open chats of one machine share.
 typedef ChatSurroundings = ({
@@ -35,6 +36,7 @@ typedef ChatSurroundings = ({
   Outbox outbox,
   ChatChoices choices,
   Handovers handovers,
+  ChatDirectory directory,
   Clock clock,
 });
 
@@ -43,8 +45,8 @@ typedef ChatSurroundings = ({
 /// It brings together what the machine stores and says, what this phone is
 /// sending, and what it remembers from the last time.
 final class HermesChat implements SyncedChat {
-  HermesChat(this.around, this._ref, this._agent)
-    : _temporaryId = _ref.isUnborn ? _ref.chatId : null {
+  HermesChat(this.around, this._ref, this.agent)
+    : temporaryId = _ref.isUnborn ? _ref.chatId : null {
     final page = _ref.isUnborn ? null : around.memory.page(_ref);
     book = TimelineBook(
       file: _fileOf,
@@ -57,7 +59,7 @@ final class HermesChat implements SyncedChat {
       chatRef: () => _ref,
       findRequest: around.line.connection.findRequest,
       clock: around.clock,
-      onChanged: show,
+      onChanged: view.show,
     );
     if (_ref.isUnborn) {
       _naming = around.outbox.refOf(_ref).changes.listen(_named);
@@ -67,37 +69,29 @@ final class HermesChat implements SyncedChat {
     if (page != null) {
       ChatPage.show(page, book, facts);
       _sync!.pages.isAtStart = ChatPage.isStart(page);
-      _isRemembered = page.rows.isNotEmpty;
+      isRemembered = page.rows.isNotEmpty;
     }
     _followOutbox();
   }
 
   static final Logger _log = Logger('fc.client.hermes.chat');
 
-  /// How often what changes many times a second is shown.
-  static const Duration _calm = Duration(milliseconds: 200);
-
   final ChatSurroundings around;
   ChatRef _ref;
-  final AgentSummary _agent;
+  final AgentSummary agent;
 
   /// The id it had before the machine knew it.
-  final String? _temporaryId;
+  final String? temporaryId;
 
   @override
   late final TimelineBook book;
   final ChatFacts facts = ChatFacts();
   late final ChatAsks asks;
+  late final ChatView view = ChatView(this);
 
   /// Null while only this phone knows the chat.
+  ChatSync? get sync => _sync;
   ChatSync? _sync;
-
-  late final LiveValue<Timeline> timeline = LiveValue(_timelineNow);
-  late final LiveValue<ChatDetails> details = LiveValue(_detailsNow);
-  late final LiveValue<ChatMessage> draft = LiveValue(
-    around.memory.draft(_ref) ?? const ChatMessage(),
-  );
-  final LiveValue<List<String>> suggestions = LiveValue(const []);
 
   StreamSubscription<List<Outgoing>>? _sending;
   StreamSubscription<ChatRef>? _naming;
@@ -113,9 +107,7 @@ final class HermesChat implements SyncedChat {
   int? _readRow;
 
   /// What is shown was remembered from the last time.
-  bool _isRemembered = false;
-  Timer? _showing;
-  bool _isUrgent = false;
+  bool isRemembered = false;
   bool _isClosed = false;
 
   ChatRef get ref => _ref;
@@ -152,13 +144,16 @@ final class HermesChat implements SyncedChat {
 
   void _takeOutgoing() {
     _placeOutgoing();
-    show();
+    view.show();
   }
 
   void _placeOutgoing() {
     final outgoing = around.outbox.of(_ref).value;
     book.setOutgoing(outgoing, withdrawn: _withdrawn);
     for (final own in outgoing) {
+      if (around.handovers.isRepeated(own.id)) {
+        book.waiting.setUnclear(own.id, isUnclear: true);
+      }
       // The answer was lost, and sending it again failed.
       if (own.state is! NotSent || !book.isPlaced(own.id)) continue;
       unawaited(around.outbox.takeBack(own.id));
@@ -208,7 +203,7 @@ final class HermesChat implements SyncedChat {
     );
     if (asks.take(frame)) hasChanged = true;
     if (isNews && _takeNews(event)) hasChanged = true;
-    if (hasChanged) show(isUrgent: !_comesOften(event));
+    if (hasChanged) view.show(isUrgent: !_comesOften(event));
   }
 
   bool _takeNews(HermesEvent event) {
@@ -221,10 +216,10 @@ final class HermesChat implements SyncedChat {
           book.isRunning,
           since: facts.runningSince ?? around.clock.now(),
         );
-        suggestions.value = const [];
+        view.suggestions.value = const [];
         if (!book.isRunning) asks.takeOpen(const []);
       case PromptSuggestionEvent(:final text):
-        suggestions.value = [text];
+        view.suggestions.value = [text];
         return false;
       case NoticeEvent(:final message):
         book.addNotice(NoticeKind.message, message);
@@ -277,93 +272,8 @@ final class HermesChat implements SyncedChat {
     }
   }
 
-  // What is shown.
-
   @override
-  void syncChanged() => show();
-
-  /// Shows what has changed: everything that comes together at once, and what
-  /// is not [isUrgent] after a moment, because more of it follows.
-  void show({bool isUrgent = true}) {
-    if (_isClosed || _showing != null && (_isUrgent || !isUrgent)) return;
-    _showing?.cancel();
-    _isUrgent = isUrgent;
-    _showing = Timer(isUrgent ? Duration.zero : _calm, showNow);
-  }
-
-  void showNow() {
-    _showing?.cancel();
-    _showing = null;
-    if (_isClosed) return;
-    final items = book.items;
-    final next = _timelineNow;
-    if (!items.isSameAs(timeline.value.items) ||
-        !_isSameState(timeline.value, next)) {
-      timeline.value = next;
-    }
-    final facts = _detailsNow;
-    if (!_areSame(details.value, facts)) details.value = facts;
-  }
-
-  static bool _isSameState(Timeline a, Timeline b) =>
-      a.state == b.state &&
-      a.trouble == b.trouble &&
-      a.hasOlder == b.hasOlder &&
-      a.isLoadingOlder == b.isLoadingOlder;
-
-  Timeline get _timelineNow {
-    final sync = _sync;
-    return Timeline(
-      items: book.items,
-      hasOlder: !(sync?.pages.isAtStart ?? true),
-      isLoadingOlder: sync?.isLoadingOlder ?? false,
-      state: _stateNow,
-      trouble: sync?.trouble,
-    );
-  }
-
-  TimelineState get _stateNow {
-    final sync = _sync;
-    if (sync == null) return TimelineState.current;
-    if (sync.isGone) return TimelineState.gone;
-    if (sync.isCurrent) return TimelineState.current;
-    if (_isRemembered) return TimelineState.remembered;
-    return sync.trouble == null ? TimelineState.loading : TimelineState.failed;
-  }
-
-  ChatDetails get _detailsNow {
-    // It is with the machine once the first message has left.
-    final chosen = switch (_temporaryId) {
-      null => null,
-      final id => around.choices.of(id),
-    };
-    final model = chosen?.model ?? facts.model;
-    return ChatDetails(
-      agent: _agent,
-      ref: _ref.isUnborn ? null : _ref,
-      title: facts.title,
-      modelId: model,
-      modelName: model?.split('/').last,
-      effort: chosen?.effort ?? facts.effort,
-      contextUsed: facts.contextUsed,
-      contextLimit: facts.contextLimit,
-      isRunning: facts.isRunning,
-      runningSince: facts.runningSince,
-      isReadOnly: originOf(facts.source) == ChatOrigin.helper,
-    );
-  }
-
-  static bool _areSame(ChatDetails a, ChatDetails b) =>
-      a.agent == b.agent &&
-      a.ref == b.ref &&
-      a.title == b.title &&
-      a.modelId == b.modelId &&
-      a.effort == b.effort &&
-      a.contextUsed == b.contextUsed &&
-      a.contextLimit == b.contextLimit &&
-      a.isRunning == b.isRunning &&
-      a.runningSince == b.runningSince &&
-      a.isReadOnly == b.isReadOnly;
+  void syncChanged() => view.show();
 
   // What the user does.
 
@@ -408,7 +318,7 @@ final class HermesChat implements SyncedChat {
   /// Completes when the agent does not work any more.
   Future<void> untilIdle() async {
     if (!isRunning) return;
-    await details.changes.firstWhere(
+    await view.details.changes.firstWhere(
       (details) => !details.isRunning,
       orElse: () => throw const CancelledException('The chat was closed'),
     );
@@ -445,7 +355,7 @@ final class HermesChat implements SyncedChat {
 
   void saveDraft(ChatMessage message) {
     around.memory.saveDraft(_ref, message.isEmpty ? null : message);
-    draft.value = message;
+    view.draft.value = message;
   }
 
   /// Sends [message], in the place of the item [insteadOf] if there is one.
@@ -458,9 +368,9 @@ final class HermesChat implements SyncedChat {
   }) {
     final outgoing = around.outbox.add(_ref, message, mode: mode);
     if (insteadOf != null) book.keys.setName(outgoing.id, insteadOf);
-    suggestions.value = const [];
+    view.suggestions.value = const [];
     _placeOutgoing();
-    showNow();
+    view.showNow();
     return outgoing;
   }
 
@@ -468,7 +378,7 @@ final class HermesChat implements SyncedChat {
   void tell(NoticeKind kind, String text) {
     if (text.trim().isEmpty) return;
     book.addNotice(kind, text);
-    show();
+    view.show();
   }
 
   /// Shows what a command had to say.
@@ -494,21 +404,22 @@ final class HermesChat implements SyncedChat {
       saveDraft(ChatMessage(text: result.message ?? ''));
     }
     showResult(result);
-    show();
+    view.show();
   }
 
   /// The machine gave the message [id] to the turn with the number [generation],
   /// and stores it as [storedAs], if it says so.
   void noteSteering(String id, {int? generation, String? storedAs}) {
-    final isBehind = !(_sync?.isFollowing ?? false);
-    book.markSteering(
+    void mark({required bool isBehind}) => book.markSteering(
       id,
       generation: generation,
       storedAs: storedAs,
       isBehind: isBehind,
     );
-    if (isBehind) _sync?.postpone(() => book.countCalls(id));
-    show();
+    final isBehind = !(_sync?.isFollowing ?? false);
+    mark(isBehind: isBehind);
+    if (isBehind) _sync?.postpone(() => mark(isBehind: false));
+    view.show();
     // Nobody else tells of it until the agent has read it.
     _remember();
   }
@@ -522,7 +433,7 @@ final class HermesChat implements SyncedChat {
 
   Future<void> loadOlder() async {
     await _sync?.loadOlder();
-    showNow();
+    view.showNow();
   }
 
   void retry() {
@@ -534,7 +445,6 @@ final class HermesChat implements SyncedChat {
     if (_isClosed) return;
     _remember();
     _isClosed = true;
-    _showing?.cancel();
     unawaited(_sending?.cancel());
     unawaited(_naming?.cancel());
     for (final viewer in [..._viewers]) {
@@ -542,9 +452,6 @@ final class HermesChat implements SyncedChat {
     }
     _sync?.close();
     asks.close();
-    timeline.close();
-    details.close();
-    draft.close();
-    suggestions.close();
+    view.close();
   }
 }

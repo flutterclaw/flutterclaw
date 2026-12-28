@@ -51,7 +51,7 @@ final class MachineUpdate extends Update {
   };
 }
 
-/// A turn in a chat broke off, and the user has not seen it.
+/// The last turn of a chat broke off, and nobody has written there since.
 final class ChatUpdate extends Update {
   ChatUpdate(this.chat, {required DateTime failedAt})
     : super(
@@ -100,6 +100,18 @@ final class HelperUpdate extends Update {
   final NodeSummary helper;
 }
 
+/// Voice notes come in, and the phone cannot turn them into text.
+final class VoiceNoteUpdate extends Update {
+  const VoiceNoteUpdate() : super('${_now}voice note');
+}
+
+/// What version 1 left on this phone is not needed any more. Said once: it keeps
+/// its id.
+final class OldVersionUpdate extends Update {
+  const OldVersionUpdate({required DateTime since})
+    : super('old version', at: since);
+}
+
 /// The ids of what holds at the moment begin with it.
 const _now = '! ';
 
@@ -117,6 +129,8 @@ List<Update> collectUpdates({
   required List<NodeSummary> helpers,
   required List<ProviderView> accounts,
   List<ChatUpdate> chats = const [],
+  DateTime? oldVersionKeptUntil,
+  bool hasMissedVoice = false,
 }) {
   final since = now.subtract(const Duration(days: 7));
   bool isRecent(DateTime? at) => at != null && at.isAfter(since);
@@ -130,8 +144,8 @@ List<Update> collectUpdates({
       else if (warning != null)
         LendingUpdate(machine, warning),
     for (final channel in channels)
-      if (channel.isEnabled && channel.state == 'needs_attention')
-        ChannelUpdate(channel),
+      if (channel.needsOwner) ChannelUpdate(channel),
+    if (hasMissedVoice) const VoiceNoteUpdate(),
     ...[
       for (final routine in routines)
         if (isRecent(routine.lastRunAt) &&
@@ -143,6 +157,9 @@ List<Update> collectUpdates({
           HelperUpdate(helper),
       for (final chat in chats)
         if (isRecent(chat.at)) chat,
+      // Also when nobody looked for weeks after that day.
+      if (oldVersionKeptUntil != null && !oldVersionKeptUntil.isAfter(now))
+        OldVersionUpdate(since: oldVersionKeptUntil),
     ]..sort((a, b) => b.at!.compareTo(a.at!)),
   ];
 }

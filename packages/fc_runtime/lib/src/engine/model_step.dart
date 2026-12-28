@@ -388,7 +388,7 @@ final class ModelStep {
       turn.models.removeAt(0);
       turn.feed.status(
         'fallback',
-        _turn.kernel.say('Going on with {model}', {
+        _turn.kernel.say('Continuing with {model}', {
           'model': turn.models.first.model,
         }),
       );

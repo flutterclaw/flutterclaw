@@ -1,18 +1,29 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart'
-    show AgentSummary, ChatMessage, ChatRef, Fleet;
+    show AgentSummary, ChatFile, ChatMessage, ChatRef, Fleet;
 import 'package:fc_native/fc_native.dart' show NativeLaunch, NativeLaunchKind;
 import 'package:logging/logging.dart';
 
 import '../../app/navigation/app_navigator.dart';
+import '../../app/state/joined_drafts.dart';
 import '../../app/state/preferences.dart';
 import '../../device/camera/temp_files.dart';
 import 'agent_finder.dart';
+import 'kept_share.dart';
 import 'link_reader.dart';
 import 'shared_files.dart';
 
 final Logger _log = Logger('app.launch');
+
+/// What happened to something that was shared with the app.
+enum ShareNews {
+  /// There is no agent yet. It opens when there is one.
+  waits,
+
+  /// Some of the files could not be read.
+  incomplete,
+}
 
 /// Takes the user where they wanted to go when they opened the app from outside:
 /// by a link, a share sheet, the home screen, a notification.
@@ -26,7 +37,9 @@ final class LaunchDesk {
     required this._preferences,
     required this._finder,
     required this._files,
+    required this._kept,
     required this._unlocked,
+    required this._tell,
   });
 
   final AppNavigator _navigator;
@@ -34,9 +47,18 @@ final class LaunchDesk {
   final Preferences _preferences;
   final AgentFinder _finder;
   final TemporaryFiles _files;
+  final KeptShare _kept;
+
+  /// Says something that is news to whoever has just shared something.
+  final void Function(ShareNews news) _tell;
 
   /// Completes when the door of the app is open.
   final Future<void> Function() _unlocked;
+
+  /// Brings what was shared before the app ended, and found no agent then.
+  void start() {
+    if (!_kept.isEmpty) unawaited(_bringLater());
+  }
 
   /// One after the other, so that the last wish decides what is on the screen.
   Future<void> _last = Future.value();
@@ -47,7 +69,14 @@ final class LaunchDesk {
 
   void take(NativeLaunch launch) {
     _log.info('Opened by ${launch.kind.name}');
-    _queue(() => _follow(launch));
+    switch (launch.kind) {
+      case NativeLaunchKind.share:
+        _takeShare(launch);
+      case NativeLaunchKind.ask when (launch.text ?? '').trim().isNotEmpty:
+        _takeMessage(launch.agentId, () => ChatMessage(text: launch.text!));
+      default:
+        _queue(() => _follow(launch));
+    }
   }
 
   /// Where a notification leads. The app has written it, so it may lead
@@ -58,16 +87,19 @@ final class LaunchDesk {
     _show(place);
   });
 
-  void _queue(Future<void> Function() wish) => _last = _last.then((_) async {
-    try {
-      // The first start explains what this app is, and nothing covers it.
-      if (!_preferences.isWelcomed.value) await _welcomed();
-      await Future.any([_unlocked(), _closed.future]);
-      if (!_closed.isCompleted) await wish();
-    } on Exception catch (error, stack) {
-      _log.warning('Not opened: ${error.runtimeType}', null, stack);
-    }
-  });
+  /// [first] does not wait until the user can see anything.
+  void _queue(Future<void> Function() wish, {Future<void> Function()? first}) =>
+      _last = _last.then((_) async {
+        try {
+          await first?.call();
+          // The first start explains what this app is, and nothing covers it.
+          if (!_preferences.isWelcomed.value) await _welcomed();
+          await Future.any([_unlocked(), _closed.future]);
+          if (!_closed.isCompleted) await wish();
+        } on Exception catch (error, stack) {
+          _log.warning('Not opened: ${error.runtimeType}', null, stack);
+        }
+      });
 
   Future<void> _welcomed() => Future.any([
     _preferences.isWelcomed.changes.firstWhere((isWelcomed) => isWelcomed),
@@ -77,18 +109,16 @@ final class LaunchDesk {
   Future<void> _follow(NativeLaunch launch) async {
     switch (launch.kind) {
       case NativeLaunchKind.link:
-        _open(readLink(launch.uri ?? ''));
-      case NativeLaunchKind.share:
-        await _takeShare(launch);
-      case NativeLaunchKind.ask:
-        await _startChat(launch.agentId, ChatMessage(text: launch.text ?? ''));
+        _lead(readLink(launch.uri ?? ''));
+      case NativeLaunchKind.share || NativeLaunchKind.ask:
+        await _startChat(launch.agentId);
       case NativeLaunchKind.talk:
         await _talk(launch.agentId);
       case NativeLaunchKind.chat:
         if (_chatOf(launch.targetId) case final chat?) {
           _navigator.go(Destination.chats, [ChatSpot(chat)]);
         } else {
-          await _startChat(launch.agentId, const ChatMessage());
+          await _startChat(launch.agentId);
         }
       case NativeLaunchKind.inbox:
         _navigator.go(Destination.inbox);
@@ -100,7 +130,7 @@ final class LaunchDesk {
     }
   }
 
-  void _open(LinkGoal goal) {
+  void _lead(LinkGoal goal) {
     switch (goal) {
       case NoGoal():
         _log.info('A link leads nowhere');
@@ -123,28 +153,96 @@ final class LaunchDesk {
     _navigator.place = next;
   }
 
-  /// Everything goes into the composer of a new chat, and the user sends it.
-  Future<void> _takeShare(NativeLaunch launch) async {
+  /// Puts pictures that the app has lost sight of into the composer of [chat],
+  /// where the user wanted to have them, and goes there.
+  void giveBack(ChatRef chat, List<ChatFile> files) {
+    final handle = _fleet
+        .find(chat.machineId)
+        ?.openChat(chat.agentId, chat.chatId);
+    if (handle == null) return;
+    handle
+      ..saveDraft(handle.draft.value.followedBy(ChatMessage(files: files)))
+      ..close();
+    if (_navigator.place.front != ChatSpot(chat)) {
+      go(const Place().at(Destination.chats, [ChatSpot(chat)]));
+    }
+  }
+
+  void _takeShare(NativeLaunch launch) {
     final text = [
       ?launch.text,
       ?launch.uri,
     ].map((part) => part.trim()).where((part) => part.isNotEmpty);
     // A code that was shared is one to connect with.
     if (launch.files.isEmpty && text.length == 1) {
-      if (readLink(text.single) case final MachineGoal goal) return _open(goal);
+      if (readLink(text.single) case final MachineGoal goal) {
+        return _queue(() async => _lead(goal));
+      }
     }
-    await _startChat(
-      launch.agentId,
-      ChatMessage(
-        text: text.join('\n\n'),
-        files: await takeShared(launch.files, _files),
-      ),
-    );
+    _takeMessage(launch.agentId, () async {
+      final files = await takeShared(launch.files, _files);
+      if (files.length < launch.files.length) _tell(ShareNews.incomplete);
+      return ChatMessage(text: text.join('\n\n'), files: files);
+    });
   }
 
-  Future<void> _startChat(String? agentName, ChatMessage message) async {
+  /// It goes into the composer of a new chat, and the user sends it. Until then
+  /// it is on the disk: the app can end while its door is closed or its agents
+  /// are not there yet.
+  void _takeMessage(String? agentName, FutureOr<ChatMessage> Function() read) =>
+      _queue(
+        () => _bring(agentName),
+        first: () async => _kept.add(await read(), agent: agentName),
+      );
+
+  /// Opens a chat with everything that waits.
+  Future<void> _bring(String? agentName) async {
+    // An earlier wish has taken it along.
+    if (_kept.isEmpty) return;
     final agent = await _find(agentName);
-    if (agent == null) return;
+    if (_closed.isCompleted) return;
+    if (agent == null) {
+      _tell(ShareNews.waits);
+      unawaited(_bringLater());
+      return;
+    }
+    final message = await _kept.take(_files);
+    _open(agent, message);
+    await _kept.clear();
+  }
+
+  bool _isWaiting = false;
+
+  /// Goes on as soon as there is an agent and nothing covers the pages, such as
+  /// the steps to get one.
+  Future<void> _bringLater() async {
+    if (_isWaiting) return;
+    _isWaiting = true;
+    await _finder.any(_closed.future);
+    await _uncovered();
+    _isWaiting = false;
+    if (!_closed.isCompleted) _queue(() => _bring(_kept.agent));
+  }
+
+  Future<void> _uncovered() async {
+    final done = Completer<void>();
+    void look() {
+      if (_navigator.place.covers.isEmpty && !done.isCompleted) done.complete();
+    }
+
+    _navigator.addListener(look);
+    look();
+    await Future.any([done.future, _closed.future]);
+    _navigator.removeListener(look);
+  }
+
+  Future<void> _startChat(String? agentName) async {
+    if (await _find(agentName) case final agent?) {
+      _open(agent, const ChatMessage());
+    }
+  }
+
+  void _open(AgentSummary agent, ChatMessage message) {
     final chat = ChatRef.unborn(machineId: agent.machineId, agentId: agent.id);
     if (!message.isEmpty) {
       _fleet.find(agent.machineId)?.openChat(agent.id, chat.chatId)

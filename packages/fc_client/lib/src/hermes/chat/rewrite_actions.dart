@@ -36,7 +36,7 @@ final class RewriteActions {
       return;
     }
     // The old words are gone before the new ones are with the machine.
-    final draft = _chat.draft.value;
+    final draft = _chat.view.draft.value;
     if (draft.isEmpty) _chat.saveDraft(message);
     await _goBackTo(itemId);
     _chat.say(message);

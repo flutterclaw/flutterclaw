@@ -141,7 +141,7 @@ final class ModelCall {
       case LlmModelChanged(:final to):
         _feed.status(
           'fallback',
-          _kernel.say('Going on with {model}', {'model': to.model}),
+          _kernel.say('Continuing with {model}', {'model': to.model}),
         );
       case LlmStarted() || LlmCompleted():
         break;

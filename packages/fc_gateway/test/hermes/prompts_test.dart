@@ -299,6 +299,9 @@ void main() {
       });
       expect(answer['status'], 'queued');
       expect(answer['text'], 'Be brief');
+      // The row the note becomes is known by it, not by its words.
+      final submission = answer['submission_id'];
+      expect(submission, isA<String>());
       await client.call('approval.respond', {
         'session_id': id,
         'execution_generation': 1,
@@ -308,6 +311,14 @@ void main() {
       await client.endOf(receipt);
       expect(mail.calls, hasLength(1));
       expect(allTold(), contains('Be brief'));
+      final resumed = await client.call('session.resume', {'session_id': id});
+      final note = (resumed['messages']! as List<Object?>)
+          .map((row) => row! as Map<String, Object?>)
+          .singleWhere((row) => row['display_kind'] == 'steer');
+      expect(note['display_metadata'], {
+        'submission_id': submission,
+        'presentation': 'user',
+      });
     });
 
     test('redirecting drops the answer and starts over', () async {

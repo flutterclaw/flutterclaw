@@ -31,7 +31,12 @@ final class EventPublisher {
   /// state, so both must be read in the same step of the event loop.
   SessionFeed open(SessionSnapshot snapshot) {
     final feed = feeds.open(snapshot.session.id);
-    _reporters[feed] ??= SessionReporter(_runtime, feed, snapshot);
+    _reporters[feed] ??= SessionReporter(
+      _runtime,
+      feed,
+      snapshot,
+      paths: veil.stream,
+    );
     return feed;
   }
 

@@ -19,11 +19,15 @@ Object? _answer(String body, Map<String, Object?> arguments) =>
       _ => {'stale': true},
     };
 
-ToolKit _kit({Duration idle = const Duration(minutes: 10)}) {
+ToolKit _kit({
+  Duration idle = const Duration(minutes: 10),
+  Set<String> homeHosts = const {},
+}) {
   final kit = ToolKit(
     browserTools(
       idle: idle,
       addresses: WebAddresses(
+        allowedHosts: () => homeHosts,
         lookup: (host) async => [
           InternetAddress(host == 'home.test' ? '10.0.0.1' : '93.184.216.34'),
         ],
@@ -50,6 +54,12 @@ void main() {
     expect(opened, hasLength(2));
     expect(opened.first.history, hasLength(2));
     expect({for (final view in opened) view.profile}, {'main'});
+  });
+
+  test('a page hears which hosts at home are allowed', () async {
+    final kit = _kit(homeHosts: {'nas.local'});
+    await kit.ok('browser_navigate', _a);
+    expect(kit.phone.webViews!.opened.single.homeHosts, {'nas.local'});
   });
 
   test('a page is closed after a while without use', () async {

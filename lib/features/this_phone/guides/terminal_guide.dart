@@ -2,6 +2,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/parts/attempt.dart';
+import '../../../app/parts/owner.dart';
 import '../../../app/parts/steps.dart';
 import '../../../app/services/app_services.dart';
 import '../../../local/this_phone.dart';
@@ -26,8 +27,10 @@ class _TerminalGuideState extends ConsumerState<TerminalGuide>
     // A second tap may come before the page has changed.
     if (_key != null) return;
     final label = context.words.phoneTerminalLabel;
+    final reason = context.words.appOwnerKey;
     final connections = ref.read(thisPhoneProvider).connections;
     await act(() async {
+      if (!await isOwner(context, ref, reason: reason)) return;
       final key = await connections.createKey(label);
       if (mounted) setState(() => _key = key);
     });

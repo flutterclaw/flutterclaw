@@ -15,6 +15,8 @@ import '../api/machine.dart';
 import '../api/models.dart';
 import '../api/routines.dart';
 import '../api/skills.dart';
+import '../api/timeline.dart' show AskState;
+import '../api/trouble.dart';
 import '../finder/private_sockets.dart';
 import '../ports/managed_machine.dart';
 import '../ports/outbox.dart';
@@ -31,11 +33,13 @@ import 'line.dart';
 import 'machine_chats.dart';
 import 'open_chats.dart';
 
+part 'hermes_machine_chats.dart';
+
 /// A Hermes server, on another machine or on this phone.
 ///
 /// Both are spoken to in the same way. The one on the phone needs no network
 /// and no sign-in, and stays connected while the app runs.
-final class HermesMachine implements ManagedMachine {
+final class HermesMachine with _ChatsAndAsks implements ManagedMachine {
   /// A server elsewhere, at `record.address`. Fits [MachineFactory].
   factory HermesMachine.remote(
     MachineRecord record,
@@ -136,6 +140,7 @@ final class HermesMachine implements ManagedMachine {
       fallbackName: address?.base.host ?? _context.deviceName,
       userName: _record.name,
       asksForHost: _remote != null,
+      address: _remote == null ? null : _record.address,
     );
     _books = HermesBooks(
       line: _line,
@@ -174,6 +179,7 @@ final class HermesMachine implements ManagedMachine {
       asks: _asks,
       memory: _context.memory,
       outbox: _context.outbox,
+      directory: _directory,
       clock: _clock,
     );
     _shell.onActivity = _busyMayHaveChanged;
@@ -195,6 +201,7 @@ final class HermesMachine implements ManagedMachine {
   }
 
   final MachineRecord _record;
+  @override
   final MachineContext _context;
   final HermesConnection _connection;
   final LentShell _shell;
@@ -204,13 +211,18 @@ final class HermesMachine implements ManagedMachine {
   final HermesRemote? _remote;
   final HttpClient Function() _newClient;
 
+  @override
   late final HermesLine _line;
   late final InfoBook _info;
   late final HermesAccess _access;
+  @override
   late final HermesBooks _books;
+  @override
   late final AskBook _asks;
+  @override
   late final ChatDirectory _directory;
   late final AwaitedTurns _awaited;
+  @override
   late final MachineChats _chats;
   Lending? _lending;
 
@@ -246,9 +258,6 @@ final class HermesMachine implements ManagedMachine {
 
   @override
   SkillBook get skills => _books.skills;
-
-  @override
-  Live<List<Ask>> get asks => _asks.all;
 
   @override
   set name(String value) => _info.userName = value.isEmpty ? null : value;
@@ -357,55 +366,6 @@ final class HermesMachine implements ManagedMachine {
   }
 
   @override
-  Future<AskOutcome> decide(ApprovalAsk ask, ApprovalChoice choice) =>
-      _asks.decide(ask, choice);
-
-  @override
-  Future<AskOutcome> answer(
-    QuestionAsk ask,
-    Map<String, List<String>>? answers,
-  ) => _asks.answer(ask, answers);
-
-  @override
-  ChatFeed chats(ChatFilter filter) => _directory.feed(filter);
-
-  @override
-  ChatHandle openChat(String agentId, String chatId) => _chats.open(
-    ChatRef(machineId: id, agentId: agentId, chatId: chatId),
-    _books.agent(agentId),
-  );
-
-  @override
-  ChatHandle newChat(String agentId) =>
-      openChat(agentId, '$unbornPrefix${newUuid()}');
-
-  /// The list can still have the name a chat had before it existed.
-  ChatRef _real(ChatRef chat) => _context.outbox.refOf(chat).value;
-
-  @override
-  Future<void> rename(ChatRef chat, String title) =>
-      _directory.actions.rename(_real(chat), title);
-
-  @override
-  Future<void> setPinned(ChatRef chat, {required bool pinned}) =>
-      _directory.actions.setPinned(_real(chat), pinned: pinned);
-
-  @override
-  Future<void> setArchived(ChatRef chat, {required bool archived}) =>
-      _directory.actions.setArchived(_real(chat), archived: archived);
-
-  @override
-  Future<void> setUnread(ChatRef chat, {required bool unread}) =>
-      _directory.actions.setUnread(_real(chat), unread: unread);
-
-  @override
-  Future<void> delete(ChatRef chat) => _directory.actions.delete(_real(chat));
-
-  @override
-  Future<ChatExport> export(ChatRef chat) =>
-      _directory.actions.export(_real(chat));
-
-  @override
   SignIn signIn(SignInWay way, {String? key, OpenBrowser? openBrowser}) =>
       _access.signIn(
         way,
@@ -414,6 +374,10 @@ final class HermesMachine implements ManagedMachine {
         greeted: () async => _greeting,
         done: () => SignInDone(this),
       );
+
+  /// Hermes has only certificates that somebody else vouches for.
+  @override
+  Future<String?> get pinnedCertificate async => null;
 
   @override
   Future<void> signOut() async {

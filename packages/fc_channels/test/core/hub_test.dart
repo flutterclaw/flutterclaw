@@ -239,6 +239,38 @@ void main() {
       expect(bench.channel.opened.last.secrets, {'token': 'good'});
     });
 
+    test('a part that does not work is shown while it is connected', () async {
+      final bench = await Bench.open();
+      const problem = ChannelProblem.needsOwner(
+        'It may not read',
+        fault: ChannelFault.messageContentIntent,
+        details: ['https://example.com/bot'],
+      );
+      var changes = 0;
+      final watching = bench.hub.changes.listen((_) => changes++);
+      addTearDown(watching.cancel);
+      bench.channel.link
+        ..limited(problem)
+        ..limited(problem);
+      expect(bench.view.state, 'connected');
+      expect(bench.view.fault, ChannelFault.messageContentIntent);
+      expect(bench.view.faultDetails, ['https://example.com/bot']);
+      expect(bench.view.needsOwner, isTrue);
+      expect(bench.hub.canSend('telegram'), isTrue);
+      bench.channel.link.limited(null);
+      expect(bench.view.needsOwner, isFalse);
+      await pumpEventQueue();
+      expect(changes, inInclusiveRange(1, 2));
+
+      // "Try again" makes a new connection, which finds out anew.
+      bench.channel.link.limited(problem);
+      final before = bench.channel.connections;
+      await bench.hub.setEnabled('telegram', enabled: true);
+      await bench.until(() => bench.view.state == 'connected');
+      expect(bench.channel.connections, before + 1);
+      expect(bench.view.needsOwner, isFalse);
+    });
+
     test('turning a channel on again tries again', () async {
       final bench = await Bench.open();
       bench.channel.connectProblem = const ChannelProblem.needsOwner(
@@ -314,19 +346,40 @@ void main() {
     );
   });
 
-  test('the app sleeps, fetches messages in between and wakes up', () async {
+  test('the app sleeps, looks for messages when woken, and wakes up', () async {
     final bench = await Bench.open();
-    await bench.hub.suspend();
-    expect(bench.channel.isRunning, isFalse);
-    bench.channel.waiting.add(bench.channel.message('Are you there?'));
-    await bench.hub.sync(budget: const Duration(seconds: 2));
+    final Bench(:hub, :channel, :phone) = bench;
+    final wakes = phone.host.wakes;
+    int looks() => channel.log.where((line) => line == 'sync').length;
+    wakes.wake();
+    await pumpEventQueue();
+    // Connected, so what waits comes by itself.
+    expect(looks(), 0);
+
+    await hub.suspend();
+    expect(channel.isRunning, isFalse);
+    expect(hub.canSend(channel.id), isFalse);
+    channel.waiting.add(channel.message('Are you there?'));
+    wakes.wake();
     await bench.sent(1);
-    bench.channel.onSync = (_, _) => Completer<void>().future;
-    final watch = Stopwatch()..start();
-    await bench.hub.sync(budget: const Duration(milliseconds: 20));
-    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
-    await bench.hub.resume();
-    await bench.channel.connected;
+    // The word of the routine it was woken for goes out too.
+    expect(hub.canSend(channel.id), isTrue);
+    expect(channel.isRunning, isFalse);
+
+    // A service that does not answer does not keep the phone awake.
+    final given = Completer<void>();
+    channel.onSync = (_, cancel) {
+      cancel.onCancel((_) => given.complete());
+      return Completer<void>().future;
+    };
+    wakes.wake();
+    await given.future;
+    await bench.until(() => phone.host.leases.held.isEmpty);
+    await hub.resume();
+    await channel.connected;
+    wakes.wake();
+    await pumpEventQueue();
+    expect(looks(), 2);
   });
 
   test('nothing new goes out once the app is about to sleep', () async {

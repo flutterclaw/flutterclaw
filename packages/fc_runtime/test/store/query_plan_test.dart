@@ -65,6 +65,12 @@ void main() {
       ..omitMedia(second)
       ..setModelText(second, 'two')
       ..reveal(second, text: 'three', apiText: 'three');
+    store.transcript
+      ..lastPlace('a')
+      ..mentioning('one', 'a', after: 0, upTo: 9, limit: 10)
+      ..callsBefore('a', 9).isEmpty
+      ..wasExecuted('a', 'x', 0)
+      ..isSaid('a', 'one');
     admit('p1');
     admit('p2');
     final admissions = store.admissions

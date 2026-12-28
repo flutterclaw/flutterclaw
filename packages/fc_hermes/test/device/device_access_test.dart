@@ -15,7 +15,11 @@ const _everything = DeviceSharing(
 );
 
 final class _Phone implements DeviceCapabilities {
+  final List<String> asked = [];
   final List<String> executed = [];
+
+  /// The card of the user, before anything begins.
+  Future<void>? question;
   Future<DeviceData> Function(DeviceOperation operation, CancelToken cancel)
   answer = (_, _) async => const DoneData();
 
@@ -23,8 +27,12 @@ final class _Phone implements DeviceCapabilities {
   Future<DeviceData> execute(
     DeviceOperation operation,
     DeviceSharing sharing,
-    CancelToken cancel,
-  ) {
+    CancelToken cancel, {
+    required Future<void> Function() begin,
+  }) async {
+    asked.add(operation.name);
+    await question;
+    await begin();
     executed.add(operation.name);
     return answer(operation, cancel);
   }
@@ -140,6 +148,25 @@ void main() {
     expect(phone.executed, isEmpty);
     expect(result('r1')['status'], 'failed');
     expect(result('r1')['error'], contains('may or may not'));
+  });
+
+  test('a change that nobody had allowed yet is asked again', () async {
+    await client.share('default', _everything);
+    final card = Completer<void>();
+    phone.question = card.future;
+    plugin.request('r1', 'alarms.cancel', {'id': 'a'});
+    unawaited(client.claimNow());
+    await time.elapse(const Duration(seconds: 5));
+    expect(phone.asked, ['alarms.cancel']);
+    // The app ends here, and starts again.
+    phone = _Phone();
+    client = start();
+    await client.share('default', _everything);
+    plugin.request('r1', 'alarms.cancel', {'id': 'a'});
+    await claim();
+    expect(phone.executed, ['alarms.cancel']);
+    expect(result('r1')['status'], 'succeeded');
+    card.complete();
   });
 
   test('without a journal nothing is changed', () async {

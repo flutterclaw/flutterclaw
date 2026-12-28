@@ -5,6 +5,7 @@ import 'shapes/device_shapes.dart';
 import 'shapes/media_shapes.dart';
 import 'shapes/personal_shapes.dart';
 import 'shapes/place_shapes.dart';
+import 'shapes/run_shapes.dart';
 import 'shapes/system_shapes.dart';
 
 const _both = {NodePlatform.android, NodePlatform.ios};
@@ -218,6 +219,17 @@ abstract final class NodeOperations {
     encode: _systemRun,
   );
 
+  /// What the gateway asks before every [systemRun] of an agent. Without it the
+  /// agent cannot run anything.
+  static const systemRunPrepare = NodeOperation<RunRequest, PreparedRun>(
+    'system.run.prepare',
+    cap: 'system',
+    platforms: {},
+    needsAllowlist: true,
+    decode: RunRequest.fromJson,
+    encode: _systemRunPrepare,
+  );
+
   /// Returns the absolute path of every program found.
   static const systemWhich = NodeOperation<WhichQuery, Map<String, String>>(
     'system.which',
@@ -254,6 +266,7 @@ abstract final class NodeOperations {
     smsSend,
     smsSearch,
     systemRun,
+    systemRunPrepare,
     systemWhich,
   ];
 }
@@ -281,4 +294,5 @@ JsonMap _notificationsActions(NotificationAction r) => r.toResult();
 JsonMap _smsSend(SmsMessage r) => r.toResult();
 JsonMap _smsSearch(SmsRecords r) => r.toJson();
 JsonMap _systemRun(RunResult r) => r.toJson();
+JsonMap _systemRunPrepare(PreparedRun r) => r.toJson();
 JsonMap _systemWhich(Map<String, String> r) => {'bins': r};

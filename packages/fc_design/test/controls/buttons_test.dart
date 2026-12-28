@@ -184,6 +184,60 @@ void main() {
     expect((taps, gone), (1, 1));
   });
 
+  onBoth('a chosen chip has a check mark besides its color', (
+    tester,
+    look,
+  ) async {
+    double width(String label) =>
+        tester.getSize(find.widgetWithText(FcChip, label)).width;
+    Widget chips({required bool chosen}) => Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FcChip(label: 'All', selected: chosen, onTap: () {}),
+          FcChip(
+            label: 'Molty',
+            leading: const AgentOrb(hue: AgentHue.wing, size: 24),
+            selected: chosen,
+            onTap: () {},
+          ),
+          FcChip(label: 'Studio', selected: chosen, onRemove: () {}),
+        ],
+      ),
+    );
+    await tester.pumpFc(chips(chosen: false), look: look);
+    final before = [for (final name in _names) width(name)];
+    await pumpAgain(tester, chips(chosen: true), look: look);
+    expect(width('All'), greaterThan(before[0] + 10));
+    expect(width('Molty'), greaterThan(before[1] + 10));
+    // It is there because it was chosen. The other mark takes it away.
+    expect(width('Studio'), before[2]);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    onBoth('the button of a banner keeps away from its edge, text at $scale', (
+      tester,
+      look,
+    ) async {
+      await tester.pumpFc(
+        Center(
+          child: FcBanner(
+            tone: FcTone.danger,
+            text: 'The computer does not answer. Your message waits for it.',
+            action: 'Fix connection',
+            onAction: () {},
+          ),
+        ),
+        look: FcLook(look.language, textScale: scale),
+      );
+      final banner = tester.getRect(find.byType(FcBanner));
+      final button = tester.getRect(find.text('Fix connection'));
+      final text = tester.getRect(find.textContaining('computer'));
+      expect(button.top, greaterThan(text.bottom));
+      expect(banner.bottom - button.bottom, greaterThanOrEqualTo(FcSpace.x2));
+    });
+  }
+
   onBoth('a quiet button does not stand out', (tester, look) async {
     await tester.pumpFc(
       Center(
@@ -201,3 +255,5 @@ void main() {
     expect(icon.color, look.theme.isApple ? colors.textSecondary : isNull);
   });
 }
+
+const _names = ['All', 'Molty', 'Studio'];

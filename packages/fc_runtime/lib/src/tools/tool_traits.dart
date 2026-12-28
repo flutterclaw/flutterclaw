@@ -57,6 +57,35 @@ abstract interface class HasVariableTrust {
   bool returnsUntrustedText(JsonMap arguments, ToolResult result);
 }
 
+/// Something a tool asks a server for.
+final class WebRequest {
+  const WebRequest(this.address, {this.additions = const []})
+    : isInPage = false;
+
+  /// Words for the page that is open. Which one that is only the tool knows.
+  WebRequest.inPage(String text)
+    : address = null,
+      additions = [text],
+      isInPage = true;
+
+  /// The address that is asked for, the way the server gets it. Null when it
+  /// cannot be told.
+  final Uri? address;
+
+  /// What goes along with it besides what every request has, such as headers or
+  /// the words for a search field.
+  final List<String> additions;
+  final bool isInPage;
+}
+
+/// A tool that asks servers for something. What it asks for is a way out for
+/// what the agent knows, although nothing is changed by it.
+abstract interface class OpensAddresses {
+  /// Empty for a call that sends more than an address anyway, which is asked
+  /// about as that, and for one that does not work.
+  List<WebRequest> requestsOf(JsonMap arguments);
+}
+
 /// A tool that splits long results into pages itself, so they are never moved
 /// to a file.
 abstract interface class PagesItsResults {}

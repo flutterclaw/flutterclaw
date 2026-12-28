@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
 import 'outside_samples.dart';
@@ -47,16 +48,31 @@ void main() {
       expect(hasOpenedChat(), isFalse);
     });
 
-    testWidgets('is looked up when it was answered elsewhere', (tester) async {
+    testWidgets('says who answered it elsewhere', (tester) async {
+      final asked = ask('one');
+      app().machine.asks.value = [asked];
+      await open(tester);
+      app().machine.removeAsk(
+        asked,
+        fate: const AskAnswered(choice: ApprovalChoice.deny, by: 'Laptop'),
+      );
+      await tester.rest();
+      expect(find.textContaining('Laptop'), findsOne);
+      expect(hasOpenedChat(), isFalse);
+      await tester.pump(const Duration(seconds: 12));
+      await tester.rest();
+    });
+
+    testWidgets('says nothing that nobody knows', (tester) async {
       app().machine.asks.value = [ask('one')];
       await open(tester);
       app().machine.asks.value = const [];
       await tester.rest();
-      expect(hasOpenedChat(), isTrue);
-      await tester.pump(const Duration(seconds: 4));
+      expect(find.textContaining('Molty wants to run'), findsNothing);
+      expect(hasOpenedChat(), isFalse);
     });
 
-    testWidgets('is not looked up while nobody looks', (tester) async {
+    testWidgets('is not told while nobody looks', (tester) async {
       app().machine.asks.value = [ask('one'), ask('two')];
       await open(tester);
       app().navigator.select(Destination.chats);
@@ -108,6 +124,83 @@ void main() {
       await tester.pump(const Duration(seconds: 12));
       await tester.rest();
       expect(find.textContaining('It has already been answered'), findsNothing);
+    });
+  });
+
+  testWidgets('a messenger with a problem says it in words', (tester) async {
+    app().thisPhone.channels.all.value = [
+      const ChannelView(
+        id: 'discord',
+        name: 'Discord',
+        isConfigured: true,
+        isEnabled: true,
+        state: 'needs_attention',
+        fault: ChannelFault.tokenRejected,
+        detail: 'Discord answered HTTP 401',
+      ),
+    ];
+    await open(tester);
+    expect(find.textContaining('HTTP 401'), findsNothing);
+    expect(find.textContaining('token'), findsOne);
+  });
+
+  testWidgets('voice notes the phone cannot write down, and old data', (
+    tester,
+  ) async {
+    final phone = app().thisPhone;
+    app().preferences.hasMissedVoice.value = true;
+    phone.mediaWork.of(MediaTask.transcribe).value = const MediaSetup(
+      providers: ['openai'],
+      hasPhone: true,
+    );
+    phone.storage.oldVersionKeptUntil.value = app().now.subtract(
+      const Duration(days: 12),
+    );
+    await open(tester);
+    // An account does it first, so nothing was lost.
+    final voice = find.textContaining('could not turn a voice note');
+    expect(voice, findsNothing);
+    phone.mediaWork.of(MediaTask.transcribe).value = const MediaSetup(
+      chosen: MediaChoice.thisPhone,
+      hasPhone: true,
+    );
+    await tester.rest();
+    expect(voice, findsOne);
+    await tester.shoot('inbox/voice and old data');
+    await tester.tap(find.textContaining('version 1 is still here'));
+    await tester.rest();
+    expect(app().navigator.place.covers, const [
+      SettingsCover([StorageSpot()]),
+    ]);
+  });
+
+  group('a chat whose answer broke off', () {
+    testWidgets('is told, and leads there', (tester) async {
+      final chat = app().machine.addChat(
+        title: 'Berlin trip',
+        failedAt: app().now.subtract(const Duration(minutes: 3)),
+        lastActiveAt: app().now,
+      );
+      await open(tester);
+      expect(find.text('Berlin trip'), findsOne);
+      await tester.tap(find.text('Berlin trip'));
+      await tester.rest();
+      expect(app().navigator.place.trails[Destination.inbox], [
+        ChatSpot(chat.ref),
+      ]);
+    });
+
+    testWidgets('is gone when it goes on', (tester) async {
+      final chat = app().machine.addChat(
+        title: 'Berlin trip',
+        failedAt: app().now.subtract(const Duration(minutes: 3)),
+        lastActiveAt: app().now,
+      );
+      await open(tester);
+      chat.failedAt = null;
+      app().machine.chatChanged(chat);
+      await tester.rest();
+      expect(find.text('Berlin trip'), findsNothing);
     });
   });
 
@@ -245,7 +338,7 @@ void main() {
       await open(tester);
       app().studio.routines!.nextTrouble = const Trouble(TroubleKind.timeout);
       await tester.fling(
-        find.text('Nothing needs you right now.'),
+        find.text('Nothing to do right now.'),
         const Offset(0, 400),
         1000,
       );

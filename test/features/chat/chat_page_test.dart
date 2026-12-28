@@ -272,4 +272,28 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(app.speech.isSpeaking.value, isFalse);
   });
+
+  testWidgets('a machine at another address keeps the chat open', (
+    tester,
+  ) async {
+    final chat = app.studio.addChat(chatId: 'moved', title: 'Before');
+    await app.pump(tester, at: chatAt(chat.ref), look: AppLooks.material);
+    await tester.enterText(find.byType(EditableText).last, 'Half a thought');
+    final successor = FakeMachine();
+    final after = successor.addChat(chatId: 'moved', title: 'After');
+    after.scripts = [
+      [const Answer('From the new address.')],
+    ];
+    app.fleet.machines.value = [
+      for (final machine in app.fleet.machines.value)
+        machine.id == 'studio' ? successor : machine,
+    ];
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Half a thought'), findsOneWidget);
+    await tester.write('A whole thought');
+    await tester.play(const Duration(seconds: 2));
+    expect(after.sent.single.text, 'A whole thought');
+    expect(chat.sent, isEmpty);
+  });
 }

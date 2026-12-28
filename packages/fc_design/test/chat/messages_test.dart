@@ -35,6 +35,10 @@ void main() {
       page(const FcFailure(title: 'No credit', detail: 'HTTP 402: pay first')),
     );
     expect(find.text('HTTP 402: pay first'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Details')).dx,
+      moreOrLessEquals(tester.getTopLeft(find.text('No credit')).dx),
+    );
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
     expect(find.text('HTTP 402: pay first'), findsOneWidget);

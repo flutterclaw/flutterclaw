@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart' show ManualClock;
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart' show FakeLock;
@@ -21,7 +23,7 @@ final class _Phone {
   final Preferences preferences;
   final owner = FakeLock();
   final clock = ManualClock(DateTime.utc(2026));
-  late final lock = AppLock(owner, preferences);
+  late final lock = AppLock(owner, preferences, clock: clock);
   late DateTime _leftAt;
 
   Door get door => lock.state.value.door;
@@ -144,6 +146,19 @@ void main() {
       expect(phone.door, Door.closed);
     },
   );
+
+  test('so is the browser for a sign-in, but no other page', () async {
+    final phone = _Phone();
+    await phone.open();
+    final browser = Completer<void>();
+    final signIn = phone.lock.signIn(() => browser.future);
+    await phone.comeBack(after: const Duration(minutes: 3));
+    expect(phone.door, Door.open);
+    browser.complete();
+    await signIn;
+    await phone.comeBack(after: const Duration(minutes: 3));
+    expect(phone.door, Door.closed);
+  });
 
   test('an errand does not make a longer time shorter', () async {
     final phone = _Phone(after: LockAfter.hour);
@@ -330,6 +345,54 @@ void main() {
       expect(phone.door, Door.ajar);
       phone.owner.answer(NativeUnlock.yes);
       await asking;
+      expect(phone.door, Door.open);
+    });
+  });
+
+  group('something that lasts', () {
+    test('needs the owner, unless they were there just now', () async {
+      final phone = _Phone();
+      await phone.open();
+      phone.clock.advance(const Duration(seconds: 59));
+      expect(await phone.lock.confirm(_why), NativeUnlock.yes);
+      expect(phone.owner.asked, hasLength(1));
+      phone.clock.advance(const Duration(seconds: 1));
+      phone.owner.person = NativeUnlock.refused;
+      expect(await phone.lock.confirm(_why), NativeUnlock.refused);
+      phone.owner.person = NativeUnlock.yes;
+      expect(await phone.lock.confirm(_why), NativeUnlock.yes);
+      expect(await phone.lock.confirm(_why), NativeUnlock.yes);
+      expect(phone.owner.asked, hasLength(3));
+    });
+
+    test('needs them again after leaving, whatever the clock says', () async {
+      final phone = _Phone(after: LockAfter.hour);
+      await phone.open();
+      await phone.comeBack(after: const Duration(seconds: 2));
+      expect(phone.door, Door.open);
+      phone.owner.person = NativeUnlock.cancelled;
+      expect(await phone.lock.confirm(_why), NativeUnlock.cancelled);
+      expect(phone.door, Door.open);
+    });
+
+    test('needs nobody without the lock', () async {
+      final phone = _Phone(isOn: false);
+      expect(await phone.lock.confirm(_why), NativeUnlock.yes);
+      expect(phone.owner.asked, isEmpty);
+    });
+
+    test('goes on when the question was a page of its own', () async {
+      final phone = _Phone();
+      await phone.open();
+      phone.clock.advance(const Duration(minutes: 2));
+      phone.owner.person = null;
+      final answer = phone.lock.confirm(_why);
+      phone
+        ..leave()
+        ..pass(const Duration(seconds: 20));
+      phone.owner.answer(NativeUnlock.yes);
+      expect(await answer, NativeUnlock.yes);
+      await phone.lock.returned();
       expect(phone.door, Door.open);
     });
   });

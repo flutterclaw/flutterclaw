@@ -16,6 +16,7 @@ import '../outbox/sqlite_outbox.dart';
 import '../ports/key_store.dart';
 import '../ports/loans.dart';
 import '../ports/managed_machine.dart';
+import '../ports/stepped_sign_in.dart';
 import '../store/client_db.dart';
 import '../store/kept_files.dart';
 import '../store/sqlite_memory.dart';
@@ -26,12 +27,13 @@ import 'machine_keys.dart';
 import 'member.dart';
 import 'merged_asks.dart';
 import 'merged_feed.dart';
+import 'readdressing.dart';
+import 'roster.dart';
 import 'wake_keeper.dart';
 
-final Logger _log = Logger('fc.client.fleet');
+export 'roster.dart' show phoneMachineId;
 
-/// The id of the machine inside this app.
-const String phoneMachineId = 'phone';
+final Logger _log = Logger('fc.client.fleet');
 
 /// The [Fleet] of this app.
 ///
@@ -56,7 +58,6 @@ final class LocalFleet implements Fleet {
            finder ??
            AddressFinder(userAgent: 'FlutterClaw/$_appVersion', clock: _clock) {
     final files = KeptFiles(paths.outbox, passing: paths.passing);
-    _book = MachineBook(_db);
     _memory = SqliteMemory(
       _db,
       files: files,
@@ -74,6 +75,15 @@ final class LocalFleet implements Fleet {
       isSendingTo: _outbox.isSendingTo,
       clock: _clock,
       startTimer: startTimer,
+    );
+    _roster = Roster(
+      db: _db,
+      keyStore: _keyStore,
+      memory: _memory,
+      outbox: _outbox,
+      keeper: _keeper,
+      clock: _clock,
+      create: _create,
     );
     _load();
     _working = _outbox.machinesWithWork.value;
@@ -95,31 +105,25 @@ final class LocalFleet implements Fleet {
   final Clock _clock;
   final ClientDb _db;
   final AddressFinder _finder;
-  late final MachineBook _book;
   late final SqliteMemory _memory;
   late final SqliteOutbox _outbox;
   late final WakeKeeper _keeper;
+  late final Roster _roster;
 
-  final LiveValue<List<Machine>> _machines = LiveValue(const []);
-  late final MergedAsks _asks = MergedAsks(_machines);
-  final Map<String, Member> _members = {};
+  late final MergedAsks _asks = MergedAsks(_roster.machines);
   late final StreamSubscription<Set<String>> _work;
   Set<String> _working = const {};
 
   /// Those that are going on, by the address of the machine.
   final Map<String, FirstSignIn> _signIns = {};
 
-  /// Machines that are being forgotten.
-  final Set<Future<void>> _farewells = {};
-  bool _isClosed = false;
-
   void _load() {
     final phone = _factories[MachineKind.phone];
-    final rows = _book.read();
+    final rows = _roster.book.read();
     if (phone != null) {
       final row = rows.firstWhereOrNull((row) => row.$1.id == phoneMachineId);
-      _join(
-        _make(
+      _roster.join(
+        _roster.make(
           MachineRecord(
             id: phoneMachineId,
             kind: MachineKind.phone,
@@ -133,17 +137,20 @@ final class LocalFleet implements Fleet {
     for (final (record, membership) in rows) {
       if (record.id == phoneMachineId) continue;
       if (membership != Membership.known) {
-        _see(_forget(record, _keysOf(record.id)));
+        _roster.see(_roster.forget(record, _roster.keysOf(record.keyId)));
         continue;
       }
       try {
-        _join(_make(record));
+        _roster.join(_roster.make(record));
       } on Exception catch (error, stack) {
         // One bad entry must not take the others along.
         _log.severe('Cannot load a machine: ${error.runtimeType}', null, stack);
       }
     }
-    _publish();
+    for (final keyId in _roster.book.strayKeys()) {
+      _roster.see(_roster.keysOf(keyId).forget());
+    }
+    _roster.publish();
     _outbox.machinesWithWork.value.forEach(_keeper.need);
   }
 
@@ -156,21 +163,11 @@ final class LocalFleet implements Fleet {
     }
   }
 
-  void _see(Future<void> farewell) {
-    _farewells.add(farewell);
-    unawaited(farewell.whenComplete(() => _farewells.remove(farewell)));
-  }
-
-  MachineKeys _keysOf(String machineId) =>
-      MachineKeys(_keyStore, _db, machineId);
-
-  /// Throws a [Trouble] for a kind this app has no code for.
-  Member _make(MachineRecord record) {
+  ManagedMachine _create(MachineRecord record, MachineKeys keys) {
     final factory =
         _factories[record.kind] ??
         (throw Trouble(TroubleKind.unsupported, detail: record.kind.name));
-    final keys = _keysOf(record.id);
-    final machine = factory(
+    return factory(
       record,
       MachineContext(
         keys: keys,
@@ -183,26 +180,16 @@ final class LocalFleet implements Fleet {
         busyChanged: () => _keeper.need(record.id, wakes: false),
       ),
     );
-    return Member(record, machine, keys);
   }
 
-  void _join(Member member) {
-    _members[member.record.id] = member;
-    _keeper.add(
-      member.machine,
-      neverRests: member.record.kind == MachineKind.phone,
-    );
-  }
-
-  void _publish() => _machines.value = List.unmodifiable([
-    for (final member in _members.values) member.machine,
-  ]);
+  @override
+  void move(String machineId, int to) => _roster.move(machineId, to);
 
   @override
-  Live<List<Machine>> get machines => _machines;
+  Live<List<Machine>> get machines => _roster.machines;
 
   @override
-  Machine? find(String machineId) => _members[machineId]?.machine;
+  Machine? find(String machineId) => _roster.members[machineId]?.machine;
 
   @override
   SignIn signIn(
@@ -212,7 +199,7 @@ final class LocalFleet implements Fleet {
     OpenBrowser? openBrowser,
   }) {
     final secret = key ?? found.secret;
-    final known = _members.values.firstWhereOrNull(
+    final known = _roster.members.values.firstWhereOrNull(
       (member) =>
           member.record.kind == found.kind &&
           member.record.address == found.address,
@@ -227,42 +214,32 @@ final class LocalFleet implements Fleet {
     }
     // Whoever tries again does not want the first try any more.
     _signIns[found.address]?.cancel();
-    final record = MachineRecord(
-      id: newUuidHex(),
-      kind: found.kind,
-      address: found.address,
-      addedAt: _clock.now(),
-    );
     final Member member;
     try {
-      // First of all, so that a sudden end leaves no key behind.
-      _book.write(record, Membership.joining);
-      member = _make(record);
+      member = _roster.meet(found);
     } on Exception catch (error, stack) {
       _log.warning('Cannot sign in: ${error.runtimeType}', null, stack);
-      _book.delete(record.id);
       return FirstSignIn.failed(
         error is Trouble
             ? error
             : Trouble(TroubleKind.broken, detail: '${error.runtimeType}'),
       );
     }
-    _keeper.inform(member.machine);
     final result = FirstSignIn(
       begin: () =>
           member.machine.signIn(way, key: secret, openBrowser: openBrowser),
       machine: member.machine,
       join: () {
-        _book.write(record, Membership.known);
-        _join(member);
+        _roster.book.write(member.record, Membership.known);
+        _roster.join(member);
         // The user can be in the browser still, and it is connected already.
-        _keeper.need(record.id);
-        _publish();
+        _keeper.need(member.record.id);
+        _roster.publish();
         _signIns.remove(found.address);
       },
       discard: () {
-        _keeper.remove(record.id);
-        _see(_part(member));
+        _keeper.remove(member.record.id);
+        _roster.see(_roster.part(member));
         _signIns.remove(found.address);
       },
     );
@@ -277,7 +254,7 @@ final class LocalFleet implements Fleet {
     String? key,
     OpenBrowser? openBrowser,
   }) {
-    final member = _members[machineId];
+    final member = _roster.members[machineId];
     if (member == null) {
       return FirstSignIn.failed(const Trouble(TroubleKind.notFound));
     }
@@ -285,19 +262,59 @@ final class LocalFleet implements Fleet {
   }
 
   @override
+  SignIn readdress(
+    String machineId,
+    FoundMachine found,
+    SignInWay way, {
+    String? key,
+    OpenBrowser? openBrowser,
+  }) {
+    final member = _roster.members[machineId];
+    if (member == null || machineId == phoneMachineId) {
+      return FirstSignIn.failed(const Trouble(TroubleKind.notFound));
+    }
+    final isAnother = _roster.members.values.any(
+      (other) => other != member && other.record.address == found.address,
+    );
+    if (found.kind != member.record.kind || isAnother) {
+      return FirstSignIn.failed(const Trouble(TroubleKind.otherMachine));
+    }
+    final readdressing = Readdressing(_roster, _finder, _memory);
+    return SteppedSignIn(
+      (tell, cancel) async => tell(
+        SignInDone(
+          way == SignInWay.none
+              ? await readdressing.withKnownKey(member, found, cancel)
+              : await readdressing.withNewSignIn(
+                  member,
+                  found,
+                  (stranger) => stranger.signIn(
+                    way,
+                    key: key ?? found.secret,
+                    openBrowser: openBrowser,
+                  ),
+                  tell: tell,
+                  cancel: cancel,
+                ),
+        ),
+      ),
+      failed: (error) => SignInFailed(
+        error is Trouble
+            ? error
+            : Trouble(TroubleKind.broken, detail: '${error.runtimeType}'),
+      ),
+    );
+  }
+
+  @override
   Future<void> rename(String machineId, String name) async {
-    final member = _members[machineId];
+    final member = _roster.members[machineId];
     if (member == null) throw const Trouble(TroubleKind.notFound);
     final clean = name.trim();
-    final old = member.record;
-    member.record = MachineRecord(
-      id: old.id,
-      kind: old.kind,
-      address: old.address,
-      addedAt: old.addedAt,
-      name: clean.isEmpty ? null : clean,
+    member.record = member.record.copyWith(
+      name: () => clean.isEmpty ? null : clean,
     );
-    _book.write(member.record, Membership.known);
+    _roster.book.write(member.record, Membership.known);
     member.machine.name = clean;
   }
 
@@ -306,28 +323,28 @@ final class LocalFleet implements Fleet {
     if (machineId == phoneMachineId) {
       throw const Trouble(TroubleKind.unsupported);
     }
-    final member = _members[machineId];
+    final member = _roster.members[machineId];
     if (member == null) return;
     // From here on it never comes back, whatever happens to the app.
-    _book.write(member.record, Membership.leaving);
-    _members.remove(machineId);
+    _roster.book.write(member.record, Membership.leaving);
+    _roster.members.remove(machineId);
     _keeper.remove(machineId);
-    _publish();
+    _roster.publish();
     _outbox.forgetMachine(machineId);
-    final farewell = _part(member);
-    _see(farewell);
+    final farewell = _roster.part(member);
+    _roster.see(farewell);
     await farewell;
   }
 
   /// This phone gets agents that are all new. Forgets everything about those it
   /// had: chats, drafts and messages that were not sent.
   Future<void> forgetPhone() async {
-    final old = _members.remove(phoneMachineId);
+    final old = _roster.members.remove(phoneMachineId);
     if (old == null) return;
     _keeper.remove(phoneMachineId);
-    _publish();
+    _roster.publish();
     await old.close();
-    if (_isClosed) return;
+    if (_roster.isClosed) return;
     _outbox
       ..forgetMachine(phoneMachineId)
       ..meet(phoneMachineId);
@@ -340,32 +357,17 @@ final class LocalFleet implements Fleet {
       address: '',
       addedAt: _clock.now(),
     );
-    _book.delete(phoneMachineId);
+    _roster.book.delete(phoneMachineId);
     // This phone comes first.
-    final others = {..._members};
-    _members.clear();
-    _join(_make(record));
-    _members.addAll(others);
-    _publish();
-  }
-
-  /// Ends what [member] does, on the machine as well if it can be reached.
-  Future<void> _part(Member member) async {
-    await member.signOut();
-    await member.close();
-    await _forget(member.record, member.keys);
-  }
-
-  Future<void> _forget(MachineRecord record, MachineKeys keys) async {
-    if (_db.isClosed) return;
-    _outbox.forgetMachine(record.id);
-    _memory.forgetMachine(record.id);
-    // Otherwise the entry stays, and the next start tries again.
-    if (await keys.forget() && !_db.isClosed) _book.delete(record.id);
+    final others = {..._roster.members};
+    _roster.members.clear();
+    _roster.join(_roster.make(record));
+    _roster.members.addAll(others);
+    _roster.publish();
   }
 
   @override
-  ChatFeed chats(ChatFilter filter) => MergedFeed(_machines, filter);
+  ChatFeed chats(ChatFilter filter) => MergedFeed(_roster.machines, filter);
 
   @override
   Live<List<Ask>> get asks => _asks;
@@ -376,7 +378,7 @@ final class LocalFleet implements Fleet {
 
   @override
   Stream<Checkup> examine(String machineId) =>
-      _members[machineId]?.machine.examine() ??
+      _roster.members[machineId]?.machine.examine() ??
       Stream.error(const Trouble(TroubleKind.notFound));
 
   @override
@@ -395,9 +397,12 @@ final class LocalFleet implements Fleet {
       _keeper.networkChanged(isOnline: isOnline);
 
   @override
+  void saveMemory() => _keeper.restNow();
+
+  @override
   Future<void> close() async {
-    if (_isClosed) return;
-    _isClosed = true;
+    if (_roster.isClosed) return;
+    _roster.isClosed = true;
     _keeper.close();
     _asks.close();
     unawaited(_work.cancel());
@@ -405,10 +410,10 @@ final class LocalFleet implements Fleet {
       signIn.cancel();
     }
     await Future.wait([
-      for (final member in _members.values) member.close(),
-      ..._farewells,
+      for (final member in _roster.members.values) member.close(),
+      ..._roster.farewells,
     ]);
-    _machines.close();
+    _roster.machines.close();
     _outbox.close();
     _memory.flush();
     _db.close();

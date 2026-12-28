@@ -1,4 +1,4 @@
-import 'package:fc_client/fc_client.dart' show Live;
+import 'package:fc_client/fc_client.dart' show Live, Trouble;
 import 'package:fc_runtime/fc_runtime.dart' show DataState, UsageRow;
 
 export 'package:fc_runtime/fc_runtime.dart'
@@ -28,14 +28,23 @@ abstract interface class Storage {
   /// The agents go on working meanwhile.
   Stream<StorageProgress> backUp({String? password});
 
+  /// Whether the backup at [path] opens only with its password.
+  Future<bool> needsPassword(String path);
+
   /// Replaces everything with a backup. The agents start again with it before
-  /// the stream ends.
+  /// the stream ends. `Trouble.reason` names a [BackupLock] when the password is
+  /// what is wrong.
   Stream<StorageProgress> bringBack(String path, {String? password});
 
   /// Replaces everything with the data of version 1, which could not be moved in
   /// before. The agents start again with it before the stream ends. When it fails
   /// again, nothing has changed.
   Stream<StorageProgress> moveInOldVersion();
+
+  /// Until when it is better to keep what version 1 has left behind, in case
+  /// something was not moved. Null when nothing is left, and while it has not been
+  /// moved in at all.
+  Live<DateTime?> get oldVersionKeptUntil;
 
   /// Deletes what version 1 has left behind.
   Future<void> deleteOldVersion();
@@ -45,6 +54,18 @@ abstract interface class Storage {
 
   /// Tokens and costs by day, newest first.
   Future<List<UsageRow>> usage({required DateTime since, String? agentId});
+}
+
+/// Why a password does not open a backup.
+enum BackupLock {
+  /// It is encrypted, and there was no password.
+  passwordMissing,
+
+  /// Another password has encrypted it.
+  passwordWrong;
+
+  static BackupLock? of(Trouble trouble) =>
+      values.asNameMap()[trouble.reason ?? ''];
 }
 
 final class StorageFacts {

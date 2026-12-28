@@ -236,9 +236,12 @@ final class _Chaos {
       }
       await Future<void>.delayed(const Duration(milliseconds: 40));
     }
-    await until(isQuiet);
-    // What the machine stored last is read a moment after the end.
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    // The machine can be between two messages, and what it stored last is read a
+    // moment after the end.
+    do {
+      await until(isQuiet);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    } while (!isQuiet());
   }
 
   /// The screen shows what somebody sees who opens the chat for the first time.

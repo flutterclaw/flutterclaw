@@ -16,6 +16,7 @@ import '../features/agents/new_agent.dart';
 import '../features/agents/personality_page.dart';
 import '../features/agents/skill_page.dart';
 import '../features/agents/skills_page.dart';
+import '../features/channels/channel_group_page.dart';
 import '../features/channels/channel_page.dart';
 import '../features/channels/channels_page.dart';
 import '../features/chat/chat_details_page.dart';
@@ -29,6 +30,7 @@ import '../features/lending/lending_to_page.dart';
 import '../features/machines/add_machine.dart';
 import '../features/machines/machine_page.dart';
 import '../features/machines/machines_page.dart';
+import '../features/machines/move_machine.dart';
 import '../features/machines/sign_in_again.dart';
 import '../features/routines/edit_routine.dart';
 import '../features/routines/routine_page.dart';
@@ -51,6 +53,7 @@ import '../features/settings/voice_page.dart';
 import '../features/talk/talk_page.dart';
 import '../features/this_phone/connection_page.dart';
 import '../features/this_phone/connections_page.dart';
+import '../features/this_phone/helper_page.dart';
 import '../features/this_phone/linux_page.dart';
 import '../features/this_phone/this_phone_page.dart';
 import '../features/welcome/welcome.dart';
@@ -123,8 +126,13 @@ Widget pageOf(Spot spot) => switch (spot) {
   ThisPhoneSpot() => const ThisPhonePage(),
   ConnectionsSpot() => const ConnectionsPage(),
   ConnectionSpot(:final clientId) => ConnectionPage(clientId: clientId),
+  HelperSpot(:final nodeId) => HelperPage(nodeId: nodeId),
   ChannelsSpot() => const ChannelsPage(),
   ChannelSpot(:final channelId) => ChannelPage(channelId: channelId),
+  ChannelGroupSpot(:final channelId, :final groupId) => ChannelGroupPage(
+    channelId: channelId,
+    groupId: groupId,
+  ),
   ServicesSpot() => const ServicesPage(),
   ServiceSpot(:final serviceName) => ServicePage(serviceName: serviceName),
   WebSearchSpot() => const WebSearchPage(),
@@ -154,6 +162,10 @@ Widget pageOfCover(Cover cover) => switch (cover) {
   WelcomeCover() => const Welcome(),
   AddAccountCover(:final providerId) => AddAccount(providerId: providerId),
   AddMachineCover(:final input) => AddMachine(input: input),
+  MoveMachineCover(:final machineId, :final input) => MoveMachine(
+    machineId: machineId,
+    input: input,
+  ),
   SignInAgainCover(:final machineId) => SignInAgain(machineId: machineId),
   NewAgentCover() => const NewAgent(),
   FindSkillsCover(:final agentId) => FindSkills(agentId: agentId),

@@ -54,10 +54,10 @@ class AttentionSection extends ConsumerWidget {
         tone: FcTone.needsYou,
         open: () => context.open(AccountSpot(account.id)),
       ),
-      PhoneNotWorking(:final isStorageFull) => (
+      PhoneNotWorking(:final isStorageFull, :final missingBytes) => (
         title: words.settingsBrokenTitle,
         text: isStorageFull
-            ? words.settingsBrokenFullText
+            ? words.storageFull(missingBytes)
             : words.settingsBrokenText,
         icon: FcIcon.warning,
         tone: FcTone.danger,

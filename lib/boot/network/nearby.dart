@@ -10,35 +10,16 @@ import 'package:fc_native/fc_native.dart'
         PeerFound,
         PeerLost,
         SystemEvent;
-import 'package:flutter/foundation.dart' show immutable;
 import 'package:logging/logging.dart';
 
+import '../../app/services/nearby_machines.dart';
 import 'announcer.dart' show openClawService;
 
 final Logger _log = Logger('app.network');
 
-/// A server that was found in the local network. What it says about itself is
-/// not proven: anybody in the network can say it.
-@immutable
-final class NearbyMachine {
-  const NearbyMachine({required this.name, required this.address});
-
-  final String name;
-
-  /// For `AddMachineCover`, such as `http://192.168.1.7:18789`.
-  final String address;
-
-  @override
-  bool operator ==(Object other) =>
-      other is NearbyMachine && other.name == name && other.address == address;
-
-  @override
-  int get hashCode => Object.hash(name, address);
-}
-
 /// Servers in the local network. Looking for them wakes every device there, so
 /// it lasts only as long as somebody holds a [look].
-final class Nearby {
+final class Nearby implements NearbyMachines {
   Nearby(this._system, {required this._isOwn});
 
   final NativeSystem _system;
@@ -50,12 +31,13 @@ final class Nearby {
   final Map<String, NearbyMachine> _peers = {};
   int _looking = 0;
 
+  @override
   Live<List<NearbyMachine>> get found => _found;
 
   /// The user does not let the app look around in the network.
   Live<bool> get isDenied => _isDenied;
 
-  /// Looks around until the result is called.
+  @override
   void Function() look() {
     if (_looking++ == 0) {
       _isDenied.value = false;

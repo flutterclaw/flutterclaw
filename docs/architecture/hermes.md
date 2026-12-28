@@ -56,6 +56,11 @@ otherwise.
   not there.
 - **Sign-in is on by default**, also on loopback. See
   [security.md](security.md#the-gateway).
+- **A message that changes.** Hermes tells nobody when a stored message gets another
+  text; its clients read the messages again after `message.complete`. The words of a
+  voice note are written down before the answer begins, so the phone also sends
+  `message.updated` with the `message_id`. That event is ours. Clients that do not know
+  it ignore it, and the app reads the end of the chat again.
 - **The official Hermes mobile app is closed source.** We never tested against it
   and do not claim that it works.
 

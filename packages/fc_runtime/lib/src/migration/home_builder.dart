@@ -141,7 +141,7 @@ final class HomeBuilder {
       heartbeat: config.section('heartbeat'),
       sessionOfJob: chats.sessionOfJob,
     );
-    final channels = ChannelImport(config, _files, _secrets, _journal);
+    final channels = ChannelImport(config, _files, _secrets, _journal, _home);
     await channels.run(groups: chats.channelsWithGroups);
     await _pace.breathe();
     providers.store(_home);

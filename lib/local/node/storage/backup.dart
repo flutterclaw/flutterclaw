@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show isSoundDatabase;
 import 'package:path/path.dart' as p;
 
 import '../../api/storage.dart';
@@ -168,9 +169,10 @@ Future<void> Function(void Function(Unpacking step) tell) unpackingBackup({
 };
 
 Object _explained(Object error) => switch (error) {
-  WrongPassword() => const Trouble(
+  WrongPassword() => Trouble(
     TroubleKind.rejected,
     detail: 'The password does not open this backup.',
+    reason: BackupLock.passwordWrong.name,
   ),
   NewerSeal() => _tooNew,
   // Dart reports broken gzip data as one of these.
@@ -188,24 +190,28 @@ const Trouble _tooNew = Trouble(
   detail: 'A newer version of the app has made this backup.',
 );
 
+/// Whether the backup at [path] is encrypted.
+Future<bool> isLockedBackup(String path) async =>
+    isSealed(await ByteReader(File(path).openRead(0, 8)).takeUpTo(8));
+
 /// The archive, decrypted if need be and still packed.
 Future<Stream<List<int>>> _contentOf(
   String path,
   String? password,
   void Function(int bytes) onBytes,
 ) async {
-  final start = await ByteReader(File(path).openRead(0, 8)).takeUpTo(8);
   final bytes = File(path).openRead().map((chunk) {
     onBytes(chunk.length);
     return chunk;
   });
-  if (!isSealed(start)) {
+  if (!await isLockedBackup(path)) {
     return bytes.transform(gzip.decoder);
   }
   if (password == null || password.isEmpty) {
-    throw const Trouble(
+    throw Trouble(
       TroubleKind.rejected,
       detail: 'This backup needs its password.',
+      reason: BackupLock.passwordMissing.name,
     );
   }
   return unseal(ByteReader(bytes), password: password).transform(gzip.decoder);
@@ -236,9 +242,12 @@ Future<Unpacked> _unpack(ByteReader input, String into, String version) async {
   } finally {
     await input.close();
   }
-  if (!isKnown || !File(p.join(into, _database)).existsSync()) {
+  final database = p.join(into, _database);
+  if (!isKnown || !File(database).existsSync()) {
     throw const FormatException('Something is missing');
   }
+  // It may have been damaged already when the backup was made.
+  if (!isSoundDatabase(database)) throw const FormatException('Damaged');
   return Unpacked(secrets);
 }
 

@@ -1,17 +1,15 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
 import '../chat_acts.dart';
-import '../chat_facts.dart';
 import 'origin_words.dart';
 
 /// In place of the message field where the user can only read: where the chat is
 /// answered, and how to go on here.
-class ReadOnlyBar extends ConsumerWidget {
+class ReadOnlyBar extends StatelessWidget {
   const ReadOnlyBar({required this.acts, super.key});
 
   final ChatActs acts;
@@ -25,12 +23,9 @@ class ReadOnlyBar extends ConsumerWidget {
   };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final words = context.words;
-    final chat = acts.handle.details.watch(context).ref;
-    final summary = chat == null
-        ? null
-        : ref.watch(chatSummaryProvider(chat)).watch(context);
+    final summary = acts.handle.details.watch(context).summary;
     final items = acts.handle.timeline.watch(context).items;
     final origin =
         summary?.channel ??

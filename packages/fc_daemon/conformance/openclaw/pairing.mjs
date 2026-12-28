@@ -2,6 +2,7 @@
 import { App, readSetupCode } from './app.mjs';
 import { check, clientHome, jsonIn, openclaw, scenario, start, until } from './lab.mjs';
 import { clearStage, setStage } from './stage.mjs';
+import { Tui } from './terminal.mjs';
 
 let phone;
 let recorder;
@@ -73,7 +74,7 @@ await scenario(
     },
     async 'setup code: openclaw node run --pair'() {
       const code = await newCode();
-      const env = clientHome('node-pair');
+      const env = clientHome('pairing-node');
       const node = start('openclaw', ['node', 'run', '--pair', code, '--display-name', 'Laptop'], {
         env,
       });
@@ -105,7 +106,7 @@ await scenario(
       return error.message;
     },
     async 'setup code: made by the command line for another device'() {
-      const env = clientHome('pair-cli', { url: recorder.url, token: phone.token });
+      const env = clientHome('pairing-cli', { url: recorder.url, token: phone.token });
       const run = () => openclaw(env, ['qr', '--remote', '--json']);
       let made = await run();
       if (made.all.includes('pairing required')) {
@@ -115,6 +116,25 @@ await scenario(
       const { setupCode } = jsonIn(made.all) ?? {};
       check(setupCode, made.all);
       return Object.keys(readSetupCode(setupCode)).join();
+    },
+    async 'command line: lets another device in, as its own texts say'() {
+      const env = clientHome('pairing-cli', { url: recorder.url, token: phone.token });
+      const tui = new Tui(env, ['--url', recorder.url, '--token', phone.token]);
+      await tui.waitFor(/gateway connected|pairing required/i, { timeout: 90_000 });
+      if (/pairing required/i.test(tui.screen)) await phone.pair();
+      await tui.waitFor(/gateway connected/, { timeout: 90_000 });
+      await tui.close();
+      const tablet = app('android', 'Second tablet');
+      const { error } = await tablet.connect(recorder.url, 'operator', { token: phone.token });
+      const { requestId } = detailsOf({ error });
+      check(requestId, `${error}`);
+      const list = await openclaw(env, ['devices', 'list']);
+      check(list.all.includes('Second tablet'), list.all);
+      const { code, all } = await openclaw(env, ['devices', 'approve', requestId]);
+      check(code === 0, all);
+      const again = await tablet.connect(recorder.url, 'operator', { token: phone.token });
+      check(again.hello, `${again.error}`);
+      return all.replace(/\s+/g, ' ');
     },
     async 'what the phone refused'() {
       return recorder.refusals().join(' | ');

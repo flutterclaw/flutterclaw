@@ -1,6 +1,8 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../path_stream.dart';
+
 import 'api_turn.dart';
 import 'completion_frames.dart';
 import 'delta_joiner.dart';
@@ -23,7 +25,9 @@ final class CompletionStream {
     _text = DeltaJoiner(
       (delta) => _body.add(_frames.content(delta)),
       window: runtime.energy.state.limits.textInterval,
+      paths: _scrub.stream(),
     );
+    _thought = _scrub.stream();
   }
 
   final SseBody _body;
@@ -33,6 +37,7 @@ final class CompletionStream {
   final bool _canApprove;
   final PathScrubber _scrub;
   late final DeltaJoiner _text;
+  late final PathStream _thought;
 
   void follow(ApiTurn turn) {
     _body.add(_frames.role());
@@ -43,10 +48,14 @@ final class CompletionStream {
   void _on(RuntimeEvent event) {
     switch (event) {
       case TextStreamed():
-        _text.add(_scrub.text(event.text), segment: event.segment);
+        _think(_thought.close());
+        _text.add(event.text, segment: event.segment);
       case ReasoningStreamed():
-        _send(_frames.reasoning(_scrub.text(event.text)));
+        _think(_thought.add(event.text));
+      case SegmentSealed():
+        _seal();
       case ToolStarted():
+        _seal();
         _send(
           _frames.toolStarted(
             event.toolName,
@@ -74,12 +83,23 @@ final class CompletionStream {
     }
   }
 
+  void _think(String delta) {
+    if (delta.isNotEmpty) _send(_frames.reasoning(delta));
+  }
+
+  /// Nothing more belongs to the text and the reasoning so far.
+  void _seal() {
+    _think(_thought.close());
+    _text.seal();
+  }
+
   void _end(TurnResult result) {
+    _seal();
     // An answer that never streamed still has to reach the client.
     if (!_text.hasText && result.text.isNotEmpty) {
       _text.add(replyText(result, _scrub), segment: 0);
     }
-    _text.flush();
+    _text.seal();
     _body.add(_frames.finish(result));
     _run.updatedAt = _clock.now();
     _text.dispose();

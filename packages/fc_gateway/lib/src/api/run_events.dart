@@ -23,6 +23,7 @@ final class RunFeed {
     _text = DeltaJoiner(
       (delta) => _add('message.delta', {'delta': delta}),
       window: runtime.energy.state.limits.textInterval,
+      paths: _scrub.stream(),
     );
   }
 
@@ -45,16 +46,19 @@ final class RunFeed {
   void _on(RuntimeEvent event) {
     switch (event) {
       case TextStreamed():
-        _text.add(_scrub.text(event.text), segment: event.segment);
+        _text.add(event.text, segment: event.segment);
       case ReasoningStreamed():
         _reasoning.write(event.text);
-      case SegmentSealed() when event.text.trim().isNotEmpty:
+      case SegmentSealed():
+        _text.seal();
+        if (event.text.trim().isEmpty) return;
         _flushReasoning();
         _add('message.interim', {
           'text': _scrub.text(event.text.trim()),
           'already_streamed': true,
         });
       case ToolStarted():
+        _text.seal();
         _add('tool.started', {
           'tool': event.toolName,
           'preview': _scrub.text(event.summary),
@@ -88,6 +92,7 @@ final class RunFeed {
   }
 
   void _end(TurnResult result) {
+    _text.seal();
     final flags = outcomeFlags(result);
     _flushReasoning();
     switch (result.outcome) {

@@ -118,6 +118,7 @@ final class Chromium implements WebViews {
     required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
+    Set<String> homeHosts = const {},
   }) async {
     final page = ChromiumPage._(this, pages.length, allows);
     pages.add(page);

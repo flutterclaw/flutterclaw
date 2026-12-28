@@ -15,11 +15,9 @@ import '../../kernel/refuse.dart';
 import 'cron_alarm.dart';
 import 'cron_clock.dart';
 import 'cron_edit.dart';
-import 'cron_launcher.dart';
 import 'cron_notices.dart';
-import 'cron_record.dart';
-import 'cron_run_in_progress.dart';
 import 'cron_run_watch.dart';
+import 'cron_runs.dart';
 import 'cron_zone.dart';
 import 'schedule_times.dart';
 
@@ -31,7 +29,7 @@ final Logger _log = Logger('fc.cron');
 /// run but never repeats one. Between runs there is one timer for the whole
 /// service, and one request to the OS for when the process sleeps.
 final class LocalCron implements CronService {
-  LocalCron(this._kernel) : _launcher = CronLauncher(_kernel);
+  LocalCron(this._kernel);
 
   static const int maxJobs = 100;
 
@@ -43,11 +41,15 @@ final class LocalCron implements CronService {
   static const Duration _lookAgain = Duration(hours: 1);
 
   final Kernel _kernel;
-  final CronLauncher _launcher;
   late final CronAlarm _alarm = CronAlarm(_kernel, _tick);
 
-  /// Runs in progress by job.
-  final Map<String, CronRunInProgress> _running = {};
+  late final CronRuns _runs = CronRuns(
+    _kernel,
+    onRecorded: (job) {
+      _changed(job);
+      _arm();
+    },
+  );
   final List<StreamSubscription<void>> _subscriptions = [];
   bool _isStarted = false;
 
@@ -79,9 +81,7 @@ final class LocalCron implements CronService {
           if (event case CatalogChanged(catalog: Catalog.config)) _tick();
         }),
       );
-    for (final run in _kernel.store.cron.unfinishedRuns) {
-      _takeUp(run);
-    }
+    _runs.start();
     _followZone();
     _tick();
   }
@@ -91,10 +91,7 @@ final class LocalCron implements CronService {
   Future<void> stop() async {
     _isStarted = false;
     _alarm.cancel();
-    for (final running in _running.values) {
-      running.abandon();
-    }
-    _running.clear();
+    _runs.leave();
     await Future.wait([
       for (final subscription in _subscriptions) subscription.cancel(),
     ]);
@@ -154,24 +151,16 @@ final class LocalCron implements CronService {
   @override
   Future<void> delete(String id) async {
     final job = _require(id);
-    final running = _running.remove(id);
     _kernel.store.cron.delete(id);
     _changed(job);
     _arm();
-    if (running != null) {
-      running.abandon();
-      await running.stop();
-    }
+    await _runs.drop(id);
   }
 
   @override
   Future<bool> cancel(String id) async {
     _require(id);
-    final running = _running[id];
-    if (running == null) return false;
-    await running.stop();
-    await running.ended;
-    return true;
+    return _runs.stop(id);
   }
 
   @override
@@ -208,7 +197,7 @@ final class LocalCron implements CronService {
     final key = 'manual:$requestId';
     final earlier = _kernel.store.cron.findRequest(id, key);
     if (earlier != null) return earlier;
-    if (_running.containsKey(id)) {
+    if (_runs.isRunning(id)) {
       throw const RuntimeRefusal(
         RefusalReason.sessionBusy,
         detail: 'This routine is running already. Wait for it, or stop it.',
@@ -223,7 +212,7 @@ final class LocalCron implements CronService {
       now: now,
       isManual: true,
     )!;
-    unawaited(_run(job, run, extraPrompt: extraPrompt));
+    _runs.launch(job, run, extraPrompt: extraPrompt);
     return run;
   }
 
@@ -234,7 +223,7 @@ final class LocalCron implements CronService {
         job.state != CronJobState.active ||
         due.isAfter(_kernel.now) ||
         !_isEnabled ||
-        _running.containsKey(job.id)) {
+        _runs.isRunning(job.id)) {
       return null;
     }
     final EnergyState(:limits, :reason) = _kernel.energy.state;
@@ -255,7 +244,7 @@ final class LocalCron implements CronService {
   /// Starts everything that is due and arms the timer for the rest. While the
   /// phone cannot spare anything, what is due stays due.
   void _tick() {
-    if (!_isStarted || _isEnding) return;
+    if (!_isStarted || _runs.isEnding) return;
     try {
       correctForClock(_kernel).forEach(_changed);
       final due = _isEnabled
@@ -291,15 +280,11 @@ final class LocalCron implements CronService {
     }
   }
 
-  bool get _isEnding =>
-      _kernel.phase == RuntimePhase.draining ||
-      _kernel.phase == RuntimePhase.stopped;
-
   void _startDue(CronJob job) {
     final now = _kernel.now;
     final due = job.nextRunAt!;
     final next = _next(job, after: now);
-    final isBusy = _running.containsKey(job.id);
+    final isBusy = _runs.isRunning(job.id);
     if (isBusy && next == null) {
       // The only date of this job. It waits for the run somebody started.
       _kernel.store.cron.save(
@@ -324,7 +309,7 @@ final class LocalCron implements CronService {
           status: CronResult.missed,
           now: now,
           error: isBusy
-              ? _kernel.say('The run before was still going.')
+              ? _kernel.say('The previous run was still going.')
               : _kernel.say(
                   'The phone could not run it in time. The next run follows in '
                   'a moment.',
@@ -335,7 +320,7 @@ final class LocalCron implements CronService {
       return run;
     });
     _changed(job);
-    if (run != null) unawaited(_run(job, run));
+    if (run != null) _runs.launch(job, run);
   }
 
   /// Whether catching up would only double the run that is about to come: a
@@ -347,101 +332,6 @@ final class LocalCron implements CronService {
     }
     final following = _next(job, after: next);
     return following != null && wait * 4 <= following.difference(next);
-  }
-
-  Future<void> _run(CronJob job, CronRun run, {String? extraPrompt}) async {
-    final running = _running[job.id] = CronRunInProgress(_kernel);
-    final result = await _launcher.launch(
-      job,
-      run,
-      extraPrompt: extraPrompt,
-      onWatch: (watch) =>
-          identical(_running[job.id], running) && running.begin(watch),
-      onAdmitted: () async {
-        if (running.isStopped) await running.stop();
-      },
-    );
-    if (result != null) {
-      _finish(job.id, run.id, result);
-    } else if (running.isStopped && identical(_running[job.id], running)) {
-      _finish(job.id, run.id, CronResult.stopped(_kernel.say));
-    }
-  }
-
-  /// False when the job was deleted or the service was stopped meanwhile.
-  bool _isCurrent(String jobId) => _isStarted && _running.containsKey(jobId);
-
-  /// Settles a run of the previous process.
-  void _takeUp(CronRun run) {
-    final job = find(run.jobId);
-    if (job == null) return;
-    final sessionId = run.sessionId;
-    final hasPrompt =
-        sessionId != null &&
-        _kernel.sessions.find(sessionId) != null &&
-        _kernel.prompts.findSubmission(
-              sessionId: sessionId,
-              submissionId: run.id,
-              by: Principal.system,
-            ) !=
-            null;
-    if (!hasPrompt) {
-      // It ended before the prompt was stored, so nothing has happened yet.
-      final now = _kernel.now;
-      _kernel.store.transaction(() {
-        _kernel.store.cron.endRun(
-          run.id,
-          status: CronResult.missed,
-          now: now,
-          error: _kernel.say('The app was closed before the run began.'),
-        );
-        if (!run.isManual && job.state == CronJobState.active) {
-          _kernel.store.cron.save(job.copyWith(nextRunAt: now));
-        }
-      });
-      return;
-    }
-    final settled = CronRunWatch.settledResult(
-      _kernel,
-      sessionId: sessionId,
-      runId: run.id,
-    );
-    final running = _running[job.id] = CronRunInProgress(_kernel);
-    if (settled != null) {
-      _finish(job.id, run.id, settled);
-      return;
-    }
-    final watch = CronRunWatch(_kernel, sessionId: sessionId, runId: run.id);
-    running.begin(watch);
-    watch.admitted();
-    unawaited(watch.result.then((result) => _finish(job.id, run.id, result)));
-  }
-
-  /// Records the end of a run. The job is read again: the user may have edited
-  /// it meanwhile.
-  void _finish(String jobId, String runId, CronResult result) {
-    // While closing, every turn is interrupted. The next start knows better
-    // whether the run continues.
-    if (!_isCurrent(jobId) || _isEnding) return;
-    final running = _running.remove(jobId);
-    try {
-      _record(jobId, runId, result);
-    } on Exception catch (error, stack) {
-      // The run stays open in the store; the next start settles it.
-      _log.severe('A run could not be recorded', error.runtimeType, stack);
-    } finally {
-      running?.end();
-    }
-  }
-
-  void _record(String jobId, String runId, CronResult result) {
-    final job = find(jobId);
-    final run = _kernel.store.cron.findRun(runId);
-    if (job == null || run == null) return;
-    final (:saved, :tell) = recordCronRun(_kernel, job, run, result);
-    _changed(saved);
-    _arm();
-    tell();
   }
 
   void _pause(CronJob job, String reason) {

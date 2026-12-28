@@ -317,13 +317,15 @@ void main() {
           name: 'Discord',
           isConfigured: true,
           isEnabled: true,
-          state: 'needs_attention',
+          // It goes on in direct messages, and still needs the owner.
+          state: 'connected',
           fault: ChannelFault.messageContentIntent,
           faultDetails: [page],
         ),
       );
       await _open(tester, app, channelPlace('discord'));
       expect(find.text(words.channelsRefusedIntent), findsOneWidget);
+      expect(find.text(words.channelsAttention), findsOneWidget);
       await _tap(tester, find.text(words.channelsOpenPage('Discord')));
       expect(app.outside.calls, ['open $page']);
     });
@@ -335,7 +337,7 @@ void main() {
         ..settings['telegram'] = {
           'allow_from': ['2', '3'],
           'groups': {
-            '-100': {'allow_from': <String>[]},
+            '-100': {'enabled': true, 'allow_from': <String>[]},
           },
         }
         ..put(
@@ -401,18 +403,114 @@ void main() {
         app.thisPhone.channels.settings['telegram']!['dm_policy'],
         'allowlist',
       );
+      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('2')));
+      await _tap(tester, find.text(words.appRemove));
+      expect(app.thisPhone.channels.settings['telegram']!['allow_from'], ['1']);
+    });
+
+    testWidgets('a group has a page with all that can be set for it', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'owners': ['1'],
+        'groups': {
+          '-100': {'require_mention': true},
+        },
+      };
+      Object? rules() =>
+          (app.thisPhone.channels.settings['telegram']!['groups']
+              as Map)['-100'];
+      await _open(tester, app, channelPlace('telegram'));
+      // Without `enabled` the runtime does not answer there.
+      expect(find.text(words.channelsOff), findsOneWidget);
+      await _tap(tester, find.textContaining('-100'));
+      expect(
+        app.navigator.place.covers.single.trail.last,
+        const ChannelGroupSpot('telegram', '-100'),
+      );
+      await _tap(tester, find.text(words.channelsGroupAnswer));
+      expect(rules(), {'require_mention': true, 'enabled': true});
       expect(find.text(words.channelsTelegramPrivacy), findsNothing);
-      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('-100')));
-      await _tap(tester, find.text(words.channelsAnswerAll));
+      await _tap(tester, find.text(words.channelsGroupMention));
       // Telegram keeps them from the bot until its owner changes that.
-      expect(
-        find.textContaining(words.channelsTelegramPrivacy),
-        findsOneWidget,
+      expect(find.text(words.channelsTelegramPrivacy), findsOneWidget);
+
+      expect(find.text(words.channelsGroupSameAgent), findsOneWidget);
+      await _tap(
+        tester,
+        find.text(app.thisPhone.agents.all.value.first.name).last,
       );
+      await _tap(tester, find.text('Nova'));
+      expect(find.text(words.channelsGroupOwnAgent), findsOneWidget);
+
+      await _tap(tester, find.text(words.channelsGroupList));
+      expect(find.text(words.channelsGroupNobody), findsOneWidget);
+      await _tap(tester, find.text(words.channelsAddPerson));
+      await tester.enterText(find.byType(EditableText), '5521007');
+      await tester.pump();
+      await _tap(tester, find.text(words.channelsAddNow));
+      expect(rules(), {
+        'require_mention': false,
+        'enabled': true,
+        'agent': 'nova',
+        'allow_from': ['5521007'],
+      });
+      await tester.shoot('channels/group');
+      // The list is there again after a change of mind.
+      await _tap(tester, find.text(words.channelsGroupEverybody));
+      expect((rules()! as Map)['allow_from'], isNull);
+      await _tap(tester, find.text(words.channelsGroupList));
+      expect((rules()! as Map)['allow_from'], ['5521007']);
+
+      await _tap(tester, find.text(words.channelsGroupRemove));
+      await _tap(tester, find.text(words.appRemove));
+      expect(rules(), isNull);
       expect(
-        (app.thisPhone.channels.settings['telegram']!['groups'] as Map)['-100'],
-        {'require_mention': false},
+        app.navigator.place.covers.single.trail.last,
+        const ChannelSpot('telegram'),
       );
+    });
+
+    testWidgets('a person, a group and the user are added by hand', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      Map<String, Object?> saved() =>
+          app.thisPhone.channels.settings['telegram']!;
+      app.thisPhone.channels
+        ..requests.value = const []
+        ..settings['telegram'] = {
+          'allow_from': ['1234'],
+        };
+      await _open(tester, app, channelPlace('telegram'));
+      Future<void> type(String text) async {
+        await tester.enterText(find.byType(EditableText), text);
+        await tester.pump();
+        await _tap(tester, find.text(words.channelsAddNow));
+      }
+
+      await _tap(tester, find.text(words.channelsAddPerson));
+      await type('@ana');
+      expect(find.text(words.channelsNotTelegramPerson), findsOneWidget);
+      await tester.shoot('channels/add_person');
+      await type('1234');
+      expect(find.text(words.channelsAlready), findsOneWidget);
+      expect(app.thisPhone.calls, isEmpty);
+      await type('5678');
+      expect(saved()['allow_from'], ['1234', '5678']);
+
+      await _tap(tester, find.text(words.channelsAddGroup));
+      await type('https://t.me/c/1234567890/12');
+      expect(saved()['groups'], {
+        '-1001234567890': {'enabled': true, 'require_mention': true},
+      });
+
+      await _tap(tester, find.text(words.channelsAddOwner));
+      await type('9876');
+      expect(saved()['owners'], isNull, reason: 'it asks once more');
+      await _tap(tester, find.text(words.channelsMe));
+      expect(saved()['owners'], ['9876']);
     });
 
     testWidgets('another agent answers', (tester) async {
@@ -442,7 +540,8 @@ void main() {
       await _tap(tester, find.text(words.appUndo));
       expect(saved()['allow_from'], ['3', '2']);
       expect(saved()['owners'], ['1']);
-      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('-100')));
+      await tester.longPress(find.textContaining('-100').first);
+      await tester.pumpAndSettle();
       await _tap(tester, find.text(words.appRemove));
       expect((saved()['groups']! as Map)['-100'], isNull);
       await _tap(tester, find.text(words.appUndo));
@@ -461,6 +560,38 @@ void main() {
       expect(app.thisPhone.calls, isEmpty);
       await _tap(tester, find.text(words.channelsMe).last);
       expect(app.thisPhone.channels.settings['telegram']!['owners'], ['2']);
+    });
+
+    testWidgets('it asks which account is the user’s until that is known', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels
+        ..requests.value = const []
+        ..settings['telegram'] = {
+          'allow_from': ['2', '3'],
+        }
+        ..put(
+          const ChannelView(
+            id: 'telegram',
+            name: 'Telegram',
+            isConfigured: true,
+            isEnabled: true,
+            state: 'connected',
+            unclaimed: ['2', '3'],
+          ),
+        );
+      final question = find.text(words.channelsWhichOn('Telegram'));
+      await _open(tester, app, channelPlace('telegram'));
+      await tester.shoot('channels/which_is_you');
+      // Taking one away is no answer.
+      await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('3')));
+      await _tap(tester, find.text(words.appRemove));
+      expect(question, findsOneWidget);
+      await _tap(tester, question);
+      await _tap(tester, find.text(words.channelsWhichNone));
+      expect(app.thisPhone.channels.settings['telegram']!['owners'], isEmpty);
+      expect(question, findsNothing);
     });
 
     testWidgets('changes made while one is saved all count, and keep who was '

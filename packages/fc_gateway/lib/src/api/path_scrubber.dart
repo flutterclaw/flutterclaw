@@ -1,5 +1,7 @@
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../path_stream.dart';
+
 /// Takes the directories of this phone out of what leaves it.
 ///
 /// Tools speak of files by their absolute path. A client gets them relative to
@@ -18,6 +20,10 @@ final class PathScrubber {
     }
     return out;
   }
+
+  /// [text] for what arrives piece by piece. One for each text.
+  PathStream stream() =>
+      PathStream(text, paths: [for (final (path, _) in _places()) path]);
 
   /// [value], a JSON value, with every string in it cleaned.
   Object? json(Object? value) => switch (value) {

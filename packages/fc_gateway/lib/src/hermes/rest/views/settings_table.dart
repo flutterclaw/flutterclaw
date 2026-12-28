@@ -57,11 +57,12 @@ const List<Setting> settings = [
 String describedSetting(String key, Phrases say) => switch (key) {
   'model' => say('Default model'),
   'model_context_length' => say(
-    'How many tokens the model can read at once. 0 means what its provider says',
+    'How many tokens the model can read at the same time. 0 means what its '
+    'AI provider says',
   ),
   'fallback_providers' => say('Models tried when the default model fails'),
   'agent.max_turns' => say('Steps an agent may take for one answer'),
-  'approvals.mode' => say('Who approves risky actions'),
+  'approvals.mode' => say('Who gives permission for risky actions'),
   'approvals.timeout' => say(
     'Seconds until a question without an answer counts as a no',
   ),

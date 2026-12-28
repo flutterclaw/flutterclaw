@@ -70,6 +70,30 @@ void main() {
     expect(machine.openChat('default', fresh.chatId), same(chat));
   });
 
+  test('a chat keeps the agent it was opened with', () {
+    final machine = FakeMachine();
+    final chat = machine.openChat('stranger', 'c1');
+    expect(chat.ref.agentId, 'stranger');
+    expect(machine.openChat('stranger', 'c1'), same(chat));
+    expect(machine.allChats, hasLength(1));
+  });
+
+  test('the feed of all machines goes on after the first page', () async {
+    final machine = FakeMachine();
+    for (var i = 0; i < 120; i++) {
+      machine.addChat(title: 'Chat $i');
+    }
+    final feed = FakeFleet([machine]).chats(const ChatFilter());
+    expect(feed.state.value.chats, hasLength(50));
+    expect(feed.state.value.hasMore, isTrue);
+    await feed.loadMore();
+    expect(feed.state.value.chats, hasLength(100));
+    await feed.loadMore();
+    expect(feed.state.value.chats, hasLength(120));
+    expect(feed.state.value.hasMore, isFalse);
+    feed.close();
+  });
+
   test('the feed of all machines is sorted and follows them', () async {
     final a = FakeMachine(id: 'a');
     final b = FakeMachine(id: 'b');
@@ -86,6 +110,33 @@ void main() {
     expect(titles(), ['old', 'new']);
     feed.close();
   });
+
+  test(
+    'only what the machine has not started with can be taken back',
+    () async {
+      final machine = FakeMachine();
+      final chat = machine.addChat()..scripts = [];
+      String said(SendState state) {
+        final id = 'm${chat.items.length}';
+        chat.add(UserMessage(id: id, text: id, send: state));
+        return id;
+      }
+
+      for (final kept in [const Sent(), const Sending()]) {
+        final id = said(kept);
+        expect(await chat.takeBack(id), isNull, reason: '$kept');
+        expect(chat.items.map((item) => item.id), contains(id));
+      }
+      for (final free in [
+        const WaitingForMachine(),
+        const Queued(),
+        const NotSent(Trouble(TroubleKind.timeout), mayHaveArrived: true),
+      ]) {
+        final id = said(free);
+        expect((await chat.takeBack(id))?.text, id, reason: '$free');
+      }
+    },
+  );
 
   test('stopping leaves nothing running', () async {
     final chat = FakeMachine().addChat()

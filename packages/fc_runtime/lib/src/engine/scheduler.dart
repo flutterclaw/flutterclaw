@@ -217,7 +217,7 @@ final class Scheduler {
     isSuspended
         ? turn.feed.status(
             'suspended',
-            _kernel.say('Waiting until the phone lets the app go on'),
+            _kernel.say('Waiting until the phone lets the app continue'),
           )
         : turn.feed.clearWaiting();
   }

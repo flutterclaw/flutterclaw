@@ -4,7 +4,14 @@
   "appInbox": "Inbox",
   "@appInbox": {"description": "Destination in the tab bar: requests that wait for the user, and results"},
   "appInboxBadge": "{count, plural, one{1 needs you} other{{count} need you}}",
-  "@appInboxBadge": {"description": "What the badge of the inbox counts, for screen readers", "placeholders": {"count": {"type": "int"}}},
+  "@appInboxBadge": {
+    "description": "What the badge of the inbox counts, for screen readers. Requests and questions of agents wait for the user",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRoutines": "Routines",
   "@appRoutines": {"description": "Destination in the tab bar: things agents do by themselves"},
   "appAgents": "Agents",
@@ -16,7 +23,33 @@
   "appThisPhone": "This phone",
   "@appThisPhone": {"description": "Name of this phone in the list of machines"},
   "appThisPhoneWithin": "this phone",
-  "@appThisPhoneWithin": {"description": "The same inside a sentence, in place of the name of a machine: 'on this phone'"},
+  "@appThisPhoneWithin": {
+    "description": "The same inside a sentence, in place of the name of a machine. It always stands after “on”: “on this phone”. Use the case that your word for “on” needs"
+  },
+  "appListMore": "{first}, {rest}",
+  "@appListMore": {
+    "description": "The things of a list before the last two: “Mon, Wed and Fri”. Also puts lists together that have no “and”. Only the separator needs translation",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "appListLast": "{first} and {last}",
+  "@appListLast": {
+    "description": "The last two things of a list, or the only two: “Mon and Fri”. The things are names, days, times or numbers",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "appWorking": "{agent} is working",
   "@appWorking": {"description": "Strip above the tab bar while an agent works in a chat that is not open", "placeholders": {"agent": {"type": "String"}}},
   "appNothingOpenChats": "Choose a chat, or start a new one.",
@@ -27,39 +60,90 @@
   "appNothingOpenSearch": "Choose a result.",
 
   "appBack": "Back",
+  "@appBack": {
+    "description": "Button: go to the previous page"
+  },
   "appClose": "Close",
   "appCancel": "Cancel",
   "appDone": "Done",
+  "@appDone": {
+    "description": "Button: closes a page or a sheet after the work on it"
+  },
   "appOk": "OK",
   "appSave": "Save",
   "appDelete": "Delete",
   "appRename": "Rename",
   "appShare": "Share",
+  "@appShare": {
+    "description": "Button: a verb. Gives something to another app"
+  },
   "appEdit": "Edit",
   "appAdd": "Add",
   "appTryAgain": "Try again",
   "appMore": "More",
+  "@appMore": {
+    "description": "Button: shows more actions"
+  },
   "appMenu": "Menu",
+  "@appMenu": {
+    "description": "Button that opens the menu, for screen readers"
+  },
   "appClear": "Clear",
+  "@appClear": {
+    "description": "Button: empties a field or a list"
+  },
   "appUndo": "Undo",
   "appCopy": "Copy",
   "appCopied": "Copied",
+  "@appCopied": {
+    "description": "Message: something was copied"
+  },
   "appShow": "Show",
+  "@appShow": {
+    "description": "Button: shows a password or a key"
+  },
   "appHide": "Hide",
+  "@appHide": {
+    "description": "Button: hides a password or a key"
+  },
   "appPaste": "Paste",
   "appRemove": "Remove",
   "appSelected": "Selected",
   "@appSelected": {"description": "State of a chosen option, for screen readers"},
   "appExpand": "Expand",
+  "@appExpand": {
+    "description": "Button for screen readers: shows more of a part of the page"
+  },
   "appCollapse": "Collapse",
+  "@appCollapse": {
+    "description": "Button for screen readers: hides a part of the page"
+  },
   "appRefresh": "Refresh",
   "appBusy": "In progress",
   "@appBusy": {"description": "State of a control that is working, for screen readers"},
   "appError": "Error",
   "@appError": {"description": "Said before the text of an invalid field, for screen readers"},
   "appIncrease": "Increase",
+  "@appIncrease": {
+    "description": "Button for screen readers: makes a number larger"
+  },
   "appDecrease": "Decrease",
+  "@appDecrease": {
+    "description": "Button for screen readers: makes a number smaller"
+  },
   "appSidebar": "Sidebar",
+  "@appSidebar": {
+    "description": "For screen readers: the list at the side on a tablet"
+  },
   "appResizeSheet": "Resize sheet",
-  "appToLatest": "Go to the latest message"
+  "@appResizeSheet": {
+    "description": "For screen readers: the handle on top of a sheet"
+  },
+  "appToLatest": "Go to the latest message",
+  "appOwnerKey": "Shows a new key for this phone.",
+  "@appOwnerKey": {
+    "description": "This and the next two: below the question of the phone for Face ID, a fingerprint or the screen lock"
+  },
+  "appOwnerBackup": "Makes a backup of your agents.",
+  "appOwnerErase": "Deletes everything in FlutterClaw."
 }

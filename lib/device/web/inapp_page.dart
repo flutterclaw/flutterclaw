@@ -19,12 +19,14 @@ final class InAppPage implements EnginePage {
     required this._listener,
     required this.isAndroid,
     required this._isRouted,
+    required this._homeHosts,
     required this._pixelRatio,
   });
 
   final PageListener _listener;
   final bool isAndroid;
   final bool _isRouted;
+  final Set<String> _homeHosts;
   final double Function() _pixelRatio;
 
   final InAppWebViewKeepAlive _keptAlive = InAppWebViewKeepAlive();
@@ -57,6 +59,7 @@ final class InAppPage implements EnginePage {
   late final InAppWebViewSettings _settings = pageSettings(
     isAndroid: isAndroid,
     isRouted: _isRouted,
+    homeHosts: _homeHosts,
   );
   late final UnmodifiableListView<UserScript> _scripts = pageUserScripts(
     isAndroid: isAndroid,

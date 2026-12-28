@@ -21,14 +21,14 @@ void main() {
     const Place(covers: [NewAgentCover()]),
     looks: someLooks,
     act: (tester, app) async {
-      await tester.reach('Researcher');
+      await tester.reach('Research');
     },
   );
   pictures(
     'new purpose',
     const Place(covers: [NewAgentCover()]),
     act: (tester, app) async {
-      await tester.reach('Researcher');
+      await tester.reach('Research');
       await tester.reach('Next');
     },
   );
@@ -37,7 +37,7 @@ void main() {
     const Place(covers: [NewAgentCover()]),
     looks: const [...someLooks, AppLooks.smallest],
     act: (tester, app) async {
-      await tester.reach('Researcher');
+      await tester.reach('Research');
       await tester.reach('Next');
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
       await tester.reach('Create Iris');
@@ -55,7 +55,7 @@ void main() {
       );
     },
     act: (tester, app) async {
-      await tester.reach('Planner');
+      await tester.reach('Planning');
       await tester.reach('Next');
     },
   );

@@ -24,7 +24,7 @@ String newField(Phrases say, ContactPart field, String text) {
     ContactPart.company => say('Company: {text}', value),
     ContactPart.jobTitle => say('Job title: {text}', value),
     ContactPart.phone => say('Phone: {text}', value),
-    ContactPart.email => say('E-mail: {text}', value),
+    ContactPart.email => say('Email: {text}', value),
     ContactPart.address => say('Address: {text}', value),
     ContactPart.birthday => say('Birthday: {text}', value),
     ContactPart.notes => say('Notes: {text}', value),
@@ -59,9 +59,9 @@ FieldWords changedField(Phrases say, ContactPart field) => switch (field) {
     was: (text) => say('Phone, until now: {text}', {'text': text}),
   ),
   ContactPart.email => (
-    isRemoved: say('E-mail: removed'),
-    becomes: (text) => say('E-mail, new: {text}', {'text': text}),
-    was: (text) => say('E-mail, until now: {text}', {'text': text}),
+    isRemoved: say('Email: removed'),
+    becomes: (text) => say('Email, new: {text}', {'text': text}),
+    was: (text) => say('Email, until now: {text}', {'text': text}),
   ),
   ContactPart.address => (
     isRemoved: say('Address: removed'),

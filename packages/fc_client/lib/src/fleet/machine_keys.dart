@@ -50,6 +50,18 @@ final class MachineKeys implements KeyStore {
     ]);
   }
 
+  /// Copies those entries of [from] that are missing here.
+  Future<void> takeMissing(MachineKeys from) async {
+    for (final row in _db.select(
+      'SELECT name FROM machine_keys WHERE machine_id = ?',
+      [from._machineId],
+    )) {
+      final name = row.columnAt(0) as String;
+      if (await read(name) != null) continue;
+      if (await from.read(name) case final value?) await write(name, value);
+    }
+  }
+
   /// Deletes all entries. False if the keychain did not allow it, so that it
   /// has to be tried again.
   Future<bool> forget() async {

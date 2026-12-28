@@ -212,6 +212,11 @@ void main() {
         'job-8': 'dormant',
       },
     );
+    // It said Monday to Friday and ran every day.
+    expect(
+      noticesOf(report, MigrationNoticeKind.routineOnItsDays).single.values,
+      {'job': 'job-1', 'agent': 'default'},
+    );
     expect(jobs['job-7']!.state, CronJobState.paused);
     expect(jobs['job-1']!.runCount, 12);
     expect(jobs['job-1']!.lastSessionId, isNotNull);

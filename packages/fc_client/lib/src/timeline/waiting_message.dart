@@ -60,6 +60,10 @@ final class WaitingMessage {
   /// It is being given to the turn that runs.
   bool isNote = false;
 
+  /// The machine has it or not. It does not know a message again, and has not
+  /// answered yet.
+  bool isUnclear = false;
+
   /// A turn that runs has it, and the agent has not read it yet.
   bool isSteering = false;
 
@@ -82,7 +86,7 @@ final class WaitingMessage {
   int? acceptedAt;
 
   /// A row or a turn can be about it that does not say so.
-  bool get canHaveOtherName => outgoing == null || isNote;
+  bool get canHaveOtherName => outgoing == null || isNote || isUnclear;
 
   /// Whether [turn] has read it when [calls] of its calls are over.
   bool isReadAfter(int calls, {String? turn}) => switch (callsBefore) {

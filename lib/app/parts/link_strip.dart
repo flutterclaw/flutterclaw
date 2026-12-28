@@ -91,8 +91,10 @@ class LinkStrip extends ConsumerWidget {
         action: null,
         onAction: null,
       ),
-      PhoneBroken(:final isStorageFull) => (
-        text: isStorageFull ? words.linkPhoneFull : words.linkPhoneBroken,
+      PhoneBroken(:final isStorageFull, :final missingBytes) => (
+        text: isStorageFull
+            ? words.storageFull(missingBytes)
+            : words.linkPhoneBroken,
         action: words.appTryAgain,
         onAction: phone.restart,
       ),

@@ -90,6 +90,27 @@ void main() {
     expect((await client.endOf(receipt)).payload['outcome'], 'completed');
   });
 
+  test('/stop of a client reaches the helpers too', () async {
+    lab.model.calls('delegate_task', {
+      'tasks': [
+        {'goal': 'Count the stars'},
+      ],
+    });
+    final gate = lab.model.waits(first: 'One, ', then: 'two.');
+    lab.model.says('I gave up.');
+    final receipt = await client.submit(id, 'How many?');
+    await gate.reached;
+    expect(await client.call('process.stop', {'session_id': id}), {
+      'killed': 0,
+      'delegations': 1,
+    });
+    await client.endOf(receipt);
+    expect(await client.call('process.stop', {'session_id': id}), {
+      'killed': 0,
+      'delegations': 0,
+    });
+  });
+
   test('there are no programs to stop', () async {
     expect(await client.call('process.list', {'session_id': id}), {
       'processes': <Object?>[],

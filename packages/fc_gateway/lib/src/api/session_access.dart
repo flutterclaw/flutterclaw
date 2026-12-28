@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
@@ -9,11 +11,16 @@ import 'api_error.dart';
 /// only those it started. Hermes lets a client name a new session itself; the
 /// runtime names them, so the name of the client is kept as an alias.
 final class SessionAccess {
-  SessionAccess(this._runtime);
+  SessionAccess(this._runtime) {
+    _events = _runtime.events.listen((event) {
+      if (event is SessionMutated) event.receipt.deletedIds.forEach(_forget);
+    });
+  }
 
   static const String _ownerPrefix = 'api.owner.';
 
   final ClawRuntime _runtime;
+  late final StreamSubscription<RuntimeEvent> _events;
 
   static bool _isPeer(Principal by) => by.surface == Surface.peer;
 
@@ -29,6 +36,17 @@ final class SessionAccess {
 
   void claim(String sessionId, Principal by) =>
       _runtime.storage.write('$_ownerPrefix$sessionId', by.id);
+
+  /// Drops what was noted about a deleted session, whoever deleted it.
+  void _forget(String sessionId) {
+    _runtime.storage.write('$_ownerPrefix$sessionId', null);
+    final aliases = _runtime.storage.readAll(_aliasPrefix);
+    for (final MapEntry(:key, value: named) in aliases.entries) {
+      if (named == sessionId) _runtime.storage.write(key, null);
+    }
+  }
+
+  Future<void> close() => _events.cancel();
 
   bool maySee(SessionRecord session, Principal by) =>
       !_isPeer(by) || ownerOf(session) == by.id;

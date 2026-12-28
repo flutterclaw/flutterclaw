@@ -3,6 +3,7 @@ import 'package:fc_openclaw/fc_openclaw.dart';
 import '../api/chat.dart';
 import '../api/trouble.dart';
 import '../ports/outbox.dart';
+import '../store/row_patch.dart';
 import 'openclaw_core.dart';
 import 'openclaw_sessions.dart';
 
@@ -16,32 +17,49 @@ final class OpenClawChats {
   /// Only the phone knows a chat whose first message has not arrived.
   static bool _isUnborn(ChatRef chat) => chat.chatId.startsWith(unbornPrefix);
 
-  Future<void> _patch(ChatRef chat, SessionPatch patch) async {
+  Future<void> _change(
+    ChatRef chat,
+    RowPatch shown,
+    Future<SessionPatch> Function() patch,
+  ) async {
     if (_isUnborn(chat)) return;
-    await _core.ask((gateway) => gateway.sessions.patch(chat.chatId, patch));
-    await _sessions.describe(chat.chatId);
+    await _sessions.edit(chat.chatId, shown, () async {
+      final change = await patch();
+      await _core.ask((gateway) => gateway.sessions.patch(chat.chatId, change));
+      return _sessions.describe(chat.chatId);
+    });
   }
 
-  Future<void> rename(ChatRef chat, String title) => _patch(
-    chat,
-    SessionPatch(label: SetTo(title.trim().isEmpty ? null : title.trim())),
-  );
-
-  Future<void> setPinned(ChatRef chat, {required bool pinned}) =>
-      _patch(chat, SessionPatch(isPinned: pinned));
-
-  Future<void> setArchived(ChatRef chat, {required bool archived}) async {
-    if (_isUnborn(chat)) return;
-    // The gateway wants to know which history is meant.
-    final row = await _sessions.describe(chat.chatId);
-    await _patch(
+  Future<void> rename(ChatRef chat, String title) {
+    final name = title.trim().isEmpty ? null : title.trim();
+    return _change(
       chat,
-      SessionPatch(isArchived: archived, expectedSessionId: row?.sessionId),
+      RowPatch(title: name),
+      () async => SessionPatch(label: SetTo(name)),
     );
   }
 
-  Future<void> setUnread(ChatRef chat, {required bool unread}) =>
-      _patch(chat, SessionPatch(isUnread: unread));
+  Future<void> setPinned(ChatRef chat, {required bool pinned}) => _change(
+    chat,
+    RowPatch(isPinned: pinned),
+    () async => SessionPatch(isPinned: pinned),
+  );
+
+  Future<void> setArchived(ChatRef chat, {required bool archived}) =>
+      _change(chat, RowPatch(isArchived: archived), () async {
+        // The gateway wants to know which history is meant.
+        final row = await _sessions.describe(chat.chatId);
+        return SessionPatch(
+          isArchived: archived,
+          expectedSessionId: row?.sessionId,
+        );
+      });
+
+  Future<void> setUnread(ChatRef chat, {required bool unread}) => _change(
+    chat,
+    RowPatch(isUnread: unread),
+    () async => SessionPatch(isUnread: unread),
+  );
 
   Future<void> delete(ChatRef chat) async {
     final outbox = _core.context.outbox;
@@ -52,8 +70,15 @@ final class OpenClawChats {
         }
       }
     } else {
-      await _core.ask((gateway) => gateway.sessions.delete(chat.chatId));
-      _sessions.rows.remove(chat.chatId);
+      await _sessions.edit(
+        chat.chatId,
+        const RowPatch(isDeleted: true),
+        () async {
+          await _core.ask((gateway) => gateway.sessions.delete(chat.chatId));
+          _sessions.rows.remove(chat.chatId);
+          return null;
+        },
+      );
     }
     _core.context.memory.forgetChat(chat);
   }

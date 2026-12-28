@@ -191,6 +191,12 @@ abstract interface class ChannelLink {
   /// once it has worked for a while.
   void connected(ChannelAccount account);
 
+  /// Tells the owner about something that keeps part of the channel from working
+  /// while the connection goes on, such as a right that is missing. Null once it
+  /// is repaired; whoever reports a problem has to notice that. A new
+  /// connection does not take it back.
+  void limited(ChannelProblem? problem);
+
   /// Hands over an event. When this completes, the event is either on disk or
   /// certainly not wanted, and only then may it be acknowledged to the service,
   /// or forgotten by an adapter that keeps it with [remember] meanwhile. It does

@@ -297,6 +297,7 @@ class _FallbackRow extends ConsumerWidget {
           menu: actions,
           trailing: FcIconButton(
             icon: FcIcon.more,
+            quiet: true,
             label: words.accountsFallbackMore(words.modelTitle(model, info)),
             menu: actions,
             onPressed: null,

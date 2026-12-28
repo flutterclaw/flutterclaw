@@ -19,6 +19,9 @@ class SenderCard extends ConsumerStatefulWidget {
 }
 
 class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
+  @override
+  String get cardId => 'sender ${widget.request.id}';
+
   Future<void> _decide({required bool allow}) async {
     final words = context.words;
     final page = this.page;
@@ -50,7 +53,7 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
     );
     final preview = words.revealed(request.preview.trim());
     return CardFrame(
-      id: 'sender ${request.id}',
+      id: cardId,
       symbol: isGroup ? FcIcon.agents : FcIcon.message,
       title: senderTitle(words, request),
       state: decision,

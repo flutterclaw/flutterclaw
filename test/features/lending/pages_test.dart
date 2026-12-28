@@ -154,7 +154,7 @@ void main() {
 
     testWidgets('can go back to the standard, and back again', (tester) async {
       final app = await _open(tester, page);
-      await _tap(tester, 'Reset to standard');
+      await _tap(tester, 'Reset to default');
       expect(location(app).look, Access.ask);
       await _tap(tester, 'Undo');
       expect(location(app).look, Access.off);
@@ -203,7 +203,7 @@ void main() {
       expect(book.rulesOf(everybody)[PhoneAbility.camera].isOff, isTrue);
       await tester.tapAt(const Offset(200, 20));
       await tester.pumpAndSettle();
-      await _tap(tester, 'Reset to standard');
+      await _tap(tester, 'Reset to default');
       expect(book.rulesOf(everybody)[PhoneAbility.camera], AbilityAccess.ask);
     });
 

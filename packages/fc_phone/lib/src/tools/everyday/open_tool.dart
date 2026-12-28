@@ -33,6 +33,7 @@ final class OpenTool extends PhoneTool {
         'map': ToolRisk.write,
       },
       isOwnerOnly: true,
+      addressArgument: 'target',
       descriptor: ToolDescriptor(
         name: 'open',
         toolset: 'phone',

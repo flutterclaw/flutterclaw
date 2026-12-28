@@ -83,9 +83,14 @@ final class SessionCreated extends RuntimeEvent {
     required super.agentId,
     required String super.sessionId,
     required this.session,
+    this.replaces,
   });
 
   final SessionRecord session;
+
+  /// The session it takes the place of after a reset. A [SessionMutated] of that
+  /// one follows.
+  final String? replaces;
 }
 
 /// A mutation was applied.
@@ -160,6 +165,23 @@ final class TurnStatusChanged extends TurnEvent {
 
   /// In English, for clients without a translation of [kind].
   final String text;
+}
+
+/// A stored message is not what it was: what the author said in a voice note
+/// became part of its text. A client that shows it reads it again.
+final class MessageRevised extends TurnEvent {
+  const MessageRevised({
+    required super.cursor,
+    required super.at,
+    required super.agentId,
+    required super.sessionId,
+    required super.turnId,
+    required super.admissionId,
+    required super.generation,
+    required this.messageId,
+  });
+
+  final int messageId;
 }
 
 /// Text to append.

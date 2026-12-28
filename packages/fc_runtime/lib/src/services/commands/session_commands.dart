@@ -49,13 +49,15 @@ List<SlashCommand> sessionCommands(Phrases say) => [
     _compress,
   ),
   SlashCommand(
-    CommandInfo(name: 'stop', description: say('Stop the running answer')),
+    CommandInfo(name: 'stop', description: say('Stop the answer')),
     _stop,
   ),
   SlashCommand(
     CommandInfo(
       name: 'steer',
-      description: say('Give the running answer a hint without stopping it'),
+      description: say(
+        'Tell the agent something while it answers, without stopping it',
+      ),
       arguments: say('<text>'),
       aliases: ['s'],
     ),
@@ -178,9 +180,10 @@ Future<CommandOutcome> _undo(CommandCall call) async {
       count == 1
           ? call.say('Your last message is taken back.')
           : call.say('Messages taken back: {count}', {'count': count}),
-      call.say('The chat goes on before: “{text}”', {
-        'text': shorten(oneLine(target.text), 80),
-      }),
+      call.say(
+        'The chat is back to where it was before this message: “{text}”',
+        {'text': shorten(oneLine(target.text), 80)},
+      ),
     ].join('\n'),
   );
 }
@@ -241,7 +244,7 @@ Future<CommandOutcome> _stop(CommandCall call) async {
         ? call.say('Stopped.')
         : [
             call.say('Stopped.'),
-            call.say('In the queue: {count}. Go on with /queue resume.', {
+            call.say('In the queue: {count}. Continue with /queue resume.', {
               'count': waiting,
             }),
           ].join(' '),
@@ -292,7 +295,7 @@ Future<CommandOutcome> _queue(CommandCall call) async {
       );
     case 'resume' when call.rest.isEmpty:
       await call.kernel.prompts.resumeQueue(call.session.id);
-      return CommandReply(call.say('The queue goes on.'));
+      return CommandReply(call.say('The queue continues.'));
     case 'rm' when int.tryParse(call.rest) != null:
       final index = int.parse(call.rest) - 1;
       if (index < 0 || index >= queued.length) {

@@ -44,7 +44,8 @@ Future<bool> changeSetting(
   return attempt(context, () => settings.set(field.path, value));
 }
 
-/// The sheet in which one setting is changed or reset.
+/// The sheet in which one setting is changed or reset. A switch has none: it is
+/// in its row.
 Future<void> showSettingSheet(
   BuildContext context, {
   required SettingField field,
@@ -144,7 +145,6 @@ class _EditorState extends State<_Editor> with Acting {
       SettingKind.list => (3, 6),
       _ => (1, 1),
     };
-    final isTyped = _field.kind != SettingKind.flag && !isChoice;
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         top: FcSpace.x2,
@@ -166,19 +166,7 @@ class _EditorState extends State<_Editor> with Acting {
               textAlign: TextAlign.start,
             ),
           ),
-          if (_field.kind == SettingKind.flag)
-            FcSection(
-              margin: EdgeInsets.symmetric(horizontal: margin),
-              children: [
-                FcSwitchRow(
-                  title: _look.title,
-                  value: value == true,
-                  busy: isBusy(),
-                  onChanged: (on) => unawaited(_set(on)),
-                ),
-              ],
-            )
-          else if (isChoice)
+          if (isChoice)
             FcSection(
               margin: EdgeInsets.symmetric(horizontal: margin),
               children: [
@@ -221,7 +209,7 @@ class _EditorState extends State<_Editor> with Acting {
                 onSubmitted: (_) => _save(),
               ),
             ),
-          // The choices show it, or it is the switch turned around.
+          // The choices show it.
           if (_field.defaultValue != null &&
               _look.place == null &&
               _field.kind != SettingKind.map)
@@ -233,7 +221,7 @@ class _EditorState extends State<_Editor> with Acting {
                 style: quiet,
               ),
             ),
-          if (isTyped)
+          if (!isChoice)
             padded(
               FcButton(
                 label: words.settingsAdvancedSave,

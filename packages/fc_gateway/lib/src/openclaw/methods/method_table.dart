@@ -40,6 +40,17 @@ final class MethodCall {
 
   ScopeSet get scopes => from.scopesNow;
 
+  /// Whether the caller may manage the devices of others.
+  ///
+  /// The command line asks for the smallest scope a command needs, so what
+  /// counts is also what the owner gave its device: it could come in again as
+  /// an administrator without a question.
+  bool get isByAdministrator {
+    if (scopes.isAdmin) return true;
+    final given = caller.client?.device?.roles['operator'] ?? const [];
+    return principal.canAdminister && given.contains(Scope.admin);
+  }
+
   OpenClawHub get hub => from.hub;
 
   GatewayContext get context => hub.context;

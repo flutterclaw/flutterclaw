@@ -82,7 +82,7 @@ final class AskedPrompt {
           if (!isOnlyForApp && choices.contains(ApprovalChoice.always))
             button(say('Always'), ApprovalChoice.always),
           button(
-            say("Don't allow"),
+            say('Don’t allow'),
             ApprovalChoice.deny,
             ButtonStyle.destructive,
           ),

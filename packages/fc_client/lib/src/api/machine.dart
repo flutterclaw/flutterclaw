@@ -1,13 +1,16 @@
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
 import 'agents.dart';
 import 'asks.dart';
 import 'chat.dart';
 import 'chat_handle.dart';
+import 'fleet.dart' show SignInWay;
 import 'live.dart';
 import 'models.dart';
 import 'routines.dart';
 import 'skills.dart';
+import 'timeline.dart';
 import 'trouble.dart';
 
 enum MachineKind {
@@ -67,6 +70,8 @@ final class MachineInfo {
     this.abilities = const {},
     this.maxUploadBytes,
     this.warning,
+    this.address,
+    this.signInWays = const [],
   });
 
   /// Chosen by the user, or the name of the computer.
@@ -83,6 +88,33 @@ final class MachineInfo {
   /// that it has not yet approved what this phone lends to it.
   final Trouble? warning;
 
+  /// Where it is, complete and without anything secret. Null for this phone.
+  final String? address;
+
+  /// How this phone can sign in again, best first. Empty when that is not known
+  /// yet, and for this phone.
+  final List<SignInWay> signInWays;
+
+  /// [version] and [maxUploadBytes] stay when they are not given; [warning]
+  /// returns the new value, because it can become null.
+  MachineInfo copyWith({
+    String? name,
+    String? version,
+    Set<Ability>? abilities,
+    int? maxUploadBytes,
+    Trouble? Function()? warning,
+    String? address,
+    List<SignInWay>? signInWays,
+  }) => MachineInfo(
+    name: name ?? this.name,
+    version: version ?? this.version,
+    abilities: abilities ?? this.abilities,
+    maxUploadBytes: maxUploadBytes ?? this.maxUploadBytes,
+    warning: warning == null ? this.warning : warning(),
+    address: address ?? this.address,
+    signInWays: signInWays ?? this.signInWays,
+  );
+
   bool can(Ability ability) => abilities.contains(ability);
 
   @override
@@ -92,6 +124,8 @@ final class MachineInfo {
       other.version == version &&
       other.maxUploadBytes == maxUploadBytes &&
       other.warning == warning &&
+      other.address == address &&
+      const ListEquality<SignInWay>().equals(other.signInWays, signInWays) &&
       other.abilities.length == abilities.length &&
       other.abilities.containsAll(abilities);
 
@@ -101,6 +135,8 @@ final class MachineInfo {
     version,
     maxUploadBytes,
     warning,
+    address,
+    Object.hashAll(signInWays),
     Object.hashAllUnordered(abilities),
   );
 }
@@ -152,7 +188,9 @@ final class LinkBlocked extends MachineLink {
 /// A place where agents live: this phone, or a Hermes or OpenClaw server.
 ///
 /// Objects of this kind live as long as the machine is known to the app. They
-/// connect when somebody needs them and rest otherwise.
+/// connect when somebody needs them and rest otherwise. Only another address
+/// puts a new object with the same [id] in the place of the old one, see
+/// `Fleet.readdress`; chats and feeds have to be opened anew then.
 abstract interface class Machine {
   /// Never changes and is unique among the machines of this app.
   String get id;
@@ -191,6 +229,11 @@ abstract interface class Machine {
     QuestionAsk ask,
     Map<String, List<String>>? answers,
   );
+
+  /// How a request ended that has left [asks], as far as the machine has told
+  /// this phone. Null while it is open, and when that is not known. The reason
+  /// can follow a moment later.
+  AskState? fateOf(Ask ask);
 
   /// A list of chats that stays up to date until it is closed.
   ChatFeed chats(ChatFilter filter);

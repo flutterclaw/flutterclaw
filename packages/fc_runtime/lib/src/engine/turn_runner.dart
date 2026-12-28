@@ -2,6 +2,8 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
+import '../api/model_trouble.dart';
+import '../kernel/refuse.dart';
 import 'compactor.dart';
 import 'model_step.dart';
 import 'tool_round.dart';
@@ -37,6 +39,16 @@ final class TurnRunner {
       _end.failed(failure.error);
     } on Object catch (error, stack) {
       if (_turn.cancel.isCancelled) return _end.interrupted();
+      if (isOutOfSpace(error)) {
+        _log.warning('A turn ended because the phone is full');
+        return _end.failed(
+          const LlmException(
+            LlmFailure.unknown,
+            noSpaceLeft,
+            code: noSpaceCode,
+          ),
+        );
+      }
       _log.severe('A turn failed because of a bug', error, stack);
       _end.failed(
         LlmException(

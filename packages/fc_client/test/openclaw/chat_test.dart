@@ -1,7 +1,10 @@
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/timeline.dart';
+import 'package:fc_client/src/openclaw/chat/gateway_files.dart';
+import 'package:fc_client/src/openclaw/chat/row_codec.dart';
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_openclaw/fc_openclaw.dart' as gateway show ChatMessage;
 import 'package:test/test.dart';
 
 import 'support/fake_time.dart';
@@ -81,6 +84,21 @@ void main() {
     await settle();
     return chat;
   }
+
+  test('a message that changed shows what it says now', () async {
+    final chat = await open();
+    Future<void> tell(String text) => rig.event('session.message', {
+      'sessionKey': key,
+      'messageId': 'a',
+      'messageSeq': 1,
+      'message': {'role': 'user', 'content': text},
+    });
+    await tell('');
+    await tell('Water the ficus.');
+    await settle();
+    final item = chat.timeline.value.items.single as UserMessage;
+    expect(item.text, 'Water the ficus.');
+  });
 
   group('a run that is watched', () {
     test('looks like the same run loaded again', () async {
@@ -183,6 +201,175 @@ void main() {
       chat.close();
       final again = await open();
       expect(shown(again.timeline.value), live);
+    });
+
+    test('shows every file an agent sends, with its name', () async {
+      const base = '/api/chat/media/outgoing/agent%3Amain%3Amain';
+      rig.transcripts[key] = [
+        {
+          'role': 'user',
+          'content': 'the report, please',
+          '__openclaw': {'id': 'a', 'seq': 1},
+        },
+        {
+          'role': 'assistant',
+          'content': [
+            {
+              'type': 'attachment',
+              'attachment': {
+                'url': '$base/11111111-1111-4111-8111-111111111111/full',
+                'kind': 'document',
+                'label': 'Report 2026.pdf',
+                'mimeType': 'application/pdf',
+                'sizeBytes': 1200,
+              },
+            },
+            {
+              'type': 'image',
+              'url': '$base/22222222-2222-4222-8222-222222222222/full',
+              'openUrl': '$base/22222222-2222-4222-8222-222222222222/full',
+              'alt': 'chart.png',
+              'mimeType': 'image/png',
+              'width': 640,
+              'height': 480,
+              'sizeBytes': 900,
+            },
+          ],
+          'stopReason': 'stop',
+          '__openclaw': {'id': 'b', 'seq': 2, 'runId': 'r'},
+        },
+        {
+          'role': 'assistant',
+          'content': [
+            {'type': 'text', 'text': 'Here it is.'},
+            {
+              'type': 'video',
+              'url': '$base/33333333-3333-4333-8333-333333333333/full',
+              'fileName': 'tour.mp4',
+              'mimeType': 'video/mp4',
+            },
+            {
+              'type': 'attachment',
+              'attachment': {
+                'url': 'media://inbound/voice.mp3',
+                'kind': 'audio',
+                'label': 'voice.mp3',
+                'mimeType': 'audio/mpeg',
+                'isVoiceNote': true,
+              },
+            },
+            {'type': 'input_image', 'image_url': 'data:image/png;base64,QUJD'},
+          ],
+          'stopReason': 'stop',
+          '__openclaw': {'id': 'c', 'seq': 3, 'runId': 'r'},
+        },
+      ];
+      for (final isRemembered in [false, true]) {
+        if (isRemembered) {
+          rig.transcripts[key] = [
+            for (final row in rig.transcripts[key]!)
+              rowOf(gateway.ChatMessage.fromJson(row)),
+          ];
+        }
+        final chat = await open();
+        final reply = chat.timeline.value.items.whereType<AgentReply>().single;
+        expect(reply.text, 'Here it is.');
+        expect(
+          [for (final f in reply.files) (f.name, f.mimeType, f.size, f.width)],
+          [
+            ('chart.png', 'image/png', 900, 640),
+            ('Report 2026.pdf', 'application/pdf', 1200, null),
+            // Bytes that came inline are not kept.
+            if (!isRemembered) ('image.png', 'image/png', 3, null),
+            ('tour.mp4', 'video/mp4', null, null),
+            ('voice.mp3', 'audio/mpeg', null, null),
+          ],
+          reason: isRemembered ? 'from memory' : 'loaded',
+        );
+        expect(
+          (reply.files[1] as GatewayFile).path,
+          '$base/11111111-1111-4111-8111-111111111111/full',
+        );
+        chat.close();
+      }
+    });
+
+    test('a failed run keeps its reason after loading again', () async {
+      rig.transcripts[key] = [
+        {
+          'role': 'user',
+          'content': 'go',
+          'idempotencyKey': 'r1:user',
+          '__openclaw': {'id': 'a', 'seq': 1},
+        },
+        // As chat.history gives a run that ended before it said anything.
+        {
+          'role': 'custom',
+          'customType': 'run-failed-before-reply',
+          'content': 'The provider is out of credit.',
+          'openclawRunError': {
+            'runId': 'r1',
+            'summary': 'The provider is out of credit.',
+            'cause': {
+              'provider': 'openai',
+              'model': 'gpt',
+              'failoverReason': 'billing',
+            },
+          },
+          '__openclaw': {'id': 'b', 'seq': 2},
+        },
+        {
+          'role': 'user',
+          'content': 'again',
+          'idempotencyKey': 'r2:user',
+          '__openclaw': {'id': 'c', 'seq': 3},
+        },
+        {
+          'role': 'assistant',
+          'content': <Object?>[],
+          'stopReason': 'error',
+          'errorMessage': '429 rate limit exceeded',
+          'provider': 'openai',
+          '__openclaw': {'id': 'd', 'seq': 4, 'runId': 'r2'},
+        },
+      ];
+      final chat = await open();
+      final failures = chat.timeline.value.items.whereType<ChatFailure>();
+      expect(
+        [for (final f in failures) (f.kind, f.detail, f.provider)],
+        [
+          (FailureKind.noCredit, 'The provider is out of credit.', 'openai'),
+          (FailureKind.rateLimited, '429 rate limit exceeded', 'openai'),
+        ],
+      );
+    });
+
+    test('a stopped answer stays marked after loading again', () async {
+      for (final mark in <JsonMap>[
+        {
+          'stopReason': 'stop',
+          'openclawAbort': {'aborted': true, 'origin': 'rpc', 'runId': 'r1'},
+        },
+        {'stopReason': 'aborted'},
+      ]) {
+        rig.transcripts[key] = [
+          {
+            'role': 'user',
+            'content': 'go',
+            '__openclaw': {'id': 'a', 'seq': 1},
+          },
+          {
+            'role': 'assistant',
+            'content': 'half an ans',
+            '__openclaw': {'id': 'b', 'seq': 2, 'runId': 'r1'},
+            ...mark,
+          },
+        ];
+        final chat = await open();
+        final reply = chat.timeline.value.items.whereType<AgentReply>().single;
+        expect(reply.end, ReplyEnd.stopped, reason: '$mark');
+        chat.close();
+      }
     });
 
     test('marks a stopped answer', () async {

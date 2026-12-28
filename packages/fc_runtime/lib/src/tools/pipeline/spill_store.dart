@@ -101,6 +101,9 @@ final class SpillStore {
     }
   }
 
+  /// How the names of the files begin that were stored for the call [id].
+  static String nameOf(String id) => _safe(id);
+
   /// Ids come from providers and clients, so they are not trusted as names.
   static String _safe(String id) =>
       RegExp(r'^[A-Za-z0-9_-]{1,80}$').hasMatch(id)

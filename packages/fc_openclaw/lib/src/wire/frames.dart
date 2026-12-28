@@ -18,10 +18,11 @@ String encodeRequest({
 sealed class GatewayFrame {
   const GatewayFrame();
 
-  /// Decodes [source], or returns null for anything that is not a response or
-  /// an event. Newer gateways may add frame types, so unknown ones are skipped.
-  static GatewayFrame? tryDecode(String source) {
-    final json = tryDecodeJsonObject(source);
+  /// Reads a decoded frame, or returns null for anything that is not a response
+  /// or an event. Newer gateways may add frame types, so unknown ones are
+  /// skipped.
+  static GatewayFrame? tryParse(Object? decoded) {
+    final json = asJsonMap(decoded);
     if (json == null) return null;
     switch (json['type']) {
       case 'res':

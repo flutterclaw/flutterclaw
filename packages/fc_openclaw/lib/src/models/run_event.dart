@@ -150,6 +150,20 @@ final class RunFailure {
     );
   }
 
+  /// Reads what the transcript keeps about a run without an answer.
+  static RunFailure? tryParseNotice(JsonMap? json) {
+    final summary = json?.str('summary')?.trim() ?? '';
+    if (json == null || summary.isEmpty) return null;
+    final cause = json.object('cause') ?? const {};
+    return RunFailure(
+      message: summary,
+      provider: cause.text('provider'),
+      model: cause.text('model'),
+      reason: cause.text('failoverReason'),
+      httpStatus: cause.integer('httpStatus'),
+    );
+  }
+
   /// English text for the user, written by the gateway.
   final String message;
   final String? kind;

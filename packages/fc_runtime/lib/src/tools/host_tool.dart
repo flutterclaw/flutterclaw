@@ -18,7 +18,8 @@ final class HostToolAdapter extends Tool
         HasVariableRisk,
         HasVariableNeeds,
         LooksUpCalls,
-        MayBeOwnerOnly {
+        MayBeOwnerOnly,
+        OpensAddresses {
   HostToolAdapter(
     this.tool,
     this._provider, {
@@ -68,6 +69,36 @@ final class HostToolAdapter extends Tool
   @override
   bool isParallelSafeFor(JsonMap arguments) =>
       _actionOf(arguments)?.isParallelSafe ?? descriptor.isParallelSafe;
+
+  @override
+  List<WebRequest> requestsOf(JsonMap arguments) => [
+    // An action that only changes something on the phone opens no address.
+    if (arguments.str(tool.addressArgument ?? '') case final text?
+        when text.trim().isNotEmpty &&
+            const {
+              ToolRisk.read,
+              ToolRisk.outbound,
+            }.contains(riskOf(arguments)))
+      switch (_addressIn(text)) {
+        final address? => WebRequest(address),
+        // The phone may see an address in it all the same.
+        null => WebRequest(null, additions: [text]),
+      },
+    if (arguments.str(tool.pageTextArgument ?? '') case final text?
+        when text.trim().isNotEmpty)
+      WebRequest.inPage(text),
+  ];
+
+  /// With all that a page can read of its address, also behind the `#`.
+  static Uri? _addressIn(String text) {
+    final trimmed = text.trim();
+    final hasScheme = RegExp(
+      '^[a-z][a-z0-9+.-]*:(?!\\d)',
+      caseSensitive: false,
+    ).hasMatch(trimmed);
+    final address = Uri.tryParse(hasScheme ? trimmed : 'https://$trimmed');
+    return address == null || address.host.isEmpty ? null : address;
+  }
 
   /// The arguments as they are. Only the platform knows what an "always" can
   /// sensibly cover, so without it there is none.

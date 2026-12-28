@@ -9,10 +9,12 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart'
     show DeviceStatus, MigrationObstacle, MigrationPostponed;
 import 'package:fc_runtime/testing.dart' show FakeHost;
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/node/old_key.dart';
 import 'package:flutterclaw/local/node/trouble_of.dart';
 import 'package:flutterclaw/local/this_phone.dart';
+import 'package:flutterclaw/words/words.dart';
 import 'package:logging/logging.dart';
 
 import 'support.dart';
@@ -73,7 +75,7 @@ void main() {
     );
     await expectLater(
       phone.agents.create(const AgentDraft(name: 'Ada')),
-      throwsTrouble(TroubleKind.tooLarge),
+      throwsTrouble(TroubleKind.storageFull),
     );
   });
 
@@ -184,7 +186,12 @@ void main() {
     expect((again.state.value as PhoneReady).movedIn, isNotNull);
 
     expect((await again.storage.facts()).oldVersion, greaterThan(0));
+    expect(
+      again.storage.oldVersionKeptUntil.value,
+      ready.movedIn!.finishedAt.add(const Duration(days: 30)),
+    );
     await again.storage.deleteOldVersion();
+    expect(again.storage.oldVersionKeptUntil.value, isNull);
     expect((await again.storage.facts()).oldVersion, isNull);
     expect(again.agents.all.value, isNotEmpty);
   });
@@ -239,8 +246,31 @@ void main() {
       MigrationObstacle.storageFull,
       missingBytes: 330_100_000,
     );
-    expect(isStorageFull(postponed), isTrue);
-    expect(detailOf(postponed), 'Free up 331 MB and try again.');
+    final trouble = troubleOf(postponed);
+    expect(trouble.kind, TroubleKind.storageFull);
+    expect(trouble.missingBytes, 330_100_000);
+    // Rounded down, the next attempt would fail for a few bytes.
+    expect(
+      lookupWords(const Locale('en')).trouble(trouble),
+      'This phone has too little space. Free up 331 MB, then try again.',
+    );
+  });
+
+  test('starting says how much is missing', () async {
+    final test = TestPhone.empty();
+    final phone = test.make(
+      start: (tell) => throw const MigrationPostponed(
+        MigrationObstacle.storageFull,
+        missingBytes: 5_000_000,
+      ),
+    );
+    await phone.restart();
+    expect(
+      phone.state.value,
+      isA<PhoneBroken>()
+          .having((state) => state.isStorageFull, 'full', isTrue)
+          .having((state) => state.missingBytes, 'missing', 5_000_000),
+    );
   });
 
   test('nothing moves in on a new phone', () async {

@@ -80,6 +80,15 @@ final class OpenClawSignIn implements SignIn {
   }
 
   Future<void> _run() async {
+    _core.isSigningIn.value = true;
+    try {
+      await _signIn();
+    } finally {
+      _core.isSigningIn.value = false;
+    }
+  }
+
+  Future<void> _signIn() async {
     var wasSignedIn = false;
     try {
       wasSignedIn = await _core.secrets.isSignedIn();

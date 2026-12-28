@@ -18,6 +18,7 @@ final class NoticeMaker {
     required this.faces,
     required this._words,
     required this._showsContent,
+    required this._isLocked,
     required this._now,
     required this._phoneId,
     required this._run,
@@ -28,6 +29,9 @@ final class NoticeMaker {
 
   /// The setting "Show what agents say".
   final bool Function() _showsContent;
+
+  /// Whether the app asks who holds the phone before it opens.
+  final bool Function() _isLocked;
   final DateTime Function() _now;
   final String _phoneId;
   final String _run;
@@ -133,7 +137,11 @@ final class NoticeMaker {
         text.body,
       ].where((line) => line.isNotEmpty).join('\n'),
       hidden: words.noticeWaits(face.name),
-      buttons: asks.buttonsOf(ask, showsContent: _showsContent()),
+      buttons: asks.buttonsOf(
+        ask,
+        showsContent: _showsContent(),
+        isLocked: _isLocked(),
+      ),
       load: loadOfAsk(ask),
       isSilent: isSilent,
       expiresIn: left,

@@ -182,22 +182,26 @@ class _Detail extends StatelessWidget {
       ),
       child: Foldable(
         id: id,
-        header: (context, open, toggle) => Semantics(
-          container: true,
-          button: true,
-          expanded: open,
-          onTap: toggle,
-          child: MinTarget(
-            child: TappableSurface(
-              color: fc.colors.raised.withValues(alpha: 0),
-              radius: FcSpace.x2,
-              onTap: toggle,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(words.details, style: quiet),
-                  FoldArrow(open: open, size: 16),
-                ],
+        header: (context, open, toggle) => Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: Semantics(
+            container: true,
+            button: true,
+            expanded: open,
+            onTap: toggle,
+            child: MinTarget(
+              child: TappableSurface(
+                color: fc.colors.raised.withValues(alpha: 0),
+                radius: FcSpace.x2,
+                onTap: toggle,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(words.details, style: quiet),
+                    FoldArrow(open: open, size: 16),
+                  ],
+                ),
               ),
             ),
           ),

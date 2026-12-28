@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
+import '../../app/parts/owner.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
@@ -40,6 +41,8 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
       destructive: true,
     );
     if (!second || !mounted) return;
+    if (!await isOwner(context, ref, reason: words.appOwnerErase)) return;
+    if (!mounted) return;
     final navigator = AppNavigator.of(context);
     final preferences = ref.read(preferencesProvider);
     final storage = ref.read(thisPhoneProvider).storage;
@@ -104,7 +107,7 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
                 title: words.settingsPrivacyCompany,
                 subtitle: companies.isEmpty
                     ? words.settingsPrivacyCompanyUnnamed
-                    : words.settingsPrivacyCompanyNamed(companies.join(', ')),
+                    : words.settingsPrivacyCompanyNamed(words.list(companies)),
                 onTap: () => context.open(const AccountsSpot()),
               ),
               FcRow(

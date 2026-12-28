@@ -30,7 +30,7 @@ class UpcomingSection extends StatelessWidget {
     final upcoming = Upcoming.of(routine, now(), place.zone);
     final notes = [
       if (upcoming.isByMachineClock)
-        words.routinesZoneUnknown(place.machine.nameIn(context))
+        words.routinesZoneUnknown(place.machine.nameWithin(context))
       else if (place.timeZone != null)
         ?place.note(context, now()),
       ?place.latenessNote(words),

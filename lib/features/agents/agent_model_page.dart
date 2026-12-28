@@ -339,6 +339,7 @@ class _Fallback extends StatelessWidget {
         title: name,
         trailing: FcIconButton(
           icon: FcIcon.more,
+          quiet: true,
           label: words.agentsFallbackChange(name),
           onPressed: null,
           menu: [

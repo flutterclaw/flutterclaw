@@ -32,13 +32,14 @@ extension AbilityLook on PhoneAbility {
 extension LentActionLook on LentAction {
   Deed get deed => switch (this) {
     LentAction.readEvents => Deed.readCalendar,
-    LentAction.createEvent || LentAction.changeEvent => Deed.changeCalendar,
+    LentAction.createEvent => Deed.addEvent,
+    LentAction.changeEvent => Deed.changeEvent,
     LentAction.readReminders => Deed.readReminders,
-    LentAction.createReminder ||
-    LentAction.changeReminder ||
-    LentAction.completeReminder => Deed.changeReminders,
+    LentAction.createReminder => Deed.addReminder,
+    LentAction.changeReminder => Deed.changeReminder,
+    LentAction.completeReminder => Deed.completeReminder,
     LentAction.searchContacts => Deed.readContacts,
-    LentAction.createContact => Deed.changeContacts,
+    LentAction.createContact => Deed.addContact,
     LentAction.locate => Deed.locate,
     LentAction.readHealth => Deed.readHealth,
     LentAction.logHealth => Deed.logHealth,
@@ -46,13 +47,13 @@ extension LentActionLook on LentAction {
     LentAction.readPhotos => Deed.readPhotos,
     LentAction.takePicture || LentAction.film => Deed.useCamera,
     LentAction.readAlarms => Deed.readAlarms,
-    LentAction.setAlarm ||
-    LentAction.startTimer ||
-    LentAction.cancelAlarm => Deed.changeAlarms,
+    LentAction.setAlarm => Deed.setAlarm,
+    LentAction.startTimer => Deed.startTimer,
+    LentAction.cancelAlarm => Deed.cancelAlarm,
     LentAction.readNotifications => Deed.readNotifications,
-    LentAction.openNotification ||
-    LentAction.dismissNotification ||
-    LentAction.answerNotification => Deed.handleNotification,
+    LentAction.openNotification => Deed.openNotification,
+    LentAction.dismissNotification => Deed.removeNotification,
+    LentAction.answerNotification => Deed.answerNotification,
     LentAction.showNotice => Deed.showNotice,
     LentAction.readStatus => Deed.checkPhone,
     LentAction.listApps => Deed.readApps,

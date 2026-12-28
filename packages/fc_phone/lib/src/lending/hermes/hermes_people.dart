@@ -39,6 +39,7 @@ final class HermesPeople {
       );
     },
     cancel: call.cancel,
+    begin: call.begin,
   );
 
   Future<DeviceData> search(SearchContacts operation, HermesCall call) {
@@ -65,6 +66,7 @@ final class HermesPeople {
         ]);
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 

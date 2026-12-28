@@ -66,7 +66,7 @@ void main() {
         nextRunWords(words, when, now.add(wait), now);
     expect(next(const Duration(seconds: 20)), 'Next in 1 minute');
     expect(next(const Duration(minutes: 40)), 'Next in 40 minutes');
-    expect(next(const Duration(hours: 8)), 'Next: Today, 17:41');
+    expect(next(const Duration(hours: 8)), 'Next: today, 17:41');
     expect(next(Duration.zero), 'Due now');
     expect(nextRunWords(words, when, null, now), isNull);
   });

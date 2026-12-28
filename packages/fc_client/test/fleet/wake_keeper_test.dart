@@ -95,6 +95,20 @@ void main() {
     expect(a.calls, isNot(contains('rest')));
   });
 
+  test('without memory those with nothing to do rest at once', () {
+    final idle = machine('a');
+    final busy = machine('b')..isBusy = true;
+    final phone = machine('c', neverRests: true);
+    keeper
+      ..isForeground = true
+      ..restNow();
+    expect(idle.isAwake, isTrue, reason: 'the user looks at it');
+    keeper
+      ..isForeground = false
+      ..restNow();
+    expect((idle.isAwake, busy.isAwake, phone.isAwake), (false, true, true));
+  });
+
   test('a turn that runs keeps its machine, and only that one', () {
     final a = machine('a')..isBusy = true;
     final b = machine('b');

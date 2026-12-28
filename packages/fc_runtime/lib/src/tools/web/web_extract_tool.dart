@@ -10,7 +10,8 @@ import '../tool_traits.dart';
 import 'web_page.dart';
 
 /// `web_extract`: the readable text of web pages.
-final class WebExtractTool extends Tool implements NamesTargets {
+final class WebExtractTool extends Tool
+    implements NamesTargets, OpensAddresses {
   WebExtractTool(this._http, this._shaper);
 
   static const int _maxUrls = 5;
@@ -47,6 +48,12 @@ final class WebExtractTool extends Tool implements NamesTargets {
   ArgumentNames namesIn(JsonMap arguments) => {
     'urls': arguments.strings('urls').map(namesOfUrl).toList(),
   };
+
+  @override
+  List<WebRequest> requestsOf(JsonMap arguments) => [
+    for (final url in arguments.strings('urls'))
+      if (webUrlIn(url) case final address?) WebRequest(address),
+  ];
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>
@@ -111,6 +118,7 @@ final class WebExtractTool extends Tool implements NamesTargets {
         _http,
         parseWebUrl(url),
         cancel: context.cancel,
+        keepsToSite: context.keepsToSite,
       );
       final heading = [
         'URL: ${page.url}',

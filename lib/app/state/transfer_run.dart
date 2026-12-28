@@ -54,6 +54,9 @@ final class Transfers {
   /// What [restore] is about.
   LocalFile? restored;
 
+  /// Whether [restored] opens only with a password.
+  bool restoredIsLocked = false;
+
   void dispose() {
     backup.dispose();
     restore.dispose();

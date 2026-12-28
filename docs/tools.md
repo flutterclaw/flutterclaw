@@ -13,10 +13,15 @@ spends money asks you.
 - A purchase always asks, and there is no **Always** for it.
 - After an agent has read text from strangers, such as a web page or a message, actions that reach the outside ask
   again, even if you allowed them before.
+- After that, it also asks before it opens a web address that it has put together itself. A page could have told it to
+  hide your appointments in there. The request shows the site and what the agent wants to tell it. Addresses from you,
+  from pages and from search results open without a question, and **Always allow** holds for this one site.
 - A request that nobody answers is refused after five minutes (`approvals.timeout`).
 
 Under **When it asks** you choose **Always** (the default), **When in doubt** (a second model checks each step) or
 **Never**. With **Never**, a text on the internet could mislead your agent into sending your data away.
+
+`health` can add entries, such as your weight, only on an iPhone. On Android it only reads.
 
 A picture your agent makes costs a few cents and does not ask. It can make eight for one message at most. Set
 `image_gen.provider` to `off` under **Advanced** if you do not want that.
@@ -54,7 +59,7 @@ descriptions are the ones the agent reads.
 | `browser_snapshot` | The open page again: its outline with references, its main text for reading, or a picture of the visible part. | runs | runs |  |
 | `browser_type` | Searches: puts text into a search or filter field and presses Enter. | runs | runs |  |
 
-### Calendar and personal
+### Calendar and personal data
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
@@ -183,7 +188,7 @@ descriptions are the ones the agent reads.
 
 ## More tools from MCP servers
 
-Open **Settings**, **This phone**, **Services**, **Add a service**, and enter the address of an MCP server, with a
+Open **Settings**, **This phone**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
 key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
 as `mcp_<server>_<tool>`. Whatever such a tool returns is treated as text from strangers.
 

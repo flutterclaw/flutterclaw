@@ -9,6 +9,7 @@ final Map<String, _Decoder> _decoders = {
   'message.delta': (p, _) => MessageDeltaEvent._(p),
   'message.interim': (p, _) => MessageInterimEvent._(p),
   'message.complete': (p, _) => MessageCompleteEvent._(p),
+  'message.updated': (p, _) => MessageUpdatedEvent(p.integer('message_id')),
   'message.reaction': (p, _) => MessageReactionEvent._(p),
   'reaction': (p, _) => ReactionEvent(p.requireStr('kind')),
   'reasoning.delta': (p, _) => ReasoningDeltaEvent(p.requireStr('text')),

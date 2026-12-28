@@ -12,4 +12,8 @@ final class HearingApi: @preconcurrency HearingHostApi {
   func transcribe(path: String, language: String?) async -> String? {
     await hearing.transcribe(path, language: language)
   }
+
+  func languages() async -> HeardLanguages {
+    await Hearing.languages()
+  }
 }

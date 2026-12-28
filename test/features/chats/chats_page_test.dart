@@ -257,8 +257,8 @@ void main() {
       }
       await open(tester);
       await tapIt(tester, find.byTooltip('Filter'));
-      await tapIt(tester, find.text('Started'));
-      await tapIt(tester, find.text('From a terminal'));
+      await tapIt(tester, find.text('Where it started'));
+      await tapIt(tester, find.text('In a terminal'));
       expect(find.text('No chats here'), findsOne);
       await tapIt(tester, find.text('Show all chats'));
       expect(find.text('Trip to Lisbon'), findsOne);
@@ -321,7 +321,7 @@ void main() {
   testWidgets('with nothing yet it invites to write', (tester) async {
     made = TestApp();
     await app().pump(tester, look: _tall);
-    expect(find.text('What’s on your mind?'), findsOne);
+    expect(find.text('What would you like to do?'), findsOne);
   });
 
   testWidgets('the archive gives a chat back', (tester) async {

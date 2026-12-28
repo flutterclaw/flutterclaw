@@ -71,6 +71,19 @@ final class TurnFeed {
     );
   });
 
+  void messageRevised(int id) => _emit(
+    (cursor, f) => MessageRevised(
+      cursor: cursor,
+      at: f.at,
+      agentId: f.agentId,
+      sessionId: f.sessionId,
+      turnId: f.turnId,
+      admissionId: f.admissionId,
+      generation: f.generation,
+      messageId: id,
+    ),
+  );
+
   void text(String delta) {
     if (delta.isEmpty) return;
     _emit((cursor, f) {

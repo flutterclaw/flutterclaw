@@ -38,6 +38,12 @@ final class MediaSetup {
   /// can still lack the language or the permission for the microphone.
   final bool hasPhone;
 
+  /// Whether nobody but the phone itself does it.
+  bool get isByPhone =>
+      hasPhone &&
+      (chosen == MediaChoice.thisPhone ||
+          chosen == MediaChoice.automatic && providers.isEmpty);
+
   /// The account that gets the work first, if there is one.
   String? get first => chosen == MediaChoice.automatic
       ? providers.firstOrNull

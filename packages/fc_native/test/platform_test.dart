@@ -44,6 +44,8 @@ void main() {
       );
       expect(await native.notices.permission(), NoticePermission.denied);
       expect(await native.hearing.transcribe('/a.ogg'), isNull);
+      final languages = await native.hearing.languages();
+      expect((languages.all, languages.offline), (isEmpty, null));
       expect(await native.system.takeLaunch(), isNull);
       expect(await native.system.isServiceRunning(), isFalse);
     });

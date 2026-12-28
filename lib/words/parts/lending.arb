@@ -6,6 +6,9 @@
   },
   "lendingOthers": "Other machines",
   "lendingWho": "Whose agents",
+  "@lendingWho": {
+    "description": "For screen readers: names the two tabs “This phone” and “Other machines”, whose agents are meant"
+  },
   "lendingOwnHeader": "Agents on this phone",
   "lendingOwnNote": "An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts on its own.",
   "lendingAllowed": "Allowed",
@@ -17,7 +20,13 @@
     "description": "The system allows only a part, such as some photos"
   },
   "lendingDenied": "Not allowed",
+  "@lendingDenied": {
+    "description": "Permission that the system does not give"
+  },
   "lendingNotAsked": "Not asked yet",
+  "@lendingNotAsked": {
+    "description": "Permission of the system that the user was never asked for"
+  },
   "lendingDeniedText": "Change it in the settings of your phone.",
   "lendingSystemSettings": "Open the settings of the phone",
   "lendingLend": "Lend this phone",
@@ -52,19 +61,26 @@
   "lendingNobodyText": "Connect a Hermes or OpenClaw machine, and decide here what its agents may use on this phone.",
   "lendingAddMachine": "Connect a machine",
   "lendingHistory": "History",
+  "@lendingHistory": {
+    "description": "Header: what agents of other machines did on this phone"
+  },
   "lendingSummaryNothing": "Nothing",
+  "@lendingSummaryNothing": {
+    "description": "What a machine may use on this phone: nothing"
+  },
   "lendingSummaryAsks": "Only after asking you",
-  "lendingSummaryOn": "{count, plural, =1{1 thing without asking} other{{count} things without asking}}",
+  "lendingSummaryOn": "{count, plural, one{1 thing without asking} other{{count} things without asking}}",
   "@lendingSummaryOn": {
+    "description": "How many things the agents of a machine can use without asking the user",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "lendingSummaryBoth": "After asking · {count} without",
+  "lendingSummaryBoth": "{count, plural, one{1 thing without asking, others after asking you} other{{count} things without asking, others after asking you}}",
   "@lendingSummaryBoth": {
-    "description": "count is a number of things",
+    "description": "Some things the agents of a machine can use without asking, others after asking the user",
     "placeholders": {
       "count": {
         "type": "int"
@@ -73,13 +89,17 @@
   },
   "lendingToEvery": "{program} doesn’t say which of its agents asks. What you choose here holds for all of them.",
   "@lendingToEvery": {
+    "description": "program is Hermes or OpenClaw. “Them” are the agents of the machine",
     "placeholders": {
       "program": {
         "type": "String"
       }
     }
   },
-  "lendingToUsesNote": "What is off isn’t even offered.",
+  "lendingToUsesNote": "Agents don’t see anything that is set to “Off”.",
+  "@lendingToUsesNote": {
+    "description": "Quotes abilityOff"
+  },
   "lendingLacksHermes": "More can’t be lent to Hermes, such as the camera or photos: it has no tools for them.",
   "@lendingLacksHermes": {
     "description": "Below the list of what an agent on a Hermes machine can use"
@@ -88,7 +108,7 @@
   "@lendingLacksOpenClaw": {
     "description": "Below the list of what the agents of an OpenClaw machine can use"
   },
-  "lendingPluginMissing": "{machine} lacks the plugin through which agents reach calendar, contacts and the like. Until you add it, they can’t use them.",
+  "lendingPluginMissing": "{machine} needs a plugin so that its agents can reach your calendar, your contacts and more. Until you add it, they can’t use them.",
   "@lendingPluginMissing": {
     "description": "Warning on the pages about lending. The commands to type on the machine follow",
     "placeholders": {
@@ -119,21 +139,33 @@
     "description": "Adding or changing something"
   },
   "lendingUse": "Access",
+  "@lendingUse": {
+    "description": "Label of the choice Off, Ask, On for one thing, such as the camera"
+  },
   "lendingRunShell": "Commands",
-  "lendingAccessOffText": "It isn’t even offered.",
+  "@lendingRunShell": {
+    "description": "Label of the choice Off, Ask, On for commands in Linux"
+  },
+  "lendingAccessOffText": "Agents can’t use this, and don’t see it.",
   "lendingAccessAskText": "You decide each time.",
   "lendingAccessOnText": "This happens without asking you.",
-  "lendingReset": "Reset to standard",
-  "lendingResetDone": "Back to the standard",
+  "lendingReset": "Reset to default",
+  "@lendingReset": {
+    "description": "Button. The same words as settingsAdvancedReset"
+  },
+  "lendingResetDone": "The default settings are back",
   "lendingDid": "What happened",
   "@lendingDid": {
     "description": "Above the latest things that an agent did with this phone"
   },
   "lendingDidNothing": "Nothing yet",
+  "@lendingDidNothing": {
+    "description": "Under “What happened”: agents did nothing with this ability yet"
+  },
   "lendingShowAll": "Show all",
   "lendingAllowTitle": "Allow access to {ability}?",
   "@lendingAllowTitle": {
-    "description": "ability such as Calendar",
+    "description": "ability is one of the names in ability.arb, with a capital letter, such as Calendar. If it would need an article or another form, write “{ability}: allow access?”",
     "placeholders": {
       "ability": {
         "type": "String"
@@ -152,7 +184,7 @@
   "lendingContinue": "Continue",
   "lendingOnTitle": "Never ask for {ability}?",
   "@lendingOnTitle": {
-    "description": "ability such as Linux",
+    "description": "ability is one of the names in ability.arb, such as Linux or Screen. If it would need an article or another form, write “{ability}: never ask?”",
     "placeholders": {
       "ability": {
         "type": "String"
@@ -170,6 +202,7 @@
   },
   "lendingOnScreenText": "{agent} can then see and tap what other apps show, and you won’t be asked.",
   "@lendingOnScreenText": {
+    "description": "agent is a name",
     "placeholders": {
       "agent": {
         "type": "String"
@@ -177,17 +210,23 @@
     }
   },
   "lendingOnConfirm": "Never ask",
+  "@lendingOnConfirm": {
+    "description": "Button that confirms: this agent never has to ask again"
+  },
   "lendingSystemBlocks": "The system doesn’t allow FlutterClaw to use this yet.",
   "lendingSystemAllow": "Allow",
+  "@lendingSystemAllow": {
+    "description": "Button: opens the question of the system"
+  },
   "lendingPrecise": "Precise location",
-  "lendingPreciseNote": "Off shares only the area, within a few kilometers.",
+  "lendingPreciseNote": "When this is off, only the area is shared, within a few kilometers.",
   "lendingCalendars": "Calendars",
   "lendingAllCalendars": "All calendars",
   "lendingContactsHeader": "What it may see of a person",
   "@lendingContactsHeader": {
     "description": "Above the list of lendingContactField"
   },
-  "lendingContactField": "{field, select, phone{Phone numbers} email{E-mail addresses} birthday{Birthday} address{Addresses} other{{field}}}",
+  "lendingContactField": "{field, select, phone{Phone numbers} email{Email addresses} birthday{Birthday} address{Addresses} other{{field}}}",
   "@lendingContactField": {
     "description": "Something the contacts say about a person",
     "placeholders": {
@@ -208,11 +247,20 @@
   },
   "lendingHistoryAll": "All",
   "@lendingHistoryAll": {
-    "description": "Every agent"
+    "description": "Choice above the history: the entries of every agent. Agrees with “agents”"
   },
   "lendingHistoryRefused": "Not allowed",
+  "@lendingHistoryRefused": {
+    "description": "What became of a request"
+  },
   "lendingHistoryUnanswered": "No answer",
+  "@lendingHistoryUnanswered": {
+    "description": "What became of a request"
+  },
   "lendingHistoryFailed": "Failed",
+  "@lendingHistoryFailed": {
+    "description": "What became of a request"
+  },
   "lendingHistoryLine": "{who} · {time}",
   "@lendingHistoryLine": {
     "description": "who such as Vera on Studio Mac",
@@ -238,10 +286,19 @@
     }
   },
   "lendingHistoryClear": "Clear",
+  "@lendingHistoryClear": {
+    "description": "Button: a verb. Empties the list"
+  },
   "lendingHistoryClearTitle": "Clear the history?",
   "lendingHistoryClearText": "The list of what agents did is deleted. What they are allowed to do stays.",
   "lendingHistoryClearConfirm": "Clear history",
   "lendingHistoryEmpty": "Nothing yet",
+  "@lendingHistoryEmpty": {
+    "description": "The list of what agents did is empty"
+  },
   "lendingHistoryEmptyText": "When an agent on another machine uses this phone, it is listed here for 90 days.",
-  "lendingHistoryEarlier": "Show earlier"
+  "lendingHistoryEarlier": "Show earlier",
+  "@lendingHistoryEarlier": {
+    "description": "Button: loads older entries of the list"
+  }
 }

@@ -63,6 +63,7 @@ final class HermesCalendar {
         );
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 
@@ -108,6 +109,7 @@ final class HermesCalendar {
         return CreatedData(event.id);
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 

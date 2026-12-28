@@ -24,10 +24,17 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "searchNothingText": "Try fewer or other words.",
-  "searchNotNow": "{machines} can’t be searched right now.",
+  "searchNotNow": "Can’t be searched right now: {machines}",
   "@searchNotNow": {"description": "machines is one name or a list of names", "placeholders": {"machines": {"type": "String"}}},
-  "searchTitlesOnly": "On {machines}, only the names of chats are searched.",
-  "@searchTitlesOnly": {"description": "machines is one name or a list of names", "placeholders": {"machines": {"type": "String"}}},
+  "searchTitlesOnly": "Searched only by the name of the chats: {machines}",
+  "@searchTitlesOnly": {
+    "description": "On these machines the app finds chats by their names, not by what is written in them. machines is one name or a list of names",
+    "placeholders": {
+      "machines": {
+        "type": "String"
+      }
+    }
+  },
   "searchLatestOnly": "Only the latest chats were searched.",
   "searchIncomplete": "Some chats couldn’t be searched.",
   "searchMore": "Show all",
@@ -35,7 +42,17 @@
   "searchLooking": "Searching",
   "@searchLooking": {"description": "For screen readers, while chats are searched"},
   "searchPlace": "{machine} · {what}",
-  "@searchPlace": {"description": "Second line of something found on another machine", "placeholders": {"machine": {"type": "String"}, "what": {"type": "String"}}},
+  "@searchPlace": {
+    "description": "Second line of something found on another machine. what is such as “Routine”",
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "searchSetting": "“{word}”",
   "@searchSetting": {"description": "Below a page of the settings: the other word by which it was found", "placeholders": {"word": {"type": "String"}}},
 
@@ -50,7 +67,7 @@
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",
   "searchWordsLending": "permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard",
-  "searchWordsLendingHistory": "log, what agents did, protocol, who used the camera, who used the location",
+  "searchWordsLendingHistory": "log, what agents did, record, who used the camera, who used the location",
   "searchWordsNotifications": "alerts, sounds, badge, banners, quiet, push",
   "searchWordsVoice": "talk, speech, speaking, listening, microphone, dictation, read aloud, language of the voice",
   "searchWordsAppearance": "theme, dark mode, light, night, colors, wallpaper, language, translation, display, vibration, haptics, return key",

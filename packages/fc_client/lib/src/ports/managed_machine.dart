@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../api/chat.dart';
 import '../api/fleet.dart';
 import '../api/machine.dart';
 import 'key_store.dart';
@@ -33,6 +34,15 @@ abstract interface class ManagedMachine implements Machine {
   /// Starts a sign-in, also while the machine is not signed in or not added yet.
   SignIn signIn(SignInWay way, {String? key, OpenBrowser? openBrowser});
 
+  /// Whether the machine has any of [chats], which name chats that were seen on
+  /// it in the past. Null when none of them says anything: every gateway of
+  /// OpenClaw has a main chat. Throws a [Trouble].
+  Future<bool?> hasAnyOf(List<ChatRef> chats);
+
+  /// What the certificate of the machine has to be, if that is known. Nobody
+  /// else can have it.
+  Future<String?> get pinnedCertificate;
+
   /// Ends the sign-in on the machine, if it can be reached, and deletes the keys.
   Future<void> signOut();
 
@@ -51,10 +61,15 @@ final class MachineRecord {
     required this.address,
     required this.addedAt,
     this.name,
-  });
+    String? keyId,
+  }) : keyId = keyId ?? id;
 
   /// Random; it stays when the address changes.
   final String id;
+
+  /// Under which its keys are kept. Another one than [id] after somebody signed
+  /// in at another address: those keys come from there.
+  final String keyId;
   final MachineKind kind;
 
   /// Complete, with scheme and port, and without anything secret.
@@ -63,6 +78,19 @@ final class MachineRecord {
   /// Chosen by the user. Null for the name the machine gives itself.
   final String? name;
   final DateTime addedAt;
+
+  MachineRecord copyWith({
+    String? Function()? name,
+    String? address,
+    String? keyId,
+  }) => MachineRecord(
+    id: id,
+    kind: kind,
+    address: address ?? this.address,
+    addedAt: addedAt,
+    name: name == null ? this.name : name(),
+    keyId: keyId ?? this.keyId,
+  );
 }
 
 /// Makes the object for a machine that is known, or that somebody is about to

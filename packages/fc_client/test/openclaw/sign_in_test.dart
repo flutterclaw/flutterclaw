@@ -251,11 +251,21 @@ void main() {
     expect(reports.last.isDone, isTrue);
     expect(reports.last.problem, isNull);
     expect(reports.last.steps.values, everyElement(CheckResult.ok));
-    rig.machine.networkChanged(isOnline: false);
-    final offline = await rig.machine.examine().toList();
+    final away = rig.build(address: 'wss://gateway.example');
+    addTearDown(away.close);
+    away.networkChanged(isOnline: false);
+    final offline = await away.examine().toList();
     expect(offline.last.problem?.kind, TroubleKind.offline);
     expect(offline.last.steps[CheckStep.network], CheckResult.failed);
     expect(offline.last.steps[CheckStep.signIn], CheckResult.skipped);
+  });
+
+  test('a gateway on this phone needs no network to be examined', () async {
+    await rig.signIn();
+    rig.machine.networkChanged(isOnline: false);
+    final reports = await rig.machine.examine().toList();
+    expect(reports.last.problem, isNull);
+    expect(reports.last.steps.values, everyElement(CheckResult.ok));
   });
 
   test('abilities follow what was granted', () async {

@@ -184,12 +184,13 @@ class ChatComposerState extends ConsumerState<ChatComposer>
         FcAction(
           label: words.chatPhotos,
           icon: FcIcon.photos,
-          onSelected: () => _pick(outside.pickPhotos),
+          onSelected: () => _pick(() => outside.pickPhotos(chat: _acts.chat)),
         ),
         FcAction(
           label: words.chatCamera,
           icon: FcIcon.camera,
-          onSelected: () => _pick(() async => [?await outside.takePicture()]),
+          onSelected: () =>
+              _pick(() async => [?await outside.takePicture(chat: _acts.chat)]),
         ),
         FcAction(
           label: words.chatFiles,

@@ -554,7 +554,12 @@ data class NoticeButton (
    */
   val needsUnlock: Boolean,
   /** Makes the button a text field with this hint. */
-  val replyHint: String? = null
+  val replyHint: String? = null,
+  /**
+   * Does nothing but what a tap on the notice does. For what has to be decided in the
+   * app.
+   */
+  val opensApp: Boolean
 )
  {
   companion object {
@@ -564,7 +569,8 @@ data class NoticeButton (
       val isDestructive = pigeonVar_list[2] as Boolean
       val needsUnlock = pigeonVar_list[3] as Boolean
       val replyHint = pigeonVar_list[4] as String?
-      return NoticeButton(id, label, isDestructive, needsUnlock, replyHint)
+      val opensApp = pigeonVar_list[5] as Boolean
+      return NoticeButton(id, label, isDestructive, needsUnlock, replyHint, opensApp)
     }
   }
   fun toList(): List<Any?> {
@@ -574,6 +580,7 @@ data class NoticeButton (
       isDestructive,
       needsUnlock,
       replyHint,
+      opensApp,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -584,7 +591,7 @@ data class NoticeButton (
       return true
     }
     val other = other as NoticeButton
-    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.label, other.label) && NoticesPigeonUtils.deepEquals(this.isDestructive, other.isDestructive) && NoticesPigeonUtils.deepEquals(this.needsUnlock, other.needsUnlock) && NoticesPigeonUtils.deepEquals(this.replyHint, other.replyHint)
+    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.label, other.label) && NoticesPigeonUtils.deepEquals(this.isDestructive, other.isDestructive) && NoticesPigeonUtils.deepEquals(this.needsUnlock, other.needsUnlock) && NoticesPigeonUtils.deepEquals(this.replyHint, other.replyHint) && NoticesPigeonUtils.deepEquals(this.opensApp, other.opensApp)
   }
 
   override fun hashCode(): Int {
@@ -594,10 +601,11 @@ data class NoticeButton (
     result = 31 * result + NoticesPigeonUtils.deepHash(this.isDestructive)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.needsUnlock)
     result = 31 * result + NoticesPigeonUtils.deepHash(this.replyHint)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.opensApp)
     return result
   }
   override fun toString(): String {
-    return "NoticeButton(id=$id, label=$label, isDestructive=$isDestructive, needsUnlock=$needsUnlock, replyHint=$replyHint)"
+    return "NoticeButton(id=$id, label=$label, isDestructive=$isDestructive, needsUnlock=$needsUnlock, replyHint=$replyHint, opensApp=$opensApp)"
   }
 }
 

@@ -90,7 +90,11 @@ class ComposerPill extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               label,
-                              Text(detail, maxLines: 1, style: style),
+                              // Smaller before it is cut.
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(detail, maxLines: 1, style: style),
+                              ),
                             ],
                           )
                         : label,

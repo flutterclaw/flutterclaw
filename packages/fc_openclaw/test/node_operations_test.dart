@@ -29,6 +29,7 @@ void main() {
         'sms.send',
         'sms.search',
         'system.run',
+        'system.run.prepare',
         'system.which',
       },
     );

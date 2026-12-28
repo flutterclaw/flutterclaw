@@ -158,6 +158,37 @@ void main() {
     handler: (_, _) => Completer<ToolResult>().future,
   );
 
+  test('a prompt that is wanted again runs, though the user had pressed '
+      'Stop', () async {
+    final home = newHome();
+    final first = await killedWhile(
+      home,
+      tool: stuck('send', ToolRisk.outbound),
+    );
+    final sessionId = first.sessions
+        .list(const SessionQuery())
+        .sessions
+        .single
+        .id;
+    await first.submit(sessionId, 'And then this');
+    // Stop holds the queue at once, and the end of the app comes before that of
+    // the turn.
+    unawaited(first.prompts.interrupt(sessionId));
+    final second = TestEngine(
+      home: crashImage(home, 'stopped'),
+      tools: [FakeTool('send', risk: ToolRisk.outbound)],
+      llm: FakeLlm(fallback: FakeLlm.say('I checked, it went out.')),
+    );
+    await second.settled();
+    expect(second.prompts.isQueueHeld(sessionId), isTrue);
+    final [admission, behind] = second.store.admissions.open(sessionId);
+    expect(admission.status, AdmissionStatus.unknown);
+    await second.prompts.resolveUnknown(admission.id, retry: true);
+    for (final id in [admission.id, behind.id]) {
+      expect((await second.turnEnd(id)).status, TurnStatus.complete);
+    }
+  });
+
   group('A tool with effects that was running', () {
     late TestEngine second;
     late Admission admission;

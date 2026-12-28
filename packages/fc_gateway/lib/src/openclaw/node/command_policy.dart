@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:meta/meta.dart';
 
@@ -294,6 +295,28 @@ final class CommandPolicy {
     return result;
   }
 
+  /// What of [commands] stays off without a word of the owner, and whether it was
+  /// said.
+  Map<String, bool> sensitiveAmong(Iterable<String> commands) => {
+    for (final command in commands)
+      if (dangerousNodeCommands.contains(command))
+        command: allow.contains(command) && !deny.contains(command),
+  };
+
+  /// The setting `gateway.nodes.commands` after the owner decided on [command].
+  JsonMap deciding(String command, {required bool isAllowed}) => {
+    'allow': [
+      for (final name in allow)
+        if (name != command) name,
+      if (isAllowed) command,
+    ],
+    if (isAllowed && deny.contains(command))
+      'deny': [
+        for (final name in deny)
+          if (name != command) name,
+      ],
+  };
+
   /// Null when [command] may be sent to the node.
   CommandRefusal? refusalOf(String command, NodeTraits node) {
     if (isPrivateNodeCommand(command) || !invokable(node).contains(command)) {
@@ -333,6 +356,12 @@ final class CommandPolicy {
         '$lead "$command" is not in the allowlist for platform "$system"',
     };
   }
+
+  /// The capabilities [command] belongs to.
+  static Set<String> capsOf(String command) => {
+    for (final MapEntry(key: cap, value: family) in _capabilityFamilies.entries)
+      if (family.contains(command)) cap,
+  };
 
   /// Drops a capability whose commands were all held back.
   static List<String> fulfilledCaps(

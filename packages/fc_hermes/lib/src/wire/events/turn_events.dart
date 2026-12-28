@@ -136,6 +136,14 @@ final class MessageCompleteEvent extends HermesEvent {
   };
 }
 
+/// A stored message is not what it was. Only gateways of FlutterClaw tell, when
+/// the words of a voice note were written down.
+final class MessageUpdatedEvent extends HermesEvent {
+  const MessageUpdatedEvent(this.messageId);
+
+  final int? messageId;
+}
+
 /// Emoji reactions on a stored message changed.
 final class MessageReactionEvent extends HermesEvent {
   MessageReactionEvent._(JsonMap json)

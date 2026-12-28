@@ -71,27 +71,42 @@ void main() {
   }
 
   group('a screen reader tells buttons apart that say the same', () {
-    for (final (button, place) in [
-      ('Get', const Place(covers: [FindSkillsCover('default')])),
-      ('Take back', at(const [AskingSpot('phone', 'default')])),
+    for (final (button, place, names) in [
+      (
+        'Install',
+        const Place(covers: [FindSkillsCover('default')]),
+        ['Recipe box', 'Plant care'],
+      ),
+      (
+        'Take back',
+        at(const [AskingSpot('phone', 'default')]),
+        ['See your calendar', 'Run ls *'],
+      ),
     ]) {
       for (final look in const [AppLooks.glass, AppLooks.materialLargeText]) {
         testWidgets('$button, ${look.name}', (tester) async {
           final handle = tester.ensureSemantics();
           final app = TestApp()..fillWithSamples();
           await app.pump(tester, at: place, look: look);
-          final all = find.text(button, skipOffstage: false);
-          final heard = {
-            for (final one in all.evaluate())
+          final heard = <String>{};
+          for (final name in names) {
+            // With large letters the list has not built all of them yet.
+            await tester.scrollUntilVisible(
+              find.text(name),
+              200,
+              scrollable: find.byType(Scrollable).last,
+            );
+            await tester.pumpAndSettle();
+            final all = find.text(button, skipOffstage: false);
+            for (final Element(:widget) in all.evaluate()) {
+              final node = tester.getSemantics(
+                find.byWidget(widget, skipOffstage: false),
+              );
               // With what is merged into it, which its own label leaves out.
-              tester
-                  .getSemantics(find.byWidget(one.widget))
-                  .getSemanticsData()
-                  .label,
-          };
-          expect(heard, hasLength(greaterThan(1)));
-          expect(heard, hasLength(all.evaluate().length));
-          expect(heard, everyElement(endsWith(button)));
+              heard.add(node.getSemanticsData().label);
+            }
+          }
+          expect(heard, {for (final name in names) '$name\n$button'});
           handle.dispose();
         });
       }
@@ -150,7 +165,7 @@ void main() {
         app,
       ) async {
         await tester.reach('Next');
-        await tester.reach('Writer');
+        await tester.reach('Writing');
         await tester.reach('Next');
         app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
         await tester.reach(find.textContaining('Create'));

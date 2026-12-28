@@ -10,6 +10,7 @@ import '../strings.dart';
 import 'button_row.dart';
 import 'card_frame.dart';
 import 'decision.dart';
+import 'more_options.dart';
 import 'preview.dart';
 
 /// An agent on another machine wants to use something of this phone for the first
@@ -17,15 +18,13 @@ import 'preview.dart';
 class FcDeviceRequestCard extends StatelessWidget {
   const FcDeviceRequestCard({
     required this.title,
+    required this.preview,
     required this.goesTo,
+    required this.onOnce,
     required this.onDeny,
-    this.wants,
-    this.preview,
     this.icon = FcIcon.phone,
-    this.onOnce,
-    this.onAllow,
-    this.chooseLabel,
-    this.onChoose,
+    this.options = const [],
+    this.onOption,
     this.blocked,
     this.settingsLabel,
     this.onSettings,
@@ -35,17 +34,13 @@ class FcDeviceRequestCard extends StatelessWidget {
     this.count = 1,
     this.id,
     super.key,
-  }) : assert(onOnce != null || onAllow != null, 'Nothing to say yes with'),
-       assert(wants != null || preview != null, 'What does it want?');
+  });
 
   /// "Vera on Studio Mac wants to see your calendar".
   final String title;
 
-  /// "events for tomorrow".
-  final String? wants;
-
-  /// What has to be read exactly, such as a command.
-  final FcPreview? preview;
+  /// "Events for tomorrow", a command, the text of a note.
+  final FcPreview preview;
 
   /// "The result goes to Studio Mac and its AI provider."
   final String goesTo;
@@ -54,15 +49,11 @@ class FcDeviceRequestCard extends StatelessWidget {
   final VoidCallback onDeny;
 
   /// For this request only.
-  final VoidCallback? onOnce;
+  final VoidCallback onOnce;
 
-  /// Until the user turns it off. Null for a shell and for control of the screen,
-  /// which are never turned on from here.
-  final VoidCallback? onAllow;
-
-  /// "Choose which calendars".
-  final String? chooseLabel;
-  final VoidCallback? onChoose;
+  /// The other answers, hidden under "More options".
+  final List<FcApprovalOption> options;
+  final ValueChanged<String>? onOption;
 
   /// The system does not allow it to this app: what that means, with a button that
   /// opens the settings in place of the answers.
@@ -88,29 +79,6 @@ class FcDeviceRequestCard extends StatelessWidget {
     final colors = context.colors;
     final type = context.type;
 
-    FcButton button(
-      BuildContext context,
-      String label,
-      String answer,
-      VoidCallback onPressed, {
-      required bool enabled,
-      FcButtonKind kind = FcButtonKind.secondary,
-      bool quiet = false,
-    }) => FcButton(
-      label: label,
-      kind: kind,
-      // The color of the app, as on the card for approvals.
-      tint: quiet ? quietTint(context.colors) : null,
-      expand: true,
-      busy: state.answer == answer,
-      onPressed: !enabled && state.answer != answer
-          ? null
-          : () {
-              FcHaptics.answered();
-              onPressed();
-            },
-    );
-
     return CardFrame(
       id: id,
       title: title,
@@ -120,16 +88,11 @@ class FcDeviceRequestCard extends StatelessWidget {
       index: index,
       count: count,
       body: [
-        if (preview case final preview?) PreviewView(preview),
+        PreviewView(preview),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: FcSpace.x1,
           children: [
-            if (wants case final wants?)
-              Text(
-                words.wants(wants),
-                style: type.body.copyWith(color: colors.text),
-              ),
             Text(
               goesTo,
               style: type.callout.copyWith(color: colors.textSecondary),
@@ -151,13 +114,13 @@ class FcDeviceRequestCard extends StatelessWidget {
         children: [
           ButtonRow(
             children: [
-              button(
-                context,
-                words.dontAllow,
-                FcDecision.deny,
-                onDeny,
-                enabled: enabled,
-                quiet: true,
+              FcButton(
+                label: words.dontAllow,
+                kind: FcButtonKind.secondary,
+                tint: quietTint(colors),
+                expand: true,
+                busy: state.answer == FcDecision.deny,
+                onPressed: _answer(enabled, FcDecision.deny, onDeny),
               ),
               if (blocked != null)
                 FcButton(
@@ -165,46 +128,35 @@ class FcDeviceRequestCard extends StatelessWidget {
                   expand: true,
                   onPressed: enabled ? onSettings : null,
                 )
-              else ...[
-                if (onOnce case final onOnce?)
-                  button(
-                    context,
-                    // The short form is only clear next to "Allow".
-                    onAllow == null ? words.allowOnce : words.thisTime,
-                    FcDecision.once,
-                    onOnce,
-                    enabled: enabled,
-                    kind: onAllow == null
-                        ? FcButtonKind.primary
-                        : FcButtonKind.secondary,
-                  ),
-                if (onAllow case final onAllow?)
-                  button(
-                    context,
-                    words.allow,
-                    FcDecision.allow,
-                    onAllow,
-                    enabled: enabled,
-                    kind: FcButtonKind.primary,
-                  ),
-              ],
+              else
+                FcButton(
+                  label: words.allowOnce,
+                  // The color of the app, as on the card for approvals.
+                  expand: true,
+                  busy: state.answer == FcDecision.once,
+                  onPressed: _answer(enabled, FcDecision.once, onOnce),
+                ),
             ],
           ),
-          if (chooseLabel case final label? when blocked == null)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(top: FcSpace.x1),
-                child: FcButton(
-                  label: label,
-                  kind: FcButtonKind.plain,
-                  size: FcButtonSize.small,
-                  tint: quietTint(colors),
-                  onPressed: enabled ? onChoose : null,
-                ),
-              ),
+          if (options.isNotEmpty && blocked == null)
+            MoreOptions(
+              options: options,
+              onOption: (id) => onOption?.call(id),
+              answer: state.answer,
+              enabled: enabled,
+              id: id,
             ),
         ],
       ),
     );
+  }
+
+  /// A button that is busy keeps its color, so it keeps its callback too.
+  VoidCallback? _answer(bool enabled, String id, VoidCallback callback) {
+    if (!enabled && state.answer != id) return null;
+    return () {
+      FcHaptics.answered();
+      callback();
+    };
   }
 }

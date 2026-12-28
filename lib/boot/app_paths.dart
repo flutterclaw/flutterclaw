@@ -50,6 +50,9 @@ final class AppPaths {
   /// Files that agents on other machines leave in the sandbox of this phone.
   String get borrowed => p.join(support, 'borrowed');
 
+  /// What somebody shared with the app before it had an agent.
+  Directory get shared => Directory(p.join(support, 'shared'));
+
   String get oldVersion => p.join(documents, 'flutterclaw');
 
   PhoneFiles get phone => PhoneFiles(

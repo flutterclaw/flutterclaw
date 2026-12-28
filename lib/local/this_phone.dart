@@ -93,12 +93,16 @@ final class PhoneBroken extends PhoneState {
   const PhoneBroken(
     this.detail, {
     this.isStorageFull = false,
+    this.missingBytes,
     this.canStartWithoutOld = false,
   });
 
   /// For the technically minded, in English.
   final String detail;
   final bool isStorageFull;
+
+  /// How much space has to be freed first, when that is known.
+  final int? missingBytes;
 
   /// Only the data of version 1 is in the way, which cannot be moved in now.
   final bool canStartWithoutOld;

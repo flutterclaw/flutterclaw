@@ -145,6 +145,11 @@ final class ToolExecutor {
         CallNeedsApproval(:final keepsInstructions) => keepsInstructions,
         CallRefused() || CallNeedsLookUp() => false,
       },
+      keepsToSite: switch (decision) {
+        CallAllowed(:final keepsToSite) ||
+        CallNeedsApproval(:final keepsToSite) => keepsToSite,
+        CallRefused() || CallNeedsLookUp() => false,
+      },
       agent: agent,
     );
     context.cancel.throwIfCancelled();
@@ -183,14 +188,17 @@ final class ToolExecutor {
     JsonMap arguments,
     ToolContext context, {
     required bool keepsInstructions,
+    required bool keepsToSite,
     required AgentProfile agent,
   }) async {
-    if (!keepsInstructions) return _runTool(tool, arguments, context);
+    Future<ToolResult> run() =>
+        _runTool(tool, arguments, context, keepsToSite: keepsToSite);
+    if (!keepsInstructions) return run();
     final guard = InstructionsGuard(agent);
     String? note;
     final ToolResult result;
     try {
-      result = await _runTool(tool, arguments, context);
+      result = await run();
     } finally {
       // Also when the user stopped the command half-way.
       note = guard.restore();
@@ -211,8 +219,9 @@ final class ToolExecutor {
   Future<ToolResult> _runTool(
     Tool tool,
     JsonMap arguments,
-    ToolContext context,
-  ) async {
+    ToolContext context, {
+    required bool keepsToSite,
+  }) async {
     final token = context.cancel.child();
     var isLate = false;
     final timer = Timer(tool.descriptor.timeout, () {
@@ -232,6 +241,7 @@ final class ToolExecutor {
             workspace: context.workspace,
             cancel: token,
             onProgress: context.onProgress,
+            keepsToSite: keepsToSite,
             say: context.say,
           ),
         ),
@@ -250,6 +260,7 @@ final class ToolExecutor {
       return ToolResult.error(
         failure.message,
         wasExecuted: failure.wasExecuted,
+        data: {'problem': ?failure.problem},
       );
     } on SafeHttpException catch (error) {
       return ToolResult.error(error.message, wasExecuted: error.wasSent);

@@ -73,7 +73,7 @@ String? nextRunWords(Words words, When when, DateTime? at, DateTime now) {
   final wait = at.difference(now);
   if (wait <= Duration.zero) return words.routinesDue;
   if (wait >= const Duration(hours: 1)) {
-    return words.routinesNext(when.full(at));
+    return words.routinesNext(when.within.full(at));
   }
   return words.routinesSoon(_minutes(wait));
 }

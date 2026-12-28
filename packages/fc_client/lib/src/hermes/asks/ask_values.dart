@@ -87,6 +87,14 @@ QuestionAsk questionAskOf(hermes.ClarifyPrompt prompt, ChatRef chat) =>
             allowsSeveral: question.multiSelect,
           ),
       ],
+      given: {
+        for (final question in prompt.questions)
+          if (prompt.answers[question.id] case final answer?
+              when answer.isNotEmpty)
+            question.id: question.multiSelect
+                ? hermes.ClarifyQuestion.splitAnswer(answer)
+                : [answer],
+      },
     );
 
 /// A request for a password or a key, which has no card of its own in Hermes.

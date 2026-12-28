@@ -24,6 +24,36 @@ List<DateTime> times(
 final now = DateTime.utc(2026, 3, 18, 9, 41);
 
 void main() {
+  test('OpenClaw counts a changed interval from the last run', () {
+    DateTime next(Duration interval, {DateTime? lastRunAt}) =>
+        runsOfNewInterval(
+          Routine(
+            machineId: 'm1',
+            agentId: 'main',
+            id: 'j1',
+            name: 'Water',
+            timing: const RunEvery(Duration(days: 1)),
+            countsFrom: DateTime.utc(2026, 3, 1, 8),
+            lastRunAt: lastRunAt,
+          ),
+          RunEvery(interval),
+          MachineKind.openClaw,
+          now,
+        ).first.at;
+
+    final last = DateTime.utc(2026, 3, 18, 7, 30);
+    expect(
+      next(const Duration(hours: 4), lastRunAt: last),
+      DateTime.utc(2026, 3, 18, 11, 30),
+    );
+    // That would be over, so it is the beat of the job.
+    expect(
+      next(const Duration(hours: 1), lastRunAt: last),
+      DateTime.utc(2026, 3, 18, 10),
+    );
+    expect(next(const Duration(hours: 1)), DateTime.utc(2026, 3, 18, 10));
+  });
+
   group('next runs', () {
     test('are the three after now', () {
       expect(times('30 7 * * 1-5', now, utc), [

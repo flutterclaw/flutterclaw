@@ -289,21 +289,28 @@ void main() {
     });
   });
 
-  testWidgets('a shell cannot be allowed for good', (tester) async {
+  testWidgets('the wider answers for the phone are one tap away', (
+    tester,
+  ) async {
     await tester.pumpChat(
       page(
         FcDeviceRequestCard(
           title: 'Let Vera run commands on this phone?',
-          wants: 'to run "ls"',
+          preview: const FcCommandPreview('ls'),
           goesTo: 'The result goes to Studio Mac.',
           onDeny: () => calls.add('deny'),
           onOnce: () => calls.add('once'),
+          options: const [FcApprovalOption(id: 'never', label: 'Never allow')],
+          onOption: calls.add,
         ),
       ),
     );
-    expect(find.text('Allow'), findsNothing);
     await tester.tap(find.text('Allow once'));
-    expect(calls, ['once']);
+    expect(find.text('Never allow'), findsNothing);
+    await tester.tap(find.text('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Never allow'));
+    expect(calls, ['once', 'never']);
   });
 
   testWidgets('leads to the settings if the system refuses', (tester) async {
@@ -311,16 +318,18 @@ void main() {
       page(
         FcDeviceRequestCard(
           title: 'Let Vera see your calendar?',
-          wants: 'events for tomorrow',
+          preview: const FcTextPreview('Events for tomorrow'),
           goesTo: 'The result goes to Studio Mac.',
           blocked: 'FlutterClaw may not read calendars on this phone.',
           onSettings: () => calls.add('settings'),
           onDeny: () {},
-          onAllow: () {},
+          onOnce: () {},
+          options: const [FcApprovalOption(id: 'never', label: 'Never allow')],
         ),
       ),
     );
-    expect(find.text('Allow'), findsNothing);
+    expect(find.text('Allow once'), findsNothing);
+    expect(find.text('More options'), findsNothing);
     await tester.tap(find.text('Settings'));
     expect(calls, ['settings']);
   });

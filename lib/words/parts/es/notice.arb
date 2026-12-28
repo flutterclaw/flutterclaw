@@ -14,7 +14,7 @@
   "noticeServiceReachable": "Tus agentes están disponibles",
   "noticeServiceReachableText": "Puedes detener esto cuando quieras.",
   "noticeServiceLinks": "Conexiones: {names}",
-  "noticeServiceClients": "{count, plural, =1{1 dispositivo más} other{{count} dispositivos más}}",
+  "noticeServiceClients": "{count, plural, one{1 dispositivo más} other{{count} dispositivos más}}",
   "noticeServiceNoLinks": "No hay nada conectado ahora mismo.",
   "noticeServiceWorking": "Un agente sigue trabajando",
   "noticeServiceWorkingText": "Desaparece cuando termina el trabajo.",
@@ -23,5 +23,5 @@
   "noticeStopped": "Tus agentes se detuvieron",
   "noticeStoppedText": "Algo falló en este teléfono. Abre la app para iniciarlos de nuevo.",
   "noticeUnreachable": "Tus agentes no están disponibles",
-  "noticeUnreachableText": "Android no permite ahora mismo que FlutterClaw se inicie sola. Abre la app una vez y volverán a estar disponibles."
+  "noticeUnreachableText": "Android no permite ahora mismo que FlutterClaw se inicie sola. Abre la app una vez y podrás volver a usar tus agentes desde fuera."
 }

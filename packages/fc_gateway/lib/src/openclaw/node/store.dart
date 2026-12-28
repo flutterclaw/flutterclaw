@@ -102,6 +102,19 @@ final class NodeRecord {
           approvedAt: now,
         );
 
+  /// The record after the owner allowed one more [command] of an approved node,
+  /// and [caps], which it brings back.
+  NodeRecord allow(String command, Set<String> caps) => switch (approved) {
+    null => this,
+    final surface => _copy(
+      approved: () => NodeSurface(
+        caps: {...surface.caps, ...caps}.toList(),
+        commands: {...surface.commands, command}.toList(),
+        permissions: surface.permissions,
+      ),
+    ),
+  };
+
   NodeRecord rejectPending() => _copy(pending: () => null);
 
   NodeRecord rename(String newName) => _copy(name: newName);

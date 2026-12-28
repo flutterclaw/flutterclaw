@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart' show CancelToken;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/look/abilities.dart';
 import 'package:flutterclaw/app/parts/ask_card.dart';
 import 'package:flutterclaw/app/parts/lend_card.dart';
 import 'package:flutterclaw/app/services/lending_desk.dart';
@@ -108,6 +109,13 @@ void main() {
           from: DateTime(2026, 3, 19),
           to: DateTime(2026, 3, 20),
         ),
+        LendingRequest(
+          borrower: const Borrower('mac', 'vera'),
+          action: LentAction.createEvent,
+          detail: 'Dentist\n→ Home\n${'Bring the papers. ' * 40}',
+          from: DateTime(2026, 3, 20, 10),
+          chatId: 'c1',
+        ),
         const LendingRequest(
           borrower: Borrower('mac', 'vera'),
           action: LentAction.runCommand,
@@ -125,8 +133,11 @@ void main() {
         picture: true,
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('Allow'), findsOneWidget);
+      expect(find.text('Allow once'), findsNWidgets(3));
       await tester.shoot('cards/lending ${look.name}');
+      await tester.tap(find.text('More options').first);
+      await tester.pumpAndSettle();
+      await tester.shoot('cards/lending more ${look.name}');
     });
   }
 
@@ -207,6 +218,68 @@ void main() {
     expect(find.text('Recommended · Fast'), findsOneWidget);
   });
 
+  for (final look in [AppLooks.glass, AppLooks.materialDark]) {
+    testWidgets('a partly answered question, ${look.name}', (tester) async {
+      QuestionAsk ask(Map<String, List<String>> given) => QuestionAsk(
+        id: 'q',
+        chat: _chat,
+        questions: const [
+          Question(
+            id: 'where',
+            text: 'Where should I put the backup?',
+            choices: [
+              QuestionChoice(value: 'On this computer'),
+              QuestionChoice(value: 'In the cloud'),
+            ],
+          ),
+          Question(id: 'name', text: 'What should it be called?'),
+          Question(
+            id: 'when',
+            text: 'When?',
+            choices: [
+              QuestionChoice(value: 'Every day'),
+              QuestionChoice(value: 'Every week'),
+            ],
+          ),
+        ],
+        given: given,
+      );
+      final mac = _mac();
+      final app = TestApp(others: [mac]);
+      final current = ask({
+        'where': ['In the cloud'],
+      });
+      mac.addAsk(current);
+      final shown = ValueNotifier(current);
+      addTearDown(shown.dispose);
+      await app.pump(
+        tester,
+        look: look,
+        home: _page([
+          ValueListenableBuilder(
+            valueListenable: shown,
+            builder: (_, ask, _) => AskCard(ask),
+          ),
+        ]),
+        picture: true,
+      );
+      expect(find.text('1 of 3 answered'), findsOneWidget);
+      // On another client, while the card is open here.
+      shown.value = ask({
+        'where': ['On this computer'],
+        'name': ['Berlin'],
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3 answered'), findsOneWidget);
+      expect(find.text('Berlin'), findsOneWidget);
+      await tester.shoot('cards/partly answered ${look.name}');
+      await tester.ensureVisible(find.text('Every week'));
+      await tester.tap(find.text('Every week'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 of 3 answered'), findsOneWidget);
+    });
+  }
+
   testWidgets('what nobody knows is not made up', (tester) async {
     final app = TestApp(others: [_mac()]);
     const question = QuestionAsk(
@@ -228,7 +301,7 @@ void main() {
     );
     expect(find.textContaining('another device'), findsNothing);
     expect(find.textContaining('You skipped'), findsOneWidget);
-    expect(find.textContaining('Answered · Vera wants'), findsOneWidget);
+    expect(find.textContaining('Answered · rm -rf build'), findsOneWidget);
     expect(find.textContaining('Answered or skipped'), findsOneWidget);
     expect(find.textContaining('Ben answered'), findsOneWidget);
   });
@@ -419,9 +492,99 @@ void main() {
         ),
       ]),
     );
+    // Not only that it was a command, but which.
+    final command = (_asks.first as ApprovalAsk).action.split('\n').first;
     expect(
-      find.textContaining('Ana didn’t allow it · Vera wants to run a command'),
+      find.textContaining('Ana didn’t allow it · ${command.substring(0, 12)}'),
       findsOneWidget,
+    );
+  });
+
+  group('the wider answers to another machine', () {
+    Future<(TestApp, Future<LendingAnswer>)> show(
+      WidgetTester tester,
+      LentAction action, {
+      String? chatId,
+    }) async {
+      final app = TestApp(others: [_mac()]);
+      final answer = app.lending.ask(
+        LendingRequest(
+          borrower: const Borrower('mac', 'vera'),
+          action: action,
+          detail: 'What it is about',
+          chatId: chatId,
+        ),
+        CancelToken(),
+      );
+      await app.pump(
+        tester,
+        home: _page([LendCard(app.lending.requests.value.single)]),
+      );
+      await tester.tap(find.text('More options'));
+      await tester.pumpAndSettle();
+      return (app, answer);
+    }
+
+    testWidgets('are for this chat and never for a shell', (tester) async {
+      final (_, answer) = await show(
+        tester,
+        LentAction.runCommand,
+        chatId: 'c1',
+      );
+      expect(find.text('Always allow'), findsNothing);
+      expect(find.text('Never allow'), findsOneWidget);
+      expect(find.textContaining('For 8 hours'), findsOneWidget);
+      await tester.tap(find.text('Allow for this chat'));
+      expect(await answer, LendingAnswer.forThisChat);
+    });
+
+    testWidgets('name no chat when the machine did not', (tester) async {
+      final (_, answer) = await show(tester, LentAction.readEvents);
+      expect(find.text('Allow for this chat'), findsNothing);
+      await tester.tap(find.text('Never allow'));
+      expect(await answer, LendingAnswer.never);
+    });
+
+    testWidgets('ask again before they hold for good', (tester) async {
+      final (_, answer) = await show(tester, LentAction.readEvents);
+      await tester.tap(find.text('Always allow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Always allow').last);
+      await tester.pumpAndSettle();
+      expect(await answer, LendingAnswer.always);
+    });
+  });
+
+  test('every change on this phone has its own sentence', () {
+    final changes = LentAction.values.where((action) => action.isChange);
+    final deeds = [for (final action in changes) action.deed];
+    expect(deeds.toSet(), hasLength(deeds.length));
+  });
+
+  testWidgets('a long note can be read before the answer', (tester) async {
+    final app = TestApp(others: [_mac()]);
+    unawaited(
+      app.lending.ask(
+        LendingRequest(
+          borrower: const Borrower('mac', 'vera'),
+          action: LentAction.createReminder,
+          detail: 'Call Ana\n${'Ask about the keys. ' * 100}The end.',
+        ),
+        CancelToken(),
+      ),
+    );
+    await app.pump(
+      tester,
+      home: _page([LendCard(app.lending.requests.value.single)]),
+    );
+    expect(find.textContaining('add a reminder'), findsOneWidget);
+    expect(find.text('Allow once').hitTestable(), findsOneWidget);
+    expect(find.textContaining('The end.'), findsOneWidget);
+    await tester.tap(find.textContaining('Show', findRichText: true).first);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.textContaining('The end.')).height,
+      greaterThan(200),
     );
   });
 

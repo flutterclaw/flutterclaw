@@ -1,7 +1,7 @@
 {
   "bootVoice": "Voice {number}",
   "@bootVoice": {
-    "description": "One of the voices of the phone, which has no name of its own",
+    "description": "Names a voice of the phone that has no name of its own for people, in the list to choose from. Voices are counted for each language",
     "placeholders": {
       "number": {
         "type": "int"
@@ -9,7 +9,7 @@
     }
   },
   "bootErrorTitle": "This can’t be shown",
-  "bootErrorText": "Something went wrong inside of the app. Go back and try again.",
+  "bootErrorText": "Something went wrong inside the app. Go back and try again.",
   "@bootErrorText": {
     "description": "Instead of a part of a page"
   },
@@ -31,19 +31,31 @@
   "bootLockSetUp": "Set up a screen lock",
   "bootLockWithout": "Open without a lock",
   "bootPausedTitle": "Your agents are paused",
-  "bootPausedText": "The app ended right after it was opened, several times in a row. So the agents of this phone were not started this time. Your chats are safe.",
+  "bootPausedText": "The app closed right after it was opened, several times in a row. So the agents on this phone were not started this time. Your chats are safe.",
   "bootPausedStart": "Start them",
+  "@bootPausedStart": {
+    "description": "Button. Them: the agents"
+  },
   "bootPausedLater": "Not now",
   "bootDamagedTitle": "Your chats couldn’t be read",
   "bootDamagedText": "The file with the chats on this phone was damaged. FlutterClaw has begun a new one and kept the old one. You can share it with somebody who may be able to save what is in it.",
   "bootDamagedShare": "Share the old file",
+  "@bootDamagedShare": {
+    "description": "Button. Quoted nowhere"
+  },
   "bootDamagedClose": "Close",
   "bootNoAgent": "There is no agent yet. Open the app to add one.",
   "@bootNoAgent": {
     "description": "Read aloud by the assistant of the phone"
   },
   "bootNoRoutine": "This routine doesn’t exist any more.",
+  "@bootNoRoutine": {
+    "description": "Read aloud by the assistant of the phone"
+  },
   "bootNotReached": "That didn’t work. Open the app and try again.",
+  "@bootNotReached": {
+    "description": "Read aloud by the assistant of the phone"
+  },
   "bootNeedsAnswer": "{agent} needs an answer from you. Open the app.",
   "@bootNeedsAnswer": {
     "description": "Read aloud by the assistant of the phone",
@@ -54,7 +66,10 @@
     }
   },
   "bootRoutineRuns": "It is running. You will find the result in the app.",
-  "bootWaiting": "{count, plural, =1{1 thing is waiting for you} other{{count} things are waiting for you}}",
+  "@bootRoutineRuns": {
+    "description": "Read aloud by the assistant of the phone, after the user started a routine"
+  },
+  "bootWaiting": "{count, plural, one{1 thing is waiting for you} other{{count} things are waiting for you}}",
   "@bootWaiting": {
     "description": "On the home screen",
     "placeholders": {
@@ -67,9 +82,22 @@
   "@bootQuiet": {
     "description": "On the home screen"
   },
+  "bootShareWaitsTitle": "What you shared is waiting",
+  "@bootShareWaitsTitle": {
+    "description": "Notification: another app gave FlutterClaw a text or files, and they wait until there is an agent"
+  },
+  "bootShareWaitsText": "There is no agent that can take it now. It opens in a new chat as soon as there is one.",
+  "@bootShareWaitsText": {
+    "description": "Below bootShareWaitsTitle. “It” is what was shared"
+  },
+  "bootShareIncompleteTitle": "Not everything arrived",
+  "@bootShareIncompleteTitle": {
+    "description": "Notification: some of the files that another app gave could not be read"
+  },
+  "bootShareIncompleteText": "Some files couldn’t be read. Go back to the other app and share them again.",
   "bootAsk": "Ask",
   "@bootAsk": {
-    "description": "Button on the home screen"
+    "description": "Button on the home screen: the user asks an agent something. Not the permission of an agent"
   },
   "bootTalk": "Talk",
   "@bootTalk": {

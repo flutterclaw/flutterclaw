@@ -93,7 +93,7 @@ extension ChannelRefusals on Words {
       ChannelFault.scopesMissing =>
         details.isEmpty
             ? channelsRefusedScopes
-            : channelsFaultScopes(details.join(', ')),
+            : channelsFaultScopes(row(details)),
       ChannelFault.socketModeOff => channelsRefusedSocket,
       ChannelFault.accountMissing => channelsRefusedNumber,
       ChannelFault.addressWrong => channelsRefusedAddress,

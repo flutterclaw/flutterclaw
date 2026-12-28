@@ -68,6 +68,13 @@ abstract interface class Connections {
   Future<void> decideHelper(String requestId, {required bool allow});
   Future<void> removeHelper(String nodeId);
 
+  /// Allows or refuses one of [NodeSummary.sensitive], on all helpers.
+  Future<void> allowHelper(
+    String nodeId,
+    String command, {
+    required bool isAllowed,
+  });
+
   /// A key for a program that cannot sign in with a browser. It is shown once.
   Future<AccessKey> createKey(
     String label, {

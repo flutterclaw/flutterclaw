@@ -24,6 +24,12 @@ extension MeasureWords on Words {
     };
   }
 
+  /// "331 MB" for a little more than 330: less would not be enough.
+  String bytesToFree(int count) {
+    final step = count < 1000000000 ? 1000000 : 100000000;
+    return bytes((count / step).ceil() * step);
+  }
+
   /// "1,284".
   String number(num count) =>
       NumberFormat.decimalPattern(localeName).format(count);

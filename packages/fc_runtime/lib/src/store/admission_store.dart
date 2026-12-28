@@ -35,8 +35,15 @@ final class ClaimedPrompt {
 /// Something the user said to a running turn that the model has not read yet.
 @immutable
 final class TurnNote {
-  const TurnNote({required this.text, required this.by, required this.at});
+  const TurnNote({
+    required this.text,
+    required this.by,
+    required this.at,
+    this.submissionId,
+  });
 
+  /// See [SteerReceipt.submissionId]. Null for notes nobody waits to see.
+  final String? submissionId;
   final String text;
   final Principal by;
   final DateTime at;
@@ -394,6 +401,7 @@ WHERE admission_id = ?''',
               text: json.requireStr('text'),
               by: principalFromJson(json.requireObject('by')),
               at: dateTimeFromEpochSeconds(json.number('at') ?? 0),
+              submissionId: json.str('submission_id'),
             ),
     ];
   }
@@ -408,6 +416,7 @@ WHERE admission_id = ?''',
               'text': each.text,
               'by': principalToJson(each.by),
               'at': each.at.epochSeconds,
+              'submission_id': ?each.submissionId,
             },
         ]),
         id,

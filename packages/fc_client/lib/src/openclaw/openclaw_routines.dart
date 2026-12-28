@@ -6,10 +6,10 @@ import 'package:logging/logging.dart';
 import '../api/live.dart';
 import '../api/routines.dart';
 import '../api/trouble.dart';
+import '../listened_value.dart';
 import '../routines/routine_shelf.dart';
 import 'openclaw_catalog.dart';
 import 'openclaw_core.dart';
-import 'openclaw_listened.dart';
 import 'openclaw_routine_mapping.dart';
 
 final _log = Logger('client.openclaw.routines');
@@ -22,7 +22,7 @@ final class OpenClawRoutines implements RoutineBook {
       onListen: () {
         _unbind = _core.onGateway(_bind);
       },
-      onCancel: () {
+      onIdle: () {
         _unbind?.call();
         _unbind = null;
         _bind(null);

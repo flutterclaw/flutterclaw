@@ -23,9 +23,12 @@ final class AccountProblem extends Attention {
 }
 
 final class PhoneNotWorking extends Attention {
-  const PhoneNotWorking({required this.isStorageFull});
+  const PhoneNotWorking({required this.isStorageFull, this.missingBytes});
 
   final bool isStorageFull;
+
+  /// How much space has to be freed, when that is known.
+  final int? missingBytes;
 }
 
 /// The agents of this phone cannot store anything, and answer nobody.
@@ -59,8 +62,8 @@ List<Attention> attentionFor({
     (account) => account.isConfigured && account.problem != null,
   );
   return [
-    if (phone case PhoneBroken(:final isStorageFull))
-      PhoneNotWorking(isStorageFull: isStorageFull),
+    if (phone case PhoneBroken(:final isStorageFull, :final missingBytes))
+      PhoneNotWorking(isStorageFull: isStorageFull, missingBytes: missingBytes),
     if (phone is PhoneReady && isFull) const PhoneIsFull(),
     // While the phone starts, its accounts are not known yet.
     if (phone is PhoneReady && !accounts.any((account) => account.isConfigured))

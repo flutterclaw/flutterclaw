@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart'
-    show ChatFile, LocalFile, Trouble, TroubleKind;
+import 'package:fc_client/fc_client.dart' show ChatFile, LocalFile, Trouble;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../local/this_phone.dart' show Storage;
+import '../../local/this_phone.dart' show BackupLock, Storage;
 import '../../words/words.dart';
 import '../services/app_services.dart';
 import '../state/transfer_run.dart';
@@ -23,12 +22,20 @@ Future<bool> bringBackBackup(BuildContext context, WidgetRef ref) async {
   final run = transfers.restore;
   if (run.value is TransferIdle) {
     final file = await _chooseBackup(context, ref);
-    if (file == null) return false;
-    transfers.restored = file;
+    if (file == null || !context.mounted) return false;
+    transfers
+      ..restored = file
+      ..restoredIsLocked = await _isLocked(storage, file);
   }
   final file = transfers.restored;
   if (file == null || !context.mounted) return false;
-  await _showRestoreSheet(context, storage: storage, file: file, run: run);
+  await _showRestoreSheet(
+    context,
+    storage: storage,
+    file: file,
+    isLocked: transfers.restoredIsLocked,
+    run: run,
+  );
   final isSeen = !run.isRunning;
   await run.ended;
   final end = run.value;
@@ -41,9 +48,21 @@ Future<bool> bringBackBackup(BuildContext context, WidgetRef ref) async {
 }
 
 extension on Words {
-  String _whyNot(Trouble trouble) => trouble.kind == TroubleKind.rejected
-      ? settingsStorageWrongPassword
-      : this.trouble(trouble);
+  String _whyNot(Trouble trouble) => switch (BackupLock.of(trouble)) {
+    BackupLock.passwordMissing => settingsStorageNeedsPassword,
+    BackupLock.passwordWrong => settingsStorageWrongPassword,
+    null => this.trouble(trouble),
+  };
+}
+
+/// A file that cannot be read is shown without a password; restoring it says what
+/// is wrong with it.
+Future<bool> _isLocked(Storage storage, LocalFile file) async {
+  try {
+    return await storage.needsPassword(file.path);
+  } on Trouble {
+    return false;
+  }
 }
 
 Future<LocalFile?> _chooseBackup(BuildContext context, WidgetRef ref) async {
@@ -64,6 +83,7 @@ Future<void> _showRestoreSheet(
   BuildContext context, {
   required Storage storage,
   required ChatFile file,
+  required bool isLocked,
   required TransferRun run,
 }) => showFcSheet<void>(
   context,
@@ -79,9 +99,14 @@ Future<void> _showRestoreSheet(
         ),
       );
       return switch (state) {
-        TransferIdle() => _RestoreForm(file: file, onRestore: start),
+        TransferIdle() => _RestoreForm(
+          file: file,
+          isLocked: isLocked,
+          onRestore: start,
+        ),
         TransferFailed(:final trouble) => _RestoreForm(
           file: file,
+          isLocked: isLocked,
           onRestore: start,
           problem: words._whyNot(trouble),
         ),
@@ -106,11 +131,15 @@ Future<void> _showRestoreSheet(
 class _RestoreForm extends StatefulWidget {
   const _RestoreForm({
     required this.file,
+    required this.isLocked,
     required this.onRestore,
     this.problem,
   });
 
   final ChatFile file;
+
+  /// It opens only with a password.
+  final bool isLocked;
   final ValueChanged<String?> onRestore;
   final String? problem;
 
@@ -154,18 +183,25 @@ class _RestoreFormState extends State<_RestoreForm> {
         TransferNote(words.settingsStorageReplaces),
         if (widget.problem case final problem?)
           FcBanner(tone: FcTone.danger, text: problem),
-        FcTextField(
-          controller: _password,
-          label: words.settingsStorageRestorePassword,
-          secret: true,
-        ),
-        FcButton(
-          label: words.settingsStorageReplace,
-          size: FcButtonSize.large,
-          expand: true,
-          destructive: true,
-          onPressed: () =>
-              widget.onRestore(_password.text.isEmpty ? null : _password.text),
+        if (widget.isLocked)
+          FcTextField(
+            controller: _password,
+            label: words.settingsStorageRestorePassword,
+            help: words.settingsStorageNeedsPassword,
+            secret: true,
+          ),
+        ValueListenableBuilder(
+          valueListenable: _password,
+          builder: (context, password, _) => FcButton(
+            label: words.settingsStorageReplace,
+            size: FcButtonSize.large,
+            expand: true,
+            destructive: true,
+            onPressed: widget.isLocked && password.text.isEmpty
+                ? null
+                : () =>
+                      widget.onRestore(widget.isLocked ? password.text : null),
+          ),
         ),
       ],
     );

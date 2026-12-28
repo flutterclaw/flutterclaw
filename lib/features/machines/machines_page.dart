@@ -64,6 +64,8 @@ class MachinesPage extends ConsumerWidget {
             },
             itemBuilder: (context, index) => _MachineRow(
               others[index],
+              place: index,
+              count: others.length,
               key: ValueKey(others[index].id),
               // The page is still there when the row no longer is.
               onRemove: () => unawaited(
@@ -112,9 +114,19 @@ class _PhoneRow extends ConsumerWidget {
 }
 
 class _MachineRow extends ConsumerWidget {
-  const _MachineRow(this.machine, {required this.onRemove, super.key});
+  const _MachineRow(
+    this.machine, {
+    required this.place,
+    required this.count,
+    required this.onRemove,
+    super.key,
+  });
 
   final Machine machine;
+
+  /// Among the [count] machines of the list.
+  final int place;
+  final int count;
   final VoidCallback onRemove;
 
   @override
@@ -133,6 +145,11 @@ class _MachineRow extends ConsumerWidget {
     };
     final spot = MachineSpot(machine.id);
     void open() => context.open(spot);
+    void move(int by) {
+      final at = fleet.machines.value.indexOf(machine);
+      if (at >= 0) fleet.move(machine.id, at + by);
+    }
+
     final remove = FcAction(
       label: words.appRemove,
       icon: FcIcon.delete,
@@ -160,6 +177,18 @@ class _MachineRow extends ConsumerWidget {
             icon: FcIcon.edit,
             onSelected: () => unawaited(renameMachine(context, fleet, machine)),
           ),
+          if (place > 0)
+            FcAction(
+              label: words.machinesUp,
+              icon: FcIcon.up,
+              onSelected: () => move(-1),
+            ),
+          if (place < count - 1)
+            FcAction(
+              label: words.machinesDown,
+              icon: FcIcon.down,
+              onSelected: () => move(1),
+            ),
           remove,
         ],
       ),

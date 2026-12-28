@@ -9,6 +9,8 @@
   "appNewChat": "Nuevo chat",
   "appThisPhone": "Este teléfono",
   "appThisPhoneWithin": "este teléfono",
+  "appListMore": "{first}, {rest}",
+  "appListLast": "{first} y {last}",
   "appWorking": "{agent} está trabajando",
   "appNothingOpenChats": "Elige un chat o empieza uno nuevo.",
   "appNothingOpenInbox": "Elige algo para ver el chat al que pertenece.",
@@ -47,5 +49,8 @@
   "appDecrease": "Disminuir",
   "appSidebar": "Barra lateral",
   "appResizeSheet": "Cambiar tamaño de la hoja",
-  "appToLatest": "Ir al último mensaje"
+  "appToLatest": "Ir al último mensaje",
+  "appOwnerKey": "Muestra una clave nueva para este teléfono.",
+  "appOwnerBackup": "Hace una copia de seguridad de tus agentes.",
+  "appOwnerErase": "Elimina todo lo que hay en FlutterClaw."
 }

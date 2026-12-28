@@ -177,6 +177,7 @@ void main() {
         const ReadLocation(),
         copy,
         CancelToken.never,
+        begin: () async {},
       );
       // There is only one it can be.
       await expectLater(locate(), completes);

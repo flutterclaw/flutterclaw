@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../app/parts/attempt.dart';
+import '../../../app/parts/browse_link.dart';
 import '../../../app/parts/loaded.dart';
 import '../../../app/services/app_services.dart';
 import '../../../local/this_phone.dart' show Trouble, TroubleKind;
@@ -54,19 +52,13 @@ class SkillInstructions extends ConsumerWidget {
                           )
                         : FcMarkdown(
                             text: text,
-                            onLink: (address) => _open(context, ref, address),
+                            onLink: (address) =>
+                                browseLink(context, ref, address),
                           ),
                   ),
                 ),
               ],
             ),
-    );
-  }
-
-  void _open(BuildContext context, WidgetRef ref, Uri address) {
-    if (!address.isScheme('https')) return;
-    unawaited(
-      attempt(context, () => ref.read(outsideProvider).browse(address)),
     );
   }
 }

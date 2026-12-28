@@ -59,7 +59,7 @@ JsonMap profileList(ClawRuntime runtime) => {
   return ref == null
       ? (
           ref: null,
-          error: runtime.say('This provider is not set up on the phone.'),
+          error: runtime.say('This AI provider is not set up on the phone.'),
         )
       : (ref: ref, error: null);
 }

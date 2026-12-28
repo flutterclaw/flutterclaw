@@ -9,6 +9,7 @@ import '../../../words/words.dart';
 import '../support.dart';
 import 'advice.dart';
 import 'last_runs.dart';
+import 'run_error.dart';
 
 /// That the last run failed, why, and what helps.
 class FailureCard extends ConsumerWidget {
@@ -60,7 +61,10 @@ class FailureCard extends ConsumerWidget {
             isAndroid: ref.watch(factsProvider).isAndroid,
           )
         : null;
-    final said = routine.lastError ?? latest?.run.error ?? failure?.detail;
+    final error =
+        (routine.lastError ?? latest?.run.error ?? failure?.detail)?.trim() ??
+        '';
+    final said = readableError(error);
     final canEdit = changesRoutines(machine) && routine.canEdit;
     return FcCard(
       tone: FcTone.danger,
@@ -74,14 +78,21 @@ class FailureCard extends ConsumerWidget {
             label: words.routinesFailedTitle,
           ),
           if (advice != null) Text(advice.text, style: context.type.body),
-          if (said != null && said.trim().isNotEmpty)
+          if (said != null)
             Text(
-              said.trim(),
+              said,
               maxLines: 6,
               overflow: TextOverflow.ellipsis,
               style: context.type.footnote.copyWith(
                 color: context.colors.textSecondary,
               ),
+            ),
+          if (said == null && error.isNotEmpty)
+            FcButton(
+              label: words.routinesDetails,
+              kind: FcButtonKind.plain,
+              size: FcButtonSize.small,
+              onPressed: () => showRunError(context, error),
             ),
           if (advice?.remedy case final remedy?)
             if (remedy == RunRemedy.openAccounts || canEdit)

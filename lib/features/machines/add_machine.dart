@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_client/fc_client.dart' show Machine;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,22 +16,32 @@ import 'parts/getting_in_step.dart';
 import 'parts/link_art.dart';
 import 'parts/scan_step.dart';
 
-/// Connects a machine. [input] is what was scanned or opened.
+/// Connects a machine, or finds [moving] at another address. [input] is what was
+/// scanned, opened or found.
 class AddMachine extends ConsumerStatefulWidget {
-  const AddMachine({this.input, super.key});
+  const AddMachine({this.input, this.moving, super.key});
 
   final String? input;
+  final Machine? moving;
 
   @override
   ConsumerState<AddMachine> createState() => _AddMachineState();
 }
 
 class _AddMachineState extends ConsumerState<AddMachine> {
-  late final ConnectFlow _flow = ConnectFlow.toNew(
-    fleet: ref.read(fleetProvider),
-    browse: ref.read(outsideProvider).browse,
-  );
+  late final ConnectFlow _flow = switch (widget.moving) {
+    null => ConnectFlow.toNew(fleet: ref.read(fleetProvider), browse: _signIn),
+    final machine => ConnectFlow.moving(
+      machine,
+      fleet: ref.read(fleetProvider),
+      browse: _signIn,
+    )..addListener(_onMoving),
+  };
   bool _isScanning = false;
+
+  Future<void> _signIn(Uri page) => ref
+      .read(lockProvider)
+      .signIn(() => ref.read(outsideProvider).browse(page));
 
   @override
   void initState() {
@@ -56,6 +67,13 @@ class _AddMachineState extends ConsumerState<AddMachine> {
 
   void _close() => context.leave();
 
+  void _onMoving() {
+    if (_flow.step is! Connected || !mounted) return;
+    FcHaptics.finished();
+    showFcNotice(context, context.words.machinesMoved, icon: FcIcon.check);
+    _close();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isScanning) {
@@ -68,13 +86,16 @@ class _AddMachineState extends ConsumerState<AddMachine> {
       );
     }
     final words = context.words;
-    final title = words.linkAddMachine;
+    final title = widget.moving == null
+        ? words.linkAddMachine
+        : words.machinesMove;
     return ListenableBuilder(
       listenable: _flow,
       builder: (context, _) => switch (_flow.step) {
         final AskAddress step => AddressStep(
           flow: _flow,
           step: step,
+          barTitle: title,
           onClose: _close,
           onScan: () => setState(() => _isScanning = true),
         ),
@@ -104,6 +125,11 @@ class _AddMachineState extends ConsumerState<AddMachine> {
           step: step,
           barTitle: title,
           onClose: _close,
+        ),
+        // On its way out.
+        Connected() when widget.moving != null => FcPage(
+          title: title,
+          child: const SizedBox.shrink(),
         ),
         Connected(:final machine) => ConnectedStep(
           flow: _flow,

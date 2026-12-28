@@ -163,6 +163,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (machine == null) {
       return const FcPage(title: '', child: MachineGone());
     }
+    if (_open case final open? when open.acts.machine != machine) {
+      // The machine has another address now, and its old connection is closed.
+      final desk = open.acts.desk;
+      final message = desk.editing.value == null ? desk.message : null;
+      _close(open);
+      _begin(machine, message);
+    }
     if (_open == null) _begin(machine);
     return AgentTint(
       hue: hueOf(context, ref, machineId: id, agentId: widget.chat.agentId),

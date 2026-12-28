@@ -1,0 +1,122 @@
+import 'dart:async';
+
+import '../../api/chat.dart';
+import '../../api/chat_handle.dart';
+import '../../api/live.dart';
+import '../../api/timeline.dart';
+import '../chats/chat_rows.dart';
+import 'hermes_chat.dart';
+
+/// What the screens see of a chat. It only changes when something visible has.
+final class ChatView {
+  ChatView(this._chat);
+
+  /// How often what changes many times a second is shown.
+  static const Duration _calm = Duration(milliseconds: 200);
+
+  final HermesChat _chat;
+
+  late final LiveValue<Timeline> timeline = LiveValue(_timelineNow);
+  late final LiveValue<ChatDetails> details = LiveValue(_detailsNow);
+  late final LiveValue<ChatMessage> draft = LiveValue(
+    _chat.around.memory.draft(_chat.ref) ?? const ChatMessage(),
+  );
+  final LiveValue<List<String>> suggestions = LiveValue(const []);
+
+  Timer? _showing;
+  bool _isUrgent = false;
+  bool _isClosed = false;
+
+  /// Shows what has changed: everything that comes together at once, and what
+  /// is not [isUrgent] after a moment, because more of it follows.
+  void show({bool isUrgent = true}) {
+    if (_isClosed || _showing != null && (_isUrgent || !isUrgent)) return;
+    _showing?.cancel();
+    _isUrgent = isUrgent;
+    _showing = Timer(isUrgent ? Duration.zero : _calm, showNow);
+  }
+
+  void showNow() {
+    _showing?.cancel();
+    _showing = null;
+    if (_isClosed) return;
+    final next = _timelineNow;
+    if (!_chat.book.items.isSameAs(timeline.value.items) ||
+        !_isSameState(timeline.value, next)) {
+      timeline.value = next;
+    }
+    final facts = _detailsNow;
+    if (!_areSame(details.value, facts)) details.value = facts;
+  }
+
+  static bool _isSameState(Timeline a, Timeline b) =>
+      a.state == b.state &&
+      a.trouble == b.trouble &&
+      a.hasOlder == b.hasOlder &&
+      a.isLoadingOlder == b.isLoadingOlder;
+
+  Timeline get _timelineNow {
+    final sync = _chat.sync;
+    return Timeline(
+      items: _chat.book.items,
+      hasOlder: !(sync?.pages.isAtStart ?? true),
+      isLoadingOlder: sync?.isLoadingOlder ?? false,
+      state: _stateNow,
+      trouble: sync?.trouble,
+    );
+  }
+
+  TimelineState get _stateNow {
+    final sync = _chat.sync;
+    if (sync == null) return TimelineState.current;
+    if (sync.isGone) return TimelineState.gone;
+    if (sync.isCurrent) return TimelineState.current;
+    if (_chat.isRemembered) return TimelineState.remembered;
+    return sync.trouble == null ? TimelineState.loading : TimelineState.failed;
+  }
+
+  ChatDetails get _detailsNow {
+    final HermesChat(:ref, :agent, :facts, :temporaryId) = _chat;
+    // It is with the machine once the first message has left.
+    final chosen = temporaryId == null
+        ? null
+        : _chat.around.choices.of(temporaryId);
+    final model = chosen?.model ?? facts.model;
+    return ChatDetails(
+      agent: agent,
+      ref: ref.isUnborn ? null : ref,
+      title: facts.title,
+      modelId: model,
+      modelName: model?.split('/').last,
+      effort: chosen?.effort ?? facts.effort,
+      contextUsed: facts.contextUsed,
+      contextLimit: facts.contextLimit,
+      isRunning: facts.isRunning,
+      runningSince: facts.runningSince,
+      isReadOnly: originOf(facts.source) == ChatOrigin.helper,
+      summary: ref.isUnborn ? null : _chat.around.directory.store.row(ref),
+    );
+  }
+
+  static bool _areSame(ChatDetails a, ChatDetails b) =>
+      a.agent == b.agent &&
+      a.ref == b.ref &&
+      a.title == b.title &&
+      a.modelId == b.modelId &&
+      a.effort == b.effort &&
+      a.contextUsed == b.contextUsed &&
+      a.contextLimit == b.contextLimit &&
+      a.isRunning == b.isRunning &&
+      a.runningSince == b.runningSince &&
+      a.isReadOnly == b.isReadOnly &&
+      a.summary == b.summary;
+
+  void close() {
+    _isClosed = true;
+    _showing?.cancel();
+    timeline.close();
+    details.close();
+    draft.close();
+    suggestions.close();
+  }
+}

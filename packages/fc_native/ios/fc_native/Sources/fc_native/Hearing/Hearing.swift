@@ -28,6 +28,23 @@ final class Hearing {
     return await work.value
   }
 
+  /// Which languages work without a connection only their recognizers know, and there are dozens.
+  nonisolated static func languages() async -> HeardLanguages {
+    let (all, offline) = await Task.detached {
+      let all = SFSpeechRecognizer.supportedLocales()
+      let offline = all.filter {
+        SFSpeechRecognizer(locale: $0)?.supportsOnDeviceRecognition ?? false
+      }
+      return (all.map(tag), offline.map(tag))
+    }.value
+    return HeardLanguages(all: all, offline: offline)
+  }
+
+  /// `en-US` also where the system writes `en_US`.
+  private nonisolated static func tag(_ locale: Locale) -> String {
+    locale.identifier.replacingOccurrences(of: "_", with: "-")
+  }
+
   /// Dart is gone, and with it everybody who asked.
   func stop() {
     round += 1

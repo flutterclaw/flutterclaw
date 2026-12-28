@@ -68,7 +68,9 @@ void main() {
       await tapOn(tester, buttonNamed('At intervals'));
       await typeInto(tester, 'Every', '0');
       expect(
-        find.text('Enter a number from 1, for at most a year.'),
+        find.text(
+          'Enter a number of at least 1. The longest time is one year.',
+        ),
         findsOneWidget,
       );
       await typeInto(tester, 'Every', '2');

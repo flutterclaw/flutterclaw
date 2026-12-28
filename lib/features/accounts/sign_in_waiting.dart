@@ -95,7 +95,9 @@ class SignInWaitingView extends ConsumerWidget {
                   onPressed: () => unawaited(
                     attempt(
                       context,
-                      () => ref.read(outsideProvider).browse(page),
+                      () => ref
+                          .read(lockProvider)
+                          .signIn(() => ref.read(outsideProvider).browse(page)),
                     ),
                   ),
                 ),

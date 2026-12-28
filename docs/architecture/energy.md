@@ -24,12 +24,12 @@ energy asks for the limits that come with it: `runtime.energy.state.limits`. It 
 function without a timer. The state is computed when somebody asks, and
 `runtime.energy.changes` tells of a new one when the phone reports something.
 
-| Level | When | Tools at a time | Sessions at a time | Housekeeping | Loads ahead |
-|---|---|---|---|---|---|
-| Performance | Charging | 3 | 3 | yes | on Wi-Fi |
-| Balanced | Default | 3 | 3 | yes | no |
-| Saver | Battery saver, below 20 %, or hot | 2 | 2 | no | no |
-| Paused | Below 5 %, or overheating | 1 | 2 | no | no |
+| Level | When | Tools at a time | Sessions at a time | Housekeeping |
+|---|---|---|---|---|
+| Performance | Charging | 3 | 3 | yes |
+| Balanced | Default | 3 | 3 | yes |
+| Saver | Battery saver, below 20 %, or hot | 2 | 2 | no |
+| Paused | Below 5 %, or overheating | 1 | 2 | no |
 
 When several lines fit, the most careful one counts, except that a charger makes up
 for a low battery. The screen follows the level too, from the saver down: no haptics but
@@ -84,6 +84,10 @@ clock app; the tool `alarm` puts it there.
 | Android, app restricted by the user or the maker of the phone | When the app is opened |
 | iOS | When the system thinks it fits: in the night on a charger, or hours late, or not at all |
 
+When iOS wakes the app for a routine, the messengers that can (Telegram, Signal) also hand over
+what waits there, for 15 seconds at most and without staying connected. So the result
+of the routine can go out to a chat. Nothing asks to be woken for messages.
+
 Android gets two alarms for this, one with a window of ten minutes and one that is
 allowed in Doze. The first that rings cancels the other.
 
@@ -105,6 +109,9 @@ allowed in Doze. The first that rings cancels the other.
 6. **Nothing moves by itself.** Endless animations stop when they are not visible, when
    the system asks to reduce motion, and on battery saver.
 7. **Downloads that can wait** wait for Wi-Fi.
+8. **Nobody waits, nothing is connected.** In the background a machine is let go after
+   half a minute with nothing to do, and at once when the system runs out of memory. A
+   chat that was deleted there is not waited for.
 
 ## What is left when nothing happens
 

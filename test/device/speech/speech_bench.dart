@@ -21,6 +21,10 @@ late SoundDesk sound;
 late PhoneSpeech speech;
 late List<String> events;
 var choice = const VoiceChoice(language: 'en-US');
+var recognized = const <String>[];
+
+/// Those it recognizes without a network.
+List<String>? offline;
 
 /// A new [speech] with its fakes for every test of a file.
 void setUpSpeech() {
@@ -31,12 +35,16 @@ void setUpSpeech() {
     session = FakeSession();
     sound = SoundDesk(() async => session);
     events = [];
+    recognized = const [];
+    offline = null;
     choice = const VoiceChoice(language: 'en-US');
     speech = PhoneSpeech(
       voice: voice,
       recognizer: recognizer,
       sound: sound,
       choice: () => choice,
+      languages: () async => recognized,
+      offline: () async => offline,
       keepAwake: ({required isOn}) async => events.add('awake $isOn'),
       timers: timers.call,
       clock: timers.clock,

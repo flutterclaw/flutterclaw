@@ -52,6 +52,23 @@ void main() {
     expect(find.text('7 days'), findsOneWidget);
   });
 
+  testWidgets('one can speak what the phone recognizes, not what it reads', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      const VoiceSpot(),
+      arrange: (app) => app.speech
+        ..recognized = const ['ca-ES', 'en-US']
+        ..installed = const [Voice(id: 'a', name: 'Anna', language: 'de-DE')],
+    );
+    await _tap(tester, 'Language you speak');
+    expect(find.text('Deutsch (DE)'), findsNothing);
+    await _tap(tester, 'Català (ES)');
+    expect(find.text('Català (ES)'), findsOneWidget);
+    expect(app.speech.said, isEmpty);
+  });
+
   testWidgets('a sample is spoken, and can be stopped', (tester) async {
     final app = await _open(tester, const VoiceSpot());
     await _tap(tester, 'Play a sample');
@@ -242,6 +259,21 @@ void main() {
       expect(app.thisPhone.calls, ['erase everything']);
     });
 
+    testWidgets('of a locked app needs its owner', (tester) async {
+      final app = await _open(tester, const PrivacySpot());
+      app.lockAgainst(NativeUnlock.cancelled);
+      for (final person in [NativeUnlock.cancelled, NativeUnlock.yes]) {
+        app.owner.person = person;
+        await _tap(tester, 'Delete everything');
+        await _tap(tester, 'Continue');
+        expect(app.thisPhone.calls, isEmpty);
+        await _tap(tester, 'Delete everything');
+      }
+      expect(app.owner.asked, hasLength(2));
+      expect(app.thisPhone.calls, ['erase everything']);
+      expect(app.preferences.isLocked.value, isFalse);
+    });
+
     testWidgets('does nothing when the user steps back', (tester) async {
       final app = await _open(tester, const PrivacySpot());
       await _tap(tester, 'Delete everything');
@@ -256,7 +288,7 @@ void main() {
       await _tap(tester, 'Restore');
       expect(app.thisPhone.calls.single, startsWith('restore '));
       expect(app.thisPhone.storage.thrownAway, hasLength(1));
-      expect(find.textContaining('is back'), findsOneWidget);
+      expect(find.textContaining('is restored'), findsOneWidget);
     });
 
     testWidgets('is emptied only after asking', (tester) async {
@@ -274,7 +306,7 @@ void main() {
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
       await _tap(tester, 'Restore');
       expect(app.thisPhone.storage.thrownAway, hasLength(2));
-      expect(find.textContaining('is back'), findsNothing);
+      expect(find.textContaining('is restored'), findsNothing);
     });
   });
 
@@ -305,10 +337,34 @@ void main() {
         ),
       ),
     );
-    await _tap(tester, 'What came from version 1');
+    await _tap(tester, 'Moved from version 1');
     expect(find.text('2 agents'), findsOneWidget);
     await _tap(tester, 'OpenAI needs its key again');
     expect(app.navigator.place.covers.last, const AddAccountCover('openai'));
+  });
+
+  testWidgets('the old data says until when it is better kept', (tester) async {
+    final app = await _open(
+      tester,
+      const StorageSpot(),
+      arrange: (app) => app.thisPhone.storage
+        ..sizes = const StorageFacts(
+          chats: 0,
+          files: 0,
+          media: 0,
+          linux: 0,
+          trash: 0,
+          oldVersion: 4 << 20,
+        )
+        ..oldVersionKeptUntil.value = app.now.add(const Duration(days: 20)),
+    );
+    expect(find.textContaining('Keep it until'), findsOneWidget);
+    await tester.shoot('settings/old_version');
+    app.thisPhone.storage.oldVersionKeptUntil.value = app.now;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Keep it until'), findsNothing);
+    await _tap(tester, 'Delete old data');
+    expect(find.textContaining('could not be moved is then lost'), findsOne);
   });
 
   testWidgets('what could not be brought over gets another chance', (
@@ -327,11 +383,11 @@ void main() {
         isOldVersionWaiting: true,
       ),
     );
-    await _tap(tester, 'Bring them over');
+    await _tap(tester, 'Move them now');
     expect(find.textContaining('Make a backup first'), findsOneWidget);
     await _tap(tester, 'Replace everything');
     expect(app.thisPhone.calls, ['move in the old version']);
-    expect(find.text('They are here'), findsOneWidget);
+    expect(find.text('Moved'), findsOneWidget);
 
     await _tap(tester, 'Delete old data');
     expect(find.textContaining('lost for good'), findsOneWidget);
@@ -356,6 +412,8 @@ void main() {
       final app = TestApp()..fillWithSamples();
       app.thisPhone.storage.data.value = const DataState(isFull: true);
       await app.pump(tester, at: const Place(covers: [SettingsCover()]));
+      expect(find.text('No space left'), findsOneWidget);
+      expect(find.text('Ready'), findsNothing);
       await _tap(tester, 'This phone is full');
       expect((app.navigator.place.covers.single as SettingsCover).trail, const [
         StorageSpot(),
@@ -412,10 +470,9 @@ void main() {
           read: (_) => const Stream.empty(),
         ),
       ];
-      await _tap(tester, 'Bring back a backup');
+      await _tap(tester, 'Restore a backup');
       await _tap(tester, 'Replace everything');
-      Navigator.of(tester.element(find.textContaining('Bringing back').last))
-          .pop();
+      Navigator.of(tester.element(find.textContaining('Restoring').last)).pop();
       await tester.pump(const Duration(seconds: 1));
       app.navigator.place = const Place();
       await tester.pump(const Duration(seconds: 1));
@@ -424,10 +481,10 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.textContaining('Bringing back'), findsOneWidget);
+      expect(find.textContaining('Restoring'), findsOneWidget);
       gate.complete();
       await tester.pumpAndSettle();
-      await _tap(tester, 'Backup brought back');
+      await _tap(tester, 'Backup restored');
       expect(app.thisPhone.calls, hasLength(1));
     });
 
@@ -440,7 +497,18 @@ void main() {
       await tester.pumpAndSettle();
       await _tap(tester, 'Create backup');
       expect(app.thisPhone.calls, isEmpty);
-      expect(find.text('The two don’t match.'), findsOneWidget);
+      expect(find.text('The two passwords are not the same.'), findsOneWidget);
+    });
+
+    testWidgets('of a locked app is only for its owner', (tester) async {
+      final app = await _open(tester, const StorageSpot());
+      app.lockAgainst(NativeUnlock.refused);
+      await _tap(tester, 'Back up');
+      expect(find.text('Create backup'), findsNothing);
+      expect(find.text('That was not recognized. Try again.'), findsOneWidget);
+      app.owner.person = NativeUnlock.yes;
+      await _tap(tester, 'Back up');
+      expect(find.text('Create backup'), findsOneWidget);
     });
 
     testWidgets('can be shared once it is written', (tester) async {
@@ -501,6 +569,23 @@ void main() {
       ]);
     });
 
+    testWidgets('that are on or off have one target, the switch', (
+      tester,
+    ) async {
+      final app = await _open(tester, const AdvancedSpot());
+      await tester.enterText(find.byType(EditableText).first, 'peer_api ');
+      await tester.pumpAndSettle();
+      final row = find.byType(FcSwitchRow);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls, ['set gateway.peer_api true']);
+      app.thisPhone.calls.clear();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      // As if it had never been changed.
+      expect(app.thisPhone.calls, ['set gateway.peer_api null']);
+    });
+
     testWidgets('never asking needs a confirmation', (tester) async {
       final app = await _open(tester, const AdvancedSpot());
       await _tap(tester, 'When agents ask you');
@@ -541,7 +626,7 @@ void main() {
     final app = await _open(tester, const AdvancedSpot());
     await tester.enterText(find.byType(EditableText).first, 'providers');
     await tester.pumpAndSettle();
-    await _tap(tester, 'Model providers');
+    await _tap(tester, 'AI providers');
     final field = find.byType(EditableText).last;
     await tester.enterText(field, '{"home": {"context_window": 5}}');
     await _tap(tester, 'Save');
@@ -589,6 +674,30 @@ void main() {
     );
     expect(row.selected, isTrue);
   });
+
+  for (final (spot, title) in const [
+    (ConnectionsSpot(), 'This phone'),
+    (ChannelSpot('telegram'), 'This phone'),
+    (ChannelGroupSpot('telegram', '-100'), 'This phone'),
+    (AccountSpot('openai'), 'Models and accounts'),
+    (LogSpot(), 'Help'),
+  ]) {
+    testWidgets(
+      '$spot, opened from the inbox, marks the row that leads there',
+      (tester) async {
+        final app = TestApp()..fillWithSamples();
+        await app.pump(
+          tester,
+          at: const Place().covered(SettingsCover([spot])),
+          look: AppLooks.iPad,
+        );
+        final marked = tester
+            .widgetList<FcRow>(find.byType(FcRow, skipOffstage: false))
+            .where((row) => row.selected);
+        expect(marked.map((row) => row.title), [title]);
+      },
+    );
+  }
 }
 
 LogLine _line(TestApp app, Level level, String text) =>

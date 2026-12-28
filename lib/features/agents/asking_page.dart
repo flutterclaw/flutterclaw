@@ -174,9 +174,9 @@ class _Rule extends StatelessWidget {
           null => words.agentsRuleOnlyInOne,
         },
         ApprovalRule(lastUsedAt: final at?) => words.agentsRuleUsed(
-          when.full(at),
+          when.within.full(at),
         ),
-        _ => words.agentsRuleSince(when.day(rule.createdAt)),
+        _ => words.agentsRuleSince(when.within.day(rule.createdAt)),
       },
       button: words.agentsRuleRemove,
       isBusy: isBusy,

@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart' show JsonRead;
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
@@ -17,8 +18,8 @@ final class NodeWebSearch implements WebSearch {
 
   /// Names under which the tool of the runtime looks for the keys.
   static const Map<SearchService, String> secretNames = {
-    SearchService.brave: 'web_brave',
-    SearchService.tavily: 'web_tavily',
+    SearchService.brave: WebSecrets.brave,
+    SearchService.tavily: WebSecrets.tavily,
   };
 
   late final Mirror<WebSearchState> _state = Mirror(
@@ -115,18 +116,25 @@ final class NodeWebSearch implements WebSearch {
   }
 
   @override
-  Future<int> tryOut() => _link.read(_search);
+  Future<int> tryOut(String word) => _link.read(_searching(word));
 
-  static Future<int> _search(LocalNode node) async {
+  static Future<int> Function(LocalNode node) _searching(String word) =>
+      (node) => _search(node, word);
+
+  static Future<int> _search(LocalNode node, String word) async {
     final ClawRuntime(:agents, :tools) = node.runtime;
     final result = await tools.invoke(
       'web_search',
-      const {'query': 'weather', 'limit': 5},
+      {'query': word, 'limit': 5},
       agentId: agents.defaultAgent.id,
       by: Principal.owner,
     );
     if (result.isError) {
-      throw Trouble(TroubleKind.refusedByMachine, detail: result.text);
+      throw Trouble(
+        TroubleKind.refusedByMachine,
+        detail: result.text,
+        reason: result.data.str('problem'),
+      );
     }
     return switch (result.data['results']) {
       final List<Object?> results => results.length,

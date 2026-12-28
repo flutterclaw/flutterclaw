@@ -47,7 +47,9 @@ void main() {
     expect(find.textContaining('choose 5, 10'), findsNothing);
     await tapOn(tester, find.text('Only between certain hours'));
     expect(
-      find.text('With set hours or days, choose 5, 10, 15, 20 or 30 minutes.'),
+      find.text(
+        'If you limit the hours or days, choose 5, 10, 15, 20 or 30 minutes.',
+      ),
       findsOneWidget,
     );
     await tapOn(tester, buttonNamed('Add'));
@@ -199,6 +201,49 @@ void main() {
     expect(routineOf(app, 'over').isEnabled, isTrue);
   });
 
+  group('the next run of an interval that is there already', () {
+    Future<void> open(
+      WidgetTester tester, {
+      String machine = 'phone',
+      DateTime? countsFrom,
+      DateTime? lastRunAt,
+    }) async {
+      await showRoutines(
+        tester,
+        at: editorPlace(machine, 'water'),
+        prepare: (app) => bookOf(app, machine).all.value = [
+          Routine(
+            machineId: machine,
+            agentId: machine == 'phone' ? 'default' : 'rune',
+            id: 'water',
+            name: 'Water',
+            timing: const RunEvery(Duration(hours: 6)),
+            countsFrom: countsFrom,
+            lastRunAt: lastRunAt,
+            nextRunAt: DateTime(2026, 3, 18, 14, 10),
+          ),
+        ],
+      );
+    }
+
+    testWidgets('unchanged, it is what the machine says', (tester) async {
+      await open(tester);
+      expect(find.textContaining('Next: today, 2:10\u202fPM'), findsOneWidget);
+    });
+
+    testWidgets('changed, it keeps its beat on this phone', (tester) async {
+      await open(tester, countsFrom: DateTime(2026, 3, 17, 8, 10));
+      await typeInto(tester, 'Every', '4');
+      expect(find.textContaining('Next: today, 12:10\u202fPM'), findsOneWidget);
+    });
+
+    testWidgets('changed, Hermes counts from the change', (tester) async {
+      await open(tester, machine: 'studio');
+      await typeInto(tester, 'Every', '4');
+      expect(find.textContaining('Next: today, 1:41\u202fPM'), findsOneWidget);
+    });
+  });
+
   group('the clock', () {
     testWidgets('a machine elsewhere shows both times', (tester) async {
       await showRoutines(
@@ -220,9 +265,9 @@ void main() {
       );
       expect(
         find.textContaining(
-          'Next: Tomorrow, 6:00\u202fAM\n'
-          '9:00\u202fAM by the clock of Studio Mac\n'
-          'Times are by the clock of Studio Mac.',
+          'Next: tomorrow, 6:00\u202fAM\n'
+          '9:00\u202fAM by the clock on Studio Mac\n'
+          'The times follow the clock on Studio Mac.',
         ),
         findsOneWidget,
       );
@@ -235,7 +280,7 @@ void main() {
         prepare: (app) => bookOf(app, 'studio').all.value = const [],
       );
       expect(
-        find.text('Times are by the clock of Studio Mac.'),
+        find.text('The times follow the clock on Studio Mac.'),
         findsOneWidget,
       );
       expect(find.textContaining('Next:'), findsNothing);

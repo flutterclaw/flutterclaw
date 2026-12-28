@@ -37,14 +37,15 @@ Stream<Checkup> examineGateway(
     return report(isDone: true);
   }
 
-  if (!isOnline) {
+  // A gateway on this phone needs no network.
+  final address = GatewayAddress.tryParse(core.record.address);
+  if (!isOnline && !(address?.isLoopback ?? false)) {
     yield fail(CheckStep.network, const Trouble(TroubleKind.offline));
     return;
   }
   steps[CheckStep.network] = CheckResult.ok;
   yield report();
 
-  final address = GatewayAddress.tryParse(core.record.address);
   if (address == null) {
     yield fail(CheckStep.address, const Trouble(TroubleKind.unknownHost));
     return;

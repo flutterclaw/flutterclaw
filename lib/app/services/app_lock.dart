@@ -1,4 +1,5 @@
 import 'package:fc_client/fc_client.dart' show Live, LiveValue;
+import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
 import 'package:fc_native/fc_native.dart'
     show
         NativeAbsence,
@@ -77,29 +78,37 @@ final class DoorState {
 final class AppLock {
   /// [setUpScreenLock] opens the page of the system for it. Null on iOS, which has
   /// no way there.
-  AppLock(this._phone, this._preferences, {this.setUpScreenLock}) {
+  AppLock(
+    this._phone,
+    this._preferences, {
+    this.setUpScreenLock,
+    this._clock = const SystemClock(),
+  }) : _state = LiveValue(
+         DoorState(_preferences.isLocked.value ? Door.closed : Door.open),
+       ) {
     // Everything was deleted, and there is nothing to protect.
     _preferences.isLocked.changes.listen((isOn) {
       if (!isOn) _become(const DoorState(Door.open));
     });
   }
 
-  /// A visit to the camera, a picker or the browser that the app has opened may
-  /// last this long, whatever the user has chosen. Enough for a sign-in with a
-  /// code from a mail.
+  /// A visit to the camera, a picker or the browser for a sign-in may last this
+  /// long, whatever the user has chosen. Enough for a code from a mail.
   static const Duration errand = Duration(minutes: 5);
 
   /// On some phones the question of the system is an app of its own. Whoever comes
   /// back from there this soon after the answer was nowhere else.
   static const Duration _wayBack = Duration(seconds: 10);
 
+  /// Whoever has proved so recently who they are is not asked by [confirm].
+  static const Duration fresh = Duration(minutes: 1);
+
   final NativeLock _phone;
   final Preferences _preferences;
   final Future<void> Function()? setUpScreenLock;
+  final Clock _clock;
 
-  late final LiveValue<DoorState> _state = LiveValue(
-    DoorState(isOn ? Door.closed : Door.open),
-  );
+  final LiveValue<DoorState> _state;
   Live<DoorState> get state => _state;
 
   bool get isOn => _preferences.isLocked.value;
@@ -107,6 +116,15 @@ final class AppLock {
 
   bool _isAway = false;
   bool _isAsking = false;
+
+  /// Browsers that are open for a sign-in, and whether the user left while one
+  /// was.
+  int _signIns = 0;
+  bool _leftForSignIn = false;
+
+  /// When the owner was recognized. Null after they were away, so whoever changes
+  /// the clock gains nothing.
+  DateTime? _provenAt;
 
   /// Counts comings and goings, so that a late answer is not taken for a new one.
   int _visit = 0;
@@ -132,6 +150,8 @@ final class AppLock {
     _visit++;
     _isAway = true;
     _answered = null;
+    _leftForSignIn = _signIns > 0;
+    if (!_isAsking) _provenAt = null;
     if (isOn && isOpen) _become(const DoorState(Door.ajar));
   }
 
@@ -170,7 +190,8 @@ final class AppLock {
 
   bool _isShort(NativeAbsence absence) {
     final chosen = _preferences.lockAfter.value.time;
-    final limit = absence.isErrand && chosen < errand ? errand : chosen;
+    final isErrand = absence.isErrand || _leftForSignIn;
+    final limit = isErrand && chosen < errand ? errand : chosen;
     return !absence.time.isNegative && absence.time < limit;
   }
 
@@ -206,6 +227,36 @@ final class AppLock {
     _become(const DoorState(Door.open));
   }
 
+  /// Opens a browser with [browse] in which the user signs in somewhere. That is an
+  /// errand, unlike any other page.
+  Future<T> signIn<T>(Future<T> Function() browse) async {
+    _signIns++;
+    try {
+      return await browse();
+    } finally {
+      _signIns--;
+    }
+  }
+
+  /// Whether the owner agrees to something that lasts, such as a key that lets
+  /// others in. Asks if the lock is on and they were not recognized just now. Null
+  /// when the phone could not ask.
+  Future<NativeUnlock?> confirm(String reason) async {
+    if (!isOn || _isFresh) return NativeUnlock.yes;
+    if (_isAsking || !isOpen) return NativeUnlock.cancelled;
+    final answer = await _ask(reason);
+    await _settle(isOwner: answer == NativeUnlock.yes);
+    // Whoever took the lock of the phone away knew its code.
+    return answer == NativeUnlock.noLock ? NativeUnlock.yes : answer;
+  }
+
+  bool get _isFresh {
+    final at = _provenAt;
+    if (at == null) return false;
+    final age = _clock.now().difference(at);
+    return !age.isNegative && age < fresh;
+  }
+
   /// Turns the lock on or off, for which the user has to prove who they are. Null
   /// when the phone could not ask.
   Future<NativeUnlock?> turn({
@@ -218,12 +269,17 @@ final class AppLock {
     if (answer == NativeUnlock.yes || answer == NativeUnlock.noLock && !isOn) {
       _preferences.isLocked.value = isOn;
     }
-    if (_isAway) {
-      if (this.isOn) _become(const DoorState(Door.ajar));
-    } else if (_state.value.door == Door.ajar) {
-      this.isOn ? await _decide() : _become(const DoorState(Door.open));
-    }
+    await _settle(isOwner: answer == NativeUnlock.yes);
     return answer;
+  }
+
+  /// The user may have left, and come back, while they were asked.
+  Future<void> _settle({required bool isOwner}) async {
+    if (_isAway) {
+      if (isOn) _become(const DoorState(Door.ajar));
+    } else if (_state.value.door == Door.ajar) {
+      isOwner || !isOn ? _become(const DoorState(Door.open)) : await _decide();
+    }
   }
 
   Future<NativeUnlock?> _ask(String reason) async {
@@ -234,6 +290,7 @@ final class AppLock {
     } on NativeException catch (error) {
       _log.warning('Nobody was asked: ${error.code.name}');
     }
+    if (answer == NativeUnlock.yes) _provenAt = _clock.now();
     if (_isAway) {
       final absence = await _absence();
       if (_isAway && absence != null) {
@@ -264,8 +321,10 @@ final class AppLock {
     }
   }
 
-  void _close([LockTrouble? trouble]) =>
-      _become(DoorState(Door.closed, trouble: trouble, wantsToAsk: true));
+  void _close([LockTrouble? trouble]) {
+    _provenAt = null;
+    _become(DoorState(Door.closed, trouble: trouble, wantsToAsk: true));
+  }
 
   void _become(DoorState next) {
     if (next.door != _state.value.door) {

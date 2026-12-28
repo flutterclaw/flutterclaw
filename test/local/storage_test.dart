@@ -156,10 +156,19 @@ void main() {
 
       final other = await TestPhone.start();
       await other.now.accounts.connect('fake', key: 'sk-other');
-      for (final password in [null, '', 'ortlich 7']) {
+      expect(await other.now.storage.needsPassword(path), isTrue);
+      for (final (password, lock) in [
+        (null, BackupLock.passwordMissing),
+        ('', BackupLock.passwordMissing),
+        ('ortlich 7', BackupLock.passwordWrong),
+      ]) {
         await expectLater(
           other.now.storage.bringBack(path, password: password).drain<void>(),
-          throwsTrouble(TroubleKind.rejected),
+          throwsA(
+            isA<Trouble>()
+                .having((it) => it.kind, 'kind', TroubleKind.rejected)
+                .having(BackupLock.of, 'lock', lock),
+          ),
         );
       }
       expect(_beside(other, 'incoming').existsSync(), isFalse);
@@ -224,12 +233,19 @@ void main() {
         return file.path;
       }
 
+      final extracted = await Process.run('tar', [
+        '-xzOf',
+        await _backUp(test),
+        'home/state.db',
+      ], stdoutEncoding: latin1);
+      final database = extracted.stdout as String;
+
       Future<String> tar(String name, Map<String, String> files) async => file(
         name,
         gzip.encode(
           await writeTar([
             for (final MapEntry(:key, :value) in files.entries)
-              TarSource.bytes(key, utf8.encode(value)),
+              TarSource.bytes(key, latin1.encode(value)),
           ]).expand((chunk) => chunk).toList(),
         ),
       );
@@ -237,7 +253,7 @@ void main() {
       const about = '{"format": 1, "app": "2.0.0"}';
       final good = await tar('good', {
         'backup.json': about,
-        'home/state.db': 'x',
+        'home/state.db': database,
       });
       final refused = {
         await file('text', utf8.encode('Hello')): TroubleKind.broken,
@@ -246,14 +262,20 @@ void main() {
             TroubleKind.broken,
         await tar('foreign', {'readme': 'x'}): TroubleKind.broken,
         await tar('no-database', {'backup.json': about}): TroubleKind.broken,
+        await tar('emptied', {'backup.json': about, 'home/state.db': ''}):
+            TroubleKind.broken,
+        await tar('damaged', {
+          'backup.json': about,
+          'home/state.db': database.replaceRange(8192, 16384, 'x' * 8192),
+        }): TroubleKind.broken,
         await tar('outside', {
           'backup.json': about,
-          'home/state.db': 'x',
+          'home/state.db': database,
           'home/agents/../../../evil': 'x',
         }): TroubleKind.broken,
         await tar('newer', {
           'backup.json': '{"format": 1, "app": "2.0.10+7"}',
-          'home/state.db': 'x',
+          'home/state.db': database,
         }): TroubleKind.appTooOld,
         await tar('newer-format', {
           'backup.json': '{"format": 2, "app": "2.0.0"}',
@@ -278,7 +300,7 @@ void main() {
           .bringBack(
             await tar('added', {
               'backup.json': about,
-              'home/state.db': 'x',
+              'home/state.db': database,
               'home/gateway.db': 'x',
               'home/agents/a/SOUL.md': 'x',
               'elsewhere': 'x',

@@ -242,8 +242,8 @@ data class NativeAbsence (
    */
   val millis: Long,
   /**
-   * A window that the app opened itself covered it, such as the camera, a picker or
-   * the browser. Always false on iOS, where those do not send the app away.
+   * A window that brings something back to the app covered it, such as the camera or
+   * a picker. Always false on iOS, where those do not send the app away.
    */
   val isErrand: Boolean
 )

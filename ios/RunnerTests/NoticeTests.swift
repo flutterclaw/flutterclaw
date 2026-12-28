@@ -5,11 +5,12 @@ import XCTest
 
 final class NoticeTests: XCTestCase {
   private let allow = NoticeButton(
-    id: "allow", label: "Allow", isDestructive: false, needsUnlock: true)
+    id: "allow", label: "Allow", isDestructive: false, needsUnlock: true, opensApp: false)
   private let deny = NoticeButton(
-    id: "deny", label: "Deny", isDestructive: true, needsUnlock: false)
+    id: "deny", label: "Deny", isDestructive: true, needsUnlock: false, opensApp: false)
   private let reply = NoticeButton(
-    id: "reply", label: "Reply", isDestructive: false, needsUnlock: false, replyHint: "Message")
+    id: "reply", label: "Reply", isDestructive: false, needsUnlock: false, replyHint: "Message",
+    opensApp: false)
 
   private func notice(
     _ id: String = "one", topic: NoticeTopic = .approvals, buttons: [NoticeButton] = [],
@@ -33,7 +34,11 @@ final class NoticeTests: XCTestCase {
     unlocked.needsUnlock = false
     var renamed = allow
     renamed.label = "Yes"
-    let sets = [[], [allow], [allow, deny], [deny, allow], [unlocked], [renamed], [reply]]
+    var opening = allow
+    opening.opensApp = true
+    let sets = [
+      [], [allow], [allow, deny], [deny, allow], [unlocked], [renamed], [opening], [reply],
+    ]
     let names = Set(sets.map { NoticeCategory(notice(buttons: $0)).identifier })
     XCTAssertEqual(names.count, sets.count)
   }
@@ -46,6 +51,15 @@ final class NoticeTests: XCTestCase {
     for action in actions { XCTAssertFalse(action.options.contains(.foreground)) }
     let text = try XCTUnwrap(actions[2] as? UNTextInputNotificationAction)
     XCTAssertEqual(text.textInputPlaceholder, "Message")
+  }
+
+  func testAButtonForTheAppOpensItAndIsNoAnswer() {
+    var opening = allow
+    opening.opensApp = true
+    let actions = NoticeCategory(notice(buttons: [opening, deny])).category.actions
+    XCTAssertEqual(actions[0].options, .foreground)
+    XCTAssertTrue(actions[0].identifier.hasPrefix(NoticeCategory.opening))
+    XCTAssertFalse(actions[1].identifier.hasPrefix(NoticeCategory.opening))
   }
 
   func testOnlyWhatAnAgentWaitsForBreaksThroughAFocus() {

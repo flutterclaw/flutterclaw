@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 
 import '../api/trouble.dart';
 import '../ports/loans.dart';
+import 'allowed_runs.dart';
 import 'openclaw_core.dart';
 import 'openclaw_errors.dart';
 
@@ -21,19 +22,22 @@ const _longestCommand = Duration(seconds: 30);
 /// gateway's owner has to approve the phone as a node and what it offers; until
 /// then the machine carries that as its warning.
 final class OpenClawLending {
-  OpenClawLending(this._core) {
+  OpenClawLending(this._core, this._allowedRuns) {
     _changes = _core.context.loans?.changes.listen((machineId) {
       if (machineId == _core.id) _update(isLoanNew: true);
     });
     _link = _core.link.changes.listen((_) => _update());
+    _signIn = _core.isSigningIn.changes.listen((_) => _update());
     _core.onGateway((gateway) {
       if (gateway == null) unawaited(_stop());
     });
   }
 
   final OpenClawCore _core;
+  final AllowedRuns _allowedRuns;
   StreamSubscription<String>? _changes;
   late final StreamSubscription<Object?> _link;
+  late final StreamSubscription<Object?> _signIn;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<String, Timer> _commands = {};
   OpenClawNode? _node;
@@ -76,7 +80,7 @@ final class OpenClawLending {
     final node = _node;
     if (node == null) {
       // It starts beside an operator that is connected.
-      if (_core.isReady) {
+      if (_core.isReady && !_core.isSigningIn.value) {
         unawaited(_starting ??= _start().whenComplete(() => _starting = null));
       }
     } else if (isLoanNew && !identical(node.handlers, loan.handlers)) {
@@ -101,6 +105,8 @@ final class OpenClawLending {
         await connection.close();
         return;
       }
+      loan.wasAllowed = (run) =>
+          _allowedRuns.take(run, deviceId: connection.identity.deviceId);
       final node = _node = OpenClawNode(
         connection,
         platform: platform,
@@ -214,6 +220,7 @@ final class OpenClawLending {
     _isClosed = true;
     await _changes?.cancel();
     await _link.cancel();
+    await _signIn.cancel();
     await _starting;
     await _stop();
   }

@@ -84,7 +84,10 @@ Place _harmless(Place place) => Place(
 
 bool _isHarmless(Cover cover) => switch (cover) {
   // Listens, looks around, or signs in.
-  TalkCover() || AddMachineCover() || SignInAgainCover() => false,
+  TalkCover() ||
+  AddMachineCover() ||
+  MoveMachineCover() ||
+  SignInAgainCover() => false,
   // Only the app knows when it is time for it.
   WelcomeCover() => false,
   _ => true,

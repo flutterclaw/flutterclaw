@@ -112,6 +112,33 @@ void main() {
     });
   });
 
+  test('A turn that did nothing before it was cut off is not told again over '
+      'the work of others', () {
+    final server = Server(isPhone: true)
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..cutOff('one')
+      ..isConnected = false
+      ..events.clear()
+      // Something that nobody typed comes first.
+      ..hiddenRow('It is time')
+      ..agentRow('I look', calls: ['a'])
+      ..resultRow('a')
+      ..agentRow('Nothing is new.')
+      ..hiddenRow('Go on.')
+      ..generation = 3
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..say('Done.')
+      ..reconnect(seen: 0, wasIdle: true);
+    expect(_seen(server), [
+      'user: Do it',
+      'work: "I look", a done',
+      'reply: Nothing is new.',
+      'reply: Done.',
+    ]);
+  });
+
   group('notes to a turn that runs', () {
     test('all stay when the turn is told again', () {
       final server = Server(isPhone: true)
@@ -188,6 +215,61 @@ void main() {
         'work: a done',
         'user: Another thing',
         'reply: Of course.',
+      ]);
+    });
+
+    test('can begin behind a note that nobody read', () {
+      final server = Server(isPhone: true)
+        ..userRow('Do it', id: 'one')
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..say('I look')
+        ..note('note', 'By the way')
+        ..end('I look', status: 'interrupted', row: 102)
+        ..agentRow('I look', isInterrupted: true)
+        ..noteRow('By the way')
+        ..generation = 2
+        ..start()
+        ..step(1)
+        ..say('It goes on.')
+        ..call('a')
+        ..load()
+        ..hiddenRow('Go on.')
+        ..agentRow('It goes on.', calls: ['a']);
+      const seen = [
+        'user: Do it',
+        'reply: I look',
+        'user: By the way',
+        'work: "It goes on.", a running',
+      ];
+      expect(_seen(server), seen);
+      final before = idsOf(server.book.items);
+      server.load();
+      expect(_seen(server), seen);
+      expect(idsOf(server.book.items), before);
+    });
+
+    test('can begin behind a note and a failure', () {
+      final server = Server(isPhone: true)
+        ..userRow('Do it', id: 'one')
+        ..agentRow('', calls: ['a'])
+        ..resultRow('a')
+        ..noteRow('By the way')
+        ..failureRow()
+        ..load()
+        ..generation = 2
+        ..start()
+        ..step(1)
+        ..say('It goes on.')
+        ..hiddenRow('Go on.')
+        ..agentRow('It goes on.')
+        ..load();
+      expect(_seen(server), [
+        'user: Do it',
+        'work: a done',
+        'user: By the way',
+        "Instance of 'ChatFailure'",
+        'reply: It goes on.',
       ]);
     });
 

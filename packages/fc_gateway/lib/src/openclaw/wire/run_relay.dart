@@ -123,8 +123,8 @@ final class RunRelay implements RunOutlet {
       admissionId: live.admissionId,
       runId: admission.submissionId,
       startedAt: live.startedAt,
-      text: scrub(live.text),
-      reasoning: scrub(live.reasoning),
+      text: live.text,
+      reasoning: live.reasoning,
       segment: live.segment,
     );
     live.tools.forEach(run.resumeTool);
@@ -151,6 +151,7 @@ final class RunRelay implements RunOutlet {
       outlet: this,
       clock: _hub.context.clock,
       scrub: scrub,
+      paths: _scrubber.stream,
       phrases: () => _runtime.say,
       textInterval: _hub.context.runtime.energy.state.limits.textInterval,
       model: rows.modelOf(session)?.ref,
@@ -177,7 +178,8 @@ final class RunRelay implements RunOutlet {
         _onPromptSettled(event);
       case SessionStateChanged(:final session):
         _onState(session);
-      case SessionCreated(:final session):
+      // One that replaces another keeps its key, and the reset tells about it.
+      case SessionCreated(replaces: null, :final session):
         _changed(session, const {'reason': 'create'});
       case SessionTitled(:final sessionId?):
         final session = _runtime.sessions.find(sessionId);
@@ -213,6 +215,8 @@ final class RunRelay implements RunOutlet {
         // Text after a tool begins a new message.
         if (event.segment != run.segment) _store(run);
         run.addText(event);
+      case MessageRevised(:final messageId):
+        transcripts.tellAgain(event.sessionId, messageId, runId: run.runId);
       case ReasoningStreamed():
         run.addReasoning(event);
       case SegmentSealed():
@@ -239,7 +243,7 @@ final class RunRelay implements RunOutlet {
   /// Tells the messages of [run] stored by now, and then that its text starts
   /// over.
   void _store(LiveRun run) {
-    run.flush();
+    run.seal();
     final session = _runtime.sessions.find(run.sessionId);
     run.stored(
       session == null ? const [] : transcripts.tell(session, runId: run.runId),

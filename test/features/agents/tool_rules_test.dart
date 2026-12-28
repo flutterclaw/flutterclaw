@@ -121,7 +121,10 @@ void main() {
         words.ability(PhoneAbility.notifications),
       );
       expect(words.aboutToolRule('mcp-notion'), 'Notion');
-      expect(words.aboutToolRule('mcp_notion_search'), 'Using Notion: search');
+      expect(
+        words.aboutToolRule('mcp_notion_search'),
+        'Using “Notion: search”',
+      );
     });
 
     test('from version 1 never show the name of a tool', () {
@@ -141,7 +144,7 @@ void main() {
         // "Using some tool" is said of one that nobody knows.
         expect(
           said == 'Using the browser' ||
-              !said.startsWith('Using') && !said.contains(RegExp('[_*]')),
+              !said.startsWith('Using “') && !said.contains(RegExp('[_*]')),
           isTrue,
           reason: '$about is "$said"',
         );

@@ -66,6 +66,7 @@ final class OpenClawDesk {
     DateTime? from,
     DateTime? to,
     Future<String?> Function(LendingRules rules)? describe,
+    bool isAllowed = false,
   }) => activity.during(() async {
     try {
       return await gate.pass(
@@ -76,6 +77,7 @@ final class OpenClawDesk {
           from: from,
           to: to,
           chatId: invocation.sessionKey,
+          isAllowed: isAllowed,
         ),
         act,
         cancel: invocation.cancel,

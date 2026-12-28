@@ -62,6 +62,22 @@ final class FakeMachine implements ManagedMachine {
   MachineKind get kind => record.kind;
 
   @override
+  final LiveValue<MachineLink> link = LiveValue(const LinkResting());
+
+  /// What [hasAnyOf] says, and what it was asked for.
+  bool? hasChats;
+  List<ChatRef> lookedFor = const [];
+
+  @override
+  Future<bool?> hasAnyOf(List<ChatRef> chats) async {
+    lookedFor = chats;
+    return hasChats;
+  }
+
+  @override
+  Future<String?> get pinnedCertificate async => null;
+
+  @override
   Live<List<Ask>> get asks => askList;
 
   @override

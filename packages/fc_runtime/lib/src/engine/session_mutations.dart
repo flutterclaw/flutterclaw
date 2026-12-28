@@ -370,7 +370,7 @@ final class SessionMutations {
     );
     final moved = _store.admissions.moveQueued(session.id, next.id);
     events
-      ..add(() => _emitCreated(next))
+      ..add(() => _emitCreated(next, replaces: session.id))
       ..add(() => _kernel.toolBox.forgetSession(session.id))
       ..add(() => _kernel.turns.announce(session.id));
     if (moved > 0) {
@@ -397,13 +397,15 @@ final class SessionMutations {
         ),
       );
 
-  void _emitCreated(SessionRecord session) => _kernel.events.emit(
-    (cursor) => SessionCreated(
-      cursor: cursor,
-      at: _kernel.now,
-      agentId: session.agentId,
-      sessionId: session.id,
-      session: session,
-    ),
-  );
+  void _emitCreated(SessionRecord session, {String? replaces}) =>
+      _kernel.events.emit(
+        (cursor) => SessionCreated(
+          cursor: cursor,
+          at: _kernel.now,
+          agentId: session.agentId,
+          sessionId: session.id,
+          session: session,
+          replaces: replaces,
+        ),
+      );
 }

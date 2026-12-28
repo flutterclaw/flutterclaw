@@ -8,7 +8,7 @@
         "type": "String"
       }
     },
-    "description": "Title of a card on which the agent asks for permission. All keys that end with Ask are of this kind"
+    "description": "Title of a card on which the agent asks for permission. agent is a name that the user chose, of unknown gender. All keys that end with Ask are of this kind"
   },
   "deedWriteFileNow": "Writing a file",
   "deedWriteFileDone": "Wrote a file",
@@ -101,6 +101,9 @@
     }
   },
   "deedCallServiceNow": "Sending a web request",
+  "@deedCallServiceNow": {
+    "description": "A request to an address on the internet, without a browser"
+  },
   "deedCallServiceDone": "Sent a web request",
   "deedCallServiceAsk": "{agent} wants to send a web request",
   "@deedCallServiceAsk": {
@@ -140,9 +143,12 @@
       }
     }
   },
-  "deedMakeSoundNow": "Making a recording",
-  "deedMakeSoundDone": "Made a recording",
-  "deedMakeSoundAsk": "{agent} wants to make a recording",
+  "deedMakeSoundNow": "Making an audio file",
+  "@deedMakeSoundNow": {
+    "description": "Speech or music that an AI makes. Not a recording with the microphone"
+  },
+  "deedMakeSoundDone": "Made an audio file",
+  "deedMakeSoundAsk": "{agent} wants to make an audio file",
   "@deedMakeSoundAsk": {
     "placeholders": {
       "agent": {
@@ -151,6 +157,9 @@
     }
   },
   "deedChangeMemoryNow": "Updating its memory",
+  "@deedChangeMemoryNow": {
+    "description": "The notes of the agent about the user and its work"
+  },
   "deedChangeMemoryDone": "Updated its memory",
   "deedChangeMemoryAsk": "{agent} wants to change its memory",
   "@deedChangeMemoryAsk": {
@@ -191,6 +200,9 @@
     }
   },
   "deedPlanNow": "Planning",
+  "@deedPlanNow": {
+    "description": "Works on its to-do list"
+  },
   "deedPlanDone": "Updated its plan",
   "deedPlanAsk": "{agent} wants to change its plan",
   "@deedPlanAsk": {
@@ -211,6 +223,9 @@
     }
   },
   "deedGetHelpNow": "Working with a helper",
+  "@deedGetHelpNow": {
+    "description": "A helper is another agent that takes over a part of the task"
+  },
   "deedGetHelpDone": "Worked with a helper",
   "deedGetHelpAsk": "{agent} wants to get help from another agent",
   "@deedGetHelpAsk": {
@@ -451,6 +466,9 @@
     }
   },
   "deedReadActivityNow": "Checking your activity",
+  "@deedReadActivityNow": {
+    "description": "Physical activity: steps, walking, driving"
+  },
   "deedReadActivityDone": "Checked your activity",
   "deedReadActivityAsk": "{agent} wants to see your activity",
   "@deedReadActivityAsk": {
@@ -581,6 +599,9 @@
     }
   },
   "deedHandleNotificationNow": "Handling a notification",
+  "@deedHandleNotificationNow": {
+    "description": "Does something with a notification of another app; it is not known what"
+  },
   "deedHandleNotificationDone": "Handled a notification",
   "deedHandleNotificationAsk": "{agent} wants to handle a notification",
   "@deedHandleNotificationAsk": {
@@ -641,6 +662,9 @@
     }
   },
   "deedControlMediaNow": "Controlling playback",
+  "@deedControlMediaNow": {
+    "description": "Playback of music and videos: pause, next, volume"
+  },
   "deedControlMediaDone": "Controlled playback",
   "deedControlMediaAsk": "{agent} wants to control playback",
   "@deedControlMediaAsk": {
@@ -660,9 +684,9 @@
       }
     }
   },
-  "deedGetAttentionNow": "Using light or vibration",
-  "deedGetAttentionDone": "Used light or vibration",
-  "deedGetAttentionAsk": "{agent} wants to use the light or vibrate",
+  "deedGetAttentionNow": "Using the flashlight or vibration",
+  "deedGetAttentionDone": "Used the flashlight or vibration",
+  "deedGetAttentionAsk": "{agent} wants to use the flashlight or vibration",
   "@deedGetAttentionAsk": {
     "placeholders": {
       "agent": {
@@ -821,21 +845,21 @@
     }
   },
   "@deedReadFileNow": {
-    "description": "What an agent does at this moment, shown next to the time it takes. All keys that end with Now are of this kind"
+    "description": "What an agent does at this moment, shown next to the time it takes: “Reading a file”. The agent is not named. All keys that end with Now are of this kind"
   },
   "@deedReadFileDone": {
-    "description": "The same after it happened, in a list of steps. All keys that end with Done are of this kind"
+    "description": "What an agent did, in a list of steps: “Read a file”. Past tense, the agent is the subject and is not named. All keys that end with Done are of this kind"
   },
-  "deedToolNow": "Using {tool}",
+  "deedToolNow": "Using “{tool}”",
   "@deedToolNow": {
-    "description": "For a tool this app does not know; its technical name or that of the service it belongs to",
+    "description": "For a tool this app does not know: its technical name or that of the service it belongs to, such as “Notion: search”",
     "placeholders": {
       "tool": {
         "type": "String"
       }
     }
   },
-  "deedToolDone": "Used {tool}",
+  "deedToolDone": "Used “{tool}”",
   "@deedToolDone": {
     "placeholders": {
       "tool": {
@@ -843,7 +867,7 @@
       }
     }
   },
-  "deedToolAsk": "{agent} wants to use {tool}",
+  "deedToolAsk": "{agent} wants to use “{tool}”",
   "@deedToolAsk": {
     "placeholders": {
       "agent": {

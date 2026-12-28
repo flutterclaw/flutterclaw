@@ -43,46 +43,51 @@ final class AskTexts {
     ),
   };
 
-  /// Those that need no more than what the notification shows.
-  List<NoticeButton> buttonsOf(Ask ask, {required bool showsContent}) =>
-      switch (ask) {
-        final ApprovalAsk ask => [
-          if (ask.choices.contains(ApprovalChoice.once) &&
-              showsContent &&
-              _isAllThere(ask))
+  /// Those that need no more than what the notification shows. With [isLocked],
+  /// the app asks for its owner before anything is allowed.
+  List<NoticeButton> buttonsOf(
+    Ask ask, {
+    required bool showsContent,
+    required bool isLocked,
+  }) => switch (ask) {
+    final ApprovalAsk ask => [
+      if (ask.choices.contains(ApprovalChoice.once) &&
+          showsContent &&
+          _isAllThere(ask))
+        noticeButton(
+          NoticeButtons.allow,
+          _words.chatAllowOnce,
+          // Whoever finds the phone must not be able to allow anything.
+          needsUnlock: true,
+          opensApp: isLocked,
+        ),
+      if (ask.choices.contains(ApprovalChoice.deny))
+        noticeButton(NoticeButtons.deny, _words.chatDontAllow),
+    ],
+    QuestionAsk(questions: [final question])
+        when !question.isSecret && showsContent =>
+      [
+        if (!question.allowsSeveral &&
+            question.text.length <= mostToAllow &&
+            question.choices.length <= (question.allowsOther ? 2 : 3) &&
+            // All of them or none.
+            question.choices.every((choice) => choice.value.length <= 40))
+          for (final (index, choice) in question.choices.indexed)
             noticeButton(
-              NoticeButtons.allow,
-              _words.chatAllowOnce,
-              // Whoever finds the phone must not be able to allow anything.
+              '${NoticeButtons.choice}$index',
+              _words.revealed(choice.value),
               needsUnlock: true,
             ),
-          if (ask.choices.contains(ApprovalChoice.deny))
-            noticeButton(NoticeButtons.deny, _words.chatDontAllow),
-        ],
-        QuestionAsk(questions: [final question])
-            when !question.isSecret && showsContent =>
-          [
-            if (!question.allowsSeveral &&
-                question.text.length <= mostToAllow &&
-                question.choices.length <= (question.allowsOther ? 2 : 3) &&
-                // All of them or none.
-                question.choices.every((choice) => choice.value.length <= 40))
-              for (final (index, choice) in question.choices.indexed)
-                noticeButton(
-                  '${NoticeButtons.choice}$index',
-                  _words.revealed(choice.value),
-                  needsUnlock: true,
-                ),
-            if (question.allowsOther || question.choices.isEmpty)
-              noticeButton(
-                NoticeButtons.reply,
-                _words.noticeReply,
-                needsUnlock: true,
-                hint: _words.chatSendAnswer,
-              ),
-          ],
-        QuestionAsk() => const [],
-      };
+        if (question.allowsOther || question.choices.isEmpty)
+          noticeButton(
+            NoticeButtons.reply,
+            _words.noticeReply,
+            needsUnlock: true,
+            hint: _words.chatSendAnswer,
+          ),
+      ],
+    QuestionAsk() => const [],
+  };
 
   /// Whether the notification shows everything there is to know before one can
   /// say yes.
@@ -118,6 +123,7 @@ NoticeButton noticeButton(
   String id,
   String label, {
   bool needsUnlock = false,
+  bool opensApp = false,
   String? hint,
 }) => NoticeButton(
   id: id,
@@ -125,6 +131,7 @@ NoticeButton noticeButton(
   isDestructive: false,
   needsUnlock: needsUnlock,
   replyHint: hint,
+  opensApp: opensApp,
 );
 
 const int _mostText = 1000;

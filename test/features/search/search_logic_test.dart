@@ -143,8 +143,14 @@ void main() {
       expect(fleet.feeds.where((feed) => !feed.isClosed), isEmpty);
     });
 
-    Future<void> pause() =>
-        Future<void>.delayed(const Duration(milliseconds: 40));
+    /// Ends with the time of the test when it never happens.
+    Future<void> until(bool Function() hasHappened) async {
+      while (!hasHappened()) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+    }
+
+    Future<void> answered() => until(() => desk.found.value != null);
 
     test('asks once when the user pauses, not for every letter', () async {
       desk
@@ -153,7 +159,7 @@ void main() {
         ..look('lis');
       expect(desk.isLooking.value, isTrue);
       expect(fleet.asked, isEmpty);
-      await pause();
+      await until(() => fleet.asked.isNotEmpty);
       expect(fleet.asked, ['lis', 'lis (archived)']);
     });
 
@@ -175,11 +181,11 @@ void main() {
         ..look('new')
         ..lookNow();
       old.answer(['wrong']);
-      await pause();
+      await pumpEventQueue();
       expect(desk.found.value, isNull);
       expect(old.isClosed, isTrue);
       fleet.feeds[2].answer(['right']);
-      await pause();
+      await answered();
       expect(desk.found.value!.query, 'new');
       expect(desk.isLooking.value, isFalse);
     });
@@ -189,7 +195,7 @@ void main() {
         ..look('a')
         ..lookNow();
       fleet.feeds.first.answer(['one']);
-      await pause();
+      await answered();
       desk.look('ab');
       expect(desk.found.value!.query, 'a');
       expect(desk.isLooking.value, isTrue);
@@ -207,7 +213,7 @@ void main() {
       desk
         ..look('briefing')
         ..lookNow();
-      await pause();
+      await answered();
       expect(desk.found.value!.chats.state.value.chats, hasLength(1));
       expect(desk.isLooking.value, isFalse);
     });
@@ -220,7 +226,7 @@ void main() {
       desk
         ..look('briefing')
         ..lookNow();
-      await pause();
+      await answered();
       expect(desk.found.value, isNotNull);
       expect(endless.asked, mostEmptyPages);
     });
@@ -230,10 +236,10 @@ void main() {
         ..look('a')
         ..lookNow();
       fleet.feeds.first.answer(const []);
-      await pause();
+      await pumpEventQueue();
       expect(desk.found.value, isNull);
       fleet.feeds.last.answer(const []);
-      await pause();
+      await answered();
       expect(desk.found.value, isNotNull);
     });
   });

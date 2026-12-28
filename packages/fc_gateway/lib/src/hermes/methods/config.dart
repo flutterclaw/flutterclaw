@@ -131,7 +131,7 @@ JsonMap _show(HermesCall call) {
         'title': say('Model'),
         'rows': [
           [say('Model'), model?.model ?? notSet],
-          [say('Provider'), provider?.name ?? notSet],
+          [say('AI provider'), provider?.name ?? notSet],
           [
             say('API key'),
             provider?.isConfigured ?? false ? say('(set)') : notSet,
@@ -142,7 +142,7 @@ JsonMap _show(HermesCall call) {
         'title': say('Agent'),
         'rows': [
           [say('Steps per answer'), '${agent.maxTurns}'],
-          [say('Approvals'), agent.approvalMode.name],
+          [say('Permissions'), agent.approvalMode.name],
           [
             say('Tools'),
             disabled.isEmpty

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import 'winged_orb.dart';
+import '../../../app/parts/winged_orb.dart';
 
 /// The page of the first start: one orb, which stays while what is said below it
 /// changes. In wide windows they stand next to each other.

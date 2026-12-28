@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_native/fc_native.dart' show NativeUnlock;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,7 +42,7 @@ void main() {
       await show(tester, page);
       await openGuide(tester, 'Hermes Desktop');
       expect(find.textContaining('9120'), findsNothing);
-      await tapOn(tester, find.text('Open to the same network'));
+      await tapOn(tester, find.text('Allow devices in the same network'));
       expect(calls(), contains('reach network'));
       expect(find.text('http://192.168.1.34:9120'), findsWidgets);
     });
@@ -86,7 +87,7 @@ void main() {
       await openGuide(tester, 'Hermes in the terminal');
       expect(find.textContaining('answer their requests'), findsOneWidget);
       expect(calls().where((call) => call.startsWith('key')), isEmpty);
-      final make = find.text('Make the line');
+      final make = find.text('Make the command');
       await tester.tap(make);
       await tester.tap(make);
       await tester.pumpAndSettle();
@@ -130,6 +131,33 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Galaxy Tab is connected'), findsOneWidget);
+    });
+
+    testWidgets('of a locked app gives keys only to the owner', (tester) async {
+      app.lockAgainst(NativeUnlock.cancelled);
+      bool gave() =>
+          calls().any((call) => call.startsWith('key') || call == 'setup code');
+      await show(tester, page);
+      await openGuide(tester, 'Hermes in the terminal');
+      await tapOn(tester, find.text('Make the command'));
+      expect(app.owner.asked, hasLength(1));
+      expect(gave(), isFalse);
+      app.owner.person = NativeUnlock.yes;
+      await tapOn(tester, find.text('Make the command'));
+      expect(gave(), isTrue);
+    });
+
+    testWidgets('of a locked app gives no code to others either', (
+      tester,
+    ) async {
+      app.lockAgainst(NativeUnlock.refused);
+      await show(tester, page);
+      await openGuide(tester, 'OpenClaw app');
+      expect(calls(), isNot(contains('setup code')));
+      app.owner.person = NativeUnlock.yes;
+      await tapOn(tester, find.text('New code'));
+      expect(calls(), contains('setup code'));
+      expect(find.text('Works once, for 10 min'), findsOneWidget);
     });
 
     testWidgets('for OpenClaw tells when there is no code', (tester) async {

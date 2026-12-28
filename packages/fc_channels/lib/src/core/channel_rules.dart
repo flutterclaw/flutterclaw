@@ -29,6 +29,7 @@ final class ChannelRules {
     required this.directPolicy,
     required this.allowFrom,
     required this.owners,
+    required this.saysOwners,
     required this.groups,
     required this.showsProgress,
   });
@@ -43,6 +44,7 @@ final class ChannelRules {
     },
     allowFrom: _idsOf(settings['allow_from']),
     owners: _idsOf(settings['owners']),
+    saysOwners: settings['owners'] != null,
     groups: {
       for (final MapEntry(:key, :value)
           in (settings.object('groups') ?? const {}).entries)
@@ -75,6 +77,9 @@ final class ChannelRules {
   /// Accounts of the owner. They may write without being listed, and only their
   /// direct chats can approve actions.
   final Set<String> owners;
+
+  /// Whether the user has said which accounts are theirs, maybe none.
+  final bool saysOwners;
 
   /// By chat id.
   final Map<String, GroupRules> groups;

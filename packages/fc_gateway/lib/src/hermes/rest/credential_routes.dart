@@ -10,7 +10,7 @@ import 'rest_error.dart';
 void addCredentialRoutes(RestContext rest) {
   HttpReply refuse(_, _) => throw RestError(
     403,
-    rest.runtime.say('Add providers and keys in FlutterClaw on the phone.'),
+    rest.runtime.say('Add AI providers and keys in FlutterClaw on the phone.'),
   );
   rest
     ..on('GET', '/api/env', (_, _) => HttpReply.json(const <String, Object?>{}))

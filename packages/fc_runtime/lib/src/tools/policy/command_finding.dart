@@ -19,6 +19,7 @@ enum CommandFinding {
   uninstall('uninstall'),
   publish('publish'),
   upload('upload', onlyAfterUntrusted: true),
+  newAddress('new-address', onlyAfterUntrusted: true),
   credentialUpload('credential-upload'),
   cloudMetadata('cloud-metadata'),
   rawSocket('raw-socket'),
@@ -41,8 +42,8 @@ enum CommandFinding {
   /// Stable name; part of the scope of an "always" answer.
   final String id;
 
-  /// Ordinary by itself, but a way to send data out after a stranger's text
-  /// entered the turn.
+  /// Ordinary by itself, but a way to send data out as long as text of a
+  /// stranger is in what the model sees.
   final bool onlyAfterUntrusted;
 
   /// Changes what the agent reads and follows in every later chat.
@@ -64,7 +65,7 @@ enum CommandFinding {
       'This command deletes folders with everything in them.',
     ),
     bulkDelete => say('This command deletes every file that it finds.'),
-    deleteOutside => say('This command deletes files outside of its folder.'),
+    deleteOutside => say('This command deletes files outside its folder.'),
     wipe => say('This command wipes the content of files.'),
     rawCopy => say('This command copies raw data over a file.'),
     sqlDelete => say('This command deletes data from a database.'),
@@ -81,6 +82,9 @@ enum CommandFinding {
     uninstall => say('This command removes installed packages.'),
     publish => say('This command publishes a package.'),
     upload => say('This command sends data to a server.'),
+    newAddress => say(
+      'This command opens an address that the agent has put together itself.',
+    ),
     credentialUpload => say(
       'This command sends a file to a server that usually holds passwords or keys.',
     ),
@@ -115,7 +119,7 @@ enum CommandFinding {
       'commands that delete folders with everything in them',
     ),
     bulkDelete => say('commands that delete every file they find'),
-    deleteOutside => say('commands that delete files outside of their folder'),
+    deleteOutside => say('commands that delete files outside their folder'),
     wipe => say('commands that wipe the content of files'),
     rawCopy => say('commands that copy raw data over a file'),
     sqlDelete => say('commands that delete data from a database'),
@@ -128,6 +132,9 @@ enum CommandFinding {
     uninstall => say('commands that remove installed packages'),
     publish => say('commands that publish a package'),
     upload => say('commands that send data to a server'),
+    newAddress => say(
+      'commands that open addresses the agent has put together itself',
+    ),
     credentialUpload => say('commands that send passwords or keys to a server'),
     cloudMetadata => say(
       'commands that ask for the credentials of a cloud machine',

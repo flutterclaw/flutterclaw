@@ -28,6 +28,10 @@ class FcChip extends StatelessWidget {
 
   final bool selected;
 
+  /// A chip that was chosen among others has a check mark, for those who cannot
+  /// tell the colors apart. One that can be taken away is not a choice.
+  bool get isChecked => selected && onRemove == null;
+
   /// Null makes it a label that cannot be tapped.
   final VoidCallback? onTap;
 

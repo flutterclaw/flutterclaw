@@ -5,8 +5,8 @@ import 'package:logging/logging.dart';
 
 import '../../api/live.dart';
 import '../../api/skills.dart';
+import '../../listened_value.dart';
 import '../line.dart';
-import '../listened.dart';
 
 /// The skills of the profiles of a Hermes server.
 final class HermesSkillBook implements SkillBook {

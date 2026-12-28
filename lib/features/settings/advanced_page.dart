@@ -141,7 +141,10 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
         if (port.isListening) port.port,
     ];
     final lines = [
-      if (ports.isNotEmpty) words.settingsAdvancedListening(ports.join(', ')),
+      if (ports.isNotEmpty)
+        words.settingsAdvancedListening(
+          words.row([for (final port in ports) '$port']),
+        ),
       for (final port in status.ports)
         if (port.problem case final problem?)
           words.settingsAdvancedPortProblem('${port.port}', problem),
@@ -158,27 +161,36 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
     final words = context.words;
     final value = field.valueIn(settings);
     final isChanged = field.isChangedIn(settings);
-    final isFlag = field.kind == SettingKind.flag;
     // The key says nothing to those for whom the other words are.
     final key = look.place == null ? field.path : null;
+    final note = switch (key) {
+      final key? when isChanged => words.settingsAdvancedChanged(key),
+      null when isChanged => words.settingsAdvancedChangedOnly,
+      _ => key,
+    };
+    if (field.kind == SettingKind.flag) {
+      return FcSwitchRow(
+        key: ValueKey(field.path),
+        title: look.title,
+        subtitle: [look.description, ?note].join('\n'),
+        value: value == true,
+        // Back at the default, it follows the default from then on.
+        onChanged: (on) => unawaited(
+          changeSetting(
+            context,
+            settings,
+            field,
+            on == field.defaultValue ? null : on,
+          ),
+        ),
+      );
+    }
     return FcRow(
       key: ValueKey(field.path),
       title: look.title,
-      subtitle: switch (key) {
-        final key? when isChanged => words.settingsAdvancedChanged(key),
-        null when isChanged => words.settingsAdvancedChangedOnly,
-        _ => key,
-      },
+      subtitle: note,
       subtitleTone: isChanged ? FcTone.info : null,
-      value: isFlag ? null : look.valueText(words, value),
-      trailing: isFlag
-          ? FcSwitch(
-              value: value == true,
-              label: look.title,
-              onChanged: (on) =>
-                  unawaited(changeSetting(context, settings, field, on)),
-            )
-          : null,
+      value: look.valueText(words, value),
       menu: [
         if (isChanged)
           FcAction(

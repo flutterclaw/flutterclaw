@@ -8,12 +8,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/outside.dart';
+import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
 import 'package:flutterclaw/device/outside/app_return.dart';
 import 'package:flutterclaw/device/outside/browser_sheet.dart';
 import 'package:flutterclaw/device/outside/file_picking.dart';
 import 'package:flutterclaw/device/outside/handed_files.dart';
 import 'package:flutterclaw/device/outside/phone_outside.dart';
+import 'package:flutterclaw/device/outside/picture_note.dart';
 import 'package:flutterclaw/device/outside/share_sheet.dart';
 
 final class _Pickers implements SystemPickers {
@@ -22,10 +24,21 @@ final class _Pickers implements SystemPickers {
   bool chooses = true;
   final Map<String, List<int>> saved = {};
 
+  /// What is there of the last process, each time somebody looks.
+  List<List<ChosenFile>> left = [];
+
+  @override
+  Future<List<ChosenFile>> lost() async =>
+      left.isEmpty ? const [] : left.removeAt(0);
+
   @override
   bool savesInPieces = true;
 
+  /// The camera is open until the app ends.
+  bool never = false;
+
   Future<List<ChosenFile>> _choose() async {
+    if (never) return Completer<List<ChosenFile>>().future;
     if (error case final error?) throw error;
     return chosen;
   }
@@ -108,8 +121,11 @@ void main() {
   PhoneOutside create({
     Future<NativeBackgroundLimits> Function()? limits,
     Future<NativeExit?> Function()? lastExit,
+    PictureNote? note,
   }) => PhoneOutside(
     lastExit: lastExit,
+    note: note,
+    pauses: List.filled(4, Duration.zero),
     now: () => now,
     files: files,
     sheet: ShareSheet(
@@ -293,6 +309,86 @@ void main() {
         pickers.error = PlatformException(code: code);
         await expectLater(create().takePicture(), _trouble(kind));
       }
+    });
+  });
+
+  group('A picture for a chat, and the system ends the app', () {
+    const chat = ChatRef(machineId: 'm', agentId: 'a', chatId: 'c');
+    late Preferences preferences;
+    late PictureNote note;
+
+    setUp(() {
+      preferences = Preferences.inMemory();
+      note = PictureNote(preferences);
+    });
+
+    /// The next process has the same preferences.
+    void restart() => note = PictureNote(preferences);
+    PhoneOutside open() => create(note: note);
+
+    Future<void> dieIn(Future<Object?> Function(PhoneOutside outside) pick) {
+      pickers.never = true;
+      pick(open()).ignore();
+      return pumpEventQueue().then((_) {
+        pickers.never = false;
+        restart();
+      });
+    }
+
+    test('is there for this chat at the next start, once', () async {
+      await dieIn((outside) => outside.takePicture(chat: chat));
+      // The plugin turns the picture while the app starts.
+      pickers.left = [
+        [],
+        [file('a.jpg')],
+      ];
+      final lost = (await open().lostPictures())!;
+      expect(lost.chat, chat);
+      expect(lost.files.single.name, 'a.jpg');
+      expect(await utf8Of(lost.files.single), 'hello');
+      restart();
+      pickers.left = [
+        [file('b.jpg')],
+      ];
+      expect(await open().lostPictures(), isNull);
+    });
+
+    test('several from the library come as well', () async {
+      await dieIn((outside) => outside.pickPhotos(chat: chat));
+      pickers.left = [
+        [file('a.jpg'), file('b.mov')],
+      ];
+      expect((await open().lostPictures())!.files, hasLength(2));
+    });
+
+    test('is not there when it was for an agent, or arrived', () async {
+      await dieIn((outside) => outside.takePicture());
+      final picture = file('a.jpg');
+      pickers.left = [
+        [picture],
+      ];
+      expect(await open().lostPictures(), isNull);
+      expect(File(picture.path).existsSync(), isFalse);
+      pickers.chosen = [file('b.jpg')];
+      await open().takePicture(chat: chat);
+      restart();
+      expect(note.chat, isNull);
+    });
+
+    test('is not looked for any more when the user picks again', () async {
+      await dieIn((outside) => outside.takePicture(chat: chat));
+      final outside = open();
+      final lost = outside.lostPictures();
+      pickers
+        ..never = true
+        ..left = [
+          [],
+          [file('a.jpg')],
+        ];
+      const other = ChatRef(machineId: 'm', agentId: 'a', chatId: 'd');
+      outside.takePicture(chat: other).ignore();
+      expect(await lost, isNull);
+      expect(note.chat, other);
     });
   });
 

@@ -6,7 +6,6 @@ import 'package:logging/logging.dart';
 import '../wire/server_info.dart';
 import 'client_identity.dart';
 import 'failure.dart';
-import 'identified_socket.dart';
 
 /// What the client remembers about its sessions when it greets the server.
 final class HelloPositions {
@@ -61,10 +60,9 @@ final class GatewayLink {
     required this._onRequest,
     required void Function() onActivity,
     Logger? logger,
-  }) : _socket = IdentifiedSocket(socket),
-       _log = logger ?? Logger('fc.hermes.link') {
+  }) : _log = logger ?? Logger('fc.hermes.link') {
     _peer = JsonRpcPeer(
-      _socket,
+      socket,
       onRequest: _receiveRequest,
       onNotification: _receiveNotification,
       onActivity: onActivity,
@@ -80,7 +78,6 @@ final class GatewayLink {
   /// How much replay the greeting may carry. The rest comes in pages.
   static const int helloReplayBytes = 65536;
 
-  final IdentifiedSocket _socket;
   final HermesClientIdentity _identity;
   final EventSink _onEvent;
   final ServerRequestSink _onRequest;
@@ -198,9 +195,9 @@ final class GatewayLink {
 
   String _pingId() => 'heartbeat-${++_pings}';
 
-  void respond(Object id, JsonMap result) => _socket.respond(id, result);
+  void respond(Object id, JsonMap result) => _peer.answer(id, result);
 
-  void refuse(Object id, RpcError error) => _socket.refuse(id, error);
+  void refuse(Object id, RpcError error) => _peer.refuse(id, error);
 
   Future<void> close([int code = 1000, String reason = '']) =>
       _peer.close(code, reason);
@@ -216,12 +213,10 @@ final class GatewayLink {
   }
 
   /// The answer is sent by whoever owns the request, once it is known, or
-  /// never if the server withdraws it. The peer therefore gets a future that
-  /// does not complete.
-  Future<Object?> _receiveRequest(String method, JsonMap params) {
-    final id = _socket.currentRequestId;
-    if (id != null) _onRequest(id, method, params);
-    return Completer<Object?>().future;
+  /// never if the server withdraws it.
+  Object? _receiveRequest(String method, JsonMap params, Object id) {
+    _onRequest(id, method, params);
+    return answersLater;
   }
 
   void _failReady(SocketClose close) {

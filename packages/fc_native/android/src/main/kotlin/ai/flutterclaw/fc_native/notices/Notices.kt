@@ -47,11 +47,12 @@ internal class Notices(
 
     private fun build(spec: NoticeSpec): Notification {
         val ref = NoticeRef(tag(spec.id), spec.id, spec.payload, isRun = false)
+        val open = openIntents.pending(OpenIntents.Target.Notice(spec.id, spec.payload))
         val builder = base(spec)
             .setContentTitle(spec.title)
             .setContentText(spec.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(spec.body))
-            .setContentIntent(openIntents.pending(OpenIntents.Target.Notice(spec.id, spec.payload)))
+            .setContentIntent(open)
             .setAutoCancel(true)
             .setWhen(spec.atMillis)
             .setShowWhen(true)
@@ -65,7 +66,7 @@ internal class Notices(
             conversations.join(builder, agent)
         }
         spec.expiresInSeconds?.let { builder.setTimeoutAfter(it.coerceAtLeast(1) * 1000) }
-        for (button in spec.buttons) builder.addAction(Buttons.action(context, ref, button))
+        for (button in spec.buttons) builder.addAction(Buttons.action(context, ref, button, open))
         if (spec.buttons.isNotEmpty()) OpenQuestions.mark(builder)
         return builder.build()
     }

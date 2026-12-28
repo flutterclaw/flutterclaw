@@ -2,6 +2,8 @@
 //
 //   [[text X]]            answers X
 //   [[tool NAME {json}]]  calls the tool, then answers "Tool said: ..."
+//   [[json:NAME {json}]]  the same, as the live scripts of fc_openclaw write it
+//   [[approve]]           a command of the reference that needs a yes
 //   [[say X]] before a tool: text that comes in the same answer as the call
 //   [[twice X]]           says X, calls a harmless tool, says "X And more."
 //   [[slow]]              300 words, 100 ms apart
@@ -35,12 +37,15 @@ function plan(messages) {
       ? { text: twice, tool: ['todo', {}] }
       : { text: `${twice} And more.` };
   }
-  const call = asked.match(/\[\[tool ([\w.-]+)\s*(\{.*?\})?\]\]/s);
+  const command = '[[tool exec {"command":"touch approved.txt && echo approved-ran"}]]';
+  const call = asked
+    .replace('[[approve]]', command)
+    .match(/\[\[(?:tool |json:)([\w.-]+)\s*(\{.*?\})?\]\]/s);
   if (call && round === 0) {
     const say = asked.match(/\[\[say (.+?)\]\]/s)?.[1] ?? '';
     return { text: say, tool: [call[1], JSON.parse(call[2] ?? '{}')] };
   }
-  if (result) return { text: `Tool said: ${textOf(result.content).slice(0, 600)}` };
+  if (result) return { text: `Tool said: ${textOf(result.content).slice(0, 3000)}` };
   const status = asked.match(/\[\[status (\d+)\]\]/)?.[1];
   if (status) return { status: Number(status) };
   const given = asked.match(/\[\[text (.+?)\]\]/s)?.[1];

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fc_client/fc_client.dart' show LiveValue;
 import 'package:fc_core/fc_core.dart'
     show CancelledException, CancelToken, Mutex;
 import 'package:fc_daemon/fc_daemon.dart';
@@ -164,6 +165,10 @@ final class NodeStorage implements Storage {
       };
 
   @override
+  Future<bool> needsPassword(String path) =>
+      _explaining(() => isLockedBackup(path));
+
+  @override
   Stream<StorageProgress> bringBack(String path, {String? password}) =>
       _copy((cancel) async* {
         final steps = inBackground(
@@ -276,11 +281,28 @@ final class NodeStorage implements Storage {
     );
   }
 
+  /// Time enough to miss something.
+  static const Duration _keptFor = Duration(days: 30);
+
+  final LiveValue<DateTime?> _oldKeptUntil = LiveValue(null);
+
+  @override
+  Live<DateTime?> get oldVersionKeptUntil => _oldKeptUntil;
+
+  /// The agent runs with what [movedIn] tells about, or was never moved.
+  void lookForOldVersion(MigrationReport? movedIn) => _oldKeptUntil.value =
+      _replacing.hasOldVersion && !_replacing.hasOldVersionWaiting
+      ? movedIn?.finishedAt.add(_keptFor)
+      : null;
+
+  void close() => _oldKeptUntil.close();
+
   @override
   Future<void> deleteOldVersion() async {
     // Only an agent that works proves that everything was taken over.
     await _link.read((node) => node.runtime.identity.version);
     await _explaining(_replacing.deleteOldVersion);
+    _oldKeptUntil.value = null;
   }
 
   @override

@@ -1,9 +1,11 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../services/shared/text.dart';
 import 'legacy_config.dart';
 import 'legacy_files.dart';
 import 'migration_journal.dart';
 import 'migration_report.dart';
+import 'new_home.dart';
 import 'secret_transfer.dart';
 
 /// Turns the channels into `channels.<id>`.
@@ -12,12 +14,19 @@ import 'secret_transfer.dart';
 /// setting said that only listed senders may write. Here an empty list lets
 /// nobody in.
 final class ChannelImport {
-  ChannelImport(this._config, this._files, this._secrets, this._journal);
+  ChannelImport(
+    this._config,
+    this._files,
+    this._secrets,
+    this._journal,
+    this._home,
+  );
 
   final LegacyConfig _config;
   final LegacyFiles _files;
   final SecretTransfer _secrets;
   final MigrationJournal _journal;
+  final NewHome _home;
 
   /// Settings by channel, filled by [run].
   final JsonMap settings = {};
@@ -88,12 +97,14 @@ final class ChannelImport {
     final policy =
         channel.str('dm_policy') ??
         (id == 'slack' || id == 'signal' ? 'allowlist' : 'pairing');
-    final approved = policy == 'pairing' ? _approved(id) : const <String>{};
+    final approved = policy == 'pairing'
+        ? _approved(id)
+        : const <String, String>{};
     final isOpen =
         policy == 'open' ||
         listed.contains('*') ||
         policy == 'allowlist' && listed.isEmpty;
-    final allowed = {...listed, ...approved}..remove('*');
+    final allowed = {...listed, ...approved.keys}..remove('*');
     settings[id] = {
       'enabled': wasOn && isComplete,
       'dm_policy': switch (policy) {
@@ -104,6 +115,7 @@ final class ChannelImport {
       if (allowed.isNotEmpty) 'allow_from': allowed.toList()..sort(),
       ...signal,
     };
+    _keepNames(id, approved);
     if (wasOn && isComplete) count++;
     if (wasOn && isOpen) {
       _journal.note(MigrationNoticeKind.channelNowAsks, {'channel': id});
@@ -128,18 +140,31 @@ final class ChannelImport {
     });
   }
 
-  /// People the user let in one by one. The first versions stored only ids.
-  Set<String> _approved(String channel) {
+  /// What people called themselves, where the channel looks for it. Without it the
+  /// user would have to know them by their numbers.
+  void _keepNames(String channel, Map<String, String> people) {
+    final names = {
+      for (final MapEntry(:key, :value) in people.entries)
+        if (oneLine(value) case final name when name.isNotEmpty)
+          key: shorten(name, 80),
+    };
+    if (names.isEmpty) return;
+    _home.meta.write('app.channels.$channel.names', canonicalJson(names));
+  }
+
+  /// People the user let in one by one, by their id. The first versions did not
+  /// store their names.
+  Map<String, String> _approved(String channel) {
     final path = 'credentials/$channel-allowFrom.json';
     final file = _files.readJson(path);
     if (file.isDamaged && file.value == null) _journal.unreadable(path);
     return {
       if (file.value case final List<Object?> people)
         for (final person in people)
-          ?switch (person) {
-            final String id => id.trim().isEmpty ? null : id.trim(),
-            _ => asJsonMap(person)?.text('id'),
-          },
+          if (person is String && person.trim().isNotEmpty)
+            person.trim(): ''
+          else if (asJsonMap(person) case final json?)
+            ?json.text('id'): json.str('name') ?? '',
     };
   }
 }

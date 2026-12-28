@@ -72,6 +72,16 @@ void main() {
     );
   });
 
+  test('who shows the message hears of the words before the answer', () async {
+    canWrite();
+    await phone.ask('', attachments: [await sound()]);
+    final news = phone.events
+        .where((event) => event is MessageRevised || event is TextStreamed)
+        .toList();
+    expect((news.first as MessageRevised).messageId, asked().id);
+    expect(news.whereType<MessageRevised>(), hasLength(1));
+  });
+
   test('words that were typed stay before those that were spoken', () async {
     canWrite();
     await phone.ask('See this', attachments: [await sound()]);

@@ -4,13 +4,23 @@ import 'package:intl/intl.dart';
 
 import '../app/services/app_services.dart' show nowProvider;
 import 'generated/words.dart';
+import 'lists.dart';
 
 /// Points in time as people say them, with the clock the phone uses.
 ///
 ///     final when = When.of(context);
 ///     Text(when.inList(chat.lastActiveAt));
+///     Text(words.routinesNext(when.within.full(at)));
+///
+/// They begin with a capital letter, because most of them stand alone. After a
+/// colon or in a sentence, [within] writes them as the language does there.
 final class When {
-  const When(this._words, this._now, {required this._is24Hours});
+  const When(
+    this._words,
+    this._now, {
+    required this._is24Hours,
+    this._isWithin = false,
+  });
 
   static When of(BuildContext context) => When(
     Words.of(context),
@@ -21,6 +31,12 @@ final class When {
   final Words _words;
   final DateTime _now;
   final bool _is24Hours;
+  final bool _isWithin;
+
+  /// The same for the middle of a sentence: "yesterday, 14:02".
+  When get within => When(_words, _now, is24Hours: _is24Hours, isWithin: true);
+
+  String _begun(String text) => _isWithin ? text : _words.begin(text);
 
   String get _locale => _words.localeName;
 
@@ -33,7 +49,9 @@ final class When {
 
   /// Short, for the end of a row: "Now", "14:02", "Yesterday", "Mon", "12 Mar",
   /// "12/3/2025".
-  String inList(DateTime at) {
+  String inList(DateTime at) => _begun(_inList(at));
+
+  String _inList(DateTime at) {
     final age = _now.difference(at);
     if (!age.isNegative && age < const Duration(minutes: 1)) {
       return _words.whenNow;
@@ -48,7 +66,9 @@ final class When {
 
   /// With the time, for something past or to come: "Today, 14:02", "Tomorrow,
   /// 9:00", "Monday, 9:00", "12 Mar, 9:00".
-  String full(DateTime at) {
+  String full(DateTime at) => _begun(_full(at));
+
+  String _full(DateTime at) {
     final clock = time(at);
     return switch (_daysAgo(at)) {
       0 => _words.whenTodayAt(clock),
@@ -63,7 +83,9 @@ final class When {
   }
 
   /// Without the time: "Today", "Tomorrow", "Monday", "12 Mar".
-  String day(DateTime at) => switch (_daysAgo(at)) {
+  String day(DateTime at) => _begun(_day(at));
+
+  String _day(DateTime at) => switch (_daysAgo(at)) {
     0 => _words.whenToday,
     1 => _words.whenYesterday,
     -1 => _words.whenTomorrow,
@@ -73,7 +95,9 @@ final class When {
 
   /// A period: "Today, 9:00 – 10:00", "Tomorrow", "Today – Friday". Whole days
   /// have no times.
-  String span(DateTime from, DateTime to) {
+  String span(DateTime from, DateTime to) => _begun(_span(from, to));
+
+  String _span(DateTime from, DateTime to) {
     final start = from.toLocal();
     final end = to.toLocal();
     bool isMidnight(DateTime at) =>
@@ -87,13 +111,13 @@ final class When {
           : null;
       if (last != null) {
         return _daysAgo(start) == _daysAgo(last)
-            ? day(start)
-            : _words.whenFromTo(day(start), day(last));
+            ? _day(start)
+            : _words.whenFromTo(_day(start), _day(last));
       }
     }
     return _words.whenFromTo(
-      full(from),
-      _daysAgo(from) == _daysAgo(to) ? time(to) : full(to),
+      _full(from),
+      _daysAgo(from) == _daysAgo(to) ? time(to) : _full(to),
     );
   }
 

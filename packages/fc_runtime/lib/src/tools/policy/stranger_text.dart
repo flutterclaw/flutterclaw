@@ -1,0 +1,48 @@
+import '../../api/principal.dart';
+import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
+import 'session_state.dart';
+import 'surface_resolver.dart';
+
+/// Whether somebody the user did not choose can be behind what the agent does,
+/// because it has read what they wrote.
+final class StrangerText {
+  const StrangerText(this._kernel, this._states);
+
+  final Kernel _kernel;
+  final ToolSessionStates _states;
+
+  /// Whether text of a stranger can be behind this call: from a group, from
+  /// this turn, from a subagent, whose report may repeat what it read, or from
+  /// the turn that wrote the task of this subagent.
+  bool isBehind(ToolContext context, Origin origin) =>
+      // Anybody can write in a group.
+      origin.surface == Surface.group ||
+      _states.isUntrusted(context.sessionId, context.turnId) ||
+      _isNextTo(context, origin);
+
+  /// Whether text of a stranger is in what the model sees at all, also from an
+  /// earlier turn.
+  bool isSeen(ToolContext context) => switch (context.sessionId) {
+    final id? => _states.sawUntrustedText(id),
+    null => false,
+  };
+
+  /// Whether what others wrote is in this conversation, in the one it works
+  /// for, or in one of its subagents. What the people in a group write
+  /// themselves does not count.
+  bool wasRead(ToolContext context, Origin origin) =>
+      isSeen(context) || _isNextTo(context, origin);
+
+  bool _isNextTo(ToolContext context, Origin origin) {
+    final sessionId = context.sessionId;
+    if (sessionId == null) return false;
+    final parentId = origin.sessionId;
+    return (parentId != null &&
+            parentId != sessionId &&
+            _states.sawUntrustedText(parentId)) ||
+        _kernel.subagents
+            .of(sessionId)
+            .any((child) => _states.sawUntrustedText(child.sessionId));
+  }
+}

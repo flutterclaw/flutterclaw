@@ -34,4 +34,8 @@ abstract interface class OpenClawLoan {
 
   /// Permissions of the system, in the words of the node protocol.
   Map<String, bool> get permissions;
+
+  /// Tells whether the user has allowed exactly this command a moment ago, on a
+  /// card of the server in this app. True once for each answer.
+  set wasAllowed(bool Function(RunRequest run) test);
 }

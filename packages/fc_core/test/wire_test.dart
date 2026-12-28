@@ -16,7 +16,7 @@ JsonRpcPeer _peer(
   idPrefix: idPrefix,
   onRequest:
       onRequest ??
-      (method, params) => throw RpcError(
+      (method, params, _) => throw RpcError(
         RpcError.methodNotFoundCode,
         'Method not found: $method',
       ),
@@ -30,7 +30,7 @@ void main() {
       final server = _peer(
         pair.server,
         idPrefix: 'srq-',
-        onRequest: (method, params) async {
+        onRequest: (method, params, _) async {
           await Future<void>.delayed(
             Duration(milliseconds: params.integer('ms')!),
           );
@@ -39,7 +39,7 @@ void main() {
       );
       final client = _peer(
         pair.client,
-        onRequest: (method, _) => {'from': 'client'},
+        onRequest: (method, _, _) => {'from': 'client'},
       );
       final slow = client.call('slow', {'ms': 20});
       final fast = client.call('fast', {'ms': 0});
@@ -49,9 +49,45 @@ void main() {
       await client.close();
     });
 
+    test('a large answer arrives before the end of the connection', () async {
+      final pair = MessageSocketPair();
+      _peer(pair.server, onRequest: (_, _, _) => {'text': 'x' * 200000});
+      final client = _peer(pair.client);
+      final answer = client.call('history');
+      await pumpEventQueue();
+      await pair.server.close();
+      expect((await answer).str('text'), hasLength(200000));
+      expect((await client.done).code, 1000);
+      expect(client.pendingCount, 0);
+    });
+
+    test('a handler may leave a request open and answer by its id', () async {
+      final pair = MessageSocketPair();
+      final open = <Object>[];
+      final server = _peer(
+        pair.server,
+        onRequest: (_, _, id) {
+          open.add(id);
+          return answersLater;
+        },
+      );
+      final client = _peer(pair.client);
+      final first = client.call('ask');
+      final second = client.call('ask');
+      final refused = expectLater(second, throwsA(isA<RpcError>()));
+      await pumpEventQueue();
+      expect(client.pendingCount, 2);
+      server
+        ..refuse(open.last, const RpcError(4001, 'no'))
+        ..answer(open.first, {'yes': true});
+      expect(await first, {'yes': true});
+      await refused;
+      await client.close();
+    });
+
     test('ids are echoed with their JSON type', () async {
       final pair = MessageSocketPair();
-      _peer(pair.server, onRequest: (_, _) => true);
+      _peer(pair.server, onRequest: (_, _, _) => true);
       final replies = <Object?>[];
       pair.client.messages.map(jsonDecode).listen(replies.add);
       pair.client
@@ -73,7 +109,7 @@ void main() {
         final pair = MessageSocketPair();
         _peer(
           pair.server,
-          onRequest: (method, _) => method == 'refuse'
+          onRequest: (method, _, _) => method == 'refuse'
               ? throw const RpcError(
                   4001,
                   'not_found',
@@ -101,7 +137,7 @@ void main() {
 
     test('timeouts and closed connections fail the pending requests', () async {
       final pair = MessageSocketPair();
-      _peer(pair.server, onRequest: (_, _) => Completer<Object?>().future);
+      _peer(pair.server, onRequest: (_, _, _) => Completer<Object?>().future);
       final client = _peer(pair.client);
       await expectLater(
         client.call('never', {}, const Duration(milliseconds: 10)),

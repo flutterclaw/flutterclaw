@@ -223,6 +223,9 @@ final class FakeLink implements ChannelLink {
   }
 
   @override
+  void limited(ChannelProblem? problem) {}
+
+  @override
   void connected(ChannelAccount account) {
     accounts.add(account);
     if (!_connected.isCompleted) _connected.complete();

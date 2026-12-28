@@ -4,11 +4,15 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/parts/answering.dart';
 import '../../app/parts/attempt.dart';
+import '../../app/services/app_services.dart';
 import '../../words/words.dart';
 import 'network_way.dart';
 
 /// For a card that disappears with its request, and has something to say then.
-mixin Outlives<W extends StatefulWidget> on State<W> {
+mixin Outlives<W extends ConsumerStatefulWidget> on ConsumerState<W> {
+  /// Tells the request of this card from all others.
+  String get cardId;
+
   /// The page around the card, which stays.
   BuildContext get page {
     var found = context;
@@ -28,9 +32,11 @@ mixin Outlives<W extends StatefulWidget> on State<W> {
     null => const FcDecision.waiting(),
   };
 
-  /// Sends [answer] with [action]. A second answer does nothing.
+  /// Sends [answer] with [action]. A second answer does nothing, and neither
+  /// does a tap that was meant for the card before this one.
   Future<bool> answer(String answer, Future<void> Function() action) async {
     if (answering != null) return false;
+    if (!ref.read(answerGuardProvider).accepts(cardId)) return false;
     setState(() => answering = answer);
     FcHaptics.answered();
     const Answering(isSent: true).dispatch(context);

@@ -18,6 +18,7 @@ import '../openclaw_access.dart';
 import '../openclaw_asks.dart';
 import '../openclaw_core.dart';
 import '../openclaw_errors.dart';
+import '../openclaw_rows.dart';
 import '../openclaw_session_keys.dart';
 import '../openclaw_sessions.dart';
 import 'chat_commands.dart';
@@ -51,6 +52,9 @@ abstract base class _ChatSessionBase {
     _subscriptions = [
       _around.asks.updates.listen(_onAsk),
       _around.sessions.changes.listen(_onSessionChange),
+      _around.sessions.edits.listen((edit) {
+        if (edit.key == _ref.chatId) _publishDetails();
+      }),
       _around.agents.changes.listen((_) => _publishDetails()),
     ];
     _followOutbox();
@@ -173,6 +177,8 @@ abstract base class _ChatSessionBase {
       case ChatMessageAdded(:final message):
         _log_.add(message);
         if (message.role == ChatRole.user) _remember();
+      case ChatMessageChanged(:final message):
+        _log_.replace(message);
       case ChatRunStatus(:final run):
         _log_.runOf(run);
         _runningSince ??= _around.core.setup.clock.now();
@@ -324,6 +330,15 @@ abstract base class _ChatSessionBase {
       isReadOnly:
           !isUnborn &&
           SessionKey.parse(_ref.chatId).origin == ChatOrigin.helper,
+      summary: isUnborn || row == null
+          ? null
+          : _around.sessions.shown(
+              summaryOf(
+                row,
+                _around.core.id,
+                needsAnswer: _around.asks.isWaiting(_ref.chatId),
+              ),
+            ),
     );
   }
 
@@ -340,7 +355,8 @@ abstract base class _ChatSessionBase {
         old.contextLimit == next.contextLimit &&
         old.isRunning == next.isRunning &&
         old.runningSince == next.runningSince &&
-        old.isReadOnly == next.isReadOnly) {
+        old.isReadOnly == next.isReadOnly &&
+        old.summary == next.summary) {
       return;
     }
     details.value = next;

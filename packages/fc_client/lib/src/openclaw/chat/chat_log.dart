@@ -129,6 +129,12 @@ final class ChatLog {
     }
   }
 
+  /// Shows [row] in the place of the entry with its id.
+  void replace(ChatMessage row) {
+    final at = _rows.indexWhere((old) => old.id == row.id);
+    if (at >= 0) _rows[at] = row;
+  }
+
   LiveRun runOf(RunState state) =>
       (runs[state.runId] ??= LiveRun(state))..state = state;
 
@@ -163,17 +169,9 @@ final class ChatLog {
     run.finishThought();
     if (state.outcome case RunFailed(:final failure)) {
       final turn = _lastNameOf(state.runId);
-      failures[state.runId] = ChatFailure(
+      failures[state.runId] = chatFailure(
+        failure,
         id: 'f:$turn',
-        kind: failureKind(
-          message: failure.message,
-          reason: failure.reason,
-          kind: failure.kind,
-          httpStatus: failure.httpStatus,
-        ),
-        detail: failure.message.isEmpty ? null : failure.message,
-        provider: failure.provider,
-        model: failure.model,
         canRetry: state.tools.isEmpty,
       );
     }

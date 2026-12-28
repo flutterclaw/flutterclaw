@@ -25,6 +25,7 @@ Routine routineOf(CronJob job, String machineId, String defaultAgent) {
     deliverTo: targetOf(job.delivery),
     isEnabled: isByHand || job.isEnabled,
     isDone: job.schedule is CronAt && job.lastRunAt != null && !job.isEnabled,
+    countsFrom: job.createdAt,
     nextRunAt: isByHand ? null : job.nextRunAt,
     lastRunAt: job.lastRunAt,
     lastResult: job.isRunning

@@ -1,4 +1,27 @@
+import 'package:fc_openclaw/fc_openclaw.dart' show RunFailure;
+
 import '../../api/timeline.dart';
+
+/// [failure] as the chat shows it.
+ChatFailure chatFailure(
+  RunFailure failure, {
+  required String id,
+  required bool canRetry,
+  DateTime? at,
+}) => ChatFailure(
+  id: id,
+  at: at,
+  kind: failureKind(
+    message: failure.message,
+    reason: failure.reason,
+    kind: failure.kind,
+    httpStatus: failure.httpStatus,
+  ),
+  detail: failure.message.isEmpty ? null : failure.message,
+  provider: failure.provider,
+  model: failure.model,
+  canRetry: canRetry,
+);
 
 /// Which remedy a failed turn needs, from what the gateway says about it: its
 /// `failoverReason` and `errorKind` if it sent them, else the words.

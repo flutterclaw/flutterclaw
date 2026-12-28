@@ -156,4 +156,8 @@ const List<String> _migrations = [
   -- When the last turn ended in a failure.
   ALTER TABLE chats ADD COLUMN failed_at INTEGER;
   ''',
+  '''
+  -- The owner of its keys in machine_keys. Null for the machine itself.
+  ALTER TABLE machines ADD COLUMN key_id TEXT;
+  ''',
 ];

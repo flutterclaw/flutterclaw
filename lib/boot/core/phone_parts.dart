@@ -14,6 +14,7 @@ import '../../device/camera/temp_files.dart';
 import '../../device/outside/browser_sheet.dart';
 import '../../device/outside/file_picking.dart';
 import '../../device/outside/phone_outside.dart';
+import '../../device/outside/picture_note.dart';
 import '../../device/outside/share_sheet.dart';
 import '../../device/phone_on_device.dart';
 import '../../device/speech/phone_speech.dart';
@@ -110,6 +111,8 @@ PhoneMaker realPhone({
     recognizer: SystemRecognizer(isAndroid: isAndroid),
     sound: sound,
     choice: choice,
+    languages: () async => (await native.hearing.languages()).all,
+    offline: () async => (await native.hearing.languages()).offline,
     keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
     clock: clock,
   );
@@ -147,6 +150,7 @@ PhoneMaker realPhone({
       pasted: native.system.clipboardFiles,
       browser: PluginBrowserSheet(),
       pickers: pickers,
+      note: isAndroid ? PictureNote(setting.preferences) : null,
     ),
     files: files,
     isInTalk: sound.isInTalk,

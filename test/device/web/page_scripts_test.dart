@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/device/web/content_rules.dart';
 import 'package:flutterclaw/device/web/page_scripts.dart';
 
 final bool _hasChromium = () {
@@ -159,49 +158,4 @@ return performance.now() - start;''',
     expect(results[16], inInclusiveRange(200, 2000));
     expect(results[17], inInclusiveRange(290, 1500));
   }, skip: _hasChromium ? false : 'needs Node with Playwright and Chromium');
-
-  test(
-    'the rules for iOS before 17 keep pages off the phone and its network',
-    () {
-      bool isBlocked(String address) => homeAddressFilters.any(
-        (filter) => RegExp(filter, caseSensitive: false).hasMatch(address),
-      );
-      for (final address in [
-        'http://localhost/',
-        'http://localhost:18789/',
-        'https://a.localhost/x',
-        'http://127.0.0.1:18789/',
-        'ws://127.0.0.1:18789/',
-        'http://user:pw@127.0.0.1/',
-        'http://0.0.0.0/',
-        'http://10.0.0.1/',
-        'http://192.168.1.1/setup',
-        'http://172.16.0.1/',
-        'http://172.31.255.1:80/',
-        'http://169.254.169.254/latest',
-        'http://100.64.0.1/',
-        'http://[::1]/',
-        'http://[::1]:8080/',
-        'http://[fe80::1]/',
-        'http://[fd12:3456::1]/',
-        'http://[::ffff:7f00:1]/',
-        'http://printer.local/',
-        'http://router/',
-        // Nobody can tell from a pattern whose address this is.
-        'https://8.8.8.8/',
-      ]) {
-        expect(isBlocked(address), isTrue, reason: address);
-      }
-      for (final address in [
-        'https://example.com/',
-        'https://example.com/?next=http://127.0.0.1/',
-        'https://10.example.com/',
-        'https://172.example.com/',
-        'https://127.com/',
-        'https://localhost.example.com/',
-      ]) {
-        expect(isBlocked(address), isFalse, reason: address);
-      }
-    },
-  );
 }

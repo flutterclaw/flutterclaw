@@ -4,6 +4,8 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../path_stream.dart';
+
 import 'api_call.dart';
 import 'api_turn.dart';
 import 'delta_joiner.dart';
@@ -29,7 +31,9 @@ final class SessionStream {
       (delta) =>
           _send('assistant.delta', {'message_id': _messageId, 'delta': delta}),
       window: _runtime.energy.state.limits.textInterval,
+      paths: _scrub.stream(),
     );
+    _thought = _scrub.stream();
   }
 
   final SseBody _body;
@@ -41,6 +45,7 @@ final class SessionStream {
   final PathScrubber _scrub;
   final String _messageId;
   late final DeltaJoiner _text;
+  late final PathStream _thought;
   int _seq = 0;
 
   /// Sends the opening events and follows [turn] to its end.
@@ -59,20 +64,20 @@ final class SessionStream {
   void _on(RuntimeEvent event) {
     switch (event) {
       case TextStreamed():
-        _text.add(_scrub.text(event.text), segment: event.segment);
+        _think(_thought.close());
+        _text.add(event.text, segment: event.segment);
       case ReasoningStreamed():
-        _send('tool.progress', {
-          'message_id': _messageId,
-          'tool_name': '_thinking',
-          'delta': _scrub.text(event.text),
-        });
-      case SegmentSealed() when event.text.trim().isNotEmpty:
+        _think(_thought.add(event.text));
+      case SegmentSealed():
+        _seal();
+        if (event.text.trim().isEmpty) return;
         _send('assistant.commentary', {
           'message_id': _messageId,
           'text': _scrub.text(event.text.trim()),
           'already_streamed': true,
         });
       case ToolStarted():
+        _seal();
         _send('tool.started', {
           'message_id': _messageId,
           'tool_name': event.toolName,
@@ -98,7 +103,23 @@ final class SessionStream {
     }
   }
 
+  void _think(String delta) {
+    if (delta.isEmpty) return;
+    _send('tool.progress', {
+      'message_id': _messageId,
+      'tool_name': '_thinking',
+      'delta': delta,
+    });
+  }
+
+  /// Nothing more belongs to the text and the reasoning so far.
+  void _seal() {
+    _think(_thought.close());
+    _text.seal();
+  }
+
   void _end(TurnResult result) {
+    _seal();
     final flags = outcomeFlags(result);
     final model = runtimeBlock(result.model);
     if (result.outcome == TurnOutcome.failed) {

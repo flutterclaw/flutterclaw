@@ -6,6 +6,9 @@ import 'session.dart';
 /// [LlmException.code] of a turn that ended because it had taken too many steps.
 const String stepLimitCode = 'step_limit';
 
+/// [LlmException.code] of a turn that ended because nothing more could be stored.
+const String noSpaceCode = 'no_space';
+
 /// Why a model did not answer, for the user. What a provider says itself is in
 /// English and full of its own terms, so it is only passed on when nothing else
 /// is known.
@@ -36,7 +39,8 @@ String _troubleOf(
   ),
   LlmFailure.billing => say('There is no credit left at the AI provider.'),
   LlmFailure.rateLimit || LlmFailure.upstreamRateLimit => say(
-    'The AI provider has reached its limit. This passes by itself.',
+    'The AI provider has reached its limit. This passes by itself after '
+    'some time.',
   ),
   LlmFailure.overloaded || LlmFailure.serverError => say(
     'The AI provider is overloaded. This usually passes within a minute.',
@@ -45,8 +49,8 @@ String _troubleOf(
   LlmFailure.network ||
   LlmFailure.tls => say('The AI provider cannot be reached.'),
   LlmFailure.contextOverflow => say(
-    'This chat has become too long. Summarize the older messages, or go on in '
-    'a new chat.',
+    'This chat has become too long. Summarize the older messages, or '
+    'continue in a new chat.',
   ),
   LlmFailure.payloadTooLarge ||
   LlmFailure.imageTooLarge => say('What was sent is too large for the model.'),
@@ -59,14 +63,17 @@ String _troubleOf(
   LlmFailure.upstreamBlocked ||
   LlmFailure.dataPolicy => say('The AI provider does not allow this request.'),
   LlmFailure.contentPolicy => say(
-    'The AI provider did not want to answer this. Say it differently, or ask '
-    'another model.',
+    'The AI provider did not want to answer this. Say it in other words, '
+    'or ask another model.',
   ),
   LlmFailure.notConfigured => say('No AI account is connected.'),
   LlmFailure.incompleteResponse when code == stepLimitCode => say(
     'The agent used all its steps without giving an answer.',
   ),
   LlmFailure.incompleteResponse => say('The model did not finish its answer.'),
+  LlmFailure.unknown when code == noSpaceCode => say(
+    'The phone is full. Delete something you do not need, then try again.',
+  ),
   LlmFailure.formatError ||
   LlmFailure.replayInvalid ||
   LlmFailure.reasoningMandatory ||

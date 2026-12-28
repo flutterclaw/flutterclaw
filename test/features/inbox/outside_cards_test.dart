@@ -68,7 +68,7 @@ void main() {
       await showSignIn(tester);
       await tapIt(tester, '27');
       expect(find.text('That was another number'), findsOne);
-      expect(find.textContaining('this sign-in is over'), findsOne);
+      expect(find.textContaining('this sign-in was canceled'), findsOne);
       expect(find.textContaining('is signed in'), findsNothing);
     });
 
@@ -91,6 +91,36 @@ void main() {
       await tester.tap(find.text('64'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(app().thisPhone.calls, hasLength(1));
+    });
+
+    testWidgets('a double tap does not answer the next request', (
+      tester,
+    ) async {
+      final all = connections().signIns.value;
+      connections().signIns.value = [
+        all.first,
+        SignInRequest(
+          id: 'next',
+          address: '100.101.7.20',
+          browser: '',
+          choices: all.first.choices,
+          createdAt: all.first.createdAt,
+          expiresAt: all.first.expiresAt,
+        ),
+      ];
+      await showSignIn(tester);
+      final number = find.text('27');
+      expect(number, findsNWidgets(2));
+      await tester.tap(number.first);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(number, findsOneWidget, reason: 'the first is gone');
+      await tester.tap(number, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(app().thisPhone.calls, hasLength(1));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tapIt(tester, '27');
+      expect(app().thisPhone.calls, hasLength(2));
     });
 
     testWidgets('can be refused', (tester) async {
@@ -142,11 +172,22 @@ void main() {
 
     testWidgets('allows with the usual powers', (tester) async {
       await showPairing(tester, pairingSample());
-      expect(find.text('pair-7f3a'), findsOne);
+      expect(find.text('pair\u2060-\u20607f3a'), findsOne);
       await tapIt(tester, 'Allow');
       expect(app().thisPhone.calls, ['pairing pair-7f3a true true false']);
       expect(find.text('“OpenClaw for iPad” has access now'), findsOne);
       await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('shows the beginning of a long code in one piece', (
+      tester,
+    ) async {
+      await showPairing(
+        tester,
+        pairingSample(id: '3f2b9c1e-7d40-4a51-9c33-0b1d2e3f4a5b'),
+      );
+      expect(find.text('3f2b9c1e\u2060-\u20607d40'), findsOne);
+      expect(find.textContaining('4a51'), findsNothing);
     });
 
     testWidgets('refuses', (tester) async {
@@ -179,7 +220,7 @@ void main() {
     testWidgets('a device gets no powers to choose', (tester) async {
       await showPairing(tester, pairingSample(role: 'node'));
       expect(find.text('More options'), findsNothing);
-      expect(find.textContaining('You are asked again'), findsOne);
+      expect(find.textContaining('asked again'), findsOne);
     });
 
     testWidgets('warns when a known app has changed', (tester) async {
@@ -221,7 +262,7 @@ void main() {
     testWidgets('is let in', (tester) async {
       await showSender(tester);
       expect(find.text('K7Q2'), findsOne);
-      expect(find.text('They wrote'), findsOne);
+      expect(find.text('Message'), findsOne);
       await tapIt(tester, 'Let them write');
       expect(app().thisPhone.calls, ['sender sender-1 true']);
       expect(find.text('Ben can write to your agents now'), findsOne);
@@ -241,7 +282,7 @@ void main() {
       await showSender(tester);
       expect(find.text('A group wants to write to your agents'), findsOne);
       expect(find.textContaining('Everybody in the group'), findsOne);
-      expect(find.text('They wrote'), findsNothing);
+      expect(find.text('Message'), findsNothing);
       await tapIt(tester, 'Not this group');
       expect(app().thisPhone.calls, ['sender sender-2 false']);
     });

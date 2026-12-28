@@ -1,3 +1,4 @@
+import 'package:fc_client/fc_client.dart' show Routine;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -14,6 +15,7 @@ final class MovedNote {
     this.text, {
     this.providerId,
     this.channelId,
+    this.routineId,
     this.settings = const [],
   });
 
@@ -27,19 +29,22 @@ final class MovedNote {
   /// The messenger that needs its key again.
   final String? channelId;
 
+  /// The routine to look at.
+  final String? routineId;
+
   /// The page of the settings where something can be done about it. Empty when
   /// there is none.
   final List<Spot> settings;
 }
 
 /// What an id is called.
-enum Named { agent, provider, channel }
+enum Named { agent, provider, channel, routine }
 
 typedef NameOf = String Function(Named kind, String id);
 
 /// The names that are known on [phone]. An id that nobody has any more begins
 /// with a capital letter instead.
-NameOf namesOn(ThisPhone phone) => (kind, id) {
+NameOf namesOn(ThisPhone phone, List<Routine> routines) => (kind, id) {
   final known = switch (kind) {
     Named.agent =>
       phone.agents.all.value.where((a) => a.id == id).firstOrNull?.name,
@@ -47,6 +52,7 @@ NameOf namesOn(ThisPhone phone) => (kind, id) {
       phone.accounts.all.value.where((a) => a.id == id).firstOrNull?.name,
     Named.channel =>
       phone.channels.all.value.where((c) => c.id == id).firstOrNull?.name,
+    Named.routine => routines.where((r) => r.id == id).firstOrNull?.name,
   };
   if (known != null || id.isEmpty) return known ?? id;
   return id[0].toUpperCase() + id.substring(1);
@@ -142,6 +148,12 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
       FcIcon.routines,
       words.welcomeNoteHeartbeat,
       words.welcomeNoteHeartbeatAbout,
+    ),
+    MigrationNoticeKind.routineOnItsDays => MovedNote(
+      FcIcon.routines,
+      words.welcomeNoteDays(nameOf(Named.routine, text('job'))),
+      words.welcomeNoteDaysAbout,
+      routineId: text('job'),
     ),
     MigrationNoticeKind.channelNowAsks => MovedNote(
       FcIcon.approval,

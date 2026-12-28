@@ -1,10 +1,10 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/look/node_offers.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
-import 'node_offers.dart';
 import 'outside_parts.dart';
 
 /// A device offers its abilities to the agents of this phone.
@@ -18,6 +18,9 @@ class HelperCard extends ConsumerStatefulWidget {
 }
 
 class _HelperCardState extends ConsumerState<HelperCard> with Outlives {
+  @override
+  String get cardId => 'helper ${widget.helper.nodeId}';
+
   Future<void> _decide({required bool allow}) async {
     final requestId = widget.helper.pendingRequestId;
     if (requestId == null) return;
@@ -43,7 +46,7 @@ class _HelperCardState extends ConsumerState<HelperCard> with Outlives {
     final name = words.revealed(helper.name);
     final platform = words.revealed(helper.platform ?? '');
     return CardFrame(
-      id: 'helper ${helper.nodeId}',
+      id: cardId,
       symbol: FcIcon.connection,
       title: helper.commands.isEmpty
           ? words.inboxHelperAsks(name)
@@ -55,7 +58,7 @@ class _HelperCardState extends ConsumerState<HelperCard> with Outlives {
             if (platform.isNotEmpty) (words.inboxDevice, platform),
             (
               words.inboxHelperOffers,
-              offersOf(words, helper.pendingCommands).join(', '),
+              words.row(offersOf(words, helper.pendingCommands)),
             ),
           ]),
         ),

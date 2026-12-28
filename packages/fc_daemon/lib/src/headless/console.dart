@@ -20,6 +20,7 @@ key [name]          Creates an access key that may do everything.
 agent-key [name]    Creates a key for an agent of somebody else.
 sign-in <number>    Lets the client in that shows this number.
 pair [no]           Lets the OpenClaw device in that waits longest, or not.
+node [no]           Allows what the oldest waiting node offers, or not.
 setup-code [url]    Makes a code for an OpenClaw app.
 approve [choice]    Answers the oldest request of a tool: once, session, always
                     or deny.
@@ -63,6 +64,8 @@ quit                Ends the program.''';
           _signIn(argument);
         case 'pair':
           _pair(accepts: argument != 'no');
+        case 'node':
+          _allowNode(accepts: argument != 'no');
         case 'setup-code':
           _setupCode(argument);
         case 'approve':
@@ -130,6 +133,20 @@ quit                Ends the program.''';
       desk.deny(request.id);
     }
     say('paired', {'id': request.id, 'ok': accepts});
+  }
+
+  /// Answers a node that waits with what it offers.
+  void _allowNode({required bool accepts}) {
+    final directory = _node.gateway.nodes;
+    final node = directory.nodes.where((node) => node.isWaiting).firstOrNull;
+    if (node == null) return say('error', {'message': 'No node waits'});
+    final id = node.pendingRequestId!;
+    accepts ? directory.approve(id) : directory.reject(id);
+    say('node', {
+      'name': node.name,
+      'ok': accepts,
+      'commands': node.pendingCommands,
+    });
   }
 
   void _setupCode(String url) {

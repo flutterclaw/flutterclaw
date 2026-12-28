@@ -168,10 +168,10 @@ final class NodePhone implements ThisPhone {
 
   Future<void> _startOver() async {
     await _startAfresh();
-    if (_state.value case PhoneBroken(:final detail, :final isStorageFull)) {
-      throw isStorageFull
-          ? storageFull
-          : Trouble(TroubleKind.broken, detail: detail);
+    if (_state.value case final PhoneBroken broken) {
+      throw broken.isStorageFull
+          ? storageFull(broken.missingBytes)
+          : Trouble(TroubleKind.broken, detail: broken.detail);
     }
   }
 
@@ -203,6 +203,7 @@ final class NodePhone implements ThisPhone {
         PhoneBroken(
           detailOf(error),
           isStorageFull: isStorageFull(error),
+          missingBytes: missingBytesOf(error),
           canStartWithoutOld: error is MigrationPostponed,
         ),
       );
@@ -210,6 +211,7 @@ final class NodePhone implements ThisPhone {
     }
     _node.value = node;
     _conclude(_Works(node));
+    storage.lookForOldVersion(ready.movedIn);
     _state.value = ready;
     unawaited(node.ended.then((_) => _onEnd(node!)));
   }
@@ -218,7 +220,7 @@ final class NodePhone implements ThisPhone {
     _conclude(
       _Failed(
         broken.isStorageFull
-            ? storageFull
+            ? storageFull(broken.missingBytes)
             : Trouble(TroubleKind.notReady, detail: broken.detail),
       ),
     );
@@ -311,6 +313,7 @@ final class NodePhone implements ThisPhone {
     for (final mirror in _mirrors) {
       mirror.close();
     }
+    storage.close();
     _state.close();
     _node.close();
   }

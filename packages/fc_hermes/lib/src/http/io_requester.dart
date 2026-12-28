@@ -52,6 +52,7 @@ final class IoRequester implements HermesTransport {
   /// The largest answer [send] holds in memory.
   final int maxBodyBytes;
   final HttpClient _client;
+  bool _isClosed = false;
 
   /// Used for sockets too, so that they share proxies and certificates.
   HttpClient get client => _client;
@@ -182,6 +183,13 @@ final class IoRequester implements HermesTransport {
   }
 
   Future<HttpClientRequest> _open(HttpCall call, RequestAbort abort) async {
+    // Whoever still asks was too slow to notice, which is no mistake of theirs.
+    if (_isClosed) {
+      throw const HermesFailure(
+        HermesFailureKind.connectionLost,
+        detail: 'The client was closed',
+      );
+    }
     final request = await _client.openUrl(
       call.method,
       address.resolve(call.path, call.query),
@@ -204,5 +212,8 @@ final class IoRequester implements HermesTransport {
   }
 
   @override
-  void close() => _client.close(force: true);
+  void close() {
+    _isClosed = true;
+    _client.close(force: true);
+  }
 }

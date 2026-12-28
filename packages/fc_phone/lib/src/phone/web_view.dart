@@ -20,7 +20,8 @@ abstract interface class WebViews {
   /// (without `allowFailover`). When the proxy does not answer, nothing is
   /// loaded.
   /// Before iOS 17 a content rule list refuses parts from hosts that are
-  /// written as addresses or end in `localhost`, `local`, `lan` or `internal`.
+  /// written as addresses or end in `localhost`, `local`, `lan` or `internal`,
+  /// except [homeHosts]: `host` or `host:port`, allowed by the user.
   /// All pages that are open get the same [proxy].
   ///
   /// WebRTC would go around the proxy and reach the network at home, so a script
@@ -32,6 +33,7 @@ abstract interface class WebViews {
     required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
+    Set<String> homeHosts = const {},
   });
 
   /// Emits when the system is short of memory. Broadcast.

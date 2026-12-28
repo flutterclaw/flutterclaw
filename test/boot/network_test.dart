@@ -5,6 +5,7 @@ import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/boot/life/reachability.dart';
 import 'package:flutterclaw/boot/network/announcer.dart';
 import 'package:flutterclaw/boot/network/nearby.dart';

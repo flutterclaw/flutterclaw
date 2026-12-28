@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../encode/message_rows.dart';
 import '../wire/method_table.dart';
 import '../wire/params.dart';
+import '../wire/path_veil.dart';
 import '../wire/refusals.dart';
 
 /// The helpers an agent started, and the programs it left running.
@@ -66,6 +67,20 @@ void addSubagentMethods(MethodTable table) {
       handler: (call) {
         call.session();
         throw refusal('process_not_found');
+      },
+    )
+    // What `/stop` of a client asks for after it stopped the answer.
+    ..add(
+      'process.stop',
+      family: MethodFamily.shared,
+      required: session,
+      isOrdered: false,
+      handler: (call) async {
+        final helpers = _working(call.runtime, call.session().id);
+        for (final helper in helpers) {
+          await _stop(call.runtime, helper.id);
+        }
+        return {'killed': 0, 'delegations': helpers.length};
       },
     );
 }
@@ -140,10 +155,13 @@ JsonMap _tail(HermesCall call) {
     return {'subagent_id': call.text('subagent_id'), 'available': false};
   }
   final snapshot = call.runtime.sessions.snapshot(child.id, messageLimit: 20);
+  // The answer is veiled as a whole. Of a text still being written, what
+  // could be the beginning of a path is left for the next look.
+  final live = snapshot.live?.text;
   final text = [
     for (final message in snapshot.messages ?? const <MessageRecord>[])
       if (message.role != 'user') messageText(message),
-    ?snapshot.live?.text,
+    if (live != null) PathVeil(call.runtime).stream().add(live),
   ].where((part) => part.trim().isNotEmpty).join('\n\n');
   final isCut = text.length > _maxTail;
   return {
@@ -159,16 +177,19 @@ Future<JsonMap> _interrupt(HermesCall call) async {
   final runtime = call.runtime;
   final isWorking =
       child != null && runtime.sessions.active.any((s) => s.id == child.id);
-  if (isWorking) {
-    final waiting = runtime.sessions.snapshot(child.id, messageLimit: 0);
-    for (final admission in waiting.pending) {
-      if (admission.status == AdmissionStatus.queued) {
-        await _cancel(runtime, admission.id);
-      }
-    }
-    await runtime.prompts.interrupt(child.id, holdQueue: false);
-  }
+  if (isWorking) await _stop(runtime, child.id);
   return {'found': isWorking, 'subagent_id': call.text('subagent_id')};
+}
+
+/// Stops a helper, and what waits in its chat.
+Future<void> _stop(ClawRuntime runtime, String id) async {
+  final waiting = runtime.sessions.snapshot(id, messageLimit: 0);
+  for (final admission in waiting.pending) {
+    if (admission.status == AdmissionStatus.queued) {
+      await _cancel(runtime, admission.id);
+    }
+  }
+  await runtime.prompts.interrupt(id, holdQueue: false);
 }
 
 Future<void> _cancel(ClawRuntime runtime, String admissionId) async {

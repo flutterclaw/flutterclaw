@@ -48,10 +48,7 @@ final class TurnSound {
     for (final (index, file) in files.indexed) {
       if (!file.isAudio || file.transcript != null) continue;
       if (model?.reads(file) ?? false) continue;
-      _turn.feed.status(
-        'files',
-        kernel.say('Writing down what is said in the recording'),
-      );
+      _turn.feed.status('files', kernel.say('Turning the recording into text'));
       final text = await _write(file);
       _turn.cancel.throwIfCancelled();
       if (text == null) continue;

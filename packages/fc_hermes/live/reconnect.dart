@@ -120,6 +120,9 @@ Future<void> _retriedSubmit() => _withLine((remote, line) async {
   } on HermesFailure {
     // Expected: whether it arrived is unknown.
   }
+  if (remote.connection.state is HermesConnected) {
+    await remote.connection.states.firstWhere((s) => s is! HermesConnected);
+  }
   line.restore();
   remote.connection.retryNow();
   await remote.connection.whenConnected();

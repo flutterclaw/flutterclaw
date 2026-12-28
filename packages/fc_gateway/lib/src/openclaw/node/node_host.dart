@@ -138,6 +138,11 @@ final class NodeHost implements NodeDirectory {
         commands: record.approved?.commands ?? const [],
         pendingRequestId: record.pending?.requestId,
         pendingCommands: record.pending?.surface.commands ?? const [],
+        sensitive: registry.policy.sensitiveAmong(
+          registry.session(record.nodeId)?.declaration.surface.commands ??
+              record.approved?.commands ??
+              const [],
+        ),
         approvedAt: record.approvedAt,
         lastSeenAt: record.lastSeenAt,
       ),
@@ -148,6 +153,24 @@ final class NodeHost implements NodeDirectory {
 
   @override
   bool reject(String requestId) => registry.reject(requestId) != null;
+
+  @override
+  Future<void> allow(
+    String nodeId,
+    String command, {
+    required bool isAllowed,
+  }) async {
+    if (!dangerousNodeCommands.contains(command)) return;
+    await _hub.context.runtime.config.patch({
+      'gateway': {
+        'nodes': {
+          'commands': registry.policy.deciding(command, isAllowed: isAllowed),
+        },
+      },
+    });
+    if (isAllowed) registry.allow(nodeId, command);
+    registry.policyChanged();
+  }
 
   @override
   bool rename(String nodeId, String name) =>

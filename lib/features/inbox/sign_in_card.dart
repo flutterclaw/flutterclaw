@@ -18,6 +18,9 @@ class SignInCard extends ConsumerStatefulWidget {
 }
 
 class _SignInCardState extends ConsumerState<SignInCard> with Outlives {
+  @override
+  String get cardId => 'sign-in ${widget.request.id}';
+
   Powers _powers = const Powers();
 
   Future<void> _pick(String number) async {
@@ -61,7 +64,7 @@ class _SignInCardState extends ConsumerState<SignInCard> with Outlives {
     final request = widget.request;
     final browser = words.revealed(request.browser);
     return CardFrame(
-      id: 'sign-in ${request.id}',
+      id: cardId,
       symbol: FcIcon.computer,
       title: browser.isEmpty
           ? words.inboxSignInUnknown

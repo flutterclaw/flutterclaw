@@ -11,6 +11,7 @@ import '../api/timeline.dart';
 import '../api/trouble.dart';
 import '../asks/given_answers.dart';
 import '../timeline/same_item.dart';
+import 'allowed_runs.dart';
 import 'openclaw_errors.dart';
 import 'openclaw_session_keys.dart';
 
@@ -19,13 +20,21 @@ typedef AskRecord = ({Ask ask, AskState state, String? runId});
 
 /// The requests and questions of all chats of a gateway, from both inboxes.
 final class OpenClawAsks {
-  OpenClawAsks(this.machineId, {required this._clock})
-    : _given = GivenAnswers(_clock) {
+  OpenClawAsks(
+    this.machineId, {
+    required this._clock,
+    required this._deviceName,
+  }) : _given = GivenAnswers(_clock) {
     _given.changes.listen(_update);
   }
 
   final String machineId;
   final Clock _clock;
+
+  /// What this phone is called, for commands that would run on it.
+  final String _deviceName;
+
+  late final AllowedRuns allowedRuns = AllowedRuns(_clock);
 
   /// What was answered on this phone.
   final GivenAnswers _given;
@@ -44,11 +53,24 @@ final class OpenClawAsks {
   /// How requests ended, as the gateway tells it.
   final Map<String, AskState> _ended = {};
 
+  /// Requests that were over when nobody here listened. That they were withdrawn
+  /// is only the best guess.
+  final Set<String> _unseen = {};
+
   Stream<AskRecord> get updates => _updates.stream;
 
   /// What is known about the requests of the chat [sessionKey], oldest first.
   Iterable<AskRecord> of(String sessionKey) =>
       _records.values.where((r) => r.ask.chat.chatId == sessionKey);
+
+  /// See `Machine.fateOf`.
+  AskState? fateOf(Ask ask) {
+    if (_unseen.contains(ask.id)) return null;
+    return switch (_records[ask.id]?.state) {
+      AskOpen() || AskAnswering() => null,
+      final state => state,
+    };
+  }
 
   /// Whether the chat waits for the user.
   bool isWaiting(String sessionKey) =>
@@ -151,6 +173,7 @@ final class OpenClawAsks {
       if (seen.contains(id) || _ended.containsKey(id)) continue;
       // It ran out, or was settled while there was no connection.
       final isExpired = hasExpired(record.ask, _gatewayTime);
+      if (!isExpired) _unseen.add(id);
       _end(id, AskOver(wasWithdrawn: !isExpired));
     }
     _publish();
@@ -179,6 +202,7 @@ final class OpenClawAsks {
       final oldest = _records.keys.first;
       _records.remove(oldest);
       _ended.remove(oldest);
+      _unseen.remove(oldest);
     }
   }
 
@@ -212,6 +236,8 @@ final class OpenClawAsks {
       path: boundedName(request.cwd),
       runsOn: host == null || host == 'gateway'
           ? null
+          : request.nodeId == _gateway?.connection.identity.deviceId
+          ? _deviceName
           : boundedName(request.nodeId ?? host),
       reason: switch (request.warning) {
         final warning? => boundedText(warning),
@@ -263,10 +289,19 @@ final class OpenClawAsks {
     return _given.decide(ask, choice, () async {
       final request = _approvals[ask.id];
       if (request == null) return AskOutcome.tooLate;
-      return _send(
-        gateway.approvals.resolve(request, decision),
-        waits: () => gateway.approvals.pending.any((r) => r.id == ask.id),
-      );
+      // The command can be here before the gateway confirms the answer.
+      if (choice != ApprovalChoice.deny) allowedRuns.add(request);
+      var isAccepted = false;
+      try {
+        final outcome = await _send(
+          gateway.approvals.resolve(request, decision),
+          waits: () => gateway.approvals.pending.any((r) => r.id == ask.id),
+        );
+        isAccepted = outcome == AskOutcome.accepted;
+        return outcome;
+      } finally {
+        if (!isAccepted) allowedRuns.remove(ask.id);
+      }
     });
   }
 

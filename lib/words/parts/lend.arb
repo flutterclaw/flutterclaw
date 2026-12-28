@@ -4,8 +4,14 @@
     "description": "What an agent of another machine wants from this phone, before a colon and the details: 'New event: Dentist'. All keys that begin with lendDo are of this kind"
   },
   "lendDoCreateEvent": "New event",
+  "@lendDoCreateEvent": {
+    "description": "What an agent of another machine wants or did, as a noun: an event for the calendar"
+  },
   "lendDoChangeEvent": "Change of an event",
   "lendDoReadReminders": "Reminders",
+  "@lendDoReadReminders": {
+    "description": "What an agent of another machine wants to see or saw"
+  },
   "lendDoCreateReminder": "New reminder",
   "lendDoChangeReminder": "Change of a reminder",
   "lendDoCompleteReminder": "Mark a reminder as done",
@@ -17,8 +23,14 @@
   "lendDoReadMotion": "Whether you walk, drive or rest",
   "lendDoCountSteps": "Your steps",
   "lendDoReadPhotos": "Your latest photos",
-  "lendDoTakePicture": "A picture",
+  "lendDoTakePicture": "A photo",
+  "@lendDoTakePicture": {
+    "description": "What an agent of another machine wants or got: a photo taken with the camera"
+  },
   "lendDoFilm": "A video",
+  "@lendDoFilm": {
+    "description": "What an agent of another machine wants or got: a video taken with the camera"
+  },
   "lendDoReadAlarms": "Alarms",
   "lendDoSetAlarm": "New alarm",
   "lendDoStartTimer": "New timer",
@@ -31,10 +43,16 @@
   "lendDoReadStatus": "Battery, network and storage",
   "lendDoListApps": "Which apps you have",
   "lendDoRunCommand": "Command",
+  "@lendDoRunCommand": {
+    "description": "What an agent of another machine wants or did, as a noun: a command in Linux"
+  },
   "lendDoReadFile": "Read a file",
   "lendDoWriteFile": "Write a file",
   "lendDoSearchFiles": "Search in files",
   "lendDoManageProcess": "Running command",
+  "@lendDoManageProcess": {
+    "description": "What an agent of another machine wants to see or stop, as a noun: a command that is still running"
+  },
   "lendWhat": "{what}: {detail}",
   "@lendWhat": {
     "description": "For example: New event: Dentist",
@@ -49,6 +67,7 @@
   },
   "lendWhen": "{what} · {time}",
   "@lendWhen": {
+    "description": "what is one of the keys that begin with lendDo, time is such as “Today, 14:02” or a period",
     "placeholders": {
       "what": {
         "type": "String"
@@ -81,6 +100,7 @@
   },
   "lendGoesTo": "The answer goes to {machine} and the AI provider it uses.",
   "@lendGoesTo": {
+    "description": "it: the machine",
     "placeholders": {
       "machine": {
         "type": "String"
@@ -104,6 +124,55 @@
       }
     }
   },
-  "lendBlocked": "The system does not allow this to the app. You can change that in the settings of the phone.",
-  "lendSettings": "Open settings"
+  "lendBlocked": "The phone does not allow FlutterClaw to do this. You can change that in the settings of the phone.",
+  "lendCoversChat": "{half, select, change{For 8 hours, {agent} can change this without asking, only in this chat: {what}.} other{For 8 hours, {agent} can use this without asking, only in this chat: {what}.}}",
+  "@lendCoversChat": {
+    "description": "What the answer “Allow for this chat” allows. what is one of the names in ability.arb, such as “Calendar”. half chooses the sentence: with change the agent may change the thing, otherwise only see or use it. Translate only the two sentences",
+    "placeholders": {
+      "half": {
+        "type": "String"
+      },
+      "agent": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "lendCoversAlways": "{half, select, change{From now on, {agent} can change this without asking: {what}. You can take it back under “What agents can use”.} other{From now on, {agent} can use this without asking: {what}. You can take it back under “What agents can use”.}}",
+  "@lendCoversAlways": {
+    "description": "What the answer “Always allow” allows. “What agents can use” is lendingTitle",
+    "placeholders": {
+      "half": {
+        "type": "String"
+      },
+      "agent": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "lendNever": "Never allow",
+  "@lendNever": {
+    "description": "Button on a permission card: an agent of another machine may never use this part of the phone, and does not ask again. The strongest no"
+  },
+  "lendCoversNever": "{agent} can’t use this any more, and won’t ask: {what}. You can change it under “What agents can use”.",
+  "@lendCoversNever": {
+    "description": "What the answer “Never allow” does. “What agents can use” is lendingTitle",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "lendSettings": "Open settings",
+  "@lendSettings": {
+    "description": "Button that opens the settings of the phone"
+  }
 }

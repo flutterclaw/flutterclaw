@@ -92,7 +92,9 @@ class _SetUpState extends ConsumerState<_SetUp> with Acting {
   }
 
   String? _error(Words words) {
-    if (_trouble case final trouble?) return words.searchTrouble(trouble);
+    if (_trouble case final trouble?) {
+      return words.searchTrouble(trouble, widget.service);
+    }
     if (_key.isEmpty) return null;
     if (widget.service.needsKey) {
       return _key.contains(RegExp(r'\s')) ? words.servicesSearchNotKey : null;

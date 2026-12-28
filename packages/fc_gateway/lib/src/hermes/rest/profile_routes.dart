@@ -84,7 +84,7 @@ void addProfileRoutes(RestContext rest) {
       final ref =
           modelNamed(rest.runtime, model, provider: provider) ??
           (throw RestError.badRequest(
-            rest.runtime.say('This provider is not set up on the phone.'),
+            rest.runtime.say('This AI provider is not set up on the phone.'),
           ));
       await rest.runtime.agents.save(_agent(rest, args).copyWith(model: ref));
       return HttpReply.json({

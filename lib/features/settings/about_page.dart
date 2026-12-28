@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/parts/winged_orb.dart';
 import '../../app/services/app_services.dart';
 import '../../words/words.dart';
 import 'licenses_sheet.dart';
@@ -34,13 +35,7 @@ class AboutPage extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                const ExcludeSemantics(
-                  child: AgentOrb(
-                    hue: AgentHue.wing,
-                    size: FcSpace.x12 * 2,
-                    emoji: '🦞',
-                  ),
-                ),
+                const WingedOrb(hue: AgentHue.coral, size: FcSpace.x12 * 2),
                 const SizedBox(height: FcSpace.x4),
                 Semantics(
                   header: true,

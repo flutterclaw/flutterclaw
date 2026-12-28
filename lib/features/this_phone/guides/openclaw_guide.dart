@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/parts/code_to_scan.dart';
 import '../../../app/parts/loaded.dart';
+import '../../../app/parts/owner.dart';
 import '../../../app/parts/steps.dart';
 import '../../../app/services/app_services.dart';
 import '../../../local/this_phone.dart';
@@ -26,13 +27,19 @@ class _OpenClawGuideState extends ConsumerState<OpenClawGuide> {
   int _turn = 0;
   SetupCodeView? _code;
   Trouble? _trouble;
+
+  /// The phone did not recognize its owner.
+  bool _isRefused = false;
   ClientRecord? _newcomer;
   Timer? _second;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_make());
+    // The words are there after the first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_make());
+    });
   }
 
   @override
@@ -50,7 +57,12 @@ class _OpenClawGuideState extends ConsumerState<OpenClawGuide> {
     setState(() {
       _code = null;
       _trouble = null;
+      _isRefused = false;
     });
+    final reason = context.words.appOwnerKey;
+    final isAllowed = await isOwner(context, ref, reason: reason);
+    if (!mounted || turn != _turn) return;
+    if (!isAllowed) return setState(() => _isRefused = true);
     final SetupCodeView code;
     try {
       code = await ref.read(thisPhoneProvider).connections.createSetupCode();
@@ -103,9 +115,9 @@ class _OpenClawGuideState extends ConsumerState<OpenClawGuide> {
         Center(
           child: SizedBox.square(
             dimension: _size,
-            child: code == null
+            child: code == null && !_isRefused
                 ? const Center(child: FcSpinner(size: 32))
-                : isOver
+                : code == null || isOver
                 ? FcWell(
                     child: Center(
                       child: FcButton(

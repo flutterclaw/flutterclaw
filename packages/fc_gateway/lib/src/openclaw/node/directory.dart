@@ -11,6 +11,7 @@ final class NodeSummary {
     required this.commands,
     this.pendingRequestId,
     this.pendingCommands = const [],
+    this.sensitive = const {},
     this.approvedAt,
     this.lastSeenAt,
   });
@@ -28,6 +29,10 @@ final class NodeSummary {
 
   /// What it would be allowed to do after a yes.
   final List<String> pendingCommands;
+
+  /// What it offers of the commands that stay off until the owner allows them,
+  /// such as taking a photo, and whether they are allowed.
+  final Map<String, bool> sensitive;
   final DateTime? approvedAt;
   final DateTime? lastSeenAt;
 
@@ -36,8 +41,8 @@ final class NodeSummary {
 
 /// The devices that joined as nodes, and the owner's say about them.
 ///
-/// Some commands, such as taking a photo, stay off until they are named in the
-/// setting `gateway.nodes.commands.allow`.
+/// Some commands, such as taking a photo, stay off until the owner allows them
+/// with [allow].
 abstract interface class NodeDirectory {
   List<NodeSummary> get nodes;
 
@@ -48,6 +53,11 @@ abstract interface class NodeDirectory {
   bool approve(String requestId);
 
   bool reject(String requestId);
+
+  /// Allows or refuses one of [NodeSummary.sensitive], for every node, since the
+  /// setting `gateway.nodes.commands` knows no single ones. The yes is also the
+  /// approval for this node, which is not asked for a second time.
+  Future<void> allow(String nodeId, String command, {required bool isAllowed});
 
   bool rename(String nodeId, String name);
 

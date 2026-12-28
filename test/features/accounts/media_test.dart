@@ -75,6 +75,43 @@ void main() {
     expect(_says(words.accountsMediaPhone), findsOneWidget);
   });
 
+  testWidgets('it is said when the phone lacks the language', (tester) async {
+    final app = accountsApp()..speech.canWriteDown = false;
+    app.thisPhone.mediaWork.of(_sound).value = const MediaSetup(
+      providers: ['openai'],
+      hasPhone: true,
+    );
+    await app.pump(tester, at: _list, look: tall);
+    expect(_says(words.accountsMediaPhoneLanguage), findsNothing);
+    await _tap(tester, words.accountsVoiceNotes);
+    expect(find.text(words.accountsMediaPhoneLanguage), findsOneWidget);
+    expect(find.text(words.accountsMediaPhoneText), findsNothing);
+    await tester.shoot('accounts/voice_language');
+    await _tap(tester, words.accountsMediaPhone);
+    // Also on the page, as long as nobody else does it.
+    expect(_says(words.accountsMediaPhoneLanguage), findsOneWidget);
+  });
+
+  testWidgets('the row says when the phone could not write one down', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      sound: const MediaSetup(
+        chosen: MediaChoice.thisPhone,
+        providers: ['openai'],
+        hasPhone: true,
+      ),
+    );
+    expect(_says(words.accountsMediaPhoneMissed), findsNothing);
+    app.preferences.hasMissedVoice.value = true;
+    await tester.pumpAndSettle();
+    expect(_says(words.accountsMediaPhoneMissed), findsOneWidget);
+    await _tap(tester, words.accountsVoiceNotes);
+    await _tap(tester, 'OpenAI');
+    expect(app.preferences.hasMissedVoice.value, isFalse);
+  });
+
   testWidgets('without an account that can, one is added', (tester) async {
     final app = await _open(tester);
     expect(_says(words.accountsMediaNeeds), findsNWidgets(2));

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show Navigator, SizedBox;
+import 'package:flutter/widgets.dart' show EditableText, Navigator, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/features/welcome/parts/winged_orb.dart';
+import 'package:flutterclaw/app/parts/winged_orb.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
@@ -175,7 +175,7 @@ void main() {
       expect(find.text('Anthropic'), findsOneWidget);
       await tester.tap(find.text('AI provider'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add an account'));
+      await tester.tap(find.text('Connect an account'));
       await tester.pumpAndSettle();
       await app.thisPhone.accounts.connect('openai');
       app.navigator.uncover();
@@ -220,7 +220,7 @@ void main() {
       await app.pump(tester, at: _welcome);
       await tester.tap(find.text('AI provider'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add an account'));
+      await tester.tap(find.text('Connect an account'));
       await tester.pumpAndSettle();
       await accounts.connect('openai');
       await tester.pumpAndSettle();
@@ -524,7 +524,7 @@ void main() {
       app.thisPhone.state.value = const PhoneMovingIn(0.5);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Moving your agents over'), findsOneWidget);
+      expect(find.text('Moving your agents and chats'), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
 
       app.thisPhone.state.value = PhoneReady(movedIn: _report);
@@ -577,11 +577,11 @@ void main() {
         model: ModelRef('anthropic', 'claude-sonnet-5-6'),
       );
       await app.pump(tester, at: _welcome);
-      await tap(tester, 'Bring back a backup');
+      await tap(tester, 'Restore a backup');
       await tap(tester, 'Replace everything');
-      expect(find.text('Backup brought back'), findsOneWidget);
+      expect(find.text('Backup restored'), findsOneWidget);
       expect(app.navigator.place, _welcome, reason: 'it can still be read');
-      Navigator.pop(tester.element(find.text('Backup brought back')));
+      Navigator.pop(tester.element(find.text('Backup restored')));
       await tester.pumpAndSettle();
       expect(app.services.preferences.isWelcomed.value, isTrue);
       expect(app.navigator.place.covers, const [AddAccountCover('anthropic')]);
@@ -591,21 +591,43 @@ void main() {
     testWidgets('with keys is all there is to do', (tester) async {
       final app = _newApp()..outside.chosen = [file()];
       await app.pump(tester, at: _welcome);
-      await tap(tester, 'Bring back a backup');
+      await tap(tester, 'Restore a backup');
       await app.thisPhone.accounts.connect('anthropic');
       await tap(tester, 'Replace everything');
-      Navigator.pop(tester.element(find.text('Backup brought back')));
+      Navigator.pop(tester.element(find.text('Backup restored')));
       await tester.pumpAndSettle();
       expect(app.navigator.place, const Place());
+    });
+
+    testWidgets('without a password is not asked for one', (tester) async {
+      final app = _newApp()..outside.chosen = [file()];
+      await app.pump(tester, at: _welcome);
+      await tap(tester, 'Restore a backup');
+      expect(find.text('Password of the backup'), findsNothing);
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.storageFull);
+      await tap(tester, 'Replace everything');
+      expect(find.textContaining('no space left'), findsOneWidget);
+      expect(find.textContaining('password'), findsNothing);
+      Navigator.pop(tester.element(find.text('Replace everything')));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('that does not open leaves everything as it was', (
       tester,
     ) async {
       final app = _newApp()..outside.chosen = [file()];
+      app.thisPhone.storage.isBackupLocked = true;
       await app.pump(tester, at: _welcome);
-      await tap(tester, 'Bring back a backup');
-      app.thisPhone.nextTrouble = const Trouble(TroubleKind.rejected);
+      await tap(tester, 'Restore a backup');
+      // Without the password there is nothing to try.
+      await tap(tester, 'Replace everything');
+      expect(app.thisPhone.calls, isEmpty);
+      await tester.enterText(find.byType(EditableText).last, 'wrong');
+      await tester.pump();
+      app.thisPhone.nextTrouble = Trouble(
+        TroubleKind.rejected,
+        reason: BackupLock.passwordWrong.name,
+      );
       await tap(tester, 'Replace everything');
       expect(
         find.text('That password doesn’t open this backup.'),
@@ -615,13 +637,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.navigator.place, _welcome);
       expect(app.services.preferences.isWelcomed.value, isFalse);
-      expect(find.text('Bring back a backup'), findsOneWidget);
+      expect(find.text('Restore a backup'), findsOneWidget);
     });
 
     testWidgets('goes on when its sheet is closed', (tester) async {
       final app = _newApp()..outside.chosen = [file()];
       await app.pump(tester, at: _welcome);
-      await tap(tester, 'Bring back a backup');
+      await tap(tester, 'Restore a backup');
       final gate = Completer<void>();
       app.thisPhone.delay = gate.future;
       await tap(tester, 'Replace everything');
@@ -657,6 +679,81 @@ void main() {
       app.navigator.place.covers.last,
       const SettingsCover([ChannelSpot('telegram')]),
     );
+  });
+
+  testWidgets('the user says which messenger account is theirs', (
+    tester,
+  ) async {
+    final app = _newApp(state: PhoneReady(movedIn: _report));
+    app.thisPhone.channels
+      ..settings['telegram'] = {
+        'allow_from': ['7', '8'],
+      }
+      ..put(
+        const ChannelView(
+          id: 'telegram',
+          name: 'Telegram',
+          isConfigured: true,
+          isEnabled: true,
+          state: 'connected',
+          names: {'7': 'Ana'},
+          unclaimed: ['7', '8'],
+        ),
+      );
+    await app.pump(tester, at: _welcome);
+    await tester.tap(find.text('Which account on Telegram is yours?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Which of these is you?'), findsOneWidget);
+    await tester.shoot('welcome/who_is_you');
+    await tester.tap(find.textContaining('Ana'));
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.calls, isEmpty, reason: 'it asks once more');
+    await tester.tap(find.text('This is me'));
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.channels.settings['telegram'], {
+      'allow_from': ['7', '8'],
+      'owners': ['7'],
+    });
+    expect(find.text('Which account on Telegram is yours?'), findsNothing);
+  });
+
+  testWidgets('a routine that ran every day is named and opens', (
+    tester,
+  ) async {
+    MigrationNotice notice(String id) => MigrationNotice(
+      MigrationNoticeKind.routineOnItsDays,
+      {'job': id, 'agent': 'default'},
+    );
+    final app = _newApp(
+      state: PhoneReady(
+        movedIn: MigrationReport(
+          finishedAt: DateTime(2026, 3, 18),
+          counts: const MigrationCounts(agents: 1, routines: 1),
+          notices: [notice('briefing'), notice('deleted')],
+        ),
+      ),
+    );
+    app.fleet.find('phone')!.routines!.all.value = [
+      const Routine(
+        id: 'briefing',
+        machineId: 'phone',
+        agentId: 'default',
+        name: 'Morning briefing',
+        prompt: 'Tell me the weather',
+        timing: RunByCron('30 7 * * 1-5'),
+      ),
+    ];
+    await app.pump(tester, at: _welcome);
+    expect(find.textContaining('runs only on its days now'), findsOneWidget);
+    await tester.shoot('welcome/moved_routine');
+    await tester.tap(find.textContaining('runs only on its days now'));
+    await tester.pumpAndSettle();
+    expect(app.navigator.place.destination, Destination.routines);
+    expect(app.navigator.place.covers, isEmpty);
+    expect(app.navigator.place.trailOf(Destination.routines), const [
+      RoutineSpot('phone', 'briefing'),
+    ]);
+    expect(app.preferences.isWelcomed.value, isTrue);
   });
 
   group('broken', () {
@@ -700,6 +797,24 @@ void main() {
       final app = _newApp(state: const PhoneBroken('', isStorageFull: true));
       await app.pump(tester, at: _welcome);
       expect(find.textContaining('This phone is full'), findsOneWidget);
+    });
+
+    testWidgets('a full phone is told how much it needs', (tester) async {
+      final app = _newApp(
+        state: const PhoneBroken(
+          'Free up 331 MB and try again.',
+          isStorageFull: true,
+          missingBytes: 330_100_000,
+          canStartWithoutOld: true,
+        ),
+      );
+      await app.pump(tester, at: _welcome);
+      expect(
+        find.textContaining('Free up 331 MB, for example'),
+        findsOneWidget,
+      );
+      // The English detail has nothing to add.
+      expect(find.textContaining('331 MB'), findsOneWidget);
     });
 
     testWidgets('another machine works all the same', (tester) async {

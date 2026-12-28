@@ -53,7 +53,8 @@ class FcQuestionCard extends StatefulWidget {
 
   final FcDecision state;
 
-  /// Shown when the card has been answered, also by somebody else.
+  /// Shown when the card has been answered, also by somebody else. While it
+  /// waits, what was answered already: it is chosen, and can be changed.
   final Map<String, FcAnswer> answers;
 
   /// Counted down in the last minute.
@@ -102,8 +103,22 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
     memory?[key] = _drafts;
   }
 
-  _Draft _draft(FcQuestion question) =>
-      _drafts[question.id] ??= _Draft()..typing = question.options.isEmpty;
+  @override
+  void didUpdateWidget(FcQuestionCard old) {
+    super.didUpdateWidget(old);
+    // Somebody answered a part in the meantime. What was chosen here stays.
+    _drafts.removeWhere(
+      (id, draft) => draft.answer.isEmpty && widget.answers.containsKey(id),
+    );
+  }
+
+  _Draft _draft(FcQuestion question) => _drafts[question.id] ??= () {
+    final given = widget.answers[question.id];
+    return _Draft()
+      ..typing = question.options.isEmpty || (given?.text ?? '').isNotEmpty
+      ..text = given?.text ?? ''
+      ..options.addAll(given?.options ?? const {});
+  }();
 
   void _pick(FcQuestion question, FcQuestionOption option) {
     final draft = _draft(question);
@@ -271,7 +286,8 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
                       question: question,
                       text: draft.text,
                       enabled: enabled,
-                      autofocus: question.options.isNotEmpty,
+                      autofocus:
+                          question.options.isNotEmpty && draft.text.isEmpty,
                       onChanged: (text) => setState(() => draft.text = text),
                       onSubmitted: () {
                         if (_isOne && enabled && !draft.answer.isEmpty) _send();

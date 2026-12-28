@@ -56,7 +56,7 @@ void main() {
     await bench.channel.press('Allow once', from: 'me');
 
     await bench.until(() => bench.channel.questions.length == 2);
-    expect(labels(bench), ["Don't allow"]);
+    expect(labels(bench), ['Don’t allow']);
     expect(
       bench.channel.questions.last.text,
       endsWith(onlyForApp(const Phrases())),

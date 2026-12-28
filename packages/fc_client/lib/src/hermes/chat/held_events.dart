@@ -1,15 +1,7 @@
 import 'package:fc_hermes/fc_hermes.dart';
 
-/// Events of a chat that have to wait until the rows before them are shown, and
-/// what has to wait for these events.
+/// Events of a chat that wait until the rows before them are shown.
 final class HeldEvents {
-  HeldEvents();
-
-  /// Begins again after events were lost. What was [postponed] still waits.
-  HeldEvents.after(HeldEvents? lost) {
-    _postponed.addAll(lost?._postponed ?? const []);
-  }
-
   /// More of them do not wait. The state is asked for again instead.
   static const int _max = 10000;
 
@@ -18,9 +10,10 @@ final class HeldEvents {
   HermesSnapshot? _from;
 
   final List<HermesFrame> frames = [];
-  final List<({int? after, void Function() action})> _postponed = [];
 
   bool get isFull => frames.length > _max;
+
+  int? get lastSequence => frames.lastOrNull?.sequence ?? _from?.lastSequence;
 
   /// Takes the state of the chat. After a second one nothing was lost since the
   /// first, and the events tell the rest.
@@ -30,25 +23,36 @@ final class HeldEvents {
     if (_from != null) frames.add(frame);
   }
 
-  /// Calls [action] when the last event that has come until now is shown.
-  void postpone(void Function() action) => _postponed.add((
-    after: frames.lastOrNull?.sequence ?? _from?.lastSequence,
-    action: action,
-  ));
-
-  /// Calls what does not wait for [next] or anything behind it. Without one
-  /// everything is shown.
-  void release([HermesFrame? next]) {
-    while (_postponed.isNotEmpty) {
-      final (:after, :action) = _postponed.first;
-      if (next != null && !isAfter(after ?? _from?.lastSequence, next)) return;
-      _postponed.removeAt(0);
-      action();
-    }
-  }
-
   /// Whether [frame] came after the event with the number [sequence]. Older
   /// servers do not count.
   static bool isAfter(int? sequence, HermesFrame frame) =>
       sequence == null || (frame.sequence ?? sequence + 1) > sequence;
+}
+
+/// What can only be done when the events are shown that came before it.
+final class Postponed {
+  List<({int? after, void Function() action})> _all = [];
+
+  /// Calls [action] after the event with the number [after]. Without a number
+  /// it is the last one before the next state of the chat.
+  void add(void Function() action, {required int? after}) =>
+      _all.add((after: after, action: action));
+
+  /// The state of the chat came after the event with the number [sequence].
+  void stateCame(int? sequence) => _all = [
+    for (final (:after, :action) in _all)
+      (after: after ?? sequence, action: action),
+  ];
+
+  /// Everything before [next] is shown, or simply everything.
+  void release([HermesFrame? next]) {
+    while (_all.isNotEmpty) {
+      final (:after, :action) = _all.first;
+      final isDue =
+          next == null || after != null && HeldEvents.isAfter(after, next);
+      if (!isDue) return;
+      _all.removeAt(0);
+      action();
+    }
+  }
 }

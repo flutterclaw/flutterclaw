@@ -11,6 +11,27 @@ import 'speech_bench.dart';
 void main() {
   setUpSpeech();
 
+  test('the languages are those the phone recognizes', () async {
+    recognized = const ['ca-ES', 'de-DE'];
+    expect(await speech.languages(), ['ca-ES', 'de-DE']);
+  });
+
+  test('the voices have to do when the phone does not say', () async {
+    expect(await speech.languages(), {
+      for (final voice in await speech.voices()) voice.language,
+    });
+  });
+
+  test('it says whether it writes down recordings by itself', () async {
+    expect(await speech.writesDown(), isNull);
+    offline = const ['de-DE'];
+    expect(await speech.writesDown(), isFalse);
+    choice = const VoiceChoice(language: 'de-AT');
+    expect(await speech.writesDown(), isTrue);
+    offline = const [];
+    expect(await speech.writesDown(), isFalse);
+  });
+
   group('Reading aloud', () {
     test('one after the other, without a gap and one part ahead', () async {
       note('a', speech.say('One.'));

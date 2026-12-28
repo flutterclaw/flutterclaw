@@ -9,6 +9,9 @@ void main() {
     expect(words.bytes(1400000), '1.4 MB');
     expect(words.bytes(438305000), '438 MB');
     expect(words.bytes(3000000000), '3 GB');
+    expect(words.bytesToFree(1), '1 MB');
+    expect(words.bytesToFree(331000001), '332 MB');
+    expect(words.bytesToFree(2110000000), '2.2 GB');
   });
 
   test('what somebody else wrote hides nothing', () {

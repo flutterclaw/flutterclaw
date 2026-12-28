@@ -112,27 +112,11 @@ JsonMap _withoutRedacted(JsonMap map) => {
       },
 };
 
-/// Settings the runtime stores without describing them: the gateway reads
-/// them itself.
-const Set<String> _nodeLists = {
-  'gateway.nodes.commands.allow',
-  'gateway.nodes.commands.deny',
-};
-
 void _check(String key, Object? value, JsonMap parent, String path) {
-  if (_nodeLists.contains(path)) {
-    if (value != null &&
-        (value is! List<Object?> || value.any((item) => item is! String))) {
-      _wrong(path, 'must be an array of strings');
-    }
-    return;
-  }
   final schema =
       asJsonMap(asJsonMap(parent['properties'])?[key]) ??
       asJsonMap(parent['additionalProperties']) ??
-      (_nodeLists.any((known) => known.startsWith('$path.'))
-          ? const <String, Object?>{}
-          : _unknown(path));
+      _unknown(path);
   final inner = asJsonMap(value);
   if (inner == null) return;
   final isOpen = schema.isEmpty;
@@ -186,8 +170,7 @@ JsonMap configViewSchema(JsonMap schema, Phrases say) {
     ...schema,
     'properties': {
       for (final MapEntry(:key, :value) in properties.entries)
-        if (key != 'model' && key != 'gateway') key: value,
-      'gateway': _withNodeCommands(asJsonMap(properties['gateway'])!, say),
+        if (key != 'model') key: value,
       'agents': {
         'type': 'object',
         'title': say('Agents'),
@@ -214,37 +197,6 @@ JsonMap configViewSchema(JsonMap schema, Phrases say) {
         'properties': {
           'mainKey': {'type': 'string'},
           'scope': {'type': 'string'},
-        },
-      },
-    },
-  };
-}
-
-/// The command lists of nodes, which the gateway reads and the runtime does
-/// not describe.
-JsonMap _withNodeCommands(JsonMap gateway, Phrases say) {
-  JsonMap list(String title) => {
-    'type': 'array',
-    'title': title,
-    'items': {'type': 'string'},
-  };
-  return {
-    ...gateway,
-    'properties': {
-      ...?asJsonMap(gateway['properties']),
-      'nodes': {
-        'type': 'object',
-        'title': say('Connected devices'),
-        'properties': {
-          'commands': {
-            'type': 'object',
-            'properties': {
-              'allow': list(
-                say('Commands that are allowed besides the usual ones'),
-              ),
-              'deny': list(say('Commands that are never run')),
-            },
-          },
         },
       },
     },

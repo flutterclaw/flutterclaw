@@ -80,7 +80,7 @@ Future<JsonMap> _run(HermesCall call, _Command command) async {
     CommandSession(:final sessionId, :final text) => {
       'type': 'exec',
       'output': text.isEmpty
-          ? call.runtime.say('The chat goes on in `{id}`.', {'id': sessionId})
+          ? call.runtime.say('The chat continues in `{id}`.', {'id': sessionId})
           : text,
     },
     // The client sends the prompt, with an id of its own.

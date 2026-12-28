@@ -7,7 +7,7 @@ and what comes after what in a chat.
 import collections, json, sys
 
 # Their keys are names of things, not fields.
-MAPS = {"tools", "skills", "usage", "args", "canon", "colors", "light_colors", "models", "capabilities", "ui_meta", "ui_meta_revisions"}
+MAPS = {"commands", "sub", "retired", "tools", "skills", "usage", "args", "canon", "colors", "light_colors", "models", "capabilities", "ui_meta", "ui_meta_revisions"}
 # These come when they come.
 LOOSE = {"sessions.changed", "platforms.changed", "projects.changed", "cron.changed", "thinking.delta", "gateway.ready", "session.info", "session.usage", "session.title"}
 

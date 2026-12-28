@@ -196,6 +196,38 @@ void main() {
     expect(link.events, hasLength(1));
   });
 
+  test('says when Discord keeps the text back, and when no longer', () async {
+    link.limits.clear();
+    // Neither a poll nor a message that names the bot proves anything.
+    dispatch(
+      'MESSAGE_CREATE',
+      discordMessage(
+        id: '1',
+        guildId: '900',
+        content: '',
+        more: {
+          'poll': {'question': <String, Object?>{}},
+        },
+      ),
+    );
+    await receive(discordMessage(id: '2'));
+    expect(link.limits, isEmpty);
+
+    dispatch(
+      'MESSAGE_CREATE',
+      discordMessage(id: '3', guildId: '900', content: ''),
+    );
+    dispatch('MESSAGE_CREATE', discordMessage(id: '4'));
+    await link.event(1);
+    final problem = link.limits.single!;
+    expect(problem.fault, ChannelFault.messageContentIntent);
+    expect(problem.details.single, startsWith('https://discord.com/'));
+
+    dispatch('MESSAGE_CREATE', discordMessage(id: '5', guildId: '900'));
+    await link.event(2);
+    expect(link.limits.last, isNull);
+  });
+
   test('attachments are read on demand', () async {
     discord.rest = (request) =>
         request.path == '/files/a.ogg' ? const Answer([1, 2, 3]) : null;

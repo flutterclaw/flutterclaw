@@ -139,7 +139,6 @@ final class MessageReceived extends ChannelEvent {
     this.quoted,
     this.forwarded = const [],
     this.isForUs = true,
-    this.albumId,
   });
 
   /// To reply to it, when that differs from [id].
@@ -171,10 +170,6 @@ final class MessageReceived extends ChannelEvent {
   /// Whether the message addresses the bot: a direct chat, a mention, a reply to
   /// one of its messages, or a command.
   final bool isForUs;
-
-  /// Messages with the same id belong together, such as several photos sent at
-  /// once.
-  final String? albumId;
 }
 
 /// The user tapped a button of an earlier question.

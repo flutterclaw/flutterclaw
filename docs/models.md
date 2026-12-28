@@ -4,7 +4,7 @@ At the end, your agents think with a model of your choice, and they keep answeri
 
 ## Connect an account
 
-Open **Settings**, **Models and accounts**, **Add an account**.
+Open **Settings**, **Models and accounts**, **Connect an account**.
 
 | Company | How you connect |
 |---|---|
@@ -18,7 +18,7 @@ and is sent only to that company.
 
 ## Use a computer of your own
 
-Under **Runs at home**, choose **Ollama** or **Your own server** (LM Studio, or anything that speaks like OpenAI or
+Under **On your own computer**, choose **Ollama** or **Your own server** (LM Studio, or anything that speaks like OpenAI or
 Anthropic). Enter the address of that computer, such as `http://192.168.1.20:11434/v1`. `localhost` means the
 phone, where nothing runs.
 
@@ -40,7 +40,7 @@ A small model may not be able to use tools. Then your agent can talk but not act
 ## Choose models
 
 - **Default model**: under **Models and accounts**. Every agent uses it.
-- **One agent**: open the agent, **Model**, **One of its own**.
+- **One agent**: open the agent, **Model**, **A model of its own**.
 - **One chat**: tap **Model and thinking** where you type.
 - **Helper model**: writes titles, summaries and reviews. Set `auxiliary.model` under **Advanced** to use a cheap
   one.
@@ -66,7 +66,8 @@ A ChatGPT plan pays for chats only and can do neither. To choose the account you
 
 Set it to `local` if recordings must not go to a company. The phone then writes them down itself, as it also does when no
 account can. That takes an iPhone or Android 13 or later, speech recognition that works offline in your language, and the
-permissions the phone asks for when you dictate for the first time.
+permissions the phone asks for when you dictate for the first time. It listens for the language chosen under
+**Voice**. When the phone lacks that language or could not write down a recording, the app says so.
 
 Both cost extra: a minute of speech well below one cent, a picture a few cents.
 
@@ -80,7 +81,7 @@ network: two minutes while you watch, ten in the background.
 
 ## Cost
 
-FlutterClaw is free. The company of the model charges for what agents read and write. Every step sends the
+FlutterClaw is free. Your AI provider charges for what agents read and write. Every step sends the
 conversation again, so long chats and many tool calls cost more.
 
 **Settings**, **Usage** estimates the cost by day, agent and model. The bill of the company may differ. To spend

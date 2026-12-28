@@ -282,12 +282,16 @@ final class LocalPrompts implements PromptService, TurnHost {
         : !_maySteer(by, turn.by)
         ? RefusalReason.permissionDenied.token
         : null;
-    if (refusal == null) addNote(sessionId, text, by: by);
+    final submissionId = refusal == null ? _kernel.randomId() : null;
+    if (submissionId != null) {
+      addNote(sessionId, text, by: by, submissionId: submissionId);
+    }
     return SteerReceipt(
       accepted: refusal == null,
       text: text,
       generation: current,
       detail: refusal,
+      submissionId: submissionId,
     );
   }
 
@@ -306,7 +310,15 @@ final class LocalPrompts implements PromptService, TurnHost {
     final admission = _kernel.store.admissions.require(admissionId);
     // A second answer finds the prompt decided and gets its state.
     if (admission.status != AdmissionStatus.unknown) return admission;
-    final decided = Recovery(_kernel).resolve(admission, retry: retry);
+    final sessions = _kernel.store.sessions;
+    final decided = _kernel.store.transaction(() {
+      // The queue may be held since before the app was closed. Somebody who wants
+      // the prompt again wants it to run.
+      if (retry && sessions.frame(admission.sessionId).queueHeld) {
+        sessions.update(admission.sessionId, {'queue_held': 0});
+      }
+      return Recovery(_kernel).resolve(admission, retry: retry);
+    });
     _log.info('A cut-off turn was ${retry ? 'continued' : 'ended'}');
     announce(admission.sessionId);
     _scheduler
@@ -340,12 +352,17 @@ final class LocalPrompts implements PromptService, TurnHost {
   }) => _scheduler.compactNow(sessionId, change, onCommit: onCommit);
 
   @override
-  bool addNote(String sessionId, String text, {required Principal by}) {
+  bool addNote(
+    String sessionId,
+    String text, {
+    required Principal by,
+    String? submissionId,
+  }) {
     final turn = _scheduler.turnOf(sessionId);
     if (turn == null) return false;
     _kernel.store.admissions.addNote(
       turn.admissionId,
-      TurnNote(text: text, by: by, at: _kernel.now),
+      TurnNote(text: text, by: by, at: _kernel.now, submissionId: submissionId),
     );
     return true;
   }

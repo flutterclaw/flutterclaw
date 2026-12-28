@@ -5,8 +5,8 @@ import ai.flutterclaw.fc_native.engine.UiState
 import android.os.SystemClock
 
 /**
- * Remembers when the app left the screen, and whether a window that it opened itself was the
- * reason. The clock runs from the start of the phone, also while it sleeps, and nobody can set it.
+ * Remembers when the app left the screen, and whether a window that brings something back to
+ * it was the reason. The clock runs from the start of the phone, also while it sleeps, and nobody can set it.
  */
 internal class Absences(private val now: () -> Long = SystemClock::elapsedRealtime) : UiState.Listener {
     private var leftAt: Long? = null

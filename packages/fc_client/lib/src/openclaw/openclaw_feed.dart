@@ -19,6 +19,13 @@ final _log = Logger('client.openclaw.feed');
 
 const _page = 50;
 
+/// So many pages without anything that fits are skipped at once. A gateway can
+/// have far more sessions of routines than chats.
+const _skipped = 20;
+
+/// So many remembered rows are looked through for chats that are gone.
+const _compared = 500;
+
 /// How long changes are collected before rows are loaded again.
 const _settle = Duration(milliseconds: 400);
 
@@ -39,6 +46,7 @@ final class OpenClawFeed implements ChatFeed {
     _publish(isLoading: _core.isReady);
     _subscriptions = [
       _sessions.changes.listen(_onChange),
+      _sessions.edits.listen(_onEdit),
       _asks.open.changes.listen((_) => _publish()),
       _core.context.outbox.unborn(_core.id).changes.listen((_) => _publish()),
     ];
@@ -84,6 +92,23 @@ final class OpenClawFeed implements ChatFeed {
       _changed.add(key);
       _timer ??= _core.setup.timers(_settle, _loadChanged);
     }
+  }
+
+  void _onEdit(RowEdit edit) {
+    if (!edit.isAccepted) return _publish();
+    if (edit.patch.isDeleted) return _remove(edit.key);
+    if (edit.row case final row?) _put(row);
+    // The row can be older than the change, when the gateway did not say.
+    if (_chats[edit.key] case final before?) {
+      final chat = edit.patch.apply(before);
+      if (matches(filter, chat)) {
+        _chats[edit.key] = chat;
+      } else {
+        _chats.remove(edit.key);
+      }
+      _core.context.memory.saveChats(_core.id, [chat]);
+    }
+    _publish();
   }
 
   Future<void> _loadChanged() async {
@@ -145,7 +170,11 @@ final class OpenClawFeed implements ChatFeed {
     final load = ++_loads;
     _publish(isLoading: true);
     try {
-      final (found, next) = await _fetch(gateway, 0);
+      final listed = <SessionInfo>[];
+      var (found, next) = await _fetch(gateway, 0, listed);
+      if (found.isEmpty && next != null) {
+        (found, next) = await _fetchNew(gateway, next, load, listed);
+      }
       if (_isClosed || load != _loads) return;
       _chats
         ..clear()
@@ -154,6 +183,9 @@ final class OpenClawFeed implements ChatFeed {
       _isFromCache = false;
       _trouble = null;
       _core.context.memory.saveChats(_core.id, found);
+      if (filter == const ChatFilter()) {
+        _forgetGone(listed, isWhole: next == null);
+      }
     } on OpenClawException catch (error) {
       if (_isClosed || load != _loads) return;
       _log.warning('Loading chats failed: ${error.runtimeType}');
@@ -162,10 +194,57 @@ final class OpenClawFeed implements ChatFeed {
     _publish(isLoading: false);
   }
 
-  Future<(List<ChatSummary>, int?)> _fetch(
+  /// Chats that were deleted or archived elsewhere must not come back with the
+  /// next start: those that the loaded pages should have held, and did not.
+  /// The gateway lists pinned ones first, then the most recently active.
+  void _forgetGone(List<SessionInfo> listed, {required bool isWhole}) {
+    final keys = {for (final row in listed) row.key};
+    DateTime? oldest;
+    var hasAllPinned = false;
+    for (final row in listed) {
+      if (row.isPinned) continue;
+      hasAllPinned = true;
+      if (row.updatedAt case final time?
+          when oldest == null || time.isBefore(oldest)) {
+        oldest = time;
+      }
+    }
+    final memory = _core.context.memory;
+    for (final chat in memory.chats(_core.id, filter, limit: _compared)) {
+      final time = chat.lastActiveAt;
+      final isCovered =
+          isWhole ||
+          (chat.isPinned && hasAllPinned) ||
+          (oldest != null && time != null && time.isAfter(oldest));
+      if (isCovered && !keys.contains(chat.ref.chatId)) {
+        memory.forgetRow(chat.ref);
+      }
+    }
+  }
+
+  /// Goes on from [offset] until there is a chat that is not in the list yet,
+  /// because most of what the gateway has may not fit the filter.
+  Future<(List<ChatSummary>, int?)> _fetchNew(
     OpenClawOperator gateway,
     int offset,
-  ) async {
+    int load, [
+    List<SessionInfo>? listed,
+  ]) async {
+    var (found, next) = await _fetch(gateway, offset, listed);
+    for (var i = 1; i < _skipped && next != null; i++) {
+      if (_isClosed || load != _loads) break;
+      if (found.any((chat) => !_chats.containsKey(chat.ref.chatId))) break;
+      (found, next) = await _fetch(gateway, next, listed);
+    }
+    return (found, next);
+  }
+
+  /// [listed] takes every row of the page, also those that do not fit.
+  Future<(List<ChatSummary>, int?)> _fetch(
+    OpenClawOperator gateway,
+    int offset, [
+    List<SessionInfo>? listed,
+  ]) async {
     final query = filter.query.trim();
     final page = await gateway.sessions.list(
       limit: _page,
@@ -175,6 +254,7 @@ final class OpenClawFeed implements ChatFeed {
       // The server's default hides archived sessions.
       archived: filter.archived ? true : null,
     );
+    listed?.addAll(page.sessions);
     final found = <String, ChatSummary>{};
     for (final row in page.sessions) {
       _sessions.rows[row.key] = row;
@@ -231,7 +311,7 @@ final class OpenClawFeed implements ChatFeed {
     final load = _loads;
     _publish(isLoading: true);
     try {
-      final (found, next) = await _fetch(gateway, offset);
+      final (found, next) = await _fetchNew(gateway, offset, load);
       if (!_isClosed && load == _loads) {
         for (final chat in found) {
           _chats[chat.ref.chatId] = chat;
@@ -273,7 +353,9 @@ final class OpenClawFeed implements ChatFeed {
   void _publish({bool? isLoading}) {
     if (_isClosed) return;
     final chats = [
-      for (final chat in [..._chats.values, ..._unborn()]) _withAsks(chat),
+      for (final chat in [..._chats.values, ..._unborn()])
+        if (_sessions.shown(chat) case final shown? when matches(filter, shown))
+          _withAsks(shown),
     ]..sort(compareChats);
     final old = _state.value;
     final next = ChatFeedState(

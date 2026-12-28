@@ -5,12 +5,14 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/machines.dart';
 import '../../../app/parts/page_head.dart';
 import '../../../words/words.dart';
 import '../flow/connect_flow.dart';
 import 'connect_page.dart';
 import 'find_guide.dart';
 import 'link_art.dart';
+import 'nearby_list.dart';
 import 'trouble_help.dart';
 
 /// One field that takes everything that leads to a machine.
@@ -18,6 +20,7 @@ class AddressStep extends StatefulWidget {
   const AddressStep({
     required this.flow,
     required this.step,
+    required this.barTitle,
     required this.onClose,
     required this.onScan,
     super.key,
@@ -25,6 +28,7 @@ class AddressStep extends StatefulWidget {
 
   final ConnectFlow flow;
   final AskAddress step;
+  final String barTitle;
   final VoidCallback onClose;
   final VoidCallback onScan;
 
@@ -54,15 +58,18 @@ class _AddressStepState extends State<AddressStep> {
   Widget build(BuildContext context) {
     final words = context.words;
     final trouble = widget.step.trouble;
+    final moving = widget.flow.moving;
     // The field itself is wrong, and the text next to it says so.
     final isTypo = trouble?.kind == TroubleKind.notAnAddress;
     return ConnectPage(
       flow: widget.flow,
-      barTitle: words.linkAddMachine,
+      barTitle: widget.barTitle,
       onClose: widget.onClose,
       stage: LinkStage.apart,
-      title: words.machinesWhere,
-      text: words.machinesWhereWhy,
+      title: moving == null
+          ? words.machinesWhere
+          : words.machinesMoveWhere(moving.nameIn(context)),
+      text: moving == null ? words.machinesWhereWhy : words.machinesMoveWhy,
       action: FcButton(
         label: words.machinesContinue,
         size: FcButtonSize.large,
@@ -100,6 +107,7 @@ class _AddressStepState extends State<AddressStep> {
               onSignIn: _look,
             ),
           ),
+        NearbyList(onUse: _look),
         FcSection(
           children: [
             FcButtonRow(

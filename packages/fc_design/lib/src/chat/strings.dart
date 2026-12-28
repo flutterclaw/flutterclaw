@@ -44,8 +44,6 @@ final class FcChatStrings {
     this.position = _position,
     this.dontAllow = "Don't allow",
     this.allowOnce = 'Allow once',
-    this.thisTime = 'This time',
-    this.allow = 'Allow',
     this.moreOptions = 'More options',
     this.fewerOptions = 'Fewer options',
     this.canUndo = 'Can be undone',
@@ -53,7 +51,6 @@ final class FcChatStrings {
     this.undoUnknown = "Can't tell whether this can be undone",
     this.askAgain = 'Ask it to try again',
     this.to = _to,
-    this.wants = _wants,
     this.settings = 'Settings',
     this.reconnect = 'Reconnect',
     this.expiresIn = _expiresIn,
@@ -152,8 +149,6 @@ final class FcChatStrings {
 
   static String _to(String receivers) => 'To $receivers';
 
-  static String _wants(String what) => 'It wants: $what';
-
   static String _expiresIn(Duration time) => 'Expires in ${_elapsed(time)}';
 
   static String _answered(int done, int count) => '$done of $count answered';
@@ -231,8 +226,6 @@ final class FcChatStrings {
 
   final String dontAllow;
   final String allowOnce;
-  final String thisTime;
-  final String allow;
   final String moreOptions;
   final String fewerOptions;
   final String canUndo;
@@ -242,9 +235,6 @@ final class FcChatStrings {
 
   /// Above a message that waits for approval: "To Ana · WhatsApp".
   final String Function(String receivers) to;
-
-  /// On the card for an ability of the phone: "It wants: events for tomorrow".
-  final String Function(String what) wants;
 
   /// Opens the settings of the system, where an ability was refused.
   final String settings;

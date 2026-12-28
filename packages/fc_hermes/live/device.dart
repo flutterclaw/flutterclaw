@@ -28,8 +28,9 @@ final class _Phone implements DeviceCapabilities {
   Future<DeviceData> execute(
     DeviceOperation operation,
     DeviceSharing sharing,
-    CancelToken cancel,
-  ) async {
+    CancelToken cancel, {
+    required Future<void> Function() begin,
+  }) async {
     executed.add(operation);
     return switch (operation) {
       ReadEvents(:final start) => CalendarEventsData([

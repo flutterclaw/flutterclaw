@@ -11,7 +11,10 @@ import ai.flutterclaw.fc_native.engine.WindowFlags
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
+import android.os.Build
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import java.time.Duration
@@ -26,14 +29,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowBiometricManager
 
 /** The door of the app. */
 class LockTest : PhoneTest() {
     private val owner by lazy { Owner(application, native.ui, ActivityCalls(native.ui)) }
     private val keyguard = shadowOf(application.getSystemService(KeyguardManager::class.java))
+    private val biometrics by lazy {
+        Shadow.extract<ShadowBiometricManager>(application.getSystemService(BiometricManager::class.java))
+    }
+
+    /** The phone of Robolectric begins with a sensor that is ready. */
+    @Before
+    fun forgetSensor() {
+        if (Build.VERSION.SDK_INT >= 29) biometrics.setCanAuthenticate(false)
+    }
 
     @Test
     fun `a phone without a screen lock opens for everybody`() = runBlocking {
@@ -43,6 +58,18 @@ class LockTest : PhoneTest() {
         assertEquals(NativeUnlock.NO_LOCK, owner.unlock("FlutterClaw", ""))
         keyguard.setIsDeviceSecure(true)
         assertEquals(NativeLockKind.CODE, owner.kind())
+    }
+
+    @Test
+    fun `the sensor is named when there is only one, and used`() {
+        keyguard.setIsDeviceSecure(true)
+        val features = shadowOf(application.packageManager)
+        features.setSystemFeature(PackageManager.FEATURE_FINGERPRINT, true)
+        assertEquals(NativeLockKind.CODE, owner.kind())
+        biometrics.setCanAuthenticate(true)
+        assertEquals(NativeLockKind.TOUCH, owner.kind())
+        features.setSystemFeature(PackageManager.FEATURE_FACE, true)
+        assertEquals(NativeLockKind.OTHER, owner.kind())
     }
 
     @Test
@@ -93,13 +120,19 @@ class LockTest : PhoneTest() {
         assertFalse(away.isErrand)
 
         activity.restart().resume()
-        activity.get().startActivity(Intent(application, TestActivity::class.java))
+        activity.get().startActivityForResult(Intent(application, TestActivity::class.java), 1)
         activity.pause().stop()
         assertTrue(assertNotNull(absences.last).isErrand)
 
-        // Something that did not cover the app is no excuse for what comes later.
+        // A link leads to another app, and nothing comes back from there.
         activity.restart().resume()
         activity.get().startActivity(Intent(application, TestActivity::class.java))
+        activity.pause().stop()
+        assertFalse(assertNotNull(absences.last).isErrand)
+
+        // Something that did not cover the app is no excuse for what comes later.
+        activity.restart().resume()
+        activity.get().startActivityForResult(Intent(application, TestActivity::class.java), 1)
         pass(Duration.ofSeconds(10))
         activity.pause().stop()
         assertFalse(assertNotNull(absences.last).isErrand)

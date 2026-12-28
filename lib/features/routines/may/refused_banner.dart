@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
-import '../schedule_words.dart';
 import '../support.dart';
 import 'may_tool.dart';
 
@@ -43,6 +42,33 @@ class RefusedBanner extends ConsumerWidget {
         ),
         action: canEdit ? words.routinesRefusedAllow : null,
         onAction: canEdit ? onEdit : null,
+      ),
+    );
+  }
+}
+
+/// That the last run did not open addresses the agent had put together itself,
+/// because nobody was there to look at them. They open once the user writes them
+/// into the instruction.
+class RefusedSites extends StatelessWidget {
+  const RefusedSites({required this.sites, this.onEdit, super.key});
+
+  final Set<String> sites;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final margin = FcWidth.of(context).margin;
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(margin, FcSpace.x4, margin, 0),
+      child: FcBanner(
+        tone: FcTone.needsYou,
+        text: words.routinesRefusedSites(
+          words.list([for (final site in sites) words.revealed(site)]),
+        ),
+        action: onEdit == null ? null : words.routinesEditTitle,
+        onAction: onEdit,
       ),
     );
   }

@@ -93,6 +93,18 @@ void main() {
     });
   });
 
+  test('after the close a request fails as any other', () async {
+    final client = requester()..close();
+    await expectLater(
+      client.send(HttpCall('GET', '/')),
+      _fails(HermesFailureKind.connectionLost),
+    );
+    await expectLater(
+      client.open(HttpCall('GET', '/')),
+      _fails(HermesFailureKind.connectionLost),
+    );
+  });
+
   test('a download that stands still ends', () async {
     final gate = Completer<void>();
     site.routes['GET /api/x'] = (request, _) async {

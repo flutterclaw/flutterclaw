@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../app/parts/announce.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';

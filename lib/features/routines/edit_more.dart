@@ -3,14 +3,13 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart' show TextCapitalization;
 import 'package:flutter/widgets.dart';
 
-import '../../app/agent_look.dart' hide agentOf;
+import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
 import '../../app/parts/agent_sheet.dart';
 import '../../app/parts/model_sheet.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
-import 'agent_orb.dart';
 import 'delivery.dart';
 import 'form.dart';
 import 'support.dart';
@@ -46,7 +45,6 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
     final words = context.words;
     final machine = widget.machine;
     final agent = agentOf(context, machine, _form.agentId!);
-    final agentName = agent?.name ?? _form.agentId!;
     final model = _form.model;
     final modelName = model == null
         ? words.routinesUsualModel
@@ -66,7 +64,10 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
           title: words.routinesMore,
           subtitle: _isOpen
               ? null
-              : words.routinesFacts(agentName, words.delivery(_form.deliverTo)),
+              : words.routinesFacts(
+                  agent.name,
+                  words.delivery(_form.deliverTo),
+                ),
           trailing: FcIconView(
             _isOpen ? FcIcon.up : FcIcon.down,
             color: context.colors.textSecondary,
@@ -77,9 +78,9 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
         ),
         if (_isOpen) ...[
           FcRow(
-            leading: agent == null ? null : OrbOf(agent, size: 32),
+            leading: OrbOf(agent, size: 32),
             title: words.routinesAgent,
-            value: agentName,
+            value: agent.name,
             onTap: canMove ? () => _chooseAgent(agent) : null,
           ),
           FcRow(
@@ -111,7 +112,7 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
     );
   }
 
-  Future<void> _chooseAgent(AgentSummary? chosen) async {
+  Future<void> _chooseAgent(AgentSummary chosen) async {
     final original = _form.original;
     final agent = await showAgentSheet(
       context,

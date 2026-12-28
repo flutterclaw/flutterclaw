@@ -335,11 +335,11 @@ final class RemindersTool extends PhoneTool {
       else
         say('A reminder that was not found'),
       if (reminder?.due case final due?)
-        say('Due now: {time}', {
+        say('Due, until now: {time}', {
           'time': _due(say, due, zone, hasTime: reminder!.hasTime),
         }),
       if (reminder?.listTitle case final title?)
-        say('List now: {name}', {'name': quoted(title)}),
+        say('List, until now: {name}', {'name': quoted(title)}),
     ];
     String knowing(String sentence) =>
         reminder == null ? unknownToPhone(say) : sentence;

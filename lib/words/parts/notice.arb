@@ -4,6 +4,9 @@
     "description": "Name of a switch in the settings of Android"
   },
   "noticeReply": "Reply",
+  "@noticeReply": {
+    "description": "Button of a notification: a verb"
+  },
   "noticeReplyHint": "Message",
   "@noticeReplyHint": {
     "description": "In the empty field for a reply"
@@ -19,6 +22,7 @@
   },
   "noticeNews": "News from {agent}",
   "@noticeNews": {
+    "description": "Title of a notification. News: something new, one or several things",
     "placeholders": {
       "agent": {
         "type": "String"
@@ -48,14 +52,14 @@
   "noticeServiceReachableText": "You can stop this at any time.",
   "noticeServiceLinks": "Connected: {names}",
   "@noticeServiceLinks": {
-    "description": "The names of messengers and how many other devices",
+    "description": "names is a list of messengers and of how many other devices, separated by commas",
     "placeholders": {
       "names": {
         "type": "String"
       }
     }
   },
-  "noticeServiceClients": "{count, plural, =1{1 other device} other{{count} other devices}}",
+  "noticeServiceClients": "{count, plural, one{1 other device} other{{count} other devices}}",
   "@noticeServiceClients": {
     "description": "Part of the list of what is connected",
     "placeholders": {
@@ -78,5 +82,5 @@
   "@noticeUnreachable": {
     "description": "Android refused to start the app by itself"
   },
-  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. Open the app once, and they are there again."
+  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. Open the app once, then your agents can be reached again."
 }

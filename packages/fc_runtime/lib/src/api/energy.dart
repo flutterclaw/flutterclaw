@@ -51,7 +51,6 @@ final class EnergyLimits {
     required this.parallelTools,
     required this.runsUnattended,
     required this.runsMaintenance,
-    required this.prefetches,
     required this.longestRetry,
     required this.textInterval,
   });
@@ -70,9 +69,6 @@ final class EnergyLimits {
   /// Whether to clean up and to refresh what is merely old.
   final bool runsMaintenance;
 
-  /// Whether to load what might be needed later.
-  final bool prefetches;
-
   /// The most a socket or a server that failed waits for the next attempt.
   final Duration longestRetry;
 
@@ -86,7 +82,6 @@ final class EnergyLimits {
       other.parallelTools == parallelTools &&
       other.runsUnattended == runsUnattended &&
       other.runsMaintenance == runsMaintenance &&
-      other.prefetches == prefetches &&
       other.longestRetry == longestRetry &&
       other.textInterval == textInterval;
 
@@ -96,7 +91,6 @@ final class EnergyLimits {
     parallelTools,
     runsUnattended,
     runsMaintenance,
-    prefetches,
     longestRetry,
     textInterval,
   );

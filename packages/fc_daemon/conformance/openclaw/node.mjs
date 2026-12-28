@@ -3,6 +3,7 @@
 import { App, readSetupCode } from './app.mjs';
 import { check, clientHome, jsonIn, openclaw, scenario, start, until } from './lab.mjs';
 import { clearStage, setStage } from './stage.mjs';
+import { Tui } from './terminal.mjs';
 
 let phone;
 let recorder;
@@ -58,7 +59,9 @@ await scenario(
         { timeout: 120_000, every: 1000 },
       );
       check(known.displayName === 'Laptop', JSON.stringify(known));
-      return known.commands.join();
+      check(!known.commands.length, 'It may do things nobody allowed.');
+      const { commands } = await phone.say('node', 'node');
+      return commands.join();
     },
     async 'command line: describe and invoke'() {
       check((await cli('nodes', 'describe', '--node', 'Laptop')).includes('Laptop'), 'no name');
@@ -158,10 +161,12 @@ await scenario(
       await setStage(context, 'node', { settings });
       ({ phone, recorder } = context);
       env = clientHome('node-cli', { url: recorder.url, token: phone.token });
-      for (const args of [['nodes', 'status'], ['nodes', 'camera', 'list', '--node', 'none']]) {
-        const { all } = await openclaw(env, args);
-        if (/pairing required|pending approval/.test(all)) await phone.pair();
-      }
+      // Whoever starts with the terminal is asked once for everything.
+      const tui = new Tui(env, ['--url', recorder.url, '--token', phone.token]);
+      await tui.waitFor(/pairing required/i, { timeout: 90_000 });
+      await phone.pair();
+      await tui.waitFor(/gateway connected/, { timeout: 90_000 });
+      await tui.close();
     },
     async after(context) {
       await laptop?.end();

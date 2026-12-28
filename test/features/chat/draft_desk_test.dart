@@ -45,6 +45,21 @@ void main() {
     expect(chat.draft.value.text, 'Hello there');
   });
 
+  testWidgets('a lost picture arrives while the user writes', (tester) async {
+    final desk = open();
+    desk.controller.text.text = 'Look at';
+    chat.saveDraft(const ChatMessage(files: [_picture]));
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(desk.message.text, 'Look at');
+    expect(desk.message.files, [_picture]);
+    // One that was taken out does not come back with the next draft.
+    desk.controller.draft = const FcDraft(text: 'Look');
+    chat.saveDraft(const ChatMessage(files: [_picture]));
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(desk.message.files, isEmpty);
+    desk.flush();
+  });
+
   testWidgets('a late draft does not replace what is being written', (
     tester,
   ) async {

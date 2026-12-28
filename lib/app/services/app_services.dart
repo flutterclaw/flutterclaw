@@ -9,6 +9,7 @@ import 'app_lock.dart';
 import 'lending_desk.dart';
 import 'linux_home.dart';
 import 'log_book.dart';
+import 'nearby_machines.dart';
 import 'notices.dart';
 import 'outside.dart';
 import 'speech.dart';
@@ -24,6 +25,7 @@ final class AppServices {
     required this.preferences,
     required this.lock,
     required this.fleet,
+    required this.nearby,
     required this.thisPhone,
     required this.phone,
     required this.lending,
@@ -39,6 +41,7 @@ final class AppServices {
   final Preferences preferences;
   final AppLock lock;
   final Fleet fleet;
+  final NearbyMachines nearby;
   final ThisPhone thisPhone;
   final Phone phone;
   final LendingDesk lending;
@@ -56,6 +59,7 @@ final class AppServices {
     preferencesProvider.overrideWithValue(preferences),
     lockProvider.overrideWithValue(lock),
     fleetProvider.overrideWithValue(fleet),
+    nearbyProvider.overrideWithValue(nearby),
     thisPhoneProvider.overrideWithValue(thisPhone),
     phoneProvider.overrideWithValue(phone),
     lendingProvider.overrideWithValue(lending),
@@ -100,6 +104,7 @@ final lockProvider = _given<AppLock>();
 
 /// All machines, this phone included.
 final fleetProvider = _given<Fleet>();
+final nearbyProvider = _given<NearbyMachines>();
 
 /// The agents, accounts and settings of this phone.
 final thisPhoneProvider = _given<ThisPhone>();

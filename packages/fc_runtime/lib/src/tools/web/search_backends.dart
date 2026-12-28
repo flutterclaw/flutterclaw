@@ -5,6 +5,7 @@ import 'package:html/parser.dart' as html;
 
 import '../net/safe_http.dart';
 import '../tool_failure.dart';
+import 'search_problem.dart';
 
 final class WebHit {
   const WebHit({required this.title, required this.url, required this.snippet});
@@ -43,23 +44,27 @@ Future<JsonMap> _readJson(SafeHttpResponse response, String service) async {
         '$service refused the key. The user can enter a new one in the web '
         'search settings.',
         wasExecuted: true,
+        problem: SearchProblem.keyRefused.name,
       );
     case 429 || 432 || 433:
       throw ToolFailure(
         'The limit of the $service account is reached. Try again later or ask '
         'the user to choose another search service.',
         wasExecuted: true,
+        problem: SearchProblem.limitReached.name,
       );
     case >= 400:
       throw ToolFailure(
         '$service answered with an error (${response.status}).',
         wasExecuted: true,
+        problem: SearchProblem.badAnswer.name,
       );
   }
   return tryDecodeJsonObject(text) ??
       (throw ToolFailure(
         '$service sent an answer that is not JSON.',
         wasExecuted: true,
+        problem: SearchProblem.badAnswer.name,
       ));
 }
 
@@ -179,10 +184,11 @@ final class SearxngSearch implements SearchBackend {
     );
     if (response.status == 403) {
       response.discard();
-      throw const ToolFailure(
+      throw ToolFailure(
         'The SearXNG server does not allow the JSON format. It has to be '
         'turned on under search.formats in its settings.yml.',
         wasExecuted: true,
+        problem: SearchProblem.formatOff.name,
       );
     }
     final json = await _readJson(response, name);
@@ -245,12 +251,13 @@ final class DuckDuckGoSearch implements SearchBackend {
     }
     if (hits.isEmpty &&
         (response.status != 200 || !text.contains('no-results'))) {
-      throw const ToolFailure(
+      throw ToolFailure(
         'DuckDuckGo wants to see a person and gave no results. Do not search '
         'again right away. Open a known page with web_extract, or tell the '
         'user that a key for Brave Search or Tavily, or an own SearXNG server, '
         'can be set in the web search settings.',
         wasExecuted: true,
+        problem: SearchProblem.personWanted.name,
       );
     }
     return hits;

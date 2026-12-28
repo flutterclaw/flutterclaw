@@ -22,12 +22,16 @@ final class _Machine implements MusicMachine {
   final Exception? error;
   final StreamController<void> end = StreamController.broadcast();
 
+  /// Of an address that does not answer.
+  Completer<void>? answer;
+
   @override
   Stream<void> get ended => end.stream;
   @override
   Future<void> load(Uri source) async {
     log.add('load ${source.pathSegments.last}');
     if (error case final error?) throw error;
+    if (source.host == 'silent.example') await (answer = Completer()).future;
   }
 
   @override
@@ -69,6 +73,8 @@ void main() {
       recognizer: FakeRecognizer(),
       sound: sound,
       choice: () => const VoiceChoice(language: 'en-US'),
+      languages: () async => const [],
+      offline: () async => null,
       keepAwake: ({required isOn}) async {},
       timers: timers.call,
       clock: timers.clock,
@@ -115,6 +121,58 @@ void main() {
       ),
     );
     expect(log.last, 'close');
+  });
+
+  group('While an address does not answer,', () {
+    final silent = Uri.parse('https://silent.example/a.mp3');
+    late Future<void> playing;
+
+    setUp(() async {
+      playing = player.play(silent)..ignore();
+      await pumpEventQueue();
+      expect(log, ['load a.mp3']);
+    });
+
+    Matcher says(String why) => throwsA(
+      isA<PhoneFailed>().having((e) => e.message, 'why', contains(why)),
+    );
+
+    test('something else can be played at once', () async {
+      await player.play(song);
+      await expectLater(playing, says('Something else'));
+      expect(log, ['load a.mp3', 'close', 'load song.mp3', 'play']);
+      // What was given up has nothing to say any more.
+      machines.first.answer!.complete();
+      await pumpEventQueue();
+      expect(log.last, 'play');
+    });
+
+    test('it can be stopped, and no other app hears of it', () async {
+      for (final key in [MediaKey.stop, MediaKey.pause, MediaKey.playPause]) {
+        final playing = player.play(silent);
+        final stopped = expectLater(playing, says('stopped'));
+        await pumpEventQueue();
+        await player.press(key);
+        await stopped;
+      }
+      expect(device.pressedKeys, isEmpty);
+      expect(log.where((entry) => entry == 'play'), isEmpty);
+      await player.play(song);
+      expect(log.last, 'play');
+    });
+
+    test('what waits behind it is not begun when all is stopped', () async {
+      final next = expectLater(player.play(silent), says('stopped'));
+      await player.press(MediaKey.stop);
+      await next;
+      expect(log.where((entry) => entry.startsWith('load')), hasLength(1));
+    });
+
+    test('the player can be closed', () async {
+      await player.close();
+      await expectLater(playing, says('closed'));
+      expect(log, ['load a.mp3', 'close']);
+    });
   });
 
   test('says why it cannot', () async {

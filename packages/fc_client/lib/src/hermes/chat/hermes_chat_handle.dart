@@ -29,16 +29,16 @@ final class HermesChatHandle implements ChatHandle {
   );
 
   @override
-  Live<Timeline> get timeline => _chat.timeline;
+  Live<Timeline> get timeline => _chat.view.timeline;
 
   @override
-  Live<ChatDetails> get details => _chat.details;
+  Live<ChatDetails> get details => _chat.view.details;
 
   @override
-  Live<ChatMessage> get draft => _chat.draft;
+  Live<ChatMessage> get draft => _chat.view.draft;
 
   @override
-  Live<List<String>> get suggestions => _chat.suggestions;
+  Live<List<String>> get suggestions => _chat.view.suggestions;
 
   @override
   void saveDraft(ChatMessage message) => _chat.saveDraft(message);

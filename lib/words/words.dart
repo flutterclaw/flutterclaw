@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'generated/words.dart';
 
 export 'generated/words.dart';
+export 'lists.dart';
 export 'measures.dart';
 export 'revealed_words.dart';
 export 'trouble_words.dart';

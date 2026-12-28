@@ -211,9 +211,10 @@ final class TurnTracker {
     // What looks like its answer can be stored long before it ends. But the next
     // turn can begin in the same moment as the last one ended.
     final stored = last.rows.lastOrNull?.timestamp;
+    final isOver = _stretches.isTurnOver(last);
     if (startedAt != null && stored != null) {
       if (stored.isAfter(startedAt)) return true;
-      if (stored.isAtSameMomentAs(startedAt) && !last.hasEnding) return true;
+      if (stored.isAtSameMomentAs(startedAt) && !isOver) return true;
     }
     if (message == null) return startedAt == null && last.endsWithTools;
     final first = _stretches.startOfTurn(last);
@@ -221,7 +222,7 @@ final class TurnTracker {
         first.head?.id == message ||
         // The message can be on an older page.
         first.isCutOff &&
-            !last.hasEnding &&
+            !isOver &&
             !last.isOver &&
             !_stretches.hasTurn(message) &&
             !_waiting.contains(message);

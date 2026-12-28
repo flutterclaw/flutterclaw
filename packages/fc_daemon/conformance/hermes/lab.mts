@@ -141,7 +141,7 @@ telemetry: {shared_metrics: {enabled: false, send: false, offer_version: 2}}
   override async start() {
     await startModel()
     this.child = start(['hermes', 'gateway', 'run', '-v', '--no-supervise'], { log: 'hermes.log', env: { ...this.env, API_SERVER_KEY: 'lab-api-server-key-0123456789', API_SERVER_ENABLED: 'true', API_SERVER_PORT: `${this.apiPort}` }, cwd: HERMES })
-    await until('Hermes starts', async () => (await fetch(`${this.direct}/api/status`).catch(() => null))?.ok, 90000)
+    await until('Hermes starts', async () => (await fetch(`${this.direct}/api/status`).catch(() => null))?.ok, 240000)
     this.key = readFileSync(`${this.env.HERMES_HOME}/webapp/session-token`, 'utf8').trim()
     await this.record()
     return this

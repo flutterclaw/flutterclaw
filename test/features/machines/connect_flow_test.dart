@@ -49,6 +49,15 @@ final class _Fleet implements Fleet {
     OpenBrowser? openBrowser,
   }) => _begin('$machineId ${way.name} $key');
 
+  @override
+  SignIn readdress(
+    String machineId,
+    FoundMachine found,
+    SignInWay way, {
+    String? key,
+    OpenBrowser? openBrowser,
+  }) => _begin('$machineId to ${found.address} ${way.name} $key');
+
   SignIn _begin(String what) {
     final signIn = _SignIn(what);
     signIns.add(signIn);
@@ -322,5 +331,68 @@ void main() {
     ]);
     again.dispose();
     openClaw.dispose();
+  });
+
+  group('a known machine at another address', () {
+    late FakeMachine machine;
+
+    setUp(() {
+      machine = newMachine();
+      flow = ConnectFlow.moving(machine, fleet: fleet, browse: _browse);
+    });
+
+    Future<void> fail(TroubleKind kind) async {
+      fleet.signIns.last.state.value = SignInFailed(Trouble(kind));
+      await pumpEventQueue();
+    }
+
+    test('begins with the address it has and tries the key it has', () async {
+      expect((flow.step as AskAddress).input, machine.info.value.address);
+      await find(_found());
+      expect(
+        fleet.signIns.single.what,
+        '${machine.id} to https://a:443 none null',
+      );
+      fleet.signIns.single.state.value = SignInDone(machine);
+      await pumpEventQueue();
+      expect(flow.step, isA<Connected>());
+    });
+
+    test('asks to sign in when nothing proves who is there', () async {
+      await find(_found());
+      await fail(TroubleKind.signInNeeded);
+      final door = flow.step as AtTheDoor;
+      expect(door.way, SignInWay.browser);
+      expect(door.trouble, isNull);
+      expect(door.door.name, machine.info.value.name);
+      flow.signIn();
+      expect(
+        fleet.signIns.last.what,
+        '${machine.id} to https://a:443 browser null',
+      );
+      await fail(TroubleKind.otherMachine);
+      final step = flow.step as AskAddress;
+      expect(step.trouble?.kind, TroubleKind.otherMachine);
+      expect(step.input, 'https://a:443');
+    });
+
+    test('goes back to the address', () async {
+      await find(_found());
+      flow.back();
+      expect(flow.step, isA<AskAddress>());
+      expect(fleet.signIns.single.isCancelled, isTrue);
+    });
+
+    test('is not of another kind', () async {
+      await find(
+        const FoundMachine(
+          kind: MachineKind.openClaw,
+          address: 'ws://a:1',
+          name: 'A',
+        ),
+      );
+      expect((flow.step as AskAddress).trouble?.kind, TroubleKind.otherMachine);
+      expect(fleet.signIns, isEmpty);
+    });
   });
 }

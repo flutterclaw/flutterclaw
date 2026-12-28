@@ -376,6 +376,54 @@ void main() {
     });
   });
 
+  group('with the lock of the app', () {
+    setUp(() => office.preferences.isLocked.value = true);
+
+    test('allowing opens the app, and refusing does not', () async {
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect(
+        [for (final button in notice.buttons) (button.id, button.opensApp)],
+        [('allow', true), ('deny', false)],
+      );
+      office.phone.press(notice.id, 'deny');
+      await pumpEventQueue();
+      expect(office.studio.calls, ['decide deny']);
+    });
+
+    test('a button from before decides nothing', () async {
+      final places = <Place>[];
+      office.center.opened.listen(places.add);
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      office.phone.press(notice.id, 'allow');
+      await pumpEventQueue();
+      expect(office.studio.calls, isEmpty);
+      // It waits where the user can read it, behind the door.
+      expect(places, hasLength(1));
+      expect(office.shown.keys, [notice.id]);
+    });
+
+    test('turning it off or on changes the buttons that are there', () async {
+      office
+        ..attach()
+        ..studio.addAsk(approval(office.studio));
+      await pumpEventQueue();
+      for (final isLocked in [false, true]) {
+        office.preferences.isLocked.value = isLocked;
+        await pumpEventQueue();
+        final allow = office.shown.values.single.buttons.first;
+        expect(allow.opensApp, isLocked);
+      }
+    });
+  });
+
   group('an answer', () {
     test('reaches the machine once', () async {
       office
@@ -769,6 +817,20 @@ void main() {
         ..update();
       await pumpEventQueue();
       expect(office.shown, isEmpty);
+    });
+
+    test('is not awaited in a chat that was deleted there', () async {
+      final waited = office.studio.addChat(chatId: 'a')
+        ..update(isRunning: true);
+      office
+        ..isForeground = true
+        ..attach()
+        ..isOpen = false;
+      await pumpEventQueue();
+      expect(office.fleet.openLists, 1);
+      await office.studio.delete(waited.ref);
+      await pumpEventQueue();
+      expect(office.fleet.openLists, 0, reason: 'it keeps the phone awake');
     });
   });
 

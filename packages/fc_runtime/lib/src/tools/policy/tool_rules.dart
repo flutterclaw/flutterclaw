@@ -65,9 +65,34 @@ final class ToolRules {
     ToolDescriptor tool, [
     JsonMap? arguments,
     ArgumentNames names = const {},
-  ]) {
+  ]) => _strictest(_rules, tool, arguments, names);
+
+  /// Whether the user has allowed exactly the addresses in [arguments], and not
+  /// only the tool that opens them.
+  bool allowsAddresses(
+    ToolDescriptor tool,
+    JsonMap arguments,
+    ArgumentNames names,
+  ) =>
+      _strictest(
+        _rules.where(
+          (rule) =>
+              rule.condition?.argument.toLowerCase().contains('url') ?? false,
+        ),
+        tool,
+        arguments,
+        names,
+      ) ==
+      RuleEffect.allow;
+
+  static RuleEffect? _strictest(
+    Iterable<_Rule> rules,
+    ToolDescriptor tool,
+    JsonMap? arguments,
+    ArgumentNames names,
+  ) {
     RuleEffect? strictest;
-    for (final rule in _rules) {
+    for (final rule in rules) {
       if (!rule.covers(tool)) continue;
       if (rule.condition case final condition?) {
         if (arguments == null) continue;

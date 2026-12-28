@@ -174,7 +174,7 @@ final class Questions {
         (adapter, cancel) => adapter.closeQuestion(
           target,
           messageId,
-          _runtime.say('This question is over.'),
+          _runtime.say('This question is closed.'),
           cancel: cancel,
         ),
       );
@@ -242,7 +242,9 @@ final class Questions {
               !asked.isNewerThan(message),
         )
         .firstOrNull;
-    if (asked == null) return _runtime.say('Nothing waits for your approval.');
+    if (asked == null) {
+      return _runtime.say('Nothing waits for your permission.');
+    }
     final prompt = asked.prompt as ApprovalPrompt;
     if (!prompt.choices.contains(choice)) {
       return _runtime.say(
@@ -329,7 +331,7 @@ final class Questions {
       unawaited(
         _tell(
           asked.origin.target,
-          '${_runtime.say('The question is over.')}\n$outcome',
+          '${_runtime.say('The question is closed.')}\n$outcome',
         ),
       );
     }

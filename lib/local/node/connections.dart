@@ -184,6 +184,15 @@ final class NodeConnections implements Connections {
     node.gateway.nodes.remove(nodeId);
   });
 
+  @override
+  Future<void> allowHelper(
+    String nodeId,
+    String command, {
+    required bool isAllowed,
+  }) => _link.change(
+    (node) => node.gateway.nodes.allow(nodeId, command, isAllowed: isAllowed),
+  );
+
   // Access
 
   @override

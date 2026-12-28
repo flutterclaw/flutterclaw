@@ -440,6 +440,7 @@ class NoticeButton {
     required this.isDestructive,
     required this.needsUnlock,
     this.replyHint,
+    required this.opensApp,
   });
 
   String id;
@@ -455,8 +456,19 @@ class NoticeButton {
   /// Makes the button a text field with this hint.
   String? replyHint;
 
+  /// Does nothing but what a tap on the notice does. For what has to be decided in the
+  /// app.
+  bool opensApp;
+
   List<Object?> _toList() {
-    return <Object?>[id, label, isDestructive, needsUnlock, replyHint];
+    return <Object?>[
+      id,
+      label,
+      isDestructive,
+      needsUnlock,
+      replyHint,
+      opensApp,
+    ];
   }
 
   Object encode() {
@@ -471,6 +483,7 @@ class NoticeButton {
       isDestructive: result[2]! as bool,
       needsUnlock: result[3]! as bool,
       replyHint: result[4] as String?,
+      opensApp: result[5]! as bool,
     );
   }
 
@@ -487,7 +500,8 @@ class NoticeButton {
         _deepEquals(label, other.label) &&
         _deepEquals(isDestructive, other.isDestructive) &&
         _deepEquals(needsUnlock, other.needsUnlock) &&
-        _deepEquals(replyHint, other.replyHint);
+        _deepEquals(replyHint, other.replyHint) &&
+        _deepEquals(opensApp, other.opensApp);
   }
 
   @override
@@ -496,7 +510,7 @@ class NoticeButton {
 
   @override
   String toString() {
-    return 'NoticeButton(id: $id, label: $label, isDestructive: $isDestructive, needsUnlock: $needsUnlock, replyHint: $replyHint)';
+    return 'NoticeButton(id: $id, label: $label, isDestructive: $isDestructive, needsUnlock: $needsUnlock, replyHint: $replyHint, opensApp: $opensApp)';
   }
 }
 

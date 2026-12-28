@@ -364,6 +364,7 @@ void main() {
         final app = TestApp()..fillWithSamples();
         final chat = app.chatNamed('Trip to Lisbon');
         for (final (index, kind) in group.indexed) {
+          breakAccount(app, kind);
           chat.show(
             Timeline(
               items: [

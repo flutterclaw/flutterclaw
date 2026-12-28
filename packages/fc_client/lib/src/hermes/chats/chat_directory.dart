@@ -83,6 +83,11 @@ final class ChatDirectory implements FeedHost {
   late final ChatSource source;
   late final ChatActions actions;
 
+  /// The chats that are on a page of their own, which wants to know their rows
+  /// too.
+  List<ChatRef> Function() openChats = () => const [];
+  final Set<ChatRef> _asked = {};
+
   final Set<HermesChatFeed> _feeds = {};
   final Map<ChatRef, ChatSummary> _unbornRows = {};
   late List<ChatRef> _unbornRefs;
@@ -110,6 +115,32 @@ final class ChatDirectory implements FeedHost {
   void connected() {
     _profiles().forEach(live.refresh);
     _invalidate();
+    _asked.clear();
+    readMissing();
+  }
+
+  /// Asks once for the rows of open chats that no list has brought. Without a
+  /// connection it takes what was remembered.
+  void readMissing() {
+    final missing = {
+      for (final ref in openChats())
+        if (store.base(ref) == null) ref,
+    };
+    if (missing.isEmpty) return;
+    if (!isUp) {
+      for (final archived in const [false, true]) {
+        store.putIfAbsent([
+          for (final row in remembered(
+            ChatFilter(archived: archived, origins: ChatOrigin.values.toSet()),
+          ))
+            if (missing.contains(row.ref)) row,
+        ]);
+      }
+      return;
+    }
+    missing.removeAll(_asked);
+    _asked.addAll(missing);
+    if (missing.isNotEmpty) unawaited(_readRows(missing));
   }
 
   void disconnected() {
@@ -190,7 +221,8 @@ final class ChatDirectory implements FeedHost {
   Future<void> _readRows(Set<ChatRef> refs) async {
     // Nobody looks: the lists are loaded anew when somebody does.
     if (!_feeds.any((feed) => feed.isWatched) || refs.length > _maxSingleRows) {
-      return _invalidate();
+      _invalidate();
+      refs = refs.intersection(openChats().toSet());
     }
     for (final ref in refs) {
       if (_isClosed || !isUp) return;

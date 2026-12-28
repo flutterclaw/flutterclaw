@@ -122,6 +122,7 @@ final class Routine {
     this.deliverTo,
     this.isEnabled = true,
     this.isDone = false,
+    this.countsFrom,
     this.nextRunAt,
     this.lastRunAt,
     this.lastResult,
@@ -153,6 +154,10 @@ final class Routine {
 
   /// It ran for the last time.
   final bool isDone;
+
+  /// The time from which a changed interval counts, on machines that keep the
+  /// beat of a routine. Null where it counts from the change.
+  final DateTime? countsFrom;
   final DateTime? nextRunAt;
   final DateTime? lastRunAt;
   final RoutineResult? lastResult;

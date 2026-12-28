@@ -55,6 +55,9 @@
     "description": "A line that unfolds to the reasoning of the model"
   },
   "chatDetails": "Details",
+  "@chatDetails": {
+    "description": "Button: shows details of an error"
+  },
   "chatInput": "Input",
   "@chatInput": {
     "description": "What a tool was given"
@@ -65,6 +68,9 @@
   },
   "chatOutputCut": "Output, only the beginning",
   "chatNoOutput": "No output",
+  "@chatNoOutput": {
+    "description": "A tool or a command returned nothing"
+  },
   "chatCommand": "Command",
   "@chatCommand": {
     "description": "A command in a terminal"
@@ -72,6 +78,9 @@
   "chatShowAll": "Show all",
   "chatShowLess": "Show less",
   "chatCode": "Code",
+  "@chatCode": {
+    "description": "Header of a block of program code in a message"
+  },
   "chatAddedLines": "{count, plural, one{1 line added} other{{count} lines added}}",
   "@chatAddedLines": {
     "placeholders": {
@@ -90,11 +99,11 @@
   },
   "chatStepRunning": "Running",
   "@chatStepRunning": {
-    "description": "State of a step"
+    "description": "State of a step. It runs right now"
   },
   "chatStepFailed": "Failed",
   "@chatStepFailed": {
-    "description": "State of a step"
+    "description": "State of a step. Agrees with “step”"
   },
   "chatStepSkipped": "Not run",
   "@chatStepSkipped": {
@@ -109,9 +118,21 @@
     "description": "State of a message while the machine cannot be reached"
   },
   "chatSending": "Sending",
+  "@chatSending": {
+    "description": "State of a message"
+  },
   "chatNotSent": "Not sent",
+  "@chatNotSent": {
+    "description": "State of a message. Agrees with “message”"
+  },
   "chatMaybeSent": "May not have arrived",
+  "@chatMaybeSent": {
+    "description": "State of a message of the user. Agrees with “message”"
+  },
   "chatEdited": "Edited",
+  "@chatEdited": {
+    "description": "State of a message: the user has changed it. Agrees with “message”"
+  },
   "chatSendAgain": "Send again",
   "chatSendAnyway": "Send anyway",
   "@chatSendAnyway": {
@@ -140,9 +161,9 @@
       }
     }
   },
-  "chatNew": "New",
+  "chatNew": "New messages",
   "@chatNew": {
-    "description": "Above the first message that was not read yet"
+    "description": "Header above the first message that was not read yet"
   },
   "chatPosition": "{index} of {count}",
   "@chatPosition": {
@@ -157,14 +178,24 @@
     }
   },
   "chatDontAllow": "Don’t allow",
+  "@chatDontAllow": {
+    "description": "Button of a permission card. In all texts that quote it the words are the same. Use the words that the permission dialogs of your system have"
+  },
   "chatAllowOnce": "Allow once",
-  "chatThisTime": "This time",
-  "chatAllow": "Allow",
+  "@chatAllowOnce": {
+    "description": "Button of a permission card: only this one time"
+  },
   "chatMoreOptions": "More options",
   "chatFewerOptions": "Fewer options",
   "chatCanUndo": "Can be undone",
+  "@chatCanUndo": {
+    "description": "About what an agent wants to do, on the card that asks for permission"
+  },
   "chatCannotUndo": "Can’t be undone",
-  "chatUndoUnknown": "May not be undoable",
+  "@chatCannotUndo": {
+    "description": "About what an agent wants to do, on the card that asks for permission"
+  },
+  "chatUndoUnknown": "Maybe can’t be undone",
   "@chatUndoUnknown": {
     "description": "Nobody knows whether what the agent wants to do can be taken back"
   },
@@ -174,39 +205,42 @@
   },
   "chatTo": "To {names}",
   "@chatTo": {
-    "description": "Receivers of a message",
+    "description": "Receivers of a message: one name or a list. Use a form in which names stay as they are",
     "placeholders": {
       "names": {
         "type": "String"
       }
     }
   },
-  "chatWants": "It wants: {what}",
-  "@chatWants": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      }
-    }
-  },
   "chatOpenSettings": "Settings",
+  "@chatOpenSettings": {
+    "description": "Button that opens the settings"
+  },
   "chatReconnect": "Reconnect",
+  "@chatReconnect": {
+    "description": "Button: connect to the machine again"
+  },
   "chatExpiresIn": "Expires in {time}",
   "@chatExpiresIn": {
+    "description": "A code. time is a duration such as “4 min”",
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "chatPickSeveral": "Pick all that apply",
-  "chatOther": "Other",
+  "chatPickSeveral": "Choose one or more",
+  "chatOther": "Another answer",
   "@chatOther": {
-    "description": "An answer that is not in the list"
+    "description": "An answer that is not in the list, which the user types"
   },
   "chatOtherHint": "Type your answer",
+  "@chatOtherHint": {
+    "description": "In the empty field for an answer of the user’s own"
+  },
   "chatAnswered": "{done} of {count} answered",
   "@chatAnswered": {
+    "description": "How many of several questions have an answer",
     "placeholders": {
       "done": {
         "type": "int"
@@ -219,29 +253,41 @@
   "chatSendAnswers": "Send answers",
   "chatSendAnswer": "Send answer",
   "chatSkip": "Skip",
+  "@chatSkip": {
+    "description": "Button: the user does not answer a question"
+  },
   "chatAdd": "Add photos, files and more",
   "@chatAdd": {
     "description": "The plus button of the message field, for screen readers"
   },
   "chatSend": "Send",
+  "@chatSend": {
+    "description": "Button: a verb. Sends the message"
+  },
   "chatStop": "Stop",
+  "@chatStop": {
+    "description": "Button: a verb. Stops the agent"
+  },
   "chatTalk": "Talk",
   "@chatTalk": {
     "description": "Begins a spoken conversation"
   },
   "chatDictate": "Dictate",
-  "chatStopDictating": "Stop dictating",
-  "chatSteerNow": "Steer now",
-  "@chatSteerNow": {
-    "description": "Sends a message that the agent takes into account while it works"
+  "@chatDictate": {
+    "description": "Button: the user speaks, and the app writes it into the message field"
   },
-  "chatSendAfterThis": "Send after this",
+  "chatStopDictating": "Stop dictating",
+  "chatSteerNow": "Tell it now",
+  "@chatSteerNow": {
+    "description": "Button: sends a message that the agent takes into account while it still works, without stopping it. it is the agent"
+  },
+  "chatSendAfterThis": "Send when it’s done",
   "@chatSendAfterThis": {
-    "description": "Sends a message once the agent has finished what it does"
+    "description": "Button: sends a message once the agent has finished what it does. it is the agent"
   },
   "chatCommandsShown": "Commands",
   "chatPastedText": "Pasted text",
-  "chatQueued": "{count, plural, one{Waits its turn} other{{count} wait their turn}}",
+  "chatQueued": "{count, plural, one{1 message waits} other{{count} messages wait}}",
   "@chatQueued": {
     "description": "Messages that are sent when the agent has finished",
     "placeholders": {
@@ -251,11 +297,20 @@
     }
   },
   "chatPaused": "Paused",
+  "@chatPaused": {
+    "description": "State of the messages that wait: they are not sent for now"
+  },
   "chatResume": "Resume",
+  "@chatResume": {
+    "description": "Button: the messages that wait are sent again"
+  },
   "chatSendNow": "Send now",
-  "chatSteer": "Steer",
-  "chatImage": "Image",
-  "chatImageOf": "Image {index} of {count}",
+  "chatSteer": "Tell it now",
+  "@chatSteer": {
+    "description": "Button on a message that waits: the agent gets it while it still works. The same words as chatSteerNow"
+  },
+  "chatImage": "Picture",
+  "chatImageOf": "Picture {index} of {count}",
   "@chatImageOf": {
     "placeholders": {
       "index": {
@@ -267,22 +322,49 @@
     }
   },
   "chatTable": "Table",
+  "@chatTable": {
+    "description": "Header of a table in a message"
+  },
   "chatMessage": "Message",
   "@chatMessage": {
     "description": "A message without text, such as a picture that waits to be sent"
   },
   "chatListening": "Listening",
+  "@chatListening": {
+    "description": "State of a spoken conversation: the app listens to the user"
+  },
   "chatSpeaking": "Speaking",
+  "@chatSpeaking": {
+    "description": "State of a spoken conversation: the agent speaks"
+  },
   "chatMuted": "Muted",
+  "@chatMuted": {
+    "description": "State of a spoken conversation: the microphone is off"
+  },
   "chatConnecting": "Connecting",
+  "@chatConnecting": {
+    "description": "State of a spoken conversation"
+  },
   "chatMute": "Mute",
+  "@chatMute": {
+    "description": "Button: turns the microphone off"
+  },
   "chatUnmute": "Unmute",
+  "@chatUnmute": {
+    "description": "Button: turns the microphone on again"
+  },
   "chatSpeaker": "Speaker",
   "@chatSpeaker": {
     "description": "The loudspeaker of the phone"
   },
   "chatCaptions": "Captions",
+  "@chatCaptions": {
+    "description": "Button: shows what is said as text"
+  },
   "chatKeyboard": "Keyboard",
+  "@chatKeyboard": {
+    "description": "Button: leaves the spoken conversation and types instead"
+  },
   "chatEnd": "End",
   "@chatEnd": {
     "description": "Ends a spoken conversation"
@@ -306,8 +388,11 @@
   "@chatLoadImage": {
     "description": "Button on a picture from the internet, which is only loaded when the user wants it"
   },
-  "chatMissingImage": "This image can’t be shown",
+  "chatMissingImage": "This picture can’t be shown",
   "chatFormula": "Formula",
+  "@chatFormula": {
+    "description": "Name of a mathematical formula for screen readers"
+  },
   "chatNote": "Note",
   "@chatNote": {
     "description": "Title of a highlighted paragraph"
@@ -340,18 +425,23 @@
       }
     }
   },
-  "chatSoFar": "{steps, plural, =0{Waiting for you} one{1 step so far} other{{steps} steps so far}}",
+  "chatSoFar": "{steps, plural, one{1 step so far} other{{steps} steps so far}}",
   "@chatSoFar": {
-    "description": "The agent waits for an answer of the user",
+    "description": "While the agent waits for an answer of the user: how many steps it has done",
     "placeholders": {
       "steps": {
         "type": "int"
       }
     }
   },
+  "chatWaitsForYou": "Waiting for you",
+  "@chatWaitsForYou": {
+    "description": "In place of chatSoFar when the agent has done no step yet. The subject is the agent"
+  },
   "chatWaitsProvider": "The AI provider is busy",
   "chatWaitsProviderUntil": "The AI provider is busy until {time}",
   "@chatWaitsProviderUntil": {
+    "description": "time is a time of day, such as 9:41 AM",
     "placeholders": {
       "time": {
         "type": "String"
@@ -361,6 +451,7 @@
   "chatWaitsCompaction": "Summarizing older messages",
   "chatPercent": "{percent} done",
   "@chatPercent": {
+    "description": "Progress of a step",
     "placeholders": {
       "percent": {
         "type": "String"
@@ -390,6 +481,7 @@
   },
   "chatTodoDone": "{done} of {count} done",
   "@chatTodoDone": {
+    "description": "done and count are numbers of tasks",
     "placeholders": {
       "done": {
         "type": "int"
@@ -401,15 +493,15 @@
   },
   "chatTodoOpen": "Open",
   "@chatTodoOpen": {
-    "description": "State of an entry of the to-do list, for screen readers"
+    "description": "State of an entry of the to-do list, for screen readers: not begun. Agrees with “task”"
   },
   "chatTodoActive": "In progress",
   "@chatTodoActive": {
     "description": "State of an entry of the to-do list, for screen readers"
   },
-  "chatTodoDropped": "Dropped",
+  "chatTodoDropped": "Canceled",
   "@chatTodoDropped": {
-    "description": "State of an entry of the to-do list, for screen readers"
+    "description": "State of an entry of the to-do list, for screen readers. Agrees with “task”"
   },
   "chatFrom": "{who} · {origin}",
   "@chatFrom": {
@@ -433,7 +525,7 @@
     }
   },
   "chatListen": "Read aloud",
-  "chatHush": "Stop reading",
+  "chatHush": "Stop reading aloud",
   "chatRegenerate": "Answer again",
   "@chatRegenerate": {
     "description": "Asks the agent for another answer"
@@ -442,11 +534,14 @@
   "@chatBranch": {
     "description": "Starts a new chat that shares everything up to this message"
   },
-  "chatCut": "Cut short",
+  "chatCut": "Incomplete",
   "@chatCut": {
-    "description": "Below an answer for which the model had no more room"
+    "description": "Below an answer that ends too early, because the model had no more room. Agrees with “answer”"
   },
   "chatContinue": "Continue",
+  "@chatContinue": {
+    "description": "Button on an answer that ended too early"
+  },
   "chatContinueSaid": "Continue.",
   "@chatContinueSaid": {
     "description": "What the app writes to the agent in the name of the user"
@@ -459,7 +554,7 @@
       }
     }
   },
-  "chatSteered": "Said while it worked",
+  "chatSteered": "Sent while it worked",
   "@chatSteered": {
     "description": "Below a message that the user sent while the agent was busy"
   },
@@ -468,9 +563,13 @@
   "chatOlderFailed": "Older messages could not be loaded.",
   "chatNoApp": "No app can open this.",
   "chatCompacted": "Older messages were summarized",
-  "chatRewound": "Went back to an earlier message",
+  "chatRewound": "You went back to an earlier message",
+  "@chatRewound": {
+    "description": "Mark in the chat: what came after that message is gone"
+  },
   "chatModelNow": "{model} answers from here on",
   "@chatModelNow": {
+    "description": "Mark in the chat. model is the name of a model",
     "placeholders": {
       "model": {
         "type": "String"
@@ -505,7 +604,7 @@
   },
   "chatFailRefusedUnnamed": "The AI provider doesn’t accept the sign-in any more",
   "chatFailRefusedMore": "The key or the sign-in may have expired. Your message is safe.",
-  "chatFailThere": "This can be repaired on {machine}.",
+  "chatFailThere": "You can fix this on {machine}.",
   "@chatFailThere": {
     "placeholders": {
       "machine": {
@@ -526,8 +625,11 @@
     }
   },
   "chatFailCreditUnnamed": "There is no credit left at the AI provider",
-  "chatFailCreditMore": "Top it up, or choose a model of another account.",
+  "chatFailCreditMore": "Add credit there, or choose a model of another account.",
   "chatOpenBilling": "Open billing",
+  "@chatOpenBilling": {
+    "description": "Button: opens the page of the AI provider where one pays"
+  },
   "chatFailLimit": "{provider} has reached its limit",
   "@chatFailLimit": {
     "placeholders": {
@@ -537,7 +639,7 @@
     }
   },
   "chatFailLimitUnnamed": "The AI provider has reached its limit",
-  "chatFailLimitMore": "This passes by itself.",
+  "chatFailLimitMore": "This passes by itself after some time.",
   "chatFailBusy": "{provider} is overloaded",
   "@chatFailBusy": {
     "placeholders": {
@@ -560,10 +662,10 @@
   "chatFailModelMore": "It does not exist any more, or your account may not use it.",
   "chatChooseModel": "Choose another model",
   "chatFailTooLong": "This chat has become too long",
-  "chatFailTooLongMore": "A summary of the older messages makes room. You can still read them.",
-  "chatSummarize": "Summarize and go on",
+  "chatFailTooLongMore": "A summary of the older messages makes room. You can still read all of them.",
+  "chatSummarize": "Summarize and continue",
   "chatNewInstead": "Start a new chat",
-  "chatFailTooLongNew": "Go on in a new chat.",
+  "chatFailTooLongNew": "Continue in a new chat.",
   "chatFailDeclined": "{provider} didn’t want to answer this",
   "@chatFailDeclined": {
     "placeholders": {
@@ -573,7 +675,7 @@
     }
   },
   "chatFailDeclinedUnnamed": "The AI provider didn’t want to answer this",
-  "chatFailDeclinedMore": "Say it differently, or ask another model.",
+  "chatFailDeclinedMore": "Say it in other words, or ask another model.",
   "chatFailNetwork": "The AI provider can’t be reached",
   "chatFailNetworkThere": "{machine} has no connection to the AI provider",
   "@chatFailNetworkThere": {
@@ -585,7 +687,7 @@
   },
   "chatFailTimeout": "The AI provider took too long",
   "chatFailSafe": "Nothing is lost.",
-  "chatFailSteps": "{agent} stopped to check in with you",
+  "chatFailSteps": "{agent} stopped and waits for you",
   "@chatFailSteps": {
     "description": "The agent has done as many steps as it may without the user",
     "placeholders": {
@@ -594,7 +696,7 @@
       }
     }
   },
-  "chatFailStepsMore": "It did as many steps as it may do at once.",
+  "chatFailStepsMore": "It has done as many steps as it may do without you.",
   "chatFailInterrupted": "{agent} was interrupted",
   "@chatFailInterrupted": {
     "placeholders": {
@@ -638,9 +740,9 @@
   "chatShare": "Share chat",
   "chatFindOther": "Find another chat",
   "chatSwitchOther": "All agents…",
-  "chatReadOnly": "You can read along here. Answers go through {origin}.",
+  "chatReadOnly": "You can read this chat here. To answer, use {origin}.",
   "@chatReadOnly": {
-    "description": "For a chat that belongs to a messenger",
+    "description": "For a chat that belongs to a messenger. origin is its name, such as Telegram",
     "placeholders": {
       "origin": {
         "type": "String"
@@ -648,7 +750,7 @@
     }
   },
   "chatReadOnlyRoutine": "A routine wrote this. You can read it here.",
-  "chatReadOnlyPlain": "You can read along here, but not answer.",
+  "chatReadOnlyPlain": "You can read this chat here, but not answer.",
   "chatContinueHere": "Continue in a new chat",
   "chatGone": "This chat is gone",
   "chatGoneMore": "It was deleted on {machine}.",
@@ -662,7 +764,7 @@
   "chatMachineGone": "This machine was removed",
   "chatMachineGoneMore": "Its chats are still there, but this app does not show them any more.",
   "chatFailedLoad": "This chat could not be loaded",
-  "chatOfflineEmpty": "{machine} isn’t connected, and this phone has not kept this chat.",
+  "chatOfflineEmpty": "{machine} isn’t connected, and this phone has no copy of this chat.",
   "@chatOfflineEmpty": {
     "placeholders": {
       "machine": {
@@ -687,13 +789,17 @@
       }
     }
   },
-  "chatModelUsual": "Usual model",
+  "chatModelUsual": "Model of the agent",
+  "@chatModelUsual": {
+    "description": "In place of the name of a model: the chat uses the one its agent uses"
+  },
   "chatModelHint": "Model and thinking",
   "@chatModelHint": {
     "description": "What a button is about, for screen readers"
   },
-  "chatTooLarge": "{machine} takes files up to {size}.",
+  "chatTooLarge": "{machine} accepts files of up to {size}.",
   "@chatTooLarge": {
+    "description": "size is such as “20 MB”",
     "placeholders": {
       "machine": {
         "type": "String"
@@ -732,7 +838,7 @@
     }
   },
   "chatNoMic": "Allow the microphone and speech recognition in the settings of the phone.",
-  "chatNoSpeech": "This phone can’t write down what you say in this language.",
+  "chatNoSpeech": "This phone can’t understand speech in this language.",
   "chatMicBusy": "Something else uses the microphone right now.",
   "chatSpeechOffline": "Dictation needs the internet.",
   "chatNotifyOffer": "Get a notification when {agent} is done?",
@@ -744,13 +850,19 @@
     }
   },
   "chatNotify": "Notify me",
+  "@chatNotify": {
+    "description": "Button. The user speaks: tell me when the agent is done"
+  },
   "chatSaveFile": "Save to files",
   "chatSaved": "Saved",
+  "@chatSaved": {
+    "description": "Message: a file was saved"
+  },
   "chatFileCut": "This is the beginning. Share the file to read all of it.",
   "@chatFileCut": {
     "description": "Above a long text that is shown in part"
   },
-  "chatGreeting": "{part, select, morning{Good morning} afternoon{Good afternoon} evening{Good evening} other{Still up?}}",
+  "chatGreeting": "{part, select, morning{Good morning} afternoon{Good afternoon} evening{Good evening} other{Still awake?}}",
   "@chatGreeting": {
     "description": "The greeting of an empty chat, by the time of day; “other” is the night",
     "placeholders": {
@@ -787,12 +899,18 @@
     }
   },
   "chatIdeaDay": "Plan my day",
+  "@chatIdeaDay": {
+    "description": "Suggestion in an empty chat: what the user can ask for. The keys with More are the line below it"
+  },
   "chatIdeaDayMore": "From your calendar",
   "chatIdeaDaySaid": "Look at my calendar for today and help me plan the day.",
   "@chatIdeaDaySaid": {
     "description": "What the user says to the agent with one tap"
   },
   "chatIdeaRemind": "Remind me",
+  "@chatIdeaRemind": {
+    "description": "Suggestion for a first message. The user speaks to the agent"
+  },
   "chatIdeaRemindMore": "Once or every week",
   "chatIdeaRemindSaid": "Remind me ",
   "@chatIdeaRemindSaid": {
@@ -813,7 +931,10 @@
     "description": "The beginning of a sentence that the user completes. Ends with a space"
   },
   "chatIdeaWrite": "Write something",
-  "chatIdeaWriteMore": "A mail, a card, a speech",
+  "@chatIdeaWrite": {
+    "description": "Suggestion for a first message. The user speaks to the agent"
+  },
+  "chatIdeaWriteMore": "An email, a card, a speech",
   "chatIdeaWriteSaid": "Help me write ",
   "@chatIdeaWriteSaid": {
     "description": "The beginning of a sentence that the user completes. Ends with a space"
@@ -851,7 +972,7 @@
   },
   "chatMemory": "Room in this chat",
   "@chatMemory": {
-    "description": "How much of a conversation the model can take in at once"
+    "description": "Header: how much of a conversation the model can take in, and how much of that is used"
   },
   "chatMemoryUsed": "{used} of {limit}",
   "@chatMemoryUsed": {
@@ -894,7 +1015,7 @@
   },
   "chatOrigin": "Started in",
   "@chatOrigin": {
-    "description": "Where a chat was begun: this app, a terminal, a messenger"
+    "description": "Label: where a chat was begun. Next to it stands one of the keys that begin with chatOrigin, or the name of a messenger"
   },
   "chatOriginApp": "App",
   "@chatOriginApp": {
@@ -921,6 +1042,9 @@
     "description": "Where a chat was begun"
   },
   "chatLastActive": "Last active",
+  "@chatLastActive": {
+    "description": "Label. A time stands next to it"
+  },
   "chatHideDetails": "Hide details",
   "chatSendSteers": "Reaches the agent while it works",
   "@chatSendSteers": {

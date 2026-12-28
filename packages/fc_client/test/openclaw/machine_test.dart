@@ -316,6 +316,7 @@ void main() {
         CronJob.fromJson({
           ...job,
           'enabled': false,
+          'createdAtMs': 5000,
           'schedule': {'kind': 'cron', 'expr': byHandExpression},
           'state': {'nextRunAtMs': 99999999},
         }),
@@ -325,6 +326,7 @@ void main() {
       expect(routine.timing, isA<RunByHand>());
       expect(routine.isEnabled, isTrue);
       expect(routine.nextRunAt, isNull);
+      expect(routine.countsFrom?.millisecondsSinceEpoch, 5000);
 
       RoutineDraft draft(RoutineTiming timing) => RoutineDraft(
         agentId: routine.agentId,

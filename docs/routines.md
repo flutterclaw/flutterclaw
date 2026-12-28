@@ -44,6 +44,8 @@ Nobody is there to say yes, so a routine can do less than a chat.
 - It can look at private things, such as your calendar or where you are, or send something out, only if you allowed
   that before. Edit the routine and turn it on under **May do without asking**. What a run was refused is at the top
   there. What you always allow an agent in chats works in its routines too.
+- After it has read a page or a mail, it opens only addresses that you wrote into the task or that it found on a page or
+  in a search. What it left out is on the page of the routine.
 - It cannot buy anything or control other apps.
 
 A run that fails is repeated after 1, 5 and 30 minutes. After five failures in a row the routine pauses and tells

@@ -1,29 +1,47 @@
 {
   "troubleOffline": "This phone is offline.",
-  "troubleUnreachable": "Nobody answers at that address. Is the machine on, and in the same network?",
+  "@troubleOffline": {
+    "description": "What went wrong, in one or two short sentences. The machine is a computer, a server or another phone on which agents live. All keys of this file are of this kind"
+  },
+  "troubleUnreachable": "Nothing answers at that address. Is the machine on, and in the same network?",
   "troubleUnknownHost": "There is no machine with that name.",
   "troubleRefused": "The machine is there, but its program is not running.",
   "troubleTimeout": "That took too long.",
   "troubleCertificate": "The certificate of this machine is not trusted.",
   "troubleNotAnAddress": "This is neither an address nor a code.",
   "troubleCodeExpired": "This code has expired. Make a new one on the machine.",
-  "troubleNotEncrypted": "This connection is not encrypted, and it leaves your network. Others could read along.",
+  "troubleNotEncrypted": "This connection is not encrypted, and it leaves your network. Others could read what you send.",
   "troubleNotAGateway": "Something answers there, but it is neither Hermes nor OpenClaw.",
   "troubleWrongPort": "Hermes or OpenClaw is on this machine, but at another port.",
   "@troubleWrongPort": {
     "description": "A button with the right address follows"
   },
   "troubleNotAllowed": "The machine does not accept connections from this phone. That can be changed in its settings.",
-  "troubleSignInNeeded": "Sign in to go on.",
+  "troubleSignInNeeded": "Sign in to continue.",
   "troubleSignedOut": "You are signed out.",
   "troubleWaitingForApproval": "Accept this phone on the machine.",
+  "troubleThisPhone": "This address leads to this phone. Its agents are in the app already.",
+  "@troubleThisPhone": {
+    "description": "The user entered an address to connect another machine, but it is the address of this phone"
+  },
+  "troubleOtherMachine": "Another machine answers there. Nothing was changed.",
+  "@troubleOtherMachine": {
+    "description": "The user said that a known machine has a new address, and that was not true"
+  },
   "troubleRejected": "This was not accepted.",
+  "@troubleRejected": {
+    "description": "Somebody has refused the request of this phone"
+  },
   "troubleMachineTooOld": "The program on this machine is too old. Update it there.",
   "troubleAppTooOld": "This machine needs a newer version of the app.",
   "troubleNotReady": "The machine is starting. This takes a moment.",
-  "troubleBusy": "Too much at once. Wait a moment.",
-  "troubleBusyFor": "Too much at once. Try again in {duration}.",
+  "troubleBusy": "Too many requests. Wait a moment.",
+  "@troubleBusy": {
+    "description": "The machine or the AI provider asks to wait"
+  },
+  "troubleBusyFor": "Too many requests. Try again in {duration}.",
   "@troubleBusyFor": {
+    "description": "duration is such as “2 min” or “30 s”",
     "placeholders": {
       "duration": {
         "type": "String",
@@ -35,6 +53,20 @@
   "troubleChanged": "Somebody else has changed this in the meantime.",
   "troubleUnsupported": "This machine cannot do that.",
   "troubleTooLarge": "This is too large.",
+  "troubleStorageFull": "This phone has no space left. Free some, then try again.",
+  "@troubleStorageFull": {
+    "description": "Something could not be saved or done, because the storage is full"
+  },
+  "troubleStorageFullBy": "This phone has too little space. Free up {size}, then try again.",
+  "@troubleStorageFullBy": {
+    "description": "{size} is how much has to be freed, such as “331 MB”",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "331 MB"
+      }
+    }
+  },
   "troubleRefusedByMachine": "The machine refused.",
   "troubleBroken": "Something went wrong."
 }

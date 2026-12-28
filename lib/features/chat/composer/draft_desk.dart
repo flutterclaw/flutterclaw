@@ -22,7 +22,9 @@ final class DraftDesk {
     controller.addListener(_onChange);
     // A draft can come from the disk a moment after the chat has opened.
     _drafts = _handle.draft.changes.listen((draft) {
-      if (!_isTouched && editing.value == null) _put(draft);
+      if (!_isTouched && editing.value == null) return _put(draft);
+      // A picture that was lost with the app can arrive while the user writes.
+      addFiles(draft.files.where((file) => !_files.containsKey(file.id)));
     });
   }
 

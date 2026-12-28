@@ -300,6 +300,12 @@ void main() {
       expect(engine.llm.requests, hasLength(2));
       expect(engine.lastMessages.last, contains('In blue, please'));
       expect(engine.lastMessages.last, contains(steerOpen));
+      expect(receipt.submissionId, isNotNull);
+      final note = engine.sessions
+          .messages(session.id, const MessageQuery(limit: 100))
+          .messages
+          .singleWhere((message) => message.displayKind == DisplayKind.steer);
+      expect(note.submissionId, receipt.submissionId);
       expect(engine.transcript(session.id), [
         'user: Paint it',
         'assistant: ',

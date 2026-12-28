@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
+import '../../app/parts/owner.dart';
 import '../../app/parts/page_head.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
@@ -102,6 +103,8 @@ class _ConnectionViewState extends ConsumerState<_ConnectionView>
       confirm: words.phoneRenew,
     );
     if (!isSure || !mounted) return;
+    if (!await isOwner(context, ref, reason: words.appOwnerKey)) return;
+    if (!mounted) return;
     AccessKey? key;
     await act(key: 'renew', () async {
       key = await _connections.renewKey(client.id);

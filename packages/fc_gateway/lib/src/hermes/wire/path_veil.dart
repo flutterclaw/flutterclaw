@@ -1,5 +1,6 @@
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../../path_stream.dart';
 import '../rest/views/workspace_paths.dart';
 
 /// Takes the directories of the phone out of what is sent.
@@ -21,6 +22,12 @@ final class PathVeil {
   String call(String json) {
     final pattern = _pattern ??= _build();
     return json.replaceAllMapped(pattern, (match) => _stands[match[0]]!);
+  }
+
+  /// The same for what arrives piece by piece. One for each text.
+  PathStream stream() {
+    _pattern ??= _build();
+    return PathStream(call, paths: [..._stands.keys]);
   }
 
   RegExp _build() {

@@ -41,6 +41,11 @@ allows; [energy.md](docs/architecture/energy.md) says what that means on each pl
 
 **Talk.** A conversation with your voice, on the phone's own speech recognition and voices.
 
+**Pictures, files and voice notes,** in the app and in messengers. If your model cannot hear, one of your accounts or the phone itself
+writes the recording down. Agents can make pictures too.
+
+**Behind a lock, if you want.** Face ID, fingerprint or screen lock before the app opens, and nothing to read among the recent apps.
+
 **From everywhere.** Share text and files to an agent from any app, ask with Siri, Shortcuts, widgets or a quick settings tile, and
 answer or approve from the notification.
 

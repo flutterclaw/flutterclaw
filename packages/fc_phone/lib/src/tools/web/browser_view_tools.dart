@@ -115,7 +115,7 @@ final class BrowserBackTool extends BrowserTool {
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async =>
-      _looking(request, request.say('Go back to the page before'));
+      _looking(request, request.say('Go back to the previous page'));
 
   @override
   Future<ToolResult> run(ToolRequest request) async {

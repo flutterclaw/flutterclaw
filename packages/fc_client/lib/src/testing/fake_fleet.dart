@@ -4,7 +4,6 @@ import '../api/asks.dart';
 import '../api/chat.dart';
 import '../api/fleet.dart';
 import '../api/live.dart';
-import '../api/machine.dart';
 import '../api/trouble.dart';
 import 'fake_books.dart';
 import 'fake_machine.dart';
@@ -88,17 +87,34 @@ final class FakeFleet implements Fleet {
   }
 
   @override
+  SignIn readdress(
+    String machineId,
+    FoundMachine found,
+    SignInWay way, {
+    String? key,
+    OpenBrowser? openBrowser,
+  }) {
+    calls.add('readdress $machineId ${found.address} ${way.name}');
+    return FakeSignIn(this, signInSteps);
+  }
+
+  @override
+  void move(String machineId, int to) {
+    calls.add('move $machineId $to');
+    final moved = find(machineId);
+    if (moved == null) return;
+    machines.value = [
+      for (final machine in machines.value)
+        if (machine != moved) machine,
+    ]..insert(to, moved);
+  }
+
+  @override
   Future<void> rename(String machineId, String name) async {
     calls.add('rename $machineId $name');
     final machine = find(machineId);
     if (machine == null) return;
-    final info = machine.info.value;
-    machine.info.value = MachineInfo(
-      name: name,
-      version: info.version,
-      abilities: info.abilities,
-      maxUploadBytes: info.maxUploadBytes,
-    );
+    machine.info.value = machine.info.value.copyWith(name: name);
   }
 
   @override
@@ -117,6 +133,12 @@ final class FakeFleet implements Fleet {
     final parts = [for (final machine in machines.value) machine.chats(filter)];
     final feed = FakeChatFeed(
       () => sortChats([for (final part in parts) ...part.state.value.chats]),
+      canGetMore: () => parts.any((part) => part.state.value.hasMore),
+      onMore: () async {
+        for (final part in parts) {
+          await part.loadMore();
+        }
+      },
       onClose: (feed) {
         _feeds.remove(feed);
         for (final source
@@ -150,6 +172,15 @@ final class FakeFleet implements Fleet {
 
   @override
   void networkChanged({required bool isOnline}) => this.isOnline = isOnline;
+
+  /// Lists somebody follows, each of which keeps the machines connected.
+  int get openLists => _feeds.length;
+
+  /// How often it was told that memory is short.
+  int memorySavings = 0;
+
+  @override
+  void saveMemory() => memorySavings++;
 
   @override
   Future<void> close() async {

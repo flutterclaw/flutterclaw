@@ -23,6 +23,7 @@ void main() {
   late FakeNative phone;
   late FakeHostTools tools;
   late bool areToolsClosed;
+  late Preferences preferences;
 
   Future<PhoneHost> start({bool isAndroid = true, NativeSystem? system}) =>
       PhoneHost.create(
@@ -42,7 +43,8 @@ void main() {
               ),
         tools: tools,
         closeTools: () async => areToolsClosed = true,
-        preferences: Preferences.inMemory(),
+        preferences: preferences,
+        spokenLanguage: () => 'ca-ES',
         isAndroid: isAndroid,
         secrets: PhoneSecrets(MemoryVault()),
         patience: const Duration(milliseconds: 20),
@@ -76,6 +78,7 @@ void main() {
     phone = FakeNative();
     tools = FakeHostTools();
     areToolsClosed = false;
+    preferences = Preferences.inMemory();
   });
 
   group('from the isolate of the agent', () {
@@ -105,6 +108,8 @@ void main() {
 
     test('the phone writes down a recording, or says that it cannot', () async {
       expect(await proxy.transcribe('/a', mimeType: 'audio/ogg'), isNull);
+      expect(preferences.hasMissedVoice.value, isTrue);
+      expect(phone.hearing.asked.last.language, 'ca-ES');
       phone.hearing.hears = 'Hello.';
       final said = await proxy.transcribe(
         '/a',
@@ -113,6 +118,7 @@ void main() {
       );
       expect(said, 'Hello.');
       expect(phone.hearing.asked.last, (path: '/a', language: 'de'));
+      expect(preferences.hasMissedVoice.value, isFalse);
     });
 
     test('the phone and its state are known', () async {

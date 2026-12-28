@@ -254,6 +254,26 @@ void main() {
   });
 
   group('devices', () {
+    test(
+      'are listed for whoever may do everything, else only his own',
+      () async {
+        await lab.operator();
+        await connect();
+        Future<int> waitingFor(int seed) async {
+          final wire = await lab.operator(
+            seed: seed,
+            scopes: ['operator.pairing'],
+          );
+          final list = await wire.call('device.pair.list');
+          return (list['pending']! as List).length;
+        }
+
+        // The command line asks only for what a command needs.
+        expect(await waitingFor(1), 1);
+        expect(await waitingFor(5), 0);
+      },
+    );
+
     test('are listed, approved, renamed and removed', () async {
       final admin = await lab.operator();
       await connect();

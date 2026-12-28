@@ -313,7 +313,6 @@ void main() {
         photo(1),
         photo(2, caption: '@claw_bot these'),
       ]);
-      expect(events.map((e) => e.albumId), ['al', 'al']);
       expect(events.map((e) => e.isForUs), [true, true]);
     });
 

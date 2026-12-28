@@ -24,8 +24,6 @@
   "askRunsOn": "Se ejecuta en {place}",
   "askRunsInSandbox": "Se ejecuta en el entorno aislado",
   "askOn": "En {machine}",
-  "askTo": "Para {names}",
-  "askNobody": "alguien desconocido",
   "askQuestions": "{count, plural, one{{agent} tiene una pregunta} other{{agent} tiene {count} preguntas}}",
   "askYourAnswer": "Tu respuesta",
   "askSkipped": "Omitiste la pregunta"

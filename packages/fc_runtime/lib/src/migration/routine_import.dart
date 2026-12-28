@@ -114,6 +114,21 @@ final class RoutineImport {
         'reason': issue.name,
       });
     }
+    if (isActive && _wasDailyBefore(schedule)) {
+      _journal.note(MigrationNoticeKind.routineOnItsDays, {
+        'job': job.id,
+        'agent': agent.id,
+      });
+    }
+  }
+
+  /// Version 1 took a day of the month without limits for a match of the weekday,
+  /// and the other way around, so it ran every day.
+  static bool _wasDailyBefore(CronSchedule schedule) {
+    if (schedule is! RunOnCron) return false;
+    final fields = schedule.expression.split(' ');
+    return fields.length == 5 &&
+        [fields[2], fields[4]].any((field) => field != '*' && field != '?');
   }
 
   static String _promptOf(String prompt) => prompt.isEmpty

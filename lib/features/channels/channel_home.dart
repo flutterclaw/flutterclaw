@@ -4,18 +4,17 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/attempt.dart';
-import '../../app/parts/draft.dart';
-import '../../app/parts/loaded.dart';
+import '../../app/parts/who_is_you.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'access_desk.dart';
 import 'background_note.dart';
 import 'channel_access.dart';
 import 'channel_logic.dart';
 import 'channel_refusal.dart';
 import 'channel_status.dart';
-import 'channel_words.dart';
 
 /// A connected messenger: how it is doing, who may write and who answers.
 class ChannelHome extends ConsumerStatefulWidget {
@@ -38,59 +37,10 @@ class ChannelHome extends ConsumerStatefulWidget {
   ConsumerState<ChannelHome> createState() => _ChannelHomeState();
 }
 
-class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
-  int _saved = 0;
-
-  /// The settings after the last change, until they are read again.
-  Map<String, Object?>? _latest;
-
-  /// Everything the user has changed since it was saved last.
-  late final Draft<List<AccessChange>> _draft = Draft(_save);
-
-  Channels get _channels => ref.read(thisPhoneProvider).channels;
-  ChannelView get _channel => widget.channel;
-
+class _ChannelHomeState extends ConsumerState<ChannelHome>
+    with Acting, AccessDesk {
   @override
-  void dispose() {
-    _draft.dispose();
-    super.dispose();
-  }
-
-  static Map<String, Object?> _applied(
-    Map<String, Object?> settings,
-    List<AccessChange> changes,
-  ) {
-    var now = settings;
-    for (final change in changes) {
-      now = {...now, ...change(Access(now))};
-    }
-    return now;
-  }
-
-  /// Makes the changes from what is stored at that moment: meanwhile, somebody
-  /// may have been let in elsewhere.
-  Future<bool> _save(List<AccessChange> changes) => attempt(context, () async {
-    final channels = _channels;
-    final id = _channel.id;
-    final before = await channels.settingsOf(id);
-    final after = _applied(before, changes);
-    await channels.save(id, settings: settingsPatch(before, after));
-    final latest = await channels.settingsOf(id);
-    if (!mounted) return;
-    setState(() {
-      _latest = latest;
-      _saved++;
-    });
-  });
-
-  Future<bool> _change(AccessChange change) =>
-      _draft.want([...?_draft.value, change]);
-
-  Future<Map<String, Object?>> _read() async {
-    final settings = await _channels.settingsOf(_channel.id);
-    _latest = null;
-    return settings;
-  }
+  ChannelView get channel => widget.channel;
 
   Future<void> _takeAway(
     String id,
@@ -98,32 +48,32 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
     AccessChange undo,
   ) async {
     final words = context.words;
-    if (!await _change(remove) || !mounted) return;
+    if (!await change(remove) || !mounted) return;
     showFcNotice(
       context,
-      words.channelsRemoved(words.channelPerson(_channel.names[id], id)),
+      words.channelsRemoved(words.channelPerson(channel.names[id], id)),
       icon: FcIcon.done,
       action: words.appUndo,
       onAction: () {
-        if (mounted) unawaited(_change(undo));
+        if (mounted) unawaited(change(undo));
       },
     );
   }
 
   Future<void> _retry() => act(
-    () => _channels.setEnabled(_channel.id, enabled: true),
+    () => channels.setEnabled(channel.id, enabled: true),
     key: 'retry',
     say: _say,
   );
 
   String _say(Trouble trouble) =>
-      context.words.channelTrouble(trouble, _channel);
+      context.words.channelTrouble(trouble, channel);
 
   Future<void> _remove() async {
     final words = context.words;
     final sure = await showFcConfirm(
       context,
-      title: words.channelsRemoveTitle(_channel.name),
+      title: words.channelsRemoveTitle(channel.name),
       message: words.channelsRemoveText,
       confirm: words.appRemove,
       destructive: true,
@@ -131,54 +81,53 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
     if (!sure || !mounted) return;
     final onRemoved = widget.onRemoved;
     await act(() async {
-      await _channels.remove(_channel.id);
+      await channels.remove(channel.id);
       onRemoved();
     }, key: 'remove');
   }
 
-  Future<bool> _isMe(String? name, String id) => showFcConfirm(
-    context,
-    title: context.words.channelsMeTitle,
-    message: context.words.channelsMeText(
-      context.words.channelPerson(name, id),
-      _channel.name,
-    ),
-    confirm: context.words.channelsMe,
-  );
-
   /// Makes the sender of [request] an owner.
   Future<void> _thisIsMe(SenderRequest request) async {
-    if (!await _isMe(request.senderName, request.senderId) || !mounted) {
+    if (!await confirmIsMe(
+          context,
+          messenger: channel.name,
+          name: request.senderName,
+          id: request.senderId,
+        ) ||
+        !mounted) {
       return;
     }
     await act(() async {
-      await _channels.decide(request.id, allow: true);
-      await _change((now) => now.withOwner(request.senderId));
+      await channels.decide(request.id, allow: true);
+      await change((now) => now.withOwner(request.senderId));
     }, key: 'me');
   }
 
   Future<void> _makeOwner(String id) async {
-    if (!await _isMe(_channel.names[id], id) || !mounted) return;
-    await _change((now) => now.withOwner(id));
+    final isSure = await confirmIsMe(
+      context,
+      messenger: channel.name,
+      name: channel.names[id],
+      id: id,
+    );
+    if (isSure && mounted) await change((now) => now.withOwner(id));
   }
 
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final channel = _channel;
     final requests = [
       for (final request
           in ref.watch(thisPhoneProvider).channels.requests.watch(context))
         if (request.channel == channel.id) request,
     ];
     final invite = widget.invite;
-    final isAttention = channel.isEnabled && channel.state == 'needs_attention';
     return FcPage(
       title: channel.name,
       grouped: true,
       slivers: [
         SliverToBoxAdapter(child: ChannelHeader(channel: channel)),
-        if (isAttention)
+        if (channel.needsOwner)
           SliverToBoxAdapter(
             child: ChannelAttention(
               channel: channel,
@@ -186,11 +135,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
               onRetry: () => unawaited(_retry()),
               onChange: widget.onChange,
               onChooseAgent: () => unawaited(
-                chooseWhoAnswers(
-                  context,
-                  ref,
-                  (change) => unawaited(_change(change)),
-                ),
+                chooseWhoAnswers(context, ref, (it) => unawaited(change(it))),
               ),
             ),
           ),
@@ -220,35 +165,29 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
               onMe: () => unawaited(_thisIsMe(request)),
             ),
           ),
-        Loaded<Map<String, Object?>>.sliver(
-          about: (channel, _saved),
-          load: _read,
-          builder: (context, stored, _) => ValueListenableBuilder(
-            valueListenable: _draft,
-            builder: (context, changes, _) {
-              final settings = _applied(_latest ?? stored, changes ?? const []);
-              return SliverMainAxisGroup(
-                slivers: [
-                  if (requests.isEmpty &&
-                      channel.isEnabled &&
-                      channel.state == 'connected' &&
-                      Access(settings).isWaitingForUser)
-                    SliverToBoxAdapter(
-                      child: ChannelFirstMessage(channel: channel),
-                    ),
-                  SliverToBoxAdapter(child: _onOff(context)),
-                  ChannelAccess(
-                    channel: channel,
-                    settings: settings,
-                    fields: _channels.fieldsOf(channel.id),
-                    onChange: (change) => unawaited(_change(change)),
-                    onRemove: (id, remove, undo) =>
-                        unawaited(_takeAway(id, remove, undo)),
-                    onMe: (id) => unawaited(_makeOwner(id)),
-                  ),
-                ],
-              );
-            },
+        if (channel.unclaimed.isNotEmpty)
+          SliverToBoxAdapter(child: FcSection(children: [WhoIsYou(channel)])),
+        accessSliver(
+          (context, settings) => SliverMainAxisGroup(
+            slivers: [
+              if (requests.isEmpty &&
+                  channel.isEnabled &&
+                  channel.state == 'connected' &&
+                  Access(settings).isWaitingForUser)
+                SliverToBoxAdapter(
+                  child: ChannelFirstMessage(channel: channel),
+                ),
+              SliverToBoxAdapter(child: _onOff(context)),
+              ChannelAccess(
+                channel: channel,
+                settings: settings,
+                fields: channels.fieldsOf(channel.id),
+                onChange: (it) => unawaited(change(it)),
+                onRemove: (id, remove, undo) =>
+                    unawaited(_takeAway(id, remove, undo)),
+                onMe: (id) => unawaited(_makeOwner(id)),
+              ),
+            ],
           ),
         ),
         SliverToBoxAdapter(
@@ -281,11 +220,11 @@ class _ChannelHomeState extends ConsumerState<ChannelHome> with Acting {
     children: [
       FcSwitchRow(
         title: context.words.channelsAnswer,
-        value: _channel.isEnabled,
+        value: channel.isEnabled,
         busy: isBusy('on'),
         onChanged: (value) => unawaited(
           act(
-            () => _channels.setEnabled(_channel.id, enabled: value),
+            () => channels.setEnabled(channel.id, enabled: value),
             key: 'on',
             say: _say,
           ),

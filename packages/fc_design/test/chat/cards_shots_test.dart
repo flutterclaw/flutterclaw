@@ -188,13 +188,13 @@ void main() {
         FcDeviceRequestCard(
           title: 'Let Vera on Studio Mac see your calendar?',
           icon: FcIcon.calendar,
-          wants: 'events for tomorrow',
+          preview: const FcTextPreview('Events for tomorrow'),
           goesTo: 'The result goes to Studio Mac and its AI provider.',
           onDeny: () {},
           onOnce: () {},
-          onAllow: () {},
-          chooseLabel: 'Choose which calendars',
-          onChoose: () {},
+          options: const [
+            FcApprovalOption(id: 'always', label: 'Always allow'),
+          ],
         ),
       ]),
       looks: tall([...FcLook.basics, FcLook.hard[1], FcLook.hard[2]], 1500),

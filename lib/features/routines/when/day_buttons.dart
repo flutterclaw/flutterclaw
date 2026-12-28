@@ -65,7 +65,7 @@ class DayButtons extends StatelessWidget {
                       Expanded(
                         child: RoundButton(
                           label: words.weekdayLetter(day),
-                          name: words.weekdayName(day),
+                          name: words.begin(words.weekdayName(day)),
                           isChosen: chosen.contains(day),
                           onTap: () {
                             FcHaptics.toggled();

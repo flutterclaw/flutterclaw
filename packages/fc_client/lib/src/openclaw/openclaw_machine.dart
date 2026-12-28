@@ -14,6 +14,7 @@ import '../api/machine.dart';
 import '../api/models.dart';
 import '../api/routines.dart';
 import '../api/skills.dart';
+import '../api/timeline.dart' show AskState;
 import '../ports/managed_machine.dart';
 import '../ports/outbox.dart';
 import 'chat/chat_session.dart';
@@ -49,9 +50,13 @@ final class OpenClawMachine implements ManagedMachine {
       ..sender = _sender
       ..isBusy = (() => isBusy)
       ..onGateway(_watchRuns);
-    _asks = OpenClawAsks(record.id, clock: setup.clock);
+    _asks = OpenClawAsks(
+      record.id,
+      clock: setup.clock,
+      deviceName: context.deviceName,
+    );
     _core.onGateway(_asks.bind);
-    _lending = OpenClawLending(_core);
+    _lending = OpenClawLending(_core, _asks.allowedRuns);
   }
 
   final OpenClawCore _core;
@@ -69,6 +74,7 @@ final class OpenClawMachine implements ManagedMachine {
   final Map<String, OpenClawChatSession> _open = {};
   final Set<OpenClawFeed> _feeds = {};
   StreamSubscription<LinkEvent>? _runs;
+  StreamSubscription<ConnectionStatus>? _reconnects;
 
   /// Chats with a run that goes on.
   final Set<String> _running = {};
@@ -108,6 +114,9 @@ final class OpenClawMachine implements ManagedMachine {
       _asks.decide(ask, choice);
 
   @override
+  AskState? fateOf(Ask ask) => _asks.fateOf(ask);
+
+  @override
   Future<AskOutcome> answer(
     QuestionAsk ask,
     Map<String, List<String>>? answers,
@@ -129,8 +138,8 @@ final class OpenClawMachine implements ManagedMachine {
 
   @override
   ChatHandle openChat(String agentId, String chatId) {
-    final ref = ChatRef(machineId: id, agentId: agentId, chatId: chatId);
-    final known = _open.values.where((s) => s.ref == ref).firstOrNull;
+    final ref = _real(ChatRef(machineId: id, agentId: agentId, chatId: chatId));
+    final known = _open.values.where((s) => _real(s.ref) == ref).firstOrNull;
     if (known != null) return known..holders += 1;
     late final OpenClawChatSession session;
     session = OpenClawChatSession(
@@ -147,33 +156,37 @@ final class OpenClawMachine implements ManagedMachine {
         _idleMaybe();
       },
     );
-    return _open[chatId] = session;
+    return _open[ref.chatId] = session;
   }
 
   @override
   ChatHandle newChat(String agentId) =>
       openChat(agentId, '$unbornPrefix${newUuid()}');
 
+  /// The list can still have the name a chat had before it existed.
+  ChatRef _real(ChatRef chat) => _core.context.outbox.refOf(chat).value;
+
   @override
-  Future<void> rename(ChatRef chat, String title) => _chats.rename(chat, title);
+  Future<void> rename(ChatRef chat, String title) =>
+      _chats.rename(_real(chat), title);
 
   @override
   Future<void> setPinned(ChatRef chat, {required bool pinned}) =>
-      _chats.setPinned(chat, pinned: pinned);
+      _chats.setPinned(_real(chat), pinned: pinned);
 
   @override
   Future<void> setArchived(ChatRef chat, {required bool archived}) =>
-      _chats.setArchived(chat, archived: archived);
+      _chats.setArchived(_real(chat), archived: archived);
 
   @override
   Future<void> setUnread(ChatRef chat, {required bool unread}) =>
-      _chats.setUnread(chat, unread: unread);
+      _chats.setUnread(_real(chat), unread: unread);
 
   @override
-  Future<void> delete(ChatRef chat) => _chats.delete(chat);
+  Future<void> delete(ChatRef chat) => _chats.delete(_real(chat));
 
   @override
-  Future<ChatExport> export(ChatRef chat) => _chats.export(chat);
+  Future<ChatExport> export(ChatRef chat) => _chats.export(_real(chat));
 
   @override
   void retry() {
@@ -219,6 +232,10 @@ final class OpenClawMachine implements ManagedMachine {
   /// Which chats have a run, to know whether resting would cut one off.
   void _watchRuns(OpenClawOperator? gateway) {
     unawaited(_runs?.cancel());
+    unawaited(_reconnects?.cancel());
+    _reconnects = gateway?.connection.statusChanges.listen((status) {
+      if (status is ConnectionReady) unawaited(_checkRuns());
+    });
     _runs = gateway?.connection.events.listen((received) {
       final event = received.event;
       if (event.name != 'chat') return;
@@ -234,6 +251,25 @@ final class OpenClawMachine implements ManagedMachine {
     if (gateway == null) _running.clear();
   }
 
+  /// The end of a run can have been missed while the connection was gone, so
+  /// the gateway is asked about each that looked unfinished.
+  Future<void> _checkRuns() async {
+    for (final key in _running.toList()) {
+      final gateway = _core.gateway;
+      if (gateway == null || !_core.isReady) return;
+      final SessionInfo? row;
+      try {
+        row = await gateway.sessions.describe(key);
+      } on OpenClawException catch (error) {
+        // The next connection asks again.
+        _log.info('Asking about a run failed: ${error.runtimeType}');
+        return;
+      }
+      if (row != null) _sessions.rows[key] = row;
+      if (!(row?.hasActiveRun ?? false) && _running.remove(key)) _idleMaybe();
+    }
+  }
+
   void _idleMaybe() {
     if (!isBusy) _core.context.busyChanged();
   }
@@ -241,6 +277,27 @@ final class OpenClawMachine implements ManagedMachine {
   @override
   SignIn signIn(SignInWay way, {String? key, OpenBrowser? openBrowser}) =>
       OpenClawSignIn(_core, this, way, key);
+
+  @override
+  Future<bool?> hasAnyOf(List<ChatRef> chats) async {
+    final telling = [
+      for (final chat in chats.map(_real))
+        if (_unique.hasMatch(chat.chatId)) chat.chatId,
+    ];
+    if (telling.isEmpty) return null;
+    for (final key in telling) {
+      final row = await _core.ask((gateway) => gateway.sessions.describe(key));
+      if (row != null) return true;
+    }
+    return false;
+  }
+
+  /// Only such a key belongs to one gateway. `agent:main:main` is everywhere.
+  static final RegExp _unique = RegExp('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-');
+
+  @override
+  Future<String?> get pinnedCertificate async =>
+      (await _core.secrets.target()).tlsFingerprint;
 
   @override
   Future<void> signOut() async {
@@ -284,6 +341,7 @@ final class OpenClawMachine implements ManagedMachine {
     await _lending.close();
     await _core.close();
     await _runs?.cancel();
+    await _reconnects?.cancel();
     _sessions.close();
     _asks.close();
   }

@@ -192,7 +192,10 @@ extension PageLinks on BuildContext {
 
   /// Whether [spot] was opened from this page and stands next to it. A list marks
   /// its row then.
-  bool showsBeside(Spot spot) =>
-      FcPanes.isSplit(this) &&
-      AppNavigator.watch(this).place.openedFrom(StandingScope.of(this)) == spot;
+  bool showsBeside(Spot spot) => shownBeside == spot;
+
+  /// What was opened from this page and stands next to it.
+  Spot? get shownBeside => FcPanes.isSplit(this)
+      ? AppNavigator.watch(this).place.openedFrom(StandingScope.of(this))
+      : null;
 }

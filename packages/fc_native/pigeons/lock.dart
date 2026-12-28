@@ -57,9 +57,8 @@ class NativeAbsence {
   /// clock that somebody sets does not change it.
   int millis;
 
-  /// A window that the app opened itself covered it, such as the camera, a picker or
-  /// the browser. On iOS those are pages inside of the app, and this says that one of
-  /// them was open when the user left.
+  /// A window that brings something back to the app covered it, such as the camera or
+  /// a picker. Always false on iOS, where those do not send the app away.
   bool isErrand;
 }
 

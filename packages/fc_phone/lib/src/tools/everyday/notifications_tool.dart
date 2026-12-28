@@ -166,7 +166,7 @@ final class NotificationsTool extends PhoneTool {
         operation: action,
         explanation: notice == null
             ? unknownToPhone(say)
-            : say('The answer is sent at once, in the app that shows it.'),
+            : say('The answer is sent right away, in the app that shows it.'),
         recipients: [
           if (app == null)
             ?who

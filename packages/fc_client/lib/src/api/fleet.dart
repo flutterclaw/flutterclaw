@@ -36,7 +36,27 @@ abstract interface class Fleet {
     OpenBrowser? openBrowser,
   });
 
+  /// The machine [machineId] is now at the address that was [found]. Its chats,
+  /// drafts, unsent messages and rights stay.
+  ///
+  /// With [SignInWay.none] the key this phone has is used there. That needs a
+  /// proof that comes before the key: the same host, not less encrypted than
+  /// before, or the certificate that a setup code named. Without one it fails
+  /// with [TroubleKind.signInNeeded], and the user signs in there in another
+  /// [way]. If the chats this phone remembers are not there then, it fails with
+  /// [TroubleKind.otherMachine]. A failure leaves everything as it was.
+  SignIn readdress(
+    String machineId,
+    FoundMachine found,
+    SignInWay way, {
+    String? key,
+    OpenBrowser? openBrowser,
+  });
+
   Future<void> rename(String machineId, String name);
+
+  /// Puts a machine at the place [to] of [machines]. This phone stays first.
+  void move(String machineId, int to);
 
   /// Signs out if that is possible, and forgets everything this phone keeps of
   /// it: chats, drafts, unsent messages and keys.
@@ -61,6 +81,10 @@ abstract interface class Fleet {
 
   /// The system reported another network, or none.
   void networkChanged({required bool isOnline});
+
+  /// The system runs out of memory. While the app is in the background, machines
+  /// with nothing to do give up their connection at once.
+  void saveMemory();
 
   Future<void> close();
 }

@@ -1,8 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../app/parts/announce.dart';
-
 /// Tells a screen reader what the search has found, while the focus stays in the
 /// field.
 class ResultNews extends StatefulWidget {

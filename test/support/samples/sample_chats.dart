@@ -156,7 +156,7 @@ final class SampleChats {
         ),
       ],
     ),
-    AskItem(id: 'ask', at: ago(minutes: 6), ask: ask),
+    AskItem(id: ask.id, at: ago(minutes: 6), ask: ask),
   ];
 
   List<TimelineItem> lease() => [
@@ -185,7 +185,7 @@ final class SampleChats {
       text: 'Dinner for six on Saturday, something that can wait in the oven.',
       canEdit: true,
     ),
-    AskItem(id: 'ask', at: ago(minutes: 23), ask: ask),
+    AskItem(id: ask.id, at: ago(minutes: 23), ask: ask),
   ];
 
   /// A turn that is still going on.
@@ -267,7 +267,7 @@ final class SampleChats {
         ),
       ],
     ),
-    AskItem(id: 'ask', at: ago(minutes: 26), ask: ask),
+    AskItem(id: ask.id, at: ago(minutes: 26), ask: ask),
   ];
 
   List<TimelineItem> telegram() => [

@@ -140,7 +140,7 @@ await it('pictures and files to the agent', async () => {
   const image = await c.request('image.attach_bytes', { session_id: s, content_base64: square, filename: 'dot.png' })
   const done = await c.turn(s, 'What is this?', { attachments: [{ path: image.path, mime: image.mime }] })
   // The model of this test cannot see, so it is told the name.
-  check(done.text.includes('(1 pictures)') || done.text.includes('Attached file "dot.png"'), done.text)
+  check(done.text.includes('(1 pictures)') || done.text.includes('"dot.png" (image/png'), done.text)
   const back = await c.raw('GET', `/api/media?path=${encodeURIComponent(image.path)}&session_id=${s}`)
   return `the picture again: ${back.status}`
 })

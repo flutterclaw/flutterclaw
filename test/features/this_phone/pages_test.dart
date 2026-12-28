@@ -162,7 +162,7 @@ void main() {
       app.linux.state.value = const LinuxUnsupported();
       await show(tester, page);
       expect(find.text('Not on this phone'), findsOneWidget);
-      await tapOn(tester, find.text('Add a machine'));
+      await tapOn(tester, find.text('Connect a machine'));
       expect(app.navigator.place.covers.last, isA<AddMachineCover>());
     });
 
@@ -198,6 +198,7 @@ void main() {
       ('phone', const [ThisPhoneSpot()]),
       ('connections', const [ConnectionsSpot()]),
       ('connection', const [ConnectionsSpot(), ConnectionSpot('client-2')]),
+      ('helper', const [ConnectionsSpot(), HelperSpot('tab-1')]),
       ('linux', const [LinuxSpot()]),
     ]) {
       testWidgets('$name can be tapped and read, ${look.name}', (tester) async {

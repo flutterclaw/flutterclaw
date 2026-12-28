@@ -186,7 +186,7 @@ void main() {
     testWidgets('show what routines brought, and lead to it', (tester) async {
       onlyUpdates();
       await open(tester);
-      expect(find.text('Nothing needs you right now.'), findsOne);
+      expect(find.text('Nothing to do right now.'), findsOne);
       expect(find.text('“Prices to Lisbon” failed'), findsOne);
       expect(find.text('All 214 files are there.'), findsOne);
       await tester.tap(find.text('Check the backup'));
@@ -213,7 +213,7 @@ void main() {
       await tester.tap(find.text('Clear'));
       await tester.rest();
       expect(find.text('Check the backup'), findsNothing);
-      expect(find.text('Nothing needs you'), findsOne);
+      expect(find.text('Nothing to do'), findsOne);
       await tester.tap(find.text('Undo'));
       await tester.rest();
       expect(find.text('Check the backup'), findsOne);
@@ -288,7 +288,7 @@ void main() {
         TroubleKind.unreachable,
       );
       await tester.fling(
-        find.text('Nothing needs you right now.'),
+        find.text('Nothing to do right now.'),
         const Offset(0, 400),
         1000,
       );
@@ -303,7 +303,7 @@ void main() {
   testWidgets('is quiet when there is nothing at all', (tester) async {
     made = TestApp();
     await app().pump(tester, at: _inbox);
-    expect(find.text('Nothing needs you'), findsOne);
+    expect(find.text('Nothing to do'), findsOne);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 

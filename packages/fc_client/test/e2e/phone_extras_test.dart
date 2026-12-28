@@ -121,6 +121,23 @@ void main() {
     expect((again.items.first as UserMessage).files, hasLength(2));
   });
 
+  test('the words of a voice note appear before the answer', () async {
+    rig.model.says('Hi.');
+    say('Hello');
+    await viewer.sees(['me: Hello', 'agent: Hi.']);
+    final note = await rig.phone.voiceNote();
+    final gate = rig.model.waits();
+    await rig.phone.submit(
+      '',
+      sessionId: chat.details.value.ref!.chatId,
+      attachments: [note],
+    );
+    await until(() => viewer.said.contains('me: Spoken words.'));
+    expect(viewer.said.where((line) => line.startsWith('me: ')), hasLength(2));
+    await gate.reached;
+    gate.open();
+  });
+
   test('a draft survives the end of the app', () async {
     rig.model.says('Hi.');
     chat.saveDraft(const ChatMessage(text: 'Hel'));

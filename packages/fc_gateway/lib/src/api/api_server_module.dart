@@ -15,6 +15,7 @@ import 'completion_routes.dart';
 import 'conversations.dart';
 import 'discovery_routes.dart';
 import 'idempotency.dart';
+import 'job_routes.dart';
 import 'response_routes.dart';
 import 'run_book.dart';
 import 'run_routes.dart';
@@ -37,12 +38,13 @@ final class ApiServerModule implements GatewayModule {
        _streams = ApiStreams(_context, heartbeat: heartbeat) {
     _mcp = McpEndpoint(_context, _streams)..register(_routes);
     final runtime = _context.runtime;
-    final access = SessionAccess(runtime);
+    final access = _access = SessionAccess(runtime);
     final book = RunBook(runtime, _context.clock);
     final conversations = Conversations(runtime, access, _context.clock);
     final idempotency = Idempotency(runtime, _context.clock);
     DiscoveryRoutes(runtime, _desk, _context.clock).register(_routes);
     SessionRoutes(runtime, access).register(_routes);
+    JobRoutes(runtime, _context.clock).register(_routes);
     SessionHistoryRoutes(runtime, access).register(_routes);
     SessionChatRoutes(
       _context,
@@ -83,6 +85,7 @@ final class ApiServerModule implements GatewayModule {
   final ApiStreams _streams;
   final ApiRoutes _routes = ApiRoutes();
   late final McpEndpoint _mcp;
+  late final SessionAccess _access;
 
   /// Every route as `METHOD /pattern`.
   List<String> get routes => _routes.patterns;
@@ -147,5 +150,6 @@ final class ApiServerModule implements GatewayModule {
     _mcp.close();
     _desk.close();
     _streams.closeAll();
+    await _access.close();
   }
 }

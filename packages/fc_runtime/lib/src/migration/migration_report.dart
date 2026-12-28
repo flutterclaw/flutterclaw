@@ -38,6 +38,10 @@ enum MigrationNoticeKind {
   /// The routine `job` is paused, see `reason`, a [RoutineIssue].
   routinePaused,
 
+  /// The routine `job` of `agent` runs only on the days in its schedule. Version 1
+  /// ran it every day.
+  routineOnItsDays,
+
   /// The heartbeat became the paused routine `job`.
   heartbeatIsRoutine,
 

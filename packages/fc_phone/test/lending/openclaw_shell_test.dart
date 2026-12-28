@@ -27,7 +27,11 @@ void main() {
 
   test('runs a command word by word', () async {
     await open();
-    expect(node.connects.single['commands'], ['system.run', 'system.which']);
+    expect(node.connects.single['commands'], [
+      'system.run',
+      'system.run.prepare',
+      'system.which',
+    ]);
     expect(
       await node.data('system.run', {
         'command': ['printf', '%s|', "it's", r'$HOME', 'a b', ''],
@@ -87,6 +91,77 @@ void main() {
     );
     expect(shell.commands, isEmpty);
   });
+
+  // Agents run nothing without this: the gateway compares the text with what it
+  // then sends, and refuses a command whose text differs.
+  test('says what a command is going to be, without a card', () async {
+    await open(Access.ask);
+    final prepared = await node.data('system.run.prepare', {
+      'command': ['/bin/sh', '-lc', 'echo "a b" | wc -c'],
+      'rawCommand': 'echo "a b" | wc -c',
+      'cwd': '/workspace/x',
+      'agentId': 'main',
+      'sessionKey': 'agent:main:main',
+      'security': 'full',
+      'ask': 'off',
+    });
+    expect(prepared, {
+      'plan': {
+        'argv': ['/bin/sh', '-lc', 'echo "a b" | wc -c'],
+        'cwd': '/workspace/x',
+        'commandText': r'/bin/sh -lc "echo \"a b\" | wc -c"',
+        'commandPreview': 'echo "a b" | wc -c',
+        'agentId': 'main',
+        'sessionKey': 'agent:main:main',
+      },
+      'execHost': 'app',
+      'execPolicy': {'security': 'full', 'ask': 'off'},
+      'allowAlwaysCoverage': {'complete': false, 'patterns': <Object?>[]},
+    });
+    expect(kit.user.cards, isEmpty);
+    expect(shell.commands, isEmpty);
+    expect(
+      await node.code('system.run.prepare', {
+        'command': ['true'],
+        'env': {'A B': '1'},
+      }),
+      'INVALID_REQUEST',
+    );
+  });
+
+  test('a line for the shell is on the card as the agent wrote it', () async {
+    await open(Access.ask);
+    kit.user.reflex = LendingAnswer.once;
+    final result = await node.data('system.run', {
+      'command': ['/bin/sh', '-lc', "echo it's"],
+    });
+    expect(result['exitCode'], isNot(0));
+    expect(kit.user.card.request.detail, "echo it's");
+  });
+
+  test(
+    'a command allowed on a card of the gateway has no second one',
+    () async {
+      await open(Access.ask);
+      kit.user.reflex = LendingAnswer.refuse;
+      kit.openClaw.wasAllowed = (run) => run.runId == 'approval-1';
+      final result = await node.data('system.run', {
+        'command': ['echo', 'hi'],
+        'runId': 'approval-1',
+        'approved': true,
+      });
+      expect(result['stdout'], 'hi\n');
+      expect(kit.user.cards, isEmpty);
+      expect(
+        await node.code('system.run', {
+          'command': ['echo', 'hi'],
+          'runId': 'approval-2',
+          'approved': true,
+        }),
+        'SYSTEM_RUN_DENIED',
+      );
+    },
+  );
 
   test('finds programs, and only names of programs', () async {
     await open();

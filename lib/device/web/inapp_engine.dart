@@ -55,7 +55,7 @@ final class InAppEngine implements WebEngine {
   }
 
   @override
-  Future<EnginePage> open(PageListener listener) async {
+  Future<EnginePage> open(PageListener listener, Set<String> homeHosts) async {
     if (isAndroid) {
       await ServiceWorkerController.setAllowContentAccess(false);
       await ServiceWorkerController.setAllowFileAccess(false);
@@ -64,6 +64,7 @@ final class InAppEngine implements WebEngine {
       listener: listener,
       isAndroid: isAndroid,
       isRouted: _isRouted,
+      homeHosts: homeHosts,
       pixelRatio: _pixelRatio,
     );
     try {

@@ -46,6 +46,8 @@ class FcBanner extends StatelessWidget {
     final symbol = line * 1.05;
     // The first line of text is in the middle of the smallest height.
     final inset = ((fc.target - line) / 2).clamp(FcSpace.x2, FcSpace.x4);
+    // Large text fills the button, which then needs air of its own below it.
+    final air = (inset - (fc.target - line) / 2).clamp(0.0, FcSpace.x2);
     return Semantics(
       container: true,
       liveRegion: true,
@@ -92,12 +94,15 @@ class FcBanner extends StatelessWidget {
                               (fc.isApple ? FcSpace.x2 : FcSpace.x3),
                           0,
                         ),
-                        child: FcButton(
-                          label: action,
-                          kind: FcButtonKind.plain,
-                          size: FcButtonSize.small,
-                          tint: _inkOnly(tone),
-                          onPressed: onAction,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: air),
+                          child: FcButton(
+                            label: action,
+                            kind: FcButtonKind.plain,
+                            size: FcButtonSize.small,
+                            tint: _inkOnly(tone),
+                            onPressed: onAction,
+                          ),
                         ),
                       ),
                   ],

@@ -199,8 +199,8 @@ void main() {
 
     testWidgets('one is installed once and opened', (tester) async {
       await app.pump(tester, at: cover);
-      await tester.tap(find.text('Get').first);
-      await tester.tap(find.text('Get').first, warnIfMissed: false);
+      await tester.tap(find.text('Install').first);
+      await tester.tap(find.text('Install').first, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(app.asked.where((call) => call.startsWith('install')), [
         'install recipe-box',

@@ -8,6 +8,7 @@ import '../../api/chat_handle.dart';
 import '../../ports/memory.dart';
 import '../../ports/outbox.dart';
 import '../asks/ask_book.dart';
+import '../chats/chat_directory.dart';
 import '../line.dart';
 import '../machine_chats.dart';
 import 'chat_choices.dart';
@@ -24,6 +25,7 @@ final class HermesChats implements MachineChats {
     required AskBook asks,
     required ClientMemory memory,
     required Outbox outbox,
+    required ChatDirectory directory,
     required Clock clock,
   }) : _around = (
          machineId: machineId,
@@ -33,10 +35,20 @@ final class HermesChats implements MachineChats {
          outbox: outbox,
          choices: ChatChoices(memory, machineId),
          handovers: Handovers(memory, machineId),
+         directory: directory,
          clock: clock,
        ) {
+    directory.openChats = () => [
+      for (final chat in _holders.keys)
+        if (!chat.ref.isUnborn) chat.ref,
+    ];
     final connection = line.connection;
     _subscriptions = [
+      directory.store.changes.listen((changed) {
+        for (final chat in _holders.keys) {
+          if (changed.contains(chat.ref)) chat.view.show();
+        }
+      }),
       connection.frames.listen((frame) {
         for (final chat in _of(frame.sessionId)) {
           chat.receive(frame);
@@ -74,6 +86,7 @@ final class HermesChats implements MachineChats {
         _of(ref.chatId).firstOrNull ??
         HermesChat(_around, real, agent);
     _holders.update(chat, (count) => count + 1, ifAbsent: () => 1);
+    _around.directory.readMissing();
     return HermesChatHandle(chat, onClosed: () => _release(chat));
   }
 

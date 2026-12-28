@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:fc_client/fc_client.dart' show LocalFile, Trouble;
+import 'package:fc_client/fc_client.dart' show Trouble;
 import 'package:fc_design/fc_design.dart' show showFcConfirm;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
+import '../../app/parts/file_at.dart';
 import '../../local/this_phone.dart' show PhoneReady;
 import '../core/app_core.dart';
 import '../errors/start_guard.dart';
@@ -75,16 +76,7 @@ final class FirstWords {
     if (!wantsToShare) return;
     try {
       await _core.parts.outside.share(
-        files: [
-          LocalFile(
-            id: damaged.path,
-            name: p.basename(damaged.path),
-            mimeType: 'application/octet-stream',
-            path: damaged.path,
-            size: damaged.lengthSync(),
-            read: (path) => File(path).openRead(),
-          ),
-        ],
+        files: [for (final path in damagedFiles(damaged.path)) fileAt(path)],
       );
     } on Trouble catch (trouble) {
       _log.warning('The damaged file was not shared: ${trouble.kind.name}');

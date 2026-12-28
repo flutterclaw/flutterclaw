@@ -54,10 +54,7 @@ void main() {
   });
 
   group('before the phone has started', () {
-    final pages = {
-      'agent': at(const [AgentSpot('phone', 'default')]),
-      'abilities': at(const [AbilitiesSpot('phone', 'default')]),
-    };
+    final page = at(const [AgentSpot('phone', 'default')]);
     late List<AgentProfile> known;
     setUp(() {
       known = app.thisPhone.agents.all.value;
@@ -65,8 +62,11 @@ void main() {
       app.thisPhone.state.value = const PhoneStarting();
     });
 
-    for (final MapEntry(key: name, value: page) in pages.entries) {
-      testWidgets('nothing false is said about it: $name', (tester) async {
+    for (final (page, later) in [
+      (page, 'New chat'),
+      (at(const [AbilitiesSpot('phone', 'default')]), 'Files'),
+    ]) {
+      testWidgets('nothing false is said where it says $later', (tester) async {
         await app.pump(tester, at: page);
         expect(find.byType(FcSkeleton), findsOneWidget);
         expect(find.textContaining('It lives on'), findsNothing);
@@ -76,13 +76,13 @@ void main() {
         app.thisPhone.state.value = const PhoneReady();
         await tester.pumpAndSettle();
         expect(find.byType(FcSkeleton), findsNothing);
-        expect(find.byType(FcSection), findsWidgets);
+        expect(find.text(later), findsOneWidget);
       });
     }
 
     testWidgets('there is a way out when it cannot start', (tester) async {
       app.thisPhone.state.value = const PhoneBroken('No key');
-      await app.pump(tester, at: pages['agent']!);
+      await app.pump(tester, at: page);
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(app.asked, contains('restart'));
@@ -156,7 +156,7 @@ void main() {
       await app.pump(tester, at: page);
       await tester.tap(iconed(FcIcon.more));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Let it answer by default'));
+      await tester.tap(find.text('Make default agent'));
       await tester.pumpAndSettle();
       expect(app.asked, ['save nova']);
       expect(app.thisPhone.agents.all.value.first.name, 'Nova');

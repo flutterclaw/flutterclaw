@@ -199,10 +199,15 @@ final class SteerReceipt {
     required this.text,
     this.generation,
     this.detail,
+    this.submissionId,
   });
 
   /// False when no turn could take it; the caller should queue the text.
   final bool accepted;
+
+  /// Names an accepted note: the message it becomes carries it, so that a
+  /// client knows its own words by it.
+  final String? submissionId;
   final String text;
   final int? generation;
   final String? detail;

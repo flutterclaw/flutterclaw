@@ -149,6 +149,48 @@ void main() {
       expect(find.text('Vera'), findsNothing);
     });
 
+    testWidgets('that answers elsewhere keeps its chats', (tester) async {
+      app.studio.link.value = LinkWaiting(
+        trouble: const Trouble(TroubleKind.refused),
+        retryAt: app.now,
+      );
+      app.fleet
+        ..checkups = const [
+          Checkup(
+            steps: {CheckStep.address: CheckResult.failed},
+            problem: Trouble(
+              TroubleKind.wrongPort,
+              suggestion: 'http://studio.local:9120',
+            ),
+            isDone: true,
+          ),
+        ]
+        ..places['http://studio.local:9120'] = const FoundMachine(
+          kind: MachineKind.hermes,
+          address: 'http://studio.local:9120',
+          name: 'studio.local',
+        )
+        ..signInSteps = [SignInDone(app.studio)];
+      await app.pump(tester, at: studio);
+      await tapOn(tester, find.text('Fix connection'));
+      await tapOn(tester, find.textContaining('Use http'));
+      await tester.pumpAndSettle();
+      expect(app.fleet.calls, [
+        'identify',
+        'readdress studio http://studio.local:9120 none',
+      ]);
+      expect(find.text('The address was changed'), findsOneWidget);
+      expect(app.navigator.place.covers, studio.covers);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('shows where it is and lets one change that', (tester) async {
+      await app.pump(tester, at: studio);
+      await tapOn(tester, find.text(app.studio.info.value.address!));
+      expect(find.text('Where is Studio Mac now?'), findsOneWidget);
+      expect(app.navigator.place.covers.last, const MoveMachineCover('studio'));
+    });
+
     testWidgets('may be quiet', (tester) async {
       await app.pump(tester, at: studio);
       expect(notifiesAbout(app.preferences, 'studio').value, isTrue);
@@ -164,6 +206,20 @@ void main() {
         SettingsCover([MachinesSpot()]),
       ],
     );
+
+    testWidgets('has the order that the user wants', (tester) async {
+      await app.pump(tester, at: list);
+      final before = [for (final m in app.fleet.machines.value) m.id];
+      await tester.longPress(find.text('Studio Mac'));
+      await tester.pumpAndSettle();
+      final up = find.text('Move up');
+      final isLast = before.last == 'studio';
+      await tapOn(tester, isLast ? up : find.text('Move down'));
+      final after = [for (final m in app.fleet.machines.value) m.id];
+      expect(after, isNot(before));
+      expect(after.first, before.first);
+      expect(after.toSet(), before.toSet());
+    });
 
     testWidgets('shows what is wrong, and changes with the machines', (
       tester,

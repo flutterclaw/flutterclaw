@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/nearby_machines.dart';
 
 import '../../support/app_harness.dart';
 import '../this_phone/worlds.dart' show reveal;
@@ -183,5 +184,25 @@ void main() {
     'sign in again',
     _small,
     const Place(covers: [SignInAgainCover('server')]),
+  );
+  picture(
+    'nearby',
+    _small,
+    add,
+    prepare: (app) => app.nearby.found.value = const [
+      NearbyMachine(name: 'Attic', address: 'http://192.168.1.40:18789'),
+      NearbyMachine(name: 'Pixel 9', address: 'http://192.168.1.23:18789'),
+    ],
+  );
+  picture('move', _small, const Place(covers: [MoveMachineCover('studio')]));
+  picture(
+    'move and prove',
+    _small,
+    const Place(covers: [MoveMachineCover('studio', 'laptop.local')]),
+    prepare: (app) {
+      app.fleet
+        ..places['laptop.local'] = laptop
+        ..signInSteps = const [SignInFailed(Trouble(TroubleKind.signInNeeded))];
+    },
   );
 }

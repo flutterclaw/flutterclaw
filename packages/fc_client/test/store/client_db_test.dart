@@ -18,7 +18,8 @@ void main() {
 
   void addMachine(ClientDb db, String id, {String address = 'http://a:1'}) =>
       db.run(
-        "INSERT INTO machines VALUES(?, 'hermes', ?, NULL, 1, 1, 'known')",
+        'INSERT INTO machines(id, kind, address, added_at, position, state) '
+        "VALUES(?, 'hermes', ?, 1, 1, 'known')",
         [id, address],
       );
 

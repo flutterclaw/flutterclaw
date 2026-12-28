@@ -85,9 +85,7 @@ class _Outside extends ConsumerWidget {
       for (final channel in channels)
         if (channel.isConfigured && channel.isEnabled) channel,
     ];
-    final hasProblem = connected.any(
-      (channel) => channel.state == 'needs_attention',
-    );
+    final hasProblem = connected.any((channel) => channel.needsOwner);
     return FcSection(
       header: words.phoneOutside,
       children: [

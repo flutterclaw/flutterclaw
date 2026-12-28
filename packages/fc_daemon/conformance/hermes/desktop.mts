@@ -65,6 +65,10 @@ await it('steer and queue', async () => {
   await send('[[slowtool]] wait'); await until('it works', () => button('Stop').isVisible()); await sleep(2500)
   await send('and this later'); await sleep(1200); await shot(p, 'queued')
   await seen(/Mock reply to: [^|]*and this later/, 60000); await idle(); await shot(p, 'after-queue')
+  await send('[[slowtool]] wait again'); await until('it works', () => button('Stop').isVisible()); await sleep(2500)
+  await composer.click(); await p.keyboard.type('look left too'); await button('Steer the current run').click(); await sleep(1500); await shot(p, 'steered')
+  await until('the end', async () => /wait again[^]*Done\./.test(await text()) && !await button('Stop').isVisible(), 60000); await sleep(2500); await shot(p, 'after-steer')
+  check((await text()).split('look left too').length === 2, 'the note is there twice, or not at all')
 })
 await it('change a message, branch', async () => {
   await turn('before it'); await idle(); await button('Edit message').click({ force: true }); await sleep(800)
@@ -99,6 +103,7 @@ await it('model', async () => {
   await turn('with the other model'); await idle(); await shot(p, 'other-model'); check((await text()).includes('Mock 2 Reasoning'), 'the model did not change')
 })
 await it('a second client in the same chat', async () => {
+  await turn('the newest chat is this one'); await idle()
   const other = await new Client(phone.base, { token: phone.key }).open(), list = await other.request('session.list', { limit: 20 })
   const id = list.sessions[0].id; await other.request('session.resume', { session_id: id })
   await turn('said on the computer'); await idle(); await other.event(id, 'message.complete')
@@ -106,17 +111,18 @@ await it('a second client in the same chat', async () => {
 })
 for (const [name, seconds] of [['5 s', 5], ['10 minutes', Number(process.env.LONG_CUT ?? 600)]] as const) await it(`network gone for ${name}`, async () => {
   await send(`[[slow]] ${seconds}`); await sleep(2500); phone.cut(); await sleep(seconds * 1000); await shot(p, `cut-${seconds}`); phone.heal()
-  await until('the end of the answer', async () => (await text()).split('word200').length > 1 && !await button('Stop').isVisible(), 120000); await shot(p, `healed-${seconds}`)
+  await until('the end of the answer', async () => new RegExp(`\\]\\] ${seconds} \\|[^]*word200`).test(await text()) && !await button('Stop').isVisible(), 120000); await shot(p, `healed-${seconds}`)
   await turn(`back after ${seconds}`); await idle()
   if (seconds !== 5 && seconds !== 600) return `ran with ${seconds} s`
 })
 if (isPhone) await it('restart of the phone during a turn', async () => {
   await send('[[slow]] once more'); await sleep(3000); await phone.restart(); await shot(p, 'restarting')
-  await sleep(8000); await until('the answer ends', async () => !await button('Stop').isVisible(), 120000); await shot(p, 'restarted'); await turn('still there'); await idle(); await shot(p, 'still-there')
+  await until('the answer ends', async () => /once more[^]*word200/.test(await text()) && !await button('Stop').isVisible(), 120000); await shot(p, 'restarted'); await turn('still there'); await idle(); await shot(p, 'still-there')
 })
 await it('agents: create, use, rename, delete', async () => {
   await area('Agents'); await button('Create agent').click(); await sleep(1000)
   await p.getByPlaceholder('inbox-triage').fill('travel-help'); await p.getByPlaceholder('Inbox Triage').fill('Travel Help'); await p.getByPlaceholder('What should this agent help with?').fill('Plans trips')
+  await dialog.getByRole('combobox').first().click(); await p.getByRole('option', { name: /My phone/ }).click()
   await dialog.getByRole('button', { name: 'Create agent' }).click(); await seen(/Your agents \| 3/, 30000); await shot(p, 'agent-created')
   await chatWith('Travel Help'); await turn('hello traveller'); await idle(); await shot(p, 'agent-chat')
   await about('Travel Help', 'Name & color'); await button('Rename').click(); await sleep(600); await p.locator('input:visible').last().fill('trips'); await p.keyboard.press('Enter'); await sleep(2000); await shot(p, 'agent-rename')
@@ -128,7 +134,7 @@ await it('agents: create, use, rename, delete', async () => {
 })
 await it('pages about an agent', async () => {
   const bad: string[] = []
-  for (const section of ['Instructions', 'Conversation style', 'Voice', 'AI model', 'Memory', 'AI providers & keys', 'Connected apps', 'Skills', 'Actions', 'Plugins', 'Website logins', 'This computer', 'Chat apps', 'Ask before acting', 'Workspace', 'Runtime & limits']) {
+  for (const section of ['Instructions', 'Conversation style', 'Voice', 'AI model', 'Memory', 'AI providers & keys', 'Connected apps', 'Skills', 'Actions', 'Plugins', 'Website logins', 'Chat apps', 'Ask before acting', 'Workspace', 'Runtime & limits']) {
     await about(agent, section); await sleep(1000); await shot(p, `about-${section.replace(/\W+/g, '')}`)
     for (const words of await complaints()) bad.push(`${section}: ${words}`)
   }
@@ -138,7 +144,15 @@ await it('skills, tools', async () => {
   await about(agent, 'Skills'); await p.getByRole('switch').first().click(); await sleep(1500); await shot(p, 'skill-off'); await about(agent, 'Skills'); await seen(/Off \|/)
   await about(agent, 'Actions'); await p.getByRole('switch').nth(1).click(); await sleep(1500); await shot(p, 'tool-off'); await calm()
 })
-await it('routines', async () => { await area('Routines'); await shot(p, 'routines'); return 'only opened' })
+await it('routines', async () => {
+  // The page shows the routines of the machine whose agent was opened last.
+  await about(agent, 'Routines'); await area('Routines'); await seen(/No routines yet/); await button('New routine').click(); await sleep(1500)
+  await dialog.getByText('Create your own routine').click(); await dialog.getByPlaceholder('Morning brief').fill('Look around'); await dialog.locator('textarea').fill('Look around, please')
+  await dialog.getByRole('combobox', { name: 'Frequency' }).click(); await p.getByRole('option', { name: 'Every day' }).click(); await sleep(500); await shot(p, 'routine-form')
+  await button('Create routine').click(); await seen(/Not run yet/); await button('Run now').click(); await seen(/SUCCEEDED/, 30000); await shot(p, 'routine-ran')
+  if (isPhone) { const jobs = await (await fetch(`${phone.base}/api/cron/jobs`, { headers: { 'x-hermes-session-token': phone.key } })).json(); check(jobs[0]?.name === 'Look around', 'the phone does not have it') }
+  await calm()
+})
 await it('library, inbox', async () => { for (const name of ['Library', 'Inbox', 'Notifications']) { await area(name); await sleep(1000); await shot(p, name.toLowerCase()); await calm() } })
 await app.end()
 if (isPhone) await scenario('Hermes Desktop', 'sign in with an access key', async () => {

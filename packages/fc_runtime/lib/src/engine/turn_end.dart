@@ -276,7 +276,7 @@ final class TurnEnd {
       admissions.admit(
         PromptSubmission(
           sessionId: _turn.sessionId,
-          submissionId: 'steer:${_turn.turnId}:$index',
+          submissionId: note.submissionId ?? 'steer:${_turn.turnId}:$index',
           text: note.text,
           authorName: note.by.id == _turn.by.id
               ? _turn.prompt.authorName

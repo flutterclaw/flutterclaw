@@ -176,7 +176,7 @@ public final class FcNative {
     events.onListening = { [weak self] in self?.listening($0) }
 
     observe(UIApplication.didEnterBackgroundNotification) {
-      $0.absences.didEnterBackground(isErrand: ActiveWindow.hasPageOfSystem)
+      $0.absences.didEnterBackground()
       $0.leases.didEnterBackground()
     }
     observe(UIApplication.willEnterForegroundNotification) { $0.leases.willEnterForeground() }

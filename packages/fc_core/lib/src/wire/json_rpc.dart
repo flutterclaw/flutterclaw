@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 
 import '../json.dart';
 import '../redact.dart';
+import 'json_lane.dart';
 import 'message_socket.dart';
 
 /// An error carried by a JSON-RPC response.
@@ -56,10 +57,22 @@ final class RpcConnectionClosed implements Exception {
 
 /// Answers a request from the peer. The returned value becomes `result`; a
 /// thrown [RpcError] becomes `error`; anything else becomes an internal error.
+///
+/// [id] is what the peer calls the request, for peers that withdraw or repeat
+/// one. A handler that returns [answersLater] calls [JsonRpcPeer.answer] or
+/// [JsonRpcPeer.refuse] itself, or never.
 typedef RpcRequestHandler = FutureOr<Object?> Function(
   String method,
   JsonMap params,
+  Object id,
 );
+
+/// See [RpcRequestHandler].
+const Object answersLater = _AnswersLater();
+
+final class _AnswersLater {
+  const _AnswersLater();
+}
 
 typedef RpcNotificationHandler = void Function(String method, JsonMap params);
 
@@ -78,8 +91,14 @@ final class JsonRpcPeer {
     this.defaultTimeout = const Duration(seconds: 120),
     Logger? logger,
   }) : _log = logger ?? Logger('fc.rpc') {
-    _subscription = socket.messages.listen(_receive);
-    unawaited(socket.done.then(_closed));
+    _subscription = socket.messages.listen((text) {
+      onActivity?.call();
+      _lane.add(text);
+    });
+    // What arrived before the end is still handed over before it.
+    unawaited(
+      socket.done.then((close) => _lane.afterwards(() => _closed(close))),
+    );
   }
 
   final MessageSocket socket;
@@ -97,11 +116,14 @@ final class JsonRpcPeer {
   final Logger _log;
   final Map<String, _Pending> _pending = {};
   late final StreamSubscription<String> _subscription;
+  late final JsonLane _lane = JsonLane(_receive);
+  final Completer<SocketClose> _done = Completer();
   int _nextId = 0;
 
   bool get isOpen => socket.isOpen;
 
-  Future<SocketClose> get done => socket.done;
+  /// Completes after the last message was handled.
+  Future<SocketClose> get done => _done.future;
 
   int get pendingCount => _pending.length;
 
@@ -148,6 +170,13 @@ final class JsonRpcPeer {
   void notify(String method, JsonMap params) =>
       _send({'jsonrpc': '2.0', 'method': method, 'params': params});
 
+  /// Answers a request the handler left open.
+  void answer(Object id, Object? result) =>
+      _send({'jsonrpc': '2.0', 'id': id, 'result': result});
+
+  /// Like [answer], with an error.
+  void refuse(Object id, RpcError error) => _sendError(id, error);
+
   /// Sends an already encoded message, so a frame that goes to many
   /// connections is serialised once.
   void sendEncoded(String message) => socket.send(message);
@@ -157,15 +186,12 @@ final class JsonRpcPeer {
 
   void _send(JsonMap message) => socket.send(jsonEncode(message));
 
-  void _receive(String text) {
-    onActivity?.call();
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(text);
-    } on FormatException {
+  void _receive(JsonMessage message) {
+    if (message.isBroken) {
       _sendError(null, const RpcError(RpcError.parseErrorCode, 'Parse error'));
       return;
     }
+    final decoded = message.value;
     // JSON-RPC allows batches. Neither reference peer sends them, but
     // answering costs nothing.
     if (decoded is List<Object?>) {
@@ -213,16 +239,13 @@ final class JsonRpcPeer {
 
   Future<void> _answer(Object id, String method, JsonMap params) async {
     try {
-      final result = await _onRequest(method, params);
-      _send({'jsonrpc': '2.0', 'id': id, 'result': result});
+      final result = await _onRequest(method, params, id);
+      if (!identical(result, answersLater)) answer(id, result);
     } on RpcError catch (error) {
-      _sendError(id, error);
+      refuse(id, error);
     } on Object catch (error, stack) {
       _log.severe('Handler for $method failed', redactSecrets('$error'), stack);
-      _sendError(
-        id,
-        const RpcError(RpcError.internalErrorCode, 'Internal error'),
-      );
+      refuse(id, const RpcError(RpcError.internalErrorCode, 'Internal error'));
     }
   }
 
@@ -246,6 +269,7 @@ final class JsonRpcPeer {
 
   void _closed(SocketClose close) {
     unawaited(_subscription.cancel());
+    _lane.close();
     final waiting = List.of(_pending.values);
     _pending.clear();
     for (final pending in waiting) {
@@ -255,6 +279,7 @@ final class JsonRpcPeer {
         StackTrace.current,
       );
     }
+    _done.complete(close);
   }
 }
 

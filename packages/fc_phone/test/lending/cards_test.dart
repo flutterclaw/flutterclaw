@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_hermes/fc_hermes.dart' show DeviceOperation;
+import 'package:fc_hermes/fc_hermes.dart'
+    show CapabilityFailed, DeviceOperation;
 import 'package:fc_phone/fc_phone.dart';
 import 'package:fc_phone/testing.dart';
 import 'package:test/test.dart';
@@ -171,12 +172,47 @@ void main() {
         DeviceOperation.decode('calendar.create', lunch)!,
         loan.sharing.values.first,
         cancel,
+        begin: () async {},
       );
       await settle();
       cancel.cancel();
       held.complete();
       await expectLater(work, throwsA(isA<CancelledException>()));
       expect(kit.phone.calendars.all, isEmpty);
+    });
+
+    // Whoever restarts in between must know that nothing was done yet.
+    test('a change begins after the yes, and not when that fails', () async {
+      await open();
+      final steps = <String>[];
+      Future<Object?> create({bool isDiskFull = false}) {
+        final loan = kit.hermes;
+        return loan.capabilities.execute(
+          DeviceOperation.decode('calendar.create', lunch)!,
+          loan.sharing.values.first,
+          CancelToken.never,
+          begin: () async {
+            steps.add('begin with ${kit.phone.calendars.all.length}');
+            if (isDiskFull) throw const CapabilityFailed('Disk full');
+          },
+        );
+      }
+
+      final work = create();
+      await settle();
+      expect(kit.user.cards, hasLength(1));
+      expect(steps, isEmpty);
+      kit.user.card.answer(LendingAnswer.once);
+      await work;
+      expect(steps, ['begin with 0']);
+      expect(kit.phone.calendars.all, hasLength(1));
+
+      kit.user.reflex = LendingAnswer.once;
+      await expectLater(
+        create(isDiskFull: true),
+        throwsA(isA<CapabilityFailed>()),
+      );
+      expect(kit.phone.calendars.all, hasLength(1));
     });
 
     test('an alarm is not set for a moment that has passed', () async {

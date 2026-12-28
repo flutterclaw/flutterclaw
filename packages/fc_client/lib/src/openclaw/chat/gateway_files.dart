@@ -60,6 +60,10 @@ final class GatewayMedia {
       size: media.sizeBytes,
       width: media.width,
       height: media.height,
+      duration: switch (media.durationMs) {
+        final ms? when ms > 0 => Duration(milliseconds: ms),
+        _ => null,
+      },
     );
   }
 
@@ -70,7 +74,7 @@ final class GatewayMedia {
     required String fallbackId,
   }) {
     final mimeType = part.mimeType ?? 'image/png';
-    final extension = mimeType.split('/').last;
+    final name = _pictureName(part.name, mimeType);
     if (part.url case final url?) {
       final path = pathOf(url, sessionKey: sessionKey);
       if (path == null) return null;
@@ -78,8 +82,11 @@ final class GatewayMedia {
         this,
         path,
         id: stableId(url),
-        name: _nameOf(url),
+        name: name ?? _nameOf(url),
         mimeType: mimeType,
+        size: part.sizeBytes,
+        width: part.width,
+        height: part.height,
       );
     }
     final data = part.data;
@@ -87,11 +94,27 @@ final class GatewayMedia {
     return InlineFile(
       data,
       id: fallbackId,
-      name: 'image.$extension',
+      name: name ?? 'image.${_endingOf(mimeType)}',
       mimeType: mimeType,
       size: data.length * 3 ~/ 4,
     );
   }
+
+  /// A name under which other apps recognize a picture. What it shows can stand
+  /// in place of a name, and has no ending then.
+  static String? _pictureName(String? name, String mimeType) {
+    final clean = name?.replaceAll(RegExp(r'[/\\\x00-\x1f]'), ' ').trim() ?? '';
+    if (clean.isEmpty) return null;
+    if (mimeTypeOf(clean, null).startsWith('image/')) return clean;
+    final short = clean.length > 60 ? clean.substring(0, 60).trim() : clean;
+    return '$short.${_endingOf(mimeType)}';
+  }
+
+  static String _endingOf(String mimeType) => switch (mimeType) {
+    'image/jpeg' => 'jpg',
+    'image/svg+xml' => 'svg',
+    _ => mimeType.split('/').last,
+  };
 
   /// The bytes at [path], which [pathOf] made. Throws a [Trouble].
   Stream<List<int>> open(String path) async* {
@@ -202,6 +225,7 @@ final class GatewayFile extends ChatFile {
     super.size,
     super.width,
     super.height,
+    super.duration,
   });
 
   final GatewayMedia _media;

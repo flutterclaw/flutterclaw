@@ -2,6 +2,7 @@ import '../api/agents.dart';
 import '../api/asks.dart';
 import '../api/chat.dart';
 import '../api/chat_handle.dart';
+import '../api/fleet.dart' show SignInWay;
 import '../api/live.dart';
 import '../api/machine.dart';
 import '../api/models.dart';
@@ -32,6 +33,16 @@ final class FakeMachine implements Machine {
            name: name,
            version: version,
            abilities: abilities ?? {...Ability.values},
+           address: switch (kind) {
+             MachineKind.phone => null,
+             MachineKind.hermes => 'http://$id.local:9119',
+             MachineKind.openClaw => 'ws://$id.local:18789',
+           },
+           signInWays: switch (kind) {
+             MachineKind.phone => const [],
+             MachineKind.hermes => const [SignInWay.browser, SignInWay.key],
+             MachineKind.openClaw => const [SignInWay.key, SignInWay.approval],
+           },
          ),
        ),
        link = LiveValue(link),
@@ -131,6 +142,7 @@ final class FakeMachine implements Machine {
     bool isPinned = false,
     bool isUnread = false,
     bool isArchived = false,
+    DateTime? failedAt,
   }) {
     final agent = _agent(agentId);
     final chat = FakeChat(
@@ -150,6 +162,7 @@ final class FakeMachine implements Machine {
       isPinned: isPinned,
       isUnread: isUnread,
       isArchived: isArchived,
+      failedAt: failedAt,
     );
     allChats.add(chat);
     _updateFeeds();
@@ -158,7 +171,10 @@ final class FakeMachine implements Machine {
 
   AgentSummary _agent(String? agentId) => agents.all.value.firstWhere(
     (agent) => agentId == null ? agent.isDefault : agent.id == agentId,
-    orElse: () => agents.all.value.first,
+    // A chat keeps the agent it is asked for, like on a real machine.
+    orElse: () => agentId == null
+        ? agents.all.value.first
+        : AgentSummary(machineId: id, id: agentId, name: agentId),
   );
 
   FakeChat? chatOf(ChatRef ref) {
@@ -171,6 +187,9 @@ final class FakeMachine implements Machine {
   void chatChanged(FakeChat chat) => _updateFeeds();
 
   void _updateFeeds() {
+    for (final chat in allChats) {
+      chat.listed();
+    }
     for (final feed in _feeds) {
       feed.update();
     }
@@ -181,7 +200,23 @@ final class FakeMachine implements Machine {
     _updateFeeds();
   }
 
-  void removeAsk(Ask ask) {
+  /// How requests ended that nobody finds in a chat.
+  final Map<String, AskState> fates = {};
+
+  @override
+  AskState? fateOf(Ask ask) {
+    if (asks.value.any((other) => other.id == ask.id)) return null;
+    for (final item in chatOf(ask.chat)?.items ?? const <TimelineItem>[]) {
+      if (item case AskItem(ask: Ask(:final id), :final state)
+          when id == ask.id && (state is AskAnswered || state is AskOver)) {
+        return state;
+      }
+    }
+    return fates[ask.id];
+  }
+
+  void removeAsk(Ask ask, {AskState? fate}) {
+    if (fate != null) fates[ask.id] = fate;
     asks.value = [
       for (final other in asks.value)
         if (other.id != ask.id) other,

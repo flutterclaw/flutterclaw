@@ -1,4 +1,6 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart'
+    show DeleteSession, Principal, SessionMutation;
 import 'package:test/test.dart';
 
 import 'api_harness.dart';
@@ -62,6 +64,31 @@ void main() {
     expect(read.json.object('session')!.str('id'), made.str('id'));
     final again = await api.post('/api/sessions', {'id': 'my-own-name'});
     expect((again.status, again.code), (409, 'session_exists'));
+  });
+
+  test('nothing is left of a deleted session', () async {
+    final storage = api.phone.runtime.storage;
+    List<String> notes() => [
+      ...storage.readAll('api.owner.').keys,
+      ...storage.readAll('api.alias.').keys,
+    ];
+    final kept = (await create({'id': 'kept'})).str('id')!;
+    final before = notes();
+    expect(before, hasLength(2));
+    final id = (await create({'id': 'gone'})).str('id')!;
+    expect(notes(), hasLength(4));
+    // Not over this API: the user deletes it in the app.
+    await api.phone.runtime.sessions.mutate(
+      SessionMutation(
+        sessionId: id,
+        requestId: 'delete-1',
+        change: const DeleteSession(),
+      ),
+      by: Principal.owner,
+    );
+    expect(notes(), before);
+    expect((await api.get('/api/sessions/kept')).json, isNotEmpty);
+    expect(before.first, endsWith(kept));
   });
 
   test('refuses what it cannot do', () async {

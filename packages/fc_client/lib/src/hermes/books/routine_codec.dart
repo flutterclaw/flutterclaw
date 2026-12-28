@@ -36,6 +36,10 @@ Routine routineOf(
     deliverTo: job.deliver == localDelivery ? null : job.deliver,
     isEnabled: isByHand || job.isEnabled && !isPaused,
     isDone: job.state == 'completed',
+    // The gateway of this app keeps the beat, Hermes itself starts a new one.
+    countsFrom: raw.containsKey('unread_count')
+        ? DateTime.tryParse(raw.text('created_at') ?? '')?.toUtc()
+        : null,
     nextRunAt: isPaused || isByHand ? null : job.nextRunAt,
     lastRunAt: job.lastRunAt,
     lastResult: _isRunning(job)

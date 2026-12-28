@@ -206,6 +206,7 @@ final class CronJob {
     this.agentId,
     this.sessionTarget,
     this.delivery,
+    this.createdAt,
     this.nextRunAt,
     this.lastRunAt,
     this.lastStatus,
@@ -226,6 +227,7 @@ final class CronJob {
       agentId: json.text('agentId') ?? json.text('effectiveAgentId'),
       sessionTarget: json.text('sessionTarget'),
       delivery: CronDelivery.tryParse(json.object('delivery')),
+      createdAt: readMs(json, 'createdAtMs'),
       nextRunAt: readMs(json, 'nextRunAtMs') ?? readMs(state, 'nextRunAtMs'),
       lastRunAt: readMs(state, 'lastRunAtMs'),
       lastStatus: state.text('lastStatus') ?? state.text('lastRunStatus'),
@@ -244,6 +246,7 @@ final class CronJob {
   final String? agentId;
   final String? sessionTarget;
   final CronDelivery? delivery;
+  final DateTime? createdAt;
   final DateTime? nextRunAt;
   final DateTime? lastRunAt;
 

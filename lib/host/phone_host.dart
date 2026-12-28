@@ -58,6 +58,7 @@ final class PhoneHost implements HostServices {
     required this._preferences,
     required this._phrases,
     required this._isAndroid,
+    required this._spokenLanguage,
     required DateTime Function() now,
     required bool hasSandbox,
     required NativeInfo? info,
@@ -151,6 +152,7 @@ final class PhoneHost implements HostServices {
     required bool isAndroid,
     PhoneSecrets? secrets,
     Future<void> Function()? closeTools,
+    String? Function()? spokenLanguage,
     DateTime Function() now = DateTime.now,
     Duration patience = const Duration(seconds: 2),
   }) async {
@@ -170,6 +172,7 @@ final class PhoneHost implements HostServices {
       tools: tools,
       closeTools: closeTools,
       preferences: preferences,
+      spokenLanguage: spokenLanguage,
       phrases: phrases,
       isAndroid: isAndroid,
       now: now,
@@ -198,6 +201,9 @@ final class PhoneHost implements HostServices {
   final Native _native;
   final Preferences _preferences;
   final bool _isAndroid;
+
+  /// The language the user speaks, if they have said so.
+  final String? Function()? _spokenLanguage;
   final Future<void> Function()? _closeTools;
 
   @override
@@ -251,12 +257,19 @@ final class PhoneHost implements HostServices {
     required String mimeType,
     String? language,
   }) async {
+    String? said;
     try {
-      return await _native.hearing.transcribe(path, language: language);
+      // Unlike a company, the phone does not find out the language.
+      said = await _native.hearing.transcribe(
+        path,
+        language: language ?? _spokenLanguage?.call(),
+      );
     } on NativeException catch (error) {
       _log.info('The phone did not write down a recording: $error');
-      return null;
     }
+    // The agent hears of it, but only the owner can do something about it.
+    _preferences.hasMissedVoice.value = said == null;
+    return said;
   }
 
   @override

@@ -41,16 +41,23 @@ Uri parseWebUrl(String text) {
   return url.removeFragment();
 }
 
+/// The address in [text] as [parseWebUrl] reads it, or null.
+Uri? webUrlIn(String? text) {
+  if (text == null) return null;
+  try {
+    return parseWebUrl(text);
+  } on ToolFailure {
+    return null;
+  }
+}
+
 /// The spelling of an address for rules of the user, or none when it is not one.
 List<String> namesOfUrl(String text) {
-  try {
-    final url = parseWebUrl(text);
-    // `evil.example.` is the same host as `evil.example`.
-    final host = url.host.replaceFirst(RegExp(r'\.$'), '');
-    return ['${url.replace(host: host)}'];
-  } on ToolFailure {
-    return const [];
-  }
+  final url = webUrlIn(text);
+  if (url == null) return const [];
+  // `evil.example.` is the same host as `evil.example`.
+  final host = url.host.replaceFirst(RegExp(r'\.$'), '');
+  return ['${url.replace(host: host)}'];
 }
 
 /// Downloads [url] and turns it into readable text.
@@ -59,11 +66,13 @@ Future<FetchedPage> fetchPage(
   Uri url, {
   required CancelToken cancel,
   int maxBytes = 5 * 1024 * 1024,
+  bool keepsToSite = false,
 }) async {
   final response = await http.send(
     'GET',
     url,
     cancel: cancel,
+    keepsToSite: keepsToSite,
     headers: const {
       'Accept': 'text/markdown, text/html;q=0.9, text/plain;q=0.8, */*;q=0.5',
       'Accept-Language': 'en-US,en;q=0.8',

@@ -6,7 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/chat.dart';
 import '../../api/live.dart';
 import '../../api/trouble.dart';
-import '../listened.dart';
+import '../../listened_value.dart';
 import 'chat_rows.dart';
 import 'chat_source.dart';
 import 'chat_store.dart';

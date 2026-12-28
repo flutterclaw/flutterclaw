@@ -177,9 +177,7 @@ final class TurnStarts {
   /// stretch of its own, otherwise into the last one.
   Stretch headless(String name) {
     final last = _stretches.last;
-    if (last != null && !last.hasEnding) {
-      return last;
-    }
+    if (last != null && !_stretches.isTurnOver(last)) return last;
     var key = 'turn:$name';
     for (var part = 2; _stretches.hasKey(key); part++) {
       key = 'turn:$name.$part';

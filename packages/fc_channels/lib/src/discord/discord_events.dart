@@ -19,10 +19,14 @@ final class DiscordEvents {
 
   /// A `MESSAGE_CREATE`. Null for what the bot wrote itself and for messages
   /// without anything a person put there.
+  ///
+  /// [onSight] hears from messages of which Discord leaves the text away when
+  /// the bot may not read them, and whether the text was there.
   Future<MessageReceived?> message(
     JsonMap data, {
     required String botId,
     required CancelToken cancel,
+    void Function({required bool hasText})? onSight,
   }) async {
     final id = data.str('id');
     final channelId = data.str('channel_id');
@@ -49,6 +53,9 @@ final class DiscordEvents {
           ]
         : const <JsonMap>[];
     final content = data.str('content') ?? '';
+    // Private messages and those that name the bot always come with the text.
+    final tells = guildId != null && !isMentioned;
+    if (tells && content.isNotEmpty) onSight?.call(hasText: true);
     final isVoiceNote = (data.integer('flags') ?? 0) & _voiceMessageFlag != 0;
     final files = [
       for (final source in [data, ...forwarded])
@@ -76,6 +83,7 @@ final class DiscordEvents {
           'A message arrived without content. Check that Message Content '
           'Intent is on for this bot.',
         );
+        if (tells) onSight?.call(hasText: false);
       }
       return null;
     }

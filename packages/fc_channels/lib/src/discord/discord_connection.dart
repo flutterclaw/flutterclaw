@@ -235,6 +235,12 @@ final class DiscordConnection {
     );
   }
 
+  ChannelProblem get _cannotRead => ChannelProblem.needsOwner(
+    discordIntentProblem(_session.applicationId),
+    fault: ChannelFault.messageContentIntent,
+    details: [discordIntentPage(_session.applicationId)],
+  );
+
   void _onClosed(SocketClose close) {
     switch (close.code) {
       case 4004:
@@ -247,13 +253,7 @@ final class DiscordConnection {
         );
       case 4014:
         _session.id = null;
-        _finish(
-          ChannelProblem.needsOwner(
-            discordIntentProblem(_session.applicationId),
-            fault: ChannelFault.messageContentIntent,
-            details: [discordIntentPage(_session.applicationId)],
-          ),
-        );
+        _finish(_cannotRead);
       case 4010 || 4011:
         _session.id = null;
         _finish(
@@ -334,7 +334,10 @@ final class DiscordConnection {
       ..applicationId = data.object('application')?.str('id') ?? id
       ..id = data.str('session_id')
       ..resumeUrl = resume == null ? null : Uri.tryParse(resume);
-    _link.connected(account);
+    _link
+      ..connected(account)
+      // Discord starts no session without the right to read.
+      ..limited(null);
     _track(
       syncDiscordCommands(_context.api, _link, _session.applicationId!, _scope),
     );
@@ -366,7 +369,13 @@ final class DiscordConnection {
     ChannelEvent? event;
     try {
       event = type == 'MESSAGE_CREATE'
-          ? await _context.events.message(data, botId: _botId, cancel: _scope)
+          ? await _context.events.message(
+              data,
+              botId: _botId,
+              cancel: _scope,
+              onSight: ({required hasText}) =>
+                  _link.limited(hasText ? null : _cannotRead),
+            )
           : _context.events.interaction(
               data,
               commandNames: {

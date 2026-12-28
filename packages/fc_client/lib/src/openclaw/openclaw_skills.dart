@@ -5,8 +5,8 @@ import 'package:logging/logging.dart';
 
 import '../api/live.dart';
 import '../api/skills.dart';
+import '../listened_value.dart';
 import 'openclaw_core.dart';
-import 'openclaw_listened.dart';
 
 final _log = Logger('client.openclaw.skills');
 
@@ -28,7 +28,7 @@ final class OpenClawSkills implements SkillBook {
             (gateway) => _bind(agentId, gateway),
           );
         },
-        onCancel: () => _stop(agentId),
+        onIdle: () => _stop(agentId),
       );
 
   void _bind(String agentId, OpenClawOperator? gateway) {

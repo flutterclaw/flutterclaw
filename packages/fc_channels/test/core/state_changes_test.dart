@@ -32,7 +32,7 @@ void main() {
           case 1:
             work.add(hub.resume());
           case 2:
-            work.add(hub.sync(budget: const Duration(milliseconds: 5)));
+            phone.host.wakes.wake();
           case 3:
             work.add(hub.setEnabled('telegram', enabled: random.nextBool()));
           case 4:

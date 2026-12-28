@@ -40,8 +40,8 @@ String approvalText(
 /// Why a chat cannot allow anything while an agent could be the one who taps
 /// there.
 String onlyForApp(Phrases say) => say(
-  'An agent uses the screen of the phone at the moment, so this can only be '
-  'allowed in the FlutterClaw app.',
+  'An agent is using the screen of the phone right now, so this can only '
+  'be allowed in the FlutterClaw app.',
 );
 
 /// Longer than any run of backticks inside [text].

@@ -191,6 +191,7 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text(words.accountsKeyAdd));
       await tester.pumpAndSettle();
       await tester.shoot('accounts/keys ${look.name}');
       await tester.tap(find.text(words.accountsKeyAdd));

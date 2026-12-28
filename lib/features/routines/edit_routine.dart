@@ -3,13 +3,13 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart' show TextCapitalization;
 import 'package:flutter/widgets.dart';
 
+import '../../app/agent_look.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
-import 'agent_orb.dart';
 import 'clock_place.dart';
 import 'edit_more.dart';
 import 'form.dart';
@@ -299,7 +299,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
               timeZone: schedule.timeZone,
               isAndroid: ref.watch(factsProvider).isAndroid,
             ),
-            isNew: form.original == null,
+            original: form.original,
             showsProblem: _triedToSave,
             onChanged: (next) => _change(_form!.copyWith(schedule: next)),
           ),
@@ -307,8 +307,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
           MaySection(
             key: ValueKey(form.agentId),
             agentId: form.agentId!,
-            agentName:
-                agentOf(context, machine, form.agentId!)?.name ?? form.agentId!,
+            agentName: agentOf(context, machine, form.agentId!).name,
             may: form.may,
             onChanged: (tool, {required may}) => _change(
               _form!.copyWith(

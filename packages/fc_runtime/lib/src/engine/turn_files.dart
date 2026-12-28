@@ -85,6 +85,7 @@ Future<void> readFiles(Turn turn) async {
       );
       if (spoken.isNotEmpty) messages.addSpoken(id, spoken);
     });
+    if (spoken.isNotEmpty) turn.feed.messageRevised(id);
   }
   turn.feed.clearWaiting();
 }

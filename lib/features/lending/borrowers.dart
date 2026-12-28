@@ -35,7 +35,7 @@ extension BorrowersOf on Machine {
   }
 }
 
-/// What "Reset to standard" leads back to.
+/// What "Reset to default" leads back to.
 LendingRules standardFor(LendingBook book, Borrower borrower) =>
     borrower.agentId == null
     ? LendingRules.initial

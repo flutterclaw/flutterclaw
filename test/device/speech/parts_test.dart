@@ -83,6 +83,7 @@ snake_case 5 * 3 🎉
     expect(closestLanguage('es-MX', offered), 'es_MX');
     expect(closestLanguage('es-AR', offered), startsWith('es'));
     expect(closestLanguage('zh-Hant-TW', offered), 'zh-TW');
+    expect(closestLanguage('cmn-Hans-CN', offered), startsWith('zh'));
     expect(closestLanguage('de', offered), isNull);
     expect(closestLanguage('fi', offered), isNull);
   });

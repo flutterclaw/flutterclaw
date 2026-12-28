@@ -25,7 +25,7 @@ final class NodeSession {
   final NodeDeclaration declaration;
 
   /// What the node offers and the policy lets it offer.
-  final NodeSurface declared;
+  NodeSurface declared;
 
   /// The part of [declared] the owner approved.
   NodeSurface effective;
@@ -176,6 +176,44 @@ final class NodeRegistry {
     _resolved(requestId, record.nodeId, 'approved');
     _changes.add(null);
     return record;
+  }
+
+  /// Notes that the owner allowed [command] for a node.
+  void allow(String nodeId, String command) {
+    final record = store.find(nodeId);
+    if (record == null) return;
+    final offered = _sessions[nodeId]?.declaration.surface.caps ?? const [];
+    store.save(
+      record.allow(
+        command,
+        CommandPolicy.capsOf(command).intersection(offered.toSet()),
+      ),
+    );
+  }
+
+  /// Looks again at what the connected nodes offer, after the policy changed.
+  void policyChanged() {
+    final at = _clock.now();
+    for (final MapEntry(key: nodeId, value: session) in _sessions.entries) {
+      final before = store.find(nodeId) ?? NodeRecord(nodeId: nodeId);
+      final result = reconcile(
+        declaration: session.declaration,
+        policy: policy,
+        approved: before.approved,
+        pending: before.pending,
+        now: at,
+        newRequestId: newId,
+      );
+      final record = before.reconciled(result, at);
+      store.save(record);
+      session
+        ..declared = result.declared
+        ..effective = result.effective;
+      if (result.isNewRequest) {
+        _announce('node.pair.requested', pairingRequest(record));
+      }
+    }
+    _changes.add(null);
   }
 
   /// Turns the open request down. What was approved before stays.

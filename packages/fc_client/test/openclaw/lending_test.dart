@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fc_client/src/api/fleet.dart';
+import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/trouble.dart';
 import 'package:fc_client/src/ports/loans.dart';
 import 'package:fc_openclaw/fc_openclaw.dart';
@@ -18,6 +20,9 @@ final class _Loan implements OpenClawLoan {
 
   @override
   Map<String, bool> permissions = {'camera': true};
+
+  @override
+  bool Function(RunRequest run) wasAllowed = (_) => false;
 }
 
 final class _Loans implements Loans {
@@ -46,7 +51,7 @@ void main() {
   late Rig rig;
   var approval = 'approved';
 
-  setUp(() async {
+  void prepare() {
     approval = 'approved';
     loans = _Loans();
     rig = Rig(loans: loans);
@@ -58,6 +63,10 @@ void main() {
       },
       'node.invoke.result': (_, _) => {'ok': true},
     });
+  }
+
+  setUp(() async {
+    prepare();
     await rig.signIn();
   });
 
@@ -83,6 +92,26 @@ void main() {
     );
     loans.lend(null);
     await rig.until(() => roles().length == 1, 'gone');
+  });
+
+  // The connection of the phone as a node is made while the user signs in again,
+  // and was refused for good when it came before the key was stored.
+  test('while the user signs in, lending waits for the key', () async {
+    prepare();
+    loans.loan = _Loan();
+    final slow = Completer<void>();
+    rig.keys.beforeWrite = (name) async {
+      if (name.endsWith('.credential')) await slow.future;
+    };
+    final signIn = rig.machine.signIn(SignInWay.key, key: 'shared');
+    await rig.until(() => rig.machine.link.value is LinkUp, 'link');
+    await settle();
+    expect(roles(), ['operator']);
+    slow.complete();
+    await rig.until(() => roles().length == 2, 'node');
+    expect(signIn.state.value, isA<SignInDone>());
+    final node = rig.gateway.peers.last.connectParams!;
+    expect((node['auth']! as Map)['token'], 'shared');
   });
 
   test('waiting for the approval of the node is shown', () async {

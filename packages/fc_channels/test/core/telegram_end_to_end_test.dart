@@ -158,7 +158,7 @@ void main() {
     await until(
       () => server
           .of('editMessageText')
-          .any((call) => call.params['text'] == 'This question is over.'),
+          .any((call) => call.params['text'] == 'This question is closed.'),
     );
     expect(phone.host.tools.calls, isEmpty);
 

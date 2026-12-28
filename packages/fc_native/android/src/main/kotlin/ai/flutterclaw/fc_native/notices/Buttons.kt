@@ -37,10 +37,17 @@ internal object Buttons {
     private const val BUTTON = "button"
     private const val REPLY = "reply"
 
-    fun action(context: Context, ref: NoticeRef, button: NoticeButton): NotificationCompat.Action {
-        val builder = NotificationCompat.Action.Builder(null, button.label, pressed(context, ref, button))
+    /** [open] is what a tap on the notification does. */
+    fun action(
+        context: Context,
+        ref: NoticeRef,
+        button: NoticeButton,
+        open: PendingIntent? = null,
+    ): NotificationCompat.Action {
+        val opening = open.takeIf { button.opensApp }
+        val builder = NotificationCompat.Action.Builder(null, button.label, opening ?: pressed(context, ref, button))
             .setAuthenticationRequired(button.needsUnlock)
-            .setShowsUserInterface(false)
+            .setShowsUserInterface(opening != null)
         button.replyHint?.let { hint ->
             builder.addRemoteInput(RemoteInput.Builder(REPLY).setLabel(hint).build())
                 .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)

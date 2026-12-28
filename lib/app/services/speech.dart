@@ -31,6 +31,13 @@ abstract interface class Speech {
   Stream<SpeechBreak> get breaks;
 
   Future<List<Voice>> voices();
+
+  /// The languages in which [listen] understands the user, as BCP 47 tags.
+  Future<List<String>> languages();
+
+  /// Whether the phone alone can turn a recording in the language of the user
+  /// into text, without a network. Null when it does not say.
+  Future<bool?> writesDown();
 }
 
 /// The microphone is on.

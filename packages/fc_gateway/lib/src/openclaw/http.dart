@@ -19,8 +19,8 @@ HttpReply? openClawHttp(GatewayContext context, GatewayRequest request) {
         deviceName: context.deviceName,
         text: context.runtime.say(
           'A FlutterClaw agent lives on this phone and speaks the OpenClaw '
-          'protocol. To use it, add this address to your OpenClaw app and '
-          'approve the device on the phone.',
+          'protocol. To use it, add this address to your OpenClaw app and accept '
+          'the device on the phone.',
         ),
       );
     case '/health' || '/healthz':

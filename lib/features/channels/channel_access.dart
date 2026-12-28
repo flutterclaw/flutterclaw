@@ -1,21 +1,18 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart' show MachineKind;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../app/agent_look.dart';
-import '../../app/parts/agent_sheet.dart';
-import '../../app/parts/phone_gate.dart';
+import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/who_is_you.dart';
 import '../../app/services/app_services.dart';
-import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'access_desk.dart';
+import 'add_member.dart';
+import 'answering_agent.dart';
 import 'channel_logic.dart';
-import 'channel_words.dart';
-
-/// What to change in the settings, made from who may write at that moment.
-typedef AccessChange = Map<String, Object?> Function(Access now);
+import 'member_ids.dart';
 
 /// Who may write, who answers and how.
 class ChannelAccess extends ConsumerWidget {
@@ -49,7 +46,11 @@ class ChannelAccess extends ConsumerWidget {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: _Answers(chosen: settings['agent'], onChange: onChange),
+          child: AnsweringAgent(
+            settings['agent'],
+            footer: words.channelsAnswersText,
+            onTap: () => unawaited(chooseWhoAnswers(context, ref, onChange)),
+          ),
         ),
         SliverToBoxAdapter(
           child: FcSection(
@@ -74,37 +75,49 @@ class ChannelAccess extends ConsumerWidget {
             ],
           ),
         ),
-        if (access.owners.isNotEmpty)
-          SliverToBoxAdapter(
-            child: FcSection(
-              header: words.channelsOwners,
-              footer: words.channelsOwnerHelp,
-              children: [
-                for (final id in access.owners)
-                  _person(context, access, id, isOwner: true),
-              ],
-            ),
+        SliverToBoxAdapter(
+          child: FcSection(
+            header: words.channelsOwners,
+            footer: words.channelsOwnerHelp,
+            children: [
+              for (final id in access.owners)
+                _person(context, access, id, isOwner: true),
+              FcButtonRow(
+                label: words.channelsAddOwner,
+                icon: FcIcon.add,
+                onPressed: () => unawaited(_addOwner(context, access)),
+              ),
+            ],
           ),
-        if (access.people.isNotEmpty)
-          FcSliverSection(
-            header: words.channelsPeople,
-            footer: words.channelsPeopleText,
-            itemCount: access.people.length,
-            itemBuilder: (context, index) =>
-                _person(context, access, access.people[index], isOwner: false),
+        ),
+        FcSliverSection(
+          header: words.channelsPeople,
+          footer: words.channelsPeopleText,
+          itemCount: access.people.length + 1,
+          itemBuilder: (context, index) => index < access.people.length
+              ? _person(context, access, access.people[index], isOwner: false)
+              : FcButtonRow(
+                  label: words.channelsAddPerson,
+                  icon: FcIcon.add,
+                  onPressed: () => unawaited(_addPerson(context, access)),
+                ),
+        ),
+        SliverToBoxAdapter(
+          child: FcSection(
+            header: words.channelsGroups,
+            footer: access.groups.isEmpty ? null : _groupsText(words, access),
+            children: [
+              for (final MapEntry(key: id, value: rules)
+                  in access.groups.entries)
+                _group(context, id, rules),
+              FcButtonRow(
+                label: words.channelsAddGroup,
+                icon: FcIcon.add,
+                onPressed: () => unawaited(_addGroup(context, access)),
+              ),
+            ],
           ),
-        if (access.groups.isNotEmpty)
-          SliverToBoxAdapter(
-            child: FcSection(
-              header: words.channelsGroups,
-              footer: _groupsText(words, access),
-              children: [
-                for (final MapEntry(key: id, value: rules)
-                    in access.groups.entries)
-                  _group(context, id, rules),
-              ],
-            ),
-          ),
+        ),
         SliverToBoxAdapter(
           child: FcSection(
             header: words.channelsOptions,
@@ -128,6 +141,44 @@ class ChannelAccess extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _addOwner(BuildContext context, Access access) async {
+    final id = await showAddMember(
+      context,
+      messenger: channel.id,
+      member: Member.person,
+      title: context.words.channelsAddOwner,
+      known: access.owners,
+    );
+    if (id != null) onMe(id);
+  }
+
+  Future<void> _addPerson(BuildContext context, Access access) async {
+    final id = await showAddMember(
+      context,
+      messenger: channel.id,
+      member: Member.person,
+      title: context.words.channelsAddPerson,
+      known: [...access.owners, ...access.people],
+    );
+    if (id == null) return;
+    onChange((now) => now.withPerson(id, isOwner: false, isAllowed: true));
+  }
+
+  Future<void> _addGroup(BuildContext context, Access access) async {
+    final id = await showAddMember(
+      context,
+      messenger: channel.id,
+      member: Member.group,
+      title: context.words.channelsAddGroup,
+      known: access.groups.keys,
+    );
+    if (id == null) return;
+    // The same as after the owner has allowed it in the inbox.
+    onChange(
+      (now) => now.withGroup(id, {'enabled': true, 'require_mention': true}),
     );
   }
 
@@ -159,13 +210,10 @@ class ChannelAccess extends ConsumerWidget {
         (now) => now.withPerson(id, isOwner: isOwner, isAllowed: isAllowed),
       ),
     );
-    final name = _nameOf(words, id);
-    return _Row(
+    return PersonRow(
       key: ValueKey(id),
-      icon: FcIcon.profile,
-      about: words.channelPerson(channel.names[id], id),
-      title: name ?? _idOf(words, id),
-      subtitle: name == null ? null : _idOf(words, id),
+      channel: channel,
+      id: id,
       actions: [
         if (!isOwner)
           FcAction(
@@ -178,98 +226,43 @@ class ChannelAccess extends ConsumerWidget {
     );
   }
 
-  /// What somebody calls themselves, or a group, as far as it is known. Each name
-  /// keeps its own direction.
-  String? _nameOf(Words words, String id) {
-    final name = words.revealed(channel.names[id]?.trim() ?? '');
-    return name.isEmpty || name == words.revealed(id)
-        ? null
-        : '\u2068$name\u2069';
-  }
-
-  /// An id such as -100 stays in its order where text runs from the right.
-  String _idOf(Words words, String id) =>
-      '\u2068\u200e${words.revealed(id)}\u2069';
-
   Widget _group(BuildContext context, String id, Map<String, Object?> rules) {
     final words = context.words;
-    final needsMention = rules['require_mention'] != false;
-    final name = _nameOf(words, id);
-    return _Row(
+    final name = words.channelName(channel.names[id], id);
+    final remove = FcAction(
+      label: words.appRemove,
+      icon: FcIcon.delete,
+      destructive: true,
+      onSelected: () => onRemove(
+        id,
+        (now) => now.withoutGroup(id),
+        (now) => now.withGroup(id, rules),
+      ),
+    );
+    return FcSwipe(
       key: ValueKey(id),
-      icon: FcIcon.message,
-      about: words.channelPerson(channel.names[id], id),
-      title: name ?? _idOf(words, id),
-      subtitle: [
-        if (name != null) _idOf(words, id),
-        if (needsMention)
-          words.channelsOnlyMentioned
-        else
-          words.channelsEveryMessage,
-        if (rules['allow_from'] case final List<Object?> people)
-          words.channelsGroupSome(people.length),
-      ].join('\n'),
-      actions: [
-        FcAction(
-          label: needsMention
-              ? words.channelsAnswerAll
-              : words.channelsAnswerMentioned,
-          icon: FcIcon.message,
-          onSelected: () =>
-              onChange((now) => now.withMention(id, needed: !needsMention)),
-        ),
-        FcAction(
-          label: words.appRemove,
-          icon: FcIcon.delete,
-          destructive: true,
-          section: 1,
-          onSelected: () => onRemove(
-            id,
-            (now) => now.withoutGroup(id),
-            (now) => now.withGroup(id, rules),
-          ),
-        ),
-      ],
+      trailing: [remove],
+      child: FcRow(
+        icon: FcIcon.message,
+        title: name ?? words.channelId(id),
+        subtitle: [
+          if (name != null) words.channelId(id),
+          if (rules['enabled'] != true)
+            words.channelsOff
+          else ...[
+            if (rules['require_mention'] != false)
+              words.channelsOnlyMentioned
+            else
+              words.channelsEveryMessage,
+            if (rules['allow_from'] case final List<Object?> people)
+              words.channelsGroupSome(people.length),
+          ],
+        ].join('\n'),
+        menu: [remove],
+        onTap: () => context.open(ChannelGroupSpot(channel.id, id)),
+      ),
     );
   }
-}
-
-/// Somebody or a group with what can be done, behind a button, a swipe and a
-/// long press. The last action removes.
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.icon,
-    required this.title,
-    required this.about,
-    required this.actions,
-    this.subtitle,
-    super.key,
-  });
-
-  final FcIcon icon;
-  final String title;
-
-  /// Who it is, as a screen reader says it.
-  final String about;
-  final String? subtitle;
-  final List<FcAction> actions;
-
-  @override
-  Widget build(BuildContext context) => FcSwipe(
-    trailing: [actions.last],
-    child: FcRow(
-      icon: icon,
-      title: title,
-      subtitle: subtitle,
-      menu: actions,
-      trailing: FcIconButton(
-        icon: FcIcon.more,
-        label: context.words.channelsMoreOf(about),
-        menu: actions,
-        onPressed: null,
-      ),
-    ),
-  );
 }
 
 /// Asks for the agent that gets the messages and hands on the change.
@@ -278,52 +271,45 @@ Future<void> chooseWhoAnswers(
   WidgetRef ref,
   ValueChanged<AccessChange> onChange,
 ) async {
-  final agents = ref.read(thisPhoneProvider).agents.all;
-  final picked = await showAgentSheet(
-    context,
-    title: context.words.channelsAnswers,
-    where: (machine) => machine.kind == MachineKind.phone,
-  );
+  final picked = await pickAnsweringAgent(context);
   if (picked == null) return;
-  final isUsual = agents.value.firstOrNull?.id == picked.id;
-  onChange((_) => {'agent': isUsual ? null : picked.id});
+  onChange((_) => {'agent': picked == usualAgentId(ref) ? null : picked});
 }
 
-/// The agent that gets the messages.
-class _Answers extends ConsumerWidget {
-  const _Answers({required this.chosen, required this.onChange});
+/// Somebody with what can be done, behind a button, a swipe and a long press.
+/// The last action removes.
+class PersonRow extends StatelessWidget {
+  const PersonRow({
+    required this.channel,
+    required this.id,
+    required this.actions,
+    super.key,
+  });
 
-  final Object? chosen;
-  final ValueChanged<AccessChange> onChange;
+  final ChannelView channel;
+  final String id;
+  final List<FcAction> actions;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final words = context.words;
-    final agents = ref.watch(thisPhoneProvider).agents.all.watch(context);
-    final agent =
-        agents.where((agent) => agent.id == chosen).firstOrNull ??
-        (chosen == null ? agents.firstOrNull : null);
-    return FcSection(
-      header: words.channelsAnswers,
-      footer: words.channelsAnswersText,
-      children: [
-        FcRow(
-          title: agent?.name ?? words.channelsNoAgent,
-          leading: agent == null
-              ? null
-              : AgentOrb(
-                  hue: hueOf(
-                    context,
-                    ref,
-                    machineId: phoneMachineId(ref),
-                    agentId: agent.id,
-                  ),
-                  size: FcSpace.x8,
-                  emoji: agent.emoji.isEmpty ? null : agent.emoji,
-                ),
-          onTap: () => unawaited(chooseWhoAnswers(context, ref, onChange)),
+    final called = channel.names[id];
+    final name = words.channelName(called, id);
+    return FcSwipe(
+      trailing: [actions.last],
+      child: FcRow(
+        icon: FcIcon.profile,
+        title: name ?? words.channelId(id),
+        subtitle: name == null ? null : words.channelId(id),
+        menu: actions,
+        trailing: FcIconButton(
+          icon: FcIcon.more,
+          quiet: true,
+          label: words.channelsMoreOf(words.channelPerson(called, id)),
+          menu: actions,
+          onPressed: null,
         ),
-      ],
+      ),
     );
   }
 }

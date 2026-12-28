@@ -56,9 +56,9 @@ class AppleChip extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 32),
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
-                    start: leading != null
+                    start: leading != null && !chip.isChecked
                         ? FcSpace.x1
-                        : icon != null
+                        : icon != null || chip.isChecked
                         ? 10
                         : FcSpace.x3,
                     end: onRemove == null ? FcSpace.x3 : 34,
@@ -69,6 +69,8 @@ class AppleChip extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 6,
                     children: [
+                      if (chip.isChecked)
+                        FcIconView(FcIcon.check, size: symbol, color: ink),
                       if (leading != null)
                         leading
                       else if (icon != null)

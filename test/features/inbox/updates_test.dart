@@ -1,8 +1,8 @@
 import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/look/node_offers.dart';
 import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/features/inbox/network_way.dart';
-import 'package:flutterclaw/features/inbox/node_offers.dart';
 import 'package:flutterclaw/features/inbox/updates.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/generated/words_en.dart';
@@ -27,12 +27,17 @@ void main() {
     lastResult: result,
   );
 
-  ChannelView channel(String state, {bool isEnabled = true}) => ChannelView(
+  ChannelView channel(
+    String state, {
+    bool isEnabled = true,
+    ChannelFault? fault,
+  }) => ChannelView(
     id: 'slack',
     name: 'Slack',
     isConfigured: true,
     isEnabled: isEnabled,
     state: state,
+    fault: fault,
   );
 
   List<Update> collect({
@@ -41,6 +46,7 @@ void main() {
     List<NodeSummary> helpers = const [],
     List<ProviderView> accounts = const [],
     List<ChatUpdate> chats = const [],
+    DateTime? oldVersionKeptUntil,
     MachineLink link = const LinkUp(),
     Trouble? warning,
   }) {
@@ -53,10 +59,24 @@ void main() {
       helpers: helpers,
       accounts: accounts,
       chats: chats,
+      oldVersionKeptUntil: oldVersionKeptUntil,
     );
   }
 
   group('what counts as news', () {
+    test('the data of version 1, once a month has passed', () {
+      List<Update> after(Duration time) =>
+          collect(oldVersionKeptUntil: now.subtract(time));
+      expect(after(const Duration(minutes: -1)), isEmpty);
+      expect(after(Duration.zero).single, isA<OldVersionUpdate>());
+      // It is said once, and also to somebody who comes much later.
+      final late = after(const Duration(days: 60));
+      expect(late.single, isA<OldVersionUpdate>());
+      final memory = UpdateMemory(TestApp().preferences);
+      memory.clear([late.single.id], all: late);
+      expect(memory.shown(after(const Duration(days: 90))), isEmpty);
+    });
+
     test('routines that ran in the last week, newest first', () {
       final updates = collect(
         routines: [
@@ -85,6 +105,18 @@ void main() {
         isA<ChannelUpdate>(),
         isA<RoutineUpdate>(),
       ]);
+    });
+
+    test('a messenger that works with a fault is one', () {
+      expect(
+        collect(
+          channels: [
+            channel('connected', fault: ChannelFault.messageContentIntent),
+          ],
+        ),
+        [isA<ChannelUpdate>()],
+      );
+      expect(collect(channels: [channel('connected')]), isEmpty);
     });
 
     test('a messenger that is off, or only gone for a moment, is none', () {

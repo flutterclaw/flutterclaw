@@ -41,29 +41,19 @@ class LendCard extends ConsumerWidget {
     }
 
     final to = machine ?? request.borrower.machineId;
-    // Commands and files are read line by line, and they can be long.
-    final lines = switch (request.detail) {
-      final detail? when ability == PhoneAbility.shell => words.revealed(
-        detail,
-      ),
-      _ => null,
-    };
+    final who = borrowerName(context, ref, request.borrower);
+    final what = words.ability(ability);
+    final half = action.isChange ? 'change' : 'look';
     return StreamBuilder(
       stream: phone.changes,
       builder: (context, _) => FcDeviceRequestCard(
         id: lending.id,
         icon: action.deed.icon,
         title: words.wants(
-          borrowerName(context, ref, request.borrower), //
+          who, //
           action.deed,
         ),
-        wants: lines == null ? lentWhat(context, request) : null,
-        preview: lines == null
-            ? null
-            : FcCommandPreview(
-                lines,
-                language: action == LentAction.runCommand ? 'bash' : 'text',
-              ),
+        preview: _preview(context, request),
         goesTo: switch (action) {
           LentAction.runCommand ||
           LentAction.manageProcess => words.lendPrintsTo(to),
@@ -83,11 +73,46 @@ class LendCard extends ConsumerWidget {
         ),
         onDeny: () => answer(LendingAnswer.refuse),
         onOnce: () => answer(LendingAnswer.once),
-        // A card is read in passing. That is not enough for these two.
-        onAllow: ability == PhoneAbility.shell || ability == PhoneAbility.screen
-            ? null
-            : () => answer(LendingAnswer.always),
+        options: [
+          if (request.chatId != null)
+            FcApprovalOption(
+              id: LendingAnswer.forThisChat.name,
+              label: words.askForChat,
+              covers: words.lendCoversChat(half, who, what),
+            ),
+          // A card is read in passing. That is not enough for these two.
+          if (ability != PhoneAbility.shell && ability != PhoneAbility.screen)
+            FcApprovalOption(
+              id: LendingAnswer.always.name,
+              label: words.askAlways,
+              covers: words.lendCoversAlways(half, who, what),
+              confirm: true,
+            ),
+          FcApprovalOption(
+            id: LendingAnswer.never.name,
+            label: words.lendNever,
+            covers: words.lendCoversNever(who, what),
+          ),
+        ],
+        onOption: (id) => answer(LendingAnswer.values.byName(id)),
       ),
+    );
+  }
+
+  /// All that the agent wrote. A long text opens on a tap.
+  static FcPreview _preview(BuildContext context, LendingRequest request) {
+    final words = context.words;
+    final detail = request.detail ?? '';
+    if (detail.isEmpty) return FcTextPreview(lentWhat(context, request));
+    if (request.action.ability == PhoneAbility.shell) {
+      return FcCommandPreview(
+        words.revealed(detail),
+        language: request.action == LentAction.runCommand ? 'bash' : 'text',
+      );
+    }
+    return FcTextPreview(
+      words.revealed(detail),
+      title: _whenOf(context, request, words.lent(request.action)),
     );
   }
 }
@@ -109,11 +134,17 @@ String borrowerName(BuildContext context, WidgetRef ref, Borrower borrower) {
 /// "New event: Dentist · Tomorrow, 9:00". In the card and in the history.
 String lentWhat(BuildContext context, LendingRequest request) {
   final words = context.words;
-  final when = When.of(context);
   final detail = request.detail;
   final what = detail == null || detail.isEmpty
       ? words.lent(request.action)
       : words.lendWhat(words.lent(request.action), words.revealed(detail));
+  return _whenOf(context, request, what);
+}
+
+/// [what] with the time it is about, if any.
+String _whenOf(BuildContext context, LendingRequest request, String what) {
+  final words = context.words;
+  final when = When.of(context);
   return switch ((request.from, request.to)) {
     (null, null) => what,
     (final from?, null) => words.lendWhen(what, when.full(from)),

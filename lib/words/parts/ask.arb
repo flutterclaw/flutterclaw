@@ -5,6 +5,7 @@
   "askDenied": "You didn’t allow it",
   "askAllowedBy": "{who} allowed it",
   "@askAllowedBy": {
+    "description": "who is the name of a person or a device. Below a permission that was asked for",
     "placeholders": {
       "who": {
         "type": "String"
@@ -13,6 +14,7 @@
   },
   "askDeniedBy": "{who} didn’t allow it",
   "@askDeniedBy": {
+    "description": "who is the name of a person or a device. Below a permission that was asked for",
     "placeholders": {
       "who": {
         "type": "String"
@@ -58,7 +60,7 @@
   "askAlways": "Always allow",
   "askCoversAlways": "From now on this is allowed: {what}. You can take it back on the page of the agent, under “When it asks”.",
   "@askCoversAlways": {
-    "description": "What the answer 'always' allows, such as 'adding events to your calendar', and where to change it",
+    "description": "What the answer “Always allow” allows. what is a text in small letters from the phrases, such as “adding events to your calendar”, or English from another machine. “When it asks” is agentsAsking",
     "placeholders": {
       "what": {
         "type": "String"
@@ -67,7 +69,7 @@
   },
   "askCoversChat": "In this chat this is allowed: {what}.",
   "@askCoversChat": {
-    "description": "What the answer 'Allow for this chat' allows, such as 'commands that delete a branch'",
+    "description": "What the answer “Allow for this chat” allows. what is as in askCoversAlways, such as “commands that delete a branch”",
     "placeholders": {
       "what": {
         "type": "String"
@@ -76,10 +78,11 @@
   },
   "askCoversAnything": "everything of this kind",
   "@askCoversAnything": {
-    "description": "In the place of {what}, when the agent does not say it"
+    "description": "In the place of {what} in askCoversAlways and askCoversChat, when the agent does not say it"
   },
   "askRunsOn": "Runs on {place}",
   "@askRunsOn": {
+    "description": "place is the name of a device or a server",
     "placeholders": {
       "place": {
         "type": "String"
@@ -89,23 +92,12 @@
   "askRunsInSandbox": "Runs in the sandbox",
   "askOn": "On {machine}",
   "@askOn": {
+    "description": "On which machine a step runs: a name, or appThisPhoneWithin",
     "placeholders": {
       "machine": {
         "type": "String"
       }
     }
-  },
-  "askTo": "To {names}",
-  "@askTo": {
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "askNobody": "an unknown recipient",
-  "@askNobody": {
-    "description": "In place of the name of who gets a message"
   },
   "askQuestions": "{count, plural, one{{agent} has a question} other{{agent} has {count} questions}}",
   "@askQuestions": {

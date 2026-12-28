@@ -4,7 +4,7 @@
   "pickModelNone": "Ningún modelo coincide con “{query}”.",
   "pickModelEmpty": "Aún no hay ningún modelo.",
   "pickModelAccounts": "Conectar una cuenta",
-  "pickModelDefault": "El mismo que el agente",
+  "pickModelDefault": "Modelo del agente",
   "pickModelContext": "Recuerda {size} tokens",
   "pickModelNoImages": "No puede ver imágenes",
   "pickEffort": "Razonamiento",
@@ -16,7 +16,6 @@
   "pickEffortXhigh": "Muy alto",
   "pickEffortMax": "Máximo",
   "pickAgent": "¿Quién debe responder?",
-  "pickAgentPlain": "Agente",
   "pickAgentNone": "Aún no hay ningún agente.",
   "pickAgentUnreachable": "Sin conexión"
 }

@@ -1,7 +1,7 @@
 import 'package:fc_client/fc_client.dart' show OpenClawLoan;
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_openclaw/fc_openclaw.dart'
-    show NodeHandler, NodeHandlers, NodeOperation, NodePlatform;
+    show NodeHandler, NodeHandlers, NodeOperation, NodePlatform, RunRequest;
 
 import '../../consent/borrower.dart';
 import '../../consent/lending_rules.dart';
@@ -32,6 +32,9 @@ final class PhoneOpenClawLoan implements OpenClawLoan {
   @override
   Map<String, bool> permissions = const {};
 
+  @override
+  bool Function(RunRequest run) wasAllowed = (_) => false;
+
   /// Follows [rules]. What is switched off is gone at once.
   void update(LendingRules rules) {
     void offer<P, R>(
@@ -54,7 +57,9 @@ final class PhoneOpenClawLoan implements OpenClawLoan {
     OpenClawCalendar(_desk).offer(offer);
     OpenClawReminders(_desk).offer(offer);
     OpenClawNotices(_desk).offer(offer);
-    if (_desk.shell case final shell?) OpenClawShell(_desk, shell).offer(offer);
+    if (_desk.shell case final shell?) {
+      OpenClawShell(_desk, shell, (run) => wasAllowed(run)).offer(offer);
+    }
     permissions = nodePermissions(_desk.phone, rules);
   }
 

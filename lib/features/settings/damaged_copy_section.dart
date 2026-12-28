@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
@@ -22,11 +21,7 @@ class DamagedCopySection extends ConsumerStatefulWidget {
 }
 
 class _DamagedCopyState extends ConsumerState<DamagedCopySection> with Acting {
-  /// The newest messages may be in the log next to it.
-  List<String> get _paths => [
-    for (final path in [widget.copy.path, '${widget.copy.path}-wal'])
-      if (File(path).existsSync()) path,
-  ];
+  List<String> get _paths => damagedFiles(widget.copy.path);
 
   Future<void> _share(BuildContext button) async {
     final words = context.words;

@@ -22,7 +22,7 @@ void main() {
         [
           'Allow once',
           if (question.buttons.length == 3) 'Always',
-          "Don't allow",
+          'Don’t allow',
         ],
       );
       await bench.channel.press('Allow once', from: 'me');
@@ -36,7 +36,9 @@ void main() {
       expect(question.closedWith, endsWith('Allowed once.'));
       await bench.crash();
       await bench.channel.press('Allow once', from: 'me');
-      await bench.until(() => question.closedWith == 'This question is over.');
+      await bench.until(
+        () => question.closedWith == 'This question is closed.',
+      );
       expect(bench.phone.host.tools.calls, hasLength(1));
     });
 
@@ -137,7 +139,7 @@ void main() {
       });
       await bench.channel.receive('/approve', from: 'me');
       await bench.sent(4);
-      expect(bench.texts.last, 'Nothing waits for your approval.');
+      expect(bench.texts.last, 'Nothing waits for your permission.');
     });
 
     test('falls back to text when the buttons fail', () async {
@@ -160,7 +162,7 @@ void main() {
       bench.phone.model.calls('flash');
       await bench.channel.receive('Light!', from: 'me');
       await bench.sent(1);
-      await bench.channel.press("Don't allow", from: 'me');
+      await bench.channel.press('Don’t allow', from: 'me');
       final settled = await bench.phone.next<PromptSettled>();
       expect(settled.choice, ApprovalChoice.deny);
       expect(bench.channel.questions.single.closedWith, isNull);
@@ -178,7 +180,7 @@ void main() {
         at: DateTime.now().toUtc().subtract(const Duration(minutes: 10)),
       );
       await bench.sent(2);
-      expect(bench.texts.last, 'Nothing waits for your approval.');
+      expect(bench.texts.last, 'Nothing waits for your permission.');
       expect(bench.phone.runtime.interactions.open(), hasLength(1));
     });
 

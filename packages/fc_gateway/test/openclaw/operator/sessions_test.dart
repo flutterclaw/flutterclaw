@@ -217,6 +217,13 @@ void main() {
       (p) => p['reason'] == 'reset',
     );
     expect(event['sessionKey'], key);
+    // Nothing tells of a new chat next to it.
+    final told = [
+      for (final frame in wire.frames)
+        if (frame['event'] == 'sessions.changed')
+          (frame['payload']! as JsonMap)['reason'],
+    ];
+    expect(told.where((reason) => reason == 'create'), hasLength(1));
     final history = await wire.call('chat.history', {'sessionKey': key});
     expect(history['messages'], isEmpty);
     expect(history['sessionId'], next);

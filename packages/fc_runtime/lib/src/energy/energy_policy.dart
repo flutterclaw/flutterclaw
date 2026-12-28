@@ -86,10 +86,6 @@ abstract final class EnergyPolicy {
       },
       runsUnattended: level != EnergyLevel.paused,
       runsMaintenance: !isSaving,
-      prefetches:
-          level == EnergyLevel.performance &&
-          status.isOnline &&
-          !status.isMetered,
       longestRetry: switch (level) {
         _ when status.isForeground =>
           isSaving ? const Duration(minutes: 1) : const Duration(seconds: 15),

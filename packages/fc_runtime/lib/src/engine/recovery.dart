@@ -160,6 +160,7 @@ final class Recovery {
             apiText: steerEnvelope(note.text),
             displayKind: DisplayKind.steer,
             turnId: turnId,
+            submissionId: note.submissionId,
           ),
         );
       }

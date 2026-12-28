@@ -136,11 +136,17 @@ final class QuestionAsk extends Ask {
     required super.id,
     required super.chat,
     required this.questions,
+    this.given = const {},
     super.askedAt,
     super.expiresAt,
   });
 
   final List<Question> questions;
+
+  /// What has been answered already, perhaps on another client, by the id of the
+  /// question. The agent goes on when all are answered, and until then the user
+  /// may choose something else.
+  final Map<String, List<String>> given;
 }
 
 @immutable

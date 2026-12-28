@@ -168,9 +168,10 @@ final class PageMerger {
     // Rows can end or begin between a note and what it was said to.
     for (var i = max(1, from); i <= from + result.length; i++) {
       if (i == _stretches.length) break;
-      if (!_stretches[i].isNote || _stretches[i - 1].goesOn) continue;
-      _stretches[i - 1].goesOn = true;
-      _stretches.touch(_stretches[i - 1]);
+      final before = _stretches[i - 1];
+      if (before.goesOn || !before.goesOnIn(_stretches[i])) continue;
+      before.goesOn = true;
+      _stretches.touch(before);
     }
   }
 
@@ -223,11 +224,16 @@ final class PageMerger {
     return turn;
   }
 
-  /// Behind what came before `shown[index]`.
+  /// Behind the turn that came before `shown[index]`, and behind the notes to
+  /// that which nobody read.
   static int _behind(List<Stretch> result, List<Stretch> shown, int index) {
     for (var i = index - 1; i >= 0; i--) {
-      final place = result.indexWhere((s) => s.key == shown[i].key);
-      if (place >= 0) return place + 1;
+      var place = result.indexWhere((s) => s.key == shown[i].key);
+      if (place < 0) continue;
+      do {
+        place++;
+      } while (place < result.length && result[place].isUnanswered);
+      return place;
     }
     return result.length;
   }

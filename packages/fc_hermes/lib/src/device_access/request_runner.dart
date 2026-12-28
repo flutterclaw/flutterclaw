@@ -126,7 +126,7 @@ final class RequestRunner {
         return known;
       }
     }
-    final result = await _execute(operation, sharing, run.token);
+    final result = await _execute(run, operation, sharing);
     if (operation.isWrite) {
       try {
         await _journal.write(request.id, JournalEntry.finished(result));
@@ -143,14 +143,11 @@ final class RequestRunner {
   }
 
   /// The answer to a change that must not be made now, because it was made
-  /// before or because it could not be remembered. Null notes its beginning.
+  /// before or because nobody could remember that it is made now.
   Future<JsonMap?> _alreadyDone(String requestId) async {
     try {
       final entry = await _journal.find(requestId);
-      if (entry == null) {
-        await _journal.write(requestId, const JournalEntry.begun());
-        return null;
-      }
+      if (entry == null) return null;
       return entry.result ??
           _result(
             'failed',
@@ -164,20 +161,42 @@ final class RequestRunner {
         null,
         stack,
       );
-      return _result(
-        'failed',
-        error: 'The phone cannot store anything right now. Nothing was done.',
+      return _result('failed', error: _cannotStore);
+    }
+  }
+
+  static const _cannotStore =
+      'The phone cannot store anything right now. Nothing was done.';
+
+  /// Notes that the change is made from now on.
+  Future<void> _begin(_Run run) async {
+    try {
+      await _journal.write(run.request.id, const JournalEntry.begun());
+    } on Exception catch (error, stack) {
+      _log.severe(
+        'The device journal does not work: ${error.runtimeType}',
+        null,
+        stack,
       );
+      throw const CapabilityFailed(_cannotStore);
     }
   }
 
   Future<JsonMap> _execute(
+    _Run run,
     DeviceOperation operation,
     DeviceSharing sharing,
-    CancelToken cancel,
   ) async {
+    final cancel = run.token;
     try {
-      final work = _capabilities.execute(operation, sharing, cancel);
+      final work = _capabilities.execute(
+        operation,
+        sharing,
+        cancel,
+        begin: () async {
+          if (operation.isWrite) await _begin(run);
+        },
+      );
       // A change that has begun ends when it ends. Reading may be left alone.
       final data = await (operation.isWrite ? work : cancel.race(work));
       return _result('succeeded', data: data.toJson());

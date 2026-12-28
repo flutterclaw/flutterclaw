@@ -2,9 +2,10 @@ import 'dart:convert';
 
 import 'package:fc_channels/fc_channels.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/parts/who_is_you.dart';
 import 'package:flutterclaw/features/channels/channel_logic.dart';
 import 'package:flutterclaw/features/channels/channel_refusal.dart';
-import 'package:flutterclaw/features/channels/channel_words.dart';
+import 'package:flutterclaw/features/channels/member_ids.dart';
 import 'package:flutterclaw/local/this_phone.dart'
     show ChannelFault, ChannelView;
 
@@ -101,10 +102,13 @@ void main() {
       'owners': <String>[],
       'allow_from': ['2'],
     });
+    expect(access.without('2'), {
+      'allow_from': <String>[],
+    }, reason: 'which account is the user’s is still open');
     expect(access.withoutGroup('-100'), {
       'groups': {'-100': null},
     });
-    expect(access.withMention('-100', needed: false)['groups'], {
+    expect(access.withRule('-100', 'require_mention', false)['groups'], {
       '-100': {'require_mention': false},
     });
     expect(Access({'dm_policy': 'something new'}).policy, 'off');
@@ -212,5 +216,58 @@ void main() {
     expect('${botChat(named('@molty_bot'))}', 'https://t.me/molty_bot');
     expect(botChat(named('@x/../y')), isNull);
     expect(botChat(named(null)), isNull);
+  });
+
+  test('ids typed by hand are those the messengers use', () {
+    const discord = '123456789012345678';
+    const uuid = '0a1b2c3d-1111-4222-8333-444455556666';
+    for (final (messenger, member, text, id) in [
+      ('telegram', Member.person, ' 5521007 ', '5521007'),
+      ('telegram', Member.person, '@ana', null),
+      ('telegram', Member.person, '-1002233445', null),
+      ('telegram', Member.group, '-1002233445', '-1002233445'),
+      ('telegram', Member.group, '\u22121002233445', '-1002233445'),
+      ('telegram', Member.group, '1002233445', null),
+      (
+        'telegram',
+        Member.group,
+        'https://t.me/c/2233445566/7/8',
+        '-1002233445566',
+      ),
+      ('telegram', Member.group, 't.me/c/2233445566/7', '-1002233445566'),
+      ('telegram', Member.group, 'https://t.me/climbing/7', null),
+      ('discord', Member.person, '<@$discord>', discord),
+      ('discord', Member.person, 'ana', null),
+      (
+        'discord',
+        Member.group,
+        'https://discord.com/channels/1/$discord',
+        discord,
+      ),
+      ('discord', Member.group, discord, discord),
+      ('slack', Member.person, 'U012AB3CD', 'U012AB3CD'),
+      (
+        'slack',
+        Member.person,
+        'https://x.slack.com/team/U012AB3CD',
+        'U012AB3CD',
+      ),
+      ('slack', Member.person, 'C012AB3CD', null),
+      (
+        'slack',
+        Member.group,
+        'https://x.slack.com/archives/C012AB3CD/p1',
+        'C012AB3CD',
+      ),
+      ('slack', Member.group, '#general', null),
+      ('signal', Member.person, '+1 (202) 555-0100', '+12025550100'),
+      ('signal', Member.person, '2025550100', null),
+      ('signal', Member.person, uuid.toUpperCase(), uuid),
+      ('signal', Member.group, 'group.YWJjZGVm=', 'group.YWJjZGVm='),
+      ('signal', Member.group, 'Family', null),
+      ('matrix', Member.person, 'a b', null),
+    ]) {
+      expect(memberId(messenger, member, text), id, reason: '$messenger $text');
+    }
   });
 }

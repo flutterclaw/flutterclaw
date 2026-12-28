@@ -48,12 +48,19 @@ sealed class BrowserTool extends PhoneTool {
 
   Map<String, ToolRisk> get _risks => const {};
 
+  /// The argument with an address that is loaded, and the one with words that
+  /// go into the page.
+  String? get _addressArgument => null;
+  String? get _textArgument => null;
+
   @override
   HostTool? offer(Phone phone) => phone.webViews == null
       ? null
       : HostTool(
           descriptor: _descriptor,
           actionRisks: _risks,
+          addressArgument: _addressArgument,
+          pageTextArgument: _textArgument,
           // The pages know the accounts the owner signed in to.
           isOwnerOnly: true,
         );
@@ -152,6 +159,9 @@ String _refOf(String text) =>
 
 final class BrowserNavigateTool extends BrowserTool {
   const BrowserNavigateTool._(super._pages) : super._();
+
+  @override
+  String get _addressArgument => 'url';
 
   @override
   ToolDescriptor get _descriptor => BrowserTool._describe(
@@ -270,6 +280,9 @@ final class BrowserClickTool extends BrowserTool {
 
 final class BrowserTypeTool extends BrowserTool {
   const BrowserTypeTool._(super._pages) : super._();
+
+  @override
+  String get _textArgument => 'text';
 
   @override
   ToolDescriptor get _descriptor => BrowserTool._describe(

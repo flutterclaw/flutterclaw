@@ -53,6 +53,7 @@ final class HermesBody {
         );
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 
@@ -102,6 +103,7 @@ final class HermesBody {
         return const DoneData();
       },
       cancel: call.cancel,
+      begin: call.begin,
     );
   }
 

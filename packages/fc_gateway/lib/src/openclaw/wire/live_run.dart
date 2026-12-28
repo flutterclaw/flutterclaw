@@ -2,8 +2,11 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../../path_stream.dart';
 import '../encode/messages.dart';
 import '../encode/run_errors.dart';
+
+part 'live_run_calls.dart';
 
 /// Where a run sends its events.
 abstract interface class RunOutlet {
@@ -24,21 +27,12 @@ abstract interface class RunOutlet {
   void agent(LiveRun run, JsonMap payload, {bool isTool = false});
 }
 
-/// A call of a tool that has not returned.
-typedef _OpenCall = ({
-  String id,
-  String tool,
-  JsonMap arguments,
-  String summary,
-  DateTime at,
-});
-
 /// A turn while clients watch it: one `chat` and one `agent` stream that share
 /// a counter.
 ///
 /// `chat` carries the text of the present segment. Once a segment is stored
 /// as a message, the text starts over, or clients would show it twice.
-final class LiveRun {
+final class LiveRun with _Calls {
   LiveRun({
     required this.runId,
     required this.admissionId,
@@ -49,21 +43,20 @@ final class LiveRun {
     required this._outlet,
     required this._clock,
     required this._scrub,
+    required this._paths,
     required this._phrases,
     required this._textInterval,
     this._model,
     String text = '',
     String reasoning = '',
     this.segment = 0,
-  }) : _shown = StringBuffer(text),
-       _thought = StringBuffer(reasoning);
+  }) {
+    _shown.write(_answer.add(text));
+    _thought.write(_musing.add(reasoning));
+  }
 
   /// Between two events with text. The first one goes out at once.
   final Duration _textInterval;
-
-  /// Characters of the result of a tool. Clients read the rest of a long one
-  /// from the transcript.
-  static const int _maxResult = 8000;
 
   final String runId;
   final String admissionId;
@@ -73,7 +66,12 @@ final class LiveRun {
   final DateTime startedAt;
   final RunOutlet _outlet;
   final Clock _clock;
+  @override
   final Scrub _scrub;
+
+  /// [_scrub] for a text that arrives piece by piece.
+  @override
+  final PathStream Function() _paths;
   final PhrasesNow _phrases;
   ModelRef? _model;
 
@@ -81,15 +79,13 @@ final class LiveRun {
   int segment;
   int _seq = 0;
   int _thoughts = 0;
-  final StringBuffer _shown;
-  final StringBuffer _thought;
+  final StringBuffer _shown = StringBuffer();
+  final StringBuffer _thought = StringBuffer();
+  late final PathStream _answer = _paths();
+  late final PathStream _musing = _paths();
 
   /// Items of reasoning that are complete but in no message yet.
   final List<String> _openThoughts = [];
-  final Map<String, _OpenCall> _tools = {};
-
-  /// What the run waits for, as it was told.
-  final Map<String, JsonMap> _approvals = {};
 
   /// Clients that know the text so far, by the id of their connection.
   final Set<String> informed = {};
@@ -135,15 +131,23 @@ final class LiveRun {
   }
 
   /// Sends what is held back, before anything that has to come after it.
+  @override
   void flush() {
     _reasoning.flush();
     _text.flush();
   }
 
+  /// Sends the rest of the segment, also what could still have been the
+  /// beginning of a path. To be called before its message is told.
+  void seal() {
+    flush();
+    _emitText(_answer.close());
+    _endThought();
+  }
+
   /// What was said so far is in the transcript now, as [messages].
   void stored(List<MessageRecord> messages) {
-    flush();
-    _endThought();
+    seal();
     for (final message in messages) {
       if (message.role != 'assistant' || message.reasoning == null) continue;
       // Clients take the live reasoning away when they know where it went.
@@ -183,89 +187,6 @@ final class LiveRun {
   void toolDrafted() {
     flush();
     _agent('run_status', const {'phase': 'preparing_tool'});
-  }
-
-  void toolStarted(ToolStarted event) {
-    flush();
-    final call = _tools[event.callId] = (
-      id: event.callId,
-      tool: event.toolName,
-      arguments: event.arguments,
-      summary: event.summary,
-      at: event.at,
-    );
-    _agent('item', _item(call, 'start', 'running'), isTool: true);
-    _agent('tool', _toolStart(call), isTool: true);
-  }
-
-  /// Takes up a call that began before anybody watched. What it was called
-  /// with is not known.
-  void resumeTool(LiveTool tool) => _tools[tool.callId] = (
-    id: tool.callId,
-    tool: tool.name,
-    arguments: const {},
-    summary: tool.summary,
-    at: tool.startedAt,
-  );
-
-  void toolProgressed(ToolProgressed event) {
-    final text = event.progress.output ?? event.progress.message;
-    if (text == null || text.isEmpty) return;
-    _agent('tool', {
-      'phase': 'update',
-      'name': event.toolName,
-      'toolCallId': event.callId,
-      'partialResult': {'content': _content(text)},
-    }, isTool: true);
-  }
-
-  void toolCompleted(ToolCompleted event) {
-    flush();
-    final started = _tools.remove(event.callId);
-    final result = event.result;
-    _agent('tool', {
-      'phase': 'result',
-      'name': event.toolName,
-      'toolCallId': event.callId,
-      'meta': ?_meta(result.summary ?? started?.summary),
-      'isError': result.isError,
-      'result': {
-        'content': _content(clipText(result.text, _maxResult)),
-        'details': {
-          'status': result.isError ? 'failed' : 'completed',
-          'durationMs': event.duration.inMilliseconds,
-        },
-      },
-    }, isTool: true);
-    if (started != null) {
-      _agent('item', {
-        ..._item(started, 'end', result.isError ? 'failed' : 'completed'),
-        'endedAt': event.at.millisecondsSinceEpoch,
-      }, isTool: true);
-    }
-  }
-
-  void approvalOpened(ApprovalPrompt prompt) {
-    flush();
-    resumeApproval(prompt);
-    _lifecycle(_approvals[prompt.id]!);
-  }
-
-  /// Takes up a prompt that was opened before anybody watched.
-  void resumeApproval(ApprovalPrompt prompt) => _approvals[prompt.id] = {
-    'phase': 'waiting-approval',
-    'approvalId': prompt.id,
-    'toolCallId': ?prompt.toolCallId,
-    'command': _scrub(prompt.action),
-  };
-
-  void approvalSettled(ApprovalPrompt prompt) {
-    _approvals.remove(prompt.id);
-    _lifecycle({
-      'phase': 'approval-resolved',
-      'approvalId': prompt.id,
-      'toolCallId': ?prompt.toolCallId,
-    });
   }
 
   void usageChanged(UsageChanged event) {
@@ -349,8 +270,10 @@ final class LiveRun {
 
   String get _thoughtId => '$runId:thinking:$_thoughts';
 
-  void _sendText(String raw) {
-    final delta = _scrub(raw);
+  void _sendText(String raw) => _emitText(_answer.add(raw));
+
+  void _emitText(String delta) {
+    if (delta.isEmpty) return;
     final isFirst = _shown.isEmpty;
     _shown.write(delta);
     _agent('assistant', {
@@ -370,8 +293,10 @@ final class LiveRun {
     );
   }
 
-  void _sendReasoning(String raw) {
-    final delta = _scrub(raw);
+  void _sendReasoning(String raw) => _emitThought(_musing.add(raw));
+
+  void _emitThought(String delta) {
+    if (delta.isEmpty) return;
     _thought.write(delta);
     _agent('thinking', {
       'text': '$_thought',
@@ -381,6 +306,7 @@ final class LiveRun {
   }
 
   void _endThought() {
+    _emitThought(_musing.close());
     if (_thought.isEmpty) return;
     _thought.clear();
     _openThoughts.add(_thoughtId);
@@ -400,8 +326,10 @@ final class LiveRun {
     _outlet.agent(this, _agentPayload('run_status', _seq, {'phase': phase}));
   }
 
+  @override
   void _lifecycle(JsonMap data) => _agent('lifecycle', data);
 
+  @override
   void _agent(String stream, JsonMap data, {bool isTool = false}) =>
       _outlet.agent(this, _agentPayload(stream, ++_seq, data), isTool: isTool);
 
@@ -427,30 +355,4 @@ final class LiveRun {
     'seq': seq,
     'ts': _clock.now().millisecondsSinceEpoch,
   };
-
-  JsonMap _toolStart(_OpenCall call) => {
-    'phase': 'start',
-    'name': call.tool,
-    'toolCallId': call.id,
-    'args': scrubJson(call.arguments, _scrub),
-  };
-
-  JsonMap _item(_OpenCall call, String phase, String status) => {
-    'itemId': 'tool:${call.id}',
-    'toolCallId': call.id,
-    'name': call.tool,
-    'kind': 'tool',
-    'phase': phase,
-    'title': call.tool,
-    'status': status,
-    'meta': ?_meta(call.summary),
-    'startedAt': call.at.millisecondsSinceEpoch,
-  };
-
-  String? _meta(String? summary) =>
-      summary == null || summary.isEmpty ? null : _scrub(summary);
-
-  List<JsonMap> _content(String text) => [
-    {'type': 'text', 'text': _scrub(text)},
-  ];
 }

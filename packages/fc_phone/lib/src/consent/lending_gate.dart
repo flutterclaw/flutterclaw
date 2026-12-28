@@ -40,10 +40,9 @@ final class LendingGate {
   /// Requests of one machine that may wait for the user.
   static const int maxWaiting = 32;
 
-  /// Characters on a card. Nobody can agree to a command without reading all
-  /// of it, so a shell gets more.
-  static const int _maxDetail = 2000;
-  static const int _maxCommand = 20000;
+  /// Characters on a card. Nobody can agree to what they cannot read, so this is
+  /// more than any note or notification may have.
+  static const int _maxDetail = 20000;
 
   final Phone _phone;
   final LendingBook _book;
@@ -67,6 +66,9 @@ final class LendingGate {
   /// request by what it really is about, such as the title that belongs to an
   /// id; it is only called when the app may read that.
   ///
+  /// [begin] is awaited before a change, when nothing can keep it from being made
+  /// any more. What it throws keeps [act] from being called.
+  ///
   /// Throws [LendingRefused], [CancelledException] once [cancel] has fired, and
   /// whatever [act] throws.
   Future<T> pass<T>(
@@ -74,6 +76,7 @@ final class LendingGate {
     Future<T> Function(LendingRules rules, CancelToken cancel) act, {
     CancelToken? cancel,
     Future<String?> Function(LendingRules rules)? describe,
+    Future<void> Function()? begin,
   }) async {
     final passage = _Passage(request, (cancel ?? CancelToken.never).child());
     _passages.add(passage);
@@ -81,7 +84,7 @@ final class LendingGate {
       if (describe != null && _accessOf(request) != Access.off) {
         passage.request = await _described(passage, describe);
       }
-      final result = await _go(passage, act);
+      final result = await _go(passage, act, begin);
       _note(passage, LendingOutcome.done);
       return result;
     } on LendingRefused catch (refused) {
@@ -94,11 +97,7 @@ final class LendingGate {
       rethrow;
     } on CancelledException {
       if (passage.isActing) {
-        _note(
-          passage,
-          LendingOutcome.failed,
-          (say) => say('It was cancelled.'),
-        );
+        _note(passage, LendingOutcome.failed, (say) => say('It was canceled.'));
       } else {
         _note(passage, LendingOutcome.unanswered);
       }
@@ -127,10 +126,11 @@ final class LendingGate {
   Future<T> _go<T>(
     _Passage passage,
     Future<T> Function(LendingRules rules, CancelToken cancel) act,
+    Future<void> Function()? begin,
   ) async {
     final token = passage.cancel;
     final ability = passage.request.action.ability;
-    var isAllowed = false;
+    var isAllowed = passage.request.isAllowed;
     var isReady = false;
     // The rules can change during every wait, so they are read after each.
     while (true) {
@@ -151,6 +151,13 @@ final class LendingGate {
       if (isReady) break;
       await token.race(_phone.ensure(ability));
       isReady = true;
+    }
+    if (begin != null && passage.request.action.isChange) {
+      await begin();
+      token.throwIfCancelled();
+      if (_accessOf(passage.request) == Access.off) {
+        throw const LendingRefused(Refusal.notShared);
+      }
     }
     passage.isActing = true;
     final rules = _book.rulesOf(passage.request.borrower);
@@ -249,10 +256,7 @@ final class LendingGate {
     final isShell = action.ability == PhoneAbility.shell;
     final LendingAnswer answer;
     try {
-      answer = await _ask(
-        request._shown(isShell ? _maxCommand : _maxDetail, _phrases()),
-        card.cancel,
-      );
+      answer = await _ask(request._shown(_maxDetail, _phrases()), card.cancel);
     } on CancelledException {
       return card.close(CardEnd.unanswered);
     } on Object catch (error, stack) {
@@ -385,6 +389,7 @@ extension on LendingRequest {
     from: from,
     to: to,
     chatId: chatId,
+    isAllowed: isAllowed,
   );
 
   /// As the user reads it.

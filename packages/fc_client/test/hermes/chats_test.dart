@@ -453,4 +453,33 @@ void main() {
     expect(info.can(Ability.pinChat), isFalse);
     expect(info.can(Ability.renameChat), isTrue);
   });
+
+  test('an open chat knows its row without any list', () async {
+    final fake = server()
+      ..addSession('far', title: 'Far', at: 7, source: 'telegram');
+    fake.sessions['far']!['archived'] = true;
+    final rig = Rig(server: fake);
+    await rig.connect();
+    final chat = rig.machine.openChat('default', 'far');
+    addTearDown(chat.close);
+    await until(() => chat.details.value.summary != null);
+    final row = chat.details.value.summary!;
+    expect(row.origin, ChatOrigin.channel);
+    expect(row.channel, 'telegram');
+    expect(row.isArchived, isTrue);
+    expect(row.lastActiveAt, isNotNull);
+    expect(rig.server.paths, isNot(contains('GET /api/profiles/sessions')));
+
+    final done = rig.machine.setArchived(ref('far'), archived: false);
+    await until(() => !chat.details.value.summary!.isArchived);
+    await done;
+  });
+
+  test('one of the known chats proves which server this is', () async {
+    final rig = Rig(server: server());
+    await rig.connect();
+    expect(await rig.machine.hasAnyOf([ref('gone'), ref('old')]), isTrue);
+    expect(await rig.machine.hasAnyOf([ref('gone')]), isFalse);
+    expect(await rig.machine.hasAnyOf(const []), isNull);
+  });
 }

@@ -38,6 +38,7 @@ final class WaitingMessages {
   /// Whether a turn began with [id] before, which the machine did not bring to
   /// its end. Then its row is an old one.
   bool hasBegun(String id) => _begun.contains(_keys.nameOf(id));
+  void setBegun(String id) => _begun.add(id);
   final Set<String> _begun = {};
 
   /// The id of the message that [admission] is about.
@@ -122,7 +123,7 @@ final class WaitingMessages {
               admission.raw['display_kind'] == 'hidden')) {
         continue;
       }
-      if (admission.status == AdmissionStatus.unknown) _begun.add(id);
+      if (admission.status == AdmissionStatus.unknown) setBegun(id);
       line.add(
         (known ?? WaitingMessage(id: id, text: admission.text ?? ''))
           ..admission = admission
@@ -177,8 +178,17 @@ final class WaitingMessages {
     _publish();
   }
 
+  /// The message [id] is handed over to a machine that would not know it again,
+  /// or was refused.
+  void setUnclear(String id, {required bool isUnclear}) {
+    final name = _keys.nameOf(id);
+    for (final entry in _entries.where((entry) => entry.id == name)) {
+      entry.isUnclear = isUnclear;
+    }
+  }
+
   /// The machine gave [id] to [turn], after [calls] calls of tools had come to
-  /// their end. Null if that is not known yet: then [countCalls] has to follow.
+  /// their end. Null if that is not known yet: then this has to be called again.
   void markSteering(
     String id, {
     required int mark,
@@ -197,17 +207,6 @@ final class WaitingMessages {
       ..outgoing = null
       ..acceptedAt = mark;
     _publish();
-  }
-
-  /// Everything is shown that the turn had done when the machine gave it the note
-  /// [id]: [calls] calls of tools were over by then.
-  void countCalls(String id, int calls) {
-    final name = _keys.nameOf(id);
-    for (final entry in _entries.where((entry) => entry.id == name)) {
-      entry
-        ..isEarly = false
-        ..waitsFor(calls);
-    }
   }
 
   /// The notes that the agent reads before it goes on with [turn] after [calls]

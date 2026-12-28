@@ -36,9 +36,17 @@ final class FakeWebViews implements WebViews {
     required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
+    Set<String> homeHosts = const {},
   }) async {
     await _control.enter('webViews.open', arguments: {'profile': profile});
-    final view = FakeWebView._(this, _control, profile, allows, proxy);
+    final view = FakeWebView._(
+      this,
+      _control,
+      profile,
+      allows,
+      proxy,
+      homeHosts,
+    );
     opened.add(view);
     return view;
   }
@@ -67,6 +75,7 @@ final class FakeWebView implements WebView {
     this.profile,
     this._allows,
     this.proxy,
+    this.homeHosts,
   );
 
   final FakeWebViews _views;
@@ -75,6 +84,9 @@ final class FakeWebView implements WebView {
 
   /// What the page was told to load through.
   final Uri proxy;
+
+  /// Which hosts at home it was told to let through.
+  final Set<String> homeHosts;
   final Future<bool> Function(Uri address) _allows;
   final List<Uri> history = [];
   final List<({double x, double y})> taps = [];

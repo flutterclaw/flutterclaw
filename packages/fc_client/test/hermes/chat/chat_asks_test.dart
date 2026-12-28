@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:fc_client/src/api/asks.dart';
 import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/timeline.dart';
 import 'package:fc_client/src/api/trouble.dart';
 import 'package:test/test.dart';
@@ -309,6 +310,8 @@ void main() {
         throwsA(isA<Trouble>()),
       );
       server.methods.remove('approval.respond');
+      // The answer fails a moment before the connection is known to be gone.
+      await until(() => rig.machine.link.value is! LinkUp);
       rig.machine.retry();
       await rig.app.connected();
       await settle();

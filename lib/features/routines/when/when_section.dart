@@ -10,6 +10,7 @@ import '../schedule/draft.dart';
 import '../schedule/next_runs.dart';
 import '../schedule/zones.dart';
 import '../schedule_words.dart';
+import '../upcoming.dart';
 import '../upcoming_section.dart';
 import 'day_buttons.dart';
 import 'day_rows.dart';
@@ -24,7 +25,7 @@ class ScheduleSection extends StatefulWidget {
     required this.onChanged,
     required this.now,
     required this.place,
-    required this.isNew,
+    required this.original,
     required this.showsProblem,
     super.key,
   });
@@ -36,9 +37,8 @@ class ScheduleSection extends StatefulWidget {
   /// Whose clock reads the schedule.
   final ClockPlace place;
 
-  /// An interval counts from the moment a routine is made, so only for a new one
-  /// the first run is known.
-  final bool isNew;
+  /// The routine as it is now, or null for a new one.
+  final Routine? original;
 
   /// The user has tried to save.
   final bool showsProblem;
@@ -100,7 +100,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
       if (isCron) words.routinesExpressionHelp,
       if (_draft.kind == RepeatKind.byHand) words.routinesByHandMore,
       if (!isCron && runs.isNotEmpty) ...[
-        words.routinesNext(when.full(runs.first.at)),
+        words.routinesNext(when.within.full(runs.first.at)),
         ?widget.place.there(words, when, runs.first.at),
       ],
       if (_draft.usesClock) ?widget.place.note(context, widget.now),
@@ -137,7 +137,20 @@ class _ScheduleSectionState extends State<ScheduleSection> {
   List<NextRun> _runs() {
     final timing = _draft.timing;
     if (_draft.kind == RepeatKind.byHand) return const [];
-    if (timing is RunEvery && !widget.isNew) return const [];
+    if ((timing, widget.original) case (
+      final RunEvery timing,
+      final original?,
+    )) {
+      final was = original.timing;
+      return was is RunEvery && was.interval == timing.interval
+          ? Upcoming.of(original, widget.now, null).runs
+          : runsOfNewInterval(
+              original,
+              timing,
+              widget.place.machine.kind,
+              widget.now,
+            );
+    }
     final zone = _draft.usesClock ? widget.place.zone : RoutineZone.phone;
     return zone == null ? const [] : nextRuns(timing, widget.now, zone);
   }

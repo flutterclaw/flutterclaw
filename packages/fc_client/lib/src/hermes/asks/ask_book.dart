@@ -7,9 +7,11 @@ import 'package:logging/logging.dart';
 import '../../api/asks.dart';
 import '../../api/chat.dart';
 import '../../api/live.dart';
+import '../../api/timeline.dart';
 import '../../asks/given_answers.dart';
 import '../line.dart';
 import '../session_leases.dart';
+import 'ask_fates.dart';
 import 'ask_values.dart';
 
 /// Every approval and question of one server that waits for the user, whether
@@ -25,7 +27,8 @@ final class AskBook {
     required this._chatRefOf,
     required this._onSessionsChanged,
     Clock clock = const SystemClock(),
-  }) : given = GivenAnswers(clock) {
+  }) : given = GivenAnswers(clock),
+       _fates = AskFates(clock) {
     _frames = _line.connection.frames.listen(_receive);
     _requests = _line.connection.serverRequests.listen(_receiveRequest);
     _line.connection.openServerRequests.forEach(_receiveRequest);
@@ -45,6 +48,7 @@ final class AskBook {
   /// The chats show from here what was answered in another place of the app.
   final GivenAnswers given;
 
+  final AskFates _fates;
   final Map<String, _Entry> _entries = {};
 
   /// Sessions the server reports as waiting, by profile.
@@ -57,6 +61,15 @@ final class AskBook {
 
   /// Oldest first.
   Live<List<Ask>> get all => _asks;
+
+  /// See `Machine.fateOf`.
+  AskState? fateOf(Ask ask) {
+    if (_entries.containsKey(ask.id)) return null;
+    return switch (given.stateOf(ask.id, ended: _fates[ask.id])) {
+      AskOpen() || AskAnswering() => null,
+      final state => state,
+    };
+  }
 
   bool needsAnswer(String sessionId) =>
       _entries.values.any((e) => e.sessionId == sessionId) ||
@@ -192,9 +205,22 @@ final class AskBook {
       case hermes.ClarifyRequestEvent(:final prompt):
         _addPrompt(prompt, frame.sessionId);
       case hermes.PromptSettledEvent(:final promptId):
-        _remove(promptId);
-      case hermes.ApprovalCancelledEvent(:final promptIds):
-        promptIds.forEach(_remove);
+        _gone(promptId);
+        _fates.settled(promptId);
+      case hermes.ApprovalCancelledEvent(:final promptIds, :final reason):
+        for (final id in promptIds) {
+          _gone(id);
+          _fates.cancelled(id, reason);
+        }
+      case hermes.RequestCancelEvent(:final requestId, :final reason):
+        final id = _entries.entries
+            .where((entry) => entry.value.request?.id == requestId)
+            .firstOrNull
+            ?.key;
+        if (id != null) _gone(id);
+        _fates.requestCancelled(requestId, reason);
+      case hermes.MessageCompleteEvent(status: hermes.TurnStatus.interrupted):
+        _fates.stopped(frame.sessionId);
       case hermes.SessionSnapshotEvent(:final snapshot):
         _takeSnapshot(snapshot);
       case hermes.SessionUnavailableEvent():
@@ -259,7 +285,7 @@ final class AskBook {
     );
     unawaited(
       request.settled.then((_) {
-        if (identical(_entries[ask.id]?.request, request)) _remove(ask.id);
+        if (identical(_entries[ask.id]?.request, request)) _gone(ask.id);
       }),
     );
   }
@@ -272,6 +298,18 @@ final class AskBook {
     // Whoever has the chat open may close it before the answer.
     _follow(entry.sessionId, entry.profile);
     _onSessionsChanged({entry.sessionId});
+  }
+
+  /// The server does not wait for an answer to [id] any more.
+  void _gone(String id) {
+    final entry = _entries[id];
+    if (entry == null) return;
+    _fates.gone(
+      entry.ask,
+      sessionId: entry.sessionId,
+      requestId: entry.request?.id,
+    );
+    _remove(id);
   }
 
   void _remove(String id) {

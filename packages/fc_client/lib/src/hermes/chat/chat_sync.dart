@@ -6,62 +6,28 @@ import 'package:logging/logging.dart';
 
 import '../../api/trouble.dart';
 import '../../timeline/catch_up.dart';
-import '../../timeline/row_facts.dart';
-import '../../timeline/timeline_book.dart';
 import '../line.dart';
 import '../session_leases.dart';
-import 'chat_facts.dart';
-import 'event_log.dart';
+import 'end_reader.dart';
 import 'held_events.dart';
 import 'older_pages.dart';
+import 'synced_chat.dart';
 import 'transcript.dart';
-
-/// The chat that a [ChatSync] works for.
-abstract interface class SyncedChat {
-  TimelineBook get book;
-
-  /// The machine works on it, as far as it has said.
-  bool get isRunning;
-
-  /// Takes what runs and what waits in line, before rows and events are shown
-  /// that need to know it.
-  void takeState(HermesSnapshot snapshot);
-
-  /// Applies an event. Unless it [isNews], the state that was taken is newer,
-  /// and only what it says about the conversation counts.
-  void takeEvent(HermesFrame frame, {bool isNews});
-
-  /// Everything up to [snapshot] is shown. Takes what waits for the user.
-  void takeOpenAsks(HermesSnapshot snapshot);
-
-  /// Everything is shown. Takes the requests on the socket that came before
-  /// somebody looked at the chat.
-  void takeOpenRequests();
-
-  /// The end of the chat is shown as the machine has it stored.
-  void endWasRead();
-
-  /// Something in the [ChatSync] changed that the chat shows.
-  void syncChanged();
-}
 
 /// Brings a chat up to date with the machine and keeps it there.
 ///
-/// Rows come over REST and events over the socket, and neither knows what the
-/// other has told already. So rows are only shown together with every event
-/// that was sent before they were read: after rows have come, something is asked
-/// for on the socket, and what follows holds still until that answer is here.
+/// Rows and events do not know what the others have told already. So rows are
+/// only shown together with every event that was sent before they were read, and
+/// what follows holds still until these are here.
 final class ChatSync {
   ChatSync(
     this._chat,
     this._line, {
     required this.sessionId,
     required this._profile,
-    RetryBackoff? backoff,
-  }) : _backoff = backoff ?? RetryBackoff() {
-    _transcript = Transcript(_line, sessionId: sessionId, profile: _profile);
-    _log = EventLog(_line, sessionId: sessionId, profile: _profile);
-    pages = OlderPages(_transcript, _chat.book);
+  }) {
+    _end = EndReader(_line, sessionId: sessionId, profile: _profile);
+    pages = OlderPages(_end.transcript, _chat.book);
   }
 
   static final Logger _logger = Logger('fc.client.hermes.chat');
@@ -76,9 +42,8 @@ final class ChatSync {
   final HermesLine _line;
   final String sessionId;
   final String _profile;
-  final RetryBackoff _backoff;
-  late final Transcript _transcript;
-  late final EventLog _log;
+  final RetryBackoff _backoff = RetryBackoff();
+  late final EndReader _end;
   late final OlderPages pages;
 
   /// One reader of rows at a time.
@@ -89,6 +54,10 @@ final class ChatSync {
   /// Events that wait for the rows before them. Null while they are applied as
   /// they come.
   HeldEvents? _held = HeldEvents();
+
+  /// The connection broke. What was missed comes before the next state.
+  bool _isResuming = false;
+  final Postponed _postponed = Postponed();
 
   /// The machine has rows that are not shown.
   bool _needsRows = false;
@@ -113,12 +82,12 @@ final class ChatSync {
   bool isGone = false;
   Trouble? trouble;
 
-  /// Events are shown as they come.
-  bool get isFollowing => _held == null;
+  /// Everything is shown that the machine has told until now.
+  bool get isFollowing => _held == null && !_isResuming;
 
-  /// Calls [action] when everything is shown that the machine has told until
-  /// now, if it is not [isFollowing].
-  void postpone(void Function() action) => _held?.postpone(action);
+  /// Calls [action] as soon as everything is shown that it has told until now.
+  void postpone(void Function() action) =>
+      _postponed.add(action, after: _isResuming ? null : _held?.lastSequence);
 
   bool get _isConnected => _line.connection.state is HermesConnected;
 
@@ -147,13 +116,14 @@ final class ChatSync {
       case HermesConnected():
         if (!isCurrent) trouble = null;
         retry();
+        return _chat.syncChanged();
       case HermesRetrying(:final failure) || HermesBlocked(:final failure):
         if (!isCurrent) trouble = _line.troubleOf(failure);
       case HermesWaitingForNetwork():
         if (!isCurrent) trouble = const Trouble(TroubleKind.offline);
       case HermesDisconnected() || HermesConnecting() || HermesClosed():
-        return;
     }
+    _isResuming = true;
     _chat.syncChanged();
   }
 
@@ -176,8 +146,13 @@ final class ChatSync {
         _lease = null;
         _failed(RpcError(-32000, reason, data: {'reason': reason}));
       case SessionSnapshotEvent(:final snapshot):
+        // An older server does not say whether something was missed.
+        if (_isResuming && snapshot.lastSequence == null) _startOver();
+        _isResuming = false;
+        _postponed.stateCame(snapshot.lastSequence);
         final held = _held;
         if (held == null) {
+          _postponed.release();
           _takeSnapshot(snapshot);
         } else {
           held.begin(snapshot);
@@ -218,7 +193,7 @@ final class ChatSync {
           mutation.revision,
           hasRows: !_ofTheList.contains(mutation.operation),
         );
-      case MessageCompleteEvent():
+      case MessageCompleteEvent() || MessageUpdatedEvent():
         needRows();
       default:
     }
@@ -238,7 +213,7 @@ final class ChatSync {
 
   /// Events were lost. Those that come now have to wait for the next snapshot
   /// and for rows.
-  void _startOver() => _held = HeldEvents.after(_held);
+  void _startOver() => _held = HeldEvents();
 
   void _askAgain() {
     _logger.info('Too many events wait for the messages of a chat');
@@ -325,14 +300,11 @@ final class ChatSync {
     final from = held?.from;
     if (held == null || from == null) return;
     final book = _chat.book;
-    final running = from.isRunning
-        ? (generation: from.executionGeneration, startedAt: from.turnStartedAt)
-        : null;
     final mark = book.mark;
-    final page = await _transcript.readBack(
-      (rows) => book.reaches(rows) && _hasStart(rows, from),
+    final (:page, :repeated, :running) = await _end.readTo(
+      from,
+      reach: book.reaches,
     );
-    final repeated = await _repeat(from, page.rows, running);
     // The connection broke, and events were lost.
     if (_isClosed || !identical(held, _held)) return;
     _held = null;
@@ -359,7 +331,7 @@ final class ChatSync {
       isStart: page.isStart,
       asOf: mark,
       apply: (frame) {
-        held.release(frame);
+        _postponed.release(frame);
         final isNews = HeldEvents.isAfter(position, frame);
         if (isNews && !isPast) {
           isPast = true;
@@ -368,7 +340,7 @@ final class ChatSync {
         _apply(frame, isNews: isNews);
       },
     );
-    held.release();
+    _postponed.release();
     if (!isPast) _chat.takeOpenAsks(from);
     isCurrent = true;
     isGone = false;
@@ -380,58 +352,6 @@ final class ChatSync {
       ..syncChanged();
   }
 
-  /// Whether [rows] go back to the message that the machine works on.
-  static bool _hasStart(List<HermesMessage> rows, HermesSnapshot state) {
-    if (!state.isRunning) return true;
-    final message = state.pending.working?.submissionId;
-    final isThere =
-        message != null &&
-        rows.any((row) => row.submissionIds.contains(message));
-    if (isThere) return true;
-    // It may not be stored yet. A machine that was started again can go on with
-    // an older one.
-    if (message != null && rows.length < 2 * Transcript.pageSize) return false;
-    return rows.any(
-      (row) => switch (row.part) {
-        RowRole.user || RowRole.hiddenPrompt || RowRole.wakeUp => true,
-        _ => false,
-      },
-    );
-  }
-
-  /// The events of the turn that runs, back to something that [rows] have.
-  Future<RepeatedEvents?> _repeat(
-    HermesSnapshot from,
-    List<HermesMessage> rows,
-    RunningTurn? running,
-  ) async {
-    final position = from.lastSequence;
-    if (position == null) {
-      await _log.settle();
-      final written = from.inflightText ?? '';
-      if (running == null || written.isEmpty) return null;
-      // An older server, which tells what was written so far.
-      return (frames: [_writingOf(written)], last: -1);
-    }
-    if (running == null) return _log.after(position, epoch: from.replayEpoch);
-    return _log.around(
-      position,
-      epoch: from.replayEpoch,
-      isEnough: (frames) => CatchUp(
-        rows: rows,
-        frames: frames,
-        running: running,
-        position: position,
-      ).isConnected,
-    );
-  }
-
-  HermesFrame _writingOf(String text) => HermesFrame.decode({
-    'type': 'message.delta',
-    'session_id': sessionId,
-    'payload': {'text': text},
-  })!;
-
   /// Shows what the machine has stored at the end of the chat.
   Future<void> _readEnd() async {
     _needsRows = false;
@@ -440,11 +360,10 @@ final class ChatSync {
       final mark = book.mark;
       final revision = _revision;
       final steps = book.stretches.last?.steps.length ?? 0;
-      final page = await _transcript.readBack(
+      final page = await _end.readRows(
         book.reaches,
         limit: (10 + 3 * steps).clamp(20, Transcript.pageSize),
       );
-      await _log.settle();
       // Otherwise the connection broke, and they are read again.
       if (_isClosed || _held != null) return;
       // Everything that was sent has arrived, so its end will not come.

@@ -192,7 +192,9 @@ extension NoticeCenter: UNUserNotificationCenterDelegate {
     guard let info = NoticeContent.Info(response.notification.request.content.userInfo) else {
       return nil
     }
-    if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+    if response.actionIdentifier == UNNotificationDefaultActionIdentifier
+      || response.actionIdentifier.hasPrefix(NoticeCategory.opening)
+    {
       return NoticeRecord(kind: .opened, id: info.id, payload: info.payload)
     }
     return NoticeRecord(

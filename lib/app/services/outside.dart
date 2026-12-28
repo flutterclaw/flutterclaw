@@ -1,7 +1,7 @@
-import 'package:fc_client/fc_client.dart' show ChatFile;
+import 'package:fc_client/fc_client.dart' show ChatFile, ChatRef;
 import 'package:flutter/widgets.dart';
 
-export 'package:fc_client/fc_client.dart' show ChatFile;
+export 'package:fc_client/fc_client.dart' show ChatFile, ChatRef;
 
 /// What the app exchanges with the rest of the phone: the browser, other apps,
 /// the camera and the files of the user.
@@ -30,10 +30,18 @@ abstract interface class Outside {
   Future<UnwantedStop?> lastUnwantedStop();
 
   /// Pictures and videos from the library. Empty when the user chooses none.
-  Future<List<ChatFile>> pickPhotos({bool several = true});
+  ///
+  /// If the system ends the app in the meantime, [lostPictures] has them for
+  /// [chat] at the next start.
+  Future<List<ChatFile>> pickPhotos({bool several = true, ChatRef? chat});
 
   /// A new picture. Null when the user takes none, and on phones without a camera.
-  Future<ChatFile?> takePicture();
+  /// For [chat] see [pickPhotos].
+  Future<ChatFile?> takePicture({ChatRef? chat});
+
+  /// What the user took or chose for a chat while the system ended the app. Null
+  /// when there is nothing. To be asked once, when there is a window.
+  Future<LostPictures?> lostPictures();
 
   Future<List<ChatFile>> pickFiles({bool several = true});
 
@@ -59,6 +67,8 @@ abstract interface class Outside {
     required ValueChanged<ScannerObstacle> onObstacle,
   });
 }
+
+typedef LostPictures = ({ChatRef chat, List<ChatFile> files});
 
 /// The app was ended, and neither the user nor an update did it.
 final class UnwantedStop {

@@ -111,6 +111,16 @@ class _DoorStepState extends State<DoorStep> {
         onPressed: _asksForKey && _key.text.trim().isEmpty ? null : _go,
       ),
       children: [
+        if (widget.flow.moving case final machine? when trouble == null)
+          Inset(
+            child: FcBanner(
+              tone: FcTone.neutral,
+              icon: FcIcon.lock,
+              text: words.machinesMoveProve(machine.nameIn(context)),
+            ),
+          ),
+        if (widget.flow.moving != null && trouble == null)
+          const SizedBox(height: FcSpace.x4),
         if (trouble != null && !wasRefused)
           Inset(
             child: TroubleHelp(

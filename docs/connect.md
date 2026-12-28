@@ -41,7 +41,7 @@ hermes webapp
 
 ### Hermes in the terminal
 
-On the phone, choose **Hermes in the terminal**, your system, **Make the line**. Paste the line on the computer:
+On the phone, choose **Hermes in the terminal**, your system, **Make the command**. Paste it on the computer:
 
 ```sh
 HERMES_TUI_GATEWAY_URL='ws://192.168.1.20:9120/api/ws?token=<your key>' hermes --tui
@@ -72,6 +72,16 @@ Such an agent can chat. It cannot answer requests or change settings, and it get
 is not Hermes can use `http://192.168.1.20:8642/mcp` as an MCP server, with `Authorization: Bearer <your key>`. It
 gets tools of the phone, not a chat.
 
+A call waits while the phone asks you, up to five minutes (`approvals.timeout`). Give it more time than that on the
+other side, or the call fails there while the phone still asks. In OpenClaw:
+
+```sh
+openclaw mcp add phone --url http://192.168.1.20:8642/mcp --transport streamable-http \
+  --header 'Authorization=Bearer <your key>' --timeout 360
+```
+
+In the `config.yaml` of Hermes it is `timeout: 360`, next to `url` in `mcp_servers`.
+
 ## OpenClaw to the phone
 
 ### The OpenClaw app on another phone or tablet
@@ -81,6 +91,10 @@ gets tools of the phone, not a chat.
    setup code there.
 
 A code works once, for ten minutes.
+
+The other device can also help your agents, with its camera for example. What it offers is under **Settings**, **This
+phone**, **Who can use this phone**, on the page of the device. Photos, recordings and changes stay off until you turn
+them on there, for all devices that help.
 
 ### OpenClaw in the terminal
 
@@ -108,7 +122,7 @@ The Control UI comes from an OpenClaw gateway on your computer. It can show the 
 
 ## The phone to your machines
 
-Open **Settings**, **Machines**, **Add a machine**. Type an address such as `192.168.1.20`, paste a link or a setup
+Open **Settings**, **Machines**, **Connect a machine**. Type an address such as `192.168.1.20`, paste a link or a setup
 code, or choose **Scan a code**. You need no port unless you changed it. **How do I find this?** helps in the app.
 
 ### A Hermes machine
@@ -180,11 +194,13 @@ An OpenClaw machine has to accept the phone as a node: run `openclaw nodes pendi
 
 ```sh
 openclaw config set gateway.nodes.commands.allow \
-  '["camera.snap","camera.clip","contacts.add","calendar.add","reminders.add","system.run","system.which"]' \
+  '["camera.snap","camera.clip","contacts.add","calendar.add","reminders.add","system.run.prepare","system.run","system.which"]' \
   --strict-json
 ```
 
-Leave out what you do not want. `system.run` and `system.which` are for the Linux, on Android only.
+Leave out what you do not want. The three `system` commands belong together: they are for the Linux, on Android
+only. An agent runs a command there with its tool `exec` and `host: "node"`, and the phone asks you before each one
+unless you set **Linux** to **On** for this machine.
 
 ## From outside your home
 

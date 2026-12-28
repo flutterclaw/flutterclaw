@@ -200,8 +200,10 @@ final class HermesSender implements ChatSender {
     // would forget the rest after one turn.
     final showsTyped = prompt != null && _line.connection.isOfThisApp;
     final isKnownAgain = _line.connection.isCanonical;
+    final waiting = _chatOf(chat.chatId)?.book.waiting;
     if (!isKnownAgain) {
       _handovers.begin(id, lastRow: await _lastRow(chat));
+      waiting?.setUnclear(id, isUnclear: true);
     }
     try {
       await _prompts.submit(
@@ -216,7 +218,10 @@ final class HermesSender implements ChatSender {
         cancel: cancel,
       );
     } on RpcError {
-      if (!isKnownAgain) _handovers.end(id);
+      if (!isKnownAgain) {
+        _handovers.end(id);
+        waiting?.setUnclear(id, isUnclear: false);
+      }
       rethrow;
     }
     _handovers.end(id);

@@ -19,6 +19,7 @@ import 'file_picking.dart';
 import 'file_types.dart';
 import 'handed_files.dart';
 import 'links.dart';
+import 'picture_note.dart';
 import 'share_sheet.dart';
 
 final Logger _log = Logger('app.device.outside');
@@ -37,9 +38,16 @@ final class PhoneOutside implements Outside {
     this._limits,
     this._lastExit,
     this._pasted,
+    this._note,
     this._openAddress = openWithSystem,
     this._measure = measurePicture,
     this._now = DateTime.now,
+    this._pauses = const [
+      Duration.zero,
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+    ],
     AppReturn Function()? appReturn,
   }) : _appReturn = appReturn ?? AppReturn.new;
 
@@ -64,6 +72,13 @@ final class PhoneOutside implements Outside {
   /// Copies the pictures and files on the clipboard to a directory. Null where
   /// nobody can read them.
   final Future<List<NativeFile>> Function(String directory)? _pasted;
+
+  /// Null where the system never ends an app that waits for a picture.
+  final PictureNote? _note;
+
+  /// Before each look for a lost picture. The plugin copies and turns it while
+  /// the app starts, and does not say when it is done.
+  final List<Duration> _pauses;
   final OpenAddress _openAddress;
   final MeasurePicture _measure;
   final AppReturn Function() _appReturn;
@@ -133,17 +148,19 @@ final class PhoneOutside implements Outside {
   }
 
   @override
-  Future<List<ChatFile>> pickPhotos({bool several = true}) => _tried(
-    'pick photos',
-    () async => _taken(await _pickers.media(several: several)),
-  );
+  Future<List<ChatFile>> pickPhotos({bool several = true, ChatRef? chat}) =>
+      _tried(
+        'pick photos',
+        () async =>
+            _taken(await _noting(chat, () => _pickers.media(several: several))),
+      );
 
   @override
-  Future<ChatFile?> takePicture() async {
+  Future<ChatFile?> takePicture({ChatRef? chat}) async {
     try {
       final photo = await _tried(
         'take picture',
-        _pickers.photo,
+        () => _noting(chat, _pickers.photo),
         isCamera: true,
       );
       if (photo == null) return null;
@@ -151,6 +168,38 @@ final class PhoneOutside implements Outside {
     } on _NoCamera {
       return null;
     }
+  }
+
+  Future<T> _noting<T>(ChatRef? chat, Future<T> Function() pick) =>
+      _note?.during(chat, pick) ?? pick();
+
+  @override
+  Future<LostPictures?> lostPictures() async {
+    final note = _note;
+    if (note == null) return null;
+    final chat = note.chat;
+    final picks = note.picks;
+    try {
+      for (final pause in _pauses) {
+        await Future<void>.delayed(pause);
+        // Whoever picks again has seen that the first one did not arrive.
+        if (note.picks != picks) return null;
+        final lost = await _pickers.lost();
+        if (chat == null) {
+          // Of an agent, whose turn is over.
+          for (final file in lost) {
+            await discard(file.path);
+          }
+          return null;
+        }
+        if (lost.isNotEmpty) return (chat: chat, files: await _taken(lost));
+      }
+    } on Exception catch (error) {
+      _log.info('No lost picture: ${error.runtimeType}');
+    } finally {
+      if (note.picks == picks) note.clear();
+    }
+    return null;
   }
 
   @override

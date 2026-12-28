@@ -296,3 +296,19 @@ final class StateDb {
     _db.close();
   }
 }
+
+/// Whether the file at [path] is a database of the runtime without damage. This
+/// reads all of it, and takes in a log that lies beside it.
+bool isSoundDatabase(String path) {
+  final db = sqlite3.open(path);
+  try {
+    // SQLite takes an empty file for a database without tables.
+    return db.userVersion > 0 &&
+        db.select('PRAGMA quick_check(1)').single.columnAt(0) == 'ok';
+  } on SqliteException catch (error) {
+    if (!StateDb.isDamage(error)) rethrow;
+    return false;
+  } finally {
+    db.close();
+  }
+}

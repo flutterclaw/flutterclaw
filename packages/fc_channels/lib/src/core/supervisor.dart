@@ -7,9 +7,9 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import 'attempt_schedule.dart';
 import 'channel_memo.dart';
 import 'open_adapter.dart';
-import 'reconnect_policy.dart';
 import 'supervisor_listener.dart';
 
 export 'supervisor_listener.dart';
@@ -26,22 +26,24 @@ final class Supervisor {
     required this.kind,
     required this._memo,
     required this._status,
-    required this._longestRetry,
+    required Duration Function() longestRetry,
     required this._listener,
     required this._clock,
     required Random random,
     this.patience = const Duration(seconds: 5),
-  }) : _policy = ReconnectPolicy(random: random);
+  }) : _schedule = AttemptSchedule(
+         clock: _clock,
+         random: random,
+         longestRetry: longestRetry,
+         isOnline: () => _status().isOnline,
+       );
 
   final ChannelKind kind;
   final ChannelMemo _memo;
   final DeviceStatus Function() _status;
-
-  /// The longest wait between two attempts that the phone can afford now.
-  final Duration Function() _longestRetry;
   final SupervisorListener _listener;
   final Clock _clock;
-  final ReconnectPolicy _policy;
+  final AttemptSchedule _schedule;
 
   /// How long an adapter gets to end its connection, and how long messages on
   /// their way get to arrive.
@@ -68,6 +70,10 @@ final class Supervisor {
   ChannelProblem? get problem => _problem;
   ChannelProblem? _problem;
 
+  /// What keeps a part from working although the channel is connected.
+  ChannelProblem? get limitation => _limitation;
+  ChannelProblem? _limitation;
+
   /// The connected account, or the last one.
   ChannelAccount? get account => _account;
   ChannelAccount? _account;
@@ -80,13 +86,6 @@ final class Supervisor {
   Future<void>? _loop;
   CancelToken? _loopCancel;
 
-  /// When the next attempt may begin, in the time of [Clock.elapsed].
-  Duration _nextAttempt = Duration.zero;
-
-  /// The service asked to wait until then, whatever happens on the phone.
-  Duration _notBefore = Duration.zero;
-  Completer<void>? _nudge;
-
   bool get canSend =>
       _opened != null &&
       !_isEnding &&
@@ -97,8 +96,7 @@ final class Supervisor {
   Future<void> start(ChannelSetup setup) => _changes.run(() async {
     await _close();
     _problem = null;
-    _nextAttempt = _notBefore = Duration.zero;
-    _policy.reset();
+    _schedule.startOver();
     try {
       _opened = OpenAdapter(kind.open(setup));
     } on ChannelProblem catch (problem) {
@@ -142,8 +140,7 @@ final class Supervisor {
 
   Future<void> resume() => _changes.run(() {
     _isSuspended = _isEnding = _isAwake = false;
-    _policy.reset();
-    _nextAttempt = Duration.zero;
+    _schedule.sooner();
     _launch();
   });
 
@@ -156,7 +153,7 @@ final class Supervisor {
         _phase == ConnectionPhase.needsOwner ||
         !_status().isOnline ||
         cancel.isCancelled ||
-        _clock.elapsed() < _notBefore) {
+        _schedule.isHeldBack) {
       return;
     }
     _isEnding = false;
@@ -197,11 +194,9 @@ final class Supervisor {
       // The connection died with the network, even if nobody noticed yet.
       _run?.cancel('offline');
     } else if (cameOnline || cameToFront) {
-      _policy.reset();
-      _nextAttempt = Duration.zero;
+      _schedule.sooner();
     }
-    _nudge?.complete();
-    _nudge = null;
+    _schedule.lookAgain();
   }
 
   /// Runs [body] with the adapter. Throws a [ChannelProblem] when messages
@@ -241,7 +236,7 @@ final class Supervisor {
   ) async {
     try {
       while (true) {
-        await _untilDue(cancel);
+        await _schedule.untilDue(cancel);
         final problem = await _connect(adapter, cancel);
         cancel.throwIfCancelled();
         _onFailure(problem);
@@ -249,7 +244,7 @@ final class Supervisor {
           _log.warning('${kind.id} needs the owner');
           return _enter(ConnectionPhase.needsOwner);
         }
-        _nextAttempt = _clock.elapsed() + _policy.next(_longestRetry());
+        _schedule.failed();
         _enter(ConnectionPhase.reconnecting);
       }
     } on CancelledException {
@@ -259,36 +254,7 @@ final class Supervisor {
 
   void _onFailure(ChannelProblem problem) {
     if (problem.needsOwner) _problem = problem;
-    if (problem.retryAfter case final wait?) {
-      _notBefore = _clock.elapsed() + wait;
-    }
-  }
-
-  /// Waits for the network and then for the time of the next attempt. Without a
-  /// network no time is measured.
-  Future<void> _untilDue(CancelToken cancel) async {
-    while (true) {
-      cancel.throwIfCancelled();
-      final due = _nextAttempt > _notBefore ? _nextAttempt : _notBefore;
-      final wait = due - _clock.elapsed();
-      final isOnline = _status().isOnline;
-      if (isOnline && wait <= Duration.zero) return;
-      final nudge = _nudge = Completer<void>();
-      var isOver = false;
-      final timer = isOnline
-          ? Timer(wait, () {
-              isOver = true;
-              if (!nudge.isCompleted) nudge.complete();
-            })
-          : null;
-      try {
-        await cancel.race(nudge.future);
-      } finally {
-        timer?.cancel();
-        if (identical(_nudge, nudge)) _nudge = null;
-      }
-      if (isOver) return;
-    }
+    if (problem.retryAfter case final wait?) _schedule.holdBack(wait);
   }
 
   /// Connects and receives until the connection is over; returns why it ended.
@@ -318,7 +284,7 @@ final class Supervisor {
       if (identical(_run, run)) {
         _run = null;
         if (_connectedAt case final since?) {
-          _policy.connectionClosed(_clock.elapsed() - since);
+          _schedule.connectionLasted(_clock.elapsed() - since);
         }
         _connectedAt = null;
       }
@@ -336,6 +302,12 @@ final class Supervisor {
     _listener.onConnected(account);
   }
 
+  void _limited(ChannelProblem? problem) {
+    if (_limitation?.fault == problem?.fault) return;
+    _limitation = problem;
+    _listener.onPhase();
+  }
+
   void _enter(ConnectionPhase phase) {
     if (_phase == phase && phase != ConnectionPhase.needsOwner) return;
     _phase = phase;
@@ -345,6 +317,7 @@ final class Supervisor {
   Future<void> _close() async {
     await _endConnection();
     _opened = null;
+    _limitation = null;
   }
 
   Future<void> _endConnection() async {
@@ -393,6 +366,11 @@ final class _Link implements ChannelLink {
     if (!isOver && !_cancel.isCancelled) {
       _owner._connected(account, isSync: isSync);
     }
+  }
+
+  @override
+  void limited(ChannelProblem? problem) {
+    if (!isOver) _owner._limited(problem);
   }
 
   @override

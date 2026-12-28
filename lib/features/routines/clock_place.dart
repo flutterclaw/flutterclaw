@@ -53,7 +53,10 @@ final class ClockPlace {
     final said = wall.day == local.day
         ? time
         // Such as Sunday here and still Saturday there.
-        : words.routinesFacts(words.weekdayName(wall.weekday), time);
+        : words.routinesFacts(
+            words.begin(words.weekdayName(wall.weekday)),
+            time,
+          );
     return switch (timeZone) {
       final name? => words.routinesInPlace(said, words.placeOf(name)),
       null => words.routinesThere(said, machine.nameFor(words)),

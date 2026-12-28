@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:fc_runtime/src/tools/tool_failure.dart';
 import 'package:fc_runtime/src/tools/web/html_text.dart';
 import 'package:fc_runtime/src/tools/web/search_backends.dart';
 
@@ -268,6 +270,32 @@ void main() {
       );
     });
 
+    test('what went wrong has a name for the app', () async {
+      Future<String?> problemOf(SearchBackend backend) async {
+        try {
+          await search(backend);
+          return null;
+        } on ToolFailure catch (failure) {
+          return failure.problem;
+        }
+      }
+
+      final brave = BraveSearch('key1', endpoint: server.url('/s'));
+      for (final (status, problem) in [
+        (401, SearchProblem.keyRefused),
+        (429, SearchProblem.limitReached),
+        (500, SearchProblem.badAnswer),
+      ]) {
+        server.text('/s', '{}', status: status);
+        expect(await problemOf(brave), problem.name, reason: '$status');
+      }
+      server.text('/html/', '<form id="challenge-form">', status: 202);
+      expect(
+        await problemOf(DuckDuckGoSearch(endpoint: server.url('/html/'))),
+        SearchProblem.personWanted.name,
+      );
+    });
+
     test('DuckDuckGo without an account', () async {
       server.text('/html/', '''
 <div class="result result--ad"><a class="result__a" href="https://ad.example">Ad</a></div>
@@ -311,6 +339,18 @@ void main() {
       final result = await fixture.call('web_search', {'query': 'x'}, here);
       expect(result.text, contains('needs a key'));
       expect(result.wasExecuted, isFalse);
+      expect(result.data['problem'], SearchProblem.keyMissing.name);
+    });
+
+    test('a server that does not answer is unreachable', () async {
+      final gone = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final port = gone.port;
+      await gone.close();
+      await fixture.configure({
+        'web': {'searxng_url': 'http://127.0.0.1:$port'},
+      });
+      final result = await fixture.call('web_search', {'query': 'x'}, here);
+      expect(result.data['problem'], SearchProblem.unreachable.name);
     });
   });
 }

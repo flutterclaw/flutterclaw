@@ -62,7 +62,10 @@ final class BrowserActTool extends BrowserTool {
           : say('Use a web page'),
       operation: action,
       explanation: isCommit
-          ? say('This can cost money or bind you. It does exactly these steps.')
+          ? say(
+              'This can cost money or commit you to something. It does exactly these '
+              'steps.',
+            )
           : say('It does exactly these steps, and they can send something.'),
       site: site,
       lines: [
@@ -138,14 +141,14 @@ final class BrowserAskUserTool extends BrowserTool {
       say,
       say('Show you a web page'),
       explanation: say(
-        'The page opens on your screen. You do what only you may do.',
+        'The page opens on your screen. There you do what only you may do.',
       ),
       site: _host(request),
       lines: [
         detail(
           say,
           request.arguments.require('reason', max: 300),
-          (text) => say('What for: {text}', {'text': text}),
+          (text) => say('Reason: {text}', {'text': text}),
         ),
       ],
       always: (scope: 'show', label: say('showing you web pages')),

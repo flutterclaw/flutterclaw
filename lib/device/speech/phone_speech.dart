@@ -25,6 +25,8 @@ final class PhoneSpeech implements Speech {
     required this._recognizer,
     required this._sound,
     required this._choice,
+    required this._languages,
+    required this._offline,
     required this._keepAwake,
     VoicePulse? pulse,
     this._timers = Timer.new,
@@ -46,6 +48,12 @@ final class PhoneSpeech implements Speech {
 
   /// What the user has chosen, asked anew every time.
   final VoiceChoice Function() _choice;
+
+  /// Those the phone can recognize. Empty when it does not say.
+  final Future<List<String>> Function() _languages;
+
+  /// Those it recognizes without a network. Null when it does not say.
+  final Future<List<String>?> Function() _offline;
   final Future<void> Function({required bool isOn}) _keepAwake;
   final Timer Function(Duration, void Function()) _timers;
   final Clock _clock;
@@ -158,6 +166,23 @@ final class PhoneSpeech implements Speech {
 
   @override
   Future<List<Voice>> voices() => _voice.voices();
+
+  @override
+  Future<bool?> writesDown() async {
+    final offline = await _offline();
+    return offline == null
+        ? null
+        : closestLanguage(_choice().language, offline) != null;
+  }
+
+  /// Most phones that read a language aloud also understand it, so the voices
+  /// have to do where the phone does not say.
+  @override
+  Future<List<String>> languages() async {
+    final known = await _languages();
+    if (known.isNotEmpty) return known;
+    return {for (final voice in await voices()) voice.language}.toList();
+  }
 
   @override
   set isInTalk(bool value) {

@@ -1,8 +1,8 @@
 # Tests on simulators and emulators
 
-`.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet after a push
-that may matter to them, walks through it like a person, and keeps the pictures and films of every screen for seven days as artifacts of the run. What
-only a real phone can prove is in [device-checks.md](device-checks.md).
+`.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet after a push that
+may matter to them, walks through it like a person, and keeps the pictures and films of every screen for seven days as
+artifacts of the run. What only a real phone can prove is in [device-checks.md](device-checks.md).
 
 There are two journeys in `test/devices`:
 
@@ -26,7 +26,7 @@ beginning, or a part of it.
 | `await <name>` | Like `see`, for five minutes |
 | `write <text>` | Types into the field that has the focus |
 | `back` | Goes back the way of the system |
-| `drag up [name]`, `drag down [name]` | Moves the finger, beginning in the middle or at something |
+| `drag up [name]`, `drag down [name]` | Moves the finger, beginning in the lower half, above the keyboard, or at something |
 | `turn landscape`, `turn portrait` | Turns the device |
 | `leave`, `return`, `kill` | Goes to the home screen, comes back, ends the process |
 | `link <address>` | Opens a link from outside |
@@ -42,11 +42,12 @@ beginning, or a part of it.
 
 ```sh
 scripts/ci/ios-devices.sh build test/devices/tour_main.dart      # on a Mac
-scripts/ci/ios-devices.sh tour iphone
+scripts/ci/ios-devices.sh tour light                      # or dark, text, ipad
 
 scripts/ci/android-devices.sh build full test/devices/tour_main.dart
 scripts/ci/android-devices.sh start 36                           # on Linux with KVM
-scripts/ci/android-devices.sh tour phone
+scripts/ci/android-devices.sh tour light                  # or dark, large, tablet
 ```
 
-The results are in `build/devices`.
+The results are in `build/devices`. The emulator crashes now and then while an app draws, so the Android tour takes every chapter
+by itself and goes on with a new emulator.

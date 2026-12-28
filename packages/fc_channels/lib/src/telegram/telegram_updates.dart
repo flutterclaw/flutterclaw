@@ -130,7 +130,6 @@ final class TelegramUpdates {
       files: content.files,
       quoted: quoted,
       isForUs: isForUs,
-      albumId: album,
     );
   }
 

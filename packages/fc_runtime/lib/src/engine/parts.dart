@@ -78,7 +78,12 @@ abstract interface class TurnHost implements PromptService {
 
   /// Hands a note to the running turn, without asking who sent it. False when
   /// no turn can take it.
-  bool addNote(String sessionId, String text, {required Principal by});
+  bool addNote(
+    String sessionId,
+    String text, {
+    required Principal by,
+    String? submissionId,
+  });
 
   /// Announces the queue and the state of a session.
   void announce(String sessionId);

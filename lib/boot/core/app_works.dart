@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart'
     show ChatRef, LiveValue, phoneMachineId;
+import 'package:fc_design/fc_design.dart' show showFcAlert;
 import 'package:fc_native/fc_native.dart';
 import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:logging/logging.dart';
@@ -18,7 +19,6 @@ import '../life/app_life.dart';
 import '../life/network_watch.dart';
 import '../life/reachability.dart';
 import '../network/announcer.dart';
-import '../network/nearby.dart';
 import '../surfaces/surface_maker.dart';
 import '../surfaces/surfaces.dart';
 import 'app_core.dart';
@@ -51,7 +51,9 @@ final class AppWorks {
     preferences: _core.preferences,
     finder: _finder,
     files: _core.parts.files,
+    kept: _core.shared,
     unlocked: () => _core.lock.opened,
+    tell: _tellOfShare,
   );
 
   late final RequestDesk _requests = RequestDesk(
@@ -119,13 +121,6 @@ final class AppWorks {
     name: _core.services.facts.deviceName,
   );
 
-  /// Servers in the local network, for the pages.
-  late final Nearby nearby = Nearby(
-    _system,
-    isOwn: (peer) =>
-        _core.host.system.value?.localAddresses.contains(peer.host) ?? false,
-  );
-
   late final LiveValue<bool> isVisible = LiveValue(
     _core.host.system.value?.isForeground ?? false,
   );
@@ -144,7 +139,9 @@ final class AppWorks {
       // Whoever leaves the app may end it in the next moment.
       if (!isVisible.value) _guard.survived();
       _lookAtChat();
+      unawaited(_findPictures());
     });
+    unawaited(_findPictures());
     _core.navigator.addListener(_lookAtChat);
     _lookAtChat();
     _follow(_core.lock.state.changes, (_) {
@@ -153,6 +150,7 @@ final class AppWorks {
       if (_core.lock.isOpen) _core.lookAgain();
     });
     _follow(_core.host.opened, launches.go);
+    launches.start();
     _follow(_core.host.otherEvents, _hear);
     _follow(_core.phone.node.changes, (node) {
       if (node == null) return;
@@ -203,18 +201,19 @@ final class AppWorks {
       case MemoryLow(:final isCritical):
         _saveMemory(isCritical: isCritical);
       case PeerFound() || PeerLost() || DiscoveryDenied():
-        nearby.take(event);
+        _core.nearby.take(event);
       default:
         _others.add(event);
     }
   }
 
-  /// Pictures are read again when they are needed. Web pages of agents look
-  /// after themselves.
-  static void _saveMemory({required bool isCritical}) {
+  /// Pictures are read again when they are needed, and idle machines connected
+  /// again. Web pages of agents look after themselves.
+  void _saveMemory({required bool isCritical}) {
     _log.info('Memory is low${isCritical ? ', critically' : ''}');
     final cache = PaintingBinding.instance.imageCache..clear();
     if (isCritical) cache.clearLiveImages();
+    _core.fleet.saveMemory();
   }
 
   void _hideScreen(bool isPrivate) => unawaited(
@@ -237,6 +236,32 @@ final class AppWorks {
     _core.lookAgain();
     // The user may have made space, or unlocked the phone.
     if (_core.phone.state.value is PhoneBroken) unawaited(_resume());
+  }
+
+  bool _hasSought = false;
+
+  /// Android gives what the camera took to the window that asked for it, and to
+  /// the next one when the app was ended in the meantime.
+  Future<void> _findPictures() async {
+    if (_hasSought || !isVisible.value) return;
+    _hasSought = true;
+    final lost = await _core.parts.outside.lostPictures();
+    if (lost != null && !_isClosed) launches.giveBack(lost.chat, lost.files);
+  }
+
+  void _tellOfShare(ShareNews news) {
+    // Without a window there is nobody who has just shared something.
+    final context = _core.navigator.state?.context;
+    if (context == null || !context.mounted) return;
+    final words = _core.host.words;
+    final (title, text) = switch (news) {
+      ShareNews.waits => (words.bootShareWaitsTitle, words.bootShareWaitsText),
+      ShareNews.incomplete => (
+        words.bootShareIncompleteTitle,
+        words.bootShareIncompleteText,
+      ),
+    };
+    unawaited(showFcAlert(context, title: title, message: text));
   }
 
   void _tellStopped() {
@@ -277,7 +302,6 @@ final class AppWorks {
       await subscription.cancel();
     }
     _others.close();
-    nearby.close();
     isVisible.close();
   }
 }

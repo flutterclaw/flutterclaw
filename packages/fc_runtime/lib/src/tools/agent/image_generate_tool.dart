@@ -19,7 +19,8 @@ import 'image_source.dart';
 
 /// `image_generate`: has pictures made, from words or from other pictures. The
 /// engine hands what it returns to the user.
-final class ImageGenerateTool extends Tool implements ExplainsAbsence {
+final class ImageGenerateTool extends Tool
+    implements ExplainsAbsence, OpensAddresses {
   ImageGenerateTool(this._kernel, this._http);
 
   static const int _maxCount = 4;
@@ -88,6 +89,12 @@ final class ImageGenerateTool extends Tool implements ExplainsAbsence {
           'OpenRouter or xAI.',
         )
       : null;
+
+  @override
+  List<WebRequest> requestsOf(JsonMap arguments) => imageRequests([
+    arguments.str('image_url'),
+    ...arguments.strings('reference_image_urls'),
+  ]);
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>

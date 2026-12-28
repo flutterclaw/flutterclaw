@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../../path_stream.dart';
 import '../encode/mutation_rows.dart';
 import '../encode/session_info.dart';
 import '../encode/session_snapshot.dart';
@@ -8,6 +9,7 @@ import '../encode/turn_events.dart';
 import '../encode/usage.dart';
 import 'replay_ring.dart';
 import 'session_feed.dart';
+import 'veiled_text.dart';
 
 /// Turns what happens in a session into the events Hermes would send, in the
 /// order in which it sends them.
@@ -15,13 +17,27 @@ import 'session_feed.dart';
 /// Questions are left to the question desk, because how they are asked depends
 /// on who is watching.
 final class SessionReporter {
-  SessionReporter(this._runtime, this._feed, SessionSnapshot start) {
+  SessionReporter(
+    this._runtime,
+    this._feed,
+    SessionSnapshot start, {
+    required this._paths,
+  }) {
     _queued = _queuedOf(start.pending);
     if (start.live case final live?) _join(live);
   }
 
   final ClawRuntime _runtime;
   final SessionFeed _feed;
+
+  /// Takes the directories of the phone out of a text that grows. The other
+  /// events are veiled as a whole.
+  final PathStream Function() _paths;
+  VeiledText? _answer;
+  VeiledText? _reasoning;
+
+  /// The output of running tools, by the id of the call.
+  final Map<String, VeiledText> _output = {};
 
   /// Says which turn an event belongs to. Empty between turns.
   JsonMap _stamp = const {};
@@ -70,17 +86,24 @@ final class SessionReporter {
         _stateChanged(event);
       case final TurnStarted event:
         _started(event);
+      case MessageRevised(:final messageId):
+        // Ours. Hermes has no word for it, and its clients read the messages
+        // again at the end of the turn.
+        _publish('message.updated', {'message_id': messageId});
       case TextStreamed(:final turnId, :final segment, :final text):
         _nextStep();
+        _endReasoning();
         _text(turnId, segment, text, event.offset);
       case ReasoningStreamed(:final text):
         _nextStep();
-        _feed.publishText(
+        (_reasoning ??= VeiledText(
+          _feed,
           DeltaBlock(type: 'reasoning.delta', fields: const {}, stamp: _stamp),
-          text,
-        );
+          _paths(),
+        )).add(text);
       case SegmentSealed():
         _nextStep();
+        _seal();
         if (event.text.trim().isNotEmpty) {
           _publish('message.interim', interimPayload(event));
         }
@@ -88,11 +111,13 @@ final class SessionReporter {
         _nextStep();
         _publish('tool.generating', {'name': toolName});
       case ToolStarted():
+        _seal();
         _publish('tool.start', toolStartPayload(event));
       case ToolProgressed():
         _progressed(event);
       case ToolCompleted():
         _hasResults = true;
+        _output.remove(event.callId)?.close();
         _publish('tool.complete', toolCompletePayload(event));
       case TodosChanged(:final todos, :final revision):
         _publish('todo.updated', {
@@ -130,16 +155,33 @@ final class SessionReporter {
   void _publish(String type, JsonMap payload) =>
       _feed.publish(type, payload, stamp: _stamp);
 
-  void _text(String turnId, int segment, String text, int offset) =>
-      _feed.publishText(
-        DeltaBlock(
-          type: 'message.delta',
-          fields: {'turn_id': turnId, 'segment': segment},
-          stamp: _stamp,
-        ),
-        text,
-        offset: offset,
-      );
+  void _text(String turnId, int segment, String text, int offset) {
+    final block = DeltaBlock(
+      type: 'message.delta',
+      fields: {'turn_id': turnId, 'segment': segment},
+      stamp: _stamp,
+    );
+    var answer = _answer;
+    final isNext = answer == null || !answer.block.continues(block);
+    if (isNext) answer?.close();
+    // At offset 0 the segment starts over, and what waited is gone with it.
+    if (isNext || offset == 0) {
+      answer = _answer = VeiledText(_feed, block, _paths(), isCounted: true);
+    }
+    answer.add(text);
+  }
+
+  void _endReasoning() {
+    _reasoning?.close();
+    _reasoning = null;
+  }
+
+  /// Nothing more belongs to the text and the reasoning so far.
+  void _seal() {
+    _endReasoning();
+    _answer?.close();
+    _answer = null;
+  }
 
   void _stateChanged(SessionStateChanged event) {
     final started = event.pending
@@ -212,6 +254,8 @@ final class SessionReporter {
 
   void _started(TurnStarted event) {
     _begin(event.admissionId, event.generation);
+    _answer = _reasoning = null;
+    _output.clear();
     _publish('message.start', startPayload(event));
     _releaseState();
     _publishSettings();
@@ -248,15 +292,16 @@ final class SessionReporter {
   void _progressed(ToolProgressed event) {
     final progress = event.progress;
     if (progress.output case final output? when output.isNotEmpty) {
-      _feed.publishText(
+      (_output[event.callId] ??= VeiledText(
+        _feed,
         DeltaBlock(
           type: 'agent.terminal.output',
           fields: {'process_id': event.callId},
           stamp: _stamp,
           textKey: 'chunk',
         ),
-        output,
-      );
+        _paths(),
+      )).add(output);
     }
     if (progress.message == null && progress.fraction == null) return;
     final fraction = progress.fraction?.clamp(0, 1).toDouble();
@@ -288,6 +333,7 @@ final class SessionReporter {
   }
 
   void _completed(TurnCompleted event) {
+    _seal();
     if (_isCompacting) {
       _isCompacting = false;
       _publish('status.update', const {'kind': 'compacted', 'text': ''});

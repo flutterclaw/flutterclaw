@@ -162,6 +162,8 @@ JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
     return {
       ...sessionRow(runtime, session),
       'archived': session.isArchived,
+      // Desktop shows how long it took.
+      'ended_at': run.endedAt?.epochSeconds,
       'scheduler_owned': run.endedAt == null,
       'execution_outcome': outcome,
     };

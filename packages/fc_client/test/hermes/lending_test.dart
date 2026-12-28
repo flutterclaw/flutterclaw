@@ -22,8 +22,9 @@ final class _Capabilities implements DeviceCapabilities {
   Future<DeviceData> execute(
     DeviceOperation operation,
     DeviceSharing sharing,
-    CancelToken cancel,
-  ) => cancel.race(answer.future);
+    CancelToken cancel, {
+    required Future<void> Function() begin,
+  }) => cancel.race(answer.future);
 }
 
 final class _Journal implements DeviceJournal {

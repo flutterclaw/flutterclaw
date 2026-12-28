@@ -113,7 +113,7 @@ void main() {
 
   testWidgets('a summary does nothing twice either', (tester) async {
     await open(tester, failure(FailureKind.tooLong, canContinue: true));
-    await tap(tester, 'Summarize and go on');
+    await tap(tester, 'Summarize and continue');
     expect(chat.calls, containsAllInOrder(['compact', 'goOn']));
     expect(chat.calls, isNot(contains('regenerate')));
   });

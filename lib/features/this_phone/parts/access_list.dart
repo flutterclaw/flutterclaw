@@ -61,7 +61,9 @@ String lastUseOf(
   required bool isOnline,
 }) => switch (client.lastUsedAt) {
   _ when isOnline => context.words.phoneOnline,
-  final last? => context.words.phoneLastUsed(When.of(context).full(last)),
+  final last? => context.words.phoneLastUsed(
+    When.of(context).within.full(last),
+  ),
   null => context.words.phoneNeverUsed,
 };
 

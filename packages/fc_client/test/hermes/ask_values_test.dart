@@ -63,6 +63,30 @@ void main() {
     expect(ask.alwaysCovers, 'mail to Ana');
   });
 
+  test('a question says what has been answered already', () {
+    final ask = questionAskOf(
+      hermes.ClarifyPrompt.fromJson(const {
+        'prompt_id': 'p1',
+        'questions': [
+          {
+            'qid': 'q0',
+            'question': 'Where?',
+            'choices': <String>['A', 'B'],
+          },
+          {'qid': 'q1', 'question': 'Which?', 'multi_select': true},
+          {'qid': 'q2', 'question': 'When?'},
+          {'qid': 'q3', 'question': 'Who?'},
+        ],
+        'answers': {'q0': 'B', 'q1': '["x","y"]', 'q2': null},
+      }, sessionId: 's1'),
+      _chat,
+    );
+    expect(ask.given, {
+      'q0': ['B'],
+      'q1': ['x', 'y'],
+    });
+  });
+
   test('only commands are called commands', () {
     ApprovalSubject subject(JsonMap row) => _ask(row).subject;
     expect(subject({'command': 'ls'}), ApprovalSubject.command);

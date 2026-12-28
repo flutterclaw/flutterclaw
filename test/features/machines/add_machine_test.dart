@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/steps.dart';
+import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/outside.dart';
 
 import '../../support/app_harness.dart';
@@ -212,5 +213,32 @@ void main() {
       at: const Place(covers: [SignInAgainCover('nobody')]),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('machines in the network are offered while one looks', (
+    tester,
+  ) async {
+    app.fleet.places['http://192.168.1.40:18789'] = attic;
+    app.nearby.found.value = [
+      const NearbyMachine(name: 'Attic', address: 'http://192.168.1.40:18789'),
+      // Known already, whatever the protocol of its address is called.
+      NearbyMachine(name: 'Known', address: app.studio.info.value.address!),
+    ];
+    await app.pump(tester, at: add);
+    expect(app.nearby.looking, 1);
+    expect(find.text('In this network'), findsOneWidget);
+    expect(find.text('Known'), findsNothing);
+    await tapOn(tester, find.text('Attic'));
+    expect(find.text('Ask for access'), findsNothing);
+    expect(find.text('Not encrypted'), findsOneWidget);
+    expect(app.nearby.looking, 0);
+  });
+
+  testWidgets('this phone is not added to itself', (tester) async {
+    app.fleet.places['192.168.1.7'] = const Trouble(TroubleKind.thisPhone);
+    await app.pump(tester, at: add);
+    await type(tester, '192.168.1.7');
+    await tapOn(tester, find.text('Continue'));
+    expect(find.textContaining('leads to this phone'), findsOneWidget);
   });
 }

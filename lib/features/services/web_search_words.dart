@@ -26,12 +26,29 @@ extension WebSearchWords on Words {
         },
       };
 
-  /// Why a search did not work. What the service said is in English.
-  String searchTrouble(Trouble trouble) => switch (trouble.kind) {
-    TroubleKind.refusedByMachine => switch (said(trouble.detail)) {
-      final details? => servicesDetails(details),
-      null => servicesSearchFailed,
-    },
-    _ => this.trouble(trouble),
-  };
+  /// Why a search with [by] did not work.
+  String searchTrouble(Trouble trouble, SearchService by) =>
+      switch (SearchProblem.values.asNameMap()[trouble.reason]) {
+        SearchProblem.keyMissing => servicesSearchNoKey(searchService(by)),
+        SearchProblem.serverMissing => servicesSearchNoOwn,
+        SearchProblem.serviceUnknown => servicesSearchUnknown,
+        SearchProblem.keyRefused => servicesSearchRefusedKey(searchService(by)),
+        SearchProblem.limitReached => servicesSearchLimit(searchService(by)),
+        SearchProblem.formatOff => servicesSearchFormat,
+        SearchProblem.personWanted => servicesSearchPerson,
+        SearchProblem.unreachable =>
+          by == SearchService.ownServer
+              ? servicesSearchUnreachableOwn
+              : servicesSearchUnreachable(searchService(by)),
+        SearchProblem.badAnswer => servicesSearchBadAnswer(searchService(by)),
+        // What went wrong inside of the app is in English.
+        null when trouble.kind == TroubleKind.refusedByMachine => switch (said(
+          trouble.detail,
+        )) {
+          final details? =>
+            '$servicesSearchFailed\n${servicesDetails(details)}',
+          null => servicesSearchFailed,
+        },
+        null => this.trouble(trouble),
+      };
 }

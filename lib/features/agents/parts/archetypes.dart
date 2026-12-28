@@ -19,7 +19,7 @@ enum Archetype {
 }
 
 extension ArchetypeWords on Words {
-  /// "Researcher".
+  /// "Research".
   String archetype(Archetype type) => switch (type) {
     Archetype.helper => agentsTypeHelper,
     Archetype.researcher => agentsTypeResearcher,

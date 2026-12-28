@@ -198,6 +198,8 @@ final class OpenClawChat {
         delivered: _chats.textOf(running.runId, epoch),
       );
     }
+    // What the history has came before it was read, so the history is newer.
+    _early?.removeWhere((message) => _knownMessages.contains(message.id));
     _releaseEarly();
   }
 
@@ -283,7 +285,10 @@ final class OpenClawChat {
 
   void _addMessage(ChatMessage message) {
     final id = message.id;
-    if (id != null && !_knownMessages.add(id)) return;
+    if (id != null && !_knownMessages.add(id)) {
+      _report(ChatMessageChanged(message));
+      return;
+    }
     _lastSeq = max(_lastSeq, message.seq ?? 0);
     _report(ChatMessageAdded(message));
   }

@@ -97,7 +97,7 @@ final class ChatCommands {
           _isSessionOfChat(session, sessionId)
               ? text
               : _runtime.say(
-                  'The new chat is in the app. This one goes on as before.',
+                  'The new chat is in the app. This one continues as before.',
                 ),
         );
       case CommandUnknown():

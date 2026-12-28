@@ -347,7 +347,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Files').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('takes files up to'), findsOneWidget);
+    expect(find.textContaining('accepts files of up to'), findsOneWidget);
   });
 
   testWidgets('offers a notification once, when an answer takes long', (

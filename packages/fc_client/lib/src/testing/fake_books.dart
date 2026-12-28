@@ -67,13 +67,23 @@ final class FakeSkillBook implements SkillBook {
 
 /// Shows what [read] returns, and reads again after [refresh] and [update].
 final class FakeChatFeed implements ChatFeed {
-  FakeChatFeed(this.read, {this.pageSize = 50, this.onClose}) {
+  FakeChatFeed(
+    this.read, {
+    this.pageSize = 50,
+    this.onClose,
+    this.onMore,
+    this.canGetMore,
+  }) {
     update();
   }
 
   final List<ChatSummary> Function() read;
   final int pageSize;
   final void Function(FakeChatFeed feed)? onClose;
+
+  /// Lets the lists this one is made of load more, before it does.
+  final Future<void> Function()? onMore;
+  final bool Function()? canGetMore;
   int _shown = 0;
 
   @override
@@ -87,13 +97,14 @@ final class FakeChatFeed implements ChatFeed {
     if (_shown < pageSize) _shown = pageSize;
     state.value = ChatFeedState(
       chats: [...all.take(_shown)],
-      hasMore: all.length > _shown,
+      hasMore: all.length > _shown || (canGetMore?.call() ?? false),
       trouble: trouble,
     );
   }
 
   @override
   Future<void> loadMore() async {
+    await onMore?.call();
     _shown += pageSize;
     update();
   }

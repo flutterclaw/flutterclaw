@@ -39,7 +39,7 @@ final class _DeviceMethods {
   /// Somebody who may not administer the phone sees and manages only his own
   /// device.
   static bool _mayManage(MethodCall call, String deviceId) =>
-      call.scopes.isAdmin || call.from.deviceId == deviceId;
+      call.isByAdministrator || call.from.deviceId == deviceId;
 
   Iterable<ClientRecord> get _paired =>
       _hub.context.clients.clients.where((client) => client.device != null);

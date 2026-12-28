@@ -592,6 +592,9 @@ struct NoticeButton: Hashable, CustomStringConvertible {
   var needsUnlock: Bool
   /// Makes the button a text field with this hint.
   var replyHint: String? = nil
+  /// Does nothing but what a tap on the notice does. For what has to be decided in the
+  /// app.
+  var opensApp: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -601,13 +604,15 @@ struct NoticeButton: Hashable, CustomStringConvertible {
     let isDestructive = pigeonVar_list[2] as! Bool
     let needsUnlock = pigeonVar_list[3] as! Bool
     let replyHint: String? = nilOrValue(pigeonVar_list[4])
+    let opensApp = pigeonVar_list[5] as! Bool
 
     return NoticeButton(
       id: id,
       label: label,
       isDestructive: isDestructive,
       needsUnlock: needsUnlock,
-      replyHint: replyHint
+      replyHint: replyHint,
+      opensApp: opensApp
     )
   }
   func toList() -> [Any?] {
@@ -617,13 +622,14 @@ struct NoticeButton: Hashable, CustomStringConvertible {
       isDestructive,
       needsUnlock,
       replyHint,
+      opensApp,
     ]
   }
   static func == (lhs: NoticeButton, rhs: NoticeButton) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.label, rhs.label) && NoticesPigeonInternal.deepEquals(lhs.isDestructive, rhs.isDestructive) && NoticesPigeonInternal.deepEquals(lhs.needsUnlock, rhs.needsUnlock) && NoticesPigeonInternal.deepEquals(lhs.replyHint, rhs.replyHint)
+    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.label, rhs.label) && NoticesPigeonInternal.deepEquals(lhs.isDestructive, rhs.isDestructive) && NoticesPigeonInternal.deepEquals(lhs.needsUnlock, rhs.needsUnlock) && NoticesPigeonInternal.deepEquals(lhs.replyHint, rhs.replyHint) && NoticesPigeonInternal.deepEquals(lhs.opensApp, rhs.opensApp)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -633,10 +639,11 @@ struct NoticeButton: Hashable, CustomStringConvertible {
     NoticesPigeonInternal.deepHash(value: isDestructive, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: needsUnlock, hasher: &hasher)
     NoticesPigeonInternal.deepHash(value: replyHint, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: opensApp, hasher: &hasher)
   }
 
   public var description: String {
-    return "NoticeButton(id: \(String(describing: id)), label: \(String(describing: label)), isDestructive: \(String(describing: isDestructive)), needsUnlock: \(String(describing: needsUnlock)), replyHint: \(String(describing: replyHint)))"
+    return "NoticeButton(id: \(String(describing: id)), label: \(String(describing: label)), isDestructive: \(String(describing: isDestructive)), needsUnlock: \(String(describing: needsUnlock)), replyHint: \(String(describing: replyHint)), opensApp: \(String(describing: opensApp)))"
   }
 }
 

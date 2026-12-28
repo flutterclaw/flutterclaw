@@ -142,14 +142,22 @@ final class Server {
   int noteRow(String text) =>
       _store({'role': 'user', 'content': text, 'display_kind': 'steer'});
 
+  int failureRow() => _store({
+    'role': 'assistant',
+    'display_kind': 'failed_turn',
+    'content': 'It did not work.',
+  });
+
   int agentRow(
     String text, {
     List<String> calls = const [],
     String name = 'terminal',
+    bool isInterrupted = false,
   }) => _store({
     'role': 'assistant',
     'content': text,
     'finish_reason': calls.isEmpty ? 'stop' : 'tool_calls',
+    if (isInterrupted) 'display_metadata': {'interrupted': true},
     'tool_calls': [
       for (final call in calls)
         {
@@ -181,17 +189,32 @@ final class Server {
 
   /// The connection is back. The rows from [from] on are read, and the events
   /// behind the first [seen] ones are told again. Null stands for a server that
-  /// does not know them any more.
-  void reconnect({int from = 101, int? seen, DateTime? startedAt}) {
+  /// does not know them any more. When it [wasIdle], the turn that they tell of
+  /// began only afterwards.
+  void reconnect({
+    int from = 101,
+    int? seen,
+    DateTime? startedAt,
+    bool wasIdle = false,
+  }) {
     isConnected = true;
     book.loseTrack(again: seen != null);
     CatchUp(
       rows: rows.where((row) => row.rowId! >= from).toList(),
       frames: seen == null ? const [] : events.sublist(seen),
-      running: (generation: generation, startedAt: startedAt),
-      position: events.length,
+      running: wasIdle ? null : (generation: generation, startedAt: startedAt),
+      position: wasIdle ? seen : events.length,
     ).run(book, isStart: from == 101, asOf: book.mark, apply: apply);
   }
+
+  /// The machine was started again and does not know what became of [id].
+  void cutOff(String id) => book.setPending([
+    HermesAdmission.fromJson({
+      'admission_id': 'admission-of-$id',
+      'status': 'unknown',
+      'input_id': id,
+    }),
+  ], isHeld: false);
 
   /// The app is ended, and starts again with what it remembers.
   void restartApp() {

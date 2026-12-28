@@ -1,4 +1,7 @@
 import 'package:fc_client/fc_client.dart' show Live;
+import 'package:fc_runtime/fc_runtime.dart' show SearchProblem;
+
+export 'package:fc_runtime/fc_runtime.dart' show SearchProblem;
 
 /// Who finds things on the web for the agents of this phone.
 abstract interface class WebSearch {
@@ -15,9 +18,10 @@ abstract interface class WebSearch {
   /// Sets the address of [SearchService.ownServer], or forgets it.
   Future<void> setServer(Uri? address);
 
-  /// Searches the web once, exactly as an agent does, and returns how many
-  /// results came. Throws why it does not work.
-  Future<int> tryOut();
+  /// Searches the web once for [word], exactly as an agent does, and returns
+  /// how many results came. Throws why it does not work; `Trouble.reason` is the
+  /// name of a [SearchProblem], if it is one of them.
+  Future<int> tryOut(String word);
 }
 
 enum SearchService {

@@ -141,7 +141,7 @@ void main() {
       await bench.until(() => bench.texts.contains('Green, then.'));
       expect(
         bench.texts,
-        contains('The question is over.\nNobody answered in time.'),
+        contains('The question is closed.\nNobody answered in time.'),
       );
       expect(
         bench.phone.model.requests.last.messages.last.text,
@@ -198,7 +198,7 @@ void main() {
       final session = bench.phone.runtime.sessions.active.single;
       await bench.phone.runtime.prompts.interrupt(session.id);
       await bench.sent(2);
-      expect(bench.texts.last, 'The question is over.\nNot needed any more.');
+      expect(bench.texts.last, 'The question is closed.\nNot needed any more.');
       // What comes now is a new message.
       bench.phone.model.says('Hello.');
       await bench.channel.receive('Green');

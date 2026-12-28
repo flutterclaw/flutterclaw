@@ -126,19 +126,6 @@ void main() {
         'invalid config: session.mainKey: cannot be changed on this gateway',
       ),
     );
-    expect(
-      () => patch({
-        'gateway': {
-          'nodes': {
-            'commands': {'allow': 'camera.snap'},
-          },
-        },
-      }),
-      refused(
-        'invalid config: gateway.nodes.commands.allow: '
-        'must be an array of strings',
-      ),
-    );
   });
 
   test('replacing a configuration removes what it no longer names', () {

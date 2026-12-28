@@ -1,7 +1,7 @@
 {
   "abilityCalendar": "Calendar",
   "@abilityCalendar": {
-    "description": "Something agents can use on the phone. All keys without More are such names, and those with More say what that means"
+    "description": "Something agents can use on the phone. The keys without More are such names, those with More say in one line what an agent can then do; “you” is the user"
   },
   "abilityCalendarMore": "See and change your events",
   "abilityReminders": "Reminders",
@@ -11,39 +11,69 @@
   "abilityLocation": "Location",
   "abilityLocationMore": "Know where this phone is at that moment",
   "abilityHealth": "Health",
+  "@abilityHealth": {
+    "description": "What an agent can use: health data of the phone"
+  },
   "abilityHealthMore": "See the values you choose, and add new ones",
   "abilityMotion": "Activity",
+  "@abilityMotion": {
+    "description": "Physical activity: walking, driving, resting"
+  },
   "abilityMotionMore": "Know whether you walk, drive or rest, and count steps",
   "abilityPhotos": "Photos",
   "abilityPhotosMore": "See your latest photos",
   "abilityCamera": "Camera",
-  "abilityCameraMore": "Take pictures and videos while the app is open",
+  "abilityCameraMore": "Take photos and videos while the app is open",
   "abilityAlarms": "Alarms and timers",
   "abilityAlarmsMore": "See, set and cancel them",
   "abilityNotifications": "Notifications of other apps",
   "abilityNotificationsMore": "Read, answer and dismiss them",
   "abilityNotices": "Showing notifications",
+  "@abilityNotices": {
+    "description": "What an agent can use: showing a notification of its own"
+  },
   "abilityNoticesMore": "Tell you something while you do something else",
   "abilityMessages": "Messages and calls",
   "abilityMessagesMore": "Prepare them. You send them yourself",
   "abilityClipboard": "Clipboard",
   "abilityClipboardMore": "Read what you copied, and copy something",
   "abilityMedia": "Playback",
+  "@abilityMedia": {
+    "description": "Music and videos that are playing"
+  },
   "abilityMediaMore": "Play sound and control what plays",
   "abilityStatus": "State of the phone",
   "abilityStatusMore": "Battery, network and storage",
   "abilityApps": "Apps",
+  "@abilityApps": {
+    "description": "What an agent can use: which apps the phone has"
+  },
   "abilityAppsMore": "See which apps you have, and open them",
   "abilityShortcuts": "Shortcuts",
+  "@abilityShortcuts": {
+    "description": "The automations of the Shortcuts app of Apple. Use the name that app has in your language"
+  },
   "abilityShortcutsMore": "Run your shortcuts",
   "abilityScreen": "Screen",
+  "@abilityScreen": {
+    "description": "What an agent can use: the screen of the phone"
+  },
   "abilityScreenMore": "See and tap what other apps show",
   "abilityShell": "Linux",
+  "@abilityShell": {
+    "description": "The Linux system inside this app. A name"
+  },
   "abilityShellMore": "Run commands in the Linux system of this app",
   "abilityOff": "Off",
+  "@abilityOff": {
+    "description": "Answer to the question whether agents may use something: no. The three choices are Off, Ask, On"
+  },
   "abilityAsk": "Ask",
   "abilityOn": "On",
+  "@abilityOn": {
+    "description": "Third of the three choices Off, Ask, On: agents may use it without asking"
+  },
   "@abilityAsk": {
-    "description": "The user is asked every time; between Off and On"
+    "description": "Second of the three choices Off, Ask, On: the agent asks the user every time. A verb whose subject is the agent"
   }
 }

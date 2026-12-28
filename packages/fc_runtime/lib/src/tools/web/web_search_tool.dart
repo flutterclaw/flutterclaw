@@ -7,6 +7,7 @@ import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import 'search_backends.dart';
+import 'search_problem.dart';
 
 /// Names under which the keys of search services are kept in the keychain.
 abstract final class WebSecrets {
@@ -59,13 +60,23 @@ final class WebSearchTool extends Tool {
     if (query.length > 1000) throw const ToolFailure('The query is too long.');
     final limit = (arguments.integer('limit') ?? 5).clamp(1, 20);
     final backend = this.backend ?? await _configuredBackend();
-    final hits = [
-      for (final hit in await backend.search(
+    final List<WebHit> found;
+    try {
+      found = await backend.search(
         query,
         limit: limit,
         http: _http,
         cancel: context.cancel,
-      ))
+      );
+    } on SafeHttpException catch (error) {
+      throw ToolFailure(
+        error.message,
+        wasExecuted: error.wasSent,
+        problem: SearchProblem.unreachable.name,
+      );
+    }
+    final hits = [
+      for (final hit in found)
         if (hit.url.startsWith('http')) hit,
     ].take(limit).toList();
     if (hits.isEmpty) {
@@ -109,21 +120,29 @@ final class WebSearchTool extends Tool {
         .setting('web.search_backend', 'auto')
         .trim()
         .toLowerCase();
-    ToolFailure missing(String what) => ToolFailure(
+    ToolFailure missing(String what, SearchProblem problem) => ToolFailure(
       'The chosen search service needs $what. The user can enter it in the web '
       'search settings.',
+      problem: problem.name,
     );
     switch (wanted) {
       case 'brave' || 'brave-free':
         final brave = await key(WebSecrets.brave);
-        return brave == null ? throw missing('a key') : BraveSearch(brave);
+        return brave == null
+            ? throw missing('a key', SearchProblem.keyMissing)
+            : BraveSearch(brave);
       case 'tavily':
         final tavily = await key(WebSecrets.tavily);
-        return tavily == null ? throw missing('a key') : TavilySearch(tavily);
+        return tavily == null
+            ? throw missing('a key', SearchProblem.keyMissing)
+            : TavilySearch(tavily);
       case 'searxng':
         return hasServer
             ? SearxngSearch(server)
-            : throw missing('the address of the server');
+            : throw missing(
+                'the address of the server',
+                SearchProblem.serverMissing,
+              );
       case 'duckduckgo' || 'ddgs':
         return DuckDuckGoSearch();
       case 'auto' || '':
@@ -139,6 +158,7 @@ final class WebSearchTool extends Tool {
         throw ToolFailure(
           'The search service "$wanted" in the settings is not known. Use '
           'auto, brave, tavily, searxng or duckduckgo.',
+          problem: SearchProblem.serviceUnknown.name,
         );
     }
   }

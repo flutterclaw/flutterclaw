@@ -89,6 +89,21 @@ void main() {
     });
   });
 
+  test('A chat that is opened while the agent works says what waits', () async {
+    server
+      ..submit({'submission_id': 'm1', 'text': 'First'})
+      ..submit({'submission_id': 'm2', 'text': 'Second'})
+      ..write('One');
+    final viewer = Viewer(await rig.chat());
+    await viewer.sees([
+      'me: Hello',
+      'agent: Hi',
+      'me: First',
+      'agent: One…',
+      'me: Second (queued)',
+    ]);
+  });
+
   group('A connection that breaks in the middle of a reply', () {
     late ChatHandle chat;
     late Viewer viewer;

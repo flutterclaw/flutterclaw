@@ -6,6 +6,7 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/loaded.dart';
 import '../../words/words.dart';
 import 'result/last_runs.dart';
+import 'result/run_error.dart';
 
 /// The last runs, each with how it went. A run with a chat opens it.
 class RoutineHistory extends StatelessWidget {
@@ -79,7 +80,11 @@ class _RunRow extends StatelessWidget {
       ),
     };
     final chat = run.chat;
-    final about = run.error ?? run.summary ?? said;
+    final error = run.error?.trim() ?? '';
+    final readable = readableError(error);
+    final about = readable ?? run.summary ?? said;
+    void details() => showRunError(context, error);
+    final hidesDetails = error.isNotEmpty && readable == null;
     return FcRow(
       leading: FcIconView(
         icon,
@@ -99,7 +104,19 @@ class _RunRow extends StatelessWidget {
         final time? => words.duration(time),
         null => null,
       },
-      onTap: chat == null ? null : () => context.open(ChatSpot(chat)),
+      onTap: chat != null
+          ? () => context.open(ChatSpot(chat))
+          : hidesDetails
+          ? details
+          : null,
+      menu: [
+        if (hidesDetails)
+          FcAction(
+            label: words.routinesDetails,
+            icon: FcIcon.info,
+            onSelected: details,
+          ),
+      ],
     );
   }
 }

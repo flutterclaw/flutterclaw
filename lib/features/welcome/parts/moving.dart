@@ -5,6 +5,24 @@ import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'balanced_text.dart';
 
+/// The agents of this phone are starting, which is said only when it takes long.
+class WakingView extends StatelessWidget {
+  const WakingView({required this.isSlow, super.key});
+
+  final bool isSlow;
+
+  @override
+  Widget build(BuildContext context) => isSlow
+      ? Text(
+          context.words.welcomeWaking,
+          textAlign: TextAlign.center,
+          style: context.type.callout.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        )
+      : const SizedBox.shrink();
+}
+
 /// Title and one or two sentences, the same on every page of the first start.
 class WelcomeHeading extends StatelessWidget {
   const WelcomeHeading({required this.title, this.text, super.key});
@@ -106,11 +124,15 @@ class CannotStartView extends StatelessWidget {
       children: [
         WelcomeHeading(
           title: words.welcomeBroken,
-          text: reason.isStorageFull
-              ? words.welcomeBrokenFull
-              : words.welcomeBrokenAbout,
+          text: switch (reason) {
+            PhoneBroken(isStorageFull: true, :final missingBytes?) =>
+              words.welcomeBrokenFullBy(words.bytesToFree(missingBytes)),
+            PhoneBroken(isStorageFull: true) => words.welcomeBrokenFull,
+            _ => words.welcomeBrokenAbout,
+          },
         ),
-        if (reason.detail.isNotEmpty) ...[
+        // The sentence above says it all.
+        if (reason.detail.isNotEmpty && !reason.isStorageFull) ...[
           const SizedBox(height: FcSpace.x5),
           FcWell(
             child: Text(

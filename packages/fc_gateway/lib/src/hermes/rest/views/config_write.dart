@@ -227,7 +227,7 @@ final class _Draft {
           _ => throw _refused(
             key,
             runtime.say(
-              'Each entry of {name} needs a model and a provider that is set up.',
+              'Each entry of {name} needs a model and an AI provider that is set up.',
               {'name': key},
             ),
           ),

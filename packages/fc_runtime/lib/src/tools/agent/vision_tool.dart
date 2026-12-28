@@ -12,7 +12,8 @@ import 'image_source.dart';
 
 /// `vision_analyze`: shows an image to the agent's model, or asks another one
 /// when that cannot see.
-final class VisionTool extends Tool implements HasVariableTrust {
+final class VisionTool extends Tool
+    implements HasVariableTrust, OpensAddresses {
   VisionTool(this._kernel, this._http);
 
   final Kernel _kernel;
@@ -39,6 +40,10 @@ final class VisionTool extends Tool implements HasVariableTrust {
   @override
   bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
       isRemoteImage(arguments.str('image_url') ?? '');
+
+  @override
+  List<WebRequest> requestsOf(JsonMap arguments) =>
+      imageRequests([arguments.str('image_url')]);
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>

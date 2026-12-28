@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart' show Machine, Routine, Trouble;
+import 'package:fc_client/fc_client.dart'
+    show ChatFeed, ChatFilter, Machine, Routine, Trouble;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/needs_you.dart';
-import '../../app/parts/announce.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/home_bar.dart';
 import '../../app/parts/link_line.dart';
@@ -13,6 +13,7 @@ import '../../app/parts/plain_list.dart';
 import '../../app/parts/timely.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart' show MediaTask;
 import '../../words/words.dart';
 import 'need_row.dart';
 import 'needs_view.dart';
@@ -39,6 +40,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   /// hidden.
   List<Update> _updates = const [];
 
+  /// The chats that were active last. One whose last turn has just failed is
+  /// among them. Null while the page is hidden.
+  ChatFeed? _chats;
+
   /// The requests on the screen. Null before it is seen.
   Set<String>? _known;
 
@@ -54,8 +59,19 @@ class _InboxPageState extends ConsumerState<InboxPage> {
       _new.clear();
       _known = null;
       _hasNews = false;
+      _chats?.close();
+      _chats = null;
+    }
+    if (isShown) {
+      _chats ??= ref.read(fleetProvider).chats(const ChatFilter());
     }
     _isShown = isShown;
+  }
+
+  @override
+  void dispose() {
+    _chats?.close();
+    super.dispose();
   }
 
   /// Reads what comes while the user is here, and leaves the focus alone.
@@ -106,6 +122,15 @@ class _InboxPageState extends ConsumerState<InboxPage> {
       channels: phone.channels.all.watch(context),
       helpers: phone.connections.helpers.watch(context),
       accounts: phone.accounts.all.watch(context),
+      chats: [
+        for (final chat in _chats!.state.watch(context).chats)
+          if (chat.failedAt case final failedAt?)
+            ChatUpdate(chat, failedAt: failedAt),
+      ],
+      hasMissedVoice:
+          ref.watch(preferencesProvider).hasMissedVoice.watch(context) &&
+          phone.mediaWork.of(MediaTask.transcribe).watch(context).isByPhone,
+      oldVersionKeptUntil: phone.storage.oldVersionKeptUntil.watch(context),
     );
   }
 

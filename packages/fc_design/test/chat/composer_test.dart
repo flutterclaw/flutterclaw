@@ -108,11 +108,11 @@ void main() {
         await tester.pumpChat(
           Center(
             child: SizedBox(
-              width: 220,
+              width: 140,
               child: ComposerPill(
                 FcComposerPill(
                   label: 'A model with a very long name',
-                  detail: 'High',
+                  detail: 'Medium',
                   onTap: () {},
                 ),
               ),
@@ -122,10 +122,13 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         final effort = tester.renderObject<RenderParagraph>(
-          find.text('High', findRichText: true).last,
+          find.text('Medium', findRichText: true).last,
         );
         expect(effort.didExceedMaxLines, isFalse);
-        expect(button('A model with a very long name · High'), findsOneWidget);
+        expect(
+          button('A model with a very long name · Medium'),
+          findsOneWidget,
+        );
       });
 
       testWidgets('steers with a tap and queues with a long press', (

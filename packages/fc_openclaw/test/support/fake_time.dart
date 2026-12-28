@@ -46,6 +46,13 @@ Future<void> settle([int turns = 12]) async {
   }
 }
 
+/// Waits until [condition] holds, for work that other isolates have a part in.
+Future<void> until(bool Function() condition) async {
+  while (!condition()) {
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+  }
+}
+
 final class _FakeTimer implements Timer {
   _FakeTimer(this._time, this.due, this.onTimer);
 

@@ -427,10 +427,10 @@ void main() {
         ),
       );
       await app.pump(tester, at: _list, look: tall);
-      expect(find.text(words.accountsPhoneFull), findsOneWidget);
+      expect(find.text(words.troubleStorageFull), findsOneWidget);
       await _tap(tester, find.text(words.appTryAgain));
       expect(app.thisPhone.calls, contains('restart'));
-      expect(find.text(words.accountsPhoneFull), findsNothing);
+      expect(find.text(words.troubleStorageFull), findsNothing);
     });
   });
 

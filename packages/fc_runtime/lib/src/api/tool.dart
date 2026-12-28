@@ -148,6 +148,7 @@ final class ToolContext {
     this.callId,
     this.turnId,
     this.onProgress,
+    this.keepsToSite = false,
     this.say = const Phrases(),
   });
 
@@ -163,6 +164,11 @@ final class ToolContext {
   final String workspace;
   final CancelToken cancel;
   final void Function(ToolProgress progress)? onProgress;
+
+  /// Whether the call sends something the agent has put together itself after
+  /// it read text of strangers. It is allowed for the sites it names, so no
+  /// redirect may take it to another one.
+  final bool keepsToSite;
 
   /// For what the user reads of the result, not the model.
   final Phrases say;
@@ -198,10 +204,13 @@ final class ToolResult {
   factory ToolResult.json(JsonMap value, {String? summary}) =>
       ToolResult(text: canonicalJson(value), summary: summary, data: value);
 
-  const ToolResult.error(this.text, {this.wasExecuted = true, this.summary})
-    : isError = true,
-      media = const [],
-      data = const {};
+  const ToolResult.error(
+    this.text, {
+    this.wasExecuted = true,
+    this.summary,
+    this.data = const {},
+  }) : isError = true,
+       media = const [];
 
   /// What the model reads.
   final String text;

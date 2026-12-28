@@ -3,9 +3,20 @@ import 'dart:async';
 import 'package:fc_openclaw/fc_openclaw.dart';
 import 'package:logging/logging.dart';
 
+import '../api/chat.dart';
+import '../store/row_patch.dart';
 import 'openclaw_core.dart';
 
 final _log = Logger('client.openclaw.sessions');
+
+/// A [patch] of the row of the session [key] began or was taken back. When the
+/// gateway [isAccepted] it, [row] is what it lists now, if it said so.
+typedef RowEdit = ({
+  String key,
+  RowPatch patch,
+  bool isAccepted,
+  SessionInfo? row,
+});
 
 /// The rows of the sessions that something on screen is about. The gateway is
 /// asked for changes only while somebody listens.
@@ -27,6 +38,50 @@ final class OpenClawSessions {
   StreamSubscription<SessionChange?>? _subscription;
 
   final Map<String, SessionInfo> rows = {};
+
+  /// Changes by the user that the gateway has not confirmed yet.
+  final Map<String, List<RowPatch>> _patches = {};
+  final StreamController<RowEdit> _edits = StreamController.broadcast(
+    sync: true,
+  );
+
+  Stream<RowEdit> get edits => _edits.stream;
+
+  /// [chat] with what the user has just changed. Null if they deleted it.
+  ChatSummary? shown(ChatSummary chat) {
+    var row = chat;
+    for (final patch in _patches[chat.ref.chatId] ?? const <RowPatch>[]) {
+      if (patch.isDeleted) return null;
+      row = patch.apply(row);
+    }
+    return row;
+  }
+
+  /// Shows [patch] in every list while [change] is under way, and takes it back
+  /// if that fails. [change] returns the row as the gateway has it afterwards.
+  Future<void> edit(
+    String key,
+    RowPatch patch,
+    Future<SessionInfo?> Function() change,
+  ) async {
+    void announce({required bool isAccepted, SessionInfo? row}) {
+      if (_edits.isClosed) return;
+      _edits.add((key: key, patch: patch, isAccepted: isAccepted, row: row));
+    }
+
+    (_patches[key] ??= []).add(patch);
+    announce(isAccepted: false);
+    var isAccepted = false;
+    SessionInfo? row;
+    try {
+      row = await change();
+      isAccepted = true;
+    } finally {
+      final patches = _patches[key]!..remove(patch);
+      if (patches.isEmpty) _patches.remove(key);
+      announce(isAccepted: isAccepted, row: row);
+    }
+  }
 
   /// Null when the list has to be loaded again.
   Stream<SessionChange?> get changes => _changes.stream;
@@ -72,5 +127,6 @@ final class OpenClawSessions {
   void close() {
     _unwatch();
     unawaited(_changes.close());
+    unawaited(_edits.close());
   }
 }

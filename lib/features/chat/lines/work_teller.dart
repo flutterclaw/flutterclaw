@@ -86,7 +86,10 @@ final class WorkTeller {
   }
 
   /// "3 steps so far", while the user is asked.
-  String soFar(Work work) => words.chatSoFar(_stepsOf(work));
+  String soFar(Work work) => switch (_stepsOf(work)) {
+    0 => words.chatWaitsForYou,
+    final steps => words.chatSoFar(steps),
+  };
 
   static int _stepsOf(Work work) => work.entries
       .where((entry) => entry is ToolStep || entry is Helper)

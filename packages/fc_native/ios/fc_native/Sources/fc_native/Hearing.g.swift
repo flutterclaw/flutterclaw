@@ -49,6 +49,115 @@ enum HearingPigeonInternal {
 
     return innerValue is NSNull
   }
+  static func doubleEquals(_ lhs: Double, _ rhs: Double) -> Bool {
+    return (lhs.isNaN && rhs.isNaN) || lhs == rhs
+  }
+
+  static func doubleHash(_ value: Double, _ hasher: inout Hasher) {
+    if value.isNaN {
+      hasher.combine(0x7FF8000000000000)
+    } else {
+      // Normalize -0.0 to 0.0
+      hasher.combine(value == 0 ? 0 : value)
+    }
+  }
+
+  static func deepEquals(_ lhs: Any?, _ rhs: Any?) -> Bool {
+    let cleanLhs = nilOrValue(lhs) as Any?
+    let cleanRhs = nilOrValue(rhs) as Any?
+    switch (cleanLhs, cleanRhs) {
+    case (nil, nil):
+      return true
+
+    case (nil, _), (_, nil):
+      return false
+
+    case (let lhs as AnyObject, let rhs as AnyObject) where lhs === rhs:
+      return true
+
+    case is (Void, Void):
+      return true
+
+    case (let lhsArray, let rhsArray) as ([Double], [Double]):
+      guard lhsArray.count == rhsArray.count else { return false }
+      for (index, element) in lhsArray.enumerated() {
+        if !doubleEquals(element, rhsArray[index]) {
+          return false
+        }
+      }
+      return true
+
+    case (let lhsArray, let rhsArray) as ([Any?], [Any?]):
+      guard lhsArray.count == rhsArray.count else { return false }
+      for (index, element) in lhsArray.enumerated() {
+        if !deepEquals(element, rhsArray[index]) {
+          return false
+        }
+      }
+      return true
+
+    case (let lhsDictionary, let rhsDictionary) as ([AnyHashable: Any?], [AnyHashable: Any?]):
+      guard lhsDictionary.count == rhsDictionary.count else { return false }
+      for (lhsKey, lhsValue) in lhsDictionary {
+        var found = false
+        for (rhsKey, rhsValue) in rhsDictionary {
+          if deepEquals(lhsKey, rhsKey) {
+            if deepEquals(lhsValue, rhsValue) {
+              found = true
+              break
+            } else {
+              return false
+            }
+          }
+        }
+        if !found { return false }
+      }
+      return true
+
+    case (let lhs as Double, let rhs as Double):
+      return doubleEquals(lhs, rhs)
+
+    case (let lhsHashable, let rhsHashable) as (AnyHashable, AnyHashable):
+      return lhsHashable == rhsHashable
+
+    default:
+      return false
+    }
+  }
+
+  static func deepHash(value: Any?, hasher: inout Hasher) {
+    let cleanValue = nilOrValue(value) as Any?
+    if let cleanValue = cleanValue {
+      if let doubleValue = cleanValue as? Double {
+        doubleHash(doubleValue, &hasher)
+      } else if let valueList = cleanValue as? [Any?] {
+        for item in valueList {
+          deepHash(value: item, hasher: &hasher)
+        }
+      } else if let valueList = cleanValue as? [Double] {
+        for item in valueList {
+          doubleHash(item, &hasher)
+        }
+      } else if let valueDict = cleanValue as? [AnyHashable: Any?] {
+        var result = 0
+        for (key, value) in valueDict {
+          var entryKeyHasher = Hasher()
+          deepHash(value: key, hasher: &entryKeyHasher)
+          var entryValueHasher = Hasher()
+          deepHash(value: value, hasher: &entryValueHasher)
+          result = result &+ ((entryKeyHasher.finalize() &* 31) ^ entryValueHasher.finalize())
+        }
+        hasher.combine(result)
+      } else if let hashableValue = cleanValue as? AnyHashable {
+        hasher.combine(hashableValue)
+      } else {
+        hasher.combine(String(describing: cleanValue))
+      }
+    } else {
+      hasher.combine(0)
+    }
+  }
+
 }
 
 private func nilOrValue<T>(_ value: Any?) -> T? {
@@ -57,10 +166,71 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
+/// The languages this phone can recognize, as BCP 47 tags.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct HeardLanguages: Hashable, CustomStringConvertible {
+  /// With a connection or without one. Empty when the phone does not say.
+  var all: [String]
+  /// Those that work now without a connection and without a download, as
+  /// `transcribe` needs them. Null when the phone does not say.
+  var offline: [String]? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> HeardLanguages? {
+    let all = pigeonVar_list[0] as! [String]
+    let offline: [String]? = nilOrValue(pigeonVar_list[1])
+
+    return HeardLanguages(
+      all: all,
+      offline: offline
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      all,
+      offline,
+    ]
+  }
+  static func == (lhs: HeardLanguages, rhs: HeardLanguages) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return HearingPigeonInternal.deepEquals(lhs.all, rhs.all) && HearingPigeonInternal.deepEquals(lhs.offline, rhs.offline)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("HeardLanguages")
+    HearingPigeonInternal.deepHash(value: all, hasher: &hasher)
+    HearingPigeonInternal.deepHash(value: offline, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "HeardLanguages(all: \(String(describing: all)), offline: \(String(describing: offline)))"
+  }
+}
+
 private class HearingPigeonCodecReader: FlutterStandardReader {
+  override func readValue(ofType type: UInt8) -> Any? {
+    switch type {
+    case 129:
+      return HeardLanguages.fromList(self.readValue() as! [Any?])
+    default:
+      return super.readValue(ofType: type)
+    }
+  }
 }
 
 private class HearingPigeonCodecWriter: FlutterStandardWriter {
+  override func writeValue(_ value: Any) {
+    if let value = value as? HeardLanguages {
+      super.writeByte(129)
+      super.writeValue(value.toList())
+    } else {
+      super.writeValue(value)
+    }
+  }
 }
 
 private class HearingPigeonCodecReaderWriter: FlutterStandardReaderWriter {
@@ -89,6 +259,8 @@ protocol HearingHostApi {
   /// microphone, on iOS for speech recognition, or for a kind of file it does
   /// not know. It never asks for a permission.
   func transcribe(path: String, language: String?) async throws -> String?
+  /// Turns no microphone on and asks for no permission.
+  func languages() async throws -> HeardLanguages
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -122,6 +294,22 @@ class HearingHostApiSetup {
       }
     } else {
       transcribeChannel.setMessageHandler(nil)
+    }
+    /// Turns no microphone on and asks for no permission.
+    let languagesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.languages\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      languagesChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.languages()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      languagesChannel.setMessageHandler(nil)
     }
   }
 }

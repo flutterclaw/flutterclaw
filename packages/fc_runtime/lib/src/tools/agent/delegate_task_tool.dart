@@ -8,10 +8,11 @@ import '../net/safe_http.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
+import '../tool_traits.dart';
 import 'image_source.dart';
 
 /// `delegate_task`: subagents that work next to the conversation.
-final class DelegateTaskTool extends Tool {
+final class DelegateTaskTool extends Tool implements OpensAddresses {
   DelegateTaskTool(this._kernel, this._http);
 
   static const int _maxTasks = 10;
@@ -71,6 +72,12 @@ final class DelegateTaskTool extends Tool {
   @override
   ToolRisk riskOf(JsonMap arguments) =>
       _actionOf(arguments) == 'list' ? ToolRisk.read : ToolRisk.write;
+
+  @override
+  List<WebRequest> requestsOf(JsonMap arguments) => imageRequests([
+    if (_actionOf(arguments) == 'spawn')
+      for (final task in arguments.objects('tasks')) ...task.strings('images'),
+  ]);
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>

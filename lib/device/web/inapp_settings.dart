@@ -10,10 +10,12 @@ import 'page_world_runner.dart';
 final ContentWorld ourWorld = ContentWorld.world(name: 'fc');
 
 /// A page that can do as little as possible. [isRouted] is false where there is
-/// no proxy, and rules keep it away from the network at home instead.
+/// no proxy, and rules keep it away from the network at home instead, except
+/// from [homeHosts]. They count until the page is closed.
 InAppWebViewSettings pageSettings({
   required bool isAndroid,
   required bool isRouted,
+  required Set<String> homeHosts,
 }) => InAppWebViewSettings(
   // The bridge of the plugin would be an object in every page.
   javaScriptBridgeEnabled: false,
@@ -40,14 +42,17 @@ InAppWebViewSettings pageSettings({
       ? const []
       : [
           for (final filter in homeAddressFilters)
-            ContentBlocker(
-              trigger: ContentBlockerTrigger(urlFilter: filter),
-              action: ContentBlockerAction(
-                type: ContentBlockerActionType.BLOCK,
-              ),
-            ),
+            _rule(filter, ContentBlockerActionType.BLOCK),
+          for (final filter in filtersOfAllowed(homeHosts))
+            _rule(filter, ContentBlockerActionType.IGNORE_PREVIOUS_RULES),
         ],
 );
+
+ContentBlocker _rule(String filter, ContentBlockerActionType type) =>
+    ContentBlocker(
+      trigger: ContentBlockerTrigger(urlFilter: filter),
+      action: ContentBlockerAction(type: type),
+    );
 
 /// What runs in every document before its own scripts.
 UnmodifiableListView<UserScript> pageUserScripts({required bool isAndroid}) =>

@@ -160,6 +160,25 @@ void main() {
     expect((updates.last as ChatMessageAdded).message.id, 'b');
   });
 
+  test('an entry that changed is told as one that is there already', () async {
+    final (_, updates) = await open();
+    for (final text in ['', 'What was said']) {
+      gateway.peer.broadcast('session.message', {
+        'sessionKey': 'agent:main:main',
+        'messageId': 'a',
+        'message': message('a', 'user', text),
+      });
+    }
+    await settle();
+    expect(updates, [
+      isA<ChatLoaded>(),
+      isA<ChatMessageAdded>(),
+      isA<ChatMessageChanged>(),
+    ]);
+    final changed = updates.last as ChatMessageChanged;
+    expect(changed.message.text, 'What was said');
+  });
+
   group('a chat that started over', () {
     void entry(int seq, String id) =>
         gateway.peer.broadcast('session.message', {

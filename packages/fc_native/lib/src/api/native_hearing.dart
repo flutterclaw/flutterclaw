@@ -8,6 +8,10 @@ abstract interface class NativeHearing {
   /// or Android 13, a recognition that works offline in the language, and the
   /// permission to dictate, which this does not ask for.
   Future<String?> transcribe(String path, {String? language});
+
+  /// The languages the phone can recognize, for the user to choose from. Turns
+  /// no microphone on and asks for no permission.
+  Future<HeardLanguages> languages();
 }
 
 final class PlatformHearing implements NativeHearing {
@@ -18,4 +22,8 @@ final class PlatformHearing implements NativeHearing {
   @override
   Future<String?> transcribe(String path, {String? language}) =>
       calling(() => _api.transcribe(path, language), absent: () => null);
+
+  @override
+  Future<HeardLanguages> languages() =>
+      calling(_api.languages, absent: () => HeardLanguages(all: const []));
 }

@@ -2,16 +2,18 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
+import 'package:logging/logging.dart';
 
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
-import '../../app/parts/mark.dart';
 import '../../app/services/app_services.dart';
 import '../../app/services/speech.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'model_card.dart';
+
+final Logger _log = Logger('app.accounts');
 
 /// Which account writes down voice notes and which one makes pictures. A
 /// recording may go to a company the agent does not use, so the page says to
@@ -40,12 +42,34 @@ class _MediaRow extends ConsumerStatefulWidget {
 }
 
 class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
+  /// False when the phone lacks the language of the user, null when nobody
+  /// knows. Asked only when it matters, because some phones take seconds.
+  final ValueNotifier<bool?> _canPhone = ValueNotifier(null);
+  bool _isAsked = false;
+
+  @override
+  void dispose() {
+    _canPhone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _askPhone() async {
+    _isAsked = true;
+    try {
+      final can = await ref.read(speechProvider).writesDown();
+      if (mounted) _canPhone.value = can;
+    } on Object catch (error) {
+      _log.info('The phone does not say what it can write down: $error');
+    }
+  }
+
   Future<void> _choose() async {
     final navigator = AppNavigator.of(context);
+    if (widget.task == MediaTask.transcribe) unawaited(_askPhone());
     final picked = await showFcSheet<_Picked>(
       context,
       title: context.words.mediaTitle(widget.task),
-      builder: (_) => _MediaSheet(widget.task),
+      builder: (_) => _MediaSheet(widget.task, _canPhone),
     );
     if (!mounted) return;
     switch (picked) {
@@ -56,10 +80,14 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
       case _Picked(:final choice?):
         if (choice == MediaChoice.thisPhone && !await _mayListen()) return;
         if (!mounted) return;
-        await act(
-          () =>
-              ref.read(thisPhoneProvider).mediaWork.choose(widget.task, choice),
-        );
+        final hasMissed = ref.read(preferencesProvider).hasMissedVoice;
+        await act(() async {
+          await ref
+              .read(thisPhoneProvider)
+              .mediaWork
+              .choose(widget.task, choice);
+          if (widget.task == MediaTask.transcribe) hasMissed.value = false;
+        });
     }
   }
 
@@ -109,36 +137,54 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
       chosen,
       companyName(context, ref, chosen.id),
     );
-    final (about, isMissing) = switch (chosen) {
-      MediaChoice.never => (choice, false),
-      MediaChoice.thisPhone => (
-        setup.hasPhone ? choice : words.accountsMediaNeeds,
-        !setup.hasPhone,
-      ),
-      MediaChoice.automatic when first != null => (
-        isVoice
-            ? words.accountsVoiceTo(companyName(context, ref, first))
-            : words.accountsPicturesBy(companyName(context, ref, first)),
-        false,
-      ),
-      MediaChoice.automatic when setup.hasPhone => (
-        words.accountsVoiceByPhone,
-        false,
-      ),
-      MediaChoice.automatic => (words.accountsMediaNeeds, false),
-      _ when first != null || isOwn => (choice, false),
-      _ => (
-        words.accountsMediaGone(companyName(context, ref, chosen.id)),
-        true,
-      ),
-    };
-    return FcRow(
-      icon: isVoice ? FcIcon.mic : FcIcon.image,
-      title: words.mediaTitle(widget.task),
-      subtitle: about,
-      subtitleTone: isMissing ? FcTone.danger : null,
-      busy: isBusy(),
-      onTap: () => unawaited(_choose()),
+    final hasMissed = ref
+        .watch(preferencesProvider)
+        .hasMissedVoice
+        .watch(context);
+    if (isVoice && setup.isByPhone && !_isAsked) unawaited(_askPhone());
+    return ValueListenableBuilder(
+      valueListenable: _canPhone,
+      builder: (context, canPhone, _) {
+        final (about, isMissing) = switch (chosen) {
+          _ when isVoice && setup.isByPhone && hasMissed => (
+            words.accountsMediaPhoneMissed,
+            true,
+          ),
+          _ when isVoice && setup.isByPhone && canPhone == false => (
+            words.accountsMediaPhoneLanguage,
+            true,
+          ),
+          MediaChoice.never => (choice, false),
+          MediaChoice.thisPhone => (
+            setup.hasPhone ? choice : words.accountsMediaNeeds,
+            !setup.hasPhone,
+          ),
+          MediaChoice.automatic when first != null => (
+            isVoice
+                ? words.accountsVoiceTo(companyName(context, ref, first))
+                : words.accountsPicturesBy(companyName(context, ref, first)),
+            false,
+          ),
+          MediaChoice.automatic when setup.hasPhone => (
+            words.accountsVoiceByPhone,
+            false,
+          ),
+          MediaChoice.automatic => (words.accountsMediaNeeds, false),
+          _ when first != null || isOwn => (choice, false),
+          _ => (
+            words.accountsMediaGone(companyName(context, ref, chosen.id)),
+            true,
+          ),
+        };
+        return FcRow(
+          icon: isVoice ? FcIcon.mic : FcIcon.image,
+          title: words.mediaTitle(widget.task),
+          subtitle: about,
+          subtitleTone: isMissing ? FcTone.danger : null,
+          busy: isBusy(),
+          onTap: () => unawaited(_choose()),
+        );
+      },
     );
   }
 }
@@ -151,9 +197,10 @@ final class _Picked {
 }
 
 class _MediaSheet extends ConsumerWidget {
-  const _MediaSheet(this.task);
+  const _MediaSheet(this.task, this.canPhone);
 
   final MediaTask task;
+  final ValueNotifier<bool?> canPhone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -164,18 +211,16 @@ class _MediaSheet extends ConsumerWidget {
         .of(task)
         .watch(context);
     final isVoice = task == MediaTask.transcribe;
-    FcCheckRow row(MediaChoice choice, {String? subtitle, Widget? leading}) =>
-        FcCheckRow.single(
-          leading: leading,
-          title: words.mediaChoice(
-            task,
-            choice,
-            companyName(context, ref, choice.id),
-          ),
-          subtitle: subtitle,
-          selected: setup.chosen == choice,
-          onTap: () => Navigator.pop(context, _Picked(choice)),
-        );
+    FcCheckRow row(MediaChoice choice, {String? subtitle}) => FcCheckRow.single(
+      title: words.mediaChoice(
+        task,
+        choice,
+        companyName(context, ref, choice.id),
+      ),
+      subtitle: subtitle,
+      selected: setup.chosen == choice,
+      onTap: () => Navigator.pop(context, _Picked(choice)),
+    );
     return SingleChildScrollView(
       child: SafeArea(
         top: false,
@@ -185,18 +230,16 @@ class _MediaSheet extends ConsumerWidget {
             FcSection(
               children: [
                 row(MediaChoice.automatic),
-                for (final id in setup.providers)
-                  row(
-                    MediaChoice(id),
-                    leading: Mark.provider(
-                      id,
-                      name: companyName(context, ref, id),
-                    ),
-                  ),
+                for (final id in setup.providers) row(MediaChoice(id)),
                 if (setup.hasPhone)
-                  row(
-                    MediaChoice.thisPhone,
-                    subtitle: words.accountsMediaPhoneText,
+                  ValueListenableBuilder(
+                    valueListenable: canPhone,
+                    builder: (_, can, _) => row(
+                      MediaChoice.thisPhone,
+                      subtitle: can ?? true
+                          ? words.accountsMediaPhoneText
+                          : words.accountsMediaPhoneLanguage,
+                    ),
                   ),
                 row(MediaChoice.never),
               ],

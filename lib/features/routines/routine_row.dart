@@ -2,11 +2,11 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
 import '../../app/parts/timely.dart';
 import '../../words/words.dart';
 import 'actions.dart';
-import 'agent_orb.dart';
 import 'facts.dart';
 import 'groups.dart';
 import 'schedule_words.dart';
@@ -40,7 +40,7 @@ String agentLine(
   required bool showsMachine,
 }) {
   final agentId = entry.routine.agentId;
-  final name = agentOf(context, entry.machine, agentId)?.name ?? agentId;
+  final name = agentOf(context, entry.machine, agentId).name;
   return showsMachine && entry.machine.kind != MachineKind.phone
       ? context.words.routinesAgentOn(name, entry.machine.nameIn(context))
       : name;
@@ -101,10 +101,11 @@ class RoutineRow extends StatelessWidget {
             ),
           ],
           child: FcRow(
-            leading: RoutineOrb(
-              agent: agentOf(context, entry.machine, routine.agentId),
-              agentId: routine.agentId,
-              isRunning: routine.lastResult == RoutineResult.running,
+            leading: OrbOf(
+              agentOf(context, entry.machine, routine.agentId),
+              state: routine.lastResult == RoutineResult.running
+                  ? OrbState.working
+                  : OrbState.idle,
             ),
             title: routine.name,
             maxTitleLines: 2,
@@ -160,10 +161,7 @@ class AttentionSection extends StatelessWidget {
       header: header,
       children: [
         FcRow(
-          leading: RoutineOrb(
-            agent: agentOf(context, entry.machine, routine.agentId),
-            agentId: routine.agentId,
-          ),
+          leading: OrbOf(agentOf(context, entry.machine, routine.agentId)),
           title: routine.name,
           maxTitleLines: 2,
           subtitle: words.routinesFacts(

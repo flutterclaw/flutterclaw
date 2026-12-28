@@ -7,11 +7,11 @@
   "@phoneStarting": {
     "description": "State of the agents of this phone"
   },
-  "phoneMovingIn": "Moving in",
+  "phoneMovingIn": "Moving your data",
   "@phoneMovingIn": {
-    "description": "State of this phone while the data of the old version is taken over"
+    "description": "State of this phone while the agents and chats of the old version are moved to the new one"
   },
-  "phoneMovingInWhy": "{percent} done. Keep the app open. Machines elsewhere can be used in the meantime.",
+  "phoneMovingInWhy": "{percent} done. Keep the app open. You can use other machines in the meantime.",
   "@phoneMovingInWhy": {
     "placeholders": {
       "percent": {
@@ -23,15 +23,31 @@
   "@phoneBroken": {
     "description": "State of the agents of this phone"
   },
-  "phoneBrokenWhy": "The agents of this phone can’t start. Your chats and files are untouched.",
+  "phoneBrokenWhy": "The agents on this phone can’t start. Your chats and files are untouched.",
   "phoneFullWhy": "This phone has no space left. Free some, and try again. Your chats and files are untouched.",
+  "phoneFullWhyBy": "This phone has too little space. Free up {size}, and try again. Your chats and files are untouched.",
+  "@phoneFullWhyBy": {
+    "description": "{size} is how much has to be freed, such as “331 MB”",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "331 MB"
+      }
+    }
+  },
   "phoneWithoutOld": "Start without the old data",
   "@phoneWithoutOld": {
-    "description": "Button shown when the data of version 1 of the app cannot be brought over"
+    "description": "Button shown when the data of version 1 of the app cannot be moved"
   },
   "phoneWithoutOldTitle": "Start with new agents?",
-  "phoneWithoutOldText": "Your agents and chats from version 1 stay on this phone. Try to bring them over again later, in Settings under Storage.",
+  "phoneWithoutOldText": "Your agents and chats from version 1 stay on this phone. You can try again later to move them, in the settings under “Storage and backup”.",
+  "@phoneWithoutOldText": {
+    "description": "Quotes settingsStorage"
+  },
   "phoneWithoutOldGo": "Start",
+  "@phoneWithoutOldGo": {
+    "description": "Button: starts with new agents"
+  },
   "phoneAndroid": "Android {version}",
   "@phoneAndroid": {
     "placeholders": {
@@ -50,6 +66,7 @@
   },
   "phoneAppVersion": "FlutterClaw {version} ({build})",
   "@phoneAppVersion": {
+    "description": "build is a number",
     "placeholders": {
       "version": {
         "type": "String"
@@ -99,13 +116,13 @@
       }
     }
   },
-  "phoneChannelsProblem": "One of them needs a look",
+  "phoneChannelsProblem": "One of them needs attention",
   "phoneForAgents": "For your agents",
   "@phoneForAgents": {
     "description": "Header above what the agents of this phone can use"
   },
   "phoneCanUse": "What agents can use",
-  "phoneCanUseWhy": "Calendar, place, camera and more",
+  "phoneCanUseWhy": "Calendar, location, camera and more",
   "phoneServices": "Services",
   "@phoneServices": {
     "description": "Services on the internet whose tools agents use: MCP servers"
@@ -116,9 +133,9 @@
   "@phoneServicesNone": {
     "description": "MCP is the name of a protocol"
   },
-  "phoneServicesOn": "{count, plural, one{1 added} other{{count} added}}",
+  "phoneServicesOn": "{count, plural, one{1 service} other{{count} services}}",
   "@phoneServicesOn": {
-    "description": "How many services were added",
+    "description": "How many services on the internet the agents can use",
     "placeholders": {
       "count": {
         "type": "int"
@@ -127,9 +144,9 @@
   },
   "phoneReachHere": "Only this phone",
   "@phoneReachHere": {
-    "description": "Choice: who can connect"
+    "description": "Choice, and answer to “Who can use this phone”"
   },
-  "phoneReachHereWhy": "Other devices can’t connect. Apps on this phone can ask to come in. Uses no battery.",
+  "phoneReachHereWhy": "Other devices can’t connect. Apps on this phone can ask for access. Uses no battery.",
   "phoneReachOff": "Nobody",
   "@phoneReachOff": {
     "description": "Answer to: Who can use this phone?"
@@ -137,16 +154,25 @@
   "phoneReachOffWhy": "Not even other apps on this phone.",
   "phoneReachNetwork": "Same Wi-Fi or VPN",
   "@phoneReachNetwork": {
-    "description": "Choice: who can connect"
+    "description": "Choice, and answer to “Who can use this phone”: devices in the same Wi-Fi network or VPN. machinesFindPhoneReach quotes it"
   },
-  "phoneReachNetworkWhy": "Other devices can ask to come in. You accept each one, or give it a key.",
+  "phoneReachNetworkWhy": "Other devices can ask for access. You accept each one, or give it a key.",
   "phoneChanging": "Changing…",
-  "phoneReachNote": "In a Wi-Fi network the connection is not encrypted. Use it where you trust everybody, or a VPN such as Tailscale. While apps are connected, this phone uses a little more battery.",
-  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it where you trust everybody, or a VPN such as Tailscale. iOS closes the connection when you leave the app.",
+  "@phoneChanging": {
+    "description": "The app applies a setting"
+  },
+  "phoneReachNote": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. While apps are connected, this phone uses a little more battery.",
+  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.",
   "phoneAddress": "Address of this phone",
+  "@phoneAddress": {
+    "description": "Header above the address"
+  },
   "phoneAddressWifi": "Works in your Wi-Fi network.",
   "phoneAddressVpn": "Works in your private network, encrypted.",
   "phoneInWifi": "In Wi-Fi",
+  "@phoneInWifi": {
+    "description": "Label of the address that works in the Wi-Fi network"
+  },
   "phoneInVpn": "In the VPN",
   "phoneCodeLabel": "Code with the address of this phone",
   "@phoneCodeLabel": {
@@ -192,9 +218,12 @@
     "description": "Header above apps and computers that may use this phone"
   },
   "phoneOnline": "Connected now",
+  "@phoneOnline": {
+    "description": "State of an app or a device that has access"
+  },
   "phoneLastUsed": "Last here: {time}",
   "@phoneLastUsed": {
-    "description": "When an app connected last; time is like \"Yesterday, 14:02\"",
+    "description": "When an app connected last. time is such as “yesterday, 14:02”, in small letters",
     "placeholders": {
       "time": {
         "type": "String"
@@ -214,9 +243,9 @@
       }
     }
   },
-  "phoneEndWhy": "It is disconnected at once and has to sign in again. The chats stay on this phone.",
-  "phoneEndKeyWhy": "It is disconnected at once, and its key stops working. To come back it needs a new one. The chats stay on this phone.",
-  "phoneEndDeviceWhy": "It is disconnected at once. To come back it needs a new code. The chats stay on this phone.",
+  "phoneEndWhy": "It is disconnected right away and has to sign in again. The chats stay on this phone.",
+  "phoneEndKeyWhy": "It is disconnected right away, and its key stops working. To come back it needs a new one. The chats stay on this phone.",
+  "phoneEndDeviceWhy": "It is disconnected right away. To come back it needs a new code. The chats stay on this phone.",
   "phoneEnded": "{name} has no access any more",
   "@phoneEnded": {
     "placeholders": {
@@ -228,7 +257,7 @@
   "phoneConnectAn": "Connect an app",
   "phoneConnectAnWhy": "Apps see the same agents and chats as this one.",
   "phoneHelpers": "Devices that help",
-  "phoneHelpersWhy": "The agents of this phone can use what these devices offer.",
+  "phoneHelpersWhy": "The agents on this phone can use what these devices offer.",
   "phoneHelperCan": "{count, plural, =0{Offers nothing at the moment} one{Offers 1 ability} other{Offers {count} abilities}}",
   "@phoneHelperCan": {
     "description": "What another device lends to the agents of this phone",
@@ -242,6 +271,21 @@
   "@phoneHelperAway": {
     "description": "A device that helps the agents, but is not there at the moment"
   },
+  "phoneHelperOffers": "What it offers",
+  "@phoneHelperOffers": {"description": "Heading above the list of abilities that another device lends to the agents of this phone"},
+  "phoneHelperAllowed": "Only if you allow it",
+  "@phoneHelperAllowed": {"description": "Heading above switches such as “Take photos”"},
+  "phoneHelperAllowedWhy": "Your agents can do this only while it is turned on here. It applies to all devices that help.",
+  "phoneHelperPhotos": "Take photos",
+  "phoneHelperVideos": "Record videos",
+  "phoneHelperMove": "Move the camera",
+  "phoneHelperScreen": "Record the screen",
+  "phoneHelperContacts": "Add contacts",
+  "phoneHelperEvents": "Add calendar events",
+  "phoneHelperReminders": "Add reminders",
+  "phoneHelperSend": "Send text messages",
+  "phoneHelperMessages": "Read text messages",
+  "phoneHelperHealth": "Read health data",
   "phoneHelperEndAsk": "Remove {name}?",
   "@phoneHelperEndAsk": {
     "placeholders": {
@@ -256,12 +300,18 @@
   "phoneBrowser": "Hermes in the browser",
   "phoneBrowserWhat": "Without installing the app",
   "phoneTerminal": "Hermes in the terminal",
-  "phoneTerminalWhat": "One line to copy",
+  "phoneTerminalWhat": "One command to copy",
   "phoneOpenClaw": "OpenClaw app",
   "phoneOpenClawWhat": "Scan a code with another phone or tablet",
   "phoneAgent": "Another agent",
+  "@phoneAgent": {
+    "description": "What is to be connected: an agent on another machine"
+  },
   "phoneAgentWhat": "Lets an agent elsewhere write to yours",
   "phoneProgram": "Another program",
+  "@phoneProgram": {
+    "description": "What is to be connected: a program of the user, not an app of Hermes or OpenClaw"
+  },
   "phoneProgramWhat": "With a key",
   "phoneDesktopAdd": "On the computer, open Hermes and go to Settings, Machines, Saved connections. Choose “Add machine”. Older versions call it “Add connection”.",
   "@phoneDesktopAdd": {
@@ -269,12 +319,21 @@
   },
   "phoneBrowserOpen": "Type this on a computer that has Hermes.",
   "phoneBrowserAdd": "In the page that opens, go to Settings, Machines. Under “Saved connections”, choose “Add machine”. Older versions call it “Add connection”.",
+  "@phoneBrowserAdd": {
+    "description": "The names in Hermes are English in every language"
+  },
   "phoneDesktopRemote": "Choose “Remote machine”, give it a name and enter this.",
+  "@phoneDesktopRemote": {
+    "description": "“Remote machine” is a choice in Hermes, in English in every language"
+  },
   "phoneMachineUrl": "Machine URL",
   "@phoneMachineUrl": {
     "description": "Name of the field in Hermes"
   },
   "phoneDesktopSignIn": "For the authentication, choose “Sign in”, then use the button that signs you in. A page opens and shows a number.",
+  "@phoneDesktopSignIn": {
+    "description": "“Sign in” is a choice in Hermes, in English in every language"
+  },
   "phoneDesktopNumber": "Choose the same number here. The question appears by itself.",
   "phoneDesktopSave": "On the computer, choose “Save connection” to finish.",
   "@phoneDesktopSave": {
@@ -289,16 +348,25 @@
     }
   },
   "phoneGotInWhy": "You find it under “Has access”, where you can also end it.",
+  "@phoneGotInWhy": {
+    "description": "Quotes phoneHasAccess"
+  },
   "phoneTerminalSystem": "What runs on the computer?",
   "phoneMacLinux": "macOS, Linux",
   "phoneWindows": "Windows",
-  "phoneTerminalKey": "Get a line with a key in it.",
-  "phoneTerminalMay": "It can use your agents and answer their requests for you.",
+  "phoneTerminalKey": "Get a command with a key in it.",
+  "phoneTerminalMay": "It can use your agents, and answer for you when they ask for permission.",
   "@phoneTerminalMay": {
-    "description": "What the line with the key allows"
+    "description": "What the command with the key allows. It: whoever uses it"
   },
-  "phoneMakeCommand": "Make the line",
+  "phoneMakeCommand": "Make the command",
+  "@phoneMakeCommand": {
+    "description": "Button"
+  },
   "phoneTerminalPaste": "Paste it into a terminal on the computer.",
+  "@phoneTerminalPaste": {
+    "description": "it: the command"
+  },
   "phoneTerminalPasteWindows": "Paste it into PowerShell on the computer.",
   "phoneTerminalLabel": "Hermes in the terminal",
   "@phoneTerminalLabel": {
@@ -306,7 +374,13 @@
   },
   "phoneKeyOnce": "The key is shown only now. Whoever has it can use your agents.",
   "phoneKeyLabel": "Key",
+  "@phoneKeyLabel": {
+    "description": "Label: a key for access, a long secret text"
+  },
   "phoneOpenClawHow": "Open the OpenClaw app on the other device, choose “Scan QR” and point it at this code.",
+  "@phoneOpenClawHow": {
+    "description": "“Scan QR” is a button of the OpenClaw app, in English in every language"
+  },
   "phoneSetupCodeLabel": "Setup code for the OpenClaw app",
   "@phoneSetupCodeLabel": {
     "description": "For screen readers: a QR code"
@@ -315,7 +389,7 @@
   "@phoneSetupCode": {
     "description": "The word OpenClaw uses"
   },
-  "phoneSetupCodeWhy": "Or paste it there as setup code. Give it to nobody else: whoever has it can use your agents and answer their requests for you.",
+  "phoneSetupCodeWhy": "Or paste it there as setup code. Give it to nobody else: whoever has it can use your agents, and answer for you when they ask for permission.",
   "phoneCodeLeft": "Works once, for {time}",
   "@phoneCodeLeft": {
     "description": "Countdown below a code; time is like \"9 min 41 s\"",
@@ -327,24 +401,45 @@
   },
   "phoneCodeOver": "This code has expired",
   "phoneNewCode": "New code",
-  "phoneAgentAllow": "Open the door for agents.",
+  "@phoneNewCode": {
+    "description": "Button: makes a new code"
+  },
+  "phoneAgentAllow": "Let other agents connect.",
+  "@phoneAgentAllow": {
+    "description": "Step of a guide"
+  },
   "phoneAgentSwitch": "Agents may write to yours",
-  "phoneAgentSwitchWhy": "Only with a key. Your agents can tell them what is in their files, but nothing personal from this phone, and ask you before they change anything.",
+  "phoneAgentSwitchWhy": "Only with a key. Your agents can tell them what is in their files, but nothing personal from this phone. Before they change anything, they ask you.",
   "phoneAgentName": "Say who it is.",
   "phoneNameLabel": "Name",
   "phoneAgentHint": "Vera on my server",
+  "@phoneAgentHint": {
+    "description": "Example of a name for an agent on another machine"
+  },
   "phoneMakeKey": "Make a key",
   "phoneAgentHermes": "If it runs on Hermes, type this on its machine.",
-  "phoneAgentOther": "Any other agent takes this phone as an MCP server.",
+  "phoneAgentOther": "Any other agent takes this phone as an MCP server. A call can wait up to 5 minutes for your answer, so set its time limit to 6 minutes.",
   "phoneMcpAddress": "Address",
+  "@phoneMcpAddress": {
+    "description": "Name of a field in the settings of another program"
+  },
   "phoneMcpHeader": "Header",
-  "phoneAgentOpening": "The door is opening…",
-  "phoneAgentShut": "The door for agents is shut.",
+  "@phoneMcpHeader": {
+    "description": "Name of a field in the settings of another program: a header of HTTP"
+  },
+  "phoneAgentOpening": "Getting ready…",
+  "@phoneAgentOpening": {
+    "description": "The phone starts to accept other agents"
+  },
+  "phoneAgentShut": "Other agents can’t connect.",
   "@phoneAgentShut": {
     "description": "Something else uses the port"
   },
   "phoneProgramName": "Name the program.",
   "phoneProgramHint": "My script",
+  "@phoneProgramHint": {
+    "description": "Example of a name for a program"
+  },
   "phoneProgramMay": "Decide what it may do besides chatting and using the files of your agents.",
   "phoneProgramMake": "Get its key.",
   "phoneProgramDone": "{name} needs this.",
@@ -356,19 +451,31 @@
     }
   },
   "phoneAddressLabel": "Address",
+  "@phoneAddressLabel": {
+    "description": "Label of an address that can be copied"
+  },
   "phoneAddressOpenAi": "Address for programs made for OpenAI",
   "phoneMay": "What it may do",
   "phoneMayApprove": "Answer requests",
+  "@phoneMayApprove": {
+    "description": "What an app may do: allow or refuse what agents ask for. A verb"
+  },
   "phoneMayApproveWhy": "Allow or refuse what your agents ask for, in your name.",
   "phoneMayChange": "Change agents and settings",
   "phoneMayChangeWhy": "Agents, routines, models and everything else.",
   "phoneMayNote": "It can always read, write and delete your chats and the files of your agents, and see how they are set up.",
   "phoneMayChangeWarning": "Whoever uses this app can change everything on this phone that you can change, keys and models too.",
   "phoneAgentMay": "Write to your agents",
-  "phoneAgentMayWhy": "It can’t answer requests. Your agents can tell it what is in their files, but nothing personal from this phone, and ask you before they change anything.",
+  "@phoneAgentMay": {
+    "description": "What an agent on another machine may do"
+  },
+  "phoneAgentMayWhy": "It can’t answer requests. Your agents can tell it what is in their files, but nothing personal from this phone. Before they change anything, they ask you.",
   "phoneClosed": "Nobody can reach this phone yet",
-  "phoneClosedWhy": "Other devices in the same Wi-Fi or VPN have to find it first. Each one still needs your yes, or a key from you.",
-  "phoneOpenUp": "Open to the same network",
+  "phoneClosedWhy": "Other devices in the same Wi-Fi or VPN must be able to reach it first. Each one still needs your permission, or a key from you.",
+  "phoneOpenUp": "Allow devices in the same network",
+  "@phoneOpenUp": {
+    "description": "Button"
+  },
   "phoneAccess": "Access",
   "@phoneAccess": {
     "description": "Title of the page of one app or computer that may use this phone"
@@ -377,9 +484,12 @@
   "phoneGoneWhy": "The access was ended.",
   "phoneRename": "Rename",
   "phoneNewKey": "New key",
+  "@phoneNewKey": {
+    "description": "Title: the new key is shown"
+  },
   "phoneRenew": "Make a new key",
   "phoneRenewAsk": "Make a new key?",
-  "phoneRenewWhy": "The old key stops working at once. {name} needs the new one to connect again.",
+  "phoneRenewWhy": "The old key stops working right away. {name} needs the new one to connect again.",
   "@phoneRenewWhy": {
     "placeholders": {
       "name": {
@@ -390,13 +500,28 @@
   "phoneKindLogin": "Signed in with the browser",
   "phoneKindKey": "Uses a key",
   "phoneKindAgent": "Another agent",
+  "@phoneKindAgent": {
+    "description": "What has access to this phone: an agent on another machine"
+  },
   "phoneKindDevice": "OpenClaw app",
   "phoneFacts": "Details",
-  "phoneFactsNote": "The app says its name itself.",
+  "phoneFactsNote": "The app has chosen this name itself.",
   "phoneFactApp": "App",
+  "@phoneFactApp": {
+    "description": "Label of a fact: name and version of the app that connected"
+  },
   "phoneFactAddress": "Last address",
+  "@phoneFactAddress": {
+    "description": "Label of a fact: the address in the network from which the app was last connected"
+  },
   "phoneFactSince": "Allowed since",
+  "@phoneFactSince": {
+    "description": "Label of a fact, with a date"
+  },
   "phoneFactLast": "Last here",
+  "@phoneFactLast": {
+    "description": "Label of a fact, with a date: when the app was last connected"
+  },
   "phoneLinux": "Linux",
   "phoneBackground": "In the background",
   "@phoneBackground": {
@@ -481,14 +606,23 @@
   "@phonePausedMeansHot": {
     "description": "Below the row phonePaused"
   },
-  "phoneLinuxTitle": "A workshop for your agents",
-  "phoneLinuxWhat": "A small Linux inside of this app, in which agents run programs.",
+  "phoneLinuxTitle": "Let your agents run programs",
+  "@phoneLinuxTitle": {
+    "description": "Title of the page about Linux while it is not installed"
+  },
+  "phoneLinuxWhat": "A small Linux system inside this app, in which agents run programs.",
   "phoneLinuxFor": "What they do with it",
   "phoneLinuxForCode": "Write scripts and run them",
+  "@phoneLinuxForCode": {
+    "description": "What agents do in Linux. The next two are of this kind"
+  },
   "phoneLinuxForFiles": "Convert and sort files",
   "phoneLinuxForTools": "Install the tools a task needs",
   "phoneLinuxSafe": "Programs in it work with the files of your agents and can use the internet. Your apps, photos and messages are not in it.",
   "phoneLinuxInstall": "Install",
+  "@phoneLinuxInstall": {
+    "description": "Button: a verb"
+  },
   "phoneLinuxSize": "{size} to download",
   "@phoneLinuxSize": {
     "placeholders": {
@@ -498,6 +632,9 @@
     }
   },
   "phoneLinuxMissing": "Not installed",
+  "@phoneLinuxMissing": {
+    "description": "State of Linux"
+  },
   "phoneLinuxInstalling": "Installing · {percent}",
   "@phoneLinuxInstalling": {
     "placeholders": {
@@ -507,15 +644,21 @@
     }
   },
   "phoneLinuxBroken": "Doesn’t work",
+  "@phoneLinuxBroken": {
+    "description": "State of Linux: it can’t start"
+  },
   "phoneLinuxBrokenWhy": "Linux can’t start. Installing it again repairs it, and the files of your agents stay.",
   "phoneLinuxAgain": "Install again",
-  "phoneLinuxSpace": "Space",
+  "phoneLinuxSpace": "Storage used",
+  "@phoneLinuxSpace": {
+    "description": "Label of a fact: how much storage Linux uses"
+  },
   "phoneLinuxRemove": "Remove Linux",
   "phoneLinuxRemoveAsk": "Remove Linux?",
   "phoneLinuxRemoveWhy": "Agents can’t run programs any more, and what they installed is deleted. Their files stay.",
   "phoneLinuxFilesStay": "The files of your agents are not part of it.",
   "phoneLinuxNotHere": "Not on iPhone and iPad",
-  "phoneLinuxNotHereWhy": "iOS lets no app run programs of its own. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
+  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
   "phoneLinuxCannot": "Not on this phone",
   "@phoneLinuxCannot": {
     "description": "An Android phone that cannot run Linux"

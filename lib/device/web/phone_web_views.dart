@@ -53,6 +53,7 @@ final class PhoneWebViews implements WebViews {
     required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
+    Set<String> homeHosts = const {},
   }) => _mutex.run(() async {
     await _makeRoomFor(profile);
     await _translated(() async {
@@ -74,7 +75,7 @@ final class PhoneWebViews implements WebViews {
     );
     _open[view] = profile;
     try {
-      view.attach(await _translated(() => _openPage(view)));
+      view.attach(await _translated(() => _openPage(view, homeHosts)));
     } on Object {
       await view.close();
       rethrow;
@@ -82,8 +83,8 @@ final class PhoneWebViews implements WebViews {
     return view;
   });
 
-  Future<EnginePage> _openPage(PhoneWebView view) {
-    final opening = _engine.open(view);
+  Future<EnginePage> _openPage(PhoneWebView view, Set<String> homeHosts) {
+    final opening = _engine.open(view, homeHosts);
     return opening.timeout(
       _patience,
       onTimeout: () {

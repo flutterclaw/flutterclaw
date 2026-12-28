@@ -56,30 +56,34 @@ final class Rig {
   final Map<String, JsonMap> sessions = {};
   JsonMap? inFlight;
 
-  OpenClawMachine build({Loans? loans, Outbox? outbox, ClientMemory? memory}) =>
-      OpenClawMachine(
-        MachineRecord(
-          id: 'm1',
-          kind: MachineKind.openClaw,
-          address: 'ws://127.0.0.1:18789',
-          addedAt: time.clock.now(),
-        ),
-        MachineContext(
-          keys: keys,
-          memory: memory ?? this.memory,
-          outbox: outbox ?? this.outbox,
-          deviceName: 'Test phone',
-          appVersion: '2.0.0',
-          isAndroid: true,
-          loans: loans,
-          busyChanged: () => busyChanges++,
-        ),
-        setup: OpenClawSetup(
-          connector: gateway.connect,
-          clock: time.clock,
-          timers: time.timer,
-        ),
-      );
+  OpenClawMachine build({
+    Loans? loans,
+    Outbox? outbox,
+    ClientMemory? memory,
+    String address = 'ws://127.0.0.1:18789',
+  }) => OpenClawMachine(
+    MachineRecord(
+      id: 'm1',
+      kind: MachineKind.openClaw,
+      address: address,
+      addedAt: time.clock.now(),
+    ),
+    MachineContext(
+      keys: keys,
+      memory: memory ?? this.memory,
+      outbox: outbox ?? this.outbox,
+      deviceName: 'Test phone',
+      appVersion: '2.0.0',
+      isAndroid: true,
+      loans: loans,
+      busyChanged: () => busyChanges++,
+    ),
+    setup: OpenClawSetup(
+      connector: gateway.connect,
+      clock: time.clock,
+      timers: time.timer,
+    ),
+  );
 
   void _install() {
     Object? ok(JsonMap params, FakePeer peer) => <String, Object?>{};

@@ -101,7 +101,9 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
   Future<void> _takePicture() async {
     _look(isTakingPicture: true);
     await act(() async {
-      final file = await ref.read(outsideProvider).takePicture();
+      final file = await ref
+          .read(outsideProvider)
+          .takePicture(chat: _handle?.details.value.ref ?? widget.chat);
       if (file != null) _talk?.addFile(file);
     });
     if (mounted) _look(isTakingPicture: false);

@@ -193,6 +193,29 @@ void main() {
     );
   });
 
+  test('people who were let in keep the names they had', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({
+        'channels': {
+          'telegram': {'enabled': true, 'token': 'abc'},
+        },
+      })
+      ..writeJson('credentials/telegram-allowFrom.json', [
+        {'id': '7', 'name': 'Ana\nRuiz'},
+        {'id': '8', 'name': ''},
+        '9',
+      ]);
+    final runtime = await phone.update();
+    expect(runtime.config.value('channels.telegram.allow_from'), [
+      '7',
+      '8',
+      '9',
+    ]);
+    // Where the channels look for them.
+    expect(runtime.storage.read('channels.telegram.names'), '{"7":"Ana Ruiz"}');
+  });
+
   test('a phone that was never set up has nothing to report', () async {
     final phone = UpdatedPhone()
       ..legacy.config({

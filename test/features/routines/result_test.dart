@@ -49,6 +49,24 @@ void main() {
     },
   );
 
+  testWidgets('what a program said stands behind Details', (tester) async {
+    const raw =
+        'RuntimeError: provider_chain failed\n  File "/srv/agent/run.py"';
+    await page(tester, const [], result: RoutineResult.failed, error: raw);
+    expect(find.textContaining('provider_chain'), findsNothing);
+    expect(find.text('Failed'), findsWidgets);
+
+    await tapOn(tester, buttonNamed('Details'));
+    expect(find.text(raw), findsOneWidget);
+    await tapOn(tester, buttonNamed('OK'));
+
+    // The row leads to the chat, so its menu has the details.
+    await tester.longPress(rowNamed('Today, 7:30\u202fAM'));
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Details').last);
+    expect(find.text(raw), findsOneWidget);
+  });
+
   testWidgets('the last answer can be read, with its time and its chat', (
     tester,
   ) async {
@@ -96,7 +114,7 @@ void main() {
     expect(find.text('401 invalid x-api-key'), findsWidgets);
     // No empty result below.
     expect(find.text('It ended without an answer.'), findsNothing);
-    await tapOn(tester, buttonNamed('Open AI accounts'));
+    await tapOn(tester, buttonNamed('Open accounts'));
     expect(app.navigator.place.covers.single, isA<SettingsCover>());
   });
 
@@ -169,7 +187,7 @@ void main() {
       expect(
         find.text(
           'The battery is almost empty. The routine starts by itself when the '
-          'phone is charging. Run now starts it at once.',
+          'phone is charging. “Run now” starts it right away.',
         ),
         findsOneWidget,
       );

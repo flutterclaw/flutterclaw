@@ -218,4 +218,33 @@ void main() {
     await settle();
     expect(told.states, ['open', 'not needed']);
   });
+
+  group('the machine tells without the chat', () {
+    String fateOf(Ask ask) => switch (rig.machine.fateOf(ask)) {
+      null => 'unknown',
+      final state => ToldAsk.describe(state),
+    };
+
+    test('who answered', () async {
+      final ask = await request();
+      expect(fateOf(ask), 'unknown');
+      await rig.event('exec.approval.resolved', {
+        'id': 'a1',
+        'decision': 'deny',
+        'resolvedBy': 'Laptop',
+      });
+      await settle();
+      expect(fateOf(ask), 'deny by Laptop');
+    });
+
+    test('that nobody knows', () async {
+      final ask = await request();
+      await rig.operator.close(1006);
+      await settle();
+      await rig.time.advance(const Duration(seconds: 30));
+      await rig.until(() => rig.machine.asks.value.isEmpty);
+      await settle();
+      expect(fateOf(ask), 'unknown');
+    });
+  });
 }

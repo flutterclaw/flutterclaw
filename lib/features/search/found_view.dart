@@ -344,8 +344,8 @@ String? _limits(
     (state) => state.chats.isEmpty && state.hasMore && state.trouble == null,
   );
   final text = [
-    if (gone.isNotEmpty) words.searchNotNow(gone.join(', ')),
-    if (titlesOnly.isNotEmpty) words.searchTitlesOnly(titlesOnly.join(', ')),
+    if (gone.isNotEmpty) words.searchNotNow(words.row(gone)),
+    if (titlesOnly.isNotEmpty) words.searchTitlesOnly(words.row(titlesOnly)),
     if (isCutShort) words.searchLatestOnly,
   ].join('\n');
   return text.isEmpty ? null : text;

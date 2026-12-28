@@ -5,7 +5,8 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
 /// A Hermes server with one chat. It stores, numbers and repeats like the real
-/// one. What the agent does is told by the test.
+/// one, or like an older one that is not [isCanonical]. What the agent does is
+/// told by the test.
 final class ChatServer implements HttpRequester {
   ChatServer({this.isCanonical = true});
 
@@ -71,8 +72,8 @@ final class ChatServer implements HttpRequester {
       'type': type,
       'session_id': id,
       'seq': ++_sequence,
-      'replay_epoch': epoch,
       if (isCanonical) ...{
+        'replay_epoch': epoch,
         'execution_generation': generation,
         'admission_id': ?_working?['admission_id'],
       },
@@ -134,14 +135,15 @@ final class ChatServer implements HttpRequester {
     next
       ..['status'] = 'started'
       ..['execution_generation'] = generation;
-    final submission = next['input_id'];
+    // An older server does not repeat how the client calls it.
+    final submission = isCanonical ? next['input_id'] : null;
     store('user', '${next['text']}', {
-      'display_metadata': {'submission_id': submission},
+      if (submission != null) 'display_metadata': {'submission_id': submission},
     });
     tell('message.start', {
       'turn_id': 'turn-$generation',
       'user_text': next['text'],
-      'user_submission_id': submission,
+      'user_submission_id': ?submission,
     });
   }
 
@@ -197,7 +199,7 @@ final class ChatServer implements HttpRequester {
       'outcome': outcome,
       'persisted_turn': {
         'final_assistant_row_id': row,
-        'submission_id': entry?['input_id'],
+        if (isCanonical) 'submission_id': entry?['input_id'],
       },
     });
     pending.remove(entry);
@@ -293,6 +295,10 @@ final class ChatServer implements HttpRequester {
         return state;
       case 'session.events.since':
         return _eventsAfter(params);
+      case 'prompt.submit' when !isCanonical:
+        return {
+          'status': submit({...params, 'submission_id': newUuid()})['status'],
+        };
       case 'prompt.submit':
         return submit(params);
       case 'approval.respond' || 'clarify.respond':
@@ -338,10 +344,12 @@ final class ChatServer implements HttpRequester {
     'stored_session_id': id,
     'messages_omitted': true,
     'running': isRunning,
-    'replay_epoch': epoch,
-    'last_sequence': _sequence,
-    'subscription_id': 'subscription-1',
+    if (!isCanonical && isRunning)
+      'inflight': {'assistant': _written, 'streaming': true},
     if (isCanonical) ...{
+      'replay_epoch': epoch,
+      'last_sequence': _sequence,
+      'subscription_id': 'subscription-1',
       'authority_epoch': 1,
       'revision': revision,
       'execution_generation': generation,

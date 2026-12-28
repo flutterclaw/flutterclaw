@@ -23,7 +23,7 @@ final class ChatSettings {
   Future<void> setModel(ModelOption model) async {
     if (_chat.ref.isUnborn) {
       _chat.around.choices.setModel(_id, model.id, provider: model.provider);
-      return _chat.show();
+      return _chat.view.show();
     }
     final asked = _asked;
     _asked = null;
@@ -46,7 +46,7 @@ final class ChatSettings {
   Future<void> setEffort(String effort) async {
     if (_chat.ref.isUnborn) {
       _chat.around.choices.setEffort(_id, effort);
-      return _chat.show();
+      return _chat.view.show();
     }
     await _chat.now(() => _changes.setReasoning(_id, effort));
   }

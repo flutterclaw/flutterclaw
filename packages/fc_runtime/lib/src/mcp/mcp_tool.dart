@@ -6,6 +6,7 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
+import '../tools/addresses/command_requests.dart' show addressesIn;
 import '../tools/files/content_type.dart';
 import '../tools/pipeline/json_limits.dart';
 import '../tools/pipeline/shown_text.dart';
@@ -56,7 +57,7 @@ final class McpToolDefinition {
 
 /// Makes a tool of a server available to the agent.
 final class McpTool extends Tool
-    implements UsesOwnerAccount, HasChangingDefinition {
+    implements UsesOwnerAccount, HasChangingDefinition, OpensAddresses {
   McpTool({
     required String name,
     required this.server,
@@ -80,6 +81,11 @@ final class McpTool extends Tool
   @override
   late final String definitionScope =
       'mcp:$server:${definition.name}:${definition.fingerprint}';
+
+  /// What the server does with an address nobody but the server knows, so each
+  /// one may be opened.
+  @override
+  List<WebRequest> requestsOf(JsonMap arguments) => addressesIn(arguments);
 
   static ToolDescriptor _describeTool(
     String name,

@@ -7,7 +7,10 @@
   "@machinesOthers": {
     "description": "Header of the machines besides this phone"
   },
-  "machinesNone": "Bring in your computer",
+  "machinesNone": "Connect your computer",
+  "@machinesNone": {
+    "description": "Title of the page while there is no other machine than this phone"
+  },
   "machinesNoneWhy": "Agents that run on a computer or server with Hermes or OpenClaw appear here, next to those of this phone.",
   "machinesAgents": "{count, plural, =0{No agents} one{1 agent} other{{count} agents}}",
   "@machinesAgents": {
@@ -36,13 +39,13 @@
   },
   "machinesNotAccepted": "Waits to be accepted",
   "@machinesNotAccepted": {
-    "description": "State of a machine: somebody has to accept this phone there"
+    "description": "State of this phone on a machine"
   },
   "machinesPhoneOffline": "This phone is offline",
   "@machinesPhoneOffline": {
     "description": "State of a machine"
   },
-  "machinesTrouble": "Needs a look",
+  "machinesTrouble": "Needs attention",
   "@machinesTrouble": {
     "description": "State of a machine that cannot be used until the user does something"
   },
@@ -83,6 +86,9 @@
     "description": "Switch: whether this phone shows notifications about a machine"
   },
   "machinesNotifyWhy": "About answers, requests and routines of this machine.",
+  "@machinesNotifyWhy": {
+    "description": "Below the switch “Notify me”"
+  },
   "machinesWarningLending": "{name} has not accepted yet what this phone lends. Its agents can’t use it until then.",
   "@machinesWarningLending": {
     "placeholders": {
@@ -114,9 +120,9 @@
   "@machinesCheckAddress": {
     "description": "A step of the check of a connection"
   },
-  "machinesCheckEncryption": "Encrypted, or in a private network",
+  "machinesCheckEncryption": "The connection is safe",
   "@machinesCheckEncryption": {
-    "description": "A step of the check of a connection"
+    "description": "A step of the check of a connection: it is encrypted, or stays in a private network"
   },
   "machinesCheckProgram": "{program} is running",
   "@machinesCheckProgram": {
@@ -135,7 +141,7 @@
   "@machinesCheckVersion": {
     "description": "A step of the check of a connection"
   },
-  "machinesCheckOk": "Done",
+  "machinesCheckOk": "OK",
   "@machinesCheckOk": {
     "description": "State of a step, for screen readers"
   },
@@ -143,7 +149,7 @@
   "@machinesCheckFailed": {
     "description": "State of a step, for screen readers"
   },
-  "machinesDownText": "{name} isn’t answering. What it said last stays readable.",
+  "machinesDownText": "{name} isn’t answering. You can still read what was loaded before.",
   "@machinesDownText": {
     "placeholders": {
       "name": {
@@ -180,6 +186,47 @@
   "machinesNoCamera": "The camera can’t be used",
   "machinesNoCameraWhy": "Another app may be using it. You can type the address, or paste the code.",
   "machinesTypeInstead": "Type it",
+  "@machinesTypeInstead": {
+    "description": "Button: the user types the address instead of scanning a code"
+  },
+  "machinesAt": "Address",
+  "@machinesAt": {
+    "description": "Name of a fact: where a machine is in the network. Opens a page to change it"
+  },
+  "machinesMove": "Change address",
+  "@machinesMove": {
+    "description": "Title of a page. The machine stays the same, with its chats"
+  },
+  "machinesMoveWhere": "Where is {name} now?",
+  "@machinesMoveWhere": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesMoveWhy": "Its chats, drafts and unsent messages stay.",
+  "@machinesMoveWhy": {
+    "description": "Below machinesMoveWhere. “Its” is the machine"
+  },
+  "machinesMoved": "The address was changed",
+  "machinesMoveProve": "Sign in there once more. The chats of {name} stay, and nothing changes if another machine answers.",
+  "@machinesMoveProve": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "machinesUp": "Move up",
+  "@machinesUp": {
+    "description": "Puts a machine one place higher in the list"
+  },
+  "machinesDown": "Move down",
+  "machinesNearby": "In this network",
+  "@machinesNearby": {
+    "description": "Heading of a list of machines that were found in the Wi-Fi network"
+  },
   "machinesFind": "How do I find this?",
   "@machinesFind": {
     "description": "Opens an explanation of where the address of a machine comes from"
@@ -206,16 +253,16 @@
       }
     }
   },
-  "machinesDetail": "Reported: {detail}",
+  "machinesDetail": "Details: {detail}",
   "@machinesDetail": {
-    "description": "Small print: what the machine or the system said, in English",
+    "description": "Small print: what the machine or the system said, technical and in English",
     "placeholders": {
       "detail": {
         "type": "String"
       }
     }
   },
-  "machinesLooking": "Looking who answers…",
+  "machinesLooking": "Checking the address…",
   "machinesConnect": "Connect",
   "machinesConnectingTo": "Connecting to {name}…",
   "@machinesConnectingTo": {
@@ -230,8 +277,8 @@
   "@machinesOpenBrowser": {
     "description": "Button: opens the sign-in page of a machine in the browser"
   },
-  "machinesInBrowser": "Go on in the browser",
-  "machinesInBrowserWhy": "{name} shows its sign-in there. This page goes on by itself afterwards.",
+  "machinesInBrowser": "Continue in the browser",
+  "machinesInBrowserWhy": "{name} shows its sign-in there. This page then continues by itself.",
   "@machinesInBrowserWhy": {
     "placeholders": {
       "name": {
@@ -240,7 +287,7 @@
     }
   },
   "machinesCompare": "Compare the number",
-  "machinesCompareWhy": "Go on there only if the other screen shows the same number.",
+  "machinesCompareWhy": "Continue there only if the other screen shows the same number.",
   "machinesKeyWhyHermes": "Enter the key of this machine. Hermes calls it session token.",
   "machinesKeyWhyOpenClaw": "Enter the token or the password of the gateway, or a setup code.",
   "@machinesKeyWhyOpenClaw": {
@@ -251,7 +298,7 @@
   "@machinesKey": {
     "description": "Label of a field for a secret"
   },
-  "machinesKeyKept": "It is kept in the safe storage of this phone.",
+  "machinesKeyKept": "It is kept in the secure storage of this phone.",
   "machinesKeyRefused": "The machine did not accept this key.",
   "machinesApprovalWhy": "You accept this phone on the machine. No key is needed.",
   "machinesAskForAccess": "Ask for access",
@@ -264,15 +311,24 @@
       }
     }
   },
-  "machinesAcceptWhy": "Open a terminal there. This page goes on by itself as soon as you have accepted.",
+  "machinesAcceptWhy": "Open a terminal there. This page continues by itself as soon as you have accepted.",
   "machinesByBrowser": "Sign in with the browser",
+  "@machinesByBrowser": {
+    "description": "Choice of the way to sign in to a machine. The next three are of this kind"
+  },
   "machinesByKey": "Use a key",
   "machinesByApproval": "Accept on the machine",
   "machinesByAsking": "Connect without a key",
   "machinesEncrypted": "Encrypted",
-  "machinesEncryptedWhy": "Nobody on the way can read along.",
+  "@machinesEncrypted": {
+    "description": "The connection to the machine is encrypted"
+  },
+  "machinesEncryptedWhy": "Nobody else can read what you send.",
   "machinesNotEncrypted": "Not encrypted",
-  "machinesNotEncryptedWhy": "Others in the same Wi-Fi network could read along. Fine at home or through a VPN, not in a café.",
+  "@machinesNotEncrypted": {
+    "description": "The connection to the machine is not encrypted"
+  },
+  "machinesNotEncryptedWhy": "Others in the same Wi-Fi network could read what you send. Fine at home or through a VPN, not in a café.",
   "machinesJoined": "{name} is connected",
   "@machinesJoined": {
     "placeholders": {
@@ -291,7 +347,7 @@
   },
   "machinesMoreAgents": "{count, plural, one{and 1 more} other{and {count} more}}",
   "@machinesMoreAgents": {
-    "description": "After the first five agents of a machine",
+    "description": "Stands after the names of the first five agents of a machine: “Ada, Vera and 3 more”",
     "placeholders": {
       "count": {
         "type": "int"
@@ -302,11 +358,14 @@
   "machinesSignedInAgain": "You are signed in again",
   "machinesFindTitle": "Find your machine",
   "machinesFindWhich": "Program",
+  "@machinesFindWhich": {
+    "description": "Label above the choice between Hermes and OpenClaw"
+  },
   "machinesFindAnywhere": "With an account at Nous Research",
   "machinesFindAnywhereWhy": "A web address of its own, encrypted by Tailscale. Only devices in your private network can reach it.",
   "machinesFindTailscale": "Install Tailscale on the computer and on this phone, and sign in to the same account.",
   "machinesFindHermesOpen": "Let Hermes answer browsers and apps.",
-  "machinesFindHermesRestart": "Start Hermes anew.",
+  "machinesFindHermesRestart": "Restart Hermes.",
   "@machinesFindHermesRestart": {
     "description": "Last step of a guide, above a command"
   },
@@ -330,9 +389,15 @@
   "machinesFindClosed": "If only the computer itself is reachable",
   "machinesFindClosedWhy": "OpenClaw is closed to the outside at first. Tailscale opens it for the devices in your private network.",
   "machinesFindClosedServe": "Type this on the computer.",
-  "machinesFindClosedRestart": "Start OpenClaw anew, then make the code.",
-  "machinesFindPhoneOpen": "On the other phone, open Settings, This phone, Who can use this phone.",
+  "machinesFindClosedRestart": "Restart OpenClaw, then make the code.",
+  "machinesFindPhoneOpen": "On the other phone, open the settings, then “This phone”, then “Who can use this phone”.",
+  "@machinesFindPhoneOpen": {
+    "description": "Quotes settingsThisPhone and phoneWho"
+  },
   "machinesFindPhoneReach": "Choose “Same Wi-Fi or VPN”.",
+  "@machinesFindPhoneReach": {
+    "description": "Quotes phoneReachNetwork"
+  },
   "machinesFindPhoneScan": "Scan the code it shows, or type its address.",
   "machinesMachine": "Machine",
   "@machinesMachine": {

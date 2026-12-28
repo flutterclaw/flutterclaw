@@ -1,6 +1,7 @@
 import 'package:fc_client/fc_client.dart' show Trouble, TroubleKind;
 
 import 'generated/words.dart';
+import 'measures.dart';
 import 'when.dart';
 
 /// Says what went wrong in one or two short sentences.
@@ -21,6 +22,8 @@ extension TroubleWords on Words {
     TroubleKind.notEncrypted => troubleNotEncrypted,
     TroubleKind.notAGateway => troubleNotAGateway,
     TroubleKind.wrongPort => troubleWrongPort,
+    TroubleKind.thisPhone => troubleThisPhone,
+    TroubleKind.otherMachine => troubleOtherMachine,
     TroubleKind.notAllowed => troubleNotAllowed,
     TroubleKind.signInNeeded => troubleSignInNeeded,
     TroubleKind.signedOut => troubleSignedOut,
@@ -37,7 +40,13 @@ extension TroubleWords on Words {
     TroubleKind.changed => troubleChanged,
     TroubleKind.unsupported => troubleUnsupported,
     TroubleKind.tooLarge => troubleTooLarge,
+    TroubleKind.storageFull => storageFull(trouble.missingBytes),
     TroubleKind.refusedByMachine => troubleRefusedByMachine,
     TroubleKind.broken => troubleBroken,
   };
+
+  /// This phone has no space left, and needs [missingBytes] if that is known.
+  String storageFull(int? missingBytes) => missingBytes == null
+      ? troubleStorageFull
+      : troubleStorageFullBy(bytesToFree(missingBytes));
 }

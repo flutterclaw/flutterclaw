@@ -98,6 +98,7 @@ final class BrowserPages {
           profile: profile,
           allows: _addresses.allows,
           proxy: gate.address,
+          homeHosts: _addresses.allowedHosts,
         ),
         _addresses,
       );

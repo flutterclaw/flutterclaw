@@ -82,6 +82,7 @@ class _PhoneObstacleState extends ConsumerState<PhoneObstacle>
       ),
       PhoneBroken(
         :final isStorageFull,
+        :final missingBytes,
         :final canStartWithoutOld,
         :final detail,
       ) =>
@@ -90,18 +91,24 @@ class _PhoneObstacleState extends ConsumerState<PhoneObstacle>
           children: [
             FcBanner(
               tone: FcTone.danger,
-              text: isStorageFull ? words.phoneFullWhy : words.phoneBrokenWhy,
+              text: switch (missingBytes) {
+                _ when !isStorageFull => words.phoneBrokenWhy,
+                final bytes? => words.phoneFullWhyBy(words.bytesToFree(bytes)),
+                null => words.phoneFullWhy,
+              },
               action: isBusy() ? words.phoneStarting : words.appTryAgain,
               onAction: isBusy() ? null : () => act(phone.restart),
             ),
-            const SizedBox(height: FcSpace.x2),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-              child: Text(
-                words.machinesDetail(detail),
-                style: type.footnote.copyWith(color: colors.textSecondary),
+            if (!isStorageFull) ...[
+              const SizedBox(height: FcSpace.x2),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
+                child: Text(
+                  words.machinesDetail(detail),
+                  style: type.footnote.copyWith(color: colors.textSecondary),
+                ),
               ),
-            ),
+            ],
             if (canStartWithoutOld)
               FcButton(
                 label: words.phoneWithoutOld,

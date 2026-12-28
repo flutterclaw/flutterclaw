@@ -20,10 +20,21 @@ class MaterialFcChip extends StatelessWidget {
     final ink = selected
         ? fc.colors.onAccentContainer
         : tone?.onContainer ?? scheme.onSurfaceVariant;
+    final hasPicture = icon != null || leading != null;
     // A chip without a callback is drawn as disabled, which a label is not.
     final still = onTap == null && onRemove == null;
     final chipWidget = InputChip(
-      label: Text(chip.label),
+      // The chip would paint its own check mark over the picture.
+      label: chip.isChecked && hasPicture
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                FcIconView(FcIcon.check, size: 18, color: ink),
+                Flexible(child: Text(chip.label)),
+              ],
+            )
+          : Text(chip.label),
       labelStyle: fc.type.button.copyWith(color: ink),
       avatar:
           leading ??
@@ -35,7 +46,7 @@ class MaterialFcChip extends StatelessWidget {
                   color: selected || tone != null ? ink : fc.colors.accent,
                 )),
       selected: selected,
-      showCheckmark: icon == null && leading == null,
+      showCheckmark: chip.isChecked && !hasPicture,
       checkmarkColor: ink,
       backgroundColor: tone?.container,
       selectedColor: fc.colors.accentContainer,

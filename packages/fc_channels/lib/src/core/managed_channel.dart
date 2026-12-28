@@ -106,7 +106,7 @@ final class ManagedChannel implements SupervisorListener {
   /// What the owner has to do something about.
   ChannelProblem? get _problem => supervisor.phase == ConnectionPhase.needsOwner
       ? supervisor.problem
-      : null;
+      : supervisor.limitation;
 
   ChannelView get view => ChannelView(
     id: kind.id,
@@ -128,6 +128,9 @@ final class ManagedChannel implements SupervisorListener {
     lastActivityAt: _latest(inbox.lastActivityAt, _lastSentAt),
     pendingPairings: strangers.requests.length,
     names: _names.known,
+    unclaimed: config.rules.saysOwners
+        ? const []
+        : config.rules.allowFrom.toList(),
   );
 
   static DateTime? _latest(DateTime? a, DateTime? b) =>
@@ -351,7 +354,7 @@ final class ManagedChannel implements SupervisorListener {
     } finally {
       _isConfiguring = false;
     }
-    await _apply(force: supervisor.phase == ConnectionPhase.needsOwner);
+    await _apply(force: _problem != null);
     _env.onChanged();
   });
 

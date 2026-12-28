@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 import 'package:logging/logging.dart';
 
+import '../api/fleet.dart' show SignInWay;
 import '../api/live.dart';
 import '../api/machine.dart';
 import '../api/trouble.dart';
@@ -17,11 +18,13 @@ final class InfoBook {
     required this._fallbackName,
     required this._userName,
     required this._asksForHost,
+    required this._address,
   }) {
     final fact = _memory.fact(_machineId, _fact);
     _host = fact?.text('host');
     _version = fact?.text('version');
     _isCanonical = fact?.boolean('canonical');
+    _hasBrowser = fact?.boolean('browser');
     _info = LiveValue(_build());
   }
 
@@ -63,6 +66,9 @@ final class InfoBook {
   /// Where neither the user nor the server gives a name.
   final String _fallbackName;
 
+  /// Null for the server on this phone.
+  final String? _address;
+
   /// Whether the computer is worth asking for its name.
   final bool _asksForHost;
 
@@ -70,6 +76,9 @@ final class InfoBook {
   String? _host;
   String? _version;
   bool? _isCanonical;
+
+  /// Whether one can sign in with a browser.
+  bool? _hasBrowser;
   Trouble? _warning;
   late final LiveValue<MachineInfo> _info;
 
@@ -93,6 +102,7 @@ final class InfoBook {
     try {
       final status = await HermesServerProbe.read(_line.api.client.transport);
       if (status.version.isNotEmpty) _version = status.version;
+      _hasBrowser = status.requiresSignIn && status.supportsBrowserSignIn;
       _publish();
     } on Object catch (error) {
       _log.info('Could not read the version: ${error.runtimeType}');
@@ -112,6 +122,7 @@ final class InfoBook {
       'host': ?_host,
       'version': ?_version,
       'canonical': ?_isCanonical,
+      'browser': ?_hasBrowser,
     });
   }
 
@@ -124,6 +135,13 @@ final class InfoBook {
       false => _everywhere,
     },
     warning: _warning,
+    address: _address,
+    signInWays: switch (_hasBrowser) {
+      _ when _address == null => const [],
+      null => const [],
+      true => const [SignInWay.browser, SignInWay.key],
+      false => const [SignInWay.key],
+    },
   );
 
   void close() => _info.close();

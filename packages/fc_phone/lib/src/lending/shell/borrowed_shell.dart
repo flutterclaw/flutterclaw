@@ -26,6 +26,11 @@ final class BorrowedShell {
   static const String home = ShellExecutor.workspacePath;
   static const String temporary = '$home/.tmp';
 
+  /// What an agent is told while [isReady] is false.
+  static const String isMissing =
+      'The Linux sandbox of the phone is not installed. The user can install it '
+      'in FlutterClaw.';
+
   final LendableShell _shell;
 
   /// Asks the rules, without a question to the user.
@@ -64,11 +69,7 @@ final class BorrowedShell {
         );
       }
       if (!isReady) {
-        throw const PhoneUnavailable(
-          Obstacle.unsupported,
-          'The Linux sandbox of the phone is not installed. The user can '
-          'install it in FlutterClaw.',
-        );
+        throw const PhoneUnavailable(Obstacle.unsupported, isMissing);
       }
       return await _shell.executor.run(
         ShellCommand(

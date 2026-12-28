@@ -15,6 +15,8 @@ export const work =
 export const daemonBundle = process.env.FLUTTERCLAW_BUNDLE ?? `${work}/build/bundle`;
 /** Where the phone listens: an address of a home network under `lan.py`. */
 export const address = process.env.CONFORMANCE_ADDRESS ?? '127.0.0.1';
+/** How much longer than usual to wait on a computer that is busy. */
+const patience = Number(process.env.CONFORMANCE_PATIENCE ?? 1);
 export const shots = `${work}/shots`;
 export const resultsFile = `${work}/results.jsonl`;
 export const requirePackage = createRequire(`${packageRoot}/package.json`);
@@ -120,7 +122,7 @@ export async function openclaw(env, args, { timeout = 90_000, input } = {}) {
   child.stdout.on('data', (data) => (out += data));
   child.stderr.on('data', (data) => (err += data));
   child.stdin.end(input);
-  const timer = setTimeout(() => kill(child, 'SIGKILL'), timeout);
+  const timer = setTimeout(() => kill(child, 'SIGKILL'), timeout * patience);
   const code = await child.gone;
   clearTimeout(timer);
   return { code, out, err, all: out + err };
@@ -140,7 +142,7 @@ export function jsonIn(text) {
 }
 
 export async function until(what, test, { timeout = 30_000, every = 100 } = {}) {
-  const end = Date.now() + timeout;
+  const end = Date.now() + timeout * patience;
   for (;;) {
     const value = await test();
     if (value) return value;

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart' hide Ability;
+import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -55,7 +55,8 @@ class MachinePage extends ConsumerWidget {
         ? const ThisPhonePage()
         : _MachineView(
             machine,
-            key: ValueKey(machineId),
+            // Another object takes its place when the address changes.
+            key: ObjectKey(machine),
             // This page is still there when the machine no longer is.
             onRemove: () async {
               final fleet = ref.read(fleetProvider);
@@ -146,6 +147,20 @@ class _MachineViewState extends ConsumerState<_MachineView> {
         SliverToBoxAdapter(
           child: MachineLending(machine, header: words.lendingTitle),
         ),
+        if (info.address case final address?)
+          SliverToBoxAdapter(
+            child: FcSection(
+              children: [
+                FcRow(
+                  icon: FcIcon.link,
+                  title: words.machinesAt,
+                  subtitle: words.revealed(address),
+                  maxSubtitleLines: 2,
+                  onTap: () => context.cover(MoveMachineCover(machine.id)),
+                ),
+              ],
+            ),
+          ),
         SliverToBoxAdapter(child: _Notify(machine)),
         SliverToBoxAdapter(
           child: FcSection(

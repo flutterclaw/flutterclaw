@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_client/fc_client.dart' show LiveValue, Trouble;
 import 'package:flutter/widgets.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
+import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/outside.dart';
 import 'package:flutterclaw/app/services/speech.dart';
@@ -133,6 +134,17 @@ final class FakeSpeech implements Speech {
     isSpeaking.value = false;
   }
 
+  /// What the phone can recognize.
+  List<String> recognized = const ['de-DE', 'en-US', 'es-ES'];
+
+  @override
+  Future<List<String>> languages() async => recognized;
+
+  bool? canWriteDown;
+
+  @override
+  Future<bool?> writesDown() async => canWriteDown;
+
   List<Voice> installed = const [
     Voice(id: 'v1', name: 'Samantha', language: 'en-US'),
     Voice(id: 'v2', name: 'Daniel', language: 'en-GB'),
@@ -223,14 +235,26 @@ final class FakeOutside implements Outside {
   @override
   Future<UnwantedStop?> lastUnwantedStop() async => unwantedStop;
 
+  /// The chat for which the user was asked last.
+  ChatRef? picturesFor;
+  LostPictures? lost;
+
   @override
-  Future<List<ChatFile>> pickPhotos({bool several = true}) async {
+  Future<LostPictures?> lostPictures() async => lost;
+
+  @override
+  Future<List<ChatFile>> pickPhotos({
+    bool several = true,
+    ChatRef? chat,
+  }) async {
+    picturesFor = chat;
     await _check('pick photos');
     return chosen;
   }
 
   @override
-  Future<ChatFile?> takePicture() async {
+  Future<ChatFile?> takePicture({ChatRef? chat}) async {
+    picturesFor = chat;
     await _check('take picture');
     return chosen.firstOrNull;
   }
@@ -291,4 +315,19 @@ class _FakeScannerState extends State<_FakeScanner> {
   @override
   Widget build(BuildContext context) =>
       const ColoredBox(color: Color(0xFF26323A), child: SizedBox.expand());
+}
+
+/// Finds what a test puts there.
+final class FakeNearby implements NearbyMachines {
+  @override
+  final LiveValue<List<NearbyMachine>> found = LiveValue(const []);
+
+  /// How many look around at the moment.
+  int looking = 0;
+
+  @override
+  void Function() look() {
+    looking++;
+    return () => looking--;
+  }
 }

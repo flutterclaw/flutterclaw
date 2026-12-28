@@ -42,14 +42,17 @@ final class SignalTool extends PhoneTool {
     return card(
       say,
       switch (action) {
-        'torch_on' => say('Switch the torch on'),
-        'torch_off' => say('Switch the torch off'),
+        'torch_on' => say('Turn on the flashlight'),
+        'torch_off' => say('Turn off the flashlight'),
         _ => say('Vibrate the phone'),
       },
       operation: action,
-      explanation: say('It uses the phone to be noticed.'),
+      explanation: say('It does this to get your attention.'),
       canBeUndone: true,
-      always: (scope: 'signal', label: say('using the torch and vibration')),
+      always: (
+        scope: 'signal',
+        label: say('using the flashlight and vibration'),
+      ),
     );
   }
 }

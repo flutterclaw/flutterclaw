@@ -57,6 +57,37 @@ void main() {
     });
   }
 
+  test('a phone that gets full during a turn is named as the reason', () async {
+    late final TestEngine engine;
+    engine = TestEngine(
+      tools: [
+        FakeTool(
+          'read',
+          isParallelSafe: true,
+          handler: (_, _) async {
+            // As big as it is, and not a page more.
+            engine.store.execute('PRAGMA max_page_count = 1');
+            return ToolResult(text: 'x' * 100000);
+          },
+        ),
+      ],
+      llm: FakeLlm(
+        replies: [
+          FakeLlm.callTools(const [
+            ToolCallPart(id: 'a', name: 'read', argumentsJson: '{}'),
+          ]),
+        ],
+      ),
+    );
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Go');
+    expect(end.status, TurnStatus.error);
+    expect(
+      modelTrouble(end.failure!, engine.kernel.say),
+      'The phone is full. Delete something you do not need, then try again.',
+    );
+  });
+
   test('a deleted conversation does not keep the others from being '
       'settled', () async {
     final engine = TestEngine();

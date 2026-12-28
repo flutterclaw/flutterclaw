@@ -19,6 +19,18 @@ import 'package:pigeon/pigeon.dart';
     ),
   ),
 )
+/// The languages this phone can recognize, as BCP 47 tags.
+class HeardLanguages {
+  HeardLanguages({required this.all, this.offline});
+
+  /// With a connection or without one. Empty when the phone does not say.
+  final List<String> all;
+
+  /// Those that work now without a connection and without a download, as
+  /// `transcribe` needs them. Null when the phone does not say.
+  final List<String>? offline;
+}
+
 @HostApi()
 abstract class HearingHostApi {
   /// What is said in the sound file at [path], empty when nobody speaks. The
@@ -31,4 +43,8 @@ abstract class HearingHostApi {
   /// not know. It never asks for a permission.
   @async
   String? transcribe(String path, String? language);
+
+  /// Turns no microphone on and asks for no permission.
+  @async
+  HeardLanguages languages();
 }

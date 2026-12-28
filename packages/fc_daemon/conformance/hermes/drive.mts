@@ -17,12 +17,18 @@ export function drive(p: Page) {
       await button('Close').click({ timeout: 600 }).catch(() => {}); await sleep(300)
     }
   }
-  async function area(name: string) { await clear(); await p.getByText(name, { exact: true }).first().click(); await sleep(1500) }
+  async function area(name: string) { await clear(); await p.getByText(name, { exact: true }).first().click(); await sleep(1500)
+    // A click on the page that is open hides the list of chats.
+    if (name === 'Chats' && !(await text()).includes('New chat')) { await p.getByText(name, { exact: true }).first().click(); await sleep(1500) }
+  }
   async function chatWith(name: string) { await area('Chats'); await label(name).first().click(); await sleep(2500) }
   /** One of the pages about an agent. */
   async function about(name: string, section: string) {
     await area('Agents'); await label(name).last().click(); await sleep(1500)
-    await button('Open agent').click({ timeout: 1500 }).catch(() => {})
+    await until(section, async () => {
+      if (await button('Open agent').isVisible()) await button('Open agent').click().catch(() => {})
+      return button(new RegExp(`^${section}`)).isVisible()
+    })
     await button(new RegExp(`^${section}`)).click(); await sleep(1500)
   }
   const composer = p.locator('[data-slot="composer-rich-input"]:visible').last()

@@ -3,6 +3,27 @@ import 'package:fc_client/fc_client.dart';
 import 'schedule/next_runs.dart';
 import 'schedule/zones.dart';
 
+/// The next runs of [routine] with an interval that is not saved yet. Each
+/// program counts it from something else.
+List<NextRun> runsOfNewInterval(
+  Routine routine,
+  RunEvery timing,
+  MachineKind kind,
+  DateTime now,
+) {
+  final afterLast = kind == MachineKind.openClaw
+      ? routine.lastRunAt?.add(timing.interval)
+      : null;
+  return nextRuns(
+    timing,
+    now,
+    RoutineZone.phone,
+    anchor: afterLast != null && afterLast.isAfter(now)
+        ? afterLast
+        : routine.countsFrom,
+  );
+}
+
 /// The next runs of a routine, as far as this phone can know them.
 final class Upcoming {
   const Upcoming(this.runs, {this.isByMachineClock = false});

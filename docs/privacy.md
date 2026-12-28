@@ -19,11 +19,11 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 
 | What | To whom | When |
 |---|---|---|
-| Your messages, pictures and files, and what an agent reads or finds out while it works for you | The company of the model you chose, or your own model server | Each time an agent works |
+| Your messages, pictures and files, and what an agent reads or finds out while it works for you | The AI provider you chose, or your own model server | Each time an agent works |
 | Voice notes and recordings | The first company you connected that can write them down, or the one you set in `stt.provider` | When one comes with a message and the model cannot hear |
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you set in `image_gen.provider` | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
-| The address of your connection, as with any browser | Web pages an agent opens | When an agent reads the web |
+| The address of your connection and all that stands in the web address, as with any browser | Web pages an agent opens | When an agent reads the web |
 | Messages of an agent | Telegram, Signal, Discord or Slack | If you connect one of them |
 | Chats and answers | Your own Hermes and OpenClaw machines | If you connect them |
 | What you allowed a machine to use, such as your calendar | That machine | If you lend the phone to it, for each ability |
@@ -44,7 +44,8 @@ after you allowed it in the system's question. Even then, what is private, costs
 with what exactly is going to happen. You can take back every permission, in the app and in the settings of the system.
 
 Health data is read only when you ask for something that needs it. It goes to the model that answers you and to nobody else. It is
-never used for advertising and never sold.
+never used for advertising and never sold. On an iPhone an agent can also add an entry, such as your weight, when you ask for it.
+On Android the app only reads health data and cannot change it.
 
 ## People who write to your agents
 

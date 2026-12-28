@@ -194,22 +194,24 @@ final class TimelineBook {
   };
 
   /// Whether others had their say since the machine began with what [start]
-  /// tells of. When the turn began at [startedAt], everything that was done
-  /// before is not its work.
+  /// tells of from its first step. When the turn began at [startedAt], everything
+  /// that was done before is not its work, and neither is anything that is here
+  /// when the machine was started again before it could do something.
   bool isOvertaken(MessageStartEvent start, {DateTime? startedAt}) {
     final sent = start.submissionId;
     if (sent == null) return false;
     final parts = stretches.turnOf(keys.nameOf(sent)).toList();
     if (parts.isEmpty) return false;
     if (!identical(parts.last, stretches.last)) return true;
-    return startedAt != null &&
-        parts.any(
-          (part) => part.rows.any(
-            (row) =>
-                row.part.isWork &&
-                (row.timestamp?.isBefore(startedAt) ?? false),
-          ),
-        );
+    final hasBegun = waiting.hasBegun(sent);
+    if (startedAt == null && !hasBegun) return false;
+    return parts.any(
+      (part) => part.rows.any(
+        (row) =>
+            row.part.isWork &&
+            (hasBegun || (row.timestamp?.isBefore(startedAt!) ?? false)),
+      ),
+    );
   }
 
   /// The next events tell a turn from its start, whatever is known of it. What
@@ -321,6 +323,7 @@ final class TimelineBook {
         continue;
       }
       // Its turn was cut off.
+      if (admission.status == AdmissionStatus.unknown) waiting.setBegun(id);
       states[id] = switch (admission.status) {
         AdmissionStatus.unknown => const Uncertain(),
         AdmissionStatus.queued when _isHeld || isRunning => Queued(
@@ -329,7 +332,11 @@ final class TimelineBook {
         _ => const Sent(),
       };
     }
-    waiting.setPending(line, isHeld: _isHeld, isIdle: !isRunning);
+    waiting.setPending(
+      line,
+      isHeld: _isHeld,
+      isIdle: !isRunning && _working == null,
+    );
     for (final id in {..._cutOff, ...states.keys}) {
       final state = states[id] ?? const Sent();
       stretches.changeMessage(id, (message) => message.withSend(state));
@@ -355,8 +362,8 @@ final class TimelineBook {
   /// The machine gave the message [id] to the turn with the number
   /// [generation], or to the one that runs. It stores the message under the name
   /// [storedAs], if that is another one. [isBehind] says that events wait to be
-  /// applied, so that the turn is further than here. Then [countCalls] has to
-  /// follow when these are applied.
+  /// applied, so that the turn is further than here. Then this has to be called
+  /// again behind them.
   void markSteering(
     String id, {
     int? generation,
@@ -371,10 +378,6 @@ final class TimelineBook {
       turn: _turnOf(generation),
     );
   }
-
-  /// Everything is shown that the machine had told when it gave the message [id]
-  /// to the turn that ran.
-  void countCalls(String id) => waiting.countCalls(id, _tracker.endedCalls);
 
   /// The admission of the turn with the number [generation], as far as somebody
   /// said it.

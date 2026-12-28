@@ -771,7 +771,7 @@ final class FakeChannels implements Channels {
 
   final Map<String, List<ChannelField>> fields = {
     'telegram': const [
-      ChannelField(key: 'bot_token', label: 'Bot token', isSecret: true),
+      ChannelField(key: 'token', label: 'Bot token', isSecret: true),
     ],
   };
   final Map<String, Map<String, Object?>> settings = {};
@@ -806,6 +806,14 @@ final class FakeChannels implements Channels {
         isEnabled: true,
         state: 'connected',
         accountName: '@molty_bot',
+        names: _of(channelId).names,
+        unclaimed: [
+          if (this.settings[channelId] case {
+            'owners': null,
+            'allow_from': final List<Object?> people,
+          })
+            for (final id in people) '$id',
+        ],
       ),
     );
     return _of(channelId);
@@ -969,7 +977,7 @@ final class FakeWebSearch implements WebSearch {
   }
 
   @override
-  Future<int> tryOut() async {
+  Future<int> tryOut(String word) async {
     await _calls.check('try the search');
     return results;
   }
@@ -1086,6 +1094,30 @@ final class FakeConnections implements Connections {
     helpers.value = [
       for (final helper in helpers.value)
         if (helper.pendingRequestId != requestId) helper,
+    ];
+  }
+
+  @override
+  Future<void> allowHelper(
+    String nodeId,
+    String command, {
+    required bool isAllowed,
+  }) async {
+    await _calls.check('allow helper $nodeId $command $isAllowed');
+    helpers.value = [
+      for (final helper in helpers.value)
+        NodeSummary(
+          nodeId: helper.nodeId,
+          name: helper.name,
+          platform: helper.platform,
+          isConnected: helper.isConnected,
+          commands: helper.commands,
+          approvedAt: helper.approvedAt,
+          sensitive: {
+            for (final MapEntry(:key, :value) in helper.sensitive.entries)
+              key: key == command ? isAllowed : value,
+          },
+        ),
     ];
   }
 
@@ -1236,6 +1268,9 @@ final class FakeStorage implements Storage {
   @override
   final LiveValue<DataState> data = LiveValue(const DataState());
 
+  @override
+  final LiveValue<DateTime?> oldVersionKeptUntil = LiveValue(null);
+
   /// Whether the user has made space, which [lookForSpace] finds out.
   bool hasSpaceAgain = false;
 
@@ -1326,6 +1361,12 @@ final class FakeStorage implements Storage {
     yield const StorageProgress(1, path: '/tmp/flutterclaw.backup');
   }
 
+  /// Whether the chosen backup is encrypted.
+  bool isBackupLocked = false;
+
+  @override
+  Future<bool> needsPassword(String path) async => _read(isBackupLocked);
+
   @override
   Stream<StorageProgress> bringBack(String path, {String? password}) async* {
     await _calls.check('bring back $path');
@@ -1352,6 +1393,9 @@ final class FakeStorage implements Storage {
     String? agentId,
   }) async => _read([
     for (final row in rows)
-      if (agentId == null || row.agentId == agentId) row,
+      if ((agentId == null || row.agentId == agentId) &&
+          !DateTime.parse(row.day)
+              .isBefore(DateTime(since.year, since.month, since.day)))
+        row,
   ]);
 }

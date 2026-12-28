@@ -7,15 +7,18 @@ import '../../api/interaction.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../addresses/given_addresses.dart';
+import '../addresses/own_requests.dart';
 import '../pipeline/shown_text.dart';
 import '../tool_traits.dart';
 import 'argument_names.dart';
 import 'call_decision.dart';
 import 'command_finding.dart';
-import 'command_guard.dart';
-import 'glob.dart';
+import 'command_floor.dart';
+import 'own_request_rule.dart';
 import 'session_state.dart';
 import 'shown_action.dart';
+import 'stranger_text.dart';
 import 'surface_policy.dart';
 import 'surface_resolver.dart';
 import 'tool_rules.dart';
@@ -24,10 +27,19 @@ import 'tool_rules.dart';
 /// `docs/architecture/security.md`: a refusal can come from any step, a
 /// permission only from the end.
 final class ToolPolicy {
-  ToolPolicy(this._kernel, this._states);
+  ToolPolicy(this._kernel, this._states, GivenAddresses given)
+    : _strangers = StrangerText(_kernel, _states),
+      _ownRequests = OwnRequestRule(
+        _kernel,
+        _states,
+        StrangerText(_kernel, _states),
+        given,
+      );
 
   final Kernel _kernel;
   final ToolSessionStates _states;
+  final StrangerText _strangers;
+  final OwnRequestRule _ownRequests;
 
   ToolRules get _rules =>
       ToolRules.parse(_kernel.config.value('approvals.tools'));
@@ -118,55 +130,51 @@ final class ToolPolicy {
     );
     if (excluded != null) return CallRefused(excluded);
 
-    final rule = _rules.effectOn(
-      tool.descriptor,
-      arguments,
-      argumentNames(tool, arguments, context),
-    );
+    final rules = _rules;
+    final names = argumentNames(tool, arguments, context);
+    final rule = rules.effectOn(tool.descriptor, arguments, names);
     if (rule == RuleEffect.deny) {
       return CallRefused('The user does not allow ${tool.name}.');
     }
 
     // The floor holds in every mode and for everybody, so it comes before
     // anything that could allow the call.
-    var findings = const <CommandFinding>[];
-    if (tool is RunsShellCommands) {
-      final runner = tool as RunsShellCommands;
-      final command = runner.commandOf(arguments);
-      if (command != null) {
-        if (_isDeniedCommand(command)) {
-          return const CallRefused('The user does not allow this command.');
-        }
-        switch (judgeCommand(
-          command,
-          directory: runner.directoryOf(arguments),
-        )) {
-          case CommandForbidden(:final reason):
-            return CallRefused('This command was blocked: $reason.');
-          case CommandRisky(findings: final found):
-            findings = found;
-          case CommandFine():
-        }
-      }
-    }
+    final floor = commandFloor(_kernel, tool, arguments);
+    if (floor.refusal case final refusal?) return CallRefused(refusal);
 
     final state = _states.of(context.sessionId);
-    final isUntrusted = _isUntrusted(context, origin);
+    final isUntrusted = _strangers.isBehind(context, origin);
+    final seesStrangers = isUntrusted || _strangers.isSeen(context);
     // What stays is followed for longer than a turn, so who wrote it is asked
     // of the whole conversation.
     final strangerWouldStay = switch (origin) {
       Origin(surface: Surface.directMessage, isOwner: false) =>
         FreshReason.otherPersonWouldStay,
-      _ when isUntrusted || _hasTextOfStrangers(context) =>
-        FreshReason.strangerWouldStay,
+      _ when seesStrangers => FreshReason.strangerWouldStay,
       _ => null,
     };
-    findings = [
-      for (final finding in findings)
+    // Every address is a way out for what the agent knows.
+    final sent = _ownRequests.of(
+      tool,
+      arguments,
+      context,
+      origin: origin,
+      openSite: described?.facts.site,
+    );
+    final unasked = rules.allowsAddresses(tool.descriptor, arguments, names)
+        ? const <OwnRequest>[]
+        : [
+            for (final request in sent)
+              if (!request.isAllowed) request,
+          ];
+    final findings = [
+      for (final finding in floor.findings)
         if (finding.staysForever
             ? strangerWouldStay != null
-            : isUntrusted || !finding.onlyAfterUntrusted)
+            : seesStrangers || !finding.onlyAfterUntrusted)
           finding,
+      if (unasked.isNotEmpty && tool is RunsShellCommands)
+        CommandFinding.newAddress,
     ];
 
     final risk = _riskFor(origin, tool, tool.riskOf(arguments));
@@ -231,13 +239,17 @@ final class ToolPolicy {
         isNamedStanding ||
         tool is WritesStandingText &&
             (tool as WritesStandingText).writesStandingText(arguments, context);
+    final sendsData = findings.any(
+      (finding) =>
+          finding.onlyAfterUntrusted && finding != CommandFinding.newAddress,
+    );
     final freshReason =
         (writesStanding ? strangerWouldStay : null) ??
-        (isUntrusted &&
-                (isSensitiveAfterUntrusted(risk) ||
-                    findings.any((finding) => finding.onlyAfterUntrusted))
+        (isUntrusted && (isSensitiveAfterUntrusted(risk) || sendsData)
             ? FreshReason.strangerInTurn
-            : null);
+            : null) ??
+        (sendsData ? FreshReason.strangerInChat : null) ??
+        (unasked.isNotEmpty ? FreshReason.ownRequest : null);
     final needsFreshAnswer = freshReason != null;
     final asks =
         table == PolicyAnswer.ask ||
@@ -246,6 +258,9 @@ final class ToolPolicy {
     final mayUseMode =
         origin.isOwner && risk != ToolRisk.spend && rule != RuleEffect.ask;
     final neverAsks = mayUseMode && agent.approvalMode == ApprovalMode.off;
+    // The card names every other site it could be sent on to.
+    final keepsToSite =
+        sent.isNotEmpty && sent.every((request) => request.beyond == null);
     final keepsInstructions =
         tool is RunsShellCommands &&
         strangerWouldStay != null &&
@@ -258,23 +273,53 @@ final class ToolPolicy {
                 (isAllowedInRoutine && findings.isEmpty) ||
                 (isUserRule && rule != RuleEffect.ask)) ||
         neverAsks) {
-      return CallAllowed(risk, keepsInstructions: keepsInstructions);
+      return CallAllowed(
+        risk,
+        keepsInstructions: keepsInstructions,
+        keepsToSite: keepsToSite && !neverAsks,
+      );
     }
 
     if (canLookUp) return const CallNeedsLookUp();
 
+    // Whether nothing but the address is new about the call.
+    final isAboutAddress =
+        freshReason == FreshReason.ownRequest &&
+        findings.every((finding) => finding == CommandFinding.newAddress) &&
+        (findings.isNotEmpty || table == PolicyAnswer.allow);
+    if (freshReason == FreshReason.ownRequest &&
+        !_kernel.interactions.canAsk(by)) {
+      return CallRefused(OwnRequestRule.refusalOf(unasked));
+    }
+    final shown = switch (freshReason) {
+      null => action,
+      _ when isAboutAddress => shownRequests(
+        findings.isEmpty ? null : action,
+        unasked,
+        say,
+      ),
+      _ => shownAction(described ?? own, findings, say, reason: freshReason),
+    };
+    final ruleName = isAboutAddress ? siteRuleName : tool.name;
+    final mayBeKept =
+        shown.scope != null &&
+        risk != ToolRisk.spend &&
+        rule != RuleEffect.ask &&
+        (!needsFreshAnswer ||
+            freshReason == FreshReason.ownRequest &&
+                OwnRequestRule.settles(ruleName, shown.scope, unasked));
     return CallNeedsApproval(
       risk: risk,
       keepsInstructions: keepsInstructions,
-      action: needsFreshAnswer
-          ? shownAction(described ?? own, findings, say, reason: freshReason)
-          : action,
+      keepsToSite: keepsToSite,
+      ruleName: ruleName,
+      action: shown,
       plainAction: withVisibleControls(
         tool.describe(arguments, const Phrases()).action,
       ),
       choices: [
         ApprovalChoice.once,
-        if (isRememberable && !needsFreshAnswer && rule != RuleEffect.ask) ...[
+        if (mayBeKept) ...[
           ApprovalChoice.session,
           if (origin.isOwner) ApprovalChoice.always,
         ],
@@ -299,13 +344,13 @@ final class ToolPolicy {
     if (scope == null || !request.choices.contains(choice)) return;
     switch (choice) {
       case ApprovalChoice.session:
-        _states.of(sessionId).grant(tool.name, scope);
+        _states.of(sessionId).grant(request.ruleName, scope);
       case ApprovalChoice.always:
         _kernel.store.rules.add(
           ApprovalRule(
             id: newUuidHex(),
             agentId: agentId,
-            toolName: tool.name,
+            toolName: request.ruleName,
             scope: scope,
             label: request.action.scopeLabel ?? tool.name,
             createdAt: _kernel.now,
@@ -366,42 +411,6 @@ final class ToolPolicy {
         Surface.subagent => 'to subagents',
         Surface.directMessage || Surface.app || Surface.client => 'in this conversation',
       }}.';
-
-  bool _isDeniedCommand(String command) {
-    final setting = _kernel.config.value('approvals.deny');
-    if (setting == null) return false;
-    // A setting that is not a list was meant to deny something.
-    if (setting is! List<Object?>) return true;
-    final patterns = [for (final item in setting) Glob('$item'.trim())];
-    if (patterns.isEmpty) return false;
-    final texts = {command.trim(), ...simpleCommandsOf(command)};
-    return patterns.any((pattern) => texts.any(pattern.matches));
-  }
-
-  /// Whether text of a stranger can be behind this call: from a group, from
-  /// this turn, from a subagent, whose report may repeat what it read, or from
-  /// the turn that wrote the task of this subagent.
-  bool _isUntrusted(ToolContext context, Origin origin) {
-    final sessionId = context.sessionId;
-    // Anybody can write in a group.
-    if (origin.surface == Surface.group) return true;
-    if (_states.isUntrusted(sessionId, context.turnId)) return true;
-    if (sessionId == null) return false;
-    final parentId = origin.sessionId;
-    return (parentId != null &&
-            parentId != sessionId &&
-            _states.sawUntrustedText(parentId)) ||
-        _kernel.subagents
-            .of(sessionId)
-            .any((child) => _states.sawUntrustedText(child.sessionId));
-  }
-
-  /// Whether text of a stranger is in what the model sees at all, also from an
-  /// earlier turn.
-  bool _hasTextOfStrangers(ToolContext context) => switch (context.sessionId) {
-    final id? => _states.sawUntrustedText(id),
-    null => false,
-  };
 
   /// For people who are not the owner, reading from an account of the owner is
   /// reading something private. A routine works for the owner.

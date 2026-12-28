@@ -7,7 +7,7 @@ import '../ports/key_store.dart';
 
 /// What this phone keeps of one gateway in the keychain.
 ///
-/// Every entry is under `openclaw.<machine id>.`, so that each machine has an
+/// Every entry is under `openclaw.<key id of the machine>.`, so that each machine has an
 /// identity of its own and removing one removes nothing of another.
 final class OpenClawSecrets implements SecretStore {
   OpenClawSecrets(this._keys, this.machineId);

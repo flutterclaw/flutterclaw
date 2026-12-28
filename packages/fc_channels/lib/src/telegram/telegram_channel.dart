@@ -47,7 +47,7 @@ final class TelegramChannel implements ChannelKind {
     ),
     ChannelField.toggle(
       key: 'remove_webhook',
-      label: 'Take the bot over',
+      label: 'Use the bot only here',
       help:
           'For a bot that was used by a service which set a webhook and should '
           'stop sending there.',

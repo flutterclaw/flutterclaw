@@ -70,7 +70,7 @@ extension ScheduleWords on Words {
       final names = [for (final month in months) monthName(month)];
       said = routinesAlso(said, routinesInMonths(list(names)));
     }
-    return said;
+    return begin(said);
   }
 
   /// "7:30" for the time of a day, with 12 or 24 hours as the phone is set.
@@ -105,6 +105,7 @@ extension ScheduleWords on Words {
       Weekdays(:final days) when _isWeekend(days) => routinesOnWeekends,
       Weekdays(:final days) => routinesOnNamedDays(weekdayList(days)),
       MonthDays(:final days) => routinesOnMonthDays(
+        days.length,
         list([for (final day in days) '$day']),
       ),
       YearDay(:final month, :final day) => routinesOnDate(
@@ -139,7 +140,8 @@ extension ScheduleWords on Words {
   static bool _isWeekend(Set<int> days) =>
       days.length == 2 && days.contains(6) && days.contains(7);
 
-  /// [day] is 1 for Monday. In full, or short for lists and buttons.
+  /// [day] is 1 for Monday. In full, or short for lists and buttons. As inside a
+  /// sentence, so [begin] it where it stands alone.
   String weekdayName(int day, {bool short = false}) =>
       // The 1st of January 2001 was a Monday.
       DateFormat(
@@ -151,7 +153,8 @@ extension ScheduleWords on Words {
   String weekdayLetter(int day) =>
       DateFormat('ccccc', localeName).format(DateTime(2001, 1, day));
 
-  /// [month] is 1 for January. In full, or short for buttons.
+  /// [month] is 1 for January. In full, or short for buttons. As inside a
+  /// sentence, like [weekdayName].
   String monthName(int month, {bool short = false}) => DateFormat(
     short ? 'LLL' : 'LLLL',
     localeName,
@@ -169,16 +172,6 @@ extension ScheduleWords on Words {
     for (final day in week)
       if (days.contains(day)) weekdayName(day, short: true),
   ]);
-
-  /// "a, b and c".
-  String list(List<String> items) {
-    if (items.length < 2) return items.join();
-    var said = routinesListLast(items[items.length - 2], items.last);
-    for (var i = items.length - 3; i >= 0; i--) {
-      said = routinesListMore(items[i], said);
-    }
-    return said;
-  }
 
   /// "Berlin" when the clock [timing] is set by is not that of this phone
   /// around [now].

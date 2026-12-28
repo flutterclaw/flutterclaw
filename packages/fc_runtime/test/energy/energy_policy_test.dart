@@ -99,19 +99,6 @@ void main() {
       [for (final s in states) s.limits.runsMaintenance],
       [false, false, true, true],
     );
-    expect(
-      [for (final s in states) s.limits.prefetches],
-      [false, false, false, true],
-    );
-  });
-
-  test('nothing is loaded ahead over a network that costs money', () {
-    bool prefetches({bool isMetered = false, bool isOnline = true}) => _stateOf(
-      _phone(isCharging: true, isMetered: isMetered, isOnline: isOnline),
-    ).limits.prefetches;
-    expect(prefetches(), isTrue);
-    expect(prefetches(isMetered: true), isFalse);
-    expect(prefetches(isOnline: false), isFalse);
   });
 
   test('a user who looks waits seconds, a phone in a pocket minutes', () {

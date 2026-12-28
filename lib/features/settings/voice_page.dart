@@ -109,10 +109,15 @@ class _VoicePageState extends ConsumerState<VoicePage> {
 
   Future<void> _chooseLanguage() async {
     final words = context.words;
-    var voices = const <Voice>[];
-    if (!await attempt(context, () async => voices = await _voices)) return;
+    var known = const <String>[];
+    if (!await attempt(
+      context,
+      () async => known = await _speech.languages(),
+    )) {
+      return;
+    }
     if (!mounted) return;
-    final tags = {for (final voice in voices) voice.language}.toList()
+    final tags = known.toSet().toList()
       ..sort((a, b) => languageName(a).compareTo(languageName(b)));
     final picked = await showChoiceSheet<String?>(
       context,

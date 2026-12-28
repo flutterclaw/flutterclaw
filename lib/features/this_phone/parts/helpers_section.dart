@@ -3,32 +3,34 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/navigation/app_navigator.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 
+/// Asks whether to end what [helper] lends. True once it is over.
+Future<bool> endHelper(
+  BuildContext context,
+  Connections connections,
+  NodeSummary helper,
+) async {
+  final words = context.words;
+  final isSure = await showFcConfirm(
+    context,
+    title: words.phoneHelperEndAsk(helper.name),
+    message: words.phoneHelperEndWhy,
+    confirm: words.appRemove,
+    destructive: true,
+  );
+  if (!isSure || !context.mounted) return false;
+  return attempt(context, () => connections.removeHelper(helper.nodeId));
+}
+
 /// Other devices that lend their abilities to the agents of this phone.
 class HelpersSection extends ConsumerWidget {
   const HelpersSection({super.key});
-
-  Future<void> _remove(
-    BuildContext context,
-    Connections connections,
-    NodeSummary helper,
-  ) async {
-    final words = context.words;
-    final isSure = await showFcConfirm(
-      context,
-      title: words.phoneHelperEndAsk(helper.name),
-      message: words.phoneHelperEndWhy,
-      confirm: words.appRemove,
-      destructive: true,
-    );
-    if (!isSure || !context.mounted) return;
-    await attempt(context, () => connections.removeHelper(helper.nodeId));
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,7 +52,7 @@ class HelpersSection extends ConsumerWidget {
           label: words.appRemove,
           icon: FcIcon.delete,
           destructive: true,
-          onSelected: () => unawaited(_remove(context, connections, helper)),
+          onSelected: () => unawaited(endHelper(context, connections, helper)),
         );
         return FcSwipe(
           trailing: [remove],
@@ -61,8 +63,11 @@ class HelpersSection extends ConsumerWidget {
             subtitle: helper.isConnected
                 ? words.phoneHelperCan(helper.commands.length)
                 : words.phoneHelperAway,
+            selected: context.showsBeside(HelperSpot(helper.nodeId)),
+            onTap: () => context.open(HelperSpot(helper.nodeId)),
             trailing: FcIconButton(
               icon: FcIcon.more,
+              quiet: true,
               label: words.appMore,
               size: FcButtonSize.small,
               onPressed: null,

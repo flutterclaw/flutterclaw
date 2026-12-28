@@ -96,6 +96,8 @@ Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
           : CommandFinding.upload;
     case 'scp' || 'sftp' || 'ssh' || 'ftp' || 'telnet' || 'sendmail' || 'mail':
       yield CommandFinding.upload;
+    case 'openssl' when operands.contains('s_client'):
+      yield CommandFinding.upload;
     case 'rsync' when operands.any((word) => word.contains(':')):
       yield CommandFinding.upload;
     case 'npm' || 'pnpm' || 'yarn' || 'pip' || 'pip3' || 'uv':
@@ -128,7 +130,7 @@ Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
     default:
       if (shellNames.contains(name)) yield* _ofShell(program);
   }
-  if (_scriptRunners.hasMatch(name)) yield* _ofScriptRunner(program);
+  if (scriptRunners.hasMatch(name)) yield* _ofScriptRunner(program);
   if (_databaseClients.contains(name)) {
     final statement = [...arguments, call.input ?? ''].join(' ');
     if (_destructiveSql.hasMatch(statement) ||
@@ -259,7 +261,7 @@ bool _downloadThenRun(List<ShellProgram> programs) {
         ((shellNames.contains(program.name) ||
                 program.name == 'source' ||
                 program.name == '.' ||
-                _scriptRunners.hasMatch(program.name)) &&
+                scriptRunners.hasMatch(program.name)) &&
             program.operands.map(_baseName).any(files.contains))) {
       return true;
     } else if ((program.name == 'source' ||
@@ -331,7 +333,12 @@ final RegExp _destructiveSql = RegExp(
 );
 final RegExp _sqlDelete = RegExp(r'\bDELETE\s+FROM\b', caseSensitive: false);
 final RegExp _sqlWhere = RegExp(r'\bWHERE\b', caseSensitive: false);
-final RegExp _scriptRunners = RegExp(r'^(?:python|perl|ruby|node|php)[\d.]*$');
+
+/// Programs that run a script in a language of their own.
+final RegExp scriptRunners = RegExp(
+  r'^(?:python|perl|ruby|node|php|deno|bun)[\d.]*$',
+);
+
 final RegExp _encodedCharacter = RegExp(r'\\(?:x[0-9a-fA-F]|[0-7]{2,3}|u)');
 final RegExp _devSocket = RegExp('/dev/(?:tcp|udp)/');
 final RegExp _metadata = RegExp(

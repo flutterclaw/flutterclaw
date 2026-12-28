@@ -62,11 +62,13 @@ final class NoticeCenter implements HostNotifier {
     bool notifiesAbout(String machineId) =>
         machines.notifiesAbout(preferences, machineId).value;
     final showsContent = preferences.flag(contentSetting, or: true);
+    final isLocked = preferences.isLocked;
     _faces = AgentFaces(preferences);
     _maker = NoticeMaker(
       faces: _faces,
       words: words,
       showsContent: () => showsContent.value,
+      isLocked: () => isLocked.value,
       now: now,
       phoneId: phoneId,
       run: run,
@@ -104,10 +106,13 @@ final class NoticeCenter implements HostNotifier {
       onSent: _replies.expect,
       onRunHidden: _runs.hidden,
       confirm: _confirm,
+      isLocked: () => isLocked.value,
       run: run,
     );
     permission = PhoneNotices(native, openSettings: openSettings, words: words);
-    _listening.add(showsContent.changes.listen((_) => _needs.review()));
+    _listening
+      ..add(showsContent.changes.listen((_) => _needs.review()))
+      ..add(isLocked.changes.listen((_) => _needs.review()));
   }
 
   /// "Show what agents say", in the settings of the app.

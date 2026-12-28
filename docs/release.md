@@ -176,7 +176,8 @@ service, no access to notifications. `check-apk.sh` fails if one slips into `pla
 ### App Store
 
 - Every permission in `ios/Runner/Info.plist` has a text that says why. Keep them true.
-- The app reads and writes Health data. Say so in the privacy answers, and never use that data for advertising.
+- On the iPhone the app reads Health data and writes entries the user asks for. Say so in the privacy answers, and never use
+  that data for advertising. On Android it only reads: the manifest asks Health Connect for no permission to write.
 - Background modes: `audio` for voice conversations, `fetch` and `processing` for routines. Explain them in the
   review notes.
 - The app asks for the local network, to reach your computers and to be reached by them. Explain how a reviewer

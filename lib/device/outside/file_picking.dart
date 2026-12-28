@@ -24,6 +24,10 @@ abstract interface class SystemPickers {
 
   Future<ChosenFile?> photo();
 
+  /// The answer of [media] or [photo] to a process that the system has ended.
+  /// Empty when there is none, or not yet.
+  Future<List<ChosenFile>> lost();
+
   /// False when the user chose no place.
   Future<bool> save({
     required String name,
@@ -77,6 +81,12 @@ final class PluginPickers implements SystemPickers {
       orElse: () async => (await foundAgain(_images)).lastOrNull,
     );
     return file == null ? null : _chosen(file);
+  }
+
+  @override
+  Future<List<ChosenFile>> lost() async {
+    final lost = await _images.retrieveLostData();
+    return [for (final file in lost.files ?? const <XFile>[]) _chosen(file)];
   }
 
   static Never _lost() => throw const AnswerLost();

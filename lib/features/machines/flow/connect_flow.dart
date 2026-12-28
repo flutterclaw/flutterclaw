@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fc_client/fc_client.dart';
 import 'package:flutter/foundation.dart';
 
+import 'remedy.dart';
+
 /// Where the user is on the way to a machine.
 @immutable
 sealed class ConnectStep {
@@ -61,18 +63,20 @@ final class Door {
     this.found,
   });
 
-  Door.of(FoundMachine this.found)
+  Door.of(FoundMachine this.found, {String? name})
     : kind = found.kind,
-      name = found.name,
+      name = name ?? found.name,
       ways = found.ways.isEmpty ? const [SignInWay.none] : found.ways;
 
-  /// Of a machine this app knows already. It is not asked what it accepts.
+  /// Of a machine this app knows already, as it was the last time. What it does
+  /// not have is passed over, see [ConnectFlow].
   Door.again(Machine machine)
     : kind = machine.kind,
       name = machine.info.value.name,
-      ways = machine.kind == MachineKind.openClaw
-          ? const [SignInWay.key, SignInWay.approval]
-          : const [SignInWay.browser, SignInWay.key],
+      ways = switch (machine.info.value.signInWays) {
+        [] => const [SignInWay.browser, SignInWay.key],
+        final ways => ways,
+      },
       found = null;
 
   final MachineKind kind;
@@ -98,14 +102,25 @@ final class ConnectFlow extends ChangeNotifier {
   /// To a machine that is new to this app.
   ConnectFlow.toNew({required this._fleet, required this._browse})
     : _known = null,
+      _isMoving = false,
       _step = const AskAddress();
+
+  /// To [machine], which is at another address now.
+  ConnectFlow.moving(
+    Machine machine, {
+    required this._fleet,
+    required this._browse,
+  }) : _known = machine,
+       _isMoving = true,
+       _step = AskAddress(input: machine.info.value.address ?? '');
 
   /// To [machine], whose sign-in has ended.
   ConnectFlow.again(
     Machine machine, {
     required this._fleet,
     required this._browse,
-  }) : _known = machine {
+  }) : _known = machine,
+       _isMoving = false {
     final door = Door.again(machine);
     _step = AtTheDoor(door, door.ways.first);
   }
@@ -113,6 +128,9 @@ final class ConnectFlow extends ChangeNotifier {
   final Fleet _fleet;
   final OpenBrowser _browse;
   final Machine? _known;
+
+  /// Whether the known machine gets another address.
+  final bool _isMoving;
 
   late ConnectStep _step;
   SignIn? _signIn;
@@ -124,12 +142,17 @@ final class ConnectFlow extends ChangeNotifier {
 
   ConnectStep get step => _step;
 
+  /// The machine that gets another address.
+  Machine? get moving => _isMoving ? _known : null;
+
   /// Whether [back] leads to an earlier step instead of out of the flow.
   bool get canGoBack => switch (_step) {
     LookingAround() || GettingIn() => true,
-    AtTheDoor() => _known == null,
+    AtTheDoor() => _asksForAddress,
     AskAddress() || Connected() => false,
   };
+
+  bool get _asksForAddress => _known == null || _isMoving;
 
   void _go(ConnectStep next) {
     _turn++;
@@ -140,14 +163,22 @@ final class ConnectFlow extends ChangeNotifier {
   /// Finds out what [input] leads to.
   Future<void> look(String input) async {
     final clean = input.trim();
-    if (clean.isEmpty || _isClosed || _known != null) return;
+    if (clean.isEmpty || _isClosed || !_asksForAddress) return;
     _stopSignIn();
     _go(LookingAround(clean));
     final turn = _turn;
     ConnectStep next;
     try {
       final found = await _fleet.identify(clean);
-      final door = Door.of(found);
+      final door = Door.of(found, name: moving?.info.value.name);
+      if (_isMoving) {
+        if (_isClosed || turn != _turn) return;
+        if (found.kind != _known?.kind) {
+          throw const Trouble(TroubleKind.otherMachine);
+        }
+        // The key it has may be enough.
+        return _begin(door, SignInWay.none);
+      }
       next = AtTheDoor(door, door.ways.first, trouble: found.warning);
     } on Trouble catch (trouble) {
       next = AskAddress(input: clean, trouble: trouble);
@@ -177,9 +208,21 @@ final class ConnectFlow extends ChangeNotifier {
     if (way == SignInWay.key && given == null && !door.hasSecretFor(way)) {
       return;
     }
+    _begin(door, way, given);
+  }
+
+  void _begin(Door door, SignInWay way, [String? given]) {
     _stopSignIn();
     final SignIn attempt;
-    if (_known case final machine?) {
+    if (_known case final machine? when _isMoving) {
+      attempt = _fleet.readdress(
+        machine.id,
+        door.found!,
+        way,
+        key: given ?? door.found!.secret,
+        openBrowser: _browse,
+      );
+    } else if (_known case final machine?) {
       attempt = _fleet.signInAgain(
         machine.id,
         way,
@@ -215,7 +258,15 @@ final class ConnectFlow extends ChangeNotifier {
     }
   }
 
-  static ConnectStep _afterFailure(Door door, SignInWay way, Trouble trouble) {
+  ConnectStep _afterFailure(Door door, SignInWay way, Trouble trouble) {
+    if (_isMoving && way == SignInWay.none) {
+      return remedyFor(trouble) is SignInThere
+          ? AtTheDoor(door, door.ways.first)
+          : AskAddress(input: door.found?.address ?? '', trouble: trouble);
+    }
+    if (_isMoving && trouble.kind == TroubleKind.otherMachine) {
+      return AskAddress(input: door.found?.address ?? '', trouble: trouble);
+    }
     if (way == SignInWay.setupCode && _isCodeSpent(trouble.kind)) {
       // Whatever the machine said, a code works once.
       return AskAddress(
@@ -243,10 +294,13 @@ final class ConnectFlow extends ChangeNotifier {
     switch (_step) {
       case LookingAround(:final input):
         _go(AskAddress(input: input));
+      case GettingIn(:final door, way: SignInWay.none) when _isMoving:
+        _stopSignIn();
+        _go(AskAddress(input: door.found?.address ?? ''));
       case GettingIn(:final door, :final way):
         _stopSignIn();
         _go(AtTheDoor(door, way));
-      case AtTheDoor() when _known == null:
+      case AtTheDoor() when _asksForAddress:
         // The input is not repeated: it may be a code that is used up.
         _go(const AskAddress());
       case AtTheDoor() || AskAddress() || Connected():

@@ -68,10 +68,10 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `providers.<id>.region` |  | The AWS region, for Amazon Bedrock. |
 | `providers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the key. |
 | `agent.default` | `default` | Id of the agent that answers where no other one is chosen. |
-| `agent.max_turns` | `60` | After this many calls the agent stops and says how far it came. 1 to 500. |
+| `agent.max_turns` | `60` | After this many calls the agent stops and says how far it got. 1 to 500. |
 | `agent.unattended_max_turns` | `30` | The same limit for routines and for helpers of an agent. 1 to 500. |
-| `approvals.mode` | `manual` | manual asks you. smart lets a model approve what is harmless and asks you about the rest. off asks only before money is spent and about tools whose rule is ask. One of `manual`, `smart`, `off`. |
-| `approvals.timeout` | `300` | After this many seconds without an answer the request is denied. 10 to 86400. |
+| `approvals.mode` | `manual` | manual asks you. smart lets a model allow what is harmless and asks you about the rest. off asks only before money is spent and about tools whose rule is ask. One of `manual`, `smart`, `off`. |
+| `approvals.timeout` | `300` | When nobody answers for this many seconds, it counts as a no. 10 to 86400. |
 | `approvals.tools.<name>` |  | By name of a tool or toolset, or by a pattern such as mcp-*. allow lets it run without asking, ask always asks, deny never lets it run. One of `allow`, `ask`, `deny`. |
 | `approvals.deny` | empty | Shell commands that never run, whoever asks. * stands for any text, as in git push*. |
 | `compression.enabled` | `true` | Replaces the older part by a summary before the chat gets too long for the model. You still see all of it. |
@@ -85,11 +85,11 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `web.searxng_url` |  | Your own search server, if you have one. |
 | `web.local_hosts` | empty | Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. The browser of the agents opens pages there and downloads files from there. All others in your network stay closed to it. |
 | `stt.enabled` | `true` | When this is off, agents are told that there is a voice note they cannot hear. |
-| `stt.provider` | `auto` | Id of an AI provider, such as openai, groq, mistral, gemini or openrouter. local uses only the recognition of the phone. auto takes the first connected account that can, and the phone after that. |
-| `stt.language` | empty | Two letters, such as de. Empty finds out by itself. |
-| `stt.<id>.model` |  | Which model of this provider writes down recordings. Without it, a good one is chosen. |
+| `stt.provider` | `auto` | Id of an AI provider, such as openai, groq, mistral, gemini or openrouter. local uses only the speech recognition of the phone. auto takes the first connected account that can, and the phone after that. |
+| `stt.language` | empty | Two letters, such as en. If it is empty, the language is detected. |
+| `stt.<id>.model` |  | Which model of this AI provider turns recordings into text. Without it, a good one is chosen. |
 | `image_gen.provider` | `auto` | Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures. |
-| `image_gen.model` |  | Which model of this provider makes pictures. Without it, a good one is chosen. |
+| `image_gen.model` |  | Which model of this AI provider makes pictures. Without it, a good one is chosen. |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
@@ -99,7 +99,7 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `channels.<id>.agent` |  | Id of the agent that answers. Without one, the default agent does. Empty after its agent was deleted: then nobody answers. |
 | `channels.<id>.dm_policy` |  | ask lets you decide about each new sender and is the default. allowlist answers only the people listed here. off answers nobody, not even you. One of `ask`, `allowlist`, `off`. |
 | `channels.<id>.allow_from` |  | Ids of the people the agent answers in direct messages, besides you. |
-| `channels.<id>.owners` |  | Ids of your accounts in this messenger. Only they can approve actions from a chat. |
+| `channels.<id>.owners` |  | Ids of your accounts in this messenger. Only they can give permission from a chat. |
 | `channels.<id>.groups.<chat id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings. |
 | `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it or reply to it. On unless you turn it off. |
 | `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
@@ -108,11 +108,13 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
 | `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |
-| `gateway.openclaw_port` | `18789` | Those clients try 18789 by themselves. 1024 to 65535. |
+| `gateway.openclaw_port` | `18789` | Those apps try 18789 by themselves. 1024 to 65535. |
 | `gateway.allowed_hosts` | empty | Host names under which clients reach the phone, besides its addresses, *.local and *.ts.net. |
 | `gateway.allowed_origins` | empty | Their addresses, such as https://chat.example.com. All other web pages are refused. |
 | `gateway.peer_api` | `false` | Lets other programs talk to your agents as if they were a server of OpenAI. Each needs a key of its own. |
 | `gateway.peer_api_port` | `8642` | Those programs try 8642 by themselves. 1024 to 65535. |
+| `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record, which agents may not use otherwise. |
+| `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
 | `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open. |
 
 <!-- settings:end -->

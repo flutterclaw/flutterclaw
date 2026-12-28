@@ -60,8 +60,13 @@ sealed class Spot {
         ('phone', []) => const ThisPhoneSpot(),
         ('connections', []) => const ConnectionsSpot(),
         ('connection', [final client]) => ConnectionSpot(client),
+        ('helper', [final node]) => HelperSpot(node),
         ('channels', []) => const ChannelsSpot(),
         ('channel', [final channel]) => ChannelSpot(channel),
+        ('channel-group', [final channel, final group]) => ChannelGroupSpot(
+          channel,
+          group,
+        ),
         ('services', []) => const ServicesSpot(),
         ('service', [final name]) => ServiceSpot(name),
         ('web-search', []) => const WebSearchSpot(),
@@ -330,6 +335,19 @@ final class ConnectionSpot extends Spot {
   List<String> get arguments => [clientId];
 }
 
+/// One device that lends its abilities to the agents of this phone.
+final class HelperSpot extends Spot {
+  const HelperSpot(this.nodeId);
+
+  final String nodeId;
+
+  @override
+  String get name => 'helper';
+
+  @override
+  List<String> get arguments => [nodeId];
+}
+
 /// The messengers through which people reach the agents of this phone.
 final class ChannelsSpot extends Spot {
   const ChannelsSpot();
@@ -348,6 +366,20 @@ final class ChannelSpot extends Spot {
 
   @override
   List<String> get arguments => [channelId];
+}
+
+/// A group in which an agent of this phone answers through a messenger.
+final class ChannelGroupSpot extends Spot {
+  const ChannelGroupSpot(this.channelId, this.groupId);
+
+  final String channelId;
+  final String groupId;
+
+  @override
+  String get name => 'channel-group';
+
+  @override
+  List<String> get arguments => [channelId, groupId];
 }
 
 /// Services on the internet whose tools the agents can use: MCP servers.

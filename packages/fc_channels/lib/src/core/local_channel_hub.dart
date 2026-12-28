@@ -27,7 +27,9 @@ final Logger _log = Logger('fc.channels');
 final class LocalChannelHub implements ChannelHub {
   /// Messages of one person that follow each other within [partsWindow] become
   /// one prompt. [patience] is how long a connection, a message on its way out
-  /// or a command gets to end when a channel is stopped.
+  /// or a command gets to end when a channel is stopped. [visit] is how long
+  /// fetching may take when the system wakes the suspended app; iOS gives it
+  /// half a minute for everything.
   LocalChannelHub(
     this._runtime, {
     required List<ChannelKind> kinds,
@@ -36,6 +38,7 @@ final class LocalChannelHub implements ChannelHub {
     Random? random,
     Duration partsWindow = const Duration(milliseconds: 600),
     Duration patience = const Duration(seconds: 5),
+    this._visit = const Duration(seconds: 15),
   }) {
     final env = ChannelEnvironment(
       runtime: _runtime,
@@ -46,7 +49,7 @@ final class LocalChannelHub implements ChannelHub {
       watch: _watch,
       outlets: _outlets,
       questions: _questions,
-      guard: WorkGuard(_runtime.host.leases),
+      guard: _guard,
       partsWindow: partsWindow,
       patience: patience,
       onChanged: _announce,
@@ -66,6 +69,8 @@ final class LocalChannelHub implements ChannelHub {
   }
 
   final ClawRuntime _runtime;
+  final Duration _visit;
+  late final WorkGuard _guard = WorkGuard(_runtime.host.leases);
   final Map<String, ManagedChannel> _channels = {};
   final StreamController<void> _changes = StreamController.broadcast();
   late final Presenter _presenter;
@@ -94,7 +99,9 @@ final class LocalChannelHub implements ChannelHub {
   );
   StreamSubscription<DeviceStatus>? _status;
   StreamSubscription<RuntimeEvent>? _catalog;
+  StreamSubscription<void>? _wakes;
   CancelToken? _syncing;
+  bool _isSuspended = false;
   bool _isStarted = false;
   bool _isClosed = false;
 
@@ -104,6 +111,7 @@ final class LocalChannelHub implements ChannelHub {
     if (_isStarted || _isClosed) return;
     _isStarted = true;
     _status = _runtime.host.statusChanges.listen(_onStatus);
+    _wakes = _runtime.host.wakes.wakes.listen((_) => unawaited(_look()));
     _catalog = _runtime.events
         .where((event) => event is CatalogChanged)
         .cast<CatalogChanged>()
@@ -162,6 +170,7 @@ final class LocalChannelHub implements ChannelHub {
   /// Closes every connection until [resume], because the system is about to stop
   /// the app from running. Messages wait meanwhile.
   Future<void> suspend() {
+    _isSuspended = true;
     _syncing?.cancel('suspended');
     return Future.wait([
       for (final channel in _channels.values) channel.supervisor.suspend(),
@@ -169,24 +178,29 @@ final class LocalChannelHub implements ChannelHub {
   }
 
   Future<void> resume() {
+    _isSuspended = false;
     _syncing?.cancel('resumed');
     return Future.wait([
       for (final channel in _channels.values) channel.supervisor.resume(),
     ]);
   }
 
-  /// Fetches what waits on the services while the app is suspended, and gives up
-  /// after [budget]. Answers can go out until [suspend] is called again.
-  Future<void> sync({required Duration budget}) async {
-    if (_isClosed || !_runtime.host.status.isOnline) return;
+  /// Fetches what waits on the services when the system wakes the suspended app,
+  /// which it does for a routine. Nothing asks to be woken for this. What the
+  /// routine has to say can go out afterwards.
+  Future<void> _look() async {
+    if (_isClosed || !_isSuspended || _syncing != null) return;
+    if (!_runtime.host.status.isOnline) return;
     final cancel = _syncing = CancelToken();
-    final timer = Timer(budget, () => cancel.cancel('out of time'));
+    final timer = Timer(_visit, () => cancel.cancel('out of time'));
     try {
-      await cancel.race(
-        Future.wait([
-          for (final channel in _channels.values)
-            if (channel.kind.traits.canSync) channel.supervisor.sync(cancel),
-        ]),
+      await _guard.during(
+        () => cancel.race(
+          Future.wait([
+            for (final channel in _channels.values)
+              if (channel.kind.traits.canSync) channel.supervisor.sync(cancel),
+          ]),
+        ),
       );
     } on CancelledException catch (error) {
       _log.info('Fetching messages was cut short: ${error.reason}');
@@ -202,6 +216,7 @@ final class LocalChannelHub implements ChannelHub {
     _isClosed = true;
     _syncing?.cancel('closing');
     await _status?.cancel();
+    await _wakes?.cancel();
     await _catalog?.cancel();
     await Future.wait([
       for (final channel in _channels.values) channel.close(),

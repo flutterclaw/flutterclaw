@@ -406,6 +406,7 @@ final class ChannelView {
     this.lastActivityAt,
     this.pendingPairings = 0,
     this.names = const {},
+    this.unclaimed = const [],
   });
 
   /// `telegram`, `discord`, `slack` or `signal`.
@@ -420,8 +421,8 @@ final class ChannelView {
   /// The bot or number in use.
   final String? accountName;
 
-  /// What to do about it, when [state] is `needs_attention`. An English
-  /// sentence; [fault] says the same for programs.
+  /// What to do about it, when [needsOwner]. An English sentence; [fault] says
+  /// the same for programs.
   final String? detail;
   final ChannelFault? fault;
 
@@ -436,6 +437,15 @@ final class ChannelView {
   /// by id, as far as it is known. Anybody can take any name, so show the id as
   /// well where it matters.
   final Map<String, String> names;
+
+  /// The people who may write, while nobody has said which of them is the owner.
+  /// Empty once `owners` is in the settings, also if it names nobody.
+  final List<String> unclaimed;
+
+  /// Whether something does not work until the owner does something about it. A
+  /// messenger can be connected all the same, and only a part of it is missing.
+  bool get needsOwner =>
+      isEnabled && (state == 'needs_attention' || fault != null);
 }
 
 /// Entry of a workspace directory.

@@ -24,6 +24,7 @@ final class ChatDetails {
     this.isRunning = false,
     this.runningSince,
     this.isReadOnly = false,
+    this.summary,
   });
 
   final AgentSummary agent;
@@ -45,6 +46,26 @@ final class ChatDetails {
 
   /// The chat belongs to a messenger or a routine and cannot be answered here.
   final bool isReadOnly;
+
+  /// The chat as the lists show it: where it was begun, when it was used last,
+  /// whether it is pinned or in the archive. Null while the machine has not said
+  /// that, and before it knows the chat.
+  final ChatSummary? summary;
+
+  ChatDetails withSummary(ChatSummary? summary) => ChatDetails(
+    agent: agent,
+    ref: ref,
+    title: title,
+    modelId: modelId,
+    modelName: modelName,
+    effort: effort,
+    contextUsed: contextUsed,
+    contextLimit: contextLimit,
+    isRunning: isRunning,
+    runningSince: runningSince,
+    isReadOnly: isReadOnly,
+    summary: summary,
+  );
 }
 
 /// What the user typed and chose.

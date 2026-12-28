@@ -145,6 +145,56 @@ void main() {
     expect(asJsonMap(answer['payload'])!['width'], 4);
   });
 
+  test('the word of the owner is enough for a photo', () async {
+    final lab = await Lab.open();
+    final operator = await lab.operator();
+    final (_, connection) = await joinPhone(lab, operator);
+    final nodeId = connection.identity.deviceId;
+    final nodes = lab.module.hub.nodes;
+    JsonMap snap(String key) => {
+      'nodeId': nodeId,
+      'command': 'camera.snap',
+      'params': <String, Object?>{},
+      'idempotencyKey': key,
+    };
+    expect(nodes.nodes.single.sensitive, {'camera.snap': false});
+
+    await nodes.allow(nodeId, 'camera.snap', isAllowed: true);
+    expect(nodes.nodes.single.sensitive, {'camera.snap': true});
+    expect(nodes.nodes.single.isWaiting, isFalse);
+    final answer = await operator.call('node.invoke', snap('a'));
+    expect(asJsonMap(answer['payload'])!['width'], 4);
+
+    await nodes.allow(nodeId, 'camera.snap', isAllowed: false);
+    expect(nodes.nodes.single.sensitive, {'camera.snap': false});
+    final refused = await operator.refusal('node.invoke', snap('b'));
+    expect(refused['message'], contains('camera.snap'));
+
+    // Nothing but these commands is decided here.
+    await nodes.allow(nodeId, 'system.run', isAllowed: true);
+    expect(
+      lab.phone.runtime.config.value('gateway.nodes.commands.allow'),
+      isEmpty,
+    );
+  });
+
+  test('the setting takes only lists of names', () async {
+    final lab = await Lab.open();
+    final operator = await lab.operator();
+    final config = await operator.call('config.get');
+    final refused = await operator.refusal('config.patch', {
+      'raw': jsonEncode({
+        'gateway': {
+          'nodes': {
+            'commands': {'allow': 'camera.snap'},
+          },
+        },
+      }),
+      'baseHash': config['hash'],
+    });
+    expect(refused['message'], contains('gateway.nodes.commands.allow'));
+  });
+
   test('the agent uses the phone, after it was asked', () async {
     final lab = await Lab.open(
       config: {
@@ -206,6 +256,27 @@ void main() {
         ),
       );
     }
+  });
+
+  test('is renamed by a device that may do everything', () async {
+    final lab = await Lab.open();
+    final operator = await lab.operator();
+    final (_, connection) = await joinPhone(lab, operator);
+    final nodeId = connection.identity.deviceId;
+    // The command line asks only for what a command needs.
+    final sameDevice = await lab.operator(scopes: ['operator.pairing']);
+    final renamed = await sameDevice.call('node.rename', {
+      'nodeId': nodeId,
+      'displayName': 'Desk',
+    });
+    expect(renamed['displayName'], 'Desk');
+
+    final other = await lab.operator(seed: 5, scopes: ['operator.pairing']);
+    final refusal = await other.refusal('node.rename', {
+      'nodeId': nodeId,
+      'displayName': 'Mine',
+    });
+    expect(refusal['message'], 'node rename denied');
   });
 
   test('a removed node is signed out and forgotten', () async {

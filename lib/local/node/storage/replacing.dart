@@ -51,10 +51,12 @@ final class Replacing {
   Future<void> beginWithoutOldVersion() =>
       File(files.withoutOld).create(recursive: true);
 
+  /// Whether there is data of version 1, moved in or not.
+  bool get hasOldVersion => Directory(oldVersion.directory).existsSync();
+
   /// Whether there is data of version 1 that has not been moved in.
   bool get hasOldVersionWaiting =>
-      File(files.withoutOld).existsSync() &&
-      Directory(oldVersion.directory).existsSync();
+      File(files.withoutOld).existsSync() && hasOldVersion;
 
   Future<void> finish() async {
     if (File(files.erasing).existsSync()) await _erase();

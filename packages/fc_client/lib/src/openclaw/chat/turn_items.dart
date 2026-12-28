@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:fc_openclaw/fc_openclaw.dart';
 
 import '../../api/files.dart';
@@ -100,11 +101,21 @@ final class _TurnBuilder {
     if (isWriting) replyRow = null;
 
     for (final row in assistants) {
-      if (row == error) continue;
-      _addEntries(row, results, isReply: row == replyRow);
+      // The words of a failed answer say why it failed.
+      final isShownBelow = row == replyRow || row == error;
+      _addEntries(row, results, isReply: isShownBelow);
     }
     if (live != null) _addWatched(results);
-    final reply = _reply(replyRow, isWriting ? writing : null, error);
+    final files = _filesOf([
+      for (final row in assistants)
+        if (row != error) row,
+    ]);
+    final reply = _reply(
+      replyRow,
+      isWriting ? writing : null,
+      error,
+      isWriting || _isActive ? const [] : files,
+    );
     final failure = _failure(error);
 
     final user = turn.user;
@@ -130,7 +141,8 @@ final class _TurnBuilder {
     }
     final text = last.text.trim();
     final hasFiles =
-        last.media.isNotEmpty || last.parts.any((p) => p is ImagePart);
+        last.media.isNotEmpty ||
+        last.parts.any((p) => p is ImagePart || p is FilePart);
     return (text.isEmpty || _silent.contains(text)) && !hasFiles ? null : last;
   }
 
@@ -230,7 +242,14 @@ final class _TurnBuilder {
     }
   }
 
-  AgentReply? _reply(ChatMessage? row, String? writing, ChatMessage? error) {
+  /// [files] are those of the whole turn: an agent often sends them before its
+  /// last words.
+  AgentReply? _reply(
+    ChatMessage? row,
+    String? writing,
+    ChatMessage? error,
+    List<ChatFile> files,
+  ) {
     final run = live;
     final id = 'r:$name';
     if (writing != null) {
@@ -244,7 +263,7 @@ final class _TurnBuilder {
         id: id,
         at: row.at,
         text: text,
-        files: _files(row),
+        files: files,
         end: _end(row),
         model:
             model != null &&
@@ -256,7 +275,9 @@ final class _TurnBuilder {
         rowId: row.seq,
       );
     }
-    if (run == null) return null;
+    AgentReply? onlyFiles() =>
+        files.isEmpty ? null : AgentReply(id: id, text: '', files: files);
+    if (run == null) return onlyFiles();
     run.finishReply();
     if (run.isActive) return null;
     // The run ended and its words are not in the transcript yet.
@@ -272,12 +293,15 @@ final class _TurnBuilder {
         : end == ReplyEnd.complete
         ? ''
         : run.visibleText.trim();
-    if (shown.isEmpty || _silent.contains(shown) || error != null) return null;
-    return AgentReply(id: id, text: shown, end: end);
+    if (shown.isEmpty || _silent.contains(shown) || error != null) {
+      return onlyFiles();
+    }
+    return AgentReply(id: id, text: shown, files: files, end: end);
   }
 
   static ReplyEnd _end(ChatMessage row) {
-    // What the gateway writes when somebody stops a run.
+    if (row.wasAborted) return ReplyEnd.stopped;
+    // What older gateways write when somebody stops a run.
     if (row.model == 'gateway-injected' &&
         (row.idempotencyKey?.endsWith(':assistant') ?? false)) {
       return ReplyEnd.stopped;
@@ -287,30 +311,49 @@ final class _TurnBuilder {
 
   ChatFailure? _failure(ChatMessage? error) {
     if (context.failure case final failure?) return failure;
-    if (error == null || _isActive) return null;
+    if (_isActive) return null;
     // A later entry shows that the agent got over it.
-    final last = turn.rows.lastWhere((r) => r.role == ChatRole.assistant);
-    if (last != error) return null;
-    final text = error.text.trim();
-    return ChatFailure(
-      id: 'f:$name',
-      at: error.at,
-      kind: failureKind(message: text),
-      detail: text.isEmpty ? null : text,
-      provider: error.provider,
-      model: error.model,
-      canRetry: _calls.isEmpty,
+    final last = turn.rows.lastWhereOrNull(
+      (r) => r.role == ChatRole.assistant || r.failure != null,
     );
+    if (last == null) return null;
+    final failure =
+        last.failure ??
+        (last == error
+            ? RunFailure(
+                message: last.errorMessage?.trim() ?? last.text.trim(),
+                provider: last.provider,
+                model: last.model,
+              )
+            : null);
+    return failure == null
+        ? null
+        : chatFailure(
+            failure,
+            id: 'f:$name',
+            at: last.at,
+            canRetry: _calls.isEmpty,
+          );
   }
 
   UserMessage _userMessage(ChatMessage row) => UserMessage(
     id: 'u:${submissionKey(row)}',
     at: row.at,
     text: row.text,
-    files: _files(row),
+    files: _filesOf([row]),
     wasSteering: turn.wasSteering,
     rowId: row.seq,
   );
+
+  /// The same file can be named by several entries.
+  List<ChatFile> _filesOf(List<ChatMessage> rows) {
+    final seen = <String>{};
+    return [
+      for (final row in rows)
+        for (final file in _files(row))
+          if (seen.add(file.id)) file,
+    ];
+  }
 
   List<ChatFile> _files(ChatMessage row) {
     final key = row.id ?? '${row.seq}';
@@ -323,6 +366,8 @@ final class _TurnBuilder {
             sessionKey: context.sessionKey,
             fallbackId: '$key:$index',
           ),
+      for (final part in row.parts.whereType<FilePart>())
+        ?context.media.media(part.media, sessionKey: context.sessionKey),
       for (final entry in row.media)
         ?context.media.media(entry, sessionKey: context.sessionKey),
     ];

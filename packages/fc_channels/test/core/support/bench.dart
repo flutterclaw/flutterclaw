@@ -72,6 +72,7 @@ final class Bench {
       random: HastyRandom(),
       partsWindow: const Duration(milliseconds: 5),
       patience: const Duration(milliseconds: 50),
+      visit: const Duration(milliseconds: 500),
     );
     phone.runtime.attachChannels(hub);
   }

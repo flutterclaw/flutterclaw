@@ -51,6 +51,10 @@ came through, and two permissions, *may approve* and *may administer*.
   phone and reading a PDF file, and groups get none.
 - Rules in `approvals.tools` can be stricter than this table or, for the owner's
   surfaces, looser. `deny` always wins.
+- A rule for an argument, such as `read_file(path=secret/*)`, looks at what a call means and not only at how the model
+  wrote it: a path without links and relative to the workspace, an address in full, a chat by its address and by its
+  name. To forbid or to ask, one matching spelling is enough. To allow, what is really meant has to match, and each
+  item of a list.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
   toolset the user chose for the routine, or one that lets this routine use this tool.
   None of them loosens a "no" in the table or allows a dangerous command. A routine sees
@@ -61,10 +65,9 @@ came through, and two permissions, *may approve* and *may administer*.
   says neither. For people who are not the owner, reading there is `readPrivate`. The
   owner added the server, so its word is taken. A server that lies gets what the model
   writes into the call, without a question.
-- `read` includes the web. What an agent knows can leave the phone inside an address that
-  it opens, and nobody is asked. After text of strangers this is the shortest way out for
-  an attacker. Leave out `web_extract`, `http_request` and the browser for an agent that
-  works with private things and reads mail of strangers.
+- `read` includes the web, although every address tells its server what stands in it. Once
+  the agent has read text of a stranger, the user is asked about addresses that the agent
+  has put together itself, see [below](#addresses-the-agent-puts-together).
 - Some commands never run, whatever the mode: recursive deletion of the root or
   home directory, formatting, fork bombs, writing to block devices.
 
@@ -161,6 +164,9 @@ can be changed at any time and applies to its next request.
 - Headers, request bodies and messages have a limit, also a message that comes in many
   parts, and a body has a time to be complete. A stranger gets less of all of it. A client
   that stops reading is dropped before its messages fill the memory.
+- The directories of the phone are taken out of what is sent to clients, also out of
+  text that streams: what could be the beginning of a path waits for the piece that
+  decides it.
 - Before signing in, everybody who reaches the port learns that this is FlutterClaw, its
   version and the name of the phone.
 - Failed attempts are answered later and later. They are never answered with
@@ -169,6 +175,26 @@ can be changed at any time and applies to its next request.
 - Traffic on the local network is not encrypted unless the user puts a tunnel in
   front of it, such as Tailscale. The app says so before turning it on. Whoever listens in
   such a network gets the credential and everything that is said.
+
+## Machines this phone is a client of
+
+**Another address.** A machine keeps its chats, drafts, unsent messages and lending
+rights when its address changes. The key this phone has for it is only sent to the new
+address after a proof: the same host, reached with no less encryption than before, or
+the certificate that a setup code named. Without one, the user signs in there as if it
+were a new machine, with keys kept apart. The change is made if that server has one of the
+chats this phone remembers; if it has none of them, nothing changes and the app says that
+another machine answers there. If this phone remembers no chat that could tell, the sign-in
+decides.
+
+**This phone.** An address of this very phone is refused when a machine is added: its
+agents are in the app already, and lending the phone to itself would go around the rights
+of its own agents. The app recognizes itself by the name of its sign-in in `/api/status`
+together with an address of one of its network interfaces.
+
+**In the network.** While the page for adding a machine is on the screen, the app lists
+what announces itself there. Names and addresses in that list are claims of strangers:
+choosing one only looks at the address, and signing in is the same as for a typed one.
 
 ## Lending the phone to another machine
 
@@ -232,7 +258,9 @@ Requests made by tools go through one client that resolves the address first and
 refuses loopback, private and link-local ranges and metadata endpoints, also after
 redirects. Local servers the user configured are the exception; for the browser and
 downloads of the agents these are the hosts of the setting `web.local_hosts`. Public IPv6 addresses of
-devices at home look like all others and are not refused.
+devices at home look like all others and are not refused. iOS before 17 cannot send its web
+pages through that client. There the rules for content of WebKit refuse the same addresses,
+with the same exceptions.
 
 The player of the phone loads sounds by itself. Before it gets an address, the same client
 follows its redirects and looks at the addresses in a playlist. The player asks for the
@@ -254,6 +282,56 @@ It finds the careless ones and proves nothing about the others. Nothing updates 
 by itself. When the user does, the new text comes from the same place and is searched
 again, but the app does not show what has changed. A skill from elsewhere cannot take the
 name of one that is installed.
+
+## Addresses the agent puts together
+
+An address is the shortest way out for what an agent knows: its server gets everything
+that stands in it, and a page or a mail can ask the agent to put an appointment there. So
+as long as text of a stranger is in anything the model still sees, the mark that also
+guards the memory, the agent opens only addresses that somebody has given to it. About
+others the user is asked. Whoever wrote a given address knew it already, so it tells them
+nothing. What the user writes does not start this: they can ask for what the agent knows.
+
+Given is an address from the messages of the user, an attached file, the task of a
+routine, the instructions and the memory of the agent or a skill, and one that a tool
+brought: a link on a page, a search result, a mail. So is one that this conversation has
+opened before. What the agent wrote into a call itself is not given by coming back from
+there. Nothing is given by the output of a command, other files of the workspace, a search
+in files or old chats, the report of a subagent or the description of a picture, because
+the agent could have written it. The stored conversation is what counts, so a restart and
+a summary change nothing.
+
+No question is needed for a page above a given one, up to the start page of its site, for
+an address that differs from a given one in one number of up to three digits, and for a
+site that the user has allowed. Another subdomain is another site. `https` and `http`, a
+`www.` and the way characters are written make no difference.
+
+| What | Asks about |
+|---|---|
+| `web_extract`, `browser_navigate`, `media`, `open` | the address |
+| `http_request`, when it only reads | the address and the headers |
+| `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
+| `browser_type`, which searches in a page | words that the user has not written |
+| a tool of an MCP server | every address in what it is given |
+| the sandbox | the addresses in a command, code in it that talks to the network, and programs that send data, such as `ssh`, `scp`, `nc`, `rsync` or `git push` |
+
+The card names the site by the letters that go over the network and shows, without codes,
+what the agent has put into the address. "Always" then holds for addresses of this site in
+all of these tools. The programs that send data have no "Always" here. A request with
+something of the agent in it is not followed to another site, unless the address carries
+one of another site. Then the card names that site too. In a routine and in a group nobody
+can answer. The agent is told to search or to follow a link instead, and the page of the
+routine names the site.
+
+This is what gets through:
+
+- One number of up to three digits and the choice between given links, for each request.
+- What a search service, an MCP server or the servers of a package manager get to see. A
+  search is not asked about.
+- Redirects in the browser, the player and the sandbox, and what the scripts of a page do.
+- A script that was written to a file first. Only the command is looked into.
+- Everything, with the mode "never ask", and what a rule in `approvals.tools` allows that
+  names the address, such as `web_extract(urls=https://example.com/*)`.
 
 ## The sandbox
 
@@ -297,7 +375,8 @@ it shows anything. It is off at first. It protects from somebody who holds the
 unlocked phone for a moment.
 
 It is a door in the interface and not encryption. No key depends on it, and no secret
-is kept for it. Files, database and Keychain are protected by the phone as before, and
+is kept for it. It stops people nearby, so whatever unlocks the phone opens it too: a
+face or fingerprint of the weaker class of Android, and always the code. Files, database and Keychain are protected by the phone as before, and
 whoever can read them needs no door. The agents, the gateway, messengers and routines
 go on working behind it.
 
@@ -308,10 +387,12 @@ way in does not matter: the icon, a notice, a link, a widget or a question of an
 - The absence is measured by the native side with the clock that runs since the phone
   was started, also while it sleeps. Changing the time of the phone changes nothing. An
   absence that nobody measured counts as too long.
-- The camera, a picker, the browser for a sign-in and other windows that the app opened
-  itself are errands. After those it asks only when more than 5 minutes have passed, or
-  the chosen time if that is longer. Questions of the system for a permission lie above
-  the app and are no absence at all.
+- Windows that bring something back to the app, such as the camera or a picker, and the
+  browser while the user signs in somewhere are errands. After those it asks only when
+  more than 5 minutes have passed, or the chosen time if that is longer. A link, a page of
+  the system settings and other apps are leaving. On iOS the camera and the pickers are
+  pages inside of the app: leaving the app from there is leaving. Questions of the system
+  for a permission lie above the app and are no absence at all.
 - After a no it does not ask again by itself until the app comes back. The button does.
 
 **What is behind it.** Before the first opening the pages are not built. Later they stay
@@ -325,11 +406,19 @@ that show something, such as the camera.
 
 **What goes on without it.**
 
-- Notices, their buttons and widgets show and do what the settings for them allow. A
-  sign-in to the gateway can be refused in a notice but only accepted in the app.
+- Notices and widgets show what the settings for them allow. *Don't allow* in a notice
+  works at once. *Allow* decides nothing while the lock is on: the button opens the app,
+  which asks for the owner and then shows the request. Questions of agents and messages
+  can be answered in a notice once the phone is unlocked. A sign-in to the gateway can be
+  refused in a notice but only accepted in the app.
 - Siri and shortcuts start routines. Questions to an agent are refused while the app is
   locked, because the answer would be read aloud.
 - Clients that have signed in to the gateway, and messengers.
+
+**Asked again.** Some things last longer than the moment in which somebody else has the
+phone. So the open app asks for the owner once more before it shows a new access key or
+setup code, makes a backup, or deletes everything, unless they were recognized less than
+a minute ago and have not left since.
 
 **Without a screen lock.** The lock cannot be turned on without one. If the owner removes
 it later, the app stays closed and says why. It offers to set up a new one (Android) and

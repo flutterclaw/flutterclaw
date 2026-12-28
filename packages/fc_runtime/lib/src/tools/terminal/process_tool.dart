@@ -85,7 +85,7 @@ final class ProcessTool extends Tool
         ),
         explanation: say('Controls a running command in the Linux sandbox.'),
         scope: 'shell',
-        scopeLabel: say('commands in the sandbox'),
+        scopeLabel: say('running commands in the sandbox'),
         facts: ActionFacts(
           operation: arguments.str('action'),
           runsOn: ShellExecutor.placeName,

@@ -107,7 +107,13 @@ void main() {
       chat.send(const ChatMessage(text: 'Faster'));
       await handedOver();
       expect(server.paramsOf('prompt.submit'), hasLength(1));
-      expect(viewer.said.skip(3), ['agent: On it…', 'me: Faster']);
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'agent: On it…',
+        'me: Faster',
+      ]);
 
       server
         ..call('look')
@@ -160,6 +166,37 @@ void main() {
         'agent: I hurry',
       ]);
       expect(viewer.items[5].id, id);
+    });
+
+    test('is a note, also before the chat shows what it missed', () async {
+      server.call('look');
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'work: "On it", look running…',
+      ]);
+      server.isCut = true;
+      await server.drop();
+      chat.send(const ChatMessage(text: 'Faster'));
+      // The machine takes the note while these are still handed out.
+      for (var i = 0; i < 200; i++) {
+        server.tell('session.usage');
+      }
+      server
+        ..answer('look')
+        ..isCut = false;
+      await rig.reconnect();
+      await handedOver();
+      server.write('It is there', segment: 1);
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'work: "On it", look done',
+        'agent: It is there…',
+        'me: Faster',
+      ]);
     });
 
     test('begins a turn of its own when the last one just ended', () async {

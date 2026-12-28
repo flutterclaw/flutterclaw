@@ -25,12 +25,15 @@ import '../../app/services/app_services.dart';
 import '../../app/services/lending_desk.dart';
 import '../../app/services/log_book.dart';
 import '../../app/state/preferences.dart';
+import '../../features/settings/voice_preferences.dart';
 import '../../host/notices/agent_faces.dart';
 import '../../host/notices/notice_center.dart' show NoticeCenter;
 import '../../host/phone_host.dart';
 import '../../local/node/node_media.dart';
 import '../../local/node/node_phone.dart';
 import '../errors/start_guard.dart';
+import '../launch/kept_share.dart';
+import '../network/nearby.dart';
 import 'app_works.dart';
 import 'deleted_agents.dart';
 import 'late_loans.dart';
@@ -100,9 +103,17 @@ final class AppCore {
   late final NodePhone phone;
   late final LocalFleet fleet;
   late final AppServices services;
+
+  /// Servers in the local network, for the pages.
+  late final Nearby nearby = Nearby(
+    _around.native.system,
+    isOwn: (peer) =>
+        host.system.value?.localAddresses.contains(peer.host) ?? false,
+  );
   late final ProviderContainer container;
   late final Live<List<Need>> needs;
   late final AppWorks works;
+  late final KeptShare shared = KeptShare(_around.paths.shared);
 
   late final LendingStore _store;
   late final DeletedAgents _deleted;
@@ -196,6 +207,7 @@ final class AppCore {
       preferences: preferences,
       isAndroid: _around.isAndroid,
       secrets: _around.secrets,
+      spokenLanguage: () => VoicePreferences(preferences).language.value,
       now: _around.now,
     );
     _closers.add(host.close);
@@ -215,7 +227,7 @@ final class AppCore {
       replacing: start.replacing,
       version: version,
       leases: host.leases,
-      browse: parts.outside.browse,
+      browse: (page) => lock.signIn(() => parts.outside.browse(page)),
       isOnline: () => host.system.value?.isOnline ?? true,
       readLinuxBytes: start.readLinuxBytes,
     );
@@ -250,6 +262,7 @@ final class AppCore {
       ..add(_loans.close)
       ..add(fleet.close);
     faces.attach(fleet, phone.agents.all);
+    _closers.add(() async => nearby.close());
     services = AppServices(
       facts: AppFacts(
         version: facts.appVersion,
@@ -262,6 +275,7 @@ final class AppCore {
       preferences: preferences,
       lock: lock,
       fleet: fleet,
+      nearby: nearby,
       thisPhone: phone,
       phone: parts.phone,
       lending: LendingDesk(book: _store.book, history: _store.history),
@@ -311,6 +325,7 @@ final class AppCore {
       'notifications': () async => host.notifier.clear(),
       'temporary files': parts.files.clear,
       'borrowed files': _deleteBorrowed,
+      'shared files': shared.clear,
     };
     for (final MapEntry(key: name, value: forget) in steps.entries) {
       try {

@@ -70,6 +70,10 @@ final class NoticeBoard {
     notice.body,
     notice.hiddenText,
     notice.payload,
-    for (final button in notice.buttons) ...[button.id, button.label],
+    for (final button in notice.buttons) ...[
+      button.id,
+      button.label,
+      if (button.opensApp) 'app',
+    ],
   ].join('\u0000');
 }

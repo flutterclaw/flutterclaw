@@ -35,10 +35,41 @@ sealed class ChatPart {
           data: json.text('data') ?? source?.text('data'),
           url: json.text('url') ?? source?.text('url'),
           mimeType: json.text('mimeType') ?? source?.text('media_type'),
+          name: json.text('fileName') ?? json.text('alt'),
+          sizeBytes: json.integer('sizeBytes'),
+          width: json.integer('width'),
+          height: json.integer('height'),
         );
+      case 'input_image':
+        // A picture that a reply carries along, always inline.
+        final url = json.str('image_url');
+        return url == null ? null : _inlineImage(url);
+      case 'attachment':
+        final media = switch (json.object('attachment')) {
+          final attachment? => ChatMedia.tryParse(attachment),
+          null => null,
+        };
+        return media == null ? null : FilePart(media);
+      case 'audio' || 'video':
+        final media = ChatMedia.tryParse({'kind': json['type'], ...json});
+        return media == null ? null : FilePart(media);
       default:
         return null;
     }
+  }
+
+  static ImagePart? _inlineImage(String url) {
+    final comma = url.indexOf(',');
+    final header = RegExp(
+      r'^data:(image/[a-z0-9.+-]+);base64$',
+      caseSensitive: false,
+    ).firstMatch(comma < 0 ? '' : url.substring(0, comma));
+    return header == null
+        ? null
+        : ImagePart(
+            data: url.substring(comma + 1),
+            mimeType: header[1]!.toLowerCase(),
+          );
   }
 }
 
@@ -67,15 +98,38 @@ final class ToolCallPart extends ChatPart {
 }
 
 final class ImagePart extends ChatPart {
-  const ImagePart({this.data, this.url, this.mimeType});
+  const ImagePart({
+    this.data,
+    this.url,
+    this.mimeType,
+    this.name,
+    this.sizeBytes,
+    this.width,
+    this.height,
+  });
 
   /// Base64.
   final String? data;
   final String? url;
   final String? mimeType;
+
+  /// The name of its file, or what it shows in some words.
+  final String? name;
+  final int? sizeBytes;
+  final int? width;
+  final int? height;
 }
 
-/// A file attached to a message. The gateway keeps the bytes.
+/// A document, a sound or a video that an agent sends.
+final class FilePart extends ChatPart {
+  const FilePart(this.media);
+
+  final ChatMedia media;
+}
+
+/// A file of a message. The gateway keeps the bytes.
+///
+/// The gateway uses other names for what users attach than for what agents send.
 @immutable
 final class ChatMedia {
   const ChatMedia({
@@ -86,6 +140,7 @@ final class ChatMedia {
     this.sizeBytes,
     this.width,
     this.height,
+    this.durationMs,
   });
 
   static ChatMedia? tryParse(JsonMap json) {
@@ -93,16 +148,18 @@ final class ChatMedia {
     if (url == null) return null;
     return ChatMedia(
       url: url,
-      contentType: json.text('contentType'),
+      contentType: json.text('contentType') ?? json.text('mimeType'),
       kind: json.text('kind'),
-      fileName: json.text('fileName'),
+      fileName: json.text('fileName') ?? json.text('label'),
       sizeBytes: json.integer('sizeBytes'),
       width: json.integer('width'),
       height: json.integer('height'),
+      durationMs: json.integer('durationMs'),
     );
   }
 
-  /// `media://...`, an address only the gateway understands.
+  /// `media://...` or a path below its address, which only the gateway
+  /// understands.
   final String url;
   final String? contentType;
 
@@ -112,6 +169,7 @@ final class ChatMedia {
   final int? sizeBytes;
   final int? width;
   final int? height;
+  final int? durationMs;
 }
 
 /// One entry of a transcript.
@@ -131,6 +189,9 @@ final class ChatMessage {
     this.toolCallId,
     this.toolName,
     this.isError = false,
+    this.errorMessage,
+    this.failure,
+    this.wasAborted = false,
     this.kind,
     this.media = const [],
   });
@@ -138,6 +199,7 @@ final class ChatMessage {
   factory ChatMessage.fromJson(JsonMap json) {
     final meta = json.object('__openclaw') ?? const {};
     final content = json['content'];
+    final runError = json.object('openclawRunError');
     return ChatMessage(
       role: switch (json.str('role')) {
         'user' => ChatRole.user,
@@ -147,7 +209,7 @@ final class ChatMessage {
       },
       id: meta.text('id'),
       seq: meta.integer('seq'),
-      runId: meta.text('runId'),
+      runId: meta.text('runId') ?? runError?.text('runId'),
       parts: switch (content) {
         final String text => [TextPart(text)],
         _ => [
@@ -164,12 +226,25 @@ final class ChatMessage {
       toolCallId: json.text('toolCallId'),
       toolName: json.text('toolName'),
       isError: json.flag('isError'),
+      errorMessage: json.text('errorMessage'),
+      failure: RunFailure.tryParseNotice(runError),
+      wasAborted:
+          (json.object('openclawAbort')?.flag('aborted') ?? false) ||
+          _aborted.contains(json.str('stopReason')?.toLowerCase()),
       kind: meta.text('kind'),
       media: [
         for (final item in meta.objects('media')) ?ChatMedia.tryParse(item),
       ],
     );
   }
+
+  static const _aborted = {
+    'aborted',
+    'cancelled',
+    'canceled',
+    'timeout',
+    'timed_out',
+  };
 
   final ChatRole role;
 
@@ -192,6 +267,16 @@ final class ChatMessage {
 
   /// Whether a tool failed.
   final bool isError;
+
+  /// What the provider said about a failed answer. Newer gateways put words for
+  /// people into the text instead.
+  final String? errorMessage;
+
+  /// Set on the system entry about a run that ended without an answer.
+  final RunFailure? failure;
+
+  /// Whether somebody or a time limit stopped the agent here.
+  final bool wasAborted;
 
   /// Marks system entries, such as `reset`.
   final String? kind;

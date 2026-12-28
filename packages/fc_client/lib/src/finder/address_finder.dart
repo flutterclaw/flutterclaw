@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show InternetAddress;
+import 'dart:io' show InternetAddress, NetworkInterface;
 
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
@@ -15,6 +15,12 @@ import 'probe.dart';
 
 final Logger _log = Logger('fc.client.finder');
 
+/// Every address of this phone.
+Future<List<InternetAddress>> ownAddresses() async => [
+  for (final interface in await NetworkInterface.list(includeLinkLocal: true))
+    ...interface.addresses,
+];
+
 /// Turns what somebody typed, pasted or scanned into a machine to sign in to.
 ///
 /// All likely addresses are asked at once. None of them gets a key: that is
@@ -26,6 +32,7 @@ final class AddressFinder {
     this._knownPorts = const [443, ...hermesPorts, openClawPort, hermesApiPort],
     this._patience = const Duration(milliseconds: 500),
     bool Function(InternetAddress address) isPrivate = isPrivateAddress,
+    this._ownAddresses = ownAddresses,
     Duration connectLimit = const Duration(seconds: 5),
     Duration answerLimit = const Duration(seconds: 5),
   }) : _probe = Probe(
@@ -38,6 +45,7 @@ final class AddressFinder {
        );
 
   final Clock _clock;
+  final Future<List<InternetAddress>> Function() _ownAddresses;
   final Probe _probe;
 
   /// Tried when the input has no port. The first is for encryption only, and
@@ -46,6 +54,14 @@ final class AddressFinder {
 
   /// How long a better address may take when a good one has answered.
   final Duration _patience;
+
+  /// Whether the gateway at [address] has the certificate [fingerprint]. Nothing
+  /// is said to it.
+  Future<bool> isPinnedAt(Uri address, String fingerprint) async =>
+      await _probe.openClaw(
+        address.replace(scheme: 'https'),
+        fingerprint: fingerprint,
+      ) is OpenClawFinding;
 
   /// Throws a [Trouble].
   Future<FoundMachine> identify(String input, {bool isOnline = true}) async {
@@ -109,6 +125,9 @@ final class AddressFinder {
     final isEncrypted = base.scheme == 'https';
     switch (finding) {
       case HermesFinding():
+        if (finding.isThisApp && await isAmong(base.host, await _here())) {
+          throw const Trouble(TroubleKind.thisPhone);
+        }
         final hasBrowser = finding.requiresSignIn && finding.hasBrowserSignIn;
         return FoundMachine(
           kind: MachineKind.hermes,
@@ -136,6 +155,37 @@ final class AddressFinder {
         throw trouble;
     }
   }
+
+  Future<List<InternetAddress>> _here() async {
+    try {
+      return await _ownAddresses();
+    } on Exception {
+      return const [];
+    }
+  }
+
+  /// Whether [host] is this phone, which has the [addresses].
+  static Future<bool> isAmong(
+    String host,
+    List<InternetAddress> addresses,
+  ) async {
+    if (isLoopbackHost(host)) return true;
+    final plain = Uri.decodeComponent(host).split('%').first;
+    try {
+      final typed = InternetAddress.tryParse(plain);
+      final there = typed == null
+          ? await InternetAddress.lookup(plain)
+          : [typed];
+      final here = {for (final address in addresses) _plain(address)};
+      return there.any((address) => here.contains(_plain(address)));
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// Without the network interface that the address of a link has behind it.
+  static String _plain(InternetAddress address) =>
+      address.address.split('%').first;
 
   /// Addresses that fit the input, the best first: as it was typed before the
   /// root of the server, and encrypted before not encrypted.

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -189,6 +190,26 @@ final class TestRuntime {
       ),
       by: by,
     );
+  }
+
+  /// A voice note, with a model that can write down what is said in it. The
+  /// words are up to `model.media.onTranscribe`.
+  Future<Attachment> voiceNote() async {
+    model.media.media = const {
+      MediaTask.transcribe: [
+        MediaModel(
+          ref: ModelRef('fake', 'hears'),
+          task: MediaTask.transcribe,
+          inputs: {'audio/ogg'},
+        ),
+      ],
+    };
+    final file = await runtime.media.import(
+      Stream.value(const [0x4F, 0x67, 0x67, 0x53]),
+      name: 'voice.ogg',
+      mimeType: 'audio/ogg',
+    );
+    return file.asVoiceNote();
   }
 
   String? _lastSession;

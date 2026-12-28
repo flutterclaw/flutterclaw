@@ -9,7 +9,7 @@ the keychain.
 
 1. In Telegram, open `@BotFather`, send `/newbot` and answer its two questions.
 2. Copy the token and paste it under **Bot token**. You can paste the whole message of BotFather.
-3. If another service used the bot, turn on **Take the bot over**. That service stops getting its messages.
+3. If another service used the bot, turn on **Use the bot only here**. That service stops getting its messages.
 
 In a group, a Telegram bot sees only commands, replies and mentions. If you turn **Only when mentioned** off, also
 send `/setprivacy` to BotFather, disable privacy for the bot, and add the bot to the group again.
@@ -80,10 +80,25 @@ On the page of the messenger, under **Who may write**, choose what happens to ne
 
 **Who answers** chooses the agent. Whoever may write can give it tasks, so accept only people you trust with it.
 
+People need not write first. **Add yourself** and **Add a person** take the id that the messenger uses, and say where
+to find it:
+
+| Messenger | Person | Group |
+|---|---|---|
+| Telegram | The number of the account, not the @username | The link of a message in a private group, or the number that begins with a minus |
+| Discord | The user ID | The link or the ID of the channel |
+| Slack | The member ID, such as `U012AB3CD` | The link or the ID of the channel |
+| Signal | The phone number with `+` and the country code | The id that begins with `group.`, from your server |
+
+If you come from version 1, the people you had let in may still write. The app asks once which of them is you.
+
 ## Groups
 
-Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**. Everybody in the group may
-then write, and the agent answers when somebody mentions it.
+Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**, or use **Add a group** on the page
+of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it.
+
+Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
+another agent for this group, or let only some people write.
 
 ## Commands in a chat
 

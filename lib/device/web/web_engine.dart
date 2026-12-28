@@ -12,7 +12,9 @@ abstract interface class WebEngine {
   Future<void> route(Uri? proxy);
 
   /// Opens an empty page and completes when it is ready to load something.
-  Future<EnginePage> open(PageListener listener);
+  /// Where [route] can do nothing, the page is kept away from everything at home
+  /// but [homeHosts], see `WebViews.open`.
+  Future<EnginePage> open(PageListener listener, Set<String> homeHosts);
 
   /// Deletes cookies, storage and the cache of all pages.
   Future<void> clear();

@@ -51,6 +51,7 @@ final class MediaTool extends PhoneTool {
           name: name == 'play_url' ? ToolRisk.outbound : ToolRisk.write,
       },
       isOwnerOnly: true,
+      addressArgument: 'url',
       descriptor: ToolDescriptor(
         name: 'media',
         toolset: 'phone',
@@ -137,9 +138,9 @@ final class MediaTool extends PhoneTool {
         say,
         switch (action) {
           'pause' => say('Pause what is playing'),
-          'resume' => say('Go on playing'),
-          'next' => say('Play the next title'),
-          'previous' => say('Play the title before'),
+          'resume' => say('Continue playing'),
+          'next' => say('Play the next track'),
+          'previous' => say('Play the previous track'),
           _ => say('Stop what is playing'),
         },
         operation: action,
@@ -179,10 +180,10 @@ final class MediaTool extends PhoneTool {
           say,
           say('Say something aloud'),
           operation: action,
-          explanation: say('The phone speaks this text.'),
+          explanation: say('The phone reads this text aloud.'),
           body: args.require('text', max: 4000),
           canBeUndone: false,
-          always: (scope: 'speak', label: say('speaking aloud')),
+          always: (scope: 'speak', label: say('saying something aloud')),
         );
       case 'play':
         return card(

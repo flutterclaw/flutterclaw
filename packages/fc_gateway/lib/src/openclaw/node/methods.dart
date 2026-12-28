@@ -19,7 +19,7 @@ const int _maxChunk = 16 * 1024;
 
 /// A device that is not an administrator manages only itself.
 String? _ownDeviceOnly(MethodCall call) =>
-    !call.scopes.isAdmin && call.caller.client?.kind == ClientKind.device
+    !call.isByAdministrator && call.caller.client?.kind == ClientKind.device
     ? call.from.deviceId
     : null;
 

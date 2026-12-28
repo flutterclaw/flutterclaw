@@ -178,10 +178,12 @@ final class Access {
 
   /// The settings without [id], as an owner and otherwise.
   Map<String, Object?> without(String id) => {
-    'owners': [
-      for (final owner in owners)
-        if (owner != id) owner,
-    ],
+    // An empty list would say that the user has no account here.
+    if (owners.contains(id))
+      'owners': [
+        for (final owner in owners)
+          if (owner != id) owner,
+      ],
     'allow_from': [
       for (final other in allowFrom)
         if (other != id) other,
@@ -206,10 +208,11 @@ final class Access {
     'groups': {...groups, id: null},
   };
 
-  Map<String, Object?> withMention(String id, {required bool needed}) => {
+  /// The settings with [rule] of a group changed. Null takes the rule away.
+  Map<String, Object?> withRule(String id, String rule, Object? value) => {
     'groups': {
       ...groups,
-      id: {...?groups[id], 'require_mention': needed},
+      id: {...?groups[id], rule: value},
     },
   };
 }

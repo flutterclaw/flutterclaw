@@ -13,7 +13,7 @@ List<SlashCommand> conversationCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'branch',
-      description: say('Go on in a copy of this chat'),
+      description: say('Continue in a copy of this chat'),
       arguments: say('[title]'),
       aliases: ['fork'],
     ),
@@ -48,7 +48,7 @@ List<SlashCommand> conversationCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'handoff',
-      description: say('Go on with this chat in a messenger'),
+      description: say('Continue this chat in a messenger'),
       arguments: say('<messenger>'),
       needsOwner: true,
     ),
@@ -170,7 +170,7 @@ String _nameOf(SessionRecord session) =>
 
 CommandSession _open(CommandCall call, SessionRecord session) => CommandSession(
   session.id,
-  text: call.say('Going on with “{title}”.', {'title': _nameOf(session)}),
+  text: call.say('Continuing with “{title}”.', {'title': _nameOf(session)}),
 );
 
 /// Copies the end of the conversation to the owner's latest direct chat of a
@@ -223,7 +223,7 @@ Future<CommandOutcome> _handoff(CommandCall call) async {
     OutgoingMessage(
       target: target,
       text: [
-        call.say('We can go on here: “{title}”', {
+        call.say('We can continue here: “{title}”', {
           'title': _nameOf(call.session),
         }),
         if (last.role == 'assistant') last.text,
@@ -232,6 +232,6 @@ Future<CommandOutcome> _handoff(CommandCall call) async {
     sessionId: chat.id,
   );
   return CommandReply(
-    call.say('The chat goes on in {messenger}.', {'messenger': name}),
+    call.say('The chat continues in {messenger}.', {'messenger': name}),
   );
 }

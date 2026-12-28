@@ -44,10 +44,13 @@ open class FcActivity : FlutterFragmentActivity() {
         native.ui.stop(this)
     }
 
-    /** Every window that the app or a plugin opens from here passes through this. */
+    /**
+     * Every window that the app or a plugin opens from here passes through this. Only those that
+     * bring something back, like the camera, have a number.
+     */
     @Deprecated("Deprecated in Java")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
-        native.absences.openedWindow()
+        if (requestCode >= 0) native.absences.openedWindow()
         @Suppress("DEPRECATION")
         super.startActivityForResult(intent, requestCode, options)
     }

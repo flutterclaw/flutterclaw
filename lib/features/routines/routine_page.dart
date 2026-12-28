@@ -4,6 +4,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/agent_look.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/link_strip.dart';
@@ -12,7 +13,6 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import 'actions.dart';
-import 'agent_orb.dart';
 import 'clock_place.dart';
 import 'delivery.dart';
 import 'groups.dart';
@@ -23,7 +23,6 @@ import 'result/last_runs.dart';
 import 'result/result_section.dart';
 import 'routine_header.dart';
 import 'routine_history.dart';
-import 'schedule_words.dart';
 import 'support.dart';
 import 'upcoming_section.dart';
 

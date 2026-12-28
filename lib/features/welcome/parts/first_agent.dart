@@ -36,19 +36,6 @@ extension CharacterWords on Words {
   });
 
   static const _anyName = '\u0000';
-
-  String colorOf(AgentHue hue) => switch (hue) {
-    AgentHue.wing => welcomeColorWing,
-    AgentHue.coral => welcomeColorCoral,
-    AgentHue.tangerine => welcomeColorTangerine,
-    AgentHue.lime => welcomeColorLime,
-    AgentHue.leaf => welcomeColorLeaf,
-    AgentHue.lagoon => welcomeColorLagoon,
-    AgentHue.sky => welcomeColorSky,
-    AgentHue.cobalt => welcomeColorCobalt,
-    AgentHue.orchid => welcomeColorOrchid,
-    AgentHue.graphite => welcomeColorGraphite,
-  };
 }
 
 /// The animal of the app, which the first agent wears until it gets another face.

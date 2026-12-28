@@ -7,13 +7,20 @@ sealed class PolicyDecision {
 }
 
 final class CallAllowed extends PolicyDecision {
-  const CallAllowed(this.risk, {this.keepsInstructions = false});
+  const CallAllowed(
+    this.risk, {
+    this.keepsInstructions = false,
+    this.keepsToSite = false,
+  });
 
   final ToolRisk risk;
 
   /// Whether the call is a command that must not change `AGENTS.md`, because
   /// nobody was told that it might.
   final bool keepsInstructions;
+
+  /// As in [ToolContext].
+  final bool keepsToSite;
 }
 
 final class CallRefused extends PolicyDecision {
@@ -38,6 +45,8 @@ final class CallNeedsApproval extends PolicyDecision {
     required this.choices,
     required this.mayBeReviewed,
     this.keepsInstructions = false,
+    this.keepsToSite = false,
+    required this.ruleName,
   });
 
   final ToolRisk risk;
@@ -53,4 +62,9 @@ final class CallNeedsApproval extends PolicyDecision {
 
   /// As in [CallAllowed].
   final bool keepsInstructions;
+  final bool keepsToSite;
+
+  /// Under which name an answer is kept: that of the tool, or one for all tools
+  /// it holds for.
+  final String ruleName;
 }

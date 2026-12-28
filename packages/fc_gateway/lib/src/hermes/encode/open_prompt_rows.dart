@@ -38,8 +38,8 @@ JsonMap pendingApprovalRow(ApprovalPrompt prompt, Phrases say) => {
 /// for the clients that show nothing else.
 ///
 /// `tool_action`, `tool_content`, `can_be_undone` and `covers` are not known to
-/// Hermes. There is no `approval_kind`: those besides a command mean a sandbox
-/// that asks for a folder or a site.
+/// Hermes. There is no `kind` besides a command: the others mean a sandbox that
+/// asks for a folder or a site, and only on their cards is a `risk` shown.
 JsonMap _facts(ApprovalPrompt prompt, Phrases say) {
   final facts = prompt.facts;
   return {

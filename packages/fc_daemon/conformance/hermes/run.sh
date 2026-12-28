@@ -7,6 +7,8 @@
 #   TARGET      hermes: runs against a real Hermes gateway, to compare
 #   MCP_CLIENT  folder in which npm installed @modelcontextprotocol/client
 #   MCP_SDK     folder with the Python package mcp, when venv does not have it
+#   MOBILE_PLUGIN  the folder of the Hermes plugin hermes-mobile-app-connector, for live.mts
+#   PROGRAMS    names of programs, such as "device machine": live.mts runs only these
 #   ONLY        a regular expression: runs only the features that match
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -19,11 +21,16 @@ if [ -z "${DAEMON:-}" ]; then
   DAEMON=$OUT/build/bundle/bin/flutterclaw
 fi
 export DAEMON
+# The dart of Flutter is a script that asks git, which refuses without a home.
+dart=$(command -v dart || true)
+[ -z "$dart" ] || [ ! -x "$(dirname "$dart")/cache/dart-sdk/bin/dart" ] || dart=$(dirname "$dart")/cache/dart-sdk/bin/dart
+mobile=$lab/home/plugins/hermes-mobile-app-connector
+[ -d "$mobile" ] || mobile=
 # What a program tries to reach outside is refused at once. See also alone.py.
 # The environment is a new one, because Hermes sends all of it to the gateway.
 nothing=http://127.0.0.1:9 here_only=127.0.0.1,localhost,::1,192.168.1.20
 clean=(env -i "PATH=$HERMES_VENV/bin:$PATH" "HOME=$OUT" LANG=C.UTF-8 "TMPDIR=${TMPDIR:-/tmp}"
-  "OUT=$OUT" "DAEMON=$DAEMON" "HERMES_SRC=$HERMES_SRC" "HERMES_VENV=$HERMES_VENV" "ONLY=${ONLY:-}" "TARGET=${TARGET:-phone}" "LONG_CUT=${LONG_CUT:-600}" "MCP_CLIENT=${MCP_CLIENT:-/opt/node-tools}" "MCP_SDK=${MCP_SDK:-}" "DART=$(command -v dart || true)" "PUB_CACHE=${PUB_CACHE:-$HOME/.pub-cache}"
+  "OUT=$OUT" "DAEMON=$DAEMON" "HERMES_SRC=$HERMES_SRC" "HERMES_VENV=$HERMES_VENV" "ONLY=${ONLY:-}" "PROGRAMS=${PROGRAMS:-}" "TARGET=${TARGET:-phone}" "LONG_CUT=${LONG_CUT:-600}" "MCP_CLIENT=${MCP_CLIENT:-/opt/node-tools}" "MCP_SDK=${MCP_SDK:-}" "MOBILE_PLUGIN=${MOBILE_PLUGIN:-$mobile}" "DART=$dart" "PUB_CACHE=${PUB_CACHE:-$HOME/.pub-cache}"
   "HTTP_PROXY=$nothing" "HTTPS_PROXY=$nothing" "http_proxy=$nothing" "https_proxy=$nothing" "NO_PROXY=$here_only" "no_proxy=$here_only")
 [ $# -gt 0 ] || set -- client terminal cli peers mcp guides live webapp desktop
 failed=0

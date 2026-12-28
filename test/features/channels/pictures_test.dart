@@ -18,16 +18,32 @@ void main() {
     ('discord', channelPlace('discord'), _small),
     ('signal', channelPlace('signal'), _small),
     ('whatsapp', channelPlace('whatsapp'), _small),
+    (
+      'telegram group',
+      const Place(
+        covers: [
+          SettingsCover([
+            ChannelsSpot(),
+            ChannelSpot('telegram'),
+            ChannelGroupSpot('telegram', '-1002233'),
+          ]),
+        ],
+      ),
+      _small,
+    ),
   ]) {
     for (final look in looks) {
       testWidgets('$name ${look.name}', (tester) async {
         final app = channelsApp(isAndroid: !look.name.startsWith('glass'));
-        if (name == 'telegram') {
+        if (name.startsWith('telegram')) {
           app.thisPhone.channels.settings['telegram'] = {
             'owners': ['5521000'],
             'allow_from': ['5521000', '8812345'],
             'groups': {
-              '-1002233': {'require_mention': true},
+              '-1002233': {
+                'enabled': true,
+                'allow_from': ['8812345'],
+              },
             },
           };
         }
@@ -52,7 +68,8 @@ void main() {
             name: name,
             isConfigured: true,
             isEnabled: true,
-            state: 'needs_attention',
+            // Discord goes on, without the texts in groups.
+            state: id == 'discord' ? 'connected' : 'needs_attention',
             fault: fault,
             faultDetails: details,
           ),

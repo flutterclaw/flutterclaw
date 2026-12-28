@@ -1,3 +1,4 @@
+import 'package:fc_client/fc_client.dart' show MachineKind, Routine;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -7,6 +8,7 @@ import '../navigation/place.dart';
 import '../services/app_services.dart';
 import '../state/live_watch.dart';
 import 'moved_notes.dart';
+import 'who_is_you.dart';
 
 /// What has arrived from version 1, and what is different now.
 class MovedInView extends ConsumerWidget {
@@ -14,6 +16,7 @@ class MovedInView extends ConsumerWidget {
     this.report, {
     required this.onAddAccount,
     required this.onSettings,
+    required this.onRoutine,
     this.heading,
     super.key,
   });
@@ -23,6 +26,7 @@ class MovedInView extends ConsumerWidget {
   /// Gives the account with this id its key.
   final ValueChanged<String> onAddAccount;
   final ValueChanged<List<Spot>> onSettings;
+  final ValueChanged<RoutineSpot> onRoutine;
 
   /// Null below a title that says it already.
   final Widget Function({required bool isComplete})? heading;
@@ -36,17 +40,32 @@ class MovedInView extends ConsumerWidget {
       for (final account in phone.accounts.all.watch(context))
         if (account.isConfigured) account.id,
     };
-    final channels = {
+    final channels = [
       for (final channel in phone.channels.all.watch(context))
-        if (channel.isConfigured) channel.id,
-    };
-    final notes = movedNotes(report.notices, words, namesOn(phone))
+        if (channel.isConfigured) channel,
+    ];
+    final connected = {for (final channel in channels) channel.id};
+    final machine = ref
+        .watch(fleetProvider)
+        .machines
+        .watch(context)
+        .where((machine) => machine.kind == MachineKind.phone)
+        .firstOrNull;
+    final routines = machine?.routines?.all.watch(context) ?? const <Routine>[];
+    final running = {for (final routine in routines) routine.id};
+    final notes = movedNotes(report.notices, words, namesOn(phone, routines))
         .where(
           (note) =>
               !accounts.contains(note.providerId) &&
-              !channels.contains(note.channelId),
+              !connected.contains(note.channelId) &&
+              // Nothing has to be said about one that is gone or not here yet.
+              (note.routineId == null || running.contains(note.routineId)),
         )
         .toList();
+    final unclaimed = [
+      for (final channel in channels)
+        if (channel.unclaimed.isNotEmpty) channel,
+    ];
     final counts = report.counts;
     final arrived = [
       if (counts.agents > 0)
@@ -74,12 +93,16 @@ class MovedInView extends ConsumerWidget {
           const SizedBox(height: FcSpace.x6),
           _Arrived(arrived),
         ],
-        if (notes.isNotEmpty || heading != null)
+        if (notes.isNotEmpty || unclaimed.isNotEmpty || heading != null)
           FcSection(
             margin: const EdgeInsets.only(top: FcSpace.x6),
-            header: notes.isEmpty ? null : words.welcomeMovedNotes,
+            header: notes.isEmpty && unclaimed.isEmpty
+                ? null
+                : words.welcomeMovedNotes,
             footer: heading == null ? null : words.welcomeMovedOld,
             children: [
+              for (final channel in unclaimed)
+                WhoIsYou(channel, key: ValueKey(channel.id)),
               for (final note in notes)
                 FcRow(
                   icon: note.icon,
@@ -88,6 +111,9 @@ class MovedInView extends ConsumerWidget {
                   onTap: switch (note) {
                     MovedNote(:final providerId?) => () => onAddAccount(
                       providerId,
+                    ),
+                    MovedNote(:final routineId?) => () => onRoutine(
+                      RoutineSpot(machine!.id, routineId),
                     ),
                     MovedNote(:final settings) when settings.isNotEmpty =>
                       () => onSettings(settings),

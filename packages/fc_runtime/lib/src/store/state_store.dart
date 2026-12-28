@@ -13,6 +13,7 @@ import 'search_store.dart';
 import 'session_store.dart';
 import 'state_db.dart';
 import 'subagent_store.dart';
+import 'transcript_store.dart';
 import 'usage_store.dart';
 
 export 'state_db.dart' show StateDbInUse;
@@ -27,6 +28,7 @@ final class StateStore {
   StateStore._(this._db, StoreCodec codec)
     : sessions = SessionStore(_db, codec),
       messages = MessageStore(_db, codec),
+      transcript = TranscriptStore(_db),
       search = SearchStore(_db, codec),
       admissions = AdmissionStore(_db, codec),
       receipts = ReceiptStore(_db),
@@ -64,6 +66,7 @@ final class StateStore {
 
   final SessionStore sessions;
   final MessageStore messages;
+  final TranscriptStore transcript;
   final SearchStore search;
   final AdmissionStore admissions;
   final ReceiptStore receipts;
