@@ -169,7 +169,11 @@ void main() {
           await tester.pump();
           expect(focus.hasFocus, isTrue, reason: '$size');
           await tester.pump(const Duration(seconds: 1));
-          expect(tester.state(find.byType(EditableText)), same(state));
+          expect(
+            tester.state(find.byType(EditableText)),
+            same(state),
+            reason: '$size',
+          );
           expect(tester.takeException(), isNull, reason: '$size');
         }
         expect(closed, 0);

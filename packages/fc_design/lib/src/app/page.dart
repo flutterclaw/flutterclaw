@@ -480,10 +480,13 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
         child: result,
       );
     }
-    if (covers) {
-      if (ShellScope.maybeOf(context) case final shell?) {
-        return MediaQuery(data: shell.outer, child: result);
-      }
+    // Also where it changes nothing: a page that is built around differently after a
+    // turn of the phone loses its scroll position and what is being written.
+    if (ShellScope.maybeOf(context) case final shell?) {
+      return MediaQuery(
+        data: covers ? shell.outer : MediaQuery.of(context),
+        child: result,
+      );
     }
     return result;
   }
