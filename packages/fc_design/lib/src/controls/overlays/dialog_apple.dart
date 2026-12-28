@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/native/native_dialogs.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
+import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../pressable.dart';
 import 'dialog_field.dart';
@@ -137,21 +138,10 @@ class _Buttons extends StatelessWidget {
   bool _fits(BuildContext context, double width) {
     if (buttons.length != 2) return false;
     final room = (width - FcSpace.x2) / 2 - _side * 2;
-    for (final button in buttons) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: button.label,
-          style: DefaultTextStyle.of(context).style.merge(context.type.button),
-        ),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final fits = painter.width <= room;
-      painter.dispose();
-      if (!fits) return false;
-    }
-    return true;
+    return buttons.every(
+      (button) =>
+          widthOfText(context, button.label, context.type.button) <= room,
+    );
   }
 
   @override

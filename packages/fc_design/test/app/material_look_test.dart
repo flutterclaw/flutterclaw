@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/controls/ground.dart';
 import 'package:fc_design/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,6 +97,29 @@ void main() {
       expect(small.left, closeTo(large.left, 0.5));
       expect(small.height, lessThan(large.height * 0.75));
       expect(small.center.dy, closeTo(button.center.dy, 2));
+    });
+
+    testWidgets('is whole when the user wants bold text', (tester) async {
+      await tester.pumpFcApp(
+        home: MediaQuery(
+          data: MediaQueryData.fromView(tester.view).copyWith(boldText: true),
+          child: FcPage(
+            title: 'Conversations',
+            largeTitle: true,
+            subtitle: 'All machines',
+            onTitleTap: () {},
+            slivers: const [],
+          ),
+        ),
+        look: material,
+      );
+      for (final text in ['Conversations', 'All machines']) {
+        for (final line in tester.renderObjectList<RenderParagraph>(
+          find.text(text),
+        )) {
+          expect(line.didExceedMaxLines, isFalse, reason: text);
+        }
+      }
     });
 
     testWidgets('takes a row of its own when it has no room there', (

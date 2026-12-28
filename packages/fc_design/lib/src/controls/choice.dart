@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/text_width.dart';
 import '../foundation/theme.dart';
 import 'choice_apple.dart';
 import 'choice_material.dart';
@@ -34,26 +35,15 @@ class FcChoice<T> extends StatelessWidget {
     final fc = context.fc;
     final style = fc.isApple ? fc.type.footnote : fc.type.button;
     final room = width / options.length - (fc.isApple ? 16 : 24);
-    final painter = TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
+    return options.values.any(
+      (text) =>
+          widthOfText(
+            context,
+            text,
+            style.copyWith(fontWeight: FontWeight.w600),
+          ) >
+          room,
     );
-    try {
-      return options.values.any((text) {
-        painter
-          ..text = TextSpan(
-            text: text,
-            style: DefaultTextStyle.of(context).style
-                .merge(style)
-                .copyWith(fontWeight: FontWeight.w600),
-          )
-          ..layout();
-        return painter.width > room;
-      });
-    } finally {
-      painter.dispose();
-    }
   }
 
   @override

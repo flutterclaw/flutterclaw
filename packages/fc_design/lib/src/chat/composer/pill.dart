@@ -4,6 +4,7 @@ import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
+import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../quiet.dart';
 
@@ -49,21 +50,9 @@ class ComposerPill extends StatelessWidget {
   String _name(BuildContext context, TextStyle style, double room) {
     final words = pill.label.split(' ');
     if (words.length < 3 || !room.isFinite) return pill.label;
-    return _widthOf(context, pill.label, style) <= room
+    return widthOfText(context, pill.label, style) <= room
         ? pill.label
         : words.skip(1).join(' ');
-  }
-
-  double _widthOf(BuildContext context, String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
   }
 
   Widget _build(BuildContext context, double room) {
@@ -86,7 +75,7 @@ class ComposerPill extends StatelessWidget {
             _start -
             FcSpace.x1 -
             symbol -
-            (beside == null ? 0 : _widthOf(context, beside, style)),
+            (beside == null ? 0 : widthOfText(context, beside, style)),
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

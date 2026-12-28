@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../foundation/direction.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
+import '../foundation/text_width.dart';
 import '../foundation/theme.dart';
 import 'bar_apple.dart' show TitleTap;
 import 'bar_material.dart' show barHeight;
@@ -47,17 +48,8 @@ final class RowTitle {
     final least = text.clamp(maxScaleFactor: 1.4);
     double line(TextStyle style, TextScaler scaler) =>
         scaler.scale(style.fontSize!) * style.height!;
-    double widthOf(String text, TextStyle style) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-      return width.ceilToDouble();
-    }
+    double widthOf(String text, TextStyle style) =>
+        widthOfText(context, text, style, textScaler: scaler).ceilToDouble();
 
     final opens = page.onTitleTap != null || page.titleMenu.isNotEmpty;
     final subtitle = page.subtitle;
