@@ -288,7 +288,8 @@ void main() {
 
     test('is waited for when it cannot be notified', () async {
       final tool = _contacts();
-      final engine = _asking(tool)..host.notifier.error = const FormatException('No');
+      final engine = _asking(tool)
+        ..host.notifier.error = const FormatException('No');
       final session = await engine.newSession(source: 'telegram');
       final prompt = await _open(engine, by: _ana, session: session);
       expect(tool.calls, isEmpty);
