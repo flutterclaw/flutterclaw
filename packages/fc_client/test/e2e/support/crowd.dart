@@ -356,7 +356,8 @@ final class Crowd {
       person.isCut = false;
       await person.drop();
     }
-    await Future.wait(_doing).timeout(const Duration(seconds: 40));
+    await wait(() => _inWork == 0, 'all that was begun is over');
+    await Future.wait(_doing);
     var goesOn = 0;
     await wait(() {
       for (final person in people) {
@@ -411,7 +412,9 @@ final class Crowd {
     other.look(other.app.openChat(ref));
     for (final person in people) {
       await wait(() => person.isQuiet, '${person.name} has loaded');
-      while (person.chat.timeline.value.hasOlder) {
+      for (var i = 0; person.chat.timeline.value.hasOlder; i++) {
+        // Each page has a row at least.
+        if (i > _rows().length) fail('${person.name} gets nothing older');
         await person.chat.loadOlder();
         await Future<void>.delayed(Duration.zero);
         if (problem case final problem?) fail(problem);

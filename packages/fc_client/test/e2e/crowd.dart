@@ -20,8 +20,15 @@ const int _firstSeed = int.fromEnvironment('SEED');
 const int _count = int.fromEnvironment('COUNT', defaultValue: 10);
 const bool _isLoud = bool.fromEnvironment('LOUD');
 
+/// Longer than any wait in a crowd, so that this can say what never happened.
+const Timeout _timeout = Timeout(Duration(minutes: 5));
+
 void main() {
   for (var seed = _firstSeed; seed < _firstSeed + _count; seed++) {
-    test('crowd $seed', () => Crowd(Random(seed), isLoud: _isLoud).run());
+    test(
+      'crowd $seed',
+      timeout: _timeout,
+      () => Crowd(Random(seed), isLoud: _isLoud).run(),
+    );
   }
 }
