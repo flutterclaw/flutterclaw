@@ -69,6 +69,48 @@ void main() {
     ]);
   });
 
+  onBoth('a button in a card keeps the focus when somebody uses a finger', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(
+      TappableSurface(
+        color: const Color(0xFFEEEEEE),
+        radius: 12,
+        onTap: () {},
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: FcIconButton(
+            icon: FcIcon.more,
+            label: 'More',
+            onPressed: () {},
+          ),
+        ),
+      ),
+      look: look,
+    );
+    await focusNext(tester);
+    await focusNext(tester);
+    await tester.pumpAndSettle();
+    final node = FocusManager.instance.primaryFocus!;
+    bool isMore() => tester
+        .getRect(find.byType(FcIconButton))
+        .contains(FocusManager.instance.primaryFocus!.rect.center);
+    expect(isMore(), isTrue);
+    // Two rings would not say what Return is going to press.
+    if (look.language == DesignLanguage.cupertino) {
+      expect([
+        for (final ring in tester.widgetList<FocusRing>(find.byType(FocusRing)))
+          if (ring.visible) ring,
+      ], hasLength(1));
+    }
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTouch;
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus, node);
+    expect(isMore(), isTrue);
+  });
+
   testWidgets('beside its page a list of iOS has no arrows', (tester) async {
     Future<void> show({required bool split, required int index}) => pumpAgain(
       tester,

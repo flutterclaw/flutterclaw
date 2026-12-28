@@ -86,11 +86,14 @@ class _PressableState extends State<Pressable> {
                 _press(false);
                 widget.onLongPress!();
               },
-        child: widget.builder(context, (
-          pressed: _pressed,
-          hovered: _hovered,
-          focused: _focused,
-        )),
+        child: Builder(
+          builder: (context) => widget.builder(context, (
+            pressed: _pressed,
+            hovered: _hovered,
+            // Not for a button inside of it, which has a ring of its own.
+            focused: _focused && Focus.of(context).hasPrimaryFocus,
+          )),
+        ),
       ),
     );
   }
@@ -110,10 +113,12 @@ class FocusRing extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => visible
-      ? DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: ShapeDecoration(
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    // Always there: with another widget above it [child] would begin anew, and a
+    // button inside of it would lose the focus.
+    decoration: visible
+        ? ShapeDecoration(
             shape: context.fc.shape.rounded(
               radius,
               side: BorderSide(
@@ -122,8 +127,8 @@ class FocusRing extends StatelessWidget {
                 strokeAlign: BorderSide.strokeAlignOutside,
               ),
             ),
-          ),
-          child: child,
-        )
-      : child;
+          )
+        : const ShapeDecoration(shape: RoundedRectangleBorder()),
+    child: child,
+  );
 }

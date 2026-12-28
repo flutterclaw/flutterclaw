@@ -32,6 +32,7 @@ export 'package:fc_design/src/controls/overlays/pickers.dart';
 export 'package:fc_design/src/controls/overlays/sheet.dart';
 export 'package:fc_design/src/controls/overlays/wheel_keys.dart';
 export 'package:fc_design/src/controls/pressable.dart';
+export 'package:fc_design/src/controls/tappable.dart';
 export 'package:fc_design/src/controls/toggles.dart';
 export 'package:fc_design/src/foundation/colors.dart';
 export 'package:fc_design/src/foundation/icons.dart';
