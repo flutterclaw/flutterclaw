@@ -100,7 +100,7 @@ final class NodesTool extends Tool {
         ),
       );
     }
-    final name = node == null ? wanted : _name(node);
+    final name = node == null ? wanted : _nameAmongAll(node);
     final values = {'command': command, 'device': name ?? ''};
     return ToolActionSummary(
       action: name == null
@@ -115,6 +115,18 @@ final class NodesTool extends Tool {
   String _name(NodeSession node) =>
       _registry.store.find(node.nodeId)?.displayName ?? node.nodeId;
 
+  /// The name, with the start of the id when others have the same name.
+  String _nameAmongAll(NodeSession node) {
+    final name = _name(node);
+    final isTaken = _registry.connected.any(
+      (other) => other.nodeId != node.nodeId && _name(other) == name,
+    );
+    final id = node.nodeId;
+    return isTaken && name != id
+        ? '$name (${id.length > 8 ? id.substring(0, 8) : id})'
+        : name;
+  }
+
   /// By id, address or name. Without [wanted], the only node there is.
   NodeSession? _find(String? wanted) {
     final nodes = [..._registry.connected];
@@ -123,6 +135,7 @@ final class NodesTool extends Tool {
     for (final matches in <bool Function(NodeSession)>[
       (n) => n.nodeId.toLowerCase() == text,
       (n) => _name(n).toLowerCase() == text,
+      (n) => _nameAmongAll(n).toLowerCase() == text,
       (n) => n.declaration.details.remoteIp == text,
       (n) => text.length >= 6 && n.nodeId.toLowerCase().startsWith(text),
     ]) {
@@ -156,7 +169,8 @@ final class NodesTool extends Tool {
     }
     final node = _find(arguments.str('node'));
     if (node == null) {
-      final names = [for (final n in _registry.connected) _name(n)].join(', ');
+      final names = [for (final n in _registry.connected) _nameAmongAll(n)]
+          .join(', ');
       return ToolResult.error(
         'agent=${context.agentId} action=$action: name one connected node '
         '(${names.isEmpty ? 'none is connected' : names})',
@@ -164,7 +178,7 @@ final class NodesTool extends Tool {
       );
     }
     ToolResult failed(String why, {bool ran = false}) => ToolResult.error(
-      'agent=${context.agentId} node=${_name(node)} action=$action: $why',
+      'agent=${context.agentId} node=${_nameAmongAll(node)} action=$action: $why',
       wasExecuted: ran,
     );
     if (action == 'describe') return ToolResult.json(_view(node));
@@ -199,7 +213,7 @@ final class NodesTool extends Tool {
           return await runMediaAction(
             action,
             arguments,
-            nodeName: _name(node),
+            nodeName: _nameAmongAll(node),
             invoke: invoke,
             media: _media,
           );

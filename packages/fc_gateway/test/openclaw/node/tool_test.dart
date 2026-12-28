@@ -172,4 +172,35 @@ void main() {
     expect(result(), contains('is not in the allowlist for platform'));
     expect(result(), contains('agent=default node=Lab Pixel action=invoke'));
   });
+
+  test('two devices of the same name are told apart by their ids', () async {
+    android();
+    final second = nodes.join(
+      'pixel-of-anna',
+      androidConnect,
+      isPairedWithoutAsking: true,
+    )..answer = (_, _) => const NodeReply.ok('{"battery":{"level":0.3}}');
+
+    final arguments = {'action': 'device_status', 'node': 'Lab Pixel'};
+    expect(
+      tool.describe(arguments, const Phrases()).action,
+      'Run device.status on Lab Pixel',
+    );
+    await ask(arguments);
+    expect(
+      result(),
+      contains(
+        'name one connected node (Lab Pixel (pixel), Lab Pixel (pixel-of))',
+      ),
+    );
+    expect(second.requests, isEmpty);
+
+    arguments['node'] = 'Lab Pixel (pixel-of)';
+    expect(
+      tool.describe(arguments, const Phrases()).action,
+      'Run device.status on Lab Pixel (pixel-of)',
+    );
+    await ask(arguments);
+    expect(result(), contains('0.3'));
+  });
 }
