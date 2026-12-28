@@ -26,10 +26,7 @@ class MarkdownListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final direction = textDirectionOf(
-      item.textContent,
-      Directionality.of(context),
-    );
+    final direction = directionOfNodes([item], Directionality.of(context));
     final scaler = MediaQuery.textScalerOf(context);
     final checked = _checked(item);
     final size = style.fontSize!;

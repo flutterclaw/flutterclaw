@@ -108,8 +108,11 @@ class _FcSelectableState extends State<FcSelectable> {
 }
 
 /// Puts line breaks between what was selected in different paragraphs, and tabs
-/// between the cells of a table. Flutter glues them together.
+/// between the cells of a table. Flutter glues them together. The marks that keep
+/// code in its order would break a command that is pasted somewhere else.
 class _ParagraphSelection extends StaticSelectionContainerDelegate {
+  static final _marks = RegExp('[\u2066-\u2069]');
+
   @override
   SelectedContent? getSelectedContent() {
     final text = StringBuffer();
@@ -131,6 +134,8 @@ class _ParagraphSelection extends StaticSelectionContainerDelegate {
       text.write(content.plainText);
       last = rect;
     }
-    return text.isEmpty ? null : SelectedContent(plainText: text.toString());
+    return text.isEmpty
+        ? null
+        : SelectedContent(plainText: '$text'.replaceAll(_marks, ''));
   }
 }

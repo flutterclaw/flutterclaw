@@ -39,6 +39,7 @@ class MarkdownText extends StatefulWidget {
 class _MarkdownTextState extends State<MarkdownText> {
   final _recognizers = <LinkRecognizer>[];
   late InlineContent _content;
+  late TextDirection _direction;
   int? _focused;
 
   @override
@@ -71,9 +72,11 @@ class _MarkdownTextState extends State<MarkdownText> {
   void _build() {
     _disposeRecognizers();
     final styles = InlineStyles.of(context, widget.style);
+    _direction = directionOfNodes(widget.nodes, Directionality.of(context));
     _content = buildInline(
       widget.nodes,
       styles,
+      isRightToLeft: _direction == TextDirection.rtl,
       linkSpan: (index, address, children) {
         final recognizer = LinkRecognizer(
           onOpen: () => _open(index),
@@ -94,6 +97,7 @@ class _MarkdownTextState extends State<MarkdownText> {
               child is TextSpan && child.children == null
                   ? TextSpan(
                       text: child.text,
+                      semanticsLabel: child.semanticsLabel,
                       style: child.style,
                       recognizer: recognizer,
                       mouseCursor: SystemMouseCursors.click,
@@ -143,14 +147,10 @@ class _MarkdownTextState extends State<MarkdownText> {
   Widget build(BuildContext context) {
     final content = _content;
     final colors = context.colors;
-    final direction = textDirectionOf(
-      content.span.toPlainText(includePlaceholders: false),
-      Directionality.of(context),
-    );
     Widget text = RichText(
       text: content.span,
       textAlign: widget.align,
-      textDirection: direction,
+      textDirection: _direction,
       textScaler: MediaQuery.textScalerOf(context),
       selectionRegistrar: SelectionContainer.maybeOf(context),
       selectionColor: AgentTint.of(context).solid.withValues(alpha: 0.25),

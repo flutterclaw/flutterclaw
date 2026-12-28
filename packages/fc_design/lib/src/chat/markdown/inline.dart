@@ -75,10 +75,12 @@ final class InlineStyles {
 
 /// Turns what the parser found into text.
 ///
-/// [linkSpan] makes the text of a link that knows what to do on a tap.
+/// [linkSpan] makes the text of a link that knows what to do on a tap. Between words
+/// that are written from right to left, code keeps the order of its own characters.
 InlineContent buildInline(
   List<md.Node> nodes,
   InlineStyles styles, {
+  required bool isRightToLeft,
   required InlineSpan Function(
     int index,
     Uri address,
@@ -86,7 +88,7 @@ InlineContent buildInline(
   )
   linkSpan,
 }) {
-  final builder = _InlineBuilder(styles, linkSpan);
+  final builder = _InlineBuilder(styles, linkSpan, isRightToLeft);
   final children = builder.build(nodes, styles.base);
   return InlineContent(
     span: TextSpan(style: styles.base, children: children),
@@ -97,10 +99,11 @@ InlineContent buildInline(
 }
 
 final class _InlineBuilder {
-  _InlineBuilder(this.styles, this.linkSpan);
+  _InlineBuilder(this.styles, this.linkSpan, this.isRightToLeft);
 
   final InlineStyles styles;
   final InlineSpan Function(int, Uri, List<InlineSpan>) linkSpan;
+  final bool isRightToLeft;
   final links = <InlineLink>[];
   final codes = <TextRange>[];
   final blocks = <md.Element>[];
@@ -143,10 +146,7 @@ final class _InlineBuilder {
       case 'br':
         return _text('\n', style);
       case 'code':
-        final start = _offset;
-        final span = _text(node.textContent, _codeStyle(style));
-        codes.add(TextRange(start: start, end: _offset));
-        return span;
+        return _code(node.textContent, _codeStyle(style));
       case 'a':
         return _link(node, children, style);
       case 'img':
@@ -169,6 +169,19 @@ final class _InlineBuilder {
         final inner = _styleOf(node.tag, style) ?? style;
         return TextSpan(style: inner, children: build(children, inner));
     }
+  }
+
+  InlineSpan _code(String text, TextStyle style) {
+    // Without these marks the slash of `/model` would stand behind it.
+    final (open, close) = isRightToLeft ? ('\u2066', '\u2069') : ('', '');
+    final start = _offset + open.length;
+    codes.add(TextRange(start: start, end: start + text.length));
+    _offset = start + text.length + close.length;
+    return TextSpan(
+      text: '$open$text$close',
+      semanticsLabel: isRightToLeft ? text : null,
+      style: style,
+    );
   }
 
   InlineSpan _link(md.Element node, List<md.Node> children, TextStyle style) {

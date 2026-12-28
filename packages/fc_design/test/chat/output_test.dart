@@ -113,6 +113,61 @@ void main() {
     expect(paragraph.size.width, greaterThan(300));
   });
 
+  group('code between Arabic words', () {
+    const text = 'اكتب `/model --all` الآن';
+
+    testWidgets('has its own order', (tester) async {
+      await tester.pumpChat(
+        const FcMarkdown(text: '$text\n\n- `/help/` المساعدة'),
+      );
+      for (final (words, code) in [
+        ('اكتب', '/model --all'),
+        ('المساعدة', '/help/'),
+      ]) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.textContaining(words, findRichText: true),
+        );
+        final shown = paragraph.text.toPlainText(includeSemanticsLabels: false);
+        final start = shown.indexOf(code);
+        final places = [
+          for (var at = start; at < start + code.length; at++)
+            paragraph
+                .getBoxesForSelection(
+                  TextSelection(baseOffset: at, extentOffset: at + 1),
+                )
+                .single
+                .left,
+        ];
+        expect(places, orderedEquals([...places]..sort()), reason: code);
+        expect(paragraph.textDirection, TextDirection.rtl, reason: code);
+      }
+    });
+
+    testWidgets('is copied and read aloud as it was written', (tester) async {
+      final copied = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text']);
+          }
+          return null;
+        },
+      );
+      await tester.pumpChat(
+        const FcSelectable(selecting: true, child: FcMarkdown(text: text)),
+      );
+      final plain = text.replaceAll('`', '');
+      expect(find.bySemanticsLabel(plain), findsOneWidget);
+      Actions.invoke(
+        tester.element(find.byType(FcMarkdown)),
+        CopySelectionTextIntent.copy,
+      );
+      await tester.pumpAndSettle();
+      expect(copied, [plain]);
+    });
+  });
+
   group('the copy button of long code', () {
     final code = [for (var i = 0; i < 80; i++) 'line $i'].join('\n');
     Widget chat(FcTranscriptController controller) => FcTranscript(
