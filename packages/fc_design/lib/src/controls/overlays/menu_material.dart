@@ -29,6 +29,11 @@ class MaterialFcMenu extends StatelessWidget {
       for (final section in sections)
         [for (final entry in section) _MaterialEntry(entry, icons: icons)],
     ];
+    // Lighter than what it opens over, which is often the composer. A shadow
+    // does that in the light, and does not show on a dark page.
+    final ground = context.colors.isDark
+        ? context.colors.lifted.raised
+        : Theme.of(context).colorScheme.surfaceContainerLow;
     return IntrinsicWidth(
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 176, maxWidth: 300),
@@ -42,9 +47,7 @@ class MaterialFcMenu extends StatelessWidget {
             children: [
               for (final (i, group) in groups.indexed)
                 Material(
-                  // A shadow does not show on a dark page, and a menu often opens
-                  // over the composer.
-                  color: context.colors.lifted.raised,
+                  color: ground,
                   elevation: 3,
                   shadowColor: context.colors.shadow,
                   borderRadius: BorderRadius.vertical(

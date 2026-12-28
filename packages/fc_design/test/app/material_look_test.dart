@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/app/pane_material.dart';
 import 'package:fc_design/src/controls/ground.dart';
@@ -5,6 +6,7 @@ import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Material;
 
 import 'support.dart';
 
@@ -252,6 +254,71 @@ void main() {
     expect(opacity(), 1);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
+
+  for (final width in [400.0, 1280.0]) {
+    testWidgets('the title of a sheet is above those of its groups, $width', (
+      tester,
+    ) async {
+      late BuildContext page;
+      await tester.pumpFcApp(
+        home: Builder(
+          builder: (context) {
+            page = context;
+            return const SizedBox.expand();
+          },
+        ),
+        look: FcLook(DesignLanguage.material, size: Size(width, 800)),
+      );
+      unawaited(
+        showFcSheet<void>(
+          page,
+          title: 'Model',
+          builder: (context) => ListView(
+            children: const [
+              FcSection(
+                header: 'Included',
+                children: [FcRow(title: 'One')],
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('Model')).dx,
+        tester.getTopLeft(find.text('Included')).dx,
+      );
+    });
+  }
+
+  for (final look in [material, dark]) {
+    testWidgets('a menu is lighter than the composer, ${look.name}', (
+      tester,
+    ) async {
+      await tester.pumpFcApp(
+        home: Center(
+          child: FcMenu(
+            actions: [FcAction(label: 'Rename', onSelected: () {})],
+            builder: (context, open) =>
+                FcButton(label: 'More', onPressed: open),
+          ),
+        ),
+        look: look,
+      );
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      final ground = tester
+          .widgetList<Material>(
+            find.ancestor(
+              of: find.text('Rename'),
+              matching: find.byType(Material),
+            ),
+          )
+          .firstWhere((material) => material.elevation == 3)
+          .color!;
+      expect(light(ground), greaterThan(light(look.theme.colors.raised)));
+    });
+  }
   group('Panes in a wide window', () {
     FcLook wide(Brightness brightness) => FcLook(
       DesignLanguage.material,

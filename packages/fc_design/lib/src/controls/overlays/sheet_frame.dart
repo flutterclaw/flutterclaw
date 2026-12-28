@@ -200,7 +200,8 @@ class _Header extends StatelessWidget {
     if (!apple || large) {
       return Padding(
         padding: EdgeInsetsDirectional.only(
-          start: apple ? FcSpace.x5 : FcSpace.x6,
+          // Above the headers of the groups and what stands in the rows.
+          start: apple ? FcSpace.x5 : FcWidth.of(context).margin + FcSpace.x4,
           end: FcSpace.x3,
           bottom: FcSpace.x2,
         ),
