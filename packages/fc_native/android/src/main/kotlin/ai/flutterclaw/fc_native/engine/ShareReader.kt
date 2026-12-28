@@ -120,9 +120,17 @@ internal class ShareReader(
     private fun safeName(name: String?, type: String): String {
         val clean = name.orEmpty().map { if (it.isISOControl() || it in "/\\:*?\"<>|") '_' else it }
             .joinToString("").trim('.', ' ')
-        if (clean.isNotEmpty()) return clean.takeLast(MOST_NAME)
+        if (clean.isNotEmpty()) return shortened(clean)
         val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(type)
         return if (extension == null) "file" else "file.$extension"
+    }
+
+    /** The end stays, because it says what the file is. */
+    private fun shortened(name: String): String {
+        val end = name.takeLast(MOST_NAME)
+        var start = if (end.first().isLowSurrogate()) 1 else 0
+        while (end.substring(start).toByteArray().size > MOST_NAME_BYTES) start += Character.charCount(end.codePointAt(start))
+        return end.substring(start)
     }
 
     private companion object {
@@ -133,5 +141,8 @@ internal class ShareReader(
         const val MOST_BYTES = 200L * 1024 * 1024
         const val MOST_TEXT = 200_000
         const val MOST_NAME = 100
+
+        /** Android refuses a name of more than 255 bytes, and a Chinese character has three. */
+        const val MOST_NAME_BYTES = 200
     }
 }

@@ -3,6 +3,7 @@ package ai.flutterclaw.fc_native.engine
 import ai.flutterclaw.fc_native.PhoneTest
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -14,6 +15,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.fakes.RoboCursor
 
 class ShareReaderTest : PhoneTest() {
     private val shares = File(application.cacheDir, "shares")
@@ -83,5 +85,27 @@ class ShareReaderTest : PhoneTest() {
         val offered = List(4) { offer("content://gallery/1$it", ByteArrayInputStream(ByteArray(4))) }
         assertEquals(2, small.copyAll(offered, null).size)
         assertEquals(8, shares.walk().filter { it.isFile }.sumOf { it.length() })
+    }
+
+    @Test
+    fun `a long name keeps its ending and fits in a file system`() {
+        fun nameOf(shared: String): String {
+            val uri = offer("content://gallery/5", ByteArrayInputStream(ByteArray(3)))
+            shadowOf(application.contentResolver).setCursor(
+                uri,
+                RoboCursor().apply {
+                    setColumnNames(listOf(OpenableColumns.DISPLAY_NAME))
+                    setResults(arrayOf(arrayOf<Any>(shared)))
+                },
+            )
+            return reader.copyAll(listOf(uri), null).single().name
+        }
+        assertEquals("notes.txt", nameOf("notes.txt"))
+        val chinese = nameOf("报".repeat(100) + ".pdf")
+        assertTrue(chinese.endsWith("报.pdf"))
+        assertTrue(chinese.toByteArray().size <= 255)
+        // Half an emoji is no character.
+        val smiling = nameOf("a" + "\uD83D\uDE00".repeat(100) + ".pdf")
+        assertFalse('?' in String(smiling.toByteArray()))
     }
 }
