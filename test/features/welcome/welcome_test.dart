@@ -169,8 +169,14 @@ void main() {
     testWidgets('two taps make one agent', (tester) async {
       final app = _newApp(accounts: ['anthropic'], agents: const []);
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('Start chatting'));
-      await tester.tap(find.text('Start chatting'));
+      // The page takes no finger any more as soon as the agent is there.
+      final button = find.ancestor(
+        of: find.text('Start chatting'),
+        matching: find.byType(FcButton),
+      );
+      final tap = tester.widget<FcButton>(button).onPressed!;
+      tap();
+      tap();
       await tester.pumpAndSettle();
       expect(app.thisPhone.agents.all.value, hasLength(1));
       expect(app.thisPhone.calls.where((c) => c.startsWith('create')), [
