@@ -6,6 +6,7 @@ import '../../api/tool.dart';
 import '../../attachments/attachment_place.dart';
 import '../../kernel/kernel.dart';
 import '../pipeline/result_shaper.dart';
+import '../policy/command_guard.dart' show simpleCommandsOf;
 import '../policy/shell_command.dart';
 import '../policy/shell_parser.dart';
 import '../schema.dart';
@@ -21,6 +22,7 @@ final class TerminalTool extends Tool
     implements
         RunsShellCommands,
         HasVariableTrust,
+        NamesTargets,
         PagesItsResults,
         ExplainsAbsence {
   TerminalTool(this._kernel, this._jobs, this._shaper);
@@ -75,6 +77,16 @@ final class TerminalTool extends Tool
 
   @override
   String? commandOf(JsonMap arguments) => arguments.str('command');
+
+  /// Every program of the line, because a rule for `git *` is not about what comes
+  /// after a `;`.
+  @override
+  ArgumentNames namesIn(JsonMap arguments) => {
+    'command': [
+      for (final program in simpleCommandsOf(commandOf(arguments) ?? ''))
+        [program],
+    ],
+  };
 
   @override
   String directoryOf(JsonMap arguments) =>

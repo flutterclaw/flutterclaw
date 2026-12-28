@@ -52,6 +52,46 @@ void main() {
   Future<ToolResult> terminal(String command, [JsonMap more = const {}]) =>
       fixture.call('terminal', {'command': command, ...more}, here);
 
+  group('a rule for a command', () {
+    Future<void> rule(String command, String effect) => fixture.configure({
+      'approvals': {
+        'tools': {'terminal(command=$command)': effect},
+      },
+    });
+
+    test('allows only what consists of such commands', () async {
+      await rule('git *', 'allow');
+      await terminal('git push --force');
+      await terminal('git add -A && git push --force; sudo -h');
+      expect(fixture.gate.requests, hasLength(1));
+      for (final command in [
+        'git push --force; rm -rf old',
+        'git push --force && rm -rf old',
+        'git log | xargs rm -rf',
+        'git log "\$(rm -rf old)"',
+        'git log\nrm -rf old',
+        "git clean -fdx & sh -c 'rm -rf old'",
+      ]) {
+        fixture.gate.requests.clear();
+        await terminal(command);
+        expect(fixture.gate.requests, hasLength(1), reason: command);
+      }
+    });
+
+    test('forbids it at every place of the line', () async {
+      await rule('git push*', 'deny');
+      for (final command in [
+        'git push',
+        'cd site && git push origin main',
+        "sh -c 'git  push'",
+      ]) {
+        final result = await terminal(command);
+        expect(result.wasExecuted, isFalse, reason: command);
+      }
+      expect((await terminal('git log')).wasExecuted, isTrue);
+    });
+  });
+
   test('is not there without a sandbox', () async {
     shell.isReady = false;
     final result = await terminal('ls');
