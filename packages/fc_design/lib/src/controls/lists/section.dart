@@ -44,21 +44,26 @@ class FcSection extends StatelessWidget {
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: FcSpace.form),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (header != null || trailing != null)
-              _Header(header ?? '', trailing: trailing),
-            for (final (index, child) in children.indexed)
-              RowScope(
-                key: _keyFor(child),
-                first: index == 0,
-                last: index == children.length - 1,
-                child: child,
-              ),
-            if (footer case final footer?) _Footer(footer),
-          ],
+        // Or a screen reader hears all of it as the heading. Flutter 3 loses the place
+        // of a header with a node of its own when a page covers it, and stops.
+        child: Semantics(
+          explicitChildNodes: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (header != null || trailing != null)
+                _Header(header ?? '', trailing: trailing),
+              for (final (index, child) in children.indexed)
+                RowScope(
+                  key: _keyFor(child),
+                  first: index == 0,
+                  last: index == children.length - 1,
+                  child: child,
+                ),
+              if (footer case final footer?) _Footer(footer),
+            ],
+          ),
         ),
       ),
     ),
@@ -163,8 +168,6 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final title = Semantics(
-      // Without it the text below becomes a part of the heading.
-      container: true,
       header: true,
       child: NaturalText.label(
         text,
@@ -210,12 +213,9 @@ class _Footer extends StatelessWidget {
     final fc = context.fc;
     return Padding(
       padding: const EdgeInsets.fromLTRB(FcSpace.x4, FcSpace.x2, FcSpace.x4, 0),
-      child: Semantics(
-        container: true,
-        child: NaturalText.label(
-          text,
-          style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
-        ),
+      child: NaturalText.label(
+        text,
+        style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
       ),
     );
   }
