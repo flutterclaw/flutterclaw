@@ -160,6 +160,7 @@ final class RowReader {
           )
           ..rows.addAll(rows)
           ..turnId = rows.last.turnId
+          ..followsUses = after?.hadUses ?? false
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
     final taken = {
@@ -177,7 +178,7 @@ final class RowReader {
             id: stretch.failureId,
             at: row.timestamp,
             reason: 'empty_response',
-            hadEffects: stretch.steps.any((step) => step.uses.isNotEmpty),
+            hadEffects: stretch.hadUses,
           );
         case RowRole.agent:
           if (id != null) stretch.resume(id);
@@ -300,7 +301,7 @@ final class RowReader {
       surface: surface == null ? null : HermesErrorSurface.fromJson(surface),
       reason: row.metadata.text('failure') ?? row.metadata.text('code'),
       message: row.metadata.text('error') ?? row.storedText,
-      hadEffects: stretch.steps.any((step) => step.uses.isNotEmpty),
+      hadEffects: stretch.hadUses,
     );
   }
 }

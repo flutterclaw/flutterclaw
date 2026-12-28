@@ -51,6 +51,12 @@ void main() {
     expect(ids.toSet(), hasLength(ids.length));
   }
 
+  test('a turn that fails behind it is not sent again after its tools', () {
+    server.failureRow();
+    final failure = server.loaded.items.last as ChatFailure;
+    expect((failure.canContinue, failure.canRetry), (true, false));
+  });
+
   test('all that followed another note goes behind it', () {
     server
       ..note('three', 'Second')

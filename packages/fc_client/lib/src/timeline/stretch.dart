@@ -146,6 +146,12 @@ final class Stretch {
   TodoList? todos;
   ChatFailure? failure;
 
+  /// Whether the turn had used tools before it.
+  bool followsUses = false;
+
+  /// Whether the turn has used tools by its end, so it must not be sent again.
+  bool get hadUses => followsUses || steps.any((step) => step.uses.isNotEmpty);
+
   /// The agent works on it now.
   bool isRunning = false;
 
