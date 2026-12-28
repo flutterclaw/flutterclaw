@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../controls/fields/resting_cursor.dart';
 import '../../foundation/theme.dart';
 import 'controller.dart';
 import 'field_apple.dart';
@@ -29,9 +30,13 @@ class ComposerField extends StatelessWidget {
   static const maxLines = 6;
 
   @override
-  Widget build(BuildContext context) => context.fc.isApple
-      ? AppleComposerField(this)
-      : MaterialComposerField(this);
+  Widget build(BuildContext context) => RestingCursor(
+    controller: controller.text,
+    focusNode: controller.focusNode,
+    child: context.fc.isApple
+        ? AppleComposerField(this)
+        : MaterialComposerField(this),
+  );
 }
 
 /// Hands a long paste to [take], which may turn it into a file. What it does not

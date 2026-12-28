@@ -126,7 +126,8 @@ to show. Once iOS suspends the app nobody does, and then the words are true.
 5. **Streaming is batched.** The gateway sends text every 60 to 100 ms, the UI lays out
    only the last block, at most once per frame.
 6. **Nothing moves by itself.** Endless animations stop when they are not visible, when
-   the system asks to reduce motion, and on battery saver.
+   the system asks to reduce motion, and on battery saver. The cursor of a field stands
+   still ten seconds after the last letter: every blink is a picture.
 7. **Downloads that can wait** wait for Wi-Fi.
 8. **Nobody waits, nothing is connected.** In the background a machine is let go after
    half a minute with nothing to do, and at once when the system runs out of memory. A

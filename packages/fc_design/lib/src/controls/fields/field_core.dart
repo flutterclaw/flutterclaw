@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
 import '../button.dart';
+import 'resting_cursor.dart';
 
 /// What every kind of field has in common, handed to the part that draws it.
 @immutable
@@ -142,7 +143,7 @@ class _FieldCoreState extends State<FieldCore> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    return widget.builder(
+    final field = widget.builder(
       context,
       FieldParts(
         controller: _controller,
@@ -173,6 +174,11 @@ class _FieldCoreState extends State<FieldCore> {
             ),
         ],
       ),
+    );
+    return RestingCursor(
+      controller: _controller,
+      focusNode: _focus,
+      child: field,
     );
   }
 }
