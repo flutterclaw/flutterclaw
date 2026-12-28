@@ -1,36 +1,75 @@
 {
   "pickModel": "Model",
-  "@pickModel": {"description": "Title of the sheet on which a model is chosen"},
+  "@pickModel": {
+    "description": "Title of the sheet on which a model is chosen"
+  },
   "pickModelHint": "Search models",
   "pickModelNone": "No model fits “{query}”.",
-  "@pickModelNone": {"placeholders": {"query": {"type": "String"}}},
+  "@pickModelNone": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "pickModelEmpty": "There is no model yet.",
   "pickModelAccounts": "Connect an account",
-  "@pickModelAccounts": {"description": "Button; opens the accounts with companies that offer models"},
+  "@pickModelAccounts": {
+    "description": "Button; opens the accounts with companies that offer models"
+  },
   "pickModelDefault": "Model of the agent",
-  "@pickModelDefault": {"description": "Choice in a list of models: none of its own"},
-  "pickModelContext": "Reads up to {size} tokens",
-  "@pickModelContext": {"description": "How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form", "placeholders": {"size": {"type": "String"}}},
+  "@pickModelDefault": {
+    "description": "Choice in a list of models: none of its own"
+  },
+  "pickModelContext": "Reads up to {size}",
+  "@pickModelContext": {
+    "description": "How much text a model can take in. size is “128K tokens” or “1M tokens”, as in measureTokens",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "pickModelNoImages": "Can’t see pictures",
   "pickEffort": "Thinking",
-  "@pickEffort": {"description": "How long a model thinks before it answers"},
+  "@pickEffort": {
+    "description": "How long a model thinks before it answers"
+  },
   "pickEffortNone": "Off",
-  "@pickEffortNone": {"description": "How long a model thinks: not at all"},
+  "@pickEffortNone": {
+    "description": "How long a model thinks: not at all"
+  },
   "pickEffortMinimal": "Minimal",
-  "@pickEffortMinimal": {"description": "How long a model thinks"},
+  "@pickEffortMinimal": {
+    "description": "How long a model thinks"
+  },
   "pickEffortLow": "Low",
-  "@pickEffortLow": {"description": "How long a model thinks"},
+  "@pickEffortLow": {
+    "description": "How long a model thinks"
+  },
   "pickEffortMedium": "Medium",
-  "@pickEffortMedium": {"description": "How long a model thinks"},
+  "@pickEffortMedium": {
+    "description": "How long a model thinks"
+  },
   "pickEffortHigh": "High",
-  "@pickEffortHigh": {"description": "How long a model thinks"},
+  "@pickEffortHigh": {
+    "description": "How long a model thinks"
+  },
   "pickEffortXhigh": "Very high",
-  "@pickEffortXhigh": {"description": "How long a model thinks"},
+  "@pickEffortXhigh": {
+    "description": "How long a model thinks"
+  },
   "pickEffortMax": "Maximum",
-  "@pickEffortMax": {"description": "How long a model thinks"},
+  "@pickEffortMax": {
+    "description": "How long a model thinks"
+  },
   "pickAgent": "Who should answer?",
-  "@pickAgent": {"description": "Title of the sheet on which an agent is chosen for a new chat"},
+  "@pickAgent": {
+    "description": "Title of the sheet on which an agent is chosen for a new chat"
+  },
   "pickAgentNone": "There is no agent yet.",
   "pickAgentUnreachable": "Not connected",
-  "@pickAgentUnreachable": {"description": "State of a machine whose agents can’t be chosen now"}
+  "@pickAgentUnreachable": {
+    "description": "State of a machine whose agents can’t be chosen now"
+  }
 }

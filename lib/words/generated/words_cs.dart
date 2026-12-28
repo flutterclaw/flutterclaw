@@ -8068,7 +8068,7 @@ class WordsCs extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Paměť: $size tokenů';
+    return 'Paměť: $size';
   }
 
   @override

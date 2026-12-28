@@ -34,6 +34,23 @@ void main() {
     }
   });
 
+  test('a short number is one that people of the language write', () {
+    String said(String language, int count) =>
+        lookupWords(Locale(language))
+            .shortTokens(count)
+            .replaceAll('\u00a0', ' ');
+    // One letter would be bytes in Turkish.
+    expect(said('tr', 4000), '4 bin token');
+    expect(said('tr', 1300000), '1,3 milyon token');
+    expect(said('vi', 4000), '4 nghìn token');
+    // A million is a noun in these languages, a thousand is none.
+    expect(said('pt', 1000000), '1 mi de tokens');
+    expect(said('pt', 128000), '128 mil tokens');
+    expect(said('es', 1000000), '1 M de tokens');
+    expect(said('fr', 1000000), '1 M de jetons');
+    expect(said('it', 1000000), '1 Mln di token');
+  });
+
   test('what somebody else wrote hides nothing', () {
     final words = lookupWords(const Locale('en'));
     final text = words.revealed('Safe\u202e${'\n' * 12}rm -rf /');

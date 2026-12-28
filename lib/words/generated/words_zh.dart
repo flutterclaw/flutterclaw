@@ -7683,7 +7683,7 @@ class WordsZh extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '可记住 $size token';
+    return '可记住 $size';
   }
 
   @override

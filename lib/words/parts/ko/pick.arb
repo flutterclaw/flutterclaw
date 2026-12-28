@@ -5,7 +5,7 @@
 "pickModelEmpty": "아직 모델이 없어요.",
 "pickModelAccounts": "계정 연결",
 "pickModelDefault": "에이전트 모델",
-"pickModelContext": "{size} 토큰 기억",
+"pickModelContext": "{size} 기억",
 "pickModelNoImages": "이미지를 볼 수 없음",
 "pickEffort": "생각 수준",
 "pickEffortNone": "끔",

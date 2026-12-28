@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "لا يوجد نموذج بعد.",
   "pickModelAccounts": "ربط حساب",
   "pickModelDefault": "نموذج الوكيل",
-  "pickModelContext": "يتذكر {size} توكن",
+  "pickModelContext": "يتذكر {size}",
   "pickModelNoImages": "لا يرى الصور",
   "pickEffort": "التفكير",
   "pickEffortNone": "متوقف",

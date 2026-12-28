@@ -8041,7 +8041,7 @@ class WordsDe extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Merkt sich $size Tokens';
+    return 'Merkt sich $size';
   }
 
   @override

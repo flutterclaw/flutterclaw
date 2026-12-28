@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "Es gibt noch kein Modell.",
   "pickModelAccounts": "Konto verbinden",
   "pickModelDefault": "Modell des Agenten",
-  "pickModelContext": "Merkt sich {size} Tokens",
+  "pickModelContext": "Merkt sich {size}",
   "pickModelNoImages": "Kann keine Bilder sehen",
   "pickEffort": "Nachdenken",
   "pickEffortNone": "Aus",

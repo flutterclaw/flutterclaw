@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "Chưa có mô hình nào.",
   "pickModelAccounts": "Kết nối tài khoản",
   "pickModelDefault": "Mô hình của trợ lý",
-  "pickModelContext": "Nhớ được {size} token",
+  "pickModelContext": "Nhớ được {size}",
   "pickModelNoImages": "Không xem được hình ảnh",
   "pickEffort": "Suy luận",
   "pickEffortNone": "Tắt",

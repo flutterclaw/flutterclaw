@@ -3,7 +3,7 @@
   "measureKilobytes": "{count} Ko",
   "measureMegabytes": "{count} Mo",
   "measureGigabytes": "{count} Go",
-  "measureTokens": "{count, plural, one{{formatted} jeton} other{{formatted} jetons}}",
+  "measureTokens": "{count, plural, one{{formatted} jeton} many{{formatted} de jetons} other{{formatted} jetons}}",
   "measureLessThan": "moins de {amount}",
   "measureEmptyLines": "{count} lignes vides",
   "measureSpaces": "{count} espaces"

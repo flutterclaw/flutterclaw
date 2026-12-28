@@ -195,7 +195,7 @@ class _ModelRow extends StatelessWidget {
     final words = context.words;
     final facts = [
       if (model.contextWindow case final size?)
-        words.pickModelContext(words.shortNumber(size)),
+        words.pickModelContext(words.shortTokens(size)),
       if (model.seesImages == false) words.pickModelNoImages,
     ];
     return FcCheckRow.single(

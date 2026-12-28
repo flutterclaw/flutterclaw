@@ -7999,7 +7999,7 @@ class WordsHi extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '$size टोकन याद रखता है';
+    return '$size याद रखता है';
   }
 
   @override

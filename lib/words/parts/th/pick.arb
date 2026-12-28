@@ -5,7 +5,7 @@
   "pickModelEmpty": "ยังไม่มีโมเดล",
   "pickModelAccounts": "เชื่อมต่อบัญชี",
   "pickModelDefault": "โมเดลของเอเจนต์",
-  "pickModelContext": "จำได้ {size} โทเค็น",
+  "pickModelContext": "จำได้ {size}",
   "pickModelNoImages": "ดูรูปภาพไม่ได้",
   "pickEffort": "การคิด",
   "pickEffortNone": "ปิด",

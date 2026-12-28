@@ -7970,7 +7970,7 @@ class WordsVi extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Nhớ được $size token';
+    return 'Nhớ được $size';
   }
 
   @override

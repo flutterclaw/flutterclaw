@@ -8091,9 +8091,9 @@
   "@pickModelDefault": {
     "description": "Choice in a list of models: none of its own"
   },
-  "pickModelContext": "Reads up to {size} tokens",
+  "pickModelContext": "Reads up to {size}",
   "@pickModelContext": {
-    "description": "How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form",
+    "description": "How much text a model can take in. size is “128K tokens” or “1M tokens”, as in measureTokens",
     "placeholders": {
       "size": {
         "type": "String"
@@ -9051,7 +9051,7 @@
   "routinesMaySend": "It sends something, or changes something elsewhere, without asking you.",
   "routinesRefusedText": "The last run had to do without: {what}.",
   "@routinesRefusedText": {
-    "description": "What is a list: “Calendar and Contacts”",
+    "description": "What is a list: “Calendar, Contacts”",
     "placeholders": {
       "what": {
         "type": "String"

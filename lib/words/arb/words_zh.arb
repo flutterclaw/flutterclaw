@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "还没有模型。",
   "pickModelAccounts": "连接账户",
   "pickModelDefault": "智能体的模型",
-  "pickModelContext": "可记住 {size} token",
+  "pickModelContext": "可记住 {size}",
   "pickModelNoImages": "看不了图片",
   "pickEffort": "思考",
   "pickEffortNone": "关闭",

@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "अभी कोई मॉडल नहीं है।",
   "pickModelAccounts": "अकाउंट कनेक्ट करें",
   "pickModelDefault": "एजेंट का मॉडल",
-  "pickModelContext": "{size} टोकन याद रखता है",
+  "pickModelContext": "{size} याद रखता है",
   "pickModelNoImages": "तस्वीरें नहीं देख सकता",
   "pickEffort": "रीज़निंग",
   "pickEffortNone": "बंद",

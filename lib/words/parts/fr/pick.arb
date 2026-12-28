@@ -5,7 +5,7 @@
   "pickModelEmpty": "Il n’y a pas encore de modèle.",
   "pickModelAccounts": "Connecter un compte",
   "pickModelDefault": "Modèle de l’agent",
-  "pickModelContext": "Mémorise {size} jetons",
+  "pickModelContext": "Mémorise {size}",
   "pickModelNoImages": "Ne voit pas les images",
   "pickEffort": "Réflexion",
   "pickEffortNone": "Aucune",

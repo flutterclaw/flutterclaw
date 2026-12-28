@@ -36,7 +36,12 @@ extension MeasureWords on Words {
 
   /// "1.3M", "200K". German has nothing shorter for thousands: "48.200".
   String shortNumber(num count) {
-    final short = NumberFormat.compact(locale: localeName).format(count);
+    // Turkish and Vietnamese shorten a thousand to one letter. "4 B" reads as four
+    // bytes there, and "4 N" as nothing.
+    final short = switch (localeName) {
+      'tr' || 'vi' => NumberFormat.compactLong(locale: localeName),
+      _ => NumberFormat.compact(locale: localeName),
+    }.format(count);
     // What has no short form comes without separators.
     return RegExp(r'^\d{4,}$').hasMatch(short) ? number(count) : short;
   }

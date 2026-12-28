@@ -7101,6 +7101,7 @@ class WordsFr extends Words {
       count,
       locale: localeName,
       other: '$formatted jetons',
+      many: '$formatted de jetons',
       one: '$formatted jeton',
     );
     return '$_temp0';
@@ -8049,7 +8050,7 @@ class WordsFr extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Mémorise $size jetons';
+    return 'Mémorise $size';
   }
 
   @override

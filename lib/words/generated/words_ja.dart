@@ -7794,7 +7794,7 @@ class WordsJa extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '$sizeトークンを記憶';
+    return '$sizeを記憶';
   }
 
   @override

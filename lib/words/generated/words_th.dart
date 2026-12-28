@@ -7914,7 +7914,7 @@ class WordsTh extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'จำได้ $size โทเค็น';
+    return 'จำได้ $size';
   }
 
   @override

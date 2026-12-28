@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "Ainda não há modelos.",
   "pickModelAccounts": "Conectar uma conta",
   "pickModelDefault": "Modelo do agente",
-  "pickModelContext": "Memória de {size} tokens",
+  "pickModelContext": "Memória de {size}",
   "pickModelNoImages": "Não vê imagens",
   "pickEffort": "Raciocínio",
   "pickEffortNone": "Desativado",

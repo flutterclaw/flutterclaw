@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "Моделей ще немає.",
   "pickModelAccounts": "Підключити обліковий запис",
   "pickModelDefault": "Модель агента",
-  "pickModelContext": "Уміщує {size} токенів",
+  "pickModelContext": "Уміщує {size}",
   "pickModelNoImages": "Не бачить зображень",
   "pickEffort": "Міркування",
   "pickEffortNone": "Вимк.",

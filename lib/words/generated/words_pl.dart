@@ -8096,7 +8096,7 @@ class WordsPl extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Pamięta $size tokenów';
+    return 'Pamięta $size';
   }
 
   @override

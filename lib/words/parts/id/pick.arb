@@ -5,7 +5,7 @@
   "pickModelEmpty": "Belum ada model.",
   "pickModelAccounts": "Hubungkan akun",
   "pickModelDefault": "Model agen",
-  "pickModelContext": "Mengingat {size} token",
+  "pickModelContext": "Mengingat {size}",
   "pickModelNoImages": "Tidak bisa melihat gambar",
   "pickEffort": "Penalaran",
   "pickEffortNone": "Nonaktif",

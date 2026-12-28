@@ -8094,7 +8094,7 @@ class WordsUk extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Уміщує $size токенів';
+    return 'Уміщує $size';
   }
 
   @override

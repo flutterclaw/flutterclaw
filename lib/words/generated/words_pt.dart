@@ -8055,7 +8055,7 @@ class WordsPt extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Memória de $size tokens';
+    return 'Memória de $size';
   }
 
   @override

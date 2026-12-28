@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "Er is nog geen model.",
   "pickModelAccounts": "Account koppelen",
   "pickModelDefault": "Model van de agent",
-  "pickModelContext": "Onthoudt {size} tokens",
+  "pickModelContext": "Onthoudt {size}",
   "pickModelNoImages": "Kan geen afbeeldingen zien",
   "pickEffort": "Redeneren",
   "pickEffortNone": "Uit",

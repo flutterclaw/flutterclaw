@@ -3,7 +3,7 @@
   "measureKilobytes": "{count} KB",
   "measureMegabytes": "{count} MB",
   "measureGigabytes": "{count} GB",
-  "measureTokens": "{count, plural, one{{count} token} other{{formatted} token}}",
+  "measureTokens": "{count, plural, one{{count} token} many{{formatted} di token} other{{formatted} token}}",
   "measureLessThan": "meno di {amount}",
   "measureEmptyLines": "{count} righe vuote",
   "measureSpaces": "{count} spazi"

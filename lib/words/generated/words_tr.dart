@@ -8021,7 +8021,7 @@ class WordsTr extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '$size token hatırlar';
+    return '$size hatırlar';
   }
 
   @override

@@ -7065,6 +7065,7 @@ class WordsEs extends Words {
       count,
       locale: localeName,
       other: '$formatted tokens',
+      many: '$formatted de tokens',
       one: '1 token',
     );
     return '$_temp0';
@@ -8011,7 +8012,7 @@ class WordsEs extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Lee hasta $size tokens';
+    return 'Lee hasta $size';
   }
 
   @override

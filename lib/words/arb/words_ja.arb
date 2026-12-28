@@ -2119,7 +2119,7 @@
   "pickModelEmpty": "モデルはまだありません。",
   "pickModelAccounts": "アカウントを接続",
   "pickModelDefault": "エージェントのモデル",
-  "pickModelContext": "{size}トークンを記憶",
+  "pickModelContext": "{size}を記憶",
   "pickModelNoImages": "画像を認識できません",
   "pickEffort": "思考",
   "pickEffortNone": "オフ",

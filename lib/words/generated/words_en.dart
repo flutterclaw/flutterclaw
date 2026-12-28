@@ -7987,7 +7987,7 @@ class WordsEn extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Reads up to $size tokens';
+    return 'Reads up to $size';
   }
 
   @override

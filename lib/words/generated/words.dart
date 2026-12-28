@@ -12868,10 +12868,10 @@ abstract class Words {
   /// **'Model of the agent'**
   String get pickModelDefault;
 
-  /// How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form
+  /// How much text a model can take in. size is “128K tokens” or “1M tokens”, as in measureTokens
   ///
   /// In en, this message translates to:
-  /// **'Reads up to {size} tokens'**
+  /// **'Reads up to {size}'**
   String pickModelContext(String size);
 
   /// No description provided for @pickModelNoImages.
@@ -14158,7 +14158,7 @@ abstract class Words {
   /// **'It sends something, or changes something elsewhere, without asking you.'**
   String get routinesMaySend;
 
-  /// What is a list: “Calendar and Contacts”
+  /// What is a list: “Calendar, Contacts”
   ///
   /// In en, this message translates to:
   /// **'The last run had to do without: {what}.'**

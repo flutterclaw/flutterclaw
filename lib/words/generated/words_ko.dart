@@ -7798,7 +7798,7 @@ class WordsKo extends Words {
 
   @override
   String pickModelContext(String size) {
-    return '$size 토큰 기억';
+    return '$size 기억';
   }
 
   @override

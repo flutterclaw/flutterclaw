@@ -8021,7 +8021,7 @@ class WordsNl extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Onthoudt $size tokens';
+    return 'Onthoudt $size';
   }
 
   @override

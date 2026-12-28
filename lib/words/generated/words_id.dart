@@ -7991,7 +7991,7 @@ class WordsId extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'Mengingat $size token';
+    return 'Mengingat $size';
   }
 
   @override

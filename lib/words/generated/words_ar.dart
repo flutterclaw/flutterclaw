@@ -8091,7 +8091,7 @@ class WordsAr extends Words {
 
   @override
   String pickModelContext(String size) {
-    return 'يتذكر $size توكن';
+    return 'يتذكر $size';
   }
 
   @override
