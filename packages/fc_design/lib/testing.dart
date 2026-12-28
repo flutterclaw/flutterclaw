@@ -25,6 +25,7 @@ import 'src/foundation/platform_themes.dart';
 import 'src/foundation/theme.dart';
 
 export 'src/app/testing/app_stage.dart' show singlePageRouter;
+export 'src/app/testing/obstacles.dart';
 
 bool _hasFonts = false;
 bool _hasScripts = false;
