@@ -23,6 +23,7 @@ void addSessionRoutes(RestContext rest) {
         // Numbers here and truth values in the lists, as Hermes has them.
         'archived': session.isArchived ? 1 : 0,
         'pinned': session.isPinned ? 1 : 0,
+        'is_running': session.isRunning,
       });
     })
     ..on('GET', '/api/sessions/{id}/mutation-snapshot', (request, args) {

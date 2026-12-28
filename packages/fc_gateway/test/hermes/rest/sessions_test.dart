@@ -65,6 +65,17 @@ void main() {
     expect((await row())['last_turn_failed_at'], failedAt!.epochSeconds);
   });
 
+  test('say whether a turn runs', () async {
+    expect((await row())['is_running'], isFalse);
+    final gate = rest.phone.model.waits();
+    final answer = rest.phone.ask('And coffee?', sessionId: session.id);
+    await gate.reached;
+    expect((await row())['is_running'], isTrue);
+    gate.open();
+    await answer;
+    expect((await row())['is_running'], isFalse);
+  });
+
   test('an unchanged list answers 304', () async {
     final first = await rest.send('GET', '/api/sessions');
     final again = await rest.send(
