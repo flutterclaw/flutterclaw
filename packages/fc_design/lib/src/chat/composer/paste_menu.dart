@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoAdaptiveTextSelectionToolbar;
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AdaptiveTextSelectionToolbar;
 
+import '../../controls/fields/text_menu_material.dart';
 import '../../foundation/theme.dart';
 
 /// The menu that a long press on [field] opens. It is that of the platform, and also
@@ -81,10 +81,7 @@ class _PasteMenuState extends State<PasteMenu> {
             buttonItems: items,
             anchors: anchors,
           )
-        : AdaptiveTextSelectionToolbar.buttonItems(
-            buttonItems: items,
-            anchors: anchors,
-          );
+        : MaterialTextMenu(text: field.context, items: items, anchors: anchors);
   }
 
   List<ContextMenuButtonItem> _items({required bool hasMore}) {

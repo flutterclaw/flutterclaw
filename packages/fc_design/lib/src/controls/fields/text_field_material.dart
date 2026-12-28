@@ -19,6 +19,7 @@ import 'code_field.dart';
 import 'field_core.dart';
 import 'support_text.dart';
 import 'text_field.dart';
+import 'text_menu_material.dart';
 
 Widget? _tools(FieldParts parts) => parts.tools.isEmpty
     ? null
@@ -129,6 +130,7 @@ class MaterialFcTextField extends StatelessWidget {
               onSubmitted: field.onSubmitted,
               autofocus: field.autofocus,
               enabled: field.enabled,
+              contextMenuBuilder: MaterialTextMenu.ofField,
             ),
           ),
         ),
@@ -268,6 +270,7 @@ class MaterialFcSearchField extends StatelessWidget {
       onSubmitted: field.onSubmitted,
       autoFocus: field.autofocus,
       textInputAction: TextInputAction.search,
+      contextMenuBuilder: MaterialTextMenu.ofField,
     ),
   );
 }
@@ -348,6 +351,7 @@ class MaterialFieldRow extends StatelessWidget {
                 onSubmitted: row.onSubmitted,
                 autofocus: row.autofocus,
                 enabled: row.enabled,
+                contextMenuBuilder: MaterialTextMenu.ofField,
               ),
             ),
           ),

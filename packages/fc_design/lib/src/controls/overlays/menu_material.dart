@@ -20,6 +20,12 @@ class MaterialFcMenu extends StatelessWidget {
   static const _outer = Radius.circular(16);
   static const _inner = Radius.circular(8);
 
+  /// Lighter than what it opens over, which is often the composer. A shadow does
+  /// that in the light, and does not show on a dark page.
+  static Color groundOver(BuildContext context) => context.colors.isDark
+      ? context.colors.lifted.raised
+      : Theme.of(context).colorScheme.surfaceContainerLow;
+
   @override
   Widget build(BuildContext context) {
     final all = [for (final section in sections) ...section];
@@ -32,11 +38,7 @@ class MaterialFcMenu extends StatelessWidget {
       for (final section in sections)
         [for (final entry in section) _MaterialEntry(entry, icons: icons)],
     ];
-    // Lighter than what it opens over, which is often the composer. A shadow
-    // does that in the light, and does not show on a dark page.
-    final ground = context.colors.isDark
-        ? context.colors.lifted.raised
-        : Theme.of(context).colorScheme.surfaceContainerLow;
+    final ground = groundOver(context);
     return IntrinsicWidth(
       child: ConstrainedBox(
         constraints: BoxConstraints(
