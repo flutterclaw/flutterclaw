@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/strings.dart';
@@ -195,9 +197,15 @@ class MaterialFcIconButton extends StatelessWidget {
       FcButtonSize.regular => (40.0, 24.0),
       FcButtonSize.large => (56.0, 24.0),
     };
+    final grown = symbolSize(context, container);
     return ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
-        Size.square(symbolSize(context, container)),
+        // A small one stands in a line or a field, which keeps its height.
+        Size.square(
+          button.size == FcButtonSize.small
+              ? math.min(grown, context.fc.target)
+              : grown,
+        ),
       ),
       iconSize: WidgetStatePropertyAll(symbolSize(context, icon)),
     );
