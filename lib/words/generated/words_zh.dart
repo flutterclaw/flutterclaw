@@ -440,6 +440,9 @@ class WordsZh extends Words {
   }
 
   @override
+  String get accountsConnectOwnServer => 'Connect your own server';
+
+  @override
   String accountsConnectCompany(String company) {
     return '连接 $company';
   }
@@ -778,6 +781,18 @@ class WordsZh extends Words {
 
   @override
   String get accountsNeedsCredit => '如果账户还没有余额，请先充值。';
+
+  @override
+  String get accountsNeedsCreditOrFree =>
+      'If your account has no credit yet, add some before you start, or use the free model below.';
+
+  @override
+  String get accountsUseFree => 'Use a free model';
+
+  @override
+  String accountsUseFreeText(String model) {
+    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+  }
 
   @override
   String get accountsServerKeyAgain => '更换地址后需要重新输入密钥。';

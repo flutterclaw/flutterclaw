@@ -463,6 +463,9 @@ class WordsVi extends Words {
   }
 
   @override
+  String get accountsConnectOwnServer => 'Connect your own server';
+
+  @override
   String accountsConnectCompany(String company) {
     return 'Kết nối $company';
   }
@@ -817,6 +820,18 @@ class WordsVi extends Words {
   @override
   String get accountsNeedsCredit =>
       'Nếu tài khoản chưa có số dư, hãy nạp tiền trước khi bắt đầu.';
+
+  @override
+  String get accountsNeedsCreditOrFree =>
+      'If your account has no credit yet, add some before you start, or use the free model below.';
+
+  @override
+  String get accountsUseFree => 'Use a free model';
+
+  @override
+  String accountsUseFreeText(String model) {
+    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+  }
 
   @override
   String get accountsServerKeyAgain => 'Địa chỉ mới cần nhập lại khóa.';

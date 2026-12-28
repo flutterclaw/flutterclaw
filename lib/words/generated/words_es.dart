@@ -434,7 +434,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsAddText =>
-      'Los agentes necesitan un modelo para pensar. Inicia sesión, pega una clave o usa tu propio equipo.';
+      'Los agentes necesitan un modelo para pensar, que ofrece un proveedor de IA. ¿No tienes ninguna cuenta? Elige uno que se pueda probar gratis.';
 
   @override
   String get accountsBySignIn => 'Con el navegador';
@@ -459,6 +459,9 @@ class WordsEs extends Words {
   String accountsFreeToTry(String summary) {
     return '$summary · Se puede probar gratis';
   }
+
+  @override
+  String get accountsConnectOwnServer => 'Conectar tu propio servidor';
 
   @override
   String accountsConnectCompany(String company) {
@@ -818,6 +821,18 @@ class WordsEs extends Words {
   @override
   String get accountsNeedsCredit =>
       'Si tu cuenta aún no tiene saldo, recárgala antes de empezar.';
+
+  @override
+  String get accountsNeedsCreditOrFree =>
+      'Si tu cuenta aún no tiene saldo, recárgala antes de empezar o usa el modelo gratuito de abajo.';
+
+  @override
+  String get accountsUseFree => 'Usar un modelo gratuito';
+
+  @override
+  String accountsUseFreeText(String model) {
+    return '$model no cuesta nada. Permite menos mensajes al día, y quien lo ofrece puede usar lo que escribas.';
+  }
 
   @override
   String get accountsServerKeyAgain =>
@@ -4067,7 +4082,7 @@ class WordsEs extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Recarga saldo allí o elige un modelo de otra cuenta.';
+      'Recarga saldo allí o elige un modelo gratuito o de otra cuenta.';
 
   @override
   String get chatOpenBilling => 'Abrir facturación';
@@ -11133,13 +11148,13 @@ class WordsEs extends Words {
 
   @override
   String get welcomeAbout =>
-      'Recuerda lo que te importa, usa tus herramientas y resuelve cosas.';
+      'Un agente es un asistente de IA. Recuerda lo que te importa, usa tus herramientas y resuelve cosas.';
 
   @override
   String get welcomeOnPhone => 'En este teléfono';
 
   @override
-  String get welcomeOnPhoneAbout => 'Con tu propia cuenta de IA.';
+  String get welcomeOnPhoneAbout => 'Con una cuenta de IA. Algunas son gratis.';
 
   @override
   String get welcomeOnComputer => 'En mi equipo o servidor';

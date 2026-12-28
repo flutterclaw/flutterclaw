@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/accounts/companies.dart';
+import 'package:flutterclaw/features/accounts/free_model.dart';
 import 'package:flutterclaw/words/words.dart';
 
 import 'accounts_world.dart';
@@ -214,6 +215,40 @@ void main() {
     await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
     expect(find.text(words.accountsIsConnected('OpenRouter')), findsOneWidget);
     expect(find.text(words.accountsAgentsStillUse), findsOneWidget);
+  });
+
+  testWidgets('somebody without credit is offered a free model', (
+    tester,
+  ) async {
+    final app = _app();
+    const used = ModelRef('openrouter', 'z-ai/glm-5.3');
+    app.thisPhone.accounts
+      ..models.value = const DefaultModels(model: used)
+      ..modelsBy['openrouter'] = [
+        model('openrouter', used.model, 'GLM 5.3', input: 0.45, output: 2),
+        model('openrouter', 'other/small:free', 'Small', input: 0),
+        model('openrouter', '${used.model}:free', 'GLM 5.3 (free)', input: 0),
+      ];
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
+    expect(find.text(words.accountsNeedsCreditOrFree), findsOneWidget);
+    await _tap(tester, find.text(words.accountsUseFree));
+    expect(
+      app.thisPhone.accounts.models.value.model,
+      ModelRef('openrouter', '${used.model}:free'),
+    );
+    expect(find.text(words.accountsUseFree), findsNothing);
+    expect(find.text(words.accountsReady), findsOneWidget);
+  });
+
+  test('a free model is only offered in place of one with a price', () {
+    final paid = model('a', 'big', null, input: 1, output: 2);
+    final free = model('a', 'tiny', null, input: 0);
+    final unknown = model('a', 'new', null);
+    expect(freeInsteadOf(paid.ref, [unknown, paid, free]), free);
+    expect(freeInsteadOf(paid.ref, [unknown, paid]), isNull);
+    expect(freeInsteadOf(free.ref, [paid, free]), isNull);
+    expect(freeInsteadOf(const ModelRef('b', 'big'), [paid, free]), isNull);
   });
 
   testWidgets('the address where the browser ended finishes a sign-in', (

@@ -430,7 +430,7 @@ class WordsEn extends Words {
 
   @override
   String get accountsAddText =>
-      'Agents need a model to think with. Sign in, paste a key, or use your own computer.';
+      'Agents need a model to think with, and it comes from an AI provider. No account anywhere? Choose one that is free to try.';
 
   @override
   String get accountsBySignIn => 'With your browser';
@@ -455,6 +455,9 @@ class WordsEn extends Words {
   String accountsFreeToTry(String summary) {
     return '$summary · Free to try';
   }
+
+  @override
+  String get accountsConnectOwnServer => 'Connect your own server';
 
   @override
   String accountsConnectCompany(String company) {
@@ -812,6 +815,18 @@ class WordsEn extends Words {
   @override
   String get accountsNeedsCredit =>
       'If your account has no credit yet, add some before you start.';
+
+  @override
+  String get accountsNeedsCreditOrFree =>
+      'If your account has no credit yet, add some before you start, or use the free model below.';
+
+  @override
+  String get accountsUseFree => 'Use a free model';
+
+  @override
+  String accountsUseFreeText(String model) {
+    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+  }
 
   @override
   String get accountsServerKeyAgain => 'A new address needs the key again.';
@@ -4053,7 +4068,7 @@ class WordsEn extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Add credit there, or choose a model of another account.';
+      'Add credit there, or choose a model that is free or from another account.';
 
   @override
   String get chatOpenBilling => 'Open billing';
@@ -11090,13 +11105,13 @@ class WordsEn extends Words {
 
   @override
   String get welcomeAbout =>
-      'It remembers what matters to you, uses your tools and gets things done.';
+      'An agent is an AI assistant. It remembers what matters to you, uses your tools and gets things done.';
 
   @override
   String get welcomeOnPhone => 'On this phone';
 
   @override
-  String get welcomeOnPhoneAbout => 'Runs with your own AI account.';
+  String get welcomeOnPhoneAbout => 'With an AI account. Some are free.';
 
   @override
   String get welcomeOnComputer => 'On my computer or server';

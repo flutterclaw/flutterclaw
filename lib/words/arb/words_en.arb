@@ -345,7 +345,7 @@
   "accountsNoModels": "No models found yet.",
   "accountsLookForModels": "Look for new models",
   "accountsSearch": "Search AI providers",
-  "accountsAddText": "Agents need a model to think with. Sign in, paste a key, or use your own computer.",
+  "accountsAddText": "Agents need a model to think with, and it comes from an AI provider. No account anywhere? Choose one that is free to try.",
   "accountsBySignIn": "With your browser",
   "@accountsBySignIn": {
     "description": "Header above the AI providers to which the user signs in in the browser. Goes with “With a key” and “On your own computer”"
@@ -376,6 +376,7 @@
       }
     }
   },
+  "accountsConnectOwnServer": "Connect your own server",
   "accountsConnectCompany": "Connect {company}",
   "@accountsConnectCompany": {
     "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
@@ -783,6 +784,17 @@
   },
   "accountsServerMoved": "The new address replaces the old one, and your agents use it from now on. If a model is missing there, another one takes its place.",
   "accountsNeedsCredit": "If your account has no credit yet, add some before you start.",
+  "accountsNeedsCreditOrFree": "If your account has no credit yet, add some before you start, or use the free model below.",
+  "accountsUseFree": "Use a free model",
+  "accountsUseFreeText": "{model} costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.",
+  "@accountsUseFreeText": {
+    "description": "Below accountsUseFree. model is the name of the free model",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "accountsServerKeyAgain": "A new address needs the key again.",
   "accountsMemory": "Longest chat",
   "@accountsMemory": {
@@ -4251,7 +4263,7 @@
     }
   },
   "chatFailCreditUnnamed": "There is no credit left at the AI provider",
-  "chatFailCreditMore": "Add credit there, or choose a model of another account.",
+  "chatFailCreditMore": "Add credit there, or choose a model that is free or from another account.",
   "chatOpenBilling": "Open billing",
   "@chatOpenBilling": {
     "description": "Button: opens the page of the AI provider where one pays"
@@ -10757,12 +10769,12 @@
   "@welcomeTitle": {
     "description": "The first sentence of the app. Three buttons below it answer the question"
   },
-  "welcomeAbout": "It remembers what matters to you, uses your tools and gets things done.",
+  "welcomeAbout": "An agent is an AI assistant. It remembers what matters to you, uses your tools and gets things done.",
   "@welcomeAbout": {
-    "description": "Below the question where the agent lives. 'It' is the agent"
+    "description": "Below the question where the agent lives. Says to somebody who has never heard of agents what one is"
   },
   "welcomeOnPhone": "On this phone",
-  "welcomeOnPhoneAbout": "Runs with your own AI account.",
+  "welcomeOnPhoneAbout": "With an AI account. Some are free.",
   "welcomeOnComputer": "On my computer or server",
   "welcomeOnComputerAbout": "With Hermes Agent or OpenClaw.",
   "welcomeLookAround": "Look around first",

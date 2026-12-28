@@ -716,7 +716,7 @@
     }
   },
   "chatFailCreditUnnamed": "There is no credit left at the AI provider",
-  "chatFailCreditMore": "Add credit there, or choose a model of another account.",
+  "chatFailCreditMore": "Add credit there, or choose a model that is free or from another account.",
   "chatOpenBilling": "Open billing",
   "@chatOpenBilling": {
     "description": "Button: opens the page of the AI provider where one pays"

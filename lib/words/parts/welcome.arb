@@ -1,10 +1,10 @@
 {
   "welcomeTitle": "Where does your agent live?",
   "@welcomeTitle": {"description": "The first sentence of the app. Three buttons below it answer the question"},
-  "welcomeAbout": "It remembers what matters to you, uses your tools and gets things done.",
-  "@welcomeAbout": {"description": "Below the question where the agent lives. 'It' is the agent"},
+  "welcomeAbout": "An agent is an AI assistant. It remembers what matters to you, uses your tools and gets things done.",
+  "@welcomeAbout": {"description": "Below the question where the agent lives. Says to somebody who has never heard of agents what one is"},
   "welcomeOnPhone": "On this phone",
-  "welcomeOnPhoneAbout": "Runs with your own AI account.",
+  "welcomeOnPhoneAbout": "With an AI account. Some are free.",
   "welcomeOnComputer": "On my computer or server",
   "welcomeOnComputerAbout": "With Hermes Agent or OpenClaw.",
   "welcomeLookAround": "Look around first",

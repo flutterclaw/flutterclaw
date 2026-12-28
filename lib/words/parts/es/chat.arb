@@ -160,7 +160,7 @@
   "chatUpdateAccount": "Abrir cuenta",
   "chatFailCredit": "No queda saldo en {provider}",
   "chatFailCreditUnnamed": "No queda saldo en el proveedor de IA",
-  "chatFailCreditMore": "Recarga saldo allí o elige un modelo de otra cuenta.",
+  "chatFailCreditMore": "Recarga saldo allí o elige un modelo gratuito o de otra cuenta.",
   "chatOpenBilling": "Abrir facturación",
   "chatFailLimit": "Se alcanzó el límite en {provider}",
   "chatFailLimitUnnamed": "Se alcanzó el límite del proveedor de IA",

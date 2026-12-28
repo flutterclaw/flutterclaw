@@ -180,7 +180,7 @@ class _OwnServerPageState extends ConsumerState<OwnServerPage> with Acting {
                   )
                 : null,
             title: isNew
-                ? words.accountsConnectCompany(title)
+                ? words.accountsConnectOwnServer
                 : words.accountsChangeServer,
           ),
         ),

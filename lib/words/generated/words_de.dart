@@ -464,6 +464,9 @@ class WordsDe extends Words {
   }
 
   @override
+  String get accountsConnectOwnServer => 'Connect your own server';
+
+  @override
   String accountsConnectCompany(String company) {
     return '$company verbinden';
   }
@@ -823,6 +826,18 @@ class WordsDe extends Words {
   @override
   String get accountsNeedsCredit =>
       'Wenn dein Konto noch kein Guthaben hat, lade vor dem Start welches auf.';
+
+  @override
+  String get accountsNeedsCreditOrFree =>
+      'If your account has no credit yet, add some before you start, or use the free model below.';
+
+  @override
+  String get accountsUseFree => 'Use a free model';
+
+  @override
+  String accountsUseFreeText(String model) {
+    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+  }
 
   @override
   String get accountsServerKeyAgain =>

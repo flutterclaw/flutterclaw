@@ -10,13 +10,16 @@ import '../../app/parts/step_header.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'account_facts.dart';
 import 'choose_model.dart';
 import 'companies.dart';
 import 'context_window.dart';
+import 'free_model.dart';
 import 'missing_models.dart';
 import 'model_card.dart';
+import 'model_words.dart';
 
 /// The last step: it works, this is what the agents think with, and on we go.
 class ConnectedPage extends ConsumerWidget {
@@ -34,7 +37,12 @@ class ConnectedPage extends ConsumerWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => ModelsOfAccount(
+    providerId: providerId,
+    builder: (context, offered) => _page(context, ref, offered),
+  );
+
+  Widget _page(BuildContext context, WidgetRef ref, List<ModelInfo> offered) {
     final words = context.words;
     final accounts = ref.watch(thisPhoneProvider).accounts;
     final models = accounts.models.watch(context);
@@ -46,6 +54,10 @@ class ConnectedPage extends ConsumerWidget {
     // The first start goes on by itself to the next question.
     final isWelcome = AppNavigator.watch(context).place.covers
         .any((cover) => cover is WelcomeCover);
+    final free = model == null ? null : freeInsteadOf(model, offered);
+    final paysNothing = offered.any(
+      (info) => info.ref == model && isFree(info),
+    );
     void choose() => unawaited(
       chooseModel(
         context,
@@ -96,6 +108,8 @@ class ConnectedPage extends ConsumerWidget {
               art: _Arrived(providerId: providerId, name: company),
               title: words.accountsIsConnected(company),
               text: switch (companyOf(providerId).billing) {
+                _ when paysNothing => words.accountsReady,
+                _ when free != null => words.accountsNeedsCreditOrFree,
                 Billing.credit || Billing.byUse => words.accountsNeedsCredit,
                 _ => words.accountsReady,
               },
@@ -132,6 +146,22 @@ class ConnectedPage extends ConsumerWidget {
                 )
               else
                 ModelCard(model: model, onTap: choose),
+              if (free != null)
+                FcRow(
+                  title: words.accountsUseFree,
+                  subtitle: words.accountsUseFreeText(
+                    words.modelTitle(free.ref, free),
+                  ),
+                  icon: FcIcon.model,
+                  onTap: () => unawaited(
+                    saveModels(
+                      context,
+                      accounts,
+                      (now) => now.using(free.ref),
+                      done: words.accountsDefaultSaved,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

@@ -350,6 +350,7 @@ changes its address; its chats stay.
 1. **"Where does your agent live?"** *On this phone* · *On my computer or server* ·
    *Look around first*.
 2. Phone: choose an account, sign in or paste a key, done. The model is chosen for you.
+   Where that one costs money and the provider also has a free one, the last step offers it.
    Computer: one field that takes an address, a setup code or a scanned code; the app
    finds out whether it is Hermes or OpenClaw and asks only what is missing. Machines that
    announce themselves in the network (OpenClaw, and this app on another phone) are listed.

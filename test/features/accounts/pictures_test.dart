@@ -4,6 +4,7 @@ import 'package:fc_design/fc_design.dart' show DesignLanguage;
 import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/accounts/model_card.dart';
 
 import 'accounts_world.dart';
 
@@ -143,6 +144,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.shoot('accounts/connected ${look.name}');
+    });
+
+    testWidgets('a free model, ${look.name}', (tester) async {
+      final app = accountsApp();
+      const used = ModelRef('openrouter', 'z-ai/glm-5.3');
+      app.thisPhone.accounts
+        ..models.value = const DefaultModels(model: used)
+        ..modelsBy['openrouter'] = [
+          model('openrouter', used.model, 'GLM 5.3', input: 0.45, output: 2),
+          model('openrouter', '${used.model}:free', 'GLM 5.3 (free)', input: 0),
+        ];
+      await app.pump(
+        tester,
+        at: const Place(
+          covers: [WelcomeCover(), AddAccountCover('openrouter')],
+        ),
+        look: look,
+        picture: true,
+      );
+      await tester.tap(find.text(words.accountsSignInWith('OpenRouter')));
+      await tester.pumpAndSettle();
+      final free = find.text(words.accountsUseFree, skipOffstage: false);
+      if (free.evaluate().isEmpty) {
+        await tester.drag(find.byType(ModelCard), const Offset(0, -400));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(free);
+      await tester.pumpAndSettle();
+      await tester.shoot('accounts/connected free ${look.name}');
     });
 
     testWidgets('voice notes and pictures, ${look.name}', (tester) async {

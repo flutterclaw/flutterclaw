@@ -446,6 +446,9 @@ class WordsKo extends Words {
   }
 
   @override
+  String get accountsConnectOwnServer => 'Connect your own server';
+
+  @override
   String accountsConnectCompany(String company) {
     return '$company 연결';
   }
@@ -790,6 +793,18 @@ class WordsKo extends Words {
 
   @override
   String get accountsNeedsCredit => '계정에 아직 크레딧이 없다면 시작하기 전에 충전하세요.';
+
+  @override
+  String get accountsNeedsCreditOrFree =>
+      'If your account has no credit yet, add some before you start, or use the free model below.';
+
+  @override
+  String get accountsUseFree => 'Use a free model';
+
+  @override
+  String accountsUseFreeText(String model) {
+    return '$model costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.';
+  }
 
   @override
   String get accountsServerKeyAgain => '새 주소에는 키를 다시 입력해야 해요.';

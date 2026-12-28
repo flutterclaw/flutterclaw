@@ -865,7 +865,7 @@ abstract class Words {
   /// No description provided for @accountsAddText.
   ///
   /// In en, this message translates to:
-  /// **'Agents need a model to think with. Sign in, paste a key, or use your own computer.'**
+  /// **'Agents need a model to think with, and it comes from an AI provider. No account anywhere? Choose one that is free to try.'**
   String get accountsAddText;
 
   /// Header above the AI providers to which the user signs in in the browser. Goes with “With a key” and “On your own computer”
@@ -909,6 +909,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{summary} · Free to try'**
   String accountsFreeToTry(String summary);
+
+  /// No description provided for @accountsConnectOwnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your own server'**
+  String get accountsConnectOwnServer;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
@@ -1431,6 +1437,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'If your account has no credit yet, add some before you start.'**
   String get accountsNeedsCredit;
+
+  /// No description provided for @accountsNeedsCreditOrFree.
+  ///
+  /// In en, this message translates to:
+  /// **'If your account has no credit yet, add some before you start, or use the free model below.'**
+  String get accountsNeedsCreditOrFree;
+
+  /// No description provided for @accountsUseFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a free model'**
+  String get accountsUseFree;
+
+  /// Below accountsUseFree. model is the name of the free model
+  ///
+  /// In en, this message translates to:
+  /// **'{model} costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.'**
+  String accountsUseFreeText(String model);
 
   /// No description provided for @accountsServerKeyAgain.
   ///
@@ -6571,7 +6595,7 @@ abstract class Words {
   /// No description provided for @chatFailCreditMore.
   ///
   /// In en, this message translates to:
-  /// **'Add credit there, or choose a model of another account.'**
+  /// **'Add credit there, or choose a model that is free or from another account.'**
   String get chatFailCreditMore;
 
   /// Button: opens the page of the AI provider where one pays
@@ -17800,10 +17824,10 @@ abstract class Words {
   /// **'Where does your agent live?'**
   String get welcomeTitle;
 
-  /// Below the question where the agent lives. 'It' is the agent
+  /// Below the question where the agent lives. Says to somebody who has never heard of agents what one is
   ///
   /// In en, this message translates to:
-  /// **'It remembers what matters to you, uses your tools and gets things done.'**
+  /// **'An agent is an AI assistant. It remembers what matters to you, uses your tools and gets things done.'**
   String get welcomeAbout;
 
   /// No description provided for @welcomeOnPhone.
@@ -17815,7 +17839,7 @@ abstract class Words {
   /// No description provided for @welcomeOnPhoneAbout.
   ///
   /// In en, this message translates to:
-  /// **'Runs with your own AI account.'**
+  /// **'With an AI account. Some are free.'**
   String get welcomeOnPhoneAbout;
 
   /// No description provided for @welcomeOnComputer.

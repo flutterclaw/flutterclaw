@@ -1,6 +1,7 @@
 import 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
 
 import '../../words/words.dart';
+import 'free_model.dart';
 
 extension ModelWords on Words {
   /// The name for people, or the id where nothing else is known.
@@ -23,7 +24,7 @@ extension ModelWords on Words {
   /// Null when the price is not known.
   String? modelCost(ModelInfo info) => switch (info.price) {
     null => null,
-    final price when price.input == 0 && price.output == 0 => accountsModelFree,
+    _ when isFree(info) => accountsModelFree,
     final price => accountsModelPrice(
       dollars(price.input),
       dollars(price.output),
