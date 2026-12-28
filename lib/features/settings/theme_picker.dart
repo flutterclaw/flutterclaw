@@ -49,7 +49,7 @@ List<Widget> themeRows(
   ];
 }
 
-class _Choice extends StatefulWidget {
+class _Choice extends StatelessWidget {
   const _Choice({
     required this.appearance,
     required this.label,
@@ -63,41 +63,25 @@ class _Choice extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_Choice> createState() => _ChoiceState();
-}
-
-class _ChoiceState extends State<_Choice> {
-  bool _isFocused = false;
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shape = context.fc.shape;
-    final ring = widget.isChosen || _isFocused;
     return Semantics(
       button: true,
       inMutuallyExclusiveGroup: true,
-      selected: widget.isChosen,
-      label: widget.label,
-      onTap: widget.onTap,
+      selected: isChosen,
+      label: label,
+      onTap: onTap,
       excludeSemantics: true,
-      child: FocusableActionDetector(
-        onShowFocusHighlight: (shows) => setState(() => _isFocused = shows),
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              widget.onTap();
-              return null;
-            },
-          ),
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: Column(
-            spacing: FcSpace.x2,
-            children: [
-              AspectRatio(
+      child: Pressable(
+        onTap: onTap,
+        builder: (context, state) => Column(
+          spacing: FcSpace.x2,
+          children: [
+            FocusRing(
+              visible: state.focused,
+              radius: shape.well,
+              child: AspectRatio(
                 aspectRatio: 0.72,
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
@@ -105,8 +89,8 @@ class _ChoiceState extends State<_Choice> {
                     shape: shape.rounded(
                       shape.well,
                       side: BorderSide(
-                        color: ring ? colors.accent : colors.line,
-                        width: ring ? FcSpace.x1 * 0.75 : 1,
+                        color: isChosen ? colors.accent : colors.line,
+                        width: isChosen ? FcSpace.x1 * 0.75 : 1,
                       ),
                     ),
                   ),
@@ -114,7 +98,7 @@ class _ChoiceState extends State<_Choice> {
                     clipper: ShapeBorderClipper(
                       shape: shape.rounded(shape.well),
                     ),
-                    child: switch (widget.appearance) {
+                    child: switch (appearance) {
                       FcAppearance.light => const _Miniature(Brightness.light),
                       FcAppearance.dark => const _Miniature(Brightness.dark),
                       FcAppearance.system => const Stack(
@@ -131,17 +115,17 @@ class _ChoiceState extends State<_Choice> {
                   ),
                 ),
               ),
-              WholeWords(
-                widget.label,
-                textAlign: TextAlign.center,
-                style: context.type.footnote.copyWith(
-                  color: widget.isChosen ? colors.text : colors.textSecondary,
-                  fontWeight: widget.isChosen ? FontWeight.w600 : null,
-                ),
+            ),
+            WholeWords(
+              label,
+              textAlign: TextAlign.center,
+              style: context.type.footnote.copyWith(
+                color: isChosen ? colors.text : colors.textSecondary,
+                fontWeight: isChosen ? FontWeight.w600 : null,
               ),
-              ExcludeSemantics(child: _Radio(isChosen: widget.isChosen)),
-            ],
-          ),
+            ),
+            ExcludeSemantics(child: _Radio(isChosen: isChosen)),
+          ],
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
+import 'focus_order.dart';
 
 /// Content that fills the whole area, with bars over its edges.
 ///
@@ -48,58 +49,69 @@ class EdgeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    return CustomMultiChildLayout(
-      delegate: _Delegate(
-        rides: _ridesKeyboard,
-        keyboard: media.viewInsets.bottom,
-        padding: media.padding,
-        viewBottom: media.viewPadding.bottom,
-        direction: Directionality.of(context),
-      ),
-      children: [
-        LayoutId(
-          id: _Slot.body,
-          child: _heard(
-            1,
-            RepaintBoundary(
-              child: _Body(media: media, rides: _ridesKeyboard, child: body),
+    final order = FocusTraversalGroup.maybeOf(context) ?? FcFocusOrder();
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(requestFocusCallback: FcFocusOrder.move),
+      child: CustomMultiChildLayout(
+        delegate: _Delegate(
+          rides: _ridesKeyboard,
+          keyboard: media.viewInsets.bottom,
+          padding: media.padding,
+          viewBottom: media.viewPadding.bottom,
+          direction: Directionality.of(context),
+        ),
+        children: [
+          LayoutId(
+            id: _Slot.body,
+            child: _part(
+              order,
+              1,
+              RepaintBoundary(
+                child: _Body(media: media, rides: _ridesKeyboard, child: body),
+              ),
             ),
           ),
-        ),
-        if (bottom case final bottom?)
-          LayoutId(
-            id: _Slot.bottom,
-            child: _heard(
-              3,
-              RepaintBoundary(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => BottomRoom(
-                    height: (constraints as _BottomConstraints).room,
-                    child: bottom,
+          if (bottom case final bottom?)
+            LayoutId(
+              id: _Slot.bottom,
+              child: _part(
+                order,
+                3,
+                RepaintBoundary(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => BottomRoom(
+                      height: (constraints as _BottomConstraints).room,
+                      child: bottom,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        if (float case final float?)
-          LayoutId(id: _Slot.float, child: _heard(2, float)),
-        if (top case final top?)
-          LayoutId(
-            id: _Slot.top,
-            child: _heard(0, RepaintBoundary(child: top)),
-          ),
-      ],
+          if (float case final float?)
+            LayoutId(id: _Slot.float, child: _part(order, 2, float)),
+          if (top case final top?)
+            LayoutId(
+              id: _Slot.top,
+              child: _part(order, 0, RepaintBoundary(child: top)),
+            ),
+        ],
+      ),
     );
   }
 
-  /// A screen reader goes by the places of things, and what has scrolled under the
-  /// bar is higher than the bar. It reads the parts in the order of their [turn].
-  static Widget _heard(double turn, Widget part) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    sortKey: OrdinalSortKey(turn),
-    child: part,
-  );
+  /// A screen reader and the Tab key go by the places of things, and what has scrolled
+  /// under the bar is higher than the bar. They take the parts in the order of their
+  /// [turn], and what is in a part in its own [order].
+  static Widget _part(FocusTraversalPolicy order, double turn, Widget part) =>
+      Semantics(
+        container: true,
+        explicitChildNodes: true,
+        sortKey: OrdinalSortKey(turn),
+        child: FocusTraversalOrder(
+          order: NumericFocusOrder(turn),
+          child: FocusTraversalGroup(policy: order, child: part),
+        ),
+      );
 }
 
 class _Body extends StatelessWidget {
@@ -169,15 +181,19 @@ class BottomRoom extends InheritedWidget {
 
 /// The room a text field needs around its cursor, so that it scrolls out from
 /// under the bars and not only above the keyboard.
-EdgeInsets fieldScrollPadding(BuildContext context) {
-  final covered = context.dependOnInheritedWidgetOfExactType<_Covered>();
-  return EdgeInsets.fromLTRB(
-    FcSpace.x5,
-    (covered?.top ?? 0) + FcSpace.x5,
-    FcSpace.x5,
-    (covered?.bottom ?? 0) + FcSpace.x5,
-  );
-}
+EdgeInsets fieldScrollPadding(BuildContext context) =>
+    _roomBetween(context.dependOnInheritedWidgetOfExactType<_Covered>());
+
+/// The same for what gets the focus of a keyboard, which is not known in a build.
+EdgeInsets focusScrollPadding(BuildContext context) =>
+    _roomBetween(context.getInheritedWidgetOfExactType<_Covered>());
+
+EdgeInsets _roomBetween(_Covered? covered) => EdgeInsets.fromLTRB(
+  FcSpace.x5,
+  (covered?.top ?? 0) + FcSpace.x5,
+  FcSpace.x5,
+  (covered?.bottom ?? 0) + FcSpace.x5,
+);
 
 enum _Slot { body, bottom, float, top }
 

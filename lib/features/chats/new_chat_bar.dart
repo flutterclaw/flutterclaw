@@ -97,18 +97,25 @@ class _Who extends ConsumerWidget {
 
   final AgentSummary agent;
 
+  static const double _orb = 32;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
     button: true,
     label: context.words.chatsChooseAgent(agent.name),
     excludeSemantics: true,
     onTap: () => _choose(context, ref),
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: Pressable(
       onTap: () => _choose(context, ref),
-      child: SizedBox.square(
+      builder: (context, state) => SizedBox.square(
         dimension: NewChatBarMetrics.height,
-        child: Center(child: OrbOf(agent, size: 32)),
+        child: Center(
+          child: FocusRing(
+            visible: state.focused,
+            radius: _orb / 2,
+            child: OrbOf(agent, size: _orb),
+          ),
+        ),
       ),
     ),
   );
@@ -134,25 +141,30 @@ class _Field extends StatelessWidget {
     label: label,
     excludeSemantics: true,
     onTap: onTap,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: Pressable(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: NewChatBarMetrics.height),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              FcSpace.x1,
-              FcSpace.x2,
-              FcSpace.x2,
-              FcSpace.x2,
-            ),
-            child: FcOneLine(
-              label,
-              style: context.type.body.copyWith(
-                color: context.colors.textSecondary,
+      builder: (context, state) => FocusRing(
+        visible: state.focused,
+        radius: context.fc.shape.well,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: NewChatBarMetrics.height,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                FcSpace.x1,
+                FcSpace.x2,
+                FcSpace.x2,
+                FcSpace.x2,
+              ),
+              child: FcOneLine(
+                label,
+                style: context.type.body.copyWith(
+                  color: context.colors.textSecondary,
+                ),
               ),
             ),
           ),

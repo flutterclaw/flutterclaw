@@ -28,6 +28,7 @@ import 'src/foundation/theme.dart';
 
 export 'src/app/testing/app_stage.dart' show singlePageRouter;
 export 'src/app/testing/copied.dart';
+export 'src/app/testing/keys.dart' show FcKeys;
 export 'src/app/testing/obstacles.dart' show FcObstacles;
 
 final String? _wallpaper = Platform.environment['FC_WALLPAPER'];

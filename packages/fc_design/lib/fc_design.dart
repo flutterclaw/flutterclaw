@@ -99,6 +99,7 @@ export 'src/controls/overlays/menu.dart';
 export 'src/controls/overlays/notice.dart';
 export 'src/controls/overlays/pickers.dart';
 export 'src/controls/overlays/sheet.dart';
+export 'src/controls/pressable.dart' show FocusRing, Pressable;
 export 'src/controls/tappable.dart' show TappableSurface;
 export 'src/controls/toggles.dart';
 export 'src/foundation/colors.dart';

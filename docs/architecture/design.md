@@ -387,6 +387,10 @@ the screen never get *On* from a card.
   below the edge of the screen too: slivers stand together in an `FcSliverGroup`. On a page that
   is pulled to refresh they meet a button for it after the title. They stop at nothing that has no
   name, and a button of a row says which row it is about (`NamedButton`).
+- The Tab key takes the parts of a page in the same order and reaches everything that takes a tap.
+  What has the focus shows a ring, or the state layer of Android, and scrolls out from under the
+  bars (`FcFocusOrder`). A control with a look of its own is made of `Pressable` and `FocusRing`,
+  never of a `GestureDetector` alone. In the chart of the usage the arrow keys go from day to day.
 - Text grows to the largest system size; rows stack instead of truncating. A row gives
   its text the whole width before a word is torn: the symbol goes above it, a value or
   button below. A button also goes below at every size when it would leave a long text less
@@ -426,7 +430,8 @@ approved images. Other tests fail on literal colors and sizes in features, on te
 without a translation, and on frames requested by an idle screen. `test/app/access_test.dart`
 opens every kind of page at 100 %, 200 % and 310 % text and fails on a target that is too
 small, on a stop of a screen reader that has no name or does nothing, on a word torn apart, also
-in Korean, and on a control that Tab does not reach. `test/app/by_ear_test.dart` does things
+in Korean, and on a control that Tab does not
+reach or that does not show the focus. `test/app/by_ear_test.dart` does things
 with nothing but what a screen reader says and offers. `test/app/whole_words_test.dart` fails on
 a text that is not drawn by `WholeWords`. `FC_WALLPAPER=3E8E41` makes the pictures of Android
 with the colors a phone would find in a wallpaper of that color.

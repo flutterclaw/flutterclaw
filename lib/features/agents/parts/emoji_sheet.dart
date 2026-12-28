@@ -101,23 +101,30 @@ class _Emoji extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     selected: isChosen,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    label: emoji,
+    onTap: onTap,
+    excludeSemantics: true,
+    child: Pressable(
       onTap: onTap,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: isChosen ? context.colors.accentContainer : null,
-          shape: context.fc.shape.rounded(context.fc.shape.well),
-        ),
-        // With large text there are fewer in a row, but not so few that each
-        // has all the room it wants.
-        child: Padding(
-          padding: const EdgeInsets.all(FcSpace.x1),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(emoji, style: context.type.largeTitle),
+      builder: (context, state) => FocusRing(
+        visible: state.focused,
+        radius: context.fc.shape.well,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: isChosen ? context.colors.accentContainer : null,
+            shape: context.fc.shape.rounded(context.fc.shape.well),
+          ),
+          // With large text there are fewer in a row, but not so few that each
+          // has all the room it wants.
+          child: Padding(
+            padding: const EdgeInsets.all(FcSpace.x1),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(emoji, style: context.type.largeTitle),
+            ),
           ),
         ),
       ),

@@ -279,41 +279,47 @@ class _Picture extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = context.words;
     final margin = FcWidth.of(context).margin;
+    void show() => showFcPictures(
+      context,
+      pictures: [
+        FcAttachment(
+          id: entry.path,
+          name: entry.name,
+          kind: FcAttachmentKind.image,
+          image: MemoryImage(bytes),
+        ),
+      ],
+      onShare: (_) => onShare(),
+    );
     return Padding(
       padding: EdgeInsets.all(margin),
       child: Semantics(
         button: true,
         image: true,
         label: words.agentsFileLook(entry.name),
-        child: GestureDetector(
-          onTap: () => showFcPictures(
-            context,
-            pictures: [
-              FcAttachment(
-                id: entry.path,
-                name: entry.name,
-                kind: FcAttachmentKind.image,
-                image: MemoryImage(bytes),
-              ),
-            ],
-            onShare: (_) => onShare(),
-          ),
-          child: ClipRSuperellipse(
-            borderRadius: BorderRadius.circular(context.fc.shape.card),
-            child: LayoutBuilder(
-              builder: (context, box) => Image.memory(
-                bytes,
-                excludeFromSemantics: true,
-                gaplessPlayback: true,
-                // Never larger in memory than on the screen.
-                cacheWidth:
-                    (box.maxWidth * MediaQuery.devicePixelRatioOf(context))
-                        .round(),
-                errorBuilder: (context, _, _) => FcEmpty(
-                  icon: FcIcon.image,
-                  title: words.agentsFileBroken,
-                  action: words.appShare,
-                  onAction: onShare,
+        onTap: show,
+        child: Pressable(
+          onTap: show,
+          builder: (context, state) => FocusRing(
+            visible: state.focused,
+            radius: context.fc.shape.card,
+            child: ClipRSuperellipse(
+              borderRadius: BorderRadius.circular(context.fc.shape.card),
+              child: LayoutBuilder(
+                builder: (context, box) => Image.memory(
+                  bytes,
+                  excludeFromSemantics: true,
+                  gaplessPlayback: true,
+                  // Never larger in memory than on the screen.
+                  cacheWidth:
+                      (box.maxWidth * MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                  errorBuilder: (context, _, _) => FcEmpty(
+                    icon: FcIcon.image,
+                    title: words.agentsFileBroken,
+                    action: words.appShare,
+                    onAction: onShare,
+                  ),
                 ),
               ),
             ),

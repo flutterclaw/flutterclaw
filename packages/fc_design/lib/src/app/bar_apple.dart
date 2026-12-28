@@ -63,7 +63,13 @@ class AppleBar extends StatelessWidget {
                 opacity: parts.titleGone ? 1 : 0,
                 child: ExcludeSemantics(
                   excluding: !parts.titleGone,
-                  child: AppleBarTitle(parts),
+                  child: ExcludeFocus(
+                    excluding: !parts.titleGone,
+                    child: IgnorePointer(
+                      ignoring: !parts.titleGone,
+                      child: AppleBarTitle(parts),
+                    ),
+                  ),
                 ),
               ),
               trailing: _padded(
@@ -171,13 +177,17 @@ class AppleBarTitle extends StatelessWidget {
         onTap: onTap,
         child: Pressable(
           onTap: onTap,
-          builder: (context, state) => Opacity(
-            opacity: state.pressed ? 0.5 : 1,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: onTap == null ? 0 : fc.target,
+          builder: (context, state) => FocusRing(
+            visible: state.focused,
+            radius: fc.shape.well,
+            child: Opacity(
+              opacity: state.pressed ? 0.5 : 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: onTap == null ? 0 : fc.target,
+                ),
+                child: content,
               ),
-              child: content,
             ),
           ),
         ),
@@ -238,51 +248,55 @@ class AppleLargeTitle extends StatelessWidget {
                 onTap: onTap,
                 child: Pressable(
                   onTap: onTap,
-                  builder: (context, state) => Opacity(
-                    opacity: state.pressed ? 0.5 : 1,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              wholeWordsIn(
-                                context,
-                                fc.type.largeTitle,
-                                page.title,
-                              ),
-                              if (opens && subtitle == null)
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: arrow,
-                                ),
-                            ],
-                          ),
-                          style: fc.type.largeTitle,
-                        ),
-                        if (subtitle != null)
+                  builder: (context, state) => FocusRing(
+                    visible: state.focused,
+                    radius: fc.shape.well,
+                    child: Opacity(
+                      opacity: state.pressed ? 0.5 : 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text.rich(
                             TextSpan(
                               children: [
                                 wholeWordsIn(
                                   context,
-                                  fc.type.callout,
-                                  subtitle,
+                                  fc.type.largeTitle,
+                                  page.title,
                                 ),
-                                if (opens)
+                                if (opens && subtitle == null)
                                   WidgetSpan(
                                     alignment: PlaceholderAlignment.middle,
                                     child: arrow,
                                   ),
                               ],
                             ),
-                            style: fc.type.callout.copyWith(
-                              color: opens
-                                  ? fc.colors.accent
-                                  : fc.colors.textSecondary,
-                            ),
+                            style: fc.type.largeTitle,
                           ),
-                      ],
+                          if (subtitle != null)
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  wholeWordsIn(
+                                    context,
+                                    fc.type.callout,
+                                    subtitle,
+                                  ),
+                                  if (opens)
+                                    WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: arrow,
+                                    ),
+                                ],
+                              ),
+                              style: fc.type.callout.copyWith(
+                                color: opens
+                                    ? fc.colors.accent
+                                    : fc.colors.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

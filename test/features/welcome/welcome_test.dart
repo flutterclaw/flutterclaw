@@ -105,6 +105,15 @@ void main() {
       expect(app.navigator.place.covers.last, const AddAccountCover());
     });
 
+    for (final look in [AppLooks.cupertino, AppLooks.material]) {
+      testWidgets('is made with the keys alone, ${look.name}', (tester) async {
+        final app = _newApp(accounts: ['anthropic']);
+        await app.pump(tester, at: _welcome, look: look);
+        expect(find.bySemanticsLabel('Teal'), findsOne);
+        expect(await tester.findKeyGaps(), isEmpty);
+      });
+    }
+
     testWidgets('name, color and character are used', (tester) async {
       final app = _newApp(accounts: ['anthropic']);
       await app.pump(tester, at: _welcome);

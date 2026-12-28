@@ -1,6 +1,4 @@
 import 'package:fc_design/testing.dart';
-import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -87,45 +85,6 @@ Place _settings(Spot? spot) => Place(
 /// A key or an address may end a line anywhere: it has no words.
 final _tornCode = RegExp(r'^Torn word: .*(https?://|fc_[a-zA-Z0-9]|\w\.\w)');
 
-/// What is on the screen and takes a tap, by its name.
-Map<String, Rect> _tappable(WidgetTester tester) {
-  final found = <String, Rect>{};
-  final screen = Offset.zero & tester.view.physicalSize;
-  void visit(SemanticsNode node, Matrix4 to) {
-    final here = to.clone();
-    if (node.transform case final own?) here.multiply(own);
-    final data = node.getSemanticsData();
-    final rect = MatrixUtils.transformRect(here, node.rect);
-    if (!node.isMergedIntoParent &&
-        !node.isInvisible &&
-        data.hasAction(SemanticsAction.tap) &&
-        !data.flagsCollection.isLink &&
-        screen.contains(rect.topLeft) &&
-        screen.contains(rect.bottomRight)) {
-      final name = data.label.isEmpty ? data.tooltip : data.label;
-      // A field adds its hint once it has the focus.
-      found[name.split('\n').first] = Rect.fromPoints(
-        rect.topLeft / tester.view.devicePixelRatio,
-        rect.bottomRight / tester.view.devicePixelRatio,
-      );
-    }
-    node.visitChildren((child) {
-      visit(child, here);
-      return true;
-    });
-  }
-
-  final root = tester
-      .binding
-      .renderViews
-      .first
-      .owner!
-      .semanticsOwner!
-      .rootSemanticsNode!;
-  visit(root, Matrix4.identity());
-  return found;
-}
-
 /// Where every color and surface of the app is met.
 const _colorful = [
   'chats', 'a chat', 'a chat that asks', 'inbox', 'routines', 'an agent', //
@@ -197,32 +156,16 @@ void main() {
         });
       }
 
-      testWidgets('can be used with the keys alone', (tester) async {
-        final app = TestApp()..fillWithSamples();
-        await app.pump(tester, at: at(app), look: AppLooks.material);
-        final reached = <String>{};
-        for (var step = 0; step < 80; step++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.pumpAndSettle();
-          final node = FocusManager.instance.primaryFocus;
-          if (node?.context?.findRenderObject() case final RenderBox box
-              when box.hasSize && node is! FocusScopeNode) {
-            final place = node!.rect.inflate(1);
-            final isField = tester.testTextInput.isVisible;
-            for (final MapEntry(key: label, value: target) in _tappable(
-              tester,
-            ).entries) {
-              if (place.contains(target.center) ||
-                  // A field is larger than the line in it.
-                  isField && target.contains(place.center)) {
-                reached.add(label);
-              }
-            }
-          }
-        }
-        final missed = _tappable(tester).keys.toSet().difference(reached);
-        expect(missed, isEmpty);
-      });
+      for (final look in [AppLooks.cupertino, AppLooks.material]) {
+        testWidgets('can be used with the keys alone, ${look.name}', (
+          tester,
+        ) async {
+          final app = TestApp(isAndroid: !look.theme.isApple)
+            ..fillWithSamples();
+          await app.pump(tester, at: at(app), look: look);
+          expect(await tester.findKeyGaps(), isEmpty);
+        });
+      }
     });
   }
 }

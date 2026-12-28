@@ -228,26 +228,29 @@ class _Privacy extends StatelessWidget {
       label: words.welcomePrivacy(link),
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Pressable(
         onTap: onTap,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: context.fc.target),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                wholeWordsIn(context, style, before),
-                wholeWordsIn(
-                  context,
-                  style,
-                  link,
-                  style: TextStyle(color: colors.accent),
-                ),
-                wholeWordsIn(context, style, after),
-              ],
+        builder: (context, state) => FocusRing(
+          visible: state.focused,
+          radius: context.fc.shape.well,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: context.fc.target),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  wholeWordsIn(context, style, before),
+                  wholeWordsIn(
+                    context,
+                    style,
+                    link,
+                    style: TextStyle(color: colors.accent),
+                  ),
+                  wholeWordsIn(context, style, after),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: style,
             ),
-            textAlign: TextAlign.center,
-            style: style,
           ),
         ),
       ),

@@ -204,25 +204,28 @@ class _Hue extends StatelessWidget {
       label: context.words.hue(hue),
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Pressable(
         onTap: onTap,
-        child: SizedBox(
+        builder: (context, state) => SizedBox(
           height: fc.target,
           child: Center(
-            child: AnimatedContainer(
-              duration: fc.motion.duration(FcMove.fade),
-              padding: const EdgeInsets.all(FcSpace.x1),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  width: 2,
-                  color: isChosen
-                      ? fc.colors.hue(hue).solid
-                      : fc.colors.hue(hue).solid.withValues(alpha: 0),
+            child: FocusRing(
+              visible: state.focused,
+              radius: _orb,
+              child: AnimatedContainer(
+                duration: fc.motion.duration(FcMove.fade),
+                padding: const EdgeInsets.all(FcSpace.x1),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    width: 2,
+                    color: isChosen
+                        ? fc.colors.hue(hue).solid
+                        : fc.colors.hue(hue).solid.withValues(alpha: 0),
+                  ),
                 ),
+                child: AgentOrb(hue: hue, size: _orb),
               ),
-              child: AgentOrb(hue: hue, size: _orb),
             ),
           ),
         ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../app/focus_order.dart';
 import '../../app/native/glass_surface.dart';
 import '../../controls/action.dart';
 import '../../controls/button.dart';
@@ -246,7 +247,9 @@ class _FcComposerState extends State<FcComposer> {
                         skipTraversal: true,
                         onFocusChange: (has) => setState(() => _hasFocus = has),
                         child: FocusTraversalGroup(
-                          policy: OrderedTraversalPolicy(),
+                          policy: OrderedTraversalPolicy(
+                            requestFocusCallback: FcFocusOrder.move,
+                          ),
                           child: _capsule(room, isLow: isLow),
                         ),
                       ),

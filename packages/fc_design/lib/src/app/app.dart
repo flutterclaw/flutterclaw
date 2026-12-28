@@ -12,6 +12,7 @@ import '../foundation/palette.dart';
 import '../foundation/platform_themes.dart';
 import '../foundation/theme.dart';
 import 'first_frame.dart';
+import 'focus_order.dart';
 import 'native/native_chrome.dart';
 import 'native/system_scope.dart';
 import 'native/system_settings.dart';
@@ -96,6 +97,7 @@ class FcApp extends StatefulWidget {
 
 class _FcAppState extends State<FcApp> {
   final _reader = SystemSettingsReader();
+  final _focusOrder = FcFocusOrder();
   NativeChrome? _chrome;
 
   late final FirstFrame _first;
@@ -198,7 +200,10 @@ class _FcAppState extends State<FcApp> {
                   style: theme.type.body.copyWith(color: theme.colors.text),
                   child: IconTheme(
                     data: IconThemeData(color: theme.colors.text, size: 24),
-                    child: result,
+                    child: FocusTraversalGroup(
+                      policy: _focusOrder,
+                      child: result,
+                    ),
                   ),
                 ),
               ),

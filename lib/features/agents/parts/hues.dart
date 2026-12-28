@@ -97,31 +97,23 @@ class _Hue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      actions: {
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (_) {
-            onTap();
-            return null;
-          },
-        ),
-      },
-      child: Semantics(
-        button: true,
-        inMutuallyExclusiveGroup: true,
-        checked: isChosen,
-        label: context.words.hue(hue),
-        onTap: onTap,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: () {
-            if (!isChosen) FcHaptics.selection();
-            onTap();
-          },
-          child: Center(
+    return Semantics(
+      container: true,
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      checked: isChosen,
+      label: context.words.hue(hue),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: () {
+          if (!isChosen) FcHaptics.selection();
+          onTap();
+        },
+        builder: (context, state) => Center(
+          child: FocusRing(
+            visible: state.focused,
+            radius: _orb,
             child: AnimatedContainer(
               duration: fc.motion.duration(FcMove.fade),
               padding: const EdgeInsets.all(FcSpace.x1),

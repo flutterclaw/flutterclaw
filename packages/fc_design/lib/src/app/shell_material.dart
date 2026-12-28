@@ -159,6 +159,7 @@ class _Rail extends StatelessWidget {
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
             child: FocusTraversalGroup(
+              policy: FocusTraversalGroup.maybeOf(context),
               child: CustomScrollView(
                 primary: false,
                 slivers: [

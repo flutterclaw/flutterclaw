@@ -118,9 +118,13 @@ class AppleChip extends StatelessWidget {
               width: 36,
               height: fc.target,
               child: Center(
-                child: Opacity(
-                  opacity: state.pressed ? 0.4 : 0.7,
-                  child: FcIconView(FcIcon.close, size: 13, color: ink),
+                child: FocusRing(
+                  visible: state.focused,
+                  radius: FcSpace.x2,
+                  child: Opacity(
+                    opacity: state.pressed ? 0.4 : 0.7,
+                    child: FcIconView(FcIcon.close, size: 13, color: ink),
+                  ),
                 ),
               ),
             ),

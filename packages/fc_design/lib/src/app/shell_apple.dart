@@ -216,7 +216,9 @@ class _TopTabs extends StatelessWidget {
                       shape: const StadiumBorder(),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _WordTab._gap,
+                      ),
                       child: Semantics(
                         role: SemanticsRole.tabBar,
                         container: true,
@@ -272,6 +274,10 @@ class _WordTab extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// Between the capsule and the one inside of it. A finger may be there too.
+  static const double _gap = 3;
+  static const double _height = 38;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -283,37 +289,44 @@ class _WordTab extends StatelessWidget {
         onTap: onTap,
         child: Pressable(
           onTap: onTap,
-          builder: (context, state) => DecoratedBox(
-            decoration: ShapeDecoration(
-              color: selected ? colors.raised : null,
-              shape: const StadiumBorder(),
-              shadows: selected
-                  ? [BoxShadow(color: colors.shadow, blurRadius: 4)]
-                  : null,
-            ),
-            child: Container(
-              height: 38,
-              padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: FcSpace.x2,
-                children: [
-                  Flexible(
-                    child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.3,
-                      child: WholeWords(
-                        to.label,
-                        maxLines: 1,
-                        style: context.type.callout.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: selected ? colors.accent : colors.text,
+          builder: (context, state) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: _gap),
+            child: FocusRing(
+              visible: state.focused,
+              radius: _height / 2,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: selected ? colors.raised : null,
+                  shape: const StadiumBorder(),
+                  shadows: selected
+                      ? [BoxShadow(color: colors.shadow, blurRadius: 4)]
+                      : null,
+                ),
+                child: Container(
+                  height: _height,
+                  padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: FcSpace.x2,
+                    children: [
+                      Flexible(
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.3,
+                          child: WholeWords(
+                            to.label,
+                            maxLines: 1,
+                            style: context.type.callout.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: selected ? colors.accent : colors.text,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                      if (to.badge > 0)
+                        FcBadge(count: to.badge, label: to.badgeLabel),
+                    ],
                   ),
-                  if (to.badge > 0)
-                    FcBadge(count: to.badge, label: to.badgeLabel),
-                ],
+                ),
               ),
             ),
           ),
@@ -342,6 +355,7 @@ class _Sidebar extends StatelessWidget {
         left: Directionality.of(context) == TextDirection.ltr,
         right: Directionality.of(context) == TextDirection.rtl,
         child: FocusTraversalGroup(
+          policy: FocusTraversalGroup.maybeOf(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -536,22 +550,26 @@ class AppleAccessory extends StatelessWidget {
                       onTap: task.onTap,
                       child: Pressable(
                         onTap: task.onTap,
-                        builder: (context, _) => Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: FcSpace.x3,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            spacing: FcSpace.x3,
-                            children: [
-                              if (task.icon case final icon?)
-                                FcIconView(
-                                  icon,
-                                  size: 22,
-                                  color: colors.accent,
-                                ),
-                              Expanded(child: _Words(task)),
-                            ],
+                        builder: (context, state) => FocusRing(
+                          visible: state.focused,
+                          radius: fc.shape.field,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: FcSpace.x3,
+                              vertical: 6,
+                            ),
+                            child: Row(
+                              spacing: FcSpace.x3,
+                              children: [
+                                if (task.icon case final icon?)
+                                  FcIconView(
+                                    icon,
+                                    size: 22,
+                                    color: colors.accent,
+                                  ),
+                                Expanded(child: _Words(task)),
+                              ],
+                            ),
                           ),
                         ),
                       ),
