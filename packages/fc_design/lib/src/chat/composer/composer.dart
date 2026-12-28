@@ -22,6 +22,7 @@ import 'dock.dart';
 import 'field.dart';
 import 'keys.dart';
 import 'layout.dart';
+import 'look.dart';
 import 'pill.dart';
 import 'role.dart';
 import 'round_button.dart';
@@ -134,6 +135,7 @@ class _FcComposerState extends State<FcComposer> {
 
   final _completing = GlobalKey<CompletingState>();
   late final _longPaste = LongPaste(_takePaste);
+  late var _look = ComposerLook(widget.controller);
   Timer? _guarding;
 
   FcDraft get _draft => widget.controller.draft;
@@ -145,7 +147,16 @@ class _FcComposerState extends State<FcComposer> {
       );
 
   @override
+  void didUpdateWidget(FcComposer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+    _look.dispose();
+    _look = ComposerLook(widget.controller);
+  }
+
+  @override
   void dispose() {
+    _look.dispose();
     _guarding?.cancel();
     super.dispose();
   }
@@ -231,10 +242,7 @@ class _FcComposerState extends State<FcComposer> {
   }
 
   Widget _capsule(double room, {required bool isLow}) => ListenableBuilder(
-    listenable: Listenable.merge([
-      widget.controller,
-      widget.controller.focusNode,
-    ]),
+    listenable: _look,
     builder: (context, _) {
       final hasTools = widget.pill != null || widget.onDictate != null;
       final stacked =

@@ -1,4 +1,8 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/src/chat/composer/dock.dart';
+import 'package:fc_design/src/chat/composer/layout.dart';
+import 'package:fc_design/src/chat/composer/pill.dart';
+import 'package:fc_design/src/chat/composer/round_button.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +21,24 @@ void main() {
       tester.state(find.byType(ComposerHost));
   Finder button(String label) => find.bySemanticsLabel(label);
   final field = find.byType(EditableText);
+
+  testWidgets('a letter builds the field and no button', (tester) async {
+    await tester.pumpChat(ComposerHost(controller: controller));
+    await tester.enterText(field, 'It is');
+    await tester.pumpAndSettle();
+    final built = <Type>[];
+    debugOnRebuildDirtyWidget = (element, _) =>
+        built.add(element.widget.runtimeType);
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    await tester.enterText(field, 'It is r');
+    await tester.pump(const Duration(milliseconds: 100));
+    debugOnRebuildDirtyWidget = null;
+    expect(built, isNotEmpty);
+    expect(built, isNot(contains(ComposerFrame)));
+    expect(built, isNot(contains(RoundButton)));
+    expect(built, isNot(contains(ComposerLayout)));
+    expect(built, isNot(contains(ComposerPill)));
+  });
 
   testWidgets('a text begins where its language begins', (tester) async {
     for (final look in FcLook.basics) {
