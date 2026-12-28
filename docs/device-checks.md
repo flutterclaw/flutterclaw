@@ -41,6 +41,7 @@ last, and both phones do them at the same time.
     the text field and *Paste*, and with the keys of a keyboard. The first two arrive with a picture and a name, the text as
     text, also if there are pictures in it. The menu offers *Paste* once, and nothing asks or tells before you press it. Then iOS
     asks, but not for the text from the menu. Say no once: the app says that it can’t be pasted, and *Paste* works the next time.
+    Then copy three pictures together and say no: iOS asks once, not three times.
 12. Let an agent open a page and hand it to you. Sign in and close it. Another agent is not signed in there. Then connect a model
     provider in the browser tab and take three minutes for it. The app is still there and takes the answer.
 13. Show the code of an OpenClaw computer as a picture and scan it with the camera app of the phone, with FlutterClaw closed and
