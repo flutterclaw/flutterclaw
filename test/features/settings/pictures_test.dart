@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_native/fc_native.dart' show NativeUnlock;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/log_book.dart';
@@ -24,8 +25,10 @@ const _main = <String, Spot>{
 };
 
 void _fill(TestApp app) {
-  app.fillWithSamples();
-  app.preferences.isLocked.value = true;
+  app
+    ..fillWithSamples()
+    // The user is in, and the app would ask the next one.
+    ..lockAgainst(NativeUnlock.yes);
   app.log
     ..add(
       LogLine(at: app.now, level: Level.INFO, source: 'app', text: 'Started'),
@@ -155,6 +158,9 @@ void main() {
         await tester.tap(found);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        final page = tester.element(find.byType(FcPage).last);
+        final windows = Navigator.of(page, rootNavigator: true);
+        expect(windows.canPop(), isTrue, reason: 'no sheet');
         await tester.shoot('settings/$name ${look.name}');
       });
     }
