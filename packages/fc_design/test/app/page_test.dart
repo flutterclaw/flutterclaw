@@ -32,6 +32,16 @@ void main() {
 
   for (final look in const [glass, cupertino, material]) {
     group(look.name, () {
+      testWidgets('the page is there behind the keyboard too', (tester) async {
+        await tester.pumpFcApp(home: const NumbersPage(), look: look);
+        await tester.raiseKeyboard(300);
+        final page = tester.element(find.byType(NumbersPage)).colors.page;
+        final ground = find.byWidgetPredicate(
+          (widget) => widget is ColoredBox && widget.color == page,
+        );
+        expect(tester.getSize(ground.first), look.size);
+      });
+
       testWidgets('pulling down refreshes, also for a screen reader', (
         tester,
       ) async {

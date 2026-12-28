@@ -444,10 +444,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
           final action? when material => PageFab(action, extended: !_under),
           _ => null,
         },
-        body: OnGroups(
-          isOn: widget.grouped,
-          child: ColoredBox(color: color, child: content),
-        ),
+        body: OnGroups(isOn: widget.grouped, child: content),
       ),
     );
     // A page over the whole app has nothing above it that text fields and ink
@@ -455,6 +452,9 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     if (material) {
       result = Material(type: MaterialType.transparency, child: result);
     }
+    // Also behind the keyboard: one that moves away, or that has round corners,
+    // would show the black of an empty window.
+    result = ColoredBox(color: color, child: result);
     if (_chrome case final chrome? when widget.titleLeading != null) {
       result = Stack(
         fit: StackFit.expand,
