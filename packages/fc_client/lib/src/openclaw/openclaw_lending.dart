@@ -95,17 +95,19 @@ final class OpenClawLending {
   }
 
   Future<void> _start() async {
-    final loan = _loan;
-    if (loan == null) return;
+    final first = _loan;
+    if (first == null) return;
     final platform = _core.context.isAndroid
         ? NodePlatform.android
         : NodePlatform.ios;
     try {
       final connection = await _core.newConnection(
-        loan.handlers.profile(platform, permissions: loan.permissions),
+        first.handlers.profile(platform, permissions: first.permissions),
         await _core.secrets.credential(),
       );
-      if (_isClosed || _loan == null || _core.gateway == null) {
+      // The user may have changed it in the meantime.
+      final loan = _loan;
+      if (_isClosed || loan == null || _core.gateway == null) {
         await connection.close();
         return;
       }
@@ -125,7 +127,9 @@ final class OpenClawLending {
         // Decisions about nodes are told to operators, not to the node.
         ?_core.gateway?.connection.events.listen((e) => _onEvent(e.event)),
       ]);
-      node.connection.start();
+      node
+        ..updateDeclaration(permissions: loan.permissions)
+        ..connection.start();
     } on Exception catch (error, stack) {
       _log.warning('Lending failed to start', error.runtimeType, stack);
       _core.warning = openClawTrouble(error);

@@ -115,6 +115,23 @@ void main() {
     expect((node['auth']! as Map)['token'], 'shared');
   });
 
+  test('what is lent while the node starts is declared as well', () async {
+    final loan = _Loan();
+    loans.lend(loan);
+    // The user turns on the next thing before the node has connected.
+    expect(roles(), ['operator']);
+    loan.handlers.on(
+      NodeOperations.systemWhich,
+      (_, _) async => const <String, String>{},
+    );
+    loans.lend(loan);
+    await rig.until(() => roles().length == 2, 'node');
+    expect(rig.gateway.peers.last.connectParams!['commands'], [
+      'camera.snap',
+      'system.which',
+    ]);
+  });
+
   test('waiting for the approval of the node is shown', () async {
     approval = 'pending-approval';
     loans.lend(_Loan());
