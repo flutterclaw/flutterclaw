@@ -172,6 +172,7 @@ class _MachineViewState extends ConsumerState<_MachineView> with NameInBar {
             children: [
               FcButtonRow(
                 label: words.machinesRemove,
+                icon: FcIcon.delete,
                 destructive: true,
                 onPressed: widget.onRemove,
               ),

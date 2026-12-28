@@ -111,6 +111,7 @@ class _HelperPageState extends ConsumerState<HelperPage>
             children: [
               FcButtonRow(
                 label: words.appRemove,
+                icon: FcIcon.delete,
                 destructive: true,
                 onPressed: () => _end(helper),
               ),

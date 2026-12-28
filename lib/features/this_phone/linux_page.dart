@@ -130,6 +130,7 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
                   ),
                 FcButtonRow(
                   label: words.phoneLinuxRemove,
+                  icon: FcIcon.delete,
                   destructive: true,
                   busy: isBusy('remove'),
                   onPressed: () => unawaited(_remove()),

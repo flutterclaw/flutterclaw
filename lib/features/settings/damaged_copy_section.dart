@@ -75,12 +75,14 @@ class _DamagedCopyState extends ConsumerState<DamagedCopySection> with Acting {
         Builder(
           builder: (button) => FcButtonRow(
             label: words.settingsStorageShare,
+            icon: FcIcon.share,
             busy: isBusy('share'),
             onPressed: () => unawaited(_share(button)),
           ),
         ),
         FcButtonRow(
           label: words.settingsStorageDamagedDelete,
+          icon: FcIcon.delete,
           destructive: true,
           busy: isBusy('delete'),
           onPressed: () => unawaited(_delete()),

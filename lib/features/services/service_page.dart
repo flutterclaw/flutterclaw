@@ -279,6 +279,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
             children: [
               FcButtonRow(
                 label: words.servicesRemove,
+                icon: FcIcon.delete,
                 destructive: true,
                 onPressed: () => unawaited(_remove()),
               ),

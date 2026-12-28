@@ -103,12 +103,14 @@ class _OldVersionSectionState extends ConsumerState<OldVersionSection>
             if (widget.isWaiting)
               FcButtonRow(
                 label: words.settingsStorageOldMove,
+                icon: FcIcon.download,
                 busy: isRunning,
                 onPressed: isBusy() ? null : () => unawaited(_moveIn()),
               ),
             if (widget.canDelete && !isRunning)
               FcButtonRow(
                 label: words.settingsStorageOldDelete,
+                icon: FcIcon.delete,
                 destructive: true,
                 busy: isBusy(),
                 onPressed: () => unawaited(_delete()),
