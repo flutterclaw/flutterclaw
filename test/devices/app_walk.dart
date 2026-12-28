@@ -11,6 +11,7 @@ import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/boot/app_paths.dart';
 
 import '../boot/model_server.dart';
 import '../boot/support.dart';
@@ -20,19 +21,22 @@ import 'guests.dart';
 import 'journey.dart';
 import 'walker.dart';
 
-/// The whole journey is one test, because its chapters build on each other.
-void walkThroughTheApp({required Set<String> traits}) {
-  useRealTime();
-  final text = File('test/devices/app.journey').readAsStringSync();
-  testWidgets('the journey through the app', (tester) async {
+/// The whole [journey] is one test, because its chapters build on each other.
+/// [before] is for what is on the phone already. `main` begins with
+/// [useRealTime].
+void walkThroughTheApp({
+  required Set<String> traits,
+  String journey = 'app',
+  void Function(AppPaths paths, ModelServer model)? before,
+}) {
+  final text = File('test/devices/$journey.journey').readAsStringSync();
+  testWidgets('$journey.journey on ${traits.first}', (tester) async {
     final semantics = tester.ensureSemantics();
     final model = await ModelServer.start();
     addTearDown(model.close);
-    final phone = _Phone(
-      tester,
-      AppPhone(isAndroid: traits.contains('android')),
-      model,
-    );
+    final app = AppPhone(isAndroid: traits.contains('android'));
+    before?.call(app.paths, model);
+    final phone = _Phone(tester, app, model);
     final problems = <String>[];
     // Like the drivers: what fails ends its chapter, and the next one goes on.
     for (final chapter in readJourney(text, traits: traits)) {

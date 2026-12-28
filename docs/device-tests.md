@@ -5,15 +5,17 @@ like a person, and keeps the pictures and films of every screen for seven days a
 after a change of the tests themselves, and by hand: do that after a change of the app that may matter to it. What only a real
 phone can prove is in [device-checks.md](device-checks.md).
 
-There are two journeys in `test/devices`:
+There are three journeys in `test/devices`:
 
 - **`tour.journey`** shows every important screen, with a life that is made up (`tour_main.dart`). It runs in light, dark, with
   large text and in a large window. Look at its pictures after a change of the design.
 - **`app.journey`** uses the app as it is, from the first start on: account, chat, permission, a kill in the middle of an
   answer, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
+- **`moving.journey`** starts it for the first time on a phone with the data of version 1, which `old_home.dart` writes: what has
+  arrived, which account is the user's own, and an old chat that goes on.
 
-`flutter test test/devices` walks through both without a phone, so a text that changes or a step that no longer fits is noticed
-in two minutes. The pages, the agents and the gateway are the real ones there too. What the system of a phone shows is played,
+`flutter test test/devices` walks through all of them without a phone, so a text that changes or a step that no longer fits is
+noticed in two minutes. The pages, the agents and the gateway are the real ones there too. What the system of a phone shows is played,
 and a step that waits for minutes ends its chapter.
 
 ## Steps
@@ -52,6 +54,8 @@ scripts/ci/android-devices.sh build full test/devices/tour_main.dart
 scripts/ci/android-devices.sh start 36                           # on Linux with KVM
 scripts/ci/android-devices.sh tour light                  # or dark, large, tablet
 ```
+
+With `build lib/main.dart` (Android: `build full lib/main.dart`), `app` (Android: `app full`) walks through the other two journeys.
 
 The results are in `build/devices`. The emulator crashes now and then while an app draws, so the Android tour takes every chapter
 by itself and goes on with a new emulator.

@@ -157,29 +157,38 @@ tour() {
   return $failed
 }
 
-# The app as it is, with everything around it played by the companion. Its
-# chapters build on each other, so it begins again after a crash of the emulator.
+# The app as it is, with everything around it played by the companion.
 app() {
-  local pictures failed=1 result try
+  local failed=0
   dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
+  real moving "$1" || failed=1
+  real app "$1" || failed=1
+  kill %1 || true
+  return $failed
+}
+
+# real <journey> <play|full>: from the first start on. The chapters build on
+# each other, so it begins again after a crash of the emulator.
+real() {
+  local pictures failed=1 result try
   for try in 1 2 3; do
-    pictures=$out/app-$1-$try
+    pictures=$out/$1-$2-$try
     mkdir -p "$pictures"
     adb get-state > /dev/null 2>&1 || boot
     adb uninstall "$app" > /dev/null 2>&1 || true
-    prepare "$1" light
+    prepare "$2" light
+    [ "$1" != moving ] || bring_old_home
     # A guest at a computer reaches the phone here.
     adb forward tcp:9120 tcp:9120
     adb forward tcp:18789 tcp:18789
     result=0
-    COMPANION=http://10.0.2.2:8812/ walk app "$pictures" "android,phone,$1" || result=$?
+    COMPANION=http://10.0.2.2:8812/ walk "$1" "$pictures" "android,phone,$2" || result=$?
     if [ $result != 2 ]; then
       failed=$result
       break
     fi
     echo "The emulator has crashed (attempt $try)"
   done
-  kill %1 || true
   adb shell dumpsys activity services "$app" > "$pictures/services.txt"
   adb shell dumpsys notification --noredact | grep -A60 "pkg=$app" > "$pictures/notifications.txt" || true
   if grep -n "test-key" "$pictures/logcat.txt"; then
@@ -190,6 +199,15 @@ app() {
     failed=1
   fi
   return $failed
+}
+
+# The data of version 1, where version 1 kept it.
+bring_old_home() {
+  rm -rf build/old-home
+  dart run test/devices/old_home.dart build/old-home http://10.0.2.2:8811/v1
+  adb shell run-as "$app" mkdir -p app_flutter
+  tar -C build/old-home -c flutterclaw | adb exec-in run-as "$app" tar -x -C app_flutter
+  adb shell run-as "$app" ls app_flutter/flutterclaw/config.json
 }
 
 "$@"

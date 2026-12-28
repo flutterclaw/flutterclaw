@@ -1,0 +1,43 @@
+# Version 2 starts for the first time on a phone with the data of version 1,
+# which old_home.dart has written. Its chapters build on each other.
+# How steps are written: docs/device-tests.md
+
+chapter moving in
+open
+see Your agents have arrived
+shot moved-in
+tap Which account on Signal is yours?
+see None of these
+shot moved-in-who
+tap +15550101
+see Is this you?
+tap This is me
+gone Which account on Signal is yours?
+see Water the roses runs only on its days now
+tap Go to your chats
+see Garden plan
+shot moved-in-chats
+
+chapter old chat
+tap Garden plan
+see With roses?
+tap Ask Luna anything
+write Which roses?
+tap Send
+see Old garden roses.
+shot moved-in-chat
+
+chapter old routine
+open
+link flutterclaw://chats
+see Garden plan
+tap Routines
+see Water the roses
+shot moved-in-routines
+
+chapter old data
+link flutterclaw://chats
+tap Settings
+tap Storage and backup
+see Left over from version 1
+shot moved-in-storage

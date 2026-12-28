@@ -8,8 +8,11 @@ import 'package:path/path.dart' as p;
 /// JSON files with two spaces, transcripts with one compact object per line.
 final class LegacyHome {
   LegacyHome(Directory parent)
-    : directory = Directory(p.join(parent.path, 'documents', 'flutterclaw'))
-        ..createSync(recursive: true);
+    : this.at(Directory(p.join(parent.path, 'documents', 'flutterclaw')));
+
+  LegacyHome.at(this.directory) {
+    directory.createSync(recursive: true);
+  }
 
   final Directory directory;
 

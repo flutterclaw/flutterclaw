@@ -83,6 +83,7 @@ final class Companion {
       'from the other phone': (reply) => reply.say('Hello, other phone.'),
       'the cat is hungry': (reply) => reply.say('The cat is hungry.'),
       'water the plants': (reply) => reply.say('The plants need water.'),
+      'Which roses': (reply) => reply.say('Old garden roses.'),
     });
   }
 

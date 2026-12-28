@@ -90,20 +90,40 @@ tour() {
 
 # The app as it is, with everything around it played by the companion.
 app() {
-  local id failed=0
+  local failed=0
   dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
+  real moving || failed=1
+  real app || failed=1
+  kill %1 || true
+  return $failed
+}
+
+# real <journey>: from the first start on, on a simulator that has seen nothing.
+real() {
+  local id log failed=0 system=$out/$1-system.log
   id=$(device "iPhone 17 (")
+  [ "$1" != moving ] || bring_old_home "$id"
   xcrun simctl spawn "$id" log stream --style compact \
     --predicate 'process == "Runner" OR eventMessage CONTAINS "ai.flutterclaw"' \
-    > "$out/system.log" 2> /dev/null &
-  walk "$id" app app "ios phone" || failed=1
-  kill %1 %2 || true
-  if grep -n "test-key" "$out/system.log"; then
+    > "$system" 2> /dev/null &
+  log=$!
+  walk "$id" "$1" "$1" "ios phone" || failed=1
+  kill $log || true
+  xcrun simctl shutdown "$id"
+  if grep -n "test-key" "$system"; then
     echo "The key of the account is in the log of the system"
     failed=1
   fi
-  if grep -nE "Unhandled|Fatal error|Terminating app" "$out/system.log" | head -20 | grep .; then failed=1; fi
+  if grep -nE "Unhandled|Fatal error|Terminating app" "$system" | head -20 | grep .; then failed=1; fi
   return $failed
+}
+
+# The data of version 1, where version 1 kept it.
+bring_old_home() {
+  local data
+  xcrun simctl install "$1" build/ios-derived/Build/Products/Debug-iphonesimulator/Runner.app
+  data=$(xcrun simctl get_app_container "$1" ai.flutterclaw.flutterclaw data)
+  dart run test/devices/old_home.dart "$data/Documents" http://127.0.0.1:8811/v1
 }
 
 "$@"
