@@ -514,6 +514,7 @@ final class FakePhoneAgents implements PhoneAgents {
   @override
   Future<List<FileEntry>> files(String agentId, String path) async {
     await _calls.check('files $path');
+    _checkReadable();
     bool isIn(String other) =>
         path == '.' ? !other.contains('/') : _parentOf(other) == path;
     return [

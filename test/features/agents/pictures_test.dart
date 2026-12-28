@@ -371,11 +371,8 @@ void main() {
       'failed $name',
       at(spots),
       looks: const [AppLooks.glassDark, AppLooks.material],
-      prepare: (app) {
-        const trouble = Trouble(TroubleKind.broken);
-        app.thisPhone.agents.unreadable = trouble;
-        if (name == 'files') app.thisPhone.nextTrouble = trouble;
-      },
+      prepare: (app) =>
+          app.thisPhone.agents.unreadable = const Trouble(TroubleKind.broken),
     );
   }
   pictures(

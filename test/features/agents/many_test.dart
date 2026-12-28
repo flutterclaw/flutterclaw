@@ -80,6 +80,35 @@ void main() {
     }
   });
 
+  group('a name of 200 characters does not break', () {
+    for (final (page, place) in [
+      ('the agent', at(const [AgentSpot('phone', 'default')])),
+      ('when it asks', at(const [AskingSpot('phone', 'default')])),
+      ('what it can use', at(const [AbilitiesSpot('phone', 'default')])),
+      ('its model', at(const [AgentModelSpot('phone', 'default')])),
+      ('its skill', at(const [SkillSpot('phone', 'default', 'train-tickets')])),
+    ]) {
+      for (final look in const [AppLooks.smallest, AppLooks.glassLargeText]) {
+        testWidgets('$page, ${look.name}', (tester) async {
+          final app = TestApp()..fillWithSamples();
+          final name = '🦞👩‍🚀ab' * 25;
+          expect(name.length, 225);
+          _setAgents(app, [
+            for (final agent in app.thisPhone.agents.all.value)
+              agent.copyWith(name: name, description: name),
+          ]);
+          await app.pump(tester, at: place, look: look);
+          final list = find.byType(Scrollable).last;
+          for (var i = 0; i < 12; i++) {
+            await tester.drag(list, const Offset(0, -400));
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+          }
+        });
+      }
+    }
+  });
+
   group('hundreds of', () {
     /// How many of the things called "Item …" have been built.
     int built() =>

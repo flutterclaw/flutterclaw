@@ -109,7 +109,7 @@ class _AgentRoutinesState extends State<AgentRoutines> {
       for (final routine
           in machine.routines?.all.watch(context) ?? const <Routine>[])
         if (routine.agentId == id && !routine.isDone) routine,
-    ];
+    ]..sort(_byUrgency);
     if (routines.isEmpty) return const SliverToBoxAdapter();
     // A button for a single hidden one would take as much room as the routine.
     final isShort = !_showsAll && routines.length > _atFirst + 1;
@@ -127,6 +127,25 @@ class _AgentRoutinesState extends State<AgentRoutines> {
   }
 }
 
+/// What went wrong first, then what comes next, and last what does not run by
+/// itself: only the first of them are shown.
+int _byUrgency(Routine a, Routine b) {
+  int rank(Routine routine) => switch (routine) {
+    _ when _hasFailed(routine) => 0,
+    Routine(isEnabled: true, nextRunAt: _?) => 1,
+    Routine(isEnabled: true) => 2,
+    _ => 3,
+  };
+  final order = rank(a).compareTo(rank(b));
+  if (order != 0) return order;
+  final (first, second) = (a.nextRunAt, b.nextRunAt);
+  final time = first == null || second == null ? 0 : first.compareTo(second);
+  return time != 0 ? time : a.name.compareTo(b.name);
+}
+
+bool _hasFailed(Routine routine) =>
+    routine.isEnabled && routine.lastResult == RoutineResult.failed;
+
 class _RoutineRow extends StatelessWidget {
   const _RoutineRow(this.machineId, this.routine);
 
@@ -136,8 +155,7 @@ class _RoutineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final hasFailed =
-        routine.isEnabled && routine.lastResult == RoutineResult.failed;
+    final hasFailed = _hasFailed(routine);
     return FcRow(
       title: routine.name,
       maxTitleLines: 2,

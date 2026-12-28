@@ -27,6 +27,16 @@ void main() {
     expect(reading('Alfama'), findsOneWidget);
   });
 
+  testWidgets('that cannot be read are not called none', (tester) async {
+    app.thisPhone.agents.unreadable = const Trouble(TroubleKind.broken);
+    await app.pump(tester, at: list);
+    expect(find.text('Something went wrong.'), findsOneWidget);
+    app.thisPhone.agents.unreadable = null;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('trips'), findsOneWidget);
+  });
+
   testWidgets('a new folder, which needs another name', (tester) async {
     await app.pump(tester, at: list);
     Future<void> create(String name) async {

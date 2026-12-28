@@ -253,6 +253,43 @@ void main() {
       expect(find.text('7 of 8'), findsOneWidget);
     });
 
+    testWidgets('its routines begin with what failed and what comes next', (
+      tester,
+    ) async {
+      Routine routine(
+        String name, {
+        int? hours,
+        bool isEnabled = true,
+        RoutineResult? result,
+      }) => Routine(
+        machineId: 'phone',
+        agentId: 'default',
+        id: name,
+        name: name,
+        timing: const RunByHand(),
+        isEnabled: isEnabled,
+        nextRunAt: hours == null ? null : app.now.add(Duration(hours: hours)),
+        lastResult: result,
+      );
+      (app.machine.routines! as FakeRoutineBook).all.value = [
+        routine('Resting', hours: 1, isEnabled: false),
+        routine('Later', hours: 9),
+        routine('Soon', hours: 2),
+        routine('Broken', hours: 20, result: RoutineResult.failed),
+      ];
+      await app.pump(tester, at: at(const [AgentSpot('phone', 'default')]));
+      await tester.scrollUntilVisible(
+        find.text('Resting'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      final tops = [
+        for (final name in ['Broken', 'Soon', 'Later', 'Resting']) top(name),
+      ];
+      expect(tops, [...tops]..sort());
+    });
+
     testWidgets('the rows follow what happens on their pages', (tester) async {
       await app.pump(tester, at: at(const [AgentSpot('phone', 'default')]));
       await tester.scrollUntilVisible(
