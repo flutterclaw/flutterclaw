@@ -2,6 +2,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../words/words.dart';
+import 'numbered.dart';
 
 /// One step of a guide on a grouped page: what to do, and the rows it is done
 /// with.
@@ -31,6 +32,19 @@ class GuideStep extends StatelessWidget {
     final colors = context.colors;
     final type = context.type;
     final margin = FcWidth.of(context).margin;
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: type.headline.copyWith(color: colors.text)),
+        ),
+        if (text case final text?) ...[
+          const SizedBox(height: FcSpace.x1),
+          Text(text, style: type.callout.copyWith(color: colors.textSecondary)),
+        ],
+      ],
+    );
     return Column(
       children: [
         Padding(
@@ -39,38 +53,13 @@ class GuideStep extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: FcSpace.form),
               child: MergeSemantics(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (number case final number?) ...[
-                      _Number(number),
-                      const SizedBox(width: FcSpace.x3),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: type.headline.copyWith(color: colors.text),
-                            ),
-                          ),
-                          if (text case final text?) ...[
-                            const SizedBox(height: FcSpace.x1),
-                            Text(
-                              text,
-                              style: type.callout.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                child: switch (number) {
+                  final number? => Numbered(
+                    number: _Number(number),
+                    child: words,
+                  ),
+                  null => SizedBox(width: double.infinity, child: words),
+                },
               ),
             ),
           ),

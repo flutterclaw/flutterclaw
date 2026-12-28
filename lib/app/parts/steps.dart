@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../words/words.dart';
 import 'attempt.dart';
+import 'numbered.dart';
 
 /// Things to do one after the other, on this phone or on another machine.
 class Steps extends StatelessWidget {
@@ -41,46 +42,40 @@ class _NumberedStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final type = context.type;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox.square(
-          // As large as the number in it needs.
-          dimension: MediaQuery.textScalerOf(context)
-              .scale(FcSpace.x6 + FcSpace.x1),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: colors.accentContainer,
-              shape: const CircleBorder(),
-            ),
-            child: Center(
-              child: Text(
-                context.words.number(number),
-                style: type.headline.copyWith(color: colors.onAccentContainer),
-              ),
+    return Numbered(
+      number: SizedBox.square(
+        // As large as the number in it needs.
+        dimension: MediaQuery.textScalerOf(context)
+            .scale(FcSpace.x6 + FcSpace.x1),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colors.accentContainer,
+            shape: const CircleBorder(),
+          ),
+          child: Center(
+            child: Text(
+              context.words.number(number),
+              style: type.headline.copyWith(color: colors.onAccentContainer),
             ),
           ),
         ),
-        const SizedBox(width: FcSpace.x3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: FcSpace.x1),
-                child: Text(
-                  step.text,
-                  style: type.body.copyWith(color: colors.text),
-                ),
-              ),
-              if (step.child case final child?) ...[
-                const SizedBox(height: FcSpace.x3),
-                child,
-              ],
-            ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: FcSpace.x1),
+            child: Text(
+              step.text,
+              style: type.body.copyWith(color: colors.text),
+            ),
           ),
-        ),
-      ],
+          if (step.child case final child?) ...[
+            const SizedBox(height: FcSpace.x3),
+            child,
+          ],
+        ],
+      ),
     );
   }
 }
