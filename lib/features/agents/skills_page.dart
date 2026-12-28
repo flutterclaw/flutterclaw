@@ -86,7 +86,7 @@ class _SkillsViewState extends ConsumerState<_SkillsView> with Acting {
                 ),
               );
             }
-            return SliverMainAxisGroup(
+            return FcSliverGroup(
               slivers: [
                 for (final (:header, :footer, :skills) in _groups(
                   words,

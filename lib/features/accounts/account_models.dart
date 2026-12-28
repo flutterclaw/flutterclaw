@@ -72,7 +72,7 @@ class _AccountModelsState extends ConsumerState<AccountModels> {
       );
     }
     final margin = FcWidth.of(context).margin;
-    return SliverMainAxisGroup(
+    return FcSliverGroup(
       slivers: [
         if (widget.models.length > 8)
           SliverToBoxAdapter(

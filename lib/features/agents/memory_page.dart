@@ -130,7 +130,7 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
                   ),
                 );
               }
-              return SliverMainAxisGroup(
+              return FcSliverGroup(
                 slivers: [
                   if (all.isOff)
                     SliverToBoxAdapter(

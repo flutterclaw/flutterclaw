@@ -150,6 +150,42 @@ void main() {
         expect(owner, isNotNull);
       });
 
+      testWidgets('goes on in its order below the edge of the screen', (
+        tester,
+      ) async {
+        await tester.pumpFcApp(
+          home: FcPage(
+            title: 'Letters',
+            slivers: [
+              for (final letter in const ['A', 'B', 'C', 'D', 'E'])
+                FcSliverSection(
+                  header: letter,
+                  footer: 'After $letter',
+                  itemCount: 3,
+                  itemBuilder: (context, index) =>
+                      FcRow(title: '$letter$index', onTap: () {}),
+                ),
+            ],
+          ),
+          look: look,
+        );
+        final heard = _heard(tester).skipWhile((one) => one != 'A').toList();
+        final all = [
+          for (final letter in const ['A', 'B', 'C', 'D', 'E']) ...[
+            letter,
+            for (var index = 0; index < 3; index++) '$letter$index',
+            'After $letter',
+          ],
+        ];
+        expect(heard, all.take(heard.length));
+        // Of the section that begins below the edge too, or this says nothing.
+        final last = heard.lastWhere((one) => one.length == 1);
+        expect(
+          tester.getRect(find.text(last, skipOffstage: false)).top,
+          greaterThan(look.size.height),
+        );
+      });
+
       testWidgets('a field that is written in is above what is docked', (
         tester,
       ) async {
@@ -476,3 +512,9 @@ void main() {
     expect(view, findsOneWidget);
   });
 }
+
+/// What a screen reader says when it goes from one stop to the next.
+List<String> _heard(WidgetTester tester) => [
+  for (final stop in tester.semantics.simulatedAccessibilityTraversal())
+    stop.label.isEmpty ? stop.tooltip : stop.label,
+];

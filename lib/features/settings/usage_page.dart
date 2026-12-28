@@ -129,7 +129,7 @@ class _Figures extends ConsumerWidget {
     final shown = picked == null ? null : summary.days[picked!];
     final cost = shown?.cost ?? summary.cost;
     final tokens = words.tokens(shown?.tokens ?? summary.tokens);
-    return SliverMainAxisGroup(
+    return FcSliverGroup(
       slivers: [
         SliverToBoxAdapter(
           child: FcSection(

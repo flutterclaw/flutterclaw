@@ -127,7 +127,7 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
         RoutineSpot(entry.routine.machineId, entry.routine.id),
       ),
     );
-    return SliverMainAxisGroup(
+    return FcSliverGroup(
       slivers: [
         for (final machine in away)
           SliverToBoxAdapter(

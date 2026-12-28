@@ -152,7 +152,7 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
               for (final about in rules.keys)
                 if (!sets.contains(about)) about,
             ];
-            return SliverMainAxisGroup(
+            return FcSliverGroup(
               slivers: [
                 // Before the long list, because some of them may be mistakes
                 // that forbid everything.

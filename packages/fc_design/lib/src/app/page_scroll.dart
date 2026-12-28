@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../controls/fields/text_field.dart';
 import '../foundation/metrics.dart';
+import '../foundation/sliver_group.dart';
 import '../foundation/theme.dart';
 import 'bar_apple.dart';
 import 'bar_material.dart';
@@ -48,7 +49,7 @@ class PageScroll extends StatelessWidget {
           insets: insets,
           maxWidth:
               page.maxWidth ?? (page.grouped ? _groupWidth(context) : null),
-          sliver: SliverMainAxisGroup(
+          sliver: FcSliverGroup(
             slivers: [
               if (apple && page.largeTitle)
                 SliverToBoxAdapter(

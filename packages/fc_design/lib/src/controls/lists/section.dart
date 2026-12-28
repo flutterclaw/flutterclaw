@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
+import '../../foundation/sliver_group.dart';
 import '../../foundation/theme.dart';
 import 'row_scope.dart';
 
@@ -104,7 +105,7 @@ class FcSliverSection extends StatelessWidget {
                   button: trailing != null,
                 ))
             .resolve(Directionality.of(context)),
-    sliver: SliverMainAxisGroup(
+    sliver: FcSliverGroup(
       slivers: [
         if (header != null || trailing != null)
           SliverToBoxAdapter(child: _Header(header ?? '', trailing: trailing)),

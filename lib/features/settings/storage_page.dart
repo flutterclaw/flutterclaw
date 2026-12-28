@@ -105,7 +105,7 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
         Loaded.sliver(
           about: isReady,
           load: _load,
-          builder: (context, figures, reload) => SliverMainAxisGroup(
+          builder: (context, figures, reload) => FcSliverGroup(
             slivers: [
               SliverToBoxAdapter(child: _Space(figures.facts)),
               SliverToBoxAdapter(child: _backupSection(phone, reload)),

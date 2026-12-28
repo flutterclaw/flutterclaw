@@ -44,7 +44,7 @@ class ChannelAccess extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final access = Access(settings);
-    return SliverMainAxisGroup(
+    return FcSliverGroup(
       slivers: [
         SliverToBoxAdapter(
           child: AnsweringAgent(

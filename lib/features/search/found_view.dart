@@ -107,7 +107,7 @@ class FoundView extends ConsumerWidget {
       _ => texts.searchCount(count),
     };
 
-    return SliverMainAxisGroup(
+    return FcSliverGroup(
       slivers: [
         SliverToBoxAdapter(child: ResultNews(news)),
         if (agents.isNotEmpty)

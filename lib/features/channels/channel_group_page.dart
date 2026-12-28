@@ -142,7 +142,7 @@ class _GroupState extends ConsumerState<_Group> with AccessDesk {
           final access = Access(settings);
           final rules = access.groups[widget.id] ?? _removed;
           if (rules == null) return _gone(words);
-          return SliverMainAxisGroup(
+          return FcSliverGroup(
             slivers: [
               SliverToBoxAdapter(child: _answering(rules)),
               SliverToBoxAdapter(

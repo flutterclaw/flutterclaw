@@ -109,6 +109,7 @@ export 'src/foundation/metrics.dart';
 export 'src/foundation/motion.dart';
 export 'src/foundation/palette.dart';
 export 'src/foundation/platform_themes.dart';
+export 'src/foundation/sliver_group.dart';
 export 'src/foundation/text_width.dart' show widthOfText;
 export 'src/foundation/theme.dart';
 export 'src/foundation/type.dart';

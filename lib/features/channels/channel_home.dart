@@ -177,7 +177,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
         if (channel.unclaimed.isNotEmpty)
           SliverToBoxAdapter(child: FcSection(children: [WhoIsYou(channel)])),
         accessSliver(
-          (context, settings) => SliverMainAxisGroup(
+          (context, settings) => FcSliverGroup(
             slivers: [
               if (requests.isEmpty &&
                   channel.isEnabled &&

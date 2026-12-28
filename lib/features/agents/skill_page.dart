@@ -208,7 +208,7 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
                 ),
               );
             }
-            return SliverMainAxisGroup(
+            return FcSliverGroup(
               slivers: [
                 SliverList.list(
                   children: [
