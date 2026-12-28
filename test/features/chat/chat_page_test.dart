@@ -188,6 +188,22 @@ void main() {
     expect(find.textContaining('Telegram'), findsWidgets);
   });
 
+  testWidgets('a machine may write its notices in Markdown', (tester) async {
+    final chat = app.chatNamed('Trip to Lisbon')
+      ..add(
+        const ChatNotice(
+          id: 'note',
+          kind: NoticeKind.message,
+          text: 'Uses **night_mode** from now on.',
+        ),
+      );
+    await app.pump(tester, at: chatAt(chat.ref));
+    expect(
+      find.textContaining('Uses night_mode from now on.', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('goes on elsewhere from the last thing that was said', (
     tester,
   ) async {

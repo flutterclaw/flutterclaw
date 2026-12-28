@@ -41,9 +41,12 @@ class NoticeView extends StatelessWidget {
     };
   }
 
+  /// Bold, code and links, as machines write them into what they tell.
+  static final RegExp _marks = RegExp(r'\*\*|`|\]\(');
+
   /// One line stays a line. More of it is read like a message.
   Widget _said(BuildContext context, String text, FcIcon icon, String? time) =>
-      text.length <= 80 && !text.contains('\n')
+      text.length <= 80 && !text.contains('\n') && !_marks.hasMatch(text)
       ? FcReceipt(icon: icon, text: text, time: time)
       : FcCard(
           child: Row(
