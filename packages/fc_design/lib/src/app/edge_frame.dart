@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../foundation/metrics.dart';
+
 /// Content that fills the whole area, with bars over its edges.
 ///
 /// [body] finds the space they cover in `MediaQuery.paddingOf`, already in the
@@ -89,9 +91,38 @@ class _Body extends StatelessWidget {
           ),
           viewInsets: rides ? media.viewInsets.copyWith(bottom: 0) : null,
         ),
-        child: child,
+        child: _Covered(top: insets.top, bottom: insets.bottom, child: child),
       );
     },
+  );
+}
+
+/// What bars cover of the content. Lists take it out of `MediaQuery.paddingOf`
+/// once they keep clear of it, and a field inside of them still needs it.
+class _Covered extends InheritedWidget {
+  const _Covered({
+    required this.top,
+    required this.bottom,
+    required super.child,
+  });
+
+  final double top;
+  final double bottom;
+
+  @override
+  bool updateShouldNotify(_Covered old) =>
+      top != old.top || bottom != old.bottom;
+}
+
+/// The room a text field needs around its cursor, so that it scrolls out from
+/// under the bars and not only above the keyboard.
+EdgeInsets fieldScrollPadding(BuildContext context) {
+  final covered = context.dependOnInheritedWidgetOfExactType<_Covered>();
+  return EdgeInsets.fromLTRB(
+    FcSpace.x5,
+    (covered?.top ?? 0) + FcSpace.x5,
+    FcSpace.x5,
+    (covered?.bottom ?? 0) + FcSpace.x5,
   );
 }
 

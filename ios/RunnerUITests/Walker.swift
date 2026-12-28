@@ -183,10 +183,14 @@ final class Walker {
     throw Lost(description: "There is no way back")
   }
 
-  /// Moves the finger by a part of the height of the window, in its middle or away from `start`.
+  /// Moves the finger by a part of the height of the window, above the keyboard or away from `start`.
   private func drag(_ part: CGFloat, from start: CGPoint? = nil) {
     let window = app.windows.firstMatch.frame
-    let start = start ?? CGPoint(x: window.midX, y: window.midY - part / 2 * window.height)
+    let keyboard = app.keyboards.firstMatch
+    // There is also a bar with buttons above the keyboard.
+    let end = keyboard.exists ? keyboard.frame.minY - 80 : window.height * 0.65
+    let start =
+      start ?? CGPoint(x: window.midX, y: part < 0 ? end : max(end - part * window.height, 130))
     point(start.x, start.y).press(
       forDuration: 0.05, thenDragTo: point(start.x, start.y + part * window.height))
   }
@@ -234,9 +238,28 @@ final class Walker {
       last = next
       if isStill { break }
     }
-    try last.pngRepresentation.write(to: output.appendingPathComponent("\(name).png"))
+    try upright(last.image).write(to: output.appendingPathComponent("\(name).png"))
     try app.debugDescription.write(
       to: output.appendingPathComponent("\(name).txt"), atomically: true, encoding: .utf8)
+  }
+
+  /// The screen of a device that is turned is still photographed the other way.
+  private func upright(_ picture: UIImage) throws -> Data {
+    let window = app.windows.firstMatch.frame
+    let isTurned =
+      (window.width > window.height) != (picture.size.width > picture.size.height)
+    guard isTurned, let points = picture.cgImage else {
+      guard let data = picture.pngData() else { throw Lost(description: "No picture") }
+      return data
+    }
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let size = CGSize(width: points.height, height: points.width)
+    return UIGraphicsImageRenderer(size: size, format: format).pngData { context in
+      context.cgContext.translateBy(x: 0, y: size.height)
+      context.cgContext.rotate(by: -.pi / 2)
+      UIImage(cgImage: points).draw(at: .zero)
+    }
   }
 
   /// An orb that breathes changes a few points, a page that moves changes most of them.

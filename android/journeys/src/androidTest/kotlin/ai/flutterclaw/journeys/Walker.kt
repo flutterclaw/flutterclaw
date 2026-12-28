@@ -193,11 +193,16 @@ class Walker(private val companion: String?) {
         }
     }
 
-    /** Moves the finger by a part of the height of the screen, in its middle or away from [start]. */
+    /** Moves the finger by a part of the height of the screen, above the keyboard or away from [start]. */
     private fun drag(part: Double, start: Point? = null) {
         val height = device.displayHeight
         val x = start?.x ?: (device.displayWidth / 2)
-        val from = start?.y ?: (height * (0.5 - part / 2)).toInt()
+        val keyboard =
+            automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                ?.let { window -> Rect().also(window::getBoundsInScreen).top }
+        // There is also a bar with buttons above the keyboard.
+        val end = keyboard?.let { it - height / 10 } ?: (height * 0.65).toInt()
+        val from = start?.y ?: if (part < 0) end else maxOf(end - (part * height).toInt(), height / 6)
         device.swipe(x, from, x, from + (part * height).toInt(), 30)
     }
 

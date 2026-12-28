@@ -19,7 +19,17 @@ export ANDROID_AVD_HOME=$HOME/.android/avd
 PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
 
 build() {
-  flutter build apk --debug --no-pub --flavor "$1" --target-platform android-x64 -t "$2"
+  if [ -n "${SKIA:-}" ]; then
+    sed -i 's|^    </application>|<meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false" />\n&|' \
+      android/app/src/main/AndroidManifest.xml
+  fi
+  # Maven Central sometimes refuses the machines of GitHub for a moment.
+  local try
+  for try in 1 2 3; do
+    flutter build apk --debug --no-pub --flavor "$1" --target-platform android-x64 -t "$2" && break
+    [ $try -lt 3 ]
+    sleep 60
+  done
   android/gradlew -p android/journeys --console=plain -q assembleDebugAndroidTest
   # The emulator needs the memory.
   android/gradlew --stop > /dev/null
@@ -46,8 +56,10 @@ boot() {
   local emulator end=$((SECONDS + 300))
   adb kill-server
   # Vulkan in software is slow.
-  nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -feature -Vulkan \
-    -gpu swiftshader_indirect -memory 4096 -cores 4 >> "$out/emulator.log" 2>&1 &
+  (
+    emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -feature -Vulkan \
+      -gpu "${GPU:-swiftshader_indirect}" -memory 4096 -cores 4 || echo "The emulator ended with $?"
+  ) >> "$out/emulator.log" 2>&1 &
   emulator=$!
   until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
     if ! kill -0 $emulator 2> /dev/null || [ $SECONDS -gt $end ]; then
@@ -68,18 +80,21 @@ prepare() {
   adb shell cmd uimode night "$([ "$2" = dark ] && echo yes || echo no)"
   adb shell settings put system font_scale "$([ "$2" = large ] && echo 1.5 || echo 1.0)"
   if [ "$2" = tablet ]; then
-    adb shell wm size 2560x1600
-    adb shell wm density 320
+    adb shell wm size 1920x1200
+    adb shell wm density 240
   else
     adb shell wm size reset
     adb shell wm density reset
   fi
+  # The emulator has the keyboard of the computer, and hides its own.
+  adb shell settings put secure show_ime_with_hard_keyboard 1
   # The same time and a full battery in all pictures.
   adb shell settings put global sysui_demo_allowed 1
+  demo exit
   demo enter
   demo clock -e hhmm 0941
   demo battery -e level 100 -e plugged false
-  demo network -e wifi show -e level 4
+  demo network -e wifi show -e level 4 -e fully true
   demo notifications -e visible false
 }
 

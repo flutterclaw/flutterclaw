@@ -7,20 +7,26 @@ library;
 
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutterclaw/app/app.dart';
 
 import 'tour_world.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
   final (app, place) = tourWorld(
     isNew: _start() == 'welcome',
     isAndroid: Platform.isAndroid,
   );
-  runApp(
-    FlutterClawApp(services: app.services, navigator: createNavigator(place)),
-  );
+  final start = DateTime.now();
+  DateTime now() => app.now.add(DateTime.now().difference(start));
+  // On the day of the sample life, or its work would have gone on for months.
+  withClock(Clock(now), () {
+    WidgetsFlutterBinding.ensureInitialized();
+    runApp(
+      FlutterClawApp(services: app.services, navigator: createNavigator(place)),
+    );
+  });
 }
 
 /// What the journey wants to see first. It sets a property of the system on

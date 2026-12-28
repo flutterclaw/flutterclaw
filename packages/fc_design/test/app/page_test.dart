@@ -73,6 +73,35 @@ void main() {
         expect(owner, isNotNull);
       });
 
+      testWidgets('a field that is written in is above what is docked', (
+        tester,
+      ) async {
+        const dock = Key('dock');
+        await tester.pumpFcApp(
+          home: const FcPage(
+            title: 'Server',
+            grouped: true,
+            bottom: SizedBox(key: dock, height: 90),
+            slivers: [
+              SliverToBoxAdapter(child: SizedBox(height: 420)),
+              SliverToBoxAdapter(
+                child: FcSection(children: [FcFieldRow(label: 'Address')]),
+              ),
+              SliverToBoxAdapter(child: SizedBox(height: 600)),
+            ],
+          ),
+          look: look,
+        );
+        await tester.tap(find.byType(EditableText));
+        await tester.pump();
+        await tester.raiseKeyboard(330);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(find.byType(EditableText)).bottom,
+          lessThan(tester.getRect(find.byKey(dock)).top),
+        );
+      });
+
       testWidgets('a bar item with a badge says what it is', (tester) async {
         var taps = 0;
         await tester.pumpFcApp(

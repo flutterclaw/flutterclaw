@@ -174,6 +174,22 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('for a screen reader the field is next to the buttons', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    controller.draft = const FcDraft(text: 'Hi');
+    await tester.pumpChat(ComposerHost(controller: controller));
+    for (
+      SemanticsNode? node = tester.getSemantics(button('Send'));
+      node != null;
+      node = node.parent
+    ) {
+      expect(node.getSemanticsData().flagsCollection.isTextField, isFalse);
+    }
+    handle.dispose();
+  });
+
   testWidgets('the queue can be edited, resumed and discarded', (tester) async {
     final calls = <String>[];
     Widget strip({required bool paused}) => FcQueueStrip(

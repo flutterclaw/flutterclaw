@@ -15,17 +15,20 @@ open
 tap Trip to Lisbon
 see 9:30 on Sunday
 shot chat
-back
+phone: back
 see Dentist on Friday
 
 chapter table
 open
 tap Trip to Lisbon
 see 9:30 on Sunday
-drag down
-drag down
+phone: drag down
+phone: drag down
+# In the middle of a wide window is the list of chats.
+tablet: drag down Two things to decide
 see Tile Museum
 shot chat-table
+phone: drag down
 tap Worked for
 shot chat-steps
 
@@ -84,7 +87,7 @@ open
 tap Trip to Lisbon
 see 9:30 on Sunday
 tap Ask Molty anything
-tap Model and thinking
+tap Claude Sonnet 5.6
 see Medium
 shot chat-model
 
@@ -97,7 +100,7 @@ shot chat-new
 chapter inbox
 open
 tap Inbox
-see Ben wants to write
+see wants to sign in
 shot inbox
 
 chapter routines
@@ -106,7 +109,7 @@ tap Routines
 see New routine
 shot routines
 tap Weekdays at 7:30
-see Next runs
+see Run now
 shot routine
 
 chapter agents

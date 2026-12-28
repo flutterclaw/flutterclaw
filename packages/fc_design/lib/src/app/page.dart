@@ -534,10 +534,11 @@ class _BarShade extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       color.withValues(alpha: 0.95),
-                      color.withValues(alpha: 0.8),
+                      color.withValues(alpha: 0.9),
                       color.withValues(alpha: 0),
                     ],
-                    stops: const [0, 0.55, 1],
+                    // The title of the bar is in the lower half.
+                    stops: const [0, 0.85, 1],
                   ),
                 ),
               ),

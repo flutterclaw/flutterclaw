@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Maven Central sometimes refuses the machines of GitHub for a moment. Gradle tries again for two minutes.
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
+
 jobs:
   ios-tour:
     name: "iOS: tour ${{ matrix.looks }}"
@@ -53,19 +57,14 @@ jobs:
           retention-days: 7
 
   android-tour:
-    name: "Android: tour ${{ matrix.look }} ${{ matrix.build }}"
-    if: false
+    name: "Android: tour ${{ matrix.look }}"
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { look: light, build: "" }
-          - { look: dark, build: 13701740 }
-          - { look: large, build: 12990079 }
-          - { look: tablet, build: 14472402 }
-          - { look: light, build: 12325540 }
-    env:
-      BUILD: ${{ matrix.build }}
+          - { look: light }
+          - { look: large }
+          - { look: tablet }
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -88,17 +87,24 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-tour-${{ matrix.look }}-${{ matrix.build }}
+          name: devices-android-tour-${{ matrix.look }}
           path: build/devices
           retention-days: 7
 
   android-app:
-    name: "Android: app ${{ matrix.edition }}"
-    if: false
+    name: "Android: app ${{ matrix.edition }} ${{ matrix.api }} ${{ matrix.skia }} ${{ matrix.gpu }}"
     strategy:
       fail-fast: false
       matrix:
-        edition: [full, play]
+        include:
+          - { edition: full, api: 36 }
+          - { edition: full, api: 36, skia: 1 }
+          - { edition: full, api: 36, gpu: "off" }
+          - { edition: play, api: 34 }
+          - { edition: play, api: 34, skia: 1 }
+    env:
+      SKIA: ${{ matrix.skia }}
+      GPU: ${{ matrix.gpu }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -116,11 +122,11 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
       - run: scripts/ci/android-devices.sh build ${{ matrix.edition }} lib/main.dart
-      - run: scripts/ci/android-devices.sh start 36
+      - run: scripts/ci/android-devices.sh start ${{ matrix.api }}
       - run: scripts/ci/android-devices.sh app ${{ matrix.edition }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-app-${{ matrix.edition }}
+          name: devices-android-app-${{ matrix.edition }}-${{ matrix.api }}-${{ matrix.skia }}-${{ matrix.gpu }}
           path: build/devices
           retention-days: 7

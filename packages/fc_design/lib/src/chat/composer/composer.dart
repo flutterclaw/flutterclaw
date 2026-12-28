@@ -332,16 +332,21 @@ class _FcComposerState extends State<FcComposer> {
 
   Widget _field() => Actions(
     actions: {if (widget.onPaste != null) PasteTextIntent: PasteFirst(_paste)},
-    child: ComposerField(
-      controller: widget.controller,
-      hint: widget.hint,
-      autofocus: widget.autofocus,
-      formatters: [if (widget.onLongPaste != null) _longPaste],
-      insertion: widget.onInsertContent == null
-          ? null
-          : ContentInsertionConfiguration(
-              onContentInserted: widget.onInsertContent!,
-            ),
+    // Without a place of its own the field would be the whole capsule for a
+    // screen reader, with the buttons inside of it.
+    child: Semantics(
+      container: true,
+      child: ComposerField(
+        controller: widget.controller,
+        hint: widget.hint,
+        autofocus: widget.autofocus,
+        formatters: [if (widget.onLongPaste != null) _longPaste],
+        insertion: widget.onInsertContent == null
+            ? null
+            : ContentInsertionConfiguration(
+                onContentInserted: widget.onInsertContent!,
+              ),
+      ),
     ),
   );
 

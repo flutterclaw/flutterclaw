@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/edge_frame.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
@@ -58,6 +59,7 @@ class _Field extends StatelessWidget {
     return CupertinoTextField(
       controller: parts.controller,
       focusNode: parts.focusNode,
+      scrollPadding: fieldScrollPadding(context),
       decoration: null,
       padding: padding,
       placeholder: hint,

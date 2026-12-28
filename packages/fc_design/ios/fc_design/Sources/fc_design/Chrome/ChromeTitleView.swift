@@ -74,6 +74,13 @@ final class ChromeTitleView: UIButton {
     }
   }
 
+  /// The bar shows its title again whenever it lays itself out, also next to the large one on the page.
+  override var alpha: CGFloat {
+    didSet {
+      if spec?.visible == false, alpha != 0 { super.alpha = 0 }
+    }
+  }
+
   // MARK: - Size
 
   override var intrinsicContentSize: CGSize {

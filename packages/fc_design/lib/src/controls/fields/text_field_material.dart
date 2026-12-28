@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/edge_frame.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
@@ -54,6 +55,7 @@ class MaterialFcTextField extends StatelessWidget {
           child: TextField(
             controller: parts.controller,
             focusNode: parts.focusNode,
+            scrollPadding: fieldScrollPadding(context),
             decoration: InputDecoration(
               labelText: field.label,
               // Where the text will begin, not in the middle of a tall field.
@@ -165,6 +167,7 @@ class MaterialFcSearchField extends StatelessWidget {
   Widget build(BuildContext context) => SearchBar(
     controller: parts.controller,
     focusNode: parts.focusNode,
+    scrollPadding: fieldScrollPadding(context),
     hintText: field.hint,
     leading: const FcIconView(FcIcon.search),
     trailing: parts.tools,
@@ -204,6 +207,7 @@ class MaterialFieldRow extends StatelessWidget {
             child: TextField(
               controller: parts.controller,
               focusNode: parts.focusNode,
+              scrollPadding: fieldScrollPadding(context),
               decoration: InputDecoration(
                 labelText: row.label,
                 alignLabelWithHint: !row.secret && row.lines > 1,
