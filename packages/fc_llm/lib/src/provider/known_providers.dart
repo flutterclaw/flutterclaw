@@ -133,7 +133,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     wire: WireFormat.openAiChat,
     auth: const [AuthMethod.apiKey],
     keyUrl: Uri.parse('https://ollama.com/settings/keys'),
-    billingUrl: Uri.parse('https://ollama.com/settings'),
+    billingUrl: Uri.parse('https://ollama.com/settings/billing'),
     defaultModel: 'deepseek-v4.1-flash',
   ),
   ProviderInfo(

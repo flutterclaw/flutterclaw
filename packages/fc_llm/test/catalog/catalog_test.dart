@@ -95,6 +95,18 @@ void main() {
     });
   });
 
+  test('"Open billing" leads to the page where one pays', () {
+    final ollama = knownProviderInfos.firstWhere(
+      (info) => info.id == 'ollama-cloud',
+    );
+    // /settings is the page of the usage.
+    expect(ollama.billingUrl, Uri.parse('https://ollama.com/settings/billing'));
+    for (final info in knownProviderInfos) {
+      expect(info.billingUrl?.scheme ?? 'https', 'https', reason: info.id);
+      expect(info.isLocal, info.billingUrl == null, reason: info.id);
+    }
+  });
+
   group('lookup', () {
     Harness harness(List<ProviderConfig> providers) {
       final harness = Harness(providers: providers);
