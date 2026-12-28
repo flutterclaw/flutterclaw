@@ -1662,7 +1662,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更多文件：%lld"
+            "value" : "另有文件：%lld"
           }
         }
       }
@@ -1781,7 +1781,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要你"
+            "value" : "等你回应"
           }
         }
       }
@@ -2019,7 +2019,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一个例行事项：%@，%@"
+            "value" : "下一个定时任务：%@，%@"
           }
         }
       }
@@ -2733,7 +2733,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开一次 FlutterClaw 即可填充此小组件。"
+            "value" : "打开一次 FlutterClaw，此小组件即会显示内容。"
           }
         }
       }
@@ -3209,7 +3209,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开以更新"
+            "value" : "打开应用即可更新"
           }
         }
       }
@@ -4042,7 +4042,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例行事项"
+            "value" : "定时任务"
           }
         }
       }
@@ -4280,7 +4280,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行例行事项"
+            "value" : "运行定时任务"
           }
         }
       }
@@ -5113,7 +5113,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "立即启动你的一个例行事项。"
+            "value" : "立即启动你的一个定时任务。"
           }
         }
       }
@@ -5708,7 +5708,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点即可发送你分享的内容。"
+            "value" : "点按即可发送你分享的内容。"
           }
         }
       }
@@ -6660,7 +6660,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要你处理的事、下一个例行事项和你的智能体，轻点即达。"
+            "value" : "等你回应的事、下一个定时任务和你的智能体，点按即达。"
           }
         }
       }
@@ -6779,7 +6779,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "哪个例行事项？"
+            "value" : "哪个定时任务？"
           }
         }
       }

@@ -121,7 +121,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体设置你要求的闹钟和计时器。"
+            "value" : "让智能体设定你要求的闹钟和计时器。"
           }
         }
       }
@@ -1371,7 +1371,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让你与智能体对话并口述消息。"
+            "value" : "让你与智能体语音对话，并听写消息。"
           }
         }
       }
@@ -1871,7 +1871,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体在你提出要求时查看、添加和完成提醒事项。"
+            "value" : "让智能体在你提出要求时查看、添加提醒事项，并将其标为完成。"
           }
         }
       }
@@ -1996,7 +1996,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体在你提出要求时查看、添加和完成提醒事项。"
+            "value" : "让智能体在你提出要求时查看、添加提醒事项，并将其标为完成。"
           }
         }
       }

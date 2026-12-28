@@ -2,7 +2,7 @@
   "noticeQuestions": "提问",
   "noticeReply": "回复",
   "noticeReplyHint": "消息",
-  "noticeWaits": "{agent} 正在等你",
+  "noticeWaits": "{agent} 在等你回应",
   "noticeNews": "{agent} 的新消息",
   "noticeSomebodyWaits": "有人在等你回应",
   "noticeNotDone": "操作未成功",
@@ -13,7 +13,7 @@
   "noticeNotNeeded": "已无需处理",
   "noticeRunDone": "完成",
   "noticeRunFailed": "未能完成",
-  "noticeServiceReachable": "可以访问你的智能体",
+  "noticeServiceReachable": "你的智能体在线",
   "noticeServiceReachableText": "你可以随时停止。",
   "noticeServiceLinks": "已连接：{names}",
   "noticeServiceClients": "{count, plural, other{另外 {count} 台设备}}",
@@ -23,7 +23,7 @@
   "noticeServiceTalking": "你正在与智能体语音对话",
   "noticeServiceTalkingText": "麦克风已开启。",
   "noticeStopped": "你的智能体已停止",
-  "noticeStoppedText": "本手机上出了问题。打开应用即可重新启动它们。",
-  "noticeUnreachable": "无法访问你的智能体",
-  "noticeUnreachableText": "Android 目前不允许 FlutterClaw 自行启动。打开一次应用，就能重新访问你的智能体。"
+  "noticeStoppedText": "本机上出了问题。打开应用即可重新启动它们。",
+  "noticeUnreachable": "你的智能体已离线",
+  "noticeUnreachableText": "Android 目前不允许 FlutterClaw 自行启动。打开一次应用，智能体就会重新上线。"
 }

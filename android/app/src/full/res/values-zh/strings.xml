@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">FlutterClaw 屏幕控制</string>
-    <string name="screen_description">当你让某个智能体在其他应用中做事时，允许它查看和触摸这些应用。屏幕边缘的一个横条会显示是哪个智能体在操作，并带有停止按钮，触摸屏幕也会让它停止。智能体永远看不到密码，也无法使用密码管理器、支付应用或系统的权限询问。</string>
+    <string name="screen_description">当你让某个智能体在其他应用中做事时，允许它查看和操作这些应用。屏幕边缘的一个横条会显示是哪个智能体在操作，并带有停止按钮；你触摸屏幕时，它也会停止。智能体永远看不到密码，也无法使用密码管理器、支付应用或系统的权限询问。</string>
     <string name="screen_summary">智能体可以替你使用其他应用</string>
 </resources>

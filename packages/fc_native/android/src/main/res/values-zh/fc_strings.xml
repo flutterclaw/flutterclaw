@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fc_service_text">你的智能体可以使用</string>
+    <string name="fc_service_text">你的智能体在线</string>
     <string name="fc_service_stop">停止</string>
-    <string name="fc_topic_approvals">需要你</string>
+    <string name="fc_topic_approvals">等你回应</string>
     <string name="fc_topic_questions">提问</string>
     <string name="fc_topic_replies">回复</string>
-    <string name="fc_topic_routines">例行事项</string>
+    <string name="fc_topic_routines">定时任务</string>
     <string name="fc_topic_status">智能体正在做什么</string>
     <string name="fc_topic_problems">问题</string>
     <string name="fc_you">你</string>
@@ -13,6 +13,6 @@
     <string name="fc_ask">提问</string>
     <string name="fc_widget_title">你的智能体</string>
     <string name="fc_widget_line">打开应用即可开始</string>
-    <string name="fc_widget_description">智能体需要你做什么，以及接下来的安排</string>
+    <string name="fc_widget_description">等你回应的事，以及接下来的安排</string>
     <string name="fc_posted_label">给智能体的通知</string>
 </resources>

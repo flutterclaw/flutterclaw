@@ -5,7 +5,7 @@
 "New chat in ${applicationName}" = "在${applicationName}中新建对话";
 "Start a new ${applicationName} chat" = "用${applicationName}开始新对话";
 "Run ${routine} in ${applicationName}" = "在${applicationName}中运行${routine}";
-"Run a routine in ${applicationName}" = "在${applicationName}中运行例行事项";
+"Run a routine in ${applicationName}" = "在${applicationName}中运行定时任务";
 "Talk to ${applicationName}" = "与${applicationName}语音对话";
 "Talk to ${agent} in ${applicationName}" = "在${applicationName}中与${agent}语音对话";
 "Start a voice conversation in ${applicationName}" = "在${applicationName}中开始语音对话";

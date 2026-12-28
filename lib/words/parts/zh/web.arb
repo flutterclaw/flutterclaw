@@ -6,5 +6,5 @@
   "webSecure": "安全连接",
   "webInsecure": "不安全",
   "webNowhere": "无网页",
-  "webShared": "{agent} 能看到你在这里的操作，你登录过的网站它也保持登录"
+  "webShared": "{agent} 能看到你在这里的操作；你在这里登录的网站，它也会保持登录状态"
 }
