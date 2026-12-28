@@ -75,7 +75,7 @@ await it('steer and queue', async () => {
 await it('a waiting message goes next', async () => {
   await send('[[slowtool]] hold on'); await until('it works', () => button('Stop').isVisible()); await sleep(2500)
   await send('this one waits'); await sleep(800); await send('this one goes first'); await sleep(1200); await shot(p, 'two-queued')
-  await button('Next').click({ force: true }); await seen(/Mock reply to: [^|]*this one goes first[^]*Mock reply to: [^|]*this one waits/, 60000); await idle(); await shot(p, 'went-next')
+  await button(/^2 Queued$/).click(); await button('Next').click({ force: true }); await seen(/Mock reply to: [^|]*this one goes first[^]*Mock reply to: [^|]*this one waits/, 60000); await idle(); await shot(p, 'went-next')
 })
 await it('change a message, branch', async () => {
   await turn('before it'); await idle(); await button('Edit message').click({ force: true }); await sleep(800)
@@ -100,10 +100,11 @@ await it('pictures and files from the agent', async () => {
 await it('slash commands', async () => {
   await composer.click(); await p.keyboard.type('/'); await sleep(1200); await shot(p, 'commands'); await p.keyboard.press('Backspace')
   for (const line of ['/status', '/usage', '/title A new name', '/reasoning high', '/skills', '/help', '/undo', '/compress', '/btw what is this', '/background [[tool]] go']) {
-    await composer.click(); await p.keyboard.type(line); await sleep(400); await p.keyboard.press('Escape'); await p.keyboard.press('Enter'); await sleep(2500); await shot(p, `command-${line.slice(1).split(' ')[0]}`); await p.keyboard.press('Escape')
+    await composer.click(); await p.keyboard.insertText(line); await sleep(400); // In one piece: a list of commands that opens late takes the first letters.
+    await p.keyboard.press('Escape'); await p.keyboard.press('Enter'); await sleep(2500); await shot(p, `command-${line.slice(1).split(' ')[0]}`); await p.keyboard.press('Escape')
     await composer.click(); await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace')
   }
-  await calm()
+  check(!(await text()).includes('Mock reply to: /'), 'a command went to the model'); await seen(/A new name/); await calm()
 })
 await it('model', async () => {
   await label('Mock 1').last().click(); await sleep(1500); await shot(p, 'models'); await label('Mock 2 Reasoning').last().click(); await sleep(1500); await p.keyboard.press('Escape')

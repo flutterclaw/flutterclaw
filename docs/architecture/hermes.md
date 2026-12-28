@@ -157,8 +157,8 @@ TUI and CLI, and lets our client use a real Hermes. The tables below are kept up
 
 <!-- conformance:begin -->
 28 December 2026, against the headless daemon on Linux with a scripted model. Clients: Hermes Agent 1.0.6 (2026.9.24, commit
-`03c5a0cd`): Desktop (Electron 44), web app, `hermes --tui`, `hermes chat`, `hermes peer` and the TypeScript client
-of `apps/shared`; `@modelcontextprotocol/client` 2.3.1 and `mcp` 2.3.0. ✓ ran and passed, – was not run, "no" is not possible.
+`8ec821ac`): Desktop (Electron 44), web app, `hermes --tui`, `hermes chat`, `hermes peer` and the TypeScript client
+of `apps/shared`; `@modelcontextprotocol/client` 2.6.0 and `mcp` 2.3.0. ✓ ran and passed, – was not run, "no" is not possible.
 
 | Feature | Desktop | Web app | TUI | `hermes chat` | TypeScript |
 |---|---|---|---|---|---|
@@ -172,6 +172,7 @@ of `apps/shared`; `@modelcontextprotocol/client` 2.3.1 and `mcp` 2.3.0. ✓ ran 
 | Question with choices | ✓ | – | ✓ | ✓ | ✓ |
 | Stop | ✓ | ✓ | ✓ | – | ✓ |
 | Steer, queue | ✓ | – | ✓ | – | ✓ |
+| A waiting message goes next | ✓ | – | – | – | ✓ |
 | Edit a message, branch | ✓ | – | – | – | – |
 | Second client on the same chat | ✓ | – | – | – | ✓ |
 | Network gone for 5 s and for 10 min | ✓ | – | ✓ | – | ✓ |
@@ -221,7 +222,10 @@ What does not work, or not in the same way:
 - **The web app** is served by the Hermes of a computer and reaches the phone through it. It shares its screens with
   Desktop, so only the basics were run.
 
-Compared with a real server in the same conversations, no error code differs. Hermes also sends `tool_availability`, `api_mode`,
+Compared with a real server in the same conversations, only the methods a phone does not have answer with another code
+(`unknown_method`). The same was done with what a new client asks first: status, sign-in, configuration, lists, a new chat and
+resuming it. There the phone has no `/api/logs`, `/api/system/stats`, `/api/webhooks`, `/api/model/auxiliary`,
+`/api/sessions/stats` and `/api/dashboard`, which answer 404 as on an older Hermes. Hermes also sends `tool_availability`, `api_mode`,
 `credential_hint` and an empty `pending_connection` with a session, `boundary` with an approval, and the looks of its terminal and its themes in
 `gateway.ready`; the clients do without them. It announces `platforms.changed`, `projects.changed`, `groups.changed`,
 `agent.print` and `notification.show`, for things a phone does not have. We send `agent.terminal.output` while a command runs, and
