@@ -30,7 +30,7 @@ internal class Notices(
     fun show(spec: NoticeSpec) {
         if (!areOn) throw Failures.permission("Notifications are off")
         closeGroups()
-        makeRoom()
+        makeRoom(tag(spec.id))
         manager.notify(tag(spec.id), ID, build(spec))
         spec.threadId?.let { showGroup(it, spec) }
     }
@@ -129,10 +129,10 @@ internal class Notices(
 
     /**
      * Android drops what an app shows beyond fifty notifications and does not say so. A question
-     * must not get lost behind old news.
+     * must not get lost behind old news. The notice with the tag [next] takes its own old place.
      */
-    private fun makeRoom() {
-        val shown = manager.activeNotifications
+    private fun makeRoom(next: String) {
+        val shown = manager.activeNotifications.filter { it.tag != next }
         val tooMany = shown.size - MOST_SHOWN + 1
         if (tooMany <= 0) return
         shown.filter { it.tag?.startsWith(NOTICE) == true }

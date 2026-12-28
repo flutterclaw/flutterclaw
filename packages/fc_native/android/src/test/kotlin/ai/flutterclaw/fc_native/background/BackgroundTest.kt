@@ -7,6 +7,7 @@ import ai.flutterclaw.fc_native.NativeLeaseKind
 import ai.flutterclaw.fc_native.NativeWakeReason
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.Woken
+import ai.flutterclaw.fc_native.core.Settings
 import android.app.ActivityManager
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE
@@ -144,15 +145,29 @@ class BackgroundTest : PhoneTest() {
 
     @Test
     fun `both alarms of one moment are one ring`() {
-        native.alarm.schedule(System.currentTimeMillis() + 1000)
+        var time = System.currentTimeMillis()
+        val alarm = WakeAlarm(application, Settings(application)) { time }
+        alarm.schedule(time)
+        // The system sends both in one go, before the app has seen the first. What arrives is
+        // a copy of what each alarm was set with, which the shadow does not make by itself.
+        fun sent() = shadowOf(alarms).scheduledAlarms.map { Intent(shadowOf(it.operation).savedIntent) }
         repeat(3) {
-            // The system sends both in one go, before the app has seen the first. What arrives is
-            // a copy of what each alarm was set with, which the shadow does not make by itself.
-            val sent = shadowOf(alarms).scheduledAlarms.map { Intent(shadowOf(it.operation).savedIntent) }
-            assertEquals(2, sent.size)
-            sent.forEach { WakeReceiver().onReceive(application, it) }
+            val both = sent()
+            assertEquals(2, both.size)
+            time += 900_000
+            both.forEach(alarm::rang)
+            assertEquals(listOf(time + 900_000, time + 900_000), shadowOf(alarms).scheduledAlarms.map { it.triggerAtMs })
         }
-        assertEquals(2, shadowOf(alarms).scheduledAlarms.size)
+        sent().forEach(alarm::rang)
+        assertNull(next)
+
+        // The second one arrives after the answer of Dart to the first.
+        alarm.schedule(time)
+        val (first, second) = sent()
+        alarm.rang(first)
+        alarm.schedule(time + 86_400_000)
+        alarm.rang(second)
+        assertEquals(time + 86_400_000, next?.triggerAtMs)
     }
 
     @Test

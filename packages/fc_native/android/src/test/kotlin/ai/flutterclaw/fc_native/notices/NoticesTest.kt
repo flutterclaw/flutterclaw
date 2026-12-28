@@ -247,4 +247,12 @@ class NoticesTest : PhoneTest() {
         // Android would silently drop the fifty-first.
         assertTrue(manager.activeNotifications.size < 50)
     }
+
+    @Test
+    fun `a notice that changes does not push out another one`() {
+        for (number in 1..60) native.notices.show(spec("question$number"))
+        val before = manager.activeNotifications.map { it.tag }.toSet()
+        native.notices.show(spec("question60"))
+        assertEquals(before, manager.activeNotifications.map { it.tag }.toSet())
+    }
 }
