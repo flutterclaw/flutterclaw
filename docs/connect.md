@@ -77,10 +77,11 @@ other side, or the call fails there while the phone still asks. In OpenClaw:
 
 ```sh
 openclaw mcp add phone --url http://192.168.1.20:8642/mcp --transport streamable-http \
-  --header 'Authorization=Bearer <your key>' --timeout 360
+  --header 'Authorization=Bearer <your key>' --timeout 360 --no-probe
 ```
 
-In the `config.yaml` of Hermes it is `timeout: 360`, next to `url` in `mcp_servers`.
+`--no-probe` is there because OpenClaw can check a server only while its gateway is stopped. In the `config.yaml` of
+Hermes, the time is `timeout: 360`, next to `url` in `mcp_servers`.
 
 ## OpenClaw to the phone
 
@@ -119,6 +120,9 @@ The Control UI comes from an OpenClaw gateway on your computer. It can show the 
 4. In the Control UI, enter `ws://192.168.1.20:18789` as **Gateway URL** and the key as **Gateway secret**, then
    **Connect**.
 5. On the phone, choose **Allow**.
+
+If the page says **Conversation unavailable** when you load it again, choose **Log in** there. It means that the
+gateway of the computer does not know the chat, and leads back to the phone.
 
 ## The phone to your machines
 
@@ -166,6 +170,10 @@ openclaw qr
 
 Set one of the two, not both. Scan the code with the phone, or paste the text below it. It works once.
 
+On a network without encryption, a code gives the phone fewer rights. The agents you write to from there may then not use
+every tool, such as those for other devices, and you cannot change the settings of the gateway. Use Tailscale or a key if
+you need that.
+
 Without a code:
 
 - **Use a key**: the token or password of the gateway.
@@ -189,8 +197,10 @@ hermes plugins install hermes-mobile-app-connector
 hermes plugins enable hermes-mobile-app-connector
 ```
 
-An OpenClaw machine has to accept the phone as a node: run `openclaw nodes pending`, then
-`openclaw nodes approve <id>`. It blocks some commands until you allow them.
+An OpenClaw machine has to accept the phone as a node. **Lend this phone** shows the command to run there. If you signed
+in with a key, there are two, one after the other: `openclaw devices approve <id>` for the phone and
+`openclaw nodes approve <id>` for what it lends. `openclaw devices list` and `openclaw nodes pending` show what waits.
+OpenClaw also blocks some commands until you allow them:
 
 ```sh
 openclaw config set gateway.nodes.commands.allow \

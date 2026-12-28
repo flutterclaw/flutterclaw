@@ -24,7 +24,8 @@ Paths without a beginning are below `packages/`.
 | **Nodes** | Commands of a phone, approved in a second step (3.31), dangerous ones off | Taken, in both roles | `fc_openclaw/lib/src/node`, `fc_gateway/lib/src/openclaw/node` |
 | | `system.run` on a node | Taken on Android with Linux. The phone asks for each command by itself | `fc_phone/lib/src/lending/openclaw` |
 | | Work that waits for a sleeping phone (3.11) | Taken for commands that need the screen of an iPhone | `openclaw_node.dart` |
-| | Signs of life from the background (4.27), forwarded notices | Left out: the message types exist, but nothing sends them | `node_events.dart` |
+| | Signs of life from the background (4.27) | Taken: the phone says when it goes to sleep. It does not wake up to say more | `openclaw_node.dart` |
+| | Forwarded notices | Left out: an agent reads them when it needs them | [openclaw.md](openclaw.md#nodes) |
 | | Push through the relay of OpenClaw (3.11) | Left out: it accepts only the apps of OpenClaw | |
 | | `screen.record`, SMS, call log, `health.summary`, `mobile.ui.*`, push-to-talk | Left out of what the phone lends. Its own agents have health data and, in `full`, the screen | `fc_phone/lib/src/tools` |
 | **Sessions, storage** | Sessions in SQLite (8.1) | Taken as an idea, with the design of Hermes | `fc_runtime/lib/src/store` |

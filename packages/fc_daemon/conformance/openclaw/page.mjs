@@ -28,6 +28,10 @@ await scenario(
     },
     async 'stays with the phone after a reload'() {
       await ui.page.reload({ waitUntil: 'load' });
+      // Its gateway knows neither this browser nor the chat, and offers this instead.
+      const login = ui.page.getByRole('link', { name: 'Log in' });
+      await login.or(ui.composer).first().waitFor();
+      if (await login.isVisible()) await login.click();
       await ui.waitFor('Mock reply to: hello');
     },
     async 'no errors in the page'() {

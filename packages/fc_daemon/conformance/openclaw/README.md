@@ -9,11 +9,11 @@ what was not run did not pass. The results are in `docs/architecture/openclaw.md
 - Linux, and root: `lan.py` gives each scenario a network of its own, in which the phone has the address `192.168.77.1`.
   Clients count as another computer there, and nothing outside can be reached.
 - A folder, `OPENCLAW_LAB`, with
-  - `node24`, a Node 24, and `prefix`, made with `npm install -g --prefix prefix openclaw@2026.12.21`;
+  - `node24`, a Node 24, and `prefix`, made with `npm install -g --prefix prefix openclaw@2026.12.22`;
   - `term`, a folder in which npm installed `@xterm/headless`.
 - Dart, `curl`, and Playwright with its Chromium.
 
-Tested with OpenClaw 2026.12.21. The model is `mock_model.mjs`, which does what the last message says, such as `[[slow]]`.
+Tested with OpenClaw 2026.12.22. The model is `mock_model.mjs`, which does what the last message says, such as `[[slow]]`.
 
 ## Run it
 

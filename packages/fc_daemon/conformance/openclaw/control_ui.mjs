@@ -237,7 +237,8 @@ await scenario(
         const text = await ui.text();
         console.log(`  ${path}: ${text.slice(0, 900)}`);
         if (!words.test(text)) broken.push(`${path}: ${text.slice(0, 200)}`);
-        if (/unknown method|missing scope|undefined|NaN/.test(text)) broken.push(`${path}: ${text}`);
+        // The phone refuses to say what its agents may do, and why.
+        if (/unknown method|missing scope|undefined|NaN|Couldn.t load(?! approvals)/.test(text)) broken.push(`${path}: ${text}`);
       }
       check(!broken.length, broken.join('\n'));
     },

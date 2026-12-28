@@ -4,7 +4,7 @@ import { createInterface } from 'node:readline';
 import { address, cleanEnvironment, daemonBundle, freePort, start, until, work } from './lab.mjs';
 
 export class Phone {
-  static async start({ model, name = 'phone', settings } = {}) {
+  static async start({ model, name = 'phone', settings, hasApi = false } = {}) {
     const phone = new Phone();
     phone.home = `${work}/${name}`;
     fs.rmSync(phone.home, { recursive: true, force: true });
@@ -20,6 +20,10 @@ export class Phone {
       '--shell',
       '--verbose',
     ];
+    if (hasApi) {
+      phone.apiPort = await freePort();
+      phone.arguments.push(`--api-port=${phone.apiPort}`);
+    }
     if (settings) {
       fs.mkdirSync(`${phone.home}/data`, { recursive: true });
       fs.writeFileSync(`${phone.home}/data/config.json`, settings);

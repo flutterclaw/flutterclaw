@@ -1,6 +1,6 @@
 // The official command line, one program per command, as in a script.
 import fs from 'node:fs';
-import { check, clientHome, jsonIn, openclaw, scenario, sleep, work } from './lab.mjs';
+import { check, clientHome, jsonIn, openclaw, scenario, sleep, until, work } from './lab.mjs';
 import { clearStage, setStage } from './stage.mjs';
 import { Tui } from './terminal.mjs';
 
@@ -113,6 +113,23 @@ await scenario(
     async 'agent: permission denied on the phone'() {
       const { code, all } = await permission('deny');
       check(code === 0 && all.includes('Tool said') && /denied|not allow/i.test(all), all);
+    },
+    // The command `sessions force-kill` is not in a release yet.
+    async 'a chat is stopped for good'() {
+      const key = 'agent:default:kill';
+      const turn = openclaw(env, ['agent', '--session-key', key, '-m', '[[slow]]']);
+      const kill = () => openclaw(env, killing);
+      const killing = ['gateway', 'call', 'sessions.forceKill', '--params', `{"key":"${key}"}`];
+      let last;
+      await until('the chat is stopped', async () => {
+        last = await kill();
+        return last.code === 0;
+      });
+      check(last.all.includes('"runsStopped": 1'), last.all);
+      const { all } = await turn;
+      check(!all.includes('word300'), all);
+      last = await kill();
+      check(last.code !== 0 && last.all.includes('is running on this Gateway'), last.all);
     },
     async 'models list'() {
       shows(await run('models', 'list'), 'lab/mock-1', 'default');

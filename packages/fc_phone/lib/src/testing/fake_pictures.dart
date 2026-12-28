@@ -6,12 +6,13 @@ import '../phone/ability.dart';
 import '../phone/pictures.dart';
 import 'fake_control.dart';
 
-/// Bytes that start like a JPEG file.
+/// A JPEG file, gray and 3 by 4 dots in size, with [content] behind its end.
 List<int> fakeJpeg([String content = 'picture']) => [
-  0xff,
-  0xd8,
-  0xff,
-  0xe0,
+  ...base64Decode(
+    '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVl'
+    'ZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/wAALCAAEAAMBAREA/8QAFAAB'
+    'AAAAAAAAAAAAAAAAAAAAAP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AP//Z',
+  ),
   ...utf8.encode(content),
 ];
 

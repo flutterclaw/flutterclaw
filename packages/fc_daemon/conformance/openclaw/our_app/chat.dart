@@ -201,15 +201,20 @@ Future<void> checkChats(Report report, Machine machine, Machine other) async {
   await report.part('reset', () async {
     final reply = await chat.run('/reset');
     if (reply is CommandDone) {
-      await until('an empty chat', () => !chat.shown.contains('ran-once'));
+      await until(
+        'an empty chat',
+        () => !chat.shown.contains('ran-once'),
+        shown: () => chat.shown,
+      );
     }
     return reply.runtimeType;
   });
   await report.part('routines', () => _routines(machine));
   await report.part('skills', () async {
     final skills = machine.skills!;
+    final list = skills.of('main');
     await skills.refresh('main');
-    final all = skills.of('main').value;
+    final all = list.value;
     check(all.isNotEmpty, 'none');
     return all.length;
   });

@@ -2,10 +2,12 @@
 import fs from 'node:fs';
 import { address, check, scenario, start, work } from './lab.mjs';
 import { startMockModel } from './mock_model.mjs';
+import { Phone } from './phone.mjs';
 import { RealGateway } from './real_gateway.mjs';
 
 const root = new URL('../../../..', import.meta.url).pathname;
 const packages = process.env.FLUTTERCLAW_PACKAGES ?? `${root}/packages`;
+const context = {};
 let gateway;
 let switches;
 
@@ -39,9 +41,10 @@ async function dart(folder, script, keepsLines = false) {
   return `${checks.length} checks`;
 }
 
+const guide = fs.readFileSync(`${root}/docs/connect.md`, 'utf8');
+
 // What docs/connect.md tells people to allow.
-const allowed = fs
-  .readFileSync(`${root}/docs/connect.md`, 'utf8')
+const allowed = guide
   .match(/commands\.allow \\\n\s+'(\[.+\])'/)[1];
 
 const scripts = fs
@@ -69,15 +72,38 @@ await scenario(
       await configure('gateway.nodes.commands.allow', allowed, '--strict-json');
       const { code, all } = await gateway.cli('qr');
       check(code === 0 && all.includes('Setup code'), all);
-      return all.replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').slice(0, 300);
+      return 'config set and qr';
+    },
+    async 'the tools of the phone at /mcp: command of docs/connect.md'() {
+      const phone = await Phone.start({ model: context.model, name: 'mcp', hasApi: true });
+      try {
+        const { token } = await phone.say('agent-key OpenClaw', 'key');
+        const line = guide
+          .match(/^openclaw (mcp add .*\\\n.*)$/m)[1]
+          .replace('\\\n', ' ')
+          .replace(/http:\S+:8642/, `http://${address}:${phone.apiPort}`)
+          .replace('<your key>', token);
+        // Quotes as a shell reads them.
+        const words = line.match(/'[^']*'|\S+/g).map((word) => word.replaceAll("'", ''));
+        const added = await gateway.cli(...words);
+        check(added.code === 0, added.all);
+        const { code, all } = await gateway.cli(
+          ...['agent', '--agent', 'main', '-m', '[[tool phone__phone_status {}]]'],
+        );
+        check(code === 0 && /Tool said: .*app_version/.test(all), all);
+        return 'an agent has called a tool of the phone';
+      } finally {
+        await gateway.cli('mcp', 'unset', 'phone');
+        await phone.close();
+      }
     },
     'the app: client and lending': () =>
       dart('fc_daemon', 'conformance/openclaw/our_app/our_app.dart', true),
   },
   {
-    async before(context) {
-      context.model = await startMockModel();
-      gateway = context.gateway = await RealGateway.start({ model: context.model });
+    async before(shared) {
+      context.model = shared.model = await startMockModel();
+      gateway = shared.gateway = await RealGateway.start({ model: context.model });
       switches = await gateway.switches();
     },
     async after({ gateway, model }) {

@@ -11,7 +11,7 @@ Future<void> main() async {
   final environment = Platform.environment;
   final address = environment['OPENCLAW_LAN_URL']!;
   final app = await Installation.create('Our phone');
-  final other = await Installation.create('Our tablet');
+  final other = await Installation.create('Our iPad', isAndroid: false);
   Future<void> approve(String command) =>
       openclaw(command.split(' ').skip(1).toList());
 
@@ -32,9 +32,12 @@ Future<void> main() async {
   await report.part(
     'sign-in with the setup code of the gateway',
     // Warnings of the program may stand around it.
-    () => other.connect(
-      RegExp(r'^[\w-]{80,}$', multiLine: true).firstMatch(code)![0]!,
-    ),
+    () async {
+      await other.connect(
+        RegExp(r'^[\w-]{80,}$', multiLine: true).firstMatch(code)![0]!,
+      );
+      return null;
+    },
   );
   final machine = app.fleet.machines.value.firstOrNull;
   final second = other.fleet.machines.value.firstOrNull;
@@ -46,6 +49,7 @@ Future<void> main() async {
     }
     if (only == null || only == 'lending') {
       await checkLending(report, app, machine);
+      await checkIPhoneLending(report, other, second, owner: machine);
     }
     if (only == null || only == 'restart') await checkRestart(report, machine);
   }

@@ -15,9 +15,12 @@ import 'package:fc_runtime/fc_runtime.dart'
 final class Installation {
   Installation._(this.fleet, this.loans, this.phone, this.store, this._user);
 
-  static Future<Installation> create(String name) async {
+  static Future<Installation> create(
+    String name, {
+    bool isAndroid = true,
+  }) async {
     final directory = await Directory.systemTemp.createTemp('our-app');
-    final phone = FakePhone(time: const SystemClock());
+    final phone = FakePhone(isAndroid: isAndroid, time: const SystemClock());
     final store = LendingStore.memory();
     final user = _User();
     final loans = await PhoneLoans.start(
@@ -37,7 +40,7 @@ final class Installation {
       keyStore: _Keys(),
       deviceName: name,
       appVersion: '2.0.0',
-      isAndroid: true,
+      isAndroid: isAndroid,
       loans: loans,
     )..isForeground = true;
     return Installation._(fleet, loans, phone, store, user);
@@ -111,7 +114,7 @@ final class _Keys implements KeyStore {
   Future<void> delete(String name) async => _values.remove(name);
 }
 
-/// Runs commands with the shell of this computer.
+/// Runs commands with the Bash of this computer. The Linux of the phone has one.
 final class HostShell implements ShellExecutor {
   @override
   bool get isReady => true;
@@ -126,7 +129,7 @@ final class HostShell implements ShellExecutor {
     String here(String text) =>
         text.replaceAll(ShellExecutor.workspacePath, workspace);
     final result = await Process.run(
-      'sh',
+      'bash',
       ['-c', here(command.command)],
       workingDirectory: here(command.workingDirectory ?? workspace),
       stdoutEncoding: null,

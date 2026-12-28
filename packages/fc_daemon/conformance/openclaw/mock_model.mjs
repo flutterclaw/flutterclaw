@@ -25,9 +25,15 @@ const textOf = (content) =>
     ? content
     : (content ?? []).map((part) => part.text ?? '').join('\n');
 
+/** What the user wrote, without what the reference adds to it by itself. */
+const askedIn = (message) =>
+  textOf(message?.content)
+    .replace(/^OpenClaw runtime context:$.*?^End OpenClaw runtime context\.$/gms, '')
+    .trim();
+
 function plan(messages) {
-  const last = messages.findLastIndex((message) => message.role === 'user');
-  const asked = textOf(messages[last]?.content);
+  const last = messages.findLastIndex((message) => message.role === 'user' && askedIn(message));
+  const asked = askedIn(messages[last]);
   const after = messages.slice(last + 1);
   const round = after.filter((message) => message.role === 'assistant').length;
   const result = after.findLast((message) => message.role === 'tool');
@@ -43,7 +49,11 @@ function plan(messages) {
     .match(/\[\[(?:tool |json:)([\w.-]+)\s*(\{.*?\})?\]\]/s);
   if (call && round === 0) {
     const say = asked.match(/\[\[say (.+?)\]\]/s)?.[1] ?? '';
-    return { text: say, tool: [call[1], JSON.parse(call[2] ?? '{}')] };
+    try {
+      return { text: say, tool: [call[1], JSON.parse(call[2] ?? '{}')] };
+    } catch {
+      // Quoted in a question about the chat, such as for its title.
+    }
   }
   if (result) return { text: `Tool said: ${textOf(result.content).slice(0, 3000)}` };
   const status = asked.match(/\[\[status (\d+)\]\]/)?.[1];
