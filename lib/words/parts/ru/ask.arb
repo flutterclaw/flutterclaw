@@ -20,7 +20,7 @@
   "askAlways": "Всегда разрешать",
   "askCoversAlways": "С этого момента разрешено: {what}. Отозвать это можно на странице агента, в разделе «Когда он спрашивает».",
   "askCoversChat": "В этом чате разрешено: {what}.",
-  "askCoversAnything": "всё такого рода",
+  "askCoversAnything": "всё подобное",
   "askRunsOn": "Выполняется на {place}",
   "askRunsInSandbox": "Выполняется в песочнице",
   "askOn": "На {machine}",

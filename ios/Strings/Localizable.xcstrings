@@ -1156,7 +1156,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отменить"
+            "value" : "Отмена"
           }
         },
         "th" : {
@@ -2227,7 +2227,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего вас не ждёт"
+            "value" : "От вас ничего не требуется"
           }
         },
         "th" : {

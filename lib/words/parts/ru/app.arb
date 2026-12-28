@@ -13,13 +13,13 @@
   "appListLast": "{first} и {last}",
   "appWorking": "{agent} работает",
   "appNothingOpenChats": "Выберите чат или начните новый.",
-  "appNothingOpenInbox": "Выберите что-нибудь, чтобы увидеть чат, к которому это относится.",
+  "appNothingOpenInbox": "Выберите запись, чтобы увидеть чат, к которому она относится.",
   "appNothingOpenRoutines": "Выберите сценарий.",
   "appNothingOpenAgents": "Выберите агента.",
   "appNothingOpenSearch": "Выберите результат.",
   "appBack": "Назад",
   "appClose": "Закрыть",
-  "appCancel": "Отменить",
+  "appCancel": "Отмена",
   "appDone": "Готово",
   "appOk": "ОК",
   "appSave": "Сохранить",
@@ -50,7 +50,9 @@
   "appSidebar": "Боковая панель",
   "appResizeSheet": "Изменить размер панели",
   "appToLatest": "Перейти к последнему сообщению",
-  "appOwnerKey": "Показывает новый ключ для этого телефона.",
-  "appOwnerBackup": "Создаёт резервную копию ваших агентов.",
-  "appOwnerErase": "Удаляет всё во FlutterClaw."
+  "appOwnerKey": "Чтобы показать новый ключ для этого телефона.",
+  "appOwnerBackup": "Чтобы создать резервную копию ваших агентов.",
+  "appOwnerErase": "Чтобы удалить всё во FlutterClaw.",
+  "appOwnerAccess": "Чтобы открыть другим доступ к вашим агентам.",
+  "appOwnerRestore": "Чтобы заменить всё данными из резервной копии."
 }

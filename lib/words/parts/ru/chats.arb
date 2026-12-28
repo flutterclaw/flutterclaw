@@ -36,7 +36,7 @@
   "chatsShowOlder": "Показать старые чаты",
   "chatsNoneRecent": "Среди последних чатов ничего нет.",
   "chatsUnknown": "Нечего показать",
-  "chatsUnknownText": "Возможно, есть чаты на машине, которая сейчас не подключена.",
+  "chatsUnknownText": "Возможно, чаты есть на устройстве, которое сейчас не подключено.",
   "chatsPin": "Закрепить",
   "chatsUnpin": "Открепить",
   "chatsMarkRead": "Отметить прочитанным",
@@ -48,8 +48,8 @@
   "chatsUnarchivedDone": "Чат снова среди ваших чатов",
   "chatsRenameTitle": "Переименовать чат",
   "chatsDeleteTitle": "Удалить «{title}»?",
-  "chatsDeleteText": "С машины «{machine}» будет удалён весь чат. Это нельзя отменить.",
-  "chatsDeleteTextHere": "Будет удалён весь чат. Это нельзя отменить.",
+  "chatsDeleteText": "Весь чат будет удалён с устройства «{machine}». Это нельзя отменить.",
+  "chatsDeleteTextHere": "Весь чат будет удалён. Это нельзя отменить.",
   "chatsArchiveEmpty": "В архиве пусто",
   "chatsArchiveEmptyText": "Отправьте чат в архив, чтобы убрать его, не потеряв."
 }

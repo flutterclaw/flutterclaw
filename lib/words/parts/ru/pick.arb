@@ -15,7 +15,7 @@
   "pickEffortHigh": "Много",
   "pickEffortXhigh": "Очень много",
   "pickEffortMax": "Максимум",
-  "pickAgent": "Кто должен ответить?",
+  "pickAgent": "Кто будет отвечать?",
   "pickAgentNone": "Агентов пока нет.",
   "pickAgentUnreachable": "Не подключено"
 }
