@@ -12,6 +12,7 @@ import 'parts/changes.dart';
 import 'parts/known_agent.dart';
 import 'parts/rule_row.dart';
 import 'parts/rules_for_all.dart';
+import 'parts/tool_rules.dart';
 
 /// When an agent asks first, and what it may always do.
 class AskingPage extends StatelessWidget {
@@ -65,16 +66,21 @@ class _AskingViewState extends State<_AskingView> with Acting {
     // Gone already, and only the row is still there.
     if (!home.rules.value.any((other) => other.id == rule.id)) return;
     final words = context.words;
-    // Nobody can be asked in a routine, and an agent that never asks does not
-    // begin to.
-    final asksAgain =
-        rule.routineId == null && profile.approvalMode != ApprovalMode.off;
     await act(
       () => home.removeRule(rule.id),
       key: rule.id,
-      done: asksAgain
-          ? words.agentsRuleRemoved(profile.name)
-          : words.agentsRuleTakenBack,
+      done: switch (rule) {
+        ApprovalRule(ruleForAll: RuleEffect.allow) =>
+          words.agentsRuleStillAllowed,
+        // Nobody can be asked in a routine, what is forbidden is not asked about,
+        // and an agent that never asks does not begin to.
+        ApprovalRule(routineId: _?) ||
+        ApprovalRule(ruleForAll: RuleEffect.deny) => words.agentsRuleTakenBack,
+        ApprovalRule(ruleForAll: null)
+            when profile.approvalMode == ApprovalMode.off =>
+          words.agentsRuleTakenBack,
+        _ => words.agentsRuleRemoved(profile.name),
+      },
     );
   }
 
@@ -82,9 +88,14 @@ class _AskingViewState extends State<_AskingView> with Acting {
   Widget build(BuildContext context) {
     final words = context.words;
     final OwnAgent(:agent, :profile, :home) = widget.own;
+    final all = home.rules.watch(context);
     final rules = [
-      for (final rule in home.rules.watch(context))
-        if (rule.agentId == profile.id) rule,
+      for (final rule in all)
+        if (rule.agentId == profile.id && rule.routineId == null) rule,
+    ];
+    final inRoutines = [
+      for (final rule in all)
+        if (rule.agentId == profile.id && rule.routineId != null) rule,
     ];
     final routines = {
       for (final routine
@@ -112,22 +123,15 @@ class _AskingViewState extends State<_AskingView> with Acting {
         ),
         // They count for routines, whatever is chosen above.
         if (rules.isNotEmpty)
-          FcSliverSection(
-            header: words.agentsRules,
+          _list(
+            rules,
+            header: words.agentsRulesAlways(profile.name),
             footer: words.agentsRulesMore(profile.name),
-            itemCount: rules.length,
-            itemBuilder: (context, index) => _Rule(
-              key: ValueKey(rules[index].id),
-              rule: rules[index],
-              routine: routines[rules[index].routineId],
-              isBusy: isBusy(rules[index].id),
-              onRemove: () => _remove(rules[index]),
-            ),
           )
         else if (profile.approvalMode != ApprovalMode.off)
           SliverToBoxAdapter(
             child: FcSection(
-              header: words.agentsRules,
+              header: words.agentsRulesAlways(profile.name),
               children: [
                 FcRow(
                   title: words.agentsRulesNone,
@@ -136,13 +140,39 @@ class _AskingViewState extends State<_AskingView> with Acting {
               ],
             ),
           ),
+        if (inRoutines.isNotEmpty)
+          _list(
+            inRoutines,
+            header: words.agentsRulesRoutines(profile.name),
+            footer: words.agentsRulesRoutinesMore(profile.name),
+            routines: routines,
+          ),
         SliverToBoxAdapter(child: RulesForAll(agentId: profile.id)),
       ],
     );
   }
+
+  Widget _list(
+    List<ApprovalRule> rules, {
+    required String header,
+    required String footer,
+    Map<String, String> routines = const {},
+  }) => FcSliverSection(
+    header: header,
+    footer: footer,
+    itemCount: rules.length,
+    itemBuilder: (context, index) => _Rule(
+      key: ValueKey(rules[index].id),
+      rule: rules[index],
+      routine: routines[rules[index].routineId],
+      isBusy: isBusy(rules[index].id),
+      onRemove: () => _remove(rules[index]),
+    ),
+  );
 }
 
-/// Something the user has allowed for good.
+/// Something the user has allowed for good. The title is what it is about and
+/// not what is done, so that it does not read as if that happened now.
 class _Rule extends StatelessWidget {
   const _Rule({
     required this.rule,
@@ -163,31 +193,41 @@ class _Rule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final when = When.of(context);
-    return RuleRow(
-      title: rule.routineId != null
-          ? words.nameOfToolInRoutine(rule.toolName)
-          : rule.label == rule.toolName
-          ? words.nameOfTool(rule.toolName)
-          // Made from what the agent asked for, so it may contain anything.
-          : _asTitle(words.revealed(rule.label)),
-      subtitle: switch (rule) {
-        ApprovalRule(routineId: _?) => switch (routine) {
-          final name? => words.agentsRuleOnlyIn(words.revealed(name)),
-          null => words.agentsRuleOnlyInOne,
-        },
-        ApprovalRule(lastUsedAt: final at?) => words.agentsRuleUsed(
-          when.within.full(at),
-        ),
-        _ => words.agentsRuleSince(when.within.day(rule.createdAt)),
+    final when = When.of(context).within;
+    // Made from what the agent asked for, so it may contain anything.
+    final what = rule.label == rule.toolName || rule.routineId != null
+        ? null
+        : words.revealed(rule.label);
+    final title = rule.routineId == null
+        ? words.nameOfTool(rule.toolName)
+        : words.nameOfToolInRoutine(rule.toolName);
+    final place = switch (rule.routineId) {
+      null => null,
+      _ => switch (routine) {
+        final name? => words.agentsRuleOnlyIn(words.revealed(name)),
+        null => words.agentsRuleOnlyInOne,
       },
+    };
+    return RuleRow(
+      title: title,
+      subtitle: [
+        if (what != null) words.agentsRuleAllowed(what),
+        ?place,
+        switch (rule) {
+          ApprovalRule(
+            ruleForAll: final stricter? && (RuleEffect.ask || RuleEffect.deny),
+          ) =>
+            words.agentsRuleOverruled(words.ruleChoice(stricter)),
+          ApprovalRule(lastUsedAt: final at?) => words.agentsRuleUsed(
+            when.full(at),
+          ),
+          _ => words.agentsRuleSince(when.day(rule.createdAt)),
+        },
+      ].join('\n'),
+      about: [title, ?(what ?? place)].join(', '),
       button: words.agentsRuleRemove,
       isBusy: isBusy,
       onPressed: onRemove,
     );
   }
-
-  /// What is allowed is named inside of sentences elsewhere: "adding contacts".
-  static String _asTitle(String label) =>
-      label.isEmpty ? label : label.replaceRange(0, 1, label[0].toUpperCase());
 }

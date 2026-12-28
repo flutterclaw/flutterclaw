@@ -179,18 +179,18 @@ void main() {
       expect(app.outside.calls, ['system settings']);
     });
 
-    AgentTools files({required bool isEnabled}) => AgentTools(
-      sets: const [Toolset('files', '')],
+    const files = AgentTools(
+      sets: [Toolset('files', '')],
       tools: [
         ToolView(
-          descriptor: const ToolDescriptor(
+          descriptor: ToolDescriptor(
             name: 'read_file',
             description: '',
             parameters: {},
             toolset: 'files',
             risk: ToolRisk.read,
           ),
-          isEnabled: isEnabled,
+          isEnabled: true,
           isAvailable: true,
         ),
       ],
@@ -198,7 +198,7 @@ void main() {
 
     testWidgets('what a rule forbids leads to the rules', (tester) async {
       app.thisPhone.settings['approvals.tools'] = {'read_file': 'deny'};
-      app.thisPhone.agents.toolsOfAll = files(isEnabled: false);
+      app.thisPhone.agents.toolsOfAll = files;
       await app.pump(tester, at: page);
       // A switch that is on would be a lie.
       expect(find.byType(FcSwitch), findsNothing);
@@ -214,9 +214,8 @@ void main() {
         ..all.value = [
           agent('default').copyWith(disabledToolsets: {'files'}),
         ]
-        ..toolsOfAll = files(isEnabled: false);
+        ..toolsOfAll = files;
       await app.pump(tester, at: page);
-      app.thisPhone.agents.toolsOfAll = files(isEnabled: true);
       await tester.tap(find.text('Files'));
       for (var frame = 0; frame < 20; frame++) {
         await tester.pump(const Duration(milliseconds: 16));

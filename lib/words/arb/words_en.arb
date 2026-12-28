@@ -1568,6 +1568,15 @@
   "@agentsMemoryRefused": {
     "description": "Error below a text that an agent should remember. Quotes agentsPersonality"
   },
+  "agentsSkillChanged": "{name} has changed this skill in the meantime. Save again to replace it with yours.",
+  "@agentsSkillChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Error below the instructions of a skill that the user edits. name is an agent"
+  },
   "agentsMemoryChanged": "{name} has changed this in the meantime. Save again to keep yours as well.",
   "@agentsMemoryChanged": {
     "placeholders": {
@@ -1624,9 +1633,14 @@
   "@agentsAskNeverConfirm": {
     "description": "Button"
   },
-  "agentsRules": "Always allowed",
-  "@agentsRules": {
-    "description": "Header above things the user has allowed an agent for good"
+  "agentsRulesAlways": "What {name} may always do",
+  "@agentsRulesAlways": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Header above things the user has allowed this agent for good. It is a permission: nothing of it happens now. name is an agent."
   },
   "agentsRulesNone": "Nothing yet",
   "@agentsRulesNone": {
@@ -1636,14 +1650,50 @@
   "@agentsRulesNoneMore": {
     "description": "Quotes askAlways"
   },
-  "agentsRulesMore": "{name} does these without asking you, also in routines.",
+  "agentsRulesMore": "This counts only for {name}, in chats and in routines, until you take it back.",
   "@agentsRulesMore": {
-    "description": "These: the things in the list above, which the user allowed for good. name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
       }
-    }
+    },
+    "description": "Below the list of what the user has allowed this agent for good. “Take back” is the button of each row. name is an agent."
+  },
+  "agentsRulesRoutines": "What {name} may do in routines",
+  "@agentsRulesRoutines": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Header above permissions of which each is for one routine. name is an agent."
+  },
+  "agentsRulesRoutinesMore": "Each of these counts only in its routine. Nobody can be asked there, so {name} does without what you take back.",
+  "@agentsRulesRoutinesMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Below the permissions of which each is for one routine. name is an agent."
+  },
+  "agentsRuleAllowed": "Allowed: {what}",
+  "@agentsRuleAllowed": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    },
+    "description": "What exactly a permission covers, below its title such as “Calendar”. what is such as “looking at your calendar”"
+  },
+  "agentsRuleOverruled": "This doesn’t count now, because the rule for all agents says “{rule}”.",
+  "@agentsRuleOverruled": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    },
+    "description": "Below a permission of one agent that a rule for all agents overrules. rule is agentsRuleAsk or agentsRuleNever"
   },
   "agentsRuleUsed": "Last used: {when}",
   "@agentsRuleUsed": {
@@ -1680,6 +1730,10 @@
   "@agentsRuleTakenBack": {
     "description": "Said after the user has taken back a permission"
   },
+  "agentsRuleStillAllowed": "Taken back. A rule for all agents still allows it.",
+  "@agentsRuleStillAllowed": {
+    "description": "Said after the user has taken back a permission of one agent that all agents have anyway"
+  },
   "agentsRuleOnlyIn": "Only in the routine “{routine}”",
   "@agentsRuleOnlyIn": {
     "placeholders": {
@@ -1693,29 +1747,38 @@
   "@agentsRuleOnlyInOne": {
     "description": "The same while the name of the routine is not known"
   },
-  "agentsRulesAll": "For all agents",
+  "agentsRulesAll": "Rules for all agents",
   "@agentsRulesAll": {
-    "description": "Header above rules that say which tools the agents may use"
+    "description": "Row and title of a list that says what the agents may use: for each group of tools “As usual”, “Allow”, “Ask” or “Never”"
   },
-  "agentsRulesAllMore": "A rule counts for every agent on this phone. If there are several about one tool, the strictest one counts.",
-  "agentsRulesByTool": "Rules by tool",
-  "@agentsRulesByTool": {
-    "description": "Row and title of a list in which every tool can be allowed, asked about or forbidden for all agents"
+  "agentsRulesAllNone": "None yet. What you have set for each agent counts.",
+  "@agentsRulesAllNone": {
+    "description": "Below “Rules for all agents” while there are no rules. “None” agrees with “rule”"
   },
-  "agentsRulesByToolMore": "What every agent may do, what it asks about, and what it never does",
-  "@agentsRulesByToolMore": {
-    "description": "Below “Rules by tool” while there are no rules"
+  "agentsRulesFirst": "They come before everything above.",
+  "@agentsRulesFirst": {
+    "description": "Below the row “Rules for all agents”. Above it are the settings of one agent, which a rule for all agents overrules"
+  },
+  "agentsRulesAllMore": "A rule counts for every agent on this phone and comes before what is set for one of them. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.",
+  "@agentsRulesAllMore": {
+    "description": "Quotes agentsRuleAsk"
   },
   "agentsRulesOther": "Other rules",
   "@agentsRulesOther": {
     "description": "Header above the last group: rules about a single tool, or about a pattern such as mcp-*"
   },
-  "agentsRulesOtherMore": "Rules about a single tool or a pattern. You make them in the advanced settings.",
+  "agentsRulesOtherMore": "You make these in the advanced settings, for one tool or for several at once.",
+  "@agentsRulesOtherMore": {
+    "description": "Below the group “Other rules”"
+  },
   "agentsRuleUsual": "As usual",
   "@agentsRuleUsual": {
     "description": "Choice for a tool: no rule. The other choices are Allow, Ask, Never"
   },
-  "agentsRuleUsualMore": "Each agent has its own setting",
+  "agentsRuleUsualMore": "What is set for each agent counts",
+  "@agentsRuleUsualMore": {
+    "description": "Below “As usual”: there is no rule for all agents"
+  },
   "agentsRuleAllow": "Allow",
   "@agentsRuleAllow": {
     "description": "Choice for a tool, and the button that confirms it"

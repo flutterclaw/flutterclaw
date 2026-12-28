@@ -85,14 +85,12 @@ final class ToolsetView {
 
 /// Everything in [tools] that can be shown, with the choices of the user.
 ///
-/// [isDenied] tells whether the system has refused a permission, and [isForbidden]
-/// whether a rule of the user keeps a tool from every agent. Without [hasLinux]
+/// [isDenied] tells whether the system has refused a permission. Without [hasLinux]
 /// the phone cannot have the Linux environment at all.
 List<ToolsetView> toolsetsOf(
   AgentTools tools, {
   required Set<String> disabled,
   required bool Function(PhoneAbility ability) isDenied,
-  required bool Function(ToolView tool) isForbidden,
   bool hasLinux = true,
 }) {
   final result = <ToolsetView>[];
@@ -103,7 +101,7 @@ List<ToolsetView> toolsetsOf(
       for (final tool in tools.tools)
         if (tool.descriptor.toolset == set.id) tool,
     ];
-    final allowed = own.where((tool) => !isForbidden(tool));
+    final allowed = own.where((tool) => tool.rule != RuleEffect.deny);
     final broken = allowed.where((tool) => !tool.isAvailable).toList();
     result.add(
       ToolsetView(

@@ -183,6 +183,18 @@ final class SkillListing {
   final int? installCount;
 }
 
+/// What a rule in the setting `approvals.tools` says, strictest last.
+enum RuleEffect {
+  allow,
+  ask,
+  deny;
+
+  /// What is not understood forbids: a mistake in a safety rule must not open
+  /// anything.
+  factory RuleEffect.of(Object? setting) =>
+      values.asNameMap()['$setting'.trim().toLowerCase()] ?? deny;
+}
+
 /// A tool as offered to an agent.
 @immutable
 final class ToolView {
@@ -191,6 +203,7 @@ final class ToolView {
     required this.isEnabled,
     required this.isAvailable,
     this.unavailableReason,
+    this.rule,
   });
 
   final ToolDescriptor descriptor;
@@ -201,6 +214,10 @@ final class ToolView {
   /// Whether it can work on this phone right now.
   final bool isAvailable;
   final String? unavailableReason;
+
+  /// What the rules for all agents say about every call of it. Null when no rule
+  /// is about it.
+  final RuleEffect? rule;
 }
 
 /// A standing "always allow" answer the user can take back.
@@ -215,6 +232,7 @@ final class ApprovalRule {
     required this.createdAt,
     this.lastUsedAt,
     this.routineId,
+    this.ruleForAll,
   });
 
   final String id;
@@ -231,6 +249,23 @@ final class ApprovalRule {
   /// The only routine this holds for. Null for a rule that holds whenever the
   /// owner asks, and in all routines.
   final String? routineId;
+
+  /// What the setting `approvals.tools` says about every call of the tool, for all
+  /// agents. Not stored. This permission has no effect while that is
+  /// [RuleEffect.ask] or [RuleEffect.deny].
+  final RuleEffect? ruleForAll;
+
+  ApprovalRule withRuleForAll(RuleEffect? rule) => ApprovalRule(
+    id: id,
+    agentId: agentId,
+    toolName: toolName,
+    scope: scope,
+    label: label,
+    createdAt: createdAt,
+    lastUsedAt: lastUsedAt,
+    routineId: routineId,
+    ruleForAll: rule,
+  );
 }
 
 enum McpConnectionState { off, connecting, ready, needsLogin, failed }

@@ -31,7 +31,7 @@ final class FakeSkillBook implements SkillBook {
   @override
   bool isForAllAgents = false;
 
-  /// What reading them fails with.
+  /// What reading and switching them fails with.
   Trouble? trouble;
 
   /// As if they were read for the first time.
@@ -54,6 +54,7 @@ final class FakeSkillBook implements SkillBook {
     String skillId, {
     required bool enabled,
   }) async {
+    if (trouble case final trouble?) throw trouble;
     _skills.value = [
       for (final skill in _skills.value)
         if (skill.id == skillId)

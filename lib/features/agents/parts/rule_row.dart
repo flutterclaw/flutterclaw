@@ -13,11 +13,15 @@ class RuleRow extends StatelessWidget {
     required this.button,
     required this.isBusy,
     required this.onPressed,
+    this.about,
     super.key,
   });
 
   final String title;
   final String subtitle;
+
+  /// What the button is about, where several rules have the same [title].
+  final String? about;
 
   /// What the button says.
   final String button;
@@ -28,7 +32,7 @@ class RuleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLarge = hasLargeText(context);
     final end = NamedButton(
-      about: title,
+      about: about ?? title,
       child: FcButton(
         label: button,
         kind: isLarge ? FcButtonKind.secondary : FcButtonKind.plain,

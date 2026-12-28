@@ -13,17 +13,19 @@ import '../../../words/words.dart';
 /// Something an agent on this phone may do in a routine only when the user has
 /// allowed it, because nobody is there to ask.
 final class MayTool {
-  const MayTool(this.name, {this.sends = false, this.works = true});
+  const MayTool(this.name, {this.sends = false, this.works = true, this.rule});
 
   /// Those of [tools] that ask outside of routines, and that no routine needs a
   /// person for.
   static List<MayTool> among(AgentTools tools) => [
     for (final tool in tools.tools)
-      if (tool.isEnabled && _asks(tool.descriptor))
+      if ((tool.isEnabled || tool.rule == RuleEffect.deny) &&
+          _asks(tool.descriptor))
         MayTool(
           tool.descriptor.name,
           sends: tool.descriptor.risk != ToolRisk.readPrivate,
           works: tool.isAvailable,
+          rule: tool.rule,
         ),
   ];
 
@@ -59,6 +61,13 @@ final class MayTool {
   /// False when the phone does not let the app do it yet.
   final bool works;
 
+  /// What a rule for all agents says about it.
+  final RuleEffect? rule;
+
+  /// Whether that rule is stricter. Nobody can be asked in a routine, so allowing
+  /// it here would do nothing.
+  bool get isOverruled => rule == RuleEffect.ask || rule == RuleEffect.deny;
+
   PhoneAbility? get ability => _known[name];
 
   FcIcon get icon => switch (name) {
@@ -69,6 +78,13 @@ final class MayTool {
 }
 
 extension MayWords on Words {
+  /// Why it is not done although it is allowed. Null when it is.
+  String? mayObstacle(MayTool tool, String agentName) => switch (tool.rule) {
+    RuleEffect.ask => agentsRuleOverruled(agentsRuleAsk),
+    RuleEffect.deny => agentsRuleOverruled(agentsRuleNever),
+    _ => tool.works ? null : routinesMayNoAccess(agentName),
+  };
+
   /// What happens when it is allowed.
   String mayConsequence(MayTool tool) => switch (tool.name) {
     'calendar' => routinesMayCalendar,

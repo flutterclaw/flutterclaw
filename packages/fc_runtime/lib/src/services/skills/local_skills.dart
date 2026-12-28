@@ -104,8 +104,20 @@ final class LocalSkills implements SkillEditor {
   }
 
   @override
-  Future<SkillInfo> write(String agentId, String name, String text) =>
-      save(agentId, name, text, by: SkillAuthor.user);
+  Future<SkillInfo> write(
+    String agentId,
+    String name,
+    String text, {
+    String? base,
+  }) async {
+    if (base != null) {
+      final skill = _find(requireAgent(_kernel, agentId), name);
+      final now = skill == null ? '' : readSkillText(skill, null);
+      // Nothing waits between this and the writing.
+      if (now != base) throw changedMeanwhile(name);
+    }
+    return save(agentId, name, text, by: SkillAuthor.user);
+  }
 
   @override
   Future<SkillInfo> save(

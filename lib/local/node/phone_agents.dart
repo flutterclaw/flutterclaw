@@ -33,7 +33,8 @@ final class NodeAgents implements PhoneAgents {
 
   static Stream<List<ApprovalRule>> _rulesOf(LocalNode node) =>
       mirrored(node.runtime.tools.rules, [
-        catalogChanges(node, const {Catalog.tools}),
+        // The rules for all agents are in the configuration.
+        catalogChanges(node, const {Catalog.tools, Catalog.config}),
       ]);
 
   Future<void> follow(NodeIsolate node) => _echoes.follow(node);
@@ -118,12 +119,18 @@ final class NodeAgents implements PhoneAgents {
       _link.read((node) => node.runtime.skills.read(agentId, name, file: file));
 
   @override
-  Future<SkillInfo> writeSkill(String agentId, String name, String text) =>
-      _echoes.hush(
-        _link.change(
-          Echoes.noted((runtime) => runtime.skills.write(agentId, name, text)),
-        ),
-      );
+  Future<SkillInfo> writeSkill(
+    String agentId,
+    String name,
+    String text, {
+    String? base,
+  }) => _echoes.hush(
+    _link.change(
+      Echoes.noted(
+        (runtime) => runtime.skills.write(agentId, name, text, base: base),
+      ),
+    ),
+  );
 
   @override
   Future<void> setSkillEnabled(

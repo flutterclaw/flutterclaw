@@ -30,6 +30,8 @@ extension ToolNames on Words {
   String nameOfTool(String tool) {
     if (_isAllAbout(tool) case final part?) return ability(part);
     if (aboutToolset(tool) != null) return toolset(tool);
+    // What the runtime calls a permission for one address, whatever opens it.
+    if (tool == 'web_address') return toolsetDoReadPages;
     final what = DeedOfTool(tool, const {});
     return switch (what.deed) {
       Deed.readFile => toolsetDoReadFiles,

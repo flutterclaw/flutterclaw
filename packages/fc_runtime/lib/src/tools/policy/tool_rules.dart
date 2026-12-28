@@ -1,11 +1,9 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/catalog.dart' show RuleEffect;
 import '../../api/tool.dart';
 import '../tool_traits.dart';
 import 'glob.dart';
-
-/// What the user decided about a tool in `approvals.tools`, strictest last.
-enum RuleEffect { allow, ask, deny }
 
 /// The setting `approvals.tools`.
 ///
@@ -37,14 +35,12 @@ final class ToolRules {
   );
 
   static _Rule _parse(String key, Object? value) {
-    final effect = value is String
-        ? RuleEffect.values.asNameMap()[value.trim().toLowerCase()]
-        : null;
+    final effect = RuleEffect.of(value);
     final match = _shape.firstMatch(key);
     if (match == null) return _Rule(Glob('*'), null, RuleEffect.deny);
     final condition = match[2];
     if (condition == null) {
-      return _Rule(Glob(match[1]!), null, effect ?? RuleEffect.deny);
+      return _Rule(Glob(match[1]!), null, effect);
     }
     final equals = condition.indexOf('=');
     if (equals < 1) {
@@ -53,7 +49,7 @@ final class ToolRules {
     return _Rule(Glob(match[1]!), (
       argument: condition.substring(0, equals).trim(),
       pattern: Glob(condition.substring(equals + 1).trim()),
-    ), effect ?? RuleEffect.deny);
+    ), effect);
   }
 
   /// The strictest rule for a call. Without [arguments], only rules that hold

@@ -30,21 +30,21 @@ class RulesForAll extends ConsumerWidget {
     settings.all.watch(context);
     final rules = settings.toolRules;
     return FcSection(
-      header: words.agentsRulesAll,
+      footer: words.agentsRulesFirst,
       children: [
         FcRow(
-          title: words.agentsRulesByTool,
+          title: words.agentsRulesAll,
           subtitle: rules.isEmpty
-              ? words.agentsRulesByToolMore
+              ? words.agentsRulesAllNone
               : [
                   for (final MapEntry(key: about, value: effect)
                       in rules.entries)
-                    '${words.aboutToolRule(about)}: ${words.toolRuling(ToolRuling.of(effect))}',
+                    '${words.aboutToolRule(about)}: ${words.ruleChoice(RuleEffect.of(effect))}',
                 ].join('\n'),
           maxSubtitleLines: linesFor(context, 6),
           onTap: () => showFcSheet<void>(
             context,
-            title: words.agentsRulesByTool,
+            title: words.agentsRulesAll,
             builder: (_) => _RulesSheet(agentId),
           ),
         ),
@@ -69,9 +69,9 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
 
   PhoneSettings get _settings => ref.read(thisPhoneProvider).settings;
 
-  Future<void> _rule(String toolset, ToolRuling? ruling) async {
+  Future<void> _rule(String toolset, RuleEffect? effect) async {
     if (isBusy()) return;
-    if (ruling == ToolRuling.allow) {
+    if (effect == RuleEffect.allow) {
       final words = context.words;
       final isSure = await showFcConfirm(
         context,
@@ -83,7 +83,7 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
       if (!isSure || !mounted) return;
     }
     _changing = toolset;
-    await act(() => _settings.setToolRule(toolset, ruling?.name));
+    await act(() => _settings.setToolRule(toolset, effect?.name));
   }
 
   Future<void> _remove(String about) async {
@@ -160,11 +160,11 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
                     return _SetRow(
                       key: ValueKey(id),
                       toolset: id,
-                      ruling: rules.containsKey(id)
-                          ? ToolRuling.of(rules[id])
+                      effect: rules.containsKey(id)
+                          ? RuleEffect.of(rules[id])
                           : null,
                       isBusy: isBusy() && _changing == id,
-                      onRule: (ruling) => unawaited(_rule(id, ruling)),
+                      onRule: (effect) => unawaited(_rule(id, effect)),
                     );
                   },
                 ),
@@ -181,7 +181,7 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
 class _SetRow extends StatelessWidget {
   const _SetRow({
     required this.toolset,
-    required this.ruling,
+    required this.effect,
     required this.isBusy,
     required this.onRule,
     super.key,
@@ -190,34 +190,35 @@ class _SetRow extends StatelessWidget {
   final String toolset;
 
   /// Null without a rule.
-  final ToolRuling? ruling;
+  final RuleEffect? effect;
   final bool isBusy;
-  final ValueChanged<ToolRuling?> onRule;
+  final ValueChanged<RuleEffect?> onRule;
 
   @override
   Widget build(BuildContext context) {
     final words = context.words;
     return FcMenu(
       actions: [
-        for (final choice in [null, ...ToolRuling.values])
+        for (final choice in [null, ...RuleEffect.values])
           FcAction(
-            label: words.toolRuling(choice),
+            label: words.ruleChoice(choice),
             subtitle: switch (choice) {
               null => words.agentsRuleUsualMore,
-              ToolRuling.ask => words.agentsRuleAsks,
-              ToolRuling.allow => words.agentsRuleAllows,
-              ToolRuling.deny => words.agentsRuleForbids,
+              RuleEffect.ask => words.agentsRuleAsks,
+              RuleEffect.allow => words.agentsRuleAllows,
+              RuleEffect.deny => words.agentsRuleForbids,
             },
-            selected: choice == ruling,
+            selected: choice == effect,
             onSelected: () {
-              if (choice != ruling) onRule(choice);
+              if (choice != effect) onRule(choice);
             },
           ),
       ],
       builder: (context, open) => FcRow(
         icon: iconOfToolset(toolset),
         title: words.toolset(toolset),
-        value: words.toolRuling(ruling),
+        subtitle: words.aboutToolset(toolset),
+        value: words.ruleChoice(effect),
         busy: isBusy,
         trailing: FcIconView(
           FcIcon.unfold,

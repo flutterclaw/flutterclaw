@@ -1626,6 +1626,11 @@ class WordsPt extends Words {
       'Isto parece uma senha ou uma instrução. Senhas nunca são guardadas aqui, e instruções ficam em “Personalidade”.';
 
   @override
+  String agentsSkillChanged(String name) {
+    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+  }
+
+  @override
   String agentsMemoryChanged(String name) {
     return '$name mudou isto nesse meio-tempo. Salve de novo para manter também a sua versão.';
   }
@@ -1667,7 +1672,9 @@ class WordsPt extends Words {
   String get agentsAskNeverConfirm => 'Nunca perguntar';
 
   @override
-  String get agentsRules => 'Sempre permitido';
+  String agentsRulesAlways(String name) {
+    return 'What $name may always do';
+  }
 
   @override
   String get agentsRulesNone => 'Nada ainda';
@@ -1679,6 +1686,26 @@ class WordsPt extends Words {
   @override
   String agentsRulesMore(String name) {
     return '$name faz estas coisas sem perguntar a você, inclusive em rotinas.';
+  }
+
+  @override
+  String agentsRulesRoutines(String name) {
+    return 'What $name may do in routines';
+  }
+
+  @override
+  String agentsRulesRoutinesMore(String name) {
+    return 'Each of these counts only in its routine. Nobody can be asked there, so $name does without what you take back.';
+  }
+
+  @override
+  String agentsRuleAllowed(String what) {
+    return 'Allowed: $what';
+  }
+
+  @override
+  String agentsRuleOverruled(String rule) {
+    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
   }
 
   @override
@@ -1703,6 +1730,10 @@ class WordsPt extends Words {
   String get agentsRuleTakenBack => 'Revogada';
 
   @override
+  String get agentsRuleStillAllowed =>
+      'Taken back. A rule for all agents still allows it.';
+
+  @override
   String agentsRuleOnlyIn(String routine) {
     return 'Só na rotina “$routine”';
   }
@@ -1714,15 +1745,15 @@ class WordsPt extends Words {
   String get agentsRulesAll => 'Para todos os agentes';
 
   @override
+  String get agentsRulesAllNone =>
+      'None yet. What you have set for each agent counts.';
+
+  @override
+  String get agentsRulesFirst => 'They come before everything above.';
+
+  @override
   String get agentsRulesAllMore =>
       'Uma regra vale para todos os agentes deste celular. Se houver várias sobre a mesma ferramenta, vale a mais rigorosa.';
-
-  @override
-  String get agentsRulesByTool => 'Regras por ferramenta';
-
-  @override
-  String get agentsRulesByToolMore =>
-      'O que todo agente pode fazer, o que pergunta antes e o que nunca faz';
 
   @override
   String get agentsRulesOther => 'Outras regras';

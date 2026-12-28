@@ -140,7 +140,7 @@ final class SamplePhone {
         toolName: 'calendar',
         scope: 'calendar: list',
         label: shownText(
-          'See your calendar',
+          'looking at your calendar',
           (say) => say('looking at your calendar'),
         ),
         createdAt: now.subtract(const Duration(days: 20)),
@@ -150,8 +150,11 @@ final class SamplePhone {
         id: 'rule-2',
         agentId: id,
         toolName: 'terminal',
-        scope: 'terminal: ls *',
-        label: shownText('Run ls *', (say) => 'ls *'),
+        scope: 'sandbox',
+        label: shownText(
+          'running commands in the sandbox',
+          (say) => say('running commands in the sandbox'),
+        ),
         createdAt: now.subtract(const Duration(days: 3)),
       ),
     ];

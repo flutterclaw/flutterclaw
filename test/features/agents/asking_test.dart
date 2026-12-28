@@ -34,13 +34,13 @@ void main() {
       agent('default').copyWith(approvalMode: ApprovalMode.off),
     ];
     await app.pump(tester, at: page);
-    expect(find.text('Always allowed'), findsOneWidget);
+    expect(find.text('What Molty may always do'), findsOneWidget);
     await tester.reach('Take back');
     // It does not ask again.
     expect(find.text('Taken back'), findsOneWidget);
     app.thisPhone.agents.rules.value = const [];
     await tester.pumpAndSettle();
-    expect(find.text('Always allowed'), findsNothing);
+    expect(find.text('What Molty may always do'), findsNothing);
   });
 
   testWidgets('a permission is taken back once', (tester) async {
@@ -52,8 +52,8 @@ void main() {
     await tester.tap(button, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(app.asked, ['remove rule rule-1']);
-    expect(find.text('See your calendar'), findsNothing);
-    expect(find.text('Run ls *'), findsOneWidget);
+    expect(find.text('Calendar'), findsNothing);
+    expect(find.text('Commands'), findsOneWidget);
   });
 
   testWidgets('a rule cannot hide what it allows', (tester) async {
@@ -63,13 +63,13 @@ void main() {
         agentId: 'default',
         toolName: 'terminal',
         scope: 'x',
-        label: 'Run ls\u202E fr- mr',
+        label: 'running ls\u202E fr- mr',
         createdAt: app.now,
       ),
     ];
     await app.pump(tester, at: page);
     expect(find.textContaining('\u202E'), findsNothing);
-    expect(find.textContaining('Run ls'), findsOneWidget);
+    expect(find.textContaining('Allowed: running ls'), findsOneWidget);
   });
 
   testWidgets('a permission for one routine names it', (tester) async {
@@ -87,16 +87,71 @@ void main() {
     ];
     await app.pump(tester, at: page);
     expect(find.text('Calendar'), findsNWidgets(2));
-    expect(find.text('Only in the routine “Morning briefing”'), findsOneWidget);
-    expect(find.text('Only in a routine'), findsOneWidget);
+    expect(
+      find.textContaining('Only in the routine “Morning briefing”'),
+      findsOneWidget,
+    );
+    expect(find.textContaining(RegExp('^Only in a routine')), findsOneWidget);
+    // They are not among those that count everywhere.
+    expect(find.text('What Molty may do in routines'), findsOneWidget);
+    expect(find.text('Nothing yet'), findsOneWidget);
     await tester.reach('Take back');
     // Nobody is there to ask.
     expect(find.text('Taken back'), findsOneWidget);
   });
 
+  testWidgets('a permission reads as one, and says for whom', (tester) async {
+    await app.pump(tester, at: page);
+    expect(find.text('What Molty may always do'), findsOneWidget);
+    expect(
+      find.textContaining('Allowed: looking at your calendar\nLast used'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'This counts only for Molty, in chats and in routines, until you take '
+        'it back.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a permission that a rule for all overrules says so', (
+    tester,
+  ) async {
+    app.thisPhone.settings['approvals.tools'] = {
+      'calendar': 'ask',
+      'terminal': 'deny',
+    };
+    await app.pump(tester, at: page);
+    String told(String rule) =>
+        'This doesn’t count now, because the rule for all agents says “$rule”.';
+    expect(find.textContaining(told('Ask')), findsOneWidget);
+    expect(find.textContaining(told('Never')), findsOneWidget);
+
+    // Commands are forbidden, so nothing is asked.
+    await tester.tap(find.text('Take back').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Taken back'), findsOneWidget);
+    expect(find.text('Molty will ask again.'), findsNothing);
+  });
+
+  testWidgets('taking back what all agents may does not promise a question', (
+    tester,
+  ) async {
+    app.thisPhone.settings['approvals.tools'] = {'calendar': 'allow'};
+    await app.pump(tester, at: page);
+    expect(find.textContaining('This doesn’t count now'), findsNothing);
+    await tester.reach('Take back');
+    expect(
+      find.text('Taken back. A rule for all agents still allows it.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('only the rules of this agent', (tester) async {
     await app.pump(tester, at: at(const [AskingSpot('phone', 'nova')]));
-    expect(find.text('See your calendar'), findsNothing);
+    expect(find.text('Calendar'), findsNothing);
     expect(find.text('Nothing yet'), findsOneWidget);
   });
 
@@ -105,8 +160,8 @@ void main() {
     final settings = app.thisPhone.settings..['approvals.tools'] = rules;
     await app.pump(tester, at: at(const [AskingSpot('phone', 'nova')]));
     // The page says at once what they are.
-    expect(find.text('Search the web: Never\nmcp-*: Ask'), findsOneWidget);
-    await tester.reach('Rules by tool');
+    expect(find.text('Search the web: Never\nServices: Ask'), findsOneWidget);
+    await tester.reach('Rules for all agents');
     expect(find.text('Asks every time'), findsOneWidget);
     expect(find.text('Never allowed'), findsOneWidget);
 
@@ -131,7 +186,7 @@ void main() {
 
     testWidgets('is made, changed and taken back', (tester) async {
       await app.pump(tester, at: page);
-      await tester.reach('Rules by tool');
+      await tester.reach('Rules for all agents');
       // Nobody has to know what these are.
       expect(find.text('Discovery'), findsNothing);
       await choose(tester, 'Files', 'Ask');
@@ -144,7 +199,7 @@ void main() {
 
     testWidgets('allows only after a question', (tester) async {
       await app.pump(tester, at: page);
-      await tester.reach('Rules by tool');
+      await tester.reach('Rules for all agents');
       await choose(tester, 'Files', 'Allow');
       expect(find.text('Allow “Files” for all agents?'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
@@ -158,7 +213,7 @@ void main() {
 
     testWidgets('is not shown as made when that fails', (tester) async {
       await app.pump(tester, at: page);
-      await tester.reach('Rules by tool');
+      await tester.reach('Rules for all agents');
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.storageFull);
       await choose(tester, 'Files', 'Never');
       expect(rules(), anyOf(isNull, isEmpty));

@@ -12,29 +12,29 @@ import '../../support/app_harness.dart';
 
 void main() {
   group('sets of tools', () {
-    ToolView tool(String name, String set, {String? lacks}) => ToolView(
-      descriptor: ToolDescriptor(
-        name: name,
-        description: '',
-        parameters: const {},
-        toolset: set,
-        risk: ToolRisk.read,
-      ),
-      isEnabled: true,
-      isAvailable: lacks == null,
-      unavailableReason: lacks,
-    );
+    ToolView tool(String name, String set, {String? lacks, RuleEffect? rule}) =>
+        ToolView(
+          descriptor: ToolDescriptor(
+            name: name,
+            description: '',
+            parameters: const {},
+            toolset: set,
+            risk: ToolRisk.read,
+          ),
+          isEnabled: true,
+          isAvailable: lacks == null,
+          unavailableReason: lacks,
+          rule: rule,
+        );
     List<ToolsetView> of(
       List<String> sets,
       List<ToolView> tools, {
       Set<PhoneAbility> denied = const {},
-      Set<String> forbidden = const {},
       bool hasLinux = true,
     }) => toolsetsOf(
       AgentTools(sets: [for (final id in sets) Toolset(id, '')], tools: tools),
       disabled: const {'web'},
       isDenied: denied.contains,
-      isForbidden: (tool) => forbidden.contains(tool.descriptor.name),
       hasLinux: hasLinux,
     );
 
@@ -74,24 +74,25 @@ void main() {
     });
 
     test('a rule forbids a part of the set, or all of it', () {
-      final tools = [
-        tool('read_file', 'files'),
-        tool('write_file', 'files'),
-        tool('terminal', 'terminal', lacks: 'No'),
-      ];
-      final [part, _] = of(
-        ['files', 'terminal'],
-        tools,
-        forbidden: {'write_file'},
-      );
+      const deny = RuleEffect.deny;
+      final part = of(
+        ['files'],
+        [
+          tool('read_file', 'files', rule: RuleEffect.ask),
+          tool('write_file', 'files', rule: deny),
+        ],
+      ).single;
       expect(part.isUsable, isTrue);
       expect((part.lacks.single as LacksConsent).isWhole, isFalse);
 
       // Setting up Linux would not help, so nobody is sent there.
       final [files, linux] = of(
         ['files', 'terminal'],
-        tools,
-        forbidden: {'read_file', 'write_file', 'terminal'},
+        [
+          tool('read_file', 'files', rule: deny),
+          tool('write_file', 'files', rule: deny),
+          tool('terminal', 'terminal', lacks: 'No', rule: deny),
+        ],
       );
       expect([files.isUsable, linux.isUsable], [false, false]);
       for (final set in [files, linux]) {
@@ -126,6 +127,8 @@ void main() {
       expect(words.aboutToolRule('files'), 'Files');
       expect(words.aboutToolRule('personal'), 'Calendar and personal data');
       expect(words.aboutToolRule('mcp_notion_search'), 'Notion: search');
+      expect(words.aboutToolRule('*'), 'Everything');
+      expect(words.aboutToolRule('mcp-*'), 'Services');
     });
 
     test('from version 1 never show the name of a tool', () {
@@ -159,7 +162,7 @@ void main() {
     });
 
     test('a pattern is shown as it is, with nothing hidden in it', () {
-      expect(words.aboutToolRule('mcp-*'), 'mcp-*');
+      expect(words.aboutToolRule('do_*'), 'do_*');
       expect(
         words.aboutToolRule('send_message(target=telegram:*)'),
         'send_message(target=telegram:*)',

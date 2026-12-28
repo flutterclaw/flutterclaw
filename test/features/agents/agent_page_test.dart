@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/features/agents/agent_page.dart';
 import 'package:flutterclaw/features/agents/parts/face.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -228,6 +229,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Duplicate'), findsOneWidget);
       expect(find.text('Delete'), findsNothing);
+    });
+
+    testWidgets('what it can use leaves out what a rule forbids, and what this '
+        'phone cannot have', (tester) async {
+      await app.pump(tester, at: at(const [AgentSpot('phone', 'default')]));
+      await tester.scrollUntilVisible(
+        find.text('What it can use'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Everything'), findsOneWidget);
+      // A part of a set still leaves something to use.
+      await app.thisPhone.settings.set('approvals.tools', {
+        'camera': 'deny',
+        'read_file': 'deny',
+        'web': 'ask',
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('8 of 9'), findsOneWidget);
+      app.linux.state.value = const LinuxUnsupported();
+      await tester.pumpAndSettle();
+      expect(find.text('7 of 8'), findsOneWidget);
     });
 
     testWidgets('the rows follow what happens on their pages', (tester) async {

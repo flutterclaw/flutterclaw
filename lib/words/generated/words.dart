@@ -2662,6 +2662,12 @@ abstract class Words {
   /// **'This looks like a password or an instruction. Passwords are never kept here, and instructions belong under “Personality”.'**
   String get agentsMemoryRefused;
 
+  /// Error below the instructions of a skill that the user edits. name is an agent
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has changed this skill in the meantime. Save again to replace it with yours.'**
+  String agentsSkillChanged(String name);
+
   /// Error below a text that an agent should remember
   ///
   /// In en, this message translates to:
@@ -2728,11 +2734,11 @@ abstract class Words {
   /// **'Never ask'**
   String get agentsAskNeverConfirm;
 
-  /// Header above things the user has allowed an agent for good
+  /// Header above things the user has allowed this agent for good. It is a permission: nothing of it happens now. name is an agent.
   ///
   /// In en, this message translates to:
-  /// **'Always allowed'**
-  String get agentsRules;
+  /// **'What {name} may always do'**
+  String agentsRulesAlways(String name);
 
   /// The list of what an agent may always do is empty
   ///
@@ -2746,11 +2752,35 @@ abstract class Words {
   /// **'What you allow with “Always allow” appears here'**
   String get agentsRulesNoneMore;
 
-  /// These: the things in the list above, which the user allowed for good. name is an agent.
+  /// Below the list of what the user has allowed this agent for good. “Take back” is the button of each row. name is an agent.
   ///
   /// In en, this message translates to:
-  /// **'{name} does these without asking you, also in routines.'**
+  /// **'This counts only for {name}, in chats and in routines, until you take it back.'**
   String agentsRulesMore(String name);
+
+  /// Header above permissions of which each is for one routine. name is an agent.
+  ///
+  /// In en, this message translates to:
+  /// **'What {name} may do in routines'**
+  String agentsRulesRoutines(String name);
+
+  /// Below the permissions of which each is for one routine. name is an agent.
+  ///
+  /// In en, this message translates to:
+  /// **'Each of these counts only in its routine. Nobody can be asked there, so {name} does without what you take back.'**
+  String agentsRulesRoutinesMore(String name);
+
+  /// What exactly a permission covers, below its title such as “Calendar”. what is such as “looking at your calendar”
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed: {what}'**
+  String agentsRuleAllowed(String what);
+
+  /// Below a permission of one agent that a rule for all agents overrules. rule is agentsRuleAsk or agentsRuleNever
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn’t count now, because the rule for all agents says “{rule}”.'**
+  String agentsRuleOverruled(String rule);
 
   /// when is such as “yesterday, 14:02”, in small letters
   ///
@@ -2782,6 +2812,12 @@ abstract class Words {
   /// **'Taken back'**
   String get agentsRuleTakenBack;
 
+  /// Said after the user has taken back a permission of one agent that all agents have anyway
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back. A rule for all agents still allows it.'**
+  String get agentsRuleStillAllowed;
+
   /// Below something an agent may do without asking
   ///
   /// In en, this message translates to:
@@ -2794,29 +2830,29 @@ abstract class Words {
   /// **'Only in a routine'**
   String get agentsRuleOnlyInOne;
 
-  /// Header above rules that say which tools the agents may use
+  /// Row and title of a list that says what the agents may use: for each group of tools “As usual”, “Allow”, “Ask” or “Never”
   ///
   /// In en, this message translates to:
-  /// **'For all agents'**
+  /// **'Rules for all agents'**
   String get agentsRulesAll;
 
-  /// No description provided for @agentsRulesAllMore.
+  /// Below “Rules for all agents” while there are no rules. “None” agrees with “rule”
   ///
   /// In en, this message translates to:
-  /// **'A rule counts for every agent on this phone. If there are several about one tool, the strictest one counts.'**
+  /// **'None yet. What you have set for each agent counts.'**
+  String get agentsRulesAllNone;
+
+  /// Below the row “Rules for all agents”. Above it are the settings of one agent, which a rule for all agents overrules
+  ///
+  /// In en, this message translates to:
+  /// **'They come before everything above.'**
+  String get agentsRulesFirst;
+
+  /// Quotes agentsRuleAsk
+  ///
+  /// In en, this message translates to:
+  /// **'A rule counts for every agent on this phone and comes before what is set for one of them. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.'**
   String get agentsRulesAllMore;
-
-  /// Row and title of a list in which every tool can be allowed, asked about or forbidden for all agents
-  ///
-  /// In en, this message translates to:
-  /// **'Rules by tool'**
-  String get agentsRulesByTool;
-
-  /// Below “Rules by tool” while there are no rules
-  ///
-  /// In en, this message translates to:
-  /// **'What every agent may do, what it asks about, and what it never does'**
-  String get agentsRulesByToolMore;
 
   /// Header above the last group: rules about a single tool, or about a pattern such as mcp-*
   ///
@@ -2824,10 +2860,10 @@ abstract class Words {
   /// **'Other rules'**
   String get agentsRulesOther;
 
-  /// No description provided for @agentsRulesOtherMore.
+  /// Below the group “Other rules”
   ///
   /// In en, this message translates to:
-  /// **'Rules about a single tool or a pattern. You make them in the advanced settings.'**
+  /// **'You make these in the advanced settings, for one tool or for several at once.'**
   String get agentsRulesOtherMore;
 
   /// Choice for a tool: no rule. The other choices are Allow, Ask, Never
@@ -2836,10 +2872,10 @@ abstract class Words {
   /// **'As usual'**
   String get agentsRuleUsual;
 
-  /// No description provided for @agentsRuleUsualMore.
+  /// Below “As usual”: there is no rule for all agents
   ///
   /// In en, this message translates to:
-  /// **'Each agent has its own setting'**
+  /// **'What is set for each agent counts'**
   String get agentsRuleUsualMore;
 
   /// Choice for a tool, and the button that confirms it

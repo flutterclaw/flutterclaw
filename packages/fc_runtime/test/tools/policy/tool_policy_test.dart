@@ -1,5 +1,4 @@
 import 'package:fc_runtime/src/tools/policy/surface_policy.dart';
-import 'package:fc_runtime/src/tools/policy/tool_rules.dart';
 
 import '../support/tool_fixture.dart';
 

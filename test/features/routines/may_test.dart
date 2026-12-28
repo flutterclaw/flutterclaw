@@ -220,6 +220,42 @@ void main() {
     );
   });
 
+  testWidgets('what a rule for all agents overrules is not offered', (
+    tester,
+  ) async {
+    await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents
+          ..toolsOfAll = _tools
+          ..rules.value = [
+            ApprovalRule(
+              id: 'one',
+              agentId: 'default',
+              toolName: 'calendar',
+              scope: '',
+              label: 'calendar',
+              createdAt: DateTime(2026),
+              routineId: 'briefing',
+            ),
+          ];
+        app.thisPhone.settings['approvals.tools'] = {
+          'calendar': 'ask',
+          'send_message': 'ask',
+        };
+      },
+    );
+    // What was allowed before can still be taken back.
+    expect(isOn(tester, 'Calendar'), isTrue);
+    expect(
+      find.textContaining('the rule for all agents says “Ask”'),
+      findsOneWidget,
+    );
+    await tapOn(tester, find.text('More that can be allowed'));
+    expect(mayRow('Messages'), findsNothing);
+  });
+
   testWidgets('everything else tells its consequence', (tester) async {
     await showRoutines(
       tester,

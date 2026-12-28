@@ -1539,6 +1539,11 @@ class WordsZh extends Words {
   String get agentsMemoryRefused => '这看起来像密码或指令。这里从不保存密码，指令应写在“性格”中。';
 
   @override
+  String agentsSkillChanged(String name) {
+    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+  }
+
+  @override
   String agentsMemoryChanged(String name) {
     return '$name 在此期间做过更改。再次保存即可同时保留你的内容。';
   }
@@ -1579,7 +1584,9 @@ class WordsZh extends Words {
   String get agentsAskNeverConfirm => '永不询问';
 
   @override
-  String get agentsRules => '始终允许的操作';
+  String agentsRulesAlways(String name) {
+    return 'What $name may always do';
+  }
 
   @override
   String get agentsRulesNone => '暂无';
@@ -1590,6 +1597,26 @@ class WordsZh extends Words {
   @override
   String agentsRulesMore(String name) {
     return '$name 做这些事不会问你，在定时任务中也一样。';
+  }
+
+  @override
+  String agentsRulesRoutines(String name) {
+    return 'What $name may do in routines';
+  }
+
+  @override
+  String agentsRulesRoutinesMore(String name) {
+    return 'Each of these counts only in its routine. Nobody can be asked there, so $name does without what you take back.';
+  }
+
+  @override
+  String agentsRuleAllowed(String what) {
+    return 'Allowed: $what';
+  }
+
+  @override
+  String agentsRuleOverruled(String rule) {
+    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
   }
 
   @override
@@ -1614,6 +1641,10 @@ class WordsZh extends Words {
   String get agentsRuleTakenBack => '已收回';
 
   @override
+  String get agentsRuleStillAllowed =>
+      'Taken back. A rule for all agents still allows it.';
+
+  @override
   String agentsRuleOnlyIn(String routine) {
     return '仅限定时任务“$routine”中';
   }
@@ -1625,13 +1656,14 @@ class WordsZh extends Words {
   String get agentsRulesAll => '适用于所有智能体';
 
   @override
+  String get agentsRulesAllNone =>
+      'None yet. What you have set for each agent counts.';
+
+  @override
+  String get agentsRulesFirst => 'They come before everything above.';
+
+  @override
   String get agentsRulesAllMore => '规则适用于本机上的每个智能体。同一个工具有多条规则时，以最严格的为准。';
-
-  @override
-  String get agentsRulesByTool => '按工具设置的规则';
-
-  @override
-  String get agentsRulesByToolMore => '每个智能体可以做什么、做什么之前要询问、什么永远不做';
 
   @override
   String get agentsRulesOther => '其他规则';

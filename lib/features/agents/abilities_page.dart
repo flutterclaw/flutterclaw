@@ -17,7 +17,6 @@ import '../../words/words.dart';
 import 'parts/changes.dart';
 import 'parts/known_agent.dart';
 import 'parts/skill_needs.dart';
-import 'parts/tool_rules.dart';
 import 'parts/toolsets_of_agent.dart';
 
 /// What an agent can use.
@@ -95,22 +94,16 @@ class _AbilitiesViewState extends ConsumerState<_AbilitiesView> with Acting {
       title: words.agentsAbilities,
       grouped: true,
       slivers: [
-        Loaded<({AgentTools tools, Set<String> off})>.sliver(
-          load: () async => (tools: await home.tools(profile.id), off: off),
+        Loaded<AgentTools>.sliver(
+          load: () => home.tools(profile.id),
           // Each of these can make a tool appear, or work.
           about: (_version, linux, services, channels, settings.hash, off),
-          builder: (context, found, _) {
+          builder: (context, tools, _) {
             final sets = toolsetsOf(
-              found.tools,
+              tools,
               disabled: off,
               isDenied: (ability) =>
                   phone.permission(ability) == PermissionState.denied,
-              // A set that was off when the tools were read says nothing about
-              // rules.
-              isForbidden: (tool) =>
-                  !tool.isEnabled &&
-                  !found.off.contains(tool.descriptor.toolset) &&
-                  here.settings.toolRules.isNotEmpty,
               hasLinux: linux is! LinuxUnsupported,
             );
             final lacking = [

@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../../app/look/machines.dart';
 import '../../../app/navigation/app_navigator.dart';
+import '../../../app/services/app_services.dart';
+import '../../../app/services/linux_home.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
@@ -19,20 +21,21 @@ import 'traits.dart';
 
 /// What defines an agent of this phone. Each row says how it is now, and leads to
 /// the page that changes it.
-class OwnAgentRows extends StatefulWidget {
+class OwnAgentRows extends ConsumerStatefulWidget {
   const OwnAgentRows(this.own, {super.key});
 
   final OwnAgent own;
 
   @override
-  State<OwnAgentRows> createState() => _OwnAgentRowsState();
+  ConsumerState<OwnAgentRows> createState() => _OwnAgentRowsState();
 }
 
-class _OwnAgentRowsState extends State<OwnAgentRows> {
+class _OwnAgentRowsState extends ConsumerState<OwnAgentRows> {
   AgentTraits _traits = const AgentTraits();
   late final _revisions = revisionsOf(context);
   late int _revision;
   int _run = 0;
+  StreamSubscription<Object?>? _rules;
 
   PhoneAgents get _home => widget.own.home;
   String get _id => widget.own.profile.id;
@@ -42,6 +45,13 @@ class _OwnAgentRowsState extends State<OwnAgentRows> {
     super.initState();
     _revision = _revisions.of(_id);
     _revisions.addListener(_check);
+    // A rule for all agents decides about what each can use.
+    _rules = ref
+        .read(thisPhoneProvider)
+        .settings
+        .all
+        .changes
+        .listen((_) => unawaited(_read()));
     unawaited(_read());
   }
 
@@ -54,6 +64,7 @@ class _OwnAgentRowsState extends State<OwnAgentRows> {
   @override
   void dispose() {
     _revisions.removeListener(_check);
+    unawaited(_rules?.cancel());
     super.dispose();
   }
 
@@ -81,8 +92,14 @@ class _OwnAgentRowsState extends State<OwnAgentRows> {
       value: value,
       onTap: () => context.open(spot),
     );
-    final AgentTraits(:soul, tools: sets) = _traits;
-    final usable = sets?.difference(profile.disabledToolsets).length;
+    final AgentTraits(:soul, :tools, :forbidden) = _traits;
+    final linux = ref.watch(linuxProvider).state.watch(context);
+    // What this phone cannot have at all is not on the page either.
+    final sets = tools?.difference({if (linux is LinuxUnsupported) 'terminal'});
+    final usable = sets
+        ?.difference(profile.disabledToolsets)
+        .difference(forbidden)
+        .length;
     return SliverList.list(
       children: [
         FcSection(

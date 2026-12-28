@@ -94,9 +94,12 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   only what waits for an answer.
 - **Routines** are grouped: needs attention, scheduled, paused, finished.
 - **Agents** are grouped by machine. An agent page has overview, personality, model,
-  skills, memory, files, what it can use, when it asks. *When it asks* also leads to
-  *Rules by tool*: "as usual", "allow", "ask" or "never" for each set of tools and for all
-  agents of the phone at once. The page says that these are for all of them.
+  skills, memory, files, what it can use, when it asks. *When it asks* lists
+  what the user has allowed this agent for good, and apart from that what one routine may do;
+  each row names the thing ("Calendar"), what exactly is allowed, and how to take it back. It
+  also leads to *Rules for all agents*: "as usual", "allow", "ask" or "never" for each set of
+  tools. These come first, so a permission that such a rule overrules says that it does not
+  count now, and the editor of a routine does not offer what would have no effect.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
 - **Settings**: Models and accounts · Machines · This phone · What agents can use ·

@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -16,6 +17,23 @@ void main() {
       tester.state(find.byType(ComposerHost));
   Finder button(String label) => find.bySemanticsLabel(label);
   final field = find.byType(EditableText);
+
+  testWidgets('a text begins where its language begins', (tester) async {
+    for (final look in FcLook.basics) {
+      controller.text.clear();
+      await tester.pumpChat(ComposerHost(controller: controller), look: look);
+      TextDirection begins() =>
+          tester.state<EditableTextState>(field).renderEditable.textDirection;
+      expect(begins(), TextDirection.ltr);
+      await tester.enterText(field, '12 مرحبا');
+      await tester.pump();
+      expect(begins(), TextDirection.rtl);
+      expect(controller.focusNode.hasFocus, isTrue);
+      await tester.enterText(field, 'Hello مرحبا');
+      await tester.pump();
+      expect(begins(), TextDirection.ltr);
+    }
+  });
 
   testWidgets('offers commands and mentions, with the keyboard too', (
     tester,

@@ -352,6 +352,36 @@ void main() {
     expect(memories.size, 'Sings\n§\n'.length + 1);
   });
 
+  test('a skill is written only over what the user has seen', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final id = test.now.agent.id;
+    await agents.writeSkill(id, 'tides', _skill, base: '');
+    for (final base in ['', 'Old']) {
+      await expectLater(
+        agents.writeSkill(id, 'tides', '$_skill\nMine', base: base),
+        throwsTrouble(TroubleKind.changed),
+      );
+    }
+    expect(await agents.readSkill(id, 'tides'), _skill);
+    await agents.writeSkill(id, 'tides', '$_skill\nMine', base: _skill);
+    expect(await agents.readSkill(id, 'tides'), contains('Mine'));
+  });
+
+  test('a rule for all agents shows on the permissions of one', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    final routine = await phone.there(_addRoutine);
+    final agents = phone.agents;
+    await agents.allowInRoutine(routine, 'http_request');
+    expect(agents.rules.value.single.ruleForAll, isNull);
+    final told = agents.rules.changes.firstWhere(
+      (rules) => rules.single.ruleForAll == RuleEffect.ask,
+    );
+    await phone.settings.set('approvals.tools', {'http_request': 'ask'});
+    await told;
+  });
+
   test('a file of a skill that is not text says so', () async {
     final test = await TestPhone.start();
     final phone = test.now;

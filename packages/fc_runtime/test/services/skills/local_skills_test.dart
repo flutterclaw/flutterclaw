@@ -133,6 +133,31 @@ Boil water.
     expect(Directory('$root/.trash').listSync(), isEmpty);
   });
 
+  test('is written only over what the user has seen', () async {
+    Future<SkillInfo> write(String text, {String? base}) =>
+        f.skills.write('default', 'tea', text, base: base);
+    final first = skillText('tea');
+    await write(first, base: '');
+    await expectLater(
+      write('$first\nNew.', base: ''),
+      refusedWith(RefusalReason.revisionConflict),
+    );
+    // The agent does it on its own.
+    await f.skills.save(
+      'default',
+      'tea',
+      '$first\nTheirs.',
+      by: SkillAuthor.agent,
+    );
+    await expectLater(
+      write('$first\nMine.', base: first),
+      refusedWith(RefusalReason.revisionConflict),
+    );
+    expect(await f.skills.read('default', 'tea'), contains('Theirs.'));
+    await write('$first\nMine.', base: '$first\nTheirs.');
+    expect(await f.skills.read('default', 'tea'), contains('Mine.'));
+  });
+
   test('what is written here has to follow the standard', () {
     for (final text in ['', 'No header', '---\nname: a\n---\n', '---\n[a']) {
       expect(

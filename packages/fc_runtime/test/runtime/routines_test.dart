@@ -322,6 +322,39 @@ void main() {
       );
     });
 
+    test('cannot be allowed while a rule for all agents wants to be asked, and '
+        'a permission says that it does not count', () async {
+      final tools = phone.runtime.tools;
+      RuleEffect? ruleOf(String name) => tools
+          .toolsOf('default')
+          .singleWhere((tool) => tool.descriptor.name == name)
+          .rule;
+      Future<void> set(Object? rules) => phone.runtime.config.patch({
+        'approvals': {'tools': rules},
+      });
+
+      final job = await create();
+      await tools.allowInRoutine(job.id, 'post_note');
+      expect(tools.rules().single.ruleForAll, isNull);
+      expect(ruleOf('post_note'), isNull);
+
+      await set({'post_note': 'ask'});
+      expect(tools.rules().single.ruleForAll, RuleEffect.ask);
+      expect(ruleOf('post_note'), RuleEffect.ask);
+      expect(await offeredIn(job), isNot(contains('post_note')));
+      final other = await create(name: 'Other');
+      await expectLater(
+        tools.allowInRoutine(other.id, 'post_note'),
+        refusedWith(RefusalReason.permissionDenied),
+      );
+
+      await set({'post_note': 'deny'});
+      expect(tools.rules().single.ruleForAll, RuleEffect.deny);
+      await set(null);
+      expect(tools.rules().single.ruleForAll, isNull);
+      expect(await offeredIn(job), contains('post_note'));
+    });
+
     test('keeps the permission for the task it was given for', () async {
       final job = await create();
       await phone.runtime.tools.allowInRoutine(job.id, 'post_note');

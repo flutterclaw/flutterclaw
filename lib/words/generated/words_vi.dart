@@ -1610,6 +1610,11 @@ class WordsVi extends Words {
       'Nội dung này trông giống mật khẩu hoặc chỉ dẫn. Mật khẩu không bao giờ được lưu ở đây, còn chỉ dẫn thì hãy ghi trong mục “Tính cách”.';
 
   @override
+  String agentsSkillChanged(String name) {
+    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+  }
+
+  @override
   String agentsMemoryChanged(String name) {
     return '$name đã sửa mục này trong lúc đó. Lưu lần nữa để giữ cả bản của bạn.';
   }
@@ -1651,7 +1656,9 @@ class WordsVi extends Words {
   String get agentsAskNeverConfirm => 'Không bao giờ hỏi';
 
   @override
-  String get agentsRules => 'Luôn được phép';
+  String agentsRulesAlways(String name) {
+    return 'What $name may always do';
+  }
 
   @override
   String get agentsRulesNone => 'Chưa có gì';
@@ -1663,6 +1670,26 @@ class WordsVi extends Words {
   @override
   String agentsRulesMore(String name) {
     return '$name làm những việc này mà không hỏi bạn, kể cả trong việc tự động.';
+  }
+
+  @override
+  String agentsRulesRoutines(String name) {
+    return 'What $name may do in routines';
+  }
+
+  @override
+  String agentsRulesRoutinesMore(String name) {
+    return 'Each of these counts only in its routine. Nobody can be asked there, so $name does without what you take back.';
+  }
+
+  @override
+  String agentsRuleAllowed(String what) {
+    return 'Allowed: $what';
+  }
+
+  @override
+  String agentsRuleOverruled(String rule) {
+    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
   }
 
   @override
@@ -1687,6 +1714,10 @@ class WordsVi extends Words {
   String get agentsRuleTakenBack => 'Đã thu hồi';
 
   @override
+  String get agentsRuleStillAllowed =>
+      'Taken back. A rule for all agents still allows it.';
+
+  @override
   String agentsRuleOnlyIn(String routine) {
     return 'Chỉ trong việc tự động “$routine”';
   }
@@ -1698,15 +1729,15 @@ class WordsVi extends Words {
   String get agentsRulesAll => 'Cho mọi trợ lý';
 
   @override
+  String get agentsRulesAllNone =>
+      'None yet. What you have set for each agent counts.';
+
+  @override
+  String get agentsRulesFirst => 'They come before everything above.';
+
+  @override
   String get agentsRulesAllMore =>
       'Quy tắc áp dụng cho mọi trợ lý trên điện thoại này. Nếu có nhiều quy tắc về một công cụ, quy tắc chặt nhất được áp dụng.';
-
-  @override
-  String get agentsRulesByTool => 'Quy tắc theo công cụ';
-
-  @override
-  String get agentsRulesByToolMore =>
-      'Những gì mọi trợ lý được làm, phải hỏi và không bao giờ được làm';
 
   @override
   String get agentsRulesOther => 'Quy tắc khác';

@@ -66,7 +66,9 @@ class _MaySectionState extends ConsumerState<MaySection> {
         if (!names.contains(name)) MayTool(name, works: false),
     ];
     bool isUrgent(MayTool tool) =>
-        refused.contains(tool.name) && !_first.contains(tool.name);
+        refused.contains(tool.name) &&
+        !tool.isOverruled &&
+        !_first.contains(tool.name);
     final urgent = tools.where(isUrgent);
     final allowed = [
       ...tools.where((tool) => _first.contains(tool.name)),
@@ -74,7 +76,8 @@ class _MaySectionState extends ConsumerState<MaySection> {
     ];
     final rest = [
       for (final tool in tools)
-        if (!isUrgent(tool) && !_first.contains(tool.name)) tool,
+        if (!isUrgent(tool) && !tool.isOverruled && !_first.contains(tool.name))
+          tool,
     ];
     final isBare = urgent.isEmpty && allowed.isEmpty;
     final sends = [
@@ -105,7 +108,7 @@ class _MaySectionState extends ConsumerState<MaySection> {
             disclosure: false,
             onTap: () => setState(() => _showsAll = true),
           ),
-        if (tools.isEmpty && gone.isEmpty)
+        if (allowed.isEmpty && urgent.isEmpty && rest.isEmpty)
           FcRow(title: words.routinesMayNothing),
       ],
     );
@@ -120,7 +123,7 @@ class _MaySectionState extends ConsumerState<MaySection> {
       subtitle: [
         ?note,
         words.mayConsequence(tool),
-        if (!tool.works) words.routinesMayNoAccess(widget.agentName),
+        ?words.mayObstacle(tool, widget.agentName),
       ].join('\n'),
       value: widget.may.contains(tool.name),
       onChanged: (may) => widget.onChanged(tool.name, may: may),

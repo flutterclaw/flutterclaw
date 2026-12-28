@@ -73,23 +73,9 @@ void main() {
     'abilities forbidden',
     at(const [AbilitiesSpot('phone', 'default')]),
     looks: someLooks,
-    prepare: (app) {
-      const about = {'camera', 'calendar'};
-      app.thisPhone.settings['approvals.tools'] = {
-        for (final name in about) name: 'deny',
-      };
-      final AgentTools(:sets, :tools) = app.thisPhone.agents.toolsOfAll;
-      app.thisPhone.agents.toolsOfAll = AgentTools(
-        sets: sets,
-        tools: [
-          for (final tool in tools)
-            ToolView(
-              descriptor: tool.descriptor,
-              isEnabled: !about.contains(tool.descriptor.name),
-              isAvailable: tool.isAvailable,
-            ),
-        ],
-      );
+    prepare: (app) => app.thisPhone.settings['approvals.tools'] = {
+      'camera': 'deny',
+      'calendar': 'deny',
     },
     act: (tester, app) => tester.reach(shownWords.agentsToolsLacking),
   );
@@ -103,6 +89,7 @@ void main() {
         '*camera*': 'deny',
         'web_search': 'deny',
         'mcp-*': 'ask',
+        'calendar': 'ask',
       };
       final rules = app.thisPhone.agents.rules;
       rules.value = [
@@ -119,17 +106,17 @@ void main() {
       ];
     },
     act: (tester, app) =>
-        tester.scrollUntilVisible(find.text(shownWords.agentsRulesByTool), 200),
+        tester.scrollUntilVisible(find.text(shownWords.agentsRulesAll), 200),
   );
   pictures(
-    'rules by tool',
+    'rules for all',
     at(const [AskingSpot('phone', 'default')]),
     prepare: (app) => app.thisPhone.settings['approvals.tools'] = {
       'web': 'ask',
       'terminal': 'deny',
       'mcp-*': 'ask',
     },
-    act: (tester, app) => tester.reach(shownWords.agentsRulesByTool),
+    act: (tester, app) => tester.reach(shownWords.agentsRulesAll),
   );
   pictures('elsewhere', at(const [AgentSpot('studio', 'default')]));
   pictures('skills', at(const [SkillsSpot('phone', 'default')]));

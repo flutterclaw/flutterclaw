@@ -21,6 +21,7 @@ export 'package:fc_runtime/fc_runtime.dart'
         ApprovalMode,
         ApprovalRule,
         FileEntry,
+        RuleEffect,
         SkillInfo,
         SkillListing,
         SkillNeed,
@@ -83,8 +84,15 @@ abstract interface class PhoneAgents {
   /// a file that is not text.
   Future<String> readSkill(String agentId, String name, {String? file});
 
-  /// Creates a skill or replaces its instructions.
-  Future<SkillInfo> writeSkill(String agentId, String name, String text);
+  /// Creates a skill or replaces its instructions. Throws `TroubleKind.changed`,
+  /// and writes nothing, when they are not [base] any more: the agent may change
+  /// its skills at the same time. The base of a new skill is empty.
+  Future<SkillInfo> writeSkill(
+    String agentId,
+    String name,
+    String text, {
+    String? base,
+  });
   Future<void> setSkillEnabled(
     String agentId,
     String name, {

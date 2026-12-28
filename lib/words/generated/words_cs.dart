@@ -1630,6 +1630,11 @@ class WordsCs extends Words {
       'Vypadá to jako heslo nebo pokyn. Hesla se tu nikdy neukládají a pokyny patří do části „Osobnost“.';
 
   @override
+  String agentsSkillChanged(String name) {
+    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+  }
+
+  @override
   String agentsMemoryChanged(String name) {
     return 'Mezitím tu přibyla změna od agenta $name. Uložte znovu a zůstane i vaše verze.';
   }
@@ -1671,7 +1676,9 @@ class WordsCs extends Words {
   String get agentsAskNeverConfirm => 'Nikdy se neptat';
 
   @override
-  String get agentsRules => 'Vždy povoleno';
+  String agentsRulesAlways(String name) {
+    return 'What $name may always do';
+  }
 
   @override
   String get agentsRulesNone => 'Zatím nic';
@@ -1683,6 +1690,26 @@ class WordsCs extends Words {
   @override
   String agentsRulesMore(String name) {
     return '$name to dělá bez ptaní, i v rutinách.';
+  }
+
+  @override
+  String agentsRulesRoutines(String name) {
+    return 'What $name may do in routines';
+  }
+
+  @override
+  String agentsRulesRoutinesMore(String name) {
+    return 'Each of these counts only in its routine. Nobody can be asked there, so $name does without what you take back.';
+  }
+
+  @override
+  String agentsRuleAllowed(String what) {
+    return 'Allowed: $what';
+  }
+
+  @override
+  String agentsRuleOverruled(String rule) {
+    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
   }
 
   @override
@@ -1707,6 +1734,10 @@ class WordsCs extends Words {
   String get agentsRuleTakenBack => 'Odvoláno';
 
   @override
+  String get agentsRuleStillAllowed =>
+      'Taken back. A rule for all agents still allows it.';
+
+  @override
   String agentsRuleOnlyIn(String routine) {
     return 'Jen v rutině „$routine“';
   }
@@ -1718,15 +1749,15 @@ class WordsCs extends Words {
   String get agentsRulesAll => 'Pro všechny agenty';
 
   @override
+  String get agentsRulesAllNone =>
+      'None yet. What you have set for each agent counts.';
+
+  @override
+  String get agentsRulesFirst => 'They come before everything above.';
+
+  @override
   String get agentsRulesAllMore =>
       'Pravidlo platí pro všechny agenty v tomto telefonu. Pokud je o jednom nástroji pravidel víc, rozhoduje to nejpřísnější.';
-
-  @override
-  String get agentsRulesByTool => 'Pravidla podle nástroje';
-
-  @override
-  String get agentsRulesByToolMore =>
-      'Co smí každý agent, na co se ptá a co nikdy nedělá';
 
   @override
   String get agentsRulesOther => 'Další pravidla';

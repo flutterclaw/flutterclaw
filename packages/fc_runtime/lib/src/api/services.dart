@@ -136,7 +136,17 @@ abstract interface class SkillService {
   /// Text of `SKILL.md`, or of one of the supporting files.
   Future<String> read(String agentId, String name, {String? file});
 
-  Future<SkillInfo> write(String agentId, String name, String text);
+  /// Creates the skill [name] or replaces its `SKILL.md`.
+  ///
+  /// Refused with `revision_conflict` when there is a [base] and the file says
+  /// something else by now. Then nothing is written. The base of a skill that does
+  /// not exist is empty.
+  Future<SkillInfo> write(
+    String agentId,
+    String name,
+    String text, {
+    String? base,
+  });
 
   Future<void> setEnabled(String agentId, String name, {required bool enabled});
 

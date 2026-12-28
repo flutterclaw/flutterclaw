@@ -186,6 +186,7 @@ final class LocalTools implements ToolService, ToolBox {
           unavailableReason: tool is ExplainsAbsence
               ? (tool as ExplainsAbsence).absenceReason
               : null,
+          rule: _policy.ruleFor(tool),
         ),
     ];
   }
@@ -204,8 +205,18 @@ final class LocalTools implements ToolService, ToolBox {
   }
 
   @override
-  List<ApprovalRule> rules({String? agentId}) =>
-      _kernel.store.rules.all(agentId: agentId);
+  List<ApprovalRule> rules({String? agentId}) {
+    final rules = _kernel.store.rules.all(agentId: agentId);
+    if (rules.isEmpty) return rules;
+    final tools = _toolsFor(agentId);
+    return [
+      for (final rule in rules)
+        switch (tools[rule.toolName]) {
+          final tool? => rule.withRuleForAll(_policy.ruleFor(tool)),
+          null => rule,
+        },
+    ];
+  }
 
   @override
   Future<ApprovalRule> allowInRoutine(

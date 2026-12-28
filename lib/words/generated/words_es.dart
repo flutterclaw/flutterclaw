@@ -1615,6 +1615,11 @@ class WordsEs extends Words {
       'Esto parece una contraseña o una instrucción. Aquí nunca se guardan contraseñas, y las instrucciones van en “Personalidad”.';
 
   @override
+  String agentsSkillChanged(String name) {
+    return '$name ha cambiado esta habilidad mientras tanto. Guarda otra vez para reemplazarla por la tuya.';
+  }
+
+  @override
   String agentsMemoryChanged(String name) {
     return '$name cambió esto mientras tanto. Vuelve a guardar para conservar también lo tuyo.';
   }
@@ -1656,7 +1661,9 @@ class WordsEs extends Words {
   String get agentsAskNeverConfirm => 'No preguntar nunca';
 
   @override
-  String get agentsRules => 'Siempre permitido';
+  String agentsRulesAlways(String name) {
+    return 'Lo que $name siempre puede hacer';
+  }
 
   @override
   String get agentsRulesNone => 'Nada todavía';
@@ -1667,7 +1674,27 @@ class WordsEs extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return '$name hace esto sin preguntarte, también en las rutinas.';
+    return 'Esto vale solo para $name, en los chats y en las rutinas, hasta que lo retires.';
+  }
+
+  @override
+  String agentsRulesRoutines(String name) {
+    return 'Lo que $name puede hacer en las rutinas';
+  }
+
+  @override
+  String agentsRulesRoutinesMore(String name) {
+    return 'Cada permiso vale solo en su rutina. Allí no se puede preguntar a nadie, así que $name se las arregla sin lo que retires.';
+  }
+
+  @override
+  String agentsRuleAllowed(String what) {
+    return 'Permitido: $what';
+  }
+
+  @override
+  String agentsRuleOverruled(String rule) {
+    return 'Esto no cuenta ahora, porque la regla para todos los agentes dice “$rule”.';
   }
 
   @override
@@ -1692,6 +1719,10 @@ class WordsEs extends Words {
   String get agentsRuleTakenBack => 'Permiso retirado';
 
   @override
+  String get agentsRuleStillAllowed =>
+      'Permiso retirado. Una regla para todos los agentes lo sigue permitiendo.';
+
+  @override
   String agentsRuleOnlyIn(String routine) {
     return 'Solo en la rutina “$routine”';
   }
@@ -1700,31 +1731,31 @@ class WordsEs extends Words {
   String get agentsRuleOnlyInOne => 'Solo en una rutina';
 
   @override
-  String get agentsRulesAll => 'Para todos los agentes';
+  String get agentsRulesAll => 'Reglas para todos los agentes';
+
+  @override
+  String get agentsRulesAllNone =>
+      'Ninguna todavía. Vale lo que has elegido para cada agente.';
+
+  @override
+  String get agentsRulesFirst => 'Van antes que todo lo anterior.';
 
   @override
   String get agentsRulesAllMore =>
-      'Una regla vale para todos los agentes de este teléfono. Si hay varias para una herramienta, cuenta la más estricta.';
-
-  @override
-  String get agentsRulesByTool => 'Reglas por herramienta';
-
-  @override
-  String get agentsRulesByToolMore =>
-      'Lo que todos los agentes pueden hacer, sobre qué preguntan y lo que nunca hacen';
+      'Una regla vale para todos los agentes de este teléfono y va antes que lo elegido para uno de ellos. Si coinciden varias, cuenta la más estricta. En las rutinas no se puede preguntar a nadie, así que allí “Preguntar” significa que no.';
 
   @override
   String get agentsRulesOther => 'Otras reglas';
 
   @override
   String get agentsRulesOtherMore =>
-      'Reglas para una sola herramienta o un patrón. Se crean en la configuración avanzada.';
+      'Se crean en la configuración avanzada, para una herramienta o para varias a la vez.';
 
   @override
   String get agentsRuleUsual => 'Lo habitual';
 
   @override
-  String get agentsRuleUsualMore => 'Cada agente tiene su propia opción';
+  String get agentsRuleUsualMore => 'Vale lo elegido para cada agente';
 
   @override
   String get agentsRuleAllow => 'Permitir';

@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_llm/fc_llm.dart'
     show LlmException, LlmFailure, LlmUsage, knownProviderInfos;
 import 'package:fc_runtime/fc_runtime.dart' show configSchemaIn;
+import 'package:fc_runtime/testing.dart' show ToolRules;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -51,6 +52,8 @@ final class FakeThisPhone implements ThisPhone {
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
     this.agents.onThrownAway = storage.throwAway;
+    settings.onChanged = () =>
+        this.agents.followRules(settings['approvals.tools']);
   }
 
   final _calls = CallLog();
@@ -224,12 +227,37 @@ final List<ProviderView> sampleAccounts = [
 
 final class FakePhoneAgents implements PhoneAgents {
   FakePhoneAgents(this._calls, List<AgentProfile> agents)
-    : all = LiveValue(agents);
+    : all = LiveValue(agents) {
+    rules.changes.listen((_) => _applyRules());
+  }
 
   final CallLog _calls;
 
   @override
   final LiveValue<List<AgentProfile>> all;
+
+  /// What `approvals.tools` says, read by the same code as in the runtime.
+  ToolRules _rulesForAll = ToolRules.parse(null);
+
+  void followRules(Object? setting) {
+    _rulesForAll = ToolRules.parse(setting);
+    _applyRules();
+  }
+
+  void _applyRules() {
+    final tools = {
+      for (final tool in toolsOfAll.tools)
+        tool.descriptor.name: tool.descriptor,
+    };
+    RuleEffect? of(ApprovalRule rule) => switch (tools[rule.toolName]) {
+      final tool? => _rulesForAll.effectOn(tool),
+      null => null,
+    };
+    if (rules.value.every((rule) => rule.ruleForAll == of(rule))) return;
+    rules.value = [
+      for (final rule in rules.value) rule.withRuleForAll(of(rule)),
+    ];
+  }
 
   @override
   final LiveValue<List<ApprovalRule>> rules = LiveValue(const []);
@@ -375,15 +403,30 @@ final class FakePhoneAgents implements PhoneAgents {
 
   @override
   Future<String> readSkill(String agentId, String name, {String? file}) async {
-    if (file == null) return skillTexts[name] ?? '# $name\n\nWhat to do.';
+    if (file == null) {
+      final isThere = skillsOf[agentId]?.any((skill) => skill.name == name);
+      if (isThere == false) throw const Trouble(TroubleKind.notFound);
+      return skillTexts[name] ?? '# $name\n\nWhat to do.';
+    }
     return skillTexts['$name/$file'] ??
         // As for something that is not text.
         (throw const Trouble(TroubleKind.unsupported));
   }
 
   @override
-  Future<SkillInfo> writeSkill(String agentId, String name, String text) async {
+  Future<SkillInfo> writeSkill(
+    String agentId,
+    String name,
+    String text, {
+    String? base,
+  }) async {
     await _calls.check('write skill $name');
+    _letAgentGoFirst();
+    final isThere = skillsOf[agentId]?.any((skill) => skill.name == name);
+    final now = isThere ?? false ? await readSkill(agentId, name) : '';
+    if (base != null && base != now) {
+      throw const Trouble(TroubleKind.changed);
+    }
     skillTexts[name] = text;
     final skill = SkillInfo(name: name, description: name, origin: 'user');
     skillsOf[agentId] = [
@@ -555,7 +598,20 @@ final class FakePhoneAgents implements PhoneAgents {
   @override
   Future<AgentTools> tools(String agentId) async {
     _checkReadable();
-    return toolsOfAll;
+    return AgentTools(
+      sets: toolsOfAll.sets,
+      tools: [
+        for (final tool in toolsOfAll.tools)
+          if (_rulesForAll.effectOn(tool.descriptor) case final rule)
+            ToolView(
+              descriptor: tool.descriptor,
+              isEnabled: tool.isEnabled && rule != RuleEffect.deny,
+              isAvailable: tool.isAvailable,
+              unavailableReason: tool.unavailableReason,
+              rule: rule,
+            ),
+      ],
+    );
   }
 
   @override
@@ -1272,7 +1328,12 @@ final class FakePhoneSettings implements PhoneSettings {
   @override
   Object? operator [](String path) => _values[path];
 
-  void operator []=(String path, Object? value) => _values[path] = value;
+  void operator []=(String path, Object? value) {
+    _values[path] = value;
+    onChanged?.call();
+  }
+
+  void Function()? onChanged;
 
   /// As the runtime has it in the language of the app.
   Phrases say = const Phrases();
@@ -1283,7 +1344,7 @@ final class FakePhoneSettings implements PhoneSettings {
   @override
   Future<void> set(String path, Object? value) async {
     await _calls.check('set $path $value');
-    _values[path] = value;
+    this[path] = value;
     all.value = ConfigSnapshot(values: {..._values}, hash: '$path=$value');
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/features/agents/skill_page.dart';
 import 'package:flutterclaw/local/this_phone.dart';
+import 'package:flutterclaw/words/words.dart';
 
 import '../../support/app_harness.dart';
 import 'help.dart';
@@ -92,6 +93,60 @@ void main() {
     expect(text, contains('version: 2'));
     expect(text, contains('New steps.'));
     expect(reading('New steps.'), findsOneWidget);
+  });
+
+  testWidgets('what the agent writes in the meantime is not lost unseen', (
+    tester,
+  ) async {
+    final agents = app.thisPhone.agents
+      ..skillTexts['train-tickets'] = '---\nname: train-tickets\n---\n\nOld.';
+    await app.pump(tester, at: one('train-tickets'));
+    await tester.tap(iconed(FcIcon.edit));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).last, 'Mine.');
+    await tester.pumpAndSettle();
+    const theirs = '---\nname: train-tickets\n---\n\nTheirs.';
+    agents.agentIsFaster = () => agents.skillTexts['train-tickets'] = theirs;
+    await tester.reach('Save');
+    expect(agents.skillTexts['train-tickets'], theirs);
+    expect(find.text('Mine.'), findsOneWidget);
+    expect(
+      find.text(
+        'Molty has changed this skill in the meantime. Save again to replace it '
+        'with yours.',
+      ),
+      findsOneWidget,
+    );
+    await tester.reach('Save');
+    expect(agents.skillTexts['train-tickets'], contains('Mine.'));
+    expect(find.byType(EditableText), findsNothing);
+  });
+
+  testWidgets('a new one does not replace what the agent has just written', (
+    tester,
+  ) async {
+    await app.pump(tester, at: list);
+    await tester.tap(iconed(FcIcon.edit));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).first, 'Weekly report');
+    await tester.enterText(find.byType(EditableText).last, 'Do this.');
+    await tester.pumpAndSettle();
+    final agents = app.thisPhone.agents;
+    agents.agentIsFaster = () => agents.skillsOf['default'] = [
+      ...agents.skillsOf['default']!,
+      const SkillInfo(
+        name: 'weekly-report',
+        description: '',
+        origin: 'agent',
+        isEnabled: true,
+      ),
+    ];
+    await tester.reach('Save');
+    expect(
+      find.text('There is already a skill with this name.'),
+      findsOneWidget,
+    );
+    expect(agents.skillTexts['weekly-report'], isNull);
   });
 
   testWidgets('one that comes with the app is not', (tester) async {
@@ -257,6 +312,30 @@ void main() {
       book().show(skills);
       await tester.pumpAndSettle();
       expect(find.text('Github review'), findsOneWidget);
+    });
+
+    testWidgets('stay as they are when the machine refuses', (tester) async {
+      await app.pump(tester, at: page);
+      final before = [
+        for (final skill in book().of('default').value) skill.isEnabled,
+      ];
+      book().trouble = const Trouble(TroubleKind.refusedByMachine);
+      await tester.tap(find.byType(FcSwitch).first);
+      await tester.pumpAndSettle();
+      expect([
+        for (final skill in book().of('default').value) skill.isEnabled,
+      ], before);
+      expect([
+        for (final item in tester.widgetList<FcSwitch>(find.byType(FcSwitch)))
+          item.value,
+      ], contains(isTrue));
+      expect(
+        find.text(
+          lookupWords(const Locale('en'))
+              .trouble(const Trouble(TroubleKind.refusedByMachine)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('are switched for all agents where that is so', (tester) async {

@@ -82,7 +82,8 @@ void main() {
 
   group('hundreds of', () {
     /// How many of the things called "Item …" have been built.
-    int built() => find.textContaining(RegExp('^Item ')).evaluate().length;
+    int built() =>
+        find.textContaining(RegExp('^(Allowed: )?Item ')).evaluate().length;
 
     Future<void> show(
       WidgetTester tester,
@@ -95,12 +96,13 @@ void main() {
       expect(built(), inInclusiveRange(3, 40));
       // The last one can be reached, and what was above is gone again.
       final list = find.byType(Scrollable).first;
-      for (var i = 0; i < 80 && find.text('Item 399').evaluate().isEmpty; i++) {
+      final last = find.textContaining(RegExp(r'^(Allowed: )?Item 399\b'));
+      for (var i = 0; i < 80 && last.evaluate().isEmpty; i++) {
         final position = tester.state<ScrollableState>(list).position;
         position.jumpTo(position.maxScrollExtent);
         await tester.pump();
       }
-      expect(find.text('Item 399'), findsOneWidget);
+      expect(last, findsOneWidget);
       expect(built(), lessThan(40));
       expect(tester.takeException(), isNull);
     }

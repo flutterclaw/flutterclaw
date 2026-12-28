@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/navigation/app_navigator.dart';
+import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'known_agent.dart';
 import 'large_text.dart';
@@ -23,12 +24,8 @@ Future<void> showSkillEditor(
       ? context.words.agentsSkillNew
       : context.words.agentsSkillEdit(skill.title),
   scrolls: false,
-  builder: (_) => _SkillEditor(
-    page: context,
-    agent: agent,
-    skill: skill,
-    text: SkillText.parse(text),
-  ),
+  builder: (_) =>
+      _SkillEditor(page: context, agent: agent, skill: skill, text: text),
 );
 
 class _SkillEditor extends StatefulWidget {
@@ -43,18 +40,26 @@ class _SkillEditor extends StatefulWidget {
   final BuildContext page;
   final KnownAgent agent;
   final Skill? skill;
-  final SkillText text;
+
+  /// What the file said when the sheet was opened.
+  final String text;
 
   @override
   State<_SkillEditor> createState() => _SkillEditorState();
 }
 
 class _SkillEditorState extends State<_SkillEditor> {
+  late final _text = SkillText.parse(widget.text);
+
+  /// What the new text is to replace, so that nothing the agent has written in
+  /// the meantime is lost unseen.
+  late String _base = widget.text;
+  bool _hasAgentChanged = false;
   late final _name = TextEditingController(text: widget.skill?.title);
   late final _description = TextEditingController(
-    text: widget.text.description ?? widget.skill?.description,
+    text: _text.description ?? widget.skill?.description,
   );
-  late final _body = TextEditingController(text: widget.text.body);
+  late final _body = TextEditingController(text: _text.body);
   final _nameFocus = FocusNode();
   String? _nameError;
 
@@ -87,23 +92,47 @@ class _SkillEditorState extends State<_SkillEditor> {
         return _refuseName(words.agentsSkillNameTaken);
       }
     }
-    await home.writeSkill(
-      agent.id,
-      id,
-      widget.text.compose(
-        name: id,
-        description: _description.text.trim().isEmpty
-            ? readableName(id)
-            : _description.text,
-        body: _body.text,
-      ),
+    final text = _text.compose(
+      name: id,
+      description: _description.text.trim().isEmpty
+          ? readableName(id)
+          : _description.text,
+      body: _body.text,
     );
+    try {
+      await home.writeSkill(agent.id, id, text, base: _base);
+    } on Trouble catch (trouble) {
+      if (trouble.kind != TroubleKind.changed) rethrow;
+      if (widget.skill == null) {
+        if (mounted) _refuseName(words.agentsSkillNameTaken);
+        return;
+      }
+      return _yield(home, id);
+    }
     revisions.touch(agent.id);
     if (!mounted) return;
     Navigator.pop(context);
     if (widget.skill == null && widget.page.mounted) {
       widget.page.open(SkillSpot(agent.machineId, agent.id, id));
     }
+  }
+
+  /// The agent was faster. Its text is only replaced when the user saves again,
+  /// knowing that.
+  Future<void> _yield(PhoneAgents home, String id) async {
+    String now;
+    try {
+      now = await home.readSkill(widget.agent.id, id);
+    } on Trouble catch (trouble) {
+      if (trouble.kind != TroubleKind.notFound) rethrow;
+      now = '';
+    }
+    if (!mounted) return;
+    FcHaptics.failed();
+    setState(() {
+      _base = now;
+      _hasAgentChanged = true;
+    });
   }
 
   /// Its field says why and comes into view.
@@ -154,6 +183,9 @@ class _SkillEditorState extends State<_SkillEditor> {
             hint: words.agentsSkillHowHint,
             lines: 8,
             maxLines: 2000,
+            error: _hasAgentChanged
+                ? words.agentsSkillChanged(widget.agent.name)
+                : null,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
           ),

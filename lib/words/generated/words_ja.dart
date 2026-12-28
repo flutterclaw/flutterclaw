@@ -1568,6 +1568,11 @@ class WordsJa extends Words {
       'パスワードか指示のようです。パスワードはここには保存しません。指示は「性格」に書いてください。';
 
   @override
+  String agentsSkillChanged(String name) {
+    return '$name has changed this skill in the meantime. Save again to replace it with yours.';
+  }
+
+  @override
   String agentsMemoryChanged(String name) {
     return 'その間に$nameがこれを変更しました。もう一度保存すると、あなたの内容も残ります。';
   }
@@ -1609,7 +1614,9 @@ class WordsJa extends Words {
   String get agentsAskNeverConfirm => '確認しない';
 
   @override
-  String get agentsRules => '常に許可していること';
+  String agentsRulesAlways(String name) {
+    return 'What $name may always do';
+  }
 
   @override
   String get agentsRulesNone => 'まだありません';
@@ -1620,6 +1627,26 @@ class WordsJa extends Words {
   @override
   String agentsRulesMore(String name) {
     return '$nameはこれらを確認せずに実行します。ルーティンでも同じです。';
+  }
+
+  @override
+  String agentsRulesRoutines(String name) {
+    return 'What $name may do in routines';
+  }
+
+  @override
+  String agentsRulesRoutinesMore(String name) {
+    return 'Each of these counts only in its routine. Nobody can be asked there, so $name does without what you take back.';
+  }
+
+  @override
+  String agentsRuleAllowed(String what) {
+    return 'Allowed: $what';
+  }
+
+  @override
+  String agentsRuleOverruled(String rule) {
+    return 'This doesn’t count now, because the rule for all agents says “$rule”.';
   }
 
   @override
@@ -1644,6 +1671,10 @@ class WordsJa extends Words {
   String get agentsRuleTakenBack => '許可を取り消しました';
 
   @override
+  String get agentsRuleStillAllowed =>
+      'Taken back. A rule for all agents still allows it.';
+
+  @override
   String agentsRuleOnlyIn(String routine) {
     return 'ルーティン「$routine」内のみ';
   }
@@ -1655,14 +1686,15 @@ class WordsJa extends Words {
   String get agentsRulesAll => 'すべてのエージェント';
 
   @override
+  String get agentsRulesAllNone =>
+      'None yet. What you have set for each agent counts.';
+
+  @override
+  String get agentsRulesFirst => 'They come before everything above.';
+
+  @override
   String get agentsRulesAllMore =>
       'ルールは、このスマートフォンのすべてのエージェントに適用されます。1つのツールに複数のルールがある場合は、最も厳しいものが適用されます。';
-
-  @override
-  String get agentsRulesByTool => 'ツールごとのルール';
-
-  @override
-  String get agentsRulesByToolMore => 'すべてのエージェントがしてよいこと、確認すること、決してしないこと';
 
   @override
   String get agentsRulesOther => 'その他のルール';

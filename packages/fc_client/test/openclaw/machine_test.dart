@@ -451,6 +451,42 @@ void main() {
     expect(list.value, hasLength(1));
   });
 
+  test('a skill that the gateway does not switch stays as it was', () async {
+    rig = Rig();
+    rig.gateway.methods
+      ..['skills.status'] = ((p, _) => {
+        'workspaceDir': '/w',
+        'managedSkillsDir': '/m',
+        'skills': [
+          {
+            'name': 'Videos',
+            'skillKey': 'videos',
+            'description': '',
+            'disabled': false,
+            'eligible': true,
+          },
+        ],
+      })
+      ..['skills.update'] = (p, _) =>
+          throw const Refusal('INVALID_REQUEST', 'unknown skill');
+    await rig.signIn();
+    final skills = rig.machine.skills!;
+    final list = skills.of('main');
+    final told = <bool>[];
+    final subscription = list.changes.listen(
+      (skills) => told.add(skills.single.isEnabled),
+    );
+    addTearDown(subscription.cancel);
+    await skills.refresh('main');
+    await expectLater(
+      skills.setEnabled('main', 'videos', enabled: false),
+      throwsA(isA<Trouble>()),
+    );
+    expect(rig.requests('skills.update'), hasLength(1));
+    expect(list.value.single.isEnabled, isTrue);
+    expect(told, isNot(contains(false)));
+  });
+
   test('refusals of a send become troubles for the outbox', () async {
     rig.gateway.methods['chat.send'] = (p, _) =>
         throw const Refusal('INVALID_REQUEST', 'message too large');

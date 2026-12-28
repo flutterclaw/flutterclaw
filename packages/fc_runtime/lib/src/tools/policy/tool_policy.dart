@@ -44,6 +44,9 @@ final class ToolPolicy {
   ToolRules get _rules =>
       ToolRules.parse(_kernel.config.value('approvals.tools'));
 
+  /// What the rules for all agents say about every call of [tool].
+  RuleEffect? ruleFor(Tool tool) => _rules.effectOn(tool.descriptor);
+
   /// Whether to show [tool] to the model when [by] asks. Tools that would always
   /// be refused are not shown, except private ones that the user can still allow
   /// for a routine. [toolsets] are those named
@@ -65,7 +68,11 @@ final class ToolPolicy {
       return false;
     }
     final rules = _rules;
-    if (rules.effectOn(descriptor) == RuleEffect.deny) return false;
+    final rule = rules.effectOn(descriptor);
+    if (rule == RuleEffect.deny ||
+        rule == RuleEffect.ask && !_kernel.interactions.canAsk(by)) {
+      return false;
+    }
     final risk = _riskFor(
       origin,
       tool,
@@ -106,7 +113,8 @@ final class ToolPolicy {
         : descriptor.risk;
     return !agent.disabledToolsets.contains(descriptor.toolset) &&
         (descriptor.surfaces?.contains(Surface.scheduled) ?? true) &&
-        _rules.effectOn(descriptor) != RuleEffect.deny &&
+        // Nobody can be asked there, so "ask" means no.
+        const {null, RuleEffect.allow}.contains(ruleFor(tool)) &&
         policyOf(Surface.scheduled, risk) != PolicyAnswer.deny;
   }
 

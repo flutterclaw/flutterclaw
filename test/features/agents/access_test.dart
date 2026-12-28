@@ -75,12 +75,15 @@ void main() {
       (
         'Install',
         const Place(covers: [FindSkillsCover('default')]),
-        ['Recipe box', 'Plant care'],
+        {'Recipe box': 'Recipe box', 'Plant care': 'Plant care'},
       ),
       (
         'Take back',
         at(const [AskingSpot('phone', 'default')]),
-        ['See your calendar', 'Run ls *'],
+        {
+          'Calendar': 'Calendar, looking at your calendar',
+          'Commands': 'Commands, running commands in the sandbox',
+        },
       ),
     ]) {
       for (final look in const [AppLooks.glass, AppLooks.materialLargeText]) {
@@ -89,7 +92,7 @@ void main() {
           final app = TestApp()..fillWithSamples();
           await app.pump(tester, at: place, look: look);
           final heard = <String>{};
-          for (final name in names) {
+          for (final name in names.keys) {
             // With large letters the list has not built all of them yet.
             await tester.scrollUntilVisible(
               find.text(name),
@@ -106,7 +109,7 @@ void main() {
               heard.add(node.getSemanticsData().label);
             }
           }
-          expect(heard, {for (final name in names) '$name\n$button'});
+          expect(heard, {for (final name in names.values) '$name\n$button'});
           handle.dispose();
         });
       }

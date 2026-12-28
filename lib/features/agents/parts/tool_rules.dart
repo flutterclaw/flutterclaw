@@ -32,21 +32,12 @@ extension ToolRules on PhoneSettings {
   }
 }
 
-/// What a rule can say, by its name in the settings.
-enum ToolRuling {
-  allow,
-  ask,
-  deny;
-
-  /// What is not understood forbids, here and for the agents.
-  factory ToolRuling.of(Object? setting) =>
-      values.asNameMap()['$setting'.trim().toLowerCase()] ?? deny;
-}
-
 extension ToolRuleWords on Words {
   /// What a rule is about: "Files", "Calendar", "Search the web". A pattern is
-  /// shown the way it was written.
+  /// shown the way it was written, except for those that people can be told.
   String aboutToolRule(String about) {
+    if (about == '*') return agentsAbilitiesAll;
+    if (about == 'mcp-*') return agentsToolsServices;
     final name = _name.firstMatch(about);
     if (name == null) return revealed(about);
     final tool = switch (name[1] ?? name[2]!) {
@@ -61,18 +52,18 @@ extension ToolRuleWords on Words {
   }
 
   /// What the rule says.
-  String toolRuleEffect(Object? effect) => switch (ToolRuling.of(effect)) {
-    ToolRuling.allow => agentsRuleAllows,
-    ToolRuling.ask => agentsRuleAsks,
-    ToolRuling.deny => agentsRuleForbids,
+  String toolRuleEffect(Object? effect) => switch (RuleEffect.of(effect)) {
+    RuleEffect.allow => agentsRuleAllows,
+    RuleEffect.ask => agentsRuleAsks,
+    RuleEffect.deny => agentsRuleForbids,
   };
 
   /// The same as a choice, in one word.
-  String toolRuling(ToolRuling? ruling) => switch (ruling) {
+  String ruleChoice(RuleEffect? effect) => switch (effect) {
     null => agentsRuleUsual,
-    ToolRuling.allow => agentsRuleAllow,
-    ToolRuling.ask => agentsRuleAsk,
-    ToolRuling.deny => agentsRuleNever,
+    RuleEffect.allow => agentsRuleAllow,
+    RuleEffect.ask => agentsRuleAsk,
+    RuleEffect.deny => agentsRuleNever,
   };
 
   /// `*camera*`, or the name of a tool.

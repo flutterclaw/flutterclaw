@@ -35,7 +35,7 @@ private, needs your yes to write, and can do nothing else.
 Open an agent, **What it can use**, and switch a group off. The headings below are the names of the groups.
 **Settings**, **This phone**, **What agents can use** shows what your phone allows the app.
 
-For all agents at once, open **When it asks**, **Rules by tool**, and choose for each group:
+For all agents at once, open **When it asks**, **Rules for all agents**, and choose for each group:
 
 - **As usual**: each agent has its own setting.
 - **Allow**: it runs without a question, also in routines. A purchase still asks. For **Terminal** that means
@@ -43,8 +43,9 @@ For all agents at once, open **When it asks**, **Rules by tool**, and choose for
 - **Ask**: it asks every time, whatever you have allowed before.
 - **Never**: no agent uses it.
 
-When several rules are about one tool, the strictest one counts. Rules for a single tool or a pattern are listed there under
-**More**. You make them under **Settings**, **Advanced**, `approvals.tools`.
+These rules come before what is set for one agent. When several rules are about one tool, the strictest one counts. In a
+routine nobody can be asked, so **Ask** means no there. What you allowed one agent for good stays in its list, with a note
+while a rule for all agents overrules it. Rules for a single tool or a pattern are listed under **Other rules**. You make them under **Settings**, **Advanced**, `approvals.tools`.
 
 Commands that must never run go under **Settings**, **Advanced**, `approvals.deny`.
 

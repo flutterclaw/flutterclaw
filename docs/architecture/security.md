@@ -55,9 +55,10 @@ came through, and two permissions, *may approve* and *may administer*.
 - Rules in `approvals.tools` can be stricter than this table or, for the owner's
   surfaces and routines, looser. They hold for all agents. `deny` always wins, then `ask`, then
   `allow`, however exact each of them is. `ask` also comes before answers that were given for
-  "Always" and before the mode "never ask". What is not understood counts as `deny`. A key is
-  the name of a tool, the full name of a toolset, or a pattern for names of tools and for
-  `mcp-*`.
+  "Always" and before the mode "never ask". Where nobody can be asked, such as in a routine,
+  it means no: the tool is not offered and cannot be allowed there. What is not understood
+  counts as `deny`. A key is the name of a tool, the full name of a toolset, or a pattern for
+  names of tools and for `mcp-*`.
 - `allow` for `terminal` lets dangerous commands run as well, also in routines, where nobody
   sees them. Only what never runs stays out, and what reading text of strangers asks about
   again. `terminal(command=git *)` is narrower: each program of the line has to match. A

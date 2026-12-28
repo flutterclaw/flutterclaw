@@ -16,6 +16,7 @@ final class AgentTraits {
     this.memories,
     this.files,
     this.tools,
+    this.forbidden = const {},
   });
 
   static Future<AgentTraits> read(PhoneAgents home, String agentId) async {
@@ -35,6 +36,7 @@ final class AgentTraits {
       part(() => home.files(agentId, '.')),
       part(() => home.tools(agentId)),
     ).wait;
+    final all = tools?.tools ?? const <ToolView>[];
     return AgentTraits(
       soul: soul == null ? null : openingOf(soul),
       skills: skills?.where((skill) => skill.isReady).length,
@@ -46,6 +48,10 @@ final class AgentTraits {
           .map((set) => set.id)
           .where((id) => id != discoveryToolset)
           .toSet(),
+      forbidden: {for (final tool in all) tool.descriptor.toolset}.difference({
+        for (final tool in all)
+          if (tool.rule != RuleEffect.deny) tool.descriptor.toolset,
+      }),
     );
   }
 
@@ -61,4 +67,7 @@ final class AgentTraits {
 
   /// Ids of all sets of tools, also of those that are off.
   final Set<String>? tools;
+
+  /// Those of them that a rule for all agents forbids entirely.
+  final Set<String> forbidden;
 }
