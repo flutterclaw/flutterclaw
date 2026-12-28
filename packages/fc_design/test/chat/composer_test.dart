@@ -228,6 +228,51 @@ void main() {
     });
   }
 
+  for (final look in _looks) {
+    testWidgets('the Tab key goes through all of it, ${look.name}', (
+      tester,
+    ) async {
+      await tester.pumpFcApp(
+        home: FcPage(
+          title: 'Chat',
+          child: ComposerHost(
+            controller: controller,
+            add: [FcAction(label: 'Photos', onSelected: () {})],
+          ),
+        ),
+        look: look,
+      );
+      // From the text over the buttons below it, and out at the end.
+      final passed = <Rect>[];
+      for (var step = 0; step < 5; step++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        passed.add(FocusManager.instance.primaryFocus!.rect);
+      }
+      expect(controller.focusNode.hasFocus, isFalse);
+      for (final (index, part) in [
+        field,
+        button('Add'),
+        find.byType(ComposerPill),
+        button('Dictate'),
+        button('Talk'),
+      ].indexed) {
+        expect(
+          passed[index].overlaps(tester.getRect(part).deflate(8)),
+          isTrue,
+          reason: '$index',
+        );
+      }
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      for (var step = 0; step < 4; step++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      expect(controller.focusNode.hasFocus, isTrue);
+    });
+  }
+
   testWidgets('Enter sends, Shift with Enter does not, Control waits', (
     tester,
   ) async {

@@ -11,6 +11,7 @@ class ComposerHost extends StatefulWidget {
     this.onLongPaste,
     this.onPaste,
     this.dictation,
+    this.add = const [],
     super.key,
   });
 
@@ -21,6 +22,7 @@ class ComposerHost extends StatefulWidget {
   final FcAttachment? Function(String text)? onLongPaste;
   final Future<bool> Function()? onPaste;
   final FcDictation? dictation;
+  final List<FcAction> add;
 
   @override
   State<ComposerHost> createState() => ComposerHostState();
@@ -50,6 +52,7 @@ class ComposerHostState extends State<ComposerHost> {
       }),
       onTalk: () => talks++,
       onDictate: () {},
+      add: widget.add,
       dictation: widget.dictation,
       pill: FcComposerPill(label: 'Sonnet 5.6', detail: 'High', onTap: () {}),
       complete: widget.complete,

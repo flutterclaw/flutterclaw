@@ -50,13 +50,24 @@ class ComposerLayout
   @override
   Iterable<ComposerSlot> get slots => ComposerSlot.values;
 
+  /// The Tab key goes from slot to slot. By their places it would find the plus
+  /// after the text while the text has the focus, and before it afterwards, and
+  /// never get further.
   @override
-  Widget? childForSlot(ComposerSlot slot) => switch (slot) {
-    ComposerSlot.field => field,
-    ComposerSlot.plus => plus,
-    ComposerSlot.tools => tools,
-    ComposerSlot.button => button,
-  };
+  Widget? childForSlot(ComposerSlot slot) {
+    final child = switch (slot) {
+      ComposerSlot.field => field,
+      ComposerSlot.plus => plus,
+      ComposerSlot.tools => tools,
+      ComposerSlot.button => button,
+    };
+    return child == null
+        ? null
+        : FocusTraversalOrder(
+            order: NumericFocusOrder(slot.index.toDouble()),
+            child: child,
+          );
+  }
 
   @override
   RenderComposerLayout createRenderObject(BuildContext context) =>

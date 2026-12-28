@@ -138,6 +138,9 @@ class _FcComposerState extends State<FcComposer> {
   late var _look = ComposerLook(widget.controller);
   Timer? _guarding;
 
+  /// Whether the field or one of the buttons has the focus of a hardware keyboard.
+  bool _hasFocus = false;
+
   FcDraft get _draft => widget.controller.draft;
 
   bool get _canSend =>
@@ -228,7 +231,15 @@ class _FcComposerState extends State<FcComposer> {
                       behavior: HitTestBehavior.opaque,
                       excludeFromSemantics: true,
                       onTap: widget.controller.focusNode.requestFocus,
-                      child: _capsule(room, isLow: isLow),
+                      child: Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        onFocusChange: (has) => setState(() => _hasFocus = has),
+                        child: FocusTraversalGroup(
+                          policy: OrderedTraversalPolicy(),
+                          child: _capsule(room, isLow: isLow),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -249,6 +260,8 @@ class _FcComposerState extends State<FcComposer> {
           hasTools &&
           !isLow &&
           (widget.controller.focusNode.hasFocus ||
+              // The buttons would go away from under the Tab key.
+              _hasFocus ||
               !_draft.isEmpty ||
               // What appears only with the keyboard cannot be found without sight.
               MediaQuery.accessibleNavigationOf(context) ||
@@ -261,9 +274,12 @@ class _FcComposerState extends State<FcComposer> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ComposerTray(
-            controller: widget.controller,
-            onOpen: widget.onOpenAttachment,
+          FocusTraversalOrder(
+            order: const NumericFocusOrder(-1),
+            child: ComposerTray(
+              controller: widget.controller,
+              onOpen: widget.onOpenAttachment,
+            ),
           ),
           Flexible(
             child: SpringBuilder(
