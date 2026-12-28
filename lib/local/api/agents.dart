@@ -21,6 +21,7 @@ export 'package:fc_runtime/fc_runtime.dart'
         ApprovalMode,
         ApprovalRule,
         FileEntry,
+        PermissionGap,
         RuleEffect,
         SkillInfo,
         SkillListing,
@@ -28,6 +29,7 @@ export 'package:fc_runtime/fc_runtime.dart'
         SkillNeedKind,
         ToolDescriptor,
         ToolRisk,
+        ToolRules,
         ToolView,
         Toolset,
         memorySize;

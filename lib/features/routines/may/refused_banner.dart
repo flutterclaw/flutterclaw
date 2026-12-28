@@ -3,14 +3,16 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/tool_names.dart';
+import '../../../app/parts/loaded.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
+import '../../../local/this_phone.dart' show AgentTools, ToolView, Trouble;
 import '../../../words/words.dart';
 import '../support.dart';
 import 'may_tool.dart';
 
 /// That the last run had to do without something, with the way to allow it.
-/// Gone as soon as it is allowed.
+/// Gone as soon as it is allowed, or the user has decided about it for all agents.
 class RefusedBanner extends ConsumerWidget {
   const RefusedBanner({
     required this.machine,
@@ -28,12 +30,39 @@ class RefusedBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (machine.kind != MachineKind.phone) return const SizedBox.shrink();
-    final rules = ref.watch(thisPhoneProvider).agents.rules.watch(context);
+    final phone = ref.watch(thisPhoneProvider);
+    final rules = phone.agents.rules.watch(context);
+    final settings = phone.settings.all.watch(context);
     final missing = refused.difference(allowedIn(routine, rules));
     if (missing.isEmpty) return const SizedBox.shrink();
+    return Loaded<AgentTools?>(
+      load: () async {
+        try {
+          return await phone.agents.tools(routine.agentId);
+        } on Trouble {
+          // What was refused is still true. Only the way to change it is not known.
+          return null;
+        }
+      },
+      about: (routine.agentId, settings.hash),
+      waiting: const SizedBox.shrink(),
+      builder: (context, tools, _) => _banner(context, missing, tools),
+    );
+  }
+
+  Widget _banner(BuildContext context, Set<String> refused, AgentTools? tools) {
+    final decided = {
+      for (final tool in tools?.tools ?? const <ToolView>[])
+        if (tool.rule != null) tool.descriptor.name,
+    };
+    final missing = refused.difference(decided);
+    if (missing.isEmpty) return const SizedBox.shrink();
+    final canChoose =
+        tools != null &&
+        MayTool.among(tools).any((tool) => missing.contains(tool.name));
     final words = context.words;
     final margin = FcWidth.of(context).margin;
-    final canEdit = changesRoutines(machine) && routine.canEdit;
+    final canEdit = canChoose && changesRoutines(machine) && routine.canEdit;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(margin, FcSpace.x4, margin, 0),
       child: FcBanner(

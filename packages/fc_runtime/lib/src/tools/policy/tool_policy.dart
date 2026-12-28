@@ -107,16 +107,34 @@ final class ToolPolicy {
 
   /// Whether a permission for a routine could ever let [tool] run there.
   bool canAllowInRoutines(Tool tool, AgentProfile agent) {
+    return !agent.disabledToolsets.contains(tool.descriptor.toolset) &&
+        // Nobody can be asked there, so "ask" means no.
+        const {null, RuleEffect.allow}.contains(ruleFor(tool)) &&
+        _reachesRoutines(tool);
+  }
+
+  static bool _reachesRoutines(Tool tool) {
     final descriptor = tool.descriptor;
     final risk = tool is HasVariableRisk
         ? (tool as HasVariableRisk).lowestRisk
         : descriptor.risk;
-    return !agent.disabledToolsets.contains(descriptor.toolset) &&
-        (descriptor.surfaces?.contains(Surface.scheduled) ?? true) &&
-        // Nobody can be asked there, so "ask" means no.
-        const {null, RuleEffect.allow}.contains(ruleFor(tool)) &&
+    return (descriptor.surfaces?.contains(Surface.scheduled) ?? true) &&
         policyOf(Surface.scheduled, risk) != PolicyAnswer.deny;
   }
+
+  /// [permission], which is about [tool], with what keeps it from having an effect.
+  ApprovalRule tell(ApprovalRule permission, Tool tool, AgentProfile agent) =>
+      permission.told(
+        ruleForAll: ruleFor(tool),
+        gap: agent.disabledToolsets.contains(tool.descriptor.toolset)
+            ? PermissionGap.toolsOff
+            : tool is HasChangingDefinition &&
+                  permission.scope !=
+                      (tool as HasChangingDefinition).definitionScope
+            ? PermissionGap.toolChanged
+            : null,
+        reachesRoutines: _reachesRoutines(tool),
+      );
 
   /// Decides about a call. After a [CallNeedsLookUp] it is asked again, with
   /// what was found in [described].

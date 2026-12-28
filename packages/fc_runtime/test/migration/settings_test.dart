@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
-import 'package:fc_runtime/src/tools/policy/tool_rules.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

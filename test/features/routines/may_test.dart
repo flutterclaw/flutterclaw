@@ -154,7 +154,9 @@ void main() {
       tester,
       at: pagePlace('phone', 'briefing'),
       prepare: (app) {
-        app.thisPhone.agents.toolsOfAll = _tools;
+        app.thisPhone.agents
+          ..toolsOfAll = _tools
+          ..rules.value = const [];
         _lastRunSaid(app, _refusal);
       },
     );
@@ -209,6 +211,10 @@ void main() {
     );
     expect(isOn(tester, 'Calendar'), isTrue);
     expect(isOn(tester, 'Old: send'), isTrue);
+    expect(
+      find.textContaining('It isn’t there at the moment.'),
+      findsOneWidget,
+    );
     expect(mayRow('Messages'), findsNothing);
     await tapOn(tester, mayRow('Calendar'));
     await tapOn(tester, mayRow('Old: send'));
@@ -254,6 +260,163 @@ void main() {
     );
     await tapOn(tester, find.text('More that can be allowed'));
     expect(mayRow('Messages'), findsNothing);
+  });
+
+  ApprovalRule permission(
+    String tool, {
+    String? routine,
+    PermissionGap? gap,
+    bool reachesRoutines = true,
+  }) => ApprovalRule(
+    id: '$routine $tool',
+    agentId: 'default',
+    toolName: tool,
+    scope: '',
+    label: tool,
+    createdAt: DateTime(2026),
+    routineId: routine,
+    gap: gap,
+    reachesRoutines: reachesRoutines,
+  );
+
+  testWidgets('what all agents may is on, and is changed elsewhere', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents
+          ..toolsOfAll = _tools
+          ..rules.value = const [];
+        app.thisPhone.settings['approvals.tools'] = {'personal': 'allow'};
+      },
+    );
+    final calendar = tester.widget<FcSwitchRow>(mayRow('Calendar'));
+    expect((calendar.value, calendar.onChanged), (true, null));
+    expect(calendar.subtitle, endsWith('A rule for all agents allows this.'));
+    await tester.ensureVisible(mayRow('Calendar'));
+    await tester.pumpAndSettle();
+    await tester.shoot('routines/may-by-rule');
+
+    // The rule is taken back while the editor is open.
+    app.thisPhone.settings['approvals.tools'] = null;
+    await tester.pumpAndSettle();
+    expect(mayRow('Calendar'), findsNothing);
+    expect(rowNamed('Choose what it may do'), findsOneWidget);
+  });
+
+  testWidgets('the page names everything that is allowed, by whom ever', (
+    tester,
+  ) async {
+    await showRoutines(
+      tester,
+      at: pagePlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents
+          ..toolsOfAll = _tools
+          ..rules.value = [
+            permission('calendar'),
+            // This one no routine may do.
+            permission('mcp_shop_pay', reachesRoutines: false),
+            permission('contacts', routine: 'plants'),
+          ];
+        app.thisPhone.settings['approvals.tools'] = {
+          'messaging': 'allow',
+          'files': 'ask',
+        };
+      },
+    );
+    expect(
+      find.descendant(
+        of: rowNamed('May do without asking'),
+        matching: find.text('Calendar and Messages'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a tool that is off for the agent does not ask for access', (
+    tester,
+  ) async {
+    await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) => app.thisPhone.agents
+        ..toolsOfAll = _tools
+        ..rules.value = [permission('calendar', routine: 'briefing')]
+        ..all.value = [
+          for (final agent in app.thisPhone.agents.all.value)
+            agent.copyWith(disabledToolsets: const {'personal'}),
+        ],
+    );
+    expect(isOn(tester, 'Calendar'), isTrue);
+    expect(find.textContaining('it is turned off under'), findsOneWidget);
+    expect(find.textContaining('in a chat first'), findsNothing);
+  });
+
+  testWidgets('a tool that its service has changed is allowed anew', (
+    tester,
+  ) async {
+    const search = 'mcp_notion_search';
+    final app = await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) => app.thisPhone.agents
+        ..toolsOfAll = _tools
+        ..rules.value = [
+          permission(
+            search,
+            routine: 'briefing',
+            gap: PermissionGap.toolChanged,
+          ),
+        ],
+    );
+    await tapOn(tester, rowNamed('Choose what it may do'));
+    expect(isOn(tester, 'Notion: search'), isFalse);
+    await tapOn(tester, mayRow('Notion: search'));
+    await tapOn(tester, buttonNamed('Save'));
+    final rule = app.thisPhone.agents.rules.value.single;
+    expect((rule.toolName, rule.counts), (search, true));
+  });
+
+  testWidgets('what the user has decided for all agents is no news', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: pagePlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents
+          ..toolsOfAll = _tools
+          ..rules.value = const [];
+        _lastRunSaid(app, _refusal);
+      },
+    );
+    expect(find.textContaining('had to do without'), findsOneWidget);
+    for (final rule in ['ask', 'deny', 'allow']) {
+      app.thisPhone.settings['approvals.tools'] = {'calendar': rule};
+      await tester.pumpAndSettle();
+      expect(find.textContaining('had to do without'), findsNothing);
+    }
+    app.thisPhone.settings['approvals.tools'] = null;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('had to do without'), findsOneWidget);
+  });
+
+  testWidgets('nobody is sent to choose what is no choice', (tester) async {
+    await showRoutines(
+      tester,
+      at: pagePlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents
+          ..toolsOfAll = _tools
+          ..rules.value = const [];
+        _lastRunSaid(app, _refusal.replaceFirst('calendar', 'run_shortcut'));
+      },
+    );
+    expect(find.textContaining('had to do without: Shortcuts'), findsOneWidget);
+    expect(buttonNamed('Choose what it may do'), findsNothing);
   });
 
   testWidgets('everything else tells its consequence', (tester) async {

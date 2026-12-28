@@ -271,7 +271,7 @@ void main() {
         nextRunAt: hours == null ? null : app.now.add(Duration(hours: hours)),
         lastResult: result,
       );
-      (app.machine.routines! as FakeRoutineBook).all.value = [
+      app.machine.routines!.all.value = [
         routine('Resting', hours: 1, isEnabled: false),
         routine('Later', hours: 9),
         routine('Soon', hours: 2),

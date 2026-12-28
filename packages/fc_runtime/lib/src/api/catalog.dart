@@ -220,6 +220,16 @@ final class ToolView {
   final RuleEffect? rule;
 }
 
+/// Why a standing permission has no effect although it is kept.
+enum PermissionGap {
+  /// The user has turned the tools off for this agent.
+  toolsOff,
+
+  /// The server that has the tool changed it. A permission is for the tool as it
+  /// was.
+  toolChanged,
+}
+
 /// A standing "always allow" answer the user can take back.
 @immutable
 final class ApprovalRule {
@@ -233,6 +243,8 @@ final class ApprovalRule {
     this.lastUsedAt,
     this.routineId,
     this.ruleForAll,
+    this.gap,
+    this.reachesRoutines = true,
   });
 
   final String id;
@@ -255,7 +267,25 @@ final class ApprovalRule {
   /// [RuleEffect.ask] or [RuleEffect.deny].
   final RuleEffect? ruleForAll;
 
-  ApprovalRule withRuleForAll(RuleEffect? rule) => ApprovalRule(
+  /// What else keeps this permission from having an effect. Not stored.
+  final PermissionGap? gap;
+
+  /// Whether a routine could use the tool at all. Without that, a permission that
+  /// is not about one routine counts only in conversations. Not stored.
+  final bool reachesRoutines;
+
+  /// Whether it has an effect at the moment, as far as the user can change that.
+  bool get counts =>
+      gap == null &&
+      ruleForAll != RuleEffect.ask &&
+      ruleForAll != RuleEffect.deny;
+
+  /// The same permission with what is true about it now.
+  ApprovalRule told({
+    required RuleEffect? ruleForAll,
+    PermissionGap? gap,
+    bool reachesRoutines = true,
+  }) => ApprovalRule(
     id: id,
     agentId: agentId,
     toolName: toolName,
@@ -264,7 +294,9 @@ final class ApprovalRule {
     createdAt: createdAt,
     lastUsedAt: lastUsedAt,
     routineId: routineId,
-    ruleForAll: rule,
+    ruleForAll: ruleForAll,
+    gap: gap,
+    reachesRoutines: reachesRoutines,
   );
 }
 

@@ -31,11 +31,13 @@ final class NodeAgents implements PhoneAgents {
         catalogChanges(node, const {Catalog.agents, Catalog.config}),
       ]);
 
-  static Stream<List<ApprovalRule>> _rulesOf(LocalNode node) =>
-      mirrored(node.runtime.tools.rules, [
-        // The rules for all agents are in the configuration.
-        catalogChanges(node, const {Catalog.tools, Catalog.config}),
-      ]);
+  static Stream<List<ApprovalRule>> _rulesOf(
+    LocalNode node,
+  ) => mirrored(node.runtime.tools.rules, [
+    // The rules for all agents are in the configuration, and what is turned off
+    // for one belongs to that agent.
+    catalogChanges(node, const {Catalog.tools, Catalog.config, Catalog.agents}),
+  ]);
 
   Future<void> follow(NodeIsolate node) => _echoes.follow(node);
 

@@ -11,4 +11,3 @@ export 'src/testing/fake_time.dart';
 export 'src/testing/fake_tool.dart';
 export 'src/testing/scripted_model.dart';
 export 'src/testing/test_runtime.dart';
-export 'src/tools/policy/tool_rules.dart' show ToolRules;

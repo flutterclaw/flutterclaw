@@ -18,8 +18,8 @@ spends money asks you.
   from pages and from search results open without a question, and **Always allow** holds for this one site.
 - A request that nobody answers is refused after five minutes (`approvals.timeout`).
 
-Under **When it asks** you choose **Always** (the default), **When in doubt** (a second model checks each step) or
-**Never**. With **Never**, a text on the internet could mislead your agent into sending your data away.
+Under **When it asks** you choose **Always** (the default), **When in doubt** (a second model looks first at what would
+ask) or **Never**. With **Never**, a text on the internet could mislead your agent into sending your data away.
 
 `health` can add entries, such as your weight, only on an iPhone. On Android it only reads.
 
@@ -43,9 +43,12 @@ For all agents at once, open **When it asks**, **Rules for all agents**, and cho
 - **Ask**: it asks every time, whatever you have allowed before.
 - **Never**: no agent uses it.
 
-These rules come before what is set for one agent. When several rules are about one tool, the strictest one counts. In a
-routine nobody can be asked, so **Ask** means no there. What you allowed one agent for good stays in its list, with a note
-while a rule for all agents overrules it. Rules for a single tool or a pattern are listed under **Other rules**. You make them under **Settings**, **Advanced**, `approvals.tools`.
+What is switched off for one agent stays off, whatever a rule allows. When several rules are about one tool, the
+strictest one counts, and a group says so when another rule decides about it. In a routine nobody can be asked, so
+**Ask** means no there. What you allowed one agent for good stays in its list, with a note while it has no effect: a rule
+for all agents overrules it, its group is off, or its service has changed what it does. Rules for a single tool or a
+pattern are listed under **Other rules**. You make them under **Settings**, **Advanced**, `approvals.tools`. A rule that
+makes no sense forbids everything, until you correct or remove it.
 
 Commands that must never run go under **Settings**, **Advanced**, `approvals.deny`.
 
@@ -162,7 +165,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android `full` |
+| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | never | Android `full` |
 
 ### Skills
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/tool_rules.dart';
 import '../../../app/look/toolsets.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/parts/loaded.dart';
@@ -14,7 +15,6 @@ import '../../../words/words.dart';
 import 'changes.dart';
 import 'large_text.dart';
 import 'rule_row.dart';
-import 'tool_rules.dart';
 
 /// Leads to the rules that hold for every agent of this phone, and says which there
 /// are. [agentId] is one of them: all know the same sets of tools.
@@ -39,7 +39,7 @@ class RulesForAll extends ConsumerWidget {
               : [
                   for (final MapEntry(key: about, value: effect)
                       in rules.entries)
-                    '${words.aboutToolRule(about)}: ${words.ruleChoice(RuleEffect.of(effect))}',
+                    '${words.aboutToolRule(about)}: ${words.ruleChoice(ToolRules.read(about, effect).effect)}',
                 ].join('\n'),
           maxSubtitleLines: linesFor(context, 6),
           onTap: () => showFcSheet<void>(
@@ -76,7 +76,11 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
       final isSure = await showFcConfirm(
         context,
         title: words.agentsRuleAllowTitle(words.toolset(toolset)),
-        message: words.agentsRuleAllowWarning,
+        // The name alone does not tell all that would be allowed.
+        message: [
+          ?words.aboutToolset(toolset),
+          words.agentsRuleAllowWarning,
+        ].join('\n\n'),
         confirm: words.agentsRuleAllow,
         destructive: true,
       );
@@ -106,6 +110,20 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
     );
   }
 
+  /// What all rules together say about every tool of [toolset]. Null when they do
+  /// not say the same about all of them, or nothing.
+  static RuleEffect? _decided(
+    ToolRules rules,
+    AgentTools tools,
+    String toolset,
+  ) {
+    final effects = {
+      for (final tool in tools.tools)
+        if (tool.descriptor.toolset == toolset) rules.effectOn(tool.descriptor),
+    };
+    return effects.length == 1 ? effects.single : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
@@ -114,6 +132,7 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
     final services = phone.services.all.watch(context);
     final linux = ref.watch(linuxProvider).state.watch(context);
     final rules = phone.settings.toolRules;
+    final read = phone.settings.toolRulesRead;
     return CustomScrollView(
       slivers: [
         Loaded<AgentTools>.sliver(
@@ -145,7 +164,7 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
                       return RuleRow(
                         key: ValueKey(about),
                         title: words.aboutToolRule(about),
-                        subtitle: words.toolRuleEffect(rules[about]),
+                        subtitle: words.toolRuleEffect(about, rules[about]),
                         button: words.appRemove,
                         isBusy: isBusy() && _changing == about,
                         onPressed: () => _remove(about),
@@ -163,6 +182,7 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
                       effect: rules.containsKey(id)
                           ? RuleEffect.of(rules[id])
                           : null,
+                      decided: _decided(read, tools, id),
                       isBusy: isBusy() && _changing == id,
                       onRule: (effect) => unawaited(_rule(id, effect)),
                     );
@@ -182,6 +202,7 @@ class _SetRow extends StatelessWidget {
   const _SetRow({
     required this.toolset,
     required this.effect,
+    required this.decided,
     required this.isBusy,
     required this.onRule,
     super.key,
@@ -191,6 +212,9 @@ class _SetRow extends StatelessWidget {
 
   /// Null without a rule.
   final RuleEffect? effect;
+
+  /// What counts for all of it, which can come from another rule.
+  final RuleEffect? decided;
   final bool isBusy;
   final ValueChanged<RuleEffect?> onRule;
 
@@ -217,7 +241,13 @@ class _SetRow extends StatelessWidget {
       builder: (context, open) => FcRow(
         icon: iconOfToolset(toolset),
         title: words.toolset(toolset),
-        subtitle: words.aboutToolset(toolset),
+        subtitle: [
+          ?words.aboutToolset(toolset),
+          if (decided case final decided? when decided != effect)
+            effect == null
+                ? words.agentsRuleElsewhere(words.ruleChoice(decided))
+                : words.agentsRuleStricter(words.ruleChoice(decided)),
+        ].join('\n'),
         value: words.ruleChoice(effect),
         busy: isBusy,
         trailing: FcIconView(

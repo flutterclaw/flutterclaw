@@ -2179,7 +2179,7 @@ abstract class Words {
   /// Below “Always”. it is the agent. “it” in the next two is the agent too
   ///
   /// In en, this message translates to:
-  /// **'Before it sends, deletes or buys something, and before it looks at anything personal.'**
+  /// **'Before it sends, deletes or buys something, and before it looks at something personal on this phone.'**
   String get agentsAskAlwaysMore;
 
   /// The agent asks when something may not be harmless
@@ -2191,7 +2191,7 @@ abstract class Words {
   /// No description provided for @agentsAskSmartMore.
   ///
   /// In en, this message translates to:
-  /// **'A second model checks every step. It allows what is clearly harmless, and you decide about the rest.'**
+  /// **'A second model looks at it first and allows what is clearly harmless. You decide about the rest.'**
   String get agentsAskSmartMore;
 
   /// The agent never asks for permission
@@ -2713,7 +2713,7 @@ abstract class Words {
   /// it is the agent
   ///
   /// In en, this message translates to:
-  /// **'To buy something, it always needs your permission. What a routine may do without asking is set in the routine.'**
+  /// **'It doesn’t ask to write in its own files, to add or change events, contacts and reminders, or to read from services you connected. Buying something always needs your permission. Routines have their own settings.'**
   String get agentsAskFooter;
 
   /// name is an agent.
@@ -2755,8 +2755,14 @@ abstract class Words {
   /// Below the list of what the user has allowed this agent for good. “Take back” is the button of each row. name is an agent.
   ///
   /// In en, this message translates to:
-  /// **'This counts only for {name}, in chats and in routines, until you take it back.'**
+  /// **'This counts only for {name}, in your chats and in its routines, until you take it back.'**
   String agentsRulesMore(String name);
+
+  /// Follows agentsRulesMore. it is the agent
+  ///
+  /// In en, this message translates to:
+  /// **'After it has read web pages or messages from others, it still asks before it sends or deletes something.'**
+  String get agentsRulesStrangers;
 
   /// Header above permissions of which each is for one routine. name is an agent.
   ///
@@ -2781,6 +2787,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This doesn’t count now, because the rule for all agents says “{rule}”.'**
   String agentsRuleOverruled(String rule);
+
+  /// Below something the user has allowed an agent for good. Quotes agentsAbilities
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn’t count now, because it is turned off under “What it can use”.'**
+  String get agentsRuleToolsOff;
+
+  /// Below something the user has allowed an agent for good. It was a tool of a connected service, which is a different one now
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn’t count any more, because the service has changed what it does.'**
+  String get agentsRuleChanged;
+
+  /// Below something the user has allowed an agent for good, which no routine may do
+  ///
+  /// In en, this message translates to:
+  /// **'Only in chats'**
+  String get agentsRuleInChats;
 
   /// when is such as “yesterday, 14:02”, in small letters
   ///
@@ -2851,7 +2875,7 @@ abstract class Words {
   /// Quotes agentsRuleAsk
   ///
   /// In en, this message translates to:
-  /// **'A rule counts for every agent on this phone and comes before what is set for one of them. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.'**
+  /// **'A rule counts for every agent on this phone. What is turned off for one of them stays off. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.'**
   String get agentsRulesAllMore;
 
   /// Header above the last group: rules about a single tool, or about a pattern such as mcp-*
@@ -2877,6 +2901,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'What is set for each agent counts'**
   String get agentsRuleUsualMore;
+
+  /// Below a group of tools such as “Files”, when another rule for all agents decides about it. rule is agentsRuleAsk or agentsRuleNever
+  ///
+  /// In en, this message translates to:
+  /// **'Another rule is stricter: {rule}'**
+  String agentsRuleStricter(String rule);
+
+  /// Below a group of tools such as “Files” without a rule of its own, when another rule for all agents decides about it. rule is agentsRuleAllow, agentsRuleAsk or agentsRuleNever
+  ///
+  /// In en, this message translates to:
+  /// **'Another rule decides: {rule}'**
+  String agentsRuleElsewhere(String rule);
+
+  /// Below a rule that somebody has written by hand and that makes no sense. The agents then may do nothing at all, to be safe. rule is what was written
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can tell what “{rule}” is about, so nothing is allowed.'**
+  String agentsRuleUnreadable(String rule);
 
   /// Choice for a tool, and the button that confirms it
   ///
@@ -2953,7 +2995,7 @@ abstract class Words {
   /// name is an agent.
   ///
   /// In en, this message translates to:
-  /// **'{name} still asks before it looks at anything personal.'**
+  /// **'{name} still asks before it looks at anything personal, unless you always allow it.'**
   String agentsToolsAsks(String name);
 
   /// Header above things an agent cannot use until the user has set something up
@@ -14002,6 +14044,24 @@ abstract class Words {
   /// **'It can’t do this yet. Ask {agent} about it in a chat first, so that the phone asks you for access.'**
   String routinesMayNoAccess(String agent);
 
+  /// Below something a routine may do, whose switch is on and cannot be changed here
+  ///
+  /// In en, this message translates to:
+  /// **'A rule for all agents allows this.'**
+  String get routinesMayByRule;
+
+  /// Below something a routine may do. agent is a name. Quotes agentsAbilities
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} can’t do this, because it is turned off under “What it can use”.'**
+  String routinesMayOff(String agent);
+
+  /// Below something a routine may do, whose tool this phone does not know at the moment
+  ///
+  /// In en, this message translates to:
+  /// **'It isn’t there at the moment. The service it belongs to may not be connected.'**
+  String get routinesMayGone;
+
   /// No description provided for @routinesFailNoAccount.
   ///
   /// In en, this message translates to:
@@ -17035,7 +17095,7 @@ abstract class Words {
   /// No description provided for @toolsetWebMore.
   ///
   /// In en, this message translates to:
-  /// **'Search the web and read pages'**
+  /// **'Search the web, read pages, and send data to websites'**
   String get toolsetWebMore;
 
   /// No description provided for @toolsetBrowser.

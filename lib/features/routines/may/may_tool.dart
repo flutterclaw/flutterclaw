@@ -10,10 +10,33 @@ import '../../../app/look/toolsets.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 
+/// Why a tool does not work in a routine, although it is allowed there.
+enum MayLack {
+  /// The phone does not let the app do it yet.
+  access,
+
+  /// The user has turned it off for this agent.
+  off,
+
+  /// It is not among the tools of the phone.
+  gone,
+}
+
 /// Something an agent on this phone may do in a routine only when the user has
 /// allowed it, because nobody is there to ask.
 final class MayTool {
-  const MayTool(this.name, {this.sends = false, this.works = true, this.rule});
+  const MayTool(this.name, {this.sends = false, this.lack, this.rule});
+
+  /// What was allowed once and is not [among] the tools any more.
+  factory MayTool.former(String name, AgentTools tools) {
+    final view = tools.tools
+        .where((tool) => tool.descriptor.name == name)
+        .firstOrNull;
+    return MayTool(
+      name,
+      lack: view == null || view.isEnabled ? MayLack.gone : MayLack.off,
+    );
+  }
 
   /// Those of [tools] that ask outside of routines, and that no routine needs a
   /// person for.
@@ -24,7 +47,7 @@ final class MayTool {
         MayTool(
           tool.descriptor.name,
           sends: tool.descriptor.risk != ToolRisk.readPrivate,
-          works: tool.isAvailable,
+          lack: tool.isAvailable ? null : MayLack.access,
           rule: tool.rule,
         ),
   ];
@@ -58,8 +81,8 @@ final class MayTool {
   /// It can do more than look.
   final bool sends;
 
-  /// False when the phone does not let the app do it yet.
-  final bool works;
+  /// Null when it works.
+  final MayLack? lack;
 
   /// What a rule for all agents says about it.
   final RuleEffect? rule;
@@ -67,6 +90,9 @@ final class MayTool {
   /// Whether that rule is stricter. Nobody can be asked in a routine, so allowing
   /// it here would do nothing.
   bool get isOverruled => rule == RuleEffect.ask || rule == RuleEffect.deny;
+
+  /// Whether every routine may do it anyway.
+  bool get isAllowedForAll => rule == RuleEffect.allow;
 
   PhoneAbility? get ability => _known[name];
 
@@ -78,11 +104,17 @@ final class MayTool {
 }
 
 extension MayWords on Words {
-  /// Why it is not done although it is allowed. Null when it is.
+  /// Why it is not done although it is allowed, or why that cannot be changed here.
+  /// Null when there is nothing to say.
   String? mayObstacle(MayTool tool, String agentName) => switch (tool.rule) {
     RuleEffect.ask => agentsRuleOverruled(agentsRuleAsk),
     RuleEffect.deny => agentsRuleOverruled(agentsRuleNever),
-    _ => tool.works ? null : routinesMayNoAccess(agentName),
+    _ => switch (tool.lack) {
+      MayLack.access => routinesMayNoAccess(agentName),
+      MayLack.off => routinesMayOff(agentName),
+      MayLack.gone => routinesMayGone,
+      null => tool.isAllowedForAll ? routinesMayByRule : null,
+    },
   };
 
   /// What happens when it is allowed.
@@ -102,10 +134,26 @@ extension MayWords on Words {
   };
 }
 
-/// What the user has allowed [routine] to do without asking.
+/// What the user has allowed [routine] to do without asking. A tool that its
+/// service has changed since needs a new permission.
 Set<String> allowedIn(Routine? routine, Iterable<ApprovalRule> rules) => {
   for (final rule in rules)
-    if (routine != null && rule.routineId == routine.id) rule.toolName,
+    if (routine != null &&
+        rule.routineId == routine.id &&
+        rule.gap != PermissionGap.toolChanged)
+      rule.toolName,
+};
+
+/// Everything [routine] does without asking at the moment: also what its agent may
+/// always do.
+Set<String> effectiveIn(Routine routine, Iterable<ApprovalRule> rules) => {
+  for (final rule in rules)
+    if (rule.counts &&
+        (rule.routineId == routine.id ||
+            rule.routineId == null &&
+                rule.agentId == routine.agentId &&
+                rule.reachesRoutines))
+      rule.toolName,
 };
 
 /// Makes the rules of the routine [routineId] the ones for [may].
@@ -114,14 +162,15 @@ Future<void> allowOnly(
   String routineId,
   Set<String> may,
 ) async {
-  final rules = [
-    for (final rule in agents.rules.value)
-      if (rule.routineId == routineId) rule,
-  ];
-  for (final rule in rules) {
-    if (!may.contains(rule.toolName)) await agents.removeRule(rule.id);
+  final known = <String>{};
+  for (final rule in agents.rules.value) {
+    if (rule.routineId != routineId) continue;
+    if (may.contains(rule.toolName) && rule.gap != PermissionGap.toolChanged) {
+      known.add(rule.toolName);
+    } else {
+      await agents.removeRule(rule.id);
+    }
   }
-  final known = {for (final rule in rules) rule.toolName};
   for (final tool in may.difference(known)) {
     await agents.allowInRoutine(routineId, tool);
   }

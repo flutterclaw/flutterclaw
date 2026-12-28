@@ -380,6 +380,14 @@ void main() {
     );
     await phone.settings.set('approvals.tools', {'http_request': 'ask'});
     await told;
+    await phone.settings.set('approvals.tools', null);
+
+    // So does what is turned off for the agent.
+    final off = agents.rules.changes.firstWhere(
+      (rules) => rules.single.gap == PermissionGap.toolsOff,
+    );
+    await agents.save(phone.agent.copyWith(disabledToolsets: const {'web'}));
+    await off;
   });
 
   test('a file of a skill that is not text says so', () async {

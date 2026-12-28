@@ -208,12 +208,18 @@ final class LocalTools implements ToolService, ToolBox {
   List<ApprovalRule> rules({String? agentId}) {
     final rules = _kernel.store.rules.all(agentId: agentId);
     if (rules.isEmpty) return rules;
-    final tools = _toolsFor(agentId);
+    final tools = {
+      for (final id in {for (final rule in rules) rule.agentId})
+        id: _toolsFor(id),
+    };
     return [
       for (final rule in rules)
-        switch (tools[rule.toolName]) {
-          final tool? => rule.withRuleForAll(_policy.ruleFor(tool)),
-          null => rule,
+        switch ((
+          tools[rule.agentId]?[rule.toolName],
+          _kernel.agents.find(rule.agentId),
+        )) {
+          (final tool?, final agent?) => _policy.tell(rule, tool, agent),
+          _ => rule,
         },
     ];
   }

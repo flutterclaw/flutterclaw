@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
 import '../../app/look/tool_names.dart';
+import '../../app/look/tool_rules.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/link_strip.dart';
@@ -14,6 +15,7 @@ import '../../app/parts/timely.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/link_mood.dart';
 import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'actions.dart';
 import 'clock_place.dart';
@@ -303,6 +305,24 @@ class _Details extends ConsumerWidget {
   final Machine machine;
   final VoidCallback? onEdit;
 
+  /// The names of what it does without asking, whoever has allowed it: here, for
+  /// the agent, or for all agents.
+  Set<String> _may(BuildContext context, ThisPhone phone) {
+    final words = context.words;
+    phone.settings.all.watch(context);
+    return {
+      for (final tool in effectiveIn(
+        routine,
+        phone.agents.rules.watch(context),
+      ))
+        words.nameOfToolInRoutine(tool),
+      for (final MapEntry(key: about, value: effect)
+          in phone.settings.toolRules.entries)
+        if (ToolRules.read(about, effect).effect == RuleEffect.allow)
+          words.aboutToolRule(about),
+    };
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
@@ -316,10 +336,7 @@ class _Details extends ConsumerWidget {
               .firstOrNull
               ?.name;
     final may = machine.kind == MachineKind.phone
-        ? allowedIn(
-            routine,
-            ref.watch(thisPhoneProvider).agents.rules.watch(context),
-          )
+        ? _may(context, ref.watch(thisPhoneProvider))
         : const <String>{};
     return FcSection(
       header: words.routinesDetails,
@@ -360,9 +377,7 @@ class _Details extends ConsumerWidget {
             title: words.routinesMay,
             subtitle: may.isEmpty
                 ? words.routinesMayNone
-                : words.list([
-                    for (final tool in may) words.nameOfToolInRoutine(tool),
-                  ]),
+                : words.list([...may]),
             onTap: onEdit,
           ),
       ],

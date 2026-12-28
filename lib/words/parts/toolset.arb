@@ -3,7 +3,7 @@
   "@toolsetFiles": {"description": "Something an agent can use. All keys without More are such names, and those with More say what the agent does with it; there, “you” is the user"},
   "toolsetFilesMore": "Read, write and search its own files",
   "toolsetWeb": "Web search",
-  "toolsetWebMore": "Search the web and read pages",
+  "toolsetWebMore": "Search the web, read pages, and send data to websites",
   "toolsetBrowser": "Browser",
   "toolsetBrowserMore": "Click and type on websites",
   "toolsetMemory": "Memory",

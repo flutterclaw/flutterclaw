@@ -225,7 +225,9 @@ void main() {
     });
 
     testWidgets('it does not claim to ask when it never does', (tester) async {
-      const asks = 'Molty still asks before it looks at anything personal.';
+      const asks =
+          'Molty still asks before it looks at anything personal, unless you '
+          'always allow it.';
       await app.pump(tester, at: page);
       await tester.scrollUntilVisible(find.text(asks), 200);
       app.thisPhone.agents.all.value = [

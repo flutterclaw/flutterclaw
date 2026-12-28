@@ -1294,14 +1294,14 @@ class WordsEn extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Before it sends, deletes or buys something, and before it looks at anything personal.';
+      'Before it sends, deletes or buys something, and before it looks at something personal on this phone.';
 
   @override
   String get agentsAskSmart => 'When in doubt';
 
   @override
   String get agentsAskSmartMore =>
-      'A second model checks every step. It allows what is clearly harmless, and you decide about the rest.';
+      'A second model looks at it first and allows what is clearly harmless. You decide about the rest.';
 
   @override
   String get agentsAskNever => 'Never';
@@ -1640,7 +1640,7 @@ class WordsEn extends Words {
 
   @override
   String get agentsAskFooter =>
-      'To buy something, it always needs your permission. What a routine may do without asking is set in the routine.';
+      'It doesn’t ask to write in its own files, to add or change events, contacts and reminders, or to read from services you connected. Buying something always needs your permission. Routines have their own settings.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1668,8 +1668,12 @@ class WordsEn extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return 'This counts only for $name, in chats and in routines, until you take it back.';
+    return 'This counts only for $name, in your chats and in its routines, until you take it back.';
   }
+
+  @override
+  String get agentsRulesStrangers =>
+      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
 
   @override
   String agentsRulesRoutines(String name) {
@@ -1690,6 +1694,17 @@ class WordsEn extends Words {
   String agentsRuleOverruled(String rule) {
     return 'This doesn’t count now, because the rule for all agents says “$rule”.';
   }
+
+  @override
+  String get agentsRuleToolsOff =>
+      'This doesn’t count now, because it is turned off under “What it can use”.';
+
+  @override
+  String get agentsRuleChanged =>
+      'This doesn’t count any more, because the service has changed what it does.';
+
+  @override
+  String get agentsRuleInChats => 'Only in chats';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1736,7 +1751,7 @@ class WordsEn extends Words {
 
   @override
   String get agentsRulesAllMore =>
-      'A rule counts for every agent on this phone and comes before what is set for one of them. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.';
+      'A rule counts for every agent on this phone. What is turned off for one of them stays off. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.';
 
   @override
   String get agentsRulesOther => 'Other rules';
@@ -1750,6 +1765,21 @@ class WordsEn extends Words {
 
   @override
   String get agentsRuleUsualMore => 'What is set for each agent counts';
+
+  @override
+  String agentsRuleStricter(String rule) {
+    return 'Another rule is stricter: $rule';
+  }
+
+  @override
+  String agentsRuleElsewhere(String rule) {
+    return 'Another rule decides: $rule';
+  }
+
+  @override
+  String agentsRuleUnreadable(String rule) {
+    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+  }
 
   @override
   String get agentsRuleAllow => 'Allow';
@@ -1794,7 +1824,7 @@ class WordsEn extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name still asks before it looks at anything personal.';
+    return '$name still asks before it looks at anything personal, unless you always allow it.';
   }
 
   @override
@@ -8765,6 +8795,18 @@ class WordsEn extends Words {
   }
 
   @override
+  String get routinesMayByRule => 'A rule for all agents allows this.';
+
+  @override
+  String routinesMayOff(String agent) {
+    return '$agent can’t do this, because it is turned off under “What it can use”.';
+  }
+
+  @override
+  String get routinesMayGone =>
+      'It isn’t there at the moment. The service it belongs to may not be connected.';
+
+  @override
   String get routinesFailNoAccount =>
       'No AI account is connected. Connect one, then run it again.';
 
@@ -10648,7 +10690,8 @@ class WordsEn extends Words {
   String get toolsetWeb => 'Web search';
 
   @override
-  String get toolsetWebMore => 'Search the web and read pages';
+  String get toolsetWebMore =>
+      'Search the web, read pages, and send data to websites';
 
   @override
   String get toolsetBrowser => 'Browser';

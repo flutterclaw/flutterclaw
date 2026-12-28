@@ -1230,7 +1230,7 @@
   "@agentsAskAlways": {
     "description": "The agent asks before everything that matters"
   },
-  "agentsAskAlwaysMore": "Before it sends, deletes or buys something, and before it looks at anything personal.",
+  "agentsAskAlwaysMore": "Before it sends, deletes or buys something, and before it looks at something personal on this phone.",
   "@agentsAskAlwaysMore": {
     "description": "Below “Always”. it is the agent. “it” in the next two is the agent too"
   },
@@ -1238,7 +1238,7 @@
   "@agentsAskSmart": {
     "description": "The agent asks when something may not be harmless"
   },
-  "agentsAskSmartMore": "A second model checks every step. It allows what is clearly harmless, and you decide about the rest.",
+  "agentsAskSmartMore": "A second model looks at it first and allows what is clearly harmless. You decide about the rest.",
   "agentsAskNever": "Never",
   "@agentsAskNever": {
     "description": "The agent never asks for permission"
@@ -1615,7 +1615,7 @@
     },
     "description": "Header above the choices “Always”, “When in doubt” and “Never”. name is an agent."
   },
-  "agentsAskFooter": "To buy something, it always needs your permission. What a routine may do without asking is set in the routine.",
+  "agentsAskFooter": "It doesn’t ask to write in its own files, to add or change events, contacts and reminders, or to read from services you connected. Buying something always needs your permission. Routines have their own settings.",
   "@agentsAskFooter": {
     "description": "it is the agent"
   },
@@ -1650,7 +1650,7 @@
   "@agentsRulesNoneMore": {
     "description": "Quotes askAlways"
   },
-  "agentsRulesMore": "This counts only for {name}, in chats and in routines, until you take it back.",
+  "agentsRulesMore": "This counts only for {name}, in your chats and in its routines, until you take it back.",
   "@agentsRulesMore": {
     "placeholders": {
       "name": {
@@ -1658,6 +1658,10 @@
       }
     },
     "description": "Below the list of what the user has allowed this agent for good. “Take back” is the button of each row. name is an agent."
+  },
+  "agentsRulesStrangers": "After it has read web pages or messages from others, it still asks before it sends or deletes something.",
+  "@agentsRulesStrangers": {
+    "description": "Follows agentsRulesMore. it is the agent"
   },
   "agentsRulesRoutines": "What {name} may do in routines",
   "@agentsRulesRoutines": {
@@ -1694,6 +1698,18 @@
       }
     },
     "description": "Below a permission of one agent that a rule for all agents overrules. rule is agentsRuleAsk or agentsRuleNever"
+  },
+  "agentsRuleToolsOff": "This doesn’t count now, because it is turned off under “What it can use”.",
+  "@agentsRuleToolsOff": {
+    "description": "Below something the user has allowed an agent for good. Quotes agentsAbilities"
+  },
+  "agentsRuleChanged": "This doesn’t count any more, because the service has changed what it does.",
+  "@agentsRuleChanged": {
+    "description": "Below something the user has allowed an agent for good. It was a tool of a connected service, which is a different one now"
+  },
+  "agentsRuleInChats": "Only in chats",
+  "@agentsRuleInChats": {
+    "description": "Below something the user has allowed an agent for good, which no routine may do"
   },
   "agentsRuleUsed": "Last used: {when}",
   "@agentsRuleUsed": {
@@ -1759,7 +1775,7 @@
   "@agentsRulesFirst": {
     "description": "Below the row “Rules for all agents”. Above it are the settings of one agent, which a rule for all agents overrules"
   },
-  "agentsRulesAllMore": "A rule counts for every agent on this phone and comes before what is set for one of them. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.",
+  "agentsRulesAllMore": "A rule counts for every agent on this phone. What is turned off for one of them stays off. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.",
   "@agentsRulesAllMore": {
     "description": "Quotes agentsRuleAsk"
   },
@@ -1778,6 +1794,33 @@
   "agentsRuleUsualMore": "What is set for each agent counts",
   "@agentsRuleUsualMore": {
     "description": "Below “As usual”: there is no rule for all agents"
+  },
+  "agentsRuleStricter": "Another rule is stricter: {rule}",
+  "@agentsRuleStricter": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    },
+    "description": "Below a group of tools such as “Files”, when another rule for all agents decides about it. rule is agentsRuleAsk or agentsRuleNever"
+  },
+  "agentsRuleElsewhere": "Another rule decides: {rule}",
+  "@agentsRuleElsewhere": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    },
+    "description": "Below a group of tools such as “Files” without a rule of its own, when another rule for all agents decides about it. rule is agentsRuleAllow, agentsRuleAsk or agentsRuleNever"
+  },
+  "agentsRuleUnreadable": "Nobody can tell what “{rule}” is about, so nothing is allowed.",
+  "@agentsRuleUnreadable": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    },
+    "description": "Below a rule that somebody has written by hand and that makes no sense. The agents then may do nothing at all, to be safe. rule is what was written"
   },
   "agentsRuleAllow": "Allow",
   "@agentsRuleAllow": {
@@ -1834,7 +1877,7 @@
   "@agentsToolsServices": {
     "description": "Services on the internet, such as Notion"
   },
-  "agentsToolsAsks": "{name} still asks before it looks at anything personal.",
+  "agentsToolsAsks": "{name} still asks before it looks at anything personal, unless you always allow it.",
   "@agentsToolsAsks": {
     "description": "name is an agent.",
     "placeholders": {
@@ -8820,6 +8863,23 @@
       }
     }
   },
+  "routinesMayByRule": "A rule for all agents allows this.",
+  "@routinesMayByRule": {
+    "description": "Below something a routine may do, whose switch is on and cannot be changed here"
+  },
+  "routinesMayOff": "{agent} can’t do this, because it is turned off under “What it can use”.",
+  "@routinesMayOff": {
+    "description": "Below something a routine may do. agent is a name. Quotes agentsAbilities",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesMayGone": "It isn’t there at the moment. The service it belongs to may not be connected.",
+  "@routinesMayGone": {
+    "description": "Below something a routine may do, whose tool this phone does not know at the moment"
+  },
   "routinesFailNoAccount": "No AI account is connected. Connect one, then run it again.",
   "routinesFailRefusedAccount": "The AI provider doesn’t accept the sign-in any more. Sign in again or replace the key, then run the routine again.",
   "routinesFailCredit": "There is no credit left at the AI provider. Add credit there, or choose another model for this routine.",
@@ -10275,7 +10335,7 @@
   },
   "toolsetFilesMore": "Read, write and search its own files",
   "toolsetWeb": "Web search",
-  "toolsetWebMore": "Search the web and read pages",
+  "toolsetWebMore": "Search the web, read pages, and send data to websites",
   "toolsetBrowser": "Browser",
   "toolsetBrowserMore": "Click and type on websites",
   "toolsetMemory": "Memory",

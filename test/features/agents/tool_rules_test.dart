@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/look/abilities.dart';
 import 'package:flutterclaw/app/look/deeds.dart';
-import 'package:flutterclaw/features/agents/parts/tool_rules.dart';
+import 'package:flutterclaw/app/look/tool_rules.dart';
 import 'package:flutterclaw/features/agents/parts/toolsets_of_agent.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart';
@@ -174,11 +174,19 @@ void main() {
     });
 
     test('what is not understood forbids', () {
-      expect(words.toolRuleEffect(' Allow '), 'Allowed without asking');
-      expect(words.toolRuleEffect('ask'), 'Asks every time');
+      expect(words.toolRuleEffect('pdf', ' Allow '), 'Allowed without asking');
+      expect(words.toolRuleEffect('pdf', 'ask'), 'Asks every time');
       for (final effect in ['deny', 'alow', 3, null]) {
-        expect(words.toolRuleEffect(effect), 'Never allowed');
+        expect(words.toolRuleEffect('pdf', effect), 'Never allowed');
       }
+      // Without an argument to look at, it is no condition.
+      expect(words.toolRuleEffect('open(url)', 'allow'), 'Never allowed');
+      // The agents cannot tell what it is about, so they may do nothing.
+      expect(words.aboutToolRule('read file'), 'Everything');
+      expect(
+        words.toolRuleEffect('read file', 'allow'),
+        'Nobody can tell what “read file” is about, so nothing is allowed.',
+      );
     });
 
     test('are read the way the agents read them', () async {

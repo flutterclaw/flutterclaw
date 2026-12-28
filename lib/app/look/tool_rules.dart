@@ -1,19 +1,22 @@
 import 'package:fc_core/fc_core.dart' show asJsonMap;
 
-import '../../../app/look/tool_names.dart';
-import '../../../local/this_phone.dart';
-import '../../../words/words.dart';
+import '../../local/this_phone.dart';
+import '../../words/words.dart';
+import 'tool_names.dart';
 
 const String _path = 'approvals.tools';
 
 /// The rules about tools that hold for every agent of this phone.
-extension ToolRules on PhoneSettings {
+extension RulesOfPhone on PhoneSettings {
   /// What each says, by the tool or the pattern it is about.
   Map<String, Object?> get toolRules => switch (this[_path]) {
     null => const {},
     // The agents read a mistake in a rule as the strictest one.
     final setting => asJsonMap(setting) ?? const {'*': 'deny'},
   };
+
+  /// What they come to for a tool, decided by the code the agents use.
+  ToolRules get toolRulesRead => ToolRules.parse(this[_path]);
 
   Future<void> removeToolRule(String about) =>
       set(_path, {...toolRules}..remove(about));
@@ -34,9 +37,10 @@ extension ToolRules on PhoneSettings {
 
 extension ToolRuleWords on Words {
   /// What a rule is about: "Files", "Calendar", "Search the web". A pattern is
-  /// shown the way it was written, except for those that people can be told.
+  /// shown the way it was written, except for those that people can be told. One that
+  /// makes no sense forbids everything.
   String aboutToolRule(String about) {
-    if (about == '*') return agentsAbilitiesAll;
+    if (about == '*' || !_isUnderstood(about)) return agentsAbilitiesAll;
     if (about == 'mcp-*') return agentsToolsServices;
     final name = _name.firstMatch(about);
     if (name == null) return revealed(about);
@@ -51,12 +55,17 @@ extension ToolRuleWords on Words {
     return nameOfTool(tool);
   }
 
-  /// What the rule says.
-  String toolRuleEffect(Object? effect) => switch (RuleEffect.of(effect)) {
-    RuleEffect.allow => agentsRuleAllows,
-    RuleEffect.ask => agentsRuleAsks,
-    RuleEffect.deny => agentsRuleForbids,
-  };
+  /// What the rule [about] something does when [effect] was written next to it.
+  String toolRuleEffect(String about, Object? effect) => _isUnderstood(about)
+      ? switch (ToolRules.read(about, effect).effect) {
+          RuleEffect.allow => agentsRuleAllows,
+          RuleEffect.ask => agentsRuleAsks,
+          RuleEffect.deny => agentsRuleForbids,
+        }
+      : agentsRuleUnreadable(revealed(about));
+
+  static bool _isUnderstood(String about) =>
+      ToolRules.read(about, null).about != null;
 
   /// The same as a choice, in one word.
   String ruleChoice(RuleEffect? effect) => switch (effect) {

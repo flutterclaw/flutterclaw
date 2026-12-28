@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import '../../../app/look/tool_names.dart';
 import '../../../app/parts/loaded.dart';
 import '../../../app/services/app_services.dart';
+import '../../../app/state/live_watch.dart';
+import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'may_tool.dart';
 
@@ -39,51 +41,50 @@ class _MaySectionState extends ConsumerState<MaySection> {
   late final Set<String> _first = widget.may;
   bool _showsAll = false;
 
-  Future<({List<MayTool> tools, Set<String> refused})> _load() async {
+  Future<({AgentTools tools, Set<String> refused})> _load() async {
     // Both at once. The second one never fails.
     final refused = widget.refused();
     final tools = await ref
         .read(thisPhoneProvider)
         .agents
         .tools(widget.agentId);
-    return (tools: MayTool.among(tools), refused: await refused);
+    return (tools: tools, refused: await refused);
   }
 
   @override
-  Widget build(BuildContext context) => Loaded(
-    load: _load,
-    about: widget.agentId,
-    waiting: const FcSkeleton.rows(2),
-    builder: (context, found, _) => _rows(context, found.tools, found.refused),
-  );
+  Widget build(BuildContext context) {
+    final settings = ref.watch(thisPhoneProvider).settings.all.watch(context);
+    return Loaded(
+      load: _load,
+      // The rules for all agents are among the settings.
+      about: (widget.agentId, settings.hash),
+      waiting: const FcSkeleton.rows(2),
+      builder: (context, found, _) =>
+          _rows(context, found.tools, found.refused),
+    );
+  }
 
-  Widget _rows(BuildContext context, List<MayTool> tools, Set<String> refused) {
+  Widget _rows(BuildContext context, AgentTools all, Set<String> refused) {
     final words = context.words;
+    final tools = MayTool.among(all);
     final names = {for (final tool in tools) tool.name};
     // Allowed once, and no longer among the tools: it can still be taken back.
     final gone = [
       for (final name in {..._first, ...widget.may})
-        if (!names.contains(name)) MayTool(name, works: false),
+        if (!names.contains(name)) MayTool.former(name, all),
     ];
+    bool isAllowed(MayTool tool) =>
+        tool.isAllowedForAll || _first.contains(tool.name);
     bool isUrgent(MayTool tool) =>
-        refused.contains(tool.name) &&
-        !tool.isOverruled &&
-        !_first.contains(tool.name);
+        refused.contains(tool.name) && !tool.isOverruled && !isAllowed(tool);
     final urgent = tools.where(isUrgent);
-    final allowed = [
-      ...tools.where((tool) => _first.contains(tool.name)),
-      ...gone,
-    ];
+    final allowed = [...tools.where(isAllowed), ...gone];
     final rest = [
       for (final tool in tools)
-        if (!isUrgent(tool) && !tool.isOverruled && !_first.contains(tool.name))
-          tool,
+        if (!isUrgent(tool) && !tool.isOverruled && !isAllowed(tool)) tool,
     ];
     final isBare = urgent.isEmpty && allowed.isEmpty;
-    final sends = [
-      ...tools,
-      ...gone,
-    ].any((tool) => tool.sends && widget.may.contains(tool.name));
+    final sends = [...tools, ...gone].any((tool) => tool.sends && _may(tool));
     return FcSection(
       header: words.routinesMay,
       footer: [
@@ -114,6 +115,9 @@ class _MaySectionState extends ConsumerState<MaySection> {
     );
   }
 
+  bool _may(MayTool tool) =>
+      tool.isAllowedForAll || widget.may.contains(tool.name);
+
   Widget _row(BuildContext context, MayTool tool, {String? note}) {
     final words = context.words;
     return FcSwitchRow(
@@ -125,8 +129,10 @@ class _MaySectionState extends ConsumerState<MaySection> {
         words.mayConsequence(tool),
         ?words.mayObstacle(tool, widget.agentName),
       ].join('\n'),
-      value: widget.may.contains(tool.name),
-      onChanged: (may) => widget.onChanged(tool.name, may: may),
+      value: _may(tool),
+      onChanged: tool.isAllowedForAll
+          ? null
+          : (may) => widget.onChanged(tool.name, may: may),
     );
   }
 }

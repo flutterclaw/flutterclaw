@@ -1,154 +1,244 @@
 {
   "ar": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "cs": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "de": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRulesAll",
     "agentsRulesMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "fr": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "hi": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "id": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
-    "agentsRulesOtherMore"
+    "agentsRulesOtherMore",
+    "agentsToolsAsks",
+    "toolsetWebMore"
   ],
   "it": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRulesAll",
     "agentsRulesMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "ja": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRulesAll",
     "agentsRulesMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "ko": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
-    "agentsRulesOtherMore"
+    "agentsRulesOtherMore",
+    "agentsToolsAsks",
+    "toolsetWebMore"
   ],
   "nl": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "pl": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "pt": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRulesAll",
     "agentsRulesMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "ru": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "th": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "tr": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "uk": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
     "agentsRulesOtherMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ],
   "vi": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRuleUsualMore",
     "agentsRulesAll",
     "agentsRulesAllMore",
     "agentsRulesMore",
-    "agentsRulesOtherMore"
+    "agentsRulesOtherMore",
+    "agentsToolsAsks",
+    "toolsetWebMore"
   ],
   "zh": [
+    "agentsAskAlwaysMore",
+    "agentsAskFooter",
+    "agentsAskSmartMore",
     "agentsRulesAll",
     "agentsRulesMore",
+    "agentsToolsAsks",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
-    "inboxVoiceNoteText"
+    "inboxVoiceNoteText",
+    "toolsetWebMore"
   ]
 }

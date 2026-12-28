@@ -1302,14 +1302,14 @@ class WordsEs extends Words {
 
   @override
   String get agentsAskAlwaysMore =>
-      'Antes de enviar, eliminar o comprar algo, y antes de ver algo personal.';
+      'Antes de enviar, eliminar o comprar algo, y antes de ver algo personal en este teléfono.';
 
   @override
   String get agentsAskSmart => 'En caso de duda';
 
   @override
   String get agentsAskSmartMore =>
-      'Un segundo modelo revisa cada paso. Permite lo que es claramente inofensivo, y tú decides sobre lo demás.';
+      'Un segundo modelo lo revisa primero y permite lo que es claramente inofensivo. Tú decides sobre lo demás.';
 
   @override
   String get agentsAskNever => 'Nunca';
@@ -1646,7 +1646,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsAskFooter =>
-      'Para comprar algo siempre necesita tu permiso. Lo que una rutina puede hacer sin preguntar se configura en la rutina.';
+      'No pregunta para escribir en sus propios archivos, para añadir o cambiar citas, contactos y recordatorios, ni para leer de los servicios que conectaste. Comprar algo siempre necesita tu permiso. Las rutinas tienen su propia configuración.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1674,8 +1674,12 @@ class WordsEs extends Words {
 
   @override
   String agentsRulesMore(String name) {
-    return 'Esto vale solo para $name, en los chats y en las rutinas, hasta que lo retires.';
+    return 'Esto vale solo para $name, en tus chats y en sus rutinas, hasta que lo retires.';
   }
+
+  @override
+  String get agentsRulesStrangers =>
+      'Después de leer páginas web o mensajes de otras personas, pregunta de todos modos antes de enviar o eliminar algo.';
 
   @override
   String agentsRulesRoutines(String name) {
@@ -1696,6 +1700,17 @@ class WordsEs extends Words {
   String agentsRuleOverruled(String rule) {
     return 'Esto no cuenta ahora, porque la regla para todos los agentes dice “$rule”.';
   }
+
+  @override
+  String get agentsRuleToolsOff =>
+      'Esto no cuenta ahora, porque está desactivado en “Lo que puede usar”.';
+
+  @override
+  String get agentsRuleChanged =>
+      'Esto ya no cuenta, porque el servicio cambió lo que hace.';
+
+  @override
+  String get agentsRuleInChats => 'Solo en los chats';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1742,7 +1757,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsRulesAllMore =>
-      'Una regla vale para todos los agentes de este teléfono y va antes que lo elegido para uno de ellos. Si coinciden varias, cuenta la más estricta. En las rutinas no se puede preguntar a nadie, así que allí “Preguntar” significa que no.';
+      'Una regla vale para todos los agentes de este teléfono. Lo que está desactivado para uno de ellos sigue desactivado. Si coinciden varias, cuenta la más estricta. En las rutinas no se puede preguntar a nadie, así que allí “Preguntar” significa que no.';
 
   @override
   String get agentsRulesOther => 'Otras reglas';
@@ -1756,6 +1771,21 @@ class WordsEs extends Words {
 
   @override
   String get agentsRuleUsualMore => 'Vale lo elegido para cada agente';
+
+  @override
+  String agentsRuleStricter(String rule) {
+    return 'Otra regla es más estricta: $rule';
+  }
+
+  @override
+  String agentsRuleElsewhere(String rule) {
+    return 'Decide otra regla: $rule';
+  }
+
+  @override
+  String agentsRuleUnreadable(String rule) {
+    return 'No se entiende de qué trata “$rule”, así que no se permite nada.';
+  }
 
   @override
   String get agentsRuleAllow => 'Permitir';
@@ -1800,7 +1830,7 @@ class WordsEs extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return '$name te pregunta de todos modos antes de ver algo personal.';
+    return '$name te pregunta de todos modos antes de ver algo personal, salvo que lo permitas siempre.';
   }
 
   @override
@@ -8791,6 +8821,19 @@ class WordsEs extends Words {
   }
 
   @override
+  String get routinesMayByRule =>
+      'Una regla para todos los agentes lo permite.';
+
+  @override
+  String routinesMayOff(String agent) {
+    return '$agent no puede hacerlo, porque está desactivado en “Lo que puede usar”.';
+  }
+
+  @override
+  String get routinesMayGone =>
+      'No está disponible en este momento. Puede que el servicio al que pertenece no esté conectado.';
+
+  @override
   String get routinesFailNoAccount =>
       'No hay ninguna cuenta de IA conectada. Conecta una y ejecútala de nuevo.';
 
@@ -10690,7 +10733,8 @@ class WordsEs extends Words {
   String get toolsetWeb => 'Búsqueda web';
 
   @override
-  String get toolsetWebMore => 'Buscar en la web y leer páginas';
+  String get toolsetWebMore =>
+      'Buscar en internet, leer páginas y enviar datos a sitios web';
 
   @override
   String get toolsetBrowser => 'Navegador';

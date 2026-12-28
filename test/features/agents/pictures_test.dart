@@ -109,6 +109,56 @@ void main() {
         tester.scrollUntilVisible(find.text(shownWords.agentsRulesAll), 200),
   );
   pictures(
+    'asking without effect',
+    at(const [AskingSpot('phone', 'default')]),
+    looks: someLooks,
+    prepare: (app) {
+      app.thisPhone.agents
+        ..all.value = [
+          for (final agent in app.thisPhone.agents.all.value)
+            agent.copyWith(disabledToolsets: const {'camera'}),
+        ]
+        ..rules.value = [
+          for (final (tool, gap, reaches) in [
+            ('camera', null, true),
+            ('mcp_notion_search', PermissionGap.toolChanged, true),
+            ('contacts', null, false),
+          ])
+            ApprovalRule(
+              id: tool,
+              agentId: 'default',
+              toolName: tool,
+              scope: 'x',
+              label: tool,
+              createdAt: app.now,
+              gap: gap,
+              reachesRoutines: reaches,
+            ),
+        ];
+    },
+  );
+  pictures(
+    'rules that others decide',
+    at(const [AskingSpot('phone', 'default')]),
+    looks: someLooks,
+    prepare: (app) => app.thisPhone.settings['approvals.tools'] = {
+      'files': 'allow',
+      'read file': 'allow',
+    },
+    act: (tester, app) => tester.reach(shownWords.agentsRulesAll),
+  );
+  pictures(
+    'rule allows',
+    at(const [AskingSpot('phone', 'default')]),
+    looks: const [AppLooks.glass, AppLooks.material],
+    act: (tester, app) async {
+      await tester.reach(shownWords.agentsRulesAll);
+      await tester.reach(shownWords.toolsetWeb);
+      await tester.tap(find.text(shownWords.agentsRuleAllow).last);
+      await tester.pumpAndSettle();
+    },
+  );
+  pictures(
     'rules for all',
     at(const [AskingSpot('phone', 'default')]),
     prepare: (app) => app.thisPhone.settings['approvals.tools'] = {

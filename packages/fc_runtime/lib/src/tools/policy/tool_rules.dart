@@ -34,6 +34,14 @@ final class ToolRules {
     dotAll: true,
   );
 
+  /// What one entry of the setting comes to: which tools it is about, or null
+  /// when it is not understood and therefore forbids everything.
+  static ({String? about, RuleEffect effect}) read(String key, Object? value) {
+    final match = _shape.firstMatch(key);
+    final rule = _parse(key, value);
+    return (about: match == null ? null : key.trim(), effect: rule.effect);
+  }
+
   static _Rule _parse(String key, Object? value) {
     final effect = RuleEffect.of(value);
     final match = _shape.firstMatch(key);

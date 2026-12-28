@@ -6,7 +6,6 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_llm/fc_llm.dart'
     show LlmException, LlmFailure, LlmUsage, knownProviderInfos;
 import 'package:fc_runtime/fc_runtime.dart' show configSchemaIn;
-import 'package:fc_runtime/testing.dart' show ToolRules;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -229,6 +228,7 @@ final class FakePhoneAgents implements PhoneAgents {
   FakePhoneAgents(this._calls, List<AgentProfile> agents)
     : all = LiveValue(agents) {
     rules.changes.listen((_) => _applyRules());
+    all.changes.listen((_) => _applyRules());
   }
 
   final CallLog _calls;
@@ -249,15 +249,33 @@ final class FakePhoneAgents implements PhoneAgents {
       for (final tool in toolsOfAll.tools)
         tool.descriptor.name: tool.descriptor,
     };
-    RuleEffect? of(ApprovalRule rule) => switch (tools[rule.toolName]) {
-      final tool? => _rulesForAll.effectOn(tool),
-      null => null,
-    };
-    if (rules.value.every((rule) => rule.ruleForAll == of(rule))) return;
-    rules.value = [
-      for (final rule in rules.value) rule.withRuleForAll(of(rule)),
+    final told = [
+      for (final rule in rules.value)
+        switch (tools[rule.toolName]) {
+          final tool? => rule.told(
+            ruleForAll: _rulesForAll.effectOn(tool),
+            gap: _isOff(rule.agentId, tool)
+                ? PermissionGap.toolsOff
+                : rule.gap == PermissionGap.toolsOff
+                ? null
+                : rule.gap,
+            reachesRoutines: rule.reachesRoutines,
+          ),
+          null => rule,
+        },
     ];
+    final isTold = [
+      for (final (index, rule) in rules.value.indexed)
+        rule.ruleForAll == told[index].ruleForAll &&
+            rule.gap == told[index].gap,
+    ].every((isSame) => isSame);
+    if (!isTold) rules.value = told;
   }
+
+  bool _isOff(String agentId, ToolDescriptor tool) => all.value.any(
+    (agent) =>
+        agent.id == agentId && agent.disabledToolsets.contains(tool.toolset),
+  );
 
   @override
   final LiveValue<List<ApprovalRule>> rules = LiveValue(const []);
@@ -606,7 +624,10 @@ final class FakePhoneAgents implements PhoneAgents {
           if (_rulesForAll.effectOn(tool.descriptor) case final rule)
             ToolView(
               descriptor: tool.descriptor,
-              isEnabled: tool.isEnabled && rule != RuleEffect.deny,
+              isEnabled:
+                  tool.isEnabled &&
+                  rule != RuleEffect.deny &&
+                  !_isOff(agentId, tool.descriptor),
               isAvailable: tool.isAvailable,
               unavailableReason: tool.unavailableReason,
               rule: rule,
@@ -619,7 +640,10 @@ final class FakePhoneAgents implements PhoneAgents {
   Future<ApprovalRule> allowInRoutine(String routineId, String toolName) async {
     await _calls.check('allow $toolName in $routineId');
     final known = rules.value.where(
-      (rule) => rule.routineId == routineId && rule.toolName == toolName,
+      (rule) =>
+          rule.routineId == routineId &&
+          rule.toolName == toolName &&
+          rule.gap != PermissionGap.toolChanged,
     );
     if (known.isNotEmpty) return known.first;
     final rule = ApprovalRule(
@@ -1329,9 +1353,11 @@ final class FakePhoneSettings implements PhoneSettings {
   @override
   Object? operator [](String path) => _values[path];
 
+  /// As when it is changed elsewhere: the pages that are open hear of it.
   void operator []=(String path, Object? value) {
     _values[path] = value;
     onChanged?.call();
+    all.value = ConfigSnapshot(values: {..._values}, hash: '$path=$value');
   }
 
   void Function()? onChanged;
@@ -1346,7 +1372,6 @@ final class FakePhoneSettings implements PhoneSettings {
   Future<void> set(String path, Object? value) async {
     await _calls.check('set $path $value');
     this[path] = value;
-    all.value = ConfigSnapshot(values: {..._values}, hash: '$path=$value');
   }
 }
 

@@ -932,6 +932,23 @@
       }
     }
   },
+  "routinesMayByRule": "A rule for all agents allows this.",
+  "@routinesMayByRule": {
+    "description": "Below something a routine may do, whose switch is on and cannot be changed here"
+  },
+  "routinesMayOff": "{agent} can’t do this, because it is turned off under “What it can use”.",
+  "@routinesMayOff": {
+    "description": "Below something a routine may do. agent is a name. Quotes agentsAbilities",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesMayGone": "It isn’t there at the moment. The service it belongs to may not be connected.",
+  "@routinesMayGone": {
+    "description": "Below something a routine may do, whose tool this phone does not know at the moment"
+  },
   "routinesFailNoAccount": "No AI account is connected. Connect one, then run it again.",
   "routinesFailRefusedAccount": "The AI provider doesn’t accept the sign-in any more. Sign in again or replace the key, then run the routine again.",
   "routinesFailCredit": "There is no credit left at the AI provider. Add credit there, or choose another model for this routine.",

@@ -3,6 +3,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/look/tool_names.dart';
+import '../../app/look/tool_rules.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
@@ -12,7 +13,6 @@ import 'parts/changes.dart';
 import 'parts/known_agent.dart';
 import 'parts/rule_row.dart';
 import 'parts/rules_for_all.dart';
-import 'parts/tool_rules.dart';
 
 /// When an agent asks first, and what it may always do.
 class AskingPage extends StatelessWidget {
@@ -70,14 +70,14 @@ class _AskingViewState extends State<_AskingView> with Acting {
       () => home.removeRule(rule.id),
       key: rule.id,
       done: switch (rule) {
+        // It had no effect, so nothing changes.
+        ApprovalRule(counts: false) => words.agentsRuleTakenBack,
         ApprovalRule(ruleForAll: RuleEffect.allow) =>
           words.agentsRuleStillAllowed,
-        // Nobody can be asked in a routine, what is forbidden is not asked about,
-        // and an agent that never asks does not begin to.
-        ApprovalRule(routineId: _?) ||
-        ApprovalRule(ruleForAll: RuleEffect.deny) => words.agentsRuleTakenBack,
-        ApprovalRule(ruleForAll: null)
-            when profile.approvalMode == ApprovalMode.off =>
+        // Nobody can be asked in a routine, and an agent that never asks does not
+        // begin to.
+        ApprovalRule(routineId: _?) => words.agentsRuleTakenBack,
+        _ when profile.approvalMode == ApprovalMode.off =>
           words.agentsRuleTakenBack,
         _ => words.agentsRuleRemoved(profile.name),
       },
@@ -126,7 +126,11 @@ class _AskingViewState extends State<_AskingView> with Acting {
           _list(
             rules,
             header: words.agentsRulesAlways(profile.name),
-            footer: words.agentsRulesMore(profile.name),
+            footer: [
+              words.agentsRulesMore(profile.name),
+              if (profile.approvalMode != ApprovalMode.off)
+                words.agentsRulesStrangers,
+            ].join(' '),
           )
         else if (profile.approvalMode != ApprovalMode.off)
           SliverToBoxAdapter(
@@ -213,7 +217,12 @@ class _Rule extends StatelessWidget {
       subtitle: [
         if (what != null) words.agentsRuleAllowed(what),
         ?place,
+        if (rule.routineId == null && !rule.reachesRoutines)
+          words.agentsRuleInChats,
         switch (rule) {
+          ApprovalRule(gap: PermissionGap.toolsOff) => words.agentsRuleToolsOff,
+          ApprovalRule(gap: PermissionGap.toolChanged) =>
+            words.agentsRuleChanged,
           ApprovalRule(
             ruleForAll: final stricter? && (RuleEffect.ask || RuleEffect.deny),
           ) =>

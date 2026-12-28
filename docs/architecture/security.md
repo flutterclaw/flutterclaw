@@ -68,12 +68,16 @@ came through, and two permissions, *may approve* and *may administer*.
   address in full, a chat by its address and by its name, each program of a command. To forbid
   or to ask, one matching spelling is enough. To allow, what is really meant has to match, and
   each item of a list.
+- A standing permission that has no effect says why on the page of its agent: such a rule is stricter, the tools are off
+  for this agent, or the server has changed the tool, for which the permission was. One for a tool that no routine may
+  use says that it is only for chats. The runtime tells all of this (`ApprovalRule`); no screen works it out.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
   toolset the user chose for the routine, or one that lets this routine use this tool. An
   `allow` in `approvals.tools` is one too. None of them loosens a "no" in the table, and only
   such a rule, or "Always" for just this kind, allows a dangerous command. A routine sees
   tools that only read something private even without it: the call is refused, and the
-  page of the routine shows what was wanted next to the switch that allows it.
+  page of the routine shows what was wanted next to the switch that allows it. Only the
+  screen is not there at all, because every step on it needs somebody who watches.
 - A tool of an MCP server has the risk that the server states: `read` if it says that the
   tool changes nothing, `control` if it says that it destroys something, `outbound` if it
   says neither. For people who are not the owner, reading there is `readPrivate`. The

@@ -845,8 +845,12 @@ void main() {
       ),
     ];
     await fixture.mcp.reconnect('fake');
+    // The old one is kept, and says that it has no effect any more.
+    expect(tools.rules().single.gap, PermissionGap.toolChanged);
+    expect(tools.rules().single.counts, isFalse);
     final second = await tools.allowInRoutine(job.id, 'mcp_fake_send');
     expect(second.id, isNot(first.id));
+    expect(second.counts, isTrue);
     await fixture.mcp.remove('fake');
     expect(tools.rules(), isEmpty);
   });

@@ -355,6 +355,41 @@ void main() {
       expect(await offeredIn(job), contains('post_note'));
     });
 
+    test(
+      'that is turned off for the agent makes its permission say so',
+      () async {
+        final runtime = phone.runtime;
+        final job = await create();
+        final rule = await runtime.tools.allowInRoutine(job.id, 'post_note');
+        expect((rule.gap, rule.counts), (null, true));
+        final agent = runtime.agents.find('default')!;
+        final toolset = send.descriptor.toolset;
+        await runtime.agents.save(agent.copyWith(disabledToolsets: {toolset}));
+        expect(runtime.tools.rules().single.gap, PermissionGap.toolsOff);
+        expect(runtime.tools.rules().single.counts, isFalse);
+        expect(await offeredIn(job), isNot(contains('post_note')));
+      },
+    );
+
+    test('that no routine may use says so on its permission', () async {
+      final tools = phone.runtime.tools
+        ..register(FakeTool('wipe', risk: ToolRisk.control, scope: 'all'));
+      for (final (name, isAllowed) in [('wipe', false), ('post_note', true)]) {
+        phone.model
+          ..calls(name, {})
+          ..says('Done.');
+        final admission = await phone.submit('Do it');
+        await phone.runtime.interactions.approve(
+          (await phone.next<PromptOpened>()).prompt.id,
+          ApprovalChoice.always,
+          by: Principal.owner,
+        );
+        await phone.endOf(admission);
+        final rule = tools.rules().singleWhere((rule) => rule.toolName == name);
+        expect(rule.reachesRoutines, isAllowed, reason: name);
+      }
+    });
+
     test('keeps the permission for the task it was given for', () async {
       final job = await create();
       await phone.runtime.tools.allowInRoutine(job.id, 'post_note');

@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -35,6 +36,7 @@ void main() {
     ];
     await app.pump(tester, at: page);
     expect(find.text('What Molty may always do'), findsOneWidget);
+    expect(find.textContaining('it still asks'), findsNothing);
     await tester.reach('Take back');
     // It does not ask again.
     expect(find.text('Taken back'), findsOneWidget);
@@ -109,11 +111,55 @@ void main() {
     );
     expect(
       find.text(
-        'This counts only for Molty, in chats and in routines, until you take '
-        'it back.',
+        'This counts only for Molty, in your chats and in its routines, until '
+        'you take it back. After it has read web pages or messages from others, '
+        'it still asks before it sends or deletes something.',
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a permission without an effect says why', (tester) async {
+    final agents = app.thisPhone.agents;
+    ApprovalRule rule(String tool, {PermissionGap? gap, bool there = true}) =>
+        ApprovalRule(
+          id: tool,
+          agentId: 'default',
+          toolName: tool,
+          scope: 'x',
+          label: 'doing $tool',
+          createdAt: app.now,
+          lastUsedAt: app.now,
+          gap: gap,
+          reachesRoutines: there,
+        );
+    agents.rules.value = [
+      rule('contacts', there: false),
+      rule('mcp_notion_search', gap: PermissionGap.toolChanged),
+      rule('calendar'),
+    ];
+    await app.pump(tester, at: page);
+    expect(
+      find.textContaining('Allowed: doing contacts\nOnly in chats\nLast used'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('because the service has changed what it does'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('it is turned off'), findsNothing);
+
+    // Elsewhere, while the page is open.
+    agents.all.value = [
+      agent('default').copyWith(disabledToolsets: const {'personal'}),
+    ];
+    await tester.pumpAndSettle();
+    expect(find.textContaining('it is turned off under'), findsNWidgets(2));
+
+    // It did not count, so nothing will be asked.
+    await tester.reach(find.text('Take back').last);
+    expect(find.text('Taken back'), findsOneWidget);
+    expect(find.text('Molty will ask again.'), findsNothing);
   });
 
   testWidgets('a permission that a rule for all overrules says so', (
@@ -231,6 +277,55 @@ void main() {
       app.thisPhone.settings['approvals.tools'] = {'files': 'maybe'};
       await app.pump(tester, at: page);
       expect(find.text('Files: Never'), findsOneWidget);
+    });
+
+    testWidgets('that has no meaning forbids everything', (tester) async {
+      app.thisPhone.settings['approvals.tools'] = {'read file': 'allow'};
+      await app.pump(tester, at: page);
+      expect(find.text('Everything: Never'), findsOneWidget);
+      await tester.reach('Rules for all agents');
+      expect(find.textContaining('“read file” is about'), findsOneWidget);
+    });
+
+    testWidgets('says when another one decides', (tester) async {
+      app.thisPhone.agents.rules.value = const [];
+      app.thisPhone.settings['approvals.tools'] = {
+        'files': 'allow',
+        'memory': 'ask',
+        'web_search': 'deny',
+        '*': 'ask',
+      };
+      await app.pump(tester, at: page);
+      await tester.reach('Rules for all agents');
+      Future<String?> about(String set) async {
+        await tester.scrollUntilVisible(
+          find.text(set),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        return tester
+            .widgetList<FcRow>(find.byType(FcRow))
+            .firstWhere((row) => row.title == set)
+            .subtitle;
+      }
+
+      expect(await about('Files'), endsWith('Another rule is stricter: Ask'));
+      // One of its tools is forbidden, the others ask.
+      expect(await about('Web search'), isNot(contains('nother rule')));
+      expect(await about('Memory'), isNot(contains('nother rule')));
+      expect(await about('Commands'), endsWith('Another rule decides: Ask'));
+    });
+
+    testWidgets('tells all that it allows', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.reach('Rules for all agents');
+      await choose(tester, 'Web search', 'Allow');
+      expect(
+        find.textContaining(
+          'send data to websites\n\nThey then use it without asking',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

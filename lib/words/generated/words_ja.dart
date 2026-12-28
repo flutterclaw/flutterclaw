@@ -1630,6 +1630,10 @@ class WordsJa extends Words {
   }
 
   @override
+  String get agentsRulesStrangers =>
+      'After it has read web pages or messages from others, it still asks before it sends or deletes something.';
+
+  @override
   String agentsRulesRoutines(String name) {
     return 'What $name may do in routines';
   }
@@ -1648,6 +1652,17 @@ class WordsJa extends Words {
   String agentsRuleOverruled(String rule) {
     return 'This doesn’t count now, because the rule for all agents says “$rule”.';
   }
+
+  @override
+  String get agentsRuleToolsOff =>
+      'This doesn’t count now, because it is turned off under “What it can use”.';
+
+  @override
+  String get agentsRuleChanged =>
+      'This doesn’t count any more, because the service has changed what it does.';
+
+  @override
+  String get agentsRuleInChats => 'Only in chats';
 
   @override
   String agentsRuleUsed(String when) {
@@ -1707,6 +1722,21 @@ class WordsJa extends Words {
 
   @override
   String get agentsRuleUsualMore => 'エージェントごとの設定に従います';
+
+  @override
+  String agentsRuleStricter(String rule) {
+    return 'Another rule is stricter: $rule';
+  }
+
+  @override
+  String agentsRuleElsewhere(String rule) {
+    return 'Another rule decides: $rule';
+  }
+
+  @override
+  String agentsRuleUnreadable(String rule) {
+    return 'Nobody can tell what “$rule” is about, so nothing is allowed.';
+  }
 
   @override
   String get agentsRuleAllow => '許可';
@@ -8544,6 +8574,18 @@ class WordsJa extends Words {
   String routinesMayNoAccess(String agent) {
     return 'まだこれはできません。先にチャットで$agentに頼むと、スマートフォンがアクセスの許可を求めます。';
   }
+
+  @override
+  String get routinesMayByRule => 'A rule for all agents allows this.';
+
+  @override
+  String routinesMayOff(String agent) {
+    return '$agent can’t do this, because it is turned off under “What it can use”.';
+  }
+
+  @override
+  String get routinesMayGone =>
+      'It isn’t there at the moment. The service it belongs to may not be connected.';
 
   @override
   String get routinesFailNoAccount => 'AIアカウントが接続されていません。接続してから、もう一度実行してください。';

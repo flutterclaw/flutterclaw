@@ -98,8 +98,9 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   what the user has allowed this agent for good, and apart from that what one routine may do;
   each row names the thing ("Calendar"), what exactly is allowed, and how to take it back. It
   also leads to *Rules for all agents*: "as usual", "allow", "ask" or "never" for each set of
-  tools. These come first, so a permission that such a rule overrules says that it does not
-  count now, and the editor of a routine does not offer what would have no effect.
+  tools. A permission without an effect says why. The editor of a routine does not offer what
+  would have no effect, shows what all agents may as switched on for good, and the page of a
+  routine names all it does without asking, whoever has allowed it.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
 - **Settings**: Models and accounts · Machines · This phone · What agents can use ·

@@ -240,6 +240,19 @@ void main() {
         ToolRules.parse({'do_read(': 'allow'}).effectOn(tool),
         RuleEffect.deny,
       );
+      // What is said about them is what they do.
+      expect(ToolRules.read('do_read(', 'allow'), (
+        about: null,
+        effect: RuleEffect.deny,
+      ));
+      expect(ToolRules.read('do_read(n)', 'allow'), (
+        about: 'do_read(n)',
+        effect: RuleEffect.deny,
+      ));
+      expect(ToolRules.read(' do_read ', 'allow'), (
+        about: 'do_read',
+        effect: RuleEffect.allow,
+      ));
       expect(ToolRules.parse({'other': 'deny'}).effectOn(tool), isNull);
       expect(ToolRules.parse(null).effectOn(tool), isNull);
     });
