@@ -17,8 +17,8 @@ const _file = 'lib/src/foundation/palette.g.dart';
 const _paper = _Rgb(255, 255, 255);
 
 /// The surfaces that text in a solid color is put on and that it stands out from
-/// least: the page behind groups of rows in the light, a row in the dark.
-const _gray = _Rgb(241, 241, 244);
+/// least: a dialog of Android in the light, a row in the dark.
+const _gray = _Rgb(235, 235, 239);
 const _night = _Rgb(28, 28, 30);
 
 const _hues = [

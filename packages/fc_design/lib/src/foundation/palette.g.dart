@@ -5,7 +5,7 @@ part of 'palette.dart';
 const _hues = <AgentHue, _Set<HueColors>>{
   AgentHue.wing: (
     light: HueColors(
-      solid: Color(0xFF6B58D9),
+      solid: Color(0xFF6753D4),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFEAEBFF),
       onContainer: Color(0xFF2F2667),
@@ -19,7 +19,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFF89C3FF), Color(0xFF9476FF), Color(0xFFDF57C7)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF5138B7),
+      solid: Color(0xFF4F34B4),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFEAEBFF),
       onContainer: Color(0xFF1E0F50),
@@ -35,7 +35,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.coral: (
     light: HueColors(
-      solid: Color(0xFFCA322E),
+      solid: Color(0xFFC52C2A),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFFFE6E3),
       onContainer: Color(0xFF5F1210),
@@ -49,7 +49,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFFFF9DAF), Color(0xFFF4514C), Color(0xFFF28C00)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFFA3000E),
+      solid: Color(0xFF9E000E),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFFFE6E3),
       onContainer: Color(0xFF430002),
@@ -65,7 +65,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.tangerine: (
     light: HueColors(
-      solid: Color(0xFFAD5300),
+      solid: Color(0xFFA75000),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFFFE8DA),
       onContainer: Color(0xFF522400),
@@ -79,7 +79,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFFFFA194), Color(0xFFEC6F00), Color(0xFFF6C000)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF813C00),
+      solid: Color(0xFF7D3A00),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFFFE8DA),
       onContainer: Color(0xFF351500),
@@ -95,7 +95,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.lime: (
     light: HueColors(
-      solid: Color(0xFF597600),
+      solid: Color(0xFF557200),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFE7F1D8),
       onContainer: Color(0xFF293900),
@@ -109,7 +109,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFFD3D04D), Color(0xFF79AE00), Color(0xFF00B16F)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF415800),
+      solid: Color(0xFF3E5300),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFE7F1D8),
       onContainer: Color(0xFF192400),
@@ -125,7 +125,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.leaf: (
     light: HueColors(
-      solid: Color(0xFF007D37),
+      solid: Color(0xFF007A36),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFDDF4E1),
       onContainer: Color(0xFF003F18),
@@ -139,7 +139,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFF9FD365), Color(0xFF00AF59), Color(0xFF00ACA2)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF005C27),
+      solid: Color(0xFF005925),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFDDF4E1),
       onContainer: Color(0xFF00280C),
@@ -155,7 +155,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.lagoon: (
     light: HueColors(
-      solid: Color(0xFF007974),
+      solid: Color(0xFF007671),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFD3F5F2),
       onContainer: Color(0xFF003C39),
@@ -169,7 +169,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFF41DCA5), Color(0xFF00A7A7), Color(0xFF00A3D7)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF005956),
+      solid: Color(0xFF005653),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFD3F5F2),
       onContainer: Color(0xFF002524),
@@ -185,7 +185,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.sky: (
     light: HueColors(
-      solid: Color(0xFF0073A1),
+      solid: Color(0xFF00709D),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFDAF1FF),
       onContainer: Color(0xFF003850),
@@ -199,7 +199,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFF00D6E7), Color(0xFF009DE0), Color(0xFF6D8BFF)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF005578),
+      solid: Color(0xFF005274),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFDAF1FF),
       onContainer: Color(0xFF002334),
@@ -215,7 +215,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.cobalt: (
     light: HueColors(
-      solid: Color(0xFF2A66DB),
+      solid: Color(0xFF2661D6),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFE3EDFF),
       onContainer: Color(0xFF102E6A),
@@ -229,7 +229,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFF69CAFF), Color(0xFF588CFF), Color(0xFFA075FF)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF0A46B9),
+      solid: Color(0xFF0643B5),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFE3EDFF),
       onContainer: Color(0xFF001852),
@@ -245,7 +245,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.orchid: (
     light: HueColors(
-      solid: Color(0xFFB13A9E),
+      solid: Color(0xFFAE379B),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFFDE5F6),
       onContainer: Color(0xFF521648),
@@ -259,7 +259,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFFC9ACFF), Color(0xFFD858C2), Color(0xFFF94B77)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF90137F),
+      solid: Color(0xFF8D0D7C),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFFDE5F6),
       onContainer: Color(0xFF3B0033),
@@ -275,7 +275,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
   ),
   AgentHue.graphite: (
     light: HueColors(
-      solid: Color(0xFF676C77),
+      solid: Color(0xFF646974),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFECEDEF),
       onContainer: Color(0xFF313339),
@@ -289,7 +289,7 @@ const _hues = <AgentHue, _Set<HueColors>>{
       orb: [Color(0xFFB7BFC7), Color(0xFF8D929F), Color(0xFF9593A2)],
     ),
     lightStrong: HueColors(
-      solid: Color(0xFF4C505B),
+      solid: Color(0xFF494D58),
       onSolid: Color(0xFFFFFFFF),
       container: Color(0xFFECEDEF),
       onContainer: Color(0xFF1D1F25),
@@ -310,7 +310,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     light: ToneColors(
       solid: Color(0xFFFFB33B),
       onSolid: Color(0xFF2D1B01),
-      ink: Color(0xFF946100),
+      ink: Color(0xFF905F00),
       container: Color(0xFFFFEDD7),
       onContainer: Color(0xFF4A2F00),
     ),
@@ -324,7 +324,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     lightStrong: ToneColors(
       solid: Color(0xFFFFB33B),
       onSolid: Color(0xFF2D1B01),
-      ink: Color(0xFF6F4800),
+      ink: Color(0xFF694400),
       container: Color(0xFFFFEDD7),
       onContainer: Color(0xFF2D1B00),
     ),
@@ -340,7 +340,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     light: ToneColors(
       solid: Color(0xFFD93539),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFFCE2930),
+      ink: Color(0xFFCB242D),
       container: Color(0xFFFFEBE9),
       onContainer: Color(0xFF650E12),
     ),
@@ -354,7 +354,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     lightStrong: ToneColors(
       solid: Color(0xFFB4001B),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFFA50018),
+      ink: Color(0xFF9E0016),
       container: Color(0xFFFFEBE9),
       onContainer: Color(0xFF430004),
     ),
@@ -370,7 +370,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     light: ToneColors(
       solid: Color(0xFF00873C),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFF007D37),
+      ink: Color(0xFF007A36),
       container: Color(0xFFDCF9E1),
       onContainer: Color(0xFF01421A),
     ),
@@ -384,7 +384,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     lightStrong: ToneColors(
       solid: Color(0xFF00662C),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFF005C27),
+      ink: Color(0xFF005925),
       container: Color(0xFFDCF9E1),
       onContainer: Color(0xFF00280C),
     ),
@@ -400,7 +400,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     light: ToneColors(
       solid: Color(0xFF0077CD),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFF006FC0),
+      ink: Color(0xFF006BB9),
       container: Color(0xFFE5F2FF),
       onContainer: Color(0xFF003763),
     ),
@@ -414,7 +414,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     lightStrong: ToneColors(
       solid: Color(0xFF005A9D),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFF00518F),
+      ink: Color(0xFF004D88),
       container: Color(0xFFE5F2FF),
       onContainer: Color(0xFF00203E),
     ),
@@ -430,7 +430,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     light: ToneColors(
       solid: Color(0xFF72747C),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFF696C73),
+      ink: Color(0xFF666970),
       container: Color(0xFFEFF0F3),
       onContainer: Color(0xFF343539),
     ),
@@ -444,7 +444,7 @@ const _tones = <FcTone, _Set<ToneColors>>{
     lightStrong: ToneColors(
       solid: Color(0xFF55585F),
       onSolid: Color(0xFFFFFFFF),
-      ink: Color(0xFF4D5057),
+      ink: Color(0xFF4A4D54),
       container: Color(0xFFEFF0F3),
       onContainer: Color(0xFF1E1F23),
     ),

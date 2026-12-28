@@ -55,7 +55,12 @@ void main() {
         fcBrandScheme(brightness, highContrast: strong),
         highContrast: strong,
       );
-      for (final surface in [colors.page, colors.groupedPage, colors.card]) {
+      for (final surface in [
+        colors.page,
+        colors.groupedPage,
+        colors.card,
+        if (brightness == Brightness.light) colors.raised,
+      ]) {
         for (final ink in [
           colors.accent,
           for (final tone in FcTone.values) colors.tone(tone).ink,
