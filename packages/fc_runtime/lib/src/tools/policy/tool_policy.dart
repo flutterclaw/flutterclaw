@@ -6,6 +6,7 @@ import '../../api/event.dart';
 import '../../api/interaction.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
+import '../../engine/system_prompt.dart' show isGroupChat;
 import '../../kernel/kernel.dart';
 import '../addresses/given_addresses.dart';
 import '../addresses/own_requests.dart';
@@ -419,8 +420,13 @@ final class ToolPolicy {
         origin.surface != Surface.scheduled) {
       return _notFromHere(tool.name, origin.surface);
     }
-    if (origin.surface == Surface.group && !groupTools.contains(tool.name)) {
-      return _notFromHere(tool.name, origin.surface);
+    // A group stays a group when its owner writes in it: what the others wrote
+    // there must not get the owner's tools.
+    final isInGroup =
+        origin.surface == Surface.group ||
+        {?sessionId, ?origin.sessionId}.any(_isGroupChat);
+    if (isInGroup && !groupTools.contains(tool.name)) {
+      return _notFromHere(tool.name, Surface.group);
     }
     for (final id in {?sessionId, ?origin.sessionId}) {
       if (!_isNamed(tool, toolsetsOf(_kernel, id)) &&
@@ -430,6 +436,12 @@ final class ToolPolicy {
     }
     return null;
   }
+
+  bool _isGroupChat(String sessionId) =>
+      switch (_kernel.store.sessions.find(sessionId)) {
+        final session? => isGroupChat(session),
+        null => false,
+      };
 
   /// Whether [toolsets], unless they are null, include the tool. The tools that
   /// find others come with any toolset; they only show what is allowed.

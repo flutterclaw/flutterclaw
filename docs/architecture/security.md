@@ -48,7 +48,8 @@ came through, and two permissions, *may approve* and *may administer*.
   answer its own question in the chat of its owner.
 - A subagent has the limits of the turn that started it and cannot start others.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
-  the user profile or files.
+  the user profile or files. This holds for the chat, also when its owner writes in
+  it from the app: a call of another tool is refused, offered or not.
 - The tools of the phone work only for the owner, on any surface that is theirs, and
   for routines. Other senders and peers get two of them at most, the state of the
   phone and reading a PDF file, and groups get none.
