@@ -15,7 +15,7 @@ import '../../words/words.dart';
 import '../chats/chat_row.dart';
 import 'sender_card.dart';
 
-/// A request in one line. A tap opens it.
+/// A request in one or two lines. A tap opens it.
 class NeedRow extends ConsumerWidget {
   const NeedRow(
     this.need, {
@@ -27,7 +27,7 @@ class NeedRow extends ConsumerWidget {
   final Need need;
   final VoidCallback onTap;
 
-  /// Whether no other one-line request follows.
+  /// Whether no other request of this kind follows.
   final bool isLast;
 
   @override
@@ -56,6 +56,7 @@ class NeedRow extends ConsumerWidget {
     return FcPlainRow(
       leading: leading,
       title: needTitle(context, ref, need),
+      maxTitleLines: 2,
       // The time stands here and not at the end, because the title needs the
       // whole width to say who wants what.
       subtitle: switch ((who, need.since)) {
@@ -86,7 +87,7 @@ class NeedRow extends ConsumerWidget {
   }
 }
 
-/// Who wants what, in one line. Only for use while building.
+/// Who wants what, in one sentence. Only for use while building.
 String needTitle(BuildContext context, WidgetRef ref, Need need) {
   final words = context.words;
   switch (need) {

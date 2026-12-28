@@ -56,6 +56,7 @@ class UpdateRow extends ConsumerWidget {
     }) => FcPlainRow(
       leading: leading,
       title: title,
+      maxTitleLines: 2,
       subtitle: text,
       subtitleTone: tone,
       meta: switch (update.at) {

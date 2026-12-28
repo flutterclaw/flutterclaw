@@ -69,7 +69,8 @@ class ChatRow extends ConsumerWidget {
         ),
         subtitleTone: chat.needsAnswer ? FcTone.needsYou : null,
         subtitleIcon: ask is QuestionAsk ? FcIcon.question : null,
-        maxSubtitleLines: _isLarge(context) ? 2 : 1,
+        // What an agent wants to do can be the last word of the sentence.
+        maxSubtitleLines: chat.needsAnswer ? 2 : 1,
         meta: switch (chat.lastActiveAt) {
           final at? => When.of(context).inList(at),
           null => null,
@@ -83,10 +84,6 @@ class ChatRow extends ConsumerWidget {
       ),
     );
   }
-
-  /// Rows grow with the text instead of cutting it off.
-  static bool _isLarge(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 15;
 
   /// This phone goes without saying.
   String? _where(
