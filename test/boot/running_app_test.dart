@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fc_client/fc_client.dart';
@@ -95,6 +96,34 @@ void main() {
     addTearDown(feed.close);
     final state = await until(feed.state, (state) => state.chats.isNotEmpty);
     expect(state.chats, hasLength(1));
+  });
+
+  test('the chats of last time are there before the agents are', () async {
+    final phone = AppPhone(llm: obedientModel)
+      ..config = const {
+        'model': {'default': 'fake/fake-model'},
+      };
+    await phone.open();
+    final machine = phone.core.fleet.find(phoneMachineId)!;
+    await until(machine.agents.all, (agents) => agents.isNotEmpty);
+    final chat = machine.newChat(machine.agents.all.value.first.id)
+      ..send(const ChatMessage(text: 'How are you?'));
+    await until(chat.details, (it) => it.ref != null && !it.isRunning);
+    chat.close();
+    await phone.endProcess();
+
+    // Without the keychain no agent can start.
+    final slow = Completer<void>();
+    phone.vault.delay = slow.future;
+    final app = await phone.open(waitsForAgents: false);
+    expect(app.opening.value, isA<Opened>());
+    expect(phone.core.phone.state.value, isNot(isA<PhoneReady>()));
+    final feed = phone.core.fleet.chats(const ChatFilter());
+    addTearDown(feed.close);
+    expect(feed.state.value.chats, hasLength(1));
+
+    slow.complete();
+    await until(phone.core.phone.state, (state) => state is PhoneReady);
   });
 
   test('says goodbye when nobody looks, and is there again after', () async {

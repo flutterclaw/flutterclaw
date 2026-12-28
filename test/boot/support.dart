@@ -30,10 +30,15 @@ final class MemoryVault implements SecretVault {
   /// As before the phone was unlocked for the first time.
   bool isLocked = false;
 
+  /// Nothing is read before it completes.
+  Future<void>? delay;
+
   @override
-  Future<String?> read(String key) async => isLocked
-      ? throw const VaultException(VaultFault.unavailable, 'locked')
-      : values[key];
+  Future<String?> read(String key) async {
+    if (delay case final delay?) await delay;
+    if (isLocked) throw const VaultException(VaultFault.unavailable, 'locked');
+    return values[key];
+  }
 
   @override
   Future<void> write(
