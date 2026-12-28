@@ -210,7 +210,8 @@ void main() {
       })).objects('prompts').single;
       expect(row['question'], 'Which one?');
 
-      // The simple one answers the first question, the desktop the rest.
+      // The simple one answers the first question, the desktop the rest. Until
+      // then the other desktop can change what was answered.
       await simple.call('clarify.respond', {
         'session_id': id,
         'execution_generation': 1,
@@ -224,7 +225,7 @@ void main() {
         await late.call('clarify.lock', {
           'request_id': request['id'],
           'question_id': first,
-          'answer': 'too late',
+          'answer': 'no, the right one',
         }),
         {
           'status': 'ok',
@@ -234,7 +235,8 @@ void main() {
       desktop.send(reply(request, {second: 'because'}));
       final result =
           '${(await desktop.event('tool.complete')).payload['result']}';
-      expect(result, contains('the left one'));
+      expect(result, contains('no, the right one'));
+      expect(result, isNot(contains('the left one')));
       expect(result, contains('because'));
       for (final one in [desktop, late]) {
         final gone = await one.event('request.cancel');
@@ -244,6 +246,34 @@ void main() {
         simple.events.where((event) => event.type == 'clarify.settled'),
         hasLength(2),
       );
+      await desktop.endOf(receipt);
+    });
+
+    test('an answer can be changed until the last one is given', () async {
+      final (desktop, receipt, request) = await askTogether();
+      final [first, second] = idsOf(request);
+      Future<JsonMap> lock(String question, String? answer) =>
+          desktop.call('clarify.lock', {
+            'request_id': request['id'],
+            'question_id': question,
+            'answer': answer,
+          });
+      final open = {
+        'status': 'ok',
+        'remaining': [second],
+      };
+      expect(await lock(first, 'the left one'), open);
+      expect(await lock(first, null), open);
+      expect(await lock(first, 'the right one'), open);
+      expect(await lock(second, 'because'), {
+        'status': 'ok',
+        'remaining': isEmpty,
+      });
+      final result =
+          '${(await desktop.event('tool.complete')).payload['result']}';
+      expect(result, contains('the right one'));
+      expect(result, isNot(contains('the left one')));
+      expect(await lock(first, 'the left one'), {'status': 'expired'});
       await desktop.endOf(receipt);
     });
 

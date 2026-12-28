@@ -268,7 +268,8 @@ final class QuestionDesk {
     return _gone(session, generation, promptId);
   }
 
-  /// `clarify.lock`: one answer of a request that asks several questions.
+  /// `clarify.lock`: one answer of a request that asks several questions. It can
+  /// be given anew until all are answered: people go back to an earlier question.
   /// [mayAnswer] says whether the client watches a session.
   Future<JsonMap> lock({
     required String requestId,
@@ -283,9 +284,7 @@ final class QuestionDesk {
         .where((question) => question.id == questionId)
         .firstOrNull;
     if (question == null) throw invalidParams(field: 'question_id');
-    if (!clarify.answers.containsKey(questionId)) {
-      await _take(clarify, question, answer, by: by);
-    }
+    await _take(clarify, question, answer, by: by);
     return {
       'status': 'ok',
       'remaining': [for (final question in clarify.unanswered) question.id],
