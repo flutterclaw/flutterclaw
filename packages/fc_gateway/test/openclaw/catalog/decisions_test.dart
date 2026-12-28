@@ -37,7 +37,7 @@ void main() {
   setUp(() async => table = (await Lab.open()).module.hub.table);
 
   test('the reference list is complete', () {
-    expect(_reference, hasLength(602));
+    expect(_reference, hasLength(603));
     expect(
       decidedNames.where((name) => !_reference.containsKey(name)),
       isEmpty,
