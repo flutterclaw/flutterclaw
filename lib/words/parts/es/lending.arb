@@ -39,7 +39,7 @@
   "lendingAccessAskText": "Tú decides cada vez.",
   "lendingAccessOnText": "Ocurre sin preguntarte.",
   "lendingReset": "Restablecer",
-  "lendingResetDone": "Vuelve a estar la configuración predeterminada",
+  "lendingResetDone": "Se restableció la configuración predeterminada",
   "lendingDid": "Lo que pasó",
   "lendingDidNothing": "Nada todavía",
   "lendingShowAll": "Mostrar todo",

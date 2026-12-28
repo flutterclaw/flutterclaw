@@ -17,7 +17,7 @@
   "machinesRemoveAsk": "¿Quitar {name}?",
   "machinesRemoveWhy": "Sus chats, borradores y mensajes sin enviar desaparecen de este teléfono y se cierra tu sesión. En {name} todo queda como está.",
   "machinesRemoved": "Se quitó {name}",
-  "machinesNotify": "Notificarme",
+  "machinesNotify": "Avisarme",
   "machinesNotifyWhy": "Sobre respuestas, solicitudes y rutinas de este equipo.",
   "machinesWarningLending": "{name} aún no acepta lo que presta este teléfono. Hasta entonces, sus agentes no pueden usarlo.",
   "machinesGone": "Este equipo ya no está aquí",

@@ -172,7 +172,7 @@ class WordsEs extends Words {
   String get accountsChangeModel => 'Cambiar el modelo';
 
   @override
-  String get accountsDefaultSaved => 'Modelo predeterminado cambiado';
+  String get accountsDefaultSaved => 'Se cambió el modelo predeterminado';
 
   @override
   String accountsDefaultGone(String company) {
@@ -214,7 +214,7 @@ class WordsEs extends Words {
   String get accountsFallbackThere => 'Ese modelo ya se usa aquí.';
 
   @override
-  String get accountsFallbackRemoved => 'Modelo alternativo quitado';
+  String get accountsFallbackRemoved => 'Se quitó el modelo alternativo';
 
   @override
   String accountsFallbackMore(String model) {
@@ -608,7 +608,7 @@ class WordsEs extends Words {
 
   @override
   String accountsDefaultPlan(String company) {
-    return '$company llegó por ahora a su límite, y ahí está tu modelo predeterminado.';
+    return '$company, donde está tu modelo predeterminado, llegó a su límite por ahora.';
   }
 
   @override
@@ -622,7 +622,7 @@ class WordsEs extends Words {
 
   @override
   String accountsPlanTitle(String company) {
-    return '$company llegó por ahora a su límite';
+    return '$company llegó a su límite por ahora';
   }
 
   @override
@@ -809,7 +809,7 @@ class WordsEs extends Words {
   String get accountsServerMoreText => 'Los dos son opcionales.';
 
   @override
-  String get accountsServerKeyKept => 'Vacío: no cambia';
+  String get accountsServerKeyKept => 'Déjalo vacío si no cambia';
 
   @override
   String get accountsServerMoved =>
@@ -937,11 +937,11 @@ class WordsEs extends Words {
 
   @override
   String get accountsKeysOne =>
-      'Con otra clave, tus agentes siguen respondiendo cuando la primera se rechaza, llega a su límite o se queda sin saldo.';
+      'Con otra clave, tus agentes siguen respondiendo cuando la primera es rechazada, llega a su límite o se queda sin saldo.';
 
   @override
   String get accountsKeysText =>
-      'Se usan de arriba abajo. La siguiente entra cuando la anterior se rechaza, llega a su límite o se queda sin saldo.';
+      'Se usan de arriba abajo. La siguiente toma el relevo cuando la anterior es rechazada, llega a su límite o se queda sin saldo.';
 
   @override
   String get accountsKeyShort => 'Una clave corta';
@@ -950,7 +950,7 @@ class WordsEs extends Words {
   String get accountsKeyFirst => 'Se usa primero';
 
   @override
-  String get accountsKeyReserve => 'Entra cuando hace falta';
+  String get accountsKeyReserve => 'Se usa cuando hace falta';
 
   @override
   String get accountsKeyAdd => 'Agregar otra clave';
@@ -1159,7 +1159,7 @@ class WordsEs extends Words {
   String get agentsDescription => 'Para qué sirve';
 
   @override
-  String get agentsDescriptionHint => 'Planea viajes';
+  String get agentsDescriptionHint => 'Organiza viajes';
 
   @override
   String get agentsDefault => 'Agente predeterminado';
@@ -1305,7 +1305,7 @@ class WordsEs extends Words {
       'Antes de enviar, eliminar o comprar algo, y antes de ver algo personal.';
 
   @override
-  String get agentsAskSmart => 'Si hay dudas';
+  String get agentsAskSmart => 'En caso de duda';
 
   @override
   String get agentsAskSmartMore =>
@@ -1422,7 +1422,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get agentsInstructions => 'Lo que siempre vale';
+  String get agentsInstructions => 'Lo que siempre se aplica';
 
   @override
   String get agentsInstructionsHint =>
@@ -1514,7 +1514,7 @@ class WordsEs extends Words {
   String get agentsFallbackSame => 'Ya usa este modelo.';
 
   @override
-  String get agentsFallbackRemoved => 'Modelo quitado';
+  String get agentsFallbackRemoved => 'Se quitó el modelo';
 
   @override
   String get agentsFallbackUp => 'Subir';
@@ -1754,7 +1754,7 @@ class WordsEs extends Words {
   String get agentsRuleAllows => 'Se permite sin preguntar';
 
   @override
-  String get agentsRuleGone => 'Regla quitada';
+  String get agentsRuleGone => 'Se quitó la regla';
 
   @override
   String get agentsToolsHeader => 'Herramientas';
@@ -2383,7 +2383,7 @@ class WordsEs extends Words {
 
   @override
   String askCoversAlways(String what) {
-    return 'Desde ahora se permite: $what. Puedes retirarlo en la página del agente, en “Cuándo pregunta”.';
+    return 'Desde ahora se permite: $what. Puedes retirar este permiso en la página del agente, en “Cuándo pregunta”.';
   }
 
   @override
@@ -2457,7 +2457,7 @@ class WordsEs extends Words {
 
   @override
   String get bootLockFailed =>
-      'Tu teléfono no pudo preguntar. Inténtalo de nuevo.';
+      'El teléfono no pudo comprobar que eres tú. Inténtalo de nuevo.';
 
   @override
   String get bootLockGoneTitle => 'Este teléfono no tiene bloqueo de pantalla';
@@ -2719,7 +2719,7 @@ class WordsEs extends Words {
 
   @override
   String get channelsGuideDiscord =>
-      'Un bot para tus servidores, que también responde mensajes directos.';
+      'Un bot para tus servidores, que también responde a mensajes directos.';
 
   @override
   String get channelsGuideSlack => 'Una app propia en tu espacio de trabajo.';
@@ -2732,7 +2732,7 @@ class WordsEs extends Words {
   String get channelsConnect => 'Conectar';
 
   @override
-  String get channelsKept => 'Vacío: no cambia';
+  String get channelsKept => 'Déjalo vacío si no cambia';
 
   @override
   String get channelsToken => 'Token del bot';
@@ -2963,7 +2963,7 @@ class WordsEs extends Words {
       'Los propietarios siempre pueden escribir. Desde su chat pueden permitir lo que pide tu agente. Solo deberías serlo tú.';
 
   @override
-  String get channelsPolicyAsk => 'Preguntarme por personas nuevas';
+  String get channelsPolicyAsk => 'Preguntarme si escribe alguien nuevo';
 
   @override
   String get channelsPolicyAskText =>
@@ -3107,7 +3107,7 @@ class WordsEs extends Words {
 
   @override
   String get channelsNobody =>
-      'La lista está vacía, así que nadie recibe respuesta. Elige “Preguntarme por personas nuevas” hasta que hayas escrito tú al bot.';
+      'La lista está vacía, así que nadie recibe respuesta. Elige “Preguntarme si escribe alguien nuevo” hasta que hayas escrito tú al bot.';
 
   @override
   String get channelsAddOwner => 'Agregarte';
@@ -3258,7 +3258,7 @@ class WordsEs extends Words {
       'Pueden pedirle a tu agente todo lo que sabe hacer. Lo que necesita tu permiso sigue esperándote.';
 
   @override
-  String get channelsEveryMessage => 'Responde todos los mensajes';
+  String get channelsEveryMessage => 'Responde a todos los mensajes';
 
   @override
   String get channelsTelegramPrivacy =>
@@ -3745,7 +3745,7 @@ class WordsEs extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'El proveedor de IA está saturado hasta: $time';
+    return 'El proveedor de IA está saturado. Próximo intento: $time';
   }
 
   @override
@@ -4172,7 +4172,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get chatNotify => 'Notificarme';
+  String get chatNotify => 'Avisarme';
 
   @override
   String get chatSaveFile => 'Guardar en archivos';
@@ -4206,14 +4206,14 @@ class WordsEs extends Words {
   }
 
   @override
-  String get chatIdeaDay => 'Planear mi día';
+  String get chatIdeaDay => 'Organizar mi día';
 
   @override
   String get chatIdeaDayMore => 'Según tu calendario';
 
   @override
   String get chatIdeaDaySaid =>
-      'Mira mi calendario de hoy y ayúdame a planear el día.';
+      'Mira mi calendario de hoy y ayúdame a organizar el día.';
 
   @override
   String get chatIdeaRemind => 'Recordarme algo';
@@ -4362,7 +4362,7 @@ class WordsEs extends Words {
 
   @override
   String get chatSoundBusy =>
-      'No se puede reproducir ahora. Otra cosa usa el sonido, como una llamada.';
+      'No se puede reproducir ahora. Algo más está usando el sonido, como una llamada.';
 
   @override
   String get chatSoundUnknown =>
@@ -4766,7 +4766,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get deedPlanNow => 'Planeando';
+  String get deedPlanNow => 'Planificando';
 
   @override
   String get deedPlanDone => 'Actualizó su plan';
@@ -4832,10 +4832,10 @@ class WordsEs extends Words {
   }
 
   @override
-  String get deedReadRoutinesNow => 'Revisando rutinas';
+  String get deedReadRoutinesNow => 'Revisando las rutinas';
 
   @override
-  String get deedReadRoutinesDone => 'Revisó rutinas';
+  String get deedReadRoutinesDone => 'Revisó las rutinas';
 
   @override
   String deedReadRoutinesAsk(String agent) {
@@ -5129,10 +5129,10 @@ class WordsEs extends Words {
   }
 
   @override
-  String get deedReadAlarmsNow => 'Revisando alarmas';
+  String get deedReadAlarmsNow => 'Revisando las alarmas';
 
   @override
-  String get deedReadAlarmsDone => 'Revisó alarmas';
+  String get deedReadAlarmsDone => 'Revisó las alarmas';
 
   @override
   String deedReadAlarmsAsk(String agent) {
@@ -5228,14 +5228,14 @@ class WordsEs extends Words {
   }
 
   @override
-  String get deedAnswerNotificationNow => 'Respondiendo una notificación';
+  String get deedAnswerNotificationNow => 'Respondiendo a una notificación';
 
   @override
-  String get deedAnswerNotificationDone => 'Respondió una notificación';
+  String get deedAnswerNotificationDone => 'Respondió a una notificación';
 
   @override
   String deedAnswerNotificationAsk(String agent) {
-    return '$agent quiere responder una notificación';
+    return '$agent quiere responder a una notificación';
   }
 
   @override
@@ -5745,7 +5745,7 @@ class WordsEs extends Words {
 
   @override
   String get inboxHelperWho =>
-      'Todos los agentes de este teléfono pueden usarlo hasta que lo retires en “Quién tiene acceso”.';
+      'Todos los agentes de este teléfono pueden usarlo hasta que retires el permiso en “Quién tiene acceso”.';
 
   @override
   String get inboxHelperCommands =>
@@ -5983,9 +5983,9 @@ class WordsEs extends Words {
   String lendCoversAlways(String half, String agent, String what) {
     String _temp0 = intl.Intl.selectLogic(half, {
       'change':
-          'Desde ahora, $agent puede cambiar esto sin preguntar: $what. Puedes retirarlo en “Acceso de los agentes”.',
+          'Desde ahora, $agent puede cambiar esto sin preguntar: $what. Puedes retirar este permiso en “Acceso de los agentes”.',
       'other':
-          'Desde ahora, $agent puede usar esto sin preguntar: $what. Puedes retirarlo en “Acceso de los agentes”.',
+          'Desde ahora, $agent puede usar esto sin preguntar: $what. Puedes retirar este permiso en “Acceso de los agentes”.',
     });
     return '$_temp0';
   }
@@ -6156,7 +6156,7 @@ class WordsEs extends Words {
 
   @override
   String get lendingResetDone =>
-      'Vuelve a estar la configuración predeterminada';
+      'Se restableció la configuración predeterminada';
 
   @override
   String get lendingDid => 'Lo que pasó';
@@ -6500,7 +6500,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get machinesNotify => 'Notificarme';
+  String get machinesNotify => 'Avisarme';
 
   @override
   String get machinesNotifyWhy =>
@@ -7452,7 +7452,7 @@ class WordsEs extends Words {
 
   @override
   String phoneGotIn(String name) {
-    return '$name ya tiene conexión';
+    return '$name se conectó';
   }
 
   @override
@@ -7826,14 +7826,14 @@ class WordsEs extends Words {
       'Los archivos de tus agentes no están incluidos.';
 
   @override
-  String get phoneLinuxNotHere => 'No en iPhone y iPad';
+  String get phoneLinuxNotHere => 'No disponible en iPhone ni iPad';
 
   @override
   String get phoneLinuxNotHereWhy =>
       'iOS no permite que las apps ejecuten otros programas. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.';
 
   @override
-  String get phoneLinuxCannot => 'No en este teléfono';
+  String get phoneLinuxCannot => 'No disponible en este teléfono';
 
   @override
   String get phoneLinuxCannotWhy =>
@@ -8641,7 +8641,7 @@ class WordsEs extends Words {
   String get routinesResult => 'Último resultado';
 
   @override
-  String get routinesResultNone => 'Terminó sin una respuesta.';
+  String get routinesResultNone => 'Terminó sin respuesta.';
 
   @override
   String get routinesResultSilent => 'No tenía nada que decirte.';
@@ -9032,7 +9032,7 @@ class WordsEs extends Words {
 
   @override
   String get searchWordsLendingHistory =>
-      'registro, historial, qué hicieron los agentes, protocolo, quién usó la cámara, quién usó la ubicación';
+      'registro, historial, actividad, qué hicieron los agentes, quién usó la cámara, quién usó la ubicación';
 
   @override
   String get searchWordsNotifications =>
@@ -9605,7 +9605,7 @@ class WordsEs extends Words {
       'Cambiar en la configuración de tu teléfono';
 
   @override
-  String get settingsNotifyAbout => 'De qué te enteras';
+  String get settingsNotifyAbout => 'Cuándo te avisan';
 
   @override
   String get settingsNotifyNeedsYou => 'Te necesitan';
@@ -9618,7 +9618,7 @@ class WordsEs extends Words {
 
   @override
   String get settingsNotifyRepliesText =>
-      'Una respuesta está lista mientras no estás';
+      'Hay una respuesta lista y no estás en la app';
 
   @override
   String get settingsNotifyRoutines => 'Rutinas';
@@ -9813,11 +9813,11 @@ class WordsEs extends Words {
 
   @override
   String get settingsLockNote =>
-      'Así, FlutterClaw solo se abre para ti. Tus agentes siguen trabajando. Para permitir algo desde una notificación, primero abres la app.';
+      'Así, FlutterClaw solo se abre para ti. Tus agentes siguen trabajando. Para permitir o responder algo desde una notificación, primero abres la app.';
 
   @override
   String get settingsLockNone =>
-      'Para proteger FlutterClaw, primero configura un bloqueo de pantalla en tu teléfono.';
+      'Para proteger FlutterClaw, primero configura un bloqueo de pantalla en la configuración de tu teléfono.';
 
   @override
   String get settingsLockSetUp => 'Configurar bloqueo de pantalla';
@@ -9826,7 +9826,7 @@ class WordsEs extends Words {
   String get settingsLockAfter => 'Volver a pedir';
 
   @override
-  String get settingsLockAtOnce => 'Siempre';
+  String get settingsLockAtOnce => 'Cada vez';
 
   @override
   String get settingsLockMinute => 'Después de 1 minuto';
@@ -9868,7 +9868,7 @@ class WordsEs extends Words {
       'Si quieres conservar algo, haz primero una copia de seguridad en “Almacenamiento y copias”.';
 
   @override
-  String get settingsStorageTotal => 'En uso por FlutterClaw';
+  String get settingsStorageTotal => 'Usado por FlutterClaw';
 
   @override
   String get settingsStorageChats => 'Chats y memoria';
@@ -10160,7 +10160,7 @@ class WordsEs extends Words {
 
   @override
   String get settingsHelpAnswerA =>
-      'Un agente necesita una cuenta de IA conectada y con saldo, además de una red. Cuando algo falla, el chat dice qué es y ofrece resolverlo. Comprueba primero que tu cuenta esté conectada.';
+      'Un agente necesita una red y una cuenta de IA conectada y con saldo. Cuando algo falla, el chat dice qué es y ofrece resolverlo. Comprueba primero que tu cuenta esté conectada.';
 
   @override
   String get settingsHelpAnswerDo => 'Revisar cuentas';
@@ -10181,11 +10181,11 @@ class WordsEs extends Words {
 
   @override
   String get settingsHelpNoticeAndroid =>
-      'La app debe tener permitidas las notificaciones, y cada tipo tiene su propio interruptor en la configuración de tu teléfono. El ahorro de batería puede retrasarlas. Los agentes que responden mensajes necesitan que la app siga disponible.';
+      'Las notificaciones de la app deben estar permitidas, y cada tipo tiene su propio interruptor en la configuración de tu teléfono. El ahorro de batería puede retrasarlas. Los agentes que responden mensajes necesitan que la app siga disponible.';
 
   @override
   String get settingsHelpNoticeApple =>
-      'La app debe tener permitidas las notificaciones. El iPhone no deja que las apps sigan conectadas en segundo plano, así que los agentes de este teléfono responden mientras la app está abierta. Para tener agentes activos todo el tiempo, conecta un equipo.';
+      'Las notificaciones de la app deben estar permitidas. El iPhone no deja que las apps sigan conectadas en segundo plano, así que los agentes de este teléfono responden mientras la app está abierta. Para tener agentes activos todo el tiempo, conecta un equipo.';
 
   @override
   String get settingsHelpNoticeDo => 'Revisar notificaciones';
@@ -10712,7 +10712,7 @@ class WordsEs extends Words {
   String get toolsetMedia => 'Imágenes';
 
   @override
-  String get toolsetMediaMore => 'Mirar imágenes';
+  String get toolsetMediaMore => 'Ver imágenes';
 
   @override
   String get toolsetDocuments => 'Documentos';
@@ -10977,7 +10977,7 @@ class WordsEs extends Words {
   String get welcomeOnComputerAbout => 'Con Hermes Agent u OpenClaw.';
 
   @override
-  String get welcomeLookAround => 'Primero quiero mirar';
+  String get welcomeLookAround => 'Explorar primero';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -11165,7 +11165,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get welcomeMovedNotes => 'Conviene saberlo';
+  String get welcomeMovedNotes => 'Ten en cuenta';
 
   @override
   String get welcomeMovedOld =>

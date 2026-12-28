@@ -8,7 +8,7 @@
   "bootLockUnlock": "Desbloquear",
   "bootLockReason": "Solo tú puedes ver tus chats y agentes.",
   "bootLockRefused": "No se reconoció. Inténtalo de nuevo.",
-  "bootLockFailed": "Tu teléfono no pudo preguntar. Inténtalo de nuevo.",
+  "bootLockFailed": "El teléfono no pudo comprobar que eres tú. Inténtalo de nuevo.",
   "bootLockGoneTitle": "Este teléfono no tiene bloqueo de pantalla",
   "bootLockGoneText": "FlutterClaw lo pide antes de abrirse, así que ahora no puede saber si eres tú. Configura de nuevo un bloqueo de pantalla y regresa, o abre la app sin él.",
   "bootLockSetUp": "Configurar bloqueo de pantalla",

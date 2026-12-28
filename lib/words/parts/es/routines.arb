@@ -175,7 +175,7 @@
   "routinesWaitOther": "En espera: {reason}",
   "routinesWaitAnyway": "Con “Ejecutar ahora” empieza de inmediato.",
   "routinesResult": "Último resultado",
-  "routinesResultNone": "Terminó sin una respuesta.",
+  "routinesResultNone": "Terminó sin respuesta.",
   "routinesResultSilent": "No tenía nada que decirte.",
   "routinesOpenChat": "Abrir el chat",
   "routinesFailedAgain": "Ejecútala de nuevo. Si vuelve a fallar, el chat muestra hasta dónde llegó.",

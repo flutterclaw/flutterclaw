@@ -104,7 +104,7 @@
   "phoneDesktopSignIn": "Para la autenticación, elige “Sign in” y usa el botón para iniciar sesión. Se abre una página que muestra un número.",
   "phoneDesktopNumber": "Elige aquí el mismo número. La pregunta aparece sola.",
   "phoneDesktopSave": "En el equipo, elige “Save connection” para terminar.",
-  "phoneGotIn": "{name} ya tiene conexión",
+  "phoneGotIn": "{name} se conectó",
   "phoneGotInWhy": "Lo encuentras en “Con acceso”, donde también puedes quitarle el acceso.",
   "phoneTerminalSystem": "¿Qué sistema tiene el equipo?",
   "phoneMacLinux": "macOS, Linux",
@@ -214,8 +214,8 @@
   "phoneLinuxRemoveAsk": "¿Quitar Linux?",
   "phoneLinuxRemoveWhy": "Los agentes ya no podrán ejecutar programas, y se eliminará lo que instalaron. Sus archivos se conservan.",
   "phoneLinuxFilesStay": "Los archivos de tus agentes no están incluidos.",
-  "phoneLinuxNotHere": "No en iPhone y iPad",
+  "phoneLinuxNotHere": "No disponible en iPhone ni iPad",
   "phoneLinuxNotHereWhy": "iOS no permite que las apps ejecuten otros programas. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.",
-  "phoneLinuxCannot": "No en este teléfono",
+  "phoneLinuxCannot": "No disponible en este teléfono",
   "phoneLinuxCannotWhy": "Este teléfono no puede ejecutarlo. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario."
 }

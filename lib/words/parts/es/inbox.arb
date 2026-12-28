@@ -69,7 +69,7 @@
   "inboxHelperAsks": "“{device}” quiere ayudar a tus agentes",
   "inboxHelperAsksMore": "“{device}” ofrece más a tus agentes",
   "inboxHelperOffers": "Ofrece",
-  "inboxHelperWho": "Todos los agentes de este teléfono pueden usarlo hasta que lo retires en “Quién tiene acceso”.",
+  "inboxHelperWho": "Todos los agentes de este teléfono pueden usarlo hasta que retires el permiso en “Quién tiene acceso”.",
   "inboxHelperCommands": "Su línea de comandos les permite hacer cualquier cosa en ese dispositivo.",
   "inboxHelperDone": "Tus agentes ya pueden usar “{device}”",
   "inboxCanCommands": "Línea de comandos",
