@@ -244,7 +244,8 @@ class _Share extends StatelessWidget {
       child: MergeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: FcSpace.x2,
+          // Without the bar between them the lines belong together.
+          spacing: part == null ? 0 : FcSpace.x2,
           children: [
             Wrap(
               alignment: WrapAlignment.spaceBetween,
