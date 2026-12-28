@@ -1,29 +1,33 @@
 #!/usr/bin/env bash
 # Builds what gets released, into build/release/:
 #   the App Bundle of the `play` edition for Google Play,
-#   the APK of the `full` edition for GitHub and F-Droid,
+#   the APK of the `full` edition for GitHub,
 #   the IPA for App Store Connect (on macOS only).
 #
-#   scripts/build-release.sh [android|ios|all] [--bump] [--debug-signing]
+#   scripts/build-release.sh [android|ios|all] [--bump] [--debug-signing] [--new-key]
 #
 # --bump           raises the build number in pubspec.yaml first
 # --debug-signing  signs Android with the debug key, for tests only. Without it, a release needs
 #                  android/key.properties. A debug-signed app can never be updated by a real one.
+# --new-key        signs Android with another key than version 1. Everybody who has the app has to
+#                  remove it first, with all its data.
 #
 # See docs/release.md.
 set -euo pipefail
 
-usage() { echo "usage: $0 [android|ios|all] [--bump] [--debug-signing]"; }
+usage() { echo "usage: $0 [android|ios|all] [--bump] [--debug-signing] [--new-key]"; }
 fail() { echo "ERROR: $*" >&2; exit 1; }
 
 target=all
 bump=false
 debug_signing=false
+new_key=false
 for argument in "$@"; do
   case $argument in
     android | ios | all) target=$argument ;;
     --bump) bump=true ;;
     --debug-signing) debug_signing=true ;;
+    --new-key) new_key=true ;;
     -h | --help) usage; exit 0 ;;
     *) usage >&2; exit 2 ;;
   esac
@@ -31,6 +35,25 @@ done
 
 cd "$(dirname "$0")/.."
 out=build/release
+
+# The certificate of all releases since 1.0. Android updates an app only with one of the same.
+certificate=175fac6a5c90659f9c44497699cb98d8124035dbd7ddc82c3c2a7669cb94b8b1
+
+# Stops when android/key.properties names a key with another certificate.
+check_key() {
+  value() { sed -n "s/^ *$1 *[=:] *//p" android/key.properties | tr -d '\r' | head -n 1; }
+  local store found
+  store=$(value storeFile)
+  # As Gradle reads it: from android/app.
+  case $store in /*) ;; *) store=android/app/$store ;; esac
+  [ -f "$store" ] || fail "android/key.properties names $store, which is not there."
+  found=$(KEY_PASSWORD=$(value storePassword) keytool -exportcert -keystore "$store" \
+    -alias "$(value keyAlias)" -storepass:env KEY_PASSWORD 2> /dev/null |
+    openssl dgst -sha256 -r | cut -d' ' -f1) ||
+    fail "keytool cannot read the key. Check the password and the alias in android/key.properties."
+  [ "$found" = "$certificate" ] || fail "this is not the key of version 1, so no installed app" \
+    "could be updated. Its certificate has the SHA-256 $found. Pass --new-key if that is meant."
+}
 
 build_android=false
 build_ios=false
@@ -56,6 +79,8 @@ if $build_android; then
     [ -f android/key.properties ] || suffix=-debug-signed
   elif [ ! -f android/key.properties ]; then
     fail "android/key.properties is missing. See docs/release.md, or pass --debug-signing."
+  elif ! $new_key; then
+    check_key
   fi
   if ls android/app/src/main/jniLibs/*/libproot*.so > /dev/null 2>&1; then
     fail "the sandbox is in src/main, so the play edition would ship it. Move it to src/full."

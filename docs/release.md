@@ -7,6 +7,14 @@ At the end, a version of FlutterClaw is on GitHub, on Google Play and on the App
 Commits, pull requests, release notes, the changelog and the "What's new" of the stores are in English. Where a
 store wants another language, translate the English text.
 
+## What you need
+
+- Flutter in the version of `.flutter-version`, JDK 21 and the Android SDK.
+- For iOS a Mac with Xcode 26 or later, and an account in the Apple Developer Program.
+- An account in the Play Console. A personal one that is newer than November 2023 may publish only after a closed test with 12
+  people for 14 days.
+- **The key of version 1**, see step 4. Look for it first.
+
 ## 1. Set the version
 
 `pubspec.yaml` is the only place:
@@ -27,13 +35,13 @@ git fetch --tags
 git log <last tag>..HEAD --oneline --no-merges
 ```
 
-Group what people notice: new, changed, fixed. Leave out the rest.
+Group what people notice: new, changed, fixed. Leave out the rest. Links have to be whole addresses, because GitHub shows this
+text on another page.
 
 ## 3. Check
 
-The Flutter version is the one in `.flutter-version`.
-
 ```sh
+flutter pub get
 dart run tool/check_packages.dart     # format, analyze and test every package
 flutter analyze
 flutter test
@@ -43,7 +51,8 @@ scripts/ci/sandbox-conformance.sh     # Linux on x86_64 only
 ```
 
 CI also builds the Android app and runs the iOS tests on a Mac. The workflow `devices` walks through the app on simulators and
-emulators; look at the pictures of its last run, see [device-tests.md](device-tests.md).
+emulators; look at the pictures of its last run, see [device-tests.md](device-tests.md). What only real phones prove is in
+[device-checks.md](device-checks.md).
 
 The rules of time zones come with the package `timezone`. Update it with
 `flutter pub upgrade timezone` when its changelog names a newer IANA release, and change `bundledZones` in
@@ -51,18 +60,20 @@ The rules of time zones come with the package `timezone`. Update it with
 
 ## 4. Sign
 
-**Android.** Create a key once and keep it safe. Without it you can never update an installed app.
+**Android.** Use the key of version 1. Android updates an app only when both have the same key: with another one, everybody would
+have to remove the app first, and with it all their agents and chats. The certificate of that key has this SHA-256, and
+`build-release.sh` stops when yours has another:
 
-```sh
-keytool -genkey -v -keystore <path>/upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```text
+175fac6a5c90659f9c44497699cb98d8124035dbd7ddc82c3c2a7669cb94b8b1
 ```
 
-Then write `android/key.properties`, which git ignores.
+Keep the key and its password in two safe places. Write `android/key.properties`, which git ignores.
 
 ```properties
-storeFile=<absolute path>/upload.jks
+storeFile=<absolute path of the keystore>
 storePassword=<your password>
-keyAlias=upload
+keyAlias=<name of the key in it>
 keyPassword=<your password>
 ```
 
@@ -79,8 +90,14 @@ archive in Xcode instead of with the script, start Xcode from a terminal with
 `BYPASS_PERMISSION_LOCATION_ALWAYS=1 open -a Xcode ios/Runner.xcworkspace` and check the result with
 `scripts/ci/check-ios-app.sh`. Otherwise Apple refuses the app, because it could ask for the location "always".
 
-The app has two extensions, `Share` and `FlutterClawWidgets`, which share the group `group.ai.flutterclaw` with
-it.
+Xcode makes the profiles by itself when you are signed in. Three identifiers belong together, and all use the group
+`group.ai.flutterclaw`:
+
+| Identifier | What it needs beside the group |
+|---|---|
+| `ai.flutterclaw.flutterclaw` | HealthKit, Communication Notifications, Time Sensitive Notifications |
+| `ai.flutterclaw.flutterclaw.Share` | nothing |
+| `ai.flutterclaw.flutterclaw.FlutterClawWidgets` | nothing |
 
 ## 5. Build
 
@@ -95,7 +112,7 @@ The files are in `build/release/`.
 | File | For |
 |---|---|
 | `flutterclaw-<version>-<build>-play.aab` | Google Play |
-| `flutterclaw-<version>-<build>-full.apk` | GitHub and F-Droid |
+| `flutterclaw-<version>-<build>-full.apk` | GitHub |
 | `flutterclaw-<version>-<build>.ipa` | App Store Connect |
 
 Without `android/key.properties` the script stops. `--debug-signing` builds anyway, for tests only, and marks the
@@ -109,17 +126,29 @@ Both have the id `ai.flutterclaw.flutterclaw` and need Android 8 or later.
 - `full` adds the Linux sandbox, operating other apps, reading notifications of other apps and access to photos.
 
 A phone can change from one to the other only if both carry the same signature. With Play App Signing, that means
-giving Google your own app signing key.
+giving Google your own app signing key. The Play Console shows the certificate it uses under **App signing**: compare it with the one
+in step 4.
+
+F-Droid itself takes neither: the code that reads QR codes is not free software (ML Kit of Google), and `full` holds programs that
+were built before.
+
+Android will ask for a developer whose identity is known also for apps that do not come from a store, country by country since
+September 2026. Register the package name and the key of `full` in the
+Play Console (or in the [Android Developer Console](https://developer.android.com/developer-verification)), or phones in those
+countries will refuse the APK.
 
 `scripts/ci/check-apk.sh <apk> <play|full>` fails when an APK holds what its edition must not, or grew too large.
 It runs on Linux. To check the `play` edition, build its APK with `flutter build apk --release --flavor play`.
 
 ## 6. Publish on GitHub
 
+First bring the work to `master`: the app and the stores show the privacy policy from there.
+
 ```sh
 git tag v2.0.0
 git push origin v2.0.0
-gh release create v2.0.0 --title "v2.0.0" --notes-file CHANGELOG.md build/release/*-full.apk
+awk '/^## /{n++; next} n==1' CHANGELOG.md > build/notes.md    # only the newest version
+gh release create v2.0.0 --title "v2.0.0" --notes-file build/notes.md build/release/flutterclaw-2.0.0-21-full.apk
 ```
 
 Add `--draft` to look at it first.
@@ -150,7 +179,14 @@ change the version, sizes and checksums in
 
 ## 8. The stores
 
-Store rules change. Read the current pages before you submit.
+Store rules change. Read the current pages before you submit. The texts, the pictures and the answers for the forms about privacy
+and age are in [store-listing.md](store-listing.md).
+
+- **Google Play:** Play Console → **Test and release → Internal testing → Create new release**, and upload the `.aab`. Install it from
+  there over version 1, look whether everything moved in, and only then promote it to production, first for a part of the users.
+- **App Store:** upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). After some minutes it is
+  in App Store Connect under **TestFlight**. Install it from there over version 1, then choose the build in the version you submit,
+  with a phased release.
 
 The icons are drawn by `python3 scripts/make-icons.py` from `assets/logo.png`: a light, a dark and a tinted one for iOS, two layers
 for Android. On a Mac with Xcode 26 or later you can go one step further and make a layered icon in Icon Composer from the same
@@ -167,7 +203,8 @@ Everything here is under **Policy and programs → App content**, except the lis
 | Health Connect: steps, distance, exercise, heart rate, sleep, energy, oxygen, weight | The declaration for health apps, with a reason for each type, and the same reasons in the privacy policy |
 | Location while the app is used | The data safety form. No declaration: that is only for location in the background |
 | Microphone, camera, calendar, contacts, activity | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
-| Answers written by a model | The declaration about AI-generated content, and a way to report an answer |
+| Contacts, for finding and saving people | A declaration, once the app is built for Android 17 (`targetSdk` 37). The reason: an agent is a personal assistant that finds people by name while it works, which a picker cannot do. Exact location gets one too |
+| Answers written by a model | The declaration about AI-generated content, and a way to report an answer: **Report this answer** in its menu |
 | Notifications | Nothing. The user is asked on the phone |
 
 The app asks for none of the permissions with a declaration of their own beyond these: no exact alarms, no location in
@@ -176,6 +213,8 @@ service, no access to notifications. `check-apk.sh` fails if one slips into `pla
 
 ### App Store
 
+- Personal data goes to an AI company only after the user agreed to it (guideline 5.1.2). The page where an account is connected says
+  what is sent to whom, above the buttons, and without an account nothing is sent. Tell the reviewer where to look.
 - Every permission in `ios/Runner/Info.plist` has a text that says why. Keep them true.
 - On the iPhone the app reads Health data and writes entries the user asks for. Say so in the privacy answers, and never use
   that data for advertising. On Android it only reads: the manifest asks Health Connect for no permission to write.

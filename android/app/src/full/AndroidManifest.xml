@@ -1,4 +1,4 @@
-<!-- What only the build for GitHub and F-Droid has. Google Play does not allow it for this app. -->
+<!-- What only the build for GitHub has. Google Play does not allow it for this app. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 

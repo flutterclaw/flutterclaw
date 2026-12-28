@@ -38,9 +38,8 @@ android {
         }
     }
 
-    // `play` follows the rules of Google Play. `full` is for GitHub and F-Droid and adds what
-    // those rules forbid: the Linux sandbox, operating other apps, location in the background and
-    // photos. Both have the same id, so that a phone can change from one to the other.
+    // `play` follows the rules of Google Play. `full` is for GitHub and adds what those rules
+    // forbid: the Linux sandbox, operating other apps, their notifications and photos. Both have the same id, so that a phone can change from one to the other.
     flavorDimensions += "store"
     productFlavors {
         create("play") { dimension = "store" }

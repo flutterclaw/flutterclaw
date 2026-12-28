@@ -52,7 +52,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - The gateway listens on this phone only until you open it, and asks for a sign-in. Old tokens become an access key named
   "Version 1" that you can revoke.
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
-  limits for low battery. [energy.md](docs/architecture/energy.md) has the details.
+  limits for low battery. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
 
 ### Removed
@@ -73,7 +73,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 ### Coming from version 1
 
 Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The old data is not changed
-and can be deleted later. [migration.md](docs/architecture/migration.md) lists what becomes what.
+and can be deleted later. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end no longer need that step. Remove it.
 
