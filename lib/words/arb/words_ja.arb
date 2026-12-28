@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "もう一方のスマートフォンで設定を開き、「このスマートフォン」、「このスマートフォンを使える相手」の順に開きます。",
   "machinesFindPhoneReach": "「同じWi-FiまたはVPN」を選びます。",
   "machinesFindPhoneScan": "表示されるコードをスキャンするか、アドレスを入力します。",
-  "machinesMachine": "マシン",
   "machinesFindPasswordSet": "パスワードを決めます。サインイン名は、別に設定していなければadminです。",
   "measureBytes": "{count} B",
   "measureKilobytes": "{count} KB",

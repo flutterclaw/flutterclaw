@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "На іншому телефоні відкрийте налаштування, далі «Цей телефон», потім «Хто може користуватися цим телефоном».",
   "machinesFindPhoneReach": "Виберіть «Та сама мережа Wi-Fi або VPN».",
   "machinesFindPhoneScan": "Відскануйте показаний код або введіть його адресу.",
-  "machinesMachine": "Пристрій",
   "machinesFindPasswordSet": "Виберіть пароль. Ім’я для входу — admin, якщо ви не задали інше.",
   "measureBytes": "{count} Б",
   "measureKilobytes": "{count} КБ",

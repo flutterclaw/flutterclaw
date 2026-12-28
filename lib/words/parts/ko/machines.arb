@@ -122,6 +122,5 @@
   "machinesFindPhoneOpen": "다른 휴대폰에서 설정을 열고 “이 휴대폰”, “이 휴대폰을 사용할 수 있는 사람” 순서로 들어가세요.",
   "machinesFindPhoneReach": "“같은 Wi-Fi 또는 VPN”을 선택하세요.",
   "machinesFindPhoneScan": "표시되는 코드를 스캔하거나 주소를 입력하세요.",
-  "machinesMachine": "머신",
   "machinesFindPasswordSet": "비밀번호를 정하세요. 따로 설정하지 않았다면 로그인 이름은 admin이에요."
 }

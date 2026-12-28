@@ -7034,9 +7034,6 @@ class WordsIt extends Words {
       'Scansiona il codice che mostra o digita il suo indirizzo.';
 
   @override
-  String get machinesMachine => 'Macchina';
-
-  @override
   String get machinesFindPasswordSet =>
       'Scegli una password. Il nome con cui accedere è admin, a meno che tu non ne abbia impostato un altro.';
 

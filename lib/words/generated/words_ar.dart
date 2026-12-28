@@ -7082,9 +7082,6 @@ class WordsAr extends Words {
   String get machinesFindPhoneScan => 'امسح الرمز الذي يعرضه، أو اكتب عنوانه.';
 
   @override
-  String get machinesMachine => 'الجهاز';
-
-  @override
   String get machinesFindPasswordSet =>
       'اختر كلمة مرور. اسم تسجيل الدخول هو admin، ما لم تكن قد ضبطت غيره.';
 

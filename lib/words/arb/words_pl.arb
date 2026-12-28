@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "Na drugim telefonie otwórz ustawienia, potem „Ten telefon”, a potem „Kto może używać tego telefonu”.",
   "machinesFindPhoneReach": "Wybierz „Ta sama sieć Wi-Fi lub VPN”.",
   "machinesFindPhoneScan": "Zeskanuj pokazany kod albo wpisz adres.",
-  "machinesMachine": "Maszyna",
   "machinesFindPasswordSet": "Wybierz hasło. Nazwa użytkownika to admin, chyba że została ustawiona inna.",
   "measureBytes": "{count} B",
   "measureKilobytes": "{count} KB",

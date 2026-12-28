@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "Sull’altro telefono apri le impostazioni, poi “Questo telefono”, poi “Chi può usare questo telefono”.",
   "machinesFindPhoneReach": "Scegli “Stessa rete Wi-Fi o VPN”.",
   "machinesFindPhoneScan": "Scansiona il codice che mostra o digita il suo indirizzo.",
-  "machinesMachine": "Macchina",
   "machinesFindPasswordSet": "Scegli una password. Il nome con cui accedere è admin, a meno che tu non ne abbia impostato un altro.",
   "measureBytes": "{count} B",
   "measureKilobytes": "{count} KB",

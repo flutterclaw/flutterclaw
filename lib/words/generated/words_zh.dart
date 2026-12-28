@@ -6752,9 +6752,6 @@ class WordsZh extends Words {
   String get machinesFindPhoneScan => '扫描它显示的二维码，或输入它的地址。';
 
   @override
-  String get machinesMachine => '主机';
-
-  @override
   String get machinesFindPasswordSet => '设置一个密码。登录名为 admin，除非你另行设置过。';
 
   @override

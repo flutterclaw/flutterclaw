@@ -7054,9 +7054,6 @@ class WordsPt extends Words {
       'Leia o código que aparecer ou digite o endereço dele.';
 
   @override
-  String get machinesMachine => 'Máquina';
-
-  @override
   String get machinesFindPasswordSet =>
       'Escolha uma senha. O nome para entrar é admin, a menos que você tenha definido outro.';
 

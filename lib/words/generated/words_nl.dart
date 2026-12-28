@@ -7031,9 +7031,6 @@ class WordsNl extends Words {
       'Scan de code die verschijnt, of typ het adres.';
 
   @override
-  String get machinesMachine => 'Machine';
-
-  @override
   String get machinesFindPasswordSet =>
       'Kies een wachtwoord. De gebruikersnaam om mee in te loggen is admin, tenzij je een andere hebt ingesteld.';
 

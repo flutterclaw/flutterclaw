@@ -7055,9 +7055,6 @@ class WordsFr extends Words {
       'Scannez le code affiché, ou saisissez son adresse.';
 
   @override
-  String get machinesMachine => 'Machine';
-
-  @override
   String get machinesFindPasswordSet =>
       'Choisissez un mot de passe. Le nom de connexion est admin, sauf si vous en avez défini un autre.';
 

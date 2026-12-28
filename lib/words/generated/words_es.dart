@@ -7019,9 +7019,6 @@ class WordsEs extends Words {
       'Escanea el código que muestra o escribe su dirección.';
 
   @override
-  String get machinesMachine => 'Equipo';
-
-  @override
   String get machinesFindPasswordSet =>
       'Elige una contraseña. El nombre para iniciar sesión es admin, salvo que hayas puesto otro.';
 

@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "على الهاتف الآخر، افتح الإعدادات، ثم «هذا الهاتف»، ثم «من يمكنه استخدام هذا الهاتف».",
   "machinesFindPhoneReach": "اختر «شبكة Wi-Fi نفسها أو VPN».",
   "machinesFindPhoneScan": "امسح الرمز الذي يعرضه، أو اكتب عنوانه.",
-  "machinesMachine": "الجهاز",
   "machinesFindPasswordSet": "اختر كلمة مرور. اسم تسجيل الدخول هو admin، ما لم تكن قد ضبطت غيره.",
   "measureBytes": "{count} بايت",
   "measureKilobytes": "{count} ك.ب",

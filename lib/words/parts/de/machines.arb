@@ -122,6 +122,5 @@
   "machinesFindPhoneOpen": "Öffne auf dem anderen Telefon die Einstellungen, dann „Dieses Telefon“, dann „Wer dieses Telefon nutzen darf“.",
   "machinesFindPhoneReach": "Wähle „Gleiches WLAN oder VPN“.",
   "machinesFindPhoneScan": "Scanne den angezeigten Code oder gib die Adresse ein.",
-  "machinesMachine": "Rechner",
   "machinesFindPasswordSet": "Wähle ein Passwort. Der Anmeldename ist admin, außer du hast einen anderen festgelegt."
 }

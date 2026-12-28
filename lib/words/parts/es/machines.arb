@@ -122,6 +122,5 @@
   "machinesFindPhoneOpen": "En el otro teléfono, abre la configuración, luego “Este teléfono” y luego “Quién tiene acceso”.",
   "machinesFindPhoneReach": "Elige “Misma red Wi-Fi o VPN”.",
   "machinesFindPhoneScan": "Escanea el código que muestra o escribe su dirección.",
-  "machinesMachine": "Equipo",
   "machinesFindPasswordSet": "Elige una contraseña. El nombre para iniciar sesión es admin, salvo que hayas puesto otro."
 }

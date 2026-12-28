@@ -6848,9 +6848,6 @@ class WordsKo extends Words {
   String get machinesFindPhoneScan => '표시되는 코드를 스캔하거나 주소를 입력하세요.';
 
   @override
-  String get machinesMachine => '머신';
-
-  @override
   String get machinesFindPasswordSet =>
       '비밀번호를 정하세요. 따로 설정하지 않았다면 로그인 이름은 admin이에요.';
 

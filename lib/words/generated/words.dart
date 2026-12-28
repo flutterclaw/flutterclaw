@@ -11260,12 +11260,6 @@ abstract class Words {
   /// **'Scan the code it shows, or type its address.'**
   String get machinesFindPhoneScan;
 
-  /// Title of the page of one computer or server with agents
-  ///
-  /// In en, this message translates to:
-  /// **'Machine'**
-  String get machinesMachine;
-
   /// No description provided for @machinesFindPasswordSet.
   ///
   /// In en, this message translates to:

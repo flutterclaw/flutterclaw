@@ -6841,9 +6841,6 @@ class WordsJa extends Words {
   String get machinesFindPhoneScan => '表示されるコードをスキャンするか、アドレスを入力します。';
 
   @override
-  String get machinesMachine => 'マシン';
-
-  @override
   String get machinesFindPasswordSet =>
       'パスワードを決めます。サインイン名は、別に設定していなければadminです。';
 

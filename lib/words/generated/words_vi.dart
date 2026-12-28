@@ -6984,9 +6984,6 @@ class WordsVi extends Words {
       'Quét mã hiện ra, hoặc nhập địa chỉ của máy đó.';
 
   @override
-  String get machinesMachine => 'Máy';
-
-  @override
   String get machinesFindPasswordSet =>
       'Chọn mật khẩu. Tên đăng nhập là admin, trừ khi bạn đã đặt tên khác.';
 

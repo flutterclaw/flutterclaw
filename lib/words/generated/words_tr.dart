@@ -7028,9 +7028,6 @@ class WordsTr extends Words {
       'Gösterdiği kodu tarayın veya adresini yazın.';
 
   @override
-  String get machinesMachine => 'Makine';
-
-  @override
   String get machinesFindPasswordSet =>
       'Bir parola seçin. Başka bir ad belirlemediyseniz oturum açma adı admin’dir.';
 

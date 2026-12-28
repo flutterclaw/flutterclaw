@@ -7068,9 +7068,6 @@ class WordsCs extends Words {
       'Naskenujte kód, který ukáže, nebo napište jeho adresu.';
 
   @override
-  String get machinesMachine => 'Počítač';
-
-  @override
   String get machinesFindPasswordSet =>
       'Zvolte heslo. Přihlašovací jméno je admin, pokud nemáte nastavené jiné.';
 

@@ -122,6 +122,5 @@
   "machinesFindPhoneOpen": "На другом телефоне откройте настройки, затем «Этот телефон», затем «Доступ к телефону».",
   "machinesFindPhoneReach": "Выберите «Та же сеть Wi-Fi или VPN».",
   "machinesFindPhoneScan": "Отсканируйте показанный там код или введите адрес.",
-  "machinesMachine": "Устройство",
   "machinesFindPasswordSet": "Придумайте пароль. Имя для входа — admin, если вы не задали другое."
 }

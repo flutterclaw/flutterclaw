@@ -6999,9 +6999,6 @@ class WordsEn extends Words {
       'Scan the code it shows, or type its address.';
 
   @override
-  String get machinesMachine => 'Machine';
-
-  @override
   String get machinesFindPasswordSet =>
       'Choose a password. The name to sign in with is admin, unless you have set another.';
 

@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "No outro celular, abra as configurações, depois “Este celular” e depois “Quem pode usar este celular”.",
   "machinesFindPhoneReach": "Escolha “Mesmo Wi-Fi ou VPN”.",
   "machinesFindPhoneScan": "Leia o código que aparecer ou digite o endereço dele.",
-  "machinesMachine": "Máquina",
   "machinesFindPasswordSet": "Escolha uma senha. O nome para entrar é admin, a menos que você tenha definido outro.",
   "measureBytes": "{count} B",
   "measureKilobytes": "{count} KB",

@@ -6939,9 +6939,6 @@ class WordsTh extends Words {
   String get machinesFindPhoneScan => 'สแกนโค้ดที่แสดง หรือพิมพ์ที่อยู่';
 
   @override
-  String get machinesMachine => 'เครื่อง';
-
-  @override
   String get machinesFindPasswordSet =>
       'ตั้งรหัสผ่าน ชื่อที่ใช้ลงชื่อเข้าใช้คือ admin เว้นแต่คุณตั้งไว้เป็นอย่างอื่น';
 

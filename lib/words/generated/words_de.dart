@@ -7045,9 +7045,6 @@ class WordsDe extends Words {
       'Scanne den angezeigten Code oder gib die Adresse ein.';
 
   @override
-  String get machinesMachine => 'Rechner';
-
-  @override
   String get machinesFindPasswordSet =>
       'Wähle ein Passwort. Der Anmeldename ist admin, außer du hast einen anderen festgelegt.';
 

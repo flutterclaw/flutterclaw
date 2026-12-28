@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "Na druhém telefonu otevřete nastavení, pak „Tento telefon“ a pak „Kdo smí používat tento telefon“.",
   "machinesFindPhoneReach": "Zvolte „Stejná Wi-Fi nebo VPN“.",
   "machinesFindPhoneScan": "Naskenujte kód, který ukáže, nebo napište jeho adresu.",
-  "machinesMachine": "Počítač",
   "machinesFindPasswordSet": "Zvolte heslo. Přihlašovací jméno je admin, pokud nemáte nastavené jiné.",
   "measureBytes": "{count} B",
   "measureKilobytes": "{count} kB",

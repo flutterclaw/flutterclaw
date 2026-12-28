@@ -7090,9 +7090,6 @@ class WordsRu extends Words {
       'Отсканируйте показанный там код или введите адрес.';
 
   @override
-  String get machinesMachine => 'Устройство';
-
-  @override
   String get machinesFindPasswordSet =>
       'Придумайте пароль. Имя для входа — admin, если вы не задали другое.';
 

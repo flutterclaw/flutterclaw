@@ -7005,9 +7005,6 @@ class WordsId extends Words {
       'Pindai kode yang ditampilkan, atau ketik alamatnya.';
 
   @override
-  String get machinesMachine => 'Mesin';
-
-  @override
   String get machinesFindPasswordSet =>
       'Pilih kata sandi. Nama untuk masuk adalah admin, kecuali Anda sudah mengatur yang lain.';
 

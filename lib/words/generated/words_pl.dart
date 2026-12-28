@@ -7090,9 +7090,6 @@ class WordsPl extends Words {
   String get machinesFindPhoneScan => 'Zeskanuj pokazany kod albo wpisz adres.';
 
   @override
-  String get machinesMachine => 'Maszyna';
-
-  @override
   String get machinesFindPasswordSet =>
       'Wybierz hasło. Nazwa użytkownika to admin, chyba że została ustawiona inna.';
 

@@ -1821,7 +1821,6 @@
   "machinesFindPhoneOpen": "在另一部手机上依次打开设置、“本机”、“谁可以使用本机”。",
   "machinesFindPhoneReach": "选择“同一 Wi-Fi 或 VPN”。",
   "machinesFindPhoneScan": "扫描它显示的二维码，或输入它的地址。",
-  "machinesMachine": "主机",
   "machinesFindPasswordSet": "设置一个密码。登录名为 admin，除非你另行设置过。",
   "measureBytes": "{count} B",
   "measureKilobytes": "{count} KB",

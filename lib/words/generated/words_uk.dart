@@ -7089,9 +7089,6 @@ class WordsUk extends Words {
       'Відскануйте показаний код або введіть його адресу.';
 
   @override
-  String get machinesMachine => 'Пристрій';
-
-  @override
   String get machinesFindPasswordSet =>
       'Виберіть пароль. Ім’я для входу — admin, якщо ви не задали інше.';
 

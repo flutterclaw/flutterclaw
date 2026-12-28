@@ -415,9 +415,5 @@
     "description": "Quotes phoneReachNetwork"
   },
   "machinesFindPhoneScan": "Scan the code it shows, or type its address.",
-  "machinesMachine": "Machine",
-  "@machinesMachine": {
-    "description": "Title of the page of one computer or server with agents"
-  },
   "machinesFindPasswordSet": "Choose a password. The name to sign in with is admin, unless you have set another."
 }

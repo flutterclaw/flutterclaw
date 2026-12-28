@@ -7012,9 +7012,6 @@ class WordsHi extends Words {
       'वहाँ दिख रहा कोड स्कैन करें, या उसका पता टाइप करें।';
 
   @override
-  String get machinesMachine => 'मशीन';
-
-  @override
   String get machinesFindPasswordSet =>
       'पासवर्ड चुनें। साइन इन का नाम admin है, जब तक आपने कोई और न रखा हो।';
 
