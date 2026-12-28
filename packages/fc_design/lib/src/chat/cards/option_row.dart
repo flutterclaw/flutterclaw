@@ -3,11 +3,11 @@ import 'package:flutter/widgets.dart';
 import '../../controls/feedback/spinner.dart';
 import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/theme.dart';
 import '../markdown/direction.dart';
-import '../quiet.dart';
 
 /// How an option shows that it is chosen.
 enum OptionMark {
@@ -50,6 +50,23 @@ class OptionRow extends StatelessWidget {
         : onTap == null
         ? colors.textTertiary
         : colors.text;
+    final sign = mark == OptionMark.none
+        ? null
+        : _Mark(round: mark == OptionMark.dot, selected: selected);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        NaturalText(label, style: fc.type.body.copyWith(color: ink)),
+        if (detail case final detail?)
+          NaturalText(
+            detail,
+            style: fc.type.footnote.copyWith(
+              color: selected ? tint.onContainer : colors.textSecondary,
+            ),
+          ),
+      ],
+    );
     return MergeSemantics(
       child: Semantics(
         container: true,
@@ -67,35 +84,29 @@ class OptionRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                spacing: FcSpace.x3,
-                children: [
-                  if (mark != OptionMark.none)
-                    _Mark(round: mark == OptionMark.dot, selected: selected),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
+              child: hasHugeText(context)
+                  // Beside the mark long words would be torn.
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: FcSpace.x2,
                       children: [
-                        NaturalText(
-                          label,
-                          style: fc.type.body.copyWith(color: ink),
-                        ),
-                        if (detail case final detail?)
-                          NaturalText(
-                            detail,
-                            style: fc.type.footnote.copyWith(
-                              color: selected
-                                  ? tint.onContainer
-                                  : colors.textSecondary,
-                            ),
+                        if (sign != null)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: sign,
                           ),
+                        words,
+                        if (busy) FcSpinner(color: ink),
+                      ],
+                    )
+                  : Row(
+                      spacing: FcSpace.x3,
+                      children: [
+                        ?sign,
+                        Expanded(child: words),
+                        if (busy) FcSpinner(color: ink),
                       ],
                     ),
-                  ),
-                  if (busy) FcSpinner(color: ink),
-                ],
-              ),
             ),
           ),
         ),

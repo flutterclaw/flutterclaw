@@ -348,6 +348,34 @@ void main() {
       expect(order.toSet(), hasLength(4));
     });
 
+    for (final multiple in [false, true]) {
+      testWidgets('long words stay whole in the largest text, '
+          '${multiple ? 'several' : 'one'}', (tester) async {
+        final food = FcQuestion(
+          id: 'food',
+          text: 'What to cook?',
+          multiple: multiple,
+          options: const [
+            FcQuestionOption(
+              id: 'a',
+              label: 'Everybody eats this',
+              detail: 'Recommended by most',
+            ),
+            FcQuestionOption(id: 'b', label: 'Soup'),
+          ],
+        );
+        await tester.pumpChat(
+          page(card([food])),
+          look: const FcLook(
+            DesignLanguage.cupertino,
+            size: Size(393, 1400),
+            textScale: 3.1,
+          ),
+        );
+        expect(tester.findObstacles(target: 44), isEmpty);
+      });
+    }
+
     testWidgets('one tap answers a single choice', (tester) async {
       await tester.pumpChat(page(card(const [trains])));
       expect(find.text('Send answer'), findsNothing);
