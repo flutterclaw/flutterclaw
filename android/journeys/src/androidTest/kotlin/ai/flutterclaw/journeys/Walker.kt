@@ -22,6 +22,9 @@ private const val APP = "ai.flutterclaw.flutterclaw"
 /** Long, because the machines of a build server are slow and shared. */
 private const val PATIENCE = 30_000L
 
+/** Two pictures that differ less, in percent, show the same. */
+private const val STILL = 1
+
 /** How long something may take to come to rest once it is there. */
 private const val REST = 3_000L
 
@@ -339,22 +342,32 @@ class Walker(private val companion: String?) {
     }
 
     /**
-     * Waits until the last touch shows. A screen reader finds a page a second or two before an
-     * emulator has drawn it, and the page before it is at rest all that time.
+     * Waits until what the last touch has opened shows. A screen reader finds a page a second or two
+     * before an emulator has drawn it, and all that time the page before it is at rest, with the
+     * button that was touched in another color. A small change may be all there is, so it is taken
+     * for that after a while.
      */
     private fun awaitPage() {
         val old = touch?.before ?: return
-        val end = SystemClock.uptimeMillis() + PATIENCE / 3
-        while (looksSame(old, automation.takeScreenshot())) {
-            if (SystemClock.uptimeMillis() > end) return
+        val start = SystemClock.uptimeMillis()
+        while (true) {
+            val changed = changeOf(old, automation.takeScreenshot())
+            val waited = SystemClock.uptimeMillis() - start
+            val isLost = changed < STILL
+            if (changed > 25 || waited > (if (isLost) PATIENCE / 3 else 2_500)) {
+                if (!isLost) touch = null
+                return
+            }
             SystemClock.sleep(200)
         }
-        touch = null
     }
 
     /** An orb that breathes changes a few points, a page that moves changes most of them. */
-    private fun looksSame(a: Bitmap, b: Bitmap): Boolean {
-        if (a.width != b.width || a.height != b.height) return false
+    private fun looksSame(a: Bitmap, b: Bitmap): Boolean = changeOf(a, b) < STILL
+
+    /** How much of the screen looks different, in percent. */
+    private fun changeOf(a: Bitmap, b: Bitmap): Int {
+        if (a.width != b.width || a.height != b.height) return 100
         val (before, after) = listOf(a, b).map { picture ->
             val small = Bitmap.createScaledBitmap(picture.copy(Bitmap.Config.ARGB_8888, false), 60, 120, true)
             IntArray(60 * 120).also { small.getPixels(it, 0, 60, 0, 0, 60, 120) }
@@ -363,6 +376,6 @@ class Walker(private val companion: String?) {
             // Green is the channel that is closest to brightness.
             abs((before[index] shr 8 and 0xff) - (after[index] shr 8 and 0xff)) > 12
         }
-        return changed * 100 < before.size
+        return changed * 100 / before.size
     }
 }
