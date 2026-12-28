@@ -43,6 +43,10 @@ final class RowReader {
             in other.calls.entries)
           step.uses[index].id: call,
     };
+    final withUses = {
+      for (final other in before)
+        if (other.turnId != null && other.hadUses) other.turnId,
+    };
     final result = <Stretch>[];
     var last = before.lastOrNull;
     for (final (index, group) in groups.indexed) {
@@ -53,7 +57,11 @@ final class RowReader {
         turn: turns[index],
         after: isNote ? last : null,
         taken: taken,
+        hadUses: withUses.contains(group.rows.last.turnId),
       );
+      if (stretch.turnId != null && stretch.hadUses) {
+        withUses.add(stretch.turnId);
+      }
       if (isNote && index > 0) last!.goesOn = last.goesOnIn(stretch);
       last = stretch;
       // The first word in a turn that nobody typed can be a note to it. Without
@@ -151,12 +159,14 @@ final class RowReader {
   }
 
   /// [group] is a part of [turn], and goes on with it where [after] ends. The
-  /// ids in [taken] belong to the uses of tools with these calls.
+  /// ids in [taken] belong to the uses of tools with these calls. [hadUses] says
+  /// that the turn had used tools before others had their say.
   Stretch _stretch(
     RowGroup group,
     String key, {
     required String turn,
     required Map<String, String?> taken,
+    required bool hadUses,
     Stretch? after,
   }) {
     final (:rows, :isCutOff) = group;
@@ -180,7 +190,8 @@ final class RowReader {
           // Nobody knows what the agent did before a page that begins with a
           // note to it.
           ..followsUses =
-              after?.hadUses ?? (isCutOff && first.part == RowRole.steering)
+              hadUses ||
+              (after?.hadUses ?? (isCutOff && first.part == RowRole.steering))
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
     for (final (index, row) in rows.indexed) {

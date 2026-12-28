@@ -183,11 +183,19 @@ final class TurnTracker {
     bool tellsOldCalls = false,
   }) {
     _followedAt = countUp();
-    if (_told(turnId) case final told?) stretch.turnId = told;
+    final told = _told(turnId);
+    if (told != null) stretch.turnId = told;
     final from = _stretches.indexOf(_stretches.startOfTurn(stretch));
     _live = LiveTurn(
       stretch: stretch,
-      earlier: _stretches.from(from)..removeLast(),
+      earlier: [
+        ..._stretches.from(from)..removeLast(),
+        // Before others had their say.
+        if (told != null)
+          ..._stretches.oldestFirst
+              .take(from)
+              .where((other) => other.turnId == told),
+      ],
       file: _file,
       clock: _clock,
       turnId: turnId,

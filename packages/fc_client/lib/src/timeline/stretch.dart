@@ -3,6 +3,7 @@ import 'package:fc_hermes/fc_hermes.dart' show HermesMessage;
 
 import '../api/files.dart';
 import '../api/timeline.dart';
+import 'failure_facts.dart';
 import 'same_item.dart';
 import 'step.dart';
 import 'step_changes.dart';
@@ -151,6 +152,12 @@ final class Stretch {
 
   /// Whether the turn has used tools by its end, so it must not be sent again.
   bool get hadUses => followsUses || steps.any((step) => step.uses.isNotEmpty);
+
+  /// The page that came now shows that the turn had used tools before.
+  void followUses() {
+    followsUses = true;
+    if (failure case final known?) failure = afterEffects(known);
+  }
 
   /// The agent works on it now.
   bool isRunning = false;

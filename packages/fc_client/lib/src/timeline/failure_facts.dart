@@ -36,6 +36,19 @@ ChatFailure? failureOf({
   );
 }
 
+/// [failure] of a turn that turns out to have used tools before it.
+ChatFailure afterEffects(ChatFailure failure) => ChatFailure(
+  id: failure.id,
+  at: failure.at,
+  kind: failure.kind,
+  detail: failure.detail,
+  provider: failure.provider,
+  model: failure.model,
+  retryAt: failure.retryAt,
+  canContinue: true,
+  canRetry: false,
+);
+
 String? _detail(String? text) {
   if (text == null) return null;
   final clean = redactSecrets(text).trim();

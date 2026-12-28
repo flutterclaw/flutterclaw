@@ -177,6 +177,23 @@ final class PageMerger {
     );
     // What was seen after the last rows is not in the older ones.
     _replace(0, shown, next, asOf: -1);
+    _tellOfUses();
+  }
+
+  /// A turn that failed after others had their say is not sent again when the
+  /// page that came now shows what it did before.
+  void _tellOfUses() {
+    final withUses = <String>{};
+    for (final stretch in [..._stretches.oldestFirst]) {
+      final turn = stretch.turnId;
+      if (turn == null) continue;
+      if (stretch.hadUses) {
+        withUses.add(turn);
+      } else if (withUses.contains(turn)) {
+        stretch.followUses();
+        _stretches.touch(stretch);
+      }
+    }
   }
 
   /// Puts [next] where [shown] was, which starts at [from].

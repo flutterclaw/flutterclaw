@@ -94,6 +94,36 @@ void main() {
     expectGoesOn(server.book);
   });
 
+  test('nor when all that it did was stored before others had their say', () {
+    server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..tool('a')
+      ..agentRow('', calls: ['a'])
+      ..resultRow('a')
+      ..turnId = 'turn-2'
+      ..generation = 2
+      ..userRow('And that', id: 'two')
+      ..start(id: 'two', text: 'And that')
+      ..end('Done')
+      ..agentRow('Done')
+      ..turnId = 'turn-1'
+      ..generation = 3
+      ..start()
+      ..end('Too long', status: 'error');
+    expectGoesOn(server.book);
+    server.failureRow();
+    // Also for a phone that did not see it.
+    expectGoesOn(server.loaded);
+    // And for one that gets what it did with an older page.
+    final book = Server(isPhone: true).book
+      ..showEnd(server.rows.sublist(3), isStart: false, asOf: 0)
+      ..showOlder(server.rows.sublist(0, 3), isStart: true);
+    expectGoesOn(book);
+  });
+
   test('all that followed another note goes behind it', () {
     server
       ..note('three', 'Second')
