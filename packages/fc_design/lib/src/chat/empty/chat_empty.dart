@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../controls/identity/agent_orb.dart';
@@ -7,6 +9,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
+import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../../material/motion.dart';
 import '../quiet.dart';
@@ -47,6 +50,8 @@ class FcChatEmpty extends StatelessWidget {
   static const double _high = 520;
   static const double _low = 240;
 
+  static const double _widest = 560;
+
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
@@ -54,22 +59,40 @@ class FcChatEmpty extends StatelessWidget {
         context.dependOnInheritedWidgetOfExactType<AgentTint>()?.hue ??
         AgentHue.wing;
     final covered = MediaQuery.paddingOf(context);
+    final margins =
+        covered + EdgeInsets.symmetric(horizontal: FcWidth.of(context).margin);
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = constraints.maxHeight - covered.vertical;
         final room = ((height - _low) / (_high - _low)).clamp(0.0, 1.0);
         double fit(double least, double most) => least + (most - least) * room;
+        // The one large gesture of the app. It is large already, so that it need
+        // not grow as far as the rest.
+        final scaler = MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: 1.5);
+        final title = fc.type.title;
+        final hero = fc.type.hero;
+        final line = math.min(
+          _widest,
+          constraints.maxWidth - margins.horizontal,
+        );
+        // A long word would break in the middle.
+        final fits = greeting
+            .split(' ')
+            .every(
+              (word) =>
+                  widthOfText(context, word, hero, textScaler: scaler) <= line,
+            );
+        final style = fits ? TextStyle.lerp(title, hero, room)! : title;
         return SingleChildScrollView(
-          padding: covered.add(
-            EdgeInsets.symmetric(horizontal: FcWidth.of(context).margin),
-          ) as EdgeInsets,
+          padding: margins,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: height.isFinite && height > 0 ? height : 0,
             ),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
+                constraints: const BoxConstraints(maxWidth: _widest),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,15 +124,8 @@ class FcChatEmpty extends StatelessWidget {
                       child: Text(
                         greeting,
                         textAlign: TextAlign.center,
-                        // Large already, so that it need not grow as far as
-                        // the rest.
-                        textScaler: MediaQuery.textScalerOf(context)
-                            .clamp(maxScaleFactor: 1.5),
-                        style: TextStyle.lerp(
-                          fc.type.title,
-                          fc.type.hero,
-                          room,
-                        )!.copyWith(color: fc.colors.text),
+                        textScaler: scaler,
+                        style: style.copyWith(color: fc.colors.text),
                       ),
                     ),
                     if (detail case final detail?)

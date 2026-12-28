@@ -81,4 +81,31 @@ void main() {
     (one, two) = await first(const FcLook(DesignLanguage.material));
     expect(two.top, greaterThan(one.bottom));
   });
+
+  testWidgets('the greeting is the largest text, as long as its words fit', (
+    tester,
+  ) async {
+    for (final design in DesignLanguage.values) {
+      Future<double> sizeOf(String greeting, double textScale) async {
+        final look = FcLook(design, textScale: textScale);
+        await tester.pumpFc(
+          Center(
+            child: SizedBox(
+              width: 320,
+              height: 640,
+              child: FcChatEmpty(greeting: greeting),
+            ),
+          ),
+          look: look,
+        );
+        return tester.widget<Text>(find.text(greeting)).style!.fontSize!;
+      }
+
+      final type = FcLook(design).theme.type;
+      expect(await sizeOf('Good day', 1), type.hero.fontSize);
+      expect(await sizeOf('Good day', 2), type.hero.fontSize);
+      expect(await sizeOf('Goedemiddag', 1), type.hero.fontSize);
+      expect(await sizeOf('Goedemiddag', 2), type.title.fontSize);
+    }
+  });
 }
