@@ -68,6 +68,7 @@ Both directions use `cron.*`. What the protocol has no word for:
 | A run is stopped | Not possible | Not possible: a run of a job cannot be aborted by what the gateway tells about it |
 | Results nobody has read | Not told | Not known |
 | Ends after a number of runs | Not told | Not offered |
+| Runs once and is deleted | It stays in the list as done, whatever the client asks. The answer says `deleteAfterRun: false` | The gateway deletes it after a run that worked, which is its default |
 | A deleted routine is taken back | Not possible | The app hides the routine and sends `cron.remove` when its notice with "Undo" has gone |
 
 ## Conformance
