@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/app/pane_material.dart';
 import 'package:fc_design/src/controls/ground.dart';
+import 'package:fc_design/src/controls/lists/row_surface_material.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -291,7 +292,7 @@ void main() {
   });
 
   for (final width in [400.0, 1280.0]) {
-    testWidgets('the title of a sheet is above those of its groups, $width', (
+    testWidgets('the title of a sheet begins where its content does, $width', (
       tester,
     ) async {
       late BuildContext page;
@@ -310,18 +311,19 @@ void main() {
           title: 'Model',
           builder: (context) => ListView(
             children: const [
-              FcSection(
-                header: 'Included',
-                children: [FcRow(title: 'One')],
-              ),
+              FcSection(children: [FcRow(title: 'One')]),
             ],
           ),
         ),
       );
       await tester.pumpAndSettle();
+      final group = find.ancestor(
+        of: find.text('One'),
+        matching: find.byType(MaterialRowSurface),
+      );
       expect(
         tester.getTopLeft(find.text('Model')).dx,
-        tester.getTopLeft(find.text('Included')).dx,
+        tester.getTopLeft(group.first).dx,
       );
     });
   }

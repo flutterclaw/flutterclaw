@@ -240,8 +240,8 @@ class _Header extends StatelessWidget {
       final stacked = all.isNotEmpty && hasHugeText(context);
       return Padding(
         padding: EdgeInsetsDirectional.only(
-          // Above the headers of the groups and what stands in the rows.
-          start: apple ? FcSpace.x5 : FcWidth.of(context).margin + FcSpace.x4,
+          // Above the edge of the groups and of plain text, like on a page.
+          start: apple ? FcSpace.x5 : FcWidth.of(context).margin,
           end: FcSpace.x3,
           bottom: FcSpace.x2,
         ),
