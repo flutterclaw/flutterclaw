@@ -34,13 +34,21 @@ extension MeasureWords on Words {
   String number(num count) =>
       NumberFormat.decimalPattern(localeName).format(count);
 
-  /// "1.3M", "200K".
-  String shortNumber(num count) =>
-      NumberFormat.compact(locale: localeName).format(count);
+  /// "1.3M", "200K". German has nothing shorter for thousands: "48.200".
+  String shortNumber(num count) {
+    final short = NumberFormat.compact(locale: localeName).format(count);
+    // What has no short form comes without separators.
+    return RegExp(r'^\d{4,}$').hasMatch(short) ? number(count) : short;
+  }
 
   /// "850 tokens", "1.3M tokens".
   String tokens(int count) =>
-      measureTokens(count, count < 10000 ? number(count) : shortNumber(count));
+      count < 10000 ? measureTokens(count, number(count)) : shortTokens(count);
+
+  /// "8K tokens". The word goes with the thousand or the million that is read
+  /// before it, and not with the last digit of [count], which nobody sees.
+  String shortTokens(int count) =>
+      measureTokens(count < 1000000 ? 1000 : 1000000, shortNumber(count));
 
   /// "$1.20". Companies charge for their models in dollars. Small amounts are not
   /// shown as nothing.

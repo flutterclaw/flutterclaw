@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../controls/tappable.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
@@ -176,7 +177,9 @@ class _Row extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          // The slash of a command stands before it in every
+                          // language.
+                          NaturalText(
                             completion.label,
                             style: fc.type.callout.copyWith(
                               color: colors.text,

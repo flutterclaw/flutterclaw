@@ -32,6 +32,18 @@ void main() {
     expect(await _elsewhere(german, written), written(german));
   });
 
+  test('Arabic has the digits of its numbers in days and times too, in every '
+      'isolate', () async {
+    final arabic = await PhoneFormats.of('ar', is24Hours: true);
+    List<String> written(PhoneFormats formats) => [
+      formats.day(wall),
+      formats.time(wall),
+      formats.number(12300.5),
+    ];
+    expect(written(arabic), [contains('2027'), '15:30', '12,300.5']);
+    expect(await _elsewhere(arabic, written), written(arabic));
+  });
+
   test('numbers are those of the region, also where its days are not '
       'known', () async {
     for (final (locale, number) in [

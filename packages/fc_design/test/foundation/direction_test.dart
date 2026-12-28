@@ -25,4 +25,39 @@ void main() {
       expect(labelDirectionOf('🦞 268', around), around);
     }
   });
+
+  test('each line of a card has the order it was written in', () {
+    // Lines of the app stay as they are, also with a name at the beginning.
+    const ours = '“Dentist”\nالجمعة 20 مارس، 9:00\nMolty يضيفه';
+    expect(
+      inOwnOrder(ours, rtl),
+      '\u2066“Dentist”\u2069\nالجمعة 20 مارس، 9:00\nMolty يضيفه',
+    );
+    expect(inOwnOrder('Hello.\n\n12:30', ltr), 'Hello.\n\n12:30');
+  });
+
+  test('facts next to each other keep their places', () {
+    // Else the name and the time are one piece, and “ص” stands beside the name.
+    expect(
+      inOwnOrder('Telegram · 9:00 ص', rtl),
+      '\u2066Telegram\u2069 · \u20679:00 ص\u2069',
+    );
+    expect(
+      inOwnOrder('مساعد · 9:00 AM', ltr),
+      '\u2067مساعد\u2069 · \u20669:00 AM\u2069',
+    );
+    // A sentence of the app among them that begins with a name.
+    expect(
+      inOwnOrder('Molty يعمل · أمس', rtl),
+      '\u2067Molty يعمل\u2069 · \u2067أمس\u2069',
+    );
+    for (final (text, around) in [
+      ('Telegram · 9:00 AM', ltr),
+      ('أمس · 9:00 ص', rtl),
+      ('Molty يضيفه', rtl),
+      ('12 · 30', rtl),
+    ]) {
+      expect(inOwnOrder(text, around), text);
+    }
+  });
 }

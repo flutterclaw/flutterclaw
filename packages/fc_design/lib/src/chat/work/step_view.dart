@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/strings.dart';
 import '../../controls/feedback/spinner.dart';
 import '../../controls/tappable.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
@@ -121,8 +122,15 @@ class FcWorkStep extends StatelessWidget {
       ?step.result,
     ];
     final after = [?step.place];
-    String join(List<String> parts, List<String> next) =>
-        parts.isEmpty ? '' : parts.join(' · ') + (next.isEmpty ? '' : ' · ');
+    final around = Directionality.of(context);
+    final facts = factsInOwnOrder([...before, ...outcome, ...after], around);
+    // [count] of the facts from [first] on, and the dot after them.
+    String join(int first, int count) => [
+      for (final (index, fact) in facts.indexed.skip(first).take(count)) ...[
+        fact,
+        if (index < facts.length - 1) ' · ',
+      ],
+    ].join();
     return Semantics(
       value: step.state == FcStepState.running ? state : null,
       child: Padding(
@@ -134,7 +142,7 @@ class FcWorkStep extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  NaturalText.label(
                     step.label,
                     style: type.callout.copyWith(
                       color: step.state == FcStepState.skipped
@@ -148,16 +156,21 @@ class FcWorkStep extends StatelessWidget {
                     Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(text: join(before, [...outcome, ...after])),
+                          TextSpan(text: join(0, before.length)),
                           TextSpan(
-                            text: join(outcome, after),
+                            text: join(before.length, outcome.length),
                             style: failed
                                 ? TextStyle(
                                     color: colors.tone(FcTone.danger).ink,
                                   )
                                 : null,
                           ),
-                          TextSpan(text: join(after, const [])),
+                          TextSpan(
+                            text: join(
+                              before.length + outcome.length,
+                              after.length,
+                            ),
+                          ),
                         ],
                       ),
                       maxLines: open ?? false ? null : 3,

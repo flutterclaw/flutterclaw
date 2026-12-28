@@ -17,4 +17,15 @@ void main() {
     expect(words.row(['9120']), '9120');
     expect(words.row(['9120', '18789', '8642']), '9120, 18789, 8642');
   });
+
+  test('a line does not end inside of a command', () {
+    expect(
+      'Send /newbot, or “/setprivacy”.'.withWholeCommands,
+      'Send /\u2060newbot, or “/\u2060setprivacy”.',
+    );
+    expect('開き、/newbotを送信'.withWholeCommands, '開き、/\u2060newbotを送信');
+    for (final text in ['and/or', 'https://t.me/bot', '7 / 9', 'a.b/c']) {
+      expect(text.withWholeCommands, text);
+    }
+  });
 }

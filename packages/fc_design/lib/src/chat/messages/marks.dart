@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../controls/tappable.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
@@ -123,7 +124,7 @@ class FcReceipt extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: NaturalText.label(
                     time == null ? text : '$text · $time',
                     style: style,
                   ),

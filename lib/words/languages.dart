@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'generated/words.dart';
 import 'generated/words_ar.dart';
@@ -88,6 +89,8 @@ abstract final class AppLanguages {
   /// The words of [locale], which write numbers and dates as in its region.
   static Words words(Locale locale) {
     final name = locale.toString();
+    // Numbers and sentences have the digits 0 to 9, and dates stand among them.
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     return switch (locale.languageCode) {
       'ar' => WordsAr(name),
       'cs' => WordsCs(name),

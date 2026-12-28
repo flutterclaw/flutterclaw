@@ -25,6 +25,48 @@ TextDirection labelDirectionOf(String text, TextDirection around) {
   return other ?? around;
 }
 
+/// [text] for a place in the direction [around], with everything where it belongs.
+///
+/// A line with not one letter written that way keeps the order of its own words
+/// and marks. Facts next to each other, such as `Telegram · 9:00`, each keep their
+/// place: without that, a name and the number after it are one piece where two
+/// directions meet.
+String inOwnOrder(String text, TextDirection around) =>
+    !_hasLetterOf(_opposite(around), text)
+    ? text
+    : text.split('\n').map((line) => _lineInOwnOrder(line, around)).join('\n');
+
+String _lineInOwnOrder(String line, TextDirection around) {
+  if (labelDirectionOf(line, around) != around) return _setOff(line, around);
+  return line.contains(_dot)
+      ? factsInOwnOrder(line.split(_dot), around).join(_dot)
+      : line;
+}
+
+/// [facts] that will stand next to each other in the direction [around], for a
+/// text that is put together from parts with different styles. See [inOwnOrder].
+List<String> factsInOwnOrder(List<String> facts, TextDirection around) =>
+    facts.any((fact) => _hasLetterOf(_opposite(around), fact))
+    ? [for (final fact in facts) _setOff(fact, around)]
+    : facts;
+
+/// What stands between two facts.
+const String _dot = ' · ';
+
+/// Nothing outside of [text] changes its order, and it changes nothing outside.
+String _setOff(String text, TextDirection around) =>
+    '${labelDirectionOf(text, around) == TextDirection.rtl ? '\u2067' : '\u2066'}'
+    '$text\u2069';
+
+TextDirection _opposite(TextDirection direction) =>
+    direction == TextDirection.ltr ? TextDirection.rtl : TextDirection.ltr;
+
+bool _hasLetterOf(TextDirection direction, String text) => text.runes.any(
+  (rune) => _isRightToLeft(rune)
+      ? direction == TextDirection.rtl
+      : direction == TextDirection.ltr && _isLetter(rune),
+);
+
 /// Tells a field the direction of what stands in it, which may be another one than
 /// that of the app: somebody who writes Arabic in an app in English begins at the
 /// right. Null for a field without letters, which follows what is around it.
@@ -130,12 +172,13 @@ class NaturalText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final around = Directionality.of(context);
+    final direction = _direction(text, around);
     return Text(
-      text,
+      inOwnOrder(text, direction),
       style: style,
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      textDirection: _direction(text, around),
+      textDirection: direction,
       textAlign:
           textAlign ??
           (around == TextDirection.ltr ? TextAlign.left : TextAlign.right),

@@ -179,11 +179,10 @@ class AttentionSection extends StatelessWidget {
                       label: words.routinesLastFailed,
                     ),
                     Expanded(
-                      child: Text(
+                      child: NaturalText.label(
                         readableError(routine.lastError) ??
                             words.routinesLastFailed,
                         maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
                         style: context.type.callout.copyWith(color: danger.ink),
                       ),
                     ),

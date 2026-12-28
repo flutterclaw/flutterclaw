@@ -119,7 +119,7 @@ class PreviewView extends StatelessWidget {
                   if (subject != null)
                     Padding(
                       padding: const EdgeInsets.only(top: FcSpace.x1),
-                      child: Text(subject, style: type.headline),
+                      child: NaturalText(subject, style: type.headline),
                     ),
                   if (text.isNotEmpty)
                     Padding(
@@ -178,7 +178,8 @@ class PreviewView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: FcSpace.x1,
               children: [
-                if (title != null) Text(title, style: type.headline),
+                if (title != null)
+                  NaturalText.label(title, style: type.headline),
                 for (final (name, value) in facts) _Fact(name, value),
               ],
             ),
@@ -189,14 +190,18 @@ class PreviewView extends StatelessWidget {
     );
   }
 
-  static Widget _words(BuildContext context, String text) => Clamp(
-    height: _height,
-    child: Text(
-      text,
-      textDirection: textDirectionOf(text, Directionality.of(context)),
-      style: context.type.body.copyWith(color: context.colors.text),
-    ),
-  );
+  /// What an agent wrote, or lines of the app with names in them.
+  static Widget _words(BuildContext context, String text) {
+    final direction = labelDirectionOf(text, Directionality.of(context));
+    return Clamp(
+      height: _height,
+      child: Text(
+        inOwnOrder(text, direction),
+        textDirection: direction,
+        style: context.type.body.copyWith(color: context.colors.text),
+      ),
+    );
+  }
 }
 
 class _Fact extends StatelessWidget {
@@ -213,9 +218,13 @@ class _Fact extends StatelessWidget {
       name,
       style: type.callout.copyWith(color: context.colors.textSecondary),
     );
-    final text = Text(
+    final text = NaturalText.label(
       value,
-      textAlign: stacked ? TextAlign.start : TextAlign.end,
+      textAlign: switch (Directionality.of(context)) {
+        _ when stacked => null,
+        TextDirection.ltr => TextAlign.right,
+        TextDirection.rtl => TextAlign.left,
+      },
       style: type.callout.copyWith(
         color: context.colors.text,
         fontWeight: type.headline.fontWeight,

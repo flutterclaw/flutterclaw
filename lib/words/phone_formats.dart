@@ -80,6 +80,9 @@ final class PhoneFormats implements LocalFormats {
         patterns: _patterns,
       );
     }
-    return DateFormat(_patterns[skeleton], _locale).format(wall);
+    final format = DateFormat(_patterns[skeleton], _locale)
+      // The digits of the numbers, see [AppLanguages.words].
+      ..useNativeDigits = false;
+    return format.format(wall);
   }
 }

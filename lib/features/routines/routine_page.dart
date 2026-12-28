@@ -275,10 +275,9 @@ class _PromptState extends State<_Prompt> {
       children: [
         FcRowSurface(
           child: SoftSize(
-            child: Text(
+            child: NaturalText(
               widget.text,
               maxLines: isLong && !_isOpen ? _lines : null,
-              overflow: isLong && !_isOpen ? TextOverflow.ellipsis : null,
               style: context.type.body,
             ),
           ),

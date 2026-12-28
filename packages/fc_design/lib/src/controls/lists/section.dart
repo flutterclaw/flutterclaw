@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../foundation/direction.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import 'row_scope.dart';
@@ -171,7 +172,7 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
+              child: NaturalText.label(
                 text,
                 style: fc.isApple
                     ? fc.type.headline.copyWith(color: fc.colors.textSecondary)
@@ -196,7 +197,7 @@ class _Footer extends StatelessWidget {
     final fc = context.fc;
     return Padding(
       padding: const EdgeInsets.fromLTRB(FcSpace.x4, FcSpace.x2, FcSpace.x4, 0),
-      child: Text(
+      child: NaturalText.label(
         text,
         style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
       ),

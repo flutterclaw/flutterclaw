@@ -36,6 +36,16 @@ void main() {
     expect(written('en', 'US'), '12/3/2025');
   });
 
+  test('the digits are those of the numbers', () {
+    for (final locale in Words.supportedLocales) {
+      final words = AppLanguages.words(locale);
+      final when = When(words, now, is24Hours: true);
+      expect(when.time(now), contains(RegExp('[0-9]{2}')), reason: '$locale');
+      expect(when.date(DateTime(2025, 12, 3)), contains('2025'));
+      expect(words.number(12), '12', reason: '$locale');
+    }
+  });
+
   test('with the time', () {
     expect(when.full(DateTime(2026, 3, 18, 9)), 'Today, 09:00');
     expect(when.full(DateTime(2026, 3, 19, 9)), 'Tomorrow, 09:00');

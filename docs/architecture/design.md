@@ -77,7 +77,11 @@ in `lib/host` loads the one of the app's language, with its days, times and numb
 `HostServices` carries it to the isolate of the agent whenever it changes. What only a model
 or a log reads stays English, and so do the texts the protocols of Hermes and OpenClaw give.
 A value inside of a sentence often comes from outside. In languages written from right to left
-`Phrases` keeps its direction apart from that of the sentence.
+`Phrases` keeps its direction apart from that of the sentence. On the screen, `NaturalText` shows
+what a person or an agent wrote in the order of its own language, in line with what is around it.
+`NaturalText.label` is for a line of facts, which stay in the order of the app one by one. Numbers
+are written with the digits 0 to 9 in every language, as in the times, prices and tables of the
+agents.
 
 ## Structure
 

@@ -101,7 +101,7 @@ extension ScheduleWords on Words {
       routinesMonthDay(day),
       times,
     ),
-    MonthDays(:final days) => routinesMonthlyDays(_monthDays(days), times),
+    MonthDays(:final days) => routinesMonthlyDays(monthDays(days), times),
     YearDay(:final month, :final day) => routinesYearly(
       dayOfYear(month, day),
       times,
@@ -116,7 +116,7 @@ extension ScheduleWords on Words {
       Weekdays(:final days) => routinesOnNamedDays(weekdayList(days)),
       MonthDays(:final days) => routinesOnMonthDays(
         days.length,
-        _monthDays(days),
+        monthDays(days),
       ),
       YearDay(:final month, :final day) => routinesOnDate(
         dayOfYear(month, day),
@@ -126,7 +126,7 @@ extension ScheduleWords on Words {
   }
 
   /// "1 and 15", each written as the language writes the days of a month.
-  String _monthDays(Iterable<int> days) =>
+  String monthDays(Iterable<int> days) =>
       list([for (final day in days) routinesMonthDay(day)]);
 
   /// [minutes] are those of the first and of the last run.
@@ -163,9 +163,17 @@ extension ScheduleWords on Words {
         localeName,
       ).format(DateTime(2001, 1, day));
 
-  /// [day] in one or two letters, for round buttons. Two days can have the same.
-  String weekdayLetter(int day) =>
-      DateFormat('ccccc', localeName).format(DateTime(2001, 1, day));
+  /// [day] on a round button, in one letter. Where that makes two days look the
+  /// same and the language has names of two letters, in two: "Mo", "Di".
+  String weekdayLetter(int day) {
+    String letter(int day) =>
+        DateFormat('ccccc', localeName).format(DateTime(2001, 1, day));
+    final names = [for (final day in week) weekdayName(day, short: true)];
+    final isClear = {for (final day in week) letter(day)}.length == week.length;
+    return isClear || names.any((name) => name.length > 2)
+        ? letter(day)
+        : begin(weekdayName(day, short: true));
+  }
 
   /// [month] is 1 for January. In full, or short for buttons. As inside a
   /// sentence, like [weekdayName].

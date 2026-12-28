@@ -114,4 +114,19 @@ void main() {
     expect(facts(routine(RoutineResult.running)), 'Running now');
     expect(facts(routine(RoutineResult.ok, isEnabled: false)), isNull);
   });
+
+  test('a day on a round button is not taken for another one', () {
+    List<String> week(String language) {
+      final words = lookupWords(Locale(language));
+      return [for (var day = 1; day <= 7; day++) words.weekdayLetter(day)];
+    }
+
+    expect(week('ru'), ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']);
+    expect(week('de'), ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+    // One letter is enough where each day has its own, and usual where the
+    // short names are longer.
+    expect(week('es'), ['L', 'M', 'X', 'J', 'V', 'S', 'D']);
+    expect(week('ja'), ['月', '火', '水', '木', '金', '土', '日']);
+    expect(week('en'), ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+  });
 }

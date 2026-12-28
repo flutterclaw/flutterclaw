@@ -1,4 +1,5 @@
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show Moments;
 
 import '../shown_language.dart';
 
@@ -10,10 +11,11 @@ ApprovalAsk calendarAsk(ChatRef chat, DateTime now) => ApprovalAsk(
   toolName: 'calendar',
   toolAction: 'create',
   action: shownText('Dentist · Friday, March 20, 9:00–10:00', (say) {
-    final day = DateTime(2026, 3, 20);
-    final from = say.formats.time(day.copyWith(hour: 9));
-    final to = say.formats.time(day.copyWith(hour: 10));
-    return 'Dentist · ${say.formats.day(day)}, $from–$to';
+    final span = say('{from} to {to}', {
+      'from': say.moment(DateTime(2026, 3, 20, 9)),
+      'to': say.formats.time(DateTime(2026, 3, 20, 10)),
+    });
+    return 'Dentist · $span';
   }),
   canBeUndone: true,
   choices: const [

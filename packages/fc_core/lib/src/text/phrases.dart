@@ -86,8 +86,25 @@ final class Phrases {
       // The end of a line ends it, so each line has its own.
       : value.split('\n').map(_setOffLine).join('\n');
 
-  static String _setOffLine(String line) =>
-      line.isEmpty ? line : '\u2068${withoutTurns(line)}\u2069';
+  static String _setOffLine(String line) {
+    final clean = withoutTurns(line);
+    return clean.isEmpty || _isOnlyParts(clean) ? clean : '\u2068$clean\u2069';
+  }
+
+  /// Whether [line] is made of values that were set off before, with nothing but
+  /// signs between them, such as a day, a comma and a time. They are in the order
+  /// of the line around them. Closed in together they would not be: a line without
+  /// letters of its own is read from left to right.
+  static bool _isOnlyParts(String line) {
+    var between = line;
+    while (between.contains(_part)) {
+      between = between.replaceAll(_part, '');
+    }
+    return between != line && !_moreThanSigns.hasMatch(between);
+  }
+
+  static final RegExp _part = RegExp('\u2068[^\u2068\u2069]*\u2069');
+  static final RegExp _moreThanSigns = RegExp(r'[^\s\p{P}]', unicode: true);
 }
 
 /// The phrases in the language the user has chosen at that moment.

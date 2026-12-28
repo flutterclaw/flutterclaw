@@ -51,7 +51,9 @@ class RoundButton extends StatelessWidget {
                     ? BorderSide.none
                     : BorderSide(color: colors.outline),
                 onTap: onTap,
-                child: Center(
+                // Large letters shrink before their corners leave the circle.
+                child: Padding(
+                  padding: const EdgeInsets.all(FcSpace.x1),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(

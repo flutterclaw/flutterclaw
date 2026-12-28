@@ -153,7 +153,7 @@ class _Entry extends StatelessWidget {
             child: _Mark(state),
           ),
           Expanded(
-            child: Text(
+            child: NaturalText(
               entry.text,
               style: style.copyWith(
                 color: switch (state) {

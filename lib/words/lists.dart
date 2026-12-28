@@ -21,3 +21,10 @@ extension ListWords on Words {
   String row(List<String> items) =>
       items.isEmpty ? '' : items.reduce(appListMore);
 }
+
+extension CommandWords on String {
+  /// The same, with commands such as `/newbot` in one piece: a line can end after
+  /// a slash.
+  String get withWholeCommands =>
+      replaceAll(RegExp('(?<![A-Za-z0-9/:.])/(?=[a-z])'), '/\u2060');
+}

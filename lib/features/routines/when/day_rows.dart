@@ -59,7 +59,7 @@ List<Widget> monthRows(
   return [
     FcRow(
       title: words.routinesMonthDays,
-      value: words.list([for (final day in days) words.number(day)]),
+      value: words.monthDays(days),
       subtitle: days.any((day) => day > 28) ? words.routinesShortMonths : null,
       onTap: () => chooseSeveral(
         context,
@@ -108,7 +108,7 @@ Widget _monthGrid(
                     ? const SizedBox.shrink()
                     : RoundButton(
                         label: words.number(day),
-                        name: words.number(day),
+                        name: words.routinesMonthDay(day),
                         isChosen: chosen.contains(day),
                         onTap: () => onTap(day),
                       ),

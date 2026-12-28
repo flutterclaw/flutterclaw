@@ -244,7 +244,7 @@ class _Found extends StatelessWidget {
                     label: words.agentsSkillVerified,
                   ),
                 Flexible(
-                  child: Text(
+                  child: NaturalText.label(
                     facts,
                     style: context.type.footnote.copyWith(
                       color: colors.textSecondary,

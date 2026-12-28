@@ -117,7 +117,7 @@ class _CardFrameState extends State<CardFrame> {
                       child: Semantics(
                         header: true,
                         liveRegion: _announces && !fc.isApple,
-                        child: NaturalText(
+                        child: NaturalText.label(
                           widget.title,
                           style: fc.type.headline.copyWith(color: colors.text),
                         ),

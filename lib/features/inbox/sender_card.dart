@@ -134,10 +134,9 @@ class _Wrote extends StatelessWidget {
                       color: colors.textSecondary,
                     ),
                   ),
-                  Text(
+                  NaturalText(
                     text,
                     maxLines: 6,
-                    overflow: TextOverflow.ellipsis,
                     style: context.type.body.copyWith(color: colors.text),
                   ),
                 ],

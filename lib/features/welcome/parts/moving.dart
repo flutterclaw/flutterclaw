@@ -135,7 +135,7 @@ class CannotStartView extends StatelessWidget {
         if (reason.detail.isNotEmpty && !reason.isStorageFull) ...[
           const SizedBox(height: FcSpace.x5),
           FcWell(
-            child: Text(
+            child: NaturalText(
               reason.detail,
               style: context.type.footnote.copyWith(
                 color: colors.textSecondary,

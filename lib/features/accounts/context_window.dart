@@ -42,7 +42,7 @@ extension on Words {
       _ when tokens % (_k * _k) == 0 => tokens ~/ (_k * _k) * 1000000,
       _ => tokens ~/ _k * 1000,
     };
-    return measureTokens(tokens, shortNumber(round));
+    return shortTokens(round);
   }
 
   /// A page of a book has about 650 tokens.

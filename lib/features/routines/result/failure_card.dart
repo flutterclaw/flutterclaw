@@ -79,10 +79,9 @@ class FailureCard extends ConsumerWidget {
           ),
           if (advice != null) Text(advice.text, style: context.type.body),
           if (said != null)
-            Text(
+            NaturalText(
               said,
               maxLines: 6,
-              overflow: TextOverflow.ellipsis,
               style: context.type.footnote.copyWith(
                 color: context.colors.textSecondary,
               ),

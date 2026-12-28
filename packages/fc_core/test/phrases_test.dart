@@ -73,6 +73,15 @@ void main() {
       expect(say('App {name}', {'name': inner}), 'التطبيق \u2068$inner\u2069');
     });
 
+    test('a day and a time in one value keep the order of the line', () {
+      const parts = '\u2068الجمعة\u2069، \u20689:00\u2069';
+      expect(say('App {name}', {'name': parts}), 'التطبيق $parts');
+      // More than signs between them.
+      for (final more in ['5 $parts', '$parts x', '\u2068a\u2069$parts+']) {
+        expect(say('App {name}', {'name': more}), 'التطبيق \u2068$more\u2069');
+      }
+    });
+
     test('what is shown keeps enclosures and nothing else that hides', () {
       final text = say('App {name}', {'name': 'a\u200Bb'});
       expect(revealed(text, say: say), 'التطبيق \u2068a⟨U+200B⟩b\u2069');
