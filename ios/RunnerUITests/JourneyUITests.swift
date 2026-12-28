@@ -26,7 +26,7 @@ final class JourneyUITests: XCTestCase {
         let time = Date().formatted(.iso8601.time(includingFractionalSeconds: true))
         do {
           try walker.take(step)
-          log += "  \(time) \(step)\n"
+          log += "  \(time) \(step)\(walker.remark.map { " (\($0))" } ?? "")\n"
         } catch {
           log += "  \(time) \(step) FAILED: \(error)\n"
           failures.append("\(chapter.name), \(step): \(error)")

@@ -1,7 +1,8 @@
 # The app as it leaves the computer, from its first start on. Nothing in it is
 # played: only the model and the people at other computers are, by
 # companion.dart. Chapters build on each other here. The app opens where it was
-# left a moment ago, so the link leads to the list of chats first.
+# left a moment ago, so the link leads to the list of chats first. It takes a
+# moment, and only the list has a filter.
 # How steps are written: docs/device-tests.md
 
 chapter first start
@@ -68,13 +69,18 @@ chapter second start
 kill
 open
 link flutterclaw://chats
+see Filter
 tap There are the tickets
+see Then I leave it
+drag down
+drag down
 see on the Seine
 shot second-start
 
 chapter routine by hand
 open
 link flutterclaw://chats
+see Filter
 tap Routines
 tap Water the plants
 shot routine-new
@@ -88,6 +94,7 @@ shot routine-result
 
 chapter killed in an answer
 link flutterclaw://chats
+see Filter
 tap Ask Molty anything
 write Count slowly again
 tap Send
@@ -95,12 +102,14 @@ see number 5
 kill
 open
 link flutterclaw://chats
+see Filter
 tap Count slowly
 shot after-kill
 
 chapter gateway
 open
 link flutterclaw://chats
+see Filter
 tap Settings
 tap This phone
 shot this-phone
@@ -113,6 +122,7 @@ ask hermes/status
 chapter guest from a computer
 open
 link flutterclaw://chats
+see Filter
 ask hermes/sign-in
 tap Inbox
 see Which number does the other screen show?
@@ -124,6 +134,7 @@ shot signed-in
 chapter guest with another phone
 open
 link flutterclaw://chats
+see Filter
 tap Settings
 tap This phone
 tap Who can use this phone
@@ -144,6 +155,7 @@ shot link
 chapter linux
 full: open
 full: link flutterclaw://chats
+full: see Filter
 full: tap Settings
 full: tap This phone
 full: tap Linux
@@ -153,6 +165,7 @@ full: see Remove Linux
 full: shot linux-installed
 full: open
 full: link flutterclaw://chats
+full: see Filter
 full: tap Ask Molty anything
 full: write Which Linux is this?
 full: tap Send
@@ -162,6 +175,7 @@ full: shot linux-hello
 chapter always available
 android: open
 android: link flutterclaw://chats
+android: see Filter
 android: tap Ask Molty anything
 android: write Remind me in two minutes
 android: tap Send
@@ -188,6 +202,7 @@ android: shell locksettings set-pin 1234
 ios: ask face/on
 open
 link flutterclaw://chats
+see Filter
 tap Settings
 tap Privacy
 tap Ask for
@@ -206,6 +221,7 @@ android: see Shows your chats
 android: shell input text 1234
 android: shell input keyevent ENTER
 link flutterclaw://chats
+see Filter
 tap Settings
 tap Privacy
 tap Ask for

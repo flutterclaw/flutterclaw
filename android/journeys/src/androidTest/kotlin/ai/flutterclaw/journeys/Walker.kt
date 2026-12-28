@@ -65,8 +65,8 @@ class Walker(private val companion: String?) {
                 shell("setprop debug.flutterclaw.tour ${argument.ifEmpty { "samples" }}")
                 shell("am start -W -n $APP/.MainActivity")
             }
-            "tap" -> reach(argument).let { device.click(it.x, it.y) }
-            "hold" -> reach(argument).let { device.swipe(it.x, it.y, it.x, it.y, 200) }
+            "tap" -> tap(argument)
+            "hold" -> reach(argument).middle.let { device.swipe(it.x, it.y, it.x, it.y, 200) }
             "see" -> find(argument)
             "await" -> find(argument, 300_000)
             "read" -> answer = find(argument).said
@@ -84,7 +84,7 @@ class Walker(private val companion: String?) {
             "return" -> shell("am start -n $APP/.MainActivity")
             "kill" -> shell("run-as $APP kill -9 ${shell("pidof $APP").trim()}")
             "link" -> shell("am start -a android.intent.action.VIEW -d $argument")
-            "allow" -> reach(argument).let { device.click(it.x, it.y) }
+            "allow" -> tap(argument)
             "shell" -> answer = shell(argument).trim()
             "ask" -> answer = ask(argument)
             "shot" -> shoot(argument)
@@ -163,26 +163,25 @@ class Walker(private val companion: String?) {
             .filter { it.isNotEmpty() }
 
     /**
-     * The middle of what is called [name], once it stays where it is: a page that still moves puts
-     * something else under the finger. What is not on the screen may be further down.
+     * What is called [name], once it stays where it is: a page that still moves puts something else
+     * under the finger. What is not on the screen may be further down.
      */
-    private fun reach(name: String): Point {
+    private fun reach(name: String): Thing {
         repeat(8) {
             val end = SystemClock.uptimeMillis() + if (it == 0) PATIENCE / 3 else 1_000
-            var last: Point? = null
+            var last: Thing? = null
             while (SystemClock.uptimeMillis() < if (last == null) end else end + REST) {
                 // A title like “Name and key” is no field “Name”, which may be further down.
-                val place =
-                    look(name)?.takeIf { thing -> thing.canBeTouched && !thing.isCovered }?.middle
-                if (place != null && place == last) return place
-                last = place
+                val thing = look(name)?.takeIf { found -> found.canBeTouched && !found.isCovered }
+                if (thing != null && thing.middle == last?.middle) return thing
+                last = thing
                 SystemClock.sleep(200)
             }
             // Something that never rests, such as an orb that breathes.
-            last?.let { place -> return place }
+            last?.let { thing -> return thing }
             drag(-0.3)
         }
-        return find(name).middle
+        return find(name)
     }
 
     private fun waitFor(problem: String, patience: Long = PATIENCE, isDone: () -> Boolean) {
@@ -194,6 +193,19 @@ class Walker(private val companion: String?) {
     }
 
     // Doing
+
+    /** The keyboard moves the page when it comes up, so the next step waits for it. */
+    private fun tap(name: String) {
+        val thing = reach(name)
+        device.click(thing.middle.x, thing.middle.y)
+        if (!thing.node.isEditable) return
+        val end = SystemClock.uptimeMillis() + REST
+        while (keyboardTop() == null && SystemClock.uptimeMillis() < end) SystemClock.sleep(200)
+    }
+
+    private fun keyboardTop(): Int? =
+        automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            ?.let { window -> Rect().also(window::getBoundsInScreen).top }
 
     /** Goes to the home screen. The app hears of it a moment later. */
     private fun leave() {
@@ -223,9 +235,7 @@ class Walker(private val companion: String?) {
     /** Moves the finger by a part of the height of the screen, away from [start] or where only the page answers. */
     private fun drag(part: Double, start: Point? = null) {
         val height = device.displayHeight
-        val keyboard =
-            automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-                ?.let { window -> Rect().also(window::getBoundsInScreen).top }
+        val keyboard = keyboardTop()
         // A field would take the finger for its cursor, but not next to it.
         val field =
             keyboard?.let { automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) }

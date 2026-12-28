@@ -20,6 +20,8 @@ final class Walker {
   private let companion: URL?
   /// What the companion said last.
   private var answer = ""
+  /// What was strange about the last step, although it went well.
+  private(set) var remark: String?
 
   init(output: URL, companion: URL?) {
     self.output = output
@@ -28,6 +30,7 @@ final class Walker {
 
   func take(_ step: JourneyStep) throws {
     let argument = step.argument.replacingOccurrences(of: "$answer", with: answer)
+    remark = nil
     switch step.verb {
     case "open":
       // An app that ends in front of the user again and again looks like one that crashes.
@@ -35,8 +38,8 @@ final class Walker {
       // tour_main.dart reads it: Dart hides the variables of a process on iOS.
       try argument.write(toFile: "/tmp/flutterclaw-tour", atomically: true, encoding: .utf8)
       app.launch()
-    case "tap": try reach(argument).tap()
-    case "hold": try reach(argument).press(forDuration: 1)
+    case "tap": try tap(argument)
+    case "hold": try point(reach(argument).middle).press(forDuration: 1)
     case "see": _ = try find(argument)
     case "await": _ = try find(argument, patience: 300)
     case "read": answer = try find(argument).said
@@ -44,7 +47,7 @@ final class Walker {
       try wait(for: "“\(argument)” is still there") {
         look(for: argument, toTouch: false) == nil
       }
-    case "write": app.typeText(argument)
+    case "write": try write(argument)
     case "back": try goBack()
     case "drag":
       let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
@@ -70,6 +73,7 @@ final class Walker {
   private struct Thing {
     let frame: CGRect
     let canBeTouched: Bool
+    let takesText: Bool
     let said: String
     /// Its place among all, and that of the last thing inside of it. Later ones are on top.
     let places: ClosedRange<Int>
@@ -123,8 +127,9 @@ final class Walker {
       if let fit, !element.frame.isEmpty {
         found[fit].append(
           Thing(
-            frame: element.frame, canBeTouched: canBeTouched, said: said.joined(separator: " "),
-            places: place...count))
+            frame: element.frame, canBeTouched: canBeTouched,
+            takesText: [.textField, .secureTextField, .textView].contains(element.elementType),
+            said: said.joined(separator: " "), places: place...count))
       }
     }
     visit(root)
@@ -138,10 +143,10 @@ final class Walker {
     return thing
   }
 
-  /// The middle of what is called `name`, which is moved into view first and has to stay where it
-  /// is: a page that still moves puts something else under the finger. A long list does not know yet
-  /// what is further down.
-  private func reach(_ name: String) throws -> XCUICoordinate {
+  /// What is called `name`, which is moved into view first and has to stay where it is: a page that
+  /// still moves puts something else under the finger. A long list does not know yet what is further
+  /// down.
+  private func reach(_ name: String) throws -> Thing {
     let window = app.windows.firstMatch.frame
     // Bars at both edges cover what is there.
     let free = window.insetBy(dx: 0, dy: window.height * 0.02)
@@ -167,11 +172,17 @@ final class Walker {
       if next.middle == thing.middle { break }
       thing = next
     }
-    return point(thing.middle.x, thing.middle.y)
+    return thing
   }
 
-  private func point(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
-    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
+  private func point(_ place: CGPoint) -> XCUICoordinate {
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.x, dy: place.y))
+  }
+
+  /// Where the keyboard writes.
+  private var field: XCUIElement {
+    app.descendants(matching: .any)
+      .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
   }
 
   private func wait(
@@ -186,6 +197,31 @@ final class Walker {
 
   // MARK: - Doing
 
+  /// The keyboard moves the page when it comes up, so the next step waits for it.
+  private func tap(_ name: String) throws {
+    let thing = try reach(name)
+    point(thing.middle).tap()
+    guard thing.takesText else { return }
+    let keyboard = app.keyboards.firstMatch
+    try? wait(for: "", patience: 3) { keyboard.exists }
+  }
+
+  /// The keyboard of a simulator now and then loses all that is typed soon after it has come up.
+  /// Somebody who sees that types again. The journal says so, because it could also be our fault.
+  private func write(_ text: String) throws {
+    let field = self.field
+    try wait(for: "Nothing takes text") { field.exists }
+    let before = field.value as? String
+    for count in 1...3 {
+      if count > 1 { remark = "typed \(count) times" }
+      app.typeText(text)
+      // A field can also go away with the last letter.
+      func hasChanged() -> Bool { !field.exists || (field.value as? String) != before }
+      if (try? wait(for: "", patience: 3, until: hasChanged)) != nil { return }
+    }
+    throw Lost(description: "Nothing takes text")
+  }
+
   /// Goes to the home screen.
   private func leave() throws {
     XCUIDevice.shared.press(.home)
@@ -195,7 +231,7 @@ final class Walker {
   private func goBack() throws {
     for name in ["bar.fc.back", "Back", "Close", "Cancel"] {
       if let thing = look(for: name, toTouch: true) {
-        return point(thing.middle.x, thing.middle.y).tap()
+        return point(thing.middle).tap()
       }
     }
     throw Lost(description: "There is no way back")
@@ -212,15 +248,14 @@ final class Walker {
       // There can also be a bar with buttons above the keyboard.
       end = keyboard.frame.minY - 100
       // A field would take the finger for its cursor, but not next to it.
-      let field = app.descendants(matching: .any)
-        .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+      let field = self.field
       if field.exists { x = max(field.frame.minX - 5, 3) }
     }
     let start = start ?? CGPoint(x: x, y: part < 0 ? end : max(end - part * window.height, 130))
     // At the edges the finger belongs to the system.
     let edge = window.height / 12
     let target = min(max(start.y + part * window.height, edge), window.height - edge)
-    point(start.x, start.y).press(forDuration: 0.05, thenDragTo: point(start.x, target))
+    point(start).press(forDuration: 0.05, thenDragTo: point(CGPoint(x: start.x, y: target)))
   }
 
   /// Presses a button of a question that iOS asks.

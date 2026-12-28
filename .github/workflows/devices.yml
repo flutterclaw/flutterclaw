@@ -22,8 +22,11 @@ env:
   GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
 
 jobs:
+  # GitHub drops a job that no Mac has taken after 15 minutes, so not all ask at once. The app itself matters most.
   ios-tour:
     name: "iOS: tour ${{ matrix.looks }}"
+    needs: ios-app
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:

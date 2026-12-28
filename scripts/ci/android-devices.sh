@@ -195,7 +195,8 @@ real() {
     echo "The key of the account is in the log of the system"
     failed=1
   fi
-  if grep -nE "Unhandled|FATAL EXCEPTION|ANR in $app" "$pictures/logcat.txt" | head -20 | grep .; then
+  # The app writes its own log there as well, with what nobody has caught.
+  if grep -nE "Unhandled|app\.errors:|FATAL EXCEPTION|ANR in $app" "$pictures/logcat.txt" | head -20 | grep .; then
     failed=1
   fi
   return $failed

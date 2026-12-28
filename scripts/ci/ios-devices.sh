@@ -114,7 +114,10 @@ real() {
     echo "The key of the account is in the log of the system"
     failed=1
   fi
-  if grep -nE "Unhandled|Fatal error|Terminating app" "$system" | head -20 | grep .; then failed=1; fi
+  # The app writes its own log there as well, with what nobody has caught.
+  if grep -nE "Unhandled|app\.errors:|Fatal error|Terminating app" "$system" | head -20 | grep .; then
+    failed=1
+  fi
   return $failed
 }
 
