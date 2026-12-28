@@ -7,6 +7,7 @@ import ai.flutterclaw.fc_native.NativeWidgetState
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.R
 import ai.flutterclaw.fc_native.core.Settings
+import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.graphics.Color
@@ -23,6 +24,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Robolectric.buildService
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -103,7 +105,10 @@ class SurfacesTest : PhoneTest() {
     fun `a state that another version of the app wrote is none`() {
         Settings(application).preferences.edit { putString("widget", "{\"title\":\"Lola\"}") }
         assertNull(native.widget.talkLabel)
-        native.widget.draw(intArrayOf(1))
+        val widgets = shadowOf(AppWidgetManager.getInstance(application))
+        val id = widgets.createWidget(HomeWidgetProvider::class.java, R.layout.fc_widget_small)
+        native.widget.draw(intArrayOf(id))
+        assertEquals("Your agent", widgets.getViewFor(id).text(R.id.fc_widget_title))
     }
 
     @Test

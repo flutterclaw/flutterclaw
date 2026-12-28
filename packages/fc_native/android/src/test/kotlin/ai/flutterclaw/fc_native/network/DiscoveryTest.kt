@@ -10,8 +10,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowNsdManager
 
+/** The shadow of Robolectric knows how to resolve a name, but not how to stop it. */
+@Implements(NsdManager::class)
+class StoppableNsdManager : ShadowNsdManager() {
+    @Implementation(minSdk = 34)
+    fun stopServiceResolution(listener: NsdManager.ResolveListener) = removeResolveListener(listener)
+}
+
+@Config(shadows = [StoppableNsdManager::class])
 class DiscoveryTest : PhoneTest() {
     private val shadowNsd: ShadowNsdManager = shadowOf(application.getSystemService(NsdManager::class.java))
     private val type = "_hermes._tcp"

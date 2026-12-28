@@ -30,6 +30,12 @@ class BackgroundTest : PhoneTest() {
     private val alarms = application.getSystemService(AlarmManager::class.java)
     private val next get() = shadowOf(alarms).peekNextScheduledAlarm()
 
+    /** The broadcast arrives on the main thread, after the code that runs now. */
+    private fun ring() {
+        shadowOf(alarms).fireAlarm(assertNotNull(next))
+        settle()
+    }
+
     private fun lease(id: String, seconds: Long) = NativeLease(id, NativeLeaseKind.TURN, seconds, "Lola", "Works", false)
 
     @Test
@@ -127,23 +133,36 @@ class BackgroundTest : PhoneTest() {
         repeat(3) {
             // The process ends each time before Dart has looked at its routines.
             newProcess()
-            shadowOf(alarms).fireAlarm(assertNotNull(next))
+            ring()
             val pause = Duration.ofMillis(assertNotNull(next).triggerAtMs - System.currentTimeMillis())
             assertTrue(pause > Duration.ofMinutes(14) && pause <= Duration.ofMinutes(15), "$pause")
         }
-        shadowOf(alarms).fireAlarm(assertNotNull(next))
+        ring()
         assertNull(next)
         assertFalse(native.alarm.isPending)
     }
 
     @Test
+    fun `both alarms of one moment are one ring`() {
+        native.alarm.schedule(System.currentTimeMillis() + 1000)
+        repeat(3) {
+            // The system sends both in one go, before the app has seen the first. What arrives is
+            // a copy of what each alarm was set with, which the shadow does not make by itself.
+            val sent = shadowOf(alarms).scheduledAlarms.map { Intent(shadowOf(it.operation).savedIntent) }
+            assertEquals(2, sent.size)
+            sent.forEach { WakeReceiver().onReceive(application, it) }
+        }
+        assertEquals(2, shadowOf(alarms).scheduledAlarms.size)
+    }
+
+    @Test
     fun `an answer of Dart takes the place of the repetition`() {
         native.alarm.schedule(System.currentTimeMillis() + 1000)
-        shadowOf(alarms).fireAlarm(assertNotNull(next))
+        ring()
         val tomorrow = System.currentTimeMillis() + 86_400_000
         native.alarm.schedule(tomorrow)
         assertEquals(listOf(tomorrow, tomorrow), shadowOf(alarms).scheduledAlarms.map { it.triggerAtMs })
-        shadowOf(alarms).fireAlarm(assertNotNull(next))
+        ring()
         native.alarm.schedule(null)
         assertNull(next)
     }

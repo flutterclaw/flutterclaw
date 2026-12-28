@@ -55,7 +55,11 @@ internal class WakeAlarm(
      * Whichever of the two came first. Dart sets the next one when it has looked at its routines.
      * If the process ends before that, nobody else would ever wake it, so it rings again.
      */
-    fun rang() {
+    fun rang(intent: Intent) {
+        // The system often sends both together. The first has moved the moment on by then, and
+        // the second must not count as one more ring. Arming again keeps what is due.
+        val at = settings.preferences.getLong(AT, 0)
+        if (intent.getLongExtra(AT, at) != at) return arm()
         val rings = settings.preferences.getInt(RINGS, 0) + 1
         remember(if (rings > MOST_REPEATS) null else now() + REPEAT_MILLIS, rings)
     }
@@ -63,7 +67,7 @@ internal class WakeAlarm(
     private fun ringing(way: Int) = PendingIntent.getBroadcast(
         context,
         way,
-        Intent(context, WakeReceiver::class.java),
+        Intent(context, WakeReceiver::class.java).putExtra(AT, settings.preferences.getLong(AT, 0)),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -88,7 +92,7 @@ internal class WakeAlarm(
 internal class WakeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val native = FcNative.of(context)
-        native.alarm.rang()
+        native.alarm.rang(intent)
         native.wake(NativeWakeReason.ALARM, goAsync())
     }
 }

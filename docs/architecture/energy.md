@@ -89,8 +89,9 @@ what waits there, for 15 seconds at most and without staying connected. So the r
 of the routine can go out to a chat. Nothing asks to be woken for messages.
 
 Android gets two alarms for this, one with a window of ten minutes and one that is
-allowed in Doze. The first that rings cancels the other. When the process ends before the
-agent has looked at its routines, the alarm rings again after 15 minutes, three times at most.
+allowed in Doze. The first that rings cancels the other, and when the system sends both
+together they count as one. When the process ends before the agent has looked at its
+routines, the alarm rings again after 15 minutes, three times at most.
 
 ## When the app leaves the screen of an iPhone
 

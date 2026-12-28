@@ -232,9 +232,14 @@ class NoticesTest : PhoneTest() {
 
     @Test
     fun `a question finds a place among many old notices`() {
-        native.notices.show(spec("first"))
-        for (number in 1..60) native.notices.show(spec("news$number", buttons = emptyList()))
-        native.notices.show(spec("last"))
+        // One after the other: the clock of a test stands still, and the age decides what goes.
+        fun show(spec: NoticeSpec) {
+            native.notices.show(spec)
+            pass(Duration.ofMillis(1))
+        }
+        show(spec("first"))
+        for (number in 1..60) show(spec("news$number", buttons = emptyList()))
+        show(spec("last"))
         assertNotNull(shown("first"))
         assertNotNull(shown("last"))
         assertNotNull(shown("news60"))

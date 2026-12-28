@@ -72,10 +72,13 @@ class WakeWindowTest : PhoneTest() {
     fun `another wake does not make the system stop the one that works`() {
         val job = startJob()
         native.leases.acquire(lease("a"))
+        val jobs = application.getSystemService(JobScheduler::class.java)
+        // The system still lists the job that runs. Cleared here, so that a new request shows.
+        jobs.cancelAll()
         native.wake(NativeWakeReason.ALARM, null)
         settle()
         // The same number again would replace the running job.
-        assertEquals(emptyList(), application.getSystemService(JobScheduler::class.java).allPendingJobs)
+        assertEquals(emptyList(), jobs.allPendingJobs)
         assertFalse(job.isOver)
     }
 }

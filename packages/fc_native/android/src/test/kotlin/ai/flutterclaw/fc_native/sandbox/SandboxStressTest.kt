@@ -51,6 +51,8 @@ class SandboxStressTest {
 
     @After
     fun `nothing is left`() {
+        // JUnit also comes here when the test was skipped, and a failure would replace the skip.
+        if (!::before.isInitialized) return
         val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
         while (used() != before && System.nanoTime() < until) Thread.onSpinWait()
         assertEquals(before, used())
