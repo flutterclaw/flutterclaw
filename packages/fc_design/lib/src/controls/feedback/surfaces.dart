@@ -1,7 +1,5 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialShapeBorder, MaterialShapes;
 
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
@@ -12,6 +10,7 @@ import '../balanced_text.dart';
 import '../button.dart';
 import '../ground.dart';
 import '../tappable.dart';
+import 'emblem.dart';
 import 'tone_icon.dart';
 
 /// A strip across the content that says what is wrong or worth knowing, with one
@@ -181,7 +180,7 @@ class FcEmpty extends StatelessWidget {
               else if (icon != null)
                 fc.isApple
                     ? FcIconView(icon!, size: 52, color: fc.colors.textTertiary)
-                    : _Cookie(icon: icon!),
+                    : FcEmblem(icon!),
               if (art != null || icon != null)
                 const SizedBox(height: FcSpace.x4),
               Semantics(
@@ -248,31 +247,6 @@ class _RenderNoWiderThan extends RenderConstrainedBox {
   @override
   double computeMaxIntrinsicHeight(double width) => super
       .computeMaxIntrinsicHeight(additionalConstraints.constrainWidth(width));
-}
-
-/// A symbol on one of the shapes of Material 3 Expressive.
-class _Cookie extends StatelessWidget {
-  const _Cookie({required this.icon});
-
-  final FcIcon icon;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      color: context.colors.accentContainer,
-      shape: MaterialShapeBorder(shape: MaterialShapes.cookie9Sided),
-    ),
-    child: SizedBox.square(
-      dimension: 96,
-      child: Center(
-        child: FcIconView(
-          icon,
-          size: 40,
-          color: context.colors.onAccentContainer,
-        ),
-      ),
-    ),
-  );
 }
 
 /// Something that stands on its own: a request, a result, a failure.

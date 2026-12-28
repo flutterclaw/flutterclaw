@@ -73,6 +73,7 @@ export 'src/controls/balanced_text.dart';
 export 'src/controls/button.dart';
 export 'src/controls/chip.dart';
 export 'src/controls/choice.dart';
+export 'src/controls/feedback/emblem.dart';
 export 'src/controls/feedback/indicators.dart';
 export 'src/controls/feedback/progress.dart';
 export 'src/controls/feedback/skeleton.dart';

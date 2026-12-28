@@ -27,22 +27,7 @@ class PageHead extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(margin, FcSpace.x4, margin, FcSpace.x2),
       child: Column(
         children: [
-          DecoratedBox(
-            decoration: ShapeDecoration(
-              color: fc.colors.accentContainer,
-              shape: fc.shape.rounded(fc.shape.card),
-            ),
-            child: SizedBox.square(
-              dimension: 80,
-              child: Center(
-                child: FcIconView(
-                  icon,
-                  size: 40,
-                  color: fc.colors.onAccentContainer,
-                ),
-              ),
-            ),
-          ),
+          FcEmblem(icon),
           const SizedBox(height: FcSpace.x4),
           Semantics(
             header: true,
